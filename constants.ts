@@ -1,4 +1,3 @@
-
 import type { CanvasBlockData, CanvasState, CanvasBlockId } from './types';
 
 export const CANVAS_BLOCKS: CanvasBlockData[] = [
@@ -61,20 +60,16 @@ export const INITIAL_CANVAS_STATE: CanvasState = {
   revenueStreams: '',
 };
 
-export const CANVAS_GRID_LAYOUT: CanvasBlockId[][] = [
-    ['keyPartners', 'keyActivities', 'valuePropositions', 'customerRelationships', 'customerSegments'],
-    ['keyPartners', 'keyResources', 'valuePropositions', 'channels', 'customerSegments'],
-];
-
-// Re-structuring for a 2-row, 5-column and 1-row, 2-column layout for visual representation
-export const CANVAS_LAYOUT: { id: CanvasBlockId; colSpan: number; rowSpan: number }[] = [
-    { id: 'keyPartners', colSpan: 1, rowSpan: 2 },
-    { id: 'keyActivities', colSpan: 1, rowSpan: 1 },
-    { id: 'valuePropositions', colSpan: 1, rowSpan: 2 },
-    { id: 'customerRelationships', colSpan: 1, rowSpan: 1 },
-    { id: 'customerSegments', colSpan: 1, rowSpan: 2 },
-    { id: 'keyResources', colSpan: 1, rowSpan: 1 },
-    { id: 'channels', colSpan: 1, rowSpan: 1 },
-    { id: 'costStructure', colSpan: 2, rowSpan: 1 },
-    { id: 'revenueStreams', colSpan: 3, rowSpan: 1 },
+// This configuration drives the layout of the BusinessModelCanvas component.
+// The classNames correspond to Tailwind CSS grid-column and grid-row span utilities.
+export const CANVAS_LAYOUT_CONFIG: { id: CanvasBlockId; className: string }[] = [
+    { id: 'keyPartners',         className: 'col-span-2 row-span-2' },
+    { id: 'keyActivities',       className: 'col-span-2' },
+    { id: 'valuePropositions',   className: 'col-span-2 row-span-4' },
+    { id: 'customerRelationships', className: 'col-span-2' },
+    { id: 'customerSegments',    className: 'col-span-2 row-span-2' },
+    { id: 'keyResources',        className: 'col-span-2' },
+    { id: 'channels',            className: 'col-span-2' },
+    { id: 'costStructure',       className: 'col-span-5' },
+    { id: 'revenueStreams',      className: 'col-span-5' },
 ];

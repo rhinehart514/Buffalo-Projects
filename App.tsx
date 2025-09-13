@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Header } from './components/Header';
 import { BusinessModelCanvas } from './components/BusinessModelCanvas';
@@ -25,21 +24,22 @@ function App() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
 
   const [savedVersions, setSavedVersions] = useState<SavedVersion[]>([]);
+  const [selectedVersionId, setSelectedVersionId] = useState('');
+
+  const refreshVersions = useCallback(() => {
+    setSavedVersions(storageService.listSavedVersions());
+  }, []);
 
   useEffect(() => {
     chatRef.current = geminiService.createAiChat();
-    refreshVersions();
-    // Load the most recent version on startup
     const versions = storageService.listSavedVersions();
+    setSavedVersions(versions);
+    // Load the most recent version on startup
     if (versions.length > 0) {
         const latestVersion = versions[0];
         setProjectDescription(latestVersion.data.projectDescription);
         setCanvasState(latestVersion.data.canvasState);
     }
-  }, []);
-  
-  const refreshVersions = useCallback(() => {
-    setSavedVersions(storageService.listSavedVersions());
   }, []);
 
   const handleBlockClick = (blockId: CanvasBlockId) => {
@@ -75,15 +75,28 @@ function App() {
   };
   
   const handleSaveVersion = () => {
-    storageService.saveCanvasVersion(projectDescription, canvasState);
+    const newVersion = storageService.saveCanvasVersion(projectDescription, canvasState);
     refreshVersions();
+    // Select the newly saved version
+    setSelectedVersionId(newVersion.id); 
   };
 
-  const handleLoadVersion = (versionId: string) => {
-    const version = storageService.loadCanvasVersion(versionId);
+  const handleLoadVersion = () => {
+    if (!selectedVersionId) return;
+    const version = storageService.loadCanvasVersion(selectedVersionId);
     if (version) {
         setProjectDescription(version.data.projectDescription);
         setCanvasState(version.data.canvasState);
+    }
+  };
+
+  const handleDeleteVersion = () => {
+    if (!selectedVersionId) return;
+    // Optional: add a confirmation dialog
+    if (window.confirm("Are you sure you want to delete this version?")) {
+        storageService.deleteCanvasVersion(selectedVersionId);
+        refreshVersions();
+        setSelectedVersionId(''); // Reset selection
     }
   };
 
@@ -111,10 +124,13 @@ function App() {
       <Header 
         onSave={handleSaveVersion}
         onLoad={handleLoadVersion}
+        onDelete={handleDeleteVersion}
         onAnalyze={handleAnalyze}
         onSubmit={handleSubmit}
         savedVersions={savedVersions}
         isAnalyzing={isAnalyzing}
+        selectedVersionId={selectedVersionId}
+        onVersionSelect={setSelectedVersionId}
       />
       <main className="p-4 grid grid-cols-1 lg:grid-cols-3 gap-4 max-w-screen-2xl mx-auto">
         <div className="lg:col-span-2 space-y-4">
@@ -132,6 +148,7 @@ function App() {
           <BusinessModelCanvas canvasState={canvasState} onBlockClick={handleBlockClick} />
         </div>
         
+        {/* The calc height accounts for header height (approx 68px) and main padding (1rem * 2 = 32px) */}
         <div className="lg:col-span-1 flex flex-col space-y-4 h-[calc(100vh-100px)]">
            <div className="flex-1 min-h-0">
              <AiChat messages={chatMessages} onSendMessage={handleSendMessage} isSending={isSendingMessage}/>
