@@ -1,7 +1,7 @@
 import React from 'react';
 import { CanvasBlock } from './CanvasBlock';
 import { CANVAS_BLOCKS, CANVAS_LAYOUT_CONFIG } from '../constants';
-import type { CanvasState, CanvasBlockId } from '../types';
+import type { CanvasState, CanvasBlockId } from '../types/index';
 
 interface BusinessModelCanvasProps {
   canvasState: CanvasState;
@@ -27,7 +27,9 @@ export const BusinessModelCanvas: React.FC<BusinessModelCanvasProps> = ({ canvas
           return (
             <div key={id} className={`p-1 ${className}`}>
               <CanvasBlock
-                {...blockData}
+                id={blockData.id}
+                title={blockData.title}
+                description={blockData.description}
                 content={canvasState[id]}
                 onClick={() => onBlockClick(id)}
               />

@@ -1,6 +1,6 @@
 
 import React, { useState, useRef, useEffect } from 'react';
-import type { ChatMessage } from '../types';
+import type { ChatMessage } from '../types/index';
 import { ChatIcon, LoadingSpinner } from './Icons';
 
 interface AiChatProps {

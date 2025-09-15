@@ -9,12 +9,23 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "react-dom": "^19.1.1",
+    "@google/genai": "^1.19.0",
+    "@vitejs/plugin-react": "^5.0.2",
+    "date-fns": "^4.1.0",
+    "framer-motion": "^12.23.12",
+    "gsap": "^3.13.0",
+    "nanoid": "^5.1.5",
     "react": "^19.1.1",
-    "@google/genai": "^1.19.0"
+    "react-dom": "^19.1.1",
+    "react-router-dom": "^7.9.1",
+    "zustand": "^5.0.8"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.13",
     "@types/node": "^22.14.0",
+    "autoprefixer": "^10.4.21",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^4.1.13",
     "typescript": "~5.8.2",
     "vite": "^6.2.0"
   }
