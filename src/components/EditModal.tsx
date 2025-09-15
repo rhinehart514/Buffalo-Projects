@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import type { CanvasBlockData } from '../types';
+import type { CanvasBlockData } from '../types/index';
 
 interface EditModalProps {
   block: CanvasBlockData;

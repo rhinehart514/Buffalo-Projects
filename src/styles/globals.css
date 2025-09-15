@@ -1,0 +1,359 @@
+@import 'tailwindcss';
+
+/* Buffalo Projects - Dark Theme with Tailwind v4 */
+/* Vercel-inspired sophisticated styling */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* Vercel-Inspired Minimal Theme - Buffalo Projects */
+@theme {
+  /* Background System - Pure Monochrome */
+  --color-bg-primary: #000000;
+  --color-bg-secondary: #111111;
+  --color-bg-tertiary: #1a1a1a;
+  --color-bg-quaternary: #222222;
+  --color-bg-overlay: rgba(0, 0, 0, 0.8);
+  --color-bg-glass: rgba(17, 17, 17, 0.7);
+
+  /* Primary Accent - Single Blue */
+  --color-accent: #0070f3;
+  --color-accent-hover: #0051cc;
+  --color-accent-light: rgba(0, 112, 243, 0.1);
+  --color-accent-lighter: rgba(0, 112, 243, 0.05);
+
+  /* Monochrome Scale */
+  --color-gray-50: #fafafa;
+  --color-gray-100: #f4f4f5;
+  --color-gray-200: #e4e4e7;
+  --color-gray-300: #d4d4d8;
+  --color-gray-400: #a1a1aa;
+  --color-gray-500: #71717a;
+  --color-gray-600: #52525b;
+  --color-gray-700: #3f3f46;
+  --color-gray-800: #27272a;
+  --color-gray-900: #18181b;
+
+  /* Status Colors - Minimal */
+  --color-success: #0070f3;
+  --color-warning: #f5a623;
+  --color-error: #ea3323;
+  --color-info: #0070f3;
+
+  /* Text Hierarchy - Clean Contrast */
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #a1a1aa;
+  --color-text-tertiary: #71717a;
+  --color-text-quaternary: #52525b;
+  --color-text-accent: #0070f3;
+  --color-text-muted: #3f3f46;
+
+  /* Border System - Subtle */
+  --color-border-primary: #27272a;
+  --color-border-secondary: #1a1a1a;
+  --color-border-accent: #0070f3;
+  --color-border-light: rgba(255, 255, 255, 0.1);
+
+  /* Workspace Specific */
+  --color-workspace-canvas: #151518;
+  --color-workspace-block: #1c1c21;
+  --color-workspace-block-hover: #24242a;
+  --color-workspace-accent: #00d4ff;
+
+  /* Typography - Clean Font Stack */
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', Menlo, Monaco, Consolas, monospace;
+
+  /* Minimal Shadows */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.1);
+  
+  /* Subtle Focus Glow */
+  --focus-ring: 0 0 0 2px var(--color-accent-light);
+}
+
+/* Base dark theme */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* Selection styling */
+::selection {
+  background: rgba(59, 130, 246, 0.3);
+  color: white;
+}
+
+/* Scrollbar styling - Vercel inspired */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #404040;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #525252;
+}
+
+/* Focus outline - Accessible & beautiful */
+:focus-visible {
+  outline: 2px solid var(--color-buffalo-500);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Enhanced Custom Utilities - Buffalo Projects Premium */
+@layer utilities {
+  /* Typography Utilities */
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .font-heading {
+    font-family: var(--font-heading);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .text-gradient-primary {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .text-gradient-secondary {
+    background: var(--gradient-secondary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .text-gradient-accent {
+    background: var(--gradient-accent);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .text-glow {
+    text-shadow: 0 0 20px currentColor;
+  }
+
+  .text-electric {
+    color: var(--color-electric-blue);
+    text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+  }
+
+  /* Glass Morphism Effects */
+  .glass-card {
+    background: var(--color-bg-glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  }
+
+  .glass-intense {
+    background: rgba(21, 21, 24, 0.95);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(0, 212, 255, 0.2);
+    box-shadow: var(--glow-blue);
+  }
+
+  /* Background Patterns */
+  .grid-bg {
+    background-image: 
+      linear-gradient(to right, rgba(0, 212, 255, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(0, 212, 255, 0.08) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .dots-bg {
+    background-image: radial-gradient(circle, rgba(0, 212, 255, 0.15) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .mesh-bg {
+    background: var(--gradient-mesh);
+  }
+
+  /* Glow Effects */
+  .glow-blue {
+    box-shadow: var(--glow-blue);
+  }
+
+  .glow-blue-lg {
+    box-shadow: var(--glow-blue-lg);
+  }
+
+  .glow-purple {
+    box-shadow: var(--glow-purple);
+  }
+
+  .glow-green {
+    box-shadow: var(--glow-green);
+  }
+
+  .glow-pink {
+    box-shadow: var(--glow-pink);
+  }
+
+  .glow-border {
+    border-color: var(--color-border-glow);
+    box-shadow: 0 0 0 1px var(--color-border-glow);
+  }
+
+  /* Gradient Backgrounds */
+  .bg-gradient-primary {
+    background: var(--gradient-primary);
+  }
+
+  .bg-gradient-secondary {
+    background: var(--gradient-secondary);
+  }
+
+  .bg-gradient-accent {
+    background: var(--gradient-accent);
+  }
+
+  .bg-gradient-warm {
+    background: var(--gradient-warm);
+  }
+
+  .input-vercel {
+    background-color: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-primary);
+    color: var(--color-text-primary);
+  }
+
+  .input-vercel::placeholder {
+    color: var(--color-text-tertiary);
+  }
+
+  .input-vercel:focus {
+    outline: none;
+    border-color: var(--color-border-accent);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+  }
+
+  /* Abstract Design Utilities */
+  .text-electric {
+    color: var(--color-electric-blue);
+    text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+  }
+
+  .bg-electric-blue {
+    background-color: var(--color-electric-blue);
+  }
+
+  .bg-cyber-purple {
+    background-color: var(--color-cyber-purple);
+  }
+
+  .bg-neon-green {
+    background-color: var(--color-neon-green);
+  }
+
+  .bg-hot-pink {
+    background-color: var(--color-hot-pink);
+  }
+
+  /* Abstract geometric patterns */
+  .clip-diagonal {
+    clip-path: polygon(0 20%, 100% 0%, 100% 80%, 0% 100%);
+  }
+
+  .clip-corner {
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+  }
+
+  .clip-slant {
+    clip-path: polygon(0 0, 100% 10%, 100% 100%, 0 90%);
+  }
+}
+
+/* Animation keyframes */
+@keyframes fadeIn {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUp {
+  0% { opacity: 0; transform: translateY(40px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scaleIn {
+  0% { opacity: 0; transform: scale(0.9); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.3); }
+  50% { box-shadow: 0 0 40px rgba(59, 130, 246, 0.6); }
+}
+
+/* Responsive typography */
+@media (max-width: 640px) {
+  html {
+    font-size: 14px;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  :root {
+    --color-text-secondary: #d4d4d8;
+    --color-border-primary: #404040;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Print styles */
+@media print {
+  body {
+    background: white !important;
+    color: black !important;
+  }
+}

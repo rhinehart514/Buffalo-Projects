@@ -1,5 +1,5 @@
 
-import type { CanvasState, SavedVersion } from '../types';
+import type { CanvasState, SavedVersion } from '../types/index';
 
 const STORAGE_KEY_PREFIX = 'bmc-version-';
 

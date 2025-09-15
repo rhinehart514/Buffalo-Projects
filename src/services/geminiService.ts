@@ -1,6 +1,6 @@
 
 import { GoogleGenAI, Chat } from "@google/genai";
-import type { CanvasState } from '../types';
+import type { CanvasState } from '../types/index';
 
 if (!process.env.API_KEY) {
   console.error("API_KEY environment variable not set.");
