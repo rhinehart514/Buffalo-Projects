@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Workspace as WorkspaceType, CanvasState, ContextNote, ProjectDocument } from '../types';
 import { ProjectService } from '../services/projectService';
@@ -16,15 +16,18 @@ import ContextNotesManager from '../components/tools/ContextNotesManager';
 import ContextOnboarding from '../components/onboarding/ContextOnboarding';
 import SmartWorkspaceOverview from '../components/workspace/SmartWorkspaceOverview';
 import AIBusinessAdvisor from '../components/workspace/AIBusinessAdvisor';
+import ProjectProfileView from '../components/workspace/ProjectProfileView';
 import FreeAIService from '../services/aiService';
 
 const Workspace = () => {
   const { code } = useParams<{ code: string }>();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [workspace, setWorkspace] = useState<WorkspaceType | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [currentActivity, setCurrentActivity] = useState<'canvas' | 'lean-canvas' | 'interview-guide' | 'mvp-planner' | 'documents' | 'journal' | 'overview'>('overview');
+  const [currentActivity, setCurrentActivity] = useState<'canvas' | 'lean-canvas' | 'interview-guide' | 'mvp-planner' | 'documents' | 'journal' | 'overview' | 'profile'>('overview');
+  const [workspaceMode, setWorkspaceMode] = useState<'building' | 'showcase' | 'portfolio'>('building');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'error'>('saved');
@@ -38,12 +41,22 @@ const Workspace = () => {
   const [classCode, setClassCode] = useState('');
 
   useEffect(() => {
+    // Check for mode parameter
+    const mode = searchParams.get('mode');
+    if (mode === 'showcase') {
+      setWorkspaceMode('showcase');
+      setCurrentActivity('profile');
+    } else if (mode === 'portfolio') {
+      setWorkspaceMode('portfolio');
+      setCurrentActivity('profile');
+    }
+
     if (code && code !== 'new') {
       loadWorkspace(code);
     } else {
       setLoading(false);
     }
-  }, [code]);
+  }, [code, searchParams]);
 
   const loadWorkspace = async (projectCode: string) => {
     try {
@@ -63,6 +76,9 @@ const Workspace = () => {
 
       setWorkspace(ws);
       setError(null);
+      
+      // Add to recent projects
+      ProjectService.addToRecentProjects(ws.code);
 
       // Check if workspace needs context setup
       const needsSetup = ProjectService.needsContextSetup(ws);
@@ -349,6 +365,27 @@ Next steps: Start with the Business Model Canvas to map out your complete busine
             </CardDescription>
           </CardHeader>
           <CardContent>
+            {/* Import Option */}
+            <div className="mb-6 p-4 bg-[#111111] rounded-lg border border-[#262626]">
+              <p className="text-sm text-[#a3a3a3] mb-3">Have an existing project?</p>
+              <Button
+                variant="outline"
+                onClick={() => navigate('/import')}
+                className="w-full"
+              >
+                Import from GitHub, Website, Video, etc. →
+              </Button>
+            </div>
+            
+            <div className="relative mb-6">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-[#262626]"></div>
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="px-2 bg-[#000000] text-[#737373]">or create new</span>
+              </div>
+            </div>
+
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-white mb-2">
@@ -523,36 +560,27 @@ Next steps: Start with the Business Model Canvas to map out your complete busine
                     transition={{ duration: 0.3 }}
                     className="space-y-6"
                   >
-                    {/* AI Business Coach + Business Model Canvas Layout */}
-                    <div className="grid grid-cols-1 2xl:grid-cols-12 gap-8">
-                      {/* Business Model Canvas - More generous space */}
-                      <div className="2xl:col-span-8">
-                        <BusinessModelCanvas
-                          projectCode={workspace.code}
-                          initialData={workspace.bmcData}
-                          onStateChange={handleCanvasUpdate}
-                          workspaceContext={workspace}
-                        />
-                      </div>
+                    {/* Business Model Canvas - Full Width */}
+                    <BusinessModelCanvas
+                      projectCode={workspace.code}
+                      initialData={workspace.bmcData}
+                      onStateChange={handleCanvasUpdate}
+                      workspaceContext={workspace}
+                    />
 
-                      {/* AI Business Advisor - Elegant side panel */}
-                      <div className="2xl:col-span-4">
-                        <div className="sticky top-6">
-                          <AIBusinessAdvisor
-                            bmcData={workspace.bmcData}
-                            projectName={workspace.projectName}
-                            onSuggestionApply={(section, suggestion) => {
-                              // Apply AI suggestion to BMC
-                              const updatedData = { ...workspace.bmcData };
-                              if (updatedData[section]) {
-                                updatedData[section] = suggestion;
-                                handleCanvasUpdate(updatedData);
-                              }
-                            }}
-                          />
-                        </div>
-                      </div>
-                    </div>
+                    {/* AI Business Advisor - Floating Draggable Component */}
+                    <AIBusinessAdvisor
+                      bmcData={workspace.bmcData}
+                      projectName={workspace.projectName}
+                      onSuggestionApply={(section, suggestion) => {
+                        // Apply AI suggestion to BMC
+                        const updatedData = { ...workspace.bmcData };
+                        if (updatedData[section]) {
+                          updatedData[section] = suggestion;
+                          handleCanvasUpdate(updatedData);
+                        }
+                      }}
+                    />
                   </motion.div>
                 )}
 
@@ -680,6 +708,27 @@ Next steps: Start with the Business Model Canvas to map out your complete busine
                   </motion.div>
                 )}
 
+                {currentActivity === 'profile' && (
+                  <motion.div
+                    key="profile"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -20 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <ProjectProfileView
+                      workspace={workspace}
+                      onModeChange={(mode) => {
+                        setWorkspaceMode(mode);
+                        if (mode === 'building') {
+                          setCurrentActivity('overview');
+                        }
+                      }}
+                      onToolSelect={setCurrentActivity}
+                    />
+                  </motion.div>
+                )}
+
                 {currentActivity === 'overview' && (
                   <motion.div
                     key="overview"
@@ -716,15 +765,19 @@ Next steps: Start with the Business Model Canvas to map out your complete busine
                   <h3 className="text-sm font-medium text-white mb-4">Navigation</h3>
                   <div className="space-y-2">
                     <button
-                      onClick={() => setCurrentActivity('overview')}
+                      onClick={() => setCurrentActivity(workspaceMode === 'building' ? 'overview' : 'profile')}
                       className={`w-full p-3 rounded-lg text-left transition-colors ${
-                        currentActivity === 'overview'
+                        (currentActivity === 'overview' || currentActivity === 'profile')
                           ? 'bg-[#f59e0b]/10 border border-[#f59e0b]/20 text-[#f59e0b]'
                           : 'bg-[#262626] text-[#a3a3a3] hover:text-white hover:bg-[#404040]'
                       }`}
                     >
-                      <div className="text-sm font-medium">📊 Overview</div>
-                      <div className="text-xs opacity-70">Project dashboard</div>
+                      <div className="text-sm font-medium">
+                        {workspaceMode === 'building' ? '📊 Overview' : '🎯 Profile'}
+                      </div>
+                      <div className="text-xs opacity-70">
+                        {workspaceMode === 'building' ? 'Project dashboard' : 'Project showcase'}
+                      </div>
                     </button>
                     
                     <button
@@ -908,27 +961,40 @@ Next steps: Start with the Business Model Canvas to map out your complete busine
                 {/* Sharing */}
                 <div>
                   <h3 className="text-sm font-medium text-white mb-4">Sharing</h3>
-                  <Button
-                    variant={workspace.isPublic ? "success" : "outline"}
-                    onClick={togglePublic}
-                    className="w-full"
-                  >
-                    {workspace.isPublic ? (
-                      <>
-                        <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        Public Project
-                      </>
-                    ) : (
-                      <>
-                        <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                        </svg>
-                        Make Public
-                      </>
+                  <div className="space-y-3">
+                    <Button
+                      variant={workspace.isPublic ? "success" : "outline"}
+                      onClick={togglePublic}
+                      className="w-full"
+                    >
+                      {workspace.isPublic ? (
+                        <>
+                          <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                          Public Project
+                        </>
+                      ) : (
+                        <>
+                          <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                          </svg>
+                          Make Public
+                        </>
+                      )}
+                    </Button>
+                    {workspace.isPublic && (
+                      <div className="text-xs text-[#737373] p-2 bg-[#111111] rounded-lg">
+                        <p className="mb-1">✨ Your project is visible in the public gallery</p>
+                        <p>Others can view and learn from your work</p>
+                      </div>
                     )}
-                  </Button>
+                    {!workspace.classCode && !workspace.isPublic && (
+                      <div className="text-xs text-[#737373] p-2 bg-[#111111] rounded-lg">
+                        <p>💡 Share your project with the Buffalo community when you're ready</p>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             </motion.aside>

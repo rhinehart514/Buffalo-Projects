@@ -1,140 +1,149 @@
 import React from 'react';
+import { cva, type VariantProps } from 'class-variance-authority';
+import { cn } from '../../utils/cn';
 import { motion } from 'framer-motion';
-import { theme } from '../../styles/theme';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'buffalo';
-export type ButtonSize = 'sm' | 'md' | 'lg';
+const buttonVariants = cva(
+  // Base styles - Official Buffalo Projects button system
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-all duration-300 focus-visible:outline-none focus-visible:ring-4 disabled:pointer-events-none disabled:opacity-50 relative overflow-hidden',
+  {
+    variants: {
+      variant: {
+        // Primary - Vercel blue
+        primary: 'bg-[#0070f3] text-white hover:bg-[#0061d5] focus-visible:ring-[#0070f3]/20 shadow-sm',
+        
+        // Secondary - Dark theme
+        secondary: 'bg-[#262626] border border-[#404040] text-white hover:bg-[#404040] hover:border-[#525252] focus-visible:ring-[#404040]/20',
+        
+        // Outline - Clean outline
+        outline: 'bg-transparent border border-[#404040] text-[#a3a3a3] hover:bg-[#262626] hover:border-[#525252] hover:text-white focus-visible:ring-[#404040]/20',
+        
+        // Ghost - Minimal dark
+        ghost: 'bg-transparent text-[#a3a3a3] hover:bg-[#262626] hover:text-white focus-visible:ring-[#262626]/20',
+        
+        // Success - Clean green
+        success: 'bg-[#00d924] text-black hover:bg-[#00c21a] focus-visible:ring-[#00d924]/20 shadow-sm',
+        
+        // Destructive - Clean red
+        destructive: 'bg-[#ee0a24] text-white hover:bg-[#d4091f] focus-visible:ring-[#ee0a24]/20 shadow-sm',
+        
+        // Simple primary variant
+        default: 'bg-[#111111] border border-[#262626] text-white hover:bg-[#1a1a1a] hover:border-[#404040] focus-visible:ring-[#262626]/20',
+      },
+      size: {
+        sm: 'h-8 px-3 text-xs rounded-lg',
+        default: 'h-10 px-4 py-2 text-sm rounded-lg',
+        lg: 'h-12 px-6 text-base rounded-xl',
+        xl: 'h-14 px-8 text-lg rounded-xl',
+        icon: 'h-10 w-10 rounded-lg',
+      },
+    },
+    defaultVariants: {
+      variant: 'primary',
+      size: 'default',
+    },
+  }
+);
 
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: ButtonVariant;
-  size?: ButtonSize;
+export interface ButtonProps
+  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+    VariantProps<typeof buttonVariants> {
   loading?: boolean;
-  icon?: React.ReactNode;
-  iconPosition?: 'left' | 'right';
-  children: React.ReactNode;
+  leftIcon?: React.ReactNode;
+  rightIcon?: React.ReactNode;
+  animate?: boolean;
 }
 
-const variants = {
-  primary: 'bg-white text-black border-white hover:bg-gray-100 hover:border-gray-100',
-  secondary: 'bg-zinc-900 text-white border-zinc-800 hover:bg-zinc-800 hover:border-blue-500',
-  ghost: 'bg-transparent text-zinc-400 border-transparent hover:bg-zinc-800 hover:text-white',
-  buffalo: 'bg-buffalo-600 text-white border-buffalo-600 hover:bg-buffalo-700 hover:border-buffalo-700 shadow-md hover:shadow-lg hover:shadow-buffalo-600/25',
-};
+const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ className, variant, size, loading, leftIcon, rightIcon, children, disabled, animate = true, ...props }, ref) => {
+    const Component = animate ? motion.button : 'button';
+    const motionProps = animate ? {
+      whileTap: { scale: disabled || loading ? 1 : 0.98 },
+      whileHover: { scale: disabled || loading ? 1 : 1.02 },
+      transition: { type: "spring", stiffness: 400, damping: 25 }
+    } : {};
 
-const sizes = {
-  sm: 'px-3 py-1.5 text-sm',
-  md: 'px-4 py-2 text-sm',
-  lg: 'px-6 py-3 text-base',
-};
+    return (
+      <Component
+        className={cn(buttonVariants({ variant, size, className }))}
+        ref={ref}
+        disabled={disabled || loading}
+        {...motionProps}
+        {...props}
+      >
+        {/* Loading spinner */}
+        {loading && (
+          <motion.div
+            className="absolute inset-0 flex items-center justify-center bg-inherit"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.15 }}
+          >
+            <motion.div
+              className="h-4 w-4 border-2 border-current border-t-transparent rounded-full"
+              animate={{ rotate: 360 }}
+              transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+            />
+          </motion.div>
+        )}
 
-export const Button: React.FC<ButtonProps> = ({
-  variant = 'secondary',
-  size = 'md',
-  loading = false,
-  icon,
-  iconPosition = 'left',
-  disabled,
-  className = '',
-  children,
-  ...props
-}) => {
-  const baseClasses = `
-    inline-flex items-center justify-center gap-2 
-    font-medium rounded-lg border transition-all duration-200 
-    focus:outline-none focus:ring-2 focus:ring-buffalo-500 focus:ring-offset-2 focus:ring-offset-black
-    disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-current
-    relative overflow-hidden
-  `;
-
-  const variantClasses = variants[variant];
-  const sizeClasses = sizes[size];
-  
-  return (
-    <motion.button
-      className={`${baseClasses} ${variantClasses} ${sizeClasses} ${className}`}
-      disabled={disabled || loading}
-      whileTap={{ scale: disabled ? 1 : 0.98 }}
-      whileHover={{ scale: disabled ? 1 : 1.02 }}
-      transition={{ type: "spring", stiffness: 400, damping: 25 }}
-      {...props}
-    >
-      {/* Loading spinner */}
-      {loading && (
+        {/* Content */}
         <motion.div
-          className="absolute inset-0 flex items-center justify-center bg-inherit"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+          className={`flex items-center gap-2 ${loading ? 'opacity-0' : 'opacity-100'}`}
           transition={{ duration: 0.15 }}
         >
-          <motion.div
-            className="w-4 h-4 border-2 border-current border-t-transparent rounded-full"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-          />
+          {leftIcon && !loading && leftIcon}
+          {children}
+          {rightIcon && !loading && rightIcon}
         </motion.div>
-      )}
-      
-      {/* Content */}
-      <motion.div
-        className={`flex items-center gap-2 ${loading ? 'opacity-0' : 'opacity-100'}`}
-        transition={{ duration: 0.15 }}
-      >
-        {icon && iconPosition === 'left' && (
-          <span className="flex items-center">{icon}</span>
+
+        {/* Buffalo signature hover effect */}
+        {variant === 'buffalo' && (
+          <motion.div
+            className="absolute inset-0 bg-gradient-to-r from-white/10 via-white/20 to-white/10 opacity-0"
+            whileHover={{ opacity: 1 }}
+            transition={{ duration: 0.3 }}
+          />
         )}
-        
-        <span>{children}</span>
-        
-        {icon && iconPosition === 'right' && (
-          <span className="flex items-center">{icon}</span>
-        )}
-      </motion.div>
-      
-      {/* Hover effect overlay */}
-      <motion.div
-        className="absolute inset-0 bg-white/10 opacity-0"
-        whileHover={{ opacity: variant === 'buffalo' ? 1 : 0 }}
-        transition={{ duration: 0.2 }}
-      />
-    </motion.button>
-  );
-};
+      </Component>
+    );
+  }
+);
+
+Button.displayName = 'Button';
 
 // Icon Button variant for minimal actions
-export const IconButton: React.FC<{
+export const IconButton = React.forwardRef<HTMLButtonElement, {
   icon: React.ReactNode;
-  size?: ButtonSize;
-  variant?: ButtonVariant;
-  className?: string;
-} & React.ButtonHTMLAttributes<HTMLButtonElement>> = ({
+  variant?: VariantProps<typeof buttonVariants>['variant'];
+  size?: 'sm' | 'default' | 'lg';
+  animate?: boolean;
+} & React.ButtonHTMLAttributes<HTMLButtonElement>>(({
   icon,
-  size = 'md',
   variant = 'ghost',
-  className = '',
+  size = 'default',
+  animate = true,
+  className,
   ...props
-}) => {
-  const sizeMap = {
-    sm: 'w-8 h-8',
-    md: 'w-10 h-10', 
-    lg: 'w-12 h-12',
-  };
-
+}, ref) => {
   return (
-    <motion.button
-      className={`
-        ${sizeMap[size]} flex items-center justify-center rounded-lg border
-        ${variants[variant]} 
-        focus:outline-none focus:ring-2 focus:ring-buffalo-500 focus:ring-offset-2 focus:ring-offset-black
-        disabled:opacity-50 disabled:cursor-not-allowed
-        transition-all duration-200
-        ${className}
-      `}
-      whileTap={{ scale: 0.95 }}
-      whileHover={{ scale: 1.05 }}
-      transition={{ type: "spring", stiffness: 400, damping: 25 }}
+    <Button
+      ref={ref}
+      variant={variant}
+      size="icon"
+      animate={animate}
+      className={cn(
+        size === 'sm' && 'h-8 w-8',
+        size === 'lg' && 'h-12 w-12',
+        className
+      )}
       {...props}
     >
       {icon}
-    </motion.button>
+    </Button>
   );
-};
+});
+
+IconButton.displayName = 'IconButton';
+
+export { Button, buttonVariants };

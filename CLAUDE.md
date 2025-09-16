@@ -1,12 +1,13 @@
 # BuffaloProjects.com - Project Documentation
 
 ## Vision
-BuffaloProjects.com is a persistent workspace for entrepreneurs to develop their ideas over time, with tools that remember their context and progress. It solves the problem of students and aspiring entrepreneurs losing momentum between learning sessions by providing continuity through a simple code-based access system.
+BuffaloProjects.com is Buffalo's complete entrepreneurial resource hub, combining curated local resources with persistent workspace tools for developing business ideas over time. It serves as the central directory for Buffalo's startup ecosystem while providing practical tools for entrepreneurs to develop and track their ventures.
 
 ## Core Value Proposition
-- **For Entrepreneurs**: Your project lives here. Come back anytime with your code, pick up where you left off.
-- **For Buffalo**: A hub where local innovation becomes visible and accessible.
-- **For Students**: Bridge the gap between class ending and project dying.
+- **For Buffalo Entrepreneurs**: One-stop hub for all local resources, funding, networking, and workspace options
+- **For Students**: Free workspace tools to develop business ideas with academic integration
+- **For the Community**: Showcase of Buffalo's entrepreneurial activity and innovation
+- **For Educators**: Class management tools to track student progress and projects
 
 ## MVP Features
 

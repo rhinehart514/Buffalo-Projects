@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
 interface Resource {
   name: string;
@@ -13,7 +13,6 @@ interface Resource {
 interface Category {
   id: string;
   title: string;
-  icon: string;
   description: string;
   resources: Resource[];
 }
@@ -23,12 +22,12 @@ const Resources = () => {
   const { category } = useParams();
   const [selectedCategory, setSelectedCategory] = useState(category || 'all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [hoveredCard, setHoveredCard] = useState<string | null>(null);
 
   const categories: Category[] = [
     {
       id: 'start',
       title: 'Start Your Business',
-      icon: '🚀',
       description: 'Everything you need to launch your business in Buffalo',
       resources: [
         {
@@ -64,7 +63,6 @@ const Resources = () => {
     {
       id: 'funding',
       title: 'Funding & Grants',
-      icon: '💰',
       description: 'Find capital to grow your business',
       resources: [
         {
@@ -107,7 +105,6 @@ const Resources = () => {
     {
       id: 'workspace',
       title: 'Workspace & Office',
-      icon: '🏢',
       description: 'Find the perfect space for your business',
       resources: [
         {
@@ -143,7 +140,6 @@ const Resources = () => {
     {
       id: 'networking',
       title: 'Networking',
-      icon: '🤝',
       description: 'Connect with Buffalo\'s entrepreneurial community',
       resources: [
         {
@@ -179,7 +175,6 @@ const Resources = () => {
     {
       id: 'education',
       title: 'Education & Training',
-      icon: '📚',
       description: 'Build skills and knowledge for success',
       resources: [
         {
@@ -215,7 +210,6 @@ const Resources = () => {
     {
       id: 'tools',
       title: 'Tools & Services',
-      icon: '🛠️',
       description: 'Essential business tools and local services',
       resources: [
         {
@@ -268,136 +262,228 @@ const Resources = () => {
 
   const currentCategory = categories.find(cat => cat.id === selectedCategory);
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.05,
+        delayChildren: 0.1
+      }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { y: 20, opacity: 0 },
+    visible: {
+      y: 0,
+      opacity: 1,
+      transition: {
+        type: "spring",
+        stiffness: 100,
+        damping: 12
+      }
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-900 to-gray-800">
-      {/* Navigation */}
-      <nav className="p-6 border-b border-gray-700">
+    <div className="min-h-screen bg-black">
+      {/* Navigation with smooth animation */}
+      <motion.nav 
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+        className="p-6 border-b border-gray-900"
+      >
         <div className="max-w-7xl mx-auto flex justify-between items-center">
-          <button
+          <motion.button
             onClick={() => navigate('/')}
-            className="text-gray-400 hover:text-white transition-colors flex items-center gap-2"
+            className="text-gray-500 hover:text-white transition-colors flex items-center gap-2"
+            whileHover={{ x: -5 }}
+            transition={{ type: "spring", stiffness: 300 }}
           >
-            ← Back to Home
-          </button>
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            </svg>
+            Back to Home
+          </motion.button>
           <h1 className="text-2xl font-bold text-white">Buffalo Resources</h1>
         </div>
-      </nav>
+      </motion.nav>
 
-      {/* Search Bar */}
-      <div className="px-4 py-8 max-w-7xl mx-auto">
-        <input
+      {/* Search Bar with animation */}
+      <motion.div 
+        className="px-4 py-8 max-w-7xl mx-auto"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, delay: 0.1 }}
+      >
+        <motion.input
           type="text"
           placeholder="Search resources..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-blue-500"
+          className="w-full px-6 py-4 bg-gray-950 border border-gray-900 text-white placeholder-gray-600 focus:outline-none focus:border-gray-700 transition-colors"
+          whileFocus={{ scale: 1.01 }}
+          transition={{ type: "spring", stiffness: 300 }}
         />
-      </div>
+      </motion.div>
 
-      {/* Category Filters */}
-      <div className="px-4 pb-8 max-w-7xl mx-auto">
+      {/* Category Filters with smooth transitions */}
+      <motion.div 
+        className="px-4 pb-8 max-w-7xl mx-auto"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.6, delay: 0.2 }}
+      >
         <div className="flex flex-wrap gap-2">
-          <button
+          <motion.button
             onClick={() => setSelectedCategory('all')}
-            className={`px-4 py-2 rounded-lg transition-colors ${
+            className={`px-6 py-3 transition-all ${
               selectedCategory === 'all'
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
+                ? 'bg-white text-black font-semibold'
+                : 'bg-gray-950 text-gray-400 hover:text-white border border-gray-900 hover:border-gray-700'
             }`}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
           >
             All Resources
-          </button>
+          </motion.button>
           {categories.map((cat) => (
-            <button
+            <motion.button
               key={cat.id}
               onClick={() => setSelectedCategory(cat.id)}
-              className={`px-4 py-2 rounded-lg transition-colors flex items-center gap-2 ${
+              className={`px-6 py-3 transition-all ${
                 selectedCategory === cat.id
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
+                  ? 'bg-white text-black font-semibold'
+                  : 'bg-gray-950 text-gray-400 hover:text-white border border-gray-900 hover:border-gray-700'
               }`}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
             >
-              <span>{cat.icon}</span>
               {cat.title}
-            </button>
+            </motion.button>
           ))}
         </div>
-      </div>
+      </motion.div>
 
-      {/* Category Header */}
-      {currentCategory && selectedCategory !== 'all' && (
-        <div className="px-4 pb-8 max-w-7xl mx-auto">
-          <div className="bg-gray-800 rounded-lg p-6">
-            <div className="flex items-center gap-4">
-              <span className="text-5xl">{currentCategory.icon}</span>
-              <div>
-                <h2 className="text-3xl font-bold text-white">{currentCategory.title}</h2>
-                <p className="text-gray-400">{currentCategory.description}</p>
-              </div>
+      {/* Category Header with animation */}
+      <AnimatePresence mode="wait">
+        {currentCategory && selectedCategory !== 'all' && (
+          <motion.div 
+            key={selectedCategory}
+            className="px-4 pb-8 max-w-7xl mx-auto"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.4 }}
+          >
+            <div className="bg-gray-950 border border-gray-900 p-8">
+              <h2 className="text-3xl font-bold text-white mb-2">{currentCategory.title}</h2>
+              <p className="text-gray-400">{currentCategory.description}</p>
             </div>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {/* Resources Grid */}
-      <div className="px-4 py-8 max-w-7xl mx-auto">
+      {/* Resources Grid with staggered animation */}
+      <motion.div 
+        className="px-4 py-8 max-w-7xl mx-auto"
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+        key={selectedCategory + searchTerm}
+      >
         {filteredResources.length === 0 ? (
-          <div className="text-center py-20">
-            <p className="text-gray-400 text-xl">No resources found matching your criteria</p>
-          </div>
+          <motion.div 
+            className="text-center py-20"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6 }}
+          >
+            <p className="text-gray-500 text-xl">No resources found matching your criteria</p>
+          </motion.div>
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredResources.map((resource, index) => (
+            {filteredResources.map((resource) => (
               <motion.a
                 key={resource.name}
                 href={resource.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.05 }}
-                className="bg-gray-800 rounded-lg p-6 hover:bg-gray-700 transition-colors block"
+                variants={itemVariants}
+                className="block"
+                onMouseEnter={() => setHoveredCard(resource.name)}
+                onMouseLeave={() => setHoveredCard(null)}
               >
-                <div className="flex justify-between items-start mb-3">
-                  <h3 className="text-xl font-semibold text-white">
-                    {resource.name}
-                  </h3>
-                  <span className="text-xs bg-gray-900 text-gray-400 px-2 py-1 rounded">
-                    {resource.type}
-                  </span>
-                </div>
-                <p className="text-gray-400 mb-4">
-                  {resource.description}
-                </p>
-                <div className="flex flex-wrap gap-2 mb-4">
-                  {resource.tags.map((tag) => (
-                    <span 
-                      key={tag}
-                      className="text-xs bg-gray-900 text-gray-500 px-2 py-1 rounded"
+                <motion.div
+                  className="bg-gray-950 border border-gray-900 p-6 h-full relative overflow-hidden group"
+                  whileHover={{ 
+                    scale: 1.02,
+                    borderColor: "#525252",
+                  }}
+                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                >
+                  {/* Animated gradient overlay */}
+                  <motion.div
+                    className="absolute inset-0 bg-gradient-to-br from-transparent to-gray-900 opacity-0"
+                    animate={{ opacity: hoveredCard === resource.name ? 0.3 : 0 }}
+                    transition={{ duration: 0.3 }}
+                  />
+                  
+                  <div className="relative z-10">
+                    <div className="flex justify-between items-start mb-4">
+                      <h3 className="text-xl font-semibold text-white group-hover:text-gray-200 transition-colors">
+                        {resource.name}
+                      </h3>
+                      <span className="text-xs bg-black text-gray-600 px-2 py-1 border border-gray-800">
+                        {resource.type}
+                      </span>
+                    </div>
+                    <p className="text-gray-400 mb-4 group-hover:text-gray-300 transition-colors">
+                      {resource.description}
+                    </p>
+                    <div className="flex flex-wrap gap-2 mb-4">
+                      {resource.tags.map((tag) => (
+                        <motion.span 
+                          key={tag}
+                          className="text-xs bg-black text-gray-600 px-2 py-1 border border-gray-900"
+                          whileHover={{ scale: 1.1 }}
+                        >
+                          {tag}
+                        </motion.span>
+                      ))}
+                    </div>
+                    <motion.div 
+                      className="flex items-center gap-2 text-gray-500 group-hover:text-white transition-colors"
+                      animate={{ x: hoveredCard === resource.name ? 5 : 0 }}
+                      transition={{ type: "spring", stiffness: 300 }}
                     >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                <div className="flex items-center gap-2 text-blue-400">
-                  <span className="text-sm">Visit Website</span>
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                  </svg>
-                </div>
+                      <span className="text-sm">Visit Website</span>
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                      </svg>
+                    </motion.div>
+                  </div>
+                </motion.div>
               </motion.a>
             ))}
           </div>
         )}
-      </div>
+      </motion.div>
 
       {/* Footer */}
-      <footer className="py-8 px-4 border-t border-gray-700 mt-20">
-        <div className="max-w-6xl mx-auto text-center text-gray-400">
-          <p>Buffalo Projects - Your entrepreneurial resource hub</p>
-          <p className="text-sm mt-2">Know a resource we should add? Contact us!</p>
+      <motion.footer 
+        className="py-12 px-4 border-t border-gray-900 mt-20"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.6, delay: 0.4 }}
+      >
+        <div className="max-w-6xl mx-auto text-center">
+          <p className="text-gray-600">Buffalo Projects – Your entrepreneurial resource hub</p>
+          <p className="text-gray-700 text-sm mt-2">Know a resource we should add? Contact us</p>
         </div>
-      </footer>
+      </motion.footer>
     </div>
   );
 };

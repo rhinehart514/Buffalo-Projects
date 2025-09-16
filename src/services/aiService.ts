@@ -757,6 +757,26 @@ Format as: 1. [feature name]: [description] 2. [feature name]: [description] 3. 
   }
 
   // New method for contextual business chat
+  // Generic context-aware generation method for import service
+  static async generateWithContext(prompt: string, context: any): Promise<string> {
+    try {
+      // Use the generic generation method with prompt
+      return await this.generateSuggestions(prompt);
+    } catch (error) {
+      console.error('Generation error:', error);
+      // Return a basic fallback response
+      return `Based on the provided information, here are the key insights:
+      
+1. The project appears to be focused on innovation and problem-solving
+2. Consider developing a clear value proposition
+3. Identify your target customer segments
+4. Build a minimal viable product (MVP) to test assumptions
+5. Gather feedback and iterate on your solution
+
+This analysis is based on general entrepreneurial principles. Please provide more specific details for targeted recommendations.`;
+    }
+  }
+  
   static async getBusinessAdvice(
     userMessage: string,
     workspaceContext: WorkspaceContext
@@ -801,12 +821,12 @@ Be conversational, encouraging, and provide concrete suggestions with examples w
         const avgRating = context.interviews!.reduce((sum, i) => sum + i.rating, 0) / context.interviews!.length;
         return `Great that you've done ${context.interviews!.length} customer interviews! With an average validation score of ${avgRating.toFixed(1)}/5, ${avgRating >= 4 ? "you're on the right track. Consider diving deeper into the specific features customers mentioned most often." : "there's room to refine your value proposition. Focus on the pain points that rated highest and consider pivoting your approach based on their feedback."} 
 
-For your next validation step, I'd recommend interviewing ${context.customerSegments ? `more people in your ${context.customerSegments} segment` : 'a more specific customer segment'} and asking: "What's the most frustrating part of [their current process]?" This will help you fine-tune your solution.`;
+For your next validation step, I'd recommend interviewing ${context.bmcData.customerSegments ? `more people in your ${context.bmcData.customerSegments} segment` : 'a more specific customer segment'} and asking: "What's the most frustrating part of [their current process]?" This will help you fine-tune your solution.`;
       } else {
-        return `Customer validation is crucial for ${context.projectName}! Based on your ${context.customerSegments ? `customer segments (${context.customerSegments})` : 'target market'}, I'd suggest starting with 5-7 interviews.
+        return `Customer validation is crucial for ${context.projectName}! Based on your ${context.bmcData.customerSegments ? `customer segments (${context.bmcData.customerSegments})` : 'target market'}, I'd suggest starting with 5-7 interviews.
 
 Here's a simple approach:
-1. Reach out to ${context.customerSegments ? context.customerSegments.toLowerCase().includes('student') ? 'fellow UB students' : 'local Buffalo professionals' : 'potential customers'} via LinkedIn or campus networks
+1. Reach out to ${context.bmcData.customerSegments ? context.bmcData.customerSegments.toLowerCase().includes('student') ? 'fellow UB students' : 'local Buffalo professionals' : 'potential customers'} via LinkedIn or campus networks
 2. Ask about their current pain points (not your solution yet!)
 3. Listen for emotional language - that's where real problems live
 
@@ -886,7 +906,7 @@ What specific aspect would you like to dive deeper into?`;
     return this.getFallbackAdvice(prompt, context);
   }
 
-  private static generateBusinessInsights(bmcData: any): string[] {
+  static generateBusinessInsights(bmcData: any): string[] {
     const insights: string[] = [];
     
     // Analyze value propositions
