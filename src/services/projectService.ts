@@ -1,9 +1,13 @@
 import { Workspace, CanvasState, Version, JournalEntry, ChatMessage, ContextNote, ProjectDocument } from '../types';
 import { ClassService } from './classService';
 import WorkflowService from './workflowService';
+import { CommunityService, ProjectStats } from './communityService';
+import { validateProjectCode as validateCode, sanitizeProjectCode, sanitizeInput } from '../utils/validation';
 
-// Local Storage key
+// Local Storage keys
 const WORKSPACES_STORAGE_KEY = 'buffalo-projects-workspaces';
+const RECENT_PROJECTS_KEY = 'buffalo-projects-recent';
+const USER_PROFILE_KEY = 'buffalo-projects-profile';
 
 export class ProjectService {
   // Generate unique project code in BUF-XXXX format
@@ -29,6 +33,10 @@ export class ProjectService {
     description: string = '',
     classCode?: string
   ): Workspace {
+    // Sanitize inputs
+    const sanitizedName = sanitizeInput(projectName);
+    const sanitizedDescription = sanitizeInput(description);
+    
     const code = this.generateProjectCode();
     const now = new Date().toISOString();
 
@@ -47,14 +55,14 @@ export class ProjectService {
 
     const workspace: Workspace = {
       code,
-      projectName,
-      description,
+      projectName: sanitizedName,
+      description: sanitizedDescription,
       createdAt: now,
       lastModified: now,
       isPublic: false,
       classCode,
       bmcData: emptyCanvasState,
-      projectDescription: description,
+      projectDescription: sanitizedDescription,
       journal: [],
       versions: [],
       pivots: [],
@@ -179,6 +187,11 @@ export class ProjectService {
       console.error('Error loading workspaces:', error);
       return [];
     }
+  }
+
+  // Get project stats (upvotes, views, etc.)
+  static getProjectStats(code: string): ProjectStats {
+    return CommunityService.getProjectStats(code);
   }
 
   // Get public workspaces
@@ -336,8 +349,27 @@ export class ProjectService {
 
   // Validate project code format
   static validateProjectCode(code: string): boolean {
-    const pattern = /^BUF-[A-Z0-9]{4}$/;
-    return pattern.test(code);
+    return validateCode(code);
+  }
+  
+  // Get public projects
+  static getPublicProjects(): Workspace[] {
+    const workspaces = this.getAllWorkspaces();
+    return workspaces.filter(ws => ws.isPublic);
+  }
+  
+  // Get workflow status (for MentorHub)
+  static getWorkflowStatus(workspaceCode: string) {
+    const workspace = this.getWorkspace(workspaceCode);
+    if (!workspace) return null;
+    
+    return {
+      hasBusinessModel: Object.values(workspace.bmcData).some(val => val.trim() !== ''),
+      hasJournal: workspace.journal.length > 0,
+      hasPivots: workspace.pivots.length > 0,
+      hasDocuments: workspace.documents.length > 0,
+      lastUpdated: workspace.lastModified
+    };
   }
 
   // Export workspace data (for future backup/export features)
@@ -380,6 +412,48 @@ export class ProjectService {
     } catch (error) {
       console.error('Error loading recent workspaces:', error);
       return [];
+    }
+  }
+
+  // Get recent project codes for quick access
+  static getRecentProjects(): string[] {
+    try {
+      const stored = localStorage.getItem(RECENT_PROJECTS_KEY);
+      return stored ? JSON.parse(stored) : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  // Add project to recent list
+  static addToRecentProjects(code: string): void {
+    try {
+      const recent = this.getRecentProjects();
+      // Remove if already exists and add to front
+      const filtered = recent.filter(c => c !== code);
+      const updated = [code, ...filtered].slice(0, 5); // Keep max 5
+      localStorage.setItem(RECENT_PROJECTS_KEY, JSON.stringify(updated));
+    } catch (error) {
+      console.error('Error updating recent projects:', error);
+    }
+  }
+
+  // Get user profile (optional, for managing multiple projects)
+  static getUserProfile(): { name?: string; email?: string; projects?: string[] } | null {
+    try {
+      const stored = localStorage.getItem(USER_PROFILE_KEY);
+      return stored ? JSON.parse(stored) : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  // Save user profile (optional feature)
+  static saveUserProfile(profile: { name?: string; email?: string; projects?: string[] }): void {
+    try {
+      localStorage.setItem(USER_PROFILE_KEY, JSON.stringify(profile));
+    } catch (error) {
+      console.error('Error saving user profile:', error);
     }
   }
 

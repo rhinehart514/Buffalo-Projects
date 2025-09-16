@@ -558,10 +558,12 @@ export class MockDataService {
           },
           {
             studentCode: 'BUF-C9M2',
+            submittedAt: new Date().toISOString(),
             status: 'pending'
           },
           {
             studentCode: 'BUF-F2N6',
+            submittedAt: new Date().toISOString(),
             status: 'missing'
           }
         ],

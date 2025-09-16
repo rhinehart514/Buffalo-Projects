@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useDragControls } from 'framer-motion';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { CanvasState } from '../../types';
@@ -28,8 +28,11 @@ export const AIBusinessAdvisor: React.FC<AIBusinessAdvisorProps> = ({
   const [inputValue, setInputValue] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
+  // Initial position: right side of screen, vertically centered
+  const [position, setPosition] = useState({ x: window.innerWidth - 450, y: 100 });
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dragControls = useDragControls();
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -152,18 +155,27 @@ export const AIBusinessAdvisor: React.FC<AIBusinessAdvisorProps> = ({
 
   return (
     <motion.div
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
+      drag
+      dragControls={dragControls}
+      dragMomentum={false}
+      dragElastic={0.1}
+      whileDrag={{ scale: 1.02 }}
+      initial={{ opacity: 0, x: position.x, y: position.y }}
+      animate={{ opacity: 1, x: position.x, y: position.y }}
       transition={{ duration: 0.6, ease: "easeOut" }}
-      className="h-full"
+      className="fixed z-50 w-96 h-auto max-h-[80vh]"
+      onDragEnd={(_, info) => {
+        setPosition({ x: info.offset.x, y: info.offset.y });
+      }}
     >
-      <Card className="bg-gradient-to-br from-[#111111] to-[#0a0a0a] border-[#262626] hover:border-[#404040] transition-all duration-500 h-full flex flex-col shadow-2xl">
-        {/* Elegant Header with Glass Effect */}
+      <Card className="bg-gradient-to-br from-[#111111] to-[#0a0a0a] border-[#262626] hover:border-[#404040] transition-all duration-500 flex flex-col shadow-2xl">
+        {/* Elegant Header with Glass Effect - Draggable Handle */}
         <motion.div 
-          className="p-6 border-b border-[#262626]/50 bg-gradient-to-r from-[#111111]/80 to-[#1a1a1a]/60 backdrop-blur-sm"
+          className="p-6 border-b border-[#262626]/50 bg-gradient-to-r from-[#111111]/80 to-[#1a1a1a]/60 backdrop-blur-sm cursor-move"
           initial={{ y: -10, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.2, duration: 0.4 }}
+          onPointerDown={(e) => dragControls.start(e)}
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
@@ -230,7 +242,7 @@ export const AIBusinessAdvisor: React.FC<AIBusinessAdvisorProps> = ({
 
       {/* Enhanced Messages Area */}
       <motion.div 
-        className={`flex-1 overflow-y-auto p-6 space-y-6 ${isExpanded ? 'h-96' : 'h-64'}`}
+        className={`overflow-y-auto p-6 space-y-6 ${isExpanded ? 'h-96' : 'h-64'}`}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.5, duration: 0.4 }}

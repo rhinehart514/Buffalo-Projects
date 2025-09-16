@@ -168,7 +168,7 @@ export interface ContextNote {
   content: string;
   createdAt: string;
   tags?: string[];
-  category?: 'research' | 'insight' | 'competitor' | 'customer' | 'strategy' | 'general';
+  category?: 'research' | 'insight' | 'competitor' | 'customer' | 'strategy' | 'general' | 'technical' | 'feature';
 }
 
 export interface PublicProject {
