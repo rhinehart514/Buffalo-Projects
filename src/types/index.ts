@@ -32,6 +32,63 @@ export interface SavedVersion {
   };
 }
 
+// Tool Data Types
+export interface LeanCanvasData {
+  problem: string;
+  solution: string;
+  keyMetrics: string;
+  uniqueValueProposition: string;
+  unfairAdvantage: string;
+  channels: string;
+  customerSegments: string;
+  costStructure: string;
+  revenueStreams: string;
+}
+
+export interface InterviewSession {
+  id: string;
+  intervieweeName: string;
+  date: string;
+  duration: number;
+  segment: string;
+  responses: { [questionId: string]: string };
+  insights: string[];
+  actionItems: string[];
+  rating: number; // 1-5 validation score
+}
+
+export interface MVPFeature {
+  id: string;
+  name: string;
+  description: string;
+  priority: 'must-have' | 'should-have' | 'nice-to-have';
+  effort: 'low' | 'medium' | 'high';
+  impact: 'low' | 'medium' | 'high';
+  status: 'idea' | 'planned' | 'in-progress' | 'done';
+  dependencies: string[];
+  userStory: string;
+  acceptanceCriteria: string[];
+}
+
+export interface MVPPlan {
+  features: MVPFeature[];
+  timeline: {
+    phase: string;
+    duration: number;
+    features: string[];
+  }[];
+  resources: {
+    team: string[];
+    budget: number;
+    timeline: number;
+  };
+  riskAssessment: {
+    technical: string[];
+    market: string[];
+    resource: string[];
+  };
+}
+
 // New types for BuffaloProjects
 export interface Workspace {
   code: string;           // "BUF-X7K9"
@@ -43,8 +100,14 @@ export interface Workspace {
   publicLink?: string;
   category?: string;
   
+  // Class association
+  classCode?: string;     // Class this project belongs to
+  
   // Tool states
   bmcData: CanvasState;
+  leanCanvasData?: LeanCanvasData;
+  interviews?: InterviewSession[];
+  mvpPlan?: MVPPlan;
   projectDescription: string;
   journal: JournalEntry[];
   
@@ -54,6 +117,12 @@ export interface Workspace {
   
   // AI Chat
   chatMessages: ChatMessage[];
+  
+  // Project Documents
+  documents: ProjectDocument[];
+  
+  // Context Notes
+  contextNotes: ContextNote[];
 }
 
 export interface Version {
@@ -82,6 +151,26 @@ export interface JournalEntry {
   linkedVersion?: string;
 }
 
+export interface ProjectDocument {
+  id: string;
+  name: string;
+  type: 'pdf' | 'txt' | 'md' | 'doc';
+  size: number;
+  uploadedAt: string;
+  content?: string; // Extracted text content
+  summary?: string; // AI-generated summary
+  tags?: string[]; // Auto-generated tags
+}
+
+export interface ContextNote {
+  id: string;
+  title: string;
+  content: string;
+  createdAt: string;
+  tags?: string[];
+  category?: 'research' | 'insight' | 'competitor' | 'customer' | 'strategy' | 'general';
+}
+
 export interface PublicProject {
   code: string;
   name: string;
@@ -91,4 +180,145 @@ export interface PublicProject {
   pivotCount: number;
   createdAt: string;
   lastModified: string;
+  classInfo?: {
+    name: string;
+    instructor: string;
+  };
+}
+
+// Class Management Types
+export interface ClassWorkspace {
+  id: string;
+  classCode: string;           // "BUF-CLASS-SPRING24-ENT101"
+  teacherCode: string;         // "BUF-TEACH-XXXX" for teacher access
+  name: string;                // Display name (e.g., "Entrepreneurship 101")
+  instructor: string;
+  semester: string;
+  year: number;
+  isActive: boolean;
+  
+  // Settings
+  allowPublicProjects: boolean;
+  requireProjectSubmission: boolean;
+  maxProjectsPerStudent?: number;
+  
+  // Dates
+  startDate: string;
+  endDate: string;
+  createdAt: string;
+  
+  // Teacher permissions
+  permissions: TeacherPermissions;
+  
+  // Student management
+  studentWorkspaces: string[];  // Array of student BUF-XXXX codes
+  assignments: Assignment[];
+  
+  // Analytics cache
+  lastAnalyticsUpdate?: string;
+  analytics?: ClassAnalytics;
+}
+
+export interface TeacherPermissions {
+  canViewAllStudentWork: boolean;
+  canEditStudentProjects: boolean;
+  canCreateAssignments: boolean;
+  canExportClassData: boolean;
+  canManageStudentAccess: boolean;
+  canViewPrivateNotes: boolean;
+}
+
+export interface ClassStudent {
+  projectCode: string;    // BUF-XXXX
+  studentName?: string;   // Optional, can be anonymous
+  joinedAt: string;
+  lastActive: string;
+  projectCount: number;
+  currentStage?: ProjectStage;
+  completedAssignments: string[];
+  isActive: boolean;
+}
+
+export interface Assignment {
+  id: string;
+  title: string;
+  description: string;
+  dueDate: string;
+  createdAt: string;
+  requirements: AssignmentRequirement[];
+  submissions: StudentSubmission[];
+  isRequired: boolean;
+  maxScore?: number;
+}
+
+export interface AssignmentRequirement {
+  id: string;
+  type: 'canvas_completion' | 'journal_entry' | 'version_count' | 'pivot_analysis' | 'custom';
+  description: string;
+  criteria: any; // Flexible criteria based on type
+}
+
+export interface StudentSubmission {
+  studentCode: string;
+  submittedAt: string;
+  versionId?: string;
+  notes?: string;
+  status: 'pending' | 'completed' | 'late' | 'missing';
+  grade?: number;
+  feedback?: string;
+}
+
+export interface ClassAnalytics {
+  totalStudents: number;
+  activeStudents: number;
+  totalProjects: number;
+  activeProjects: number;
+  averagePivots: number;
+  averageVersions: number;
+  engagementScore: number;
+  completionRates: Record<string, number>;
+  stageDistribution: Record<ProjectStage, number>;
+  lastWeekActivity: number;
+  commonChallenges: string[];
+}
+
+// Legacy interface for backward compatibility
+export interface ClassInfo {
+  id: string;
+  code: string;
+  name: string;
+  instructor: string;
+  semester: string;
+  year: number;
+  isActive: boolean;
+  allowPublicProjects: boolean;
+  requireProjectSubmission: boolean;
+  maxProjectsPerStudent?: number;
+  startDate: string;
+  endDate: string;
+  createdAt: string;
+}
+
+// Project Stages
+export type ProjectStage = 
+  | 'idea' 
+  | 'research' 
+  | 'planning' 
+  | 'building' 
+  | 'testing' 
+  | 'launching' 
+  | 'scaling';
+
+// User/Session Types
+export interface UserSession {
+  projectCode?: string;
+  classCode?: string;
+  lastAccessed: string;
+  preferences: UserPreferences;
+}
+
+export interface UserPreferences {
+  theme: 'dark' | 'light';
+  autosave: boolean;
+  notifications: boolean;
 }
