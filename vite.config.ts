@@ -14,6 +14,31 @@ export default defineConfig(({ mode }) => {
         alias: {
           '@': path.resolve(__dirname, '.'),
         }
-      }
+      },
+      build: {
+        target: 'esnext',
+        minify: 'terser',
+        terserOptions: {
+          compress: {
+            drop_console: true,
+            drop_debugger: true,
+          },
+        },
+        rollupOptions: {
+          output: {
+            manualChunks: {
+              'vendor': ['react', 'react-dom', 'react-router-dom'],
+              'animation': ['framer-motion'],
+            },
+          },
+        },
+        chunkSizeWarningLimit: 500,
+        reportCompressedSize: true,
+        sourcemap: false,
+        cssCodeSplit: true,
+      },
+      optimizeDeps: {
+        include: ['react', 'react-dom', 'react-router-dom', 'framer-motion'],
+      },
     };
 });

@@ -5,9 +5,19 @@
       "Bash(npm run dev:*)",
       "Bash(npx tsc:*)",
       "Bash(find:*)",
-      "Bash(npm ls:*)"
+      "Bash(npm ls:*)",
+      "Bash(wc:*)",
+      "Bash(curl:*)",
+      "Bash(npm run build:*)",
+      "Bash(node:*)",
+      "Bash(npm run preview:*)",
+      "Read(//c/Users/rhine/.claude/**)",
+      "Bash(rm:*)",
+      "Bash(mv:*)",
+      "Bash(npm uninstall:*)"
     ],
     "deny": [],
     "ask": []
-  }
+  },
+  "outputStyle": "tech-strategy-consultant"
 }

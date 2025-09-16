@@ -3,6 +3,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './styles/globals.css';
+import reportWebVitals, { sendToAnalytics } from './utils/reportWebVitals';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -15,3 +16,6 @@ root.render(
     <App />
   </React.StrictMode>
 );
+
+// Start measuring performance
+reportWebVitals(sendToAnalytics);
