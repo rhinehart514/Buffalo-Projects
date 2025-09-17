@@ -195,6 +195,7 @@ class EnhancedImportService {
   private static async importFromNotion(url: string): Promise<RichContext | null> {
     // Notion API integration would go here
     // For now, return a structured prompt for manual entry
+    console.log('Notion import placeholder for URL:', url);
     return {
       name: 'Project from Notion',
       description: 'Paste your Notion content to import',

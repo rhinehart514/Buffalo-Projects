@@ -88,9 +88,8 @@ class ProjectImportService {
       
       // Try to identify target audience and problem
       const { targetAudience, problemSolved } = this.extractBusinessContext(
-        readmeContent, 
-        repoData.description || '',
-        repoData.topics
+        readmeContent,
+        repoData.description || ''
       );
       
       return {
@@ -252,9 +251,8 @@ class ProjectImportService {
    * Extract business context from content
    */
   private static extractBusinessContext(
-    readmeContent: string, 
-    description: string, 
-    topics: string[]
+    readmeContent: string,
+    description: string
   ): { targetAudience?: string; problemSolved?: string } {
     let targetAudience: string | undefined;
     let problemSolved: string | undefined;

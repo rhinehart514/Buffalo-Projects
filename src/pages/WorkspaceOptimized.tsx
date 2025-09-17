@@ -8,7 +8,7 @@ import { ProjectService } from '../services/projectService';
 import { ClassService } from '../services/classService';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
-import type { ProjectDocument, ContextNote, JournalEntry } from '../types';
+import type { ProjectDocument, JournalEntry } from '../types';
 
 // Lazy load heavy components for better performance
 const BusinessModelCanvas = lazy(() => import('../components/tools/BusinessModelCanvas'));
@@ -17,7 +17,6 @@ const LeanCanvas = lazy(() => import('../components/tools/LeanCanvas'));
 const CustomerInterviewGuide = lazy(() => import('../components/tools/CustomerInterviewGuide'));
 const MVPPlanner = lazy(() => import('../components/tools/MVPPlanner'));
 const DocumentManager = lazy(() => import('../components/tools/DocumentManager'));
-const ContextNotesManager = lazy(() => import('../components/tools/ContextNotesManager'));
 const ContextOnboarding = lazy(() => import('../components/onboarding/ContextOnboarding'));
 const SmartWorkspaceOverview = lazy(() => import('../components/workspace/SmartWorkspaceOverview'));
 const AIBusinessAdvisor = lazy(() => import('../components/workspace/AIBusinessAdvisor'));
@@ -42,15 +41,15 @@ const WorkspaceOptimized = () => {
   const [searchParams] = useSearchParams();
   
   // Zustand stores
-  const { workspace, setWorkspace, updateWorkspace } = useWorkspaceStore();
+  const { workspace, setWorkspace } = useWorkspaceStore();
   const { isLoading, setLoading, error, setError, clearError } = useAppStore();
-  const { isAuthenticated, user, addProjectCode } = useAuthStore();
+  const { isAuthenticated, user } = useAuthStore();
   
   // Local state
   const [currentActivity, setCurrentActivity] = useState<ActivityType>('overview');
-  const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>('building');
+  const [_workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>('building');
   const [showOnboarding, setShowOnboarding] = useState(false);
-  const [needsContextSetup, setNeedsContextSetup] = useState(false);
+  const [_needsContextSetup, setNeedsContextSetup] = useState(false);
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'error'>('saved');
   const [classInfo, setClassInfo] = useState<any>(null);
   

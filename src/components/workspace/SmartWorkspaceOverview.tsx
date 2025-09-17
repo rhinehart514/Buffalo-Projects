@@ -13,7 +13,6 @@ interface SmartWorkspaceOverviewProps {
 
 const SmartWorkspaceOverview = ({ workspace, onToolSelect, currentTool }: SmartWorkspaceOverviewProps) => {
   const [workflowStatus, setWorkflowStatus] = useState<any>(null);
-  const [showAllSuggestions, setShowAllSuggestions] = useState(false);
 
   useEffect(() => {
     const status = WorkflowService.getCurrentWorkflowStatus(workspace);
@@ -28,7 +27,7 @@ const SmartWorkspaceOverview = ({ workspace, onToolSelect, currentTool }: SmartW
     );
   }
 
-  const { currentPhase, nextPhase, phaseCompletion, overallProgress, toolCompletions, suggestions } = workflowStatus;
+  const { currentPhase, overallProgress, toolCompletions, suggestions } = workflowStatus;
 
   const getToolIcon = (toolId: string): string => {
     const icons = {
@@ -58,14 +57,6 @@ const SmartWorkspaceOverview = ({ workspace, onToolSelect, currentTool }: SmartW
     return names[toolId as keyof typeof names] || toolId;
   };
 
-  const getPriorityColor = (priority: string) => {
-    switch (priority) {
-      case 'high': return 'text-[#ee0a24] bg-[#ee0a24]/10 border-[#ee0a24]/20';
-      case 'medium': return 'text-[#f59e0b] bg-[#f59e0b]/10 border-[#f59e0b]/20';
-      case 'low': return 'text-[#10b981] bg-[#10b981]/10 border-[#10b981]/20';
-      default: return 'text-[#737373] bg-[#262626] border-[#404040]';
-    }
-  };
 
   const getCompletionColor = (percentage: number) => {
     if (percentage >= 80) return 'text-[#10b981]';

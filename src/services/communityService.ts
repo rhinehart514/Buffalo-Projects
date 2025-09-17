@@ -153,7 +153,6 @@ export class CommunityService {
 
   // Record project view
   static recordProjectView(projectCode: string): void {
-    const sessionId = this.getUserSession();
     const userActivity = this.getUserActivity();
     const stats = this.getProjectStats(projectCode);
     

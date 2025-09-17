@@ -22,47 +22,12 @@ interface WorkspaceContext {
   contextNotes?: any[];
 }
 
-interface AIProvider {
-  name: string;
-  endpoint: string;
-  headers: Record<string, string>;
-  format: (prompt: string) => any;
-  parse: (response: any) => string;
-}
 
 class FreeAIService {
   private static cache = new Map<string, AIResponse>();
   private static rateLimits = new Map<string, { count: number; resetTime: number }>();
 
-  // Free AI providers with fallbacks
-  private static providers: AIProvider[] = [
-    {
-      name: 'huggingface',
-      endpoint: 'https://api-inference.huggingface.co/models/microsoft/DialoGPT-large',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      format: (prompt: string) => ({ inputs: prompt }),
-      parse: (response: any) => response.generated_text || response[0]?.generated_text || ''
-    }
-  ];
 
-  private static async checkRateLimit(provider: string): Promise<boolean> {
-    const now = Date.now();
-    const limit = this.rateLimits.get(provider);
-    
-    if (!limit || now > limit.resetTime) {
-      this.rateLimits.set(provider, { count: 1, resetTime: now + 60000 }); // 1 minute reset
-      return true;
-    }
-    
-    if (limit.count >= 10) { // 10 requests per minute
-      return false;
-    }
-    
-    limit.count++;
-    return true;
-  }
 
   private static getCacheKey(prompt: string, context: any): string {
     return btoa(prompt + JSON.stringify(context)).slice(0, 50);
@@ -388,7 +353,7 @@ Project: ${workspaceContext.projectName}`;
     };
   }
 
-  private static generateInsights(section: string, response: string): string {
+  private static generateInsights(section: string, _response: string): string {
     const insights = {
       valuePropositions: "Strong value propositions clearly articulate the unique benefit you provide to customers.",
       customerSegments: "Well-defined customer segments help you focus your marketing and product development efforts.",
@@ -774,7 +739,7 @@ Format as: 1. [feature name]: [description] 2. [feature name]: [description] 3. 
 
   // New method for contextual business chat
   // Generic context-aware generation method for import service
-  static async generateWithContext(prompt: string, context: any): Promise<string> {
+  static async generateWithContext(prompt: string, _context: any): Promise<string> {
     try {
       // Use the generic generation method with prompt
       return await this.generateSuggestions(prompt);
@@ -963,7 +928,7 @@ What specific aspect would you like to dive deeper into?`;
     return insights;
   }
 
-  private static getFallbackAdvice(userMessage: string, context: WorkspaceContext): string {
+  private static getFallbackAdvice(_userMessage: string, context: WorkspaceContext): string {
     const bmcCompletion = Object.values(context.bmcData).filter(v => v.trim().length > 0).length;
     
     return `Thanks for your question about ${context.projectName}! 

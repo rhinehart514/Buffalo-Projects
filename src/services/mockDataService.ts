@@ -1,14 +1,10 @@
-import { 
-  Workspace, 
-  ClassWorkspace, 
-  ClassStudent, 
-  Assignment, 
-  StudentSubmission, 
-  CanvasState, 
-  Version, 
-  Pivot, 
-  JournalEntry,
-  ProjectStage 
+import {
+  Workspace,
+  ClassWorkspace,
+  ClassStudent,
+  Assignment,
+  CanvasState,
+  ProjectStage
 } from '../types';
 
 export class MockDataService {

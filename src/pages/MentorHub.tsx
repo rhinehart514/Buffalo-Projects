@@ -11,7 +11,7 @@ const MentorHub = () => {
   const [activeTab, setActiveTab] = useState<'browse' | 'register' | 'dashboard'>('browse');
   const [mentors, setMentors] = useState<Mentor[]>([]);
   const [myProfile, setMyProfile] = useState<MentorProfile | null>(null);
-  const [projectProgress, setProjectProgress] = useState(0);
+  const [_projectProgress, setProjectProgress] = useState(0);
   const [unlockPoints, setUnlockPoints] = useState(0);
   const [loading, setLoading] = useState(true);
 

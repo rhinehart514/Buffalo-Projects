@@ -140,14 +140,6 @@ const MVPPlanner = ({
     });
   };
 
-  const _updateFeature = (featureId: string, updates: Partial<Feature>) => {
-    setMvpPlan(prev => ({
-      ...prev,
-      features: prev.features.map(f => 
-        f.id === featureId ? { ...f, ...updates } : f
-      )
-    }));
-  };
 
   const deleteFeature = (featureId: string) => {
     setMvpPlan(prev => ({
@@ -211,14 +203,6 @@ const MVPPlanner = ({
     return { total, mustHave, shouldHave, niceToHave };
   };
 
-  const _getEffortImpactMatrix = () => {
-    return mvpPlan.features.reduce((matrix, feature) => {
-      const key = `${feature.effort}-${feature.impact}`;
-      if (!matrix[key]) matrix[key] = [];
-      matrix[key].push(feature);
-      return matrix;
-    }, {} as Record<string, Feature[]>);
-  };
 
   const priorityColors = {
     'must-have': '#ef4444',

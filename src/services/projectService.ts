@@ -2,7 +2,7 @@ import { Workspace, CanvasState, Version, JournalEntry, ChatMessage, ContextNote
 import { ClassService } from './classService';
 import WorkflowService from './workflowService';
 import { CommunityService, ProjectStats } from './communityService';
-import { validateProjectCode as validateCode, sanitizeProjectCode, sanitizeInput } from '../utils/validation';
+import { validateProjectCode as validateCode, sanitizeInput } from '../utils/validation';
 
 // Development-only logging
 const logError = (message: string, error: any) => {
