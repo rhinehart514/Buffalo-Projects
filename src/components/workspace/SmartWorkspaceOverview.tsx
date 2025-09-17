@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Workspace } from '../../types';
 import { Button } from '../ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/Card';
@@ -131,7 +131,7 @@ const SmartWorkspaceOverview = ({ workspace, onToolSelect, currentTool }: SmartW
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            {currentPhase.tools.slice(0, 6).map((toolId) => {
+            {currentPhase.tools.slice(0, 6).map((toolId: string) => {
               const completion = toolCompletions[toolId] as ToolCompletionStatus;
               if (!completion) return null;
 
@@ -171,7 +171,7 @@ const SmartWorkspaceOverview = ({ workspace, onToolSelect, currentTool }: SmartW
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
-              {topSuggestions.slice(1).concat(additionalSuggestions.slice(0, 3)).map((suggestion, index) => (
+              {topSuggestions.slice(1).concat(additionalSuggestions.slice(0, 3)).map((suggestion: WorkflowSuggestion, index: number) => (
                 <div
                   key={index}
                   className="flex items-center justify-between p-3 rounded-lg border border-[#262626] hover:border-[#404040] transition-colors cursor-pointer"

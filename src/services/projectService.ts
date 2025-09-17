@@ -4,6 +4,13 @@ import WorkflowService from './workflowService';
 import { CommunityService, ProjectStats } from './communityService';
 import { validateProjectCode as validateCode, sanitizeProjectCode, sanitizeInput } from '../utils/validation';
 
+// Development-only logging
+const logError = (message: string, error: any) => {
+  if (process.env.NODE_ENV === 'development') {
+    console.error(message, error);
+  }
+};
+
 // Local Storage keys
 const WORKSPACES_STORAGE_KEY = 'buffalo-projects-workspaces';
 const RECENT_PROJECTS_KEY = 'buffalo-projects-recent';
@@ -153,28 +160,44 @@ export class ProjectService {
       const workspaces = this.getAllWorkspaces();
       return workspaces.find(w => w.code === code) || null;
     } catch (error) {
-      console.error('Error loading workspace:', error);
+      logError('Error loading workspace:', error);
       return null;
     }
   }
 
-  // Save workspace
+  // Save workspace with fallback protection
   static saveWorkspace(workspace: Workspace): void {
     try {
       const workspaces = this.getAllWorkspaces();
       const index = workspaces.findIndex(w => w.code === workspace.code);
-      
+
       workspace.lastModified = new Date().toISOString();
-      
+
       if (index >= 0) {
         workspaces[index] = workspace;
       } else {
         workspaces.push(workspace);
       }
-      
-      localStorage.setItem(WORKSPACES_STORAGE_KEY, JSON.stringify(workspaces));
+
+      const dataString = JSON.stringify(workspaces);
+
+      // Check if localStorage has enough space (5MB quota protection)
+      if (dataString.length > 4.5 * 1024 * 1024) { // 4.5MB threshold
+        logError('LocalStorage approaching quota limit', { size: dataString.length });
+        // In production, could implement compression or selective deletion
+      }
+
+      localStorage.setItem(WORKSPACES_STORAGE_KEY, dataString);
     } catch (error) {
-      console.error('Error saving workspace:', error);
+      // Specific handling for quota exceeded errors
+      if (error instanceof DOMException && error.code === 22) {
+        logError('LocalStorage quota exceeded', error);
+        // Could implement cleanup or compression here
+        alert('Storage limit reached. Please contact support or clear old projects.');
+      } else {
+        logError('Error saving workspace:', error);
+      }
+      throw error; // Re-throw to allow UI error handling
     }
   }
 
@@ -182,9 +205,35 @@ export class ProjectService {
   static getAllWorkspaces(): Workspace[] {
     try {
       const stored = localStorage.getItem(WORKSPACES_STORAGE_KEY);
-      return stored ? JSON.parse(stored) : [];
+      if (!stored) return [];
+
+      // Parse and ensure all workspaces have required fields for backward compatibility
+      const workspaces = JSON.parse(stored);
+      return workspaces.map((ws: any) => ({
+        ...ws,
+        // Ensure all required arrays exist (for backward compatibility)
+        journal: ws.journal || [],
+        versions: ws.versions || [],
+        pivots: ws.pivots || [],
+        chatMessages: ws.chatMessages || [],
+        documents: ws.documents || [],
+        contextNotes: ws.contextNotes || [],
+        interviews: ws.interviews || [],
+        // Ensure bmcData exists with default empty strings
+        bmcData: ws.bmcData || {
+          keyPartners: '',
+          keyActivities: '',
+          keyResources: '',
+          valuePropositions: '',
+          customerRelationships: '',
+          channels: '',
+          customerSegments: '',
+          costStructure: '',
+          revenueStreams: ''
+        }
+      }));
     } catch (error) {
-      console.error('Error loading workspaces:', error);
+      logError('Error loading workspaces:', error);
       return [];
     }
   }
@@ -203,7 +252,7 @@ export class ProjectService {
       
       return limit ? workspaces.slice(0, limit) : workspaces;
     } catch (error) {
-      console.error('Error loading public workspaces:', error);
+      logError('Error loading public workspaces:', error);
       return [];
     }
   }
@@ -257,12 +306,17 @@ export class ProjectService {
 
   // Add journal entry
   static addJournalEntry(
-    code: string, 
+    code: string,
     content: string,
     linkedVersion?: string
   ): Workspace | null {
     const workspace = this.getWorkspace(code);
     if (!workspace) return null;
+
+    // Ensure journal array exists (for backward compatibility)
+    if (!workspace.journal) {
+      workspace.journal = [];
+    }
 
     const entry: JournalEntry = {
       id: 'journal_' + Date.now(),
@@ -307,7 +361,7 @@ export class ProjectService {
       localStorage.setItem(WORKSPACES_STORAGE_KEY, JSON.stringify(filtered));
       return true;
     } catch (error) {
-      console.error('Error deleting workspace:', error);
+      logError('Error deleting workspace:', error);
       return false;
     }
   }
@@ -332,7 +386,7 @@ export class ProjectService {
         return searchTerms.every(term => searchableText.includes(term));
       });
     } catch (error) {
-      console.error('Error searching workspaces:', error);
+      logError('Error searching workspaces:', error);
       return [];
     }
   }
@@ -342,7 +396,7 @@ export class ProjectService {
     try {
       return this.getAllWorkspaces().filter(w => w.classCode === classCode);
     } catch (error) {
-      console.error('Error loading class workspaces:', error);
+      logError('Error loading class workspaces:', error);
       return [];
     }
   }
@@ -398,7 +452,7 @@ export class ProjectService {
       this.saveWorkspace(workspace);
       return workspace;
     } catch (error) {
-      console.error('Error importing workspace:', error);
+      logError('Error importing workspace:', error);
       return null;
     }
   }
@@ -410,7 +464,7 @@ export class ProjectService {
         .sort((a, b) => new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime())
         .slice(0, limit);
     } catch (error) {
-      console.error('Error loading recent workspaces:', error);
+      logError('Error loading recent workspaces:', error);
       return [];
     }
   }
@@ -434,7 +488,7 @@ export class ProjectService {
       const updated = [code, ...filtered].slice(0, 5); // Keep max 5
       localStorage.setItem(RECENT_PROJECTS_KEY, JSON.stringify(updated));
     } catch (error) {
-      console.error('Error updating recent projects:', error);
+      logError('Error updating recent projects:', error);
     }
   }
 
@@ -453,7 +507,7 @@ export class ProjectService {
     try {
       localStorage.setItem(USER_PROFILE_KEY, JSON.stringify(profile));
     } catch (error) {
-      console.error('Error saving user profile:', error);
+      logError('Error saving user profile:', error);
     }
   }
 

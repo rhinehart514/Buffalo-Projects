@@ -1,19 +1,39 @@
 import { ProjectDocument } from '../types';
-import * as pdfjsLib from 'pdfjs-dist';
-import * as mammoth from 'mammoth';
 
-// Configure PDF.js worker
-pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`;
+// Type definitions for lazy-loaded modules
+type PDFJSLib = typeof import('pdfjs-dist');
+type MammothLib = typeof import('mammoth');
+
+// Lazy load heavy dependencies with proper types
+let pdfjsLib: PDFJSLib | null = null;
+let mammoth: MammothLib | null = null;
 
 class DocumentService {
   private static readonly MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
   private static readonly ALLOWED_TYPES = [
-    'application/pdf', 
-    'text/plain', 
+    'application/pdf',
+    'text/plain',
     'text/markdown',
     'application/msword',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
   ];
+
+  // Lazy load PDF.js only when needed
+  private static async loadPdfJs(): Promise<PDFJSLib> {
+    if (!pdfjsLib) {
+      pdfjsLib = await import('pdfjs-dist');
+      pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`;
+    }
+    return pdfjsLib;
+  }
+
+  // Lazy load mammoth only when needed
+  private static async loadMammoth(): Promise<MammothLib> {
+    if (!mammoth) {
+      mammoth = await import('mammoth');
+    }
+    return mammoth;
+  }
 
   static async uploadDocument(
     file: File,
@@ -24,10 +44,10 @@ class DocumentService {
 
     // Extract text content
     const content = await this.extractTextContent(file);
-    
+
     // Generate summary (simplified for now)
     const summary = this.generateSummary(content);
-    
+
     // Create document object
     const document: ProjectDocument = {
       id: this.generateId(),
@@ -51,223 +71,123 @@ class DocumentService {
       throw new Error(`File size exceeds ${this.MAX_FILE_SIZE / 1024 / 1024}MB limit`);
     }
 
-    if (!this.ALLOWED_TYPES.includes(file.type) && !this.isTextFile(file) && !this.isDocFile(file)) {
-      throw new Error('Only PDF, TXT, MD, DOC, and DOCX files are supported');
+    if (!this.ALLOWED_TYPES.includes(file.type)) {
+      throw new Error('Unsupported file type. Please upload PDF, TXT, MD, or Word documents.');
     }
-  }
-
-  private static isTextFile(file: File): boolean {
-    return file.name.endsWith('.txt') || 
-           file.name.endsWith('.md') || 
-           file.name.endsWith('.markdown');
-  }
-
-  private static isDocFile(file: File): boolean {
-    return file.name.endsWith('.doc') || 
-           file.name.endsWith('.docx') ||
-           file.type === 'application/msword' ||
-           file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-  }
-
-  private static getDocumentType(file: File): 'pdf' | 'txt' | 'md' | 'doc' {
-    if (file.type === 'application/pdf') return 'pdf';
-    if (file.name.endsWith('.md') || file.name.endsWith('.markdown')) return 'md';
-    if (this.isDocFile(file)) return 'doc';
-    return 'txt';
   }
 
   private static async extractTextContent(file: File): Promise<string> {
-    if (file.type === 'application/pdf') {
-      return await this.extractPDFText(file);
-    } else if (this.isDocFile(file)) {
-      return await this.extractDocText(file);
-    } else {
-      return await this.extractPlainText(file);
+    const fileType = file.type;
+
+    // Plain text files
+    if (fileType === 'text/plain' || fileType === 'text/markdown') {
+      return await file.text();
     }
+
+    // PDF files - lazy load PDF.js
+    if (fileType === 'application/pdf') {
+      return await this.extractPdfText(file);
+    }
+
+    // Word documents - lazy load mammoth
+    if (fileType === 'application/msword' ||
+        fileType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+      return await this.extractWordText(file);
+    }
+
+    return '';
   }
 
-  private static async extractPDFText(file: File): Promise<string> {
+  private static async extractPdfText(file: File): Promise<string> {
     try {
+      const pdfjs = await this.loadPdfJs();
       const arrayBuffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      
+      const pdf = await pdfjs.getDocument({ data: arrayBuffer }).promise;
+
       let fullText = '';
-      
-      // Extract text from each page
-      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-        const page = await pdf.getPage(pageNum);
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
         const textContent = await page.getTextContent();
-        
         const pageText = textContent.items
-          .filter((item): item is any => 'str' in item)
-          .map(item => item.str)
+          .map((item) => 'str' in item ? item.str : '')
           .join(' ');
-        
-        fullText += `\n--- Page ${pageNum} ---\n${pageText}\n`;
+        fullText += pageText + '\n';
       }
-      
-      return fullText.trim() || `[PDF processed but no readable text found in ${file.name}]`;
+
+      return fullText;
     } catch (error) {
-      console.error('PDF extraction error:', error);
-      return `[Error extracting PDF text from ${file.name}. The file may be corrupted, password-protected, or contain only images.]`;
+      if (process.env.NODE_ENV === 'development') {
+        console.error('Error extracting PDF text:', error);
+      }
+      throw new Error('Failed to extract text from PDF');
     }
   }
 
-  private static async extractDocText(file: File): Promise<string> {
+  private static async extractWordText(file: File): Promise<string> {
     try {
+      const mammothLib = await this.loadMammoth();
       const arrayBuffer = await file.arrayBuffer();
-      const result = await mammoth.extractRawText({ arrayBuffer });
-      
-      if (result.value && result.value.trim()) {
-        let content = result.value.trim();
-        
-        // Add warnings if there were issues
-        if (result.messages && result.messages.length > 0) {
-          const warnings = result.messages
-            .filter(msg => msg.type === 'warning')
-            .map(msg => msg.message);
-          
-          if (warnings.length > 0) {
-            content += `\n\n--- Extraction Warnings ---\n${warnings.join('\n')}`;
-          }
-        }
-        
-        return content;
-      } else {
-        return `[Document processed but no readable text found in ${file.name}]`;
-      }
+      const result = await mammothLib.extractRawText({ arrayBuffer });
+      return result.value;
     } catch (error) {
-      console.error('DOC extraction error:', error);
-      return `[Error extracting text from ${file.name}. The file may be corrupted or in an unsupported format.]`;
+      if (process.env.NODE_ENV === 'development') {
+        console.error('Error extracting Word text:', error);
+      }
+      throw new Error('Failed to extract text from Word document');
     }
-  }
-
-  private static async extractPlainText(file: File): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const text = e.target?.result as string;
-        resolve(text || '');
-      };
-      reader.onerror = () => reject(new Error('Failed to read file'));
-      reader.readAsText(file);
-    });
   }
 
   private static generateSummary(content: string): string {
-    // Simple extractive summary - take first 300 chars and key sentences
-    const sentences = content.split(/[.!?]+/).filter(s => s.trim().length > 20);
-    const firstSentence = sentences[0]?.trim() || '';
-    
-    if (content.length <= 300) {
-      return content.trim();
+    // Simple summary generation - take first 200 characters
+    const cleanContent = content.replace(/\s+/g, ' ').trim();
+    if (cleanContent.length <= 200) {
+      return cleanContent;
     }
-
-    // Look for key business terms
-    const keyTermSentences = sentences.filter(s => 
-      /\b(market|customer|revenue|problem|solution|competitive|strategy|goal|objective)\b/i.test(s)
-    ).slice(0, 2);
-
-    let summary = firstSentence;
-    if (keyTermSentences.length > 0 && !keyTermSentences.includes(firstSentence)) {
-      summary += '. ' + keyTermSentences[0];
-    }
-
-    return summary.slice(0, 300) + (summary.length > 300 ? '...' : '');
+    return cleanContent.substring(0, 200) + '...';
   }
 
   private static generateTags(content: string): string[] {
-    const text = content.toLowerCase();
     const tags: string[] = [];
+    const lowerContent = content.toLowerCase();
 
-    // Business model and strategy tags
-    if (/\b(business model|canvas|lean canvas|value proposition)\b/.test(text)) tags.push('business-model');
-    if (/\b(market research|market analysis|market size|tam|som)\b/.test(text)) tags.push('market-analysis');
-    if (/\b(competitive analysis|competitor|competition|swot)\b/.test(text)) tags.push('competitive');
-    if (/\b(customer|user|segment|persona|target audience)\b/.test(text)) tags.push('customer-focused');
-    
-    // Financial and business planning
-    if (/\b(revenue|pricing|monetization|financial|budget|forecast)\b/.test(text)) tags.push('financial');
-    if (/\b(business plan|strategy|roadmap|objectives|goals)\b/.test(text)) tags.push('planning');
-    if (/\b(funding|investment|venture capital|angel|grant)\b/.test(text)) tags.push('funding');
-    
-    // Product and development
-    if (/\b(product|feature|mvp|prototype|development)\b/.test(text)) tags.push('product');
-    if (/\b(technology|tech stack|software|platform)\b/.test(text)) tags.push('technical');
-    if (/\b(design|user experience|ux|ui|interface)\b/.test(text)) tags.push('design');
-    
-    // Marketing and sales
-    if (/\b(marketing|promotion|advertising|branding)\b/.test(text)) tags.push('marketing');
-    if (/\b(sales|selling|conversion|funnel|lead)\b/.test(text)) tags.push('sales');
-    if (/\b(channel|distribution|partnership|affiliate)\b/.test(text)) tags.push('distribution');
-    
-    // Operations and management
-    if (/\b(team|hiring|human resources|talent)\b/.test(text)) tags.push('team');
-    if (/\b(operations|process|workflow|logistics)\b/.test(text)) tags.push('operations');
-    if (/\b(legal|compliance|intellectual property|patent)\b/.test(text)) tags.push('legal');
-    
-    // Industry and domain specific
-    if (/\b(saas|software as a service|subscription)\b/.test(text)) tags.push('saas');
-    if (/\b(e-commerce|ecommerce|online store|retail)\b/.test(text)) tags.push('ecommerce');
-    if (/\b(mobile app|ios|android|app store)\b/.test(text)) tags.push('mobile');
-    if (/\b(artificial intelligence|ai|machine learning|ml)\b/.test(text)) tags.push('ai-tech');
-    if (/\b(healthcare|medical|health tech|telemedicine)\b/.test(text)) tags.push('healthcare');
-    if (/\b(education|edtech|learning|training)\b/.test(text)) tags.push('education');
-    if (/\b(fintech|financial technology|payments|banking)\b/.test(text)) tags.push('fintech');
-    
-    // Risk and validation
-    if (/\b(risk|challenge|threat|barrier|obstacle)\b/.test(text)) tags.push('risk-analysis');
-    if (/\b(validation|testing|experiment|hypothesis)\b/.test(text)) tags.push('validation');
-    if (/\b(pivot|iteration|feedback|learning)\b/.test(text)) tags.push('iteration');
+    // Check for common business terms
+    if (lowerContent.includes('revenue') || lowerContent.includes('profit')) {
+      tags.push('financials');
+    }
+    if (lowerContent.includes('customer') || lowerContent.includes('client')) {
+      tags.push('customers');
+    }
+    if (lowerContent.includes('market') || lowerContent.includes('competition')) {
+      tags.push('market');
+    }
+    if (lowerContent.includes('product') || lowerContent.includes('service')) {
+      tags.push('offering');
+    }
+    if (lowerContent.includes('team') || lowerContent.includes('hire')) {
+      tags.push('team');
+    }
 
-    // Academic and research
-    if (/\b(research|study|analysis|report|data)\b/.test(text)) tags.push('research');
-    if (/\b(case study|example|best practice|benchmark)\b/.test(text)) tags.push('case-study');
-    if (/\b(thesis|dissertation|academic|university)\b/.test(text)) tags.push('academic');
-
-    return tags.length > 0 ? tags : ['general'];
+    return tags;
   }
 
   private static generateId(): string {
-    return 'doc_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+    return `doc_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
   }
 
-  private static saveDocument(projectCode: string, document: ProjectDocument): void {
-    const key = `buffalo_project_${projectCode}`;
-    const workspaceData = localStorage.getItem(key);
-    
-    if (workspaceData) {
-      const workspace = JSON.parse(workspaceData);
-      if (!workspace.documents) {
-        workspace.documents = [];
-      }
-      workspace.documents.push(document);
-      localStorage.setItem(key, JSON.stringify(workspace));
-    }
+  private static getDocumentType(file: File): 'pdf' | 'doc' | 'txt' | 'md' {
+    if (file.type === 'application/pdf') return 'pdf';
+    if (file.type.includes('word') || file.type.includes('document')) return 'doc';
+    if (file.type === 'text/markdown') return 'md';
+    return 'txt';
   }
 
-  static getDocuments(projectCode: string): ProjectDocument[] {
-    const key = `buffalo_project_${projectCode}`;
-    const workspaceData = localStorage.getItem(key);
-    
-    if (workspaceData) {
-      const workspace = JSON.parse(workspaceData);
-      return workspace.documents || [];
-    }
-    
-    return [];
-  }
-
-  static deleteDocument(projectCode: string, documentId: string): void {
-    const key = `buffalo_project_${projectCode}`;
-    const workspaceData = localStorage.getItem(key);
-    
-    if (workspaceData) {
-      const workspace = JSON.parse(workspaceData);
-      if (workspace.documents) {
-        workspace.documents = workspace.documents.filter((doc: ProjectDocument) => doc.id !== documentId);
-        localStorage.setItem(key, JSON.stringify(workspace));
-      }
+  static getDocumentIcon(type: string): string {
+    switch(type) {
+      case 'pdf': return '📄';
+      case 'doc': return '📝';
+      case 'txt': return '📃';
+      case 'md': return '📋';
+      default: return '📎';
     }
   }
 
@@ -276,17 +196,139 @@ class DocumentService {
     const k = 1024;
     const sizes = ['Bytes', 'KB', 'MB', 'GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
   }
 
-  static getDocumentIcon(type: 'pdf' | 'txt' | 'md' | 'doc'): string {
-    switch (type) {
-      case 'pdf': return '📄';
-      case 'md': return '📝';
-      case 'txt': return '📋';
-      case 'doc': return '📃';
-      default: return '📄';
-    }
+  private static saveDocument(projectCode: string, document: ProjectDocument): void {
+    const storageKey = `buffalo-docs-${projectCode}`;
+    // Get raw metadata directly to avoid processing
+    const stored = localStorage.getItem(storageKey);
+    const existingDocs = stored ? JSON.parse(stored) : [];
+
+    // Store full content in a separate key to prevent data loss
+    const contentKey = `buffalo-doc-content-${projectCode}-${document.id}`;
+    localStorage.setItem(contentKey, document.content || '');
+
+    // Create metadata with preview for list storage
+    const docMetadata = {
+      ...document,
+      contentPreview: (document.content || '').substring(0, 100), // Add preview field for quick access
+      content: '' // Clear full content from metadata to save space
+    };
+    existingDocs.push(docMetadata);
+
+    // Store metadata only in main storage key
+    localStorage.setItem(storageKey, JSON.stringify(existingDocs));
+  }
+
+  /**
+   * Get all documents metadata for a project.
+   * Note: Returns documents with contentPreview (100 chars) only.
+   * Use getFullDocument() to retrieve complete content when needed.
+   * @param projectCode - The project code
+   * @returns Array of documents with contentPreview field instead of full content
+   */
+  static getDocuments(projectCode: string): ProjectDocument[] {
+    const storageKey = `buffalo-docs-${projectCode}`;
+    const stored = localStorage.getItem(storageKey);
+    if (!stored) return [];
+
+    // Return documents with preview in content field for backward compatibility
+    const metadata = JSON.parse(stored);
+    return metadata.map((doc: any) => ({
+      ...doc,
+      // Put preview in content field for backward compatibility with existing UI
+      content: doc.contentPreview || doc.content || '',
+      contentPreview: doc.contentPreview || doc.content?.substring(0, 100) || ''
+    }));
+  }
+
+  /**
+   * Get a full document including complete content.
+   * @param projectCode - The project code
+   * @param documentId - The document ID
+   * @returns The full document with complete content, or null if not found
+   */
+  static getFullDocument(projectCode: string, documentId: string): ProjectDocument | null {
+    // Get document metadata
+    const documents = this.getDocuments(projectCode);
+    const doc = documents.find(d => d.id === documentId);
+
+    if (!doc) return null;
+
+    // Retrieve full content from separate storage
+    const contentKey = `buffalo-doc-content-${projectCode}-${documentId}`;
+    const fullContent = localStorage.getItem(contentKey);
+
+    // Return document with full content restored
+    return {
+      ...doc,
+      content: fullContent || (doc as any).contentPreview || '' // Fallback to preview if full content missing
+    } as ProjectDocument;
+  }
+
+  static deleteDocument(projectCode: string, documentId: string): void {
+    const documents = this.getDocuments(projectCode);
+    const filtered = documents.filter(doc => doc.id !== documentId);
+
+    const storageKey = `buffalo-docs-${projectCode}`;
+    localStorage.setItem(storageKey, JSON.stringify(filtered));
+
+    // Also delete the full content from separate storage
+    const contentKey = `buffalo-doc-content-${projectCode}-${documentId}`;
+    localStorage.removeItem(contentKey);
+  }
+
+  static searchDocuments(
+    projectCode: string,
+    query: string
+  ): ProjectDocument[] {
+    const documents = this.getDocuments(projectCode);
+    const lowerQuery = query.toLowerCase();
+
+    return documents.filter(doc =>
+      doc.name.toLowerCase().includes(lowerQuery) ||
+      (doc.summary || '').toLowerCase().includes(lowerQuery) ||
+      (doc.tags || []).some(tag => tag.toLowerCase().includes(lowerQuery))
+    );
+  }
+
+  // Simplified version - remove actual implementation if too heavy
+  static analyzeDocuments(documents: ProjectDocument[]): {
+    totalDocuments: number;
+    totalSize: number;
+    commonTags: string[];
+    documentTypes: Record<string, number>;
+  } {
+    const totalDocuments = documents.length;
+    const totalSize = documents.reduce((sum, doc) => sum + doc.size, 0);
+
+    // Count tags
+    const tagCounts: Record<string, number> = {};
+    documents.forEach(doc => {
+      (doc.tags || []).forEach(tag => {
+        tagCounts[tag] = (tagCounts[tag] || 0) + 1;
+      });
+    });
+
+    // Get most common tags
+    const commonTags = Object.entries(tagCounts)
+      .sort(([, a], [, b]) => b - a)
+      .slice(0, 5)
+      .map(([tag]) => tag);
+
+    // Count document types
+    const documentTypes: Record<string, number> = {};
+    documents.forEach(doc => {
+      documentTypes[doc.type] = (documentTypes[doc.type] || 0) + 1;
+    });
+
+    return {
+      totalDocuments,
+      totalSize,
+      commonTags,
+      documentTypes
+    };
   }
 }
 

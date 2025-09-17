@@ -393,7 +393,7 @@ const BusinessModelCanvas = ({
               </div>
               
               <textarea
-                ref={(el) => textareaRefs.current[section.id] = el}
+                ref={(el) => { if (el) textareaRefs.current[section.id] = el; }}
                 value={canvasData[section.id]}
                 onChange={(e) => {
                   updateSection(section.id, e.target.value);
@@ -594,7 +594,7 @@ const BusinessModelCanvas = ({
       </AnimatePresence>
 
       {/* Mobile Responsive CSS */}
-      <style jsx>{`
+      <style>{`
         @media (max-width: 1024px) {
           .canvas-grid {
             grid-template-areas:

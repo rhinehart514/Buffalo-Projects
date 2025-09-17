@@ -1,3 +1,6 @@
+import GeminiService from './geminiService';
+import { logger } from '../utils/logger';
+
 interface AIResponse {
   suggestions: string[];
   insights?: string;
@@ -324,11 +327,18 @@ Project: ${workspaceContext.projectName}`;
   }
 
   private static async generateSuggestions(prompt: string): Promise<string> {
-    // For now, return mock responses since we need API keys for real services
-    // In production, this would call actual AI APIs
-    
-    // Simulate AI delay
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    // Try Gemini first if available
+    if (GeminiService.isAvailable()) {
+      try {
+        const response = await GeminiService.generateContent(prompt);
+        return response.text;
+      } catch (error) {
+        logger.warn('Gemini failed, using fallback:', error);
+      }
+    }
+
+    // Simulate AI delay for fallback
+    await new Promise(resolve => setTimeout(resolve, 800));
     
     // Return contextual mock responses based on prompt content
     if (prompt.includes('Value Propositions')) {
@@ -587,7 +597,9 @@ Format as: 1. [feature name]: [description] 2. [feature name]: [description] 3. 
     nextSteps: string[];
     recommendations: string[];
   }> {
-    const bmcCompletion = Object.values(workspaceContext.bmcData).filter(v => v.trim().length > 0).length;
+    const bmcCompletion = workspaceContext.bmcData
+      ? Object.values(workspaceContext.bmcData).filter(v => v && typeof v === 'string' && v.trim().length > 0).length
+      : 0;
     const hasInterviews = workspaceContext.interviews && workspaceContext.interviews.length > 0;
     const hasMVP = workspaceContext.mvpPlan && workspaceContext.mvpPlan.features?.length > 0;
     const hasLeanCanvas = workspaceContext.leanCanvasData && Object.values(workspaceContext.leanCanvasData).some((v: any) => v?.trim?.()?.length > 0);
@@ -636,7 +648,9 @@ Format as: 1. [feature name]: [description] 2. [feature name]: [description] 3. 
     nextStepSuggestions: string[];
     dataGaps: string[];
   }> {
-    const bmcCompletion = Object.values(workspaceContext.bmcData).filter(v => v.trim().length > 0).length;
+    const bmcCompletion = workspaceContext.bmcData
+      ? Object.values(workspaceContext.bmcData).filter(v => v && typeof v === 'string' && v.trim().length > 0).length
+      : 0;
     const hasInterviews = workspaceContext.interviews && workspaceContext.interviews.length > 0;
     const hasMVP = workspaceContext.mvpPlan && workspaceContext.mvpPlan.features?.length > 0;
     const hasLeanCanvas = workspaceContext.leanCanvasData && Object.values(workspaceContext.leanCanvasData).some((v: any) => v?.trim?.()?.length > 0);
@@ -705,7 +719,9 @@ Format as: 1. [feature name]: [description] 2. [feature name]: [description] 3. 
     next: string[];
     reasoning: string;
   } {
-    const bmcCompletion = Object.values(workspaceContext.bmcData).filter(v => v.trim().length > 0).length;
+    const bmcCompletion = workspaceContext.bmcData
+      ? Object.values(workspaceContext.bmcData).filter(v => v && typeof v === 'string' && v.trim().length > 0).length
+      : 0;
     const hasInterviews = workspaceContext.interviews && workspaceContext.interviews.length > 0;
     const hasMVP = workspaceContext.mvpPlan && workspaceContext.mvpPlan.features?.length > 0;
     const hasLeanCanvas = workspaceContext.leanCanvasData && Object.values(workspaceContext.leanCanvasData).some((v: any) => v?.trim?.()?.length > 0);
@@ -908,7 +924,12 @@ What specific aspect would you like to dive deeper into?`;
 
   static generateBusinessInsights(bmcData: any): string[] {
     const insights: string[] = [];
-    
+
+    // Early return if no bmcData
+    if (!bmcData) {
+      return ['Start by filling out your Business Model Canvas to receive personalized insights'];
+    }
+
     // Analyze value propositions
     if (bmcData.valuePropositions && bmcData.valuePropositions.trim()) {
       const vp = bmcData.valuePropositions.toLowerCase();

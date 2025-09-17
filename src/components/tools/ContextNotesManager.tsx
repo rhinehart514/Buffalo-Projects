@@ -10,7 +10,7 @@ interface ContextNotesManagerProps {
   className?: string;
 }
 
-const ContextNotesManager = ({ projectCode, notes, onNotesChange, className = '' }: ContextNotesManagerProps) => {
+const ContextNotesManager = ({ projectCode: _projectCode, notes, onNotesChange, className = '' }: ContextNotesManagerProps) => {
   const [showAddForm, setShowAddForm] = useState(false);
   const [newNote, setNewNote] = useState({
     title: '',

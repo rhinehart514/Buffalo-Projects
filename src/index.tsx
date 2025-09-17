@@ -3,7 +3,8 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './styles/globals.css';
-import reportWebVitals, { sendToAnalytics } from './utils/reportWebVitals';
+// Removed web-vitals to reduce bundle size
+// import reportWebVitals, { sendToAnalytics } from './utils/reportWebVitals';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -17,5 +18,5 @@ root.render(
   </React.StrictMode>
 );
 
-// Start measuring performance
-reportWebVitals(sendToAnalytics);
+// Performance monitoring removed to reduce bundle size
+// reportWebVitals(sendToAnalytics);

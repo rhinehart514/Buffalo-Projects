@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ProjectService } from '../services/projectService';
 import ProjectImportService from '../services/projectImportService';
-import EnhancedImportService from '../services/enhancedImportService';
 import { Workspace } from '../types';
 import { Button } from '../components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/Card';
@@ -71,7 +70,7 @@ const Dashboard = () => {
   const getProjectStatus = (workspace: Workspace) => {
     const hasCanvas = Object.values(workspace.bmcData || {}).some(v => v?.trim?.()?.length > 0);
     const hasInterviews = (workspace.interviews?.length || 0) > 0;
-    const hasMVP = workspace.mvpPlan?.features?.length > 0;
+    const hasMVP = (workspace.mvpPlan?.features?.length || 0) > 0;
 
     if (hasMVP) return { label: 'MVP', color: 'text-[#0070f3]', icon: '🚀' };
     if (hasInterviews) return { label: 'Researching', color: 'text-[#8b5cf6]', icon: '🔬' };

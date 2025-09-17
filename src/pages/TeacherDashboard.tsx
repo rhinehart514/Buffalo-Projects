@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import gsap from 'gsap';
+// import gsap from 'gsap'; // Removed to reduce bundle size
 import { ClassService } from '../services/classService';
 import { ClassWorkspace, ClassAnalytics, Workspace, ClassStudent, CanvasBlockId } from '../types';
 import { Card } from '../components/ui/Card';
@@ -33,6 +33,8 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
 
   useEffect(() => {
     if (studentWorkspaces.length > 0) {
+      // Animation handled by framer-motion now
+      /*
       const ctx = gsap.context(() => {
         gsap.fromTo(
           '.project-card',
@@ -53,6 +55,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
       }, containerRef);
 
       return () => ctx.revert();
+      */
     }
   }, [studentWorkspaces, viewMode]);
 
@@ -249,7 +252,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                     return (
                       <motion.div
                         key={workspace.code}
-                        ref={(el) => (projectsRef.current[index] = el!)}
+                        ref={(el) => { if (el) projectsRef.current[index] = el; }}
                         className="project-card cursor-pointer"
                         whileHover={{ 
                           scale: 1.03, 
@@ -650,7 +653,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
               <Card className="p-6 bg-[#111111] border-[#262626]">
                 <h4 className="text-lg font-semibold text-white mb-4">Project Stages</h4>
                 <div className="space-y-3">
-                  {Object.entries(analytics.stageDistribution).map(([stage, count]) => {
+                  {analytics && Object.entries(analytics.stageDistribution).map(([stage, count]) => {
                     const stageColors: Record<string, string> = {
                       idea: '#737373',
                       research: '#f5a623',
@@ -660,7 +663,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                       launching: '#00d924',
                       scaling: '#ee0a24'
                     };
-                    const percentage = analytics.totalStudents > 0 ? (Number(count) / analytics.totalStudents) * 100 : 0;
+                    const percentage = (analytics?.totalStudents || 0) > 0 ? (Number(count) / (analytics?.totalStudents || 1)) * 100 : 0;
                     
                     return (
                       <div key={stage} className="flex items-center justify-between">
@@ -743,12 +746,12 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                 <div className="space-y-4">
                   <div className="flex justify-between">
                     <span className="text-[#a3a3a3]">Engagement Score</span>
-                    <span className="font-semibold text-white">{Math.round(analytics.engagementScore)}%</span>
+                    <span className="font-semibold text-white">{Math.round(analytics?.engagementScore || 0)}%</span>
                   </div>
                   <div className="w-full bg-[#262626] rounded-full h-2">
                     <div 
                       className="bg-[#0070f3] h-2 rounded-full" 
-                      style={{ width: `${analytics.engagementScore}%` }}
+                      style={{ width: `${analytics?.engagementScore || 0}%` }}
                     ></div>
                   </div>
                   <div className="text-sm text-[#a3a3a3]">
@@ -761,7 +764,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
               <Card className="p-6 bg-[#111111] border-[#262626]">
                 <h3 className="text-lg font-semibold mb-4 text-white">Project Stages</h3>
                 <div className="space-y-3">
-                  {Object.entries(analytics.stageDistribution).map(([stage, count]) => (
+                  {analytics && Object.entries(analytics.stageDistribution).map(([stage, count]) => (
                     <div key={stage} className="flex justify-between items-center">
                       <span className="capitalize text-[#a3a3a3]">{stage}</span>
                       <span className="bg-[#262626] px-2 py-1 rounded text-sm font-medium text-white">{count}</span>
@@ -776,15 +779,15 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
               <h3 className="text-lg font-semibold mb-4 text-white">Project Insights</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-[#0070f3]">{Math.round(analytics.averageVersions * 10) / 10}</div>
+                  <div className="text-2xl font-bold text-[#0070f3]">{Math.round((analytics?.averageVersions || 0) * 10) / 10}</div>
                   <div className="text-sm text-[#a3a3a3]">Average Versions per Project</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-[#00d924]">{analytics.lastWeekActivity}</div>
+                  <div className="text-2xl font-bold text-[#00d924]">{analytics?.lastWeekActivity || 0}</div>
                   <div className="text-sm text-[#a3a3a3]">Projects Active This Week</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-[#7c3aed]">{analytics.activeProjects}</div>
+                  <div className="text-2xl font-bold text-[#7c3aed]">{analytics?.activeProjects || 0}</div>
                   <div className="text-sm text-[#a3a3a3]">Currently Active Projects</div>
                 </div>
               </div>

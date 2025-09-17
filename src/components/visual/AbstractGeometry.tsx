@@ -278,21 +278,21 @@ export const AbstractButton: React.FC<{
 
 // Add keyframes for animations
 export const AbstractAnimations = () => (
-  <style jsx global>{`
+  <style>{`
     @keyframes slow-rotate {
       from { transform: rotate(25deg); }
       to { transform: rotate(385deg); }
     }
-    
+
     @keyframes float {
-      0%, 100% { 
-        transform: translateY(0px) rotate(0deg); 
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
       }
-      33% { 
-        transform: translateY(-20px) rotate(5deg); 
+      33% {
+        transform: translateY(-20px) rotate(5deg);
       }
-      66% { 
-        transform: translateY(-10px) rotate(-5deg); 
+      66% {
+        transform: translateY(-10px) rotate(-5deg);
       }
     }
   `}</style>

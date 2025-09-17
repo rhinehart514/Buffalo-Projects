@@ -11,19 +11,19 @@ const cardVariants = cva(
       variant: {
         // Default - Dark card
         default: 'bg-[#111111] border border-[#262626] hover:border-[#404040]',
-        
+
         // Elevated - More prominent dark
         elevated: 'bg-[#1a1a1a] border border-[#262626] hover:border-[#404040]',
-        
+
         // Interactive - For clickable cards
         interactive: 'bg-[#111111] border border-[#262626] hover:bg-[#1a1a1a] hover:border-[#404040] cursor-pointer transition-all duration-200',
-        
+
         // Minimal - Very subtle
         minimal: 'bg-[#0a0a0a] border border-[#262626] hover:border-[#404040]',
-        
+
         // Ghost - No background
         ghost: 'bg-transparent border-0',
-        
+
         // Feature - Slightly highlighted
         feature: 'bg-[#111111] border border-[#404040] hover:border-[#525252]',
       },
@@ -41,8 +41,14 @@ const cardVariants = cva(
   }
 );
 
+// Separate div props that should not be passed to motion components
+type BaseDivProps = Omit<React.HTMLAttributes<HTMLDivElement>,
+  'onAnimationStart' | 'onAnimationEnd' | 'onAnimationIteration' |
+  'onDrag' | 'onDragEnd' | 'onDragStart' | 'onDragEnter' | 'onDragExit' |
+  'onDragLeave' | 'onDragOver' | 'onDrop'>;
+
 export interface CardProps
-  extends React.HTMLAttributes<HTMLDivElement>,
+  extends BaseDivProps,
     VariantProps<typeof cardVariants> {
   animate?: boolean;
   hover?: boolean;
@@ -50,21 +56,38 @@ export interface CardProps
 
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
   ({ className, variant, padding, animate = false, hover = true, children, ...props }, ref) => {
-    const Component = animate ? motion.div : 'div';
-    const motionProps = animate ? {
-      whileHover: hover ? { scale: 1.02, y: -2 } : {},
-      transition: { type: "spring", stiffness: 300, damping: 30 }
-    } : {};
+    const cardClassName = cn(cardVariants({ variant, padding, className }));
+
+    if (animate) {
+      return (
+        <motion.div
+          ref={ref}
+          className={cardClassName}
+          whileHover={hover ? { scale: 1.02, y: -2 } : {}}
+          transition={{ type: "spring", stiffness: 300, damping: 30 }}
+          onClick={props.onClick}
+          onMouseEnter={props.onMouseEnter}
+          onMouseLeave={props.onMouseLeave}
+          onFocus={props.onFocus}
+          onBlur={props.onBlur}
+          id={props.id}
+          style={props.style}
+          role={props.role}
+          tabIndex={props.tabIndex}
+        >
+          {children}
+        </motion.div>
+      );
+    }
 
     return (
-      <Component
+      <div
         ref={ref}
-        className={cn(cardVariants({ variant, padding, className }))}
-        {...motionProps}
+        className={cardClassName}
         {...props}
       >
         {children}
-      </Component>
+      </div>
     );
   }
 );

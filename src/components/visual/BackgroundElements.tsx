@@ -257,22 +257,22 @@ export const CyberOverlay: React.FC<{
 
 // Add keyframes to globals.css
 export const AnimationStyles = () => (
-  <style jsx global>{`
+  <style>{`
     @keyframes shimmer {
       0%, 100% { transform: translateX(-100%); }
       50% { transform: translateX(100%); }
     }
-    
+
     @keyframes gradientShift {
       0%, 100% { background-position: 0% 50%; }
       50% { background-position: 100% 50%; }
     }
-    
+
     @keyframes neonPulse {
-      0%, 100% { 
+      0%, 100% {
         box-shadow: 0 0 5px currentColor, 0 0 10px currentColor, 0 0 15px currentColor;
       }
-      50% { 
+      50% {
         box-shadow: 0 0 10px currentColor, 0 0 20px currentColor, 0 0 30px currentColor;
       }
     }

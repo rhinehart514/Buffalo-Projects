@@ -58,22 +58,22 @@ const Landing = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
             >
-              {/* Small, refined title */}
+              {/* Revolutionary value prop */}
               <h1 className="text-4xl md:text-5xl font-semibold mb-4 tracking-tight">
-                Buffalo Projects
+                Never lose your startup context again
               </h1>
-              
-              {/* Subtle gradient text */}
+
+              {/* Clear unique value */}
               <p className="text-xl md:text-2xl text-zinc-400 mb-6 font-light">
-                Your entrepreneurial resource hub for{' '}
+                The only platform that remembers your{' '}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-400">
-                  Buffalo, NY
+                  complete entrepreneurial journey
                 </span>
               </p>
-              
-              {/* Quick context for non-class users */}
+
+              {/* Proof of unique capability */}
               <p className="text-sm text-zinc-500 mb-8">
-                Import existing projects • Add business context • Publish to community
+                Access your exact thinking 6 months later • No login required • Buffalo, NY
               </p>
 
               {/* Clean action buttons */}

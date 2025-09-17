@@ -74,7 +74,8 @@ const ProjectJournal = ({
     textarea.style.height = Math.max(textarea.scrollHeight, 120) + 'px';
   };
 
-  const formatDate = (timestamp: string) => {
+  const formatDate = (timestamp: string | undefined) => {
+    if (!timestamp) return 'Unknown';
     const date = new Date(timestamp);
     const now = new Date();
     const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
@@ -132,10 +133,10 @@ const ProjectJournal = ({
               <div className="w-3 h-3 bg-[#10b981] rounded-full"></div>
               <span>{entries.length} entries</span>
             </div>
-            {entries.length > 0 && (
+            {entries.length > 0 && entries[entries.length - 1] && (
               <>
                 <div className="w-1 h-4 bg-[#262626] rounded-full"></div>
-                <div>Last entry: {formatDate(entries[entries.length - 1]?.timestamp)}</div>
+                <div>Last entry: {formatDate(entries[entries.length - 1].timestamp)}</div>
               </>
             )}
           </div>

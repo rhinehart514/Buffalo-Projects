@@ -158,6 +158,7 @@ export interface ProjectDocument {
   size: number;
   uploadedAt: string;
   content?: string; // Extracted text content
+  contentPreview?: string; // First 100 chars of content for quick display
   summary?: string; // AI-generated summary
   tags?: string[]; // Auto-generated tags
 }
@@ -288,15 +289,24 @@ export interface ClassInfo {
   code: string;
   name: string;
   instructor: string;
+  institution?: string; // Added for institution tracking
   semester: string;
-  year: number;
-  isActive: boolean;
-  allowPublicProjects: boolean;
-  requireProjectSubmission: boolean;
+  year?: number;
+  students?: ClassStudent[]; // Added for backward compatibility
+  isActive?: boolean;
+  allowPublicProjects?: boolean;
+  requireProjectSubmission?: boolean;
   maxProjectsPerStudent?: number;
-  startDate: string;
-  endDate: string;
+  startDate?: string;
+  endDate?: string;
   createdAt: string;
+  currentAssignment?: {
+    id: string;
+    title: string;
+    description: string;
+    dueDate: string;
+    requirements: string[];
+  };
 }
 
 // Project Stages

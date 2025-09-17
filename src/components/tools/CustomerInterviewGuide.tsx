@@ -1,8 +1,7 @@
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { Workspace } from '../../types';
 import { Button } from '../ui/Button';
-import FreeAIService from '../../services/aiService';
 
 interface InterviewQuestion {
   id: string;
@@ -150,7 +149,7 @@ const interviewQuestions: InterviewQuestion[] = [
 ];
 
 const CustomerInterviewGuide = ({
-  projectCode,
+  projectCode: _projectCode,
   interviews,
   onSaveInterview,
   className = ''
@@ -221,12 +220,13 @@ const CustomerInterviewGuide = ({
   };
 
   const getInterviewStats = () => {
-    const totalInterviews = interviews.length;
-    const avgRating = interviews.length > 0 
-      ? interviews.reduce((sum, i) => sum + i.rating, 0) / interviews.length 
+    const safeInterviews = interviews || [];
+    const totalInterviews = safeInterviews.length;
+    const avgRating = safeInterviews.length > 0
+      ? safeInterviews.reduce((sum, i) => sum + i.rating, 0) / safeInterviews.length
       : 0;
-    const segments = [...new Set(interviews.map(i => i.segment).filter(Boolean))];
-    
+    const segments = [...new Set(safeInterviews.map(i => i.segment).filter(Boolean))];
+
     return { totalInterviews, avgRating, segments };
   };
 
@@ -278,7 +278,7 @@ const CustomerInterviewGuide = ({
       </motion.div>
 
       {/* Statistics Dashboard */}
-      {!interviewMode && interviews.length > 0 && (
+      {!interviewMode && interviews && interviews.length > 0 && (
         <motion.div 
           className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6"
           initial={{ opacity: 0, y: 20 }}
@@ -585,7 +585,7 @@ const CustomerInterviewGuide = ({
       )}
 
       {/* Past Interviews */}
-      {!interviewMode && interviews.length > 0 && (
+      {!interviewMode && interviews && interviews.length > 0 && (
         <motion.div
           className="mt-8"
           initial={{ opacity: 0 }}
@@ -594,7 +594,7 @@ const CustomerInterviewGuide = ({
         >
           <h3 className="text-lg font-semibold text-white mb-4">Past Interviews</h3>
           <div className="grid gap-4">
-            {interviews.slice(-5).reverse().map((interview, index) => (
+            {(interviews || []).slice(-5).reverse().map((interview, index) => (
               <motion.div
                 key={interview.id}
                 initial={{ opacity: 0, y: 10 }}

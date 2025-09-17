@@ -20,8 +20,14 @@ export default defineConfig(({ mode }) => {
         minify: 'terser',
         terserOptions: {
           compress: {
-            drop_console: true,
-            drop_debugger: true,
+            drop_console: true,        // Remove console.log in production
+            drop_debugger: true,       // Remove debugger statements
+            dead_code: true,           // Remove unreachable code
+            unused: true,              // Remove unused variables
+            pure_funcs: ['console.info', 'console.debug', 'console.warn'], // Remove specific console methods
+          },
+          mangle: {
+            safari10: true,            // Fix Safari 10 issues
           },
         },
         rollupOptions: {
@@ -29,6 +35,8 @@ export default defineConfig(({ mode }) => {
             manualChunks: {
               'vendor': ['react', 'react-dom', 'react-router-dom'],
               'animation': ['framer-motion'],
+              'utilities': ['zustand', 'nanoid', 'clsx', 'tailwind-merge'],
+              // Note: document-libs (pdfjs-dist, mammoth) are dynamically imported, so no manual chunk needed
             },
           },
         },

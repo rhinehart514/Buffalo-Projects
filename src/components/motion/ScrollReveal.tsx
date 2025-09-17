@@ -1,7 +1,5 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { useRef } from 'react';
-import { revealVariants, viewportOptions } from '../../lib/motion';
 
 interface ScrollRevealProps {
   children: React.ReactNode;

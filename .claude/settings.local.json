@@ -17,10 +17,14 @@
       "Bash(npm uninstall:*)",
       "mcp__ide__getDiagnostics",
       "Bash(git add:*)",
-      "Bash(git push:*)"
+      "Bash(git push:*)",
+      "Bash(npx eslint:*)",
+      "Bash(npm audit:*)",
+      "Bash(chmod:*)",
+      "Bash(grep:*)"
     ],
     "deny": [],
     "ask": []
   },
-  "outputStyle": "tech-strategy-consultant"
+  "outputStyle": "technical-cofounder"
 }

@@ -104,6 +104,11 @@ export class CommunityService {
     localStorage.setItem(PROJECT_STATS_KEY, JSON.stringify(stats));
   }
 
+  // Toggle project upvote (wrapper for upvoteProject)
+  static toggleProjectUpvote(projectCode: string): void {
+    this.upvoteProject(projectCode);
+  }
+
   // Upvote a project
   static upvoteProject(projectCode: string): { success: boolean; message: string; newCount: number } {
     const sessionId = this.getUserSession();
