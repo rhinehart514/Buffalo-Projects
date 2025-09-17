@@ -4,7 +4,6 @@ import {
   Workspace,
   ClassWorkspace,
   TeacherPermissions,
-  Assignment,
   ClassAnalytics,
   ProjectStage
 } from '../types';

@@ -42,7 +42,7 @@ export const useAuthStore = create<AuthStore>()(
       teacherCode: undefined,
       managedClasses: [],
       
-      signIn: async (email, password, role) => {
+      signIn: async (email, _password, role) => {
         // Simulate authentication - in production, this would call an API
         try {
           // For demo purposes, accept any email/password
@@ -67,7 +67,7 @@ export const useAuthStore = create<AuthStore>()(
         }
       },
       
-      signInAsTeacher: async (teacherCode, password) => {
+      signInAsTeacher: async (teacherCode, _password) => {
         // Validate teacher code format (TEACH-XXXX)
         if (!teacherCode.match(/^TEACH-[A-Z0-9]{4}$/)) {
           return false;

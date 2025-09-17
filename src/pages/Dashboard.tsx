@@ -2,18 +2,14 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ProjectService } from '../services/projectService';
-import ProjectImportService from '../services/projectImportService';
 import { Workspace } from '../types';
 import { Button } from '../components/ui/Button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/Card';
 
 const Dashboard = () => {
   const navigate = useNavigate();
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [profile, setProfile] = useState<{ name?: string; email?: string } | null>(null);
   const [showProfileSetup, setShowProfileSetup] = useState(false);
-  const [importUrl, setImportUrl] = useState('');
-  const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
@@ -31,29 +27,6 @@ const Dashboard = () => {
     }
   }, []);
 
-  const handleImportProject = async () => {
-    if (!importUrl.trim()) return;
-
-    setLoading(true);
-    try {
-      let importData;
-      if (importUrl.includes('github.com')) {
-        importData = await ProjectImportService.importFromGitHub(importUrl);
-      } else {
-        importData = await ProjectImportService.importFromUrl(importUrl);
-      }
-
-      if (importData) {
-        const workspace = ProjectImportService.createWorkspaceFromImport(importData);
-        navigate(`/workspace/${workspace.code}?mode=showcase`);
-      }
-    } catch (error) {
-      console.error('Import failed:', error);
-    } finally {
-      setLoading(false);
-      setImportUrl('');
-    }
-  };
 
   const handleSaveProfile = (name: string, email: string) => {
     const projectCodes = workspaces.map(ws => ws.code);

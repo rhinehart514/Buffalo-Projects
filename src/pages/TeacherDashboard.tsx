@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 // import gsap from 'gsap'; // Removed to reduce bundle size
 import { ClassService } from '../services/classService';
-import { ClassWorkspace, ClassAnalytics, Workspace, ClassStudent, CanvasBlockId } from '../types';
+import { ClassWorkspace, ClassAnalytics, Workspace, ClassStudent } from '../types';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 
@@ -20,7 +20,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
   const [students, setStudents] = useState<ClassStudent[]>([]);
   const [analytics, setAnalytics] = useState<ClassAnalytics | null>(null);
   const [activeTab, setActiveTab] = useState<'projects' | 'insights' | 'live'>('projects');
-  const [selectedProject, setSelectedProject] = useState<Workspace | null>(null);
+  const [_selectedProject, setSelectedProject] = useState<Workspace | null>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'timeline' | 'canvas'>('grid');
   const containerRef = useRef<HTMLDivElement>(null);
   const projectsRef = useRef<HTMLDivElement[]>([]);

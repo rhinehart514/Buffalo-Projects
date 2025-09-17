@@ -57,7 +57,7 @@ export class GeminiService {
       try {
         await this.checkRateLimit();
 
-        const result = await this.model.generateContent(prompt);
+        const result = await this.model!.generateContent(prompt);
         const response = await result.response;
         const text = response?.text() || '';
 

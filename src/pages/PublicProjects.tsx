@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { Workspace } from '../types';
@@ -216,11 +216,6 @@ const PublicProjects = () => {
     navigate(`/workspace/${project.code}?mode=showcase`);
   };
 
-  const handleUpvote = (projectCode: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    CommunityService.toggleProjectUpvote(projectCode);
-    loadPublicProjects(); // Reload to update stats
-  };
 
   if (loading) {
     return (
