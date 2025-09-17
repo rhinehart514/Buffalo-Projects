@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ProjectDocument } from '../../types';
 import DocumentService from '../../services/documentService';
+import IframeRenderer from '../documents/IframeRenderer';
 
 interface DocumentManagerProps {
   projectCode: string;
@@ -16,6 +17,13 @@ const DocumentManager = ({ projectCode, documents, onDocumentsChange, className 
   const [expandedDoc, setExpandedDoc] = useState<string | null>(null);
   const [fullDocContent, setFullDocContent] = useState<Record<string, string>>({});
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // iframe embed states
+  const [showEmbedForm, setShowEmbedForm] = useState(false);
+  const [embedUrl, setEmbedUrl] = useState('');
+  const [embedTitle, setEmbedTitle] = useState('');
+  const [embedDescription, setEmbedDescription] = useState('');
+  const [embedError, setEmbedError] = useState<string | null>(null);
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
@@ -47,6 +55,39 @@ const DocumentManager = ({ projectCode, documents, onDocumentsChange, className 
     onDocumentsChange(updatedDocuments);
   };
 
+  const handleEmbedSubmit = async () => {
+    if (!embedUrl.trim() || !embedTitle.trim()) {
+      setEmbedError('URL and title are required');
+      return;
+    }
+
+    setUploading(true);
+    setEmbedError(null);
+
+    try {
+      const newDocument = await DocumentService.createIframeEmbed(
+        embedUrl.trim(),
+        embedTitle.trim(),
+        embedDescription.trim() || undefined,
+        projectCode
+      );
+
+      const updatedDocuments = [...documents, newDocument];
+      onDocumentsChange(updatedDocuments);
+
+      // Reset form
+      setEmbedUrl('');
+      setEmbedTitle('');
+      setEmbedDescription('');
+      setShowEmbedForm(false);
+
+    } catch (error) {
+      setEmbedError(error instanceof Error ? error.message : 'Failed to create embed');
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const getTotalSize = () => {
     const totalBytes = documents.reduce((sum, doc) => sum + doc.size, 0);
     return DocumentService.formatFileSize(totalBytes);
@@ -58,7 +99,7 @@ const DocumentManager = ({ projectCode, documents, onDocumentsChange, className 
         <div>
           <h2 className="text-xl font-semibold text-white mb-1">Project Documents</h2>
           <p className="text-sm text-[#737373]">
-            Upload PDFs, text files, or markdown documents to enhance AI context
+            Upload files or embed interactive prototypes, demos, and videos
           </p>
         </div>
         <div className="text-right text-xs text-[#737373]">
@@ -77,37 +118,117 @@ const DocumentManager = ({ projectCode, documents, onDocumentsChange, className 
           className="hidden"
           disabled={uploading}
         />
-        
-        <motion.button
-          onClick={() => fileInputRef.current?.click()}
-          disabled={uploading}
-          className="w-full p-4 border-2 border-dashed border-[#404040] rounded-lg text-center transition-colors hover:border-[#0070f3] hover:bg-[#0070f3]/5 disabled:opacity-50 disabled:cursor-not-allowed"
-          whileHover={{ scale: uploading ? 1 : 1.02 }}
-          whileTap={{ scale: uploading ? 1 : 0.98 }}
-        >
-          {uploading ? (
-            <div className="flex items-center justify-center space-x-2">
-              <div className="w-4 h-4 border-2 border-[#0070f3] border-t-transparent rounded-full animate-spin"></div>
-              <span className="text-[#0070f3]">Uploading...</span>
-            </div>
-          ) : (
-            <div>
-              <div className="text-2xl mb-2">📄</div>
-              <div className="text-white font-medium mb-1">Drop files here or click to upload</div>
-              <div className="text-xs text-[#737373]">PDF, DOC, DOCX, TXT, MD files up to 10MB</div>
-            </div>
-          )}
-        </motion.button>
 
-        {uploadError && (
+        {/* Upload/Embed Buttons */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          <motion.button
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploading}
+            className="p-4 border-2 border-dashed border-[#404040] rounded-lg text-center transition-colors hover:border-[#0070f3] hover:bg-[#0070f3]/5 disabled:opacity-50 disabled:cursor-not-allowed"
+            whileHover={{ scale: uploading ? 1 : 1.02 }}
+            whileTap={{ scale: uploading ? 1 : 0.98 }}
+          >
+            <div className="text-2xl mb-2">📄</div>
+            <div className="text-white font-medium mb-1">Upload Files</div>
+            <div className="text-xs text-[#737373]">PDF, DOC, TXT, MD files</div>
+          </motion.button>
+
+          <motion.button
+            onClick={() => setShowEmbedForm(true)}
+            disabled={uploading}
+            className="p-4 border-2 border-dashed border-[#404040] rounded-lg text-center transition-colors hover:border-[#10b981] hover:bg-[#10b981]/5 disabled:opacity-50 disabled:cursor-not-allowed"
+            whileHover={{ scale: uploading ? 1 : 1.02 }}
+            whileTap={{ scale: uploading ? 1 : 0.98 }}
+          >
+            <div className="text-2xl mb-2">🔗</div>
+            <div className="text-white font-medium mb-1">Embed Demo</div>
+            <div className="text-xs text-[#737373]">Framer, Figma, CodePen, YouTube</div>
+          </motion.button>
+        </div>
+
+        {(uploadError || embedError) && (
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             className="mt-3 p-3 bg-[#ee0a24]/10 border border-[#ee0a24]/20 rounded-lg"
           >
-            <p className="text-[#ee0a24] text-sm">{uploadError}</p>
+            <p className="text-[#ee0a24] text-sm">{uploadError || embedError}</p>
           </motion.div>
         )}
+
+        {/* iframe Embed Form */}
+        <AnimatePresence>
+          {showEmbedForm && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              className="mt-4 p-4 bg-[#262626] rounded-lg border border-[#404040]"
+            >
+              <h3 className="text-white font-medium mb-3">Add Embed</h3>
+
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-sm text-[#a3a3a3] mb-1">URL *</label>
+                  <input
+                    type="url"
+                    value={embedUrl}
+                    onChange={(e) => setEmbedUrl(e.target.value)}
+                    placeholder="https://framer.com/share/..."
+                    className="w-full px-3 py-2 bg-[#111111] border border-[#404040] rounded text-white text-sm focus:border-[#0070f3] focus:outline-none"
+                  />
+                  <p className="text-xs text-[#737373] mt-1">
+                    Supports: Framer, Figma, CodePen, YouTube, Vimeo, GitHub Pages, Vercel, Netlify
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-sm text-[#a3a3a3] mb-1">Title *</label>
+                  <input
+                    type="text"
+                    value={embedTitle}
+                    onChange={(e) => setEmbedTitle(e.target.value)}
+                    placeholder="My Awesome Prototype"
+                    className="w-full px-3 py-2 bg-[#111111] border border-[#404040] rounded text-white text-sm focus:border-[#0070f3] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm text-[#a3a3a3] mb-1">Description</label>
+                  <textarea
+                    value={embedDescription}
+                    onChange={(e) => setEmbedDescription(e.target.value)}
+                    placeholder="Brief description of what this demonstrates..."
+                    rows={2}
+                    className="w-full px-3 py-2 bg-[#111111] border border-[#404040] rounded text-white text-sm focus:border-[#0070f3] focus:outline-none resize-none"
+                  />
+                </div>
+
+                <div className="flex gap-2 pt-2">
+                  <button
+                    onClick={handleEmbedSubmit}
+                    disabled={uploading || !embedUrl.trim() || !embedTitle.trim()}
+                    className="px-4 py-2 bg-[#10b981] text-white rounded text-sm font-medium hover:bg-[#059669] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    {uploading ? 'Adding...' : 'Add Embed'}
+                  </button>
+                  <button
+                    onClick={() => {
+                      setShowEmbedForm(false);
+                      setEmbedUrl('');
+                      setEmbedTitle('');
+                      setEmbedDescription('');
+                      setEmbedError(null);
+                    }}
+                    className="px-4 py-2 bg-[#404040] text-white rounded text-sm hover:bg-[#525252] transition-colors"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Documents List */}
@@ -195,7 +316,13 @@ const DocumentManager = ({ projectCode, documents, onDocumentsChange, className 
                       </div>
                     )}
                     
-                    {(fullDocContent[doc.id] || doc.contentPreview || doc.content) && (
+                    {doc.type === 'iframe_embed' && doc.iframeEmbed ? (
+                      <IframeRenderer
+                        embed={doc.iframeEmbed}
+                        showHeader={false}
+                        className="w-full"
+                      />
+                    ) : (fullDocContent[doc.id] || doc.contentPreview || doc.content) && (
                       <div>
                         <div className="text-sm font-medium text-white mb-2">Content Preview:</div>
                         <div className="text-xs text-[#737373] bg-[#111111] rounded p-3 max-h-40 overflow-y-auto font-mono">

@@ -151,16 +151,33 @@ export interface JournalEntry {
   linkedVersion?: string;
 }
 
+export interface IframeEmbed {
+  url: string;
+  title: string;
+  description?: string;
+  embedType: 'framer' | 'figma' | 'codepen' | 'youtube' | 'vimeo' | 'github_pages' | 'vercel' | 'netlify' | 'custom';
+  dimensions?: {
+    width?: number;
+    height?: number;
+    aspectRatio?: '16:9' | '4:3' | '1:1' | 'auto';
+  };
+  allowFeatures?: string[]; // ['autoplay', 'camera', 'microphone']
+  isVerified?: boolean; // Security validation passed
+}
+
 export interface ProjectDocument {
   id: string;
   name: string;
-  type: 'pdf' | 'txt' | 'md' | 'doc';
-  size: number;
+  type: 'pdf' | 'txt' | 'md' | 'doc' | 'iframe_embed';
+  size: number; // For iframe embeds, this represents estimated data size
   uploadedAt: string;
-  content?: string; // Extracted text content
+  content?: string; // Extracted text content (for traditional docs)
   contentPreview?: string; // First 100 chars of content for quick display
   summary?: string; // AI-generated summary
   tags?: string[]; // Auto-generated tags
+
+  // iframe-specific fields
+  iframeEmbed?: IframeEmbed;
 }
 
 export interface ContextNote {
