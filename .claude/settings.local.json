@@ -21,7 +21,8 @@
       "Bash(npx eslint:*)",
       "Bash(npm audit:*)",
       "Bash(chmod:*)",
-      "Bash(grep:*)"
+      "Bash(grep:*)",
+      "Bash(git commit:*)"
     ],
     "deny": [],
     "ask": []
