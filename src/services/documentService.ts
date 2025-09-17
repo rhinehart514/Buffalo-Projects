@@ -1,4 +1,5 @@
-import { ProjectDocument } from '../types';
+import { ProjectDocument, IframeEmbed } from '../types';
+import IframeService from './iframeService';
 
 // Type definitions for lazy-loaded modules
 type PDFJSLib = typeof import('pdfjs-dist');
@@ -265,6 +266,53 @@ class DocumentService {
       ...doc,
       content: fullContent || (doc as any).contentPreview || '' // Fallback to preview if full content missing
     } as ProjectDocument;
+  }
+
+  /**
+   * Create an iframe embed document
+   * @param url - The URL to embed
+   * @param title - Title for the embed
+   * @param description - Optional description
+   * @param projectCode - Project code for storage
+   * @returns Promise<ProjectDocument> - The created iframe document
+   */
+  static async createIframeEmbed(
+    url: string,
+    title: string,
+    description: string | undefined,
+    projectCode: string
+  ): Promise<ProjectDocument> {
+    try {
+      // Create embed configuration with validation
+      const embedConfig = IframeService.createEmbedConfig(url, title, description);
+
+      if (!embedConfig) {
+        throw new Error('Failed to create embed configuration');
+      }
+
+      // Estimate "size" for iframe embeds (for UI consistency)
+      const estimatedSize = url.length + (title?.length || 0) + (description?.length || 0);
+
+      const document: ProjectDocument = {
+        id: `iframe_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+        name: title,
+        type: 'iframe_embed',
+        size: estimatedSize,
+        uploadedAt: new Date().toISOString(),
+        contentPreview: description ? description.substring(0, 100) : `Embed: ${url}`,
+        summary: `${embedConfig.embedType} embed: ${title}`,
+        tags: ['embed', embedConfig.embedType, 'interactive'],
+        iframeEmbed: embedConfig
+      };
+
+      // Save the document
+      this.saveDocument(projectCode, document);
+
+      return document;
+
+    } catch (error) {
+      throw new Error(`Failed to create iframe embed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
   }
 
   static deleteDocument(projectCode: string, documentId: string): void {
