@@ -223,8 +223,8 @@ const AuthenticatedDashboard = () => {
                     <div className="mt-4 h-2 bg-zinc-800 rounded-full overflow-hidden">
                       <div 
                         className="h-full bg-gradient-to-r from-blue-500 to-purple-500 transition-all"
-                        style={{ 
-                          width: `${(Object.values(project.bmcData).filter(v => v.trim()).length / 9) * 100}%` 
+                        style={{
+                          width: `${(Object.values(project.bmcData).filter(v => (v as string).trim()).length / 9) * 100}%` 
                         }}
                       />
                     </div>

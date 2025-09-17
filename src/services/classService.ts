@@ -1,14 +1,15 @@
-import { 
-  ClassInfo, 
-  ClassStudent, 
-  Workspace, 
-  ClassWorkspace, 
-  TeacherPermissions, 
-  Assignment, 
+import {
+  ClassInfo,
+  ClassStudent,
+  Workspace,
+  ClassWorkspace,
+  TeacherPermissions,
+  Assignment,
   ClassAnalytics,
-  ProjectStage 
+  ProjectStage
 } from '../types';
 import { MockDataService } from './mockDataService';
+import { logger } from '../utils/logger';
 
 // Local Storage keys
 const CLASS_STORAGE_KEY = 'buffalo-projects-classes';
@@ -16,13 +17,41 @@ const CLASS_WORKSPACES_KEY = 'buffalo-projects-class-workspaces';
 const CLASS_STUDENTS_KEY = 'buffalo-projects-class-students';
 
 export class ClassService {
+  // Initialize with demo class data for testing
+  static initializeDemoClasses(): void {
+    const classes = this.getClasses();
+    if (classes.length === 0) {
+      const demoClass: ClassInfo = {
+        id: 'class_demo_1',
+        code: 'ENT101-2024',
+        name: 'Entrepreneurship 101',
+        instructor: 'Dr. Sarah Johnson',
+        institution: 'University at Buffalo',
+        semester: 'Fall 2024',
+        students: [],
+        createdAt: new Date().toISOString(),
+        currentAssignment: {
+          id: 'assign_1',
+          title: 'Business Model Canvas Development',
+          description: 'Complete your initial BMC with at least 5 sections filled out based on customer discovery interviews.',
+          dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), // 1 week from now
+          requirements: [
+            'Complete value proposition',
+            'Identify customer segments',
+            'Document at least 3 key activities'
+          ]
+        }
+      };
+      localStorage.setItem(CLASS_STORAGE_KEY, JSON.stringify([demoClass]));
+    }
+  }
   // Get all classes
   static getClasses(): ClassInfo[] {
     try {
       const stored = localStorage.getItem(CLASS_STORAGE_KEY);
       return stored ? JSON.parse(stored) : [];
     } catch (error) {
-      console.error('Error loading classes:', error);
+      logger.error('Error loading classes:', error);
       return [];
     }
   }
@@ -83,7 +112,7 @@ export class ClassService {
       this.saveClassStudents(classCode, students);
       return true;
     } catch (error) {
-      console.error('Error associating project with class:', error);
+      logger.error('Error associating project with class:', error);
       return false;
     }
   }
@@ -94,7 +123,7 @@ export class ClassService {
       const stored = localStorage.getItem(`${CLASS_STUDENTS_KEY}-${classCode}`);
       return stored ? JSON.parse(stored) : [];
     } catch (error) {
-      console.error('Error loading class students:', error);
+      logger.error('Error loading class students:', error);
       return [];
     }
   }
@@ -116,7 +145,7 @@ export class ClassService {
         students.some(s => s.projectCode === project.code)
       );
     } catch (error) {
-      console.error('Error loading class projects:', error);
+      logger.error('Error loading class projects:', error);
       return [];
     }
   }
@@ -146,7 +175,7 @@ export class ClassService {
 
   // Helper: Generate unique class ID
   private static generateClassId(): string {
-    return 'class_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+    return 'class_' + Date.now() + '_' + Math.random().toString(36).substring(2, 11);
   }
 
   // Helper: Get all projects (would typically come from project service)
@@ -155,7 +184,7 @@ export class ClassService {
       const stored = localStorage.getItem('buffalo-projects-workspaces');
       return stored ? JSON.parse(stored) : [];
     } catch (error) {
-      console.error('Error loading projects:', error);
+      logger.error('Error loading projects:', error);
       return [];
     }
   }
@@ -245,7 +274,7 @@ export class ClassService {
       const stored = localStorage.getItem(CLASS_WORKSPACES_KEY);
       return stored ? JSON.parse(stored) : [];
     } catch (error) {
-      console.error('Error loading class workspaces:', error);
+      logger.error('Error loading class workspaces:', error);
       return [];
     }
   }

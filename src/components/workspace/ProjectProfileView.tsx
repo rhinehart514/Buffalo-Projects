@@ -26,7 +26,7 @@ const ProjectProfileView = ({ workspace, onModeChange, onToolSelect }: ProjectPr
   useEffect(() => {
     const hasCanvas = Object.values(workspace.bmcData || {}).some(v => v?.trim?.()?.length > 0);
     const hasInterviews = (workspace.interviews?.length || 0) > 0;
-    const hasMVP = workspace.mvpPlan?.features?.length > 0;
+    const hasMVP = (workspace.mvpPlan?.features?.length || 0) > 0;
     const hasPublicLink = workspace.publicLink;
 
     if (hasPublicLink || externalLinks.live) {

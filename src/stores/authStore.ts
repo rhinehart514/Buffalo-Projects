@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import { logger } from '../utils/logger';
 
 export type UserRole = 'student' | 'teacher' | 'mentor' | 'admin' | 'guest';
 
@@ -61,7 +62,7 @@ export const useAuthStore = create<AuthStore>()(
           
           return true;
         } catch (error) {
-          console.error('Sign in error:', error);
+          logger.error('Sign in error:', error);
           return false;
         }
       },
@@ -78,7 +79,7 @@ export const useAuthStore = create<AuthStore>()(
           
           if (!validTeacherCodes.includes(teacherCode)) {
             // In production, validate against database
-            console.log('Invalid teacher code');
+            logger.warn('Invalid teacher code');
             return false;
           }
           
@@ -103,7 +104,7 @@ export const useAuthStore = create<AuthStore>()(
           
           return true;
         } catch (error) {
-          console.error('Teacher sign in error:', error);
+          logger.error('Teacher sign in error:', error);
           return false;
         }
       },

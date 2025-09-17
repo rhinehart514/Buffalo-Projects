@@ -1,8 +1,9 @@
+import { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 
 interface ProtectedRouteProps {
-  children: React.ReactNode;
+  children: ReactNode;
   requiredRole?: 'student' | 'teacher' | 'mentor' | 'admin';
   redirectTo?: string;
 }

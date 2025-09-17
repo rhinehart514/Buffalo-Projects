@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ProjectService } from '../services/projectService';
@@ -63,7 +63,10 @@ const CreateProject = () => {
       });
       
     } catch (err) {
-      console.error('Error creating project:', err);
+      // This will be removed in production builds
+      if (process.env.NODE_ENV === 'development') {
+        console.error('Error creating project:', err);
+      }
       setError('Failed to create project. Please try again.');
       setIsCreating(false);
     }
@@ -203,17 +206,20 @@ const CreateProject = () => {
                 </div>
               )}
 
-              {/* Tips Section */}
+              {/* Value Prop Section */}
               <div className="bg-zinc-900 rounded-lg p-4">
                 <h3 className="text-sm font-medium mb-2 flex items-center gap-2">
-                  💡 Quick Tips
+                  🎯 Your Entrepreneurial Memory System
                 </h3>
                 <ul className="text-xs text-gray-400 space-y-1">
-                  <li>• Choose a clear, memorable name for your project</li>
-                  <li>• You can always change these details later</li>
-                  <li>• Your project code will be generated automatically</li>
+                  <li>• Your unique code preserves your exact thinking context</li>
+                  <li>• Come back to this project months later and pick up where you left off</li>
+                  <li>• All your insights, pivots, and decisions are permanently saved</li>
                   {projectType === 'class' && (
-                    <li>• Adding a class code helps your instructor track progress</li>
+                    <li>• Transform coursework into real portfolio documentation</li>
+                  )}
+                  {projectType === 'startup' && (
+                    <li>• Share your journey with the Buffalo entrepreneurial community</li>
                   )}
                 </ul>
               </div>

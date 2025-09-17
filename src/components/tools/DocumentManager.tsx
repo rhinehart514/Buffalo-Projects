@@ -1,7 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ProjectDocument } from '../../types';
-import { Button } from '../ui/Button';
 import DocumentService from '../../services/documentService';
 
 interface DocumentManagerProps {
@@ -15,6 +14,7 @@ const DocumentManager = ({ projectCode, documents, onDocumentsChange, className 
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [expandedDoc, setExpandedDoc] = useState<string | null>(null);
+  const [fullDocContent, setFullDocContent] = useState<Record<string, string>>({});
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -145,7 +145,20 @@ const DocumentManager = ({ projectCode, documents, onDocumentsChange, className 
                 
                 <div className="flex items-center space-x-2 flex-shrink-0">
                   <button
-                    onClick={() => setExpandedDoc(expandedDoc === doc.id ? null : doc.id)}
+                    onClick={() => {
+                      if (expandedDoc === doc.id) {
+                        setExpandedDoc(null);
+                      } else {
+                        setExpandedDoc(doc.id);
+                        // Fetch full document content if not already loaded
+                        if (!fullDocContent[doc.id]) {
+                          const fullDoc = DocumentService.getFullDocument(projectCode, doc.id);
+                          if (fullDoc?.content) {
+                            setFullDocContent(prev => ({ ...prev, [doc.id]: fullDoc.content || '' }));
+                          }
+                        }
+                      }
+                    }}
                     className="p-2 text-[#737373] hover:text-white hover:bg-[#404040] rounded transition-colors"
                     title="View content"
                   >
@@ -182,12 +195,19 @@ const DocumentManager = ({ projectCode, documents, onDocumentsChange, className 
                       </div>
                     )}
                     
-                    {doc.content && (
+                    {(fullDocContent[doc.id] || doc.contentPreview || doc.content) && (
                       <div>
                         <div className="text-sm font-medium text-white mb-2">Content Preview:</div>
                         <div className="text-xs text-[#737373] bg-[#111111] rounded p-3 max-h-40 overflow-y-auto font-mono">
-                          {doc.content.slice(0, 1000)}
-                          {doc.content.length > 1000 && '...\n\n[Content truncated for display]'}
+                          {(() => {
+                            const content = fullDocContent[doc.id] || doc.content || doc.contentPreview || '';
+                            return (
+                              <>
+                                {content.slice(0, 1000)}
+                                {content.length > 1000 && '...\n\n[Content truncated for display]'}
+                              </>
+                            );
+                          })()}
                         </div>
                       </div>
                     )}

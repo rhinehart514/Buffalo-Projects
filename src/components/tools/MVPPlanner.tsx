@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Workspace } from '../../types';
 import { Button } from '../ui/Button';
-import FreeAIService from '../../services/aiService';
 
 interface Feature {
   id: string;
@@ -72,9 +71,10 @@ const defaultFeatureTemplates = [
 ];
 
 const MVPPlanner = ({
-  projectCode,
+  projectCode: _projectCode,
   initialData,
   onStateChange,
+  workspaceContext: _workspaceContext,
   className = ''
 }: MVPPlannerProps) => {
   const [mvpPlan, setMvpPlan] = useState<MVPPlan>(
@@ -99,8 +99,8 @@ const MVPPlanner = ({
     userStory: '',
     acceptanceCriteria: []
   });
-  const [editingFeature, setEditingFeature] = useState<string | null>(null);
-  const [showMatrix, setShowMatrix] = useState(false);
+  const [_editingFeature, _setEditingFeature] = useState<string | null>(null);
+  const [_showMatrix, _setShowMatrix] = useState(false);
 
   useEffect(() => {
     onStateChange(mvpPlan);
@@ -140,7 +140,7 @@ const MVPPlanner = ({
     });
   };
 
-  const updateFeature = (featureId: string, updates: Partial<Feature>) => {
+  const _updateFeature = (featureId: string, updates: Partial<Feature>) => {
     setMvpPlan(prev => ({
       ...prev,
       features: prev.features.map(f => 
@@ -211,7 +211,7 @@ const MVPPlanner = ({
     return { total, mustHave, shouldHave, niceToHave };
   };
 
-  const getEffortImpactMatrix = () => {
+  const _getEffortImpactMatrix = () => {
     return mvpPlan.features.reduce((matrix, feature) => {
       const key = `${feature.effort}-${feature.impact}`;
       if (!matrix[key]) matrix[key] = [];

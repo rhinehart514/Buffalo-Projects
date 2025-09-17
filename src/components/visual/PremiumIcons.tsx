@@ -7,10 +7,10 @@ export interface IconProps {
 }
 
 // Modern geometric icons with electric styling
-export const ElectricBolt: React.FC<IconProps> = ({ 
-  size = 24, 
-  className = '', 
-  color = 'currentColor' 
+export const ElectricBolt: React.FC<IconProps> = ({
+  size = 24,
+  className = '',
+  color = 'currentColor'
 }) => (
   <svg 
     width={size} 
@@ -37,10 +37,10 @@ export const ElectricBolt: React.FC<IconProps> = ({
   </svg>
 );
 
-export const RocketLaunch: React.FC<IconProps> = ({ 
-  size = 24, 
-  className = '', 
-  color = 'currentColor' 
+export const RocketLaunch: React.FC<IconProps> = ({
+  size = 24,
+  className = '',
+  color = 'currentColor'
 }) => (
   <svg 
     width={size} 
@@ -69,10 +69,10 @@ export const RocketLaunch: React.FC<IconProps> = ({
   </svg>
 );
 
-export const CyberGrid: React.FC<IconProps> = ({ 
-  size = 24, 
-  className = '', 
-  color = 'currentColor' 
+export const CyberGrid: React.FC<IconProps> = ({
+  size = 24,
+  className = '',
+  color: _color = 'currentColor'
 }) => (
   <svg 
     width={size} 
@@ -102,7 +102,7 @@ export const CyberGrid: React.FC<IconProps> = ({
 export const NeonTarget: React.FC<IconProps> = ({ 
   size = 24, 
   className = '', 
-  color = 'currentColor' 
+  color: _color = 'currentColor'
 }) => (
   <svg 
     width={size} 
@@ -129,7 +129,7 @@ export const NeonTarget: React.FC<IconProps> = ({
 export const ElectricBrain: React.FC<IconProps> = ({ 
   size = 24, 
   className = '', 
-  color = 'currentColor' 
+  color: _color = 'currentColor'
 }) => (
   <svg 
     width={size} 
@@ -165,7 +165,7 @@ export const ElectricBrain: React.FC<IconProps> = ({
 export const DataFlow: React.FC<IconProps> = ({ 
   size = 24, 
   className = '', 
-  color = 'currentColor' 
+  color: _color = 'currentColor'
 }) => (
   <svg 
     width={size} 
@@ -218,7 +218,7 @@ export const DataFlow: React.FC<IconProps> = ({
 export const ElectricSpinner: React.FC<IconProps> = ({ 
   size = 24, 
   className = '', 
-  color = 'currentColor' 
+  color: _color = 'currentColor'
 }) => (
   <svg 
     width={size} 

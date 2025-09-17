@@ -11,22 +11,22 @@ const buttonVariants = cva(
       variant: {
         // Primary - Vercel blue
         primary: 'bg-[#0070f3] text-white hover:bg-[#0061d5] focus-visible:ring-[#0070f3]/20 shadow-sm',
-        
+
         // Secondary - Dark theme
         secondary: 'bg-[#262626] border border-[#404040] text-white hover:bg-[#404040] hover:border-[#525252] focus-visible:ring-[#404040]/20',
-        
+
         // Outline - Clean outline
         outline: 'bg-transparent border border-[#404040] text-[#a3a3a3] hover:bg-[#262626] hover:border-[#525252] hover:text-white focus-visible:ring-[#404040]/20',
-        
+
         // Ghost - Minimal dark
         ghost: 'bg-transparent text-[#a3a3a3] hover:bg-[#262626] hover:text-white focus-visible:ring-[#262626]/20',
-        
+
         // Success - Clean green
         success: 'bg-[#00d924] text-black hover:bg-[#00c21a] focus-visible:ring-[#00d924]/20 shadow-sm',
-        
+
         // Destructive - Clean red
         destructive: 'bg-[#ee0a24] text-white hover:bg-[#d4091f] focus-visible:ring-[#ee0a24]/20 shadow-sm',
-        
+
         // Simple primary variant
         default: 'bg-[#111111] border border-[#262626] text-white hover:bg-[#1a1a1a] hover:border-[#404040] focus-visible:ring-[#262626]/20',
       },
@@ -45,8 +45,14 @@ const buttonVariants = cva(
   }
 );
 
+// Separate button props that should not be passed to motion components
+type BaseButtonProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>,
+  'onAnimationStart' | 'onAnimationEnd' | 'onAnimationIteration' |
+  'onDrag' | 'onDragEnd' | 'onDragStart' | 'onDragEnter' | 'onDragExit' |
+  'onDragLeave' | 'onDragOver' | 'onDrop'>;
+
 export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+  extends BaseButtonProps,
     VariantProps<typeof buttonVariants> {
   loading?: boolean;
   leftIcon?: React.ReactNode;
@@ -56,21 +62,10 @@ export interface ButtonProps
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, loading, leftIcon, rightIcon, children, disabled, animate = true, ...props }, ref) => {
-    const Component = animate ? motion.button : 'button';
-    const motionProps = animate ? {
-      whileTap: { scale: disabled || loading ? 1 : 0.98 },
-      whileHover: { scale: disabled || loading ? 1 : 1.02 },
-      transition: { type: "spring", stiffness: 400, damping: 25 }
-    } : {};
+    const buttonClassName = cn(buttonVariants({ variant, size, className }));
 
-    return (
-      <Component
-        className={cn(buttonVariants({ variant, size, className }))}
-        ref={ref}
-        disabled={disabled || loading}
-        {...motionProps}
-        {...props}
-      >
+    const buttonContent = (
+      <>
         {/* Loading spinner */}
         {loading && (
           <motion.div
@@ -97,15 +92,55 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           {rightIcon && !loading && rightIcon}
         </motion.div>
 
-        {/* Buffalo signature hover effect */}
-        {variant === 'buffalo' && (
+        {/* Premium hover effect for primary variant */}
+        {variant === 'primary' && animate && (
           <motion.div
             className="absolute inset-0 bg-gradient-to-r from-white/10 via-white/20 to-white/10 opacity-0"
             whileHover={{ opacity: 1 }}
             transition={{ duration: 0.3 }}
           />
         )}
-      </Component>
+      </>
+    );
+
+    if (animate) {
+      return (
+        <motion.button
+          className={buttonClassName}
+          ref={ref}
+          disabled={disabled || loading}
+          whileTap={{ scale: disabled || loading ? 1 : 0.98 }}
+          whileHover={{ scale: disabled || loading ? 1 : 1.02 }}
+          transition={{ type: "spring", stiffness: 400, damping: 25 }}
+          type={props.type}
+          onClick={props.onClick}
+          onFocus={props.onFocus}
+          onBlur={props.onBlur}
+          id={props.id}
+          name={props.name}
+          value={props.value}
+          form={props.form}
+          formAction={props.formAction}
+          formEncType={props.formEncType}
+          formMethod={props.formMethod}
+          formNoValidate={props.formNoValidate}
+          formTarget={props.formTarget}
+          style={props.style}
+        >
+          {buttonContent}
+        </motion.button>
+      );
+    }
+
+    return (
+      <button
+        className={buttonClassName}
+        ref={ref}
+        disabled={disabled || loading}
+        {...props}
+      >
+        {buttonContent}
+      </button>
     );
   }
 );
@@ -118,7 +153,7 @@ export const IconButton = React.forwardRef<HTMLButtonElement, {
   variant?: VariantProps<typeof buttonVariants>['variant'];
   size?: 'sm' | 'default' | 'lg';
   animate?: boolean;
-} & React.ButtonHTMLAttributes<HTMLButtonElement>>(({
+} & BaseButtonProps>(({
   icon,
   variant = 'ghost',
   size = 'default',

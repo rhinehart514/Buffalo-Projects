@@ -724,7 +724,7 @@ Next steps: Start with the Business Model Canvas to map out your complete busine
                           setCurrentActivity('overview');
                         }
                       }}
-                      onToolSelect={setCurrentActivity}
+                      onToolSelect={(tool: string) => setCurrentActivity(tool as any)}
                     />
                   </motion.div>
                 )}
@@ -739,7 +739,7 @@ Next steps: Start with the Business Model Canvas to map out your complete busine
                   >
                     <SmartWorkspaceOverview
                       workspace={workspace}
-                      onToolSelect={setCurrentActivity}
+                      onToolSelect={(tool: string) => setCurrentActivity(tool as any)}
                       currentTool={currentActivity}
                     />
                   </motion.div>
@@ -924,7 +924,7 @@ Next steps: Start with the Business Model Canvas to map out your complete busine
                       <span className="text-white">{workspace.journal.length}</span>
                     </div>
                     
-                    {(workspace.interviews?.length > 0 || workspace.mvpPlan?.features?.length > 0 || workspace.journal.length > 0 || workspace.documents?.length > 0 || workspace.contextNotes?.length > 0) && (
+                    {((workspace.interviews?.length || 0) > 0 || (workspace.mvpPlan?.features?.length || 0) > 0 || workspace.journal.length > 0 || (workspace.documents?.length || 0) > 0 || (workspace.contextNotes?.length || 0) > 0) && (
                       <div className="mt-2 p-2 bg-[#262626] rounded text-xs">
                         <div className="text-[#10b981] mb-1">✓ Rich context available</div>
                         <div className="text-[#a3a3a3]">

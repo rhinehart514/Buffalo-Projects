@@ -137,7 +137,7 @@ const Header: React.FC<HeaderProps> = ({
               <Button variant="outline" size="sm">
                 Enter Code
               </Button>
-              <Button variant="buffalo" size="sm">
+              <Button variant="primary" size="sm">
                 Start Project
               </Button>
             </div>

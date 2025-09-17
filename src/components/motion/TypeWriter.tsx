@@ -22,7 +22,7 @@ export const TypeWriter: React.FC<TypeWriterProps> = ({
 }) => {
   const [displayedText, setDisplayedText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
-  const [showCursor, setShowCursor] = useState(cursor);
+  const [showCursor] = useState(cursor);
   
   useEffect(() => {
     let timeout: NodeJS.Timeout;
