@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Pivot } from '../../types';
+import { formatRelativeTime, formatDate } from '../../lib/utils';
 
 interface PivotTimelineMobileProps {
   pivots: Pivot[];
@@ -39,18 +40,7 @@ const PivotTimelineMobile: React.FC<PivotTimelineMobileProps> = ({ pivots = [], 
     return icons[field] || '📝';
   };
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const today = new Date();
-    const diffTime = Math.abs(today.getTime() - date.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-    if (diffDays === 0) {return 'Today';}
-    if (diffDays === 1) {return 'Yesterday';}
-    if (diffDays < 7) {return `${diffDays} days ago`;}
-    if (diffDays < 30) {return `${Math.floor(diffDays / 7)} weeks ago`;}
-    return date.toLocaleDateString();
-  };
+  // Using centralized formatRelativeTime utility
 
   const handlePivotClick = (pivot: Pivot) => {
     setSelectedPivot(pivot);
@@ -88,7 +78,7 @@ const PivotTimelineMobile: React.FC<PivotTimelineMobileProps> = ({ pivots = [], 
                 `}>
                   {pivot.magnitude} pivot
                 </span>
-                <span className="text-xs text-gray-500">{formatDate(pivot.date)}</span>
+                <span className="text-xs text-gray-500">{formatRelativeTime(pivot.date)}</span>
               </div>
               {pivot.impactScore && (
                 <div className="text-right">
@@ -164,7 +154,7 @@ const PivotTimelineMobile: React.FC<PivotTimelineMobileProps> = ({ pivots = [], 
                     `}>
                       {pivot.magnitude}
                     </span>
-                    <span className="text-xs text-gray-500">{formatDate(pivot.date)}</span>
+                    <span className="text-xs text-gray-500">{formatRelativeTime(pivot.date)}</span>
                   </div>
 
                   <div className="flex flex-wrap gap-1">

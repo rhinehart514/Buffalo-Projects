@@ -1,0 +1,193 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(ownerId) {
+      return isAuthenticated() && request.auth.uid == ownerId;
+    }
+
+    function isCollaborator(collaborators) {
+      return isAuthenticated() &&
+             collaborators != null &&
+             request.auth.uid in collaborators;
+    }
+
+    function hasWorkspaceAccess(workspace) {
+      return isOwner(workspace.ownerId) ||
+             workspace.isPublic == true ||
+             isCollaborator(workspace.collaborators);
+    }
+
+    function isTeacher(teacherCode) {
+      return isAuthenticated() &&
+             exists(/databases/$(database)/documents/teachers/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.teacherCode == teacherCode;
+    }
+
+    // User profiles - users can only read/write their own profile
+    match /users/{userId} {
+      allow read, write: if isAuthenticated() && request.auth.uid == userId;
+
+      // Allow reading basic profile info for collaboration features
+      allow read: if isAuthenticated() &&
+                      request.auth.uid != userId &&
+                      resource.data.keys().hasOnly(['displayName', 'photoURL', 'firstName', 'lastName']);
+    }
+
+    // Workspaces - complex access control
+    match /workspaces/{workspaceCode} {
+      // Read access: owner, collaborators, or public workspaces
+      allow read: if hasWorkspaceAccess(resource.data);
+
+      // Create: authenticated users only, must set themselves as owner
+      allow create: if isAuthenticated() &&
+                        request.auth.uid == request.resource.data.ownerId &&
+                        request.resource.data.keys().hasAll(['ownerId', 'projectName', 'createdAt', 'lastModified']);
+
+      // Update: only owner or collaborators with edit permissions
+      allow update: if isOwner(resource.data.ownerId) ||
+                        (isCollaborator(resource.data.collaborators) &&
+                         resource.data.collaborationSettings.editPermissions == 'collaborators');
+
+      // Delete: only owner
+      allow delete: if isOwner(resource.data.ownerId);
+
+      // Additional validation for updates
+      allow update: if isAuthenticated() &&
+                        // Prevent changing owner
+                        request.resource.data.ownerId == resource.data.ownerId &&
+                        // Prevent changing code
+                        request.resource.data.code == resource.data.code &&
+                        // Prevent changing createdAt
+                        request.resource.data.createdAt == resource.data.createdAt &&
+                        // Ensure lastModified is updated
+                        request.resource.data.lastModified is timestamp;
+    }
+
+    // Classes - teacher management
+    match /classes/{classCode} {
+      // Read: teacher who owns the class or students in the class
+      allow read: if isAuthenticated() && (
+        resource.data.ownerId == request.auth.uid ||
+        request.auth.uid in resource.data.studentIds ||
+        isTeacher(resource.data.teacherCode)
+      );
+
+      // Create/Update/Delete: only the teacher who owns the class
+      allow create, update, delete: if isAuthenticated() &&
+                                        request.auth.uid == request.resource.data.ownerId;
+    }
+
+    // Teacher profiles
+    match /teachers/{teacherId} {
+      allow read, write: if isAuthenticated() && request.auth.uid == teacherId;
+    }
+
+    // Assignments within classes
+    match /classes/{classCode}/assignments/{assignmentId} {
+      // Read: students in the class or the teacher
+      allow read: if isAuthenticated() && (
+        exists(/databases/$(database)/documents/classes/$(classCode)) &&
+        (get(/databases/$(database)/documents/classes/$(classCode)).data.ownerId == request.auth.uid ||
+         request.auth.uid in get(/databases/$(database)/documents/classes/$(classCode)).data.studentIds)
+      );
+
+      // Create/Update/Delete: only the teacher
+      allow create, update, delete: if isAuthenticated() &&
+        exists(/databases/$(database)/documents/classes/$(classCode)) &&
+        get(/databases/$(database)/documents/classes/$(classCode)).data.ownerId == request.auth.uid;
+    }
+
+    // Student submissions
+    match /submissions/{submissionId} {
+      // Read: student who made the submission or the teacher
+      allow read: if isAuthenticated() && (
+        resource.data.studentId == request.auth.uid ||
+        (exists(/databases/$(database)/documents/classes/$(resource.data.classCode)) &&
+         get(/databases/$(database)/documents/classes/$(resource.data.classCode)).data.ownerId == request.auth.uid)
+      );
+
+      // Create: student creating their own submission
+      allow create: if isAuthenticated() &&
+                        request.auth.uid == request.resource.data.studentId;
+
+      // Update: student updating their own submission (before deadline) or teacher grading
+      allow update: if isAuthenticated() && (
+        (request.auth.uid == resource.data.studentId &&
+         resource.data.status == 'draft') ||
+        (exists(/databases/$(database)/documents/classes/$(resource.data.classCode)) &&
+         get(/databases/$(database)/documents/classes/$(resource.data.classCode)).data.ownerId == request.auth.uid)
+      );
+
+      // Delete: student deleting their own draft submission
+      allow delete: if isAuthenticated() &&
+                        request.auth.uid == resource.data.studentId &&
+                        resource.data.status == 'draft';
+    }
+
+    // Comments on workspaces
+    match /workspaces/{workspaceCode}/comments/{commentId} {
+      // Read: anyone who can read the workspace
+      allow read: if exists(/databases/$(database)/documents/workspaces/$(workspaceCode)) &&
+                      hasWorkspaceAccess(get(/databases/$(database)/documents/workspaces/$(workspaceCode)).data);
+
+      // Create: authenticated users who can read the workspace
+      allow create: if isAuthenticated() &&
+                        exists(/databases/$(database)/documents/workspaces/$(workspaceCode)) &&
+                        hasWorkspaceAccess(get(/databases/$(database)/documents/workspaces/$(workspaceCode)).data) &&
+                        request.auth.uid == request.resource.data.authorId;
+
+      // Update/Delete: comment author or workspace owner
+      allow update, delete: if isAuthenticated() && (
+        request.auth.uid == resource.data.authorId ||
+        (exists(/databases/$(database)/documents/workspaces/$(workspaceCode)) &&
+         request.auth.uid == get(/databases/$(database)/documents/workspaces/$(workspaceCode)).data.ownerId)
+      );
+    }
+
+    // Analytics and usage data - read-only for users, write for system
+    match /analytics/{document=**} {
+      allow read: if isAuthenticated();
+      allow write: if false; // Only server-side functions can write analytics
+    }
+
+    // Public project directory - read-only
+    match /public_projects/{projectId} {
+      allow read: if true; // Public read access
+      allow write: if false; // Only updated through cloud functions
+    }
+
+    // User activity logs - users can only read their own
+    match /user_activity/{userId}/logs/{logId} {
+      allow read: if isAuthenticated() && request.auth.uid == userId;
+      allow write: if false; // Only server-side logging
+    }
+
+    // System configuration - read-only for authenticated users
+    match /config/{configDoc} {
+      allow read: if isAuthenticated();
+      allow write: if false; // Only admin functions can update config
+    }
+
+    // Notifications - users can read their own
+    match /notifications/{userId}/messages/{messageId} {
+      allow read: if isAuthenticated() && request.auth.uid == userId;
+      allow update: if isAuthenticated() &&
+                        request.auth.uid == userId &&
+                        // Only allow marking as read
+                        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead', 'readAt']);
+      allow write: if false; // Created by cloud functions
+    }
+
+    // Catch-all deny rule
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
