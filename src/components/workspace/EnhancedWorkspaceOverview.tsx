@@ -168,7 +168,7 @@ const EnhancedWorkspaceOverview: React.FC<EnhancedWorkspaceOverviewProps> = ({
         <div className="bg-zinc-900/50 rounded-xl p-6 border border-zinc-800">
           <PivotTimeline
             workspace={workspace}
-            onPivotClick={(pivot) => console.log('Pivot clicked:', pivot)}
+            onPivotClick={() => {}}
           />
         </div>
       )}
