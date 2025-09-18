@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { IframeEmbed } from '../../types';
 import IframeService from '../../services/iframeService';
@@ -35,7 +35,7 @@ const IframeRenderer = ({ embed, className = '', showHeader = true }: IframeRend
     setError(null);
   };
 
-  const getEmbedIcon = (type: IframeEmbed['embedType']) => {
+  const getEmbedIcon = (type: IframeEmbed['type'] | IframeEmbed['embedType']) => {
     const icons = {
       framer: '🎨',
       figma: '🎯',
@@ -47,7 +47,7 @@ const IframeRenderer = ({ embed, className = '', showHeader = true }: IframeRend
       netlify: '🌐',
       custom: '🔗'
     };
-    return icons[type] || '🔗';
+    return (type && icons[type as keyof typeof icons]) || '🔗';
   };
 
   const getDimensions = () => {
@@ -61,13 +61,13 @@ const IframeRenderer = ({ embed, className = '', showHeader = true }: IframeRend
     if (dimensions.aspectRatio && !dimensions.height) {
       switch (dimensions.aspectRatio) {
         case '16:9':
-          height = 'auto'; // Will be handled by CSS
+          height = 400; // Default height for aspect ratios
           break;
         case '4:3':
-          height = 'auto';
+          height = 400;
           break;
         case '1:1':
-          height = 'auto';
+          height = 400;
           break;
         default:
           height = 400;
@@ -82,17 +82,17 @@ const IframeRenderer = ({ embed, className = '', showHeader = true }: IframeRend
   };
 
   const { width, height, aspectRatio } = getDimensions();
-  const sandboxAttributes = IframeService.getSandboxAttributes(embed.embedType);
+  const sandboxAttributes = IframeService.getSandboxAttributes(embed.type || embed.embedType || 'custom');
 
   return (
     <div className={`iframe-embed-container ${className}`}>
       {showHeader && (
         <div className="iframe-header flex items-center justify-between mb-4 p-3 bg-zinc-800 rounded-lg">
           <div className="flex items-center gap-3">
-            <span className="text-xl">{getEmbedIcon(embed.embedType)}</span>
+            <span className="text-xl">{getEmbedIcon(embed.type || embed.embedType)}</span>
             <div>
               <h3 className="text-white font-medium text-sm">{embed.title}</h3>
-              <p className="text-zinc-400 text-xs capitalize">{embed.embedType} embed</p>
+              <p className="text-zinc-400 text-xs capitalize">{embed.type || embed.embedType} embed</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -126,7 +126,7 @@ const IframeRenderer = ({ embed, className = '', showHeader = true }: IframeRend
           >
             <div className="text-center">
               <div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
-              <p className="text-zinc-400 text-sm">Loading {embed.embedType} embed...</p>
+              <p className="text-zinc-400 text-sm">Loading {embed.type || embed.embedType} embed...</p>
             </div>
           </motion.div>
         )}

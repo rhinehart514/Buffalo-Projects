@@ -3,6 +3,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './styles/globals.css';
+// import pwaService from './services/pwaService'; // Commented out - PWA not initialized
 // Removed web-vitals to reduce bundle size
 // import reportWebVitals, { sendToAnalytics } from './utils/reportWebVitals';
 
@@ -17,6 +18,13 @@ root.render(
     <App />
   </React.StrictMode>
 );
+
+// PWA features temporarily disabled until assets are created
+// if (process.env.NODE_ENV === 'production') {
+//   pwaService.init().catch(error => {
+//     console.error('Failed to initialize PWA features:', error);
+//   });
+// }
 
 // Performance monitoring removed to reduce bundle size
 // reportWebVitals(sendToAnalytics);

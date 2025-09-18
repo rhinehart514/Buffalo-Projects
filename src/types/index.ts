@@ -120,9 +120,12 @@ export interface Workspace {
   
   // Project Documents
   documents: ProjectDocument[];
-  
+
   // Context Notes
   contextNotes: ContextNote[];
+
+  // Iframe Embeds (for mobile compatibility)
+  iframeEmbeds?: IframeEmbed[];
 }
 
 export interface Version {
@@ -142,6 +145,7 @@ export interface Pivot {
   magnitude: 'minor' | 'major' | 'complete';
   userNotes?: string;
   aiAnalysis?: string;
+  impactScore?: number;   // 0-100 score for mobile components
 }
 
 export interface JournalEntry {
@@ -152,10 +156,13 @@ export interface JournalEntry {
 }
 
 export interface IframeEmbed {
+  id: string;             // Required for mobile components
   url: string;
   title: string;
   description?: string;
-  embedType: 'framer' | 'figma' | 'codepen' | 'youtube' | 'vimeo' | 'github_pages' | 'vercel' | 'netlify' | 'custom';
+  type: 'framer' | 'figma' | 'codepen' | 'youtube' | 'vimeo' | 'github_pages' | 'vercel' | 'netlify' | 'custom';
+  embedType?: 'framer' | 'figma' | 'codepen' | 'youtube' | 'vimeo' | 'github_pages' | 'vercel' | 'netlify' | 'custom'; // Legacy
+  addedAt: string;        // Required for mobile components
   dimensions?: {
     width?: number;
     height?: number;
