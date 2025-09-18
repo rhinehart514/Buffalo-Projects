@@ -75,7 +75,7 @@ const ProjectJournal = ({
   };
 
   const formatDate = (timestamp: string | undefined) => {
-    if (!timestamp) return 'Unknown';
+    if (!timestamp) {return 'Unknown';}
     const date = new Date(timestamp);
     const now = new Date();
     const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));

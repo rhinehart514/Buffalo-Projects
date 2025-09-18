@@ -8,6 +8,10 @@
  * - Offline detection
  */
 
+import { createLogger } from '../utils/prodLogger';
+
+const logger = createLogger('PWA');
+
 class PWAService {
   private deferredPrompt: any = null;
   private isInstalled = false;
@@ -18,7 +22,7 @@ class PWAService {
    */
   async init() {
     if (!this.isSupported()) {
-      console.log('[PWA] Service workers not supported');
+      logger.info('Service workers not supported');
       return;
     }
 
@@ -38,9 +42,9 @@ class PWAService {
       // Setup offline detection
       this.setupOfflineDetection();
 
-      console.log('[PWA] Initialized successfully');
+      logger.info('Initialized successfully');
     } catch (error) {
-      console.error('[PWA] Initialization failed:', error);
+      logger.error('Initialization failed', error);
     }
   }
 
@@ -60,7 +64,7 @@ class PWAService {
         scope: '/'
       });
 
-      console.log('[PWA] Service Worker registered:', this.registration);
+      logger.info('Service Worker registered', { registration: this.registration });
 
       // Check for updates periodically
       setInterval(() => {
@@ -68,7 +72,7 @@ class PWAService {
       }, 60000); // Check every minute
 
     } catch (error) {
-      console.error('[PWA] Service Worker registration failed:', error);
+      logger.error('Service Worker registration failed', error);
       throw error;
     }
   }
@@ -87,14 +91,14 @@ class PWAService {
       // Notify that install is available
       this.notifyInstallAvailable();
 
-      console.log('[PWA] Install prompt ready');
+      logger.info('Install prompt ready');
     });
 
     // Listen for successful install
     window.addEventListener('appinstalled', () => {
       this.isInstalled = true;
       this.deferredPrompt = null;
-      console.log('[PWA] App installed successfully');
+      logger.info('App installed successfully');
 
       // Track installation
       if ((window as any).gtag) {
@@ -113,13 +117,13 @@ class PWAService {
     // Check if running in standalone mode
     if (window.matchMedia('(display-mode: standalone)').matches) {
       this.isInstalled = true;
-      console.log('[PWA] Running in standalone mode');
+      logger.info('Running in standalone mode');
     }
 
     // iOS detection
     if ((navigator as any).standalone) {
       this.isInstalled = true;
-      console.log('[PWA] Running as iOS standalone');
+      logger.info('Running as iOS standalone');
     }
   }
 
@@ -139,7 +143,7 @@ class PWAService {
    */
   async promptInstall(): Promise<boolean> {
     if (!this.deferredPrompt) {
-      console.log('[PWA] No install prompt available');
+      logger.info('No install prompt available');
       return false;
     }
 
@@ -150,7 +154,7 @@ class PWAService {
       // Wait for the user to respond
       const { outcome } = await this.deferredPrompt.userChoice;
 
-      console.log(`[PWA] User response: ${outcome}`);
+      logger.info(`User response: ${outcome}`);
 
       // Track the response
       if ((window as any).gtag) {
@@ -165,7 +169,7 @@ class PWAService {
 
       return outcome === 'accepted';
     } catch (error) {
-      console.error('[PWA] Install prompt failed:', error);
+      logger.error('Install prompt failed', error);
       return false;
     }
   }
@@ -174,7 +178,7 @@ class PWAService {
    * Setup update detection
    */
   private setupUpdateDetection() {
-    if (!this.registration) return;
+    if (!this.registration) {return;}
 
     this.registration.addEventListener('updatefound', () => {
       const newWorker = this.registration?.installing;
@@ -197,7 +201,7 @@ class PWAService {
     });
     window.dispatchEvent(event);
 
-    console.log('[PWA] Update available');
+    logger.info('Update available');
   }
 
   /**
@@ -232,7 +236,7 @@ class PWAService {
     });
     window.dispatchEvent(event);
 
-    console.log(`[PWA] ${isOnline ? 'Online' : 'Offline'}`);
+    logger.info(`${isOnline ? 'Online' : 'Offline'}`);
   }
 
   /**
@@ -262,7 +266,7 @@ class PWAService {
     await Promise.all(
       cacheNames.map(cacheName => caches.delete(cacheName))
     );
-    console.log('[PWA] All caches cleared');
+    logger.info('All caches cleared');
   }
 
   /**
@@ -271,7 +275,7 @@ class PWAService {
   async unregister() {
     if (this.registration) {
       await this.registration.unregister();
-      console.log('[PWA] Service worker unregistered');
+      logger.info('Service worker unregistered');
     }
   }
 }

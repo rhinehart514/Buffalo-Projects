@@ -26,7 +26,10 @@
       "Bash(vercel:*)",
       "Bash(git config:*)",
       "Bash(git log:*)",
-      "Bash(mkdir:*)"
+      "Bash(mkdir:*)",
+      "Bash(npm run lint:*)",
+      "Bash(tree:*)",
+      "Bash(timeout:*)"
     ],
     "deny": [],
     "ask": []

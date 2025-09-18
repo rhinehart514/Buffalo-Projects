@@ -1,0 +1,100 @@
+/**
+ * Production-safe logger that only logs in development
+ * Replaces all console.* statements for production safety
+ */
+
+const isDevelopment = import.meta.env.DEV;
+const isDebugMode = import.meta.env.VITE_DEBUG === 'true';
+
+interface LogContext {
+  [key: string]: unknown;
+}
+
+class Logger {
+  private context: string;
+
+  constructor(context: string) {
+    this.context = context;
+  }
+
+  private formatMessage(level: string, message: string, _data?: LogContext): string {
+    const timestamp = new Date().toISOString();
+    return `[${timestamp}] [${level}] [${this.context}] ${message}`;
+  }
+
+  log(message: string, data?: LogContext): void {
+    if (isDevelopment) {
+      console.log(this.formatMessage('INFO', message), data || '');
+    }
+  }
+
+  error(message: string, error?: Error | unknown, data?: LogContext): void {
+    // Errors should always be logged in production for monitoring
+    const errorData = {
+      ...data,
+      error: error instanceof Error ? {
+        message: error.message,
+        stack: error.stack,
+        name: error.name
+      } : error
+    };
+
+    if (isDevelopment) {
+      console.error(this.formatMessage('ERROR', message), errorData);
+    } else {
+      // In production, send to error reporting service
+      // This is where you'd integrate Sentry, LogRocket, etc.
+      this.reportToService('error', message, errorData);
+    }
+  }
+
+  warn(message: string, data?: LogContext): void {
+    if (isDevelopment) {
+      console.warn(this.formatMessage('WARN', message), data || '');
+    }
+  }
+
+  info(message: string, data?: LogContext): void {
+    if (isDevelopment) {
+      console.info(this.formatMessage('INFO', message), data || '');
+    }
+  }
+
+  debug(message: string, data?: LogContext): void {
+    if (isDevelopment && isDebugMode) {
+      console.debug(this.formatMessage('DEBUG', message), data || '');
+    }
+  }
+
+  private reportToService(level: string, message: string, data: LogContext): void {
+    // Future: Integrate with error reporting service
+    // For now, store critical errors in localStorage for debugging
+    if (level === 'error') {
+      try {
+        const errors = JSON.parse(localStorage.getItem('app_errors') || '[]');
+        errors.push({
+          timestamp: new Date().toISOString(),
+          message,
+          data,
+          url: window.location.href,
+          userAgent: navigator.userAgent
+        });
+        // Keep only last 10 errors
+        if (errors.length > 10) {
+          errors.shift();
+        }
+        localStorage.setItem('app_errors', JSON.stringify(errors));
+      } catch {
+        // Silently fail if localStorage is full or unavailable
+      }
+    }
+  }
+}
+
+// Factory function to create context-specific loggers
+export function createLogger(context: string): Logger {
+  return new Logger(context);
+}
+
+// Default logger for quick use
+export const logger = createLogger('App');

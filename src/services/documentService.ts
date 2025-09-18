@@ -1,5 +1,6 @@
 import { ProjectDocument } from '../types';
 import IframeService from './iframeService';
+import { logger } from '../utils/logger';
 
 // Type definitions for lazy-loaded modules
 type PDFJSLib = typeof import('pdfjs-dist');
@@ -118,7 +119,7 @@ class DocumentService {
       return fullText;
     } catch (error) {
       if (process.env.NODE_ENV === 'development') {
-        console.error('Error extracting PDF text:', error);
+        logger.error('Error extracting PDF text:', error);
       }
       throw new Error('Failed to extract text from PDF');
     }
@@ -132,7 +133,7 @@ class DocumentService {
       return result.value;
     } catch (error) {
       if (process.env.NODE_ENV === 'development') {
-        console.error('Error extracting Word text:', error);
+        logger.error('Error extracting Word text:', error);
       }
       throw new Error('Failed to extract text from Word document');
     }
@@ -176,9 +177,9 @@ class DocumentService {
   }
 
   private static getDocumentType(file: File): 'pdf' | 'doc' | 'txt' | 'md' {
-    if (file.type === 'application/pdf') return 'pdf';
-    if (file.type.includes('word') || file.type.includes('document')) return 'doc';
-    if (file.type === 'text/markdown') return 'md';
+    if (file.type === 'application/pdf') {return 'pdf';}
+    if (file.type.includes('word') || file.type.includes('document')) {return 'doc';}
+    if (file.type === 'text/markdown') {return 'md';}
     return 'txt';
   }
 
@@ -193,7 +194,7 @@ class DocumentService {
   }
 
   static formatFileSize(bytes: number): string {
-    if (bytes === 0) return '0 Bytes';
+    if (bytes === 0) {return '0 Bytes';}
     const k = 1024;
     const sizes = ['Bytes', 'KB', 'MB', 'GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
@@ -232,7 +233,7 @@ class DocumentService {
   static getDocuments(projectCode: string): ProjectDocument[] {
     const storageKey = `buffalo-docs-${projectCode}`;
     const stored = localStorage.getItem(storageKey);
-    if (!stored) return [];
+    if (!stored) {return [];}
 
     // Return documents with preview in content field for backward compatibility
     const metadata = JSON.parse(stored);
@@ -255,7 +256,7 @@ class DocumentService {
     const documents = this.getDocuments(projectCode);
     const doc = documents.find(d => d.id === documentId);
 
-    if (!doc) return null;
+    if (!doc) {return null;}
 
     // Retrieve full content from separate storage
     const contentKey = `buffalo-doc-content-${projectCode}-${documentId}`;

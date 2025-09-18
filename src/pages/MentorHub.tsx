@@ -5,6 +5,7 @@ import { Button } from '../components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/Card';
 import { ProjectService } from '../services/projectService';
 import { MentorService, type Mentor, type MentorProfile } from '../services/mentorService';
+import { logger } from '../utils/logger';
 
 const MentorHub = () => {
   const navigate = useNavigate();
@@ -67,7 +68,7 @@ const MentorHub = () => {
         setProjectProgress(Math.round(avgProgress));
       }
     } catch (error) {
-      console.error('Error loading mentor data:', error);
+      logger.error('Error loading mentor data:', error);
     } finally {
       setLoading(false);
     }
@@ -88,7 +89,7 @@ const MentorHub = () => {
         points += (projectStats.upvotes || 0) * 5;
         
         // Points from being promoted/featured (50 points)
-        if (projectStats.promoted) points += 50;
+        if (projectStats.promoted) {points += 50;}
         
         // Points from mentor endorsements (25 points each)
         points += (projectStats.endorsements || 0) * 25;
@@ -143,7 +144,7 @@ const MentorHub = () => {
   };
 
   const handleVisibilityChange = (visibility: 'public' | 'selective' | 'private') => {
-    if (!myProfile) return;
+    if (!myProfile) {return;}
     
     const updated = { ...myProfile, visibility };
     MentorService.updateMentorProfile(updated);
@@ -151,7 +152,7 @@ const MentorHub = () => {
   };
 
   const handleToggleActive = () => {
-    if (!myProfile) return;
+    if (!myProfile) {return;}
     
     const updated = { ...myProfile, isActive: !myProfile.isActive };
     MentorService.updateMentorProfile(updated);

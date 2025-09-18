@@ -133,7 +133,7 @@ const MobileNavigation: React.FC<MobileNavigationProps> = ({ projectCode, onTool
 
   const isActive = (itemId: string) => {
     // Check if this nav item is active based on current location or tool
-    if (itemId === 'home' && location.pathname === '/') return true;
+    if (itemId === 'home' && location.pathname === '/') {return true;}
     // Add more logic here based on your routing structure
     return false;
   };

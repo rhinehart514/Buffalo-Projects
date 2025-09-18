@@ -38,7 +38,7 @@ export const TypeWriter: React.FC<TypeWriterProps> = ({
           timeout = setTimeout(typeNextChar, speed);
         } else {
           setIsTyping(false);
-          if (onComplete) onComplete();
+          if (onComplete) {onComplete();}
         }
       };
       
@@ -112,7 +112,7 @@ export const MultiTypeWriter: React.FC<MultiTypeWriterProps> = ({
       }, lineDelay);
     } else {
       setCompletedLines([...completedLines, lines[currentLineIndex]]);
-      if (onComplete) onComplete();
+      if (onComplete) {onComplete();}
     }
   };
   

@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CanvasState, Workspace } from '../../types';
 import FreeAIService from '../../services/aiService';
+import { logger } from '../../utils/logger';
 
 interface MobileCanvasProps {
   projectCode: string;
@@ -117,7 +118,7 @@ const BusinessModelCanvasMobile: React.FC<MobileCanvasProps> = ({
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    if (!touchStart) return;
+    if (!touchStart) {return;}
 
     const touchEnd = {
       x: e.changedTouches[0].clientX,
@@ -185,7 +186,7 @@ const BusinessModelCanvasMobile: React.FC<MobileCanvasProps> = ({
       );
       setSuggestions(response.suggestions);
     } catch (error) {
-      console.error('Error loading suggestions:', error);
+      logger.error('Error loading suggestions:', error);
     }
   };
 
@@ -244,10 +245,10 @@ const BusinessModelCanvasMobile: React.FC<MobileCanvasProps> = ({
 
   // Focus View Component (Single Section Edit)
   const FocusView = () => {
-    if (!activeSection) return <ListView />;
+    if (!activeSection) {return <ListView />;}
 
     const section = sections.find(s => s.id === activeSection);
-    if (!section) return null;
+    if (!section) {return null;}
 
     const value = canvasData[activeSection] || '';
 

@@ -1,3 +1,5 @@
+import { logger } from '../utils/logger';
+
 export interface MentorProfile {
   id: string;
   name: string;
@@ -55,7 +57,7 @@ export class MentorService {
       }
       return JSON.parse(stored);
     } catch (error) {
-      console.error('Error loading mentors:', error);
+      logger.error('Error loading mentors:', error);
       return [];
     }
   }
@@ -70,7 +72,7 @@ export class MentorService {
   static getCurrentMentorProfile(): MentorProfile | null {
     try {
       const currentId = localStorage.getItem(CURRENT_MENTOR_KEY);
-      if (!currentId) return null;
+      if (!currentId) {return null;}
       
       const mentors = this.getAllMentors();
       return mentors.find(m => m.id === currentId) || null;
@@ -239,15 +241,15 @@ export class MentorService {
     });
 
     // Availability bonus
-    if (mentor.availability === 'daily') score += 10;
-    if (mentor.availability === 'weekly') score += 5;
+    if (mentor.availability === 'daily') {score += 10;}
+    if (mentor.availability === 'weekly') {score += 5;}
 
     // Rating bonus
     score += mentor.rating * 5;
 
     // Activity bonus
-    if (mentor.isActive) score += 10;
-    if (mentor.visibility === 'public') score += 5;
+    if (mentor.isActive) {score += 10;}
+    if (mentor.visibility === 'public') {score += 5;}
 
     return Math.min(score, 100);
   }

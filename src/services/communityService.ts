@@ -287,7 +287,7 @@ export class CommunityService {
       totalPoints += stats.upvotes * 5;
       
       // 50 points if promoted
-      if (stats.promoted) totalPoints += 50;
+      if (stats.promoted) {totalPoints += 50;}
       
       // 25 points per endorsement
       totalPoints += stats.endorsements * 25;

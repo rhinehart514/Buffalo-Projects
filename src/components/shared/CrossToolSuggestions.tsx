@@ -38,13 +38,13 @@ const CrossToolSuggestions = ({ currentTool, workspace, className = '' }: CrossT
     fetchSuggestions();
   }, [currentTool, workspace]);
 
-  if (!suggestions) return null;
+  if (!suggestions) {return null;}
 
   const hasContent = suggestions.leverageOpportunities.length > 0 || 
                     suggestions.nextStepSuggestions.length > 0 || 
                     suggestions.dataGaps.length > 0;
 
-  if (!hasContent) return null;
+  if (!hasContent) {return null;}
 
   const toolName = {
     'canvas': 'Business Canvas',

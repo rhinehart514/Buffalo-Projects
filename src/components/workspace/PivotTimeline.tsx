@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Pivot, Workspace } from '../../types';
 import PivotDetectionService from '../../services/pivotDetectionService';
 import { format } from 'date-fns';
+import { logger } from '../../utils/logger';
 
 interface PivotTimelineProps {
   workspace: Workspace;
@@ -59,7 +60,7 @@ const PivotTimeline: React.FC<PivotTimelineProps> = ({
       analyses.forEach(a => analysisMap.set(a.pivot.id, a));
       setPivotAnalyses(analysisMap);
     } catch (error) {
-      console.error('Error loading pivot data:', error);
+      logger.error('Error loading pivot data:', error);
     } finally {
       setLoading(false);
     }
@@ -124,8 +125,8 @@ const PivotTimeline: React.FC<PivotTimelineProps> = ({
   };
 
   const getImpactColor = (score: number): string => {
-    if (score >= 70) return 'text-red-500';
-    if (score >= 40) return 'text-orange-500';
+    if (score >= 70) {return 'text-red-500';}
+    if (score >= 40) {return 'text-orange-500';}
     return 'text-yellow-500';
   };
 
@@ -258,7 +259,7 @@ const PivotTimeline: React.FC<PivotTimelineProps> = ({
         {pivotNodes.map(node =>
           node.connections.map(targetId => {
             const target = pivotNodes.find(n => n.pivot.id === targetId);
-            if (!target) return null;
+            if (!target) {return null;}
 
             return (
               <motion.line

@@ -109,7 +109,7 @@ export const AIBusinessAdvisor: React.FC<AIBusinessAdvisorProps> = ({
   };
 
   const handleSendMessage = async () => {
-    if (!inputValue.trim()) return;
+    if (!inputValue.trim()) {return;}
 
     const userMessage: Message = {
       id: Date.now().toString(),

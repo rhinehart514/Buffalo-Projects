@@ -45,9 +45,9 @@ const Dashboard = () => {
     const hasInterviews = (workspace.interviews?.length || 0) > 0;
     const hasMVP = (workspace.mvpPlan?.features?.length || 0) > 0;
 
-    if (hasMVP) return { label: 'MVP', color: 'text-[#0070f3]', icon: '🚀' };
-    if (hasInterviews) return { label: 'Researching', color: 'text-[#8b5cf6]', icon: '🔬' };
-    if (hasCanvas) return { label: 'Planning', color: 'text-[#f59e0b]', icon: '📋' };
+    if (hasMVP) {return { label: 'MVP', color: 'text-[#0070f3]', icon: '🚀' };}
+    if (hasInterviews) {return { label: 'Researching', color: 'text-[#8b5cf6]', icon: '🔬' };}
+    if (hasCanvas) {return { label: 'Planning', color: 'text-[#f59e0b]', icon: '📋' };}
     return { label: 'New', color: 'text-[#737373]', icon: '✨' };
   };
 

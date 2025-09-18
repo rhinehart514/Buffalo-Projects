@@ -30,7 +30,7 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
   const ySpring = useSpring(y, springConfig);
   
   const handleMouseMove = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (!ref.current || !isHovered) return;
+    if (!ref.current || !isHovered) {return;}
     
     const rect = ref.current.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;

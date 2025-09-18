@@ -15,7 +15,7 @@ const Resources = lazy(() => import(/* webpackChunkName: "resources" */ './pages
 const PublicProjects = lazy(() => import(/* webpackChunkName: "public-projects" */ './pages/PublicProjects'));
 const About = lazy(() => import(/* webpackChunkName: "about" */ './pages/About'));
 const MentorHub = lazy(() => import(/* webpackChunkName: "mentor-hub" */ './pages/MentorHub'));
-const TeacherPortal = lazy(() => import(/* webpackChunkName: "teacher-portal" */ './components/TeacherPortal'));
+const AdminPortal = lazy(() => import(/* webpackChunkName: "admin-portal" */ './components/AdminPortal'));
 const QuickPublishFlow = lazy(() => import(/* webpackChunkName: "quick-publish" */ './components/import/QuickPublishFlow'));
 
 // Loading component
@@ -53,7 +53,7 @@ function App() {
               <Route path="/resources/:category" element={<Resources />} />
               <Route path="/about" element={<About />} />
               <Route path="/mentor" element={<MentorHub />} />
-              <Route path="/teacher" element={<TeacherPortal />} />
+              <Route path="/admin" element={<AdminPortal />} />
             </Routes>
           </Suspense>
         </AnimatePresence>

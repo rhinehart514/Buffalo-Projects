@@ -92,14 +92,14 @@ export class IframeService {
    * Detects the platform type based on hostname
    */
   private static detectEmbedType(hostname: string): IframeEmbed['embedType'] {
-    if (hostname.includes('framer.com')) return 'framer';
-    if (hostname.includes('figma.com')) return 'figma';
-    if (hostname.includes('codepen.io')) return 'codepen';
-    if (hostname.includes('youtube.com')) return 'youtube';
-    if (hostname.includes('vimeo.com')) return 'vimeo';
-    if (hostname.includes('github.io')) return 'github_pages';
-    if (hostname.includes('vercel.app')) return 'vercel';
-    if (hostname.includes('netlify.app')) return 'netlify';
+    if (hostname.includes('framer.com')) {return 'framer';}
+    if (hostname.includes('figma.com')) {return 'figma';}
+    if (hostname.includes('codepen.io')) {return 'codepen';}
+    if (hostname.includes('youtube.com')) {return 'youtube';}
+    if (hostname.includes('vimeo.com')) {return 'vimeo';}
+    if (hostname.includes('github.io')) {return 'github_pages';}
+    if (hostname.includes('vercel.app')) {return 'vercel';}
+    if (hostname.includes('netlify.app')) {return 'netlify';}
 
     return 'custom';
   }
@@ -254,7 +254,7 @@ export class IframeService {
   static parseEmbedUrl(url: string): IframeEmbed | null {
     try {
       const validation = this.validateEmbedUrl(url);
-      if (!validation.isValid) return null;
+      if (!validation.isValid) {return null;}
 
       const embedUrl = this.convertToEmbedUrl(url);
       const embedType = validation.embedType || 'custom';

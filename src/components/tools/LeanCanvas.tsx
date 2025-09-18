@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Workspace } from '../../types';
 import FreeAIService from '../../services/aiService';
+import { logger } from '../../utils/logger';
 
 interface LeanCanvasData {
   problem: string;
@@ -169,7 +170,7 @@ const LeanCanvas = ({
     setSaveTimeout(timeout);
     
     return () => {
-      if (timeout) clearTimeout(timeout);
+      if (timeout) {clearTimeout(timeout);}
     };
   }, [canvasData, onStateChange]);
 
@@ -228,7 +229,7 @@ const LeanCanvas = ({
         [sectionId]: response.suggestions
       }));
     } catch (error) {
-      console.error('Failed to get AI suggestions:', error);
+      logger.error('Failed to get AI suggestions:', error);
     } finally {
       setLoadingSuggestions(null);
     }
@@ -426,7 +427,7 @@ const LeanCanvas = ({
                 </div>
                 
                 <textarea
-                  ref={(el) => { if (el) textareaRefs.current[section.id] = el; }}
+                  ref={(el) => { if (el) {textareaRefs.current[section.id] = el;} }}
                   value={canvasData[section.id]}
                   onChange={(e) => {
                     updateSection(section.id, e.target.value);

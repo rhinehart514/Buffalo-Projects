@@ -6,6 +6,7 @@ import { ProjectService } from '../services/projectService';
 import { CommunityService, ProjectStats } from '../services/communityService';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
+import { logger } from '../utils/logger';
 
 // Project stages for filtering
 const PROJECT_STAGES = [
@@ -95,7 +96,7 @@ const PublicProjects = () => {
         setFeaturedProject(featured);
       }
     } catch (error) {
-      console.error('Error loading public projects:', error);
+      logger.error('Error loading public projects:', error);
     } finally {
       setLoading(false);
     }
@@ -160,9 +161,9 @@ const PublicProjects = () => {
 
     // First check: 100% completion
     if (progress === 100) {
-      if (hasPivots && hasDocuments) return 'scaling';
-      if (hasPivots) return 'launching';
-      if (hasDocuments) return 'finalizing';
+      if (hasPivots && hasDocuments) {return 'scaling';}
+      if (hasPivots) {return 'launching';}
+      if (hasDocuments) {return 'finalizing';}
       return 'completed';
     }
 
@@ -205,10 +206,10 @@ const PublicProjects = () => {
     const diffTime = Math.abs(now.getTime() - date.getTime());
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
-    if (diffDays < 1) return 'Today';
-    if (diffDays === 1) return 'Yesterday';
-    if (diffDays < 7) return `${diffDays} days ago`;
-    if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
+    if (diffDays < 1) {return 'Today';}
+    if (diffDays === 1) {return 'Yesterday';}
+    if (diffDays < 7) {return `${diffDays} days ago`;}
+    if (diffDays < 30) {return `${Math.floor(diffDays / 7)} weeks ago`;}
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   };
 

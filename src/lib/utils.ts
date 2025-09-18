@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import { logger } from '../utils/logger';
 
 /**
  * Combines class names using clsx and tailwind-merge
@@ -31,10 +32,10 @@ export function formatRelativeTime(date: string | Date): string {
   const now = new Date();
   const seconds = Math.floor((now.getTime() - d.getTime()) / 1000);
   
-  if (seconds < 60) return 'just now';
-  if (seconds < 3600) return `${Math.floor(seconds / 60)} minutes ago`;
-  if (seconds < 86400) return `${Math.floor(seconds / 3600)} hours ago`;
-  if (seconds < 604800) return `${Math.floor(seconds / 86400)} days ago`;
+  if (seconds < 60) {return 'just now';}
+  if (seconds < 3600) {return `${Math.floor(seconds / 60)} minutes ago`;}
+  if (seconds < 86400) {return `${Math.floor(seconds / 3600)} hours ago`;}
+  if (seconds < 604800) {return `${Math.floor(seconds / 86400)} days ago`;}
   
   return formatDate(d);
 }
@@ -94,7 +95,7 @@ export async function copyToClipboard(text: string): Promise<boolean> {
     await navigator.clipboard.writeText(text);
     return true;
   } catch (error) {
-    console.error('Failed to copy to clipboard:', error);
+    logger.error('Failed to copy to clipboard:', error);
     return false;
   }
 }
@@ -117,7 +118,7 @@ export function sleep(ms: number): Promise<void> {
  * Truncate text with ellipsis
  */
 export function truncate(text: string, length: number): string {
-  if (text.length <= length) return text;
+  if (text.length <= length) {return text;}
   return text.substring(0, length) + '...';
 }
 

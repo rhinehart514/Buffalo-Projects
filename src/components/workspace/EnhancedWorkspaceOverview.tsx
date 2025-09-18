@@ -4,6 +4,7 @@ import { Workspace } from '../../types';
 import EnhancedProjectService from '../../services/enhancedProjectService';
 import PivotTimeline from './PivotTimeline';
 import DocumentContextService from '../../services/documentContextService';
+import { logger } from '../../utils/logger';
 
 interface EnhancedWorkspaceOverviewProps {
   workspace: Workspace;
@@ -38,7 +39,7 @@ const EnhancedWorkspaceOverview: React.FC<EnhancedWorkspaceOverviewProps> = ({
       const report = await EnhancedProjectService.generatePivotReport(workspace);
       setPivotReport(report);
     } catch (error) {
-      console.error('Error loading enhanced context:', error);
+      logger.error('Error loading enhanced context:', error);
     } finally {
       setLoading(false);
     }
@@ -50,31 +51,31 @@ const EnhancedWorkspaceOverview: React.FC<EnhancedWorkspaceOverviewProps> = ({
     const completedBMC = bmcFields.filter(v => v && v.trim().length > 20).length;
     score += (completedBMC / bmcFields.length) * 30;
 
-    if (workspace.documents.length > 0) score += 15;
-    if (workspace.documents.length > 3) score += 10;
-    if (workspace.journal.length > 5) score += 10;
-    if (workspace.interviews && workspace.interviews.length > 3) score += 15;
-    if (workspace.mvpPlan && workspace.mvpPlan.features?.length > 0) score += 10;
-    if (workspace.pivots.length > 0) score += 10;
+    if (workspace.documents.length > 0) {score += 15;}
+    if (workspace.documents.length > 3) {score += 10;}
+    if (workspace.journal.length > 5) {score += 10;}
+    if (workspace.interviews && workspace.interviews.length > 3) {score += 15;}
+    if (workspace.mvpPlan && workspace.mvpPlan.features?.length > 0) {score += 10;}
+    if (workspace.pivots.length > 0) {score += 10;}
 
     return Math.min(Math.round(score), 100);
   };
 
   const getStageLabel = (): string => {
     const completion = getCompletionPercentage();
-    if (completion < 20) return 'Ideation';
-    if (completion < 40) return 'Validation';
-    if (completion < 60) return 'Development';
-    if (completion < 80) return 'Launch Prep';
+    if (completion < 20) {return 'Ideation';}
+    if (completion < 40) {return 'Validation';}
+    if (completion < 60) {return 'Development';}
+    if (completion < 80) {return 'Launch Prep';}
     return 'Ready to Launch';
   };
 
   const getStageColor = (): string => {
     const completion = getCompletionPercentage();
-    if (completion < 20) return 'text-gray-400';
-    if (completion < 40) return 'text-yellow-400';
-    if (completion < 60) return 'text-blue-400';
-    if (completion < 80) return 'text-purple-400';
+    if (completion < 20) {return 'text-gray-400';}
+    if (completion < 40) {return 'text-yellow-400';}
+    if (completion < 60) {return 'text-blue-400';}
+    if (completion < 80) {return 'text-purple-400';}
     return 'text-green-400';
   };
 

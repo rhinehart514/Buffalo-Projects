@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import EnhancedImportService, { ImportSource, RichContext } from '../../services/enhancedImportService';
 import { Button } from '../ui/Button';
+import { logger } from '../../utils/logger';
 
 type ImportStep = 'source' | 'context' | 'preview';
 
@@ -29,7 +30,7 @@ const QuickPublishFlow = () => {
   ];
 
   const handleImport = async () => {
-    if (!selectedSource || !importUrl) return;
+    if (!selectedSource || !importUrl) {return;}
     
     setLoading(true);
     try {
@@ -44,7 +45,7 @@ const QuickPublishFlow = () => {
         setStep('context');
       }
     } catch (error) {
-      console.error('Import failed:', error);
+      logger.error('Import failed:', error);
     } finally {
       setLoading(false);
     }

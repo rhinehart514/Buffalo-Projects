@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import TeacherLogin from '../pages/TeacherLogin';
 import TeacherDashboard from '../pages/TeacherDashboard';
+import { logger } from '../utils/logger';
 
 export const TeacherPortal: React.FC = () => {
   const [teacherCode, setTeacherCode] = useState<string | null>(null);
@@ -27,7 +28,7 @@ export const TeacherPortal: React.FC = () => {
         }
       }
     } catch (error) {
-      console.error('Error checking teacher session:', error);
+      logger.error('Error checking teacher session:', error);
       localStorage.removeItem('buffalo-teacher-session');
     } finally {
       setLoading(false);

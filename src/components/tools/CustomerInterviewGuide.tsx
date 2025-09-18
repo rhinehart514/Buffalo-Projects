@@ -196,7 +196,7 @@ const CustomerInterviewGuide = ({
   };
 
   const saveCurrentInterview = () => {
-    if (!activeInterview) return;
+    if (!activeInterview) {return;}
 
     const updatedInterview = {
       ...activeInterview,

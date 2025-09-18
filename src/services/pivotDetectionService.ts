@@ -86,7 +86,7 @@ class PivotDetectionService {
       const oldValue = oldState[field]?.trim() || '';
       const newValue = newState[field]?.trim() || '';
 
-      if (oldValue === newValue) continue;
+      if (oldValue === newValue) {continue;}
 
       const changeType = this.determineChangeType(oldValue, newValue);
       const significance = this.calculateFieldSignificance(field, oldValue, newValue);
@@ -110,13 +110,13 @@ class PivotDetectionService {
     oldValue: string,
     newValue: string
   ): 'added' | 'removed' | 'modified' | 'major' {
-    if (!oldValue && newValue) return 'added';
-    if (oldValue && !newValue) return 'removed';
+    if (!oldValue && newValue) {return 'added';}
+    if (oldValue && !newValue) {return 'removed';}
 
     // Calculate similarity between old and new values
     const similarity = this.calculateTextSimilarity(oldValue, newValue);
 
-    if (similarity < 0.3) return 'major'; // Complete rewrite
+    if (similarity < 0.3) {return 'major';} // Complete rewrite
     return 'modified';
   }
 
@@ -130,7 +130,7 @@ class PivotDetectionService {
     const intersection = new Set([...words1].filter(w => words2.has(w)));
     const union = new Set([...words1, ...words2]);
 
-    if (union.size === 0) return 0;
+    if (union.size === 0) {return 0;}
     return intersection.size / union.size;
   }
 
