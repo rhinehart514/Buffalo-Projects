@@ -354,7 +354,7 @@ export class ClassService {
 
       return true;
     } catch (error) {
-      console.error('Error adding student to class:', error);
+      logger.error('Error adding student to class:', error);
       return false;
     }
   }
@@ -372,7 +372,7 @@ export class ClassService {
         classWorkspace.studentWorkspaces.includes(project.code)
       );
     } catch (error) {
-      console.error('Error loading student workspaces for teacher:', error);
+      logger.error('Error loading student workspaces for teacher:', error);
       return [];
     }
   }

@@ -129,7 +129,7 @@ export const validateFileType = (
   allowedTypes: string[]
 ): boolean => {
   const extension = fileName.split('.').pop()?.toLowerCase();
-  if (!extension) return false;
+  if (!extension) {return false;}
   return allowedTypes.includes(extension);
 };
 

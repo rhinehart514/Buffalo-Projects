@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { CanvasState, Workspace } from '../../types';
 import FreeAIService from '../../services/aiService';
 import CrossToolSuggestions from '../shared/CrossToolSuggestions';
+import { logger } from '../../utils/logger';
 
 interface BusinessModelCanvasProps {
   projectCode: string;
@@ -139,7 +140,7 @@ const BusinessModelCanvas = ({
     setSaveTimeout(timeout);
     
     return () => {
-      if (timeout) clearTimeout(timeout);
+      if (timeout) {clearTimeout(timeout);}
     };
   }, [canvasData, onStateChange]);
 
@@ -187,7 +188,7 @@ const BusinessModelCanvas = ({
         [sectionId]: response.suggestions
       }));
     } catch (error) {
-      console.error('Failed to get AI suggestions:', error);
+      logger.error('Failed to get AI suggestions:', error);
       setAiSuggestions(prev => ({
         ...prev,
         [sectionId]: ['Unable to get AI suggestions at this time. Try again later.']
@@ -204,7 +205,7 @@ const BusinessModelCanvas = ({
       const results = await FreeAIService.validateBMCConsistency(canvasData);
       setValidationResults(results);
     } catch (error) {
-      console.error('Failed to validate canvas:', error);
+      logger.error('Failed to validate canvas:', error);
       setValidationResults({
         score: 0,
         feedback: ['Unable to validate canvas at this time'],
@@ -393,7 +394,7 @@ const BusinessModelCanvas = ({
               </div>
               
               <textarea
-                ref={(el) => { if (el) textareaRefs.current[section.id] = el; }}
+                ref={(el) => { if (el) {textareaRefs.current[section.id] = el;} }}
                 value={canvasData[section.id]}
                 onChange={(e) => {
                   updateSection(section.id, e.target.value);

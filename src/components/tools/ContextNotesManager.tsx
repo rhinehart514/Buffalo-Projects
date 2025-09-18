@@ -33,7 +33,7 @@ const ContextNotesManager = ({ projectCode: _projectCode, notes, onNotesChange, 
   };
 
   const handleAddNote = () => {
-    if (!newNote.title.trim() || !newNote.content.trim()) return;
+    if (!newNote.title.trim() || !newNote.content.trim()) {return;}
 
     const note: ContextNote = {
       id: generateId(),
@@ -62,13 +62,13 @@ const ContextNotesManager = ({ projectCode: _projectCode, notes, onNotesChange, 
     const tags: string[] = [];
 
     // Auto-extract relevant tags
-    if (/\b(market|size|growth|trend)\b/.test(text)) tags.push('market-analysis');
-    if (/\b(competitor|competition|rival)\b/.test(text)) tags.push('competitive');
-    if (/\b(customer|user|segment|persona)\b/.test(text)) tags.push('customer-focused');
-    if (/\b(revenue|pricing|cost|financial)\b/.test(text)) tags.push('financial');
-    if (/\b(product|feature|technology)\b/.test(text)) tags.push('product');
-    if (/\b(marketing|channel|promotion)\b/.test(text)) tags.push('marketing');
-    if (/\b(risk|challenge|opportunity)\b/.test(text)) tags.push('strategic');
+    if (/\b(market|size|growth|trend)\b/.test(text)) {tags.push('market-analysis');}
+    if (/\b(competitor|competition|rival)\b/.test(text)) {tags.push('competitive');}
+    if (/\b(customer|user|segment|persona)\b/.test(text)) {tags.push('customer-focused');}
+    if (/\b(revenue|pricing|cost|financial)\b/.test(text)) {tags.push('financial');}
+    if (/\b(product|feature|technology)\b/.test(text)) {tags.push('product');}
+    if (/\b(marketing|channel|promotion)\b/.test(text)) {tags.push('marketing');}
+    if (/\b(risk|challenge|opportunity)\b/.test(text)) {tags.push('strategic');}
 
     return tags.length > 0 ? tags : ['general'];
   };

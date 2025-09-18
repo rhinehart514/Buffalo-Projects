@@ -21,7 +21,7 @@ class ErrorTrackingService {
 
   // Initialize Sentry
   static initialize() {
-    if (this.initialized) return;
+    if (this.initialized) {return;}
 
     const errorTrackingEnabled = import.meta.env.VITE_ENABLE_ERROR_TRACKING === 'true';
     const dsn = import.meta.env.VITE_SENTRY_DSN;
@@ -86,14 +86,14 @@ class ErrorTrackingService {
 
   // Set user context
   static setUser(user: ErrorContext['user']) {
-    if (!this.initialized) return;
+    if (!this.initialized) {return;}
 
     Sentry.setUser(user || null);
   }
 
   // Set workspace context
   static setWorkspaceContext(workspace: ErrorContext['workspace']) {
-    if (!this.initialized) return;
+    if (!this.initialized) {return;}
 
     Sentry.setContext('workspace', workspace || null);
   }
@@ -145,7 +145,7 @@ class ErrorTrackingService {
 
   // Add breadcrumb
   static addBreadcrumb(message: string, data?: any) {
-    if (!this.initialized) return;
+    if (!this.initialized) {return;}
 
     Sentry.addBreadcrumb({
       message,
@@ -189,7 +189,7 @@ class ErrorTrackingService {
 
   // Performance monitoring
   static startTransaction(name: string, op: string = 'navigation') {
-    if (!this.initialized) return null;
+    if (!this.initialized) {return null;}
 
     // startTransaction is deprecated in newer versions
     // Using startSpan instead if available, fallback to null
@@ -198,7 +198,7 @@ class ErrorTrackingService {
 
   // Error boundary wrapper
   static withErrorBoundary(Component: React.ComponentType, fallback?: React.ComponentType) {
-    if (!this.initialized) return Component;
+    if (!this.initialized) {return Component;}
 
     // Default fallback component
     const defaultFallback = () =>
@@ -227,14 +227,14 @@ class ErrorTrackingService {
 
   // Profiler wrapper for performance monitoring
   static withProfiler(Component: React.ComponentType, name: string) {
-    if (!this.initialized) return Component;
+    if (!this.initialized) {return Component;}
 
     return Sentry.withProfiler(Component, { name });
   }
 
   // Clear user context (on logout)
   static clearContext() {
-    if (!this.initialized) return;
+    if (!this.initialized) {return;}
 
     Sentry.setUser(null);
     Sentry.setContext('workspace', null);

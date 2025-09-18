@@ -135,7 +135,7 @@ const Workspace = () => {
   };
 
   const handleCanvasUpdate = (newCanvasData: CanvasState) => {
-    if (!workspace) return;
+    if (!workspace) {return;}
 
     setSaveStatus('saving');
     
@@ -152,7 +152,7 @@ const Workspace = () => {
   };
 
   const handleAddJournalEntry = (content: string) => {
-    if (!workspace) return;
+    if (!workspace) {return;}
 
     const updated = ProjectService.addJournalEntry(workspace.code, content);
     if (updated) {
@@ -162,7 +162,7 @@ const Workspace = () => {
   };
 
   const handleUpdateJournalEntry = (entryId: string, content: string) => {
-    if (!workspace) return;
+    if (!workspace) {return;}
 
     const updatedJournal = workspace.journal.map(entry =>
       entry.id === entryId ? { ...entry, content } : entry
@@ -175,7 +175,7 @@ const Workspace = () => {
   };
 
   const handleDeleteJournalEntry = (entryId: string) => {
-    if (!workspace) return;
+    if (!workspace) {return;}
 
     const updatedJournal = workspace.journal.filter(entry => entry.id !== entryId);
     const updatedWorkspace = { ...workspace, journal: updatedJournal };
@@ -185,7 +185,7 @@ const Workspace = () => {
   };
 
   const handleDocumentsChange = (documents: any[]) => {
-    if (!workspace) return;
+    if (!workspace) {return;}
 
     const updatedWorkspace = { ...workspace, documents };
     ProjectService.saveWorkspace(updatedWorkspace);
@@ -194,7 +194,7 @@ const Workspace = () => {
   };
 
   const handleContextNotesChange = (contextNotes: any[]) => {
-    if (!workspace) return;
+    if (!workspace) {return;}
 
     const updatedWorkspace = { ...workspace, contextNotes };
     ProjectService.saveWorkspace(updatedWorkspace);
@@ -203,7 +203,7 @@ const Workspace = () => {
   };
 
   const togglePublic = () => {
-    if (!workspace) return;
+    if (!workspace) {return;}
     
     const updated = ProjectService.togglePublic(workspace.code);
     if (updated) {
@@ -218,7 +218,7 @@ const Workspace = () => {
     targetCustomer: string;
     keyAssumptions: string[];
   }) => {
-    if (!workspace) return;
+    if (!workspace) {return;}
 
     // Update the existing workspace with context data
     const updatedWorkspace = { ...workspace };

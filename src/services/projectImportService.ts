@@ -1,5 +1,6 @@
 import { Workspace } from '../types';
 import { ProjectService } from './projectService';
+import { logger } from '../utils/logger';
 
 interface GitHubRepo {
   name: string;
@@ -105,7 +106,7 @@ class ProjectImportService {
       };
       
     } catch (error) {
-      console.error('Failed to import from GitHub:', error);
+      logger.error('Failed to import from GitHub:', error);
       return null;
     }
   }
@@ -131,7 +132,7 @@ class ProjectImportService {
         problemSolved: undefined
       };
     } catch (error) {
-      console.error('Failed to import from URL:', error);
+      logger.error('Failed to import from URL:', error);
       return null;
     }
   }

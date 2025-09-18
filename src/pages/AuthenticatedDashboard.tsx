@@ -32,7 +32,7 @@ const AuthenticatedDashboard = () => {
   }, [isAuthenticated, user]);
 
   const loadDashboardData = () => {
-    if (!user) return;
+    if (!user) {return;}
 
     // Load user's projects
     const projects = user.projectCodes
@@ -300,7 +300,7 @@ const AuthenticatedDashboard = () => {
             <Card className="divide-y divide-zinc-800">
               {recentWorkspaces.slice(0, 5).map(code => {
                 const ws = ProjectService.getWorkspace(code);
-                if (!ws) return null;
+                if (!ws) {return null;}
                 
                 return (
                   <div 

@@ -52,7 +52,7 @@ const IframeRenderer = ({ embed, className = '', showHeader = true }: IframeRend
 
   const getDimensions = () => {
     const { dimensions } = embed;
-    if (!dimensions) return { width: '100%', height: 400 };
+    if (!dimensions) {return { width: '100%', height: 400 };}
 
     const width = dimensions.width ? `${dimensions.width}px` : '100%';
     let height = dimensions.height || 400;

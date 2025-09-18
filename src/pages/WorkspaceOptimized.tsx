@@ -129,7 +129,7 @@ const WorkspaceOptimized = () => {
   
   
   const handleSave = async () => {
-    if (!workspace) return;
+    if (!workspace) {return;}
     
     setSaveStatus('saving');
     try {
@@ -143,7 +143,7 @@ const WorkspaceOptimized = () => {
   
   // Auto-save effect
   useEffect(() => {
-    if (!workspace) return;
+    if (!workspace) {return;}
     
     const saveTimer = setTimeout(() => {
       handleSave();

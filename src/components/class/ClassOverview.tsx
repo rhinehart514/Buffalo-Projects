@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import ClassProgressIndicator from './ClassProgressIndicator';
 import { ClassService } from '../../services/classService';
 import type { Workspace, ClassInfo } from '../../types';
+import { logger } from '../../utils/logger';
 
 interface ClassOverviewProps {
   classCode: string;
@@ -44,13 +45,13 @@ const ClassOverview = ({ classCode, isTeacher = false }: ClassOverviewProps) => 
             setStudentProjects([]);
           }
         } catch (projectError) {
-          console.error('Error loading student projects:', projectError);
+          logger.error('Error loading student projects:', projectError);
           if (isMounted) {
             setStudentProjects([]);
           }
         }
       } catch (error) {
-        console.error('Error loading class information:', error);
+        logger.error('Error loading class information:', error);
         if (isMounted) {
           setClassInfo(null);
           setStudentProjects([]);
@@ -68,9 +69,9 @@ const ClassOverview = ({ classCode, isTeacher = false }: ClassOverviewProps) => 
 
   const getStage = (workspace: Workspace): string => {
     const filledSections = Object.values(workspace.bmcData || {}).filter(v => v && v.trim()).length;
-    if (filledSections <= 2) return 'ideation';
-    if (filledSections <= 5) return 'validation';
-    if (filledSections <= 7) return 'development';
+    if (filledSections <= 2) {return 'ideation';}
+    if (filledSections <= 5) {return 'validation';}
+    if (filledSections <= 7) {return 'development';}
     return 'launch';
   };
 

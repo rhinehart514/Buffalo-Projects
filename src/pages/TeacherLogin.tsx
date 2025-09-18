@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ClassService } from '../services/classService';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
+import { logger } from '../utils/logger';
 
 interface TeacherLoginProps {
   onLogin: (teacherCode: string) => void;
@@ -46,7 +47,7 @@ export const TeacherLogin: React.FC<TeacherLoginProps> = ({ onLogin, onBack }) =
       }
     } catch (err) {
       setError('Error authenticating teacher code');
-      console.error('Teacher auth error:', err);
+      logger.error('Teacher auth error:', err);
     } finally {
       setLoading(false);
     }
@@ -80,7 +81,7 @@ export const TeacherLogin: React.FC<TeacherLoginProps> = ({ onLogin, onBack }) =
       onLogin(classWorkspace.teacherCode);
     } catch (err) {
       setError('Error creating class');
-      console.error('Create class error:', err);
+      logger.error('Create class error:', err);
     } finally {
       setLoading(false);
     }
@@ -100,7 +101,7 @@ export const TeacherLogin: React.FC<TeacherLoginProps> = ({ onLogin, onBack }) =
       onLogin(demoClass.teacherCode);
     } catch (err) {
       setError('Error loading demo class');
-      console.error('Demo class error:', err);
+      logger.error('Demo class error:', err);
     } finally {
       setLoading(false);
     }

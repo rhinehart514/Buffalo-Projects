@@ -4,6 +4,7 @@ import { Workspace, ContextNote, ProjectDocument } from '../../types';
 import { Button } from '../ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/Card';
 import DocumentService from '../../services/documentService';
+import { logger } from '../../utils/logger';
 
 interface ContextOnboardingProps {
   workspace: Workspace;
@@ -138,7 +139,7 @@ const ContextOnboarding = ({ workspace, onComplete, onSkip }: ContextOnboardingP
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
-    if (!files || files.length === 0) return;
+    if (!files || files.length === 0) {return;}
 
     const file = files[0];
     setUploading(true);
@@ -154,7 +155,7 @@ const ContextOnboarding = ({ workspace, onComplete, onSkip }: ContextOnboardingP
         fileInputRef.current.value = '';
       }
     } catch (error) {
-      console.error('Upload failed:', error);
+      logger.error('Upload failed:', error);
     } finally {
       setUploading(false);
     }
@@ -184,10 +185,10 @@ const ContextOnboarding = ({ workspace, onComplete, onSkip }: ContextOnboardingP
     const text = content.toLowerCase();
     const tags: string[] = [];
 
-    if (/\b(market|size|growth|trend)\b/.test(text)) tags.push('market-analysis');
-    if (/\b(competitor|competition|rival)\b/.test(text)) tags.push('competitive');
-    if (/\b(customer|user|segment|persona)\b/.test(text)) tags.push('customer-focused');
-    if (/\b(revenue|pricing|cost|financial)\b/.test(text)) tags.push('financial');
+    if (/\b(market|size|growth|trend)\b/.test(text)) {tags.push('market-analysis');}
+    if (/\b(competitor|competition|rival)\b/.test(text)) {tags.push('competitive');}
+    if (/\b(customer|user|segment|persona)\b/.test(text)) {tags.push('customer-focused');}
+    if (/\b(revenue|pricing|cost|financial)\b/.test(text)) {tags.push('financial');}
 
     return tags.length > 0 ? tags : ['general'];
   };

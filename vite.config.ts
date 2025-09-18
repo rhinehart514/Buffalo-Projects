@@ -7,9 +7,10 @@ export default defineConfig(({ mode }) => {
     return {
       plugins: [react()],
       define: {
-        'process.env.API_KEY': JSON.stringify(env.GEMINI_API_KEY),
-        'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY)
+        // Vite already handles import.meta.env.VITE_* variables
+        // No need to define process.env variables
       },
+      envPrefix: 'VITE_', // Only expose VITE_ prefixed variables to the client
       resolve: {
         alias: {
           '@': path.resolve(__dirname, '.'),

@@ -59,8 +59,8 @@ const SmartWorkspaceOverview = ({ workspace, onToolSelect, currentTool }: SmartW
 
 
   const getCompletionColor = (percentage: number) => {
-    if (percentage >= 80) return 'text-[#10b981]';
-    if (percentage >= 50) return 'text-[#f59e0b]';
+    if (percentage >= 80) {return 'text-[#10b981]';}
+    if (percentage >= 50) {return 'text-[#f59e0b]';}
     return 'text-[#ee0a24]';
   };
 
@@ -124,7 +124,7 @@ const SmartWorkspaceOverview = ({ workspace, onToolSelect, currentTool }: SmartW
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             {currentPhase.tools.slice(0, 6).map((toolId: string) => {
               const completion = toolCompletions[toolId] as ToolCompletionStatus;
-              if (!completion) return null;
+              if (!completion) {return null;}
 
               return (
                 <motion.div

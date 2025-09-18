@@ -3,12 +3,11 @@ import { ClassService } from './classService';
 import WorkflowService from './workflowService';
 import { CommunityService, ProjectStats } from './communityService';
 import { validateProjectCode as validateCode, sanitizeInput } from '../utils/validation';
+import { logger } from '../utils/logger';
 
 // Development-only logging
 const logError = (message: string, error: any) => {
-  if (process.env.NODE_ENV === 'development') {
-    console.error(message, error);
-  }
+  logger.error(message, error);
 };
 
 // Local Storage keys
@@ -205,7 +204,7 @@ export class ProjectService {
   static getAllWorkspaces(): Workspace[] {
     try {
       const stored = localStorage.getItem(WORKSPACES_STORAGE_KEY);
-      if (!stored) return [];
+      if (!stored) {return [];}
 
       // Parse and ensure all workspaces have required fields for backward compatibility
       const workspaces = JSON.parse(stored);
@@ -263,7 +262,7 @@ export class ProjectService {
     updates: Partial<Workspace>
   ): Workspace | null {
     const workspace = this.getWorkspace(code);
-    if (!workspace) return null;
+    if (!workspace) {return null;}
 
     const updated = { ...workspace, ...updates };
     this.saveWorkspace(updated);
@@ -277,7 +276,7 @@ export class ProjectService {
     createVersion: boolean = true
   ): Workspace | null {
     const workspace = this.getWorkspace(code);
-    if (!workspace) return null;
+    if (!workspace) {return null;}
 
     const oldBMCData = { ...workspace.bmcData };
     workspace.bmcData = newBMCData;
@@ -311,7 +310,7 @@ export class ProjectService {
     linkedVersion?: string
   ): Workspace | null {
     const workspace = this.getWorkspace(code);
-    if (!workspace) return null;
+    if (!workspace) {return null;}
 
     // Ensure journal array exists (for backward compatibility)
     if (!workspace.journal) {
@@ -336,7 +335,7 @@ export class ProjectService {
     message: ChatMessage
   ): Workspace | null {
     const workspace = this.getWorkspace(code);
-    if (!workspace) return null;
+    if (!workspace) {return null;}
 
     workspace.chatMessages.push(message);
     this.saveWorkspace(workspace);
@@ -346,7 +345,7 @@ export class ProjectService {
   // Toggle public status
   static togglePublic(code: string): Workspace | null {
     const workspace = this.getWorkspace(code);
-    if (!workspace) return null;
+    if (!workspace) {return null;}
 
     workspace.isPublic = !workspace.isPublic;
     this.saveWorkspace(workspace);
@@ -373,7 +372,7 @@ export class ProjectService {
       const searchTerms = query.toLowerCase().split(' ');
       
       return workspaces.filter(workspace => {
-        if (!includePrivate && !workspace.isPublic) return false;
+        if (!includePrivate && !workspace.isPublic) {return false;}
         
         const searchableText = [
           workspace.projectName,
@@ -415,7 +414,7 @@ export class ProjectService {
   // Get workflow status (for MentorHub)
   static getWorkflowStatus(workspaceCode: string) {
     const workspace = this.getWorkspace(workspaceCode);
-    if (!workspace) return null;
+    if (!workspace) {return null;}
     
     return {
       hasBusinessModel: Object.values(workspace.bmcData).some(val => val.trim() !== ''),
@@ -429,7 +428,7 @@ export class ProjectService {
   // Export workspace data (for future backup/export features)
   static exportWorkspace(code: string): string | null {
     const workspace = this.getWorkspace(code);
-    if (!workspace) return null;
+    if (!workspace) {return null;}
 
     return JSON.stringify(workspace, null, 2);
   }

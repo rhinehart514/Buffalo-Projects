@@ -1,6 +1,7 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from './ui/Button';
+import { logger } from '../utils/logger';
 
 interface Props {
   children: ReactNode;
@@ -29,12 +30,12 @@ class RouteErrorBoundaryBase extends Component<RouteErrorBoundaryProps, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
-    console.error('Route Error:', error, errorInfo);
+    logger.error('Route Error:', { error, errorInfo });
 
     // Log to error reporting service in production
     if (process.env.NODE_ENV === 'production') {
       // Could send to Sentry, LogRocket, etc.
-      console.log('Sending error to monitoring service...');
+      logger.info('Sending error to monitoring service...');
     }
   }
 

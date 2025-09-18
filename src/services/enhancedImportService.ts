@@ -1,6 +1,7 @@
 import { Workspace } from '../types';
 import { ProjectService } from './projectService';
 import FreeAIService from './aiService';
+import { logger } from '../utils/logger';
 
 export interface ImportSource {
   type: 'github' | 'gitlab' | 'bitbucket' | 'website' | 'notion' | 'figma' | 'pitch' | 'video' | 'pdf' | 'linkedin' | 'devpost';
@@ -149,7 +150,7 @@ class EnhancedImportService {
       
       return context;
     } catch (error) {
-      console.error('Git import failed:', error);
+      logger.error('Git import failed:', error);
       return null;
     }
   }
@@ -184,7 +185,7 @@ class EnhancedImportService {
       
       return context;
     } catch (error) {
-      console.error('Website import failed:', error);
+      logger.error('Website import failed:', error);
       return null;
     }
   }

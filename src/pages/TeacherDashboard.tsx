@@ -5,6 +5,7 @@ import { ClassService } from '../services/classService';
 import { ClassWorkspace, ClassAnalytics, Workspace, ClassStudent } from '../types';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
+import { logger } from '../utils/logger';
 
 interface TeacherDashboardProps {
   teacherCode: string;
@@ -86,7 +87,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
 
     } catch (err) {
       setError('Error loading class data');
-      console.error('Error loading class data:', err);
+      logger.error('Error loading class data:', err);
     } finally {
       setLoading(false);
     }
@@ -98,15 +99,15 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
 
   const getStatusColor = (lastActive: string) => {
     const daysSinceActive = (Date.now() - new Date(lastActive).getTime()) / (1000 * 60 * 60 * 24);
-    if (daysSinceActive < 1) return 'text-green-600 bg-green-100';
-    if (daysSinceActive < 7) return 'text-yellow-600 bg-yellow-100';
+    if (daysSinceActive < 1) {return 'text-green-600 bg-green-100';}
+    if (daysSinceActive < 7) {return 'text-yellow-600 bg-yellow-100';}
     return 'text-red-600 bg-red-100';
   };
 
   const getStatusText = (lastActive: string) => {
     const daysSinceActive = (Date.now() - new Date(lastActive).getTime()) / (1000 * 60 * 60 * 24);
-    if (daysSinceActive < 1) return 'Active Today';
-    if (daysSinceActive < 7) return `Active ${Math.floor(daysSinceActive)} days ago`;
+    if (daysSinceActive < 1) {return 'Active Today';}
+    if (daysSinceActive < 7) {return `Active ${Math.floor(daysSinceActive)} days ago`;}
     return 'Inactive';
   };
 
@@ -252,7 +253,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                     return (
                       <motion.div
                         key={workspace.code}
-                        ref={(el) => { if (el) projectsRef.current[index] = el; }}
+                        ref={(el) => { if (el) {projectsRef.current[index] = el;} }}
                         className="project-card cursor-pointer"
                         whileHover={{ 
                           scale: 1.03, 

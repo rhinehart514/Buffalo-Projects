@@ -20,7 +20,7 @@ class AnalyticsService {
 
   // Initialize analytics services
   static async initialize() {
-    if (this.initialized) return;
+    if (this.initialized) {return;}
 
     const analyticsEnabled = import.meta.env.VITE_ENABLE_ANALYTICS === 'true';
     if (!analyticsEnabled) {

@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ProjectDocument, IframeEmbed, Workspace } from '../../types';
 import documentService from '../../services/documentService';
 import IframeService from '../../services/iframeService';
+import { logger } from '../../utils/logger';
 
 interface DocumentManagerMobileProps {
   projectCode: string;
@@ -29,7 +30,7 @@ const DocumentManagerMobile: React.FC<DocumentManagerMobileProps> = ({
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (!file) return;
+    if (!file) {return;}
 
     setIsUploading(true);
     setUploadProgress(0);
@@ -54,7 +55,7 @@ const DocumentManagerMobile: React.FC<DocumentManagerMobileProps> = ({
         setUploadProgress(0);
       }, 500);
     } catch (error) {
-      console.error('Upload failed:', error);
+      logger.error('Upload failed:', error);
       setIsUploading(false);
       setUploadProgress(0);
     }
@@ -67,7 +68,7 @@ const DocumentManagerMobile: React.FC<DocumentManagerMobileProps> = ({
 
   const handleAddEmbed = async () => {
     const url = prompt('Enter the URL to embed (Figma, Framer, CodePen, YouTube):');
-    if (!url) return;
+    if (!url) {return;}
 
     try {
       const embedInfo = IframeService.parseEmbedUrl(url);
@@ -87,7 +88,7 @@ const DocumentManagerMobile: React.FC<DocumentManagerMobileProps> = ({
       const updatedEmbeds = [...embeds, newEmbed];
       onEmbedsChange(updatedEmbeds);
     } catch (error) {
-      console.error('Failed to add embed:', error);
+      logger.error('Failed to add embed:', error);
       alert('Failed to add embed. Please check the URL and try again.');
     }
   };

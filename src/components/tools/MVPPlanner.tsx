@@ -107,7 +107,7 @@ const MVPPlanner = ({
   }, [mvpPlan, onStateChange]);
 
   const addFeature = () => {
-    if (!newFeature.name || !newFeature.description) return;
+    if (!newFeature.name || !newFeature.description) {return;}
 
     const feature: Feature = {
       id: `feature_${Date.now()}`,
@@ -455,7 +455,7 @@ const MVPPlanner = ({
             <div className="space-y-4">
               {['must-have', 'should-have', 'nice-to-have'].map(priority => {
                 const features = mvpPlan.features.filter(f => f.priority === priority);
-                if (features.length === 0) return null;
+                if (features.length === 0) {return null;}
 
                 return (
                   <div key={priority} className="bg-[#111111] border border-[#262626] rounded-lg p-6">
@@ -562,7 +562,7 @@ const MVPPlanner = ({
                     <div className="space-y-2">
                       {phase.features.map(featureId => {
                         const feature = mvpPlan.features.find(f => f.id === featureId);
-                        if (!feature) return null;
+                        if (!feature) {return null;}
                         
                         return (
                           <div key={featureId} className="flex items-center space-x-3 p-3 bg-[#262626] rounded-lg">

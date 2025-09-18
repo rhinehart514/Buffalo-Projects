@@ -58,7 +58,7 @@ class FreeAIService {
       
       return result;
     } catch (error) {
-      console.error('AI Service Error:', error);
+      logger.error('AI Service Error:', error);
       return this.getFallbackSuggestions(section, projectType);
     }
   }
@@ -197,7 +197,7 @@ Format as: 1. [suggestion] 2. [suggestion] 3. [suggestion]`
   }
 
   private static buildContextualInfo(workspaceContext?: WorkspaceContext): string {
-    if (!workspaceContext) return '';
+    if (!workspaceContext) {return '';}
 
     let contextInfo = `PROJECT CONTEXT:
 Project: ${workspaceContext.projectName}`;
@@ -575,31 +575,31 @@ Format as: 1. [feature name]: [description] 2. [feature name]: [description] 3. 
     const recommendations: string[] = [];
 
     // Analyze strengths
-    if (bmcCompletion >= 7) strengths.push('Comprehensive business model documented');
+    if (bmcCompletion >= 7) {strengths.push('Comprehensive business model documented');}
     if (hasInterviews) {
       const avgRating = workspaceContext.interviews!.reduce((sum, i) => sum + i.rating, 0) / workspaceContext.interviews!.length;
-      if (avgRating >= 4) strengths.push('Strong customer validation through interviews');
+      if (avgRating >= 4) {strengths.push('Strong customer validation through interviews');}
     }
-    if (hasMVP) strengths.push('Clear MVP roadmap defined');
-    if (hasLeanCanvas) strengths.push('Problem-focused approach documented');
+    if (hasMVP) {strengths.push('Clear MVP roadmap defined');}
+    if (hasLeanCanvas) {strengths.push('Problem-focused approach documented');}
 
     // Identify gaps
-    if (bmcCompletion < 5) gaps.push('Business model needs more development');
-    if (!hasInterviews) gaps.push('Missing customer validation research');
-    if (!hasMVP) gaps.push('No MVP plan defined yet');
-    if (!hasLeanCanvas && bmcCompletion < 7) gaps.push('Consider using Lean Canvas for problem-first approach');
+    if (bmcCompletion < 5) {gaps.push('Business model needs more development');}
+    if (!hasInterviews) {gaps.push('Missing customer validation research');}
+    if (!hasMVP) {gaps.push('No MVP plan defined yet');}
+    if (!hasLeanCanvas && bmcCompletion < 7) {gaps.push('Consider using Lean Canvas for problem-first approach');}
 
     // Suggest next steps
-    if (!hasInterviews) nextSteps.push('Conduct 5-10 customer interviews to validate assumptions');
-    if (hasInterviews && !hasMVP) nextSteps.push('Use interview insights to define MVP features');
-    if (bmcCompletion >= 5 && !hasLeanCanvas) nextSteps.push('Create Lean Canvas to focus on problem-solution fit');
+    if (!hasInterviews) {nextSteps.push('Conduct 5-10 customer interviews to validate assumptions');}
+    if (hasInterviews && !hasMVP) {nextSteps.push('Use interview insights to define MVP features');}
+    if (bmcCompletion >= 5 && !hasLeanCanvas) {nextSteps.push('Create Lean Canvas to focus on problem-solution fit');}
     if (hasMVP && workspaceContext.mvpPlan?.features?.filter((f: any) => f.status === 'done').length === 0) {
       nextSteps.push('Start building your first MVP feature');
     }
 
     // General recommendations
     recommendations.push('Regularly update your business model based on customer feedback');
-    if (hasInterviews) recommendations.push('Schedule follow-up interviews to track customer needs evolution');
+    if (hasInterviews) {recommendations.push('Schedule follow-up interviews to track customer needs evolution');}
     recommendations.push('Connect with Buffalo entrepreneurship community for support and networking');
 
     return { strengths, gaps, nextSteps, recommendations };
@@ -628,42 +628,42 @@ Format as: 1. [feature name]: [description] 2. [feature name]: [description] 3. 
 
     switch (currentTool) {
       case 'canvas':
-        if (hasInterviews) leverageOpportunities.push('Use customer interview insights to refine Value Propositions and Customer Segments');
-        if (hasLeanCanvas) leverageOpportunities.push('Align Business Canvas with your Lean Canvas problem-solution focus');
-        if (hasMVP) leverageOpportunities.push('Ensure Key Activities and Resources support your planned MVP features');
-        if (!hasInterviews) nextStepSuggestions.push('Conduct customer interviews to validate your assumptions');
-        if (!hasMVP) nextStepSuggestions.push('Create an MVP plan based on your business model');
+        if (hasInterviews) {leverageOpportunities.push('Use customer interview insights to refine Value Propositions and Customer Segments');}
+        if (hasLeanCanvas) {leverageOpportunities.push('Align Business Canvas with your Lean Canvas problem-solution focus');}
+        if (hasMVP) {leverageOpportunities.push('Ensure Key Activities and Resources support your planned MVP features');}
+        if (!hasInterviews) {nextStepSuggestions.push('Conduct customer interviews to validate your assumptions');}
+        if (!hasMVP) {nextStepSuggestions.push('Create an MVP plan based on your business model');}
         break;
 
       case 'lean-canvas':
-        if (bmcCompletion >= 5) leverageOpportunities.push('Build on your Business Canvas customer segments and value propositions');
-        if (hasInterviews) leverageOpportunities.push('Use interview data to strengthen problem-solution fit validation');
-        if (hasMVP) leverageOpportunities.push('Align your solution with planned MVP features');
-        if (!hasInterviews) nextStepSuggestions.push('Interview customers to validate the problems you\'ve identified');
-        if (bmcCompletion < 3) dataGaps.push('Complete more Business Canvas sections for comprehensive strategy');
+        if (bmcCompletion >= 5) {leverageOpportunities.push('Build on your Business Canvas customer segments and value propositions');}
+        if (hasInterviews) {leverageOpportunities.push('Use interview data to strengthen problem-solution fit validation');}
+        if (hasMVP) {leverageOpportunities.push('Align your solution with planned MVP features');}
+        if (!hasInterviews) {nextStepSuggestions.push('Interview customers to validate the problems you\'ve identified');}
+        if (bmcCompletion < 3) {dataGaps.push('Complete more Business Canvas sections for comprehensive strategy');}
         break;
 
       case 'interview-guide':
-        if (bmcCompletion >= 3) leverageOpportunities.push('Focus questions on validating your Business Canvas assumptions');
-        if (hasLeanCanvas) leverageOpportunities.push('Ask targeted questions about the problems identified in your Lean Canvas');
-        if (hasMVP) leverageOpportunities.push('Get feedback on your planned MVP features during interviews');
-        if (hasDocuments) leverageOpportunities.push('Reference competitor research from uploaded documents in your questions');
-        if (!hasMVP) nextStepSuggestions.push('Use interview insights to plan your MVP features');
+        if (bmcCompletion >= 3) {leverageOpportunities.push('Focus questions on validating your Business Canvas assumptions');}
+        if (hasLeanCanvas) {leverageOpportunities.push('Ask targeted questions about the problems identified in your Lean Canvas');}
+        if (hasMVP) {leverageOpportunities.push('Get feedback on your planned MVP features during interviews');}
+        if (hasDocuments) {leverageOpportunities.push('Reference competitor research from uploaded documents in your questions');}
+        if (!hasMVP) {nextStepSuggestions.push('Use interview insights to plan your MVP features');}
         break;
 
       case 'mvp-planner':
-        if (hasInterviews) leverageOpportunities.push('Prioritize features that address validated customer problems from interviews');
-        if (bmcCompletion >= 5) leverageOpportunities.push('Ensure MVP supports your Business Canvas key activities and value propositions');
-        if (hasLeanCanvas) leverageOpportunities.push('Focus MVP on solving the core problem identified in your Lean Canvas');
-        if (!hasInterviews) dataGaps.push('Conduct customer interviews to validate which features are most needed');
-        if (bmcCompletion < 5) dataGaps.push('Complete your Business Canvas to understand resource and partnership needs');
+        if (hasInterviews) {leverageOpportunities.push('Prioritize features that address validated customer problems from interviews');}
+        if (bmcCompletion >= 5) {leverageOpportunities.push('Ensure MVP supports your Business Canvas key activities and value propositions');}
+        if (hasLeanCanvas) {leverageOpportunities.push('Focus MVP on solving the core problem identified in your Lean Canvas');}
+        if (!hasInterviews) {dataGaps.push('Conduct customer interviews to validate which features are most needed');}
+        if (bmcCompletion < 5) {dataGaps.push('Complete your Business Canvas to understand resource and partnership needs');}
         break;
 
       case 'documents':
         nextStepSuggestions.push('Upload market research to inform customer segments');
         nextStepSuggestions.push('Add competitive analysis to strengthen value propositions');
         nextStepSuggestions.push('Include academic papers to ground your business model in research');
-        if (hasInterviews && !hasDocuments) nextStepSuggestions.push('Upload interview transcripts for deeper AI analysis');
+        if (hasInterviews && !hasDocuments) {nextStepSuggestions.push('Upload interview transcripts for deeper AI analysis');}
         break;
     }
 
@@ -744,7 +744,7 @@ Format as: 1. [feature name]: [description] 2. [feature name]: [description] 3. 
       // Use the generic generation method with prompt
       return await this.generateSuggestions(prompt);
     } catch (error) {
-      console.error('Generation error:', error);
+      logger.error('Generation error:', error);
       // Return a basic fallback response
       return `Based on the provided information, here are the key insights:
       
@@ -782,7 +782,7 @@ Be conversational, encouraging, and provide concrete suggestions with examples w
     try {
       return await this.generateBusinessCoachingResponse(prompt, workspaceContext);
     } catch (error) {
-      console.error('Business advice error:', error);
+      logger.error('Business advice error:', error);
       return this.getFallbackAdvice(userMessage, workspaceContext);
     }
   }

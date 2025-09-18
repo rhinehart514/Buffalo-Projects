@@ -8,6 +8,7 @@ import { useAuthStore } from '../stores/authStore';
 import { useAppStore } from '../stores/appStore';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
+import { logger } from '../utils/logger';
 
 const CreateProject = () => {
   const navigate = useNavigate();
@@ -65,7 +66,7 @@ const CreateProject = () => {
     } catch (err) {
       // This will be removed in production builds
       if (process.env.NODE_ENV === 'development') {
-        console.error('Error creating project:', err);
+        logger.error('Error creating project:', err);
       }
       setError('Failed to create project. Please try again.');
       setIsCreating(false);

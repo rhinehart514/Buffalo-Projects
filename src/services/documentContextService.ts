@@ -135,7 +135,7 @@ class DocumentContextService {
 
     for (const line of lines) {
       const trimmed = line.trim();
-      if (!trimmed || trimmed.length < 20) continue;
+      if (!trimmed || trimmed.length < 20) {continue;}
 
       for (const pattern of insightPatterns) {
         const match = trimmed.match(pattern);
@@ -143,11 +143,11 @@ class DocumentContextService {
           const insight = match[1].trim();
           if (insight.length > 20 && insight.length < 500) {
             insights.push(insight);
-            if (insights.length >= 10) break; // Limit to 10 insights per document
+            if (insights.length >= 10) {break;} // Limit to 10 insights per document
           }
         }
       }
-      if (insights.length >= 10) break;
+      if (insights.length >= 10) {break;}
     }
 
     // Also extract bullet points and numbered lists
@@ -222,7 +222,7 @@ class DocumentContextService {
 
         if (isRelevant && sentence.length > 20 && sentence.length < 500) {
           relevantContent.push(sentence.trim());
-          if (relevantContent.length >= 5) break; // Max 5 insights per section
+          if (relevantContent.length >= 5) {break;} // Max 5 insights per section
         }
       }
 
@@ -257,19 +257,19 @@ class DocumentContextService {
     // Industry tags
     const industries = ['tech', 'saas', 'fintech', 'edtech', 'healthtech', 'ecommerce', 'marketplace'];
     industries.forEach(industry => {
-      if (lowerContent.includes(industry)) tags.add(industry);
+      if (lowerContent.includes(industry)) {tags.add(industry);}
     });
 
     // Stage tags
-    if (lowerContent.includes('mvp') || lowerContent.includes('prototype')) tags.add('mvp');
-    if (lowerContent.includes('launch')) tags.add('launch');
-    if (lowerContent.includes('growth') || lowerContent.includes('scale')) tags.add('growth');
+    if (lowerContent.includes('mvp') || lowerContent.includes('prototype')) {tags.add('mvp');}
+    if (lowerContent.includes('launch')) {tags.add('launch');}
+    if (lowerContent.includes('growth') || lowerContent.includes('scale')) {tags.add('growth');}
 
     // Topic tags
-    if (lowerContent.includes('b2b')) tags.add('b2b');
-    if (lowerContent.includes('b2c')) tags.add('b2c');
-    if (lowerContent.includes('subscription')) tags.add('subscription');
-    if (lowerContent.includes('freemium')) tags.add('freemium');
+    if (lowerContent.includes('b2b')) {tags.add('b2b');}
+    if (lowerContent.includes('b2c')) {tags.add('b2c');}
+    if (lowerContent.includes('subscription')) {tags.add('subscription');}
+    if (lowerContent.includes('freemium')) {tags.add('freemium');}
 
     return Array.from(tags).slice(0, 10); // Max 10 tags
   }
