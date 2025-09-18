@@ -1,4 +1,4 @@
-import { ProjectDocument, IframeEmbed } from '../types';
+import { ProjectDocument } from '../types';
 import IframeService from './iframeService';
 
 // Type definitions for lazy-loaded modules
@@ -300,8 +300,8 @@ class DocumentService {
         size: estimatedSize,
         uploadedAt: new Date().toISOString(),
         contentPreview: description ? description.substring(0, 100) : `Embed: ${url}`,
-        summary: `${embedConfig.embedType} embed: ${title}`,
-        tags: ['embed', embedConfig.embedType, 'interactive'],
+        summary: `${embedConfig.embedType || embedConfig.type || 'custom'} embed: ${title}`,
+        tags: ['embed', embedConfig.embedType || embedConfig.type || 'custom', 'interactive'],
         iframeEmbed: embedConfig
       };
 

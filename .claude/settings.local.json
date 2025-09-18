@@ -25,10 +25,11 @@
       "Bash(git commit:*)",
       "Bash(vercel:*)",
       "Bash(git config:*)",
-      "Bash(git log:*)"
+      "Bash(git log:*)",
+      "Bash(mkdir:*)"
     ],
     "deny": [],
     "ask": []
   },
-  "outputStyle": "Explanatory"
+  "outputStyle": "technical-cofounder"
 }

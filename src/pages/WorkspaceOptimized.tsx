@@ -8,10 +8,11 @@ import { ProjectService } from '../services/projectService';
 import { ClassService } from '../services/classService';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
+import useMobileDetect from '../hooks/useMobileDetect';
 import type { ProjectDocument, JournalEntry } from '../types';
 
 // Lazy load heavy components for better performance
-const BusinessModelCanvas = lazy(() => import('../components/tools/BusinessModelCanvas'));
+const BusinessModelCanvas = lazy(() => import('../components/tools/BusinessModelCanvasAdaptive'));
 const ProjectJournal = lazy(() => import('../components/tools/ProjectJournal'));
 const LeanCanvas = lazy(() => import('../components/tools/LeanCanvas'));
 const CustomerInterviewGuide = lazy(() => import('../components/tools/CustomerInterviewGuide'));
@@ -21,6 +22,7 @@ const ContextOnboarding = lazy(() => import('../components/onboarding/ContextOnb
 const SmartWorkspaceOverview = lazy(() => import('../components/workspace/SmartWorkspaceOverview'));
 const AIBusinessAdvisor = lazy(() => import('../components/workspace/AIBusinessAdvisor'));
 const ProjectProfileView = lazy(() => import('../components/workspace/ProjectProfileView'));
+const MobileNavigation = lazy(() => import('../components/navigation/MobileNavigation'));
 
 // Loading component for Suspense
 const ToolLoader = () => (
@@ -39,12 +41,16 @@ const WorkspaceOptimized = () => {
   const { code } = useParams<{ code: string }>();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  
+
+  // Mobile detection
+  const { isMobile, isTablet } = useMobileDetect();
+  const isMobileDevice = isMobile || isTablet;
+
   // Zustand stores
   const { workspace, setWorkspace } = useWorkspaceStore();
   const { isLoading, setLoading, error, setError, clearError } = useAppStore();
   const { isAuthenticated, user } = useAuthStore();
-  
+
   // Local state
   const [currentActivity, setCurrentActivity] = useState<ActivityType>('overview');
   const [_workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>('building');
@@ -402,12 +408,13 @@ const WorkspaceOptimized = () => {
       
       {/* Workspace content */}
       <div className="flex pt-16">
-        {/* Sidebar */}
-        <aside className={`w-64 h-[calc(100vh-4rem)] border-r overflow-y-auto transition-all duration-300 ${
-          isClassWorkspace
-            ? 'bg-indigo-950/50 border-indigo-800/30'
-            : 'bg-zinc-900 border-zinc-800'
-        }`}>
+        {/* Sidebar - Hidden on mobile */}
+        {!isMobileDevice && (
+          <aside className={`w-64 h-[calc(100vh-4rem)] border-r overflow-y-auto transition-all duration-300 ${
+            isClassWorkspace
+              ? 'bg-indigo-950/50 border-indigo-800/30'
+              : 'bg-zinc-900 border-zinc-800'
+          }`}>
           <nav className="p-4 space-y-2">
             {/* Class Info Badge */}
             {isClassWorkspace && (
@@ -472,7 +479,8 @@ const WorkspaceOptimized = () => {
               </div>
             )}
           </nav>
-        </aside>
+          </aside>
+        )}
         
         {/* Main content */}
         <main className={`flex-1 overflow-y-auto transition-all duration-300 ${
@@ -523,7 +531,19 @@ const WorkspaceOptimized = () => {
           </div>
         </main>
       </div>
-      
+
+      {/* Mobile Navigation - Only shown on mobile devices */}
+      {isMobileDevice && (
+        <Suspense fallback={null}>
+          <MobileNavigation
+            projectCode={workspace?.code}
+            onToolChange={(tool) => {
+              setCurrentActivity(tool as ActivityType);
+            }}
+          />
+        </Suspense>
+      )}
+
       {/* Onboarding modal */}
       {showOnboarding && (
         <Suspense fallback={<ToolLoader />}>

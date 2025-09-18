@@ -182,8 +182,8 @@ export class IframeService {
   /**
    * Gets recommended dimensions for different embed types
    */
-  static getRecommendedDimensions(embedType: IframeEmbed['embedType']): IframeEmbed['dimensions'] {
-    const dimensionMap: Record<IframeEmbed['embedType'], IframeEmbed['dimensions']> = {
+  static getRecommendedDimensions(embedType: IframeEmbed['type'] | IframeEmbed['embedType'] | undefined): IframeEmbed['dimensions'] {
+    const dimensionMap: Record<string, IframeEmbed['dimensions']> = {
       framer: { height: 600, aspectRatio: 'auto' },
       figma: { height: 450, aspectRatio: '16:9' },
       codepen: { height: 400, aspectRatio: 'auto' },
@@ -195,13 +195,13 @@ export class IframeService {
       custom: { height: 400, aspectRatio: 'auto' }
     };
 
-    return dimensionMap[embedType];
+    return dimensionMap[embedType || 'custom'] || dimensionMap.custom;
   }
 
   /**
    * Gets security sandbox attributes for iframe
    */
-  static getSandboxAttributes(embedType: IframeEmbed['embedType']): string {
+  static getSandboxAttributes(embedType: IframeEmbed['type'] | IframeEmbed['embedType'] | string): string {
     const baseSandbox = 'allow-scripts allow-same-origin allow-popups allow-forms';
 
     // Additional permissions for specific platforms
@@ -212,7 +212,7 @@ export class IframeService {
       codepen: ' allow-modals'
     };
 
-    return baseSandbox + (typeSpecific[embedType] || '');
+    return baseSandbox + (embedType && typeSpecific[embedType] || '');
   }
 
   /**
@@ -235,14 +235,44 @@ export class IframeService {
     const recommendedDimensions = this.getRecommendedDimensions(embedType);
 
     return {
+      id: Date.now().toString(),
       url: embedUrl,
       title,
       description,
+      type: embedType,
       embedType,
+      addedAt: new Date().toISOString(),
       dimensions: customDimensions || recommendedDimensions,
       allowFeatures: embedType === 'youtube' || embedType === 'vimeo' ? ['encrypted-media'] : [],
       isVerified: true
     };
+  }
+
+  /**
+   * Parses an embed URL and returns embed configuration
+   */
+  static parseEmbedUrl(url: string): IframeEmbed | null {
+    try {
+      const validation = this.validateEmbedUrl(url);
+      if (!validation.isValid) return null;
+
+      const embedUrl = this.convertToEmbedUrl(url);
+      const embedType = validation.embedType || 'custom';
+
+      return {
+        id: Date.now().toString(),
+        url: embedUrl,
+        title: new URL(url).hostname,
+        type: embedType,
+        embedType,
+        addedAt: new Date().toISOString(),
+        dimensions: this.getRecommendedDimensions(embedType),
+        allowFeatures: [],
+        isVerified: true
+      };
+    } catch {
+      return null;
+    }
   }
 }
 
