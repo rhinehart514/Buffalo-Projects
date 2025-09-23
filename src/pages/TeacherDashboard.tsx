@@ -6,6 +6,7 @@ import { ClassWorkspace, ClassAnalytics, Workspace, ClassStudent } from '../type
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { logger } from '../utils/logger';
+import { formatDate } from '../lib/utils';
 
 interface TeacherDashboardProps {
   teacherCode: string;
@@ -93,9 +94,6 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
     }
   };
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString();
-  };
 
   const getStatusColor = (lastActive: string) => {
     const daysSinceActive = (Date.now() - new Date(lastActive).getTime()) / (1000 * 60 * 60 * 24);

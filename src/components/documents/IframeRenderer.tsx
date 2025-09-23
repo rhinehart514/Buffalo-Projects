@@ -176,7 +176,7 @@ const IframeRenderer = ({ embed, className = '', showHeader = true }: IframeRend
 
       {!embed.isVerified && (
         <div className="iframe-warning mt-2 p-2 bg-yellow-500/10 border border-yellow-500/20 rounded text-yellow-300 text-xs">
-          ⚠️ This embed hasn't been verified for security. Use caution.
+          ⚠️ This embed hasn&apos;t been verified for security. Use caution.
         </div>
       )}
     </div>

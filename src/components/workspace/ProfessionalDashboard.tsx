@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { Workspace } from '../../types';
 
 interface DashboardProps {
@@ -9,7 +9,7 @@ interface DashboardProps {
 
 const ProfessionalDashboard: React.FC<DashboardProps> = ({ workspace, onToolSelect }) => {
   const [selectedTimeRange, setSelectedTimeRange] = useState<'7d' | '30d' | 'all'>('30d');
-  const [expandedSection, setExpandedSection] = useState<string | null>(null);
+  // const [expandedSection, setExpandedSection] = useState<string | null>(null);
 
   // Calculate comprehensive metrics
   const metrics = useMemo(() => {
@@ -164,14 +164,14 @@ const ProfessionalDashboard: React.FC<DashboardProps> = ({ workspace, onToolSele
     }
 
     return suggestions.sort((a, b) => {
-      const priorityOrder = { high: 0, medium: 1, low: 2 };
+      const priorityOrder: { [key: string]: number } = { high: 0, medium: 1, low: 2 };
       return priorityOrder[a.priority] - priorityOrder[b.priority];
     });
   }, [metrics, workspace, onToolSelect]);
 
   // Activity timeline data
   const activityTimeline = useMemo(() => {
-    const activities = [];
+    const activities: any[] = [];
 
     // Add journal entries
     workspace.journal?.forEach(entry => {
@@ -201,7 +201,7 @@ const ProfessionalDashboard: React.FC<DashboardProps> = ({ workspace, onToolSele
         type: 'interview',
         date: new Date(interview.date),
         title: 'Customer Interview',
-        description: `${interview.customerName} - ${interview.customerType}`,
+        description: `${(interview as any).customerName || 'Unknown'} - ${(interview as any).customerType || 'Unknown'}`,
         icon: '👤'
       });
     });

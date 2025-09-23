@@ -3,10 +3,9 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './styles/globals.css';
+import './services/performanceMonitoring'; // Auto-initializes Web Vitals monitoring
 // import { logger } from './utils/logger'; // Removed - using prodLogger instead
 // import pwaService from './services/pwaService'; // Commented out - PWA not initialized
-// Removed web-vitals to reduce bundle size
-// import reportWebVitals, { sendToAnalytics } from './utils/reportWebVitals';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {

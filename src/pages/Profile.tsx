@@ -27,14 +27,14 @@ const Profile = () => {
   const loadWorkspace = async (projectCode: string) => {
     try {
       setLoading(true);
-      const ws = ProjectService.getWorkspace(projectCode);
+      const ws = await ProjectService.getWorkspace(projectCode);
       if (ws) {
         setWorkspace(ws);
       } else {
         navigate('/');
       }
-    } catch (error) {
-      console.error('Error loading workspace:', error);
+    } catch {
+      console.error('Error loading workspace:', 'Workspace loading failed');
       navigate('/');
     } finally {
       setLoading(false);
@@ -75,7 +75,7 @@ const Profile = () => {
       setShareSuccess(true);
       // Reset success state after 3 seconds
       setTimeout(() => setShareSuccess(false), 3000);
-    } catch (error) {
+    } catch {
       // Fallback for older browsers or when clipboard API fails
       const textArea = document.createElement('textarea');
       textArea.value = url;
@@ -101,7 +101,7 @@ const Profile = () => {
       <div className="min-h-screen bg-black flex items-center justify-center">
         <Card className="max-w-md p-8">
           <h2 className="text-xl font-bold text-white mb-4">Project Not Found</h2>
-          <p className="text-gray-400 mb-6">The project you're looking for doesn't exist.</p>
+          <p className="text-gray-400 mb-6">The project you&apos;re looking for doesn&apos;t exist.</p>
           <Button onClick={() => navigate('/')} className="w-full">
             Return Home
           </Button>
@@ -189,7 +189,7 @@ const Profile = () => {
       </nav>
 
       {/* Content */}
-      <main className="max-w-7xl mx-auto px-6 py-8">
+      <div className="max-w-7xl mx-auto px-6 py-8">
         <motion.div
           key={activeSection}
           initial={{ opacity: 0, y: 20 }}
@@ -258,7 +258,7 @@ const Profile = () => {
             </div>
           )}
         </motion.div>
-      </main>
+      </div>
     </div>
   );
 };

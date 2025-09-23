@@ -27,15 +27,19 @@ const buttonVariants = cva(
         // Destructive - Clean red
         destructive: 'bg-[#ee0a24] text-white hover:bg-[#d4091f] focus-visible:ring-[#ee0a24]/20 shadow-sm',
 
+        // Hero CTA - White landing page button
+        hero: 'bg-white text-black hover:bg-zinc-50 focus-visible:ring-white/30 shadow-2xl shadow-white/20 hover:shadow-white/30 font-semibold rounded-2xl',
+
         // Simple primary variant
         default: 'bg-[#111111] border border-[#262626] text-white hover:bg-[#1a1a1a] hover:border-[#404040] focus-visible:ring-[#262626]/20',
       },
       size: {
-        sm: 'h-8 px-3 text-xs rounded-lg',
-        default: 'h-10 px-4 py-2 text-sm rounded-lg',
-        lg: 'h-12 px-6 text-base rounded-xl',
-        xl: 'h-14 px-8 text-lg rounded-xl',
-        icon: 'h-10 w-10 rounded-lg',
+        sm: 'h-11 px-3 text-xs rounded-lg min-h-[44px]',
+        default: 'h-11 px-4 py-2 text-sm rounded-lg min-h-[44px]',
+        lg: 'h-12 px-6 text-base rounded-xl min-h-[44px]',
+        xl: 'h-14 px-8 text-lg rounded-xl min-h-[44px]',
+        hero: 'h-16 px-12 py-5 text-lg rounded-2xl min-h-[44px] min-w-[250px]',
+        icon: 'h-11 w-11 rounded-lg min-h-[44px] min-w-[44px]',
       },
     },
     defaultVariants: {
@@ -168,8 +172,8 @@ export const IconButton = React.forwardRef<HTMLButtonElement, {
       size="icon"
       animate={animate}
       className={cn(
-        size === 'sm' && 'h-8 w-8',
-        size === 'lg' && 'h-12 w-12',
+        size === 'sm' && 'h-11 w-11 min-h-[44px] min-w-[44px]',
+        size === 'lg' && 'h-12 w-12 min-h-[44px] min-w-[44px]',
         className
       )}
       {...props}

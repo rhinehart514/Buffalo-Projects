@@ -466,7 +466,7 @@ export class ClassService {
   // Initialize default teacher class (for demo)
   static initializeDefaultTeacherClass(): ClassWorkspace {
     const existingClasses = this.getClassWorkspaces();
-    
+
     // Check if rich demo class already exists
     const existingDemo = existingClasses.find(cls => cls.teacherCode === 'BUF-TEACH-DEMO01');
     if (existingDemo) {
@@ -476,4 +476,119 @@ export class ClassService {
     // Initialize rich mock data
     return MockDataService.initializeMockData();
   }
+
+  // ============ PROJECT SUBMISSION FEATURES ============
+
+  // Add project submission
+  static addProjectSubmission(classCode: string, submission: ProjectSubmission): boolean {
+    try {
+      const submissionsKey = `buffalo-class-submissions-${classCode}`;
+      const existingSubmissions = this.getProjectSubmissions(classCode);
+
+      // Remove any existing submission for this project
+      const filteredSubmissions = existingSubmissions.filter(
+        s => s.projectCode !== submission.projectCode
+      );
+
+      // Add new submission
+      filteredSubmissions.push(submission);
+
+      localStorage.setItem(submissionsKey, JSON.stringify(filteredSubmissions));
+
+      logger.info('Project submission added:', submission);
+      return true;
+    } catch (error) {
+      logger.error('Error adding project submission:', error);
+      return false;
+    }
+  }
+
+  // Get project submissions for a class
+  static getProjectSubmissions(classCode: string): ProjectSubmission[] {
+    try {
+      const submissionsKey = `buffalo-class-submissions-${classCode}`;
+      const stored = localStorage.getItem(submissionsKey);
+      return stored ? JSON.parse(stored) : [];
+    } catch (error) {
+      logger.error('Error loading project submissions:', error);
+      return [];
+    }
+  }
+
+  // Get specific project submission
+  static getProjectSubmission(classCode: string, projectCode: string): ProjectSubmission | null {
+    const submissions = this.getProjectSubmissions(classCode);
+    return submissions.find(s => s.projectCode === projectCode) || null;
+  }
+
+  // Get class by code (for new simplified classes)
+  static getClass(classCode: string): ClassInfo | null {
+    // First check new class workspaces
+    const classWorkspace = this.getClassWorkspaceByClassCode(classCode);
+    if (classWorkspace) {
+      return {
+        id: classWorkspace.id,
+        code: classWorkspace.classCode,
+        name: classWorkspace.name,
+        instructor: classWorkspace.instructor,
+        institution: '', // Not stored in class workspace
+        semester: classWorkspace.semester,
+        year: classWorkspace.year,
+        students: [],
+        createdAt: classWorkspace.createdAt,
+        isActive: classWorkspace.isActive,
+        allowPublicProjects: classWorkspace.allowPublicProjects,
+        requireProjectSubmission: classWorkspace.requireProjectSubmission,
+        maxProjectsPerStudent: 5, // Default
+        startDate: classWorkspace.startDate,
+        endDate: classWorkspace.endDate
+      };
+    }
+
+    // Fallback to old class system
+    return this.getClassByCode(classCode);
+  }
+}
+
+// Type for project submissions
+interface ProjectSubmission {
+  id: string;
+  projectCode: string;
+  studentName: string;
+  classCode: string;
+  submittedAt: string;
+  status: 'submitted' | 'reviewed' | 'needs_revision';
+  tools: {
+    businessModelCanvas?: {
+      completeness: number;
+      lastModified: string;
+    };
+    leanCanvas?: {
+      completeness: number;
+      lastModified: string;
+    };
+    journal: {
+      entryCount: number;
+      lastEntry?: string;
+    };
+    mvpPlan?: {
+      featureCount: number;
+      lastModified: string;
+    };
+    interviews?: {
+      interviewCount: number;
+      lastInterview?: string;
+    };
+  };
+  snapshot: {
+    projectName: string;
+    description: string;
+    lastModified: string;
+    version: number;
+  };
+  professorFeedback?: {
+    comment: string;
+    rating?: number;
+    providedAt: string;
+  };
 }

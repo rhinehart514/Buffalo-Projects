@@ -206,7 +206,7 @@ class MigrationService {
   // Migrate documents (convert localStorage references to Firebase Storage)
   private async migrateDocuments(
     localDocuments: any[],
-    workspaceCode: string
+    _workspaceCode: string
   ): Promise<any[]> {
     const migratedDocuments = [];
 
@@ -325,7 +325,7 @@ class MigrationService {
   // Get migration backup info
   getBackupInfo(): { exists: boolean; createdAt?: string; workspaceCount?: number } {
     try {
-      const backup = StorageService.getItem<LocalStorageData & { backupCreatedAt: string }>('migration_backup', null);
+      const backup = StorageService.getItem<LocalStorageData & { backupCreatedAt: string }>('migration_backup', undefined);
 
       if (!backup) {
         return { exists: false };

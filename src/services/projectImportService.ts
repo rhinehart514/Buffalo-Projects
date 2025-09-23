@@ -14,6 +14,14 @@ interface GitHubRepo {
   has_issues: boolean;
   open_issues_count: number;
   stargazers_count: number;
+  forks_count: number;
+  watchers_count: number;
+  size: number;
+  default_branch: string;
+  license?: {
+    key: string;
+    name: string;
+  };
 }
 
 interface ProjectImportData {
@@ -28,7 +36,110 @@ interface ProjectImportData {
   problemSolved?: string;
 }
 
+type ProjectMaturity = 'student' | 'startup' | 'opensource' | 'enterprise';
+
+interface ProjectClassification {
+  maturity: ProjectMaturity;
+  confidence: number;
+  signals: string[];
+  recommendedView: 'canvas' | 'showcase';
+}
+
 class ProjectImportService {
+  /**
+   * Detect project maturity level based on various signals
+   */
+  static detectProjectMaturity(data: {
+    stars?: number;
+    forks?: number;
+    contributors?: number;
+    hasLiveUrl?: boolean;
+    repoAge?: number; // in days
+    commits?: number;
+    hasLicense?: boolean;
+    hasDocumentation?: boolean;
+    npmDownloads?: number;
+  }): ProjectClassification {
+    const signals: string[] = [];
+    let score = 0;
+
+    // GitHub popularity signals
+    if (data.stars !== undefined) {
+      if (data.stars > 1000) {
+        score += 30;
+        signals.push('1000+ GitHub stars');
+      } else if (data.stars > 100) {
+        score += 20;
+        signals.push('100+ GitHub stars');
+      } else if (data.stars > 10) {
+        score += 10;
+        signals.push('10+ GitHub stars');
+      }
+    }
+
+    // Community signals
+    if (data.contributors !== undefined) {
+      if (data.contributors > 10) {
+        score += 20;
+        signals.push('Active contributor community');
+      } else if (data.contributors > 3) {
+        score += 10;
+        signals.push('Multiple contributors');
+      }
+    }
+
+    // Production signals
+    if (data.hasLiveUrl) {
+      score += 15;
+      signals.push('Has live deployment');
+    }
+
+    if (data.npmDownloads && data.npmDownloads > 1000) {
+      score += 25;
+      signals.push('1000+ npm downloads');
+    }
+
+    if (data.hasLicense) {
+      score += 10;
+      signals.push('Open source license');
+    }
+
+    if (data.hasDocumentation) {
+      score += 10;
+      signals.push('Has documentation');
+    }
+
+    // Age and activity
+    if (data.repoAge !== undefined && data.repoAge > 180) {
+      score += 10;
+      signals.push('Mature project (6+ months)');
+    }
+
+    // Determine classification
+    let maturity: ProjectMaturity;
+    let recommendedView: 'canvas' | 'showcase';
+
+    if (score >= 60) {
+      maturity = 'opensource';
+      recommendedView = 'showcase';
+    } else if (score >= 40) {
+      maturity = 'startup';
+      recommendedView = 'showcase';
+    } else if (score >= 20) {
+      maturity = 'startup';
+      recommendedView = 'canvas';
+    } else {
+      maturity = 'student';
+      recommendedView = 'canvas';
+    }
+
+    return {
+      maturity,
+      confidence: Math.min(score, 100),
+      signals,
+      recommendedView
+    };
+  }
   /**
    * Import project from GitHub repository
    */
@@ -59,7 +170,7 @@ class ProjectImportService {
           const decodedContent = atob(readmeData.content);
           readmeContent = decodedContent.substring(0, 2000); // First 2000 chars
         }
-      } catch (e) {
+      } catch {
         // README fetch is optional
       }
       
@@ -80,7 +191,7 @@ class ProjectImportService {
             }
           });
         }
-      } catch (e) {
+      } catch {
         // Language fetch is optional
       }
       
@@ -140,9 +251,9 @@ class ProjectImportService {
   /**
    * Create a new workspace from imported data
    */
-  static createWorkspaceFromImport(importData: ProjectImportData, classCode?: string): Workspace {
+  static async createWorkspaceFromImport(importData: ProjectImportData, classCode?: string): Promise<Workspace> {
     // Create base workspace
-    const workspace = ProjectService.createWorkspace(
+    const workspace = await ProjectService.createWorkspace(
       importData.projectName,
       importData.description,
       classCode
@@ -218,9 +329,9 @@ class ProjectImportService {
     
     // Look for features section in README
     const featurePatterns = [
-      /## Features\n([\s\S]*?)(?:\n##|\n#|\z)/i,
-      /### Features\n([\s\S]*?)(?:\n###|\n##|\n#|\z)/i,
-      /\*\*Features\*\*\n([\s\S]*?)(?:\n\*\*|\n##|\n#|\z)/i
+      /## Features\n([\s\S]*?)(?:\n##|\n#|$)/i,
+      /### Features\n([\s\S]*?)(?:\n###|\n##|\n#|$)/i,
+      /\*\*Features\*\*\n([\s\S]*?)(?:\n\*\*|\n##|\n#|$)/i
     ];
     
     for (const pattern of featurePatterns) {

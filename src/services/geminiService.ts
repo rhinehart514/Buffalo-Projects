@@ -1,5 +1,5 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
-import { logger } from '../utils/logger';
+import { GoogleGenerativeAI } from "@google/generative-ai";
+import { logger } from "../utils/logger";
 
 // Initialize Gemini AI
 const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
@@ -13,7 +13,7 @@ interface GeminiResponse {
 }
 
 export class GeminiService {
-  private static model = genAI?.getGenerativeModel({ model: 'gemini-pro' });
+  private static model = genAI?.getGenerativeModel({ model: "gemini-pro" });
   private static cache = new Map<string, GeminiResponse>();
   private static requestQueue: Promise<any> = Promise.resolve();
   private static requestCount = 0;
@@ -28,10 +28,11 @@ export class GeminiService {
       this.resetTime = now + 60000;
     }
 
-    if (this.requestCount >= 60) { // Gemini free tier: 60 requests per minute
+    if (this.requestCount >= 60) {
+      // Gemini free tier: 60 requests per minute
       const waitTime = this.resetTime - now;
       logger.warn(`Rate limit reached. Waiting ${waitTime}ms`);
-      await new Promise(resolve => setTimeout(resolve, waitTime));
+      await new Promise((resolve) => setTimeout(resolve, waitTime));
       this.requestCount = 0;
       this.resetTime = Date.now() + 60000;
     }
@@ -41,7 +42,10 @@ export class GeminiService {
   }
 
   // Generate content with Gemini
-  static async generateContent(prompt: string, useCache = true): Promise<GeminiResponse> {
+  static async generateContent(
+    prompt: string,
+    useCache = true
+  ): Promise<GeminiResponse> {
     // Check cache first
     if (useCache && this.cache.has(prompt)) {
       return this.cache.get(prompt)!;
@@ -53,19 +57,19 @@ export class GeminiService {
     }
 
     // Queue request to prevent concurrent API calls
-    return this.requestQueue = this.requestQueue.then(async () => {
+    return (this.requestQueue = this.requestQueue.then(async () => {
       try {
         await this.checkRateLimit();
 
         const result = await this.model!.generateContent(prompt);
         const response = await result.response;
-        const text = response?.text() || '';
+        const text = response?.text() || "";
 
         const geminiResponse: GeminiResponse = {
           text,
           suggestions: this.extractSuggestions(text),
           insights: this.extractInsights(text),
-          confidence: 0.85
+          confidence: 0.85,
         };
 
         // Cache the response
@@ -73,10 +77,10 @@ export class GeminiService {
 
         return geminiResponse;
       } catch (error) {
-        logger.error('Gemini API error:', error);
+        logger.error("Gemini API error:", error);
         return this.getIntelligentFallback(prompt);
       }
-    });
+    }));
   }
 
   // Extract suggestions from response text
@@ -84,25 +88,27 @@ export class GeminiService {
     const suggestions: string[] = [];
 
     // Look for numbered lists
-    const numberedMatches = text.match(/\d+\.\s*([^\.]+)/g);
+    const numberedMatches = text.match(/\d+\.\s*([^.]+)/g);
     if (numberedMatches) {
-      numberedMatches.forEach(match => {
-        suggestions.push(match.replace(/^\d+\.\s*/, '').trim());
+      numberedMatches.forEach((match) => {
+        suggestions.push(match.replace(/^\d+\.\s*/, "").trim());
       });
     }
 
     // Look for bullet points
-    const bulletMatches = text.match(/[•\-\*]\s*([^•\-\*\n]+)/g);
+    const bulletMatches = text.match(/[•\-*]\s*([^•\-*\n]+)/g);
     if (bulletMatches) {
-      bulletMatches.forEach(match => {
-        suggestions.push(match.replace(/^[•\-\*]\s*/, '').trim());
+      bulletMatches.forEach((match) => {
+        suggestions.push(match.replace(/^[•\-*]\s*/, "").trim());
       });
     }
 
     // If no structured suggestions found, split by sentences
     if (suggestions.length === 0) {
-      const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 20);
-      return sentences.slice(0, 3).map(s => s.trim());
+      const sentences = text
+        .split(/[.!?]+/)
+        .filter((s) => s.trim().length > 20);
+      return sentences.slice(0, 3).map((s) => s.trim());
     }
 
     return suggestions.slice(0, 5);
@@ -115,7 +121,7 @@ export class GeminiService {
       /key insight[s]?:?\s*([^.]+)/i,
       /important[ly]?:?\s*([^.]+)/i,
       /note:?\s*([^.]+)/i,
-      /remember:?\s*([^.]+)/i
+      /remember:?\s*([^.]+)/i,
     ];
 
     for (const pattern of insightPhrases) {
@@ -126,8 +132,11 @@ export class GeminiService {
     }
 
     // Return first meaningful sentence as insight
-    const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 30);
-    return sentences[0]?.trim() || 'Consider iterating based on feedback and market validation.';
+    const sentences = text.split(/[.!?]+/).filter((s) => s.trim().length > 30);
+    return (
+      sentences[0]?.trim() ||
+      "Consider iterating based on feedback and market validation."
+    );
   }
 
   // Business Model Canvas specific prompts
@@ -142,10 +151,16 @@ export class GeminiService {
 Current content: "${currentContent}"
 
 Other sections for context:
-${Object.entries(otherSections).map(([key, value]) => `${key}: ${value || 'Not filled'}`).join('\n')}
+${Object.entries(otherSections)
+  .map(([key, value]) => `${key}: ${value || "Not filled"}`)
+  .join("\n")}
 
-Project context: ${projectContext?.projectName || 'Startup project'}
-${projectContext?.description ? `Description: ${projectContext.description}` : ''}
+Project context: ${projectContext?.projectName || "Startup project"}
+${
+  projectContext?.description
+    ? `Description: ${projectContext.description}`
+    : ""
+}
 
 Provide 3 specific, actionable suggestions to improve the ${section} section. Focus on:
 - Practical implementation
@@ -171,8 +186,12 @@ Key insight: [One sentence summary of most important consideration]`;
     const prompt = `Generate customer interview questions for validating a business idea.
 
 Target customer segment: "${customerSegment}"
-Project: ${projectContext?.projectName || 'New venture'}
-${projectContext?.description ? `Description: ${projectContext.description}` : ''}
+Project: ${projectContext?.projectName || "New venture"}
+${
+  projectContext?.description
+    ? `Description: ${projectContext.description}`
+    : ""
+}
 
 Create 5 open-ended questions that will help validate:
 - Problem existence and severity
@@ -200,9 +219,17 @@ Key insight: What's the most critical assumption to validate?`;
   ): Promise<GeminiResponse> {
     const prompt = `Suggest MVP features for a ${projectType} project.
 
-Project: ${projectContext?.projectName || 'Startup'}
-${projectContext?.description ? `Description: ${projectContext.description}` : ''}
-${projectContext?.bmcData?.valuePropositions ? `Value Proposition: ${projectContext.bmcData.valuePropositions}` : ''}
+Project: ${projectContext?.projectName || "Startup"}
+${
+  projectContext?.description
+    ? `Description: ${projectContext.description}`
+    : ""
+}
+${
+  projectContext?.bmcData?.valuePropositions
+    ? `Value Proposition: ${projectContext.bmcData.valuePropositions}`
+    : ""
+}
 
 Recommend 3-5 must-have features for an MVP that:
 - Solve the core problem
@@ -230,11 +257,15 @@ Key insight: What's the riskiest assumption this MVP should test?`;
 "${question}"
 
 Context:
-- Project: ${projectContext?.projectName || 'Startup venture'}
-- Description: ${projectContext?.description || 'Not specified'}
-- Stage: ${projectContext?.stage || 'Early stage'}
-- Value Proposition: ${projectContext?.bmcData?.valuePropositions || 'In development'}
-- Customer Segments: ${projectContext?.bmcData?.customerSegments || 'Being identified'}
+- Project: ${projectContext?.projectName || "Startup venture"}
+- Description: ${projectContext?.description || "Not specified"}
+- Stage: ${projectContext?.stage || "Early stage"}
+- Value Proposition: ${
+      projectContext?.bmcData?.valuePropositions || "In development"
+    }
+- Customer Segments: ${
+      projectContext?.bmcData?.customerSegments || "Being identified"
+    }
 
 Provide:
 1. Direct answer to the question
@@ -252,81 +283,86 @@ Be specific, practical, and encouraging. Focus on execution.`;
     const promptLower = prompt.toLowerCase();
 
     // Determine context from prompt
-    if (promptLower.includes('value proposition')) {
+    if (promptLower.includes("value proposition")) {
       return {
-        text: 'Focus on clearly articulating the unique value you provide. Consider: What specific problem do you solve? How is your solution 10x better than alternatives? What measurable benefits do customers gain?',
+        text: "Focus on clearly articulating the unique value you provide. Consider: What specific problem do you solve? How is your solution 10x better than alternatives? What measurable benefits do customers gain?",
         suggestions: [
-          'Quantify the value - use specific numbers, time saved, or costs reduced',
-          'Interview 5 customers to validate that this problem is worth solving',
-          'Create a one-sentence value prop using: We help [customer] achieve [outcome] by [unique approach]'
+          "Quantify the value - use specific numbers, time saved, or costs reduced",
+          "Interview 5 customers to validate that this problem is worth solving",
+          "Create a one-sentence value prop using: We help [customer] achieve [outcome] by [unique approach]",
         ],
-        insights: 'The best value propositions focus on outcomes, not features.',
-        confidence: 0.7
+        insights:
+          "The best value propositions focus on outcomes, not features.",
+        confidence: 0.7,
       };
     }
 
-    if (promptLower.includes('customer') && promptLower.includes('segment')) {
+    if (promptLower.includes("customer") && promptLower.includes("segment")) {
       return {
-        text: 'Define your customer segments with precision. Start narrow and expand. Consider demographics, behaviors, and specific pain points.',
+        text: "Define your customer segments with precision. Start narrow and expand. Consider demographics, behaviors, and specific pain points.",
         suggestions: [
-          'Create 2-3 detailed customer personas with names, goals, and frustrations',
-          'Identify the segment with the most urgent problem and highest willingness to pay',
-          'Map where these customers currently look for solutions'
+          "Create 2-3 detailed customer personas with names, goals, and frustrations",
+          "Identify the segment with the most urgent problem and highest willingness to pay",
+          "Map where these customers currently look for solutions",
         ],
-        insights: 'Better to delight 100 customers than to mildly please 10,000.',
-        confidence: 0.7
+        insights:
+          "Better to delight 100 customers than to mildly please 10,000.",
+        confidence: 0.7,
       };
     }
 
-    if (promptLower.includes('revenue') || promptLower.includes('pricing')) {
+    if (promptLower.includes("revenue") || promptLower.includes("pricing")) {
       return {
-        text: 'Design revenue streams that align with customer value perception and buying behavior. Test pricing early and often.',
+        text: "Design revenue streams that align with customer value perception and buying behavior. Test pricing early and often.",
         suggestions: [
-          'Research what customers currently pay for alternative solutions',
-          'Start with value-based pricing: charge 10-20% of the value you create',
-          'Consider subscription models for recurring value, one-time for single problems'
+          "Research what customers currently pay for alternative solutions",
+          "Start with value-based pricing: charge 10-20% of the value you create",
+          "Consider subscription models for recurring value, one-time for single problems",
         ],
-        insights: 'Price based on value delivered, not cost to produce.',
-        confidence: 0.7
+        insights: "Price based on value delivered, not cost to produce.",
+        confidence: 0.7,
       };
     }
 
-    if (promptLower.includes('mvp') || promptLower.includes('feature')) {
+    if (promptLower.includes("mvp") || promptLower.includes("feature")) {
       return {
-        text: 'Build the simplest version that solves the core problem. Every feature should directly address validated customer pain points.',
+        text: "Build the simplest version that solves the core problem. Every feature should directly address validated customer pain points.",
         suggestions: [
-          'List all features, then cut 80% - keep only what\'s essential for the core value prop',
-          'Build one feature that works perfectly rather than five that work poorly',
-          'Launch in 2-4 weeks with manual processes before automating'
+          "List all features, then cut 80% - keep only what's essential for the core value prop",
+          "Build one feature that works perfectly rather than five that work poorly",
+          "Launch in 2-4 weeks with manual processes before automating",
         ],
-        insights: 'If you\'re not embarrassed by your MVP, you launched too late.',
-        confidence: 0.7
+        insights:
+          "If you're not embarrassed by your MVP, you launched too late.",
+        confidence: 0.7,
       };
     }
 
-    if (promptLower.includes('interview') || promptLower.includes('validate')) {
+    if (promptLower.includes("interview") || promptLower.includes("validate")) {
       return {
-        text: 'Customer validation is crucial. Talk to customers about their problems, not your solution. Listen more than you speak.',
+        text: "Customer validation is crucial. Talk to customers about their problems, not your solution. Listen more than you speak.",
         suggestions: [
           'Ask "Tell me about the last time you faced [problem]" to get specific stories',
-          'Use the Mom Test: ask questions that even your mom couldn\'t lie about',
-          'Focus on past behavior and current pain, not future intentions'
+          "Use the Mom Test: ask questions that even your mom couldn't lie about",
+          "Focus on past behavior and current pain, not future intentions",
         ],
-        insights: 'Customers often don\'t know what they want, but they always know their problems.',
-        confidence: 0.7
+        insights:
+          "Customers often don't know what they want, but they always know their problems.",
+        confidence: 0.7,
       };
     }
 
     // Generic business advice fallback
     return {
-      text: 'Focus on validated learning and rapid iteration. Every assumption is a risk until proven with real customer behavior.',
+      text: "Focus on validated learning and rapid iteration. Every assumption is a risk until proven with real customer behavior.",
       suggestions: [
-        'Identify your riskiest assumption and test it this week',
-        'Talk to 5 potential customers before building anything',
-        'Measure progress by learning velocity, not feature count'
+        "Identify your riskiest assumption and test it this week",
+        "Talk to 5 potential customers before building anything",
+        "Measure progress by learning velocity, not feature count",
       ],
-      insights: 'Success comes from solving real problems for real people who will really pay.',
-      confidence: 0.6
+      insights:
+        "Success comes from solving real problems for real people who will really pay.",
+      confidence: 0.6,
     };
   }
 

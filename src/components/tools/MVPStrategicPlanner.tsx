@@ -1,25 +1,43 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MVPPlan, MVPFeature, Workspace } from '../../types';
 import FreeAIService from '../../services/aiService';
 
+// Extended MVP Plan type for strategic planning features
+type ExtendedMVPPlan = MVPPlan & {
+  risks?: string[];
+  hypothesis?: string;
+  successMetrics?: string[];
+  launchDate?: string;
+};
+
 interface MVPStrategicPlannerProps {
   projectCode: string;
-  initialData?: MVPPlan;
+  initialData?: ExtendedMVPPlan;
   workspaceContext?: Workspace;
-  onStateChange: (newPlan: MVPPlan) => void;
+  onStateChange: (newPlan: ExtendedMVPPlan) => void;
 }
 
 const MVPStrategicPlanner: React.FC<MVPStrategicPlannerProps> = ({
-  projectCode,
+  projectCode: _projectCode, // Unused but required by interface
   initialData,
   workspaceContext,
   onStateChange
 }) => {
-  const [mvpPlan, setMvpPlan] = useState<MVPPlan>(initialData || {
+  // Extended MVP Plan with additional strategic planning fields
+  const [mvpPlan, setMvpPlan] = useState<ExtendedMVPPlan>(initialData || {
     features: [],
     timeline: [],
-    resources: [],
+    resources: {
+      team: [],
+      budget: 0,
+      timeline: 12
+    },
+    riskAssessment: {
+      technical: [],
+      market: [],
+      resource: []
+    },
     risks: [],
     hypothesis: '',
     successMetrics: [],
@@ -28,7 +46,8 @@ const MVPStrategicPlanner: React.FC<MVPStrategicPlannerProps> = ({
 
   const [activeTab, setActiveTab] = useState<'strategy' | 'features' | 'timeline' | 'validation'>('strategy');
   const [showAddFeature, setShowAddFeature] = useState(false);
-  const [selectedQuadrant, setSelectedQuadrant] = useState<string | null>(null);
+  const [_selectedQuadrant, _setSelectedQuadrant] = useState<string | null>(null);
+  // Future enhancement: use selectedQuadrant for detailed quadrant view
   const [loadingAI, setLoadingAI] = useState(false);
 
   // Calculate MVP metrics
@@ -137,7 +156,8 @@ const MVPStrategicPlanner: React.FC<MVPStrategicPlannerProps> = ({
       impact: feature.impact || 'medium',
       userStory: feature.userStory || '',
       acceptanceCriteria: feature.acceptanceCriteria || [],
-      dependencies: []
+      dependencies: [],
+      status: 'planned' // Default status for new features
     };
 
     const updatedPlan = {
@@ -380,7 +400,7 @@ const MVPStrategicPlanner: React.FC<MVPStrategicPlannerProps> = ({
                 {/* Quick Wins - High Impact, Low Effort */}
                 <div
                   className="bg-green-900/20 border-2 border-green-600/30 rounded-lg p-4 relative hover:bg-green-900/30 transition-colors cursor-pointer"
-                  onClick={() => setSelectedQuadrant('quick-wins')}
+                  onClick={() => _setSelectedQuadrant('quick-wins')}
                 >
                   <h4 className="text-sm font-medium text-green-400 mb-2">Quick Wins</h4>
                   <p className="text-xs text-gray-500 mb-3">High Impact, Low Effort</p>
@@ -404,7 +424,7 @@ const MVPStrategicPlanner: React.FC<MVPStrategicPlannerProps> = ({
                 {/* Major Projects - High Impact, High Effort */}
                 <div
                   className="bg-blue-900/20 border-2 border-blue-600/30 rounded-lg p-4 relative hover:bg-blue-900/30 transition-colors cursor-pointer"
-                  onClick={() => setSelectedQuadrant('major-projects')}
+                  onClick={() => _setSelectedQuadrant('major-projects')}
                 >
                   <h4 className="text-sm font-medium text-blue-400 mb-2">Major Projects</h4>
                   <p className="text-xs text-gray-500 mb-3">High Impact, High Effort</p>
@@ -428,7 +448,7 @@ const MVPStrategicPlanner: React.FC<MVPStrategicPlannerProps> = ({
                 {/* Fill Ins - Low Impact, Low Effort */}
                 <div
                   className="bg-yellow-900/20 border-2 border-yellow-600/30 rounded-lg p-4 relative hover:bg-yellow-900/30 transition-colors cursor-pointer"
-                  onClick={() => setSelectedQuadrant('fill-ins')}
+                  onClick={() => _setSelectedQuadrant('fill-ins')}
                 >
                   <h4 className="text-sm font-medium text-yellow-400 mb-2">Fill Ins</h4>
                   <p className="text-xs text-gray-500 mb-3">Low Impact, Low Effort</p>
@@ -452,7 +472,7 @@ const MVPStrategicPlanner: React.FC<MVPStrategicPlannerProps> = ({
                 {/* Thankless Tasks - Low Impact, High Effort */}
                 <div
                   className="bg-red-900/20 border-2 border-red-600/30 rounded-lg p-4 relative hover:bg-red-900/30 transition-colors cursor-pointer"
-                  onClick={() => setSelectedQuadrant('thankless-tasks')}
+                  onClick={() => _setSelectedQuadrant('thankless-tasks')}
                 >
                   <h4 className="text-sm font-medium text-red-400 mb-2">Avoid These</h4>
                   <p className="text-xs text-gray-500 mb-3">Low Impact, High Effort</p>
@@ -664,13 +684,13 @@ const MVPStrategicPlanner: React.FC<MVPStrategicPlannerProps> = ({
               <h3 className="text-lg font-semibold text-white mb-4">Validation Checklist</h3>
               <div className="space-y-3">
                 {[
-                  { label: 'Problem clearly defined', done: mvpPlan.hypothesis?.length > 0 },
-                  { label: 'Target users identified', done: workspaceContext?.bmcData?.customerSegments?.length > 0 },
-                  { label: 'Success metrics defined', done: mvpPlan.successMetrics?.length > 0 },
+                  { label: 'Problem clearly defined', done: (mvpPlan.hypothesis?.length || 0) > 0 },
+                  { label: 'Target users identified', done: (workspaceContext?.bmcData?.customerSegments?.length || 0) > 0 },
+                  { label: 'Success metrics defined', done: (mvpPlan.successMetrics?.length || 0) > 0 },
                   { label: 'Core features prioritized', done: metrics.mustHave > 0 },
                   { label: 'Timeline estimated', done: metrics.estimatedWeeks > 0 },
                   { label: 'Resources allocated', done: false },
-                  { label: 'Risks identified', done: mvpPlan.risks?.length > 0 },
+                  { label: 'Risks identified', done: (mvpPlan.risks?.length || 0) > 0 },
                   { label: 'Testing plan ready', done: false }
                 ].map((item, index) => (
                   <div key={index} className="flex items-center gap-3">

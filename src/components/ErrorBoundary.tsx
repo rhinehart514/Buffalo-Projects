@@ -25,8 +25,8 @@ export default class ErrorBoundary extends Component<Props, State> {
     return { hasError: true, error };
   }
 
-  componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
-    logger.error('ErrorBoundary caught an error', error, { errorInfo });
+  componentDidCatch(_error: Error, _errorInfo: ErrorInfo): void {
+    logger.error('ErrorBoundary caught an error', _error, { errorInfo: _errorInfo });
   }
 
   handleReset = (): void => {
@@ -44,7 +44,7 @@ export default class ErrorBoundary extends Component<Props, State> {
               Something went wrong
             </h2>
             <p className="text-gray-400 mb-6">
-              We encountered an error while loading this page. Don't worry, your work is saved locally.
+              We encountered an error while loading this page. Don&apos;t worry, your work is saved locally.
             </p>
             <div className="space-y-3">
               <button

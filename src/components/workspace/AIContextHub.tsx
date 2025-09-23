@@ -696,7 +696,7 @@ const AIContextHub: React.FC<AIContextHubProps> = ({
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold text-white">AI Context Hub</h2>
-          <p className="text-gray-400">Build your AI's understanding of your business</p>
+          <p className="text-gray-400">Build your AI&apos;s understanding of your business</p>
         </div>
 
         {contextItems.length > 0 && (

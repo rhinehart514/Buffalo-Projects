@@ -65,7 +65,7 @@ export const AIBusinessAdvisor: React.FC<AIBusinessAdvisorProps> = ({
       return response;
     } catch (error) {
       logger.error('AI suggestion error:', error);
-      return `I'm here to help with ${projectName}! Could you tell me more specifically what you'd like advice on? I can help with customer validation, pricing strategies, MVP planning, or business model development.`;
+      return `I&apos;m here to help with ${projectName}! Could you tell me more specifically what you&apos;d like advice on? I can help with customer validation, pricing strategies, MVP planning, or business model development.`;
     }
   };
 
@@ -82,7 +82,7 @@ export const AIBusinessAdvisor: React.FC<AIBusinessAdvisorProps> = ({
     const aiInsights = FreeAIService.generateBusinessInsights ?
       FreeAIService.generateBusinessInsights(bmcData) : [];
 
-    // Fallback insights if AI service doesn't have the method
+    // Fallback insights if AI service doesn&apos;t have the method
     if (aiInsights.length === 0) {
       if (bmcData.valuePropositions && bmcData.valuePropositions.trim()) {
         if (bmcData.valuePropositions.toLowerCase().includes('ai') ||

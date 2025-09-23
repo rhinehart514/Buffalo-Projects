@@ -1,7 +1,8 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Workspace } from '../../types';
 import FreeAIService from '../../services/aiService';
+import SubmitToProfessorButton from '../professor/SubmitToProfessorButton';
 import { logger } from '../../utils/logger';
 
 interface LeanCanvasData {
@@ -118,12 +119,12 @@ const leanCanvasSections: CanvasSection[] = [
   }
 ];
 
-const LeanCanvas = ({ 
-  projectCode, 
-  initialData, 
-  onStateChange, 
+const LeanCanvas = ({
+  projectCode,
+  initialData,
+  onStateChange: _onStateChange,
   workspaceContext,
-  className = '' 
+  className = ''
 }: LeanCanvasProps) => {
   const [canvasData, setCanvasData] = useState<LeanCanvasData>(
     initialData || {
@@ -141,7 +142,6 @@ const LeanCanvas = ({
 
   const [activeSection, setActiveSection] = useState<keyof LeanCanvasData | null>(null);
   const [showGuide, setShowGuide] = useState(false);
-  const [saveTimeout, setSaveTimeout] = useState<NodeJS.Timeout | null>(null);
   const [aiSuggestions, setAiSuggestions] = useState<{ [key: string]: string[] }>({});
   const [loadingSuggestions, setLoadingSuggestions] = useState<string | null>(null);
   const [currentStep, setCurrentStep] = useState(0);
@@ -156,23 +156,6 @@ const LeanCanvas = ({
     { sections: ['keyMetrics', 'unfairAdvantage'], title: 'Competitive Edge', description: 'How do you measure and defend success?' },
     { sections: ['channels', 'revenueStreams', 'costStructure'], title: 'Business Model', description: 'How do you reach customers and make money?' }
   ];
-
-  // Auto-save with debouncing
-  useEffect(() => {
-    if (saveTimeout) {
-      clearTimeout(saveTimeout);
-    }
-    
-    const timeout = setTimeout(() => {
-      onStateChange(canvasData);
-    }, 1000);
-    
-    setSaveTimeout(timeout);
-    
-    return () => {
-      if (timeout) {clearTimeout(timeout);}
-    };
-  }, [canvasData, onStateChange]);
 
   const updateSection = (sectionId: keyof LeanCanvasData, value: string) => {
     setCanvasData(prev => ({
@@ -364,12 +347,13 @@ const LeanCanvas = ({
         className="canvas-grid grid gap-4 min-h-[600px]"
         style={{
           gridTemplateAreas: `
-            "problem uvp unfairAdvantage solution segments"
-            "metrics uvp channels solution segments"
-            "costs revenue revenue revenue revenue"
+            "problem uvp advantage"
+            "metrics uvp channels"
+            "solution segments segments"
+            "costs costs revenue"
           `,
-          gridTemplateColumns: '1fr 2fr 1fr 1fr 1fr',
-          gridTemplateRows: '1fr 1fr 0.6fr'
+          gridTemplateColumns: '1fr 1fr 1fr',
+          gridTemplateRows: '1fr 1fr 1fr 0.8fr'
         }}
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -561,6 +545,14 @@ const LeanCanvas = ({
           }
         }
       `}</style>
+
+      {/* Submit to Professor Button */}
+      {workspaceContext && (
+        <SubmitToProfessorButton
+          workspace={workspaceContext}
+          compact={true}
+        />
+      )}
     </div>
   );
 };

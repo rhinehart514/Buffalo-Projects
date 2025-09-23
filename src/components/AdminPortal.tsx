@@ -35,6 +35,7 @@ const AdminPortal: React.FC = () => {
   const [selectedView, setSelectedView] = useState<'overview' | 'projects' | 'classes' | 'analytics'>('overview');
   const [allProjects, setAllProjects] = useState<Workspace[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [loginError, setLoginError] = useState<string>('');
 
   useEffect(() => {
     // Check for existing admin session
@@ -60,6 +61,7 @@ const AdminPortal: React.FC = () => {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
+    setLoginError(''); // Clear previous errors
     if (ADMIN_CODES.includes(adminCode)) {
       setIsAuthenticated(true);
       localStorage.setItem('buffalo-admin-session', JSON.stringify({
@@ -68,7 +70,7 @@ const AdminPortal: React.FC = () => {
       }));
       loadPlatformStats();
     } else {
-      alert('Invalid admin code');
+      setLoginError('Invalid admin code. Please check your credentials.');
     }
   };
 
@@ -137,7 +139,7 @@ const AdminPortal: React.FC = () => {
       activeProjects: activeProjects.length,
       publicProjects: publicProjects.length,
       totalPivots,
-      totalUsers: projects.length, // Approximation since we don't track users
+      totalUsers: projects.length, // Approximation since we don&apos;t track users
       weeklyGrowth: Math.round((activeProjects.length / Math.max(projects.length, 1)) * 100),
       topCategories,
       recentActivity: recentActivity.slice(0, 10)
@@ -185,6 +187,11 @@ const AdminPortal: React.FC = () => {
                 required
               />
             </div>
+            {loginError && (
+              <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-lg">
+                <p className="text-sm text-red-400">{loginError}</p>
+              </div>
+            )}
             <Button type="submit" className="w-full">Access Admin Portal</Button>
             <button
               type="button"
@@ -241,7 +248,7 @@ const AdminPortal: React.FC = () => {
       </nav>
 
       {/* Content */}
-      <main className="max-w-7xl mx-auto px-6 py-8">
+      <div className="max-w-7xl mx-auto px-6 py-8">
         {selectedView === 'overview' && stats && (
           <div className="space-y-6">
             {/* Stats Grid */}
@@ -371,7 +378,7 @@ const AdminPortal: React.FC = () => {
             <p className="text-zinc-400">Detailed analytics coming soon...</p>
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 };

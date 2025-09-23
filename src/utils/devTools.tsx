@@ -4,18 +4,21 @@ export const isDevelopment = process.env.NODE_ENV === 'development';
 // Development logging that gets removed in production
 export const devLog = (...args: any[]) => {
   if (isDevelopment) {
+    // eslint-disable-next-line no-console
     console.log('[DEV]', ...args);
   }
 };
 
 export const devWarn = (...args: any[]) => {
   if (isDevelopment) {
+     
     console.warn('[DEV]', ...args);
   }
 };
 
 export const devError = (...args: any[]) => {
   if (isDevelopment) {
+     
     console.error('[DEV]', ...args);
   }
 };

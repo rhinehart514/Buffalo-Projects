@@ -81,10 +81,11 @@ const ClassOverview = ({ classCode, isTeacher = false }: ClassOverviewProps) => 
       switch (sortBy) {
         case 'activity':
           return new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime();
-        case 'progress':
+        case 'progress': {
           const aProgress = Object.values(a.bmcData || {}).filter(v => v && v.trim()).length;
           const bProgress = Object.values(b.bmcData || {}).filter(v => v && v.trim()).length;
           return bProgress - aProgress;
+        }
         case 'name':
           return a.projectName.localeCompare(b.projectName);
         default:

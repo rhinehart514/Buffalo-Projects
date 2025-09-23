@@ -138,7 +138,7 @@ const MigrationFlow: React.FC<MigrationFlowProps> = ({ onComplete, onSkip }) => 
                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
                 <h3 className="text-lg font-medium mb-2">Migrating your projects...</h3>
                 <p className="text-gray-600">
-                  This may take a moment. Please don't close this window.
+                  This may take a moment. Please don&apos;t close this window.
                 </p>
               </div>
             </Card>
@@ -216,7 +216,7 @@ const MigrationFlow: React.FC<MigrationFlowProps> = ({ onComplete, onSkip }) => 
                 </div>
 
                 <p className="text-xs text-gray-500 text-center mt-4">
-                  Your local data is safe and hasn't been modified
+                  Your local data is safe and hasn&apos;t been modified
                 </p>
               </div>
             </Card>

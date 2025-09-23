@@ -89,6 +89,30 @@ export interface MVPPlan {
   };
 }
 
+// Enhanced Onboarding Context Types
+export interface ProjectContext {
+  // Buffalo Connection
+  buffaloConnection: 'resident' | 'student' | 'alumni' | 'visitor' | 'remote';
+  buffaloDetails?: string; // UB, Canisius, local business, etc.
+
+  // Venture Details
+  industry: 'technology' | 'retail' | 'food-service' | 'healthcare' | 'education' | 'consulting' | 'manufacturing' | 'arts' | 'other';
+  customIndustry?: string; // if other selected
+
+  // Current Stage
+  stage: 'idea' | 'research' | 'prototype' | 'testing' | 'launch-ready' | 'launched';
+
+  // Resources & Timeline
+  timeCommitment: 'part-time' | 'full-time' | 'evenings' | 'weekends';
+  timeline: '1-month' | '3-months' | '6-months' | '1-year' | 'ongoing';
+  teamSize: 'solo' | 'duo' | 'small-team' | 'large-team';
+  budget: 'bootstrap' | 'small-budget' | 'funded' | 'well-funded';
+
+  // Goals & Motivation
+  primaryGoal: 'learning' | 'side-income' | 'full-business' | 'portfolio' | 'class-project';
+  successMetrics?: string;
+}
+
 // New types for BuffaloProjects
 export interface Workspace {
   code: string;           // "BUF-X7K9"
@@ -99,10 +123,25 @@ export interface Workspace {
   isPublic: boolean;
   publicLink?: string;
   category?: string;
-  
+
+  // Enhanced Context
+  context?: ProjectContext;
+
+  // GitHub/External Stats
+  githubStats?: {
+    stars: number;
+    forks: number;
+    contributors: number;
+    issues?: number;
+    language?: string;
+    topics?: string[];
+    license?: string;
+    lastCommit?: string;
+  };
+
   // Class association
   classCode?: string;     // Class this project belongs to
-  
+
   // Tool states
   bmcData: CanvasState;
   leanCanvasData?: LeanCanvasData;
@@ -110,14 +149,14 @@ export interface Workspace {
   mvpPlan?: MVPPlan;
   projectDescription: string;
   journal: JournalEntry[];
-  
+
   // Versioning
   versions: Version[];
   pivots: Pivot[];
-  
+
   // AI Chat
   chatMessages: ChatMessage[];
-  
+
   // Project Documents
   documents: ProjectDocument[];
 
@@ -126,6 +165,62 @@ export interface Workspace {
 
   // Iframe Embeds (for mobile compatibility)
   iframeEmbeds?: IframeEmbed[];
+
+  // Analytics (for Firebase)
+  viewCount?: number;
+  likeCount?: number;
+  commentCount?: number;
+
+  // Public Profile Fields
+  creator?: string;
+  embeds?: {
+    framer?: {
+      url: string;
+      embedCode?: string;
+      title?: string;
+      description?: string;
+    };
+    figma?: {
+      url: string;
+      title?: string;
+    };
+    codepen?: {
+      url: string;
+      penId?: string;
+    };
+    youtube?: {
+      url: string;
+      videoId?: string;
+    };
+    github?: {
+      repoUrl: string;
+      readmeUrl?: string;
+    };
+    website?: string;
+    demo?: string;
+    pitch?: string;
+  };
+  assets?: {
+    logo?: string;
+    screenshots?: string[];
+    coverImage?: string;
+  };
+  tags?: string[];
+  stage?: ProjectStage;
+  location?: 'buffalo' | 'remote' | 'hybrid';
+  views?: number;
+  likes?: number;
+  publishedAt?: string;
+  milestones?: Array<{
+    date: string;
+    title: string;
+    description: string;
+  }>;
+  teamMembers?: Array<{
+    name: string;
+    role: string;
+    linkedin?: string;
+  }>;
 }
 
 export interface Version {
@@ -182,6 +277,7 @@ export interface ProjectDocument {
   contentPreview?: string; // First 100 chars of content for quick display
   summary?: string; // AI-generated summary
   tags?: string[]; // Auto-generated tags
+  storagePath?: string; // Firebase Storage path or download URL
 
   // iframe-specific fields
   iframeEmbed?: IframeEmbed;
@@ -193,7 +289,7 @@ export interface ContextNote {
   content: string;
   createdAt: string;
   tags?: string[];
-  category?: 'research' | 'insight' | 'competitor' | 'customer' | 'strategy' | 'general' | 'technical' | 'feature';
+  category?: 'research' | 'insight' | 'competitor' | 'customer' | 'market' | 'strategy' | 'general' | 'technical' | 'feature';
 }
 
 export interface PublicProject {
@@ -209,6 +305,96 @@ export interface PublicProject {
     name: string;
     instructor: string;
   };
+}
+
+// Public Profile with Embed Support
+export interface PublicProfile {
+  code: string;
+  projectName: string;
+  description: string;
+  creator?: string;
+
+  // Structured project data (safe to store)
+  projectData: {
+    bmcData?: CanvasState;
+    leanCanvasData?: any;
+    pivotHistory?: Pivot[];
+    milestones?: Array<{
+      date: string;
+      title: string;
+      description: string;
+    }>;
+    teamMembers?: Array<{
+      name: string;
+      role: string;
+      linkedin?: string;
+    }>;
+  };
+
+  // External embeds (just URLs, rendered in iframes)
+  embeds: {
+    framer?: {
+      url: string;
+      embedCode?: string;
+      title?: string;
+      description?: string;
+    };
+    figma?: {
+      url: string;
+      title?: string;
+    };
+    codepen?: {
+      url: string;
+      penId?: string;
+    };
+    youtube?: {
+      url: string;
+      videoId?: string;
+    };
+    github?: {
+      repoUrl: string;
+      readmeUrl?: string;
+    };
+    website?: string;
+    demo?: string;
+    pitch?: string; // Google Slides, etc.
+  };
+
+  // Controlled media assets
+  assets: {
+    logo?: string;          // URL to stored image
+    screenshots?: string[]; // Max 5 screenshots
+    coverImage?: string;    // Hero image for profile
+  };
+
+  // Metadata
+  visibility: 'public' | 'unlisted' | 'private';
+  tags: string[];
+  category: 'startup' | 'sideproject' | 'opensource' | 'student' | 'research' | 'tool';
+  stage: ProjectStage;
+  location?: 'buffalo' | 'remote' | 'hybrid';
+
+  // Engagement
+  views: number;
+  likes: number;
+
+  // Timestamps
+  createdAt: string;
+  lastModified: string;
+  publishedAt?: string;
+}
+
+// Embed type detection
+export type EmbedType = 'framer' | 'figma' | 'codepen' | 'youtube' | 'github' | 'custom';
+
+export interface EmbedConfig {
+  type: EmbedType;
+  url: string;
+  sandbox?: string; // iframe sandbox attributes
+  allowFullscreen?: boolean;
+  aspectRatio?: '16:9' | '4:3' | '1:1' | 'auto';
+  height?: number;
+  copyable?: boolean; // Shows copy embed code button
 }
 
 // Class Management Types

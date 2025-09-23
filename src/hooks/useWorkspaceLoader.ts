@@ -38,7 +38,7 @@ export const useWorkspaceLoader = (
 
       logger.debug(`Loading workspace: ${projectCode}`);
 
-      const ws = ProjectService.getWorkspace(projectCode);
+      const ws = await ProjectService.getWorkspace(projectCode);
 
       if (!ws) {
         const errorMessage = 'Project not found. Please check your code and try again.';

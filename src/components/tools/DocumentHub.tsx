@@ -11,7 +11,7 @@ interface DocumentHubProps {
 }
 
 const DocumentHub: React.FC<DocumentHubProps> = ({
-  projectCode,
+  projectCode: _projectCode,
   documents = [],
   contextNotes = [],
   onDocumentsChange,
@@ -22,7 +22,7 @@ const DocumentHub: React.FC<DocumentHubProps> = ({
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [dragActive, setDragActive] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number>(0);
-  const [selectedDoc, setSelectedDoc] = useState<ProjectDocument | null>(null);
+  const [_selectedDoc, __setSelectedDoc] = useState<ProjectDocument | null>(null);
   const [isAddingNote, setIsAddingNote] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -111,12 +111,17 @@ const DocumentHub: React.FC<DocumentHubProps> = ({
         }
       };
       reader.onload = () => {
+        const fileExt = file.name.split('.').pop()?.toLowerCase() || '';
+        const documentType: ProjectDocument['type'] =
+          ['pdf', 'txt', 'md', 'doc'].includes(fileExt)
+            ? fileExt as ProjectDocument['type']
+            : 'txt'; // Default to txt for unknown types
+
         const newDoc: ProjectDocument = {
           id: `doc_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-          title: file.name,
-          type: file.name.split('.').pop() || 'unknown',
+          name: file.name,
+          type: documentType,
           content: reader.result as string,
-          category: 'research',
           uploadedAt: new Date().toISOString(),
           size: file.size,
           tags: []
@@ -144,9 +149,9 @@ const DocumentHub: React.FC<DocumentHubProps> = ({
 
   // Filter documents/notes based on search and category
   const filteredDocuments = documents.filter(doc => {
-    const matchesSearch = doc.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    const matchesSearch = doc.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          doc.tags?.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
-    const matchesCategory = selectedCategory === 'all' || doc.category === selectedCategory;
+    const matchesCategory = selectedCategory === 'all' || doc.type === selectedCategory;
     return matchesSearch && matchesCategory;
   });
 
@@ -320,7 +325,7 @@ const DocumentHub: React.FC<DocumentHubProps> = ({
                   <span className="text-sm">{category.name}</span>
                   <span className="ml-auto text-xs text-gray-600">
                     {activeTab === 'documents'
-                      ? documents.filter(d => category.id === 'all' || d.category === category.id).length
+                      ? documents.filter(d => category.id === 'all' || d.type === category.id).length
                       : contextNotes.filter(n => category.id === 'all' || n.category === category.id).length}
                   </span>
                 </button>
@@ -407,7 +412,7 @@ const DocumentHub: React.FC<DocumentHubProps> = ({
                       className={`bg-gray-900/50 border border-gray-800 rounded-lg overflow-hidden cursor-pointer hover:border-blue-600/50 transition-all ${
                         viewMode === 'list' ? 'flex items-center p-4' : 'p-4'
                       }`}
-                      onClick={() => setSelectedDoc(doc)}
+                      onClick={() => __setSelectedDoc(doc)}
                     >
                       {viewMode === 'grid' ? (
                         <>
@@ -415,7 +420,7 @@ const DocumentHub: React.FC<DocumentHubProps> = ({
                             <span className="text-3xl">{getFileIcon(doc.type)}</span>
                             <span className="text-xs text-gray-500">{doc.type.toUpperCase()}</span>
                           </div>
-                          <h3 className="text-sm font-medium text-white truncate mb-1">{doc.title}</h3>
+                          <h3 className="text-sm font-medium text-white truncate mb-1">{doc.name}</h3>
                           <p className="text-xs text-gray-500 mb-3">
                             {formatFileSize(doc.size || 0)}
                           </p>
@@ -436,7 +441,7 @@ const DocumentHub: React.FC<DocumentHubProps> = ({
                         <>
                           <span className="text-2xl mr-3">{getFileIcon(doc.type)}</span>
                           <div className="flex-1">
-                            <h3 className="text-sm font-medium text-white">{doc.title}</h3>
+                            <h3 className="text-sm font-medium text-white">{doc.name}</h3>
                             <div className="flex items-center gap-3 mt-1 text-xs text-gray-500">
                               <span>{doc.type.toUpperCase()}</span>
                               <span>{formatFileSize(doc.size || 0)}</span>
@@ -554,10 +559,15 @@ const DocumentHub: React.FC<DocumentHubProps> = ({
                 onSubmit={(e) => {
                   e.preventDefault();
                   const formData = new FormData(e.currentTarget);
+                  const categoryValue = formData.get('category') as string;
+                  const validCategory = ['research', 'insight', 'competitor', 'customer', 'market', 'strategy', 'general', 'technical', 'feature'].includes(categoryValue)
+                    ? categoryValue as ContextNote['category']
+                    : 'general';
+
                   handleAddNote({
                     title: formData.get('title') as string,
                     content: formData.get('content') as string,
-                    category: formData.get('category') as string,
+                    category: validCategory,
                     tags: (formData.get('tags') as string).split(',').map(t => t.trim()).filter(Boolean)
                   });
                 }}

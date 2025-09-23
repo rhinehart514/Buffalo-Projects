@@ -1,5 +1,6 @@
 import { Workspace } from '../types';
 import { ProjectService } from './projectService';
+import ProjectImportService from './projectImportService';
 import FreeAIService from './aiService';
 import { logger } from '../utils/logger';
 
@@ -310,11 +311,11 @@ class EnhancedImportService {
   /**
    * Create workspace with rich context
    */
-  static createWorkspaceFromRichContext(
+  static async createWorkspaceFromRichContext(
     context: RichContext,
     classCode?: string
-  ): Workspace {
-    const workspace = ProjectService.createWorkspace(
+  ): Promise<Workspace> {
+    const workspace = await ProjectService.createWorkspace(
       context.name,
       context.description,
       classCode
@@ -390,15 +391,41 @@ class EnhancedImportService {
       tags?: string[];
     }
   ): Promise<Workspace> {
-    const workspace = ProjectService.createWorkspace(
+    const workspace = await ProjectService.createWorkspace(
       projectInfo.name,
       projectInfo.description
     );
-    
+
     // Make it public immediately
     workspace.isPublic = true;
     workspace.publicLink = projectInfo.url;
-    
+
+    // Fetch GitHub stats if it's a GitHub URL
+    if (projectInfo.url && projectInfo.url.includes('github.com')) {
+      try {
+        const { default: GitHubService } = await import('./githubService');
+        const stats = await GitHubService.fetchRepoStats(projectInfo.url);
+        if (stats) {
+          workspace.githubStats = stats;
+
+          // Detect project maturity based on GitHub stats
+          const classification = ProjectImportService.detectProjectMaturity(stats);
+
+          // Store classification in workspace metadata
+          workspace.contextNotes.push({
+            id: 'classification_' + Date.now(),
+            title: 'Project Classification',
+            content: JSON.stringify(classification),
+            category: 'technical',
+            createdAt: new Date().toISOString(),
+            tags: ['classification', classification.maturity, classification.recommendedView]
+          });
+        }
+      } catch (error) {
+        console.error('Failed to fetch GitHub stats:', error);
+      }
+    }
+
     // Add screenshots as context
     if (projectInfo.screenshots && projectInfo.screenshots.length > 0) {
       workspace.contextNotes.push({
@@ -410,7 +437,7 @@ class EnhancedImportService {
         tags: ['screenshots', 'demo']
       });
     }
-    
+
     // Add tags
     if (projectInfo.tags && projectInfo.tags.length > 0) {
       workspace.contextNotes.push({
@@ -422,7 +449,7 @@ class EnhancedImportService {
         tags: projectInfo.tags
       });
     }
-    
+
     ProjectService.saveWorkspace(workspace);
     return workspace;
   }

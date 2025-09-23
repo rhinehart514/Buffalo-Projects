@@ -23,6 +23,9 @@ const DocumentManagerMobile: React.FC<DocumentManagerMobileProps> = ({
   const [selectedEmbed, setSelectedEmbed] = useState<IframeEmbed | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [showEmbedInput, setShowEmbedInput] = useState(false);
+  const [embedUrl, setEmbedUrl] = useState('');
+  const [embedError, setEmbedError] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const documents = workspace.documents || [];
@@ -66,20 +69,28 @@ const DocumentManagerMobile: React.FC<DocumentManagerMobileProps> = ({
     }
   };
 
-  const handleAddEmbed = async () => {
-    const url = prompt('Enter the URL to embed (Figma, Framer, CodePen, YouTube):');
-    if (!url) {return;}
+  const handleAddEmbed = () => {
+    setEmbedError('');
+    setEmbedUrl('');
+    setShowEmbedInput(true);
+  };
+
+  const handleSubmitEmbed = async () => {
+    if (!embedUrl.trim()) {
+      setEmbedError('Please enter a URL');
+      return;
+    }
 
     try {
-      const embedInfo = IframeService.parseEmbedUrl(url);
+      const embedInfo = IframeService.parseEmbedUrl(embedUrl);
       if (!embedInfo) {
-        alert('Unsupported URL. Please use Figma, Framer, CodePen, or YouTube links.');
+        setEmbedError('Unsupported URL. Please use Figma, Framer, CodePen, or YouTube links.');
         return;
       }
 
       const newEmbed: IframeEmbed = {
         id: Date.now().toString(),
-        url,
+        url: embedUrl,
         title: embedInfo.title || 'Untitled Embed',
         type: embedInfo.type,
         addedAt: new Date().toISOString()
@@ -87,9 +98,14 @@ const DocumentManagerMobile: React.FC<DocumentManagerMobileProps> = ({
 
       const updatedEmbeds = [...embeds, newEmbed];
       onEmbedsChange(updatedEmbeds);
+
+      // Reset and close
+      setShowEmbedInput(false);
+      setEmbedUrl('');
+      setEmbedError('');
     } catch (error) {
       logger.error('Failed to add embed:', error);
-      alert('Failed to add embed. Please check the URL and try again.');
+      setEmbedError('Failed to add embed. Please check the URL and try again.');
     }
   };
 
@@ -403,6 +419,56 @@ const DocumentManagerMobile: React.FC<DocumentManagerMobileProps> = ({
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Embed URL Input Modal */}
+      {showEmbedInput && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-6 w-full max-w-md mx-4">
+            <h3 className="text-lg font-semibold text-white mb-4">Add Embed</h3>
+            <p className="text-sm text-gray-400 mb-4">
+              Enter a URL from Figma, Framer, CodePen, or YouTube
+            </p>
+
+            <div className="space-y-4">
+              <div>
+                <input
+                  type="url"
+                  value={embedUrl}
+                  onChange={(e) => setEmbedUrl(e.target.value)}
+                  placeholder="https://..."
+                  className="w-full px-3 py-2 bg-zinc-800 border border-zinc-700 rounded focus:outline-none focus:border-blue-500 text-white"
+                  autoFocus
+                />
+              </div>
+
+              {embedError && (
+                <div className="p-3 bg-red-500/10 border border-red-500/20 rounded">
+                  <p className="text-sm text-red-400">{embedError}</p>
+                </div>
+              )}
+
+              <div className="flex gap-2">
+                <button
+                  onClick={handleSubmitEmbed}
+                  className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded transition-colors"
+                >
+                  Add Embed
+                </button>
+                <button
+                  onClick={() => {
+                    setShowEmbedInput(false);
+                    setEmbedUrl('');
+                    setEmbedError('');
+                  }}
+                  className="px-4 py-2 bg-zinc-700 hover:bg-zinc-600 text-white rounded transition-colors"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

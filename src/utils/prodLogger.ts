@@ -24,6 +24,7 @@ class Logger {
 
   log(message: string, data?: LogContext): void {
     if (isDevelopment) {
+      // eslint-disable-next-line no-console
       console.log(this.formatMessage('INFO', message), data || '');
     }
   }
@@ -40,6 +41,7 @@ class Logger {
     };
 
     if (isDevelopment) {
+       
       console.error(this.formatMessage('ERROR', message), errorData);
     } else {
       // In production, send to error reporting service
@@ -50,18 +52,21 @@ class Logger {
 
   warn(message: string, data?: LogContext): void {
     if (isDevelopment) {
+       
       console.warn(this.formatMessage('WARN', message), data || '');
     }
   }
 
   info(message: string, data?: LogContext): void {
     if (isDevelopment) {
+      // eslint-disable-next-line no-console
       console.info(this.formatMessage('INFO', message), data || '');
     }
   }
 
   debug(message: string, data?: LogContext): void {
     if (isDevelopment && isDebugMode) {
+      // eslint-disable-next-line no-console
       console.debug(this.formatMessage('DEBUG', message), data || '');
     }
   }

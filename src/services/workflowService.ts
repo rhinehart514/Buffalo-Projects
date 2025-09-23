@@ -35,12 +35,12 @@ export interface WorkflowSuggestion {
   context?: string;
 }
 
-const ENTREPRENEURSHIP_WORKFLOW: WorkflowPhase[] = [
+export const ENTREPRENEURSHIP_WORKFLOW: WorkflowPhase[] = [
   {
     id: 'discovery',
     name: 'Discover & Define',
     description: 'Define your idea and understand the market opportunity',
-    icon: '🔍',
+    icon: 'search',
     tools: ['context-setup', 'business-canvas', 'documents'],
     completionCriteria: [
       { toolId: 'context-setup', minCompletion: 100, required: true },
@@ -52,7 +52,7 @@ const ENTREPRENEURSHIP_WORKFLOW: WorkflowPhase[] = [
     id: 'validation',
     name: 'Validate & Research',
     description: 'Test your assumptions through customer research',
-    icon: '🎯',
+    icon: 'target',
     tools: ['lean-canvas', 'customer-interviews', 'context-notes'],
     completionCriteria: [
       { toolId: 'lean-canvas', minCompletion: 60, required: true },
@@ -64,7 +64,7 @@ const ENTREPRENEURSHIP_WORKFLOW: WorkflowPhase[] = [
     id: 'planning',
     name: 'Plan & Design',
     description: 'Design your solution and plan your MVP',
-    icon: '📋',
+    icon: 'clipboard',
     tools: ['mvp-planner', 'business-canvas', 'journal'],
     completionCriteria: [
       { toolId: 'mvp-planner', minCompletion: 50, required: true },
@@ -76,7 +76,7 @@ const ENTREPRENEURSHIP_WORKFLOW: WorkflowPhase[] = [
     id: 'execution',
     name: 'Build & Launch',
     description: 'Execute your plan and iterate based on feedback',
-    icon: '🚀',
+    icon: 'rocket',
     tools: ['mvp-planner', 'customer-interviews', 'journal'],
     completionCriteria: [
       { toolId: 'mvp-planner', minCompletion: 80, required: true }

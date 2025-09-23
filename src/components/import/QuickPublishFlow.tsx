@@ -59,8 +59,35 @@ const QuickPublishFlow = () => {
       screenshots: richContext.screenshots,
       tags: richContext.techStack
     });
-    
-    navigate(`/workspace/${workspace.code}?mode=showcase`);
+
+    // Check if this is an established project that should use showcase view
+    const hasGithubStats = workspace.githubStats &&
+      (workspace.githubStats.stars > 10 ||
+       workspace.githubStats.forks > 5 ||
+       workspace.githubStats.contributors > 3);
+
+    // Look for classification in context notes
+    const classificationNote = workspace.contextNotes?.find(note =>
+      note.tags?.includes('classification')
+    );
+
+    let shouldUseShowcase = hasGithubStats;
+
+    if (classificationNote) {
+      try {
+        const classification = JSON.parse(classificationNote.content);
+        shouldUseShowcase = classification.recommendedView === 'showcase';
+      } catch {
+        // If parsing fails, fall back to GitHub stats check
+      }
+    }
+
+    // Route to appropriate view based on project maturity
+    if (shouldUseShowcase) {
+      navigate(`/showcase/${workspace.code}`);
+    } else {
+      navigate(`/workspace/${workspace.code}`);
+    }
   };
 
   return (
@@ -329,7 +356,7 @@ const QuickPublishFlow = () => {
                 <h4 className="font-medium mb-3">What happens next?</h4>
                 <ul className="space-y-2 text-sm text-zinc-400">
                   <li>✓ Your project will be published publicly</li>
-                  <li>✓ You'll get a unique project code (BUF-XXXX)</li>
+                  <li>✓ You&apos;ll get a unique project code (BUF-XXXX)</li>
                   <li>✓ Access to all business development tools</li>
                   <li>✓ AI-powered suggestions based on your context</li>
                   <li>✓ Ability to apply business frameworks retroactively</li>
