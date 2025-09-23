@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { AnimatePresence } from 'framer-motion';
 import ErrorBoundary from './components/ErrorBoundary';
 import AccessibilityProvider from './components/AccessibilityProvider';
 import { ClassService } from './services/classService';
@@ -9,30 +8,41 @@ import { useAuthStore } from './stores/authStore';
 // Development components (removed PerformanceDashboard - available via dedicated route)
 
 // Lazy load all routes for code splitting with webpackChunkName for better debugging
-const Landing = lazy(() => import(/* webpackChunkName: "landing" */ './pages/LandingRedesigned'));
+const Landing = lazy(() => import(/* webpackChunkName: "landing" */ './pages/LandingFixed'));
 const Workspace = lazy(() => import(/* webpackChunkName: "workspace" */ './pages/WorkspaceOptimized'));
-const CreateProject = lazy(() => import(/* webpackChunkName: "create-project" */ './pages/CreateProject'));
+const CreateProject = lazy(() => import(/* webpackChunkName: "create-project" */ './pages/CreateProjectFixed'));
 const Dashboard = lazy(() => import(/* webpackChunkName: "dashboard" */ './pages/Dashboard'));
 const AuthenticatedDashboard = lazy(() => import(/* webpackChunkName: "auth-dashboard" */ './pages/AuthenticatedDashboard'));
-const SignIn = lazy(() => import(/* webpackChunkName: "signin" */ './pages/SignIn'));
-const Resources = lazy(() => import(/* webpackChunkName: "resources" */ './pages/Resources'));
-const PublicProjects = lazy(() => import(/* webpackChunkName: "public-projects" */ './pages/PublicProjects'));
-const About = lazy(() => import(/* webpackChunkName: "about" */ './pages/About'));
+const SignIn = lazy(() => import(/* webpackChunkName: "signin" */ './pages/SignInFixed'));
+const Resources = lazy(() => import(/* webpackChunkName: "resources" */ './pages/ResourcesFixed'));
+const PublicProjects = lazy(() => import(/* webpackChunkName: "public-projects" */ './pages/PublicProjectsFixed'));
+const About = lazy(() => import(/* webpackChunkName: "about" */ './pages/AboutFixed'));
 const MentorHub = lazy(() => import(/* webpackChunkName: "mentor-hub" */ './pages/MentorHub'));
 const AdminPortal = lazy(() => import(/* webpackChunkName: "admin-portal" */ './components/AdminPortal'));
 const QuickPublishFlow = lazy(() => import(/* webpackChunkName: "quick-publish" */ './components/import/QuickPublishFlow'));
 const ProjectShowcase = lazy(() => import(/* webpackChunkName: "project-showcase" */ './components/workspace/ProjectShowcaseView'));
 const ProfessorDashboard = lazy(() => import(/* webpackChunkName: "professor-dashboard" */ './pages/ProfessorDashboard'));
 const ProfessorOnboarding = lazy(() => import(/* webpackChunkName: "professor-onboarding" */ './pages/ProfessorOnboarding'));
-const UserProfile = lazy(() => import(/* webpackChunkName: "user-profile" */ './pages/UserProfile'));
+const UserProfile = lazy(() => import(/* webpackChunkName: "user-profile" */ './pages/UserProfileFixed'));
 const ProfilePage = lazy(() => import(/* webpackChunkName: "profile-page" */ './pages/ProfilePage'));
 
-// Loading component
+// Loading component - minimal to prevent layout shift
 const PageLoader = () => (
-  <div className="min-h-screen flex items-center justify-center bg-[#000000]">
+  <div className="w-full h-screen flex items-center justify-center bg-[#000000]">
     <div className="text-center">
-      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0070f3] mx-auto mb-4"></div>
-      <p className="text-[#a3a3a3]">Loading...</p>
+      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#0070f3] mx-auto mb-2"></div>
+      <p className="text-[#a3a3a3] text-sm">Loading...</p>
+    </div>
+  </div>
+);
+
+// 404 Page Component
+const NotFoundPage = () => (
+  <div className="min-h-screen flex items-center justify-center bg-[#000000] text-white">
+    <div className="text-center">
+      <h1 className="text-6xl font-bold mb-4">404</h1>
+      <p className="text-xl mb-4">Page not found</p>
+      <a href="/" className="text-[#0070f3] hover:underline">Return to Home</a>
     </div>
   </div>
 );
@@ -50,9 +60,8 @@ function App() {
     <ErrorBoundary>
       <Router>
         <AccessibilityProvider>
-          <AnimatePresence mode="wait">
-            <Suspense fallback={<PageLoader />}>
-              <Routes>
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
               <Route path="/" element={<Landing />} />
               <Route path="/signin" element={<SignIn />} />
               <Route path="/create" element={<CreateProject />} />
@@ -74,12 +83,10 @@ function App() {
               <Route path="/profile" element={<UserProfile />} />
               <Route path="/profile/:userId" element={<UserProfile />} />
               <Route path="/settings" element={<UserProfile />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>
-        </AnimatePresence>
-      </AccessibilityProvider>
-
-      {/* Development Performance Dashboard available via /dev route if needed */}
+        </AccessibilityProvider>
       </Router>
     </ErrorBoundary>
   );

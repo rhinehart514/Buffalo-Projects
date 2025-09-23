@@ -1,43 +1,66 @@
-/**
- * Buffalo Projects - Production Ready Styles
- * Apple Standards + Buffalo Identity + Zero Technical Debt
- */
+/* Buffalo Projects - Global Styles Reset */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
 
-/* Import Tailwind CSS v4 */
-@import 'tailwindcss';
+/* Modern CSS Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-/* Import our design system */
-@import './global-design-system.css';
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
 
-/* Buffalo Projects specific customizations only */
-@layer components {
-  /* Buffalo brand button */
-  .btn-buffalo {
-    @apply bg-blue-700 text-white font-semibold px-6 py-3 rounded-lg;
-    @apply hover:bg-red-600 transition-colors duration-200;
-    @apply min-h-12 min-w-12;
-    background-color: var(--buffalo-blue);
-  }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  line-height: 1.5;
+  color: #ffffff;
+  background: #000000;
+  overflow-x: hidden;
+}
 
-  .btn-buffalo:hover {
-    background-color: var(--buffalo-red);
-  }
+/* Custom Font - Already imported at top */
 
-  /* Canvas section styling */
-  .canvas-section {
-    @apply bg-gray-900 border border-gray-700 rounded-xl p-6;
-    @apply min-h-12 transition-all duration-200;
-    @apply hover:border-blue-600 focus-within:border-blue-600;
-  }
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
 
-  .canvas-section:hover,
-  .canvas-section:focus-within {
-    border-color: var(--buffalo-blue);
-  }
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.02);
+}
 
-  /* Glass card for Buffalo Projects */
-  .glass-card-buffalo {
-    @apply bg-gray-900/80 backdrop-blur-md border border-gray-700/50;
-    @apply shadow-xl rounded-xl;
-  }
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Focus Styles */
+:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Selection */
+::selection {
+  background: #3b82f6;
+  color: #ffffff;
+}
+
+/* Prevent text selection on UI elements */
+button, a, label {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
 }
