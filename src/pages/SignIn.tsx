@@ -24,14 +24,10 @@ const SignIn = () => {
     setIsLoading(true);
 
     try {
-      const success = await signIn(email, password, 'student');
-      if (success) {
-        navigate('/dashboard');
-      } else {
-        setError('Invalid credentials. Please try again.');
-      }
-    } catch (err) {
-      setError('An error occurred. Please try again.');
+      await signIn(email, password);
+      navigate('/dashboard');
+    } catch {
+      setError('Invalid credentials. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -43,14 +39,10 @@ const SignIn = () => {
     setIsLoading(true);
 
     try {
-      const success = await signInAsTeacher(teacherCode, password);
-      if (success) {
-        navigate('/teacher');
-      } else {
-        setError('Invalid teacher code or password.');
-      }
-    } catch (err) {
-      setError('An error occurred. Please try again.');
+      await signInAsTeacher(teacherCode, password);
+      navigate('/dashboard');
+    } catch {
+      setError('Invalid teacher code or password.');
     } finally {
       setIsLoading(false);
     }
@@ -62,14 +54,10 @@ const SignIn = () => {
     setIsLoading(true);
 
     try {
-      const success = await signIn(email, password, 'mentor');
-      if (success) {
-        navigate('/mentor');
-      } else {
-        setError('Invalid credentials. Please try again.');
-      }
-    } catch (err) {
-      setError('An error occurred. Please try again.');
+      await signIn(email, password);
+      navigate('/dashboard');
+    } catch {
+      setError('Invalid credentials. Please try again.');
     } finally {
       setIsLoading(false);
     }

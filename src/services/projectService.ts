@@ -4,49 +4,101 @@ import WorkflowService from './workflowService';
 import { CommunityService, ProjectStats } from './communityService';
 import { validateProjectCode as validateCode, sanitizeInput } from '../utils/validation';
 import { logger } from '../utils/logger';
+import StorageService from './storageService';
+import { firebaseDatabase } from './firebaseDatabase';
+import { auth } from './firebase';
 
 // Development-only logging
 const logError = (message: string, error: any) => {
   logger.error(message, error);
 };
 
-// Local Storage keys
+// Storage keys - using legacy keys to maintain data compatibility
 const WORKSPACES_STORAGE_KEY = 'buffalo-projects-workspaces';
-const RECENT_PROJECTS_KEY = 'buffalo-projects-recent';
-const USER_PROFILE_KEY = 'buffalo-projects-profile';
+const RECENT_PROJECTS_KEY = 'buffalo_recent_projects';
+const USER_PROFILE_KEY = 'user_profile';
+const WORKSPACE_BACKUP_KEY = 'workspace_backups';
+// const _LAST_SYNC_KEY = 'last_firebase_sync';
 
+// Sync configuration
+const SYNC_INTERVAL_MS = 30000; // Sync every 30 seconds
+// const _MAX_LOCAL_ONLY_AGE_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+/**
+ * ProjectService handles all workspace and project operations
+ * including creation, persistence, synchronization, and Firebase integration
+ * @class
+ */
 export class ProjectService {
-  // Generate unique project code in BUF-XXXX format
+  /**
+   * Generates a unique project code in BUF-XXXX format
+   * @returns {string} A unique project code
+   * @example
+   * const code = ProjectService.generateProjectCode(); // Returns: "BUF-A7K9"
+   */
   static generateProjectCode(): string {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
     let code = 'BUF-';
     for (let i = 0; i < 4; i++) {
       code += chars.charAt(Math.floor(Math.random() * chars.length));
     }
-    
-    // Ensure uniqueness
-    const existing = this.getWorkspace(code);
+
+    // Ensure uniqueness - use sync version to avoid async issues
+    const existing = this.getWorkspaceSync(code);
     if (existing) {
       return this.generateProjectCode(); // Recursive retry
     }
-    
+
     return code;
   }
 
-  // Create new workspace
-  static createWorkspace(
-    projectName: string, 
+  // Create new workspace - Firebase first
+  static async createWorkspace(
+    projectName: string,
     description: string = '',
-    classCode?: string
-  ): Workspace {
+    classCode?: string,
+    category?: string
+  ): Promise<Workspace> {
     // Sanitize inputs
     const sanitizedName = sanitizeInput(projectName);
     const sanitizedDescription = sanitizeInput(description);
-    
+
+    try {
+      // Use Firebase to create workspace (handles authentication and unique code generation)
+      const workspace = await firebaseDatabase.createWorkspace({
+        projectName: sanitizedName,
+        description: sanitizedDescription,
+        classCode,
+        category
+      });
+
+      // Cache in localStorage for offline access
+      this.cacheWorkspaceLocally(workspace);
+
+      // Associate with class if provided
+      if (classCode) {
+        ClassService.associateProjectWithClass(workspace.code, classCode);
+      }
+
+      logger.info(`Created workspace ${workspace.code} in Firebase`);
+      return workspace;
+    } catch (error) {
+      // Fallback to localStorage if Firebase fails (offline mode)
+      logger.warn('Firebase unavailable, creating workspace locally:', error);
+      return this.createWorkspaceLocally(sanitizedName, sanitizedDescription, classCode, category);
+    }
+  }
+
+  // Fallback method for offline workspace creation
+  private static createWorkspaceLocally(
+    projectName: string,
+    description: string = '',
+    classCode?: string,
+    category?: string
+  ): Workspace {
     const code = this.generateProjectCode();
     const now = new Date().toISOString();
 
-    // Initialize empty canvas state
     const emptyCanvasState: CanvasState = {
       keyPartners: '',
       keyActivities: '',
@@ -61,14 +113,15 @@ export class ProjectService {
 
     const workspace: Workspace = {
       code,
-      projectName: sanitizedName,
-      description: sanitizedDescription,
+      projectName,
+      description,
       createdAt: now,
       lastModified: now,
       isPublic: false,
       classCode,
+      category,
       bmcData: emptyCanvasState,
-      projectDescription: sanitizedDescription,
+      projectDescription: description,
       journal: [],
       versions: [],
       pivots: [],
@@ -77,20 +130,16 @@ export class ProjectService {
       contextNotes: [],
     };
 
-    // Save workspace
-    this.saveWorkspace(workspace);
-
-    // Associate with class if provided
-    if (classCode) {
-      ClassService.associateProjectWithClass(code, classCode);
-    }
+    // Save locally and mark for sync
+    this.saveWorkspaceLocally(workspace);
+    this.markForFirebaseSync(workspace.code);
 
     return workspace;
   }
 
   // Create workspace with context data from onboarding
-  static createWorkspaceWithContext(
-    projectName: string, 
+  static async createWorkspaceWithContext(
+    projectName: string,
     description: string = '',
     contextData: {
       documents: ProjectDocument[];
@@ -100,8 +149,8 @@ export class ProjectService {
       keyAssumptions: string[];
     },
     classCode?: string
-  ): Workspace {
-    const workspace = this.createWorkspace(projectName, description, classCode);
+  ): Promise<Workspace> {
+    const workspace = await this.createWorkspace(projectName, description, classCode);
 
     // Add context data
     workspace.documents = contextData.documents;
@@ -148,13 +197,66 @@ export class ProjectService {
     }
 
     // Save updated workspace
-    this.saveWorkspace(workspace);
+    await this.saveWorkspace(workspace);
 
     return workspace;
   }
 
-  // Get workspace by code
-  static getWorkspace(code: string): Workspace | null {
+  // Get workspace by code - Firebase first approach
+  static async getWorkspace(code: string): Promise<Workspace | null> {
+    try {
+      // First, try Firebase with timeout (authoritative source)
+      try {
+        // Add timeout to Firebase call to prevent hanging
+        const firebasePromise = firebaseDatabase.getWorkspace(code);
+        const timeoutPromise = new Promise<null>((resolve) => {
+          setTimeout(() => resolve(null), 1000); // 1 second timeout - optimized for better UX
+        });
+
+        const workspace = await Promise.race([firebasePromise, timeoutPromise]);
+
+        if (workspace) {
+          // Cache locally for offline access
+          this.cacheWorkspaceLocally(workspace);
+          logger.debug(`Loaded workspace ${code} from Firebase`);
+          return workspace;
+        }
+      } catch (firebaseError) {
+        logger.debug('Firebase unavailable, trying local cache:', firebaseError);
+      }
+
+      // Fallback to local storage if Firebase is unavailable
+      const workspaces = this.getAllWorkspaces();
+      let workspace = workspaces.find(w => w.code === code);
+
+      if (workspace) {
+        logger.debug(`Loaded workspace ${code} from local cache`);
+        // Mark for sync to Firebase when available
+        this.markForFirebaseSync(code);
+        return workspace;
+      }
+
+      // Try backup storage as last resort
+      const backupData = StorageService.getItem<Record<string, Workspace>>(WORKSPACE_BACKUP_KEY);
+      if (backupData && backupData[code]) {
+        workspace = backupData[code];
+        logger.info(`Recovered workspace ${code} from backup storage`);
+        // Restore to main storage and mark for sync
+        this.saveWorkspaceLocally(workspace);
+        this.markForFirebaseSync(code);
+        return workspace;
+      }
+
+      logger.warn(`Workspace ${code} not found`);
+      return null;
+    } catch (error) {
+      logError('Error loading workspace:', error);
+      return null;
+    }
+  }
+
+  // Synchronous version for backward compatibility
+  static getWorkspaceSync(code: string): Workspace | null {
     try {
       const workspaces = this.getAllWorkspaces();
       return workspaces.find(w => w.code === code) || null;
@@ -164,7 +266,7 @@ export class ProjectService {
     }
   }
 
-  // Save workspace with fallback protection
+  // Save workspace with multiple fallback layers
   static saveWorkspace(workspace: Workspace): void {
     try {
       const workspaces = this.getAllWorkspaces();
@@ -178,36 +280,54 @@ export class ProjectService {
         workspaces.push(workspace);
       }
 
-      const dataString = JSON.stringify(workspaces);
-
-      // Check if localStorage has enough space (5MB quota protection)
-      if (dataString.length > 4.5 * 1024 * 1024) { // 4.5MB threshold
-        logError('LocalStorage approaching quota limit', { size: dataString.length });
-        // In production, could implement compression or selective deletion
+      // Primary storage - direct localStorage for speed
+      try {
+        localStorage.setItem(WORKSPACES_STORAGE_KEY, JSON.stringify(workspaces));
+        logger.debug(`Saved workspace ${workspace.code} to primary storage`);
+      } catch (localStorageError) {
+        logger.error('Primary storage failed:', localStorageError);
+        // Try to clear some space and retry
+        this.clearOldWorkspaces();
+        localStorage.setItem(WORKSPACES_STORAGE_KEY, JSON.stringify(workspaces));
       }
 
-      localStorage.setItem(WORKSPACES_STORAGE_KEY, dataString);
+      // Backup storage using StorageService with compression
+      try {
+        const backups = StorageService.getItem<Record<string, Workspace>>(WORKSPACE_BACKUP_KEY) || {};
+        backups[workspace.code] = workspace;
+        StorageService.setItem(WORKSPACE_BACKUP_KEY, backups, { compress: true });
+        logger.debug(`Saved workspace ${workspace.code} to backup storage`);
+      } catch (backupError) {
+        logger.warn('Backup storage failed:', backupError);
+      }
+
+      // Async Firebase backup
+      this.syncToFirebase(workspace).catch(err =>
+        logger.error('Firebase backup failed:', err)
+      );
+
     } catch (error) {
-      // Specific handling for quota exceeded errors
-      if (error instanceof DOMException && error.code === 22) {
-        logError('LocalStorage quota exceeded', error);
-        // Could implement cleanup or compression here
-        alert('Storage limit reached. Please contact support or clear old projects.');
-      } else {
-        logError('Error saving workspace:', error);
+      logError('Error saving workspace:', error);
+      // Try emergency fallback - save just this workspace
+      try {
+        StorageService.setItem(`emergency_${workspace.code}`, workspace);
+        logger.info(`Emergency save successful for ${workspace.code}`);
+      } catch (emergencyError) {
+        logError('Emergency save also failed:', emergencyError);
+        throw error; // Re-throw original error
       }
-      throw error; // Re-throw to allow UI error handling
     }
   }
 
   // Get all workspaces
   static getAllWorkspaces(): Workspace[] {
     try {
+      // Use direct localStorage access for legacy data compatibility
       const stored = localStorage.getItem(WORKSPACES_STORAGE_KEY);
-      if (!stored) {return [];}
+      const workspaces = stored ? JSON.parse(stored) : [];
+      if (!workspaces || !Array.isArray(workspaces)) {return [];}
 
-      // Parse and ensure all workspaces have required fields for backward compatibility
-      const workspaces = JSON.parse(stored);
+      // Ensure all workspaces have required fields for backward compatibility
       return workspaces.map((ws: any) => ({
         ...ws,
         // Ensure all required arrays exist (for backward compatibility)
@@ -257,16 +377,85 @@ export class ProjectService {
   }
 
   // Update workspace
-  static updateWorkspace(
-    code: string, 
+  static async updateWorkspace(
+    code: string,
     updates: Partial<Workspace>
-  ): Workspace | null {
-    const workspace = this.getWorkspace(code);
+  ): Promise<Workspace | null> {
+    const workspace = await this.getWorkspace(code);
     if (!workspace) {return null;}
 
     const updated = { ...workspace, ...updates };
     this.saveWorkspace(updated);
     return updated;
+  }
+
+  // Sync to Firebase
+  private static async syncToFirebase(workspace: Workspace): Promise<void> {
+    try {
+      // Check if sync is needed
+      const lastSync = StorageService.getItem<number>(`sync_${workspace.code}`);
+      const now = Date.now();
+
+      if (lastSync && (now - lastSync) < SYNC_INTERVAL_MS) {
+        return; // Skip if synced recently
+      }
+
+      await firebaseDatabase.saveWorkspace(workspace);
+      StorageService.setItem(`sync_${workspace.code}`, now);
+      logger.debug(`Synced workspace ${workspace.code} to Firebase`);
+    } catch (error) {
+      // Silent fail - Firebase is backup, not primary
+      logger.warn('Firebase sync failed:', error);
+    }
+  }
+
+  // Clear old workspaces to free up space
+  private static clearOldWorkspaces(): void {
+    try {
+      const workspaces = this.getAllWorkspaces();
+      const now = Date.now();
+
+      // Filter out workspaces not accessed in 30 days
+      const recentWorkspaces = workspaces.filter(ws => {
+        const lastModified = new Date(ws.lastModified).getTime();
+        const age = now - lastModified;
+        return age < 30 * 24 * 60 * 60 * 1000; // 30 days
+      });
+
+      if (recentWorkspaces.length < workspaces.length) {
+        localStorage.setItem(WORKSPACES_STORAGE_KEY, JSON.stringify(recentWorkspaces));
+        logger.info(`Cleared ${workspaces.length - recentWorkspaces.length} old workspaces`);
+      }
+    } catch (error) {
+      logger.error('Failed to clear old workspaces:', error);
+    }
+  }
+
+  // Restore from all available sources
+  static async restoreAllWorkspaces(): Promise<number> {
+    let restoredCount = 0;
+
+    try {
+      // Get user's workspaces from Firebase
+      const firebaseWorkspaces = await firebaseDatabase.getUserWorkspaces();
+      const localWorkspaces = this.getAllWorkspaces();
+      const localCodes = new Set(localWorkspaces.map(w => w.code));
+
+      for (const workspace of firebaseWorkspaces) {
+        if (!localCodes.has(workspace.code)) {
+          this.saveWorkspace(workspace);
+          restoredCount++;
+        }
+      }
+
+      if (restoredCount > 0) {
+        logger.info(`Restored ${restoredCount} workspaces from Firebase`);
+      }
+    } catch (error) {
+      logger.error('Failed to restore from Firebase:', error);
+    }
+
+    return restoredCount;
   }
 
   // Update BMC data and create version
@@ -275,7 +464,7 @@ export class ProjectService {
     newBMCData: CanvasState,
     createVersion: boolean = true
   ): Workspace | null {
-    const workspace = this.getWorkspace(code);
+    const workspace = this.getWorkspaceSync(code);
     if (!workspace) {return null;}
 
     const oldBMCData = { ...workspace.bmcData };
@@ -286,7 +475,9 @@ export class ProjectService {
       this.createVersion(workspace, oldBMCData);
     }
 
-    this.saveWorkspace(workspace);
+    // Use sync version for immediate updates, async sync to Firebase
+    this.saveWorkspaceLocally(workspace);
+    this.markForFirebaseSync(workspace.code);
     return workspace;
   }
 
@@ -309,7 +500,7 @@ export class ProjectService {
     content: string,
     linkedVersion?: string
   ): Workspace | null {
-    const workspace = this.getWorkspace(code);
+    const workspace = this.getWorkspaceSync(code);
     if (!workspace) {return null;}
 
     // Ensure journal array exists (for backward compatibility)
@@ -334,7 +525,7 @@ export class ProjectService {
     code: string,
     message: ChatMessage
   ): Workspace | null {
-    const workspace = this.getWorkspace(code);
+    const workspace = this.getWorkspaceSync(code);
     if (!workspace) {return null;}
 
     workspace.chatMessages.push(message);
@@ -344,7 +535,7 @@ export class ProjectService {
 
   // Toggle public status
   static togglePublic(code: string): Workspace | null {
-    const workspace = this.getWorkspace(code);
+    const workspace = this.getWorkspaceSync(code);
     if (!workspace) {return null;}
 
     workspace.isPublic = !workspace.isPublic;
@@ -413,9 +604,9 @@ export class ProjectService {
   
   // Get workflow status (for MentorHub)
   static getWorkflowStatus(workspaceCode: string) {
-    const workspace = this.getWorkspace(workspaceCode);
+    const workspace = this.getWorkspaceSync(workspaceCode);
     if (!workspace) {return null;}
-    
+
     return {
       hasBusinessModel: Object.values(workspace.bmcData).some(val => val.trim() !== ''),
       hasJournal: workspace.journal.length > 0,
@@ -427,7 +618,7 @@ export class ProjectService {
 
   // Export workspace data (for future backup/export features)
   static exportWorkspace(code: string): string | null {
-    const workspace = this.getWorkspace(code);
+    const workspace = this.getWorkspaceSync(code);
     if (!workspace) {return null;}
 
     return JSON.stringify(workspace, null, 2);
@@ -444,7 +635,7 @@ export class ProjectService {
       }
 
       // Generate new code if conflict exists
-      if (this.getWorkspace(workspace.code)) {
+      if (this.getWorkspaceSync(workspace.code)) {
         workspace.code = this.generateProjectCode();
       }
 
@@ -471,9 +662,8 @@ export class ProjectService {
   // Get recent project codes for quick access
   static getRecentProjects(): string[] {
     try {
-      const stored = localStorage.getItem(RECENT_PROJECTS_KEY);
-      return stored ? JSON.parse(stored) : [];
-    } catch (error) {
+      return StorageService.getItem<string[]>(RECENT_PROJECTS_KEY, []) || [];
+    } catch {
       return [];
     }
   }
@@ -485,7 +675,7 @@ export class ProjectService {
       // Remove if already exists and add to front
       const filtered = recent.filter(c => c !== code);
       const updated = [code, ...filtered].slice(0, 5); // Keep max 5
-      localStorage.setItem(RECENT_PROJECTS_KEY, JSON.stringify(updated));
+      StorageService.setItem(RECENT_PROJECTS_KEY, updated);
     } catch (error) {
       logError('Error updating recent projects:', error);
     }
@@ -494,9 +684,8 @@ export class ProjectService {
   // Get user profile (optional, for managing multiple projects)
   static getUserProfile(): { name?: string; email?: string; projects?: string[] } | null {
     try {
-      const stored = localStorage.getItem(USER_PROFILE_KEY);
-      return stored ? JSON.parse(stored) : null;
-    } catch (error) {
+      return StorageService.getItem(USER_PROFILE_KEY, null);
+    } catch {
       return null;
     }
   }
@@ -504,7 +693,7 @@ export class ProjectService {
   // Save user profile (optional feature)
   static saveUserProfile(profile: { name?: string; email?: string; projects?: string[] }): void {
     try {
-      localStorage.setItem(USER_PROFILE_KEY, JSON.stringify(profile));
+      StorageService.setItem(USER_PROFILE_KEY, profile);
     } catch (error) {
       logError('Error saving user profile:', error);
     }
@@ -517,7 +706,7 @@ export class ProjectService {
     recommendedTool: string | null;
     completionPercentage: number;
   } {
-    const workspace = this.getWorkspace(code);
+    const workspace = this.getWorkspaceSync(code);
     if (!workspace) {
       return {
         workspace: null,
@@ -539,17 +728,17 @@ export class ProjectService {
   }
 
   // Update workspace with workflow tracking
-  static updateWorkspaceWithProgress(
+  static async updateWorkspaceWithProgress(
     code: string,
     updates: Partial<Workspace>
-  ): { workspace: Workspace | null; progressUpdate: any } {
-    const workspace = this.updateWorkspace(code, updates);
+  ): Promise<{ workspace: Workspace | null; progressUpdate: any }> {
+    const workspace = await this.updateWorkspace(code, updates);
     if (!workspace) {
       return { workspace: null, progressUpdate: null };
     }
 
     const progressUpdate = this.getWorkspaceProgress(code);
-    
+
     return { workspace, progressUpdate };
   }
 
@@ -621,5 +810,210 @@ export class ProjectService {
       'context-notes': 'Context Notes'
     };
     return toolNames[toolId as keyof typeof toolNames] || toolId;
+  }
+
+  // Create sample public projects for demo purposes
+  static createSamplePublicProjects(): void {
+    const existingPublic = this.getPublicProjects();
+    if (existingPublic.length >= 3) {return;} // Already have enough sample projects
+
+    const sampleProjects = [
+      {
+        projectName: 'Buffalo Food Truck Finder',
+        description: 'AI-powered app that helps residents discover and track their favorite food trucks around Buffalo neighborhoods. Features real-time locations, menus, and social features for the foodie community.',
+        bmcData: {
+          keyPartners: 'Food truck owners, Local restaurants, Event organizers',
+          keyActivities: 'App development, GPS tracking, Community building',
+          keyResources: 'Mobile app platform, Location data, User community',
+          valuePropositions: 'Real-time food truck discovery, Never miss your favorite vendors, Community-driven reviews',
+          customerRelationships: 'Mobile app community, Push notifications, Social features',
+          channels: 'iOS/Android app stores, Social media, Word of mouth',
+          customerSegments: 'Food enthusiasts, Lunch workers, Festival goers',
+          costStructure: 'Development costs, Server hosting, Marketing',
+          revenueStreams: 'Freemium subscriptions, Vendor partnerships, Event promotions'
+        },
+        journal: [
+          { id: 'j1', content: 'Started after struggling to find the best pierogi truck downtown. Buffalo has amazing food trucks but they\'re hard to track!', timestamp: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString() },
+          { id: 'j2', content: 'Interviewed 15 food truck owners - they want better customer engagement tools. This could help them too!', timestamp: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000).toISOString() }
+        ]
+      },
+      {
+        projectName: 'WNY Clean Energy Marketplace',
+        description: 'Platform connecting Western New York residents with local solar installers, energy auditors, and green technology providers. Simplifying the path to sustainable living.',
+        bmcData: {
+          keyPartners: 'Solar installers, Energy auditors, Local contractors, NYSERDA',
+          keyActivities: 'Platform maintenance, Installer vetting, Customer education',
+          keyResources: 'Web platform, Installer network, Customer data',
+          valuePropositions: 'Trusted local installer network, Simplified green energy adoption, Cost savings',
+          customerRelationships: 'Online platform, Customer support, Educational content',
+          channels: 'Website, Local partnerships, Utility company referrals',
+          customerSegments: 'Homeowners, Small businesses, Environmentally conscious consumers',
+          costStructure: 'Platform development, Marketing, Customer acquisition',
+          revenueStreams: 'Installer referral fees, Premium listings, Energy consultation services'
+        },
+        journal: [
+          { id: 'j3', content: 'Buffalo has incredible potential for solar but residents don\'t know where to start. Need to make this process simple and trustworthy.', timestamp: new Date(Date.now() - 25 * 24 * 60 * 60 * 1000).toISOString() }
+        ]
+      },
+      {
+        projectName: 'Local Apprentice Network',
+        description: 'Connecting Buffalo youth with skilled trade apprenticeships in construction, manufacturing, and technology. Building tomorrow\'s workforce today.',
+        bmcData: {
+          keyPartners: 'Local contractors, Trade unions, Manufacturing companies, High schools',
+          keyActivities: 'Apprenticeship matching, Skills assessment, Career guidance',
+          keyResources: 'Matching platform, Employer network, Student database',
+          valuePropositions: 'Direct path to skilled careers, Local job opportunities, Hands-on learning',
+          customerRelationships: 'Career counseling, Ongoing support, Alumni network',
+          channels: 'High school partnerships, Community centers, Online platform',
+          customerSegments: 'High school students, Career changers, Unemployed youth',
+          costStructure: 'Platform development, Staff costs, Outreach programs',
+          revenueStreams: 'Employer partnerships, Training programs, Government grants'
+        },
+        journal: [
+          { id: 'j4', content: 'Buffalo needs skilled workers and our youth need opportunities. This could be the bridge between them.', timestamp: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString() },
+          { id: 'j5', content: 'Met with local unions - they\'re eager to participate. The demand for skilled workers is real.', timestamp: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString() }
+        ]
+      }
+    ];
+
+    sampleProjects.forEach(project => {
+      const workspace = this.createWorkspaceLocally(project.projectName, project.description);
+      workspace.bmcData = project.bmcData;
+      workspace.journal = project.journal;
+      workspace.isPublic = true;
+      workspace.lastModified = new Date(Date.now() - Math.random() * 10 * 24 * 60 * 60 * 1000).toISOString();
+      this.saveWorkspace(workspace);
+    });
+  }
+
+  // Helper methods for Firebase-first architecture
+
+  // Cache workspace locally for quick access (simple cache)
+  private static cacheWorkspaceLocally(workspace: Workspace): void {
+    try {
+      const workspaces = this.getAllWorkspaces();
+      const index = workspaces.findIndex(w => w.code === workspace.code);
+
+      if (index >= 0) {
+        workspaces[index] = workspace;
+      } else {
+        workspaces.push(workspace);
+      }
+
+      localStorage.setItem(WORKSPACES_STORAGE_KEY, JSON.stringify(workspaces));
+      logger.debug(`Cached workspace ${workspace.code} locally`);
+    } catch (error) {
+      logger.warn('Failed to cache workspace locally:', error);
+    }
+  }
+
+  // Save workspace locally with backup (full local save)
+  private static saveWorkspaceLocally(workspace: Workspace): void {
+    try {
+      const workspaces = this.getAllWorkspaces();
+      const index = workspaces.findIndex(w => w.code === workspace.code);
+
+      if (index >= 0) {
+        workspaces[index] = workspace;
+      } else {
+        workspaces.push(workspace);
+      }
+
+      // Primary storage - direct localStorage for speed
+      try {
+        localStorage.setItem(WORKSPACES_STORAGE_KEY, JSON.stringify(workspaces));
+        logger.debug(`Saved workspace ${workspace.code} to local storage`);
+      } catch (localStorageError) {
+        logger.error('Local storage failed:', localStorageError);
+        // Try to clear some space and retry
+        this.clearOldWorkspaces();
+        localStorage.setItem(WORKSPACES_STORAGE_KEY, JSON.stringify(workspaces));
+      }
+
+      // Backup storage using StorageService with compression
+      try {
+        const backups = StorageService.getItem<Record<string, Workspace>>(WORKSPACE_BACKUP_KEY) || {};
+        backups[workspace.code] = workspace;
+        StorageService.setItem(WORKSPACE_BACKUP_KEY, backups, { compress: true });
+        logger.debug(`Saved workspace ${workspace.code} to backup storage`);
+      } catch (backupError) {
+        logger.warn('Backup storage failed:', backupError);
+      }
+    } catch (error) {
+      logError('Error saving workspace locally:', error);
+      throw error;
+    }
+  }
+
+  // Mark workspace for sync to Firebase when available
+  private static markForFirebaseSync(workspaceCode: string): void {
+    try {
+      const pendingSyncs = StorageService.getItem<string[]>('pending_firebase_syncs') || [];
+      if (!pendingSyncs.includes(workspaceCode)) {
+        pendingSyncs.push(workspaceCode);
+        StorageService.setItem('pending_firebase_syncs', pendingSyncs);
+        logger.debug(`Marked workspace ${workspaceCode} for Firebase sync`);
+      }
+    } catch (error) {
+      logger.warn('Failed to mark workspace for sync:', error);
+    }
+  }
+
+  // Process pending Firebase syncs (called when auth state changes)
+  static async processPendingFirebaseSyncs(): Promise<void> {
+    if (!auth.currentUser) {return;}
+
+    try {
+      const pendingSyncs = StorageService.getItem<string[]>('pending_firebase_syncs') || [];
+      if (pendingSyncs.length === 0) {return;}
+
+      logger.info(`Processing ${pendingSyncs.length} pending Firebase syncs`);
+      const successfulSyncs: string[] = [];
+
+      for (const workspaceCode of pendingSyncs) {
+        try {
+          const workspace = this.getWorkspaceSync(workspaceCode);
+          if (workspace) {
+            await firebaseDatabase.saveWorkspace(workspace);
+            successfulSyncs.push(workspaceCode);
+            logger.debug(`Synced workspace ${workspaceCode} to Firebase`);
+          }
+        } catch (error) {
+          logger.warn(`Failed to sync workspace ${workspaceCode}:`, error);
+        }
+      }
+
+      // Remove successfully synced workspaces from pending list
+      const remainingSyncs = pendingSyncs.filter(code => !successfulSyncs.includes(code));
+      StorageService.setItem('pending_firebase_syncs', remainingSyncs);
+
+      if (successfulSyncs.length > 0) {
+        logger.info(`Successfully synced ${successfulSyncs.length} workspaces to Firebase`);
+      }
+    } catch (error) {
+      logger.error('Error processing pending Firebase syncs:', error);
+    }
+  }
+
+  // Get user's workspaces from Firebase
+  static async getUserWorkspacesFromFirebase(): Promise<Workspace[]> {
+    if (!auth.currentUser) {return [];}
+
+    try {
+      return await firebaseDatabase.getUserWorkspaces();
+    } catch (error) {
+      logger.error('Failed to get user workspaces from Firebase:', error);
+      return [];
+    }
+  }
+
+  // Get public workspaces from Firebase
+  static async getPublicWorkspacesFromFirebase(limit = 20): Promise<Workspace[]> {
+    try {
+      return await firebaseDatabase.getPublicWorkspaces(limit);
+    } catch (error) {
+      logger.error('Failed to get public workspaces from Firebase:', error);
+      return [];
+    }
   }
 }

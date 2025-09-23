@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { CanvasState, Workspace } from '../../types';
 import FreeAIService from '../../services/aiService';
 import CrossToolSuggestions from '../shared/CrossToolSuggestions';
+import SubmitToProfessorButton from '../professor/SubmitToProfessorButton';
 import { logger } from '../../utils/logger';
 
 interface BusinessModelCanvasProps {
@@ -120,35 +121,45 @@ const BusinessModelCanvas = ({
 
   const [activeSection, setActiveSection] = useState<keyof CanvasState | null>(null);
   const [showHelp, setShowHelp] = useState(false);
-  const [saveTimeout, setSaveTimeout] = useState<NodeJS.Timeout | null>(null);
   const [aiSuggestions, setAiSuggestions] = useState<{ [key: string]: string[] }>({});
   const [loadingSuggestions, setLoadingSuggestions] = useState<string | null>(null);
   const [showValidation, setShowValidation] = useState(false);
   const [validationResults, setValidationResults] = useState<any>(null);
   const textareaRefs = useRef<{ [key: string]: HTMLTextAreaElement | null }>({});
 
-  // Auto-save with debouncing
-  useEffect(() => {
-    if (saveTimeout) {
-      clearTimeout(saveTimeout);
-    }
-    
-    const timeout = setTimeout(() => {
-      onStateChange(canvasData);
-    }, 1000);
-    
-    setSaveTimeout(timeout);
-    
-    return () => {
-      if (timeout) {clearTimeout(timeout);}
-    };
-  }, [canvasData, onStateChange]);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   const updateSection = (sectionId: keyof CanvasState, value: string) => {
     setCanvasData(prev => ({
       ...prev,
       [sectionId]: value
     }));
+    setHasUnsavedChanges(true);
+  };
+
+  // Auto-save when component unmounts (user navigates away)
+  useEffect(() => {
+    return () => {
+      if (hasUnsavedChanges && onStateChange) {
+        logger.debug('BMC: Auto-saving on navigation', { projectCode });
+        onStateChange(canvasData);
+      }
+    };
+  }, [hasUnsavedChanges, canvasData, onStateChange, projectCode]);
+
+  const handleSave = async () => {
+    if (!hasUnsavedChanges || !onStateChange) {return;}
+
+    setIsSaving(true);
+    logger.debug('BMC: Manual save triggered', { projectCode });
+    onStateChange(canvasData);
+
+    // Simulate save delay for UX feedback
+    setTimeout(() => {
+      setIsSaving(false);
+      setHasUnsavedChanges(false);
+    }, 500);
   };
 
   const autoResize = (textarea: HTMLTextAreaElement) => {
@@ -163,29 +174,92 @@ const BusinessModelCanvas = ({
 
   const getAISuggestions = async (sectionId: keyof CanvasState) => {
     setLoadingSuggestions(sectionId);
-    
-    try {
-      const workspaceContextForAI = workspaceContext ? {
-        projectName: workspaceContext.projectName,
-        description: workspaceContext.description,
-        bmcData: workspaceContext.bmcData,
-        leanCanvasData: workspaceContext.leanCanvasData,
-        interviews: workspaceContext.interviews,
-        mvpPlan: workspaceContext.mvpPlan,
-        journalEntries: workspaceContext.journal
-      } : undefined;
 
-      const response = await FreeAIService.getBMCSuggestions(
-        sectionId,
-        canvasData[sectionId],
-        canvasData,
-        'student',
-        workspaceContextForAI
-      );
-      
+    try {
+      // Enhanced with AI Context Intelligence
+      let suggestions: string[] = [];
+
+      if (workspaceContext) {
+        // Check if we have context data for intelligent suggestions
+        const contextCount = (workspaceContext.documents?.length || 0) + (workspaceContext.contextNotes?.length || 0);
+
+        if (contextCount > 0) {
+          // Use enhanced AI with context awareness
+          const response = await FreeAIService.getBMCSuggestions(
+            sectionId,
+            canvasData[sectionId],
+            {
+              ...canvasData,
+              // Include AI context analysis
+              aiContext: `Context Items: ${contextCount}. Available context: ${
+                workspaceContext.documents?.map(d => d.name).join(', ') || ''
+              } ${workspaceContext.contextNotes?.map(n => n.title).join(', ') || ''}`
+            },
+            'general',
+            workspaceContext
+          );
+
+          suggestions = response.suggestions || [];
+
+          // Add context-specific insights based on actual user data
+          if (sectionId === 'customerSegments' && workspaceContext.contextNotes?.some(n => n.category === 'customer')) {
+            const customerNotes = workspaceContext.contextNotes.filter(n => n.category === 'customer');
+            suggestions.unshift(`💡 Based on ${customerNotes.length} customer insights, consider segmenting by specific pain points mentioned in your research`);
+          }
+
+          if (sectionId === 'valuePropositions' && workspaceContext.contextNotes?.some(n => n.category === 'market')) {
+            suggestions.unshift('📊 Your market research suggests focusing on differentiation from current alternatives');
+          }
+
+          if (sectionId === 'revenueStreams' && workspaceContext.contextNotes?.some(n => n.category === 'competitor')) {
+            suggestions.unshift('🏢 Consider pricing models that differentiate from competitors in your analysis');
+          }
+
+          if (sectionId === 'keyPartners' && workspaceContext.documents?.length > 0) {
+            suggestions.unshift('📄 Review your uploaded documents for potential partnership opportunities mentioned');
+          }
+
+          logger.info('Enhanced AI suggestions generated with context', {
+            sectionId,
+            contextCount,
+            suggestionsCount: suggestions.length
+          });
+        } else {
+          // Fallback to existing AI service for basic suggestions
+          const workspaceContextForAI = {
+            projectName: workspaceContext.projectName,
+            description: workspaceContext.description,
+            bmcData: workspaceContext.bmcData,
+            leanCanvasData: workspaceContext.leanCanvasData,
+            interviews: workspaceContext.interviews,
+            mvpPlan: workspaceContext.mvpPlan,
+            journalEntries: workspaceContext.journal
+          };
+
+          const response = await FreeAIService.getBMCSuggestions(
+            sectionId,
+            canvasData[sectionId],
+            canvasData,
+            'student',
+            workspaceContextForAI
+          );
+
+          suggestions = response.suggestions;
+        }
+      } else {
+        // No workspace context, use basic AI
+        const response = await FreeAIService.getBMCSuggestions(
+          sectionId,
+          canvasData[sectionId],
+          canvasData,
+          'general'
+        );
+        suggestions = response.suggestions || [];
+      }
+
       setAiSuggestions(prev => ({
         ...prev,
-        [sectionId]: response.suggestions
+        [sectionId]: suggestions
       }));
     } catch (error) {
       logger.error('Failed to get AI suggestions:', error);
@@ -282,6 +356,27 @@ const BusinessModelCanvas = ({
           </motion.button>
 
           <motion.button
+            onClick={handleSave}
+            disabled={!hasUnsavedChanges || isSaving}
+            className={`px-4 py-2 rounded-lg transition-colors text-sm font-medium flex items-center ${
+              hasUnsavedChanges
+                ? 'bg-[#f97316] text-white hover:bg-[#ea580c]'
+                : 'bg-[#262626] text-[#737373] cursor-not-allowed'
+            }`}
+            whileHover={hasUnsavedChanges ? { scale: 1.02 } : {}}
+            whileTap={hasUnsavedChanges ? { scale: 0.98 } : {}}
+          >
+            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              {isSaving ? (
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              ) : (
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V2" />
+              )}
+            </svg>
+            {isSaving ? 'Saving...' : hasUnsavedChanges ? 'Save Changes' : 'Saved'}
+          </motion.button>
+
+          <motion.button
             onClick={validateCanvas}
             className="px-4 py-2 bg-[#10b981] text-white rounded-lg hover:bg-[#059669] transition-colors text-sm font-medium"
             whileHover={{ scale: 1.02 }}
@@ -327,7 +422,6 @@ const BusinessModelCanvas = ({
                   <h3 className="text-sm font-medium text-white mb-2">How to use the Business Model Canvas</h3>
                   <div className="text-xs text-[#a3a3a3] space-y-1">
                     <p>• Click on any section to start editing</p>
-                    <p>• Your changes are automatically saved as you type</p>
                     <p>• Start with your Value Propositions and Customer Segments</p>
                     <p>• Use the export button to download your completed canvas</p>
                   </div>
@@ -340,7 +434,7 @@ const BusinessModelCanvas = ({
 
       {/* Canvas Grid */}
       <motion.div
-        className="canvas-grid grid gap-4 min-h-[600px]"
+        className="canvas-grid grid gap-4 lg:gap-8 xl:gap-12 min-h-[600px] lg:min-h-[700px] xl:min-h-[800px] mx-auto max-w-7xl"
         style={{
           gridTemplateAreas: `
             "partners activities value relationships segments"
@@ -357,9 +451,9 @@ const BusinessModelCanvas = ({
         {canvasSections.map((section, index) => (
           <motion.div
             key={section.id}
-            className={`canvas-section border rounded-lg p-4 transition-all duration-200 ${section.color} ${
-              activeSection === section.id 
-                ? 'ring-1 ring-[#0070f3] border-[#0070f3]/50' 
+            className={`canvas-section border rounded-lg p-4 lg:p-6 xl:p-8 transition-all duration-200 ${section.color} ${
+              activeSection === section.id
+                ? 'ring-1 ring-[#0070f3] border-[#0070f3]/50'
                 : ''
             }`}
             style={{ gridArea: section.gridArea }}
@@ -369,8 +463,8 @@ const BusinessModelCanvas = ({
             whileHover={{ scale: 1.01 }}
           >
             <div className="h-full flex flex-col">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="font-semibold text-white text-sm">{section.title}</h3>
+              <div className="flex items-center justify-between mb-3 lg:mb-4 xl:mb-5">
+                <h3 className="font-semibold text-white text-sm lg:text-base xl:text-lg">{section.title}</h3>
                 <div className="flex items-center space-x-2">
                   {canvasData[section.id].trim().length > 0 && (
                     <div className="w-2 h-2 bg-[#0070f3] rounded-full"></div>
@@ -403,8 +497,8 @@ const BusinessModelCanvas = ({
                 onFocus={() => setActiveSection(section.id)}
                 onBlur={() => setActiveSection(null)}
                 placeholder={section.placeholder}
-                className="flex-1 bg-transparent text-white placeholder-[#737373] text-sm resize-none outline-none min-h-[100px]"
-                style={{ minHeight: '100px' }}
+                className="flex-1 bg-transparent text-white placeholder-[#737373] text-sm lg:text-base resize-none outline-none min-h-[100px] lg:min-h-[120px] xl:min-h-[140px]"
+                style={{ minHeight: window.innerWidth >= 1024 ? '120px' : '100px' }}
               />
               
               {activeSection === section.id && (
@@ -537,7 +631,7 @@ const BusinessModelCanvas = ({
                 {/* Feedback */}
                 {validationResults.feedback.length > 0 && (
                   <div className="mb-6">
-                    <h3 className="text-sm font-medium text-white mb-3">✅ What's Working Well</h3>
+                    <h3 className="text-sm font-medium text-white mb-3">✅ What&apos;s Working Well</h3>
                     <div className="space-y-2">
                       {validationResults.feedback.map((item: string, idx: number) => (
                         <motion.div
@@ -584,7 +678,7 @@ const BusinessModelCanvas = ({
                       ? "Your business model is well-developed! Consider testing key assumptions with potential customers and refining based on feedback."
                       : validationResults.score >= 60
                         ? "Good progress! Focus on the improvement areas above and ensure your value propositions clearly align with customer needs."
-                        : "Keep building! Start with your core value propositions and customer segments, then work on how you'll reach and monetize those customers."
+                        : "Keep building! Start with your core value propositions and customer segments, then work on how you&apos;ll reach and monetize those customers."
                     }
                   </p>
                 </div>
@@ -645,6 +739,22 @@ const BusinessModelCanvas = ({
           currentTool="canvas"
           workspace={workspaceContext}
           className="mt-6"
+        />
+      )}
+
+      {/* Submit to Professor Button */}
+      {workspaceContext && (
+        <SubmitToProfessorButton
+          workspace={workspaceContext}
+          className="mt-6"
+        />
+      )}
+
+      {/* Floating Compact Submit Button */}
+      {workspaceContext && (
+        <SubmitToProfessorButton
+          workspace={workspaceContext}
+          compact={true}
         />
       )}
     </div>

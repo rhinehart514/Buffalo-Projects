@@ -20,7 +20,7 @@ export class EnhancedProjectService extends ProjectService {
     pivotAnalysis?: any;
   }> {
     try {
-      const workspace = this.getWorkspace(code);
+      const workspace = await this.getWorkspace(code);
       if (!workspace) {
         return { workspace: null, pivotDetected: false };
       }
@@ -88,7 +88,7 @@ export class EnhancedProjectService extends ProjectService {
     sectionInsights: Map<string, string[]>;
   }> {
     try {
-      const workspace = this.getWorkspace(code);
+      const workspace = await this.getWorkspace(code);
       if (!workspace) {
         return {
           workspace: null,

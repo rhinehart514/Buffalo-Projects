@@ -1,14 +1,59 @@
 // Input validation and sanitization utilities
+import DOMPurify from 'dompurify';
 
 /**
- * Sanitize user input to prevent XSS attacks
+ * Sanitize user input to prevent XSS attacks using DOMPurify
+ * This provides comprehensive XSS protection
  */
 export const sanitizeInput = (input: string): string => {
-  return input
-    .replace(/[<>]/g, '') // Remove < and >
-    .replace(/javascript:/gi, '') // Remove javascript: protocol
-    .replace(/on\w+=/gi, '') // Remove event handlers
-    .trim();
+  if (!input) {return '';}
+
+  // Use DOMPurify for comprehensive XSS protection
+  const sanitized = DOMPurify.sanitize(input, {
+    ALLOWED_TAGS: [], // No HTML tags allowed
+    ALLOWED_ATTR: [], // No attributes allowed
+  });
+
+  return sanitized.trim();
+};
+
+/**
+ * Sanitize HTML content with limited allowed tags for rich text
+ * Used for content that needs formatting but still needs XSS protection
+ */
+export const sanitizeHTMLContent = (input: string): string => {
+  if (!input) {return '';}
+
+  return DOMPurify.sanitize(input, {
+    ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'p', 'br', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'blockquote'],
+    ALLOWED_ATTR: []
+  });
+};
+
+/**
+ * Sanitize URL to prevent malicious links
+ */
+export const sanitizeURLInput = (url: string): string => {
+  if (!url) {return '';}
+
+  try {
+    const parsed = new URL(url);
+
+    // Only allow http and https protocols
+    if (!['http:', 'https:'].includes(parsed.protocol)) {
+      return '';
+    }
+
+    // Block dangerous hosts (can be extended)
+    const blockedHosts = ['javascript:', 'data:', 'vbscript:'];
+    if (blockedHosts.some(host => parsed.origin.includes(host))) {
+      return '';
+    }
+
+    return parsed.toString();
+  } catch {
+    return '';
+  }
 };
 
 /**
@@ -42,28 +87,16 @@ export const validateEmail = (email: string): boolean => {
  * Validate URL format
  */
 export const validateURL = (url: string): boolean => {
-  try {
-    new URL(url);
-    return true;
-  } catch {
-    return false;
-  }
+  if (!url) {return false;}
+  return sanitizeURLInput(url).length > 0;
 };
 
 /**
- * Sanitize URL to ensure it's safe
+ * Sanitize URL to ensure it's safe (legacy function - use sanitizeURLInput instead)
+ * @deprecated Use sanitizeURLInput for better security
  */
 export const sanitizeURL = (url: string): string => {
-  try {
-    const parsed = new URL(url);
-    // Only allow http and https protocols
-    if (!['http:', 'https:'].includes(parsed.protocol)) {
-      return '';
-    }
-    return parsed.toString();
-  } catch {
-    return '';
-  }
+  return sanitizeURLInput(url);
 };
 
 /**
@@ -103,9 +136,10 @@ export const validateProjectName = (name: string): {
     return { isValid: false, error: 'Project name must be less than 100 characters' };
   }
   
-  // Check for potentially malicious patterns
-  if (/<script|javascript:|on\w+=/i.test(name)) {
-    return { isValid: false, error: 'Invalid characters in project name' };
+  // Check for potentially malicious patterns after sanitization
+  const sanitized = sanitizeInput(name);
+  if (sanitized.length !== name.trim().length) {
+    return { isValid: false, error: 'Project name contains invalid characters' };
   }
   
   return { isValid: true };

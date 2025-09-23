@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { Workspace } from '../../types';
 import { useNavigate } from 'react-router-dom';
 
@@ -11,7 +11,7 @@ interface SmartDashboardProps {
 const SmartDashboard: React.FC<SmartDashboardProps> = ({ workspace, onToolSelect }) => {
   const navigate = useNavigate();
   const [timeRange, setTimeRange] = useState<'7d' | '30d' | 'all'>('7d');
-  const [selectedMetric, setSelectedMetric] = useState<string | null>(null);
+  // const [selectedMetric, setSelectedMetric] = useState<string | null>(null);
 
   // Calculate metrics
   const calculateMetrics = () => {
@@ -124,7 +124,7 @@ const SmartDashboard: React.FC<SmartDashboardProps> = ({ workspace, onToolSelect
     }
 
     return actions.sort((a, b) => {
-      const priority = { high: 0, medium: 1, low: 2 };
+      const priority: { [key: string]: number } = { high: 0, medium: 1, low: 2 };
       return priority[a.priority] - priority[b.priority];
     }).slice(0, 4);
   };

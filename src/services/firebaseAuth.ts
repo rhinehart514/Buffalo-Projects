@@ -132,8 +132,8 @@ class FirebaseAuthService {
         areasOfInterest: [],
 
         // Timestamps
-        createdAt: serverTimestamp(),
-        lastLoginAt: serverTimestamp()
+        createdAt: serverTimestamp() as any,
+        lastLoginAt: serverTimestamp() as any
       };
 
       await setDoc(doc(db, 'users', firebaseUser.uid), userProfile, { merge: true });

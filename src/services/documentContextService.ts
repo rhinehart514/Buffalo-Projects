@@ -1,6 +1,6 @@
-import { ProjectDocument, Workspace, ContextNote } from '../types';
-import DocumentService from './documentService';
-import { logger } from '../utils/logger';
+import { ContextNote, ProjectDocument, Workspace } from "../types";
+import { logger } from "../utils/logger";
+import DocumentService from "./documentService";
 
 interface DocumentContext {
   summary: string;
@@ -26,7 +26,9 @@ class DocumentContextService {
   /**
    * Extract comprehensive context from all workspace documents
    */
-  static async extractWorkspaceContext(workspace: Workspace): Promise<WorkspaceDocumentContext> {
+  static async extractWorkspaceContext(
+    workspace: Workspace
+  ): Promise<WorkspaceDocumentContext> {
     const cacheKey = workspace.code;
     const now = Date.now();
 
@@ -41,24 +43,35 @@ class DocumentContextService {
     try {
       // Extract context from each document
       const documentContexts = await Promise.all(
-        workspace.documents.map(doc => this.extractDocumentContext(workspace.code, doc))
+        workspace.documents.map((doc) =>
+          this.extractDocumentContext(workspace.code, doc)
+        )
       );
 
       // Aggregate insights from all documents
-      const aggregatedInsights = this.aggregateInsights(documentContexts, workspace.contextNotes);
+      const aggregatedInsights = this.aggregateInsights(
+        documentContexts,
+        workspace.contextNotes
+      );
 
       // Extract top keywords for better AI prompting
-      const topKeywords = this.extractTopKeywords(documentContexts, workspace.contextNotes);
+      const topKeywords = this.extractTopKeywords(
+        documentContexts,
+        workspace.contextNotes
+      );
 
       // Suggest focus areas based on document analysis
-      const suggestedFocus = this.generateFocusAreas(documentContexts, workspace);
+      const suggestedFocus = this.generateFocusAreas(
+        documentContexts,
+        workspace
+      );
 
       const context: WorkspaceDocumentContext = {
         documents: documentContexts,
         contextNotes: workspace.contextNotes,
         aggregatedInsights,
         topKeywords,
-        suggestedFocus
+        suggestedFocus,
       };
 
       // Update cache
@@ -67,7 +80,7 @@ class DocumentContextService {
 
       return context;
     } catch (error) {
-      logger.error('Failed to extract workspace context:', error);
+      logger.error("Failed to extract workspace context:", error);
       return this.getEmptyContext();
     }
   }
@@ -107,10 +120,10 @@ class DocumentContextService {
         summary,
         keyInsights,
         relevantSections,
-        tags
+        tags,
       };
     } catch (error) {
-      logger.error('Failed to extract document context:', error);
+      logger.error("Failed to extract document context:", error);
       return this.getEmptyDocumentContext();
     }
   }
@@ -120,7 +133,7 @@ class DocumentContextService {
    */
   private static extractKeyInsights(content: string): string[] {
     const insights: string[] = [];
-    const lines = content.split('\n');
+    const lines = content.split("\n");
 
     // Patterns that indicate important insights
     const insightPatterns = [
@@ -130,12 +143,14 @@ class DocumentContextService {
       /(?:customer.{0,20}(?:want|need|expect|require))[:.]?\s*(.+)/i,
       /(?:market.{0,20}(?:size|growth|trend|opportunity))[:.]?\s*(.+)/i,
       /(?:revenue|cost|price|budget)[:.]?\s*(.+)/i,
-      /(?:competitive advantage|differentiat\w+|unique)[:.]?\s*(.+)/i
+      /(?:competitive advantage|differentiat\w+|unique)[:.]?\s*(.+)/i,
     ];
 
     for (const line of lines) {
       const trimmed = line.trim();
-      if (!trimmed || trimmed.length < 20) {continue;}
+      if (!trimmed || trimmed.length < 20) {
+        continue;
+      }
 
       for (const pattern of insightPatterns) {
         const match = trimmed.match(pattern);
@@ -143,19 +158,27 @@ class DocumentContextService {
           const insight = match[1].trim();
           if (insight.length > 20 && insight.length < 500) {
             insights.push(insight);
-            if (insights.length >= 10) {break;} // Limit to 10 insights per document
+            if (insights.length >= 10) {
+              break;
+            } // Limit to 10 insights per document
           }
         }
       }
-      if (insights.length >= 10) {break;}
+      if (insights.length >= 10) {
+        break;
+      }
     }
 
     // Also extract bullet points and numbered lists
-    const bulletPoints = content.match(/(?:^|\n)\s*[•\-\*]\s+(.+)/gm);
+    const bulletPoints = content.match(/(?:^|\n)\s*[•\-*]\s+(.+)/gm);
     if (bulletPoints) {
-      bulletPoints.forEach(point => {
-        const cleaned = point.replace(/^\s*[•\-\*]\s+/, '').trim();
-        if (cleaned.length > 20 && cleaned.length < 200 && insights.length < 15) {
+      bulletPoints.forEach((point) => {
+        const cleaned = point.replace(/^\s*[•\-*]\s+/, "").trim();
+        if (
+          cleaned.length > 20 &&
+          cleaned.length < 200 &&
+          insights.length < 15
+        ) {
           insights.push(cleaned);
         }
       });
@@ -167,47 +190,117 @@ class DocumentContextService {
   /**
    * Map document content to relevant BMC sections
    */
-  private static mapContentToBMCSections(content: string): Map<string, string[]> {
+  private static mapContentToBMCSections(
+    content: string
+  ): Map<string, string[]> {
     const sectionMap = new Map<string, string[]>();
 
     // Section keywords mapping
     const sectionKeywords = {
       valuePropositions: [
-        'value', 'benefit', 'solution', 'offering', 'product', 'service',
-        'feature', 'advantage', 'unique', 'differentiat'
+        "value",
+        "benefit",
+        "solution",
+        "offering",
+        "product",
+        "service",
+        "feature",
+        "advantage",
+        "unique",
+        "differentiat",
       ],
       customerSegments: [
-        'customer', 'user', 'client', 'audience', 'market', 'segment',
-        'demographic', 'persona', 'target', 'consumer'
+        "customer",
+        "user",
+        "client",
+        "audience",
+        "market",
+        "segment",
+        "demographic",
+        "persona",
+        "target",
+        "consumer",
       ],
       channels: [
-        'channel', 'distribution', 'marketing', 'sales', 'reach',
-        'communication', 'platform', 'social media', 'website', 'store'
+        "channel",
+        "distribution",
+        "marketing",
+        "sales",
+        "reach",
+        "communication",
+        "platform",
+        "social media",
+        "website",
+        "store",
       ],
       customerRelationships: [
-        'relationship', 'support', 'service', 'engagement', 'retention',
-        'loyalty', 'interaction', 'community', 'feedback'
+        "relationship",
+        "support",
+        "service",
+        "engagement",
+        "retention",
+        "loyalty",
+        "interaction",
+        "community",
+        "feedback",
       ],
       revenueStreams: [
-        'revenue', 'income', 'price', 'pricing', 'monetiz', 'payment',
-        'subscription', 'fee', 'profit', 'margin'
+        "revenue",
+        "income",
+        "price",
+        "pricing",
+        "monetiz",
+        "payment",
+        "subscription",
+        "fee",
+        "profit",
+        "margin",
       ],
       keyResources: [
-        'resource', 'asset', 'capability', 'skill', 'technology',
-        'equipment', 'intellectual property', 'patent', 'team', 'expertise'
+        "resource",
+        "asset",
+        "capability",
+        "skill",
+        "technology",
+        "equipment",
+        "intellectual property",
+        "patent",
+        "team",
+        "expertise",
       ],
       keyActivities: [
-        'activity', 'process', 'operation', 'development', 'production',
-        'manufacturing', 'design', 'marketing', 'delivery'
+        "activity",
+        "process",
+        "operation",
+        "development",
+        "production",
+        "manufacturing",
+        "design",
+        "marketing",
+        "delivery",
       ],
       keyPartners: [
-        'partner', 'supplier', 'vendor', 'alliance', 'collaboration',
-        'outsource', 'network', 'stakeholder', 'investor'
+        "partner",
+        "supplier",
+        "vendor",
+        "alliance",
+        "collaboration",
+        "outsource",
+        "network",
+        "stakeholder",
+        "investor",
       ],
       costStructure: [
-        'cost', 'expense', 'budget', 'investment', 'fixed cost',
-        'variable cost', 'overhead', 'operational', 'capital'
-      ]
+        "cost",
+        "expense",
+        "budget",
+        "investment",
+        "fixed cost",
+        "variable cost",
+        "overhead",
+        "operational",
+        "capital",
+      ],
     };
 
     // Extract sentences relevant to each section
@@ -218,11 +311,15 @@ class DocumentContextService {
 
       for (const sentence of sentences) {
         const lowerSentence = sentence.toLowerCase();
-        const isRelevant = keywords.some(keyword => lowerSentence.includes(keyword));
+        const isRelevant = keywords.some((keyword) =>
+          lowerSentence.includes(keyword)
+        );
 
         if (isRelevant && sentence.length > 20 && sentence.length < 500) {
           relevantContent.push(sentence.trim());
-          if (relevantContent.length >= 5) {break;} // Max 5 insights per section
+          if (relevantContent.length >= 5) {
+            break;
+          } // Max 5 insights per section
         }
       }
 
@@ -239,10 +336,11 @@ class DocumentContextService {
    */
   private static generateSmartSummary(content: string): string {
     // Take first paragraph or first 200 characters
-    const firstParagraph = content.split('\n\n')[0];
-    const summary = firstParagraph.length > 200
-      ? firstParagraph.substring(0, 197) + '...'
-      : firstParagraph;
+    const firstParagraph = content.split("\n\n")[0];
+    const summary =
+      firstParagraph.length > 200
+        ? firstParagraph.substring(0, 197) + "..."
+        : firstParagraph;
 
     return summary.trim();
   }
@@ -255,21 +353,45 @@ class DocumentContextService {
     const lowerContent = content.toLowerCase();
 
     // Industry tags
-    const industries = ['tech', 'saas', 'fintech', 'edtech', 'healthtech', 'ecommerce', 'marketplace'];
-    industries.forEach(industry => {
-      if (lowerContent.includes(industry)) {tags.add(industry);}
+    const industries = [
+      "tech",
+      "saas",
+      "fintech",
+      "edtech",
+      "healthtech",
+      "ecommerce",
+      "marketplace",
+    ];
+    industries.forEach((industry) => {
+      if (lowerContent.includes(industry)) {
+        tags.add(industry);
+      }
     });
 
     // Stage tags
-    if (lowerContent.includes('mvp') || lowerContent.includes('prototype')) {tags.add('mvp');}
-    if (lowerContent.includes('launch')) {tags.add('launch');}
-    if (lowerContent.includes('growth') || lowerContent.includes('scale')) {tags.add('growth');}
+    if (lowerContent.includes("mvp") || lowerContent.includes("prototype")) {
+      tags.add("mvp");
+    }
+    if (lowerContent.includes("launch")) {
+      tags.add("launch");
+    }
+    if (lowerContent.includes("growth") || lowerContent.includes("scale")) {
+      tags.add("growth");
+    }
 
     // Topic tags
-    if (lowerContent.includes('b2b')) {tags.add('b2b');}
-    if (lowerContent.includes('b2c')) {tags.add('b2c');}
-    if (lowerContent.includes('subscription')) {tags.add('subscription');}
-    if (lowerContent.includes('freemium')) {tags.add('freemium');}
+    if (lowerContent.includes("b2b")) {
+      tags.add("b2b");
+    }
+    if (lowerContent.includes("b2c")) {
+      tags.add("b2c");
+    }
+    if (lowerContent.includes("subscription")) {
+      tags.add("subscription");
+    }
+    if (lowerContent.includes("freemium")) {
+      tags.add("freemium");
+    }
 
     return Array.from(tags).slice(0, 10); // Max 10 tags
   }
@@ -284,12 +406,12 @@ class DocumentContextService {
     const allInsights: string[] = [];
 
     // Collect all document insights
-    documentContexts.forEach(doc => {
+    documentContexts.forEach((doc) => {
       allInsights.push(...doc.keyInsights);
     });
 
     // Add context notes
-    contextNotes.forEach(note => {
+    contextNotes.forEach((note) => {
       if (note.content.length > 20) {
         allInsights.push(`${note.title}: ${note.content.substring(0, 200)}`);
       }
@@ -297,11 +419,11 @@ class DocumentContextService {
 
     // Create a summary paragraph
     if (allInsights.length === 0) {
-      return 'No document insights available yet.';
+      return "No document insights available yet.";
     }
 
     const topInsights = allInsights.slice(0, 5);
-    return `Key insights from project documents: ${topInsights.join('; ')}`;
+    return `Key insights from project documents: ${topInsights.join("; ")}`;
   }
 
   /**
@@ -315,20 +437,72 @@ class DocumentContextService {
 
     // Common words to exclude
     const stopWords = new Set([
-      'the', 'a', 'an', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for',
-      'of', 'with', 'by', 'from', 'as', 'is', 'was', 'are', 'were', 'been',
-      'be', 'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'could',
-      'should', 'may', 'might', 'must', 'can', 'could', 'shall', 'should',
-      'that', 'this', 'these', 'those', 'what', 'which', 'who', 'when', 'where',
-      'why', 'how', 'it', 'its', 'they', 'them', 'their', 'we', 'us', 'our'
+      "the",
+      "a",
+      "an",
+      "and",
+      "or",
+      "but",
+      "in",
+      "on",
+      "at",
+      "to",
+      "for",
+      "of",
+      "with",
+      "by",
+      "from",
+      "as",
+      "is",
+      "was",
+      "are",
+      "were",
+      "been",
+      "be",
+      "have",
+      "has",
+      "had",
+      "do",
+      "does",
+      "did",
+      "will",
+      "would",
+      "could",
+      "should",
+      "may",
+      "might",
+      "must",
+      "can",
+      "could",
+      "shall",
+      "should",
+      "that",
+      "this",
+      "these",
+      "those",
+      "what",
+      "which",
+      "who",
+      "when",
+      "where",
+      "why",
+      "how",
+      "it",
+      "its",
+      "they",
+      "them",
+      "their",
+      "we",
+      "us",
+      "our",
     ]);
 
     // Process document insights
-    documentContexts.forEach(doc => {
-      const allText = [...doc.keyInsights, doc.summary].join(' ');
+    documentContexts.forEach((doc) => {
+      const allText = [...doc.keyInsights, doc.summary].join(" ");
       const words = allText.toLowerCase().match(/\b[a-z]+\b/g) || [];
 
-      words.forEach(word => {
+      words.forEach((word) => {
         if (word.length > 3 && !stopWords.has(word)) {
           wordFreq.set(word, (wordFreq.get(word) || 0) + 1);
         }
@@ -336,9 +510,9 @@ class DocumentContextService {
     });
 
     // Process context notes
-    contextNotes.forEach(note => {
+    contextNotes.forEach((note) => {
       const words = note.content.toLowerCase().match(/\b[a-z]+\b/g) || [];
-      words.forEach(word => {
+      words.forEach((word) => {
         if (word.length > 3 && !stopWords.has(word)) {
           wordFreq.set(word, (wordFreq.get(word) || 0) + 2); // Weight context notes higher
         }
@@ -365,9 +539,12 @@ class DocumentContextService {
 
     // Check which BMC sections have the most relevant content
     const sectionCoverage = new Map<string, number>();
-    documentContexts.forEach(doc => {
+    documentContexts.forEach((doc) => {
       doc.relevantSections.forEach((insights, section) => {
-        sectionCoverage.set(section, (sectionCoverage.get(section) || 0) + insights.length);
+        sectionCoverage.set(
+          section,
+          (sectionCoverage.get(section) || 0) + insights.length
+        );
       });
     });
 
@@ -383,35 +560,45 @@ class DocumentContextService {
 
     // Generate recommendations
     if (wellDocumented.length > 0) {
-      focusAreas.push(`Strong documentation for: ${wellDocumented.slice(0, 3).join(', ')}`);
+      focusAreas.push(
+        `Strong documentation for: ${wellDocumented.slice(0, 3).join(", ")}`
+      );
     }
 
     if (emptyBMCSections.length > 0) {
-      focusAreas.push(`Consider completing: ${emptyBMCSections.slice(0, 3).join(', ')}`);
+      focusAreas.push(
+        `Consider completing: ${emptyBMCSections.slice(0, 3).join(", ")}`
+      );
     }
 
     // Check for specific patterns in documents
-    const hasCustomerResearch = documentContexts.some(doc =>
-      doc.keyInsights.some(insight =>
-        insight.toLowerCase().includes('customer') ||
-        insight.toLowerCase().includes('interview')
+    const hasCustomerResearch = documentContexts.some((doc) =>
+      doc.keyInsights.some(
+        (insight) =>
+          insight.toLowerCase().includes("customer") ||
+          insight.toLowerCase().includes("interview")
       )
     );
 
     if (hasCustomerResearch) {
-      focusAreas.push('Customer research documented - use insights for value proposition');
+      focusAreas.push(
+        "Customer research documented - use insights for value proposition"
+      );
     }
 
-    const hasFinancialData = documentContexts.some(doc =>
-      doc.keyInsights.some(insight =>
-        insight.toLowerCase().includes('revenue') ||
-        insight.toLowerCase().includes('cost') ||
-        insight.toLowerCase().includes('price')
+    const hasFinancialData = documentContexts.some((doc) =>
+      doc.keyInsights.some(
+        (insight) =>
+          insight.toLowerCase().includes("revenue") ||
+          insight.toLowerCase().includes("cost") ||
+          insight.toLowerCase().includes("price")
       )
     );
 
     if (hasFinancialData) {
-      focusAreas.push('Financial data available - refine revenue streams and cost structure');
+      focusAreas.push(
+        "Financial data available - refine revenue streams and cost structure"
+      );
     }
 
     return focusAreas.slice(0, 5); // Max 5 focus areas
@@ -425,18 +612,23 @@ class DocumentContextService {
 
     const contextString = `
 === DOCUMENT CONTEXT ===
-Project has ${workspace.documents.length} documents and ${workspace.contextNotes.length} context notes.
+Project has ${workspace.documents.length} documents and ${
+      workspace.contextNotes.length
+    } context notes.
 
 Key Insights from Documents:
 ${context.aggregatedInsights}
 
-Top Keywords: ${context.topKeywords.slice(0, 10).join(', ')}
+Top Keywords: ${context.topKeywords.slice(0, 10).join(", ")}
 
 Suggested Focus Areas:
-${context.suggestedFocus.map(area => `- ${area}`).join('\n')}
+${context.suggestedFocus.map((area) => `- ${area}`).join("\n")}
 
 Document Summaries:
-${context.documents.slice(0, 3).map(doc => `- ${doc.summary}`).join('\n')}
+${context.documents
+  .slice(0, 3)
+  .map((doc) => `- ${doc.summary}`)
+  .join("\n")}
 === END DOCUMENT CONTEXT ===
 `;
 
@@ -454,7 +646,7 @@ ${context.documents.slice(0, 3).map(doc => `- ${doc.summary}`).join('\n')}
     const insights: string[] = [];
 
     // Collect insights from all documents for this section
-    context.documents.forEach(doc => {
+    context.documents.forEach((doc) => {
       const sectionInsights = doc.relevantSections.get(bmcSection);
       if (sectionInsights) {
         insights.push(...sectionInsights);
@@ -463,10 +655,11 @@ ${context.documents.slice(0, 3).map(doc => `- ${doc.summary}`).join('\n')}
 
     // Add relevant context notes
     const sectionKeywords = this.getSectionKeywords(bmcSection);
-    context.contextNotes.forEach(note => {
-      const noteRelevant = sectionKeywords.some(keyword =>
-        note.content.toLowerCase().includes(keyword) ||
-        note.title.toLowerCase().includes(keyword)
+    context.contextNotes.forEach((note) => {
+      const noteRelevant = sectionKeywords.some(
+        (keyword) =>
+          note.content.toLowerCase().includes(keyword) ||
+          note.title.toLowerCase().includes(keyword)
       );
 
       if (noteRelevant) {
@@ -479,15 +672,15 @@ ${context.documents.slice(0, 3).map(doc => `- ${doc.summary}`).join('\n')}
 
   private static getSectionKeywords(section: string): string[] {
     const keywordMap: Record<string, string[]> = {
-      valuePropositions: ['value', 'benefit', 'solution', 'feature'],
-      customerSegments: ['customer', 'user', 'market', 'audience'],
-      channels: ['channel', 'marketing', 'distribution', 'sales'],
-      customerRelationships: ['relationship', 'support', 'engagement'],
-      revenueStreams: ['revenue', 'price', 'monetiz', 'payment'],
-      keyResources: ['resource', 'asset', 'capability', 'skill'],
-      keyActivities: ['activity', 'process', 'operation', 'production'],
-      keyPartners: ['partner', 'supplier', 'vendor', 'alliance'],
-      costStructure: ['cost', 'expense', 'budget', 'investment']
+      valuePropositions: ["value", "benefit", "solution", "feature"],
+      customerSegments: ["customer", "user", "market", "audience"],
+      channels: ["channel", "marketing", "distribution", "sales"],
+      customerRelationships: ["relationship", "support", "engagement"],
+      revenueStreams: ["revenue", "price", "monetiz", "payment"],
+      keyResources: ["resource", "asset", "capability", "skill"],
+      keyActivities: ["activity", "process", "operation", "production"],
+      keyPartners: ["partner", "supplier", "vendor", "alliance"],
+      costStructure: ["cost", "expense", "budget", "investment"],
     };
 
     return keywordMap[section] || [];
@@ -497,18 +690,18 @@ ${context.documents.slice(0, 3).map(doc => `- ${doc.summary}`).join('\n')}
     return {
       documents: [],
       contextNotes: [],
-      aggregatedInsights: '',
+      aggregatedInsights: "",
       topKeywords: [],
-      suggestedFocus: []
+      suggestedFocus: [],
     };
   }
 
   private static getEmptyDocumentContext(): DocumentContext {
     return {
-      summary: '',
+      summary: "",
       keyInsights: [],
       relevantSections: new Map(),
-      tags: []
+      tags: [],
     };
   }
 

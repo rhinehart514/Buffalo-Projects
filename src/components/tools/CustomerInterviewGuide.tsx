@@ -39,13 +39,13 @@ const interviewQuestions: InterviewQuestion[] = [
     category: 'intro',
     question: "Tell me a bit about yourself and what you do.",
     purpose: "Get them comfortable talking and understand their context",
-    followUps: ["What's a typical day like for you?", "How long have you been doing this?"],
+    followUps: ["What&apos;s a typical day like for you?", "How long have you been doing this?"],
     tips: ["Keep it conversational", "Listen for context clues about their lifestyle/work"]
   },
   {
     id: 'intro-role',
     category: 'intro',
-    question: "What's your role in [relevant area]? How do you typically handle [related tasks]?",
+    question: "What&apos;s your role in [relevant area]? How do you typically handle [related tasks]?",
     purpose: "Understand their current process and involvement level",
     followUps: ["Who else is involved in this process?", "How often do you deal with this?"],
     tips: ["Adapt based on your target customer segment", "Look for decision-making authority"]
@@ -71,7 +71,7 @@ const interviewQuestions: InterviewQuestion[] = [
   {
     id: 'problem-impact',
     category: 'problem',
-    question: "What happens when you can't solve this well? What are the consequences?",
+    question: "What happens when you can&apos;t solve this well? What are the consequences?",
     purpose: "Quantify the cost of the problem",
     followUps: ["How much time/money does this cost you?", "How does it affect others?"],
     tips: ["Money and time are key metrics", "Emotional cost matters too"]
@@ -79,10 +79,10 @@ const interviewQuestions: InterviewQuestion[] = [
   {
     id: 'problem-solutions',
     category: 'problem',
-    question: "What have you tried to solve this? What's working and what isn't?",
+    question: "What have you tried to solve this? What&apos;s working and what isn&apos;t?",
     purpose: "Understand current alternatives and their limitations",
     followUps: ["What do you like about your current solution?", "Where does it fall short?"],
-    tips: ["Don't dismiss existing solutions", "Look for switching costs"]
+    tips: ["Don&apos;t dismiss existing solutions", "Look for switching costs"]
   },
 
   // Solution Validation
@@ -92,7 +92,7 @@ const interviewQuestions: InterviewQuestion[] = [
     question: "If you had a magic wand, how would you solve this perfectly?",
     purpose: "Understand their ideal solution without constraints",
     followUps: ["What would that look like day-to-day?", "Who else would this help?"],
-    tips: ["Listen for features they mention", "Note what they DON'T mention"]
+    tips: ["Listen for features they mention", "Note what they DON&apos;T mention"]
   },
   {
     id: 'solution-priorities',
@@ -118,7 +118,7 @@ const interviewQuestions: InterviewQuestion[] = [
     question: "How much would solving this problem be worth to you?",
     purpose: "Test willingness to pay and validate problem severity",
     followUps: ["How do you currently budget for this?", "Compared to other priorities, where does this rank?"],
-    tips: ["Don't ask 'would you pay $X'", "Let them suggest value first"]
+    tips: ["Don&apos;t ask &apos;would you pay $X&apos;", "Let them suggest value first"]
   },
   {
     id: 'validation-referral',
@@ -143,8 +143,8 @@ const interviewQuestions: InterviewQuestion[] = [
     category: 'wrap-up',
     question: "Would you be interested in hearing how this develops?",
     purpose: "Gauge ongoing interest and build your early user list",
-    followUps: ["What's the best way to keep in touch?", "Would you be open to testing early versions?"],
-    tips: ["Don't oversell", "Respect their time and interest level"]
+    followUps: ["What&apos;s the best way to keep in touch?", "Would you be open to testing early versions?"],
+    tips: ["Don&apos;t oversell", "Respect their time and interest level"]
   }
 ];
 

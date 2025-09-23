@@ -23,4 +23,20 @@ dist-ssr
 *.sln
 *.sw?
 .vercel
+
+# Environment variables
+.env
 .env.local
+.env.production
+.env.staging
+
+# Firebase
+firebase-debug.log
+firebase-debug.*.log
+.firebase/
+
+# Service account keys (NEVER COMMIT THESE)
+**/serviceAccountKey.json
+**/*-firebase-adminsdk-*.json
+**/*service-account*.json
+**/*private-key*.json

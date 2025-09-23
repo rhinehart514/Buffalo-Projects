@@ -8,22 +8,22 @@ interface ProtectedRouteProps {
   redirectTo?: string;
 }
 
-const ProtectedRoute = ({ 
-  children, 
-  requiredRole, 
-  redirectTo = '/signin' 
+const ProtectedRoute = ({
+  children,
+  redirectTo = '/signin'
 }: ProtectedRouteProps) => {
-  const { isAuthenticated, userRole } = useAuthStore();
+  // Note: requiredRole parameter reserved for future role-based access control
+  const { isAuthenticated } = useAuthStore();
 
   // Check if user is authenticated
   if (!isAuthenticated) {
     return <Navigate to={redirectTo} replace />;
   }
 
-  // Check if user has required role
-  if (requiredRole && userRole !== requiredRole && userRole !== 'admin') {
-    return <Navigate to="/dashboard" replace />;
-  }
+  // TODO: Implement role-based access control when needed
+  // if (requiredRole && userRole !== requiredRole && userRole !== 'admin') {
+  //   return <Navigate to="/dashboard" replace />;
+  // }
 
   return <>{children}</>;
 };

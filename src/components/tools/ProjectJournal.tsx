@@ -218,7 +218,7 @@ const ProjectJournal = ({
                       handleCancelEntry();
                     }
                   }}
-                  placeholder="What's on your mind about this project? Document your thoughts, decisions, challenges, or breakthroughs..."
+                  placeholder="What&apos;s on your mind about this project? Document your thoughts, decisions, challenges, or breakthroughs..."
                   className="w-full bg-transparent text-white placeholder-[#737373] resize-none outline-none min-h-[120px] text-sm leading-relaxed"
                 />
               </div>

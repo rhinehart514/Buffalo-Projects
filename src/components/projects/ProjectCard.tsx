@@ -11,11 +11,20 @@ const ProjectCard = ({ workspace, index }: ProjectCardProps) => {
   const navigate = useNavigate();
 
   const handleViewProject = () => {
-    navigate(`/profile/${workspace.code}`);
+    // Detect if this is an established project that should use showcase view
+    const hasGithubStats = (workspace.githubStats?.stars || 0) > 0;
+    const hasLiveUrl = !!workspace.publicLink;
+    const isEstablished = hasGithubStats || hasLiveUrl;
+
+    if (isEstablished) {
+      navigate(`/showcase/${workspace.code}`);
+    } else {
+      navigate(`/workspace/${workspace.code}`);
+    }
   };
 
   const handleViewWorkspace = () => {
-    navigate(`/workspace/${workspace.code}?mode=showcase`);
+    navigate(`/workspace/${workspace.code}`);
   };
 
   // Calculate completion percentage
@@ -49,9 +58,9 @@ const ProjectCard = ({ workspace, index }: ProjectCardProps) => {
           <h3 className="text-xl font-bold text-white mb-2 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-blue-400 group-hover:to-cyan-400 transition-all duration-300">
             {workspace.projectName}
           </h3>
-          <div className="flex items-center gap-3 text-xs text-zinc-500">
+          <div className="flex items-center gap-3 text-xs text-zinc-400">
             <span className="font-mono bg-white/5 px-2 py-1 rounded-md">{workspace.code}</span>
-            <span className="w-1 h-1 bg-zinc-600 rounded-full"></span>
+            <span className="w-1 h-1 bg-zinc-400 rounded-full"></span>
             <span>Updated {formatDate(workspace.lastModified)}</span>
           </div>
         </div>
@@ -77,7 +86,7 @@ const ProjectCard = ({ workspace, index }: ProjectCardProps) => {
           >
             {completionPercentage}%
           </motion.div>
-          <div className="text-xs text-zinc-500 mt-1">Canvas</div>
+          <div className="text-xs text-zinc-400 mt-1">Canvas</div>
         </div>
         <div className="text-center">
           <motion.div
@@ -88,7 +97,7 @@ const ProjectCard = ({ workspace, index }: ProjectCardProps) => {
           >
             {workspace.journal?.length || 0}
           </motion.div>
-          <div className="text-xs text-zinc-500 mt-1">Entries</div>
+          <div className="text-xs text-zinc-400 mt-1">Entries</div>
         </div>
         <div className="text-center">
           <motion.div
@@ -99,7 +108,7 @@ const ProjectCard = ({ workspace, index }: ProjectCardProps) => {
           >
             {workspace.pivots?.length || 0}
           </motion.div>
-          <div className="text-xs text-zinc-500 mt-1">Pivots</div>
+          <div className="text-xs text-zinc-400 mt-1">Pivots</div>
         </div>
       </div>
 
@@ -117,7 +126,7 @@ const ProjectCard = ({ workspace, index }: ProjectCardProps) => {
           className="flex-1 px-4 py-2.5 text-sm bg-white/10 backdrop-blur-sm border border-white/10 hover:bg-white/15 hover:border-white/20 rounded-xl transition-all duration-200 font-medium"
           whileTap={{ scale: 0.98 }}
         >
-          View Journey
+          View Canvas
         </motion.button>
       </div>
     </motion.div>

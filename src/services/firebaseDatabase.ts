@@ -173,13 +173,43 @@ class FirebaseDatabaseService {
 
       // Check if user has access to this workspace
       if (!this.hasWorkspaceAccess(data)) {
-        throw new Error('Access denied to this workspace');
+        logger.warn('Access denied to workspace:', code);
+        return null; // Return null instead of throwing to allow fallback
       }
 
       return this.convertFirebaseWorkspace(data);
     } catch (error) {
       logger.error('Error getting workspace:', error);
-      throw error;
+      // Return null to allow fallback to localStorage instead of throwing
+      return null;
+    }
+  }
+
+  // Save workspace (create or update)
+  async saveWorkspace(workspace: Workspace): Promise<void> {
+    try {
+      // Skip Firebase save if no auth
+      if (!auth.currentUser) {
+        logger.debug('No authenticated user, skipping Firebase save');
+        return;
+      }
+
+      // Clean workspace data to remove undefined values that Firebase doesn't accept
+      const cleanWorkspace = this.cleanDataForFirebase(workspace);
+
+      // Convert regular workspace to Firebase format
+      const firebaseWorkspace: Partial<FirebaseWorkspace> = {
+        ...cleanWorkspace,
+        createdAt: Timestamp.fromDate(new Date(workspace.createdAt)),
+        lastModified: Timestamp.fromDate(new Date(workspace.lastModified)),
+        ownerId: auth.currentUser?.uid || 'anonymous'
+      };
+
+      await setDoc(doc(db, 'workspaces', workspace.code), firebaseWorkspace);
+    } catch (error) {
+      logger.error('Error saving workspace to Firebase:', error);
+      // Don't throw - just log error to prevent blocking local saves
+      // throw error;
     }
   }
 
@@ -516,14 +546,33 @@ class FirebaseDatabaseService {
   // Helper methods
   private hasWorkspaceAccess(workspace: FirebaseWorkspace): boolean {
     if (!auth.currentUser) {
-      return workspace.isPublic;
+      return workspace.isPublic || false;
     }
 
-    return (
+    return Boolean(
       workspace.ownerId === auth.currentUser.uid ||
       workspace.isPublic ||
       (workspace.collaborators && workspace.collaborators.includes(auth.currentUser.uid))
     );
+  }
+
+  // Clean data for Firebase (remove undefined values)
+  private cleanDataForFirebase(obj: any): any {
+    if (obj === undefined || obj === null) {return null;}
+    if (typeof obj !== 'object') {return obj;}
+    if (obj instanceof Date) {return obj;}
+    if (obj instanceof Timestamp) {return obj;}
+    if (Array.isArray(obj)) {
+      return obj.map(item => this.cleanDataForFirebase(item)).filter(item => item !== undefined);
+    }
+
+    const cleaned: any = {};
+    for (const [key, value] of Object.entries(obj)) {
+      if (value !== undefined) {
+        cleaned[key] = this.cleanDataForFirebase(value);
+      }
+    }
+    return cleaned;
   }
 
   private convertFirebaseWorkspace(firebaseWorkspace: FirebaseWorkspace): Workspace {

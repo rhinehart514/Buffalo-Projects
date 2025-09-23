@@ -1,440 +1,190 @@
-import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { Button } from '../components/ui/Button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/Card';
+import { PlatformNav } from '../components/navigation/PlatformNav';
 
 const About = () => {
   const navigate = useNavigate();
 
-  const stats = [
-    { number: '500+', label: 'Active Projects', color: 'from-[#0070f3] to-[#00d4ff]' },
-    { number: '50+', label: 'Mentors', color: 'from-[#7c3aed] to-[#9333ea]' },
-    { number: '15+', label: 'Partner Organizations', color: 'from-[#00d924] to-[#00ff88]' },
-    { number: '1000+', label: 'Community Members', color: 'from-[#f59e0b] to-[#ff6b35]' },
-  ];
-
-  const values = [
-    {
-      icon: '🚀',
-      title: 'Build in Public',
-      description: 'Share your journey, get feedback, and inspire others through transparent development.'
-    },
-    {
-      icon: '🤝',
-      title: 'Community First',
-      description: 'Success comes from supporting each other. Upvote, endorse, and mentor your peers.'
-    },
-    {
-      icon: '💡',
-      title: 'Learn by Doing',
-      description: 'Real entrepreneurship happens through action. Start building, start learning.'
-    },
-    {
-      icon: '🌱',
-      title: 'Grow Together',
-      description: 'Your success lifts the entire Buffalo ecosystem. We rise together.'
-    }
-  ];
-
-  const team = [
-    {
-      name: 'Sarah Chen',
-      role: 'Founder & CEO',
-      bio: 'Serial entrepreneur, 3x founder, passionate about Buffalo\'s startup ecosystem.',
-      image: '👤'
-    },
-    {
-      name: 'Michael Rodriguez',
-      role: 'Head of Community',
-      bio: 'Building bridges between students, mentors, and the Buffalo business community.',
-      image: '👤'
-    },
-    {
-      name: 'Dr. Emily Watson',
-      role: 'Education Director',
-      bio: 'Connecting academic innovation with real-world entrepreneurship.',
-      image: '👤'
-    }
-  ];
-
   return (
-    <div className="min-h-screen bg-[#000000]">
-      {/* Header */}
-      <header className="border-b border-[#262626] bg-[#000000]/95 backdrop-blur-sm sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center space-x-4">
-              <button
-                onClick={() => navigate('/')}
-                className="flex items-center space-x-2 text-[#737373] hover:text-white transition-colors"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                </svg>
-                <span>Back</span>
-              </button>
-              <div className="w-px h-6 bg-[#262626]"></div>
-              <h1 className="text-xl font-semibold text-white">About Buffalo Projects</h1>
-            </div>
-          </div>
-        </div>
-      </header>
+    <div className="min-h-screen bg-white">
+      {/* Unified Navigation */}
+      <PlatformNav theme="light" variant="full" />
 
-      {/* Hero Section */}
-      <section className="py-20 px-4">
-        <div className="max-w-4xl mx-auto text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 bg-gradient-to-r from-[#0070f3] to-[#00d4ff] bg-clip-text text-transparent">
-              Building Buffalo's Future
+      {/* Main Content - adjusted for nav height */}
+      <div className="pt-14">
+        {/* Hero Section */}
+        <section className="px-6 py-20">
+          <div className="max-w-4xl mx-auto text-center">
+            <h1 className="text-5xl font-bold text-zinc-900 mb-6">
+              Your Persistent Workspace for
+              <span className="text-blue-600"> Entrepreneurial Ideas</span>
             </h1>
-            <p className="text-xl text-[#a3a3a3] max-w-2xl mx-auto mb-8">
-              We're creating the central hub for Buffalo's entrepreneurial ecosystem - 
-              where ideas become ventures, students become founders, and community drives success.
+            <p className="text-xl text-zinc-600 mb-12 leading-relaxed">
+              Buffalo Projects is where your business ideas live, evolve, and grow.
+              Never lose context on your entrepreneurial journey again.
             </p>
-            <div className="flex flex-wrap gap-4 justify-center">
-              <Button variant="primary" onClick={() => navigate('/workspace/new')}>
-                Start Your Project
-              </Button>
-              <Button variant="outline" onClick={() => navigate('/projects')}>
-                Explore Projects
-              </Button>
+
+            {/* Simple stats */}
+            <div className="grid grid-cols-3 gap-8 mb-16">
+              <div className="text-center">
+                <div className="text-3xl font-bold text-zinc-900 mb-2">500+</div>
+                <div className="text-sm text-zinc-600">Active Projects</div>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-zinc-900 mb-2">10K+</div>
+                <div className="text-sm text-zinc-600">Pivots Tracked</div>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-zinc-900 mb-2">99%</div>
+                <div className="text-sm text-zinc-600">Context Retained</div>
+              </div>
             </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Stats Section */}
-      <section className="py-16 px-4 border-y border-[#262626]">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {stats.map((stat, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: index * 0.1 }}
-                className="text-center"
-              >
-                <div className={`text-4xl font-bold bg-gradient-to-r ${stat.color} bg-clip-text text-transparent mb-2`}>
-                  {stat.number}
-                </div>
-                <div className="text-sm text-[#737373]">{stat.label}</div>
-              </motion.div>
-            ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Mission Section */}
-      <section className="py-20 px-4">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.2 }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Our Mission</h2>
-            <p className="text-lg text-[#a3a3a3] max-w-3xl mx-auto">
-              To democratize entrepreneurship in Buffalo by providing free, accessible tools and 
-              connecting aspiring founders with the resources, mentorship, and community they need to succeed.
-            </p>
-          </motion.div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-16">
-            {values.map((value, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 + index * 0.1 }}
-              >
-                <Card variant="default">
-                  <CardHeader>
-                    <div className="text-4xl mb-4">{value.icon}</div>
-                    <CardTitle>{value.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-[#a3a3a3]">{value.description}</p>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* How It Works */}
-      <section className="py-20 px-4 bg-gradient-to-b from-[#111111] to-[#000000]">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">How It Works</h2>
-            <p className="text-lg text-[#a3a3a3]">Your journey from idea to impact</p>
-          </motion.div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.4 }}
-              className="text-center"
-            >
-              <div className="w-16 h-16 bg-gradient-to-r from-[#0070f3] to-[#00d4ff] rounded-full flex items-center justify-center text-2xl font-bold text-white mx-auto mb-4">
-                1
-              </div>
-              <h3 className="text-xl font-semibold text-white mb-2">Start Building</h3>
-              <p className="text-[#a3a3a3]">
-                Create your workspace with a unique code. No login required. 
-                Use our tools to develop your business model and track progress.
-              </p>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 }}
-              className="text-center"
-            >
-              <div className="w-16 h-16 bg-gradient-to-r from-[#7c3aed] to-[#9333ea] rounded-full flex items-center justify-center text-2xl font-bold text-white mx-auto mb-4">
-                2
-              </div>
-              <h3 className="text-xl font-semibold text-white mb-2">Share & Validate</h3>
-              <p className="text-[#a3a3a3]">
-                Make your project public to get feedback. Earn community points through 
-                upvotes and endorsements from peers and mentors.
-              </p>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.6 }}
-              className="text-center"
-            >
-              <div className="w-16 h-16 bg-gradient-to-r from-[#00d924] to-[#00ff88] rounded-full flex items-center justify-center text-2xl font-bold text-white mx-auto mb-4">
-                3
-              </div>
-              <h3 className="text-xl font-semibold text-white mb-2">Unlock Mentorship</h3>
-              <p className="text-[#a3a3a3]">
-                With 100+ community points, connect with experienced mentors who can 
-                guide your journey from idea to launch.
-              </p>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* Team Section */}
-      <section className="py-20 px-4">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Our Team</h2>
-            <p className="text-lg text-[#a3a3a3]">Passionate about Buffalo's entrepreneurial future</p>
-          </motion.div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {team.map((member, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 + index * 0.1 }}
-              >
-                <Card variant="default" className="text-center">
-                  <CardHeader>
-                    <div className="w-20 h-20 bg-[#262626] rounded-full flex items-center justify-center text-3xl mx-auto mb-4">
-                      {member.image}
-                    </div>
-                    <CardTitle>{member.name}</CardTitle>
-                    <CardDescription>{member.role}</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-sm text-[#a3a3a3]">{member.bio}</p>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Community Impact */}
-      <section className="py-20 px-4 bg-gradient-to-b from-[#111111] to-[#000000]">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Community Impact</h2>
-            <p className="text-lg text-[#a3a3a3] max-w-3xl mx-auto">
-              Every project, every upvote, every mentorship session strengthens Buffalo's startup ecosystem
-            </p>
-          </motion.div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <Card variant="default">
-              <CardHeader>
-                <div className="text-2xl mb-2">🎓</div>
-                <CardTitle className="text-lg">Student Innovation</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-[#a3a3a3]">
-                  Bridging the gap between classroom learning and real-world entrepreneurship
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card variant="default">
-              <CardHeader>
-                <div className="text-2xl mb-2">🌉</div>
-                <CardTitle className="text-lg">Network Effects</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-[#a3a3a3]">
-                  Connecting founders, mentors, and resources across the Buffalo region
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card variant="default">
-              <CardHeader>
-                <div className="text-2xl mb-2">📈</div>
-                <CardTitle className="text-lg">Economic Growth</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-[#a3a3a3]">
-                  Building the next generation of Buffalo-based companies and jobs
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card variant="default">
-              <CardHeader>
-                <div className="text-2xl mb-2">💡</div>
-                <CardTitle className="text-lg">Knowledge Sharing</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-[#a3a3a3]">
-                  Learn from failures, celebrate pivots, and share what works
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card variant="default">
-              <CardHeader>
-                <div className="text-2xl mb-2">🤝</div>
-                <CardTitle className="text-lg">Inclusive Access</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-[#a3a3a3]">
-                  Free tools and resources for everyone, regardless of background
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card variant="default">
-              <CardHeader>
-                <div className="text-2xl mb-2">🚀</div>
-                <CardTitle className="text-lg">Launch Support</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-[#a3a3a3]">
-                  From idea to MVP to market, with community backing every step
-                </p>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-20 px-4">
-        <div className="max-w-4xl mx-auto text-center">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5 }}
-          >
-            <Card className="bg-gradient-to-r from-[#111111] to-[#1a1a1a] border-[#262626]">
-              <CardContent className="py-12">
-                <h2 className="text-3xl font-bold text-white mb-4">
-                  Ready to Build Something Amazing?
-                </h2>
-                <p className="text-lg text-[#a3a3a3] mb-8 max-w-2xl mx-auto">
-                  Join Buffalo's growing community of entrepreneurs. 
-                  Start your project today and be part of the movement.
-                </p>
-                <div className="flex flex-wrap gap-4 justify-center">
-                  <Button 
-                    variant="primary" 
-                    onClick={() => navigate('/workspace/new')}
-                    className="px-8"
-                  >
-                    Start Building Now
-                  </Button>
-                  <Button 
-                    variant="outline" 
-                    onClick={() => navigate('/mentor')}
-                    className="px-8"
-                  >
-                    Become a Mentor
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="py-8 px-4 border-t border-[#262626]">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0">
-            <div className="text-sm text-[#737373]">
-              © 2024 Buffalo Projects. Built with ❤️ in Buffalo, NY
+        {/* What We Do */}
+        <section className="px-6 py-16 bg-zinc-50">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-16">
+              <h2 className="text-3xl font-bold text-zinc-900 mb-4">Built for How You Actually Work</h2>
+              <p className="text-lg text-zinc-600">Simple tools that understand the entrepreneurial process</p>
             </div>
-            <div className="flex space-x-6 text-sm">
-              <button 
-                onClick={() => navigate('/resources')}
-                className="text-[#737373] hover:text-white transition-colors"
+
+            <div className="grid md:grid-cols-3 gap-8">
+              <div className="bg-white p-8 rounded-xl border border-zinc-200">
+                <div className="text-3xl mb-4">🧠</div>
+                <h3 className="text-xl font-semibold text-zinc-900 mb-3">Never Lose Context</h3>
+                <p className="text-zinc-600">
+                  Your ideas evolve. We remember every iteration, every pivot, every breakthrough moment.
+                </p>
+              </div>
+
+              <div className="bg-white p-8 rounded-xl border border-zinc-200">
+                <div className="text-3xl mb-4">🚀</div>
+                <h3 className="text-xl font-semibold text-zinc-900 mb-3">Built for Builders</h3>
+                <p className="text-zinc-600">
+                  From garage to IPO, we&apos;re the persistent workspace that scales with your ambition.
+                </p>
+              </div>
+
+              <div className="bg-white p-8 rounded-xl border border-zinc-200">
+                <div className="text-3xl mb-4">🦬</div>
+                <h3 className="text-xl font-semibold text-zinc-900 mb-3">Buffalo Strong</h3>
+                <p className="text-zinc-600">
+                  Celebrating the grit, creativity, and community that makes Buffalo's startup scene unique.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Creator Story - Simplified */}
+        <section className="px-6 py-16">
+          <div className="max-w-4xl mx-auto">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl font-bold text-zinc-900 mb-4">Built by Students, for Students</h2>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-12 items-center">
+              <div className="text-center">
+                <div className="w-24 h-24 bg-blue-600 rounded-full flex items-center justify-center text-2xl font-bold text-white mx-auto mb-4">
+                  JR
+                </div>
+                <h3 className="text-xl font-semibold text-zinc-900 mb-2">Jacob Rhinehart</h3>
+                <p className="text-zinc-600 mb-4">University at Buffalo Student</p>
+                <div className="bg-zinc-50 p-6 rounded-lg border border-zinc-200">
+                  <p className="text-zinc-700 italic">
+                    "I kept losing context on my projects. Six months later, I couldn't remember
+                    why I made certain decisions or what I was thinking when I pivoted."
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-6">
+                <div>
+                  <h4 className="text-lg font-semibold text-zinc-900 mb-3">The Problem</h4>
+                  <ul className="space-y-2 text-zinc-600">
+                    <li>• Business ideas evolve across semesters and breaks</li>
+                    <li>• Losing track of why decisions were made</li>
+                    <li>• No persistent workspace that remembers context</li>
+                    <li>• Existing tools don&apos;t understand the student journey</li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h4 className="text-lg font-semibold text-zinc-900 mb-3">The Solution</h4>
+                  <ul className="space-y-2 text-zinc-600">
+                    <li>• Remember every iteration and pivot automatically</li>
+                    <li>• No accounts needed - just grab your code and go</li>
+                    <li>• Built for the way students actually work</li>
+                    <li>• Your entrepreneurial memory, persistent across years</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Buffalo Connection */}
+        <section className="px-6 py-16 bg-zinc-50">
+          <div className="max-w-4xl mx-auto text-center">
+            <h2 className="text-3xl font-bold text-zinc-900 mb-6">Made in Buffalo</h2>
+            <p className="text-lg text-zinc-600 mb-12">
+              From the city that brought you wings, we&apos;re bringing you wings for your startup.
+              Built by Buffalo entrepreneurs, for Buffalo entrepreneurs.
+            </p>
+
+            <div className="grid md:grid-cols-2 gap-8 text-left">
+              <div>
+                <h3 className="text-xl font-semibold text-zinc-900 mb-4">Why Buffalo?</h3>
+                <ul className="space-y-3 text-zinc-600">
+                  <li>• World-class talent from UB and local colleges</li>
+                  <li>• Growing tech scene with 43North leading the charge</li>
+                  <li>• Affordable living meets ambitious thinking</li>
+                  <li>• Community that celebrates builders and dreamers</li>
+                </ul>
+              </div>
+
+              <div>
+                <h3 className="text-xl font-semibold text-zinc-900 mb-4">Join the Movement</h3>
+                <p className="text-zinc-600 mb-6">
+                  Whether you&apos;re a student with an idea, a founder finding product-market fit,
+                  or a serial entrepreneur on your next venture, Buffalo Projects is your home base.
+                </p>
+                <button
+                  onClick={() => navigate('/workspace/new')}
+                  className="px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors"
+                >
+                  Start Your Journey
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Simple CTA */}
+        <section className="px-6 py-20">
+          <div className="max-w-3xl mx-auto text-center">
+            <h2 className="text-4xl font-bold text-zinc-900 mb-6">Ready to Build?</h2>
+            <p className="text-xl text-zinc-600 mb-8">
+              Your context is waiting. Your journey starts here.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <button
+                onClick={() => navigate('/workspace/new')}
+                className="px-8 py-3 bg-zinc-900 text-white font-medium rounded-lg hover:bg-zinc-800 transition-colors"
               >
-                Resources
+                Create Project
               </button>
-              <button 
+              <button
                 onClick={() => navigate('/projects')}
-                className="text-[#737373] hover:text-white transition-colors"
+                className="px-8 py-3 border border-zinc-300 text-zinc-700 font-medium rounded-lg hover:bg-zinc-50 transition-colors"
               >
-                Projects
+                Explore Projects
               </button>
-              <button 
-                onClick={() => navigate('/mentor')}
-                className="text-[#737373] hover:text-white transition-colors"
-              >
-                Mentors
-              </button>
-              <a 
-                href="mailto:hello@buffaloproject.com"
-                className="text-[#737373] hover:text-white transition-colors"
-              >
-                Contact
-              </a>
             </div>
           </div>
-        </div>
-      </footer>
+        </section>
+      </div>
     </div>
   );
 };

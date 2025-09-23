@@ -1,4 +1,8 @@
-/** @type {import('tailwindcss').Config} */
+/**
+ * Buffalo Projects Tailwind Configuration
+ * Apple Standards + Buffalo Identity + Zero Technical Debt
+ * @type {import('tailwindcss').Config}
+ */
 export default {
   content: [
     "./index.html",
@@ -6,161 +10,168 @@ export default {
   ],
   theme: {
     extend: {
-      // Custom font families
+      // Typography - Apple HIG Compliant
       fontFamily: {
-        'display': ['Clash Display', 'system-ui', 'sans-serif'],
-        'sans': ['Inter', 'system-ui', 'sans-serif'],
-        'heading': ['Space Grotesk', 'system-ui', 'sans-serif'],
-        'mono': ['JetBrains Mono', 'Fira Code', 'monospace'],
+        sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Segoe UI', 'system-ui', 'sans-serif'],
+        mono: ['SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', 'monospace'],
       },
 
-      // Enhanced color palette
+      // Buffalo Brand Colors
       colors: {
-        // Background system
-        'bg-primary': '#0d0d0f',
-        'bg-secondary': '#151518',
-        'bg-tertiary': '#1c1c21',
-        'bg-quaternary': '#24242a',
+        // Primary Buffalo Colors
+        'buffalo-blue': '#003DA5',
+        'buffalo-red': '#C8102E',
+        'buffalo-white': '#FFFFFF',
 
-        // Buffalo brand colors
-        buffalo: {
-          50: '#f0f9ff',
-          100: '#e0f2fe',
-          200: '#bae6fd',
-          300: '#7dd3fc',
-          400: '#38bdf8',
-          500: '#0ea5e9',
-          600: '#0284c7',
-          700: '#0369a1',
-          800: '#075985',
-          900: '#0c4a6e',
-          950: '#082f49',
-        },
+        // Environment Colors (Buffalo-inspired)
+        snow: '#FAFBFC',      // Buffalo winters
+        steel: '#64748B',     // Industrial heritage
+        lake: '#0EA5E9',      // Lake Erie
+        grass: '#10B981',     // Parks & progress
+        sunrise: '#F59E0B',   // New beginnings
+        dusk: '#8B5CF6',      // Evening sky
 
-        // Electric accents
-        'electric-blue': '#00d4ff',
-        'cyber-purple': '#8b5cf6',
-        'neon-green': '#00ff88',
-        'hot-pink': '#ff0080',
-        'amber-glow': '#fbbf24',
-
-        // Text hierarchy
-        'text-primary': '#ffffff',
-        'text-secondary': '#b4b4b7',
-        'text-tertiary': '#888891',
-        'text-accent': '#00d4ff',
-
-        // Border system
-        'border-primary': '#2a2a31',
-        'border-secondary': '#1f1f26',
-        'border-accent': '#00d4ff',
+        // Semantic Colors
+        success: '#10B981',
+        error: '#EF4444',
+        warning: '#F59E0B',
+        info: '#0EA5E9',
+        neutral: '#64748B',
       },
 
-      // Custom gradients
-      backgroundImage: {
-        'gradient-primary': 'linear-gradient(135deg, #00d4ff 0%, #8b5cf6 100%)',
-        'gradient-secondary': 'linear-gradient(135deg, #8b5cf6 0%, #ff0080 100%)',
-        'gradient-accent': 'linear-gradient(135deg, #00ff88 0%, #00d4ff 100%)',
-        'gradient-warm': 'linear-gradient(135deg, #fbbf24 0%, #ff0080 100%)',
-        'mesh-bg': `
-          radial-gradient(at 40% 20%, rgba(0, 212, 255, 0.1) 0px, transparent 50%),
-          radial-gradient(at 80% 0%, rgba(139, 92, 246, 0.1) 0px, transparent 50%),
-          radial-gradient(at 0% 50%, rgba(0, 255, 136, 0.1) 0px, transparent 50%)
-        `,
+      // Typography Scale - Mobile First
+      fontSize: {
+        // Display - Hero sections
+        'display': ['2.5rem', { lineHeight: '1.1', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'display-lg': ['4rem', { lineHeight: '1.1', letterSpacing: '-0.02em', fontWeight: '800' }],
+
+        // Title - Page headers
+        'title': ['2rem', { lineHeight: '1.2', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'title-lg': ['3rem', { lineHeight: '1.2', letterSpacing: '-0.01em', fontWeight: '700' }],
+
+        // Heading - Section headers
+        'heading': ['1.5rem', { lineHeight: '1.3', letterSpacing: '-0.005em', fontWeight: '600' }],
+        'heading-lg': ['2rem', { lineHeight: '1.3', letterSpacing: '-0.005em', fontWeight: '600' }],
+
+        // Subheading - Subsections
+        'subheading': ['1.25rem', { lineHeight: '1.4', fontWeight: '600' }],
+        'subheading-lg': ['1.5rem', { lineHeight: '1.4', fontWeight: '600' }],
+
+        // Body - Main content
+        'body': ['1rem', { lineHeight: '1.6', fontWeight: '400' }],
+        'body-lg': ['1.125rem', { lineHeight: '1.6', fontWeight: '400' }],
+
+        // Caption - Supporting text
+        'caption': ['0.875rem', { lineHeight: '1.5', letterSpacing: '0.01em', fontWeight: '500' }],
+
+        // Micro - Smallest text
+        'micro': ['0.75rem', { lineHeight: '1.4', letterSpacing: '0.02em', fontWeight: '500' }],
       },
 
-      // Enhanced shadows and glows
+      // Spacing Scale (4px base - Apple's 4pt grid)
+      spacing: {
+        '0.5': '0.125rem',   // 2px
+        '1.5': '0.375rem',   // 6px
+        '2.5': '0.625rem',   // 10px
+        '3.5': '0.875rem',   // 14px
+        '4.5': '1.125rem',   // 18px
+        '5.5': '1.375rem',   // 22px
+        '6.5': '1.625rem',   // 26px
+        '7.5': '1.875rem',   // 30px
+        '8.5': '2.125rem',   // 34px
+        '9.5': '2.375rem',   // 38px
+        '11': '2.75rem',     // 44px - Min touch target
+        '13': '3.25rem',     // 52px
+        '15': '3.75rem',     // 60px
+        '17': '4.25rem',     // 68px
+        '18': '4.5rem',      // 72px
+        '19': '4.75rem',     // 76px
+        '21': '5.25rem',     // 84px
+        '22': '5.5rem',      // 88px
+        '23': '5.75rem',     // 92px
+      },
+
+      // Layout Constraints
+      maxWidth: {
+        'xs': '320px',
+        'sm': '640px',
+        'md': '768px',
+        'lg': '1024px',
+        'xl': '1280px',
+        '2xl': '1536px',
+      },
+
+      // Border Radius - Apple-inspired
+      borderRadius: {
+        'sm': '0.25rem',    // 4px
+        'md': '0.5rem',     // 8px
+        'lg': '0.75rem',    // 12px
+        'xl': '1rem',       // 16px
+        '2xl': '1.5rem',    // 24px
+      },
+
+      // Shadows - Apple-style elevation
       boxShadow: {
-        'glow-blue': '0 0 20px rgba(0, 212, 255, 0.4)',
-        'glow-blue-lg': '0 0 40px rgba(0, 212, 255, 0.6)',
-        'glow-purple': '0 0 20px rgba(139, 92, 246, 0.4)',
-        'glow-green': '0 0 20px rgba(0, 255, 136, 0.4)',
-        'glow-pink': '0 0 20px rgba(255, 0, 128, 0.4)',
-        'glass': '0 8px 32px rgba(0, 0, 0, 0.3)',
-        'glass-lg': '0 12px 48px rgba(0, 0, 0, 0.4)',
+        'sm': '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+        'md': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+        'lg': '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+        'xl': '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
+        '2xl': '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
       },
 
-      // Animation enhancements
+      // Animation - Apple-style timing
       animation: {
-        'gradient-shift': 'gradientShift 4s ease infinite',
-        'neon-pulse': 'neonPulse 2s ease-in-out infinite alternate',
-        'float': 'float 6s ease-in-out infinite',
-        'shimmer': 'shimmer 3s ease-in-out infinite',
+        'fade-in': 'fadeIn 250ms cubic-bezier(0.25, 0.1, 0.25, 1)',
+        'slide-in': 'slideIn 350ms cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'scale-in': 'scaleIn 250ms cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'pulse-slow': 'pulse 2s infinite',
       },
 
       keyframes: {
-        gradientShift: {
-          '0%, 100%': { backgroundPosition: '0% 50%' },
-          '50%': { backgroundPosition: '100% 50%' },
+        fadeIn: {
+          '0%': { opacity: '0', transform: 'translateY(10px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
         },
-        neonPulse: {
-          '0%': { 
-            boxShadow: '0 0 5px currentColor, 0 0 10px currentColor, 0 0 15px currentColor',
-          },
-          '100%': { 
-            boxShadow: '0 0 10px currentColor, 0 0 20px currentColor, 0 0 30px currentColor',
-          },
-        },
-        float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-20px)' },
-        },
-        shimmer: {
+        slideIn: {
           '0%': { transform: 'translateX(-100%)' },
-          '100%': { transform: 'translateX(100%)' },
+          '100%': { transform: 'translateX(0)' },
+        },
+        scaleIn: {
+          '0%': { opacity: '0', transform: 'scale(0.95)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
         },
       },
 
-      // Typography scale
-      fontSize: {
-        'xs': ['0.75rem', { lineHeight: '1rem' }],
-        'sm': ['0.875rem', { lineHeight: '1.25rem' }],
-        'base': ['1rem', { lineHeight: '1.5rem' }],
-        'lg': ['1.125rem', { lineHeight: '1.75rem' }],
-        'xl': ['1.25rem', { lineHeight: '1.75rem' }],
-        '2xl': ['1.5rem', { lineHeight: '2rem' }],
-        '3xl': ['1.875rem', { lineHeight: '2.25rem' }],
-        '4xl': ['2.25rem', { lineHeight: '2.5rem' }],
-        '5xl': ['3rem', { lineHeight: '1' }],
-        '6xl': ['3.75rem', { lineHeight: '1' }],
-        '7xl': ['4.5rem', { lineHeight: '1' }],
-        '8xl': ['6rem', { lineHeight: '1' }],
-        '9xl': ['8rem', { lineHeight: '1' }],
+      // Transition Timing - Apple standard
+      transitionDuration: {
+        'fast': '150ms',
+        'normal': '250ms',
+        'slow': '350ms',
+        'slower': '500ms',
       },
 
-      // Letter spacing
-      letterSpacing: {
-        'tighter': '-0.05em',
-        'tight': '-0.025em',
-        'normal': '0em',
-        'wide': '0.025em',
-        'wider': '0.05em',
-        'widest': '0.1em',
+      transitionTimingFunction: {
+        'apple': 'cubic-bezier(0.25, 0.1, 0.25, 1)',
+        'spring': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
       },
 
-      // Border radius
-      borderRadius: {
-        'none': '0',
-        'sm': '0.125rem',
-        'DEFAULT': '0.25rem',
-        'md': '0.375rem',
-        'lg': '0.5rem',
-        'xl': '0.75rem',
-        '2xl': '1rem',
-        '3xl': '1.5rem',
-        'full': '9999px',
+      // Buffalo-specific gradients
+      backgroundImage: {
+        'buffalo-gradient': 'linear-gradient(135deg, #003DA5 0%, #C8102E 100%)',
+        'buffalo-subtle': 'linear-gradient(135deg, #003DA5 0%, #0EA5E9 100%)',
       },
 
-      // Backdrop blur
-      backdropBlur: {
-        'xs': '2px',
-        'sm': '4px',
-        'DEFAULT': '8px',
-        'md': '12px',
-        'lg': '16px',
-        'xl': '24px',
-        '2xl': '40px',
-        '3xl': '64px',
+      // Z-index scale
+      zIndex: {
+        'dropdown': '10',
+        'sticky': '20',
+        'fixed': '30',
+        'modal-backdrop': '40',
+        'modal': '50',
+        'popover': '60',
+        'tooltip': '70',
+        'notification': '80',
+        'maximum': '90',
       },
     },
   },

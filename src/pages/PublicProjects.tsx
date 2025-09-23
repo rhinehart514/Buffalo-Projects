@@ -6,7 +6,9 @@ import { ProjectService } from '../services/projectService';
 import { CommunityService, ProjectStats } from '../services/communityService';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
+import { PlatformNav } from '../components/navigation/PlatformNav';
 import { logger } from '../utils/logger';
+import { formatRelativeTime } from '../lib/utils';
 
 // Project stages for filtering
 const PROJECT_STAGES = [
@@ -200,21 +202,16 @@ const PublicProjects = () => {
     return PROJECT_STAGES.find(s => s.id === stage)?.color || '#737373';
   };
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffTime = Math.abs(now.getTime() - date.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-    if (diffDays < 1) {return 'Today';}
-    if (diffDays === 1) {return 'Yesterday';}
-    if (diffDays < 7) {return `${diffDays} days ago`;}
-    if (diffDays < 30) {return `${Math.floor(diffDays / 7)} weeks ago`;}
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-  };
+  // Using centralized formatRelativeTime utility
 
   const handleProjectClick = (project: Workspace) => {
-    navigate(`/workspace/${project.code}?mode=showcase`);
+    // Determine if project should use showcase or canvas view
+    const isEstablished = (project.githubStats?.stars || 0) > 10 || project.publicLink;
+    if (isEstablished) {
+      navigate(`/showcase/${project.code}`);
+    } else {
+      navigate(`/workspace/${project.code}`);
+    }
   };
 
 
@@ -231,25 +228,18 @@ const PublicProjects = () => {
 
   return (
     <div className="min-h-screen bg-black">
-      {/* Header */}
-      <header className="bg-black border-b border-zinc-800 sticky top-0 z-40 backdrop-blur-md bg-black/80">
-        <div className="max-w-7xl mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <button onClick={() => navigate('/')} className="text-zinc-400 hover:text-white transition-colors">
-                ← Back
-              </button>
-              <div>
-                <h1 className="text-2xl font-bold text-white">Buffalo Projects Gallery</h1>
-                <p className="text-sm text-zinc-500">Discover innovative ventures from Buffalo's entrepreneurial community</p>
-              </div>
-            </div>
-            <Button onClick={() => navigate('/workspace/new')} variant="primary">
-              Start Your Project
-            </Button>
+      {/* Unified Navigation */}
+      <PlatformNav theme="dark" variant="full" />
+
+      {/* Page Header */}
+      <div className="pt-14 bg-black border-b border-zinc-800">
+        <div className="max-w-7xl mx-auto px-6 py-6">
+          <div className="text-center">
+            <h1 className="text-3xl font-bold text-white mb-2">Buffalo Projects Gallery</h1>
+            <p className="text-zinc-400">Discover innovative ventures from Buffalo&apos;s entrepreneurial community</p>
           </div>
         </div>
-      </header>
+      </div>
 
       {/* Search and Filters Bar */}
       <div className="bg-zinc-900 border-b border-zinc-800 sticky top-[73px] z-30">
@@ -449,7 +439,7 @@ const PublicProjects = () => {
                       🔄 {featuredProject.pivots.length} pivots
                     </span>
                     <span className="text-zinc-400">
-                      📅 {formatDate(featuredProject.lastModified)}
+                      📅 {formatRelativeTime(featuredProject.lastModified)}
                     </span>
                   </div>
                 </div>
@@ -554,7 +544,7 @@ const PublicProjects = () => {
                           <span>👁 {projectStats[project.code]?.views || 0}</span>
                           <span>🔄 {project.pivots.length}</span>
                         </div>
-                        <span>{formatDate(project.lastModified)}</span>
+                        <span>{formatRelativeTime(project.lastModified)}</span>
                       </div>
                     </div>
                   </Card>
@@ -611,7 +601,7 @@ const PublicProjects = () => {
                           <span>📊 {getProjectProgress(project)}% complete</span>
                           <span>👁 {projectStats[project.code]?.views || 0} views</span>
                           <span>🔄 {project.pivots.length} pivots</span>
-                          <span>📅 {formatDate(project.lastModified)}</span>
+                          <span>📅 {formatRelativeTime(project.lastModified)}</span>
                           <span className="font-mono text-xs">{project.code}</span>
                         </div>
                       </div>

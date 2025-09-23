@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Workspace } from '../../types';
 import { Button } from '../ui/Button';
+import SubmitToProfessorButton from '../professor/SubmitToProfessorButton';
 
 interface Feature {
   id: string;
@@ -102,9 +103,27 @@ const MVPPlanner = ({
   const [_editingFeature, _setEditingFeature] = useState<string | null>(null);
   const [_showMatrix, _setShowMatrix] = useState(false);
 
+  const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Auto-save with debouncing
   useEffect(() => {
-    onStateChange(mvpPlan);
-  }, [mvpPlan, onStateChange]);
+    // Clear existing timeout
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current);
+    }
+
+    // Set new timeout
+    saveTimeoutRef.current = setTimeout(() => {
+      onStateChange(mvpPlan);
+    }, 1000);
+
+    // Cleanup function
+    return () => {
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current);
+      }
+    };
+  }, [mvpPlan]); // Removed onStateChange from deps to prevent infinite loops
 
   const addFeature = () => {
     if (!newFeature.name || !newFeature.description) {return;}
@@ -583,6 +602,14 @@ const MVPPlanner = ({
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Submit to Professor Button */}
+      {_workspaceContext && (
+        <SubmitToProfessorButton
+          workspace={_workspaceContext}
+          compact={true}
+        />
+      )}
     </div>
   );
 };

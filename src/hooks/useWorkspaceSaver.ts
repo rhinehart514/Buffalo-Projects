@@ -84,7 +84,9 @@ export const useWorkspaceSaver = (options: UseWorkspaceSaverOptions = {}) => {
     if (!currentWorkspace) {return false;}
 
     const currentParentValue = currentWorkspace[parentField] || {};
-    const updatedParentValue = { ...currentParentValue, ...nestedUpdates };
+    const updatedParentValue = typeof currentParentValue === 'object' && currentParentValue !== null
+      ? { ...currentParentValue, ...nestedUpdates }
+      : nestedUpdates;
 
     return saveWorkspaceChanges({ [parentField]: updatedParentValue });
   }, [saveWorkspaceChanges, useLocalState, localWorkspace]);

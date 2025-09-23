@@ -112,6 +112,7 @@ async function reportErrorSafely(errorDetails: {
 export const logger = {
   log: (...args: any[]) => {
     if (isDev) {
+      // eslint-disable-next-line no-console
       console.log(...args);
     }
   },
@@ -142,12 +143,14 @@ export const logger = {
 
   info: (...args: any[]) => {
     if (isDev) {
+      // eslint-disable-next-line no-console
       console.info(...args);
     }
   },
 
   debug: (...args: any[]) => {
     if (isDev) {
+      // eslint-disable-next-line no-console
       console.debug(...args);
     }
   },
@@ -155,12 +158,25 @@ export const logger = {
   // Special method for analytics/metrics that should always run
   metric: (name: string, value: number, metadata?: Record<string, any>) => {
     if (isDev) {
+      // eslint-disable-next-line no-console
       console.log(`[Metric] ${name}:`, value, metadata);
     }
     // TODO: Integrate with analytics service
-    // For now, use console in production to prevent data loss
+    // In production, store metrics for eventual transmission
     else {
-      console.log(`[PROD-Metric] ${name}:`, value, metadata);
+      // Store metrics in a queue for analytics service integration
+      // This prevents console pollution in production
+      if (typeof window !== 'undefined' && window.localStorage) {
+        try {
+          const metrics = JSON.parse(localStorage.getItem('buffalo-metrics') || '[]');
+          metrics.push({ name, value, metadata, timestamp: Date.now() });
+          // Keep only last 100 metrics to prevent storage bloat
+          if (metrics.length > 100) {metrics.shift();}
+          localStorage.setItem('buffalo-metrics', JSON.stringify(metrics));
+        } catch {
+          // Silently fail if localStorage is unavailable
+        }
+      }
     }
   }
 };

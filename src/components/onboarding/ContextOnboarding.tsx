@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Workspace, ContextNote, ProjectDocument } from '../../types';
+import { Workspace, ContextNote, ProjectDocument, ProjectContext } from '../../types';
 import { Button } from '../ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/Card';
 import DocumentService from '../../services/documentService';
@@ -14,6 +14,7 @@ interface ContextOnboardingProps {
     projectGoals: string;
     targetCustomer: string;
     keyAssumptions: string[];
+    projectContext: ProjectContext;
   }) => void;
   onSkip: () => void;
 }
@@ -29,9 +30,27 @@ interface OnboardingStep {
 const ONBOARDING_STEPS: OnboardingStep[] = [
   {
     id: 'welcome',
-    title: 'Welcome to Your Workspace',
-    description: 'Let\'s set up your project context for better AI assistance',
+    title: 'Welcome to Buffalo Projects',
+    description: 'Let\'s set up your project context for personalized guidance',
+    icon: '🏙️'
+  },
+  {
+    id: 'buffalo-connection',
+    title: 'Buffalo Connection',
+    description: 'Help us understand your connection to Buffalo',
+    icon: '🏠'
+  },
+  {
+    id: 'venture-stage',
+    title: 'Project Stage & Industry',
+    description: 'Where are you in your entrepreneurial journey?',
     icon: '🚀'
+  },
+  {
+    id: 'resources',
+    title: 'Resources & Timeline',
+    description: 'What resources do you have available?',
+    icon: '⏱️'
   },
   {
     id: 'goals',
@@ -74,7 +93,20 @@ const ContextOnboarding = ({ workspace, onComplete, onSkip }: ContextOnboardingP
     targetCustomer: '',
     keyAssumptions: [] as string[],
     documents: [] as ProjectDocument[],
-    contextNotes: [] as ContextNote[]
+    contextNotes: [] as ContextNote[],
+    projectContext: {
+      buffaloConnection: 'resident' as const,
+      buffaloDetails: '',
+      industry: 'technology' as const,
+      customIndustry: '',
+      stage: 'idea' as const,
+      timeCommitment: 'part-time' as const,
+      timeline: '3-months' as const,
+      teamSize: 'solo' as const,
+      budget: 'bootstrap' as const,
+      primaryGoal: 'learning' as const,
+      successMetrics: ''
+    } as ProjectContext
   });
   const [newAssumption, setNewAssumption] = useState('');
   const [newNote, setNewNote] = useState({ title: '', content: '', category: 'general' as const });
@@ -87,6 +119,12 @@ const ContextOnboarding = ({ workspace, onComplete, onSkip }: ContextOnboardingP
     switch (currentStepData.id) {
       case 'welcome':
         return true;
+      case 'buffalo-connection':
+        return contextData.projectContext.buffaloConnection !== null;
+      case 'venture-stage':
+        return contextData.projectContext.industry !== null && contextData.projectContext.stage !== null;
+      case 'resources':
+        return true; // All have defaults
       case 'goals':
         return contextData.projectGoals.trim().length > 0;
       case 'customer':
@@ -198,17 +236,304 @@ const ContextOnboarding = ({ workspace, onComplete, onSkip }: ContextOnboardingP
       case 'welcome':
         return (
           <div className="text-center py-8">
-            <div className="text-6xl mb-6">🚀</div>
-            <h2 className="text-2xl font-bold text-white mb-4">Welcome to Your Project Workspace</h2>
+            <div className="text-6xl mb-6">🏙️</div>
+            <h2 className="text-2xl font-bold text-white mb-4">Welcome to Buffalo Projects</h2>
             <p className="text-[#a3a3a3] text-lg mb-6 max-w-2xl mx-auto">
-              We'll help you set up your project context so our AI can provide more relevant 
-              suggestions and guidance throughout your entrepreneurial journey.
+              Buffalo's entrepreneurial resource hub with smart business tools. We'll collect context about your project
+              to provide personalized guidance, MVP planning, and connections to Buffalo's startup ecosystem.
             </p>
             <div className="bg-[#0070f3]/5 border border-[#0070f3]/20 rounded-lg p-4 max-w-md mx-auto">
               <div className="flex items-center space-x-2 text-[#0070f3] text-sm">
                 <span>⚡</span>
-                <span>This takes about 3-5 minutes and makes a huge difference</span>
+                <span>3-5 minutes • Unlocks personalized AI assistance</span>
               </div>
+            </div>
+          </div>
+        );
+
+      case 'buffalo-connection':
+        return (
+          <div className="space-y-6">
+            <div>
+              <label className="block text-lg font-medium text-white mb-4">
+                What's your connection to Buffalo?
+              </label>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {[
+                  { value: 'resident', icon: '🏠', label: 'Buffalo Resident', desc: 'Live in WNY area' },
+                  { value: 'student', icon: '🎓', label: 'Student', desc: 'UB, Canisius, etc.' },
+                  { value: 'alumni', icon: '🎓', label: 'Alumni', desc: 'Graduated from Buffalo school' },
+                  { value: 'visitor', icon: '✈️', label: 'Visitor', desc: 'Exploring Buffalo opportunities' },
+                  { value: 'remote', icon: '🌐', label: 'Remote', desc: 'Interested in Buffalo ecosystem' }
+                ].map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => setContextData(prev => ({
+                      ...prev,
+                      projectContext: { ...prev.projectContext, buffaloConnection: option.value as any }
+                    }))}
+                    className={`p-4 rounded-lg border-2 transition-all text-left ${
+                      contextData.projectContext.buffaloConnection === option.value
+                        ? 'border-blue-500 bg-blue-500/10 ring-2 ring-blue-500/20'
+                        : 'border-zinc-700 hover:border-zinc-500 hover:bg-zinc-900/50'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="text-2xl">{option.icon}</span>
+                      <div>
+                        <div className="font-medium text-white">{option.label}</div>
+                        <div className="text-xs text-gray-400">{option.desc}</div>
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              {contextData.projectContext.buffaloConnection && (
+                <div className="mt-4">
+                  <input
+                    type="text"
+                    value={contextData.projectContext.buffaloDetails}
+                    onChange={(e) => setContextData(prev => ({
+                      ...prev,
+                      projectContext: { ...prev.projectContext, buffaloDetails: e.target.value }
+                    }))}
+                    className="w-full px-4 py-3 bg-[#111111] border border-[#262626] text-white rounded-lg focus:border-[#0070f3] focus:outline-none transition-colors"
+                    placeholder="Optional: Tell us more (e.g., UB Engineering, Local Business Owner, 43North Alumni...)"
+                  />
+                </div>
+              )}
+            </div>
+            <div className="text-sm text-[#737373]">
+              🏠 This helps us connect you with relevant Buffalo resources and opportunities
+            </div>
+          </div>
+        );
+
+      case 'venture-stage':
+        return (
+          <div className="space-y-6">
+            <div className="space-y-4">
+              <div>
+                <label className="block text-lg font-medium text-white mb-3">
+                  What industry are you working in?
+                </label>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                  {[
+                    { value: 'technology', icon: '💻', label: 'Technology' },
+                    { value: 'retail', icon: '🛍️', label: 'Retail' },
+                    { value: 'food-service', icon: '🍽️', label: 'Food Service' },
+                    { value: 'healthcare', icon: '🏥', label: 'Healthcare' },
+                    { value: 'education', icon: '📚', label: 'Education' },
+                    { value: 'consulting', icon: '💼', label: 'Consulting' },
+                    { value: 'manufacturing', icon: '🏭', label: 'Manufacturing' },
+                    { value: 'other', icon: '📋', label: 'Other' }
+                  ].map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      onClick={() => setContextData(prev => ({
+                        ...prev,
+                        projectContext: { ...prev.projectContext, industry: option.value as any }
+                      }))}
+                      className={`p-3 rounded-lg border transition-all text-center ${
+                        contextData.projectContext.industry === option.value
+                          ? 'border-blue-500 bg-blue-500/10 text-blue-400'
+                          : 'border-zinc-700 hover:border-zinc-500 text-gray-300'
+                      }`}
+                    >
+                      <div className="text-lg mb-1">{option.icon}</div>
+                      <div className="text-xs">{option.label}</div>
+                    </button>
+                  ))}
+                </div>
+                {contextData.projectContext.industry === 'other' && (
+                  <input
+                    type="text"
+                    value={contextData.projectContext.customIndustry}
+                    onChange={(e) => setContextData(prev => ({
+                      ...prev,
+                      projectContext: { ...prev.projectContext, customIndustry: e.target.value }
+                    }))}
+                    className="w-full px-4 py-3 bg-[#111111] border border-[#262626] text-white rounded-lg focus:border-[#0070f3] focus:outline-none transition-colors mt-3"
+                    placeholder="Specify your industry..."
+                  />
+                )}
+              </div>
+
+              <div>
+                <label className="block text-lg font-medium text-white mb-3">
+                  What stage is your project at?
+                </label>
+                <div className="space-y-2">
+                  {[
+                    { value: 'idea', label: 'Just an Idea', desc: 'Have a concept, need to flesh it out' },
+                    { value: 'research', label: 'Research Phase', desc: 'Validating market and customer needs' },
+                    { value: 'prototype', label: 'Building Prototype', desc: 'Creating first version or mockups' },
+                    { value: 'testing', label: 'Testing with Users', desc: 'Getting feedback and iterating' },
+                    { value: 'launch-ready', label: 'Ready to Launch', desc: 'Final preparations for market entry' },
+                    { value: 'launched', label: 'Already Launched', desc: 'Live product, focusing on growth' }
+                  ].map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      onClick={() => setContextData(prev => ({
+                        ...prev,
+                        projectContext: { ...prev.projectContext, stage: option.value as any }
+                      }))}
+                      className={`w-full p-4 rounded-lg border-2 transition-all text-left ${
+                        contextData.projectContext.stage === option.value
+                          ? 'border-blue-500 bg-blue-500/10'
+                          : 'border-zinc-700 hover:border-zinc-500'
+                      }`}
+                    >
+                      <div className="font-medium text-white">{option.label}</div>
+                      <div className="text-sm text-gray-400">{option.desc}</div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <div className="text-sm text-[#737373]">
+              🚀 This helps us customize tools and suggestions for your current needs
+            </div>
+          </div>
+        );
+
+      case 'resources':
+        return (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-lg font-medium text-white mb-3">
+                  Time Commitment
+                </label>
+                <div className="space-y-2">
+                  {[
+                    { value: 'part-time', label: 'Part-time', desc: 'Evenings & weekends' },
+                    { value: 'full-time', label: 'Full-time', desc: 'This is my main focus' },
+                    { value: 'evenings', label: 'Evenings only', desc: 'After work/school' },
+                    { value: 'weekends', label: 'Weekends only', desc: 'Saturday & Sunday' }
+                  ].map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      onClick={() => setContextData(prev => ({
+                        ...prev,
+                        projectContext: { ...prev.projectContext, timeCommitment: option.value as any }
+                      }))}
+                      className={`w-full p-3 rounded-lg border transition-all text-left ${
+                        contextData.projectContext.timeCommitment === option.value
+                          ? 'border-blue-500 bg-blue-500/10'
+                          : 'border-zinc-700 hover:border-zinc-500'
+                      }`}
+                    >
+                      <div className="font-medium text-white text-sm">{option.label}</div>
+                      <div className="text-xs text-gray-400">{option.desc}</div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-lg font-medium text-white mb-3">
+                  Timeline Goal
+                </label>
+                <div className="space-y-2">
+                  {[
+                    { value: '1-month', label: '1 Month', desc: 'Quick validation' },
+                    { value: '3-months', label: '3 Months', desc: 'Solid MVP launch' },
+                    { value: '6-months', label: '6 Months', desc: 'Full product build' },
+                    { value: '1-year', label: '1 Year+', desc: 'Long-term project' }
+                  ].map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      onClick={() => setContextData(prev => ({
+                        ...prev,
+                        projectContext: { ...prev.projectContext, timeline: option.value as any }
+                      }))}
+                      className={`w-full p-3 rounded-lg border transition-all text-left ${
+                        contextData.projectContext.timeline === option.value
+                          ? 'border-blue-500 bg-blue-500/10'
+                          : 'border-zinc-700 hover:border-zinc-500'
+                      }`}
+                    >
+                      <div className="font-medium text-white text-sm">{option.label}</div>
+                      <div className="text-xs text-gray-400">{option.desc}</div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-lg font-medium text-white mb-3">
+                  Team Size
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { value: 'solo', label: 'Solo', icon: '👤' },
+                    { value: 'duo', label: 'Duo', icon: '👥' },
+                    { value: 'small-team', label: 'Small Team', icon: '👪' },
+                    { value: 'large-team', label: 'Large Team', icon: '👫' }
+                  ].map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      onClick={() => setContextData(prev => ({
+                        ...prev,
+                        projectContext: { ...prev.projectContext, teamSize: option.value as any }
+                      }))}
+                      className={`p-3 rounded-lg border transition-all text-center ${
+                        contextData.projectContext.teamSize === option.value
+                          ? 'border-blue-500 bg-blue-500/10'
+                          : 'border-zinc-700 hover:border-zinc-500'
+                      }`}
+                    >
+                      <div className="text-lg mb-1">{option.icon}</div>
+                      <div className="text-xs text-white">{option.label}</div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-lg font-medium text-white mb-3">
+                  Budget Level
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { value: 'bootstrap', label: 'Bootstrap', icon: '💪' },
+                    { value: 'small-budget', label: 'Small Budget', icon: '💰' },
+                    { value: 'funded', label: 'Funded', icon: '💸' },
+                    { value: 'well-funded', label: 'Well Funded', icon: '🏦' }
+                  ].map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      onClick={() => setContextData(prev => ({
+                        ...prev,
+                        projectContext: { ...prev.projectContext, budget: option.value as any }
+                      }))}
+                      className={`p-3 rounded-lg border transition-all text-center ${
+                        contextData.projectContext.budget === option.value
+                          ? 'border-blue-500 bg-blue-500/10'
+                          : 'border-zinc-700 hover:border-zinc-500'
+                      }`}
+                    >
+                      <div className="text-lg mb-1">{option.icon}</div>
+                      <div className="text-xs text-white">{option.label}</div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="text-sm text-[#737373]">
+              ⏱️ This helps us create realistic MVP timelines and resource recommendations
             </div>
           </div>
         );
@@ -229,7 +554,7 @@ const ContextOnboarding = ({ workspace, onComplete, onSkip }: ContextOnboardingP
               />
             </div>
             <div className="text-sm text-[#737373]">
-              💡 Be specific about the problem you're solving and the impact you want to make
+              💡 Be specific about the problem you&apos;re solving and the impact you want to make
             </div>
           </div>
         );
