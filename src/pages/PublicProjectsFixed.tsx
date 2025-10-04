@@ -338,8 +338,8 @@ const PublicProjectsFixed = () => {
                   cursor: 'pointer',
                   transition: 'color 0.2s'
                 }}
-                onMouseOver={(e) => e.target.style.color = '#fff'}
-                onMouseOut={(e) => e.target.style.color = 'rgba(255, 255, 255, 0.8)'}
+                onMouseOver={(e) => (e.target as HTMLButtonElement).style.color = '#fff'}
+                onMouseOut={(e) => (e.target as HTMLButtonElement).style.color = 'rgba(255, 255, 255, 0.8)'}
               >
                 Resources
               </button>
@@ -354,8 +354,8 @@ const PublicProjectsFixed = () => {
                   cursor: 'pointer',
                   transition: 'color 0.2s'
                 }}
-                onMouseOver={(e) => e.target.style.color = '#fff'}
-                onMouseOut={(e) => e.target.style.color = 'rgba(255, 255, 255, 0.8)'}
+                onMouseOver={(e) => (e.target as HTMLButtonElement).style.color = '#fff'}
+                onMouseOut={(e) => (e.target as HTMLButtonElement).style.color = 'rgba(255, 255, 255, 0.8)'}
               >
                 About
               </button>
@@ -377,8 +377,8 @@ const PublicProjectsFixed = () => {
                   cursor: 'pointer',
                   transition: 'color 0.2s'
                 }}
-                onMouseOver={(e) => e.target.style.color = '#fff'}
-                onMouseOut={(e) => e.target.style.color = 'rgba(255, 255, 255, 0.8)'}
+                onMouseOver={(e) => (e.target as HTMLButtonElement).style.color = '#fff'}
+                onMouseOut={(e) => (e.target as HTMLButtonElement).style.color = 'rgba(255, 255, 255, 0.8)'}
               >
                 Sign In
               </button>
@@ -395,8 +395,8 @@ const PublicProjectsFixed = () => {
                   cursor: 'pointer',
                   transition: 'background-color 0.2s'
                 }}
-                onMouseOver={(e) => e.target.style.backgroundColor = '#2563eb'}
-                onMouseOut={(e) => e.target.style.backgroundColor = '#3b82f6'}
+                onMouseOver={(e) => (e.target as HTMLButtonElement).style.backgroundColor = '#2563eb'}
+                onMouseOut={(e) => (e.target as HTMLButtonElement).style.backgroundColor = '#3b82f6'}
               >
                 Start Free
               </button>

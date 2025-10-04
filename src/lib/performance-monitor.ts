@@ -605,10 +605,10 @@ class EnhancedPerformanceMonitor {
     // Check Core Web Vitals against budgets
     Object.entries(designSystem.performance.metrics).forEach(([key, budget]) => {
       const actual = report.coreWebVitals[key as keyof CoreWebVitals];
-      if (actual !== undefined) {
+      if (actual !== undefined && typeof actual === 'number') {
         status[key] = {
           actual,
-          budget,
+          budget: budget as number,
           status: this.getMetricRating(key, actual),
         };
       }

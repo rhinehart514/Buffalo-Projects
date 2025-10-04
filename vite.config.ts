@@ -13,7 +13,7 @@ export default defineConfig(({ mode }) => {
       envPrefix: 'VITE_', // Only expose VITE_ prefixed variables to the client
       resolve: {
         alias: {
-          '@': path.resolve(__dirname, '.'),
+          '@': path.resolve(__dirname, './src'),
         }
       },
       build: {

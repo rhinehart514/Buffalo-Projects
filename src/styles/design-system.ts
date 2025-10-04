@@ -101,6 +101,25 @@ export const designSystem = {
       critical: '#ee0a24',
     },
   },
+
+  // Performance budgets for Core Web Vitals
+  performance: {
+    metrics: {
+      LCP: 2500,  // Largest Contentful Paint (ms)
+      FCP: 1800,  // First Contentful Paint (ms)
+      CLS: 0.1,   // Cumulative Layout Shift
+      FID: 100,    // First Input Delay (ms)
+      INP: 200,    // Interaction to Next Paint (ms)
+      TTI: 3800,  // Time to Interactive (ms)
+      TBT: 200,    // Total Blocking Time (ms)
+    },
+    bundles: {
+      main: 200, // KB
+      vendor: 300, // KB
+      initial: 150, // KB - initial bundle size budget
+      total: 500, // KB - total bundle size budget
+    },
+  },
   
   // Typography Scale
   typography: {
