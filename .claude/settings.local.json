@@ -81,7 +81,9 @@
       "Bash(git restore:*)",
       "Bash(npm test:*)",
       "Bash(npx shadcn@latest add:*)",
-      "Bash(xargs:*)"
+      "Bash(xargs:*)",
+      "Bash(lsof:*)",
+      "Read(//private/tmp/**)"
     ],
     "deny": [],
     "ask": []

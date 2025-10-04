@@ -1,10 +1,26 @@
 /* Buffalo Projects - Global Styles Reset */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
 
-/* Tailwind CSS Directives */
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Tailwind v4 CSS-first import */
+@import "tailwindcss";
+
+/* Tailwind v4 Theme Configuration */
+@theme {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+
+  /* Buffalo Brand Colors */
+  --color-buffalo-blue: #003DA5;
+  --color-buffalo-red: #C8102E;
+  --color-buffalo-white: #FFFFFF;
+
+  /* Environment Colors */
+  --color-snow: #FAFBFC;
+  --color-steel: #64748B;
+  --color-lake: #0EA5E9;
+  --color-grass: #10B981;
+  --color-sunrise: #F59E0B;
+  --color-dusk: #8B5CF6;
+}
 
 /* shadcn/ui CSS Variables Layer */
 @layer base {
