@@ -5,21 +5,9 @@ import { CanvasState } from '../../../types';
 
 describe('Workspace Entity', () => {
   let code: ProjectCode;
-  let initialCanvas: CanvasState;
 
   beforeEach(() => {
     code = ProjectCode.fromString('BUF-TEST');
-    initialCanvas = {
-      keyPartners: '',
-      keyActivities: '',
-      valuePropositions: '',
-      customerRelationships: '',
-      customerSegments: '',
-      keyResources: '',
-      channels: '',
-      costStructure: '',
-      revenueStreams: '',
-    };
   });
 
   describe('creation', () => {

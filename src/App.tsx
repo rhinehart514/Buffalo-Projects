@@ -25,6 +25,7 @@ const ProfessorDashboard = lazy(() => import(/* webpackChunkName: "professor-das
 const ProfessorOnboarding = lazy(() => import(/* webpackChunkName: "professor-onboarding" */ './pages/ProfessorOnboarding'));
 const UserProfile = lazy(() => import(/* webpackChunkName: "user-profile" */ './pages/UserProfileFixed'));
 const ProfilePage = lazy(() => import(/* webpackChunkName: "profile-page" */ './pages/ProfilePage'));
+const DesignSystemTest = lazy(() => import(/* webpackChunkName: "design-system" */ './pages/DesignSystemTest'));
 
 // Loading component - minimal to prevent layout shift
 const PageLoader = () => (
@@ -83,6 +84,7 @@ function App() {
               <Route path="/profile" element={<UserProfile />} />
               <Route path="/profile/:userId" element={<UserProfile />} />
               <Route path="/settings" element={<UserProfile />} />
+              <Route path="/design-system" element={<DesignSystemTest />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>

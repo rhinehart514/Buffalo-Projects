@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { WorkspaceService } from './WorkspaceService';
 import { Workspace } from '../entities/Workspace';
 import { ProjectCode } from '../../shared/value-objects/ProjectCode';
