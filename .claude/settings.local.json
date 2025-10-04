@@ -83,7 +83,8 @@
       "Bash(npx shadcn@latest add:*)",
       "Bash(xargs:*)",
       "Bash(lsof:*)",
-      "Read(//private/tmp/**)"
+      "Read(//private/tmp/**)",
+      "Bash(open http://localhost:5173/design-system)"
     ],
     "deny": [],
     "ask": []

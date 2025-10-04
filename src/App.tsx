@@ -8,7 +8,7 @@ import { useAuthStore } from './stores/authStore';
 // Development components (removed PerformanceDashboard - available via dedicated route)
 
 // Lazy load all routes for code splitting with webpackChunkName for better debugging
-const Landing = lazy(() => import(/* webpackChunkName: "landing" */ './pages/LandingFixed'));
+const Landing = lazy(() => import(/* webpackChunkName: "landing" */ './pages/Landing'));
 const Workspace = lazy(() => import(/* webpackChunkName: "workspace" */ './pages/WorkspaceOptimized'));
 const CreateProject = lazy(() => import(/* webpackChunkName: "create-project" */ './pages/CreateProjectFixed'));
 const Dashboard = lazy(() => import(/* webpackChunkName: "dashboard" */ './pages/Dashboard'));
