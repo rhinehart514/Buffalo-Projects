@@ -2,7 +2,7 @@
  * Public Projects Page - Fixed with inline styles
  */
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { Workspace } from '../types';
@@ -65,7 +65,7 @@ const PublicProjectsFixed = () => {
 
   // UI states
   const [showFilters, setShowFilters] = useState(false);
-  const [featuredProject, setFeaturedProject] = useState<Workspace | null>(null);
+  // const [featuredProject, setFeaturedProject] = useState<Workspace | null>(null);
 
   useEffect(() => {
     loadPublicProjects();
@@ -91,12 +91,12 @@ const PublicProjectsFixed = () => {
 
       // Set a featured project (most complete or most recent)
       if (publicProjects.length > 0) {
-        const featured = publicProjects.reduce((best, current) => {
-          const bestProgress = getProjectProgress(best);
-          const currentProgress = getProjectProgress(current);
-          return currentProgress > bestProgress ? current : best;
-        });
-        setFeaturedProject(featured);
+        // const featured = publicProjects.reduce((best, current) => {
+        //   const bestProgress = getProjectProgress(best);
+        //   const currentProgress = getProjectProgress(current);
+        //   return currentProgress > bestProgress ? current : best;
+        // });
+        // setFeaturedProject(featured);
       }
     } catch (error) {
       logger.error('Error loading public projects:', error);
@@ -250,115 +250,298 @@ const PublicProjectsFixed = () => {
       backgroundColor: '#000',
       color: '#fff'
     }}>
-      {/* Navigation */}
+      {/* Navigation - Buffalo Themed */}
       <nav style={{
         position: 'fixed',
         top: 0,
         left: 0,
         right: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.95)',
-        backdropFilter: 'blur(10px)',
+        backgroundColor: 'rgba(0, 0, 0, 0.9)',
+        backdropFilter: 'blur(12px)',
         borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
-        padding: '16px 24px',
-        zIndex: 1000
+        zIndex: 50
       }}>
         <div style={{
+          maxWidth: '72rem',
+          margin: '0 auto',
+          padding: '0 1.5rem',
+          height: '4rem',
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'space-between',
-          maxWidth: '1400px',
-          margin: '0 auto'
+          justifyContent: 'space-between'
         }}>
-          <button
+          {/* Logo */}
+          <div
             onClick={() => navigate('/')}
             style={{
-              fontSize: '24px',
-              fontWeight: 'bold',
-              color: '#60a5fa',
-              background: 'none',
-              border: 'none',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
               cursor: 'pointer'
             }}
           >
-            Buffalo Projects
-          </button>
+            <div style={{
+              width: '40px',
+              height: '40px',
+              backgroundColor: '#3b82f6',
+              borderRadius: '8px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '20px',
+              fontWeight: 'bold',
+              color: '#fff'
+            }}>
+              B
+            </div>
+            <span style={{
+              fontSize: '18px',
+              fontWeight: '600',
+              color: '#fff'
+            }}>Buffalo Projects</span>
+          </div>
 
+          {/* Desktop Navigation */}
           <div style={{
             display: 'flex',
             alignItems: 'center',
             gap: '32px'
           }}>
-            <button
-              onClick={() => navigate('/resources')}
-              style={{
-                color: '#9ca3af',
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '16px'
-              }}
-            >
-              Resources
-            </button>
-            <button
-              onClick={() => navigate('/about')}
-              style={{
-                color: '#9ca3af',
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '16px'
-              }}
-            >
-              About
-            </button>
-            <button
-              onClick={() => navigate('/signin')}
-              style={{
-                padding: '8px 16px',
-                backgroundColor: '#3b82f6',
-                color: '#fff',
-                border: 'none',
-                borderRadius: '8px',
-                cursor: 'pointer',
-                fontSize: '14px',
-                fontWeight: '500'
-              }}
-            >
-              Sign In
-            </button>
+            <nav style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '24px'
+            }}>
+              <button
+                onClick={() => navigate('/projects')}
+                style={{
+                  color: '#fff',
+                  fontSize: '14px',
+                  fontWeight: '500',
+                  background: 'none',
+                  border: 'none',
+                  borderBottom: '2px solid #f97316',
+                  paddingBottom: '2px',
+                  cursor: 'pointer'
+                }}
+              >
+                Projects
+              </button>
+              <button
+                onClick={() => navigate('/resources')}
+                style={{
+                  color: 'rgba(255, 255, 255, 0.8)',
+                  fontSize: '14px',
+                  fontWeight: '500',
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  transition: 'color 0.2s'
+                }}
+                onMouseOver={(e) => e.target.style.color = '#fff'}
+                onMouseOut={(e) => e.target.style.color = 'rgba(255, 255, 255, 0.8)'}
+              >
+                Resources
+              </button>
+              <button
+                onClick={() => navigate('/about')}
+                style={{
+                  color: 'rgba(255, 255, 255, 0.8)',
+                  fontSize: '14px',
+                  fontWeight: '500',
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  transition: 'color 0.2s'
+                }}
+                onMouseOver={(e) => e.target.style.color = '#fff'}
+                onMouseOut={(e) => e.target.style.color = 'rgba(255, 255, 255, 0.8)'}
+              >
+                About
+              </button>
+            </nav>
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px'
+            }}>
+              <button
+                onClick={() => navigate('/signin')}
+                style={{
+                  padding: '8px 16px',
+                  color: 'rgba(255, 255, 255, 0.8)',
+                  fontSize: '14px',
+                  fontWeight: '500',
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  transition: 'color 0.2s'
+                }}
+                onMouseOver={(e) => e.target.style.color = '#fff'}
+                onMouseOut={(e) => e.target.style.color = 'rgba(255, 255, 255, 0.8)'}
+              >
+                Sign In
+              </button>
+              <button
+                onClick={() => navigate('/create')}
+                style={{
+                  padding: '8px 16px',
+                  backgroundColor: '#3b82f6',
+                  color: '#fff',
+                  border: 'none',
+                  borderRadius: '8px',
+                  fontSize: '14px',
+                  fontWeight: '500',
+                  cursor: 'pointer',
+                  transition: 'background-color 0.2s'
+                }}
+                onMouseOver={(e) => e.target.style.backgroundColor = '#2563eb'}
+                onMouseOut={(e) => e.target.style.backgroundColor = '#3b82f6'}
+              >
+                Start Free
+              </button>
+            </div>
           </div>
         </div>
       </nav>
 
-      {/* Page Header */}
-      <div style={{
+      {/* Page Header - Buffalo Themed */}
+      <section style={{
         paddingTop: '90px',
+        paddingBottom: '40px',
         backgroundColor: '#000',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.1)'
+        borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+        position: 'relative',
+        overflow: 'hidden'
       }}>
+        {/* Background Elements */}
         <div style={{
-          maxWidth: '1400px',
-          margin: '0 auto',
-          padding: '24px',
-          textAlign: 'center'
+          position: 'absolute',
+          inset: 0
         }}>
+          <div style={{
+            position: 'absolute',
+            top: '20px',
+            right: '40px',
+            width: '200px',
+            height: '200px',
+            background: 'linear-gradient(135deg, rgba(249, 115, 22, 0.2), rgba(239, 68, 68, 0.2))',
+            borderRadius: '50%',
+            filter: 'blur(40px)',
+            animation: 'pulse 2s infinite'
+          }}></div>
+          <div style={{
+            position: 'absolute',
+            bottom: '20px',
+            left: '40px',
+            width: '160px',
+            height: '160px',
+            background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(6, 182, 212, 0.2))',
+            borderRadius: '50%',
+            filter: 'blur(40px)',
+            animation: 'pulse 2s infinite',
+            animationDelay: '1s'
+          }}></div>
+        </div>
+
+        <div style={{
+          maxWidth: '1200px',
+          margin: '0 auto',
+          padding: '0 24px',
+          textAlign: 'center',
+          position: 'relative',
+          zIndex: 10
+        }}>
+          {/* Buffalo Badge */}
+          <div style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '8px',
+            padding: '8px 16px',
+            background: 'linear-gradient(90deg, rgba(249, 115, 22, 0.2), rgba(239, 68, 68, 0.2))',
+            borderRadius: '9999px',
+            border: '1px solid rgba(249, 115, 22, 0.3)',
+            marginBottom: '24px'
+          }}>
+            <span style={{ fontSize: '20px' }}>🦬</span>
+            <span style={{
+              fontSize: '14px',
+              fontWeight: '500',
+              color: '#fed7aa'
+            }}>Buffalo Built</span>
+          </div>
+
           <h1 style={{
-            fontSize: '32px',
+            fontSize: '40px',
             fontWeight: 'bold',
             color: '#fff',
-            marginBottom: '8px'
+            marginBottom: '16px',
+            lineHeight: '1.1'
           }}>
-            Buffalo Projects Gallery
+            Buffalo's <span style={{
+              background: 'linear-gradient(90deg, #f97316, #ef4444, #3b82f6)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text'
+            }}>Innovation Gallery</span>
           </h1>
+
           <p style={{
-            color: '#9ca3af',
-            fontSize: '16px'
+            color: '#d1d5db',
+            fontSize: '18px',
+            marginBottom: '24px',
+            maxWidth: '600px',
+            margin: '0 auto 24px'
           }}>
-            Discover innovative ventures from Buffalo's entrepreneurial community
+            Discover ventures from entrepreneurs who know that the best ideas don't always come from Silicon Valley—sometimes they come from the 716.
           </p>
+
+          {/* Stats Bar */}
+          <div style={{
+            display: 'flex',
+            justifyContent: 'center',
+            gap: '32px',
+            flexWrap: 'wrap'
+          }}>
+            <div style={{ textAlign: 'center' }}>
+              <div style={{
+                fontSize: '24px',
+                fontWeight: 'bold',
+                color: '#3b82f6',
+                marginBottom: '4px'
+              }}>{filteredProjects.length}</div>
+              <div style={{
+                fontSize: '14px',
+                color: '#6b7280'
+              }}>Live Projects</div>
+            </div>
+            <div style={{ textAlign: 'center' }}>
+              <div style={{
+                fontSize: '24px',
+                fontWeight: 'bold',
+                color: '#f97316',
+                marginBottom: '4px'
+              }}>{new Set(projects.map(p => p.category)).size}</div>
+              <div style={{
+                fontSize: '14px',
+                color: '#6b7280'
+              }}>Industries</div>
+            </div>
+            <div style={{ textAlign: 'center' }}>
+              <div style={{
+                fontSize: '24px',
+                fontWeight: 'bold',
+                color: '#10b981',
+                marginBottom: '4px'
+              }}>∞</div>
+              <div style={{
+                fontSize: '14px',
+                color: '#6b7280'
+              }}>Buffalo Spirit</div>
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
 
       {/* Search and Filters Bar */}
       <div style={{

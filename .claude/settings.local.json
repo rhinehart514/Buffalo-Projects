@@ -77,7 +77,9 @@
       "Bash(open http://localhost:5173/workspace/BUF-TEST)",
       "WebFetch(domain:buffaloprojects-fqw267pry-rhinehart514-gmailcoms-projects.vercel.app)",
       "WebFetch(domain:buffaloprojects-jam4ke2cr-rhinehart514-gmailcoms-projects.vercel.app)",
-      "Bash(npx vercel:*)"
+      "Bash(npx vercel:*)",
+      "Bash(git restore:*)",
+      "Bash(npm test:*)"
     ],
     "deny": [],
     "ask": []

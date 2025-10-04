@@ -29,7 +29,7 @@ const canvasSections: CanvasSection[] = [
     title: 'Key Partners',
     placeholder: 'Who are your key partners and suppliers?',
     description: 'Network of suppliers and partners that make the business model work',
-    color: 'border-[#404040] bg-[#111111] hover:border-[#525252]',
+    color: 'border-[#404040] bg-[#1a1a1a] hover:border-[#525252] text-white',
     gridArea: 'partners'
   },
   {
@@ -37,7 +37,7 @@ const canvasSections: CanvasSection[] = [
     title: 'Key Activities',
     placeholder: 'What key activities does your value proposition require?',
     description: 'Most important things a company must do to make its business model work',
-    color: 'border-[#404040] bg-[#111111] hover:border-[#525252]',
+    color: 'border-[#404040] bg-[#1a1a1a] hover:border-[#525252] text-white',
     gridArea: 'activities'
   },
   {
@@ -45,7 +45,7 @@ const canvasSections: CanvasSection[] = [
     title: 'Key Resources',
     placeholder: 'What key resources does your value proposition require?',
     description: 'Most important assets required to make a business model work',
-    color: 'border-[#404040] bg-[#111111] hover:border-[#525252]',
+    color: 'border-[#404040] bg-[#1a1a1a] hover:border-[#525252] text-white',
     gridArea: 'resources'
   },
   {
@@ -61,7 +61,7 @@ const canvasSections: CanvasSection[] = [
     title: 'Customer Relationships',
     placeholder: 'What type of relationship does each customer segment expect?',
     description: 'Types of relationships a company establishes with specific customer segments',
-    color: 'border-[#404040] bg-[#111111] hover:border-[#525252]',
+    color: 'border-[#404040] bg-[#1a1a1a] hover:border-[#525252] text-white',
     gridArea: 'relationships'
   },
   {
@@ -69,7 +69,7 @@ const canvasSections: CanvasSection[] = [
     title: 'Channels',
     placeholder: 'Through which channels do you reach your customers?',
     description: 'How a company communicates with and reaches its customer segments',
-    color: 'border-[#404040] bg-[#111111] hover:border-[#525252]',
+    color: 'border-[#404040] bg-[#1a1a1a] hover:border-[#525252] text-white',
     gridArea: 'channels'
   },
   {
@@ -85,7 +85,7 @@ const canvasSections: CanvasSection[] = [
     title: 'Cost Structure',
     placeholder: 'What are the most important costs in your business model?',
     description: 'All costs incurred to operate a business model',
-    color: 'border-[#262626] bg-[#0a0a0a] hover:border-[#404040]',
+    color: 'border-[#262626] bg-[#1a1a1a] hover:border-[#404040] text-white',
     gridArea: 'costs'
   },
   {
@@ -497,7 +497,7 @@ const BusinessModelCanvas = ({
                 onFocus={() => setActiveSection(section.id)}
                 onBlur={() => setActiveSection(null)}
                 placeholder={section.placeholder}
-                className="flex-1 bg-transparent text-white placeholder-[#737373] text-sm lg:text-base resize-none outline-none min-h-[100px] lg:min-h-[120px] xl:min-h-[140px]"
+                className="flex-1 bg-transparent text-white placeholder-[#a3a3a3] text-sm lg:text-base resize-none outline-none min-h-[100px] lg:min-h-[120px] xl:min-h-[140px]"
                 style={{ minHeight: window.innerWidth >= 1024 ? '120px' : '100px' }}
               />
               

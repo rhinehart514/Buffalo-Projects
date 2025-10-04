@@ -47,8 +47,7 @@ const STARTUP_EXAMPLES = [
 ];
 
 export const SimplifiedOnboardingFixed: React.FC<SimplifiedOnboardingProps> = ({
-  onComplete,
-  onSkip
+  onComplete
 }) => {
   const [step, setStep] = useState(1);
   const [selectedType, setSelectedType] = useState<'personal' | 'class' | 'startup' | null>(null);

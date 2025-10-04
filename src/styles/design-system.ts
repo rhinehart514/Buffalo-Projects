@@ -61,6 +61,45 @@ export const designSystem = {
       900: '#171717',
       950: '#0a0a0a',
     },
+
+    // Gray scale alias for compatibility
+    gray: {
+      50: '#fafafa',
+      100: '#f5f5f5',
+      200: '#e5e5e5',
+      300: '#d4d4d4',
+      400: '#a3a3a3',
+      500: '#737373',
+      600: '#525252',
+      700: '#404040',
+      800: '#262626',
+      900: '#171717',
+      950: '#0a0a0a',
+    },
+
+    // Semantic colors
+    semantic: {
+      success: '#00d924',
+      warning: '#ff6b35',
+      error: '#ee0a24',
+      info: '#0070f3',
+    },
+
+    // Environment colors
+    environment: {
+      sunrise: '#f5a623',
+      sunset: '#ff6b35',
+      ocean: '#0070f3',
+      forest: '#00d924',
+    },
+
+    // Performance colors
+    performance: {
+      excellent: '#00d924',
+      good: '#f5a623',
+      poor: '#ff6b35',
+      critical: '#ee0a24',
+    },
   },
   
   // Typography Scale
@@ -194,6 +233,13 @@ export const designSystem = {
   
   // Component specific tokens
   components: {
+    // Performance metrics
+    performance: {
+      excellent: '#00d924',
+      good: '#f5a623',
+      needs_improvement: '#ff6b35',
+      poor: '#ee0a24',
+    },
     // Button variants
     button: {
       primary: {

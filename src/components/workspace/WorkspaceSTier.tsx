@@ -16,7 +16,7 @@ interface WorkspaceSTierProps {
 export default function WorkspaceSTier({ workspace, userType = 'default' }: WorkspaceSTierProps) {
   const [activeView, setActiveView] = useState<string>('dashboard');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-  const [isMobileMenuOpen] = useState(false);
+  // const [isMobileMenuOpen] = useState(false);
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [commandSearch, setCommandSearch] = useState('');
@@ -53,70 +53,6 @@ export default function WorkspaceSTier({ workspace, userType = 'default' }: Work
   // const springConfig = { stiffness: 300, damping: 30 };
   // const sidebarWidth = useSpring(isSidebarCollapsed ? 60 : 260, springConfig);
 
-  // S-Tier Design System
-  const STIER_DESIGN = {
-    colors: {
-      // Ultra-premium black and blue palette
-      black: {
-        pure: '#000000',
-        soft: '#050505',
-        elevated: '#0A0A0A',
-        surface: '#0F0F0F',
-        overlay: 'rgba(0, 0, 0, 0.95)',
-      },
-      blue: {
-        primary: '#007AFF', // iOS blue
-        hover: '#0051D5',
-        active: '#0040A0',
-        glow: 'rgba(0, 122, 255, 0.4)',
-        gradient: 'linear-gradient(135deg, #007AFF 0%, #0051D5 100%)',
-      },
-      white: {
-        primary: '#FFFFFF',
-        secondary: 'rgba(255, 255, 255, 0.92)',
-        tertiary: 'rgba(255, 255, 255, 0.65)',
-        quaternary: 'rgba(255, 255, 255, 0.45)',
-        hint: 'rgba(255, 255, 255, 0.25)',
-        divider: 'rgba(255, 255, 255, 0.08)',
-      },
-      semantic: {
-        success: '#34C759',
-        warning: '#FF9500',
-        danger: '#FF3B30',
-        info: '#5AC8FA',
-      },
-      glass: {
-        light: 'rgba(255, 255, 255, 0.03)',
-        medium: 'rgba(255, 255, 255, 0.06)',
-        heavy: 'rgba(255, 255, 255, 0.1)',
-        blur: 'saturate(180%) blur(20px)',
-      },
-    },
-    effects: {
-      glassMorphism: {
-        background: 'rgba(255, 255, 255, 0.04)',
-        backdropFilter: 'blur(40px) saturate(180%)',
-        border: '1px solid rgba(255, 255, 255, 0.08)',
-        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)',
-      },
-      glow: {
-        small: '0 0 20px rgba(0, 122, 255, 0.5)',
-        medium: '0 0 40px rgba(0, 122, 255, 0.4)',
-        large: '0 0 60px rgba(0, 122, 255, 0.3)',
-      },
-      shadow: {
-        sm: '0 2px 8px rgba(0, 0, 0, 0.6)',
-        md: '0 4px 20px rgba(0, 0, 0, 0.7)',
-        lg: '0 8px 40px rgba(0, 0, 0, 0.8)',
-        xl: '0 16px 70px rgba(0, 0, 0, 0.9)',
-      },
-    },
-    animations: {
-      spring: { type: 'spring', stiffness: 300, damping: 30 },
-      smooth: { type: 'spring', stiffness: 100, damping: 20 },
-      bouncy: { type: 'spring', stiffness: 400, damping: 25 },
-    },
-  };
 
   // All available navigation items with advanced icons
   const allNavigationItems = [
@@ -265,12 +201,7 @@ export default function WorkspaceSTier({ workspace, userType = 'default' }: Work
 
       {/* Premium Header with Glass Effect */}
       <motion.header
-        className="h-14 relative z-50"
-        style={{
-          background: STIER_DESIGN.effects.glassMorphism.background,
-          backdropFilter: STIER_DESIGN.effects.glassMorphism.backdropFilter,
-          borderBottom: STIER_DESIGN.effects.glassMorphism.border,
-        }}
+        className="h-14 relative z-50 bg-white/4 backdrop-blur-3xl border-b border-white/8"
         initial={{ y: -100 }}
         animate={{ y: 0 }}
         transition={{ type: 'spring', stiffness: 300, damping: 30 }}
@@ -289,10 +220,7 @@ export default function WorkspaceSTier({ workspace, userType = 'default' }: Work
                   setIsSidebarCollapsed(!isSidebarCollapsed);
                 }
               }}
-              className="p-2 rounded-lg hover:bg-white/5 transition-all"
-              style={{
-                boxShadow: (isSidebarCollapsed || isMobileMenuOpen) ? 'none' : '0 0 20px rgba(0, 122, 255, 0.3)',
-              }}
+              className="p-2 rounded-lg hover:bg-white/5 transition-all hover:shadow-lg hover:shadow-blue-500/30"
             >
               <motion.svg
                 className="w-5 h-5"
@@ -391,10 +319,7 @@ export default function WorkspaceSTier({ workspace, userType = 'default' }: Work
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => setShowPublicDashboard(true)}
-                className="px-3 py-1.5 text-xs font-medium bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white rounded-lg transition-all"
-                style={{
-                  boxShadow: '0 4px 20px rgba(168, 85, 247, 0.4)',
-                }}
+                className="px-3 py-1.5 text-xs font-medium bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white rounded-lg transition-all shadow-lg shadow-purple-500/40"
               >
                 📊 Public Dashboard
               </motion.button>
@@ -405,10 +330,7 @@ export default function WorkspaceSTier({ workspace, userType = 'default' }: Work
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => window.open(`/p/${workspace.code}`, '_blank')}
-              className="px-3 py-1.5 text-xs font-medium bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white rounded-lg transition-all"
-              style={{
-                boxShadow: '0 4px 20px rgba(6, 182, 212, 0.4)',
-              }}
+              className="px-3 py-1.5 text-xs font-medium bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white rounded-lg transition-all shadow-lg shadow-cyan-500/40"
             >
               👤 View Profile
             </motion.button>
@@ -423,10 +345,7 @@ export default function WorkspaceSTier({ workspace, userType = 'default' }: Work
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className="px-3 py-1.5 text-xs font-medium bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-all"
-              style={{
-                boxShadow: '0 4px 20px rgba(0, 122, 255, 0.4)',
-              }}
+              className="px-3 py-1.5 text-xs font-medium bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-all shadow-lg shadow-blue-500/40"
             >
               Share
             </motion.button>
@@ -443,11 +362,8 @@ export default function WorkspaceSTier({ workspace, userType = 'default' }: Work
               initial={{ width: 260 }}
               animate={{ width: isSidebarCollapsed ? 60 : 260 }}
               transition={{ type: 'spring' as const, stiffness: 300, damping: 30 }}
-              className="relative overflow-hidden flex-shrink-0"
+              className="relative overflow-hidden flex-shrink-0 bg-white/4 backdrop-blur-3xl border-r border-white/8"
               style={{
-                background: STIER_DESIGN.effects.glassMorphism.background,
-                backdropFilter: STIER_DESIGN.effects.glassMorphism.backdropFilter,
-                borderRight: STIER_DESIGN.effects.glassMorphism.border,
                 minWidth: isSidebarCollapsed ? '60px' : '260px',
               }}
             >
@@ -521,11 +437,7 @@ export default function WorkspaceSTier({ workspace, userType = 'default' }: Work
                 className="absolute bottom-0 left-0 right-0 p-3"
               >
                 <div
-                  className="p-3 rounded-xl"
-                  style={{
-                    background: 'rgba(255, 255, 255, 0.03)',
-                    border: '1px solid rgba(255, 255, 255, 0.06)',
-                  }}
+                  className="p-3 rounded-xl bg-white/3 border border-white/6"
                 >
                   <div className="space-y-3">
                     {[
@@ -566,12 +478,7 @@ export default function WorkspaceSTier({ workspace, userType = 'default' }: Work
                   className="relative rounded-2xl overflow-hidden"
                 >
                   <div
-                    className="p-12"
-                    style={{
-                      background: 'linear-gradient(135deg, rgba(0, 122, 255, 0.1) 0%, rgba(138, 43, 226, 0.1) 100%)',
-                      backdropFilter: 'blur(40px)',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
-                    }}
+                    className="p-12 bg-gradient-to-br from-blue-500/10 to-purple-500/10 backdrop-blur-3xl border border-white/10"
                   >
                     <motion.h2
                       className="text-5xl font-bold mb-4 bg-gradient-to-r from-white to-white/60 bg-clip-text text-transparent"
@@ -607,12 +514,7 @@ export default function WorkspaceSTier({ workspace, userType = 'default' }: Work
                   {/* Syllabus Progress for Class Assignments */}
                   {workspace.category === 'class' && syllabusProgress && (
                     <motion.div
-                      className="mt-8 p-6 rounded-2xl"
-                      style={{
-                        background: 'rgba(59, 130, 246, 0.1)',
-                        backdropFilter: 'blur(20px)',
-                        border: '1px solid rgba(59, 130, 246, 0.2)',
-                      }}
+                      className="mt-8 p-6 rounded-2xl bg-blue-500/10 backdrop-blur-xl border border-blue-500/20"
                       initial={{ y: 20, opacity: 0 }}
                       animate={{ y: 0, opacity: 1 }}
                       transition={{ delay: 0.3 }}
@@ -668,19 +570,11 @@ export default function WorkspaceSTier({ workspace, userType = 'default' }: Work
                       className="relative group"
                     >
                       <div
-                        className="p-8 rounded-2xl transition-all"
-                        style={{
-                          background: hoveredCard === item.id
-                            ? 'rgba(255, 255, 255, 0.08)'
-                            : 'rgba(255, 255, 255, 0.04)',
-                          backdropFilter: 'blur(20px)',
-                          border: hoveredCard === item.id
-                            ? '1px solid rgba(0, 122, 255, 0.3)'
-                            : '1px solid rgba(255, 255, 255, 0.08)',
-                          boxShadow: hoveredCard === item.id
-                            ? '0 20px 40px rgba(0, 122, 255, 0.2)'
-                            : 'none',
-                        }}
+                        className={`p-8 rounded-2xl transition-all backdrop-blur-xl ${
+                          hoveredCard === item.id
+                            ? 'bg-white/8 border-blue-500/30 shadow-2xl shadow-blue-500/20'
+                            : 'bg-white/4 border-white/8'
+                        } border`}
                       >
                         {/* Animated icon */}
                         <motion.div
@@ -737,12 +631,7 @@ export default function WorkspaceSTier({ workspace, userType = 'default' }: Work
 
                 {/* Premium Progress Section */}
                 <motion.div
-                  className="rounded-2xl p-8"
-                  style={{
-                    background: 'rgba(255, 255, 255, 0.03)',
-                    backdropFilter: 'blur(20px)',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
-                  }}
+                  className="rounded-2xl p-8 bg-white/3 backdrop-blur-xl border border-white/8"
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.6 }}
@@ -759,11 +648,7 @@ export default function WorkspaceSTier({ workspace, userType = 'default' }: Work
                       </div>
                       <div className="relative h-3 bg-white/10 rounded-full overflow-hidden">
                         <motion.div
-                          className="absolute inset-y-0 left-0"
-                          style={{
-                            background: 'linear-gradient(90deg, #007AFF 0%, #0051D5 100%)',
-                            boxShadow: '0 0 20px rgba(0, 122, 255, 0.5)',
-                          }}
+                          className="absolute inset-y-0 left-0 bg-gradient-to-r from-blue-500 to-blue-600 shadow-lg shadow-blue-500/50"
                           initial={{ width: 0 }}
                           animate={{ width: `${progress}%` }}
                           transition={{ duration: 1.5, ease: 'easeOut' }}
@@ -807,11 +692,7 @@ export default function WorkspaceSTier({ workspace, userType = 'default' }: Work
                           className="relative"
                         >
                           <div
-                            className="p-4 rounded-xl"
-                            style={{
-                              background: 'rgba(255, 255, 255, 0.02)',
-                              border: '1px solid rgba(255, 255, 255, 0.06)',
-                            }}
+                            className="p-4 rounded-xl bg-white/2 border border-white/6"
                           >
                             <div className="flex justify-between items-start mb-2">
                               <span className="text-xs text-white/40">{metric.label}</span>
@@ -972,13 +853,7 @@ export default function WorkspaceSTier({ workspace, userType = 'default' }: Work
               exit={{ opacity: 0, scale: 0.95 }}
             >
               <div
-                className="rounded-2xl overflow-hidden"
-                style={{
-                  background: 'rgba(15, 15, 15, 0.95)',
-                  backdropFilter: 'blur(40px)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
-                  boxShadow: '0 20px 60px rgba(0, 0, 0, 0.8)',
-                }}
+                className="rounded-2xl overflow-hidden bg-zinc-900/95 backdrop-blur-3xl border border-white/10 shadow-2xl shadow-black/80"
               >
                 <div className="p-4 border-b border-white/10">
                   <input
