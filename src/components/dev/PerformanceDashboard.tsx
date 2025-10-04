@@ -6,7 +6,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { performanceMonitor, type PerformanceReport, type MetricRating } from '../../lib/performance-monitor';
-import { designSystem } from '../../lib/design-system';
+import { designSystem } from '../../styles/design-system';
 
 // ====================
 // Types

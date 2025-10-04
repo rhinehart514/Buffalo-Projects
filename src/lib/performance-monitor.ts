@@ -5,7 +5,7 @@
  */
 
 import { Metric, onCLS, onFCP, onINP, onLCP, onTTFB } from 'web-vitals';
-import { designSystem } from './design-system';
+import { designSystem } from '../styles/design-system';
 
 // ====================
 // Types & Interfaces
