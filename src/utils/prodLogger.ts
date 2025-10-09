@@ -4,11 +4,9 @@
  */
 
 const isDevelopment = import.meta.env.DEV;
-const isDebugMode = import.meta.env.VITE_DEBUG === 'true';
+const isDebugMode = import.meta.env['VITE_DEBUG'] === 'true';
 
-interface LogContext {
-  [key: string]: unknown;
-}
+type LogContext = Record<string, unknown>;
 
 class Logger {
   private context: string;
@@ -29,15 +27,15 @@ class Logger {
     }
   }
 
-  error(message: string, error?: Error | unknown, data?: LogContext): void {
+  error(message: string, err?: unknown, data?: LogContext): void {
     // Errors should always be logged in production for monitoring
     const errorData = {
       ...data,
-      error: error instanceof Error ? {
-        message: error.message,
-        stack: error.stack,
-        name: error.name
-      } : error
+      error: err instanceof Error ? {
+        message: err.message,
+        stack: err.stack,
+        name: err.name
+      } : err
     };
 
     if (isDevelopment) {
@@ -76,7 +74,11 @@ class Logger {
     // For now, store critical errors in localStorage for debugging
     if (level === 'error') {
       try {
-        const errors = JSON.parse(localStorage.getItem('app_errors') || '[]');
+        const stored = localStorage.getItem('app_errors');
+        const parsed: unknown = stored ? JSON.parse(stored) : [];
+        const errors: Array<Record<string, unknown>> = Array.isArray(parsed)
+          ? parsed.filter((e): e is Record<string, unknown> => e !== null && typeof e === 'object')
+          : [];
         errors.push({
           timestamp: new Date().toISOString(),
           message,
@@ -85,9 +87,7 @@ class Logger {
           userAgent: navigator.userAgent
         });
         // Keep only last 10 errors
-        if (errors.length > 10) {
-          errors.shift();
-        }
+        if (errors.length > 10) { errors.shift(); }
         localStorage.setItem('app_errors', JSON.stringify(errors));
       } catch {
         // Silently fail if localStorage is full or unavailable

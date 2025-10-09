@@ -1,7 +1,9 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { Workspace } from './Workspace';
+
+import type { CanvasState } from '../../../types';
 import { ProjectCode } from '../../shared/value-objects/ProjectCode';
-import { CanvasState } from '../../../types';
+
+import { Workspace } from './Workspace';
 
 describe('Workspace Entity', () => {
   let code: ProjectCode;
@@ -83,7 +85,7 @@ describe('Workspace Entity', () => {
       workspace.updateCanvas(majorUpdate, true);
 
       expect(workspace.versions).toHaveLength(1);
-      expect(workspace.versions[0].bmcData.valuePropositions).toBe('New value prop');
+      expect(workspace.versions[0]!.bmcData.valuePropositions).toBe('New value prop');
     });
   });
 
@@ -98,7 +100,7 @@ describe('Workspace Entity', () => {
       workspace.addJournalEntry('First insight about the market');
 
       expect(workspace.journal).toHaveLength(1);
-      expect(workspace.journal[0].content).toBe('First insight about the market');
+      expect(workspace.journal[0]!.content).toBe('First insight about the market');
     });
 
     it('should link journal entry to version', () => {
@@ -109,11 +111,11 @@ describe('Workspace Entity', () => {
       });
 
       workspace.updateCanvas({ valuePropositions: 'Test' }, true);
-      const versionId = workspace.versions[0].id;
+      const versionId = workspace.versions[0]!.id;
 
       workspace.addJournalEntry('Linked to version', versionId);
 
-      expect(workspace.journal[0].linkedVersion).toBe(versionId);
+      expect(workspace.journal[0]!.linkedVersion).toBe(versionId);
     });
   });
 

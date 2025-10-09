@@ -1,7 +1,7 @@
-import { Workspace } from '../entities/Workspace';
+import type { CanvasState } from '../../../types';
 import { ProjectCode } from '../../shared/value-objects/ProjectCode';
-import { IWorkspaceRepository } from '../repositories/IWorkspaceRepository';
-import { CanvasState } from '../../../types';
+import { Workspace } from '../entities/Workspace';
+import type { IWorkspaceRepository } from '../repositories/IWorkspaceRepository';
 
 interface CreateWorkspaceDTO {
   projectName: string;
@@ -23,7 +23,7 @@ export class WorkspaceService {
       code,
       projectName: data.projectName,
       description: data.description,
-      classCode: data.classCode,
+      ...(data.classCode ? { classCode: data.classCode } : {}),
     });
 
     await this.repository.save(workspace);
@@ -80,8 +80,8 @@ export class WorkspaceService {
       return false;
     }
 
-    const latestVersion = versions[versions.length - 1];
-    const previousVersion = versions[versions.length - 2];
+    const latestVersion = versions[versions.length - 1]!;
+    const previousVersion = versions[versions.length - 2]!;
 
     const coreFields: (keyof CanvasState)[] = [
       'valuePropositions',

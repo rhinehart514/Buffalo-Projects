@@ -4,8 +4,40 @@
  * Fixes the 28.9s LCP issue and provides actionable insights
  */
 
-import { Metric, onCLS, onFCP, onINP, onLCP, onTTFB } from 'web-vitals';
+import type { Metric} from 'web-vitals';
+import { onCLS, onFCP, onINP, onLCP, onTTFB } from 'web-vitals';
+
 import { designSystem } from '../styles/design-system';
+import { logger } from '../utils/logger';
+
+interface MemoryInfo {
+  usedJSHeapSize: number;
+  totalJSHeapSize: number;
+}
+
+type ExtendedPerformance = Performance & {
+  memory?: MemoryInfo;
+};
+
+type NetworkInformation = {
+  effectiveType?: string;
+  downlink?: number;
+  rtt?: number;
+};
+
+type NavigatorWithConnection = Navigator & {
+  connection?: NetworkInformation;
+};
+
+type GtagFunction = (...args: unknown[]) => void;
+
+interface AnalyticsWindow extends Window {
+  gtag?: GtagFunction;
+}
+
+const perf: ExtendedPerformance = performance as ExtendedPerformance;
+const analyticsWindow = window as AnalyticsWindow;
+const navigatorWithConnection = navigator as NavigatorWithConnection;
 
 // ====================
 // Types & Interfaces
@@ -101,7 +133,11 @@ class EnhancedPerformanceMonitor {
       return;
     }
 
-    this.onReportCallback = onReport;
+    if (onReport) {
+      this.onReportCallback = onReport;
+    } else {
+      delete this.onReportCallback;
+    }
     this.isInitialized = true;
 
     // Initialize Core Web Vitals tracking
@@ -119,9 +155,7 @@ class EnhancedPerformanceMonitor {
     // Set up continuous monitoring
     this.setupContinuousMonitoring();
 
-    if (import.meta.env.DEV) {
-      console.log('🚀 Enhanced Performance Monitor initialized');
-    }
+    logger.log('🚀 Enhanced Performance Monitor initialized');
   }
 
   /**
@@ -135,9 +169,7 @@ class EnhancedPerformanceMonitor {
       onTTFB(this.handleCoreMetric);
       onINP(this.handleCoreMetric);
     } catch (error) {
-      if (import.meta.env.DEV) {
-        console.warn('Core Web Vitals initialization failed:', error);
-      }
+      logger.warn('Core Web Vitals initialization failed:', error);
     }
   }
 
@@ -156,15 +188,8 @@ class EnhancedPerformanceMonitor {
       const rating = this.getMetricRating(metric.name, value);
 
       // Log in development with color coding
-      if (import.meta.env.DEV) {
-        const unit = metric.name === 'CLS' ? '' : 'ms';
-        const color = rating === 'good' ? 'green' : rating === 'needs-improvement' ? 'orange' : 'red';
-
-        console.log(
-          `%c[Core Web Vitals] ${metric.name}: ${value.toFixed(2)}${unit} (${rating})`,
-          `color: ${color}; font-weight: bold;`
-        );
-      }
+      const unit = metric.name === 'CLS' ? '' : 'ms';
+      logger.log(`[Core Web Vitals] ${metric.name}: ${value.toFixed(2)}${unit} (${rating})`);
 
       // Generate performance report
       this.generateReport();
@@ -175,9 +200,7 @@ class EnhancedPerformanceMonitor {
       });
 
     } catch (error) {
-      if (import.meta.env.DEV) {
-        console.error('Error handling core metric:', error);
-      }
+      logger.error('Error handling core metric:', error);
     }
   };
 
@@ -205,31 +228,36 @@ class EnhancedPerformanceMonitor {
    */
   private trackNavigationAPI(): void {
     try {
-      const navigation = (performance as any).navigation;
-      if (!navigation) {return;}
+      const navigationEntry = performance
+        .getEntriesByType('navigation')
+        .find((entry): entry is PerformanceNavigationTiming => entry instanceof PerformanceNavigationTiming);
+
+      if (!navigationEntry) {
+        return;
+      }
+
+      const navigationStart = navigationEntry.startTime ?? 0;
 
       // Time to Interactive approximation
-      if (navigation.domInteractive && navigation.navigationStart) {
-        const tti = navigation.domInteractive - navigation.navigationStart;
+      if (typeof navigationEntry.domInteractive === 'number') {
+        const tti = navigationEntry.domInteractive - navigationStart;
         this.customMetrics.TTI = Math.max(0, tti);
       }
 
       // DOM Content Loaded
-      if (navigation.domContentLoadedEventEnd && navigation.navigationStart) {
-        const domLoaded = navigation.domContentLoadedEventEnd - navigation.navigationStart;
+      if (typeof navigationEntry.domContentLoadedEventEnd === 'number') {
+        const domLoaded = navigationEntry.domContentLoadedEventEnd - navigationStart;
         this.customMetrics.DOMLoaded = Math.max(0, domLoaded);
       }
 
       // Window Load
-      if (navigation.loadEventEnd && navigation.navigationStart) {
-        const windowLoaded = navigation.loadEventEnd - navigation.navigationStart;
+      if (typeof navigationEntry.loadEventEnd === 'number') {
+        const windowLoaded = navigationEntry.loadEventEnd - navigationStart;
         this.customMetrics.WindowLoaded = Math.max(0, windowLoaded);
       }
 
     } catch (error) {
-      if (import.meta.env.DEV) {
-        console.warn('Navigation API tracking failed:', error);
-      }
+      logger.warn('Navigation API tracking failed:', error);
     }
   }
 
@@ -245,9 +273,7 @@ class EnhancedPerformanceMonitor {
 
       // Validate navigation start time
       if (!navStart || navStart <= 0) {
-        if (import.meta.env.DEV) {
-          console.warn('Invalid navigation start time');
-        }
+        logger.warn('Invalid navigation start time');
         return;
       }
 
@@ -266,14 +292,10 @@ class EnhancedPerformanceMonitor {
         this.customMetrics.WindowLoaded = timing.loadEventEnd - navStart;
       }
 
-      if (import.meta.env.DEV) {
-        this.logTimingMetrics();
-      }
+      this.logTimingMetrics();
 
     } catch (error) {
-      if (import.meta.env.DEV) {
-        console.error('Legacy timing tracking failed:', error);
-      }
+      logger.error('Legacy timing tracking failed:', error);
     }
   }
 
@@ -282,7 +304,7 @@ class EnhancedPerformanceMonitor {
    */
   private trackBundleSizes(): void {
     try {
-      const resources = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
+      const resources = performance.getEntriesByType('resource');
 
       let jsSize = 0;
       let cssSize = 0;
@@ -303,17 +325,10 @@ class EnhancedPerformanceMonitor {
         total: Math.round((jsSize + cssSize) / 1024),
       };
 
-      if (import.meta.env.DEV) {
-        console.log(
-          `%c[Bundle Size] JS: ${this.customMetrics.BundleSize.js}KB, CSS: ${this.customMetrics.BundleSize.css}KB, Total: ${this.customMetrics.BundleSize.total}KB`,
-          'color: blue; font-weight: bold;'
-        );
-      }
+      logger.log(`[Bundle Size] JS: ${this.customMetrics.BundleSize.js}KB, CSS: ${this.customMetrics.BundleSize.css}KB, Total: ${this.customMetrics.BundleSize.total}KB`);
 
     } catch (error) {
-      if (import.meta.env.DEV) {
-        console.warn('Bundle size tracking failed:', error);
-      }
+      logger.warn('Bundle size tracking failed:', error);
     }
   }
 
@@ -322,8 +337,10 @@ class EnhancedPerformanceMonitor {
    */
   private trackMemoryUsage(): void {
     try {
-      const memory = (performance as any).memory;
-      if (!memory) {return;}
+      const memory = perf.memory;
+      if (!memory) {
+        return;
+      }
 
       const used = memory.usedJSHeapSize;
       const total = memory.totalJSHeapSize;
@@ -335,18 +352,11 @@ class EnhancedPerformanceMonitor {
         percentage,
       };
 
-      if (import.meta.env.DEV) {
-        const color = percentage < 50 ? 'green' : percentage < 80 ? 'orange' : 'red';
-        console.log(
-          `%c[Memory Usage] ${percentage}% (${this.customMetrics.MemoryUsage.used}MB / ${this.customMetrics.MemoryUsage.total}MB)`,
-          `color: ${color}; font-weight: bold;`
-        );
-      }
+      const colorStatus = percentage < 50 ? 'good' : percentage < 80 ? 'needs-improvement' : 'poor';
+      logger.log(`[Memory Usage] ${percentage}% (${this.customMetrics.MemoryUsage.used}MB / ${this.customMetrics.MemoryUsage.total}MB) — ${colorStatus}`);
 
     } catch (error) {
-      if (import.meta.env.DEV) {
-        console.warn('Memory usage tracking failed:', error);
-      }
+      logger.warn('Memory usage tracking failed:', error);
     }
   }
 
@@ -361,10 +371,7 @@ class EnhancedPerformanceMonitor {
           list.getEntries().forEach(entry => {
             if (entry.duration > 50) { // Tasks > 50ms are problematic
               if (import.meta.env.DEV) {
-                console.warn(
-                  `%c[Long Task] ${entry.duration.toFixed(2)}ms task blocked main thread`,
-                  'color: red; font-weight: bold;'
-                );
+                logger.warn(`[Long Task] ${entry.duration.toFixed(2)}ms task blocked main thread`);
               }
             }
           });
@@ -375,9 +382,7 @@ class EnhancedPerformanceMonitor {
       }
 
     } catch (error) {
-      if (import.meta.env.DEV) {
-        console.warn('Performance Observer initialization failed:', error);
-      }
+      logger.warn('Performance Observer initialization failed:', error);
     }
   }
 
@@ -420,10 +425,8 @@ class EnhancedPerformanceMonitor {
         });
         resourceObserver.observe({ entryTypes: ['resource'] });
         this.observers.push(resourceObserver);
-      } catch (error) {
-        if (import.meta.env.DEV) {
-          console.warn('Resource observer failed:', error);
-        }
+        } catch (error) {
+          logger.warn('Resource observer failed:', error);
       }
     }
   }
@@ -466,7 +469,7 @@ class EnhancedPerformanceMonitor {
     };
 
     // Add connection info if available
-    const connection = (navigator as any).connection;
+    const connection = navigatorWithConnection.connection;
     if (connection) {
       report.connection = {
         type: connection.effectiveType || 'unknown',
@@ -489,8 +492,8 @@ class EnhancedPerformanceMonitor {
   private async sendToAnalytics(metric: Metric): Promise<void> {
     try {
       // Send to Google Analytics if available
-      if (typeof window !== 'undefined' && (window as any).gtag) {
-        (window as any).gtag('event', metric.name, {
+      if (typeof window !== 'undefined' && analyticsWindow.gtag) {
+        analyticsWindow.gtag('event', metric.name, {
           value: Math.round(metric.name === 'CLS' ? metric.value * 1000 : metric.value),
           metric_id: metric.id,
           event_category: 'Core Web Vitals',
@@ -499,8 +502,8 @@ class EnhancedPerformanceMonitor {
       }
 
       // Send to custom analytics endpoint if configured
-      const analyticsEndpoint = import.meta.env.VITE_ANALYTICS_ENDPOINT;
-      if (analyticsEndpoint) {
+      const analyticsEndpoint = typeof import.meta.env['VITE_ANALYTICS_ENDPOINT'] === 'string' ? import.meta.env['VITE_ANALYTICS_ENDPOINT'] : '';
+      if (analyticsEndpoint.length > 0) {
         await fetch(analyticsEndpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -515,10 +518,7 @@ class EnhancedPerformanceMonitor {
       }
 
     } catch (error) {
-      // Fail silently in production
-      if (import.meta.env.DEV) {
-        console.warn('Analytics reporting failed:', error);
-      }
+      logger.warn('Analytics reporting failed:', error);
     }
   }
 
@@ -526,19 +526,13 @@ class EnhancedPerformanceMonitor {
    * Log timing metrics for debugging
    */
   private logTimingMetrics(): void {
-    if (!import.meta.env.DEV) {return;}
-
-    console.group('%c[Performance Timing]', 'color: blue; font-weight: bold;');
-
+    logger.log('[Performance Timing]');
     Object.entries(this.customMetrics).forEach(([key, value]) => {
       if (typeof value === 'number') {
         const rating = this.getMetricRating(key, value);
-        const color = rating === 'good' ? 'green' : rating === 'needs-improvement' ? 'orange' : 'red';
-        console.log(`%c${key}: ${value.toFixed(2)}ms (${rating})`, `color: ${color}`);
+        logger.log(`${key}: ${value.toFixed(2)}ms (${rating})`);
       }
     });
-
-    console.groupEnd();
   }
 
   /**
@@ -550,9 +544,7 @@ class EnhancedPerformanceMonitor {
         performance.mark(`buffalo-${name}`);
       }
     } catch (error) {
-      if (import.meta.env.DEV) {
-        console.warn(`Performance mark failed: ${name}`, error);
-      }
+      logger.warn(`Performance mark failed: ${name}`, error);
     }
   }
 
@@ -571,18 +563,13 @@ class EnhancedPerformanceMonitor {
           : performance.measure(measureName, startName);
 
         if (import.meta.env.DEV) {
-          console.log(
-            `%c[Custom Measure] ${name}: ${measure.duration.toFixed(2)}ms`,
-            'color: purple; font-weight: bold;'
-          );
+          logger.log(`[Custom Measure] ${name}: ${measure.duration.toFixed(2)}ms`);
         }
 
         return measure.duration;
       }
     } catch (error) {
-      if (import.meta.env.DEV) {
-        console.warn(`Performance measure failed: ${name}`, error);
-      }
+      logger.warn(`Performance measure failed: ${name}`, error);
     }
 
     return 0;
@@ -625,9 +612,7 @@ class EnhancedPerformanceMonitor {
       try {
         observer.disconnect();
       } catch (error) {
-        if (import.meta.env.DEV) {
-          console.warn('Observer cleanup failed:', error);
-        }
+        logger.warn('Observer cleanup failed:', error);
       }
     });
 

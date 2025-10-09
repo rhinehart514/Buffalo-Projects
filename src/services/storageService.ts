@@ -6,7 +6,7 @@ export interface StorageOptions {
   ttl?: number; // Time to live in milliseconds
 }
 
-export interface StorageItem<T = any> {
+export interface StorageItem<T = unknown> {
   data: T;
   timestamp: number;
   ttl?: number;
@@ -86,10 +86,18 @@ export class StorageService {
         return defaultValue ?? null;
       }
 
-      const item: StorageItem<T> = JSON.parse(stored);
+      const parsed: unknown = JSON.parse(stored);
+      if (!parsed || typeof parsed !== 'object') {
+        throw new Error('Invalid storage format');
+      }
+      const item = parsed as Partial<StorageItem<T>>;
+      if (typeof item.timestamp !== 'number' || !('data' in item)) {
+        throw new Error('Invalid storage payload');
+      }
 
       // Check TTL
-      if (item.ttl && Date.now() > item.timestamp + item.ttl) {
+      const timestamp = item.timestamp;
+      if (item.ttl && typeof timestamp === 'number' && Date.now() > timestamp + item.ttl) {
         logger.debug(`Storage: Item ${key} expired, removing`);
         this.removeItem(key);
         return defaultValue ?? null;
@@ -101,7 +109,10 @@ export class StorageService {
       }
 
       logger.debug(`Storage: Retrieved item ${key}`);
-      return item.data;
+      if ('data' in item) {
+        return (item as StorageItem<T>).data;
+      }
+      return defaultValue ?? null;
 
     } catch (error) {
       logger.error(`Storage: Failed to get ${key}:`, error);
@@ -242,7 +253,7 @@ export class StorageService {
   static exportData(): string | null {
     try {
       const keys = this.getAllKeys();
-      const data: Record<string, any> = {};
+      const data: Record<string, unknown> = {};
 
       keys.forEach(key => {
         const value = this.getItem(key);
@@ -267,17 +278,20 @@ export class StorageService {
    */
   static importData(jsonData: string): boolean {
     try {
-      const parsed = JSON.parse(jsonData);
-
-      if (!parsed.data || !parsed.version) {
+      const parsed: unknown = JSON.parse(jsonData);
+      if (!parsed || typeof parsed !== 'object') {
         throw new Error('Invalid backup format');
       }
-
-      Object.entries(parsed.data).forEach(([key, value]) => {
+      const obj = parsed as { data?: unknown; version?: unknown };
+      if (!obj.data || typeof obj.version !== 'string') {
+        throw new Error('Invalid backup format');
+      }
+      const entries = Object.entries(obj.data as Record<string, unknown>);
+      entries.forEach(([key, value]) => {
         this.setItem(key, value);
       });
 
-      logger.info(`Storage: Imported ${Object.keys(parsed.data).length} items`);
+      logger.info(`Storage: Imported ${entries.length} items`);
       return true;
     } catch (error) {
       logger.error('Storage: Failed to import data:', error);

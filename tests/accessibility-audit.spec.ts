@@ -3,7 +3,7 @@
  * Tests WCAG compliance, keyboard navigation, performance metrics, and error handling
  */
 import { test, expect } from '@playwright/test';
-import { injectAxe, checkA11y, getViolations } from 'axe-playwright';
+import { injectAxe, getViolations } from 'axe-playwright';
 
 // Configure test timeout for comprehensive testing
 test.use({
@@ -214,7 +214,7 @@ test.describe('Performance Monitoring', () => {
 
     // Group by type and calculate totals
     const byType = resources.reduce((acc, resource) => {
-      if (!acc[resource.type]) acc[resource.type] = { count: 0, size: 0 };
+      if (!acc[resource.type]) {acc[resource.type] = { count: 0, size: 0 };}
       acc[resource.type].count++;
       acc[resource.type].size += resource.size;
       return acc;

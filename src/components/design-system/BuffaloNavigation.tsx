@@ -1,10 +1,13 @@
 /**
  * BuffaloNavigation - Modern navigation component
  */
-import React, { useState } from 'react';
+import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
+
+import { Button } from '../ui/button';
+
 import { cn } from '@/lib/utils';
-import { Button } from '../ui/Button';
 
 interface NavLink {
   label: string;
@@ -12,7 +15,7 @@ interface NavLink {
 }
 
 interface BuffaloNavigationProps {
-  logo?: React.ReactNode;
+  logo?: ReactNode;
   logoText?: string;
   links?: NavLink[];
   primaryCTA?: {
@@ -26,20 +29,25 @@ interface BuffaloNavigationProps {
   className?: string;
 }
 
-export const BuffaloNavigation: React.FC<BuffaloNavigationProps> = ({
+export const BuffaloNavigation = ({
   logo,
   logoText = 'Buffalo Projects',
   links = [
-    { label: 'Projects', href: '/projects' },
     { label: 'Resources', href: '/resources' },
+    { label: 'Community', href: '/projects' },
     { label: 'About', href: '/about' },
   ],
-  primaryCTA = { text: 'Start Free', onClick: () => {} },
-  secondaryCTA = { text: 'Sign In', onClick: () => {} },
+  primaryCTA,
+  secondaryCTA,
   className,
-}) => {
+}: BuffaloNavigationProps) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
+  const resolvedPrimaryCTA =
+    primaryCTA ?? {
+      text: 'Start Free',
+      onClick: () => { void navigate('/signup'); },
+    };
 
   return (
     <nav
@@ -51,7 +59,7 @@ export const BuffaloNavigation: React.FC<BuffaloNavigationProps> = ({
       <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
         {/* Logo */}
         <div
-          onClick={() => navigate('/')}
+          onClick={() => { void navigate('/'); }}
           className="flex items-center gap-3 cursor-pointer"
         >
           {logo || (
@@ -68,7 +76,7 @@ export const BuffaloNavigation: React.FC<BuffaloNavigationProps> = ({
             {links.map((link) => (
               <button
                 key={link.href}
-                onClick={() => navigate(link.href)}
+                onClick={() => { void navigate(link.href); }}
                 className="text-white/80 hover:text-white text-sm font-medium transition-colors"
               >
                 {link.label}
@@ -80,18 +88,18 @@ export const BuffaloNavigation: React.FC<BuffaloNavigationProps> = ({
               <Button
                 variant="ghost"
                 size="default"
-                onClick={secondaryCTA.onClick}
+                onClick={() => { void secondaryCTA.onClick(); }}
               >
                 {secondaryCTA.text}
               </Button>
             )}
-            {primaryCTA && (
+            {resolvedPrimaryCTA && (
               <Button
-                variant="primary"
+                variant="default"
                 size="default"
-                onClick={primaryCTA.onClick}
+                onClick={() => { void resolvedPrimaryCTA.onClick(); }}
               >
-                {primaryCTA.text}
+                {resolvedPrimaryCTA.text}
               </Button>
             )}
           </div>
@@ -121,7 +129,7 @@ export const BuffaloNavigation: React.FC<BuffaloNavigationProps> = ({
               <button
                 key={link.href}
                 onClick={() => {
-                  navigate(link.href);
+                  void navigate(link.href);
                   setMobileMenuOpen(false);
                 }}
                 className="block w-full text-left px-4 py-2 text-white/80 hover:text-white text-sm font-medium transition-colors"
@@ -134,7 +142,7 @@ export const BuffaloNavigation: React.FC<BuffaloNavigationProps> = ({
                 variant="ghost"
                 size="default"
                 onClick={() => {
-                  secondaryCTA.onClick();
+                  void secondaryCTA.onClick();
                   setMobileMenuOpen(false);
                 }}
                 className="w-full"
@@ -142,17 +150,17 @@ export const BuffaloNavigation: React.FC<BuffaloNavigationProps> = ({
                 {secondaryCTA.text}
               </Button>
             )}
-            {primaryCTA && (
+            {resolvedPrimaryCTA && (
               <Button
-                variant="primary"
+                variant="default"
                 size="default"
                 onClick={() => {
-                  primaryCTA.onClick();
+                  void resolvedPrimaryCTA.onClick();
                   setMobileMenuOpen(false);
                 }}
                 className="w-full"
               >
-                {primaryCTA.text}
+                {resolvedPrimaryCTA.text}
               </Button>
             )}
           </div>

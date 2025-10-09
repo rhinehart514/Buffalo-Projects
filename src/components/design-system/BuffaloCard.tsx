@@ -1,25 +1,27 @@
 /**
  * BuffaloCard - Premium card component with Buffalo branding
  */
-import React from 'react';
+import type { ReactNode } from 'react';
+
+import { Card } from '../ui/card';
+
 import { cn } from '@/lib/utils';
-import { Card } from '../ui/Card';
 
 interface BuffaloCardProps {
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
   variant?: 'default' | 'elevated' | 'glass' | 'bordered';
   padding?: 'none' | 'sm' | 'md' | 'lg' | 'xl';
   hover?: boolean;
 }
 
-export const BuffaloCard: React.FC<BuffaloCardProps> = ({
+export const BuffaloCard = ({
   children,
   className,
   variant = 'default',
   padding = 'md',
   hover = false,
-}) => {
+}: BuffaloCardProps) => {
   return (
     <Card
       className={cn(

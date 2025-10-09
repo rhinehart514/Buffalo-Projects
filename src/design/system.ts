@@ -298,14 +298,21 @@ export const cn = (...classes: (string | undefined | null | false)[]) => {
 
 export const getColor = (path: string): string => {
   const keys = path.split('.');
-  let result: any = design.colors;
+  let result: unknown = design.colors;
 
   for (const key of keys) {
-    result = result[key];
-    if (!result) return '#000000';
+    if (typeof result !== 'object' || result === null) {
+      return '#000000';
+    }
+
+    result = (result as Record<string, unknown>)[key];
+
+    if (result === undefined) {
+      return '#000000';
+    }
   }
 
-  return result;
+  return typeof result === 'string' ? result : '#000000';
 };
 
 // ============= ANIMATIONS KEYFRAMES =============

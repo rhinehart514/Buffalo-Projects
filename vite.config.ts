@@ -1,9 +1,10 @@
 import path from 'path';
-import { defineConfig, loadEnv } from 'vite';
+
 import react from '@vitejs/plugin-react';
+import { defineConfig, loadEnv } from 'vite';
 
 export default defineConfig(({ mode }) => {
-    const env = loadEnv(mode, '.', '');
+    void loadEnv(mode, '.', '');
     return {
       plugins: [react()],
       define: {
@@ -14,6 +15,7 @@ export default defineConfig(({ mode }) => {
       resolve: {
         alias: {
           '@': path.resolve(__dirname, './src'),
+          '@/utils': path.resolve(__dirname, './src/lib/utils.ts'),
         }
       },
       build: {

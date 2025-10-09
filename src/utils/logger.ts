@@ -9,7 +9,7 @@ const isDev = import.meta.env.DEV;
 type ErrorReporter = (error: {
   message: string;
   stack?: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
   timestamp: string;
   environment: 'development' | 'production';
 }) => void | Promise<void>;
@@ -28,20 +28,20 @@ export function setErrorReporter(reporter: ErrorReporter) {
 /**
  * Format error details from various input types
  */
-function formatErrorDetails(args: any[]): {
+function formatErrorDetails(args: unknown[]): {
   message: string;
   stack?: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 } {
   const details: {
     message: string;
     stack?: string;
-    metadata?: Record<string, any>;
+    metadata?: Record<string, unknown>;
   } = { message: '' };
 
   // Process each argument
   const messageParts: string[] = [];
-  const metadata: Record<string, any> = {};
+  const metadata: Record<string, unknown> = {};
 
   for (const arg of args) {
     if (arg instanceof Error) {
@@ -56,12 +56,13 @@ function formatErrorDetails(args: any[]): {
       );
       if (errorProps.length > 0) {
         errorProps.forEach(prop => {
-          metadata[prop] = (arg as any)[prop];
+          const errorRecord = arg as unknown as Record<string, unknown>;
+          metadata[prop] = errorRecord[prop];
         });
       }
     } else if (typeof arg === 'object' && arg !== null) {
       // Handle plain objects as metadata
-      Object.assign(metadata, arg);
+      Object.assign(metadata, arg as Record<string, unknown>);
     } else {
       // Handle primitives
       messageParts.push(String(arg));
@@ -79,10 +80,10 @@ function formatErrorDetails(args: any[]): {
 /**
  * Fire-and-forget error reporting with safe fallback
  */
-async function reportErrorSafely(errorDetails: {
+function reportErrorSafely(errorDetails: {
   message: string;
   stack?: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
   timestamp: string;
   environment: 'development' | 'production';
 }) {
@@ -110,22 +111,23 @@ async function reportErrorSafely(errorDetails: {
 }
 
 export const logger = {
-  log: (...args: any[]) => {
+  log: (...args: unknown[]) => {
     if (isDev) {
       // eslint-disable-next-line no-console
       console.log(...args);
     }
   },
 
-  error: (...args: any[]) => {
+  error: (...args: unknown[]) => {
     // Always call console.error to ensure visibility
     console.error(...args);
 
     // Format error details for reporting
+    const environment: 'development' | 'production' = isDev ? 'development' : 'production';
     const errorDetails = {
       ...formatErrorDetails(args),
       timestamp: new Date().toISOString(),
-      environment: (isDev ? 'development' : 'production') as 'development' | 'production'
+      environment
     };
 
     // In production, also send to monitoring service
@@ -135,20 +137,20 @@ export const logger = {
     }
   },
 
-  warn: (...args: any[]) => {
+  warn: (...args: unknown[]) => {
     if (isDev) {
       console.warn(...args);
     }
   },
 
-  info: (...args: any[]) => {
+  info: (...args: unknown[]) => {
     if (isDev) {
       // eslint-disable-next-line no-console
       console.info(...args);
     }
   },
 
-  debug: (...args: any[]) => {
+  debug: (...args: unknown[]) => {
     if (isDev) {
       // eslint-disable-next-line no-console
       console.debug(...args);
@@ -156,7 +158,7 @@ export const logger = {
   },
 
   // Special method for analytics/metrics that should always run
-  metric: (name: string, value: number, metadata?: Record<string, any>) => {
+  metric: (name: string, value: number, metadata?: Record<string, unknown>) => {
     if (isDev) {
       // eslint-disable-next-line no-console
       console.log(`[Metric] ${name}:`, value, metadata);
@@ -168,10 +170,16 @@ export const logger = {
       // This prevents console pollution in production
       if (typeof window !== 'undefined' && window.localStorage) {
         try {
-          const metrics = JSON.parse(localStorage.getItem('buffalo-metrics') || '[]');
+          const stored = localStorage.getItem('buffalo-metrics');
+          const parsed: unknown = stored ? JSON.parse(stored) : [];
+          const metrics: Array<Record<string, unknown>> = Array.isArray(parsed)
+            ? parsed.filter((entry): entry is Record<string, unknown> => entry !== null && typeof entry === 'object')
+            : [];
           metrics.push({ name, value, metadata, timestamp: Date.now() });
           // Keep only last 100 metrics to prevent storage bloat
-          if (metrics.length > 100) {metrics.shift();}
+          if (metrics.length > 100) {
+            metrics.shift();
+          }
           localStorage.setItem('buffalo-metrics', JSON.stringify(metrics));
         } catch {
           // Silently fail if localStorage is unavailable

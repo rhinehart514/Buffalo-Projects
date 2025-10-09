@@ -80,16 +80,17 @@ npm run build
 
 ## 📊 Key Metrics
 
-## 📊 Key Metrics
+As of: 2025-10-07 | Environment: local (dev)
 
-> Last measured: [DATE] | Environment: [production/staging]
+- Build completes successfully (`npm run build`)
+- TypeScript passes (`npm run type-check`)
+- ESLint passes (`npm run lint`)
+- Console statements dropped in production build
 
-- **Build Time**: ~6 seconds (via `npm run build`)
-- **Bundle Size**: 494KB → 124KB gzipped ([webpack-bundle-analyzer](link))
-- **Lighthouse Score**: 90+ ([run Lighthouse audit](https://web.dev/measure/))
-- **Time to Interactive**: <3 seconds (measured via Lighthouse)
-
-To reproduce these metrics, run: `npm run analyze`
+How to measure and record metrics:
+- Build time and bundle size: run `npm run build` and inspect `dist/`
+- Lighthouse: use Chrome DevTools Lighthouse or https://web.dev/measure/
+- Note results in `docs/STATUS.md` under Metrics
 
 ## ✨ What's Working
 
@@ -99,7 +100,7 @@ All features are production-ready:
 - ✅ AI Business Advisor
 - ✅ Customer Interview Guide
 - ✅ Public Projects Gallery
-- ✅ Teacher Monitoring Portal
+- ✅ Group Monitoring Portal
 - ✅ Buffalo Resources Directory
 - ✅ Document Management
 - ✅ Project Journal

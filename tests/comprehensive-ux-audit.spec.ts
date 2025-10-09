@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test';
-import path from 'path';
 
 test.describe('Comprehensive Buffalo Projects UX/UI/IA Audit', () => {
   const screenshotDir = '.playwright-mcp';
@@ -248,7 +247,7 @@ test.describe('Comprehensive Buffalo Projects UX/UI/IA Audit', () => {
     // Analyze page structure
     const pageStructure = await page.evaluate(() => {
       const getElementStructure = (element: Element, depth = 0): any => {
-        if (depth > 3) return null; // Limit depth
+        if (depth > 3) {return null;} // Limit depth
 
         return {
           tag: element.tagName.toLowerCase(),

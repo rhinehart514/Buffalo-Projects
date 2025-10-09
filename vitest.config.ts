@@ -1,6 +1,7 @@
-import { defineConfig } from 'vitest/config';
-import react from '@vitejs/plugin-react';
 import path from 'path';
+
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [react()],
@@ -11,7 +12,8 @@ export default defineConfig({
     css: true,
     coverage: {
       provider: 'v8',
-      reporter: ['text', 'json', 'html'],
+      reporter: ['text', 'json', 'html', 'lcov'],
+      include: ['src/**/*.{ts,tsx}', 'tests/**/*.ts'],
       exclude: [
         'node_modules/',
         'src/test/',
@@ -19,7 +21,13 @@ export default defineConfig({
         '**/*.config.*',
         '**/mockData',
         '**/types'
-      ]
+      ],
+      thresholds: {
+        branches: 60,
+        functions: 60,
+        lines: 70,
+        statements: 70
+      }
     }
   },
   resolve: {

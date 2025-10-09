@@ -46,12 +46,12 @@ npm run preview
 ### Tech Stack
 - **Frontend**: React 19 + TypeScript + Vite
 - **State**: Zustand (lightweight, perfect for this scale)
-- **Styling**: Tailwind CSS v4
+- **Styling**: Tailwind CSS v3
 - **AI**: Google Gemini API (with intelligent fallbacks)
-- **Analytics**: PostHog + Google Analytics
-- **Error Tracking**: Sentry
+- **Analytics**: PostHog + Google Analytics (optional)
+- **Error Tracking**: Sentry (prepared, not yet wired)
 - **Deployment**: Vercel (auto-deploy from GitHub)
-- **Future Backend**: Supabase (hooks ready)
+- **Backend/Storage**: Firebase (Auth, Firestore, Storage) with local fallback
 
 ### Key Features
 - 🎨 **Business Model Canvas** - Interactive, AI-powered suggestions
@@ -59,20 +59,18 @@ npm run preview
 - 🎤 **Customer Interview Guide** - Structured validation
 - 📋 **MVP Planner** - Feature prioritization with effort/impact matrix
 - 📖 **Project Journal** - Track progress and pivots
-- 👩‍🏫 **Teacher Portal** - Class management and monitoring
+- 👥 **Group Portal** - Group management and monitoring
 - 🌐 **Public Projects** - Community showcase
 - 🏛️ **Buffalo Resources** - 29+ local entrepreneurship resources
 
-## 📊 Performance Metrics
+## 📊 Performance & Quality
 
-- **Build Size**: 1.8MB total, 494KB → 124KB gzipped ✅
-- **Build Time**: 6.84 seconds ✅
 - **TypeScript**: Zero errors ✅
 - **ESLint**: Configured and passing ✅
 - **Console Statements**: 0 in production (was 68) ✅
-- **Environment Variables**: Validated at runtime ✅
-- **Lighthouse Score**: 90+ (estimated) ✅
-- **Bundle Optimization**: Code splitting, tree shaking enabled ✅
+- **Env Validation**: Runtime checks for required keys ✅
+- **Build & Bundle**: Code splitting and tree shaking enabled ✅
+- Metrics and targets are tracked in `docs/STATUS.md`.
 
 ## 🚀 Deployment Guide
 
@@ -120,11 +118,11 @@ In Vercel Dashboard:
 3. Copy project API key
 4. Add to `VITE_POSTHOG_KEY`
 
-### Sentry Error Tracking (Free Tier)
-1. Sign up at https://sentry.io
-2. Create React project
-3. Copy DSN
-4. Add to `VITE_SENTRY_DSN`
+### Sentry Error Tracking (Optional)
+Sentry dependencies are present but not yet initialized. To enable:
+1. Sign up at https://sentry.io and create a project
+2. Add `VITE_SENTRY_DSN` to your environment
+3. Initialize Sentry in app entry and wire to the logger reporter
 
 ## 📈 Go-to-Market Strategy
 
@@ -135,8 +133,8 @@ In Vercel Dashboard:
 
 ### Week 2: University Launch
 - UB Entrepreneurship department partnership
-- 3 pilot classes (150 students)
-- Teacher training workshop
+- 3 pilot groups (150 students)
+- Group facilitator training
 
 ### Month 2: Expansion
 - Buffalo State, Canisius, Niagara
@@ -145,7 +143,7 @@ In Vercel Dashboard:
 
 ### Revenue Model
 - **Free**: Students & individual users
-- **Teacher License**: $99/semester
+- **Group License**: $99/semester
 - **University License**: $25,000/year
 - **Enterprise**: Custom pricing
 
@@ -154,35 +152,40 @@ In Vercel Dashboard:
 ### Project Structure
 ```
 src/
-├── components/     # Reusable UI components
-│   ├── tools/     # Business development tools (7 tools)
-│   ├── workspace/ # Workspace management
-│   ├── ui/        # Design system components
-│   └── navigation/# App navigation
-├── pages/         # Route pages (11 routes)
-├── services/      # Business logic layer
-│   ├── projectService.ts  # Core workspace (624 lines)
-│   ├── geminiService.ts   # AI integration
-│   └── documentService.ts # File processing
-├── stores/        # Zustand state management
-├── types/         # TypeScript definitions
-├── hooks/         # Custom React hooks
-├── config/        # Environment configuration
-└── utils/         # Helper functions
-│   └── prodLogger.ts # Production-safe logging
+├── components/      # Reusable UI components
+│   ├── tools/       # Business development tools
+│   ├── workspace/   # Workspace management
+│   ├── ui/          # Design system components
+│   └── navigation/  # App navigation
+├── pages/           # Route pages
+├── services/        # Business logic layer
+│   ├── firebaseAuth.ts      # Auth flows
+│   ├── firebaseDatabase.ts  # Workspace CRUD + realtime
+│   ├── geminiService.ts     # AI integration
+│   ├── analyticsService.ts  # GA + PostHog
+│   └── storageService.ts    # Local storage fallback
+├── stores/          # Zustand state management
+├── types/           # TypeScript definitions
+├── hooks/           # Custom React hooks
+├── config/          # Environment configuration
+└── utils/           # Helper functions
+    └── prodLogger.ts # Production-safe logging
 
 docs/
-├── AI_CONTEXT.md      # AI assistant guide
-├── ARCHITECTURE.md    # Technical architecture
-└── DEVELOPMENT_GUIDE.md # Development workflow
+├── AI_CONTEXT.md         # AI assistant guide
+├── ARCHITECTURE.md       # Technical architecture
+├── DEVELOPMENT_GUIDE.md  # Development workflow
+├── STATUS.md             # Current state and metrics
+└── ROADMAP_Q4_2025.md    # Near-term plan
 ```
 
 ### Key Services
-- `projectService.ts` - Workspace management
+- `firebaseAuth.ts` - Auth flows (sign in/up, profiles)
+- `firebaseDatabase.ts` - Workspace CRUD, queries, real-time
 - `geminiService.ts` - AI integration
-- `analyticsService.ts` - User tracking
-- `errorTrackingService.ts` - Error monitoring
-- `classService.ts` - Teacher features
+- `analyticsService.ts` - GA + PostHog initialization/hooks
+- `resourceService.ts` - Buffalo resources directory
+- `storageService.ts` - Local storage wrapper/fallback
 
 ### Testing & Quality
 ```bash

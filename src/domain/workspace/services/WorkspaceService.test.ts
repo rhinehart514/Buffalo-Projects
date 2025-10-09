@@ -1,41 +1,45 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+
+import type { CanvasState } from '../../../types';
+import type { ProjectCode } from '../../shared/value-objects/ProjectCode';
+import type { Workspace } from '../entities/Workspace';
+import type { IWorkspaceRepository } from '../repositories/IWorkspaceRepository';
+
 import { WorkspaceService } from './WorkspaceService';
-import { Workspace } from '../entities/Workspace';
-import { ProjectCode } from '../../shared/value-objects/ProjectCode';
-import { IWorkspaceRepository } from '../repositories/IWorkspaceRepository';
-import { CanvasState } from '../../../types';
 
 // Mock repository
 class MockWorkspaceRepository implements IWorkspaceRepository {
   private workspaces: Map<string, Workspace> = new Map();
 
-  async findByCode(code: ProjectCode): Promise<Workspace | null> {
-    return this.workspaces.get(code.value) || null;
+  findByCode(code: ProjectCode): Promise<Workspace | null> {
+    return Promise.resolve(this.workspaces.get(code.value) || null);
   }
 
-  async save(workspace: Workspace): Promise<void> {
+  save(workspace: Workspace): Promise<void> {
     this.workspaces.set(workspace.code.value, workspace);
+    return Promise.resolve();
   }
 
-  async delete(code: ProjectCode): Promise<void> {
+  delete(code: ProjectCode): Promise<void> {
     this.workspaces.delete(code.value);
+    return Promise.resolve();
   }
 
-  async findAllByUser(): Promise<Workspace[]> {
-    return Array.from(this.workspaces.values());
+  findAllByUser(): Promise<Workspace[]> {
+    return Promise.resolve(Array.from(this.workspaces.values()));
   }
 
-  async findPublic(limit?: number): Promise<Workspace[]> {
+  findPublic(limit?: number): Promise<Workspace[]> {
     const publicWorkspaces = Array.from(this.workspaces.values()).filter(w => w.isPublic);
-    return limit ? publicWorkspaces.slice(0, limit) : publicWorkspaces;
+    return Promise.resolve(limit ? publicWorkspaces.slice(0, limit) : publicWorkspaces);
   }
 
-  async findByClassCode(classCode: string): Promise<Workspace[]> {
-    return Array.from(this.workspaces.values()).filter(w => w.classCode === classCode);
+  findByClassCode(classCode: string): Promise<Workspace[]> {
+    return Promise.resolve(Array.from(this.workspaces.values()).filter(w => w.classCode === classCode));
   }
 
-  async exists(code: ProjectCode): Promise<boolean> {
-    return this.workspaces.has(code.value);
+  exists(code: ProjectCode): Promise<boolean> {
+    return Promise.resolve(this.workspaces.has(code.value));
   }
 }
 

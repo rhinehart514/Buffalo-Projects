@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+
 import { ProjectCode } from './ProjectCode';
 
 describe('ProjectCode Value Object', () => {
