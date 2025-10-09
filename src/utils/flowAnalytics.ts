@@ -4,16 +4,19 @@ export class FlowAnalytics {
     event: string;
     timestamp: number;
     path: string;
-    metadata?: any;
+    metadata?: Record<string, unknown>;
   }> = [];
 
   // Track critical user flow events
-  static trackEvent(event: string, metadata?: any) {
-    this.events.push({
+  static trackEvent(event: string, metadata?: Record<string, unknown>) {
+    const base = {
       event,
       timestamp: Date.now(),
       path: window.location.pathname,
-      metadata,
+    } as const;
+    this.events.push({
+      ...base,
+      ...(metadata ? { metadata } : {}),
     });
 
     // Console log for development

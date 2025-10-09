@@ -1,5 +1,7 @@
 # 🚀 Buffalo Projects - PRODUCTION READY
 
+Note (2025-10-07): This document captured a prior milestone and references a `/test` route that does not exist in the current codebase. Firebase integration exists behind environment configuration; localStorage remains as a fallback. For the authoritative status and plan, see `docs/STATUS.md` and `docs/ROADMAP_Q4_2025.md`.
+
 ## ✅ COMPLETED: Full Firebase Integration
 
 Your Buffalo Projects platform has been successfully transformed from a localStorage demo into a production-ready SaaS application.

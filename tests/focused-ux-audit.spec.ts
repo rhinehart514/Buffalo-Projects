@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test } from '@playwright/test';
 
 test.describe('Buffalo Projects - Focused UX/UI/IA Audit', () => {
   const screenshotDir = '.playwright-mcp';

@@ -344,15 +344,23 @@ export const designSystem = {
 } as const;
 
 // Utility functions
-export const getColor = (colorPath: string) => {
+export const getColor = (colorPath: string): string => {
   const path = colorPath.split('.');
-  let current: any = designSystem.colors;
-  
+  let current: unknown = designSystem.colors;
+
   for (const key of path) {
-    current = current[key];
+    if (typeof current !== 'object' || current === null) {
+      return '#000000';
+    }
+
+    current = (current as Record<string, unknown>)[key];
+
+    if (current === undefined) {
+      return '#000000';
+    }
   }
-  
-  return current;
+
+  return typeof current === 'string' ? current : '#000000';
 };
 
 export const getSpacing = (size: keyof typeof designSystem.spacing) => {

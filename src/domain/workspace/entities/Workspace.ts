@@ -1,6 +1,7 @@
 import { nanoid } from 'nanoid';
+
+import type { CanvasState, Version, JournalEntry, Pivot, ChatMessage, ProjectDocument, ContextNote } from '../../../types';
 import { ProjectCode } from '../../shared/value-objects/ProjectCode';
-import { CanvasState, Version, JournalEntry, Pivot, ChatMessage, ProjectDocument, ContextNote } from '../../../types';
 
 interface WorkspaceProps {
   code: ProjectCode;
@@ -10,6 +11,24 @@ interface WorkspaceProps {
   bmcData?: CanvasState;
   isPublic?: boolean;
   publicLink?: string;
+}
+
+export interface WorkspaceDTO {
+  code: string;
+  projectName: string;
+  description: string;
+  bmcData: CanvasState;
+  isPublic: boolean;
+  publicLink?: string;
+  createdAt: string;
+  lastModified: string;
+  versions: Version[];
+  pivots: Pivot[];
+  journal: JournalEntry[];
+  chatMessages: ChatMessage[];
+  documents: ProjectDocument[];
+  contextNotes: ContextNote[];
+  classCode?: string;
 }
 
 /**
@@ -162,7 +181,7 @@ export class Workspace {
       timestamp: new Date().toISOString(),
       bmcData: { ...this._bmcData },
       projectDescription: this._description,
-      snapshot,
+      ...(snapshot ? { snapshot } : {}),
     };
 
     this._versions.push(version);
@@ -180,7 +199,7 @@ export class Workspace {
       id: nanoid(),
       timestamp: new Date().toISOString(),
       content,
-      linkedVersion,
+      ...(linkedVersion ? { linkedVersion } : {}),
     };
 
     this._journal.push(entry);
@@ -217,14 +236,14 @@ export class Workspace {
   }
 
   // Convert to persistence model
-  toDTO(): any {
+  toDTO(): WorkspaceDTO {
     return {
       code: this._code.value,
       projectName: this._projectName,
       description: this._description,
       bmcData: this._bmcData,
       isPublic: this._isPublic,
-      publicLink: this._publicLink,
+      ...(this._publicLink ? { publicLink: this._publicLink } : {}),
       createdAt: this._createdAt,
       lastModified: this._lastModified,
       versions: this._versions,
@@ -233,12 +252,12 @@ export class Workspace {
       chatMessages: this._chatMessages,
       documents: this._documents,
       contextNotes: this._contextNotes,
-      classCode: this._classCode,
+      ...(this._classCode ? { classCode: this._classCode } : {}),
     };
   }
 
   // Reconstruct from persistence model
-  static fromDTO(data: any): Workspace {
+  static fromDTO(data: WorkspaceDTO): Workspace {
     return new Workspace(
       ProjectCode.fromString(data.code),
       data.projectName,

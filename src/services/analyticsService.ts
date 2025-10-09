@@ -1,17 +1,38 @@
+import type { PostHog } from 'posthog-js';
+
 import { logger } from '../utils/logger';
+
+type AnalyticsProperties = Record<string, unknown>;
+type TimingProperties = {
+  category: string;
+  variable: string;
+  time: number;
+  label: string;
+};
 
 interface AnalyticsEvent {
   name: string;
-  properties?: Record<string, any>;
+  properties?: AnalyticsProperties;
   timestamp?: number;
 }
 
 interface UserProperties {
-  role?: 'student' | 'teacher' | 'mentor' | 'admin';
+  role?: 'student' | 'teacher' | 'mentor' | 'admin' | 'first_time' | 'serial' | 'educator';
   organization?: string;
   projectCount?: number;
   classCode?: string;
 }
+
+type GtagFunction = (...args: unknown[]) => void;
+
+interface AnalyticsWindow extends Window {
+  dataLayer?: unknown[];
+  gtag?: GtagFunction;
+  posthog?: PostHog;
+}
+
+const analyticsWindow: AnalyticsWindow | undefined =
+  typeof window !== 'undefined' ? (window as AnalyticsWindow) : undefined;
 
 class AnalyticsService {
   private static initialized = false;
@@ -22,7 +43,7 @@ class AnalyticsService {
   static async initialize() {
     if (this.initialized) {return;}
 
-    const analyticsEnabled = import.meta.env.VITE_ENABLE_ANALYTICS === 'true';
+    const analyticsEnabled = import.meta.env['VITE_ENABLE_ANALYTICS'] === 'true';
     if (!analyticsEnabled) {
       logger.log('Analytics disabled');
       return;
@@ -30,12 +51,12 @@ class AnalyticsService {
 
     try {
       // Initialize Google Analytics
-      if (import.meta.env.VITE_ANALYTICS_ID) {
-        await this.initializeGA();
+      if (import.meta.env['VITE_ANALYTICS_ID']) {
+        this.initializeGA();
       }
 
       // Initialize PostHog
-      if (import.meta.env.VITE_POSTHOG_KEY) {
+      if (import.meta.env['VITE_POSTHOG_KEY']) {
         await this.initializePostHog();
       }
 
@@ -48,35 +69,78 @@ class AnalyticsService {
   }
 
   // Initialize Google Analytics
-  private static async initializeGA() {
+  private static initializeGA() {
+    const windowRef = analyticsWindow;
+    if (!windowRef || typeof document === 'undefined') {
+      logger.warn('Window not available; skipping GA initialization');
+      return;
+    }
     const script = document.createElement('script');
     script.async = true;
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${import.meta.env.VITE_ANALYTICS_ID}`;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${import.meta.env['VITE_ANALYTICS_ID']}`;
     document.head.appendChild(script);
 
-    (window as any).dataLayer = (window as any).dataLayer || [];
-    (window as any).gtag = function() {
-      (window as any).dataLayer.push(arguments);
+    windowRef.dataLayer = windowRef.dataLayer || [];
+    windowRef.gtag = (...args: unknown[]) => {
+      windowRef.dataLayer?.push(args);
     };
-    (window as any).gtag('js', new Date());
-    (window as any).gtag('config', import.meta.env.VITE_ANALYTICS_ID);
+    windowRef.gtag?.('js', new Date());
+    windowRef.gtag?.('config', import.meta.env['VITE_ANALYTICS_ID']);
   }
 
   // Initialize PostHog
   private static async initializePostHog() {
-    const { default: posthog } = await import('posthog-js');
+    const windowRef = analyticsWindow;
+    if (!windowRef) {
+      logger.warn('Window not available; skipping PostHog initialization');
+      return;
+    }
 
-    posthog.init(import.meta.env.VITE_POSTHOG_KEY, {
-      api_host: import.meta.env.VITE_POSTHOG_HOST || 'https://app.posthog.com',
+    const module: unknown = await import('posthog-js');
+    if (!module || typeof module !== 'object' || !('default' in module)) {
+      throw new Error('PostHog module failed to load');
+    }
+
+    const maybePosthog = (module as { default: unknown }).default;
+    if (!AnalyticsService.isPosthogClient(maybePosthog)) {
+      throw new Error('PostHog client is invalid');
+    }
+
+    const posthog = maybePosthog;
+
+    const posthogKey =
+      typeof import.meta.env['VITE_POSTHOG_KEY'] === 'string'
+        ? import.meta.env['VITE_POSTHOG_KEY']
+        : '';
+    const apiHost =
+      typeof import.meta.env['VITE_POSTHOG_HOST'] === 'string'
+        ? import.meta.env['VITE_POSTHOG_HOST']
+        : 'https://app.posthog.com';
+
+    posthog.init(posthogKey, {
+      api_host: apiHost,
       capture_pageview: true,
       capture_pageleave: true,
       autocapture: true,
       session_recording: {
         maskTextSelector: '.sensitive-data'
-      } as any
+      }
     });
 
-    (window as any).posthog = posthog;
+    windowRef.posthog = posthog;
+  }
+
+  private static isPosthogClient(value: unknown): value is PostHog {
+    return (
+      !!value &&
+      typeof value === 'object' &&
+      'init' in value &&
+      typeof (value as PostHog).init === 'function' &&
+      'identify' in value &&
+      typeof (value as PostHog).identify === 'function' &&
+      'capture' in value &&
+      typeof (value as PostHog).capture === 'function'
+    );
   }
 
   // Identify user
@@ -90,15 +154,15 @@ class AnalyticsService {
 
     try {
       // Google Analytics
-      if ((window as any).gtag) {
-        (window as any).gtag('config', import.meta.env.VITE_ANALYTICS_ID, {
+      if (analyticsWindow?.gtag) {
+        analyticsWindow.gtag('config', import.meta.env['VITE_ANALYTICS_ID'], {
           user_id: userId
         });
       }
 
       // PostHog
-      if ((window as any).posthog) {
-        (window as any).posthog.identify(userId, properties);
+      if (analyticsWindow?.posthog) {
+        analyticsWindow.posthog.identify(userId, properties);
       }
     } catch (error) {
       logger.error('Failed to identify user:', error);
@@ -106,7 +170,7 @@ class AnalyticsService {
   }
 
   // Track event
-  static track(eventName: string, properties?: Record<string, any>) {
+  static track(eventName: string, properties?: AnalyticsProperties) {
     const event: AnalyticsEvent = {
       name: eventName,
       properties: {
@@ -128,18 +192,18 @@ class AnalyticsService {
   private static sendEvent(event: AnalyticsEvent) {
     try {
       // Google Analytics
-      if ((window as any).gtag) {
-        (window as any).gtag('event', event.name, {
+      if (analyticsWindow?.gtag) {
+        analyticsWindow.gtag('event', event.name, {
           event_category: 'engagement',
-          event_label: event.properties?.label,
-          value: event.properties?.value,
+          event_label: event.properties?.['label'],
+          value: event.properties?.['value'],
           ...event.properties
         });
       }
 
       // PostHog
-      if ((window as any).posthog) {
-        (window as any).posthog.capture(event.name, event.properties);
+      if (analyticsWindow?.posthog) {
+        analyticsWindow.posthog.capture(event.name, event.properties);
       }
     } catch (error) {
       logger.error('Failed to track event:', error);
@@ -156,7 +220,7 @@ class AnalyticsService {
   }
 
   // Track workspace events
-  static trackWorkspace(action: string, workspaceCode: string, details?: any) {
+  static trackWorkspace(action: string, workspaceCode: string, details?: AnalyticsProperties) {
     this.track(`workspace_${action}`, {
       workspace_code: workspaceCode,
       ...details
@@ -164,7 +228,7 @@ class AnalyticsService {
   }
 
   // Track tool usage
-  static trackToolUsage(toolName: string, action: string, details?: any) {
+  static trackToolUsage(toolName: string, action: string, details?: AnalyticsProperties) {
     this.track(`tool_${action}`, {
       tool: toolName,
       ...details
@@ -172,7 +236,7 @@ class AnalyticsService {
   }
 
   // Track AI interactions
-  static trackAI(action: string, section?: string, details?: any) {
+  static trackAI(action: string, section?: string, details?: AnalyticsProperties) {
     this.track(`ai_${action}`, {
       section,
       ...details
@@ -180,7 +244,7 @@ class AnalyticsService {
   }
 
   // Track conversion events
-  static trackConversion(type: string, value?: number, details?: any) {
+  static trackConversion(type: string, value?: number, details?: AnalyticsProperties) {
     this.track(`conversion_${type}`, {
       value,
       currency: 'USD',
@@ -189,7 +253,7 @@ class AnalyticsService {
   }
 
   // Track errors
-  static trackError(error: Error, context?: any) {
+  static trackError(error: Error, context?: AnalyticsProperties) {
     this.track('error', {
       message: error.message,
       stack: error.stack,
@@ -209,19 +273,20 @@ class AnalyticsService {
 
   // Set user properties
   static setUserProperties(properties: UserProperties) {
-    if ((window as any).posthog) {
-      (window as any).posthog.people.set(properties);
+    if (analyticsWindow?.posthog) {
+      analyticsWindow.posthog.people.set(properties);
     }
   }
 
   // Track timing
   static trackTiming(category: string, variable: string, time: number) {
-    this.track('timing_complete', {
+    const payload: TimingProperties = {
       category,
       variable,
       time,
       label: `${category}_${variable}`
-    });
+    };
+    this.track('timing_complete', payload);
   }
 
   // Track feature usage
@@ -234,14 +299,14 @@ class AnalyticsService {
 
   // Session recording control
   static startSessionRecording() {
-    if ((window as any).posthog) {
-      (window as any).posthog.startSessionRecording();
+    if (analyticsWindow?.posthog) {
+      analyticsWindow.posthog.startSessionRecording();
     }
   }
 
   static stopSessionRecording() {
-    if ((window as any).posthog) {
-      (window as any).posthog.stopSessionRecording();
+    if (analyticsWindow?.posthog) {
+      analyticsWindow.posthog.stopSessionRecording();
     }
   }
 
@@ -249,15 +314,15 @@ class AnalyticsService {
   static reset() {
     this.userId = null;
 
-    if ((window as any).posthog) {
-      (window as any).posthog.reset();
+    if (analyticsWindow?.posthog) {
+      analyticsWindow.posthog.reset();
     }
   }
 }
 
 // Auto-initialize on import if in production
 if (import.meta.env.PROD) {
-  AnalyticsService.initialize();
+  void AnalyticsService.initialize();
 }
 
 export default AnalyticsService;

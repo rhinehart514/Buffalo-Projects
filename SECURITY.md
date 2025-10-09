@@ -11,19 +11,23 @@
 
 ## ✅ Proper Firebase Security Setup
 
-### Client-Side Configuration (Safe to commit)
-Use these public configuration values - they're designed to be public:
+### Client-Side Configuration (Public Config)
+Firebase web config values are not secrets, but we still source them from environment variables for consistency and safer operational hygiene:
 
 ```typescript
 // src/services/firebase.ts
 const firebaseConfig = {
-  apiKey: "AIzaSyCr5JXEY6fNa5KT-3Aeg2mD_AbeSNUF-UM",
-  authDomain: "buffalo-projects-4ca32.firebaseapp.com",
-  projectId: "buffalo-projects-4ca32",
-  storageBucket: "buffalo-projects-4ca32.firebasestorage.app",
-  // ... other public config
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 ```
+
+Do not hardcode real project values in source. Prefer environment-specific `.env` files and CI/CD secrets management.
 
 ### Environment Variables (For sensitive config)
 Create `.env` files for different environments:

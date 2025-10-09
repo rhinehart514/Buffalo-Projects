@@ -65,6 +65,8 @@ this.markForFirebaseSync(workspace.code);
 
 ## 📱 **Updated User Experience**
 
+Note on terminology: We use “Group” instead of “Class” in the product. The code currently uses `classCode` field names; aligning code identifiers to `groupCode` is planned.
+
 ### **For Anonymous Users**
 - ✅ Create workspaces instantly (localStorage)
 - ✅ Access via BUF-XXXX codes

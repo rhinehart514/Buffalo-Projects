@@ -1,4 +1,5 @@
-import React from 'react';
+import type { ReactNode } from 'react';
+
 import { cn } from '../../lib/utils';
 
 interface SkeletonProps {
@@ -49,7 +50,7 @@ export const Skeleton = ({
 };
 
 // Skeleton group for loading states
-export const SkeletonGroup = ({ children }: { children: React.ReactNode }) => {
+export const SkeletonGroup = ({ children }: { children: ReactNode }) => {
   return <div className="space-y-3">{children}</div>;
 };
 

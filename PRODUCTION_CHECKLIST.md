@@ -26,7 +26,7 @@
 ### Features Complete
 - [x] Core workspace tools (BMC, Lean Canvas, MVP Planner, etc.)
 - [x] Code-based access system (BUF-XXXX)
-- [x] Teacher portal with monitoring dashboard
+- [x] Group portal with monitoring dashboard
 - [x] Public projects gallery with advanced filtering
 - [x] Buffalo resource directory (29 real resources)
 - [x] AI Business Advisor with fallback providers

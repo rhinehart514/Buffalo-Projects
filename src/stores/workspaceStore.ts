@@ -1,347 +1,303 @@
+/**
+ * Workspace Store - Minimal state management for workspaces
+ */
 import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
-import { Workspace, CanvasState, JournalEntry, ContextNote, ProjectDocument } from '../types';
-import { ProjectService } from '../services/projectService';
+import { persist } from 'zustand/middleware';
+
+import { PivotDetectionService } from '../domain/services/PivotDetectionService';
+import { VersionService } from '../domain/services/VersionService';
+import { isFirebaseConfigured } from '../services/firebase';
+import { authService } from '../services/firebaseAuth';
 import { firebaseDatabase } from '../services/firebaseDatabase';
+import { localWorkspaceService } from '../services/localWorkspaceService';
+import type { Workspace } from '../types';
 import { logger } from '../utils/logger';
 
 interface WorkspaceStore {
-  // Current workspace state
-  workspace: Workspace | null;
-  isLoading: boolean;
+  currentWorkspace: Workspace | null;
+  workspaces: Workspace[];
+  loading: boolean;
   error: string | null;
-  isSyncing: boolean;
-
-  // Recent workspaces for quick access
-  recentWorkspaces: string[];
-
-  // Real-time subscription
-  unsubscribeWorkspace: (() => void) | null;
 
   // Actions
+  loadWorkspace: (code: string) => Promise<void>;
+  loadWorkspaces: () => Promise<void>;
+  createWorkspace: (data: { projectName: string; description?: string; category?: string; classCode?: string }) => Promise<Workspace>;
+  updateWorkspace: (updates: Partial<Workspace>) => void;
+  saveWorkspace: () => Promise<void>;
+  saveAndCreateSnapshot: () => Promise<void>;
   setWorkspace: (workspace: Workspace | null) => void;
-  loadWorkspace: (code: string) => Promise<Workspace | null>;
-  createWorkspace: (data: {
-    projectName: string;
-    description?: string;
-    category?: string;
-    classCode?: string;
-  }) => Promise<Workspace>;
-  updateWorkspace: (updates: Partial<Workspace>) => Promise<void>;
-  deleteWorkspace: (code: string) => Promise<void>;
-
-  // Real-time data operations
-  updateCanvas: (data: Partial<CanvasState>) => Promise<void>;
-  addJournalEntry: (content: string, linkedVersion?: string) => Promise<JournalEntry>;
-  addContextNote: (note: Omit<ContextNote, 'id' | 'createdAt'>) => Promise<ContextNote>;
-  uploadDocument: (file: File, metadata?: { title?: string; category?: string }) => Promise<ProjectDocument>;
-
-  // Subscription management
-  subscribeToWorkspace: (code: string) => void;
-  unsubscribeFromWorkspace: () => void;
-
-  // State management
-  setLoading: (loading: boolean) => void;
-  setError: (error: string | null) => void;
-  clearError: () => void;
-  setSyncing: (syncing: boolean) => void;
-
-  // Utilities
   clearWorkspace: () => void;
-  addToRecent: (code: string) => void;
-  getUserWorkspaces: () => Promise<Workspace[]>;
-  getPublicWorkspaces: (limit?: number) => Promise<Workspace[]>;
+  clearError: () => void;
+  assignClassCode: (workspaceCode: string, classCode?: string | null) => void;
 }
+
+// Initialize domain services
+const versionService = new VersionService();
+const pivotService = new PivotDetectionService();
 
 export const useWorkspaceStore = create<WorkspaceStore>()(
   persist(
     (set, get) => ({
-      workspace: null,
-      isLoading: false,
+      currentWorkspace: null,
+      workspaces: [],
+      loading: false,
       error: null,
-      isSyncing: false,
-      recentWorkspaces: [],
-      unsubscribeWorkspace: null,
 
-      setWorkspace: (workspace) => {
-        set({ workspace, error: null });
-        if (workspace) {
-          get().addToRecent(workspace.code);
+      loadWorkspace: async (code: string) => {
+        set({ loading: true, error: null });
+        try {
+          let workspace: Workspace | null = null;
+
+          if (isFirebaseConfigured) {
+            workspace = await firebaseDatabase.getWorkspace(code);
+            if (workspace) {
+              localWorkspaceService.saveWorkspace(workspace, { markForSync: false });
+            }
+          }
+
+          if (!workspace) {
+            workspace = localWorkspaceService.getWorkspace(code);
+          }
+
+          if (workspace) {
+            set({ currentWorkspace: workspace, loading: false });
+            return;
+          }
+
+          set({ error: 'Workspace not found', loading: false });
+        } catch (error) {
+          logger.error('Failed to load workspace', error);
+          const fallback = localWorkspaceService.getWorkspace(code);
+          if (fallback) {
+            set({ currentWorkspace: fallback, loading: false });
+          } else {
+            set({ error: 'Failed to load workspace', loading: false });
+          }
         }
       },
 
-      loadWorkspace: async (code) => {
-        set({ isLoading: true, error: null });
-
+      loadWorkspaces: async () => {
+        set({ loading: true, error: null });
         try {
-          const workspace = await ProjectService.getWorkspace(code);
+          let workspaces: Workspace[] = [];
+          const canUseFirebase = isFirebaseConfigured && authService.isAuthenticated();
 
-          set({
-            workspace,
-            isLoading: false
-          });
-
-          if (workspace) {
-            get().addToRecent(code);
-
-            // Increment view count (non-blocking)
-            firebaseDatabase.incrementViewCount(code).catch((error: any) => {
-              logger.warn('Failed to increment view count:', error);
+          if (canUseFirebase) {
+            workspaces = await firebaseDatabase.getUserWorkspaces();
+            workspaces.forEach(workspace => {
+              localWorkspaceService.saveWorkspace(workspace, { markForSync: false });
             });
+          } else {
+            workspaces = localWorkspaceService.getWorkspaces();
           }
 
-          return workspace;
+          set({ workspaces, loading: false });
         } catch (error) {
-          logger.error('Error loading workspace:', error);
-          const errorMessage = error instanceof Error ? error.message : 'Failed to load workspace';
-          set({
-            error: errorMessage,
-            isLoading: false
-          });
-          return null;
+          logger.error('Failed to load workspaces', error);
+          const fallback = localWorkspaceService.getWorkspaces();
+          if (fallback.length > 0) {
+            set({ workspaces: fallback, loading: false });
+          } else {
+            set({ error: 'Failed to load workspaces', loading: false });
+          }
         }
       },
 
       createWorkspace: async (data) => {
-        set({ isLoading: true, error: null });
-
+        set({ loading: true, error: null });
         try {
-          const workspace = await firebaseDatabase.createWorkspace(data);
+          const canUseFirebase = isFirebaseConfigured && authService.isAuthenticated();
+          let workspace: Workspace;
+
+          if (canUseFirebase) {
+            workspace = await firebaseDatabase.createWorkspace(data);
+            localWorkspaceService.saveWorkspace(workspace, { markForSync: false });
+          } else {
+            workspace = localWorkspaceService.createWorkspace(data);
+          }
 
           set({
-            workspace,
-            isLoading: false
+            currentWorkspace: workspace,
+            workspaces: [workspace, ...get().workspaces],
+            loading: false
           });
-
-          get().addToRecent(workspace.code);
           return workspace;
         } catch (error) {
-          logger.error('Error creating workspace:', error);
-          const errorMessage = error instanceof Error ? error.message : 'Failed to create workspace';
-          set({
-            error: errorMessage,
-            isLoading: false
-          });
-          throw error;
-        }
-      },
-
-      updateWorkspace: async (updates) => {
-        const { workspace } = get();
-        if (!workspace) {
-          throw new Error('No workspace to update');
-        }
-
-        set({ isSyncing: true, error: null });
-
-        try {
-          const updatedWorkspace = await ProjectService.updateWorkspace(workspace.code, updates);
-          if (!updatedWorkspace) {
-            throw new Error('Failed to update workspace');
+          logger.error('Failed to create workspace', error);
+          try {
+            const workspace = localWorkspaceService.createWorkspace(data);
+            set({
+              currentWorkspace: workspace,
+              workspaces: [workspace, ...get().workspaces],
+              loading: false,
+              error: 'Network issue detected. Workspace saved locally.'
+            });
+            return workspace;
+          } catch (fallbackError) {
+            set({ error: 'Failed to create workspace', loading: false });
+            throw fallbackError;
           }
-
-          set({
-            workspace: updatedWorkspace,
-            isSyncing: false
-          });
-        } catch (error) {
-          logger.error('Error updating workspace:', error);
-          const errorMessage = error instanceof Error ? error.message : 'Failed to update workspace';
-          set({
-            error: errorMessage,
-            isSyncing: false
-          });
-          throw error;
         }
       },
 
-      deleteWorkspace: async (code) => {
-        set({ isLoading: true, error: null });
-
-        try {
-          await firebaseDatabase.deleteWorkspace(code);
-
-          // Clear workspace if it's the current one
-          const { workspace } = get();
-          if (workspace && workspace.code === code) {
-            set({ workspace: null });
-          }
-
-          // Remove from recent workspaces
-          set((state) => ({
-            recentWorkspaces: state.recentWorkspaces.filter(c => c !== code),
-            isLoading: false
-          }));
-        } catch (error) {
-          logger.error('Error deleting workspace:', error);
-          const errorMessage = error instanceof Error ? error.message : 'Failed to delete workspace';
-          set({
-            error: errorMessage,
-            isLoading: false
-          });
-          throw error;
-        }
-      },
-
-      updateCanvas: async (data) => {
-        const { workspace } = get();
-        if (!workspace) {
-          throw new Error('No workspace to update');
+      updateWorkspace: (updates) => {
+        const { currentWorkspace } = get();
+        if (!currentWorkspace) {
+          return;
         }
 
-        const updatedBmcData = { ...workspace.bmcData, ...data };
-        await get().updateWorkspace({ bmcData: updatedBmcData });
-      },
-
-      addJournalEntry: async (content, linkedVersion) => {
-        const { workspace } = get();
-        if (!workspace) {
-          throw new Error('No workspace to add journal entry to');
-        }
-
-        try {
-          const entry = await firebaseDatabase.addJournalEntry(workspace.code, {
-            content,
-            linkedVersion
-          });
-
-          // Update local state
-          set((state) => ({
-            workspace: state.workspace ? {
-              ...state.workspace,
-              journal: [...state.workspace.journal, entry]
-            } : null
-          }));
-
-          return entry;
-        } catch (error) {
-          logger.error('Error adding journal entry:', error);
-          throw error;
-        }
-      },
-
-      addContextNote: async (note) => {
-        const { workspace } = get();
-        if (!workspace) {
-          throw new Error('No workspace to add context note to');
-        }
-
-        try {
-          const contextNote = await firebaseDatabase.addContextNote(workspace.code, note);
-
-          // Update local state
-          set((state) => ({
-            workspace: state.workspace ? {
-              ...state.workspace,
-              contextNotes: [...state.workspace.contextNotes, contextNote]
-            } : null
-          }));
-
-          return contextNote;
-        } catch (error) {
-          logger.error('Error adding context note:', error);
-          throw error;
-        }
-      },
-
-      uploadDocument: async (file, metadata) => {
-        const { workspace } = get();
-        if (!workspace) {
-          throw new Error('No workspace to upload document to');
-        }
-
-        try {
-          const document = await firebaseDatabase.uploadDocument(workspace.code, file, metadata);
-
-          // Update local state
-          set((state) => ({
-            workspace: state.workspace ? {
-              ...state.workspace,
-              documents: [...state.workspace.documents, document]
-            } : null
-          }));
-
-          return document;
-        } catch (error) {
-          logger.error('Error uploading document:', error);
-          throw error;
-        }
-      },
-
-      subscribeToWorkspace: (code) => {
-        // Unsubscribe from previous workspace
-        get().unsubscribeFromWorkspace();
-
-        const unsubscribe = firebaseDatabase.subscribeToWorkspace(code, (workspace) => {
-          set({ workspace });
-        });
-
-        set({ unsubscribeWorkspace: unsubscribe });
-      },
-
-      unsubscribeFromWorkspace: () => {
-        const { unsubscribeWorkspace } = get();
-        if (unsubscribeWorkspace) {
-          unsubscribeWorkspace();
-          set({ unsubscribeWorkspace: null });
-        }
-      },
-
-      setLoading: (loading) => {
-        set({ isLoading: loading });
-      },
-
-      setError: (error) => {
-        set({ error });
-      },
-
-      clearError: () => {
-        set({ error: null });
-      },
-
-      setSyncing: (syncing) => {
-        set({ isSyncing: syncing });
-      },
-
-      clearWorkspace: () => {
-        get().unsubscribeFromWorkspace();
-        set({ workspace: null, error: null });
-      },
-
-      addToRecent: (code) => {
+        const updated = {
+          ...currentWorkspace,
+          ...updates,
+          lastModified: new Date().toISOString()
+        };
         set((state) => ({
-          recentWorkspaces: [
-            code,
-            ...state.recentWorkspaces.filter(c => c !== code)
-          ].slice(0, 10)
+          currentWorkspace: updated,
+          workspaces: state.workspaces.map((workspace) =>
+            workspace.code === updated.code ? { ...workspace, ...updates, lastModified: updated.lastModified } : workspace
+          ),
         }));
       },
 
-      getUserWorkspaces: async () => {
+      saveWorkspace: async () => {
+        const { currentWorkspace } = get();
+        if (!currentWorkspace) {
+          return;
+        }
+
+        set({ loading: true });
         try {
-          return await firebaseDatabase.getUserWorkspaces();
+          const canUseFirebase = isFirebaseConfigured && authService.isAuthenticated();
+          if (canUseFirebase) {
+            await firebaseDatabase.saveWorkspace(currentWorkspace);
+            localWorkspaceService.saveWorkspace(currentWorkspace, { markForSync: false });
+          } else {
+            localWorkspaceService.saveWorkspace(currentWorkspace);
+          }
+          set({ loading: false });
         } catch (error) {
-          logger.error('Error getting user workspaces:', error);
-          throw error;
+          logger.error('Failed to save workspace', error);
+          localWorkspaceService.saveWorkspace(currentWorkspace);
+          set({
+            error: 'Network issue. Workspace saved locally.',
+            loading: false
+          });
         }
       },
 
-      getPublicWorkspaces: async (limit) => {
-        try {
-          return await firebaseDatabase.getPublicWorkspaces(limit);
-        } catch (error) {
-          logger.error('Error getting public workspaces:', error);
-          throw error;
+      saveAndCreateSnapshot: async () => {
+        const { currentWorkspace } = get();
+        if (!currentWorkspace) {
+          return;
         }
-      }
+
+        set({ loading: true });
+        let updatedWorkspace: Workspace | null = null;
+        try {
+          // Create new version snapshot
+          const newVersion = versionService.createSnapshot(
+            currentWorkspace.bmcData,
+            currentWorkspace.description || currentWorkspace.projectDescription || ''
+          );
+
+          // Detect pivot if there's a previous version
+          const versions = currentWorkspace.versions || [];
+          const pivots = currentWorkspace.pivots || [];
+
+          if (versions.length > 0) {
+            const previousVersion = versions[versions.length - 1]!;
+            const pivot = pivotService.detectPivot(
+              previousVersion.bmcData,
+              currentWorkspace.bmcData,
+              previousVersion.id,
+              newVersion.id
+            );
+
+            if (pivot) {
+              pivots.push(pivot);
+            }
+          }
+
+          // Update workspace with new version and pivots
+          updatedWorkspace = {
+            ...currentWorkspace,
+            versions: [...versions, newVersion],
+            pivots,
+            lastModified: new Date().toISOString()
+          } as Workspace;
+
+          const canUseFirebase = isFirebaseConfigured && authService.isAuthenticated();
+          if (canUseFirebase) {
+            await firebaseDatabase.saveWorkspace(updatedWorkspace);
+            localWorkspaceService.saveWorkspace(updatedWorkspace, { markForSync: false });
+          } else {
+            localWorkspaceService.saveWorkspace(updatedWorkspace);
+          }
+          set({ currentWorkspace: updatedWorkspace, loading: false });
+        } catch (error) {
+          logger.error('Failed to save snapshot', error);
+          const workspaceToPersist = updatedWorkspace ?? currentWorkspace;
+          if (workspaceToPersist) {
+            localWorkspaceService.saveWorkspace(workspaceToPersist);
+          }
+          set({
+            currentWorkspace: workspaceToPersist,
+            error: 'Network issue. Snapshot saved locally.',
+            loading: false
+          });
+        }
+      },
+
+      setWorkspace: (workspace) => set({ currentWorkspace: workspace }),
+      clearWorkspace: () => set({ currentWorkspace: null, error: null }),
+      clearError: () => set({ error: null }),
+      assignClassCode: (workspaceCode, classCode) => {
+        const { currentWorkspace, workspaces } = get();
+        const timestamp = new Date().toISOString();
+
+        const updatedWorkspaces = workspaces.map((workspace) => {
+          if (workspace.code !== workspaceCode) { return workspace; }
+          return {
+            ...workspace,
+            ...(classCode ? { classCode } : {}),
+            lastModified: timestamp,
+          };
+        });
+
+        let updatedCurrentWorkspace = currentWorkspace;
+
+        if (currentWorkspace?.code === workspaceCode) {
+          updatedCurrentWorkspace = {
+            ...currentWorkspace,
+            ...(classCode ? { classCode } : {}),
+            lastModified: timestamp,
+          };
+        }
+
+        if (updatedCurrentWorkspace) {
+          localWorkspaceService.saveWorkspace(updatedCurrentWorkspace);
+        } else {
+          const workspaceToPersist = updatedWorkspaces.find(
+            (workspace) => workspace.code === workspaceCode
+          );
+          if (workspaceToPersist) {
+            localWorkspaceService.saveWorkspace(workspaceToPersist);
+          }
+        }
+
+        set({
+          currentWorkspace: updatedCurrentWorkspace ?? currentWorkspace,
+          workspaces: updatedWorkspaces,
+        });
+      },
     }),
     {
-      name: 'buffalo-workspace-storage',
-      storage: createJSONStorage(() => localStorage),
+      name: 'buffalo-workspace',
       partialize: (state) => ({
-        recentWorkspaces: state.recentWorkspaces
-        // Don't persist the full workspace, only recent codes
-      })
+        currentWorkspace: state.currentWorkspace,
+        workspaces: state.workspaces
+      }),
     }
   )
 );

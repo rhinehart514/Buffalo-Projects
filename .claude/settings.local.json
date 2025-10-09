@@ -84,10 +84,20 @@
       "Bash(xargs:*)",
       "Bash(lsof:*)",
       "Read(//private/tmp/**)",
-      "Bash(open http://localhost:5173/design-system)"
+      "Bash(open http://localhost:5173/design-system)",
+      "Bash(open http://localhost:5174/)",
+      "Bash(open http://localhost:5173/resources)"
     ],
     "deny": [],
     "ask": []
+  },
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "@playwright/mcp@latest"
+      ]
+    }
   },
   "outputStyle": "Explanatory"
 }

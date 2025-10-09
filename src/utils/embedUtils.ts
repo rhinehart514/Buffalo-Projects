@@ -1,4 +1,4 @@
-import { EmbedType, EmbedConfig } from '../types';
+import type { EmbedType, EmbedConfig } from '../types';
 
 /**
  * Detects the type of embed from a URL
@@ -91,12 +91,20 @@ export function transformToEmbedUrl(url: string, type: EmbedType): string {
     case 'youtube':
       // Convert watch URLs to embed URLs
       if (url.includes('watch?v=')) {
-        const videoId = url.split('watch?v=')[1].split('&')[0];
-        return `https://www.youtube.com/embed/${videoId}`;
+        const parts = url.split('watch?v=');
+        const tail = parts[1];
+        if (tail) {
+          const videoId = tail.split('&')[0];
+          return `https://www.youtube.com/embed/${videoId}`;
+        }
       }
       if (url.includes('youtu.be/')) {
-        const videoId = url.split('youtu.be/')[1].split('?')[0];
-        return `https://www.youtube.com/embed/${videoId}`;
+        const parts = url.split('youtu.be/');
+        const tail = parts[1];
+        if (tail) {
+          const videoId = tail.split('?')[0];
+          return `https://www.youtube.com/embed/${videoId}`;
+        }
       }
       return url;
 

@@ -1,6 +1,7 @@
-import { Workspace, CanvasState, Pivot } from '../types';
-import GeminiService from './geminiService';
+import type { Workspace, CanvasState, Pivot } from '../types';
 import { logger } from '../utils/logger';
+
+import GeminiService from './geminiService';
 
 interface FieldChange {
   field: keyof CanvasState;
@@ -306,12 +307,12 @@ RECOMMENDATIONS:
    */
   private static extractAnalysis(text: string): string {
     const analysisMatch = text.match(/ANALYSIS:\s*(.+?)(?:\n|IMPLICATIONS:|$)/si);
-    if (analysisMatch) {
+    if (analysisMatch && typeof analysisMatch[1] === 'string') {
       return analysisMatch[1].trim();
     }
 
     // Fallback: take first paragraph
-    const firstParagraph = text.split('\n\n')[0];
+    const firstParagraph = text.split('\n\n')[0] ?? '';
     return firstParagraph.substring(0, 300);
   }
 
@@ -375,7 +376,7 @@ RECOMMENDATIONS:
     if (workspace.versions.length === 0) {
       return 'initial';
     }
-    return workspace.versions[workspace.versions.length - 1].id;
+    return workspace.versions[workspace.versions.length - 1]!.id;
   }
 
   /**
@@ -412,7 +413,7 @@ RECOMMENDATIONS:
   /**
    * Get all pivots for a workspace with analysis
    */
-  static async getAllPivotsWithAnalysis(workspace: Workspace): Promise<PivotAnalysis[]> {
+  static getAllPivotsWithAnalysis(workspace: Workspace): Promise<PivotAnalysis[]> {
     const analyses: PivotAnalysis[] = [];
 
     for (const pivot of workspace.pivots) {
@@ -432,7 +433,7 @@ RECOMMENDATIONS:
           analyses.push({
             pivot,
             fieldChanges,
-            aiAnalysis: pivot.aiAnalysis,
+            ...(pivot.aiAnalysis ? { aiAnalysis: pivot.aiAnalysis } : {}),
             impactScore
           });
         }
@@ -441,7 +442,7 @@ RECOMMENDATIONS:
       }
     }
 
-    return analyses;
+    return Promise.resolve(analyses);
   }
 }
 

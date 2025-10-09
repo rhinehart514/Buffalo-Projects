@@ -317,7 +317,7 @@ export interface PublicProfile {
   // Structured project data (safe to store)
   projectData: {
     bmcData?: CanvasState;
-    leanCanvasData?: any;
+    leanCanvasData?: Record<string, unknown>;
     pivotHistory?: Pivot[];
     milestones?: Array<{
       date: string;
@@ -466,7 +466,7 @@ export interface AssignmentRequirement {
   id: string;
   type: 'canvas_completion' | 'journal_entry' | 'version_count' | 'pivot_analysis' | 'custom';
   description: string;
-  criteria: any; // Flexible criteria based on type
+  criteria: Record<string, unknown>; // Flexible criteria based on type
 }
 
 export interface StudentSubmission {
@@ -517,6 +517,32 @@ export interface ClassInfo {
     dueDate: string;
     requirements: string[];
   };
+}
+
+// Group Management
+export interface GroupMember {
+  workspaceCode: string;
+  projectName: string;
+  participantName?: string;
+  joinedAt: string;
+  lastActivity: string;
+  status: 'active' | 'invited' | 'archived';
+}
+
+export interface Group {
+  id: string;
+  code: string;
+  name: string;
+  description?: string;
+  ownerId?: string;
+  semester?: string;
+  institution?: string;
+  createdAt: string;
+  updatedAt: string;
+  members: GroupMember[];
+  assignments?: Assignment[];
+  allowPublicProjects?: boolean;
+  requireProjectSubmission?: boolean;
 }
 
 // Project Stages

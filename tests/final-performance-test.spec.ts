@@ -13,7 +13,7 @@ test.describe('Final Performance & UX Validation', () => {
     // Performance tracking
     const startTime = Date.now();
     let loadTime = 0;
-    let interactionTime = 0;
+    const interactionTime = 0;
 
     // Navigate to homepage
     await page.goto('http://localhost:5182/');

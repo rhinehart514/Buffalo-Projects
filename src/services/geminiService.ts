@@ -1,8 +1,9 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
+
 import { logger } from "../utils/logger";
 
 // Initialize Gemini AI
-const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+const apiKey = import.meta.env['VITE_GEMINI_API_KEY'];
 const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
 
 interface GeminiResponse {
@@ -12,10 +13,17 @@ interface GeminiResponse {
   confidence?: number;
 }
 
+interface ProjectContext {
+  projectName?: string;
+  description?: string;
+  bmcData?: Record<string, unknown>;
+  stage?: string;
+  [key: string]: unknown;
+}
+
 export class GeminiService {
   private static model = genAI?.getGenerativeModel({ model: "gemini-pro" });
   private static cache = new Map<string, GeminiResponse>();
-  private static requestQueue: Promise<any> = Promise.resolve();
   private static requestCount = 0;
   private static resetTime = Date.now() + 60000;
 
@@ -56,31 +64,35 @@ export class GeminiService {
       return this.getIntelligentFallback(prompt);
     }
 
-    // Queue request to prevent concurrent API calls
-    return (this.requestQueue = this.requestQueue.then(async () => {
-      try {
-        await this.checkRateLimit();
+    try {
+      await this.checkRateLimit();
 
-        const result = await this.model!.generateContent(prompt);
-        const response = await result.response;
-        const text = response?.text() || "";
-
-        const geminiResponse: GeminiResponse = {
-          text,
-          suggestions: this.extractSuggestions(text),
-          insights: this.extractInsights(text),
-          confidence: 0.85,
-        };
-
-        // Cache the response
-        this.cache.set(prompt, geminiResponse);
-
-        return geminiResponse;
-      } catch (error) {
-        logger.error("Gemini API error:", error);
+      const model = this.model;
+      if (!model) {
         return this.getIntelligentFallback(prompt);
       }
-    }));
+
+      const result = await model.generateContent(prompt);
+      const response = result.response;
+      const text = response?.text() || "";
+
+      const geminiResponse: GeminiResponse = {
+        text,
+        suggestions: this.extractSuggestions(text),
+        insights: this.extractInsights(text),
+        confidence: 0.85,
+      };
+
+      // Cache the response
+      this.cache.set(prompt, geminiResponse);
+
+      return geminiResponse;
+    } catch (error) {
+      logger.error("Gemini API error:", error);
+      const fallback = this.getIntelligentFallback(prompt);
+      this.cache.set(prompt, fallback);
+      return fallback;
+    }
   }
 
   // Extract suggestions from response text
@@ -126,7 +138,7 @@ export class GeminiService {
 
     for (const pattern of insightPhrases) {
       const match = text.match(pattern);
-      if (match) {
+      if (match && typeof match[1] === 'string') {
         return match[1].trim();
       }
     }
@@ -144,7 +156,7 @@ export class GeminiService {
     section: string,
     currentContent: string,
     otherSections: Record<string, string>,
-    projectContext?: any
+    projectContext?: ProjectContext
   ): Promise<GeminiResponse> {
     const prompt = `As a business advisor helping with a Business Model Canvas, provide suggestions for the ${section} section.
 
@@ -181,7 +193,7 @@ Key insight: [One sentence summary of most important consideration]`;
   // Customer interview questions
   static async getInterviewQuestions(
     customerSegment: string,
-    projectContext?: any
+    projectContext?: ProjectContext
   ): Promise<GeminiResponse> {
     const prompt = `Generate customer interview questions for validating a business idea.
 
@@ -215,7 +227,7 @@ Key insight: What's the most critical assumption to validate?`;
   // MVP feature suggestions
   static async getMVPSuggestions(
     projectType: string,
-    projectContext?: any
+    projectContext?: ProjectContext
   ): Promise<GeminiResponse> {
     const prompt = `Suggest MVP features for a ${projectType} project.
 
@@ -225,11 +237,12 @@ ${
     ? `Description: ${projectContext.description}`
     : ""
 }
-${
-  projectContext?.bmcData?.valuePropositions
-    ? `Value Proposition: ${projectContext.bmcData.valuePropositions}`
-    : ""
-}
+${(() => {
+  const vp = projectContext?.bmcData?.['valuePropositions'];
+  return typeof vp === 'string' && vp.trim().length > 0
+    ? `Value Proposition: ${vp}`
+    : "";
+})()}
 
 Recommend 3-5 must-have features for an MVP that:
 - Solve the core problem
@@ -250,7 +263,7 @@ Key insight: What's the riskiest assumption this MVP should test?`;
   // Business coaching and advice
   static async getBusinessAdvice(
     question: string,
-    projectContext?: any
+    projectContext?: ProjectContext
   ): Promise<GeminiResponse> {
     const prompt = `As an experienced business advisor, answer this question:
 
@@ -260,12 +273,14 @@ Context:
 - Project: ${projectContext?.projectName || "Startup venture"}
 - Description: ${projectContext?.description || "Not specified"}
 - Stage: ${projectContext?.stage || "Early stage"}
-- Value Proposition: ${
-      projectContext?.bmcData?.valuePropositions || "In development"
-    }
-- Customer Segments: ${
-      projectContext?.bmcData?.customerSegments || "Being identified"
-    }
+- Value Proposition: ${(() => {
+      const vp = projectContext?.bmcData?.['valuePropositions'];
+      return typeof vp === 'string' && vp.trim().length > 0 ? vp : 'In development';
+    })()}
+- Customer Segments: ${(() => {
+      const cs = projectContext?.bmcData?.['customerSegments'];
+      return typeof cs === 'string' && cs.trim().length > 0 ? cs : 'Being identified';
+    })()}
 
 Provide:
 1. Direct answer to the question

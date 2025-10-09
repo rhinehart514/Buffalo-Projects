@@ -1,4 +1,4 @@
-import { test, expect, Page } from '@playwright/test';
+import { test } from '@playwright/test';
 
 test.describe('Debug BMC Demo State', () => {
   test('Debug current page state and navigation', async ({ page }) => {

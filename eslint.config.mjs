@@ -3,6 +3,12 @@ import typescript from '@typescript-eslint/eslint-plugin';
 import typescriptParser from '@typescript-eslint/parser';
 import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
+import jsxA11y from 'eslint-plugin-jsx-a11y';
+import importPlugin from 'eslint-plugin-import';
+import unusedImports from 'eslint-plugin-unused-imports';
+
+const tsRecommended = typescript.configs.recommended ?? {};
+const tsTypeChecked = typescript.configs['recommended-type-checked'] ?? {};
 
 export default [
   js.configs.recommended,
@@ -24,6 +30,8 @@ export default [
         navigator: 'readonly',
         console: 'readonly',
         localStorage: 'readonly',
+        performance: 'readonly',
+        fetch: 'readonly',
         sessionStorage: 'readonly',
         setTimeout: 'readonly',
         setInterval: 'readonly',
@@ -42,43 +50,88 @@ export default [
     },
     plugins: {
       '@typescript-eslint': typescript,
-      'react': react,
-      'react-hooks': reactHooks
-    },
-    rules: {
-      ...typescript.configs.recommended.rules,
-      'react/react-in-jsx-scope': 'off',
-      'react/prop-types': 'off',
-      '@typescript-eslint/no-explicit-any': 'warn',
-      '@typescript-eslint/explicit-module-boundary-types': 'off',
-      '@typescript-eslint/no-unused-vars': [
-        'error',
-        {
-          'argsIgnorePattern': '^_',
-          'varsIgnorePattern': '^_'
-        }
-      ],
-      'no-console': ['error', {
-        'allow': ['error', 'warn'] // Allow error and warn in production for critical issues
-      }],
-      '@typescript-eslint/no-empty-function': 'warn',
-      '@typescript-eslint/ban-ts-comment': 'warn',
-      'react/no-unescaped-entities': 'warn',
-      'react-hooks/rules-of-hooks': 'error',
-      'react-hooks/exhaustive-deps': 'warn',
-      'no-debugger': 'error',
-      'no-alert': 'error',
-      'prefer-const': 'error',
-      'no-var': 'error',
-      'eqeqeq': ['error', 'always', { 'null': 'ignore' }],
-      'curly': ['error', 'all'],
-      'no-undef': 'off', // TypeScript handles this
-      'no-unused-vars': 'off' // Using TypeScript's version
+      react,
+      'react-hooks': reactHooks,
+      'jsx-a11y': jsxA11y,
+      import: importPlugin,
+      'unused-imports': unusedImports
     },
     settings: {
       react: {
         version: 'detect'
+      },
+      'import/resolver': {
+        typescript: {
+          project: ['tsconfig.json', 'tsconfig.node.json']
+        }
       }
+    },
+    rules: {
+      ...(tsRecommended.rules ?? {}),
+      ...(tsTypeChecked.rules ?? {}),
+      ...(react.configs.recommended?.rules ?? {}),
+      'react/react-in-jsx-scope': 'off',
+      'react/prop-types': 'off',
+      'react/no-unescaped-entities': 'warn',
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'warn',
+      '@typescript-eslint/explicit-module-boundary-types': 'off',
+      '@typescript-eslint/no-explicit-any': 'warn',
+      '@typescript-eslint/no-unused-vars': 'off',
+      '@typescript-eslint/ban-ts-comment': 'warn',
+      '@typescript-eslint/no-empty-function': 'warn',
+      '@typescript-eslint/consistent-type-imports': ['error', { prefer: 'type-imports' }],
+      'no-unused-vars': 'off',
+      'unused-imports/no-unused-imports': 'error',
+      'unused-imports/no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+      'import/no-extraneous-dependencies': ['error', { packageDir: ['.'] }],
+      'import/order': [
+        'warn',
+        {
+          'newlines-between': 'always',
+          alphabetize: { order: 'asc', caseInsensitive: true }
+        }
+      ],
+      'import/no-cycle': ['error', { maxDepth: 1 }],
+      'no-console': ['error', { allow: ['error', 'warn'] }],
+      'no-debugger': 'error',
+      'no-alert': 'error',
+      'prefer-const': 'error',
+      'no-var': 'error',
+      'eqeqeq': ['error', 'always', { null: 'ignore' }],
+      'curly': ['error', 'all'],
+      'jsx-a11y/anchor-is-valid': 'warn'
+    }
+  },
+  // Test overrides
+  {
+    files: ['tests/**/*.{ts,tsx}'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      parser: typescriptParser,
+      parserOptions: {
+        ecmaFeatures: { jsx: true },
+        project: './tsconfig.json'
+      },
+      globals: {
+        window: 'readonly',
+        document: 'readonly',
+        navigator: 'readonly',
+        console: 'readonly',
+        performance: 'readonly',
+        fetch: 'readonly'
+      }
+    },
+    rules: {
+      'no-console': 'off',
+      '@typescript-eslint/await-thenable': 'off',
+      '@typescript-eslint/restrict-template-expressions': 'off',
+      '@typescript-eslint/no-unsafe-assignment': 'off',
+      '@typescript-eslint/no-unsafe-member-access': 'off',
+      '@typescript-eslint/no-unsafe-call': 'off',
+      '@typescript-eslint/no-unsafe-return': 'off',
+      '@typescript-eslint/require-await': 'off'
     }
   },
   {
@@ -86,12 +139,12 @@ export default [
       'dist/**',
       'build/**',
       'node_modules/**',
-      '*.config.js',
-      '*.config.ts',
-      '*.config.mjs',
-      'service-worker.js',
       'public/**',
-      'vite.config.ts'
+      'coverage/**',
+      'playwright-report/**',
+      'test-results/**',
+      'service-worker.js',
+      '.archive-*.tsx'
     ]
   }
 ];

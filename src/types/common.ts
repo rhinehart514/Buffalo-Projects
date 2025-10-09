@@ -1,3 +1,11 @@
+import type {
+  CSSProperties,
+  FormEvent,
+  KeyboardEvent,
+  MouseEvent,
+  ReactNode,
+} from 'react';
+
 /**
  * Common type definitions used across the application
  * This file provides specific types to replace 'any' usage
@@ -10,19 +18,19 @@ export type Callback<T = void> = (data: T) => void;
 export type AsyncCallback<T = void> = (data: T) => Promise<void>;
 
 /** Error handler type */
-export type ErrorHandler = (error: Error | unknown) => void;
+export type ErrorHandler = (error: unknown) => void;
 
 /** Generic event handler */
 export type EventHandler<T = Event> = (event: T) => void;
 
 /** Form event handler */
-export type FormEventHandler = EventHandler<React.FormEvent>;
+export type FormEventHandler = EventHandler<FormEvent>;
 
 /** Mouse event handler */
-export type MouseEventHandler = EventHandler<React.MouseEvent>;
+export type MouseEventHandler = EventHandler<MouseEvent>;
 
 /** Keyboard event handler */
-export type KeyboardEventHandler = EventHandler<React.KeyboardEvent>;
+export type KeyboardEventHandler = EventHandler<KeyboardEvent>;
 
 /** Generic record type for objects */
 export type GenericRecord = Record<string, unknown>;
@@ -80,7 +88,7 @@ export interface AnalyticsEvent {
 
 /** Component props with children */
 export interface WithChildren {
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
 /** Component props with className */
@@ -90,7 +98,7 @@ export interface WithClassName {
 
 /** Component props with style */
 export interface WithStyle {
-  style?: React.CSSProperties;
+  style?: CSSProperties;
 }
 
 /** Async state */
@@ -143,7 +151,7 @@ export interface NavigationItem {
   id: string;
   label: string;
   path: string;
-  icon?: React.ReactNode;
+  icon?: ReactNode;
   children?: NavigationItem[];
   disabled?: boolean;
   external?: boolean;

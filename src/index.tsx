@@ -1,11 +1,30 @@
-
+import * as Sentry from '@sentry/react';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+
 import App from './App';
 import './styles/globals.css';
-import './services/performanceMonitoring'; // Auto-initializes Web Vitals monitoring
-// import { logger } from './utils/logger'; // Removed - using prodLogger instead
-// import pwaService from './services/pwaService'; // Commented out - PWA not initialized
+
+const errorTrackingEnabled = import.meta.env['VITE_ENABLE_ERROR_TRACKING'] === 'true';
+const sentryDsn = typeof import.meta.env['VITE_SENTRY_DSN'] === 'string' ? import.meta.env['VITE_SENTRY_DSN'] : '';
+
+if (errorTrackingEnabled && sentryDsn) {
+  const tracesSampleRate = Number(import.meta.env['VITE_SENTRY_TRACES_SAMPLE_RATE'] ?? '0.1');
+  const replaysSessionSampleRate = Number(import.meta.env['VITE_SENTRY_REPLAY_SAMPLE_RATE'] ?? '0');
+  const replaysOnErrorSampleRate = Number(import.meta.env['VITE_SENTRY_REPLAY_ERROR_SAMPLE_RATE'] ?? '1');
+
+  Sentry.init({
+    dsn: sentryDsn,
+    environment: (typeof import.meta.env['VITE_SENTRY_ENVIRONMENT'] === 'string' ? import.meta.env['VITE_SENTRY_ENVIRONMENT'] : import.meta.env.MODE),
+    integrations: [
+      Sentry.browserTracingIntegration(),
+      Sentry.replayIntegration(),
+    ],
+    tracesSampleRate,
+    replaysSessionSampleRate,
+    replaysOnErrorSampleRate,
+  });
+}
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -18,13 +37,3 @@ root.render(
     <App />
   </React.StrictMode>
 );
-
-// PWA features temporarily disabled until assets are created
-// if (process.env.NODE_ENV === 'production') {
-//   pwaService.init().catch(error => {
-//     logger.error('Failed to initialize PWA features:', error);
-//   });
-// }
-
-// Performance monitoring removed to reduce bundle size
-// reportWebVitals(sendToAnalytics);

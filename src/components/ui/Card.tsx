@@ -1,31 +1,24 @@
-import React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { cn } from '../../utils/cn';
 import { motion } from 'framer-motion';
+import type { MotionStyle } from 'framer-motion';
+import React from 'react';
+
+import { cn } from '@/lib/utils';
+
 
 const cardVariants = cva(
-  // Base card styles - Official Buffalo Projects card system
-  'rounded-xl transition-all duration-300',
+  'rounded-2xl border border-white/10 bg-white/[0.05] backdrop-blur-xl transition-all duration-300',
   {
     variants: {
       variant: {
-        // Default - Dark card
-        default: 'bg-[#111111] border border-[#262626] hover:border-[#404040]',
-
-        // Elevated - More prominent dark
-        elevated: 'bg-[#1a1a1a] border border-[#262626] hover:border-[#404040]',
-
-        // Interactive - For clickable cards
-        interactive: 'bg-[#111111] border border-[#262626] hover:bg-[#1a1a1a] hover:border-[#404040] cursor-pointer transition-all duration-200',
-
-        // Minimal - Very subtle
-        minimal: 'bg-[#0a0a0a] border border-[#262626] hover:border-[#404040]',
-
-        // Ghost - No background
-        ghost: 'bg-transparent border-0',
-
-        // Feature - Slightly highlighted
-        feature: 'bg-[#111111] border border-[#404040] hover:border-[#525252]',
+        light: 'border-white/10 bg-white/[0.05] hover:border-white/20 hover:bg-white/[0.07]',
+        default: 'border-white/10 bg-white/[0.05] shadow-sm hover:border-white/20',
+        elevated: 'border-white/10 bg-white/[0.08] shadow-soft hover:border-white/30',
+        interactive:
+          'group cursor-pointer border-white/10 bg-white/[0.05] hover:border-white/30 hover:bg-white/[0.08]',
+        minimal: 'border border-white/5 bg-transparent hover:border-white/10',
+        ghost: 'border border-white/10 bg-white/[0.04]',
+        feature: 'border-white/10 bg-primary/10 hover:border-white/20',
       },
       padding: {
         none: 'p-0',
@@ -71,7 +64,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
           onFocus={props.onFocus}
           onBlur={props.onBlur}
           id={props.id}
-          style={props.style}
+          style={props.style as unknown as MotionStyle}
           role={props.role}
           tabIndex={props.tabIndex}
         >
@@ -113,7 +106,7 @@ const CardTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <h3
     ref={ref}
-    className={cn('text-xl font-semibold text-white leading-none tracking-tight', className)}
+    className={cn('font-display text-xl font-semibold text-foreground leading-none tracking-tight', className)}
     {...props}
   />
 ));
