@@ -1,7 +1,11 @@
 /**
  * Environment configuration with validation
  * Ensures required environment variables are present
+ *
+ * Now imports from the universal env helper instead of accessing directly
  */
+
+import { getGeminiApiKey, isDevelopment, isProduction } from '../utils/env';
 
 interface EnvConfig {
   GEMINI_API_KEY: string;
@@ -17,10 +21,10 @@ class EnvironmentValidator {
   }
 
   private validateAndLoad(): EnvConfig {
-    // Get environment variables
-    const geminiKey = import.meta.env.VITE_GEMINI_API_KEY || '';
-    const isDev = import.meta.env.DEV;
-    const isProd = import.meta.env.PROD;
+    // Get environment variables from universal helper
+    const geminiKey = getGeminiApiKey();
+    const isDev = isDevelopment();
+    const isProd = isProduction();
 
     // Validation rules
     const errors: string[] = [];
@@ -63,6 +67,41 @@ class EnvironmentValidator {
   get hasValidApiKey(): boolean {
     return this.config.GEMINI_API_KEY !== '' &&
            this.config.GEMINI_API_KEY !== 'your_api_key_here';
+  }
+
+  /**
+   * Get a boolean flag from environment, checking multiple keys in order
+   * @param primaryKey - The primary environment variable key to check
+   * @param fallbackKeys - Array of fallback keys to check if primary is not found
+   * @returns true if any key is set to 'true', false otherwise
+   */
+  getFlag(primaryKey: string, fallbackKeys: string[] = []): boolean {
+    const keysToCheck = [primaryKey, ...fallbackKeys];
+
+    for (const key of keysToCheck) {
+      let value: string | undefined;
+
+      // Check Next.js/Node environment first
+      if (typeof process !== 'undefined' && process.env) {
+        value = process.env[key];
+      }
+
+      // Fall back to checking window (client-side Next.js)
+      if (!value && typeof window !== 'undefined') {
+        // Next.js exposes public env vars on window
+        value = (window as any)[key];
+      }
+
+      if (value === 'true' || value === '1') {
+        return true;
+      }
+
+      if (value === 'false' || value === '0') {
+        return false;
+      }
+    }
+
+    return false;
   }
 }
 

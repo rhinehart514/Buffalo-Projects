@@ -1,5 +1,6 @@
 import type { PostHog } from 'posthog-js';
 
+import { getAnalyticsConfig, isProduction } from '../utils/env';
 import { logger } from '../utils/logger';
 
 type AnalyticsProperties = Record<string, unknown>;
@@ -43,20 +44,20 @@ class AnalyticsService {
   static async initialize() {
     if (this.initialized) {return;}
 
-    const analyticsEnabled = import.meta.env['VITE_ENABLE_ANALYTICS'] === 'true';
-    if (!analyticsEnabled) {
+    const config = getAnalyticsConfig();
+    if (!config.enabled) {
       logger.log('Analytics disabled');
       return;
     }
 
     try {
       // Initialize Google Analytics
-      if (import.meta.env['VITE_ANALYTICS_ID']) {
+      if (config.analyticsId) {
         this.initializeGA();
       }
 
       // Initialize PostHog
-      if (import.meta.env['VITE_POSTHOG_KEY']) {
+      if (config.posthogKey) {
         await this.initializePostHog();
       }
 
@@ -75,9 +76,10 @@ class AnalyticsService {
       logger.warn('Window not available; skipping GA initialization');
       return;
     }
+    const config = getAnalyticsConfig();
     const script = document.createElement('script');
     script.async = true;
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${import.meta.env['VITE_ANALYTICS_ID']}`;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${config.analyticsId}`;
     document.head.appendChild(script);
 
     windowRef.dataLayer = windowRef.dataLayer || [];
@@ -85,7 +87,7 @@ class AnalyticsService {
       windowRef.dataLayer?.push(args);
     };
     windowRef.gtag?.('js', new Date());
-    windowRef.gtag?.('config', import.meta.env['VITE_ANALYTICS_ID']);
+    windowRef.gtag?.('config', config.analyticsId);
   }
 
   // Initialize PostHog
@@ -108,17 +110,10 @@ class AnalyticsService {
 
     const posthog = maybePosthog;
 
-    const posthogKey =
-      typeof import.meta.env['VITE_POSTHOG_KEY'] === 'string'
-        ? import.meta.env['VITE_POSTHOG_KEY']
-        : '';
-    const apiHost =
-      typeof import.meta.env['VITE_POSTHOG_HOST'] === 'string'
-        ? import.meta.env['VITE_POSTHOG_HOST']
-        : 'https://app.posthog.com';
+    const config = getAnalyticsConfig();
 
-    posthog.init(posthogKey, {
-      api_host: apiHost,
+    posthog.init(config.posthogKey, {
+      api_host: config.posthogHost,
       capture_pageview: true,
       capture_pageleave: true,
       autocapture: true,
@@ -155,7 +150,8 @@ class AnalyticsService {
     try {
       // Google Analytics
       if (analyticsWindow?.gtag) {
-        analyticsWindow.gtag('config', import.meta.env['VITE_ANALYTICS_ID'], {
+        const config = getAnalyticsConfig();
+        analyticsWindow.gtag('config', config.analyticsId, {
           user_id: userId
         });
       }
@@ -318,11 +314,59 @@ class AnalyticsService {
       analyticsWindow.posthog.reset();
     }
   }
+
+  // Consent management
+  private static CONSENT_KEY = 'buffalo-analytics-consent';
+
+  static getConsentState(): 'granted' | 'denied' | 'unset' {
+    if (typeof window === 'undefined') {
+      return 'unset';
+    }
+
+    try {
+      const stored = localStorage.getItem(this.CONSENT_KEY);
+      if (stored === 'granted' || stored === 'denied') {
+        return stored;
+      }
+      return 'unset';
+    } catch {
+      return 'unset';
+    }
+  }
+
+  static setConsent(granted: boolean) {
+    const consentValue = granted ? 'granted' : 'denied';
+
+    // Store consent state
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(this.CONSENT_KEY, consentValue);
+      } catch {
+        logger.warn('Failed to store consent state');
+      }
+    }
+
+    // Initialize or stop analytics based on consent
+    if (granted) {
+      void this.initialize();
+    } else {
+      // Disable tracking
+      this.initialized = false;
+      if (analyticsWindow?.posthog) {
+        analyticsWindow.posthog.opt_out_capturing();
+      }
+    }
+
+    logger.log(`Analytics consent: ${consentValue}`);
+  }
 }
 
-// Auto-initialize on import if in production
-if (import.meta.env.PROD) {
-  void AnalyticsService.initialize();
+// Auto-initialize on import if in production and consent is granted
+if (isProduction()) {
+  const consent = AnalyticsService.getConsentState();
+  if (consent === 'granted') {
+    void AnalyticsService.initialize();
+  }
 }
 
 export default AnalyticsService;

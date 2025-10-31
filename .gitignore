@@ -40,3 +40,12 @@ firebase-debug.*.log
 **/*-firebase-adminsdk-*.json
 **/*service-account*.json
 **/*private-key*.json
+
+# Development directories
+.dev/
+.next/
+.turbo/
+
+# Build artifacts
+tsconfig.tsbuildinfo
+*.tsbuildinfo

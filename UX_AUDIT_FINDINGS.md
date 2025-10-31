@@ -36,7 +36,7 @@ This comprehensive audit examines Buffalo Projects across multiple dimensions: U
 **Issue**: Firebase configuration with hardcoded fallback values
 ```typescript
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "REDACTED_FIREBASE_API_KEY",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSy[REDACTED]", // ❌ SECURITY ISSUE
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "buffalo-projects-4ca32.firebaseapp.com",
   // ... other credentials
 };
