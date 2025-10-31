@@ -3,7 +3,9 @@
  * Ensures errors are never silently dropped
  */
 
-const isDev = import.meta.env.DEV;
+import { isDevelopment } from './env';
+
+const isDev = isDevelopment();
 
 // Type for the monitoring reporter function
 type ErrorReporter = (error: {

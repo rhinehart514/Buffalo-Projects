@@ -1,0 +1,115 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e2]:
+  - banner [ref=e3]:
+    - link "Skip to main content" [ref=e4] [cursor=pointer]:
+      - /url: "#main-content"
+    - generic [ref=e5]:
+      - button "B Buffalo Projects" [ref=e6] [cursor=pointer]:
+        - generic [ref=e7] [cursor=pointer]: B
+        - generic [ref=e8] [cursor=pointer]: Buffalo Projects
+      - navigation "Main navigation" [ref=e9]:
+        - list [ref=e10]:
+          - listitem [ref=e11]:
+            - link "Community" [ref=e12] [cursor=pointer]:
+              - /url: /projects
+          - listitem [ref=e13]:
+            - link "Resources" [ref=e14] [cursor=pointer]:
+              - /url: /resources
+          - listitem [ref=e15]:
+            - link "About" [ref=e16] [cursor=pointer]:
+              - /url: /about
+          - listitem [ref=e17]:
+            - link "My Work" [ref=e18] [cursor=pointer]:
+              - /url: /signin?redirect=%2Fdashboard
+      - generic [ref=e19]:
+        - button "Sign in" [ref=e20] [cursor=pointer]
+        - button "Start a workspace" [active] [ref=e21] [cursor=pointer]
+  - main [ref=e22]:
+    - generic [ref=e25]:
+      - generic [ref=e26]:
+        - generic [ref=e27]:
+          - link "B Back to home" [ref=e28] [cursor=pointer]:
+            - /url: /
+            - generic [ref=e29] [cursor=pointer]: B
+            - text: Back to home
+            - img [ref=e30] [cursor=pointer]
+          - generic [ref=e32]:
+            - heading "Create your account" [level=3] [ref=e33]
+            - paragraph [ref=e34]: Join Buffalo’s community of builders and collaborators.
+        - generic [ref=e35]:
+          - generic [ref=e36]:
+            - generic [ref=e37]:
+              - generic [ref=e38]:
+                - generic [ref=e39]: First name
+                - textbox "First name" [ref=e40]
+              - generic [ref=e41]:
+                - generic [ref=e42]: Last name
+                - textbox "Last name" [ref=e43]
+            - generic [ref=e44]:
+              - generic [ref=e45]: Email
+              - textbox "Email" [ref=e46]
+            - generic [ref=e47]:
+              - generic [ref=e48]:
+                - generic [ref=e49]: Password
+                - textbox "Password" [ref=e50]
+              - generic [ref=e51]:
+                - generic [ref=e52]: Confirm password
+                - textbox "Confirm password" [ref=e53]
+            - generic [ref=e54]:
+              - generic [ref=e55]: Buffalo connection (optional)
+              - textbox "Buffalo connection (optional)" [ref=e56]
+            - generic [ref=e57]:
+              - generic [ref=e58]: Experience level (optional)
+              - combobox [ref=e59] [cursor=pointer]:
+                - generic: Select your experience
+                - img [ref=e60] [cursor=pointer]
+              - combobox [ref=e62]
+          - generic [ref=e63]:
+            - button "Create account" [ref=e64] [cursor=pointer]
+            - paragraph [ref=e65]:
+              - text: Already have an account?
+              - link "Sign in" [ref=e66] [cursor=pointer]:
+                - /url: /signin
+      - generic [ref=e67]:
+        - generic [ref=e68]:
+          - generic [ref=e69]: Why Buffalo Projects
+          - heading "Launch fast with a platform tuned to Western New York founders." [level=2] [ref=e70]
+          - paragraph [ref=e71]: From studio classes to venture accelerators, Buffalo Projects keeps your entire journey connected— providing AI-generated prompts, resource directories, and publishable project profiles.
+        - generic [ref=e72]:
+          - generic [ref=e73]:
+            - img [ref=e75]
+            - generic [ref=e78]:
+              - paragraph [ref=e79]: Build with confidence
+              - paragraph [ref=e80]: Track pivots, publish updates, and collaborate across teams.
+          - generic [ref=e81]:
+            - generic [ref=e82]: 🛡️
+            - generic [ref=e83]:
+              - paragraph [ref=e84]: Secure by design
+              - paragraph [ref=e85]: Firebase authentication, storage, and real-time sync with offline support.
+  - contentinfo [ref=e86]:
+    - generic [ref=e87]:
+      - generic [ref=e88]:
+        - generic [ref=e89]:
+          - generic [ref=e90]:
+            - generic [ref=e91]: Buffalo Projects
+            - generic [ref=e93]: Build in public
+          - heading "The entrepreneurial nerve center for Buffalo builders." [level=2] [ref=e94]
+          - paragraph [ref=e95]: Collaborate with classmates, track pivots, and publish your progress with a platform designed for the modern founder. Crafted in Buffalo, for Buffalo.
+        - generic [ref=e96]:
+          - link "Community" [ref=e97] [cursor=pointer]:
+            - /url: /projects
+          - link "Resources" [ref=e98] [cursor=pointer]:
+            - /url: /resources
+          - link "About" [ref=e99] [cursor=pointer]:
+            - /url: /about
+          - link "Support" [ref=e100] [cursor=pointer]:
+            - /url: mailto:hello@buffaloprojects.com
+      - generic [ref=e101]:
+        - generic [ref=e102]: © 2025 Buffalo Projects. All rights reserved.
+        - generic [ref=e103]:
+          - generic [ref=e106]: Realtime sync
+          - generic [ref=e109]: Secure by Firebase
+  - region "Notifications alt+T"
+```

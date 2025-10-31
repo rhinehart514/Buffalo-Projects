@@ -11,69 +11,29 @@ import type { FirebaseStorage } from "firebase/storage";
 import { getStorage } from "firebase/storage";
 
 import { logger } from "../utils/logger";
+import { getFirebaseConfig } from "../utils/env";
 
-const rawEnv = {
-  VITE_FIREBASE_API_KEY:
-    typeof import.meta.env['VITE_FIREBASE_API_KEY'] === "string"
-      ? import.meta.env['VITE_FIREBASE_API_KEY']
-      : undefined,
-  VITE_FIREBASE_AUTH_DOMAIN:
-    typeof import.meta.env['VITE_FIREBASE_AUTH_DOMAIN'] === "string"
-      ? import.meta.env['VITE_FIREBASE_AUTH_DOMAIN']
-      : undefined,
-  VITE_FIREBASE_PROJECT_ID:
-    typeof import.meta.env['VITE_FIREBASE_PROJECT_ID'] === "string"
-      ? import.meta.env['VITE_FIREBASE_PROJECT_ID']
-      : undefined,
-  VITE_FIREBASE_STORAGE_BUCKET:
-    typeof import.meta.env['VITE_FIREBASE_STORAGE_BUCKET'] === "string"
-      ? import.meta.env['VITE_FIREBASE_STORAGE_BUCKET']
-      : undefined,
-  VITE_FIREBASE_MESSAGING_SENDER_ID:
-    typeof import.meta.env['VITE_FIREBASE_MESSAGING_SENDER_ID'] === "string"
-      ? import.meta.env['VITE_FIREBASE_MESSAGING_SENDER_ID']
-      : undefined,
-  VITE_FIREBASE_APP_ID:
-    typeof import.meta.env['VITE_FIREBASE_APP_ID'] === "string"
-      ? import.meta.env['VITE_FIREBASE_APP_ID']
-      : undefined,
-  VITE_FIREBASE_MEASUREMENT_ID:
-    typeof import.meta.env['VITE_FIREBASE_MEASUREMENT_ID'] === "string"
-      ? import.meta.env['VITE_FIREBASE_MEASUREMENT_ID']
-      : undefined,
-} as const;
-
-const firebaseConfig: FirebaseOptions = {
-  apiKey: String(rawEnv.VITE_FIREBASE_API_KEY ?? ""),
-  authDomain: String(rawEnv.VITE_FIREBASE_AUTH_DOMAIN ?? ""),
-  projectId: String(rawEnv.VITE_FIREBASE_PROJECT_ID ?? ""),
-  storageBucket: String(rawEnv.VITE_FIREBASE_STORAGE_BUCKET ?? ""),
-  messagingSenderId: String(rawEnv.VITE_FIREBASE_MESSAGING_SENDER_ID ?? ""),
-  appId: String(rawEnv.VITE_FIREBASE_APP_ID ?? ""),
-};
-
-if (typeof rawEnv.VITE_FIREBASE_MEASUREMENT_ID === "string" && rawEnv.VITE_FIREBASE_MEASUREMENT_ID.length > 0) {
-  (firebaseConfig as unknown as { measurementId: string }).measurementId = rawEnv.VITE_FIREBASE_MEASUREMENT_ID;
-}
+const firebaseConfig: FirebaseOptions = getFirebaseConfig();
 
 // Validate Firebase configuration
 const validateFirebaseConfig = () => {
-  const requiredVars = [
-    "VITE_FIREBASE_API_KEY",
-    "VITE_FIREBASE_AUTH_DOMAIN",
-    "VITE_FIREBASE_PROJECT_ID",
-    "VITE_FIREBASE_STORAGE_BUCKET",
-    "VITE_FIREBASE_MESSAGING_SENDER_ID",
-    "VITE_FIREBASE_APP_ID",
+  const requiredFields = [
+    "apiKey",
+    "authDomain",
+    "projectId",
+    "storageBucket",
+    "messagingSenderId",
+    "appId",
   ] as const;
 
-  const missing = requiredVars.filter((key) => !rawEnv[key]);
+  const missing = requiredFields.filter((key) => !firebaseConfig[key]);
 
   // In development, warn but don't crash if config is missing
   if (missing.length > 0) {
-    if (import.meta.env.DEV) {
+    const isDev = process.env.NODE_ENV === 'development';
+    if (isDev) {
       logger.warn(
-        `⚠️ Missing Firebase environment variables: ${missing.join(", ")}`
+        `⚠️ Missing Firebase configuration: ${missing.join(", ")}`
       );
       logger.warn(
         "Using placeholder values for development. Firebase features will be disabled."
@@ -81,20 +41,21 @@ const validateFirebaseConfig = () => {
       return false; // Signal that Firebase should not be initialized
     } else {
       throw new Error(
-        `Missing required Firebase environment variables: ${missing.join(", ")}`
+        `Missing required Firebase configuration: ${missing.join(", ")}`
       );
     }
   }
 
   // Validate API key format only in production
-  const apiKey = rawEnv.VITE_FIREBASE_API_KEY;
-  if (!import.meta.env.DEV && typeof apiKey === "string" && !apiKey.startsWith("AIza")) {
+  const apiKey = firebaseConfig.apiKey;
+  const isProd = process.env.NODE_ENV === 'production';
+  if (isProd && typeof apiKey === "string" && !apiKey.startsWith("AIza")) {
     throw new Error("Invalid Firebase API key format");
   }
 
   // Only warn about project ID format in production
-  const projectId = rawEnv.VITE_FIREBASE_PROJECT_ID;
-  if (!import.meta.env.DEV && typeof projectId === "string" && !projectId.includes("buffalo-projects")) {
+  const projectId = firebaseConfig.projectId;
+  if (isProd && typeof projectId === "string" && !projectId.includes("buffalo-projects")) {
     logger.warn(
       "Firebase project ID does not match expected Buffalo Projects format"
     );

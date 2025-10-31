@@ -3,8 +3,10 @@
  * Replaces all console.* statements for production safety
  */
 
-const isDevelopment = import.meta.env.DEV;
-const isDebugMode = import.meta.env['VITE_DEBUG'] === 'true';
+import { isDevelopment as isDev } from './env';
+
+const isDevelopment = isDev();
+const isDebugMode = typeof process !== 'undefined' && process.env['VITE_DEBUG'] === 'true';
 
 type LogContext = Record<string, unknown>;
 

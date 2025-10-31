@@ -8,6 +8,7 @@ import type { Metric} from 'web-vitals';
 import { onCLS, onFCP, onINP, onLCP, onTTFB } from 'web-vitals';
 
 import { designSystem } from '../styles/design-system';
+import { isDevelopment } from '../utils/env';
 import { logger } from '../utils/logger';
 
 interface MemoryInfo {
@@ -370,7 +371,7 @@ class EnhancedPerformanceMonitor {
         const longTaskObserver = new PerformanceObserver(list => {
           list.getEntries().forEach(entry => {
             if (entry.duration > 50) { // Tasks > 50ms are problematic
-              if (import.meta.env.DEV) {
+              if (isDevelopment()) {
                 logger.warn(`[Long Task] ${entry.duration.toFixed(2)}ms task blocked main thread`);
               }
             }
@@ -502,7 +503,7 @@ class EnhancedPerformanceMonitor {
       }
 
       // Send to custom analytics endpoint if configured
-      const analyticsEndpoint = typeof import.meta.env['VITE_ANALYTICS_ENDPOINT'] === 'string' ? import.meta.env['VITE_ANALYTICS_ENDPOINT'] : '';
+      const analyticsEndpoint = typeof process !== 'undefined' && process.env['VITE_ANALYTICS_ENDPOINT'] || '';
       if (analyticsEndpoint.length > 0) {
         await fetch(analyticsEndpoint, {
           method: 'POST',
@@ -562,7 +563,7 @@ class EnhancedPerformanceMonitor {
           ? performance.measure(measureName, startName, endName)
           : performance.measure(measureName, startName);
 
-        if (import.meta.env.DEV) {
+        if (isDevelopment()) {
           logger.log(`[Custom Measure] ${name}: ${measure.duration.toFixed(2)}ms`);
         }
 

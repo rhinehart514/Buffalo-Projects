@@ -86,11 +86,14 @@
       "Read(//private/tmp/**)",
       "Bash(open http://localhost:5173/design-system)",
       "Bash(open http://localhost:5174/)",
-      "Bash(open http://localhost:5173/resources)"
+      "Bash(open http://localhost:5173/resources)",
+      "Bash(git remote add:*)",
+      "Bash(npm run secret:scan:*)"
     ],
     "deny": [],
     "ask": []
   },
+  "outputStyle": "Explanatory",
   "mcpServers": {
     "playwright": {
       "command": "npx",
@@ -98,6 +101,5 @@
         "@playwright/mcp@latest"
       ]
     }
-  },
-  "outputStyle": "Explanatory"
+  }
 }

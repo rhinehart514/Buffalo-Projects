@@ -1,0 +1,145 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e2]:
+  - banner [ref=e3]:
+    - link "Skip to main content" [ref=e4] [cursor=pointer]:
+      - /url: "#main-content"
+    - generic [ref=e5]:
+      - button "B Buffalo Projects" [ref=e6] [cursor=pointer]:
+        - generic [ref=e7] [cursor=pointer]: B
+        - generic [ref=e8] [cursor=pointer]: Buffalo Projects
+      - navigation "Main navigation" [ref=e9]:
+        - list [ref=e10]:
+          - listitem [ref=e11]:
+            - link "Community" [ref=e12] [cursor=pointer]:
+              - /url: /projects
+          - listitem [ref=e13]:
+            - link "Resources" [ref=e14] [cursor=pointer]:
+              - /url: /resources
+          - listitem [ref=e15]:
+            - link "About" [ref=e16] [cursor=pointer]:
+              - /url: /about
+          - listitem [ref=e17]:
+            - link "My Work" [ref=e18] [cursor=pointer]:
+              - /url: /signin?redirect=%2Fdashboard
+      - generic [ref=e19]:
+        - button "Sign in" [ref=e20] [cursor=pointer]
+        - button "Start a workspace" [ref=e21] [cursor=pointer]
+  - main [ref=e22]:
+    - generic [ref=e24]:
+      - generic [ref=e26]:
+        - generic [ref=e28]: Buffalo-made platform
+        - heading "Build smarter with the Buffalo Projects workspace." [level=1] [ref=e29]
+        - paragraph [ref=e30]: A unified HQ for canvases, interviews, AI insights, and publishable updates. Designed with the polish of a modern AI startup, built for the grit of Buffalo.
+        - generic [ref=e31]:
+          - button "Start a workspace" [ref=e32] [cursor=pointer]:
+            - text: Start a workspace
+            - img
+          - button "Explore resource hub" [ref=e33] [cursor=pointer]
+        - generic [ref=e34]:
+          - generic [ref=e35]:
+            - textbox "Class or group code" [ref=e36]
+            - button "Join group" [ref=e37] [cursor=pointer]
+          - paragraph [ref=e38]: Already have a class code? Save it here and we'll link your workspace automatically.
+        - generic [ref=e39]:
+          - generic [ref=e40]:
+            - generic [ref=e41]: 320+
+            - generic [ref=e42]: Student founders
+          - generic [ref=e43]:
+            - generic [ref=e44]: 1.2K
+            - generic [ref=e45]: Workspaces launched
+          - generic [ref=e46]:
+            - generic [ref=e47]: "6"
+            - generic [ref=e48]: Universities in network
+      - generic [ref=e50]:
+        - generic [ref=e51]:
+          - generic [ref=e52]: Platform toolkit
+          - heading "Everything you need to go from idea to launch" [level=2] [ref=e53]
+          - paragraph [ref=e54]: Ship faster with tools that understand Buffalo’s syllabus deadlines and real-world investor expectations.
+        - generic [ref=e55]:
+          - generic [ref=e57]:
+            - generic [ref=e58]:
+              - img [ref=e60]
+              - heading "AI-powered workspace" [level=3] [ref=e63]
+            - paragraph [ref=e65]: Organize canvases, interviews, and MVP plans with guidance tuned for Buffalo founders.
+          - generic [ref=e67]:
+            - generic [ref=e68]:
+              - img [ref=e70]
+              - heading "Pivot timeline" [level=3] [ref=e73]
+            - paragraph [ref=e75]: Track every experiment and decision. See the narrative behind your traction at a glance.
+          - generic [ref=e77]:
+            - generic [ref=e78]:
+              - img [ref=e80]
+              - heading "Secure sync" [level=3] [ref=e83]
+            - paragraph [ref=e85]: Firebase-backed persistence with offline support so your work is safe in studio or on-the-go.
+      - generic [ref=e88]:
+        - generic [ref=e89]:
+          - generic [ref=e90]: Buffalo ecosystem
+          - heading "The only workspace tuned to the momentum of Western New York." [level=3] [ref=e91]
+          - paragraph [ref=e92]: Whether you’re pitching at UB Blackstone LaunchPad or sharing progress with your professor, Buffalo Projects keeps every stakeholder aligned.
+          - generic [ref=e93]:
+            - generic [ref=e94]:
+              - img [ref=e96]
+              - generic [ref=e99]:
+                - heading "Buffalo-first resources" [level=4] [ref=e100]
+                - paragraph [ref=e101]: Curated funding, accelerators, and mentors that understand the Western New York ecosystem.
+            - generic [ref=e102]:
+              - img [ref=e104]
+              - generic [ref=e110]:
+                - heading "Build in public" [level=4] [ref=e111]
+                - paragraph [ref=e112]: Publish your workspace story, gather feedback, and attract collaborators from the community.
+            - generic [ref=e113]:
+              - img [ref=e115]
+              - generic [ref=e120]:
+                - heading "Launch ready" [level=4] [ref=e121]
+                - paragraph [ref=e122]: From classroom assignments to investor demos, our playbooks help you ship with confidence.
+        - generic [ref=e124]:
+          - generic [ref=e126]:
+            - generic [ref=e127]: Buffalo Projects workflow
+            - heading "Weekly snapshot" [level=3] [ref=e128]
+            - paragraph [ref=e129]: See how teams move from first canvas to published project in under eight weeks.
+          - generic [ref=e130]:
+            - generic [ref=e131]:
+              - generic [ref=e132]: Monday
+              - generic [ref=e133]: AI-assisted customer discovery prompts generated
+            - generic [ref=e134]:
+              - generic [ref=e135]: Wednesday
+              - generic [ref=e136]: Pivot timeline updated with latest experiments
+            - generic [ref=e137]:
+              - generic [ref=e138]: Friday
+              - generic [ref=e139]: Public progress note published to community
+      - generic [ref=e144]:
+        - generic [ref=e145]: Ready when you are
+        - heading "Launch your next Buffalo venture today." [level=3] [ref=e146]
+        - paragraph [ref=e147]: Create a free workspace, invite collaborators, and document every pivot with tooling crafted for the new wave of AI-native founders.
+        - generic [ref=e148]:
+          - button "Claim your workspace" [ref=e149] [cursor=pointer]:
+            - text: Claim your workspace
+            - img
+          - button "Explore live projects" [ref=e150] [cursor=pointer]
+  - contentinfo [ref=e151]:
+    - generic [ref=e152]:
+      - generic [ref=e153]:
+        - generic [ref=e154]:
+          - generic [ref=e155]:
+            - generic [ref=e156]: Buffalo Projects
+            - generic [ref=e158]: Build in public
+          - heading "The entrepreneurial nerve center for Buffalo builders." [level=2] [ref=e159]
+          - paragraph [ref=e160]: Collaborate with classmates, track pivots, and publish your progress with a platform designed for the modern founder. Crafted in Buffalo, for Buffalo.
+        - generic [ref=e161]:
+          - link "Community" [ref=e162] [cursor=pointer]:
+            - /url: /projects
+          - link "Resources" [ref=e163] [cursor=pointer]:
+            - /url: /resources
+          - link "About" [ref=e164] [cursor=pointer]:
+            - /url: /about
+          - link "Support" [ref=e165] [cursor=pointer]:
+            - /url: mailto:hello@buffaloprojects.com
+      - generic [ref=e166]:
+        - generic [ref=e167]: © 2025 Buffalo Projects. All rights reserved.
+        - generic [ref=e168]:
+          - generic [ref=e171]: Realtime sync
+          - generic [ref=e174]: Secure by Firebase
+  - region "Notifications alt+T"
+```

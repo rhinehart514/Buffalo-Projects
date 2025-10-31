@@ -1,14 +1,14 @@
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 
 import { cn } from '@/lib/utils';
 
 const footerLinks: Array<
-  | { label: string; to: string; external?: false }
+  | { label: string; href: string; external?: false }
   | { label: string; href: string; external: true }
 > = [
-  { label: 'Community', to: '/projects' },
-  { label: 'Resources', to: '/resources' },
-  { label: 'About', to: '/about' },
+  { label: 'Community', href: '/projects' },
+  { label: 'Resources', href: '/resources' },
+  { label: 'About', href: '/about' },
   { label: 'Support', href: 'mailto:hello@buffaloprojects.com', external: true },
 ];
 
@@ -54,7 +54,7 @@ export function AppFooter({ className }: { className?: string }) {
               ) : (
                 <Link
                   key={link.label}
-                  to={link.to}
+                  href={link.href}
                   className="transition-colors hover:text-foreground"
                 >
                   {link.label}

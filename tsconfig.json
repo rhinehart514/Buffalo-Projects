@@ -10,13 +10,16 @@
   },
   "include": [
     "src",
+    "app",
+    "next-env.d.ts",
     "playwright.config.ts",
     "vitest.config.ts",
-    "vite.config.ts",
-    "tailwind.config.ts"
+    "tailwind.config.ts",
+    ".next/types/**/*.ts"
   ],
   "exclude": [
-    "tests"
-  ],
-  "files": []
+    "tests",
+    "node_modules",
+    ".next"
+  ]
 }
