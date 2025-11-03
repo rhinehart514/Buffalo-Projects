@@ -154,8 +154,9 @@ export async function GET(
 ): Promise<ImageResponse> {
   const { slug } = params;
 
-  // Only enforce rate limiting if Upstash is configured and at runtime (not during builds)
-  const hasUpstash = !!process.env["UPSTASH_REDIS_REST_URL"] && !!process.env["UPSTASH_REDIS_REST_TOKEN"];
+  // Skip rate limiting during build phase (NEXT_PHASE is set during builds)
+  const isBuild = process.env["NEXT_PHASE"] === "phase-production-build";
+  const hasUpstash = !isBuild && !!process.env["UPSTASH_REDIS_REST_URL"] && !!process.env["UPSTASH_REDIS_REST_TOKEN"];
 
   if (hasUpstash) {
     try {
@@ -192,9 +193,8 @@ export async function GET(
         );
       }
     } catch (rateLimitError) {
-      // Rate limiting failed (likely during build or with incomplete request object)
-      // Log and continue without rate limiting
-      console.warn("Rate limiting check failed, continuing without it:", rateLimitError);
+      // Rate limiting failed - log and continue without it
+      console.warn("Rate limiting check failed:", rateLimitError);
     }
   }
 
