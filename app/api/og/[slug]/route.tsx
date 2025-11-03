@@ -155,7 +155,7 @@ export async function GET(
   const { slug } = params;
 
   // Only enforce rate limiting if Upstash is configured (not during builds)
-  const hasUpstash = !!process.env.UPSTASH_REDIS_REST_URL && !!process.env.UPSTASH_REDIS_REST_TOKEN;
+  const hasUpstash = !!process.env["UPSTASH_REDIS_REST_URL"] && !!process.env["UPSTASH_REDIS_REST_TOKEN"];
 
   if (hasUpstash) {
     const rateCheck = await enforceApiRateLimit(
