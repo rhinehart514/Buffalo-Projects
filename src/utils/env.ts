@@ -26,7 +26,7 @@ const getImportMetaEnvValue = (key: string): EnvPrimitive => {
       env?: Record<string, unknown>;
     }).env;
     if (envRecord && typeof envRecord === "object") {
-      const value = envRecord[key];
+      const value: unknown = envRecord[key];
       if (typeof value === "string" || typeof value === "boolean") {
         return value;
       }
