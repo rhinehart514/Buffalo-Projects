@@ -1,5 +1,5 @@
 {
-  "buildCommand": "TURBOPACK=0 next build",
+  "buildCommand": "next build",
   "installCommand": "npm install",
   "devCommand": "next dev",
   "headers": [

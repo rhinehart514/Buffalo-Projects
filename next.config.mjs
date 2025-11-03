@@ -47,6 +47,12 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Disable Turbopack - use stable Webpack compiler for production builds
+  // Turbopack has incomplete TypeScript path alias support in Next.js 16
+  turbo: undefined,
+  experimental: {
+    turbo: undefined,
+  },
   images: {
     remotePatterns: [
       {
