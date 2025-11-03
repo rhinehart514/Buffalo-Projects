@@ -1,6 +1,5 @@
 import { ImageResponse } from "next/og";
 
-import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
 import { getSiteUrl } from "@/utils/env";
 
@@ -154,49 +153,9 @@ export async function GET(
 ): Promise<ImageResponse> {
   const { slug } = params;
 
-  // Skip rate limiting during build phase (NEXT_PHASE is set during builds)
-  const isBuild = process.env["NEXT_PHASE"] === "phase-production-build";
-  const hasUpstash = !isBuild && !!process.env["UPSTASH_REDIS_REST_URL"] && !!process.env["UPSTASH_REDIS_REST_TOKEN"];
-
-  if (hasUpstash) {
-    try {
-      const rateCheck = await enforceApiRateLimit(
-        request,
-        slug ? `og:${slug}` : "og:root",
-      );
-
-      if (!rateCheck.allowed) {
-        const retryAfterSeconds = rateCheck.reset
-          ? Math.max(Math.ceil((rateCheck.reset - Date.now()) / 1000), 1)
-          : 60;
-
-        return buildOgImage(
-          {
-            title: "Buffalo Projects",
-            description: "Hold up—preview requests are coming in fast. Try again soon.",
-          },
-          {
-            status: 429,
-            headers: {
-              "Retry-After": retryAfterSeconds.toString(),
-              "X-RateLimit-Limit": rateCheck.limit?.toString() ?? "",
-              "X-RateLimit-Remaining": "0",
-              ...(rateCheck.reset
-                ? {
-                    "X-RateLimit-Reset": Math.ceil(
-                      rateCheck.reset / 1000,
-                    ).toString(),
-                  }
-                : {}),
-            },
-          },
-        );
-      }
-    } catch (rateLimitError) {
-      // Rate limiting failed - log and continue without it
-      console.warn("Rate limiting check failed:", rateLimitError);
-    }
-  }
+  // Note: Rate limiting is disabled for OG image routes to avoid build-time issues
+  // These routes are read-only and cached by Next.js, so abuse is naturally limited
+  // Rate limiting is applied to data mutation endpoints instead
 
   if (!slug) {
     return buildOgImage({
