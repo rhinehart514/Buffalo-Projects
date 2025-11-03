@@ -10,30 +10,68 @@ const cardWidth = 1200;
 const cardHeight = 630;
 const baseUrl = getSiteUrl();
 
+const sanitizeText = (value: unknown, fallback: string): string => {
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : fallback;
+  }
+
+  if (typeof value === "number" || typeof value === "boolean") {
+    return String(value);
+  }
+
+  return fallback;
+};
+
+const sanitizeOptionalText = (value: unknown): string | undefined => {
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : undefined;
+  }
+
+  if (typeof value === "number" || typeof value === "boolean") {
+    return String(value);
+  }
+
+  return undefined;
+};
+
+const sanitizeTags = (value: unknown): string[] => {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return value
+    .map((tag) => sanitizeOptionalText(tag))
+    .filter((tag): tag is string => Boolean(tag));
+};
+
 const buildOgImage = (
-  {
-    title,
-    description,
-    stage,
-    tags,
-  }: {
-    title: string;
-    description: string;
-    stage?: string;
-    tags?: string[];
+  rawDetails: {
+    title: unknown;
+    description: unknown;
+    stage?: unknown;
+    tags?: unknown;
   },
   init: {
     status?: number;
     headers?: Record<string, string>;
   } = {},
 ): ImageResponse => {
+  const title = sanitizeText(rawDetails.title, "Buffalo Projects");
+  const description = sanitizeText(
+    rawDetails.description,
+    "Discover Buffalo’s builders in public.",
+  );
+  const stage = sanitizeOptionalText(rawDetails.stage);
+  const tags = sanitizeTags(rawDetails.tags);
+
   const safeTitle = title.slice(0, 80);
   const safeDescription =
     description.length > 160
       ? `${description.slice(0, 157)}…`
       : description;
-  const displayTags =
-    tags?.filter((tag) => tag.trim().length > 0).slice(0, 3) ?? [];
+  const displayTags = tags.slice(0, 3);
 
   const markup = (
     <div
@@ -148,7 +186,7 @@ const buildOgImage = (
 };
 
 export async function GET(
-  request: Request,
+  _request: Request,
   { params }: { params: { slug: string } },
 ): Promise<ImageResponse> {
   const { slug } = params;
