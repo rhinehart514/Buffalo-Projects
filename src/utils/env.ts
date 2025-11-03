@@ -22,11 +22,10 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const getImportMetaEnvValue = (key: string): EnvPrimitive => {
   try {
-    const meta = import.meta as ImportMeta & {
+    const envRecord = (import.meta as ImportMeta & {
       env?: Record<string, unknown>;
-    };
-    if (meta.env && typeof meta.env === "object") {
-      const envRecord = meta.env as Record<string, unknown>;
+    }).env;
+    if (envRecord && typeof envRecord === "object") {
       const value = envRecord[key];
       if (typeof value === "string" || typeof value === "boolean") {
         return value;
@@ -254,8 +253,10 @@ export function getRateLimitConfig() {
   const prefix = getEnvVar("RATE_LIMIT_PREFIX") || "bp::rl";
   const windowRaw = getEnvVar("RATE_LIMIT_WINDOW") || "1m";
 
-  const parseWindowToMs = (value: string): number => {
-    const normalized = value.trim().toLowerCase();
+  const parseWindowToMs = (
+    value: string | number | boolean | null | undefined,
+  ): number => {
+    const normalized = String(value ?? "").trim().toLowerCase();
     const match = normalized.match(
       /^(\d+(?:\.\d+)?)(?:\s*(ms|milliseconds?|s|sec|seconds?|m|min|minutes?|h|hr|hours?))?$/,
     );
