@@ -53,3 +53,6 @@ tsconfig.tsbuildinfo
 # Test coverage
 coverage/
 *.lcov
+
+# Deployment helper files (contain template credentials)
+VERCEL_ENV_VARS.txt
