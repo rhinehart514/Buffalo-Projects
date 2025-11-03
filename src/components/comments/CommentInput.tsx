@@ -213,6 +213,7 @@ export function CommentInput({
             onClick={() => setIsPreviewMode((prev) => !prev)}
             className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground"
             aria-pressed={isPreviewMode}
+            aria-label={isPreviewMode ? "Exit preview mode" : "Preview comment"}
           >
             {isPreviewMode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </Button>

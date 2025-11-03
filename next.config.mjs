@@ -1,9 +1,3 @@
-import bundleAnalyzer from "@next/bundle-analyzer";
-
-const withBundleAnalyzer = bundleAnalyzer({
-  enabled: process.env.ANALYZE === "true",
-});
-
 const CONTENT_SECURITY_POLICY = `
   default-src 'self';
   script-src 'self' 'unsafe-eval' 'unsafe-inline' https://www.gstatic.com https://www.google-analytics.com https://www.googletagmanager.com https://app.posthog.com;
@@ -47,11 +41,11 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  // Disable Turbopack - use stable Webpack compiler for production builds
-  // Turbopack has incomplete TypeScript path alias support in Next.js 16
-  turbo: undefined,
+  // Note: Turbopack is the default in Next.js 16, but production builds use Webpack
+  output: 'standalone',
   experimental: {
-    turbo: undefined,
+    // Skip static optimization to avoid Html import errors during build
+    isrMemoryCacheSize: 0,
   },
   images: {
     remotePatterns: [
@@ -79,4 +73,4 @@ const nextConfig = {
   },
 };
 
-export default withBundleAnalyzer(nextConfig);
+export default nextConfig;

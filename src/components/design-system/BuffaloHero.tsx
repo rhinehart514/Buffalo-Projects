@@ -3,9 +3,9 @@
  */
 import type { ReactNode } from 'react';
 
-import { Button } from '../ui/button';
-
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { bodyStyles, headingStyles } from '@/styles/typography';
 
 interface BuffaloHeroProps {
   title: string;
@@ -61,7 +61,12 @@ export const BuffaloHero = ({
           )}
 
           {/* Headline */}
-          <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold mb-8 leading-[1.1] tracking-tight">
+          <h1
+            className={cn(
+              headingStyles({ level: 'display', weight: 'bold', align: 'center' }),
+              'mb-8'
+            )}
+          >
             {title}
             {subtitle && (
               <>
@@ -74,7 +79,12 @@ export const BuffaloHero = ({
           </h1>
 
           {/* Description */}
-          <p className="text-xl md:text-2xl lg:text-3xl text-gray-400 max-w-4xl mx-auto mb-12 leading-relaxed font-light">
+          <p
+            className={cn(
+              bodyStyles({ variant: 'lead', align: 'center' }),
+              'max-w-4xl mx-auto mb-12'
+            )}
+          >
             {description}
           </p>
 
@@ -83,7 +93,7 @@ export const BuffaloHero = ({
             <div className="flex flex-col sm:flex-row justify-center items-center gap-4 max-w-lg mx-auto">
               {primaryCTA && (
                 <Button
-                  variant="default"
+                  variant="primary"
                   size="lg"
                   onClick={() => { void primaryCTA.onClick(); }}
                   className="w-full sm:w-auto"
@@ -93,7 +103,7 @@ export const BuffaloHero = ({
               )}
               {secondaryCTA && (
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   size="lg"
                   onClick={() => { void secondaryCTA.onClick(); }}
                   className="w-full sm:w-auto"

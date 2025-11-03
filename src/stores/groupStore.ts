@@ -1,3 +1,4 @@
+import type { StateCreator } from 'zustand';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
@@ -25,9 +26,9 @@ interface GroupStore {
   clearError: () => void;
 }
 
-export const useGroupStore = create<GroupStore>()(
-  persist(
-    (set, _get) => ({
+// Helper to create store with conditional persistence (only in browser)
+const createGroupStore = () => {
+  const baseStore: StateCreator<GroupStore> = (set, _get) => ({
       groups: [],
       loading: false,
       error: null,
@@ -114,17 +115,25 @@ export const useGroupStore = create<GroupStore>()(
         }
       },
 
-      setPendingGroupCode: (code) => set({ pendingGroupCode: code }),
-      clearError: () => set({ error: null }),
-    }),
-    {
+    setPendingGroupCode: (code) => set({ pendingGroupCode: code }),
+    clearError: () => set({ error: null }),
+  });
+
+  // Only use persistence in the browser (not during SSR/SSG)
+  if (typeof window === 'undefined') {
+    return create<GroupStore>()(baseStore);
+  }
+
+  return create<GroupStore>()(
+    persist(baseStore, {
       name: 'buffalo-group-store',
       partialize: (state) => ({
         groups: state.groups,
         pendingGroupCode: state.pendingGroupCode,
       }),
-    }
-  )
-);
+    })
+  );
+};
 
+export const useGroupStore = createGroupStore();
 export default useGroupStore;

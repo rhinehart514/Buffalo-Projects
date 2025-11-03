@@ -55,6 +55,7 @@ export function NotificationDropdown({ userId }: NotificationDropdownProps) {
             unreadCount > 0 && "text-foreground",
           )}
           disabled={!userId}
+          aria-label="Open notifications"
         >
           <Bell className="h-5 w-5" />
           {unreadCount > 0 ? (

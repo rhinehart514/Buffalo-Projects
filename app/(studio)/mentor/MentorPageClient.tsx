@@ -10,6 +10,7 @@ import { MentorProjectCard } from "@/components/mentor/MentorProjectCard";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { usePublicProjects } from "@/hooks/usePublicProjects";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
 import { useAuthStore } from "@/stores/authStore";
@@ -54,6 +55,7 @@ export default function MentorPageClient() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [shortlist, setShortlist] = useState<Set<string>>(new Set());
   const [loadingShortlist, setLoadingShortlist] = useState(false);
+  const [activeTab, setActiveTab] = useState<"all" | "shortlist">("all");
 
   useEffect(() => {
     if (!loadingUser && (!user || !user.isMentor)) {
@@ -214,6 +216,15 @@ export default function MentorPageClient() {
     }
   };
 
+  const shortlistProjects = useMemo(
+    () => filteredProjects.filter((project) => shortlist.has(project.code)),
+    [filteredProjects, shortlist],
+  );
+
+  const projectsToRender = activeTab === "shortlist" ? shortlistProjects : filteredProjects;
+
+  const showEmptyState = !loading && projectsToRender.length === 0;
+
   if (!user?.isMentor) {
     return (
       <div className="mx-auto flex h-full max-w-xl flex-col items-center justify-center gap-4 px-4 py-24 text-center">
@@ -233,8 +244,6 @@ export default function MentorPageClient() {
     );
   }
 
-  const showEmptyState = !loading && filteredProjects.length === 0;
-
   return (
     <div className="min-h-screen bg-background">
       <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-16 sm:px-6 lg:px-8">
@@ -249,43 +258,68 @@ export default function MentorPageClient() {
               Shortlist teams to revisit or introduce to your network.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <Button
-              variant="outline"
-              className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
-              onClick={() => {
-                void refresh();
+          <div className="flex w-full flex-wrap items-center justify-between gap-3 lg:w-auto lg:justify-end">
+            <Tabs
+              value={activeTab}
+              onValueChange={(value) => {
+                if (value === "all" || value === "shortlist") {
+                  setActiveTab(value);
+                }
               }}
+              className="flex-1 lg:flex-none"
             >
-              Refresh feed
-            </Button>
-            <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
-              <SheetTrigger asChild>
-                <Button className="rounded-full px-4 text-xs uppercase tracking-[0.24em]">
-                  Filters
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="right" className="w-[420px] max-w-full overflow-y-auto bg-[#0b0d0f]">
-                <SheetHeader>
-                  <SheetTitle className="text-left text-base text-foreground">Filters</SheetTitle>
-                </SheetHeader>
-                <FilterPanel
-                  stageSelections={stageSelections}
-                  onStageToggle={handleStageToggle}
-                  tags={availableTags}
-                  selectedTags={selectedTags}
-                  onToggleTag={handleToggleTag}
-                  onClearTags={handleClearTags}
-                  hasAsksOnly={hasAsksOnly}
-                  onHasAsksChange={handleHasAsksChange}
-                  recentOnly={recentOnly}
-                  onRecentChange={handleRecentChange}
-                  buffaloOnly={buffaloOnly}
-                  onBuffaloChange={handleBuffaloChange}
-                  onResetFilters={handleResetFilters}
-                />
-              </SheetContent>
-            </Sheet>
+              <TabsList className="grid h-10 w-full grid-cols-2 rounded-full bg-white/10 p-1 lg:w-auto">
+                <TabsTrigger value="all" className="rounded-full text-xs uppercase tracking-[0.24em]">
+                  All projects
+                </TabsTrigger>
+                <TabsTrigger value="shortlist" className="rounded-full text-xs uppercase tracking-[0.24em]">
+                  Shortlist
+                  {shortlist.size > 0 ? (
+                    <span className="ml-2 inline-flex h-5 min-w-[1.5rem] items-center justify-center rounded-full bg-primary/80 px-1 text-[10px] text-primary-foreground">
+                      {shortlist.size}
+                    </span>
+                  ) : null}
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+            <div className="flex items-center gap-3">
+              <Button
+                variant="outline"
+                className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
+                onClick={() => {
+                  void refresh();
+                }}
+              >
+                Refresh feed
+              </Button>
+              <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
+                <SheetTrigger asChild>
+                  <Button className="rounded-full px-4 text-xs uppercase tracking-[0.24em]">
+                    Filters
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="right" className="w-[420px] max-w-full overflow-y-auto bg-[#0b0d0f]">
+                  <SheetHeader>
+                    <SheetTitle className="text-left text-base text-foreground">Filters</SheetTitle>
+                  </SheetHeader>
+                  <FilterPanel
+                    stageSelections={stageSelections}
+                    onStageToggle={handleStageToggle}
+                    tags={availableTags}
+                    selectedTags={selectedTags}
+                    onToggleTag={handleToggleTag}
+                    onClearTags={handleClearTags}
+                    hasAsksOnly={hasAsksOnly}
+                    onHasAsksChange={handleHasAsksChange}
+                    recentOnly={recentOnly}
+                    onRecentChange={handleRecentChange}
+                    buffaloOnly={buffaloOnly}
+                    onBuffaloChange={handleBuffaloChange}
+                    onResetFilters={handleResetFilters}
+                  />
+                </SheetContent>
+              </Sheet>
+            </div>
           </div>
         </header>
 
@@ -308,34 +342,53 @@ export default function MentorPageClient() {
 
         {showEmptyState ? (
           <div className="rounded-3xl border border-white/10 bg-white/5 px-6 py-14 text-center">
-            <h2 className="font-display text-2xl text-foreground">No projects match these filters yet</h2>
+            <h2 className="font-display text-2xl text-foreground">
+              {activeTab === "shortlist"
+                ? "Your shortlist is empty"
+                : "No projects match these filters yet"}
+            </h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Adjust your filters, or refresh the feed to see new projects as builders publish updates.
+              {activeTab === "shortlist"
+                ? "Shortlist projects to revisit them quickly. Tap the bookmark icon on any project to add it here."
+                : "Adjust your filters, or refresh the feed to see new projects as builders publish updates."}
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <Button
-                variant="outline"
-                className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
-                onClick={handleResetFilters}
-              >
-                Reset filters
-              </Button>
-              <Button
-                className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
-                onClick={() => {
-                  void refresh();
-                }}
-              >
-                Refresh feed
-              </Button>
+              {activeTab === "shortlist" ? (
+                <Button
+                  className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
+                  onClick={() => {
+                    setActiveTab("all");
+                  }}
+                >
+                  Browse all projects
+                </Button>
+              ) : (
+                <>
+                  <Button
+                    variant="outline"
+                    className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
+                    onClick={handleResetFilters}
+                  >
+                    Reset filters
+                  </Button>
+                  <Button
+                    className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
+                    onClick={() => {
+                      void refresh();
+                    }}
+                  >
+                    Refresh feed
+                  </Button>
+                </>
+              )}
             </div>
           </div>
         ) : null}
 
-        {!loading && filteredProjects.length > 0 ? (
+        {!loading && projectsToRender.length > 0 ? (
           <div className="space-y-12">
             <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-3">
-              {filteredProjects.map((project) => (
+              {projectsToRender.map((project) => (
                 <MentorProjectCard
                   key={project.code}
                   project={project}

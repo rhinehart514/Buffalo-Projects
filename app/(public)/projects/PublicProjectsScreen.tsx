@@ -2,12 +2,17 @@
 
 import { format } from "date-fns";
 import type { DocumentSnapshot } from "firebase/firestore";
+import type { LucideIcon } from "lucide-react";
 import {
   ExternalLink,
+  FlaskConical,
+  Hammer,
   Heart,
+  Lightbulb,
   Loader2,
   Rocket,
   Search,
+  Sparkles,
   Tag as TagIcon,
   TrendingUp,
   Users,
@@ -38,9 +43,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { cn } from "@/lib/utils";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
 import { localWorkspaceService } from "@/services/localWorkspaceService";
+import { bodyStyles, headingStyles } from "@/styles/typography";
 import type { Workspace } from "@/types";
 
 const RESULTS_PER_PAGE = 20;
@@ -52,6 +67,7 @@ type SortOptionValue = "published" | "updated" | "pivots" | "alpha";
 interface StageFilterOption {
   value: StageFilterValue;
   label: string;
+  icon?: LucideIcon;
 }
 
 interface SortOption {
@@ -63,11 +79,11 @@ interface SortOption {
 }
 
 const STAGE_FILTERS: StageFilterOption[] = [
-  { value: "all", label: "All" },
-  { value: "idea", label: "Idea" },
-  { value: "building", label: "Building" },
-  { value: "testing", label: "Testing" },
-  { value: "launching", label: "Launched" },
+  { value: "all", label: "All", icon: Sparkles },
+  { value: "idea", label: "Idea", icon: Lightbulb },
+  { value: "building", label: "Building", icon: Hammer },
+  { value: "testing", label: "Testing", icon: FlaskConical },
+  { value: "launching", label: "Launched", icon: Rocket },
 ];
 
 const SORT_OPTIONS: SortOption[] = [
@@ -156,6 +172,7 @@ export function PublicProjectsScreen() {
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [buffaloOnly, setBuffaloOnly] = useState(false);
+  const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
 
   const [stageCounts, setStageCounts] = useState<
     Partial<Record<StageKey, number>>
@@ -431,9 +448,20 @@ export function PublicProjectsScreen() {
     [stageCounts],
   );
 
+  const totalProjects = useMemo(
+    () => (totalStageCount > 0 ? totalStageCount : projects.length),
+    [projects.length, totalStageCount],
+  );
+
+  const totalMentorReactions = useMemo(
+    () =>
+      projects.reduce((acc, project) => acc + (project.likes ?? 0), 0),
+    [projects],
+  );
+
   const stageCountFor = (value: StageFilterValue): number => {
     if (value === "all") {
-      return totalStageCount || projects.length;
+      return totalProjects;
     }
     const stageValue: StageKey = value;
     const count = stageCounts[stageValue];
@@ -460,55 +488,235 @@ export function PublicProjectsScreen() {
     setBuffaloOnly(false);
   };
 
+  const statCards = [
+    {
+      label: "Projects shared",
+      helper: "Teams building in public",
+      value: totalProjects,
+      icon: Users,
+      emptyActionLabel: "Share yours",
+      onEmptyAction: () => {
+        router.push("/signup");
+      },
+    },
+    {
+      label: "Pivots logged",
+      helper: "Documented course corrections",
+      value: pivotCount,
+      icon: TrendingUp,
+      emptyActionLabel: "Log a pivot",
+      onEmptyAction: () => {
+        router.push("/studio");
+      },
+    },
+    {
+      label: "Mentor reactions",
+      helper: "Signals of community support",
+      value: totalMentorReactions,
+      icon: Heart,
+      emptyActionLabel: "Request feedback",
+      onEmptyAction: () => {
+        router.push("/mentor");
+      },
+    },
+  ] as const;
+
+  const filtersContent = (
+    <>
+      <div className="space-y-2">
+        <p className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
+          Stage
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          {STAGE_FILTERS.map((stage) => {
+            const isActive = stageFilter === stage.value;
+            const count = stageCountFor(stage.value);
+            const StageIcon = stage.icon;
+            return (
+              <Button
+                key={stage.value}
+                type="button"
+                size="md"
+                variant={isActive ? "primary" : "secondary"}
+                className={cn(
+                  "rounded-full px-5 text-sm transition-all",
+                  isActive
+                    ? "shadow-[0_24px_45px_-28px_rgba(59,130,246,0.55)]"
+                    : "bg-white/8 text-muted-foreground hover:text-foreground"
+                )}
+                onClick={() => handleStageClick(stage.value)}
+                aria-pressed={isActive}
+              >
+                {StageIcon ? (
+                  <StageIcon className="mr-2 h-4 w-4" aria-hidden />
+                ) : null}
+                {stage.label}
+                {count > 0 ? (
+                  <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 text-[11px] uppercase tracking-[0.28em] text-muted-foreground">
+                    {count}
+                  </span>
+                ) : null}
+              </Button>
+            );
+          })}
+          <Button
+            type="button"
+            size="md"
+            variant={buffaloOnly ? "primary" : "secondary"}
+            className={cn(
+              "rounded-full px-5 text-sm transition-all",
+              buffaloOnly
+                ? "shadow-[0_24px_45px_-28px_rgba(59,130,246,0.55)]"
+                : "bg-white/8 text-muted-foreground hover:text-foreground"
+            )}
+            onClick={() => setBuffaloOnly((prev) => !prev)}
+            aria-pressed={buffaloOnly}
+          >
+            🦬 Buffalo only
+          </Button>
+        </div>
+      </div>
+
+      {availableTags.length > 0 ? (
+        <div className="space-y-3">
+          <p className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
+            Tags
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            {availableTags.map((tag) => {
+              const isActive = selectedTags.includes(tag);
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  className={cn(
+                    "inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs transition-all",
+                    isActive
+                      ? "border-primary/60 bg-primary/20 text-foreground shadow-[0_18px_40px_-28px_rgba(59,130,246,0.55)]"
+                      : "border-white/10 bg-white/5 text-muted-foreground hover:border-primary/40 hover:text-foreground",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-[#05060a]"
+                  )}
+                  onClick={() => toggleTag(tag)}
+                  aria-pressed={isActive}
+                >
+                  <TagIcon className="h-3 w-3" aria-hidden />
+                  {tag}
+                </button>
+              );
+            })}
+          </div>
+
+          {selectedTags.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {selectedTags.map((tag) => (
+                <Badge
+                  key={tag}
+                  variant="secondary"
+                  className="flex items-center gap-2 rounded-full bg-white/10 text-xs text-muted-foreground"
+                >
+                  #{tag}
+                  <button
+                    type="button"
+                    className="rounded-full bg-white/5 p-1 text-muted-foreground transition hover:bg-white/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-[#05060a]"
+                    onClick={() => toggleTag(tag)}
+                    aria-label={`Remove tag ${tag}`}
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </Badge>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+    </>
+  );
+
+  const renderSortSelect = (className: string) => (
+    <Select
+      value={sortOption}
+      onValueChange={(value: SortOptionValue) =>
+        setSortOption(value)
+      }
+    >
+      <SelectTrigger
+        aria-label="Sort projects"
+        className={className}
+      >
+        <SelectValue placeholder="Sort projects" />
+      </SelectTrigger>
+      <SelectContent align="end">
+        {SORT_OPTIONS.map((option) => (
+          <SelectItem key={option.value} value={option.value}>
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+
   return (
     <div className="bg-background text-foreground">
-      <section className="relative overflow-hidden border-b border-white/10">
-        <div
-          className="pointer-events-none absolute inset-0 bg-hero-grid opacity-60"
-          aria-hidden
-        />
-        <div className="pointer-events-none absolute left-1/2 top-[18%] h-72 w-72 -translate-x-1/2 rounded-full bg-primary/35 blur-[150px]" />
+      <section className="relative overflow-hidden border-b border-white/10 bg-[#05060a]">
+        <div className="pointer-events-none absolute inset-0" aria-hidden>
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.18),_rgba(15,23,42,0.25)_55%,_transparent_80%)]" />
+          <div className="absolute -left-32 top-24 h-[420px] w-[420px] rounded-full bg-gradient-to-br from-primary/25 via-transparent to-transparent blur-[160px]" />
+          <div className="absolute -right-24 bottom-16 h-[360px] w-[360px] rounded-full bg-gradient-to-br from-purple-500/30 via-transparent to-transparent blur-[150px]" />
+        </div>
 
-        <div className="relative mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 pt-28 pb-20 text-center sm:px-6 lg:px-8">
-          <FadeIn delay={0.1}>
-            <span className="text-5xl">🦬</span>
-          </FadeIn>
-          <FadeIn delay={0.2}>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1 text-xs uppercase tracking-[0.28em] text-muted-foreground">
+        <div className="relative mx-auto flex max-w-6xl flex-col items-center gap-8 px-4 py-28 text-center sm:px-6 lg:px-8">
+          <FadeIn delay={0.15}>
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-5 py-1 text-[11px] uppercase tracking-[0.32em] text-muted-foreground backdrop-blur">
+              <span className="text-base">🦬</span>
               Buffalo community showcase
             </span>
           </FadeIn>
-          <FadeIn delay={0.3}>
-            <h1 className="font-display text-4xl leading-tight sm:text-5xl">
+          <FadeIn delay={0.25}>
+            <h1
+              className={cn(
+                headingStyles({
+                  level: "hero",
+                  weight: "bold",
+                  align: "center",
+                }),
+                "mx-auto max-w-4xl text-balance bg-gradient-to-br from-white via-white/90 to-white/70 text-transparent"
+              )}
+            >
               Track Buffalo&apos;s builders in public.
             </h1>
           </FadeIn>
-          <FadeIn delay={0.4}>
-            <p className="max-w-3xl text-base text-muted-foreground sm:text-lg">
-              Discover student ventures, community startups, and teams documenting
-              every pivot. Buffalo Projects lets you follow their journey, learn
-              what&apos;s working, and ship alongside them.
+          <FadeIn delay={0.35}>
+            <p
+              className={cn(
+                bodyStyles({ variant: "lead", align: "center" }),
+                "mx-auto max-w-3xl text-muted-foreground/90"
+              )}
+            >
+              Discover student ventures, community startups, and tenacious teams
+              documenting every pivot. Follow what&apos;s working, learn from their
+              experiments, and ship alongside Buffalo&apos;s builders.
             </p>
           </FadeIn>
-          <FadeIn delay={0.5}>
-            <div className="flex flex-col items-center gap-3 sm:flex-row">
+          <FadeIn delay={0.45}>
+            <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
               <Button
+                variant="primary"
                 size="lg"
+                className="gap-2"
                 onClick={() => {
                   router.push("/signup");
                 }}
-                className="h-12 rounded-full px-6 text-sm font-semibold"
               >
-                <Rocket className="mr-2 h-4 w-4" />
+                <Rocket className="h-4 w-4" />
                 Share your project
               </Button>
               <Button
+                variant="secondary"
                 size="lg"
-                variant="ghost"
+                className="gap-2 text-sm text-muted-foreground hover:text-foreground"
                 onClick={() => {
                   router.push("/about");
                 }}
-                className="h-12 rounded-full px-6 text-sm text-muted-foreground hover:text-foreground"
               >
                 Learn about the community
               </Button>
@@ -517,55 +725,55 @@ export function PublicProjectsScreen() {
         </div>
       </section>
 
-      <section className="border-b border-white/10">
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-          <StaggerContainer className="grid gap-4 sm:grid-cols-3">
-            <StaggerItem>
-              <Card
-                variant="light"
-                className="rounded-3xl border-white/10 bg-white/5 text-center"
-              >
-                <CardContent className="space-y-2 py-6">
-                  <Users className="mx-auto h-6 w-6 text-primary" />
-                  <p className="font-display text-2xl text-foreground">
-                    {totalStageCount || projects.length}
-                  </p>
-                  <p className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
-                    Projects shared
-                  </p>
-                </CardContent>
-              </Card>
-            </StaggerItem>
-            <StaggerItem>
-              <Card
-                variant="light"
-                className="rounded-3xl border-white/10 bg-white/5 text-center"
-              >
-                <CardContent className="space-y-2 py-6">
-                  <TrendingUp className="mx-auto h-6 w-6 text-primary" />
-                  <p className="font-display text-2xl text-foreground">
-                    {pivotCount}
-                  </p>
-                  <p className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
-                    Pivots logged
-                  </p>
-                </CardContent>
-              </Card>
-            </StaggerItem>
-            <StaggerItem>
-              <Card
-                variant="light"
-                className="rounded-3xl border-white/10 bg-white/5 text-center"
-              >
-                <CardContent className="space-y-2 py-6">
-                  <Heart className="mx-auto h-6 w-6 text-primary" />
-                  <p className="font-display text-2xl text-foreground">100%</p>
-                  <p className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
-                    Buffalo grit
-                  </p>
-                </CardContent>
-              </Card>
-            </StaggerItem>
+      <section className="border-b border-white/10 bg-[#070910]">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+          <StaggerContainer className="grid gap-5 sm:grid-cols-3">
+            {statCards.map((stat) => {
+              const StatIcon = stat.icon;
+              const isZero = !stat.value;
+              return (
+                <StaggerItem key={stat.label}>
+                  <Card
+                    variant="light"
+                    className="group relative overflow-hidden rounded-3xl border-white/10 bg-white/[0.04] p-0 shadow-[0_24px_60px_-32px_rgba(15,20,35,0.85)] transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:bg-white/[0.07] hover:shadow-[0_34px_75px_-28px_rgba(59,130,246,0.55)]"
+                  >
+                    <div
+                      className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                      aria-hidden
+                    >
+                      <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-transparent to-purple-500/15" />
+                    </div>
+                    <CardContent className="relative space-y-4 rounded-3xl p-8 text-left">
+                      <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-primary shadow-[0_12px_32px_-20px_rgba(59,130,246,0.75)]">
+                        <StatIcon className="h-5 w-5" aria-hidden />
+                      </div>
+                      {isZero ? (
+                        <p className="font-display text-2xl text-foreground">
+                          Be the first!
+                        </p>
+                      ) : (
+                        <p className="font-display text-4xl text-foreground">
+                          {stat.value.toLocaleString()}
+                        </p>
+                      )}
+                      <p className="text-sm text-muted-foreground">
+                        {stat.helper}
+                      </p>
+                      {isZero ? (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          className="w-fit rounded-full px-4 text-xs uppercase tracking-[0.24em]"
+                          onClick={stat.onEmptyAction}
+                        >
+                          {stat.emptyActionLabel}
+                        </Button>
+                      ) : null}
+                    </CardContent>
+                  </Card>
+                </StaggerItem>
+              );
+            })}
           </StaggerContainer>
         </div>
       </section>
@@ -575,14 +783,20 @@ export function PublicProjectsScreen() {
           <div className="mb-8 space-y-6">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
               <div className="relative w-full max-w-xl">
+                <label
+                  htmlFor="public-projects-search"
+                  className="sr-only"
+                >
+                  Search Buffalo projects
+                </label>
                 <Search className="pointer-events-none absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
+                  id="public-projects-search"
                   type="text"
-                  placeholder="Search Buffalo projects…"
+                  placeholder="Search Buffalo projects, builders, or ideas…"
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
-                  aria-label="Search projects"
-                  className="h-12 rounded-full pl-12 text-sm"
+                  className="h-12 rounded-full border-white/10 bg-white/5 pl-12 pr-12 text-sm shadow-[0_18px_40px_-22px_rgba(15,23,42,0.65)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05060a]"
                 />
                 {debouncedSearch.length > 0 ? (
                   <p className="mt-2 text-xs text-muted-foreground">
@@ -598,26 +812,11 @@ export function PublicProjectsScreen() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <Select
-                  value={sortOption}
-                  onValueChange={(value: SortOptionValue) =>
-                    setSortOption(value)
-                  }
-                >
-                  <SelectTrigger className="w-[220px] rounded-full border-white/10 bg-white/5">
-                    <SelectValue placeholder="Sort projects" />
-                  </SelectTrigger>
-                  <SelectContent align="end">
-                    {SORT_OPTIONS.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              <div className="hidden flex-wrap items-center gap-3 lg:flex">
+                {renderSortSelect("w-[220px] rounded-full border-white/10 bg-white/5 text-sm")}
                 <Button
-                  variant="ghost"
+                  type="button"
+                  variant="tertiary"
                   size="sm"
                   className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
                   onClick={resetFilters}
@@ -627,81 +826,86 @@ export function PublicProjectsScreen() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              {STAGE_FILTERS.map((stage) => {
-                const isActive = stageFilter === stage.value;
-                const count = stageCountFor(stage.value);
-                return (
-                  <Button
-                    key={stage.value}
-                    size="sm"
-                    variant={isActive ? "default" : "ghost"}
-                    className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
-                    onClick={() => handleStageClick(stage.value)}
-                  >
-                    {stage.label}
-                    <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 text-[10px] uppercase tracking-[0.28em] text-muted-foreground">
-                      {count}
-                    </span>
-                  </Button>
-                );
-              })}
-              <Button
-                size="sm"
-                variant={buffaloOnly ? "default" : "ghost"}
-                className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
-                onClick={() => setBuffaloOnly((prev) => !prev)}
-              >
-                🦬 Buffalo only
-              </Button>
+            <div className="hidden flex-col gap-6 lg:flex">
+              {filtersContent}
             </div>
 
-            {availableTags.length > 0 ? (
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  {availableTags.map((tag) => {
-                    const isActive = selectedTags.includes(tag);
-                    return (
-                      <button
-                        key={tag}
-                        type="button"
-                        className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs transition ${
-                          isActive
-                            ? "border-primary/60 bg-primary/20 text-foreground"
-                            : "border-white/10 bg-white/5 text-muted-foreground hover:border-primary/40 hover:text-foreground"
-                        }`}
-                        onClick={() => toggleTag(tag)}
-                      >
-                        <TagIcon className="h-3 w-3" />
-                        {tag}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {selectedTags.length > 0 ? (
-                  <div className="flex flex-wrap items-center gap-2">
-                    {selectedTags.map((tag) => (
-                      <Badge
-                        key={tag}
-                        variant="secondary"
-                        className="flex items-center gap-2 rounded-full bg-white/10 text-xs text-muted-foreground"
-                      >
-                        #{tag}
-                        <button
-                          type="button"
-                          className="rounded-full bg-white/5 p-1 text-muted-foreground transition hover:bg-white/10 hover:text-foreground"
-                          onClick={() => toggleTag(tag)}
-                          aria-label={`Remove tag ${tag}`}
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      </Badge>
-                    ))}
-                  </div>
-                ) : null}
+            <Sheet
+              open={isMobileFiltersOpen}
+              onOpenChange={setIsMobileFiltersOpen}
+            >
+              <div className="flex items-center gap-3 lg:hidden">
+                <SheetTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="md"
+                    className="rounded-full px-5 text-sm"
+                  >
+                    Filters &amp; Sort
+                  </Button>
+                </SheetTrigger>
+                <Button
+                  type="button"
+                  variant="tertiary"
+                  size="sm"
+                  className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
+                  onClick={() => {
+                    resetFilters();
+                    setIsMobileFiltersOpen(false);
+                  }}
+                >
+                  Reset
+                </Button>
               </div>
-            ) : null}
+              <SheetContent
+                side="bottom"
+                className="h-[75vh] overflow-y-auto border-t border-white/10 bg-[#05060a]"
+              >
+                <SheetHeader className="text-left">
+                  <SheetTitle className="font-display text-lg text-foreground">
+                    Filter projects
+                  </SheetTitle>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Tailor Buffalo’s directory to what matters right now.
+                  </p>
+                </SheetHeader>
+                <div className="mt-6 flex flex-col gap-6">
+                  <div className="space-y-2">
+                    <p className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
+                      Sort
+                    </p>
+                    {renderSortSelect("w-full rounded-full border-white/10 bg-white/5 text-sm")}
+                  </div>
+                  {filtersContent}
+                  <div className="flex items-center justify-between">
+                    <SheetClose asChild>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="md"
+                        className="rounded-full px-5 text-sm"
+                        onClick={() => {
+                          resetFilters();
+                        }}
+                      >
+                        Clear filters
+                      </Button>
+                    </SheetClose>
+                    <SheetClose asChild>
+                      <Button
+                        type="button"
+                        variant="primary"
+                        size="md"
+                        className="rounded-full px-5 text-sm"
+                      >
+                        Apply
+                      </Button>
+                    </SheetClose>
+                  </div>
+                </div>
+              </SheetContent>
+            </Sheet>
           </div>
 
           {fetchError ? (
@@ -719,7 +923,7 @@ export function PublicProjectsScreen() {
                 <Card
                   key={`skeleton-${index}`}
                   variant="light"
-                  className="rounded-3xl border-white/10 bg-white/5 p-6"
+                  className="rounded-3xl border-white/10 bg-white/5 p-6 animate-pulse"
                 >
                   <div className="space-y-4">
                     <Skeleton className="h-4 w-24 rounded-full" />
@@ -736,10 +940,12 @@ export function PublicProjectsScreen() {
           ) : filteredProjects.length === 0 ? (
             <Card
               variant="light"
-              className="flex flex-col items-center gap-4 py-16 text-center"
+              className="flex flex-col items-center gap-6 rounded-3xl border-white/10 bg-white/5 py-16 text-center"
             >
-              <Rocket className="h-10 w-10 text-primary" />
-              <p className="font-display text-2xl text-foreground">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/15 text-primary shadow-[0_24px_45px_-28px_rgba(59,130,246,0.55)] animate-pulse">
+                <Rocket className="h-7 w-7" aria-hidden />
+              </div>
+              <p className={cn(headingStyles({ level: "h3", weight: "semibold", align: "center" }), "text-balance")}>
                 No projects match your filters… yet.
               </p>
               <p className="max-w-md text-sm text-muted-foreground">
@@ -748,16 +954,19 @@ export function PublicProjectsScreen() {
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <Button
-                  size="sm"
-                  className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
+                  type="button"
+                  variant="primary"
+                  size="md"
+                  className="rounded-full px-5 text-sm"
                   onClick={() => router.push("/signup")}
                 >
                   Share a project
                 </Button>
                 <Button
-                  size="sm"
-                  variant="outline"
-                  className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
+                  type="button"
+                  size="md"
+                  variant="secondary"
+                  className="rounded-full px-5 text-sm"
                   onClick={resetFilters}
                 >
                   Clear filters
@@ -774,7 +983,7 @@ export function PublicProjectsScreen() {
                   <StaggerItem key={project.code}>
                     <Card
                       variant="light"
-                      className="group flex h-full flex-col justify-between rounded-3xl border-white/10 bg-white/5 p-6 transition hover:border-primary/60 hover:bg-white/10"
+                      className="group flex h-full flex-col justify-between rounded-3xl border-white/10 bg-white/5 p-6 shadow-[0_20px_50px_-32px_rgba(15,23,42,0.8)] transition-all duration-300 hover:-translate-y-2 hover:border-primary/50 hover:bg-white/10 hover:shadow-[0_34px_75px_-28px_rgba(59,130,246,0.6)]"
                     >
                       <div className="space-y-3">
                         <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
@@ -790,7 +999,7 @@ export function PublicProjectsScreen() {
                             <Badge className="rounded-full bg-white/10 text-xs uppercase tracking-[0.24em]">
                               🦬 Buffalo
                             </Badge>
-                          )}
+                            )}
                           <span>
                             Updated{" "}
                             {format(
@@ -801,7 +1010,12 @@ export function PublicProjectsScreen() {
                             )}
                           </span>
                         </div>
-                        <CardTitle className="font-display text-xl text-foreground">
+                        <CardTitle
+                          className={cn(
+                            headingStyles({ level: "h3", weight: "semibold" }),
+                            "text-left text-lg sm:text-xl"
+                          )}
+                        >
                           {project.projectName}
                         </CardTitle>
                         <CardDescription className="line-clamp-3 text-sm text-muted-foreground">
@@ -812,8 +1026,10 @@ export function PublicProjectsScreen() {
                       </div>
                       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
                         <Button
-                          size="sm"
-                          className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
+                          type="button"
+                          variant="primary"
+                          size="md"
+                          className="rounded-full px-5 text-sm"
                           onClick={() => {
                             router.push(
                               project.slug ? `/p/${project.slug}` : `/p/${project.code}`,
@@ -824,14 +1040,15 @@ export function PublicProjectsScreen() {
                         </Button>
                         {project.publicLink ? (
                           <Button
+                            type="button"
                             size="sm"
-                            variant="ghost"
-                            className="text-muted-foreground hover:text-foreground"
+                            variant="tertiary"
+                            className="gap-2 text-sm"
                             onClick={() => {
-                              window.open(project.publicLink ?? "", "_blank");
+                              void window.open(project.publicLink ?? "", "_blank", "noopener");
                             }}
                           >
-                            <ExternalLink className="mr-2 h-4 w-4" />
+                            <ExternalLink className="h-4 w-4" aria-hidden />
                             External link
                           </Button>
                         ) : null}
@@ -844,8 +1061,10 @@ export function PublicProjectsScreen() {
               {hasMore ? (
                 <div className="mt-10 flex justify-center">
                   <Button
-                    size="sm"
-                    className="rounded-full px-6 text-xs uppercase tracking-[0.24em]"
+                    type="button"
+                    variant="secondary"
+                    size="md"
+                    className="rounded-full px-6 text-sm"
                     onClick={() => {
                       void fetchProjects({ reset: false });
                     }}
