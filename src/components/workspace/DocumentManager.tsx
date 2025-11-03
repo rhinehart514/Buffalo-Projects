@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { isFirebaseConfigured } from '@/services/firebase';
 import { authService } from '@/services/firebaseAuth';
 import { firebaseDatabase } from '@/services/firebaseDatabase';
