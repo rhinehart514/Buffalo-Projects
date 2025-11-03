@@ -28,13 +28,18 @@ const validateFirebaseConfig = () => {
 
   const missing = requiredFields.filter((key) => !firebaseConfig[key]);
 
-  // In development, warn but don't crash if config is missing
+  // Check if we're in a build phase (Vercel, local build, etc.)
+  const isBuildPhase =
+    process.env["NEXT_PHASE"] === "phase-production-build" ||
+    process.env["VERCEL"] === "1" && typeof window === "undefined";
+
+  // In development or build phase, warn but don't crash if config is missing
   if (missing.length > 0) {
     const isDev = process.env.NODE_ENV === "development";
-    if (isDev) {
+    if (isDev || isBuildPhase) {
       logger.warn(`⚠️ Missing Firebase configuration: ${missing.join(", ")}`);
       logger.warn(
-        "Using placeholder values for development. Firebase features will be disabled.",
+        "Firebase features will be disabled during build. Add environment variables to enable.",
       );
       return false; // Signal that Firebase should not be initialized
     } else {
