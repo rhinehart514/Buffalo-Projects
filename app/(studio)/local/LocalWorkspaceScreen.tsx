@@ -14,7 +14,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from "@/components/ui/Card";
 import { localWorkspaceService } from "@/services/localWorkspaceService";
 import type { Workspace } from "@/types";
 

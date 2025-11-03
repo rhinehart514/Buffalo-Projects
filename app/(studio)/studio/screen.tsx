@@ -10,7 +10,7 @@ import {
   CardContent,
   CardDescription,
   CardTitle,
-} from "@/components/ui/card";
+} from "@/components/ui/Card";
 
 const myProjects = [
   {
