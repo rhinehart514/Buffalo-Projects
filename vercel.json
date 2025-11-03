@@ -1,9 +1,7 @@
 {
-  "framework": "vite",
-  "buildCommand": "npx vite build",
-  "outputDirectory": "dist",
+  "buildCommand": "next build",
   "installCommand": "npm install",
-  "devCommand": "npm run dev",
+  "devCommand": "next dev",
   "headers": [
     {
       "source": "/api/(.*)",
@@ -29,12 +27,6 @@
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
     }
   ]
 }
