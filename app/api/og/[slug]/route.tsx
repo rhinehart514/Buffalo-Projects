@@ -154,42 +154,47 @@ export async function GET(
 ): Promise<ImageResponse> {
   const { slug } = params;
 
-  // Only enforce rate limiting if Upstash is configured and we have a real runtime request
+  // Only enforce rate limiting if Upstash is configured and at runtime (not during builds)
   const hasUpstash = !!process.env["UPSTASH_REDIS_REST_URL"] && !!process.env["UPSTASH_REDIS_REST_TOKEN"];
-  const isRuntimeRequest = request?.headers && typeof request.headers.get === "function";
 
-  if (hasUpstash && isRuntimeRequest) {
-    const rateCheck = await enforceApiRateLimit(
-      request,
-      slug ? `og:${slug}` : "og:root",
-    );
+  if (hasUpstash) {
+    try {
+      const rateCheck = await enforceApiRateLimit(
+        request,
+        slug ? `og:${slug}` : "og:root",
+      );
 
-    if (!rateCheck.allowed) {
-    const retryAfterSeconds = rateCheck.reset
-      ? Math.max(Math.ceil((rateCheck.reset - Date.now()) / 1000), 1)
-      : 60;
+      if (!rateCheck.allowed) {
+        const retryAfterSeconds = rateCheck.reset
+          ? Math.max(Math.ceil((rateCheck.reset - Date.now()) / 1000), 1)
+          : 60;
 
-    return buildOgImage(
-      {
-        title: "Buffalo Projects",
-        description: "Hold up—preview requests are coming in fast. Try again soon.",
-      },
-      {
-        status: 429,
-        headers: {
-          "Retry-After": retryAfterSeconds.toString(),
-          "X-RateLimit-Limit": rateCheck.limit?.toString() ?? "",
-          "X-RateLimit-Remaining": "0",
-          ...(rateCheck.reset
-            ? {
-                "X-RateLimit-Reset": Math.ceil(
-                  rateCheck.reset / 1000,
-                ).toString(),
-              }
-            : {}),
-        },
-      },
-    );
+        return buildOgImage(
+          {
+            title: "Buffalo Projects",
+            description: "Hold up—preview requests are coming in fast. Try again soon.",
+          },
+          {
+            status: 429,
+            headers: {
+              "Retry-After": retryAfterSeconds.toString(),
+              "X-RateLimit-Limit": rateCheck.limit?.toString() ?? "",
+              "X-RateLimit-Remaining": "0",
+              ...(rateCheck.reset
+                ? {
+                    "X-RateLimit-Reset": Math.ceil(
+                      rateCheck.reset / 1000,
+                    ).toString(),
+                  }
+                : {}),
+            },
+          },
+        );
+      }
+    } catch (rateLimitError) {
+      // Rate limiting failed (likely during build or with incomplete request object)
+      // Log and continue without rate limiting
+      console.warn("Rate limiting check failed, continuing without it:", rateLimitError);
     }
   }
 
