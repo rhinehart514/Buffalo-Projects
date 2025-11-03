@@ -14,7 +14,7 @@ export type ISODateString = string;
 // User & Roles
 // ---------------------------------------------------------------------------
 
-export type PlatformRole = 'user' | 'mentor' | 'admin';
+export type PlatformRole = "user" | "mentor" | "admin";
 
 export interface User {
   id: EntityID;
@@ -32,8 +32,8 @@ export interface User {
 // RBAC Scopes
 // ---------------------------------------------------------------------------
 
-export type ProjectRole = 'owner' | 'editor' | 'commenter' | 'viewer';
-export type GroupRole = 'lead' | 'admin' | 'ta' | 'member' | 'guest';
+export type ProjectRole = "owner" | "editor" | "commenter" | "viewer";
+export type GroupRole = "lead" | "admin" | "ta" | "member" | "guest";
 
 export interface ProjectPermission {
   projectId: EntityID;
@@ -51,14 +51,14 @@ export interface GroupPermission {
 // Core Entities
 // ---------------------------------------------------------------------------
 
-export type ProjectStage = 'idea' | 'wip' | 'launched';
-export type ProjectVisibility = 'private' | 'group' | 'public';
-export type ProjectLicense = 'ARR' | 'CC-BY-4.0' | 'MIT' | 'Apache-2.0';
+export type ProjectStage = "idea" | "wip" | "launched";
+export type ProjectVisibility = "private" | "group" | "public";
+export type ProjectLicense = "ARR" | "CC-BY-4.0" | "MIT" | "Apache-2.0";
 
 export interface Project {
   id: EntityID;
   ownerId: EntityID;
-  ownerType: 'user' | 'group';
+  ownerType: "user" | "group";
   slug: string;
   title: string;
   oneLiner: string;
@@ -82,7 +82,7 @@ export interface Project {
   createdAt: ISODateString;
 }
 
-export type EvidenceKind = 'image' | 'video' | 'url' | 'file';
+export type EvidenceKind = "image" | "video" | "url" | "file";
 
 export interface Evidence {
   id: EntityID;
@@ -94,8 +94,8 @@ export interface Evidence {
   createdAt: ISODateString;
 }
 
-export type UpdateKind = 'journal' | 'milestone';
-export type UpdateTag = 'risk' | 'next' | 'bug' | 'note';
+export type UpdateKind = "journal" | "milestone";
+export type UpdateTag = "risk" | "next" | "bug" | "note";
 
 export interface Update {
   id: EntityID;
@@ -106,12 +106,8 @@ export interface Update {
   createdAt: ISODateString;
 }
 
-export type CommentPromptTag = 'risk' | 'next' | 'resource' | 'bug';
-export type CommentVisibility =
-  | 'public'
-  | 'project'
-  | 'group'
-  | 'private';
+export type CommentPromptTag = "risk" | "next" | "resource" | "bug";
+export type CommentVisibility = "public" | "project" | "group" | "private";
 
 export interface Comment {
   id: EntityID;
@@ -126,15 +122,15 @@ export interface Comment {
   visibility: CommentVisibility;
 }
 
-export type GroupKind = 'cohort' | 'club' | 'lab' | 'org';
-export type GroupJoinMode = 'open' | 'code' | 'invite';
+export type GroupKind = "cohort" | "club" | "lab" | "org";
+export type GroupJoinMode = "open" | "code" | "invite";
 
 export interface Group {
   id: EntityID;
   name: string;
   kind: GroupKind;
   joinMode: GroupJoinMode;
-  defaultVisibility: 'group';
+  defaultVisibility: "group";
   leadIds: EntityID[];
   memberIds: EntityID[];
   createdAt: ISODateString;
@@ -150,13 +146,13 @@ export interface Checkpoint {
 export interface CheckpointStatus {
   projectId: EntityID;
   checkpointKey: string;
-  status: 'pass' | 'needs';
+  status: "pass" | "needs";
   note?: string;
   updatedAt: ISODateString;
 }
 
-export type IntroOfferType = 'customer' | 'investor' | 'operator';
-export type IntroOfferStatus = 'offered' | 'accepted' | 'declined';
+export type IntroOfferType = "customer" | "investor" | "operator";
+export type IntroOfferStatus = "offered" | "accepted" | "declined";
 
 export interface IntroOffer {
   id: EntityID;
@@ -169,7 +165,7 @@ export interface IntroOffer {
   acceptedAt?: ISODateString;
 }
 
-export type NudgeRuleType = 'stale' | 'noDemo' | 'noAsk';
+export type NudgeRuleType = "stale" | "noDemo" | "noAsk";
 
 export interface NudgeRule {
   cohortId: EntityID;
@@ -230,7 +226,7 @@ export interface PublishGateStatus {
   hasFeaturedEvidence: boolean;
   hasAsk: boolean;
   canPublish: boolean;
-  missing: Array<'oneLiner' | 'featuredEvidence' | 'ask'>;
+  missing: Array<"oneLiner" | "featuredEvidence" | "ask">;
 }
 
 // ---------------------------------------------------------------------------
@@ -241,9 +237,9 @@ export interface MentorFilter {
   industries?: string[];
   stages?: ProjectStage[];
   asks?: string[];
-  proof?: ('demo' | 'pilot' | 'mrr')[];
+  proof?: ("demo" | "pilot" | "mrr")[];
   updatedWithinDays?: 7 | 14 | 30;
-  affiliation?: 'buffalo' | 'external';
+  affiliation?: "buffalo" | "external";
   tags?: string[];
 }
 
@@ -254,9 +250,9 @@ export interface MentorCard {
   featuredThumbnail?: string;
   lastUpdatedAt: ISODateString;
   stage: ProjectStage;
-  proof?: Project['proof'];
+  proof?: Project["proof"];
   timeToSkimSeconds: number;
-  shortlistStatus?: 'shortlisted' | 'none';
+  shortlistStatus?: "shortlisted" | "none";
 }
 
 // ---------------------------------------------------------------------------
@@ -264,17 +260,26 @@ export interface MentorCard {
 // ---------------------------------------------------------------------------
 
 export const PublishGate = {
-  evaluate(project: Pick<Project, 'oneLiner' | 'asks' | 'featuredEvidenceId'>, evidence: Evidence[]): PublishGateStatus {
+  evaluate(
+    project: Pick<Project, "oneLiner" | "asks" | "featuredEvidenceId">,
+    evidence: Evidence[],
+  ): PublishGateStatus {
     const hasOneLiner = project.oneLiner.trim().length > 0;
     const hasAsk = project.asks.length > 0;
     const hasFeaturedEvidence =
-      typeof project.featuredEvidenceId === 'string' &&
+      typeof project.featuredEvidenceId === "string" &&
       evidence.some((item) => item.id === project.featuredEvidenceId);
 
-    const missing: PublishGateStatus['missing'] = [];
-    if (!hasOneLiner) missing.push('oneLiner');
-    if (!hasFeaturedEvidence) missing.push('featuredEvidence');
-    if (!hasAsk) missing.push('ask');
+    const missing: PublishGateStatus["missing"] = [];
+    if (!hasOneLiner) {
+      missing.push("oneLiner");
+    }
+    if (!hasFeaturedEvidence) {
+      missing.push("featuredEvidence");
+    }
+    if (!hasAsk) {
+      missing.push("ask");
+    }
 
     return {
       hasOneLiner,
@@ -287,7 +292,10 @@ export const PublishGate = {
 } as const;
 
 export const Ranking = {
-  score(signals: RankingSignals, weights?: Partial<Record<keyof RankingSignals, number>>): number {
+  score(
+    signals: RankingSignals,
+    weights?: Partial<Record<keyof RankingSignals, number>>,
+  ): number {
     const defaults: Record<keyof RankingSignals, number> = {
       daysSinceUpdate: -1,
       hasFeaturedDemo: 15,
@@ -308,4 +316,3 @@ export const Ranking = {
     );
   },
 } as const;
-

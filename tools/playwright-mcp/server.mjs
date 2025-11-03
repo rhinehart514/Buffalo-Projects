@@ -2,37 +2,39 @@
 // Minimal MCP server exposing Playwright controls for Codex
 // Tools: info, run, report, ui
 
-import { spawn } from 'node:child_process';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { resolve, join } from 'node:path';
+import { spawn } from "node:child_process";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { resolve, join } from "node:path";
 
 const CWD = process.cwd();
 
 function send(msg) {
-  process.stdout.write(JSON.stringify(msg) + '\n');
+  process.stdout.write(JSON.stringify(msg) + "\n");
 }
 
 function ok(id, result) {
-  send({ jsonrpc: '2.0', id, result });
+  send({ jsonrpc: "2.0", id, result });
 }
 
 function err(id, code, message, data) {
-  send({ jsonrpc: '2.0', id, error: { code, message, data } });
+  send({ jsonrpc: "2.0", id, error: { code, message, data } });
 }
 
 function listProjects() {
   try {
-    const cfgPath = resolve(CWD, 'playwright.config.ts');
-    const src = readFileSync(cfgPath, 'utf8');
-    const names = Array.from(src.matchAll(/name:\s*'([^']+)'/g)).map((m) => m[1]);
-    return { testDir: './tests', projects: Array.from(new Set(names)) };
+    const cfgPath = resolve(CWD, "playwright.config.ts");
+    const src = readFileSync(cfgPath, "utf8");
+    const names = Array.from(src.matchAll(/name:\s*'([^']+)'/g)).map(
+      (m) => m[1],
+    );
+    return { testDir: "./tests", projects: Array.from(new Set(names)) };
   } catch {
-    return { testDir: './tests', projects: [] };
+    return { testDir: "./tests", projects: [] };
   }
 }
 
 function lastHtmlReportDir() {
-  const reportRoot = resolve(CWD, 'playwright-report');
+  const reportRoot = resolve(CWD, "playwright-report");
   try {
     const items = readdirSync(reportRoot).map((name) => ({
       name,
@@ -47,50 +49,50 @@ function lastHtmlReportDir() {
 }
 
 function runPlaywright(args = [], id, returnReport = true) {
-  const cmd = process.platform === 'win32' ? 'npx.cmd' : 'npx';
-  const child = spawn(cmd, ['playwright', 'test', ...args], {
+  const cmd = process.platform === "win32" ? "npx.cmd" : "npx";
+  const child = spawn(cmd, ["playwright", "test", ...args], {
     cwd: CWD,
     env: process.env,
-    stdio: ['ignore', 'pipe', 'pipe'],
+    stdio: ["ignore", "pipe", "pipe"],
   });
 
-  let stdout = '';
-  let stderr = '';
-  child.stdout.on('data', (d) => (stdout += d.toString()));
-  child.stderr.on('data', (d) => (stderr += d.toString()));
+  let stdout = "";
+  let stderr = "";
+  child.stdout.on("data", (d) => (stdout += d.toString()));
+  child.stderr.on("data", (d) => (stderr += d.toString()));
 
-  child.on('close', (code) => {
+  child.on("close", (code) => {
     const report = returnReport ? lastHtmlReportDir() : null;
     ok(id, { code, stdout, stderr, report });
   });
 }
 
 function openUI(args = [], id) {
-  const cmd = process.platform === 'win32' ? 'npx.cmd' : 'npx';
-  const child = spawn(cmd, ['playwright', 'test', '--ui', ...args], {
+  const cmd = process.platform === "win32" ? "npx.cmd" : "npx";
+  const child = spawn(cmd, ["playwright", "test", "--ui", ...args], {
     cwd: CWD,
     env: process.env,
-    stdio: ['ignore', 'pipe', 'pipe'],
+    stdio: ["ignore", "pipe", "pipe"],
   });
 
-  ok(id, { message: 'Playwright UI launching', pid: child.pid });
+  ok(id, { message: "Playwright UI launching", pid: child.pid });
 }
 
 // MCP handshake
 send({
-  jsonrpc: '2.0',
-  method: 'initialize',
+  jsonrpc: "2.0",
+  method: "initialize",
   params: {
-    serverInfo: { name: 'playwright-mcp', version: '0.1.0' },
+    serverInfo: { name: "playwright-mcp", version: "0.1.0" },
     capabilities: { tools: {} },
   },
 });
 
-process.stdin.setEncoding('utf8');
-process.stdin.on('data', (chunk) => {
+process.stdin.setEncoding("utf8");
+process.stdin.on("data", (chunk) => {
   chunk
     .trim()
-    .split('\n')
+    .split("\n")
     .filter(Boolean)
     .forEach((line) => {
       let msg;
@@ -102,70 +104,70 @@ process.stdin.on('data', (chunk) => {
       const { id, method, params } = msg;
       try {
         switch (method) {
-          case 'tools/list': {
+          case "tools/list": {
             ok(id, {
               tools: [
                 {
-                  name: 'playwright.info',
-                  description: 'Get Playwright testDir and projects',
-                  inputSchema: { type: 'object', properties: {} },
+                  name: "playwright.info",
+                  description: "Get Playwright testDir and projects",
+                  inputSchema: { type: "object", properties: {} },
                 },
                 {
-                  name: 'playwright.run',
-                  description: 'Run Playwright tests',
+                  name: "playwright.run",
+                  description: "Run Playwright tests",
                   inputSchema: {
-                    type: 'object',
+                    type: "object",
                     properties: {
-                      grep: { type: 'string' },
-                      project: { type: 'string' },
-                      headed: { type: 'boolean' },
+                      grep: { type: "string" },
+                      project: { type: "string" },
+                      headed: { type: "boolean" },
                     },
                   },
                 },
                 {
-                  name: 'playwright.ui',
-                  description: 'Open Playwright UI',
+                  name: "playwright.ui",
+                  description: "Open Playwright UI",
                   inputSchema: {
-                    type: 'object',
+                    type: "object",
                     properties: {
-                      project: { type: 'string' },
+                      project: { type: "string" },
                     },
                   },
                 },
                 {
-                  name: 'playwright.report',
-                  description: 'Get path to last HTML report',
-                  inputSchema: { type: 'object', properties: {} },
+                  name: "playwright.report",
+                  description: "Get path to last HTML report",
+                  inputSchema: { type: "object", properties: {} },
                 },
               ],
             });
             break;
           }
-          case 'tools/call': {
+          case "tools/call": {
             const { name, arguments: args = {} } = params ?? {};
-            if (name === 'playwright.info') {
+            if (name === "playwright.info") {
               ok(id, listProjects());
               return;
             }
-            if (name === 'playwright.report') {
+            if (name === "playwright.report") {
               ok(id, { report: lastHtmlReportDir() });
               return;
             }
-            if (name === 'playwright.run') {
+            if (name === "playwright.run") {
               const cli = [];
-              if (args.project) cli.push('--project', String(args.project));
-              if (args.grep) cli.push('--grep', String(args.grep));
-              if (args.headed) cli.push('--headed');
+              if (args.project) cli.push("--project", String(args.project));
+              if (args.grep) cli.push("--grep", String(args.grep));
+              if (args.headed) cli.push("--headed");
               runPlaywright(cli, id);
               return;
             }
-            if (name === 'playwright.ui') {
+            if (name === "playwright.ui") {
               const cli = [];
-              if (args.project) cli.push('--project', String(args.project));
+              if (args.project) cli.push("--project", String(args.project));
               openUI(cli, id);
               return;
             }
-            err(id, -32601, 'Unknown tool', { name });
+            err(id, -32601, "Unknown tool", { name });
             break;
           }
           default: {
@@ -174,8 +176,7 @@ process.stdin.on('data', (chunk) => {
           }
         }
       } catch (e) {
-        err(id, -32000, 'Server error', { message: e?.message });
+        err(id, -32000, "Server error", { message: e?.message });
       }
     });
 });
-

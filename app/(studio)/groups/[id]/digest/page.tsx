@@ -7,9 +7,7 @@ interface GroupDigestPageProps {
   params: { id: string };
 }
 
-export function generateMetadata({
-  params,
-}: GroupDigestPageProps): Metadata {
+export function generateMetadata({ params }: GroupDigestPageProps): Metadata {
   return {
     title: `Digest Composer • ${params.id} • Buffalo Projects`,
     description:

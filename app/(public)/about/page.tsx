@@ -14,13 +14,15 @@ export default function AboutPage() {
           Build credible public projects from Buffalo to the world.
         </h1>
         <p>
-          Buffalo Projects is the wedge for builders to publish artifact-first project pages,
-          triage mentor attention, and generate qualified intros. We focus on async collaboration
-          and single-founder workflows before expanding to cohorts.
+          Buffalo Projects is the wedge for builders to publish artifact-first
+          project pages, triage mentor attention, and generate qualified intros.
+          We focus on async collaboration and single-founder workflows before
+          expanding to cohorts.
         </p>
         <p>
-          The platform is optimized for students, professors, and mentors to unlock rapid progress:
-          publish in under ten minutes, leave structured notes in under five, and triage at-risk teams in under a minute.
+          The platform is optimized for students, professors, and mentors to
+          unlock rapid progress: publish in under ten minutes, leave structured
+          notes in under five, and triage at-risk teams in under a minute.
         </p>
         <p>
           Want to bring Buffalo Projects to your cohort or organization? Email{" "}

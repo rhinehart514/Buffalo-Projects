@@ -2,58 +2,58 @@
 
 ```yaml
 - generic [ref=e2]:
-  - banner [ref=e3]:
-    - link "Skip to main content" [ref=e4] [cursor=pointer]:
-      - /url: "#main-content"
-    - generic [ref=e5]:
-      - button "B Buffalo Projects" [ref=e6] [cursor=pointer]:
-        - generic [ref=e7] [cursor=pointer]: B
-        - generic [ref=e8] [cursor=pointer]: Buffalo Projects
-      - navigation "Main navigation" [ref=e9]:
-        - list [ref=e10]:
-          - listitem [ref=e11]:
-            - link "Community" [ref=e12] [cursor=pointer]:
-              - /url: /projects
-          - listitem [ref=e13]:
-            - link "Resources" [ref=e14] [cursor=pointer]:
-              - /url: /resources
-          - listitem [ref=e15]:
-            - link "About" [ref=e16] [cursor=pointer]:
-              - /url: /about
-          - listitem [ref=e17]:
-            - link "My Work" [ref=e18] [cursor=pointer]:
-              - /url: /signin?redirect=%2Fdashboard
-      - generic [ref=e19]:
-        - button "Sign in" [ref=e20] [cursor=pointer]
-        - button "Start a workspace" [ref=e21] [cursor=pointer]
-  - main [ref=e22]:
-    - generic [ref=e25]:
-      - heading "404" [level=1] [ref=e26]
-      - paragraph [ref=e27]: The page you were looking for has pivoted.
-      - link "Return Home →" [ref=e28] [cursor=pointer]:
-        - /url: /
-  - contentinfo [ref=e29]:
-    - generic [ref=e30]:
-      - generic [ref=e31]:
-        - generic [ref=e32]:
-          - generic [ref=e33]:
-            - generic [ref=e34]: Buffalo Projects
-            - generic [ref=e36]: Build in public
-          - heading "The entrepreneurial nerve center for Buffalo builders." [level=2] [ref=e37]
-          - paragraph [ref=e38]: Collaborate with classmates, track pivots, and publish your progress with a platform designed for the modern founder. Crafted in Buffalo, for Buffalo.
-        - generic [ref=e39]:
-          - link "Community" [ref=e40] [cursor=pointer]:
-            - /url: /projects
-          - link "Resources" [ref=e41] [cursor=pointer]:
-            - /url: /resources
-          - link "About" [ref=e42] [cursor=pointer]:
-            - /url: /about
-          - link "Support" [ref=e43] [cursor=pointer]:
-            - /url: mailto:hello@buffaloprojects.com
-      - generic [ref=e44]:
-        - generic [ref=e45]: © 2025 Buffalo Projects. All rights reserved.
-        - generic [ref=e46]:
-          - generic [ref=e49]: Realtime sync
-          - generic [ref=e52]: Secure by Firebase
-  - region "Notifications alt+T"
+    - banner [ref=e3]:
+        - link "Skip to main content" [ref=e4] [cursor=pointer]:
+            - /url: "#main-content"
+        - generic [ref=e5]:
+            - button "B Buffalo Projects" [ref=e6] [cursor=pointer]:
+                - generic [ref=e7] [cursor=pointer]: B
+                - generic [ref=e8] [cursor=pointer]: Buffalo Projects
+            - navigation "Main navigation" [ref=e9]:
+                - list [ref=e10]:
+                    - listitem [ref=e11]:
+                        - link "Community" [ref=e12] [cursor=pointer]:
+                            - /url: /projects
+                    - listitem [ref=e13]:
+                        - link "Resources" [ref=e14] [cursor=pointer]:
+                            - /url: /resources
+                    - listitem [ref=e15]:
+                        - link "About" [ref=e16] [cursor=pointer]:
+                            - /url: /about
+                    - listitem [ref=e17]:
+                        - link "My Work" [ref=e18] [cursor=pointer]:
+                            - /url: /signin?redirect=%2Fdashboard
+            - generic [ref=e19]:
+                - button "Sign in" [ref=e20] [cursor=pointer]
+                - button "Start a workspace" [ref=e21] [cursor=pointer]
+    - main [ref=e22]:
+        - generic [ref=e25]:
+            - heading "404" [level=1] [ref=e26]
+            - paragraph [ref=e27]: The page you were looking for has pivoted.
+            - link "Return Home →" [ref=e28] [cursor=pointer]:
+                - /url: /
+    - contentinfo [ref=e29]:
+        - generic [ref=e30]:
+            - generic [ref=e31]:
+                - generic [ref=e32]:
+                    - generic [ref=e33]:
+                        - generic [ref=e34]: Buffalo Projects
+                        - generic [ref=e36]: Build in public
+                    - heading "The entrepreneurial nerve center for Buffalo builders." [level=2] [ref=e37]
+                    - paragraph [ref=e38]: Collaborate with classmates, track pivots, and publish your progress with a platform designed for the modern founder. Crafted in Buffalo, for Buffalo.
+                - generic [ref=e39]:
+                    - link "Community" [ref=e40] [cursor=pointer]:
+                        - /url: /projects
+                    - link "Resources" [ref=e41] [cursor=pointer]:
+                        - /url: /resources
+                    - link "About" [ref=e42] [cursor=pointer]:
+                        - /url: /about
+                    - link "Support" [ref=e43] [cursor=pointer]:
+                        - /url: mailto:hello@buffaloprojects.com
+            - generic [ref=e44]:
+                - generic [ref=e45]: © 2025 Buffalo Projects. All rights reserved.
+                - generic [ref=e46]:
+                    - generic [ref=e49]: Realtime sync
+                    - generic [ref=e52]: Secure by Firebase
+    - region "Notifications alt+T"
 ```

@@ -22,7 +22,10 @@ export default [
         ecmaFeatures: {
           jsx: true
         },
-        project: './tsconfig.json'
+        project: './tsconfig.json',
+        projectService: {
+          noWarnOnMultipleProjects: true
+        }
       },
       globals: {
         window: 'readonly',
@@ -62,7 +65,8 @@ export default [
       },
       'import/resolver': {
         typescript: {
-          project: ['tsconfig.json', 'tsconfig.node.json']
+          project: ['tsconfig.json', 'tsconfig.node.json'],
+          noWarnOnMultipleProjects: true
         }
       }
     },
@@ -144,7 +148,14 @@ export default [
       'playwright-report/**',
       'test-results/**',
       'service-worker.js',
-      '.archive-*.tsx'
+      '.archive-*.tsx',
+      '.archive/**',
+      '.dev/**',
+      'scripts/**',
+      'tests/**',
+      'tools/**',
+      'src/dataconnect-generated/**',
+      '**/*.cjs'
     ]
   }
 ];

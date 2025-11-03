@@ -1,51 +1,56 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from "vitest";
 
-import { PublishGate, Ranking, type Evidence, type RankingSignals } from './types';
+import {
+  PublishGate,
+  Ranking,
+  type Evidence,
+  type RankingSignals,
+} from "./types";
 
-describe('PublishGate', () => {
+describe("PublishGate", () => {
   const evidence: Evidence[] = [
     {
-      id: 'evi-1',
-      projectId: 'proj-1',
-      kind: 'image',
-      src: 'https://example.com/demo.png',
+      id: "evi-1",
+      projectId: "proj-1",
+      kind: "image",
+      src: "https://example.com/demo.png",
       createdAt: new Date().toISOString(),
       featured: true,
     },
   ];
 
-  it('marks gate as pass when one-liner, ask, and featured evidence exist', () => {
+  it("marks gate as pass when one-liner, ask, and featured evidence exist", () => {
     const status = PublishGate.evaluate(
       {
-        oneLiner: 'Build smarter project pages.',
-        asks: ['Pilot partners'],
-        featuredEvidenceId: 'evi-1',
+        oneLiner: "Build smarter project pages.",
+        asks: ["Pilot partners"],
+        featuredEvidenceId: "evi-1",
       },
-      evidence
+      evidence,
     );
 
     expect(status.canPublish).toBe(true);
     expect(status.missing).toEqual([]);
   });
 
-  it('collects missing requirements when gate is incomplete', () => {
+  it("collects missing requirements when gate is incomplete", () => {
     const status = PublishGate.evaluate(
       {
-        oneLiner: '',
+        oneLiner: "",
         asks: [],
-        featuredEvidenceId: 'fake',
+        featuredEvidenceId: "fake",
       },
-      evidence
+      evidence,
     );
 
     expect(status.canPublish).toBe(false);
-    expect(status.missing).toContain('oneLiner');
-    expect(status.missing).toContain('ask');
-    expect(status.missing).toContain('featuredEvidence');
+    expect(status.missing).toContain("oneLiner");
+    expect(status.missing).toContain("ask");
+    expect(status.missing).toContain("featuredEvidence");
   });
 });
 
-describe('Ranking', () => {
+describe("Ranking", () => {
   const baseSignals: RankingSignals = {
     daysSinceUpdate: 3,
     hasFeaturedDemo: true,
@@ -55,12 +60,12 @@ describe('Ranking', () => {
     stalenessPenalty: 0,
   };
 
-  it('applies default weights to compute rankings', () => {
+  it("applies default weights to compute rankings", () => {
     const score = Ranking.score(baseSignals);
     expect(score).toBeGreaterThan(0);
   });
 
-  it('allows weight overrides for experimentation', () => {
+  it("allows weight overrides for experimentation", () => {
     const boosted = Ranking.score(baseSignals, { proofSignal: 50 });
     const baseline = Ranking.score(baseSignals);
     expect(boosted).toBeGreaterThan(baseline);

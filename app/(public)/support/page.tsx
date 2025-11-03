@@ -16,8 +16,8 @@ export default function SupportPage() {
           Need a hand?
         </h1>
         <p className="text-sm leading-6 text-muted-foreground">
-          We answer within one business day. Share context, project links, or mentor feedback
-          and we’ll help unblock you.
+          We answer within one business day. Share context, project links, or
+          mentor feedback and we’ll help unblock you.
         </p>
       </div>
       <Button asChild className="rounded-full px-5">

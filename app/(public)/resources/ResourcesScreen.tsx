@@ -34,24 +34,28 @@ const STAGE_LABELS: Record<ResourceStage, string> = {
 
 export function ResourcesScreen() {
   const router = useRouter();
-  const [filteredResources, setFilteredResources] = useState<BuffaloResource[]>([]);
+  const [filteredResources, setFilteredResources] = useState<BuffaloResource[]>(
+    [],
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStage, setSelectedStage] = useState<ResourceStage>("all");
-  const [selectedCategory, setSelectedCategory] =
-    useState<ResourceCategory | "all">("all");
+  const [selectedCategory, setSelectedCategory] = useState<
+    ResourceCategory | "all"
+  >("all");
   const [loading, setLoading] = useState(true);
 
   const categoryConfig = resourceService.getCategoryConfig();
-  const categories = useMemo(() => Object.entries(categoryConfig), [categoryConfig]);
+  const categories = useMemo(
+    () => Object.entries(categoryConfig),
+    [categoryConfig],
+  );
 
   const filterResources = useCallback(async () => {
     try {
       const filter: Parameters<typeof resourceService.searchResources>[0] = {
         stage: selectedStage,
         ...(searchQuery ? { searchQuery } : {}),
-        ...(selectedCategory !== "all"
-          ? { category: selectedCategory }
-          : {}),
+        ...(selectedCategory !== "all" ? { category: selectedCategory } : {}),
       };
       const results = await resourceService.searchResources(filter);
       setFilteredResources(results);
@@ -85,7 +89,7 @@ export function ResourcesScreen() {
     const config = categoryConfig[resource.category];
     const primaryStage: ResourceStage = resource.stages.includes("all")
       ? "all"
-      : resource.stages[0] ?? "all";
+      : (resource.stages[0] ?? "all");
 
     return (
       <Card variant="interactive" className="h-full space-y-4">
@@ -122,9 +126,11 @@ export function ResourcesScreen() {
               >
                 <ExternalLink className="h-4 w-4 text-primary" />
                 <span className="underline decoration-white/20 underline-offset-4 group-hover:decoration-primary/60">
-                  {resource.website
-                    .replace(/^https?:\/\/(www\.)?/, "")
-                    .split("/")[0]}
+                  {
+                    resource.website
+                      .replace(/^https?:\/\/(www\.)?/, "")
+                      .split("/")[0]
+                  }
                 </span>
               </a>
             )}
@@ -204,8 +210,9 @@ export function ResourcesScreen() {
             The fastest way to find Buffalo programs that match your stage.
           </h1>
           <p className="mx-auto max-w-3xl text-base text-muted-foreground sm:text-lg">
-            Browse accelerators, grants, co-working spaces, and mentors curated for Western New York founders. Filter by
-            stage and focus to assemble your support stack.
+            Browse accelerators, grants, co-working spaces, and mentors curated
+            for Western New York founders. Filter by stage and focus to assemble
+            your support stack.
           </p>
           <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button
@@ -257,7 +264,7 @@ export function ResourcesScreen() {
                       onClick={() => {
                         const category = categoryKey as ResourceCategory;
                         setSelectedCategory(
-                          selectedCategory === category ? "all" : category
+                          selectedCategory === category ? "all" : category,
                         );
                       }}
                       className={
@@ -268,8 +275,12 @@ export function ResourcesScreen() {
                     >
                       <span className="mt-1 h-2.5 w-2.5 rounded-full bg-primary" />
                       <div>
-                        <p className="font-medium text-foreground">{meta.name}</p>
-                        <p className="text-xs text-muted-foreground">{meta.description}</p>
+                        <p className="font-medium text-foreground">
+                          {meta.name}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {meta.description}
+                        </p>
                       </div>
                     </button>
                   ))}
@@ -297,7 +308,9 @@ export function ResourcesScreen() {
                   ))}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Stage filters highlight resources best suited to your current phase. Most organizations welcome conversations even if you are earlier or later - reach out and mention Buffalo Projects.
+                  Stage filters highlight resources best suited to your current
+                  phase. Most organizations welcome conversations even if you
+                  are earlier or later - reach out and mention Buffalo Projects.
                 </p>
               </div>
             </CardContent>
@@ -323,7 +336,8 @@ export function ResourcesScreen() {
                 No matches yet
               </p>
               <p className="max-w-md text-sm text-muted-foreground">
-                Adjust your filters or search terms to discover more Buffalo organizations supporting founders.
+                Adjust your filters or search terms to discover more Buffalo
+                organizations supporting founders.
               </p>
             </Card>
           ) : (
@@ -345,7 +359,8 @@ export function ResourcesScreen() {
             Helping Buffalo founders starts with sharing what you know.
           </h2>
           <p className="mt-4 text-sm text-muted-foreground">
-            Have a program, mentor, or funder we should list? Email us and we will add it so the entire community can rise together.
+            Have a program, mentor, or funder we should list? Email us and we
+            will add it so the entire community can rise together.
           </p>
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
             <Button

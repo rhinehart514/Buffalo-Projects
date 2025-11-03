@@ -2,8 +2,9 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 
 import { logger } from "../utils/logger";
 
-// Initialize Gemini AI
-const apiKey = import.meta.env['VITE_GEMINI_API_KEY'];
+import { getGeminiApiKey } from "@/utils/env";
+
+const apiKey = getGeminiApiKey();
 const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
 
 interface GeminiResponse {

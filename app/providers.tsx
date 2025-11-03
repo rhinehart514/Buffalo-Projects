@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import AccessibilityProvider from "@/components/AccessibilityProvider";
 import ConsentBanner from "@/components/common/ConsentBanner";
+import { MotionProvider } from "@/components/motion";
 import { Toaster } from "@/components/ui/sonner";
 
 interface ProvidersProps {
@@ -13,9 +14,11 @@ interface ProvidersProps {
 export function Providers({ children }: ProvidersProps) {
   return (
     <AccessibilityProvider>
-      <ConsentBanner />
-      {children}
-      <Toaster />
+      <MotionProvider>
+        <ConsentBanner />
+        {children}
+        <Toaster />
+      </MotionProvider>
     </AccessibilityProvider>
   );
 }

@@ -10,8 +10,8 @@ import { getFirestore } from "firebase/firestore";
 import type { FirebaseStorage } from "firebase/storage";
 import { getStorage } from "firebase/storage";
 
-import { logger } from "../utils/logger";
 import { getFirebaseConfig } from "../utils/env";
+import { logger } from "../utils/logger";
 
 const firebaseConfig: FirebaseOptions = getFirebaseConfig();
 
@@ -30,34 +30,36 @@ const validateFirebaseConfig = () => {
 
   // In development, warn but don't crash if config is missing
   if (missing.length > 0) {
-    const isDev = process.env.NODE_ENV === 'development';
+    const isDev = process.env.NODE_ENV === "development";
     if (isDev) {
+      logger.warn(`⚠️ Missing Firebase configuration: ${missing.join(", ")}`);
       logger.warn(
-        `⚠️ Missing Firebase configuration: ${missing.join(", ")}`
-      );
-      logger.warn(
-        "Using placeholder values for development. Firebase features will be disabled."
+        "Using placeholder values for development. Firebase features will be disabled.",
       );
       return false; // Signal that Firebase should not be initialized
     } else {
       throw new Error(
-        `Missing required Firebase configuration: ${missing.join(", ")}`
+        `Missing required Firebase configuration: ${missing.join(", ")}`,
       );
     }
   }
 
   // Validate API key format only in production
   const apiKey = firebaseConfig.apiKey;
-  const isProd = process.env.NODE_ENV === 'production';
+  const isProd = process.env.NODE_ENV === "production";
   if (isProd && typeof apiKey === "string" && !apiKey.startsWith("AIza")) {
     throw new Error("Invalid Firebase API key format");
   }
 
   // Only warn about project ID format in production
   const projectId = firebaseConfig.projectId;
-  if (isProd && typeof projectId === "string" && !projectId.includes("buffalo-projects")) {
+  if (
+    isProd &&
+    typeof projectId === "string" &&
+    !projectId.includes("buffalo-projects")
+  ) {
     logger.warn(
-      "Firebase project ID does not match expected Buffalo Projects format"
+      "Firebase project ID does not match expected Buffalo Projects format",
     );
   }
 

@@ -4,38 +4,38 @@
  * - Scans repo (or provided file list) for common secret patterns.
  * - Exits non-zero on findings unless SECRETS_SCAN_ALLOW_FAILURE=true.
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { resolve, relative } from 'node:path';
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { resolve, relative } from "node:path";
 
 const root = resolve(process.cwd());
 const args = process.argv.slice(2);
-const providedFiles = args.filter((a) => !a.startsWith('-'));
-const isStagedMode = args.includes('--staged');
-const allowFailure = process.env.SECRETS_SCAN_ALLOW_FAILURE === 'true';
+const providedFiles = args.filter((a) => !a.startsWith("-"));
+const isStagedMode = args.includes("--staged");
+const allowFailure = process.env.SECRETS_SCAN_ALLOW_FAILURE === "true";
 
 const defaultIgnore = new Set([
-  'node_modules',
-  '.git',
-  'dist',
-  'build',
-  'coverage',
-  '.next',
-  '.vercel',
-  '.vscode',
-  'playwright-report',
-  'test-results',
+  "node_modules",
+  ".git",
+  "dist",
+  "build",
+  "coverage",
+  ".next",
+  ".vercel",
+  ".vscode",
+  "playwright-report",
+  "test-results",
 ]);
 
-const allowedEnvFiles = new Set(['.env.example']);
+const allowedEnvFiles = new Set([".env.example"]);
 
 const patterns = [
-  { name: 'Firebase API Key', regex: /AIza[0-9A-Za-z\-_]{35}/g },
-  { name: 'Private Key', regex: /-----BEGIN (?:RSA )?PRIVATE KEY-----/g },
-  { name: 'AWS Access Key', regex: /AKIA[0-9A-Z]{16}/g },
-  { name: 'GitHub Token', regex: /ghp_[A-Za-z0-9]{36}/g },
-  { name: 'Stripe Secret', regex: /sk_(?:live|test)_[A-Za-z0-9]{24,}/g },
-  { name: 'Sentry DSN', regex: /https?:\/\/[A-Za-z0-9]+@sentry\.io\/[0-9]+/g },
-  { name: 'PostHog Key', regex: /phc_[A-Za-z0-9_\-]{20,}/g },
+  { name: "Firebase API Key", regex: /AIza[0-9A-Za-z\-_]{35}/g },
+  { name: "Private Key", regex: /-----BEGIN (?:RSA )?PRIVATE KEY-----/g },
+  { name: "AWS Access Key", regex: /AKIA[0-9A-Z]{16}/g },
+  { name: "GitHub Token", regex: /ghp_[A-Za-z0-9]{36}/g },
+  { name: "Stripe Secret", regex: /sk_(?:live|test)_[A-Za-z0-9]{24,}/g },
+  { name: "Sentry DSN", regex: /https?:\/\/[A-Za-z0-9]+@sentry\.io\/[0-9]+/g },
+  { name: "PostHog Key", regex: /phc_[A-Za-z0-9_\-]{20,}/g },
 ];
 
 const findings = [];
@@ -53,12 +53,19 @@ function scanFile(filePath) {
     const stats = statSync(filePath);
     if (!stats.isFile() || stats.size > 1024 * 1024) return; // skip >1MB
     const base = filePath.split(/[\\/]/).pop();
-    if (base && base.startsWith('.') && base !== '.env' && base !== '.env.local' && base !== '.env') return;
-    if (base && base.startsWith('.env') && !allowedEnvFiles.has(base)) {
-      findings.push({ file: filePath, line: 1, match: 'Committed .env file' });
+    if (
+      base &&
+      base.startsWith(".") &&
+      base !== ".env" &&
+      base !== ".env.local" &&
+      base !== ".env"
+    )
+      return;
+    if (base && base.startsWith(".env") && !allowedEnvFiles.has(base)) {
+      findings.push({ file: filePath, line: 1, match: "Committed .env file" });
       return;
     }
-    content = readFileSync(filePath, 'utf8');
+    content = readFileSync(filePath, "utf8");
   } catch {
     return;
   }
@@ -104,7 +111,7 @@ if (providedFiles.length > 0 && isStagedMode) {
 }
 
 if (findings.length > 0) {
-  console.error('\nSecret scan failed with findings:');
+  console.error("\nSecret scan failed with findings:");
   for (const f of findings) {
     console.error(` - ${relative(root, f.file)}:${f.line} => ${f.match}`);
   }
@@ -112,4 +119,3 @@ if (findings.length > 0) {
 }
 
 process.exit(0);
-

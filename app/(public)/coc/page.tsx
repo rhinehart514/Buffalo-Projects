@@ -36,8 +36,9 @@ export default function CodeOfConductPage() {
           Code of Conduct
         </h1>
         <p className="text-sm leading-6 text-muted-foreground">
-          Buffalo Projects is built on trust. Builders publish credible updates, mentors triage responsibly,
-          and professors keep cohorts progressing. These guidelines apply to everyone using the platform.
+          Buffalo Projects is built on trust. Builders publish credible updates,
+          mentors triage responsibly, and professors keep cohorts progressing.
+          These guidelines apply to everyone using the platform.
         </p>
       </header>
 

@@ -1,33 +1,33 @@
-import { formatDistanceToNow } from 'date-fns';
-import { motion, useReducedMotion } from 'framer-motion';
-import { Copy, Users, ClipboardList, Clock, AlertTriangle } from 'lucide-react';
-import type { FormEvent} from 'react';
-import { useEffect, useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { formatDistanceToNow } from "date-fns";
+import { motion, useReducedMotion } from "framer-motion";
+import { Copy, Users, ClipboardList, Clock, AlertTriangle } from "lucide-react";
+import type { FormEvent } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 
-import { AppHeader } from '@/components/common/AppHeader';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { AppHeader } from "@/components/common/AppHeader";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card';
+} from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogFooter,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Separator } from '@/components/ui/separator';
-import { Textarea } from '@/components/ui/textarea';
-import { staggerContainer, staggerItem } from '@/lib/motion';
-import { useGroupStore } from '@/stores/groupStore';
-import { useWorkspaceStore } from '@/stores/workspaceStore';
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
+import { Textarea } from "@/components/ui/textarea";
+import { staggerContainer, staggerItem } from "@/lib/motion";
+import { useGroupStore } from "@/stores/groupStore";
+import { useWorkspaceStore } from "@/stores/workspaceStore";
 
 export default function Groups() {
   const shouldReduceMotion = useReducedMotion();
@@ -43,10 +43,10 @@ export default function Groups() {
   const { workspaces, loadWorkspaces } = useWorkspaceStore();
 
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
-  const [groupName, setGroupName] = useState('');
-  const [groupDescription, setGroupDescription] = useState('');
-  const [groupSemester, setGroupSemester] = useState('');
-  const [groupInstitution, setGroupInstitution] = useState('');
+  const [groupName, setGroupName] = useState("");
+  const [groupDescription, setGroupDescription] = useState("");
+  const [groupSemester, setGroupSemester] = useState("");
+  const [groupInstitution, setGroupInstitution] = useState("");
   const [creatingGroup, setCreatingGroup] = useState(false);
 
   useEffect(() => {
@@ -63,7 +63,7 @@ export default function Groups() {
 
   const totalMembers = useMemo(
     () => groups.reduce((count, group) => count + group.members.length, 0),
-    [groups]
+    [groups],
   );
 
   const handleCreateGroup = async (event: FormEvent<HTMLFormElement>) => {
@@ -74,7 +74,7 @@ export default function Groups() {
 
     const trimmedName = groupName.trim();
     if (!trimmedName) {
-      toast.error('Name your class or group first.');
+      toast.error("Name your class or group first.");
       return;
     }
 
@@ -82,15 +82,21 @@ export default function Groups() {
     try {
       const group = await createGroup({
         name: trimmedName,
-        ...(groupDescription.trim() ? { description: groupDescription.trim() } : {}),
+        ...(groupDescription.trim()
+          ? { description: groupDescription.trim() }
+          : {}),
         ...(groupSemester.trim() ? { semester: groupSemester.trim() } : {}),
-        ...(groupInstitution.trim() ? { institution: groupInstitution.trim() } : {}),
+        ...(groupInstitution.trim()
+          ? { institution: groupInstitution.trim() }
+          : {}),
       });
-      toast.success(`Group ${group.name} created. Share code ${group.code} to invite students.`);
-      setGroupName('');
-      setGroupDescription('');
-      setGroupSemester('');
-      setGroupInstitution('');
+      toast.success(
+        `Group ${group.name} created. Share code ${group.code} to invite students.`,
+      );
+      setGroupName("");
+      setGroupDescription("");
+      setGroupSemester("");
+      setGroupInstitution("");
       setCreateDialogOpen(false);
     } finally {
       setCreatingGroup(false);
@@ -102,14 +108,17 @@ export default function Groups() {
       await navigator.clipboard.writeText(code);
       toast.success(`Copied ${code}`);
     } catch {
-      toast.error('Unable to copy right now. Try manually.');
+      toast.error("Unable to copy right now. Try manually.");
     }
   };
 
-  const handleAttachWorkspace = async (groupCode: string, workspaceCode: string) => {
+  const handleAttachWorkspace = async (
+    groupCode: string,
+    workspaceCode: string,
+  ) => {
     const workspace = workspaces.find((entry) => entry.code === workspaceCode);
     if (!workspace) {
-      toast.error('Workspace not found locally. Open it once and try again.');
+      toast.error("Workspace not found locally. Open it once and try again.");
       return;
     }
 
@@ -119,7 +128,7 @@ export default function Groups() {
       ...(workspace.creator ? { participantName: workspace.creator } : {}),
       joinedAt: new Date().toISOString(),
       lastActivity: workspace.lastModified,
-      status: 'active',
+      status: "active",
     });
 
     if (membership) {
@@ -149,7 +158,12 @@ export default function Groups() {
               New class or cohort
             </DialogTitle>
           </DialogHeader>
-          <form onSubmit={(e) => { void handleCreateGroup(e); }} className="space-y-4">
+          <form
+            onSubmit={(e) => {
+              void handleCreateGroup(e);
+            }}
+            className="space-y-4"
+          >
             <div className="space-y-2">
               <label className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
                 Name
@@ -207,7 +221,7 @@ export default function Groups() {
                 disabled={creatingGroup}
                 className="rounded-full px-4 text-sm"
               >
-                {creatingGroup ? 'Creating…' : 'Create group'}
+                {creatingGroup ? "Creating…" : "Create group"}
               </Button>
             </DialogFooter>
           </form>
@@ -216,7 +230,10 @@ export default function Groups() {
 
       <main className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-12 sm:px-6 lg:px-8">
         {loading && (
-          <Card variant="light" className="border-primary/30 bg-primary/10 text-primary-foreground">
+          <Card
+            variant="light"
+            className="border-primary/30 bg-primary/10 text-primary-foreground"
+          >
             <CardContent className="flex items-center gap-3 py-4 text-sm">
               <Clock className="h-4 w-4" />
               Syncing latest group activity…
@@ -225,23 +242,30 @@ export default function Groups() {
         )}
         <motion.section
           className="grid gap-4 sm:grid-cols-3"
-          {...(!shouldReduceMotion ? { initial: 'hidden' as const } : {})}
-          {...(!shouldReduceMotion ? { animate: 'show' as const } : {})}
+          {...(!shouldReduceMotion ? { initial: "hidden" as const } : {})}
+          {...(!shouldReduceMotion ? { animate: "show" as const } : {})}
           {...(!shouldReduceMotion ? { variants: staggerContainer } : {})}
         >
-          <motion.div {...(!shouldReduceMotion ? { variants: staggerItem } : {})}>
+          <motion.div
+            {...(!shouldReduceMotion ? { variants: staggerItem } : {})}
+          >
             <Card variant="light" className="border-white/10 bg-white/5">
               <CardHeader className="flex items-center justify-between pb-2">
                 <CardTitle className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
                   Active groups
                 </CardTitle>
-                <Badge variant="outline" className="rounded-full border-white/20 text-xs">
+                <Badge
+                  variant="outline"
+                  className="rounded-full border-white/20 text-xs"
+                >
                   <ClipboardList className="mr-1 h-3 w-3" />
                   {groups.length}
                 </Badge>
               </CardHeader>
               <CardContent>
-                <p className="font-display text-3xl text-foreground">{groups.length}</p>
+                <p className="font-display text-3xl text-foreground">
+                  {groups.length}
+                </p>
                 <p className="mt-2 text-xs text-muted-foreground">
                   Cohorts tracking Buffalo Projects this term.
                 </p>
@@ -249,19 +273,26 @@ export default function Groups() {
             </Card>
           </motion.div>
 
-          <motion.div {...(!shouldReduceMotion ? { variants: staggerItem } : {})}>
+          <motion.div
+            {...(!shouldReduceMotion ? { variants: staggerItem } : {})}
+          >
             <Card variant="light" className="border-white/10 bg-white/5">
               <CardHeader className="flex items-center justify-between pb-2">
                 <CardTitle className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
                   Linked workspaces
                 </CardTitle>
-                <Badge variant="outline" className="rounded-full border-white/20 text-xs">
+                <Badge
+                  variant="outline"
+                  className="rounded-full border-white/20 text-xs"
+                >
                   <Users className="mr-1 h-3 w-3" />
                   {totalMembers}
                 </Badge>
               </CardHeader>
               <CardContent>
-                <p className="font-display text-3xl text-foreground">{totalMembers}</p>
+                <p className="font-display text-3xl text-foreground">
+                  {totalMembers}
+                </p>
                 <p className="mt-2 text-xs text-muted-foreground">
                   Teams updating canvases, journals, and pivots.
                 </p>
@@ -269,23 +300,31 @@ export default function Groups() {
             </Card>
           </motion.div>
 
-          <motion.div {...(!shouldReduceMotion ? { variants: staggerItem } : {})}>
+          <motion.div
+            {...(!shouldReduceMotion ? { variants: staggerItem } : {})}
+          >
             <Card variant="light" className="border-white/10 bg-white/5">
               <CardHeader className="flex items-center justify-between pb-2">
                 <CardTitle className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
                   Workspace sync
                 </CardTitle>
-                <Badge variant="outline" className="rounded-full border-white/20 text-xs">
+                <Badge
+                  variant="outline"
+                  className="rounded-full border-white/20 text-xs"
+                >
                   <Clock className="mr-1 h-3 w-3" />
                   Real-time
                 </Badge>
               </CardHeader>
               <CardContent>
                 <p className="font-display text-3xl text-foreground">
-                  {groups.some((group) => group.members.length === 0) ? 'Warming up' : 'On track'}
+                  {groups.some((group) => group.members.length === 0)
+                    ? "Warming up"
+                    : "On track"}
                 </p>
                 <p className="mt-2 text-xs text-muted-foreground">
-                  Students see updates instantly; offline work syncs once they sign in.
+                  Students see updates instantly; offline work syncs once they
+                  sign in.
                 </p>
               </CardContent>
             </Card>
@@ -293,39 +332,72 @@ export default function Groups() {
         </motion.section>
 
         {groups.length === 0 ? (
-          <Card variant="light" className="flex flex-col items-center justify-center gap-4 py-20 text-center">
+          <Card
+            variant="light"
+            className="flex flex-col items-center justify-center gap-4 py-20 text-center"
+          >
             <AlertTriangle className="h-10 w-10 text-primary" />
             <div className="space-y-2">
-              <h2 className="font-display text-2xl text-foreground">No groups yet</h2>
+              <h2 className="font-display text-2xl text-foreground">
+                No groups yet
+              </h2>
               <p className="text-sm text-muted-foreground">
-                Spin up your first class or studio cohort to generate a shareable group code.
+                Spin up your first class or studio cohort to generate a
+                shareable group code.
               </p>
             </div>
-            <Button onClick={() => setCreateDialogOpen(true)} className="rounded-full px-4 text-sm">
+            <Button
+              onClick={() => setCreateDialogOpen(true)}
+              className="rounded-full px-4 text-sm"
+            >
               Create your first group
             </Button>
           </Card>
         ) : (
           <motion.section
             className="space-y-6"
-            {...(!shouldReduceMotion ? { initial: 'hidden' as const } : {})}
-            {...(!shouldReduceMotion ? { animate: 'show' as const } : {})}
+            {...(!shouldReduceMotion ? { initial: "hidden" as const } : {})}
+            {...(!shouldReduceMotion ? { animate: "show" as const } : {})}
             {...(!shouldReduceMotion ? { variants: staggerContainer } : {})}
           >
             {groups.map((group) => (
-              <motion.div key={group.code} {...(!shouldReduceMotion ? { variants: staggerItem } : {})}>
+              <motion.div
+                key={group.code}
+                {...(!shouldReduceMotion ? { variants: staggerItem } : {})}
+              >
                 <Card variant="light" className="border-white/10 bg-white/5">
                   <CardHeader className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                     <div className="space-y-2">
-                      <CardTitle className="text-lg text-foreground">{group.name}</CardTitle>
+                      <CardTitle className="text-lg text-foreground">
+                        {group.name}
+                      </CardTitle>
                       <CardDescription className="text-sm text-muted-foreground">
-                        {group.description || 'Share updates, collect deliverables, and monitor pivots across your class.'}
+                        {group.description ||
+                          "Share updates, collect deliverables, and monitor pivots across your class."}
                       </CardDescription>
                       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                        {group.semester && <Badge variant="outline" className="rounded-full border-white/20">{group.semester}</Badge>}
-                        {group.institution && <Badge variant="outline" className="rounded-full border-white/20">{group.institution}</Badge>}
-                        <Badge variant="secondary" className="rounded-full bg-white/10">
-                          {group.members.length} member{group.members.length === 1 ? '' : 's'}
+                        {group.semester && (
+                          <Badge
+                            variant="outline"
+                            className="rounded-full border-white/20"
+                          >
+                            {group.semester}
+                          </Badge>
+                        )}
+                        {group.institution && (
+                          <Badge
+                            variant="outline"
+                            className="rounded-full border-white/20"
+                          >
+                            {group.institution}
+                          </Badge>
+                        )}
+                        <Badge
+                          variant="secondary"
+                          className="rounded-full bg-white/10"
+                        >
+                          {group.members.length} member
+                          {group.members.length === 1 ? "" : "s"}
                         </Badge>
                       </div>
                     </div>
@@ -333,7 +405,9 @@ export default function Groups() {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => { void handleCopyCode(group.code); }}
+                        onClick={() => {
+                          void handleCopyCode(group.code);
+                        }}
                         className="rounded-full border-white/20 px-4 text-xs uppercase tracking-[0.24em]"
                       >
                         <Copy className="mr-2 h-4 w-4" />
@@ -344,7 +418,8 @@ export default function Groups() {
                   <CardContent className="space-y-5">
                     {group.members.length === 0 ? (
                       <div className="rounded-2xl border border-dashed border-white/10 px-4 py-10 text-center text-sm text-muted-foreground">
-                        No linked workspaces yet. Share the code above or attach one of your existing workspaces.
+                        No linked workspaces yet. Share the code above or attach
+                        one of your existing workspaces.
                         {workspaces.length > 0 && (
                           <div className="mt-4 flex flex-wrap justify-center gap-2">
                             {workspaces.map((workspace) => (
@@ -352,7 +427,12 @@ export default function Groups() {
                                 key={workspace.code}
                                 variant="ghost"
                                 size="sm"
-                                onClick={() => { void handleAttachWorkspace(group.code, workspace.code); }}
+                                onClick={() => {
+                                  void handleAttachWorkspace(
+                                    group.code,
+                                    workspace.code,
+                                  );
+                                }}
                                 className="rounded-full border border-white/10 px-3 text-xs"
                               >
                                 Attach {workspace.projectName}
@@ -369,19 +449,35 @@ export default function Groups() {
                             className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
                           >
                             <div>
-                              <p className="font-medium text-foreground">{member.projectName}</p>
+                              <p className="font-medium text-foreground">
+                                {member.projectName}
+                              </p>
                               <p className="text-xs text-muted-foreground">
-                                Updated {formatDistanceToNow(new Date(member.lastActivity), { addSuffix: true })}
+                                Updated{" "}
+                                {formatDistanceToNow(
+                                  new Date(member.lastActivity),
+                                  { addSuffix: true },
+                                )}
                               </p>
                             </div>
                             <div className="flex items-center gap-2">
-                              <Badge variant="outline" className="rounded-full border-white/20 text-xs">
-                                {member.status === 'active' ? 'On track' : member.status}
+                              <Badge
+                                variant="outline"
+                                className="rounded-full border-white/20 text-xs"
+                              >
+                                {member.status === "active"
+                                  ? "On track"
+                                  : member.status}
                               </Badge>
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                onClick={() => window.open(`/workspace/${member.workspaceCode}`, '_blank')}
+                                onClick={() =>
+                                  window.open(
+                                    `/workspace/${member.workspaceCode}`,
+                                    "_blank",
+                                  )
+                                }
                                 className="rounded-full px-3 text-xs"
                               >
                                 View workspace
@@ -395,10 +491,16 @@ export default function Groups() {
                     <Separator className="border-white/10" />
                     <div className="flex flex-col gap-3 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
                       <span>
-                        Created {formatDistanceToNow(new Date(group.createdAt), { addSuffix: true })}
+                        Created{" "}
+                        {formatDistanceToNow(new Date(group.createdAt), {
+                          addSuffix: true,
+                        })}
                       </span>
                       <span>
-                        Updated {formatDistanceToNow(new Date(group.updatedAt), { addSuffix: true })}
+                        Updated{" "}
+                        {formatDistanceToNow(new Date(group.updatedAt), {
+                          addSuffix: true,
+                        })}
                       </span>
                     </div>
                   </CardContent>
