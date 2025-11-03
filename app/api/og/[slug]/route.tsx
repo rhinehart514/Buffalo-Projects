@@ -154,10 +154,11 @@ export async function GET(
 ): Promise<ImageResponse> {
   const { slug } = params;
 
-  // Only enforce rate limiting if Upstash is configured (not during builds)
+  // Only enforce rate limiting if Upstash is configured and we have a real runtime request
   const hasUpstash = !!process.env["UPSTASH_REDIS_REST_URL"] && !!process.env["UPSTASH_REDIS_REST_TOKEN"];
+  const isRuntimeRequest = request?.headers && typeof request.headers.get === "function";
 
-  if (hasUpstash) {
+  if (hasUpstash && isRuntimeRequest) {
     const rateCheck = await enforceApiRateLimit(
       request,
       slug ? `og:${slug}` : "og:root",
