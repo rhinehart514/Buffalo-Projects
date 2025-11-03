@@ -1,3 +1,4 @@
+import type { StateCreator } from 'zustand';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
@@ -23,44 +24,49 @@ interface AuthState {
   clearError: () => void;
 }
 
-export const useAuthStore = create<AuthState>()(
-  persist(
-    (set) => ({
-      user: null,
-      loading: true,
-      error: null,
+// Helper to create store with conditional persistence (only in browser)
+const createAuthStore = () => {
+  const baseStore: StateCreator<AuthState> = (set) => ({
+    user: null,
+    loading: true,
+    error: null,
 
-      initialize: async () => {
-        try {
-          set({ loading: true });
-          
-          // Wait for Firebase auth to initialize
-          const user = await authService.waitForAuthInit();
+    initialize: async () => {
+      try {
+        set({ loading: true });
+
+        // Wait for Firebase auth to initialize
+        const user = await authService.waitForAuthInit();
+        set({ user, loading: false });
+
+        // Subscribe to auth state changes
+        authService.onAuthStateChange((user) => {
           set({ user, loading: false });
+        });
+      } catch (error) {
+        logger.error('Auth initialization error:', error);
+        set({ loading: false, error: 'Failed to initialize authentication' });
+      }
+    },
 
-          // Subscribe to auth state changes
-          authService.onAuthStateChange((user) => {
-            set({ user, loading: false });
-          });
-        } catch (error) {
-          logger.error('Auth initialization error:', error);
-          set({ loading: false, error: 'Failed to initialize authentication' });
-        }
+    signIn: async (email: string, password: string) => {
+      try {
+        set({ loading: true, error: null });
+        const user = await authService.signIn(email, password);
+        set({ user, loading: false });
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : 'Sign in failed';
+        set({ loading: false, error: message });
+        throw error;
+      }
       },
 
-      signIn: async (email: string, password: string) => {
-        try {
-          set({ loading: true, error: null });
-          const user = await authService.signIn(email, password);
-          set({ user, loading: false });
-        } catch (error: unknown) {
-          const message = error instanceof Error ? error.message : 'Sign in failed';
-          set({ loading: false, error: message });
-          throw error;
-        }
-      },
-
-      signUp: async (email: string, password: string, profile) => {
+      signUp: async (email: string, password: string, profile: {
+        firstName?: string;
+        lastName?: string;
+        buffaloConnection?: string;
+        entrepreneurshipExperience?: 'student' | 'first_time' | 'serial' | 'educator';
+      }) => {
         try {
           set({ loading: true, error: null });
           const user = await authService.register(email, password, profile);
@@ -96,13 +102,22 @@ export const useAuthStore = create<AuthState>()(
         }
       },
 
-      clearError: () => set({ error: null }),
-    }),
-    {
+    clearError: () => set({ error: null }),
+  });
+
+  // Only use persistence in the browser (not during SSR/SSG)
+  if (typeof window === 'undefined') {
+    return create<AuthState>()(baseStore);
+  }
+
+  return create<AuthState>()(
+    persist(baseStore, {
       name: 'auth-storage',
       partialize: (state) => ({
         user: state.user, // Only persist user data
       }),
-    }
-  )
-);
+    })
+  );
+};
+
+export const useAuthStore = createAuthStore();

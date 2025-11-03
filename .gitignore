@@ -49,3 +49,7 @@ firebase-debug.*.log
 # Build artifacts
 tsconfig.tsbuildinfo
 *.tsbuildinfo
+
+# Test coverage
+coverage/
+*.lcov

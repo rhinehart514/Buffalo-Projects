@@ -1,7 +1,7 @@
 "use client";
 
+import type { LucideIcon } from "lucide-react";
 import { FileArchive, FileText, Layers3, Share2, StickyNote } from "lucide-react";
-import type { ComponentType } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -18,7 +18,7 @@ const TAB_CONFIG: Array<{
   id: WorkspaceTabId;
   label: string;
   description: string;
-  icon: ComponentType<{ className?: string }>;
+  icon: LucideIcon;
 }> = [
   {
     id: "canvas",

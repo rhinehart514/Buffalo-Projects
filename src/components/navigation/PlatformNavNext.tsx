@@ -276,6 +276,7 @@ export function PlatformNavNext() {
                 variant="outline"
                 size="icon"
                 className="h-10 w-10 rounded-full border-white/10 bg-white/5 text-foreground hover:bg-white/10 md:hidden"
+                aria-label="Open navigation menu"
               >
                 <Menu className="h-5 w-5" />
               </Button>

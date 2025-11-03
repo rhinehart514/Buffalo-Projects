@@ -1,6 +1,7 @@
 /**
  * Workspace Store - Minimal state management for workspaces
  */
+import type { StateCreator } from 'zustand';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
@@ -52,9 +53,9 @@ interface WorkspaceStore {
 const versionService = new VersionService();
 const pivotService = new PivotDetectionService();
 
-export const useWorkspaceStore = create<WorkspaceStore>()(
-  persist(
-    (set, get) => {
+// Helper to create store with conditional persistence (only in browser)
+const createWorkspaceStore = () => {
+  const baseStore: StateCreator<WorkspaceStore> = (set, get) => {
       const generateLocalSlug = (workspace: Workspace): string => {
         const otherSlugs = new Set(
           get()
@@ -537,15 +538,24 @@ export const useWorkspaceStore = create<WorkspaceStore>()(
             currentWorkspace: updatedCurrentWorkspace ?? currentWorkspace,
             workspaces: updatedWorkspaces,
           });
-        },
-      };
-    },
-    {
+      },
+    };
+  };
+
+  // Only use persistence in the browser (not during SSR/SSG)
+  if (typeof window === 'undefined') {
+    return create<WorkspaceStore>()(baseStore);
+  }
+
+  return create<WorkspaceStore>()(
+    persist(baseStore, {
       name: 'buffalo-workspace',
       partialize: (state) => ({
         currentWorkspace: state.currentWorkspace,
         workspaces: state.workspaces
       }),
-    }
-  )
-);
+    })
+  );
+};
+
+export const useWorkspaceStore = createWorkspaceStore();

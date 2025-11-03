@@ -44,10 +44,26 @@ const validateFirebaseConfig = () => {
     }
   }
 
-  // Validate API key format only in production
+  // Validate API key format only in production runtime (not during build)
   const apiKey = firebaseConfig.apiKey;
   const isProd = process.env.NODE_ENV === "production";
-  if (isProd && typeof apiKey === "string" && !apiKey.startsWith("AIza")) {
+  const isBuild = process.env["NEXT_PHASE"] === "phase-production-build";
+
+  // Check for placeholder values (common during development/build)
+  const hasPlaceholderValues =
+    typeof apiKey === "string" &&
+    (apiKey.includes("your_") || apiKey.includes("_here") || apiKey === "");
+
+  if (hasPlaceholderValues) {
+    if (isProd && !isBuild) {
+      // Only fail in actual production runtime, not during builds
+      throw new Error("Invalid Firebase API key format - placeholder values detected");
+    }
+    logger.warn("⚠️ Placeholder Firebase API key detected. Firebase features disabled.");
+    return false;
+  }
+
+  if (isProd && !isBuild && typeof apiKey === "string" && !apiKey.startsWith("AIza")) {
     throw new Error("Invalid Firebase API key format");
   }
 

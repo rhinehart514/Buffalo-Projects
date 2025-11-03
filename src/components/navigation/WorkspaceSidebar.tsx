@@ -1,5 +1,5 @@
+import type { LucideIcon } from 'lucide-react';
 import { ClipboardList, FileText, History } from 'lucide-react';
-import type { ComponentType } from 'react';
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
@@ -14,7 +14,7 @@ interface WorkspaceSidebarProps {
 }
 
 
-const sections: Array<{ id: WorkspaceSection; label: string; description: string; icon: ComponentType<{ className?: string }> }> = [
+const sections: Array<{ id: WorkspaceSection; label: string; description: string; icon: LucideIcon }> = [
   {
     id: 'canvas',
     label: 'Business Model Canvas',
