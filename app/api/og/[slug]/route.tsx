@@ -154,12 +154,16 @@ export async function GET(
 ): Promise<ImageResponse> {
   const { slug } = params;
 
-  const rateCheck = await enforceApiRateLimit(
-    request,
-    slug ? `og:${slug}` : "og:root",
-  );
+  // Only enforce rate limiting if Upstash is configured (not during builds)
+  const hasUpstash = !!process.env.UPSTASH_REDIS_REST_URL && !!process.env.UPSTASH_REDIS_REST_TOKEN;
 
-  if (!rateCheck.allowed) {
+  if (hasUpstash) {
+    const rateCheck = await enforceApiRateLimit(
+      request,
+      slug ? `og:${slug}` : "og:root",
+    );
+
+    if (!rateCheck.allowed) {
     const retryAfterSeconds = rateCheck.reset
       ? Math.max(Math.ceil((rateCheck.reset - Date.now()) / 1000), 1)
       : 60;
@@ -185,6 +189,7 @@ export async function GET(
         },
       },
     );
+    }
   }
 
   if (!slug) {
