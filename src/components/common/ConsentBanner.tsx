@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { env } from "@/config/env";
-import AnalyticsService from "@/services/analyticsService";
 import { cn } from "@/lib/utils";
+import AnalyticsService from "@/services/analyticsService";
 
 const analyticsEnabled = env.getFlag("NEXT_PUBLIC_ENABLE_ANALYTICS", [
   "VITE_ENABLE_ANALYTICS",
@@ -47,7 +47,7 @@ export default function ConsentBanner({ className }: { className?: string }) {
     <div
       className={cn(
         "fixed inset-x-0 bottom-4 z-[60] mx-auto flex max-w-3xl flex-col gap-4 rounded-3xl border border-white/10 bg-[#0b0d0f]/95 px-6 py-5 text-sm text-muted-foreground shadow-xl backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between",
-        className
+        className,
       )}
       role="region"
       aria-label="Analytics consent banner"

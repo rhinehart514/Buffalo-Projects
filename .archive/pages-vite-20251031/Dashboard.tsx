@@ -1,43 +1,62 @@
-import { format } from 'date-fns';
-import { motion, useReducedMotion } from 'framer-motion';
-import { ClipboardList, Plus, Search, FolderOpen, Clock, Share2 } from 'lucide-react';
-import type { FormEvent} from 'react';
-import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { toast } from 'sonner';
+import { format } from "date-fns";
+import { motion, useReducedMotion } from "framer-motion";
+import {
+  ClipboardList,
+  Plus,
+  Search,
+  FolderOpen,
+  Clock,
+  Share2,
+} from "lucide-react";
+import type { FormEvent } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 
-import { AppHeader } from '@/components/common/AppHeader';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { AppHeader } from "@/components/common/AppHeader";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { staggerContainer, staggerItem } from '@/lib/motion';
-import { useAuthStore } from '@/stores/authStore';
-import { useGroupStore } from '@/stores/groupStore';
-import { useWorkspaceStore } from '@/stores/workspaceStore';
-
+} from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { staggerContainer, staggerItem } from "@/lib/motion";
+import { useAuthStore } from "@/stores/authStore";
+import { useGroupStore } from "@/stores/groupStore";
+import { useWorkspaceStore } from "@/stores/workspaceStore";
 
 export default function Dashboard() {
   const navigate = useNavigate();
   const { user } = useAuthStore();
-  const { workspaces, loadWorkspaces, createWorkspace, assignClassCode } = useWorkspaceStore();
+  const { workspaces, loadWorkspaces, createWorkspace, assignClassCode } =
+    useWorkspaceStore();
   const { joinGroup, pendingGroupCode, setPendingGroupCode } = useGroupStore();
   const shouldReduceMotion = useReducedMotion();
 
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
   const [isCreating, setIsCreating] = useState(false);
   const [joinDialogOpen, setJoinDialogOpen] = useState(false);
-  const [joinWorkspaceCode, setJoinWorkspaceCode] = useState('');
-  const [joinClassCode, setJoinClassCode] = useState('');
+  const [joinWorkspaceCode, setJoinWorkspaceCode] = useState("");
+  const [joinClassCode, setJoinClassCode] = useState("");
   const [isJoiningGroup, setIsJoiningGroup] = useState(false);
 
   useEffect(() => {
@@ -64,8 +83,8 @@ export default function Dashboard() {
     setIsCreating(true);
     try {
       const workspace = await createWorkspace({
-        projectName: 'Untitled Project',
-        description: '',
+        projectName: "Untitled Project",
+        description: "",
       });
       void navigate(`/workspace/${workspace.code}`);
     } finally {
@@ -85,13 +104,15 @@ export default function Dashboard() {
 
     const normalizedCode = joinClassCode.trim().toUpperCase();
     if (!normalizedCode) {
-      toast.error('Enter a group code to continue.');
+      toast.error("Enter a group code to continue.");
       return;
     }
 
-    const workspace = workspaces.find((entry) => entry.code === joinWorkspaceCode);
+    const workspace = workspaces.find(
+      (entry) => entry.code === joinWorkspaceCode,
+    );
     if (!workspace) {
-      toast.error('Select a workspace to attach to the class.');
+      toast.error("Select a workspace to attach to the class.");
       return;
     }
 
@@ -103,7 +124,7 @@ export default function Dashboard() {
         ...(workspace.creator ? { participantName: workspace.creator } : {}),
         joinedAt: new Date().toISOString(),
         lastActivity: workspace.lastModified,
-        status: 'active',
+        status: "active",
       });
 
       if (membership) {
@@ -112,7 +133,9 @@ export default function Dashboard() {
         toast.success(`${workspace.projectName} joined ${membership.name}.`);
         setJoinDialogOpen(false);
       } else {
-        toast.error('We couldn’t find that group code yet. Double-check with your instructor.');
+        toast.error(
+          "We couldn’t find that group code yet. Double-check with your instructor.",
+        );
       }
     } finally {
       setIsJoiningGroup(false);
@@ -124,9 +147,9 @@ export default function Dashboard() {
       workspaces.filter(
         (ws) =>
           ws.projectName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          ws.description?.toLowerCase().includes(searchQuery.toLowerCase())
+          ws.description?.toLowerCase().includes(searchQuery.toLowerCase()),
       ),
-    [searchQuery, workspaces]
+    [searchQuery, workspaces],
   );
 
   const activeCount = filteredWorkspaces.length;
@@ -139,12 +162,14 @@ export default function Dashboard() {
         subtitle={`Welcome back, ${user?.firstName || user?.email}`}
         actions={
           <Button
-            onClick={() => { void handleCreateProject(); }}
+            onClick={() => {
+              void handleCreateProject();
+            }}
             disabled={isCreating}
             className="rounded-full px-4 text-sm"
           >
             <Plus className="mr-2 h-4 w-4" />
-            {isCreating ? 'Creating…' : 'New workspace'}
+            {isCreating ? "Creating…" : "New workspace"}
           </Button>
         }
       />
@@ -164,14 +189,21 @@ export default function Dashboard() {
               Join a class or cohort
             </DialogTitle>
           </DialogHeader>
-          <form onSubmit={(e) => { void handleJoinGroupSubmit(e); }} className="space-y-4">
+          <form
+            onSubmit={(e) => {
+              void handleJoinGroupSubmit(e);
+            }}
+            className="space-y-4"
+          >
             <div className="space-y-2">
               <Label className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
                 Class or group code
               </Label>
               <Input
                 value={joinClassCode}
-                onChange={(event) => setJoinClassCode(event.target.value.toUpperCase())}
+                onChange={(event) =>
+                  setJoinClassCode(event.target.value.toUpperCase())
+                }
                 placeholder="BUF-GRP-1234"
                 className="uppercase tracking-[0.28em]"
               />
@@ -179,7 +211,8 @@ export default function Dashboard() {
 
             {workspaces.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-white/10 px-3 py-4 text-xs text-muted-foreground">
-                Create a workspace first, then return here to link it to your class.
+                Create a workspace first, then return here to link it to your
+                class.
               </div>
             ) : (
               <div className="space-y-2">
@@ -218,7 +251,7 @@ export default function Dashboard() {
                 disabled={isJoiningGroup || workspaces.length === 0}
                 className="rounded-full px-4 text-sm"
               >
-                {isJoiningGroup ? 'Joining…' : 'Join group'}
+                {isJoiningGroup ? "Joining…" : "Join group"}
               </Button>
             </DialogFooter>
           </form>
@@ -227,15 +260,17 @@ export default function Dashboard() {
 
       <motion.main
         className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-12 sm:px-6 lg:px-8"
-        {...(!shouldReduceMotion ? { initial: 'hidden' as const } : {})}
-        {...(!shouldReduceMotion ? { animate: 'show' as const } : {})}
+        {...(!shouldReduceMotion ? { initial: "hidden" as const } : {})}
+        {...(!shouldReduceMotion ? { animate: "show" as const } : {})}
         {...(!shouldReduceMotion ? { variants: staggerContainer } : {})}
       >
         <motion.section
           className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]"
           {...(!shouldReduceMotion ? { variants: staggerItem } : {})}
         >
-          <motion.div {...(!shouldReduceMotion ? { variants: staggerItem } : {})}>
+          <motion.div
+            {...(!shouldReduceMotion ? { variants: staggerItem } : {})}
+          >
             <Card variant="light" className="flex flex-col gap-6">
               <div className="relative">
                 <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -249,15 +284,23 @@ export default function Dashboard() {
               </div>
               <div className="grid gap-4 text-sm text-muted-foreground sm:grid-cols-2">
                 <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                  <p className="text-xs uppercase tracking-[0.28em] text-muted-foreground">Active workspaces</p>
-                  <p className="mt-2 font-display text-2xl text-foreground">{activeCount}</p>
+                  <p className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
+                    Active workspaces
+                  </p>
+                  <p className="mt-2 font-display text-2xl text-foreground">
+                    {activeCount}
+                  </p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     Track canvases, interviews, and AI notes in one place.
                   </p>
                 </div>
                 <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                  <p className="text-xs uppercase tracking-[0.28em] text-muted-foreground">Published</p>
-                  <p className="mt-2 font-display text-2xl text-foreground">{publicCount}</p>
+                  <p className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
+                    Published
+                  </p>
+                  <p className="mt-2 font-display text-2xl text-foreground">
+                    {publicCount}
+                  </p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     Shareable Buffalo Projects available to the community.
                   </p>
@@ -266,10 +309,14 @@ export default function Dashboard() {
             </Card>
           </motion.div>
 
-          <motion.div {...(!shouldReduceMotion ? { variants: staggerItem } : {})}>
+          <motion.div
+            {...(!shouldReduceMotion ? { variants: staggerItem } : {})}
+          >
             <Card variant="light" className="flex flex-col gap-4">
               <CardHeader className="space-y-2 pb-0">
-                <CardTitle className="text-lg text-foreground">Quick actions</CardTitle>
+                <CardTitle className="text-lg text-foreground">
+                  Quick actions
+                </CardTitle>
                 <CardDescription className="text-muted-foreground">
                   Speed up your weekly sprint rituals.
                 </CardDescription>
@@ -278,7 +325,9 @@ export default function Dashboard() {
                 <Button
                   variant="ghost"
                   className="w-full justify-start rounded-xl border border-white/10 bg-white/5 text-sm text-foreground hover:border-white/20"
-                  onClick={() => { void handleCreateProject(); }}
+                  onClick={() => {
+                    void handleCreateProject();
+                  }}
                   disabled={isCreating}
                 >
                   <Plus className="mr-3 h-4 w-4" />
@@ -303,7 +352,9 @@ export default function Dashboard() {
                 <Button
                   variant="ghost"
                   className="w-full justify-start rounded-xl border border-white/10 bg-white/5 text-sm text-foreground hover:border-white/20"
-                  onClick={() => { void navigate('/resources'); }}
+                  onClick={() => {
+                    void navigate("/resources");
+                  }}
                 >
                   <Share2 className="mr-3 h-4 w-4" />
                   Browse resource hub
@@ -314,7 +365,8 @@ export default function Dashboard() {
                     Weekly reminder
                   </p>
                   <p className="mt-2 leading-relaxed">
-                    Schedule your Friday public update so Buffalo&apos;s community can follow your momentum.
+                    Schedule your Friday public update so Buffalo&apos;s
+                    community can follow your momentum.
                   </p>
                 </div>
               </CardContent>
@@ -326,15 +378,26 @@ export default function Dashboard() {
           <motion.div
             {...(!shouldReduceMotion ? { variants: staggerItem } : {})}
           >
-            <Card variant="light" className="flex flex-col items-center justify-center gap-4 py-16 text-center">
+            <Card
+              variant="light"
+              className="flex flex-col items-center justify-center gap-4 py-16 text-center"
+            >
               <FolderOpen className="h-12 w-12 text-muted-foreground" />
               <div className="space-y-2">
-                <h3 className="font-display text-2xl text-foreground">No workspaces yet</h3>
+                <h3 className="font-display text-2xl text-foreground">
+                  No workspaces yet
+                </h3>
                 <p className="text-sm text-muted-foreground">
                   Create your first workspace to start documenting your idea.
                 </p>
               </div>
-              <Button onClick={() => { void handleCreateProject(); }} disabled={isCreating} className="rounded-full px-4">
+              <Button
+                onClick={() => {
+                  void handleCreateProject();
+                }}
+                disabled={isCreating}
+                className="rounded-full px-4"
+              >
                 <Plus className="mr-2 h-4 w-4" />
                 Create workspace
               </Button>
@@ -352,7 +415,9 @@ export default function Dashboard() {
               >
                 <Card
                   variant="interactive"
-                  onClick={() => { void navigate(`/workspace/${workspace.code}`); }}
+                  onClick={() => {
+                    void navigate(`/workspace/${workspace.code}`);
+                  }}
                   className="group h-full"
                 >
                   <CardHeader className="space-y-3">
@@ -366,20 +431,31 @@ export default function Dashboard() {
                         </CardDescription>
                       </div>
                       {workspace.isPublic && (
-                        <Badge variant="secondary" className="rounded-full bg-primary/20 text-primary-foreground">
+                        <Badge
+                          variant="secondary"
+                          className="rounded-full bg-primary/20 text-primary-foreground"
+                        >
                           Public
                         </Badge>
                       )}
                     </div>
                     <p className="line-clamp-3 text-sm text-muted-foreground">
-                      {workspace.description || 'No description yet – jot down what you’re exploring.'}
+                      {workspace.description ||
+                        "No description yet – jot down what you’re exploring."}
                     </p>
                   </CardHeader>
                   <CardContent className="flex items-center justify-between border-t border-white/10 pt-4 text-xs text-muted-foreground">
-                    <span>Updated {format(new Date(workspace.lastModified), 'MMM d, yyyy')}</span>
+                    <span>
+                      Updated{" "}
+                      {format(new Date(workspace.lastModified), "MMM d, yyyy")}
+                    </span>
                     {workspace.pivots && workspace.pivots.length > 0 && (
-                      <Badge variant="outline" className="rounded-full border-white/20 text-xs text-muted-foreground">
-                        {workspace.pivots.length} pivot{workspace.pivots.length !== 1 ? 's' : ''}
+                      <Badge
+                        variant="outline"
+                        className="rounded-full border-white/20 text-xs text-muted-foreground"
+                      >
+                        {workspace.pivots.length} pivot
+                        {workspace.pivots.length !== 1 ? "s" : ""}
                       </Badge>
                     )}
                   </CardContent>

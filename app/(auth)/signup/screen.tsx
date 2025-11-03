@@ -73,7 +73,10 @@ export function SignUpScreen() {
       });
       const raw = searchParams.get("redirect") || "/studio";
       const fallbackRoute: Route = "/studio";
-      const safeRoute = raw.startsWith("/") && !raw.startsWith("//") ? (raw as Route) : fallbackRoute;
+      const safeRoute =
+        raw.startsWith("/") && !raw.startsWith("//")
+          ? (raw as Route)
+          : fallbackRoute;
       router.push(safeRoute);
     } catch {
       // handled by store
@@ -82,7 +85,10 @@ export function SignUpScreen() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center bg-background">
-      <div className="pointer-events-none absolute inset-0 bg-hero-grid opacity-60" aria-hidden />
+      <div
+        className="pointer-events-none absolute inset-0 bg-hero-grid opacity-60"
+        aria-hidden
+      />
       <div className="pointer-events-none absolute left-[12%] top-[18%] h-72 w-72 rounded-full bg-primary/25 blur-[150px]" />
       <div className="pointer-events-none absolute right-[8%] bottom-[12%] h-80 w-80 rounded-full bg-blue-400/20 blur-[160px]" />
 
@@ -117,14 +123,20 @@ export function SignUpScreen() {
           >
             <CardContent className="space-y-5">
               {(error || passwordError) && (
-                <Alert variant="destructive" className="border border-red-500/40 bg-red-500/10 text-red-100">
+                <Alert
+                  variant="destructive"
+                  className="border border-red-500/40 bg-red-500/10 text-red-100"
+                >
                   <AlertDescription>{error || passwordError}</AlertDescription>
                 </Alert>
               )}
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="firstName" className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
+                  <Label
+                    htmlFor="firstName"
+                    className="text-xs uppercase tracking-[0.28em] text-muted-foreground"
+                  >
                     First name
                   </Label>
                   <Input
@@ -139,7 +151,10 @@ export function SignUpScreen() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="lastName" className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
+                  <Label
+                    htmlFor="lastName"
+                    className="text-xs uppercase tracking-[0.28em] text-muted-foreground"
+                  >
                     Last name
                   </Label>
                   <Input
@@ -156,7 +171,10 @@ export function SignUpScreen() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
+                <Label
+                  htmlFor="email"
+                  className="text-xs uppercase tracking-[0.28em] text-muted-foreground"
+                >
                   Email
                 </Label>
                 <Input
@@ -174,7 +192,10 @@ export function SignUpScreen() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="password" className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
+                  <Label
+                    htmlFor="password"
+                    className="text-xs uppercase tracking-[0.28em] text-muted-foreground"
+                  >
                     Password
                   </Label>
                   <Input
@@ -190,7 +211,10 @@ export function SignUpScreen() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="confirmPassword" className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
+                  <Label
+                    htmlFor="confirmPassword"
+                    className="text-xs uppercase tracking-[0.28em] text-muted-foreground"
+                  >
                     Confirm password
                   </Label>
                   <Input
@@ -246,7 +270,9 @@ export function SignUpScreen() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="student">Student builder</SelectItem>
-                    <SelectItem value="first_time">First-time founder</SelectItem>
+                    <SelectItem value="first_time">
+                      First-time founder
+                    </SelectItem>
                     <SelectItem value="serial">Serial entrepreneur</SelectItem>
                     <SelectItem value="educator">Educator / mentor</SelectItem>
                   </SelectContent>
@@ -265,7 +291,10 @@ export function SignUpScreen() {
               </Button>
               <p className="text-center text-sm text-muted-foreground">
                 Already have an account?{" "}
-                <Link href="/signin" className="font-medium text-primary transition hover:text-primary/80">
+                <Link
+                  href="/signin"
+                  className="font-medium text-primary transition hover:text-primary/80"
+                >
                   Sign in
                 </Link>
               </p>
@@ -282,7 +311,8 @@ export function SignUpScreen() {
               Builders publish credible public projects in minutes.
             </h2>
             <p className="text-sm leading-6 text-muted-foreground">
-              Ship artifact-first project profiles, connect with qualified mentors, and stay in sync with cohorts across Buffalo.
+              Ship artifact-first project profiles, connect with qualified
+              mentors, and stay in sync with cohorts across Buffalo.
             </p>
           </div>
           <div className="space-y-4 rounded-2xl border border-white/10 bg-white/5 p-6">

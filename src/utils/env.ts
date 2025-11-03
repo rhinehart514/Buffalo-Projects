@@ -3,18 +3,104 @@
  * Handles the differences between import.meta.env (Vite) and process.env (Next.js)
  */
 
+type EnvPrimitive = string | boolean | undefined;
+
+const getProcessEnvValue = (key: string): EnvPrimitive => {
+  if (
+    typeof process !== "undefined" &&
+    typeof process.env === "object" &&
+    process.env !== null
+  ) {
+    const envRecord = process.env as Record<string, EnvPrimitive>;
+    return envRecord[key];
+  }
+  return undefined;
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
+
+const getImportMetaEnvValue = (key: string): EnvPrimitive => {
+  try {
+    const meta = import.meta as ImportMeta & {
+      env?: Record<string, unknown>;
+    };
+    if (meta.env && typeof meta.env === "object") {
+      const envRecord = meta.env as Record<string, unknown>;
+      const value = envRecord[key];
+      if (typeof value === "string" || typeof value === "boolean") {
+        return value;
+      }
+    }
+  } catch {
+    // `import.meta` is not available in some runtimes (like Node during tests)
+  }
+  return undefined;
+};
+
+const getNextDataEnvValue = (key: string): EnvPrimitive => {
+  if (typeof globalThis === "undefined") {
+    return undefined;
+  }
+
+  const globalRecord = globalThis as Record<string, unknown>;
+  const nextDataRaw = globalRecord["__NEXT_DATA__"];
+
+  if (!isRecord(nextDataRaw)) {
+    return undefined;
+  }
+
+  const envSource = nextDataRaw["env"];
+  if (!isRecord(envSource)) {
+    return undefined;
+  }
+
+  const value = envSource[key];
+  if (typeof value === "string" || typeof value === "boolean") {
+    return value;
+  }
+
+  return undefined;
+};
+
+const normalizeEnvKeys = (key: string): string[] => {
+  const keys = new Set<string>([key]);
+  if (key.startsWith("VITE_")) {
+    keys.add(key.replace(/^VITE_/, "NEXT_PUBLIC_"));
+  }
+  if (key.startsWith("NEXT_PUBLIC_")) {
+    keys.add(key.replace(/^NEXT_PUBLIC_/, "VITE_"));
+  }
+  return Array.from(keys);
+};
+
 /**
  * Get an environment variable value, checking both Vite and Next.js sources
  */
-function getEnvVar(key: string): string | undefined {
-  // Check Next.js/Node environment first (works on server and client)
-  if (typeof process !== 'undefined' && process.env) {
-    return process.env[key];
-  }
+export function getEnvVar(key: string): string | undefined {
+  for (const candidate of normalizeEnvKeys(key)) {
+    const processValue = getProcessEnvValue(candidate);
+    if (typeof processValue === "string") {
+      return processValue;
+    }
 
-  // Fall back to Vite environment (if still using Vite somewhere)
-  if (typeof import.meta !== 'undefined' && (import.meta as any).env) {
-    return (import.meta as any).env[key];
+    const nextDataValue = getNextDataEnvValue(candidate);
+    if (typeof nextDataValue === "string") {
+      return nextDataValue;
+    }
+
+    const importMetaValue = getImportMetaEnvValue(candidate);
+    if (typeof importMetaValue === "string") {
+      return importMetaValue;
+    }
+
+    if (typeof nextDataValue === "boolean") {
+      return nextDataValue ? "true" : "false";
+    }
+
+    if (typeof importMetaValue === "boolean") {
+      return importMetaValue ? "true" : "false";
+    }
   }
 
   return undefined;
@@ -24,12 +110,17 @@ function getEnvVar(key: string): string | undefined {
  * Check if we're in development mode
  */
 export function isDevelopment(): boolean {
-  if (typeof process !== 'undefined' && process.env.NODE_ENV) {
-    return process.env.NODE_ENV === 'development';
+  const nodeEnv = getProcessEnvValue("NODE_ENV");
+  if (typeof nodeEnv === "string") {
+    return nodeEnv === "development";
   }
 
-  if (typeof import.meta !== 'undefined' && (import.meta as any).env) {
-    return Boolean((import.meta as any).env.DEV);
+  const devFlag = getImportMetaEnvValue("DEV");
+  if (typeof devFlag === "boolean") {
+    return devFlag;
+  }
+  if (typeof devFlag === "string") {
+    return devFlag === "true";
   }
 
   return false;
@@ -39,12 +130,17 @@ export function isDevelopment(): boolean {
  * Check if we're in production mode
  */
 export function isProduction(): boolean {
-  if (typeof process !== 'undefined' && process.env.NODE_ENV) {
-    return process.env.NODE_ENV === 'production';
+  const nodeEnv = getProcessEnvValue("NODE_ENV");
+  if (typeof nodeEnv === "string") {
+    return nodeEnv === "production";
   }
 
-  if (typeof import.meta !== 'undefined' && (import.meta as any).env) {
-    return Boolean((import.meta as any).env.PROD);
+  const prodFlag = getImportMetaEnvValue("PROD");
+  if (typeof prodFlag === "boolean") {
+    return prodFlag;
+  }
+  if (typeof prodFlag === "string") {
+    return prodFlag === "true";
   }
 
   return false;
@@ -55,13 +151,13 @@ export function isProduction(): boolean {
  */
 export function getFirebaseConfig() {
   return {
-    apiKey: getEnvVar('VITE_FIREBASE_API_KEY') || '',
-    authDomain: getEnvVar('VITE_FIREBASE_AUTH_DOMAIN') || '',
-    projectId: getEnvVar('VITE_FIREBASE_PROJECT_ID') || '',
-    storageBucket: getEnvVar('VITE_FIREBASE_STORAGE_BUCKET') || '',
-    messagingSenderId: getEnvVar('VITE_FIREBASE_MESSAGING_SENDER_ID') || '',
-    appId: getEnvVar('VITE_FIREBASE_APP_ID') || '',
-    measurementId: getEnvVar('VITE_FIREBASE_MEASUREMENT_ID') || '',
+    apiKey: getEnvVar("VITE_FIREBASE_API_KEY") || "",
+    authDomain: getEnvVar("VITE_FIREBASE_AUTH_DOMAIN") || "",
+    projectId: getEnvVar("VITE_FIREBASE_PROJECT_ID") || "",
+    storageBucket: getEnvVar("VITE_FIREBASE_STORAGE_BUCKET") || "",
+    messagingSenderId: getEnvVar("VITE_FIREBASE_MESSAGING_SENDER_ID") || "",
+    appId: getEnvVar("VITE_FIREBASE_APP_ID") || "",
+    measurementId: getEnvVar("VITE_FIREBASE_MEASUREMENT_ID") || "",
   };
 }
 
@@ -69,7 +165,7 @@ export function getFirebaseConfig() {
  * Get Gemini API key from environment
  */
 export function getGeminiApiKey(): string {
-  return getEnvVar('VITE_GEMINI_API_KEY') || '';
+  return getEnvVar("VITE_GEMINI_API_KEY") || "";
 }
 
 /**
@@ -77,10 +173,10 @@ export function getGeminiApiKey(): string {
  */
 export function getAnalyticsConfig() {
   return {
-    enabled: getEnvVar('VITE_ENABLE_ANALYTICS') === 'true',
-    analyticsId: getEnvVar('VITE_ANALYTICS_ID') || '',
-    posthogKey: getEnvVar('VITE_POSTHOG_KEY') || '',
-    posthogHost: getEnvVar('VITE_POSTHOG_HOST') || 'https://app.posthog.com',
+    enabled: getEnvVar("VITE_ENABLE_ANALYTICS") === "true",
+    analyticsId: getEnvVar("VITE_ANALYTICS_ID") || "",
+    posthogKey: getEnvVar("VITE_POSTHOG_KEY") || "",
+    posthogHost: getEnvVar("VITE_POSTHOG_HOST") || "https://app.posthog.com",
   };
 }
 
@@ -89,11 +185,132 @@ export function getAnalyticsConfig() {
  */
 export function getErrorTrackingConfig() {
   return {
-    enabled: getEnvVar('VITE_ENABLE_ERROR_TRACKING') === 'true',
-    sentryDsn: getEnvVar('VITE_SENTRY_DSN') || '',
-    environment: getEnvVar('VITE_SENTRY_ENVIRONMENT') || 'development',
-    tracesSampleRate: parseFloat(getEnvVar('VITE_SENTRY_TRACES_SAMPLE_RATE') || '0.1'),
-    replaySampleRate: parseFloat(getEnvVar('VITE_SENTRY_REPLAY_SAMPLE_RATE') || '0.0'),
-    replayErrorSampleRate: parseFloat(getEnvVar('VITE_SENTRY_REPLAY_ERROR_SAMPLE_RATE') || '1.0'),
+    enabled: getEnvVar("VITE_ENABLE_ERROR_TRACKING") === "true",
+    sentryDsn: getEnvVar("VITE_SENTRY_DSN") || "",
+    environment: getEnvVar("VITE_SENTRY_ENVIRONMENT") || "development",
+    tracesSampleRate: parseFloat(
+      getEnvVar("VITE_SENTRY_TRACES_SAMPLE_RATE") || "0.1",
+    ),
+    replaySampleRate: parseFloat(
+      getEnvVar("VITE_SENTRY_REPLAY_SAMPLE_RATE") || "0.0",
+    ),
+    replayErrorSampleRate: parseFloat(
+      getEnvVar("VITE_SENTRY_REPLAY_ERROR_SAMPLE_RATE") || "1.0",
+    ),
+  };
+}
+
+/**
+ * Resolve the canonical site URL for building absolute links.
+ * Falls back to production domain when no environment override is present.
+ */
+export function getSiteUrl(): string {
+  const fallback = "https://buffaloprojects.com";
+  const raw =
+    getEnvVar("NEXT_PUBLIC_SITE_URL") ||
+    getEnvVar("VITE_SITE_URL") ||
+    fallback;
+  return raw.replace(/\/+$/, "") || fallback;
+}
+
+export function getEmailConfig() {
+  const provider =
+    getEnvVar("EMAIL_PROVIDER") ||
+    getEnvVar("VITE_EMAIL_PROVIDER") ||
+    "";
+  const apiKey =
+    getEnvVar("EMAIL_API_KEY") ||
+    getEnvVar("VITE_EMAIL_API_KEY") ||
+    "";
+  const fromEmail =
+    getEnvVar("EMAIL_FROM_ADDRESS") ||
+    getEnvVar("VITE_EMAIL_FROM_ADDRESS") ||
+    "";
+  const fromName =
+    getEnvVar("EMAIL_FROM_NAME") ||
+    getEnvVar("VITE_EMAIL_FROM_NAME") ||
+    "Buffalo Projects";
+
+  return {
+    provider: provider.toLowerCase(),
+    apiKey,
+    fromEmail,
+    fromName,
+  };
+}
+
+export function isEmailConfigured(): boolean {
+  const config = getEmailConfig();
+  return (
+    Boolean(config.provider) &&
+    Boolean(config.apiKey) &&
+    Boolean(config.fromEmail)
+  );
+}
+
+export function getRateLimitConfig() {
+  const redisUrl = getEnvVar("UPSTASH_REDIS_REST_URL") || "";
+  const redisToken = getEnvVar("UPSTASH_REDIS_REST_TOKEN") || "";
+  const prefix = getEnvVar("RATE_LIMIT_PREFIX") || "bp::rl";
+  const windowRaw = getEnvVar("RATE_LIMIT_WINDOW") || "1m";
+
+  const parseWindowToMs = (value: string): number => {
+    const normalized = value.trim().toLowerCase();
+    const match = normalized.match(
+      /^(\d+(?:\.\d+)?)(?:\s*(ms|milliseconds?|s|sec|seconds?|m|min|minutes?|h|hr|hours?))?$/,
+    );
+
+    if (!match) {
+      return 60_000;
+    }
+
+    const amount = Number.parseFloat(match[1] ?? "0");
+    const unit = match[2];
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      return 60_000;
+    }
+
+    switch (unit) {
+      case "ms":
+      case "millisecond":
+      case "milliseconds":
+        return amount;
+      case "s":
+      case "sec":
+      case "second":
+      case "seconds":
+        return amount * 1_000;
+      case "m":
+      case "min":
+      case "minute":
+      case "minutes":
+        return amount * 60_000;
+      case "h":
+      case "hr":
+      case "hour":
+      case "hours":
+        return amount * 3_600_000;
+      default:
+        return amount;
+    }
+  };
+
+  const windowMs = parseWindowToMs(windowRaw);
+
+  const parsedLimit = Number.parseInt(
+    getEnvVar("RATE_LIMIT_MAX_REQUESTS") ?? "",
+    10,
+  );
+  const limit = Number.isFinite(parsedLimit) && parsedLimit > 0 ? parsedLimit : 10;
+
+  return {
+    enabled: Boolean(redisUrl && redisToken),
+    redisUrl,
+    redisToken,
+    prefix,
+    window: windowRaw,
+    windowMs,
+    limit,
   };
 }

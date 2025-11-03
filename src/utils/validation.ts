@@ -1,60 +1,19 @@
 // Input validation and sanitization utilities
-import DOMPurify from 'dompurify';
+import {
+  escapeHTML as baseEscapeHTML,
+  sanitizeHTMLContent as baseSanitizeHTMLContent,
+  sanitizeInput as baseSanitizeInput,
+  sanitizeSearchQuery as baseSanitizeSearchQuery,
+  sanitizeURL as baseSanitizeURL,
+  sanitizeURLInput as baseSanitizeURLInput,
+} from "@/utils/sanitize";
 
-/**
- * Sanitize user input to prevent XSS attacks using DOMPurify
- * This provides comprehensive XSS protection
- */
-export const sanitizeInput = (input: string): string => {
-  if (!input) {return '';}
-
-  // Use DOMPurify for comprehensive XSS protection
-  const sanitized = DOMPurify.sanitize(input, {
-    ALLOWED_TAGS: [], // No HTML tags allowed
-    ALLOWED_ATTR: [], // No attributes allowed
-  });
-
-  return sanitized.trim();
-};
-
-/**
- * Sanitize HTML content with limited allowed tags for rich text
- * Used for content that needs formatting but still needs XSS protection
- */
-export const sanitizeHTMLContent = (input: string): string => {
-  if (!input) {return '';}
-
-  return DOMPurify.sanitize(input, {
-    ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'p', 'br', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'blockquote'],
-    ALLOWED_ATTR: []
-  });
-};
-
-/**
- * Sanitize URL to prevent malicious links
- */
-export const sanitizeURLInput = (url: string): string => {
-  if (!url) {return '';}
-
-  try {
-    const parsed = new URL(url);
-
-    // Only allow http and https protocols
-    if (!['http:', 'https:'].includes(parsed.protocol)) {
-      return '';
-    }
-
-    // Block dangerous hosts (can be extended)
-    const blockedHosts = ['javascript:', 'data:', 'vbscript:'];
-    if (blockedHosts.some(host => parsed.origin.includes(host))) {
-      return '';
-    }
-
-    return parsed.toString();
-  } catch {
-    return '';
-  }
-};
+export const sanitizeInput = baseSanitizeInput;
+export const sanitizeHTMLContent = baseSanitizeHTMLContent;
+export const sanitizeURLInput = baseSanitizeURLInput;
+export const sanitizeURL = baseSanitizeURL;
+export const escapeHTML = baseEscapeHTML;
+export const sanitizeSearchQuery = baseSanitizeSearchQuery;
 
 /**
  * Validate project code format (BUF-XXXX)
@@ -89,14 +48,6 @@ export const validateEmail = (email: string): boolean => {
 export const validateURL = (url: string): boolean => {
   if (!url) {return false;}
   return sanitizeURLInput(url).length > 0;
-};
-
-/**
- * Sanitize URL to ensure it's safe (legacy function - use sanitizeURLInput instead)
- * @deprecated Use sanitizeURLInput for better security
- */
-export const sanitizeURL = (url: string): string => {
-  return sanitizeURLInput(url);
 };
 
 /**
@@ -176,25 +127,6 @@ export const validateFileSize = (
 ): boolean => {
   const maxSizeInBytes = maxSizeInMB * 1024 * 1024;
   return size <= maxSizeInBytes;
-};
-
-/**
- * Escape HTML to prevent XSS when rendering user content
- */
-export const escapeHTML = (str: string): string => {
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
-};
-
-/**
- * Validate and sanitize search query
- */
-export const sanitizeSearchQuery = (query: string): string => {
-  return query
-    .replace(/[^\w\s-]/g, '') // Keep only alphanumeric, spaces, and hyphens
-    .trim()
-    .slice(0, 100); // Limit length
 };
 
 /**

@@ -1,9 +1,9 @@
-import { ArrowRight, Sparkles } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, Sparkles } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -11,47 +11,47 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { useAuthStore } from '@/stores/authStore';
+} from "@/components/ui/select";
+import { useAuthStore } from "@/stores/authStore";
 
-type Experience = 'student' | 'first_time' | 'serial' | 'educator';
+type Experience = "student" | "first_time" | "serial" | "educator";
 
 export default function SignUp() {
   const navigate = useNavigate();
   const { signUp, loading, error, clearError } = useAuthStore();
 
   const [formData, setFormData] = useState({
-    email: '',
-    password: '',
-    confirmPassword: '',
-    firstName: '',
-    lastName: '',
-    buffaloConnection: '',
-    entrepreneurshipExperience: '' as Experience | '',
+    email: "",
+    password: "",
+    confirmPassword: "",
+    firstName: "",
+    lastName: "",
+    buffaloConnection: "",
+    entrepreneurshipExperience: "" as Experience | "",
   });
-  const [passwordError, setPasswordError] = useState('');
+  const [passwordError, setPasswordError] = useState("");
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     clearError();
-    setPasswordError('');
+    setPasswordError("");
 
     if (formData.password !== formData.confirmPassword) {
-      setPasswordError('Passwords must match');
+      setPasswordError("Passwords must match");
       return;
     }
 
     if (formData.password.length < 6) {
-      setPasswordError('Password must be at least 6 characters long');
+      setPasswordError("Password must be at least 6 characters long");
       return;
     }
 
@@ -59,10 +59,14 @@ export default function SignUp() {
       await signUp(formData.email, formData.password, {
         ...(formData.firstName ? { firstName: formData.firstName } : {}),
         ...(formData.lastName ? { lastName: formData.lastName } : {}),
-        ...(formData.buffaloConnection ? { buffaloConnection: formData.buffaloConnection } : {}),
-        ...(formData.entrepreneurshipExperience ? { entrepreneurshipExperience: formData.entrepreneurshipExperience } : {}),
+        ...(formData.buffaloConnection
+          ? { buffaloConnection: formData.buffaloConnection }
+          : {}),
+        ...(formData.entrepreneurshipExperience
+          ? { entrepreneurshipExperience: formData.entrepreneurshipExperience }
+          : {}),
       });
-      void navigate('/dashboard');
+      void navigate("/dashboard");
     } catch {
       // handled by store
     }
@@ -70,7 +74,10 @@ export default function SignUp() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center bg-background">
-      <div className="pointer-events-none absolute inset-0 bg-hero-grid opacity-60" aria-hidden />
+      <div
+        className="pointer-events-none absolute inset-0 bg-hero-grid opacity-60"
+        aria-hidden
+      />
       <div className="pointer-events-none absolute left-[12%] top-[18%] h-72 w-72 rounded-full bg-primary/25 blur-[150px]" />
       <div className="pointer-events-none absolute right-[8%] bottom-[12%] h-80 w-80 rounded-full bg-blue-400/20 blur-[160px]" />
 
@@ -89,7 +96,9 @@ export default function SignUp() {
               <ArrowRight className="h-4 w-4" />
             </Link>
             <div className="space-y-2">
-              <CardTitle className="font-display text-3xl text-foreground">Create your account</CardTitle>
+              <CardTitle className="font-display text-3xl text-foreground">
+                Create your account
+              </CardTitle>
               <CardDescription className="text-sm text-muted-foreground">
                 Join Buffalo’s community of builders and collaborators.
               </CardDescription>
@@ -103,14 +112,20 @@ export default function SignUp() {
           >
             <CardContent className="space-y-5">
               {(error || passwordError) && (
-                <Alert variant="destructive" className="border border-red-500/40 bg-red-500/10 text-red-100">
+                <Alert
+                  variant="destructive"
+                  className="border border-red-500/40 bg-red-500/10 text-red-100"
+                >
                   <AlertDescription>{error || passwordError}</AlertDescription>
                 </Alert>
               )}
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="firstName" className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
+                  <Label
+                    htmlFor="firstName"
+                    className="text-xs uppercase tracking-[0.28em] text-muted-foreground"
+                  >
                     First name
                   </Label>
                   <Input
@@ -118,12 +133,17 @@ export default function SignUp() {
                     type="text"
                     placeholder="Jordan"
                     value={formData.firstName}
-                    onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, firstName: e.target.value })
+                    }
                     disabled={loading}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="lastName" className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
+                  <Label
+                    htmlFor="lastName"
+                    className="text-xs uppercase tracking-[0.28em] text-muted-foreground"
+                  >
                     Last name
                   </Label>
                   <Input
@@ -131,14 +151,19 @@ export default function SignUp() {
                     type="text"
                     placeholder="Williams"
                     value={formData.lastName}
-                    onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, lastName: e.target.value })
+                    }
                     disabled={loading}
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
+                <Label
+                  htmlFor="email"
+                  className="text-xs uppercase tracking-[0.28em] text-muted-foreground"
+                >
                   Email
                 </Label>
                 <Input
@@ -146,7 +171,9 @@ export default function SignUp() {
                   type="email"
                   placeholder="you@buffaloprojects.com"
                   value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, email: e.target.value })
+                  }
                   required
                   disabled={loading}
                 />
@@ -154,7 +181,10 @@ export default function SignUp() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="password" className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
+                  <Label
+                    htmlFor="password"
+                    className="text-xs uppercase tracking-[0.28em] text-muted-foreground"
+                  >
                     Password
                   </Label>
                   <Input
@@ -162,13 +192,18 @@ export default function SignUp() {
                     type="password"
                     placeholder="At least 6 characters"
                     value={formData.password}
-                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, password: e.target.value })
+                    }
                     required
                     disabled={loading}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="confirmPassword" className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
+                  <Label
+                    htmlFor="confirmPassword"
+                    className="text-xs uppercase tracking-[0.28em] text-muted-foreground"
+                  >
                     Confirm password
                   </Label>
                   <Input
@@ -176,7 +211,12 @@ export default function SignUp() {
                     type="password"
                     placeholder="Re-enter your password"
                     value={formData.confirmPassword}
-                    onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        confirmPassword: e.target.value,
+                      })
+                    }
                     required
                     disabled={loading}
                   />
@@ -195,7 +235,12 @@ export default function SignUp() {
                   type="text"
                   placeholder="UB student, Local founder, etc."
                   value={formData.buffaloConnection}
-                  onChange={(e) => setFormData({ ...formData, buffaloConnection: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      buffaloConnection: e.target.value,
+                    })
+                  }
                   disabled={loading}
                 />
               </div>
@@ -207,7 +252,10 @@ export default function SignUp() {
                 <Select
                   value={formData.entrepreneurshipExperience}
                   onValueChange={(value: Experience) =>
-                    setFormData({ ...formData, entrepreneurshipExperience: value })
+                    setFormData({
+                      ...formData,
+                      entrepreneurshipExperience: value,
+                    })
                   }
                   disabled={loading}
                 >
@@ -216,7 +264,9 @@ export default function SignUp() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="student">Student</SelectItem>
-                    <SelectItem value="first_time">First-time Entrepreneur</SelectItem>
+                    <SelectItem value="first_time">
+                      First-time Entrepreneur
+                    </SelectItem>
                     <SelectItem value="serial">Serial Entrepreneur</SelectItem>
                     <SelectItem value="educator">Educator</SelectItem>
                   </SelectContent>
@@ -225,12 +275,19 @@ export default function SignUp() {
             </CardContent>
 
             <CardFooter className="flex flex-col gap-4 pt-2">
-              <Button type="submit" className="h-11 w-full rounded-full text-sm font-semibold" disabled={loading}>
-                {loading ? 'Creating account…' : 'Create account'}
+              <Button
+                type="submit"
+                className="h-11 w-full rounded-full text-sm font-semibold"
+                disabled={loading}
+              >
+                {loading ? "Creating account…" : "Create account"}
               </Button>
               <p className="text-center text-sm text-muted-foreground">
-                Already have an account?{' '}
-                <Link to="/signin" className="font-medium text-primary transition hover:text-primary/80">
+                Already have an account?{" "}
+                <Link
+                  to="/signin"
+                  className="font-medium text-primary transition hover:text-primary/80"
+                >
                   Sign in
                 </Link>
               </p>
@@ -247,8 +304,9 @@ export default function SignUp() {
               Launch fast with a platform tuned to Western New York founders.
             </h2>
             <p className="text-sm leading-6 text-muted-foreground">
-              From studio classes to venture accelerators, Buffalo Projects keeps your entire journey connected—
-              providing AI-generated prompts, resource directories, and publishable project profiles.
+              From studio classes to venture accelerators, Buffalo Projects
+              keeps your entire journey connected— providing AI-generated
+              prompts, resource directories, and publishable project profiles.
             </p>
           </div>
 
@@ -271,7 +329,8 @@ export default function SignUp() {
               <div>
                 <p className="font-medium">Secure by design</p>
                 <p className="text-xs text-muted-foreground">
-                  Firebase authentication, storage, and real-time sync with offline support.
+                  Firebase authentication, storage, and real-time sync with
+                  offline support.
                 </p>
               </div>
             </div>

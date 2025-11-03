@@ -1,246 +1,133 @@
-# 🚀 Buffalo Projects - Complete Entrepreneurial Platform
+# Buffalo Projects
 
-**Production-Ready** | **AI-Powered** | **Education-First**
+Buffalo Projects is the community platform for builders, mentors, and educators across Western New York. It pairs a collaborative startup workspace with a polished public directory so teams can gather feedback, share updates, and showcase traction—all backed by Firebase, real-time notifications, and offline support.
 
-BuffaloProjects.com is the complete entrepreneurial ecosystem platform for Buffalo, NY. Built for students, educators, and the startup community.
+## Platform Highlights
+- **Public venture profiles** with polished storytelling, stage badges, evidence galleries, and outreach calls to action.
+- **Smart notifications** that alert builders when mentors comment, mention teammates, or nudge projects forward (in-app badge + transactional email).
+- **Mentor-and-builder workspace** offering Business Model Canvas tools, document evidence management, autosave versions, and pivot timelines.
+- **Discovery-first gallery** featuring stage filters, keyword search, Buffalo-only toggles, and tag chips optimized for pagination.
+- **Security-first foundation** including Firestore rules, CSRF protection, rate limiting, sanitized content, and hardened headers.
 
-## ✅ PROJECT STATUS: PRODUCTION READY (Grade A-)
+## Tech Stack
 
-**Latest Refactor (2025-09-17):**
-- ✅ Removed all 68 console.log statements
-- ✅ Added ESLint with TypeScript support
-- ✅ Fixed environment variable configuration
-- ✅ Production build optimized (1.8MB, builds in 6.84s)
-- ✅ Zero TypeScript errors
-- ✅ Professional logging system implemented
+| Area | Tools |
+| ---- | ----- |
+| Framework | Next.js 16 (App Router) + React 19 |
+| Language | TypeScript, Zod for validation |
+| Styling | Tailwind CSS, custom design system, motion primitives |
+| Data | Firebase Auth, Firestore, Storage with offline mirrors |
+| State | Zustand stores, TanStack Query (select flows), custom hooks |
+| AI & Email | Google Gemini, Resend-compatible email service |
+| Testing | Vitest (unit), Playwright (E2E), axe-playwright for accessibility |
 
-## 📚 Documentation
+## Getting Started
 
-**For AI Assistants & Developers:**
-- [AI Context Guide](./docs/AI_CONTEXT.md) - Comprehensive project context for AI assistants
-- [Architecture Guide](./docs/ARCHITECTURE.md) - Technical architecture and design patterns
-- [Development Guide](./docs/DEVELOPMENT_GUIDE.md) - Complete development workflow and best practices
-- [Project Instructions](./CLAUDE.md) - Core project vision and requirements
+1. **Install dependencies**
+   ```bash
+   npm install
+   ```
+2. **Copy environment template**  
+   Duplicate `.env.example` → `.env.local`, then populate Firebase, Gemini, email, and rate-limit settings. (See [Environment Variables](#environment-variables).)
+3. **Run the dev server**
+   ```bash
+   npm run dev
+   ```
+4. Visit `http://localhost:3000` to explore the public gallery or sign in to access the studio.
 
-## 🎯 Quick Start
+## Core Scripts
 
-### Deploy to Vercel (Recommended - 5 minutes)
-```bash
-npx vercel
+| Purpose | Command |
+| ------- | ------- |
+| Local development | `npm run dev` |
+| Production build | `npm run build` |
+| Start production server | `npm run start` |
+| Bundle analysis | `npm run analyze` (opens Next.js analyzer with `ANALYZE=true`) |
+| Type checking | `npm run typecheck` |
+| ESLint | `npm run lint` |
+| Vitest unit tests | `npm test` |
+| Playwright E2E | `npm run test:e2e` (requires seeded test account in env) |
+| Format with Prettier | `npm run format` |
+| Full quality gate | `npm run check:deep` |
+
+## Environment Variables
+
+All variables support both `NEXT_PUBLIC_` and `VITE_` prefixes for compatibility with tooling. Populate `.env.local` (development) and configure the same values in Vercel for Preview/Production.
+
+**Firebase**
+```
+NEXT_PUBLIC_FIREBASE_API_KEY=
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
+NEXT_PUBLIC_FIREBASE_APP_ID=
+NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID=
 ```
 
-### Local Development
-```bash
-npm install
-npm run dev
+**AI & Analytics**
+```
+NEXT_PUBLIC_GEMINI_API_KEY=
+NEXT_PUBLIC_ENABLE_ANALYTICS=false
+NEXT_PUBLIC_ANALYTICS_ID=
+NEXT_PUBLIC_POSTHOG_KEY=
+NEXT_PUBLIC_POSTHOG_HOST=https://app.posthog.com
 ```
 
-### Production Build
-```bash
-npm run build
-npm run preview
+**Email + Notifications**
+```
+EMAIL_PROVIDER=resend
+EMAIL_API_KEY=
+EMAIL_FROM_ADDRESS=
+EMAIL_FROM_NAME=Buffalo Projects
 ```
 
-## 🏗️ Architecture
-
-### Tech Stack
-- **Frontend**: React 19 + TypeScript + Vite
-- **State**: Zustand (lightweight, perfect for this scale)
-- **Styling**: Tailwind CSS v3
-- **AI**: Google Gemini API (with intelligent fallbacks)
-- **Analytics**: PostHog + Google Analytics (optional)
-- **Error Tracking**: Sentry (prepared, not yet wired)
-- **Deployment**: Vercel (auto-deploy from GitHub)
-- **Backend/Storage**: Firebase (Auth, Firestore, Storage) with local fallback
-
-### Key Features
-- 🎨 **Business Model Canvas** - Interactive, AI-powered suggestions
-- ⚡ **Lean Canvas** - Problem-first approach
-- 🎤 **Customer Interview Guide** - Structured validation
-- 📋 **MVP Planner** - Feature prioritization with effort/impact matrix
-- 📖 **Project Journal** - Track progress and pivots
-- 👥 **Group Portal** - Group management and monitoring
-- 🌐 **Public Projects** - Community showcase
-- 🏛️ **Buffalo Resources** - 29+ local entrepreneurship resources
-
-## 📊 Performance & Quality
-
-- **TypeScript**: Zero errors ✅
-- **ESLint**: Configured and passing ✅
-- **Console Statements**: 0 in production (was 68) ✅
-- **Env Validation**: Runtime checks for required keys ✅
-- **Build & Bundle**: Code splitting and tree shaking enabled ✅
-- Metrics and targets are tracked in `docs/STATUS.md`.
-
-## 🚀 Deployment Guide
-
-### 1. Set Environment Variables
-
-Create `.env.production`:
-```env
-VITE_GEMINI_API_KEY=your_key_here
-VITE_ANALYTICS_ID=G-XXXXXXXXXX
-VITE_POSTHOG_KEY=phc_your_key
-VITE_SENTRY_DSN=https://your_key@sentry.io/project
+**Security & Rate Limiting**
+```
+UPSTASH_REDIS_REST_URL=
+UPSTASH_REDIS_REST_TOKEN=
+RATE_LIMIT_MAX_REQUESTS=10
+RATE_LIMIT_WINDOW=1 m
+RATE_LIMIT_PREFIX=bp::rl
+AUTH_MIDDLEWARE_ENABLED=true
+CSRF_PROTECTION_ENABLED=true
 ```
 
-### 2. Deploy to Vercel
+See `.env.example` for the full annotated list.
 
-#### Option A: Command Line
-```bash
-# Install Vercel CLI
-npm i -g vercel
+## Quality Gates & Testing
 
-# Deploy
-vercel --prod
-```
+- `npm run typecheck` – verifies TypeScript and strict store typings.
+- `npm run lint` – enforces ESLint (imports, hooks rules, accessibility).
+- `npm test` – executes Vitest with coverage (≥70% lines/statements, ≥60% branches/functions).
+- `npm run test:e2e` – Playwright coverage for creation, publishing, mentor feedback, notifications, auth, and offline flows (credentials pulled from `E2E_EMAIL` / `E2E_PASSWORD`).
+- `npm run build` – validates production bundle, ensures Next.js errors are surfaced.
+- `npm run analyze` – optional bundle analyzer to track regressions and ensure initial payload <500KB.
 
-#### Option B: GitHub Integration
-1. Push to GitHub
-2. Connect repo to Vercel
-3. Auto-deploy on every push
+Refer to `docs/END_TO_END_TEST_GUIDE.md` and `docs/SECURITY_VERIFICATION.md` for extended walkthroughs.
 
-### 3. Configure Domain
-In Vercel Dashboard:
-- Add custom domain: buffaloproject.com
-- SSL automatically configured
+## Deployment
 
-## 🔑 API Keys Setup
+1. Follow the detailed runbook in [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md) (Vercel project setup, environment variables, Firebase configuration, DNS).
+2. Run `npm run build` locally before pushing.
+3. Push to `main` to trigger Vercel build, or deploy manually with `vercel --prod`.
+4. Execute the post-deploy checklist in `PRODUCTION_CHECKLIST.md` (Lighthouse, analytics, monitoring).
 
-### Google Gemini AI (Free Tier)
-1. Go to https://makersuite.google.com/app/apikey
-2. Create new API key
-3. Add to `VITE_GEMINI_API_KEY`
+## Security & Compliance
 
-### PostHog Analytics (Free Tier)
-1. Sign up at https://posthog.com
-2. Create project
-3. Copy project API key
-4. Add to `VITE_POSTHOG_KEY`
+- Input sanitized with DOMPurify wrappers (`src/utils/sanitize.ts`).
+- Middleware enforces authentication, CSRF tokens, and rate limits (`middleware.ts`, `src/middleware/rateLimit.ts`).
+- Firestore and Storage rules hardened (`firestore.rules`, `storage.rules`).
+- Verification steps documented in [`docs/SECURITY_VERIFICATION.md`](./docs/SECURITY_VERIFICATION.md) including cURL scripts for rate-limit and CSRF testing.
 
-### Sentry Error Tracking (Optional)
-Sentry dependencies are present but not yet initialized. To enable:
-1. Sign up at https://sentry.io and create a project
-2. Add `VITE_SENTRY_DSN` to your environment
-3. Initialize Sentry in app entry and wire to the logger reporter
+## Monitoring & Observability
 
-## 📈 Go-to-Market Strategy
+- PostHog & GA gated behind consent banner (`src/components/common/ConsentBanner.tsx`).
+- Sentry client initialized with safe defaults (disabled until DSN present).
+- Vercel Analytics + uptime monitoring recommended; see `docs/DEPLOYMENT.md` for configuration.
 
-### Week 1: Soft Launch
-- Deploy to staging
-- 5 UB professors beta test
-- Fix critical feedback
+## License
 
-### Week 2: University Launch
-- UB Entrepreneurship department partnership
-- 3 pilot groups (150 students)
-- Group facilitator training
+Copyright © Buffalo Projects.  
+All rights reserved — contact the Buffalo Projects team for partnership or licensing inquiries.
 
-### Month 2: Expansion
-- Buffalo State, Canisius, Niagara
-- 43North integration
-- Launch NY partnership
-
-### Revenue Model
-- **Free**: Students & individual users
-- **Group License**: $99/semester
-- **University License**: $25,000/year
-- **Enterprise**: Custom pricing
-
-## 🛠️ Development
-
-### Project Structure
-```
-src/
-├── components/      # Reusable UI components
-│   ├── tools/       # Business development tools
-│   ├── workspace/   # Workspace management
-│   ├── ui/          # Design system components
-│   └── navigation/  # App navigation
-├── pages/           # Route pages
-├── services/        # Business logic layer
-│   ├── firebaseAuth.ts      # Auth flows
-│   ├── firebaseDatabase.ts  # Workspace CRUD + realtime
-│   ├── geminiService.ts     # AI integration
-│   ├── analyticsService.ts  # GA + PostHog
-│   └── storageService.ts    # Local storage fallback
-├── stores/          # Zustand state management
-├── types/           # TypeScript definitions
-├── hooks/           # Custom React hooks
-├── config/          # Environment configuration
-└── utils/           # Helper functions
-    └── prodLogger.ts # Production-safe logging
-
-docs/
-├── AI_CONTEXT.md         # AI assistant guide
-├── ARCHITECTURE.md       # Technical architecture
-├── DEVELOPMENT_GUIDE.md  # Development workflow
-├── STATUS.md             # Current state and metrics
-└── ROADMAP_Q4_2025.md    # Near-term plan
-```
-
-### Key Services
-- `firebaseAuth.ts` - Auth flows (sign in/up, profiles)
-- `firebaseDatabase.ts` - Workspace CRUD, queries, real-time
-- `geminiService.ts` - AI integration
-- `analyticsService.ts` - GA + PostHog initialization/hooks
-- `resourceService.ts` - Buffalo resources directory
-- `storageService.ts` - Local storage wrapper/fallback
-
-### Testing & Quality
-```bash
-# Type checking
-npm run type-check
-
-# Linting
-npm run lint
-npm run lint:fix  # Auto-fix issues
-
-# Build test
-npm run build
-
-# Preview production
-npm run preview
-```
-
-### Code Quality Standards
-- **TypeScript**: Strict mode, zero `any` types
-- **ESLint**: Configured with production rules
-- **Console Logs**: Automatically removed in production
-- **Error Handling**: Comprehensive error boundaries
-- **Performance**: <3s load time, <1s transitions
-
-## 🔒 Security
-
-- No sensitive data in client
-- Environment variables for secrets
-- HTTPS only in production
-- CSP headers configured
-- Input sanitization throughout
-
-## 📞 Support & Contributing
-
-### Issues
-Report bugs: https://github.com/yourusername/buffalo-projects/issues
-
-### Contributing
-1. Fork the repository
-2. Create feature branch
-3. Submit pull request
-
-### Local Buffalo Resources
-- 43North: https://43north.org
-- Launch NY: https://launchny.org
-- UB CAI: https://buffalo.edu/cai
-
-## 📝 License
-
-MIT License - Free to use and modify
-
-## 🎉 Ready to Launch!
-
-The platform is 100% production-ready. Deploy today and start empowering Buffalo entrepreneurs!
-
----
-
-**Built with ❤️ for Buffalo's entrepreneurial community**

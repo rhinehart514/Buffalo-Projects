@@ -3,7 +3,7 @@
  * Ensures errors are never silently dropped
  */
 
-import { isDevelopment } from './env';
+import { isDevelopment } from "./env";
 
 const isDev = isDevelopment();
 
@@ -13,7 +13,7 @@ type ErrorReporter = (error: {
   stack?: string;
   metadata?: Record<string, unknown>;
   timestamp: string;
-  environment: 'development' | 'production';
+  environment: "development" | "production";
 }) => void | Promise<void>;
 
 // Configurable error reporter - can be set by the application
@@ -39,7 +39,7 @@ function formatErrorDetails(args: unknown[]): {
     message: string;
     stack?: string;
     metadata?: Record<string, unknown>;
-  } = { message: '' };
+  } = { message: "" };
 
   // Process each argument
   const messageParts: string[] = [];
@@ -54,15 +54,15 @@ function formatErrorDetails(args: unknown[]): {
       }
       // Include any custom properties on the error
       const errorProps = Object.getOwnPropertyNames(arg).filter(
-        prop => !['message', 'stack', 'name'].includes(prop)
+        (prop) => !["message", "stack", "name"].includes(prop),
       );
       if (errorProps.length > 0) {
-        errorProps.forEach(prop => {
+        errorProps.forEach((prop) => {
           const errorRecord = arg as unknown as Record<string, unknown>;
           metadata[prop] = errorRecord[prop];
         });
       }
-    } else if (typeof arg === 'object' && arg !== null) {
+    } else if (typeof arg === "object" && arg !== null) {
       // Handle plain objects as metadata
       Object.assign(metadata, arg as Record<string, unknown>);
     } else {
@@ -71,7 +71,7 @@ function formatErrorDetails(args: unknown[]): {
     }
   }
 
-  details.message = messageParts.join(' ') || 'Unknown error';
+  details.message = messageParts.join(" ") || "Unknown error";
   if (Object.keys(metadata).length > 0) {
     details.metadata = metadata;
   }
@@ -87,11 +87,11 @@ function reportErrorSafely(errorDetails: {
   stack?: string;
   metadata?: Record<string, unknown>;
   timestamp: string;
-  environment: 'development' | 'production';
+  environment: "development" | "production";
 }) {
   if (!errorReporter) {
     // No reporter configured, fall back to console
-    console.error('[No Error Reporter Configured]', errorDetails);
+    console.error("[No Error Reporter Configured]", errorDetails);
     return;
   }
 
@@ -102,13 +102,23 @@ function reportErrorSafely(errorDetails: {
     // Handle both sync and async reporters
     if (result instanceof Promise) {
       // Don't await to keep it non-blocking, but catch any rejection
-      result.catch(reporterError => {
-        console.error('[Error Reporter Failed]', reporterError, 'Original error:', errorDetails);
+      result.catch((reporterError) => {
+        console.error(
+          "[Error Reporter Failed]",
+          reporterError,
+          "Original error:",
+          errorDetails,
+        );
       });
     }
   } catch (reporterError) {
     // Sync reporter threw an error
-    console.error('[Error Reporter Failed]', reporterError, 'Original error:', errorDetails);
+    console.error(
+      "[Error Reporter Failed]",
+      reporterError,
+      "Original error:",
+      errorDetails,
+    );
   }
 }
 
@@ -125,11 +135,13 @@ export const logger = {
     console.error(...args);
 
     // Format error details for reporting
-    const environment: 'development' | 'production' = isDev ? 'development' : 'production';
+    const environment: "development" | "production" = isDev
+      ? "development"
+      : "production";
     const errorDetails = {
       ...formatErrorDetails(args),
       timestamp: new Date().toISOString(),
-      environment
+      environment,
     };
 
     // In production, also send to monitoring service
@@ -170,25 +182,28 @@ export const logger = {
     else {
       // Store metrics in a queue for analytics service integration
       // This prevents console pollution in production
-      if (typeof window !== 'undefined' && window.localStorage) {
+      if (typeof window !== "undefined" && window.localStorage) {
         try {
-          const stored = localStorage.getItem('buffalo-metrics');
+          const stored = localStorage.getItem("buffalo-metrics");
           const parsed: unknown = stored ? JSON.parse(stored) : [];
           const metrics: Array<Record<string, unknown>> = Array.isArray(parsed)
-            ? parsed.filter((entry): entry is Record<string, unknown> => entry !== null && typeof entry === 'object')
+            ? parsed.filter(
+                (entry): entry is Record<string, unknown> =>
+                  entry !== null && typeof entry === "object",
+              )
             : [];
           metrics.push({ name, value, metadata, timestamp: Date.now() });
           // Keep only last 100 metrics to prevent storage bloat
           if (metrics.length > 100) {
             metrics.shift();
           }
-          localStorage.setItem('buffalo-metrics', JSON.stringify(metrics));
+          localStorage.setItem("buffalo-metrics", JSON.stringify(metrics));
         } catch {
           // Silently fail if localStorage is unavailable
         }
       }
     }
-  }
+  },
 };
 
 export default logger;

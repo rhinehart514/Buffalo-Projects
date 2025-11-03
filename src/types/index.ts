@@ -121,8 +121,10 @@ export interface Workspace {
   createdAt: string;
   lastModified: string;
   isPublic: boolean;
-  publicLink?: string;
-  category?: string;
+  publicLink?: string | undefined;
+  category?: string | undefined;
+  ownerId?: string | undefined;
+  userId?: string | undefined;
 
   // Enhanced Context
   context?: ProjectContext;
@@ -159,6 +161,7 @@ export interface Workspace {
 
   // Project Documents
   documents: ProjectDocument[];
+  evidenceLinks?: Partial<Record<CanvasBlockId, string[]>> | undefined;
 
   // Context Notes
   contextNotes: ContextNote[];
@@ -205,22 +208,56 @@ export interface Workspace {
     screenshots?: string[];
     coverImage?: string;
   };
-  tags?: string[];
-  stage?: ProjectStage;
-  location?: 'buffalo' | 'remote' | 'hybrid';
-  views?: number;
-  likes?: number;
-  publishedAt?: string;
+  tags?: string[] | undefined;
+  stage?: ProjectStage | undefined;
+  location?: 'buffalo' | 'remote' | 'hybrid' | undefined;
+  buffaloAffiliated?: boolean | undefined;
+  views?: number | undefined;
+  likes?: number | undefined;
+  publishedAt?: string | undefined;
+  slug?: string;
   milestones?: Array<{
     date: string;
     title: string;
     description: string;
   }>;
+  updates?: ProjectUpdate[];
   teamMembers?: Array<{
     name: string;
     role: string;
     linkedin?: string;
   }>;
+}
+
+export interface Comment {
+  id: string;
+  projectId: string;
+  userId: string;
+  userDisplayName: string;
+  content: string;
+  createdAt: string;
+  updatedAt: string;
+  isEdited: boolean;
+  mentions: string[];
+}
+
+export type NotificationType = "comment" | "mention" | "intro";
+
+export interface Notification {
+  id: string;
+  userId: string;
+  projectId: string;
+  projectSlug?: string;
+  projectName?: string;
+  type: NotificationType;
+  actorId: string;
+  actorName: string;
+  actorAvatarUrl?: string;
+  message: string;
+  read: boolean;
+  createdAt: string;
+  readAt?: string;
+  link?: string;
 }
 
 export interface Version {
@@ -229,6 +266,7 @@ export interface Version {
   bmcData: CanvasState;
   projectDescription: string;
   snapshot?: string;       // Brief description
+  note?: string;
 }
 
 export interface Pivot {
@@ -267,20 +305,25 @@ export interface IframeEmbed {
   isVerified?: boolean; // Security validation passed
 }
 
+export type ProjectDocumentKind = 'pdf' | 'txt' | 'md' | 'doc' | 'iframe_embed' | 'image' | 'video';
+
 export interface ProjectDocument {
   id: string;
   name: string;
-  type: 'pdf' | 'txt' | 'md' | 'doc' | 'iframe_embed';
+  type: ProjectDocumentKind;
   size: number; // For iframe embeds, this represents estimated data size
   uploadedAt: string;
-  content?: string; // Extracted text content (for traditional docs)
-  contentPreview?: string; // First 100 chars of content for quick display
-  summary?: string; // AI-generated summary
-  tags?: string[]; // Auto-generated tags
-  storagePath?: string; // Firebase Storage path or download URL
+  content?: string | undefined; // Extracted text content (for traditional docs)
+  contentPreview?: string | undefined; // First 100 chars of content for quick display
+  summary?: string | undefined; // AI-generated summary
+  tags?: string[] | undefined; // Auto-generated tags
+  storagePath?: string | undefined; // Firebase Storage path or download URL
+  previewUrl?: string | undefined; // Thumbnail or data URL
+  storageFullPath?: string | undefined;
+  linkedFields?: CanvasBlockId[] | undefined;
 
   // iframe-specific fields
-  iframeEmbed?: IframeEmbed;
+  iframeEmbed?: IframeEmbed | undefined;
 }
 
 export interface ContextNote {
@@ -289,7 +332,18 @@ export interface ContextNote {
   content: string;
   createdAt: string;
   tags?: string[];
-  category?: 'research' | 'insight' | 'competitor' | 'customer' | 'market' | 'strategy' | 'general' | 'technical' | 'feature';
+  category?: 'research' | 'insight' | 'competitor' | 'customer' | 'market' | 'strategy' | 'general' | 'technical' | 'feature' | 'resource';
+}
+
+export type ProjectUpdateKind = 'journal' | 'milestone';
+export type ProjectUpdateTag = 'risk' | 'next' | 'bug' | 'note';
+
+export interface ProjectUpdate {
+  id: string;
+  kind: ProjectUpdateKind;
+  body: string;
+  createdAt: string;
+  tag?: ProjectUpdateTag;
 }
 
 export interface PublicProject {
@@ -567,4 +621,5 @@ export interface UserPreferences {
   theme: 'dark' | 'light';
   autosave: boolean;
   notifications: boolean;
+  emailNotifications?: boolean;
 }

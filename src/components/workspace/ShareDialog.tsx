@@ -1,5 +1,5 @@
 import { Share2, Copy, Check, ExternalLink } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
+import { getSiteUrl } from '@/utils/env';
 
 export function ShareDialog() {
   const { currentWorkspace, updateWorkspace, saveWorkspace } = useWorkspaceStore();
@@ -21,12 +22,20 @@ export function ShareDialog() {
   const [copied, setCopied] = useState(false);
   const [externalLink, setExternalLink] = useState(currentWorkspace?.publicLink || '');
 
+  const siteUrl = useMemo(() => {
+    if (typeof window !== 'undefined' && window.location?.origin) {
+      return window.location.origin;
+    }
+    return getSiteUrl();
+  }, []);
+
   if (!currentWorkspace) {
     return null;
   }
-
   const isPublic = currentWorkspace.isPublic || false;
-  const projectUrl = `${window.location.origin}/projects/${currentWorkspace.code}`;
+  const isBuffaloAffiliated = currentWorkspace.buffaloAffiliated ?? false;
+  const projectSlug = currentWorkspace.slug || currentWorkspace.code;
+  const projectUrl = `${siteUrl}/p/${projectSlug}`;
 
   const handleTogglePublic = async (checked: boolean) => {
     updateWorkspace({ isPublic: checked });
@@ -35,6 +44,11 @@ export function ShareDialog() {
 
   const handleUpdateExternalLink = async () => {
     updateWorkspace({ publicLink: externalLink });
+    await saveWorkspace();
+  };
+
+  const handleToggleBuffaloAffiliation = async (checked: boolean) => {
+    updateWorkspace({ buffaloAffiliated: checked });
     await saveWorkspace();
   };
 
@@ -77,6 +91,22 @@ export function ShareDialog() {
 
           {isPublic && (
             <>
+              <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+                <div className="space-y-0.5">
+                  <Label htmlFor="buffalo-affiliation" className="text-sm font-medium text-foreground">
+                    Buffalo affiliation
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    Highlight that you live, work, or study in the Buffalo region.
+                  </p>
+                </div>
+                <Switch
+                  id="buffalo-affiliation"
+                  checked={isBuffaloAffiliated}
+                  onCheckedChange={(checked) => { void handleToggleBuffaloAffiliation(checked); }}
+                />
+              </div>
+
               <div className="space-y-2">
                 <Label className="text-sm font-medium text-foreground">Project URL</Label>
                 <div className="flex gap-2">

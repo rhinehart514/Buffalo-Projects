@@ -3,6 +3,7 @@
 > Goal: Move Buffalo Projects from the current Vite + React Router stack to a production-ready Next.js (App Router) implementation that matches the MVP wedge (public project pages → mentor triage → qualified intros).
 
 ## 0. Decision & Readiness
+
 - [ ] Confirm tech direction: Next.js App Router + Turbopack dev, Tailwind, shadcn.
 - [ ] Assign owners for client migration, API routes, Firebase adapters, and QA.
 - [ ] Freeze/new work on legacy React Router pages except hotfixes.
@@ -10,6 +11,7 @@
 - [ ] Snapshot Lighthouse/perf budgets for baseline comparison.
 
 ## 1. Repository & Tooling Setup
+
 - [ ] Install Next.js dependencies (`next`, `react`, `react-dom`) and update scripts (`dev`, `build`, `start`, `lint`, `test`).
 - [ ] Configure `next.config.js` with:
   - [ ] Experimental App Router features needed (if any).
@@ -21,6 +23,7 @@
 - [ ] Update `package-lock.json` / `pnpm-lock.yaml` accordingly.
 
 ## 2. Directory & Routing Structure
+
 - [ ] Create `/app` directory with:
   - [ ] `layout.tsx` for global shell (font, theme, analytics, Toaster).
   - [ ] `page.tsx` redirecting `/` → `/projects`.
@@ -43,6 +46,7 @@
 - [ ] Ensure `metadata` export provides SEO/OG tags for public pages.
 
 ## 3. Layout Shell & Navigation
+
 - [ ] Build shared `TopNav` component (Logo • Search • Create menu • Notifications • Profile).
 - [ ] Add left rail navigation for authenticated builders (My Projects, Groups, Collections, Mentor Mode).
 - [ ] Implement responsive variants (drawer for mobile).
@@ -50,6 +54,7 @@
 - [ ] Introduce `Create` modal with quick actions (Project/Collection/Group).
 
 ## 4. Data & State Layer Migration
+
 - [ ] Replace direct `React Router` navigation with `next/navigation` hooks.
 - [ ] Refactor Zustand stores to be `use client` safe modules; extract server interactions into dedicated services/adapters.
 - [ ] Introduce data-fetching utilities using `@tanstack/react-query` or Next.js `fetch` caching (decide single strategy).
@@ -59,6 +64,7 @@
 - [ ] Ensure server components never import `firebase/app`; use server-side admin SDK if needed or proxy through API routes.
 
 ## 5. API Routes (pages → server)
+
 - [ ] Scaffold Next.js route handlers under `/app/api/*`:
   - [ ] `POST /api/projects` (create draft).
   - [ ] `PATCH /api/projects/[id]` (update canvas).
@@ -72,6 +78,7 @@
 - [ ] Add API validation layer (zod/io-ts) to enforce payload shapes.
 
 ## 6. UI Feature Parity & Enhancements
+
 - [ ] Builder Canvas:
   - [ ] Rebuild canvas page with `use client` sections, autosave (React Query mutations or custom hooks).
   - [ ] Publish gate sidebar, AI summary (placeholder ok), evidence uploader connecting to Storage.
@@ -94,6 +101,7 @@
   - [ ] Implement Magic Link / Google sign-in UI flows.
 
 ## 7. Firestore & Security Updates
+
 - [ ] Define new Firestore collections (`projects`, `groups`, `comments`, `offers`, `digests`, etc.) consistent with domain types.
 - [ ] Write migration script to move existing `workspaces` data → `projects` (backfill slug, stage, asks, etc.).
 - [ ] Update Firestore security rules for new collections: enforce role-based access, visibility, comment scopes, blueprint flag.
@@ -101,17 +109,20 @@
 - [ ] Update `firestore.indexes.json` for new query patterns (mentor filters, group overview).
 
 ## 8. Feature Flags & Config
+
 - [ ] Move feature flag logic into server-configurable source (Firebase Remote Config or Config document).
 - [ ] Ensure Mentor Mode, blueprinting, digest toggles are controlled via flags.
 - [ ] Add server utilities to read flags both server-side and client-side.
 
 ## 9. Observability & Analytics
+
 - [ ] Re-initialize Sentry using Next.js edge/server instrumentation.
 - [ ] Update PostHog/GA tracking to use Next.js analytics pattern; gate behind consent banner.
 - [ ] Emit KPI events (TTFN, mentor actions, nudge effectiveness) from new components and API routes.
 - [ ] Add structured logging in API handlers (request id, user id, payload summary).
 
 ## 10. Testing & QA
+
 - [ ] Update Vitest or adopt Jest via `next/jest` for unit tests (publish gate, ranking, API validators, stores).
 - [ ] Rebuild Playwright suite targeting new routes:
   - [ ] Builder create → publish → public view.
@@ -124,6 +135,7 @@
 - [ ] Performance: run Lighthouse CI on `/projects`, `/p/[slug]`, `/mentor`.
 
 ## 11. DevOps & Deployment
+
 - [ ] Update deployment scripts (`deploy.sh`, Vercel config) for Next.js build/output.
 - [ ] Ensure Firebase emulators (Auth/Firestore/Storage) work with Next dev environment.
 - [ ] Configure Vercel preview/staging environments with correct env vars.
@@ -131,6 +143,7 @@
 - [ ] Document rollback steps (revert to Vite build if necessary).
 
 ## 12. Documentation & Handoff
+
 - [ ] Update `README.md` quickstart (Next.js commands, environment setup).
 - [ ] Refresh `docs/ARCHITECTURE.md` to reflect App Router patterns.
 - [ ] Extend `docs/DEVELOPMENT_GUIDE.md` with migration notes, emulator usage, SSR gotchas.

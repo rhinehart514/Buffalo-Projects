@@ -10,6 +10,9 @@ interface WorkspaceInput {
   description?: string;
   category?: string;
   classCode?: string;
+  stage?: Workspace['stage'];
+  tags?: string[];
+  location?: Workspace['location'];
 }
 
 interface SaveOptions {
@@ -71,11 +74,15 @@ class LocalWorkspaceService {
       pivots: [],
       chatMessages: [],
       documents: [],
+      evidenceLinks: {},
       contextNotes: [],
       iframeEmbeds: [],
       viewCount: 0,
       likeCount: 0,
       commentCount: 0,
+      ...(input.stage ? { stage: input.stage } : {}),
+      tags: input.tags ?? [],
+      ...(input.location ? { location: input.location } : {}),
       ...(input.category ? { category: input.category } : {}),
       ...(input.classCode ? { classCode: input.classCode } : {}),
     };

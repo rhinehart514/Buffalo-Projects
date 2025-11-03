@@ -63,7 +63,8 @@ export function LocalWorkspaceScreen() {
           </h1>
           <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
             Capture ideas, pivots, and project updates without Firebase. These
-            workspaces stay on this device until you sign in, then they sync to your account.
+            workspaces stay on this device until you sign in, then they sync to
+            your account.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -96,7 +97,8 @@ export function LocalWorkspaceScreen() {
             <FolderOpen className="mx-auto h-10 w-10 text-primary" />
             <p>You do not have any local workspaces yet.</p>
             <p className="text-xs">
-              Create one now or sign in to access your synced Buffalo Projects studio.
+              Create one now or sign in to access your synced Buffalo Projects
+              studio.
             </p>
             <div className="flex items-center justify-center gap-3">
               <Button
@@ -141,7 +143,10 @@ export function LocalWorkspaceScreen() {
                   className="flex flex-1 flex-col items-start gap-4 p-6 text-left transition hover:bg-white/5"
                 >
                   <CardHeader className="w-full space-y-2 p-0">
-                    <Badge variant="outline" className="w-fit rounded-full text-xs">
+                    <Badge
+                      variant="outline"
+                      className="w-fit rounded-full text-xs"
+                    >
                       Local draft
                     </Badge>
                     <CardTitle className="text-xl text-foreground">

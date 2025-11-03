@@ -33,6 +33,8 @@ export interface User {
   // Preferences
   theme?: 'dark' | 'light';
   notificationsEnabled?: boolean;
+  isMentor?: boolean;
+  emailNotifications?: boolean;
   onboardingCompleted?: boolean;
 
   // Subscription info
@@ -157,6 +159,8 @@ class FirebaseAuthService {
         // Defaults
         theme: 'dark',
         notificationsEnabled: true,
+        isMentor: false,
+        emailNotifications: true,
         onboardingCompleted: false,
         subscriptionTier: 'free',
         subscriptionStatus: 'active',

@@ -1,14 +1,15 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import type { Route } from "next";
 import { Menu } from "lucide-react";
+import type { Route } from "next";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { UserMenu } from "@/components/common/UserMenu";
+import { NotificationDropdown } from "@/components/notifications/NotificationDropdown";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -82,7 +83,7 @@ function NavItems({
               "relative text-sm font-medium tracking-tight text-muted-foreground transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary focus-visible:ring-offset-background px-1 py-1",
               isActive
                 ? "text-foreground after:absolute after:left-0 after:bottom-0 after:h-px after:w-full after:bg-primary"
-                : "hover:text-foreground"
+                : "hover:text-foreground",
             )}
           >
             {item.label}
@@ -106,7 +107,11 @@ export function PlatformNavNext() {
   const shouldReduceMotion = useReducedMotion();
   const createWorkspace = useWorkspaceStore((state) => state.createWorkspace);
   const [creatingWorkspace, setCreatingWorkspace] = useState(false);
-  const offlineMode = !isFirebaseConfigured;
+  const [offlineMode, setOfflineMode] = useState(false);
+
+  useEffect(() => {
+    setOfflineMode(!isFirebaseConfigured);
+  }, []);
 
   const navItems = useMemo<NavItem[]>(() => {
     const myProjectsPath = user ? "/studio" : "/signin?redirect=/studio";
@@ -122,7 +127,11 @@ export function PlatformNavNext() {
     ];
 
     if (user) {
-      baseItems.splice(2, 0, { label: "Groups", href: "/groups", requiresAuth: true });
+      baseItems.splice(2, 0, {
+        label: "Groups",
+        href: "/groups",
+        requiresAuth: true,
+      });
     }
 
     return baseItems.filter((item) => !item.requiresAuth || Boolean(user));
@@ -212,16 +221,19 @@ export function PlatformNavNext() {
               >
                 Create
               </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
-                onClick={() => {
-                  router.push("/mentor");
-                }}
-              >
-                Mentor Mode
-              </Button>
+              <NotificationDropdown userId={user.uid} />
+              {user?.isMentor ? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
+                  onClick={() => {
+                    router.push("/mentor");
+                  }}
+                >
+                  Mentor Mode
+                </Button>
+              ) : null}
               <Button
                 size="sm"
                 variant="ghost"
@@ -295,15 +307,17 @@ export function PlatformNavNext() {
                       >
                         Create project
                       </Button>
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          router.push("/mentor");
-                        }}
-                        className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
-                      >
-                        Mentor Mode
-                      </Button>
+                      {user?.isMentor ? (
+                        <Button
+                          variant="outline"
+                          onClick={() => {
+                            router.push("/mentor");
+                          }}
+                          className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
+                        >
+                          Mentor Mode
+                        </Button>
+                      ) : null}
                     </>
                   ) : (
                     <>

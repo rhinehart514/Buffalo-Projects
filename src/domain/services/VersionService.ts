@@ -9,13 +9,14 @@ export class VersionService {
    * @param projectDescription - Optional project description
    * @returns A Version object with snapshot metadata
    */
-  createSnapshot(canvasData: CanvasState, projectDescription: string = ''): Version {
+  createSnapshot(canvasData: CanvasState, projectDescription: string = '', note?: string): Version {
     return {
       id: nanoid(),
       timestamp: new Date().toISOString(),
       bmcData: this.cloneCanvas(canvasData),
       projectDescription,
       snapshot: this.generateSnapshotDescription(canvasData),
+      ...(note ? { note } : {}),
     };
   }
 

@@ -1,9 +1,9 @@
-import { ArrowRight, LogIn } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, LogIn } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -11,16 +11,16 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { useAuthStore } from '@/stores/authStore';
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useAuthStore } from "@/stores/authStore";
 
 export default function SignIn() {
   const navigate = useNavigate();
   const { signIn, loading, error, clearError } = useAuthStore();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -28,7 +28,7 @@ export default function SignIn() {
 
     try {
       await signIn(email, password);
-      void navigate('/dashboard');
+      void navigate("/dashboard");
     } catch {
       // handled by store
     }
@@ -36,7 +36,10 @@ export default function SignIn() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center bg-background">
-      <div className="pointer-events-none absolute inset-0 bg-hero-grid opacity-60" aria-hidden />
+      <div
+        className="pointer-events-none absolute inset-0 bg-hero-grid opacity-60"
+        aria-hidden
+      />
       <div className="pointer-events-none absolute left-[10%] top-[20%] h-64 w-64 rounded-full bg-primary/25 blur-[140px]" />
       <div className="pointer-events-none absolute right-[5%] bottom-[15%] h-72 w-72 rounded-full bg-blue-400/20 blur-[160px]" />
 
@@ -50,13 +53,16 @@ export default function SignIn() {
               Welcome back to the Buffalo entrepreneur workspace.
             </h1>
             <p className="text-sm leading-6 text-muted-foreground">
-              Continue documenting your pivots, sharing updates with professors, and collaborating with classmates.
-              Every workspace is secured by Firebase and synced across devices.
+              Continue documenting your pivots, sharing updates with professors,
+              and collaborating with classmates. Every workspace is secured by
+              Firebase and synced across devices.
             </p>
           </div>
 
           <div className="space-y-4 rounded-2xl border border-white/10 bg-white/5 p-6">
-            <p className="text-xs uppercase tracking-[0.28em] text-muted-foreground">What&apos;s new</p>
+            <p className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
+              What&apos;s new
+            </p>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li>• AI prompt templates for customer discovery</li>
               <li>• Weekly timeline view to showcase milestones</li>
@@ -79,7 +85,9 @@ export default function SignIn() {
               <ArrowRight className="h-4 w-4" />
             </Link>
             <div className="space-y-2">
-              <CardTitle className="font-display text-3xl text-foreground">Sign in</CardTitle>
+              <CardTitle className="font-display text-3xl text-foreground">
+                Sign in
+              </CardTitle>
               <CardDescription className="text-sm text-muted-foreground">
                 Access your Buffalo Projects workspace.
               </CardDescription>
@@ -93,13 +101,19 @@ export default function SignIn() {
           >
             <CardContent className="space-y-5">
               {error && (
-                <Alert variant="destructive" className="border border-red-500/50 bg-red-500/10 text-red-100">
+                <Alert
+                  variant="destructive"
+                  className="border border-red-500/50 bg-red-500/10 text-red-100"
+                >
                   <AlertDescription>{error}</AlertDescription>
                 </Alert>
               )}
 
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
+                <Label
+                  htmlFor="email"
+                  className="text-xs uppercase tracking-[0.28em] text-muted-foreground"
+                >
                   Email
                 </Label>
                 <Input
@@ -115,7 +129,10 @@ export default function SignIn() {
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="password" className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
+                  <Label
+                    htmlFor="password"
+                    className="text-xs uppercase tracking-[0.28em] text-muted-foreground"
+                  >
                     Password
                   </Label>
                   <Link
@@ -138,13 +155,20 @@ export default function SignIn() {
             </CardContent>
 
             <CardFooter className="flex flex-col gap-4 pt-2">
-              <Button type="submit" className="h-11 w-full rounded-full text-sm font-semibold" disabled={loading}>
+              <Button
+                type="submit"
+                className="h-11 w-full rounded-full text-sm font-semibold"
+                disabled={loading}
+              >
                 <LogIn className="mr-2 h-4 w-4" />
-                {loading ? 'Signing in…' : 'Sign in'}
+                {loading ? "Signing in…" : "Sign in"}
               </Button>
               <p className="text-center text-sm text-muted-foreground">
-                New to Buffalo Projects?{' '}
-                <Link to="/signup" className="font-medium text-primary transition hover:text-primary/80">
+                New to Buffalo Projects?{" "}
+                <Link
+                  to="/signup"
+                  className="font-medium text-primary transition hover:text-primary/80"
+                >
                   Create an account
                 </Link>
               </p>

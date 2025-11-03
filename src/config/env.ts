@@ -5,7 +5,7 @@
  * Now imports from the universal env helper instead of accessing directly
  */
 
-import { getGeminiApiKey, isDevelopment, isProduction } from '../utils/env';
+import { getEnvVar, getGeminiApiKey, isDevelopment, isProduction } from "../utils/env";
 
 interface EnvConfig {
   GEMINI_API_KEY: string;
@@ -30,25 +30,27 @@ class EnvironmentValidator {
     const errors: string[] = [];
 
     // Check for required API key in production
-    if (isProd && (!geminiKey || geminiKey === 'your_api_key_here')) {
-      errors.push('VITE_GEMINI_API_KEY is required for production');
+    if (isProd && (!geminiKey || geminiKey === "your_api_key_here")) {
+      errors.push("VITE_GEMINI_API_KEY is required for production");
     }
 
     // In development, warn but don't fail
-    if (isDev && (!geminiKey || geminiKey === 'your_api_key_here')) {
-      console.warn('[Config] Warning: VITE_GEMINI_API_KEY is not configured. AI features will be disabled.');
+    if (isDev && (!geminiKey || geminiKey === "your_api_key_here")) {
+      console.warn(
+        "[Config] Warning: VITE_GEMINI_API_KEY is not configured. AI features will be disabled.",
+      );
     }
 
     // Throw if critical errors in production
     if (errors.length > 0 && isProd) {
-      const errorMessage = `Environment configuration errors:\n${errors.join('\n')}`;
+      const errorMessage = `Environment configuration errors:\n${errors.join("\n")}`;
       throw new Error(errorMessage);
     }
 
     return {
       GEMINI_API_KEY: geminiKey,
       IS_DEVELOPMENT: isDev,
-      IS_PRODUCTION: isProd
+      IS_PRODUCTION: isProd,
     };
   }
 
@@ -65,8 +67,10 @@ class EnvironmentValidator {
   }
 
   get hasValidApiKey(): boolean {
-    return this.config.GEMINI_API_KEY !== '' &&
-           this.config.GEMINI_API_KEY !== 'your_api_key_here';
+    return (
+      this.config.GEMINI_API_KEY !== "" &&
+      this.config.GEMINI_API_KEY !== "your_api_key_here"
+    );
   }
 
   /**
@@ -79,24 +83,13 @@ class EnvironmentValidator {
     const keysToCheck = [primaryKey, ...fallbackKeys];
 
     for (const key of keysToCheck) {
-      let value: string | undefined;
+      const rawValue = getEnvVar(key);
 
-      // Check Next.js/Node environment first
-      if (typeof process !== 'undefined' && process.env) {
-        value = process.env[key];
-      }
-
-      // Fall back to checking window (client-side Next.js)
-      if (!value && typeof window !== 'undefined') {
-        // Next.js exposes public env vars on window
-        value = (window as any)[key];
-      }
-
-      if (value === 'true' || value === '1') {
+      if (rawValue === "true" || rawValue === "1") {
         return true;
       }
 
-      if (value === 'false' || value === '0') {
+      if (rawValue === "false" || rawValue === "0") {
         return false;
       }
     }

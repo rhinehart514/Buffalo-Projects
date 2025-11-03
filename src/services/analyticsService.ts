@@ -1,7 +1,7 @@
-import type { PostHog } from 'posthog-js';
+import type { PostHog } from "posthog-js";
 
-import { getAnalyticsConfig, isProduction } from '../utils/env';
-import { logger } from '../utils/logger';
+import { getAnalyticsConfig, isProduction } from "../utils/env";
+import { logger } from "../utils/logger";
 
 type AnalyticsProperties = Record<string, unknown>;
 type TimingProperties = {
@@ -18,7 +18,14 @@ interface AnalyticsEvent {
 }
 
 interface UserProperties {
-  role?: 'student' | 'teacher' | 'mentor' | 'admin' | 'first_time' | 'serial' | 'educator';
+  role?:
+    | "student"
+    | "teacher"
+    | "mentor"
+    | "admin"
+    | "first_time"
+    | "serial"
+    | "educator";
   organization?: string;
   projectCount?: number;
   classCode?: string;
@@ -33,7 +40,7 @@ interface AnalyticsWindow extends Window {
 }
 
 const analyticsWindow: AnalyticsWindow | undefined =
-  typeof window !== 'undefined' ? (window as AnalyticsWindow) : undefined;
+  typeof window !== "undefined" ? (window as AnalyticsWindow) : undefined;
 
 class AnalyticsService {
   private static initialized = false;
@@ -42,11 +49,13 @@ class AnalyticsService {
 
   // Initialize analytics services
   static async initialize() {
-    if (this.initialized) {return;}
+    if (this.initialized) {
+      return;
+    }
 
     const config = getAnalyticsConfig();
     if (!config.enabled) {
-      logger.log('Analytics disabled');
+      logger.log("Analytics disabled");
       return;
     }
 
@@ -63,21 +72,21 @@ class AnalyticsService {
 
       this.initialized = true;
       this.flushQueue();
-      logger.log('Analytics initialized');
+      logger.log("Analytics initialized");
     } catch (error) {
-      logger.error('Failed to initialize analytics:', error);
+      logger.error("Failed to initialize analytics:", error);
     }
   }
 
   // Initialize Google Analytics
   private static initializeGA() {
     const windowRef = analyticsWindow;
-    if (!windowRef || typeof document === 'undefined') {
-      logger.warn('Window not available; skipping GA initialization');
+    if (!windowRef || typeof document === "undefined") {
+      logger.warn("Window not available; skipping GA initialization");
       return;
     }
     const config = getAnalyticsConfig();
-    const script = document.createElement('script');
+    const script = document.createElement("script");
     script.async = true;
     script.src = `https://www.googletagmanager.com/gtag/js?id=${config.analyticsId}`;
     document.head.appendChild(script);
@@ -86,26 +95,26 @@ class AnalyticsService {
     windowRef.gtag = (...args: unknown[]) => {
       windowRef.dataLayer?.push(args);
     };
-    windowRef.gtag?.('js', new Date());
-    windowRef.gtag?.('config', config.analyticsId);
+    windowRef.gtag?.("js", new Date());
+    windowRef.gtag?.("config", config.analyticsId);
   }
 
   // Initialize PostHog
   private static async initializePostHog() {
     const windowRef = analyticsWindow;
     if (!windowRef) {
-      logger.warn('Window not available; skipping PostHog initialization');
+      logger.warn("Window not available; skipping PostHog initialization");
       return;
     }
 
-    const module: unknown = await import('posthog-js');
-    if (!module || typeof module !== 'object' || !('default' in module)) {
-      throw new Error('PostHog module failed to load');
+    const module: unknown = await import("posthog-js");
+    if (!module || typeof module !== "object" || !("default" in module)) {
+      throw new Error("PostHog module failed to load");
     }
 
     const maybePosthog = (module as { default: unknown }).default;
     if (!AnalyticsService.isPosthogClient(maybePosthog)) {
-      throw new Error('PostHog client is invalid');
+      throw new Error("PostHog client is invalid");
     }
 
     const posthog = maybePosthog;
@@ -118,8 +127,8 @@ class AnalyticsService {
       capture_pageleave: true,
       autocapture: true,
       session_recording: {
-        maskTextSelector: '.sensitive-data'
-      }
+        maskTextSelector: ".sensitive-data",
+      },
     });
 
     windowRef.posthog = posthog;
@@ -128,13 +137,13 @@ class AnalyticsService {
   private static isPosthogClient(value: unknown): value is PostHog {
     return (
       !!value &&
-      typeof value === 'object' &&
-      'init' in value &&
-      typeof (value as PostHog).init === 'function' &&
-      'identify' in value &&
-      typeof (value as PostHog).identify === 'function' &&
-      'capture' in value &&
-      typeof (value as PostHog).capture === 'function'
+      typeof value === "object" &&
+      "init" in value &&
+      typeof (value as PostHog).init === "function" &&
+      "identify" in value &&
+      typeof (value as PostHog).identify === "function" &&
+      "capture" in value &&
+      typeof (value as PostHog).capture === "function"
     );
   }
 
@@ -143,7 +152,7 @@ class AnalyticsService {
     this.userId = userId;
 
     if (!this.initialized) {
-      logger.warn('Analytics not initialized');
+      logger.warn("Analytics not initialized");
       return;
     }
 
@@ -151,8 +160,8 @@ class AnalyticsService {
       // Google Analytics
       if (analyticsWindow?.gtag) {
         const config = getAnalyticsConfig();
-        analyticsWindow.gtag('config', config.analyticsId, {
-          user_id: userId
+        analyticsWindow.gtag("config", config.analyticsId, {
+          user_id: userId,
         });
       }
 
@@ -161,7 +170,7 @@ class AnalyticsService {
         analyticsWindow.posthog.identify(userId, properties);
       }
     } catch (error) {
-      logger.error('Failed to identify user:', error);
+      logger.error("Failed to identify user:", error);
     }
   }
 
@@ -172,8 +181,8 @@ class AnalyticsService {
       properties: {
         ...properties,
         timestamp: Date.now(),
-        userId: this.userId
-      }
+        userId: this.userId,
+      },
     };
 
     if (!this.initialized) {
@@ -189,11 +198,11 @@ class AnalyticsService {
     try {
       // Google Analytics
       if (analyticsWindow?.gtag) {
-        analyticsWindow.gtag('event', event.name, {
-          event_category: 'engagement',
-          event_label: event.properties?.['label'],
-          value: event.properties?.['value'],
-          ...event.properties
+        analyticsWindow.gtag("event", event.name, {
+          event_category: "engagement",
+          event_label: event.properties?.["label"],
+          value: event.properties?.["value"],
+          ...event.properties,
         });
       }
 
@@ -202,58 +211,74 @@ class AnalyticsService {
         analyticsWindow.posthog.capture(event.name, event.properties);
       }
     } catch (error) {
-      logger.error('Failed to track event:', error);
+      logger.error("Failed to track event:", error);
     }
   }
 
   // Track page view
   static pageView(path: string, title?: string) {
-    this.track('page_view', {
+    this.track("page_view", {
       path,
       title: title || document.title,
-      referrer: document.referrer
+      referrer: document.referrer,
     });
   }
 
   // Track workspace events
-  static trackWorkspace(action: string, workspaceCode: string, details?: AnalyticsProperties) {
+  static trackWorkspace(
+    action: string,
+    workspaceCode: string,
+    details?: AnalyticsProperties,
+  ) {
     this.track(`workspace_${action}`, {
       workspace_code: workspaceCode,
-      ...details
+      ...details,
     });
   }
 
   // Track tool usage
-  static trackToolUsage(toolName: string, action: string, details?: AnalyticsProperties) {
+  static trackToolUsage(
+    toolName: string,
+    action: string,
+    details?: AnalyticsProperties,
+  ) {
     this.track(`tool_${action}`, {
       tool: toolName,
-      ...details
+      ...details,
     });
   }
 
   // Track AI interactions
-  static trackAI(action: string, section?: string, details?: AnalyticsProperties) {
+  static trackAI(
+    action: string,
+    section?: string,
+    details?: AnalyticsProperties,
+  ) {
     this.track(`ai_${action}`, {
       section,
-      ...details
+      ...details,
     });
   }
 
   // Track conversion events
-  static trackConversion(type: string, value?: number, details?: AnalyticsProperties) {
+  static trackConversion(
+    type: string,
+    value?: number,
+    details?: AnalyticsProperties,
+  ) {
     this.track(`conversion_${type}`, {
       value,
-      currency: 'USD',
-      ...details
+      currency: "USD",
+      ...details,
     });
   }
 
   // Track errors
   static trackError(error: Error, context?: AnalyticsProperties) {
-    this.track('error', {
+    this.track("error", {
       message: error.message,
       stack: error.stack,
-      context
+      context,
     });
   }
 
@@ -280,16 +305,16 @@ class AnalyticsService {
       category,
       variable,
       time,
-      label: `${category}_${variable}`
+      label: `${category}_${variable}`,
     };
-    this.track('timing_complete', payload);
+    this.track("timing_complete", payload);
   }
 
   // Track feature usage
   static trackFeature(featureName: string, used: boolean = true) {
-    this.track('feature_usage', {
+    this.track("feature_usage", {
       feature: featureName,
-      used
+      used,
     });
   }
 
@@ -316,33 +341,33 @@ class AnalyticsService {
   }
 
   // Consent management
-  private static CONSENT_KEY = 'buffalo-analytics-consent';
+  private static CONSENT_KEY = "buffalo-analytics-consent";
 
-  static getConsentState(): 'granted' | 'denied' | 'unset' {
-    if (typeof window === 'undefined') {
-      return 'unset';
+  static getConsentState(): "granted" | "denied" | "unset" {
+    if (typeof window === "undefined") {
+      return "unset";
     }
 
     try {
       const stored = localStorage.getItem(this.CONSENT_KEY);
-      if (stored === 'granted' || stored === 'denied') {
+      if (stored === "granted" || stored === "denied") {
         return stored;
       }
-      return 'unset';
+      return "unset";
     } catch {
-      return 'unset';
+      return "unset";
     }
   }
 
   static setConsent(granted: boolean) {
-    const consentValue = granted ? 'granted' : 'denied';
+    const consentValue = granted ? "granted" : "denied";
 
     // Store consent state
-    if (typeof window !== 'undefined') {
+    if (typeof window !== "undefined") {
       try {
         localStorage.setItem(this.CONSENT_KEY, consentValue);
       } catch {
-        logger.warn('Failed to store consent state');
+        logger.warn("Failed to store consent state");
       }
     }
 
@@ -364,7 +389,7 @@ class AnalyticsService {
 // Auto-initialize on import if in production and consent is granted
 if (isProduction()) {
   const consent = AnalyticsService.getConsentState();
-  if (consent === 'granted') {
+  if (consent === "granted") {
     void AnalyticsService.initialize();
   }
 }
