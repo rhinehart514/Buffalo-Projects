@@ -29,7 +29,7 @@ import {
   CardContent,
   CardDescription,
   CardTitle,
-} from "@/components/ui/Card";
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   Select,
