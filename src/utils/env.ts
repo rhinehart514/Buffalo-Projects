@@ -147,16 +147,17 @@ export function isProduction(): boolean {
 
 /**
  * Get Firebase configuration from environment
+ * Note: Direct process.env access is required for Next.js static replacement to work
  */
 export function getFirebaseConfig() {
   return {
-    apiKey: getEnvVar("VITE_FIREBASE_API_KEY") || "",
-    authDomain: getEnvVar("VITE_FIREBASE_AUTH_DOMAIN") || "",
-    projectId: getEnvVar("VITE_FIREBASE_PROJECT_ID") || "",
-    storageBucket: getEnvVar("VITE_FIREBASE_STORAGE_BUCKET") || "",
-    messagingSenderId: getEnvVar("VITE_FIREBASE_MESSAGING_SENDER_ID") || "",
-    appId: getEnvVar("VITE_FIREBASE_APP_ID") || "",
-    measurementId: getEnvVar("VITE_FIREBASE_MEASUREMENT_ID") || "",
+    apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || getEnvVar("VITE_FIREBASE_API_KEY") || "",
+    authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || getEnvVar("VITE_FIREBASE_AUTH_DOMAIN") || "",
+    projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || getEnvVar("VITE_FIREBASE_PROJECT_ID") || "",
+    storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || getEnvVar("VITE_FIREBASE_STORAGE_BUCKET") || "",
+    messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || getEnvVar("VITE_FIREBASE_MESSAGING_SENDER_ID") || "",
+    appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || getEnvVar("VITE_FIREBASE_APP_ID") || "",
+    measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID || getEnvVar("VITE_FIREBASE_MEASUREMENT_ID") || "",
   };
 }
 
@@ -164,7 +165,7 @@ export function getFirebaseConfig() {
  * Get Gemini API key from environment
  */
 export function getGeminiApiKey(): string {
-  return getEnvVar("VITE_GEMINI_API_KEY") || "";
+  return process.env.NEXT_PUBLIC_GEMINI_API_KEY || getEnvVar("VITE_GEMINI_API_KEY") || "";
 }
 
 /**
