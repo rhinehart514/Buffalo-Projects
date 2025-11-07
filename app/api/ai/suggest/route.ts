@@ -16,24 +16,40 @@ import { Redis } from "@upstash/redis";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
-// Initialize Redis rate limiter (10 requests per minute per user)
-const redis =
-  process.env["UPSTASH_REDIS_REST_URL"] &&
-  process.env["UPSTASH_REDIS_REST_TOKEN"]
-    ? new Redis({
-        url: process.env["UPSTASH_REDIS_REST_URL"],
-        token: process.env["UPSTASH_REDIS_REST_TOKEN"],
-      })
-    : null;
+// Lazy initialization of rate limiter to avoid build-time errors
+let ratelimitInstance: Ratelimit | null = null;
 
-const ratelimit = redis
-  ? new Ratelimit({
+function getRateLimiter(): Ratelimit | null {
+  if (ratelimitInstance) {
+    return ratelimitInstance;
+  }
+
+  if (
+    !process.env["UPSTASH_REDIS_REST_URL"] ||
+    !process.env["UPSTASH_REDIS_REST_TOKEN"]
+  ) {
+    return null;
+  }
+
+  try {
+    const redis = new Redis({
+      url: process.env["UPSTASH_REDIS_REST_URL"],
+      token: process.env["UPSTASH_REDIS_REST_TOKEN"],
+    });
+
+    ratelimitInstance = new Ratelimit({
       redis,
-      limiter: Ratelimit.slidingWindow(10, 60 * 1000), // 10 requests per 60 seconds (60000ms)
+      limiter: Ratelimit.slidingWindow(10, 60 * 1000), // 10 requests per minute
       analytics: true,
       prefix: "ratelimit:ai",
-    })
-  : null;
+    });
+
+    return ratelimitInstance;
+  } catch (error) {
+    console.error("Failed to initialize rate limiter:", error);
+    return null;
+  }
+}
 
 // Initialize Gemini AI (server-side only)
 const apiKey = process.env["GEMINI_API_KEY"];
@@ -274,6 +290,7 @@ export async function POST(request: NextRequest) {
     const userId = request.headers.get("x-user-id") || ip || "anonymous";
 
     // Check rate limit
+    const ratelimit = getRateLimiter();
     if (ratelimit) {
       const { success, limit, remaining, reset } =
         await ratelimit.limit(userId);
@@ -387,7 +404,10 @@ export async function POST(request: NextRequest) {
  */
 export function GET() {
   const isConfigured = !!apiKey;
-  const redisConfigured = !!redis;
+  const redisConfigured = !!(
+    process.env["UPSTASH_REDIS_REST_URL"] &&
+    process.env["UPSTASH_REDIS_REST_TOKEN"]
+  );
 
   return NextResponse.json({
     status: "ok",
