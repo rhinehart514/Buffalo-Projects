@@ -29,7 +29,7 @@ const redis =
 const ratelimit = redis
   ? new Ratelimit({
       redis,
-      limiter: Ratelimit.slidingWindow(10, "60 s"), // 10 requests per 60 seconds
+      limiter: Ratelimit.slidingWindow(10, 60 * 1000), // 10 requests per 60 seconds (60000ms)
       analytics: true,
       prefix: "ratelimit:ai",
     })
