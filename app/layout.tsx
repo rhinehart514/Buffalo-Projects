@@ -1,17 +1,12 @@
+import { GeistMono } from "geist/font/mono";
+import { GeistSans } from "geist/font/sans";
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import type { ReactNode } from "react";
 
 import { Providers } from "./providers";
 
 import "@/styles/globals.css";
-import { AppFooter } from "@/components/common/AppFooter";
-import { PlatformNavNext } from "@/components/navigation/PlatformNavNext";
-
-const inter = Inter({
-  subsets: ["latin"],
-  display: "swap",
-});
+import { MinimalNav } from "@/components/navigation/MinimalNav";
 
 export const metadata: Metadata = {
   title: "Buffalo Projects",
@@ -22,13 +17,14 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className="bg-background">
-      <body className={inter.className}>
+      <body
+        className={`${GeistSans.variable} ${GeistMono.variable} font-sans antialiased`}
+      >
         <Providers>
-          <PlatformNavNext />
+          <MinimalNav />
           <main id="main-content" className="min-h-screen">
             {children}
           </main>
-          <AppFooter />
         </Providers>
       </body>
     </html>
