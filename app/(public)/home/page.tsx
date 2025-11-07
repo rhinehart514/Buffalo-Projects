@@ -1,4 +1,4 @@
-import { HomeScreen } from "./HomeScreen";
+import { redirect } from "next/navigation";
 
 export const metadata = {
   title: "Buffalo Projects - Build in Public, Together",
@@ -13,5 +13,5 @@ export const metadata = {
 };
 
 export default function HomePage() {
-  return <HomeScreen />;
+  redirect("/");
 }

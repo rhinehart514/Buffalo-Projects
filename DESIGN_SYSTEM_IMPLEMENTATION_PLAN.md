@@ -11,12 +11,14 @@
 ### Week 1: Foundation & Critical Fixes ⚡
 
 #### Day 1-2: Token Setup
+
 - [ ] Update `src/styles/globals.css` with missing variables
 - [ ] Update `tailwind.config.ts` with extended theme
 - [ ] Create `src/config/design-tokens/colors.ts`
 - [ ] Test: Verify all CSS variables are accessible
 
 #### Day 3-4: Critical Component Fixes
+
 - [ ] Fix `src/components/ui/card.tsx` line 121 (1-line change)
 - [ ] Fix `src/components/ui/input.tsx` (convert to CVA)
 - [ ] Fix `src/components/ui/sheet.tsx` (3 background replacements)
@@ -24,6 +26,7 @@
 - [ ] Fix `src/components/ui/select.tsx` (background token)
 
 #### Day 5: High-Impact Component
+
 - [ ] Refactor `src/components/common/AppFooter.tsx` (remove ALL hardcoded colors)
 - [ ] Test: Visual comparison before/after
 
@@ -59,6 +62,7 @@
 **File**: `src/styles/globals.css`
 
 **Changes**:
+
 ```css
 :root {
   /* ... existing variables ... */
@@ -66,21 +70,22 @@
   /* ADD THESE NEW VARIABLES: */
 
   /* ─── ELEVATIONS (fixes hardcoded #0b0d0f, etc.) ───────── */
-  --elevation-1: 0 0% 4%;              /* #0A0A0A */
-  --elevation-2: 0 0% 5%;              /* #0B0D0F */
-  --elevation-3: 0 0% 8%;              /* #111622 */
+  --elevation-1: 0 0% 4%; /* #0A0A0A */
+  --elevation-2: 0 0% 5%; /* #0B0D0F */
+  --elevation-3: 0 0% 8%; /* #111622 */
 
   /* ─── SEMANTIC RADIUS (clarifies component usage) ──────── */
-  --radius-button: var(--radius-full);    /* 9999px */
-  --radius-card: var(--radius-2xl);       /* 32px */
-  --radius-input: var(--radius-xl);       /* 24px */
-  --radius-badge: var(--radius-full);     /* 9999px */
-  --radius-dialog: var(--radius-2xl);     /* 32px */
-  --radius-sheet: var(--radius-2xl);      /* 32px */
+  --radius-button: var(--radius-full); /* 9999px */
+  --radius-card: var(--radius-2xl); /* 32px */
+  --radius-input: var(--radius-xl); /* 24px */
+  --radius-badge: var(--radius-full); /* 9999px */
+  --radius-dialog: var(--radius-2xl); /* 32px */
+  --radius-sheet: var(--radius-2xl); /* 32px */
 }
 ```
 
 **Verification**:
+
 ```bash
 # Run dev server and check browser DevTools
 npm run dev
@@ -94,6 +99,7 @@ npm run dev
 **File**: `tailwind.config.ts`
 
 **Changes**:
+
 ```typescript
 extend: {
   colors: {
@@ -120,6 +126,7 @@ extend: {
 ```
 
 **Verification**:
+
 ```bash
 # Should compile without errors
 npm run build
@@ -130,6 +137,7 @@ npm run build
 **File**: `src/config/design-tokens/colors.ts` (NEW)
 
 **Content**:
+
 ```typescript
 /**
  * Color Design Tokens
@@ -138,40 +146,40 @@ npm run build
 
 export const colors = {
   background: {
-    primary: 'hsl(var(--background))',
-    secondary: 'hsl(var(--elevation-1))',
-    tertiary: 'hsl(var(--elevation-2))',
-    elevated: 'hsl(var(--elevation-3))',
-    card: 'hsl(var(--card))',
-    popover: 'hsl(var(--popover))',
-    muted: 'hsl(var(--muted))',
+    primary: "hsl(var(--background))",
+    secondary: "hsl(var(--elevation-1))",
+    tertiary: "hsl(var(--elevation-2))",
+    elevated: "hsl(var(--elevation-3))",
+    card: "hsl(var(--card))",
+    popover: "hsl(var(--popover))",
+    muted: "hsl(var(--muted))",
   },
 
   foreground: {
-    primary: 'hsl(var(--foreground))',
-    secondary: 'hsl(var(--muted-foreground))',
-    muted: 'hsl(var(--muted-foreground))',
-    card: 'hsl(var(--card-foreground))',
-    popover: 'hsl(var(--popover-foreground))',
+    primary: "hsl(var(--foreground))",
+    secondary: "hsl(var(--muted-foreground))",
+    muted: "hsl(var(--muted-foreground))",
+    card: "hsl(var(--card-foreground))",
+    popover: "hsl(var(--popover-foreground))",
   },
 
   border: {
-    default: 'hsl(var(--border))',
-    input: 'hsl(var(--input))',
-    ring: 'hsl(var(--ring))',
+    default: "hsl(var(--border))",
+    input: "hsl(var(--input))",
+    ring: "hsl(var(--ring))",
   },
 
   accent: {
-    primary: 'hsl(var(--primary))',
-    primaryForeground: 'hsl(var(--primary-foreground))',
-    secondary: 'hsl(var(--accent))',
-    secondaryForeground: 'hsl(var(--accent-foreground))',
-    success: 'hsl(var(--success))',
-    successForeground: 'hsl(var(--success-foreground))',
-    warning: 'hsl(var(--warning))',
-    warningForeground: 'hsl(var(--warning-foreground))',
-    destructive: 'hsl(var(--destructive))',
-    destructiveForeground: 'hsl(var(--destructive-foreground))',
+    primary: "hsl(var(--primary))",
+    primaryForeground: "hsl(var(--primary-foreground))",
+    secondary: "hsl(var(--accent))",
+    secondaryForeground: "hsl(var(--accent-foreground))",
+    success: "hsl(var(--success))",
+    successForeground: "hsl(var(--success-foreground))",
+    warning: "hsl(var(--warning))",
+    warningForeground: "hsl(var(--warning-foreground))",
+    destructive: "hsl(var(--destructive))",
+    destructiveForeground: "hsl(var(--destructive-foreground))",
   },
 } as const;
 
@@ -189,16 +197,19 @@ export type ColorToken = typeof colors;
 **Time**: 2 minutes
 
 **Before**:
+
 ```typescript
-className="rounded-2xl border border-white/10 bg-[#0b0d0f] p-6"
+className = "rounded-2xl border border-white/10 bg-[#0b0d0f] p-6";
 ```
 
 **After**:
+
 ```typescript
-className="rounded-2xl border border-white/10 bg-elevation-2 p-6"
+className = "rounded-2xl border border-white/10 bg-elevation-2 p-6";
 ```
 
 **Test**:
+
 ```bash
 # Visit any page with cards (Projects, Resources)
 npm run dev
@@ -211,11 +222,13 @@ npm run dev
 **Time**: 30 minutes
 
 **Current Issues**:
+
 - Hardcoded `bg-white/[0.03]`
 - No CVA variants
 - Inline styles instead of design system
 
 **Refactor** (see complete example in DESIGN_SYSTEM_COMPLETE.md):
+
 ```typescript
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
@@ -258,6 +271,7 @@ export { Input };
 ```
 
 **Test**:
+
 ```bash
 # Visit /signin or /local (pages with forms)
 # Verify inputs look the same and work correctly
@@ -272,6 +286,7 @@ export { Input };
 3. Test the component in isolation
 
 **Files**:
+
 - `src/components/ui/sheet.tsx` (3 replacements)
 - `src/components/ui/dropdown-menu.tsx` (1 replacement)
 - `src/components/ui/select.tsx` (1 replacement)
@@ -282,6 +297,7 @@ export { Input };
 **Time**: 20 minutes
 
 **Replace**:
+
 ```typescript
 // ❌ Before
 text-gray-400 → text-muted-foreground
@@ -293,6 +309,7 @@ bg-blue-500 → bg-primary/80
 ```
 
 **Test**:
+
 ```bash
 # Footer is on every page - check:
 # - Homepage
@@ -305,12 +322,14 @@ bg-blue-500 → bg-primary/80
 ## Success Criteria
 
 ### Phase 1 Complete When:
+
 - ✅ All new CSS variables defined
 - ✅ Tailwind config extended
 - ✅ No TypeScript errors
 - ✅ Dev server runs without warnings
 
 ### Phase 2 Complete When:
+
 - ✅ No more `bg-[#0b0d0f]` in any UI component
 - ✅ No more `text-gray-400` in AppFooter
 - ✅ All critical components use CVA pattern
@@ -323,11 +342,13 @@ bg-blue-500 → bg-primary/80
 If anything breaks:
 
 1. **Revert token changes**:
+
    ```bash
    git checkout main -- src/styles/globals.css tailwind.config.ts
    ```
 
 2. **Revert component changes**:
+
    ```bash
    git checkout main -- src/components/ui/
    ```

@@ -1,39 +1,38 @@
-import { ProjectCode } from '../domain/shared/value-objects/ProjectCode';
-import type { Workspace } from '../types';
-import { logger } from '../utils/logger';
+import { ProjectCode } from "../domain/shared/value-objects/ProjectCode";
+import type { Workspace } from "../types";
+import { logger } from "../utils/logger";
 
-import { StorageService } from './storageService';
-
+import { StorageService } from "./storageService";
 
 interface WorkspaceInput {
   projectName: string;
   description?: string;
   category?: string;
   classCode?: string;
-  stage?: Workspace['stage'];
+  stage?: Workspace["stage"];
   tags?: string[];
-  location?: Workspace['location'];
+  location?: Workspace["location"];
 }
 
 interface SaveOptions {
   markForSync?: boolean;
 }
 
-const WORKSPACE_KEY_PREFIX = 'workspace_';
-const WORKSPACE_INDEX_KEY = 'workspace_index';
-const SYNC_QUEUE_KEY = 'workspace_sync_queue';
+const WORKSPACE_KEY_PREFIX = "workspace_";
+const WORKSPACE_INDEX_KEY = "workspace_index";
+const SYNC_QUEUE_KEY = "workspace_sync_queue";
 
-function createEmptyCanvas(): Workspace['bmcData'] {
+function createEmptyCanvas(): Workspace["bmcData"] {
   return {
-    keyPartners: '',
-    keyActivities: '',
-    keyResources: '',
-    valuePropositions: '',
-    customerRelationships: '',
-    channels: '',
-    customerSegments: '',
-    costStructure: '',
-    revenueStreams: '',
+    keyPartners: "",
+    keyActivities: "",
+    keyResources: "",
+    valuePropositions: "",
+    customerRelationships: "",
+    channels: "",
+    customerSegments: "",
+    costStructure: "",
+    revenueStreams: "",
   };
 }
 
@@ -61,9 +60,9 @@ class LocalWorkspaceService {
 
     const workspace: Workspace = {
       code,
-      projectName: input.projectName || 'Untitled Project',
-      description: input.description ?? '',
-      projectDescription: input.description ?? '',
+      projectName: input.projectName || "Untitled Project",
+      description: input.description ?? "",
+      projectDescription: input.description ?? "",
       createdAt: now,
       lastModified: now,
       isPublic: false,
@@ -100,11 +99,13 @@ class LocalWorkspaceService {
   getWorkspaces(): Workspace[] {
     const codes = this.getWorkspaceIndex();
     const workspaces = codes
-      .map(code => this.getWorkspace(code))
+      .map((code) => this.getWorkspace(code))
       .filter((workspace): workspace is Workspace => Boolean(workspace));
 
     return workspaces.sort((a, b) => {
-      return new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime();
+      return (
+        new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime()
+      );
     });
   }
 
@@ -159,7 +160,7 @@ class LocalWorkspaceService {
       attempts++;
     }
 
-    throw new Error('Unable to generate unique workspace code locally');
+    throw new Error("Unable to generate unique workspace code locally");
   }
 
   private ensureIndexed(code: string): void {
@@ -211,7 +212,10 @@ class LocalWorkspaceService {
     if (!this.isStorageAvailable()) {
       return this.memoryStore.get(code);
     }
-    return StorageService.getItem<Workspace>(`${WORKSPACE_KEY_PREFIX}${code}`) ?? undefined;
+    return (
+      StorageService.getItem<Workspace>(`${WORKSPACE_KEY_PREFIX}${code}`) ??
+      undefined
+    );
   }
 
   private setInStorage(code: string, workspace: Workspace): void {
@@ -221,9 +225,12 @@ class LocalWorkspaceService {
       return;
     }
 
-    const success = StorageService.setItem(`${WORKSPACE_KEY_PREFIX}${code}`, workspace);
+    const success = StorageService.setItem(
+      `${WORKSPACE_KEY_PREFIX}${code}`,
+      workspace,
+    );
     if (!success) {
-      logger.error('Failed to save workspace locally', { code });
+      logger.error("Failed to save workspace locally", { code });
     }
   }
 
@@ -236,7 +243,10 @@ class LocalWorkspaceService {
   }
 
   private isStorageAvailable(): boolean {
-    return typeof window !== 'undefined' && typeof window.localStorage !== 'undefined';
+    return (
+      typeof window !== "undefined" &&
+      typeof window.localStorage !== "undefined"
+    );
   }
 
   /**
@@ -244,18 +254,18 @@ class LocalWorkspaceService {
    * when auth is not present. The cookie is read-only by the Edge middleware.
    */
   private syncLocalProjectsCookie(): void {
-    if (typeof document === 'undefined') {
+    if (typeof document === "undefined") {
       return;
     }
     try {
       const codes = this.getWorkspaceIndex();
       // Limit cookie size — keep most recent 20 codes
       const trimmed = codes.slice(0, 20);
-      const value = trimmed.join('|');
+      const value = trimmed.join("|");
       const maxAge = 60 * 60 * 24 * 30; // 30 days
       document.cookie = `bp_local_projects=${encodeURIComponent(value)}; Path=/; Max-Age=${maxAge}; SameSite=Lax`;
     } catch (error) {
-      logger.warn('Failed to sync local projects cookie', error);
+      logger.warn("Failed to sync local projects cookie", error);
     }
   }
 }

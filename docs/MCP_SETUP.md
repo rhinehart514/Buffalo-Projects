@@ -45,7 +45,7 @@ Cursor uses a built-in MCP settings UI:
 3. **Configure the Server**
    - **Name**: `playwright` (or `playwright-custom` for local server)
    - **Type**: `command`
-   - **Command**: 
+   - **Command**:
      - Official: `npx`
      - Custom: `node`
    - **Arguments**:
@@ -146,23 +146,25 @@ chmod +x tools/playwright-mcp/server.mjs
 
 ## Differences: Official vs Custom
 
-| Feature | Official `@playwright/mcp` | Custom Server |
-|---------|---------------------------|---------------|
-| Maintenance | Microsoft maintained | Project-specific |
-| Features | Full Playwright API | Core tools only |
-| Dependencies | Requires npm package | Node.js only |
-| Customization | Limited | Fully customizable |
-| Updates | Auto-updates with `@latest` | Manual updates |
+| Feature       | Official `@playwright/mcp`  | Custom Server      |
+| ------------- | --------------------------- | ------------------ |
+| Maintenance   | Microsoft maintained        | Project-specific   |
+| Features      | Full Playwright API         | Core tools only    |
+| Dependencies  | Requires npm package        | Node.js only       |
+| Customization | Limited                     | Fully customizable |
+| Updates       | Auto-updates with `@latest` | Manual updates     |
 
 ## Recommended Setup
 
 For most users, **use the official package** (`@playwright/mcp@latest`) as it's:
+
 - More feature-complete
 - Actively maintained
 - Well-tested
 - Automatically updated
 
 Use the custom server if you need:
+
 - Custom tool implementations
 - Project-specific test workflows
 - No external dependencies
@@ -182,6 +184,3 @@ After configuration:
 - [MCP Specification](https://modelcontextprotocol.io/)
 - [Playwright MCP Package](https://www.npmjs.com/package/@playwright/mcp)
 - [Cursor MCP Documentation](https://docs.cursor.com/mcp)
-
-
-

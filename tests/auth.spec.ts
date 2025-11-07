@@ -4,10 +4,14 @@ const builderEmail = process.env.E2E_EMAIL;
 const builderPassword = process.env.E2E_PASSWORD;
 
 test.describe("Authentication flows", () => {
-  test("Sign-in form renders and rejects invalid credentials", async ({ page }) => {
+  test("Sign-in form renders and rejects invalid credentials", async ({
+    page,
+  }) => {
     await page.goto("/signin");
 
-    await expect(page.getByRole("heading", { level: 1, name: /sign in/i })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: /sign in/i }),
+    ).toBeVisible();
 
     await page.fill('input[type="email"]', "test@example.com");
     await page.fill('input[type="password"]', "wrong-password");

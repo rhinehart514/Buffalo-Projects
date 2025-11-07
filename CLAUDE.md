@@ -25,6 +25,7 @@ BuffaloProjects.com is Buffalo's complete entrepreneurial resource hub, combinin
 ### ✅ Core Workspace (Implemented)
 
 **Project Management**
+
 - Firebase Authentication for cross-device sync and collaboration
 - Unique workspace codes (BUF-XXXX format) for project identification
 - Auto-save functionality (10-second debounce)
@@ -33,6 +34,7 @@ BuffaloProjects.com is Buffalo's complete entrepreneurial resource hub, combinin
 - Automatic pivot detection using change magnitude analysis
 
 **Business Model Canvas**
+
 - Full 9-field interactive canvas:
   - Customer Segments
   - Value Propositions
@@ -48,6 +50,7 @@ BuffaloProjects.com is Buffalo's complete entrepreneurial resource hub, combinin
 - Field-level version tracking
 
 **Additional Workspace Tools**
+
 - Project journal with timestamped entries
 - Document manager with Firebase Storage integration
 - Pivot timeline with visual magnitude indicators
@@ -57,6 +60,7 @@ BuffaloProjects.com is Buffalo's complete entrepreneurial resource hub, combinin
 ### ✅ Public Discovery (Implemented)
 
 **Public Projects Gallery** (`/projects`)
+
 - Server-side rendered project cards
 - Search by name, description, tags
 - Filter by stage: Idea, Building, Testing, Launched
@@ -65,6 +69,7 @@ BuffaloProjects.com is Buffalo's complete entrepreneurial resource hub, combinin
 - Pagination/infinite scroll
 
 **Public Project Pages** (`/p/[slug]`)
+
 - SEO-optimized with dynamic Open Graph metadata
 - Server-side rendering for performance
 - Displays sanitized project data (no private fields)
@@ -72,6 +77,7 @@ BuffaloProjects.com is Buffalo's complete entrepreneurial resource hub, combinin
 - Shareable URLs with custom slugs
 
 **Publishing Flow**
+
 - Publish gate checklist (title, problem, solution, audience)
 - Automatic slug generation from project name
 - Public/private toggle with instant updates
@@ -81,6 +87,7 @@ BuffaloProjects.com is Buffalo's complete entrepreneurial resource hub, combinin
 ### ✅ Mentor Platform (Implemented)
 
 **Mentor Mode** (`/mentor`)
+
 - Role-based access with `isMentor` flag
 - Curated feed of all public projects
 - Advanced filtering:
@@ -93,6 +100,7 @@ BuffaloProjects.com is Buffalo's complete entrepreneurial resource hub, combinin
 - Quick feedback actions
 
 **Comments & Feedback**
+
 - Markdown-supported comments on public projects
 - Mention support (@username) with autocomplete
 - Edit/delete for comment owners
@@ -100,6 +108,7 @@ BuffaloProjects.com is Buffalo's complete entrepreneurial resource hub, combinin
 - In-app notification system with unread badges
 
 **Notifications**
+
 - Real-time notification badge in navigation
 - Dropdown with recent notifications (last 10)
 - Types: New comment, Mention, Intro (planned)
@@ -109,12 +118,14 @@ BuffaloProjects.com is Buffalo's complete entrepreneurial resource hub, combinin
 ### ✅ Resources & Community (Implemented)
 
 **Resources Directory** (`/resources`)
+
 - Curated list of Buffalo entrepreneurship resources
 - Categories: Funding, Networking, Education, Workspace
 - External links to local organizations
 - Search and filter capabilities
 
 **About & Support** (`/about`, `/support`)
+
 - Platform mission and story
 - Contact information
 - FAQ and support resources
@@ -124,6 +135,7 @@ BuffaloProjects.com is Buffalo's complete entrepreneurial resource hub, combinin
 ## Tech Stack
 
 ### Frontend
+
 - **Framework**: Next.js 15.1.3 (App Router)
 - **React**: 18.3.1 with TypeScript 5.8.3
 - **Styling**: Tailwind CSS 4.0.0-alpha.37
@@ -135,6 +147,7 @@ BuffaloProjects.com is Buffalo's complete entrepreneurial resource hub, combinin
 - **Animations**: Framer Motion with reduced-motion support
 
 ### Backend & Services
+
 - **Database**: Firebase Firestore
 - **Authentication**: Firebase Auth
 - **Storage**: Firebase Storage (for documents/evidence)
@@ -145,6 +158,7 @@ BuffaloProjects.com is Buffalo's complete entrepreneurial resource hub, combinin
 - **Error Tracking**: Sentry (configured)
 
 ### Developer Tools
+
 - **Testing**: Playwright (E2E) + Vitest (unit tests)
 - **Code Quality**: ESLint + Prettier
 - **Type Checking**: TypeScript strict mode
@@ -153,6 +167,7 @@ BuffaloProjects.com is Buffalo's complete entrepreneurial resource hub, combinin
 - **Security**: DOMPurify for sanitization, CSRF protection
 
 ### Utilities
+
 - **Code Generation**: nanoid for workspace codes
 - **Date Handling**: date-fns
 - **Slug Generation**: Custom slug generator with conflict resolution
@@ -261,15 +276,15 @@ buffalo-projects/
 ```typescript
 interface Workspace {
   // Identity
-  id: string;                     // Firestore document ID
-  code: string;                   // BUF-XXXX unique code
-  ownerId: string;                // Firebase Auth UID
+  id: string; // Firestore document ID
+  code: string; // BUF-XXXX unique code
+  ownerId: string; // Firebase Auth UID
 
   // Basic Info
   projectName: string;
   description: string;
-  oneLiner?: string;              // Short pitch
-  stage?: 'idea' | 'building' | 'testing' | 'launched';
+  oneLiner?: string; // Short pitch
+  stage?: "idea" | "building" | "testing" | "launched";
   tags: string[];
   buffaloAffiliated?: boolean;
 
@@ -280,13 +295,13 @@ interface Workspace {
 
   // Privacy
   isPublic: boolean;
-  slug?: string;                  // URL-friendly slug
-  publicLink?: string;            // External project URL
+  slug?: string; // URL-friendly slug
+  publicLink?: string; // External project URL
 
   // Tool States
-  bmcData: CanvasState;           // Business Model Canvas
+  bmcData: CanvasState; // Business Model Canvas
   leanCanvasData?: LeanCanvasData; // Lean Canvas (schema exists)
-  mvpPlan?: MVPPlan;              // MVP Planner (schema exists)
+  mvpPlan?: MVPPlan; // MVP Planner (schema exists)
   interviews?: InterviewSession[]; // Customer interviews (schema exists)
   journal: JournalEntry[];
   documents: ProjectDocument[];
@@ -299,10 +314,10 @@ interface Workspace {
 
   // Collaboration (future)
   chatMessages: ChatMessage[];
-  collaborators?: string[];       // User IDs
+  collaborators?: string[]; // User IDs
 
   // Asks (for mentor feed)
-  asks?: string[];                // What builder needs help with
+  asks?: string[]; // What builder needs help with
 }
 ```
 
@@ -334,9 +349,9 @@ interface Version {
   id: string;
   timestamp: Timestamp;
   bmcData: CanvasState;
-  snapshot: string;               // User-provided note
+  snapshot: string; // User-provided note
   isAutoSave: boolean;
-  userId: string;                 // Who created this version
+  userId: string; // Who created this version
 }
 
 interface Pivot {
@@ -344,11 +359,11 @@ interface Pivot {
   date: Timestamp;
   fromVersion: string;
   toVersion: string;
-  fields: string[];               // Which BMC fields changed
-  magnitude: 'minor' | 'major' | 'complete';
-  score: number;                  // 0-100 calculated score
+  fields: string[]; // Which BMC fields changed
+  magnitude: "minor" | "major" | "complete";
+  score: number; // 0-100 calculated score
   userNotes?: string;
-  aiAnalysis?: string;            // Gemini-generated insights
+  aiAnalysis?: string; // Gemini-generated insights
 }
 ```
 
@@ -361,8 +376,8 @@ interface Comment {
   userId: string;
   userDisplayName: string;
   userPhotoURL?: string;
-  content: string;                // Markdown supported
-  mentions: string[];             // Mentioned user IDs
+  content: string; // Markdown supported
+  mentions: string[]; // Mentioned user IDs
   createdAt: Timestamp;
   updatedAt: Timestamp;
   isEdited: boolean;
@@ -370,15 +385,15 @@ interface Comment {
 
 interface Notification {
   id: string;
-  userId: string;                 // Recipient
-  type: 'comment' | 'mention' | 'intro';
+  userId: string; // Recipient
+  type: "comment" | "mention" | "intro";
   projectId: string;
-  actorId: string;                // Who triggered it
+  actorId: string; // Who triggered it
   actorName: string;
   message: string;
   read: boolean;
   createdAt: Timestamp;
-  actionUrl: string;              // Where to navigate on click
+  actionUrl: string; // Where to navigate on click
 }
 ```
 
@@ -386,7 +401,7 @@ interface Notification {
 
 ```typescript
 interface PublicProject {
-  id: string;                     // Same as workspace ID
+  id: string; // Same as workspace ID
   slug: string;
   projectName: string;
   oneLiner: string;
@@ -396,9 +411,9 @@ interface PublicProject {
   buffaloAffiliated: boolean;
 
   // Canvas data (sanitized)
-  problem: string;                // From BMC value propositions
-  solution: string;               // From BMC value propositions
-  targetAudience: string;         // From BMC customer segments
+  problem: string; // From BMC value propositions
+  solution: string; // From BMC value propositions
+  targetAudience: string; // From BMC customer segments
 
   // Metadata
   ownerId: string;
@@ -416,7 +431,7 @@ interface PublicProject {
   asks?: string[];
 
   // External
-  publicLink?: string;            // Live project URL
+  publicLink?: string; // Live project URL
 }
 ```
 
@@ -532,8 +547,10 @@ See `.env.example` for complete reference.
 ## Key Architectural Decisions
 
 ### 1. Authentication: Firebase Auth (vs. Code-Only Access)
+
 **Decision**: Require Firebase Authentication for workspace access
 **Rationale**:
+
 - Cross-device synchronization
 - Better security for user data
 - Enables collaboration features
@@ -543,8 +560,10 @@ See `.env.example` for complete reference.
 **Future**: Consider hybrid mode (anonymous + optional auth upgrade)
 
 ### 2. Build Tool: Next.js (vs. Vite)
+
 **Decision**: Use Next.js App Router instead of Vite + React Router
 **Rationale**:
+
 - Server-side rendering for SEO (critical for public projects)
 - API routes for serverless functions
 - Built-in optimization (images, fonts, code splitting)
@@ -553,8 +572,10 @@ See `.env.example` for complete reference.
 **Trade-off**: More opinionated framework, larger learning curve
 
 ### 3. Database: Firebase (vs. LocalStorage-First)
+
 **Decision**: Firebase Firestore as primary database with localStorage fallback
 **Rationale**:
+
 - Real-time sync capabilities
 - Scalable from day one
 - Offline support built-in
@@ -563,8 +584,10 @@ See `.env.example` for complete reference.
 **Trade-off**: External dependency, potential cost at scale
 
 ### 4. State Management: Zustand (vs. Redux/Context)
+
 **Decision**: Zustand for client-side state management
 **Rationale**:
+
 - Lightweight and performant
 - Simple API, minimal boilerplate
 - Good TypeScript support
@@ -573,8 +596,10 @@ See `.env.example` for complete reference.
 **Trade-off**: None significant for this use case
 
 ### 5. Security-First Approach
+
 **Decision**: Implement rate limiting, CSRF protection, input sanitization from the start
 **Rationale**:
+
 - Protecting user data is paramount
 - Easier to build in than bolt on later
 - Buffalo community trust is critical
@@ -582,8 +607,10 @@ See `.env.example` for complete reference.
 **Trade-off**: Additional complexity in middleware and API routes
 
 ### 6. Accessibility as Core Feature
+
 **Decision**: WCAG 2.1 AA compliance as launch requirement
 **Rationale**:
+
 - Inclusive design benefits everyone
 - Legal compliance (especially for educational use)
 - Better UX overall (keyboard nav, focus management)
@@ -595,6 +622,7 @@ See `.env.example` for complete reference.
 ## Current Status & Roadmap
 
 ### ✅ Completed (v1.0 MVP)
+
 - [x] Full workspace editor with BMC
 - [x] Auto-save and version management
 - [x] Pivot detection and tracking
@@ -611,6 +639,7 @@ See `.env.example` for complete reference.
 - [x] Deployment infrastructure (Vercel)
 
 ### 🚧 In Progress (Pre-Launch)
+
 - [ ] Comprehensive test suite (unit + E2E)
 - [ ] Accessibility compliance (WCAG 2.1 AA)
 - [ ] Environment configuration cleanup
@@ -619,6 +648,7 @@ See `.env.example` for complete reference.
 - [ ] API documentation
 
 ### 📋 Planned (v1.1 - Post-Launch)
+
 - [ ] Code-based access option (anonymous mode)
 - [ ] Additional tools (Lean Canvas, MVP Planner, Interview Guide)
 - [ ] Group/cohort management for educators
@@ -627,6 +657,7 @@ See `.env.example` for complete reference.
 - [ ] Advanced mentor features (intro automation, structured feedback)
 
 ### 🔮 Future (v2.0+)
+
 - [ ] Custom backend migration (Firebase → self-hosted or Supabase)
 - [ ] Real-time collaborative editing
 - [ ] API for third-party integrations
@@ -641,6 +672,7 @@ See `.env.example` for complete reference.
 ## Success Metrics
 
 ### Launch Goals (First 30 Days)
+
 - **Projects Created**: 50+
 - **Projects Published**: 20+
 - **Active Mentors**: 10+
@@ -651,6 +683,7 @@ See `.env.example` for complete reference.
 - **Test Coverage**: >= 80%
 
 ### Long-Term KPIs
+
 - **User Retention**: 40% weekly active users return
 - **Engagement**: Average 5+ versions per project
 - **Community**: 1+ comment per published project
@@ -662,6 +695,7 @@ See `.env.example` for complete reference.
 ## Contributing
 
 ### Code Quality Standards
+
 - **TypeScript Strict Mode**: All code must type-check
 - **ESLint**: No warnings on production builds
 - **Testing**: All new features require tests
@@ -669,6 +703,7 @@ See `.env.example` for complete reference.
 - **Documentation**: Public APIs must be documented
 
 ### Development Workflow
+
 1. Read existing code patterns before implementing
 2. Ask questions if requirements are unclear
 3. Fix root causes, not symptoms
@@ -678,6 +713,7 @@ See `.env.example` for complete reference.
 7. Use conventional commits for changelog generation
 
 ### Pull Request Checklist
+
 - [ ] Code follows existing patterns
 - [ ] Tests pass (`npm test`)
 - [ ] Types check (`npm run typecheck`)

@@ -14,7 +14,8 @@ import { MOTION } from "@/config/motion";
 
 type Direction = "up" | "down" | "left" | "right";
 
-interface SlideInProps extends Omit<HTMLMotionProps<"div">, "initial" | "animate" | "exit"> {
+interface SlideInProps
+  extends Omit<HTMLMotionProps<"div">, "initial" | "animate" | "exit"> {
   direction?: Direction;
   distance?: number;
   delay?: number;

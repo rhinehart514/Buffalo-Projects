@@ -1,11 +1,10 @@
-'use client';
+"use client";
 
-import { gsap } from 'gsap';
-import { Megaphone, Wrench, Globe2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { gsap } from "gsap";
+import { Megaphone, Wrench, Globe2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
-import { WaitlistForm } from '@/components/waitlist/WaitlistForm';
-
+import { WaitlistForm } from "@/components/waitlist/WaitlistForm";
 
 /**
  * Premium Coming Soon Page - 2025 Tech Startup Standards
@@ -37,25 +36,37 @@ export function ComingSoonPremium() {
       });
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
+    window.addEventListener("mousemove", handleMouseMove);
+    return () => window.removeEventListener("mousemove", handleMouseMove);
   }, []);
 
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
 
     if (prefersReducedMotion) {
-      gsap.set([heroRef.current, subtitleRef.current, descriptionRef.current, formRef.current, featuresRef.current, footerRef.current], {
-        opacity: 1,
-        y: 0,
-      });
+      gsap.set(
+        [
+          heroRef.current,
+          subtitleRef.current,
+          descriptionRef.current,
+          formRef.current,
+          featuresRef.current,
+          footerRef.current,
+        ],
+        {
+          opacity: 1,
+          y: 0,
+        },
+      );
       return;
     }
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
         defaults: {
-          ease: 'power3.out', // Smoother easing for premium feel
+          ease: "power3.out", // Smoother easing for premium feel
           duration: 0.8,
         },
       });
@@ -64,7 +75,7 @@ export function ComingSoonPremium() {
       tl.fromTo(
         heroRef.current,
         { opacity: 0, scale: 0.96, y: 20 },
-        { opacity: 1, scale: 1, y: 0, duration: 1 }
+        { opacity: 1, scale: 1, y: 0, duration: 1 },
       );
 
       // Subtitle: Slide with slight delay
@@ -72,7 +83,7 @@ export function ComingSoonPremium() {
         subtitleRef.current,
         { opacity: 0, y: 20 },
         { opacity: 1, y: 0, duration: 0.7 },
-        '-=0.6'
+        "-=0.6",
       );
 
       // Description: Stagger paragraphs
@@ -80,7 +91,7 @@ export function ComingSoonPremium() {
         descriptionRef.current?.children || [],
         { opacity: 0, y: 16 },
         { opacity: 1, y: 0, stagger: 0.15, duration: 0.7 },
-        '-=0.4'
+        "-=0.4",
       );
 
       // Form: Premium scale + fade
@@ -88,7 +99,7 @@ export function ComingSoonPremium() {
         formRef.current,
         { opacity: 0, scale: 0.94, y: 24 },
         { opacity: 1, scale: 1, y: 0, duration: 0.9 },
-        '-=0.3'
+        "-=0.3",
       );
 
       // Features: Stagger with elegance
@@ -96,7 +107,7 @@ export function ComingSoonPremium() {
         featuresRef.current?.children || [],
         { opacity: 0, y: 32, scale: 0.96 },
         { opacity: 1, y: 0, scale: 1, stagger: 0.15, duration: 0.8 },
-        '-=0.5'
+        "-=0.5",
       );
 
       // Footer: Gentle fade
@@ -104,7 +115,7 @@ export function ComingSoonPremium() {
         footerRef.current,
         { opacity: 0 },
         { opacity: 1, duration: 0.6 },
-        '-=0.3'
+        "-=0.3",
       );
     });
 
@@ -129,7 +140,9 @@ export function ComingSoonPremium() {
           {/* Badge */}
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-500/10 border border-blue-500/20 backdrop-blur-sm">
             <div className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
-            <span className="text-sm font-medium text-blue-300">Launching Soon</span>
+            <span className="text-sm font-medium text-blue-300">
+              Launching Soon
+            </span>
           </div>
 
           {/* Main headline with premium typography */}
@@ -152,12 +165,19 @@ export function ComingSoonPremium() {
         {/* Description with refined spacing */}
         <div ref={descriptionRef} className="space-y-6 max-w-3xl mx-auto">
           <p className="text-xl sm:text-2xl text-slate-200 leading-relaxed font-light opacity-0">
-            A decentralized platform where entrepreneurs{' '}
-            <span className="text-white font-medium">promote their projects</span>,{' '}
-            <span className="text-white font-medium">connect with the community</span>, and access curated local resources.
+            A decentralized platform where entrepreneurs{" "}
+            <span className="text-white font-medium">
+              promote their projects
+            </span>
+            ,{" "}
+            <span className="text-white font-medium">
+              connect with the community
+            </span>
+            , and access curated local resources.
           </p>
           <p className="text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed opacity-0">
-            No gatekeepers. No barriers. Just builders sharing their work and growing together.
+            No gatekeepers. No barriers. Just builders sharing their work and
+            growing together.
           </p>
         </div>
 
@@ -170,7 +190,9 @@ export function ComingSoonPremium() {
             <div className="relative bg-white/5 backdrop-blur-xl rounded-2xl p-8 border border-white/10 shadow-2xl shadow-blue-900/20">
               <div className="space-y-6">
                 <div className="space-y-2">
-                  <h2 className="text-2xl font-bold text-white">Get Early Access</h2>
+                  <h2 className="text-2xl font-bold text-white">
+                    Get Early Access
+                  </h2>
                   <p className="text-sm text-slate-400">
                     Join the waitlist to be first when we launch
                   </p>
@@ -186,51 +208,72 @@ export function ComingSoonPremium() {
           {[
             {
               Icon: Megaphone,
-              title: 'Promote Your Project',
-              description: 'Share your work with Buffalo\'s entrepreneurial community. Get visibility and feedback.',
-              gradient: 'from-blue-500/10 to-cyan-500/10',
-              border: 'border-blue-500/20',
+              title: "Promote Your Project",
+              description:
+                "Share your work with Buffalo's entrepreneurial community. Get visibility and feedback.",
+              gradient: "from-blue-500/10 to-cyan-500/10",
+              border: "border-blue-500/20",
             },
             {
               Icon: Wrench,
-              title: 'Build in Public',
-              description: 'Use workspace tools like Business Model Canvas to develop your ideas over time.',
-              gradient: 'from-purple-500/10 to-pink-500/10',
-              border: 'border-purple-500/20',
+              title: "Build in Public",
+              description:
+                "Use workspace tools like Business Model Canvas to develop your ideas over time.",
+              gradient: "from-purple-500/10 to-pink-500/10",
+              border: "border-purple-500/20",
             },
             {
               Icon: Globe2,
-              title: 'Local Resources',
-              description: 'Access Buffalo\'s funding, networking, education, and workspace opportunities.',
-              gradient: 'from-cyan-500/10 to-teal-500/10',
-              border: 'border-cyan-500/20',
+              title: "Local Resources",
+              description:
+                "Access Buffalo's funding, networking, education, and workspace opportunities.",
+              gradient: "from-cyan-500/10 to-teal-500/10",
+              border: "border-cyan-500/20",
             },
           ].map((feature, idx) => (
-            <div
-              key={idx}
-              className="relative group opacity-0"
-            >
+            <div key={idx} className="relative group opacity-0">
               {/* Hover glow */}
-              <div className={`absolute inset-0 bg-gradient-to-br ${feature.gradient} rounded-xl opacity-0 group-hover:opacity-100 blur-xl transition-all duration-500`} />
+              <div
+                className={`absolute inset-0 bg-gradient-to-br ${feature.gradient} rounded-xl opacity-0 group-hover:opacity-100 blur-xl transition-all duration-500`}
+              />
 
               {/* Card */}
-              <div className={`relative bg-white/5 backdrop-blur-xl rounded-xl p-8 border ${feature.border} transition-all duration-300 hover:border-white/30 hover:shadow-xl hover:-translate-y-1`}>
-                <div className="mb-4 flex items-center justify-center"><feature.Icon className="h-6 w-6 text-white" aria-hidden="true" /></div>
-                <h3 className="text-xl font-bold text-white mb-3">{feature.title}</h3>
-                <p className="text-sm text-slate-400 leading-relaxed">{feature.description}</p>
+              <div
+                className={`relative bg-white/5 backdrop-blur-xl rounded-xl p-8 border ${feature.border} transition-all duration-300 hover:border-white/30 hover:shadow-xl hover:-translate-y-1`}
+              >
+                <div className="mb-4 flex items-center justify-center">
+                  <feature.Icon
+                    className="h-6 w-6 text-white"
+                    aria-hidden="true"
+                  />
+                </div>
+                <h3 className="text-xl font-bold text-white mb-3">
+                  {feature.title}
+                </h3>
+                <p className="text-sm text-slate-400 leading-relaxed">
+                  {feature.description}
+                </p>
               </div>
             </div>
           ))}
         </div>
 
         {/* Footer with subtle elegance */}
-        <div ref={footerRef} className="pt-16 border-t border-white/5 opacity-0">
+        <div
+          ref={footerRef}
+          className="pt-16 border-t border-white/5 opacity-0"
+        >
           <div className="space-y-3">
             <p className="text-slate-400 text-sm leading-relaxed">
-              Building the future of Buffalo&apos;s startup ecosystem,{' '}
-              <span className="text-white font-medium">one project at a time</span>.
+              Building the future of Buffalo&apos;s startup ecosystem,{" "}
+              <span className="text-white font-medium">
+                one project at a time
+              </span>
+              .
             </p>
-            <p className="text-slate-600 text-xs font-medium tracking-wide">MADE IN BUFFALO, FOR BUFFALO BUILDERS</p>
+            <p className="text-slate-600 text-xs font-medium tracking-wide">
+              MADE IN BUFFALO, FOR BUFFALO BUILDERS
+            </p>
           </div>
         </div>
       </div>

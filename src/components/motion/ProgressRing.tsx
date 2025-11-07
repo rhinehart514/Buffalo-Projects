@@ -32,9 +32,9 @@ export function ProgressRing({
   label,
 }: ProgressRingProps) {
   const [value, setValue] = useState(0);
-  const radius = (size / 2) - strokeWidth;
+  const radius = size / 2 - strokeWidth;
   const circumference = 2 * Math.PI * radius;
-  const offset = circumference - ((value / 100) * circumference);
+  const offset = circumference - (value / 100) * circumference;
 
   // Animate value changes
   useEffect(() => {
@@ -50,14 +50,13 @@ export function ProgressRing({
 
   return (
     <div
-      className={cn("relative inline-flex items-center justify-center", className)}
+      className={cn(
+        "relative inline-flex items-center justify-center",
+        className,
+      )}
       style={{ width: size, height: size }}
     >
-      <svg
-        width={size}
-        height={size}
-        className="transform -rotate-90"
-      >
+      <svg width={size} height={size} className="transform -rotate-90">
         {/* Background circle */}
         <circle
           cx={size / 2}
@@ -85,9 +84,22 @@ export function ProgressRing({
 
           // Determine color based on progress
           const getProgressColor = () => {
-            if (value < 30) {return { color: "text-red-500", glow: "drop-shadow(0 0 4px rgba(239, 68, 68, 0.6))" };}
-            if (value < 70) {return { color: "text-yellow-500", glow: "drop-shadow(0 0 4px rgba(234, 179, 8, 0.6))" };}
-            return { color: "text-green-500", glow: "drop-shadow(0 0 4px rgba(34, 197, 94, 0.6))" };
+            if (value < 30) {
+              return {
+                color: "text-red-500",
+                glow: "drop-shadow(0 0 4px rgba(239, 68, 68, 0.6))",
+              };
+            }
+            if (value < 70) {
+              return {
+                color: "text-yellow-500",
+                glow: "drop-shadow(0 0 4px rgba(234, 179, 8, 0.6))",
+              };
+            }
+            return {
+              color: "text-green-500",
+              glow: "drop-shadow(0 0 4px rgba(34, 197, 94, 0.6))",
+            };
           };
 
           const { color, glow } = getProgressColor();
@@ -106,7 +118,7 @@ export function ProgressRing({
               className={cn(
                 "transition-colors duration-300",
                 color,
-                ringClassName
+                ringClassName,
               )}
               style={{ filter: glow }}
               {...animProps}
@@ -118,35 +130,38 @@ export function ProgressRing({
       {/* Label */}
       {(showLabel || label) && (
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          {showPercentage && (() => {
-            const animProps = animated
-              ? {
-                  initial: { opacity: 0, scale: 0.5 },
-                  animate: { opacity: 1, scale: 1 },
-                  transition: {
-                    duration: MOTION.duration.base / 1000,
-                    delay: 0.5,
-                  },
-                }
-              : {};
-            return (
-              <motion.span
-                className={cn(
-                  "font-bold tabular-nums",
-                  size > 80 ? "text-2xl" : "text-lg",
-                  labelClassName
-                )}
-                {...animProps}
-              >
-                {Math.round(value)}%
-              </motion.span>
-            );
-          })()}
+          {showPercentage &&
+            (() => {
+              const animProps = animated
+                ? {
+                    initial: { opacity: 0, scale: 0.5 },
+                    animate: { opacity: 1, scale: 1 },
+                    transition: {
+                      duration: MOTION.duration.base / 1000,
+                      delay: 0.5,
+                    },
+                  }
+                : {};
+              return (
+                <motion.span
+                  className={cn(
+                    "font-bold tabular-nums",
+                    size > 80 ? "text-2xl" : "text-lg",
+                    labelClassName,
+                  )}
+                  {...animProps}
+                >
+                  {Math.round(value)}%
+                </motion.span>
+              );
+            })()}
           {label && (
-            <span className={cn(
-              "text-xs text-muted-foreground mt-1",
-              labelClassName
-            )}>
+            <span
+              className={cn(
+                "text-xs text-muted-foreground mt-1",
+                labelClassName,
+              )}
+            >
               {label}
             </span>
           )}

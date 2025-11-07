@@ -2,7 +2,14 @@
 
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Users, Lightbulb, Rocket, TrendingUp, Heart, Sparkles } from "lucide-react";
+import {
+  Users,
+  Lightbulb,
+  Rocket,
+  TrendingUp,
+  Heart,
+  Sparkles,
+} from "lucide-react";
 import { useEffect, useRef } from "react";
 
 // Register GSAP plugins
@@ -25,7 +32,8 @@ const TIMELINE_EVENTS: TimelineEvent[] = [
     id: "genesis",
     phase: "Genesis",
     title: "The Problem",
-    description: "Buffalo builders were working in isolation. Great ideas stayed hidden in Google Docs and Notion pages. Mentors wanted to help but didn't know who needed feedback.",
+    description:
+      "Buffalo builders were working in isolation. Great ideas stayed hidden in Google Docs and Notion pages. Mentors wanted to help but didn't know who needed feedback.",
     icon: Lightbulb,
     color: "text-yellow-400",
     glowColor: "rgba(250, 204, 21, 0.3)",
@@ -34,7 +42,8 @@ const TIMELINE_EVENTS: TimelineEvent[] = [
     id: "vision",
     phase: "Vision",
     title: "Build in Public",
-    description: "What if Buffalo's startup ecosystem worked like open source? Document your journey. Share your pivots. Learn from each other's wins and losses.",
+    description:
+      "What if Buffalo's startup ecosystem worked like open source? Document your journey. Share your pivots. Learn from each other's wins and losses.",
     icon: Sparkles,
     color: "text-blue-400",
     glowColor: "rgba(96, 165, 250, 0.3)",
@@ -43,7 +52,8 @@ const TIMELINE_EVENTS: TimelineEvent[] = [
     id: "tools",
     phase: "Tools",
     title: "The Workspace",
-    description: "Business Model Canvas. Pivot tracking. Version history. AI-powered insights. Everything you need to move from idea to launch, all in one place.",
+    description:
+      "Business Model Canvas. Pivot tracking. Version history. AI-powered insights. Everything you need to move from idea to launch, all in one place.",
     icon: Rocket,
     color: "text-purple-400",
     glowColor: "rgba(192, 132, 252, 0.3)",
@@ -52,7 +62,8 @@ const TIMELINE_EVENTS: TimelineEvent[] = [
     id: "community",
     phase: "Community",
     title: "Buffalo Mentors",
-    description: "Experienced founders, investors, and operators ready to give feedback. No cold emails. No gatekeepers. Just builders helping builders.",
+    description:
+      "Experienced founders, investors, and operators ready to give feedback. No cold emails. No gatekeepers. Just builders helping builders.",
     icon: Heart,
     color: "text-red-400",
     glowColor: "rgba(248, 113, 113, 0.3)",
@@ -61,7 +72,8 @@ const TIMELINE_EVENTS: TimelineEvent[] = [
     id: "movement",
     phase: "Movement",
     title: "50 Founding Builders",
-    description: "We're starting with 50. Students. Founders. Side projects. Full-time startups. All building in public. All learning together. All putting Buffalo on the map.",
+    description:
+      "We're starting with 50. Students. Founders. Side projects. Full-time startups. All building in public. All learning together. All putting Buffalo on the map.",
     icon: Users,
     color: "text-green-400",
     glowColor: "rgba(74, 222, 128, 0.3)",
@@ -70,7 +82,8 @@ const TIMELINE_EVENTS: TimelineEvent[] = [
     id: "future",
     phase: "Future",
     title: "What's Next",
-    description: "Gallery launches January 1st, 2026. Real projects. Real pivots. Real progress. Buffalo's startup story, documented one build at a time.",
+    description:
+      "Gallery launches January 1st, 2026. Real projects. Real pivots. Real progress. Buffalo's startup story, documented one build at a time.",
     icon: TrendingUp,
     color: "text-orange-400",
     glowColor: "rgba(251, 146, 60, 0.3)",
@@ -83,7 +96,9 @@ export function BuffaloTimeline() {
   const eventsRef = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
-    if (!containerRef.current) {return;}
+    if (!containerRef.current) {
+      return;
+    }
 
     const ctx = gsap.context(() => {
       // Animate the timeline line growing
@@ -99,12 +114,14 @@ export function BuffaloTimeline() {
             end: "bottom center",
             scrub: 1,
           },
-        }
+        },
       );
 
       // Animate each timeline event
       eventsRef.current.forEach((event, index) => {
-        if (!event) {return;}
+        if (!event) {
+          return;
+        }
 
         const isLeft = index % 2 === 0;
 
@@ -127,7 +144,7 @@ export function BuffaloTimeline() {
               end: "top 50%",
               toggleActions: "play none none reverse",
             },
-          }
+          },
         );
 
         // Pulse glow effect on scroll
@@ -149,7 +166,7 @@ export function BuffaloTimeline() {
                 start: "top 70%",
                 toggleActions: "play none none reverse",
               },
-            }
+            },
           );
         }
       });
@@ -183,7 +200,9 @@ export function BuffaloTimeline() {
               className={`relative flex ${isLeft ? "md:flex-row" : "md:flex-row-reverse"} flex-col items-center gap-8 md:gap-16`}
             >
               {/* Content card */}
-              <div className={`w-full md:w-[calc(50%-4rem)] ${isLeft ? "md:text-right" : "md:text-left"}`}>
+              <div
+                className={`w-full md:w-[calc(50%-4rem)] ${isLeft ? "md:text-right" : "md:text-left"}`}
+              >
                 <div className="relative">
                   {/* Glow effect */}
                   <div
@@ -193,10 +212,14 @@ export function BuffaloTimeline() {
 
                   {/* Card content */}
                   <div className="relative space-y-4 rounded-3xl border border-white/10 bg-white/[0.02] p-8 backdrop-blur-sm transition-all duration-300 hover:border-white/20 hover:bg-white/[0.04]">
-                    <div className={`inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium uppercase tracking-[0.24em] text-muted-foreground ${isLeft ? "md:ml-auto" : ""}`}>
+                    <div
+                      className={`inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium uppercase tracking-[0.24em] text-muted-foreground ${isLeft ? "md:ml-auto" : ""}`}
+                    >
                       {event.phase}
                     </div>
-                    <h3 className={`text-3xl font-bold tracking-tight ${event.color}`}>
+                    <h3
+                      className={`text-3xl font-bold tracking-tight ${event.color}`}
+                    >
                       {event.title}
                     </h3>
                     <p className="text-[17px] leading-relaxed text-muted-foreground/80">

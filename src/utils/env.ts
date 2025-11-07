@@ -22,9 +22,11 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const getImportMetaEnvValue = (key: string): EnvPrimitive => {
   try {
-    const envRecord = (import.meta as ImportMeta & {
-      env?: Record<string, unknown>;
-    }).env;
+    const envRecord = (
+      import.meta as ImportMeta & {
+        env?: Record<string, unknown>;
+      }
+    ).env;
     if (envRecord && typeof envRecord === "object") {
       const value: unknown = envRecord[key];
       if (typeof value === "string" || typeof value === "boolean") {
@@ -82,9 +84,12 @@ const normalizeEnvKeys = (key: string): string[] => {
 
 // Track deprecated VITE_ usage in development
 const warnDeprecatedViteUsage = (key: string, _value: string) => {
-  if (typeof process !== "undefined" && process.env?.NODE_ENV === "development") {
+  if (
+    typeof process !== "undefined" &&
+    process.env?.NODE_ENV === "development"
+  ) {
     console.warn(
-      `DEPRECATED: ${key} is using VITE_ prefix. Please migrate to NEXT_PUBLIC_${key.replace(/^VITE_/, "")}`
+      `DEPRECATED: ${key} is using VITE_ prefix. Please migrate to NEXT_PUBLIC_${key.replace(/^VITE_/, "")}`,
     );
   }
 };
@@ -175,18 +180,51 @@ export function isProduction(): boolean {
 }
 
 /**
+ * Determine if demo-only routes (design system, OpenAI playground, etc.) should be accessible.
+ * Defaults to development mode unless an explicit NEXT_PUBLIC_ENABLE_DEMOS=true flag is present.
+ */
+export function allowDemoContent(): boolean {
+  const explicit = getEnvVar("NEXT_PUBLIC_ENABLE_DEMOS");
+  if (typeof explicit === "string") {
+    return explicit.toLowerCase() === "true";
+  }
+  return isDevelopment();
+}
+
+/**
  * Get Firebase configuration from environment
  * Note: Direct process.env access is required for Next.js static replacement to work
  */
 export function getFirebaseConfig() {
   return {
-    apiKey: process.env['NEXT_PUBLIC_FIREBASE_API_KEY'] || getEnvVar("VITE_FIREBASE_API_KEY") || "",
-    authDomain: process.env['NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN'] || getEnvVar("VITE_FIREBASE_AUTH_DOMAIN") || "",
-    projectId: process.env['NEXT_PUBLIC_FIREBASE_PROJECT_ID'] || getEnvVar("VITE_FIREBASE_PROJECT_ID") || "",
-    storageBucket: process.env['NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET'] || getEnvVar("VITE_FIREBASE_STORAGE_BUCKET") || "",
-    messagingSenderId: process.env['NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID'] || getEnvVar("VITE_FIREBASE_MESSAGING_SENDER_ID") || "",
-    appId: process.env['NEXT_PUBLIC_FIREBASE_APP_ID'] || getEnvVar("VITE_FIREBASE_APP_ID") || "",
-    measurementId: process.env['NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID'] || getEnvVar("VITE_FIREBASE_MEASUREMENT_ID") || "",
+    apiKey:
+      process.env["NEXT_PUBLIC_FIREBASE_API_KEY"] ||
+      getEnvVar("VITE_FIREBASE_API_KEY") ||
+      "",
+    authDomain:
+      process.env["NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN"] ||
+      getEnvVar("VITE_FIREBASE_AUTH_DOMAIN") ||
+      "",
+    projectId:
+      process.env["NEXT_PUBLIC_FIREBASE_PROJECT_ID"] ||
+      getEnvVar("VITE_FIREBASE_PROJECT_ID") ||
+      "",
+    storageBucket:
+      process.env["NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET"] ||
+      getEnvVar("VITE_FIREBASE_STORAGE_BUCKET") ||
+      "",
+    messagingSenderId:
+      process.env["NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID"] ||
+      getEnvVar("VITE_FIREBASE_MESSAGING_SENDER_ID") ||
+      "",
+    appId:
+      process.env["NEXT_PUBLIC_FIREBASE_APP_ID"] ||
+      getEnvVar("VITE_FIREBASE_APP_ID") ||
+      "",
+    measurementId:
+      process.env["NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID"] ||
+      getEnvVar("VITE_FIREBASE_MEASUREMENT_ID") ||
+      "",
   };
 }
 
@@ -207,7 +245,8 @@ export function getAnalyticsConfig() {
     enabled: getEnvVar("NEXT_PUBLIC_ENABLE_ANALYTICS") === "true",
     analyticsId: getEnvVar("NEXT_PUBLIC_ANALYTICS_ID") || "",
     posthogKey: getEnvVar("NEXT_PUBLIC_POSTHOG_KEY") || "",
-    posthogHost: getEnvVar("NEXT_PUBLIC_POSTHOG_HOST") || "https://app.posthog.com",
+    posthogHost:
+      getEnvVar("NEXT_PUBLIC_POSTHOG_HOST") || "https://app.posthog.com",
   };
 }
 
@@ -273,7 +312,9 @@ export function getRateLimitConfig() {
   const parseWindowToMs = (
     value: string | number | boolean | null | undefined,
   ): number => {
-    const normalized = String(value ?? "").trim().toLowerCase();
+    const normalized = String(value ?? "")
+      .trim()
+      .toLowerCase();
     const match = normalized.match(
       /^(\d+(?:\.\d+)?)(?:\s*(ms|milliseconds?|s|sec|seconds?|m|min|minutes?|h|hr|hours?))?$/,
     );
@@ -320,7 +361,8 @@ export function getRateLimitConfig() {
     getEnvVar("RATE_LIMIT_MAX_REQUESTS") ?? "",
     10,
   );
-  const limit = Number.isFinite(parsedLimit) && parsedLimit > 0 ? parsedLimit : 10;
+  const limit =
+    Number.isFinite(parsedLimit) && parsedLimit > 0 ? parsedLimit : 10;
 
   return {
     enabled: Boolean(redisUrl && redisToken),

@@ -12,9 +12,22 @@ import type { ComponentPropsWithoutRef } from "react";
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 
-interface CardProps extends Omit<ComponentPropsWithoutRef<"div">, 'onDrag' | 'onDragStart' | 'onDragEnd'> {
-  variant?: "default" | "elevated" | "interactive";
+interface CardProps
+  extends Omit<
+    ComponentPropsWithoutRef<"div">,
+    "onDrag" | "onDragStart" | "onDragEnd"
+  > {
+  variant?:
+    | "default"
+    | "elevated"
+    | "interactive"
+    | "minimal"
+    | "ghost"
+    | "outline"
+    | "feature"
+    | "light";
   animated?: boolean;
+  padding?: "none" | "xs" | "sm" | "md" | "lg";
 }
 
 const VARIANT_STYLES = {
@@ -35,11 +48,44 @@ const VARIANT_STYLES = {
     hover:border-white/20
     hover:shadow-lg
   `,
+  minimal: `
+    bg-transparent
+    border border-white/5
+    hover:border-white/10
+  `,
+  ghost: `
+    bg-transparent
+    border border-transparent
+    hover:border-white/10
+  `,
+  outline: `
+    bg-transparent
+    border border-white/15
+  `,
+  feature: `
+    border border-purple-500/30
+    bg-gradient-to-br from-purple-500/10 via-pink-500/5 to-transparent
+    hover:border-purple-500/50
+  `,
+  light: `
+    border border-white/10
+    bg-white/5
+    text-white
+  `,
+} as const;
+
+const PADDING_STYLES = {
+  none: "p-0",
+  xs: "p-3",
+  sm: "p-4",
+  md: "p-6",
+  lg: "p-8",
 } as const;
 
 export function Card({
   variant = "default",
   animated = true,
+  padding = "md",
   className,
   children,
   ...props
@@ -62,10 +108,11 @@ export function Card({
     // @ts-expect-error - Framer Motion types conflict with React HTMLAttributes for drag events
     <Component
       className={cn(
-        "group relative rounded-lg p-6",
+        "group relative rounded-lg",
         "transition-all duration-200",
         VARIANT_STYLES[variant],
-        className
+        PADDING_STYLES[padding],
+        className,
       )}
       {...animationProps}
       {...props}
@@ -108,7 +155,7 @@ export function CardTitle({
     <h3
       className={cn(
         "text-lg font-semibold tracking-tight text-white",
-        className
+        className,
       )}
       {...props}
     >

@@ -6,7 +6,7 @@ import type React from "react";
 import { toast } from "sonner";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui-next";
 import { logger } from "@/utils/logger";
 
 interface WorkspaceErrorBoundaryProps {
@@ -55,7 +55,9 @@ export class WorkspaceErrorBoundary extends Component<
     };
   }
 
-  static getDerivedStateFromError(error: Error): Partial<WorkspaceErrorBoundaryState> {
+  static getDerivedStateFromError(
+    error: Error,
+  ): Partial<WorkspaceErrorBoundaryState> {
     // Classify error type for better recovery strategy
     const errorType = WorkspaceErrorBoundary.classifyError(error);
 
@@ -69,7 +71,9 @@ export class WorkspaceErrorBoundary extends Component<
   /**
    * Classify error to provide appropriate recovery actions
    */
-  private static classifyError(error: Error): WorkspaceErrorBoundaryState["errorType"] {
+  private static classifyError(
+    error: Error,
+  ): WorkspaceErrorBoundaryState["errorType"] {
     const message = error.message.toLowerCase();
     const stack = error.stack?.toLowerCase() || "";
 
@@ -193,7 +197,8 @@ export class WorkspaceErrorBoundary extends Component<
   };
 
   override render() {
-    const { hasError, error, errorInfo, errorType, attemptedRecovery } = this.state;
+    const { hasError, error, errorInfo, errorType, attemptedRecovery } =
+      this.state;
     const { children, workspaceId, onSaveAttempt } = this.props;
 
     if (!hasError) {
@@ -207,7 +212,10 @@ export class WorkspaceErrorBoundary extends Component<
           {/* Error Icon and Title */}
           <div className="flex flex-col items-center gap-4 text-center">
             <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-red-500/30 bg-red-500/10">
-              <AlertTriangle className="h-8 w-8 text-red-500" aria-hidden="true" />
+              <AlertTriangle
+                className="h-8 w-8 text-red-500"
+                aria-hidden="true"
+              />
             </div>
 
             <div className="space-y-2">
@@ -255,7 +263,8 @@ export class WorkspaceErrorBoundary extends Component<
                 <br />
                 {attemptedRecovery && (
                   <span className="text-yellow-600">
-                    Automatic recovery attempted. Please try again or save your work.
+                    Automatic recovery attempted. Please try again or save your
+                    work.
                   </span>
                 )}
               </AlertDescription>
@@ -265,11 +274,7 @@ export class WorkspaceErrorBoundary extends Component<
           {/* Recovery Actions */}
           <div className="flex flex-col gap-3">
             {/* Primary action: Retry */}
-            <Button
-              onClick={this.handleRetry}
-              size="lg"
-              className="w-full"
-            >
+            <Button onClick={this.handleRetry} size="lg" className="w-full">
               <RefreshCcw className="mr-2 h-4 w-4" />
               Try Again
             </Button>
@@ -279,7 +284,9 @@ export class WorkspaceErrorBoundary extends Component<
               {/* Save and exit (if save handler provided) */}
               {onSaveAttempt && (
                 <Button
-                  onClick={() => { void this.handleSaveAttempt(); }}
+                  onClick={() => {
+                    void this.handleSaveAttempt();
+                  }}
                   variant="outline"
                   size="lg"
                 >

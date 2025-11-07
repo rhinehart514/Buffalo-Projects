@@ -12,4 +12,3 @@ describe.skip("Firebase Emulator integration", () => {
     // seed test data, and assert security rules.
   });
 });
-

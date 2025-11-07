@@ -5,7 +5,12 @@
 
 "use client";
 
-import { motion, useMotionValue, useSpring, type HTMLMotionProps } from "framer-motion";
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  type HTMLMotionProps,
+} from "framer-motion";
 import type React from "react";
 import { useRef, type ReactNode, type MouseEvent } from "react";
 
@@ -40,7 +45,9 @@ export function MagneticButton({
   const springY = useSpring(y, MOTION.spring.gentle);
 
   const handleMouseMove = (e: MouseEvent<HTMLButtonElement>) => {
-    if (!ref.current) {return;}
+    if (!ref.current) {
+      return;
+    }
 
     const rect = ref.current.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;
@@ -63,7 +70,11 @@ export function MagneticButton({
   const shouldAnimate = !MOTION.prefersReducedMotion();
 
   if (!shouldAnimate) {
-    return <button {...(props as React.ButtonHTMLAttributes<HTMLButtonElement>)}>{children}</button>;
+    return (
+      <button {...(props as React.ButtonHTMLAttributes<HTMLButtonElement>)}>
+        {children}
+      </button>
+    );
   }
 
   return (

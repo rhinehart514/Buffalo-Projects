@@ -21,17 +21,8 @@ interface YCInputProps extends ComponentPropsWithoutRef<"input"> {
 
 export const YCInput = forwardRef<HTMLInputElement, YCInputProps>(
   (
-    {
-      label,
-      helperText,
-      error,
-      leftIcon,
-      rightIcon,
-      className,
-      id,
-      ...props
-    },
-    ref
+    { label, helperText, error, leftIcon, rightIcon, className, id, ...props },
+    ref,
   ) => {
     const inputId = id || `input-${Math.random().toString(36).substr(2, 9)}`;
     const hasError = Boolean(error);
@@ -76,7 +67,7 @@ export const YCInput = forwardRef<HTMLInputElement, YCInputProps>(
               // Icon padding
               leftIcon && "pl-10",
               rightIcon && "pr-10",
-              className
+              className,
             )}
             {...props}
           />
@@ -92,7 +83,7 @@ export const YCInput = forwardRef<HTMLInputElement, YCInputProps>(
           <p
             className={cn(
               "mt-1.5 text-xs",
-              error ? "text-red-400" : "text-white/50"
+              error ? "text-red-400" : "text-white/50",
             )}
           >
             {error || helperText}
@@ -100,7 +91,7 @@ export const YCInput = forwardRef<HTMLInputElement, YCInputProps>(
         )}
       </div>
     );
-  }
+  },
 );
 
 YCInput.displayName = "YCInput";
@@ -113,11 +104,9 @@ interface YCTextareaProps extends ComponentPropsWithoutRef<"textarea"> {
 }
 
 export const YCTextarea = forwardRef<HTMLTextAreaElement, YCTextareaProps>(
-  (
-    { label, helperText, error, className, id, ...props },
-    ref
-  ) => {
-    const textareaId = id || `textarea-${Math.random().toString(36).substr(2, 9)}`;
+  ({ label, helperText, error, className, id, ...props }, ref) => {
+    const textareaId =
+      id || `textarea-${Math.random().toString(36).substr(2, 9)}`;
     const hasError = Boolean(error);
 
     return (
@@ -151,7 +140,7 @@ export const YCTextarea = forwardRef<HTMLTextAreaElement, YCTextareaProps>(
               "border-red-500/50 focus:border-red-500 focus:ring-red-500/20",
             // Disabled state
             "disabled:cursor-not-allowed disabled:opacity-50",
-            className
+            className,
           )}
           {...props}
         />
@@ -160,7 +149,7 @@ export const YCTextarea = forwardRef<HTMLTextAreaElement, YCTextareaProps>(
           <p
             className={cn(
               "mt-1.5 text-xs",
-              error ? "text-red-400" : "text-white/50"
+              error ? "text-red-400" : "text-white/50",
             )}
           >
             {error || helperText}
@@ -168,7 +157,7 @@ export const YCTextarea = forwardRef<HTMLTextAreaElement, YCTextareaProps>(
         )}
       </div>
     );
-  }
+  },
 );
 
 YCTextarea.displayName = "YCTextarea";

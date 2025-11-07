@@ -10,14 +10,14 @@
 
 ### Files Identified
 
-| File | Lines | Status | Usage |
-|------|-------|--------|-------|
-| `BusinessModelCanvasRefactored.tsx` | 569 | ✅ **ACTIVE** | Imported in WorkspaceEditor.tsx:46 |
-| `BusinessModelCanvas.tsx` | 494 | ❌ Deprecated | Not imported |
-| `BusinessModelCanvas.v2.tsx` | 494 | ❌ Deprecated | Not imported |
-| `BusinessModelCanvas.backup.tsx` | 203 | ❌ Backup | Not imported |
-| `BusinessModelCanvasGrid.tsx` | 558 | ❌ Deprecated | Not imported |
-| `BusinessModelCanvas.test.tsx` | 64 | ⚠️ **TEST** | Tests original, needs update |
+| File                                | Lines | Status        | Usage                              |
+| ----------------------------------- | ----- | ------------- | ---------------------------------- |
+| `BusinessModelCanvasRefactored.tsx` | 569   | ✅ **ACTIVE** | Imported in WorkspaceEditor.tsx:46 |
+| `BusinessModelCanvas.tsx`           | 494   | ❌ Deprecated | Not imported                       |
+| `BusinessModelCanvas.v2.tsx`        | 494   | ❌ Deprecated | Not imported                       |
+| `BusinessModelCanvas.backup.tsx`    | 203   | ❌ Backup     | Not imported                       |
+| `BusinessModelCanvasGrid.tsx`       | 558   | ❌ Deprecated | Not imported                       |
+| `BusinessModelCanvas.test.tsx`      | 64    | ⚠️ **TEST**   | Tests original, needs update       |
 
 **Total Bloat**: 2,349 lines of unused code (494 + 494 + 203 + 558)
 
@@ -28,6 +28,7 @@
 ### BusinessModelCanvasRefactored.tsx Features
 
 **Architecture**:
+
 - Framer Motion animations with reduced-motion support
 - CSS Grid responsive layout
 - useViewport hook for mobile detection
@@ -35,6 +36,7 @@
 - Help dialog with examples per field
 
 **Grid Layout**:
+
 ```
 Desktop:
 ┌─────────────┬─────────────┬─────────────┐
@@ -49,6 +51,7 @@ Mobile: Vertical stack (value propositions → segments → channels → revenue
 ```
 
 **Unique Features**:
+
 - `gridArea` property per field for CSS Grid positioning
 - `isCore` flag for Value Propositions (hero field)
 - Help dialog with field-specific guidance
@@ -56,6 +59,7 @@ Mobile: Vertical stack (value propositions → segments → channels → revenue
 - Smooth expand/collapse animations
 
 **Dependencies**:
+
 - `@/components/ui/button`
 - `@/components/ui/dialog`
 - `@/components/ui/Skeleton`
@@ -69,6 +73,7 @@ Mobile: Vertical stack (value propositions → segments → channels → revenue
 ## Differences Between Versions
 
 ### BusinessModelCanvas.tsx (Original, 494 lines)
+
 - Priority-based field system (`critical`, `high`, `medium`)
 - Expandable sections by priority
 - Chevron icons for expand/collapse
@@ -76,21 +81,25 @@ Mobile: Vertical stack (value propositions → segments → channels → revenue
 - **Lacks**: Grid layout, mobile optimization, help dialog
 
 ### BusinessModelCanvas.v2.tsx (Version 2, 494 lines)
+
 - Nearly identical to original
 - Appears to be a duplicate/snapshot
 - **Status**: Redundant
 
 ### BusinessModelCanvas.backup.tsx (203 lines)
+
 - Simplified version
 - Minimal features
 - **Status**: Old backup, safe to delete
 
 ### BusinessModelCanvasGrid.tsx (558 lines)
+
 - CSS Grid layout (similar to Refactored)
 - **Lacks**: Some refinements in Refactored version
 - **Status**: Superseded by Refactored
 
 ### BusinessModelCanvasRefactored.tsx (ACTIVE, 569 lines)
+
 - **Best of all versions**
 - Grid layout + responsive design
 - Help dialog + examples
@@ -105,11 +114,13 @@ Mobile: Vertical stack (value propositions → segments → channels → revenue
 ### 1. Verify Active Usage
 
 **Command**:
+
 ```bash
 grep -r "BusinessModelCanvas" app/ src/ --include="*.tsx" --include="*.ts"
 ```
 
 **Results**:
+
 - ✅ `WorkspaceEditor.tsx:46` → Imports `BusinessModelCanvasRefactored`
 - ✅ `BusinessModelCanvas.test.tsx` → Tests original (needs update)
 - ❌ No other active imports found
@@ -121,16 +132,19 @@ grep -r "BusinessModelCanvas" app/ src/ --include="*.tsx" --include="*.ts"
 ### 2. Update Test File
 
 **Current** (`BusinessModelCanvas.test.tsx`):
+
 ```typescript
 import BusinessModelCanvas from "./BusinessModelCanvas";
 ```
 
 **Updated**:
+
 ```typescript
 import BusinessModelCanvas from "./BusinessModelCanvasRefactored";
 ```
 
 **Test Changes Required**:
+
 - Update import path
 - Verify test expectations match refactored component
 - Run tests to confirm: `npm test -- BusinessModelCanvas.test.tsx`
@@ -140,14 +154,17 @@ import BusinessModelCanvas from "./BusinessModelCanvasRefactored";
 ### 3. Rename Refactored → Canonical
 
 **Option A**: Keep "Refactored" suffix
+
 - **Pros**: Clear history, no rename needed
 - **Cons**: Awkward naming convention
 
 **Option B**: Rename to `BusinessModelCanvas.tsx` (RECOMMENDED)
+
 - **Pros**: Clean naming, canonical file
 - **Cons**: Requires git move
 
 **Recommended Approach**:
+
 ```bash
 # Remove old versions
 rm src/components/workspace/BusinessModelCanvas.tsx
@@ -169,6 +186,7 @@ mv src/components/workspace/BusinessModelCanvasRefactored.tsx \
 ### 4. Verify Build & Tests
 
 **Steps**:
+
 1. Run type check: `npm run typecheck`
 2. Run tests: `npm test -- BusinessModelCanvas`
 3. Run build: `npm run build`
@@ -181,6 +199,7 @@ mv src/components/workspace/BusinessModelCanvasRefactored.tsx \
 ### 5. Git Commit Strategy
 
 **Commit Message**:
+
 ```
 refactor: Consolidate Business Model Canvas components
 
@@ -205,14 +224,19 @@ Files removed:
 ## Risk Assessment
 
 ### High Risk ❌
+
 None identified - refactored version already active in production
 
 ### Medium Risk ⚠️
+
 **Test file may break** if expectations don't match refactored component
+
 - **Mitigation**: Update tests, verify locally before commit
 
 ### Low Risk ✅
+
 **Accidental deletion recovery**
+
 - **Mitigation**: Git history preserves all versions
 - **Recovery**: `git checkout <commit> -- path/to/file.tsx`
 
@@ -221,17 +245,20 @@ None identified - refactored version already active in production
 ## Benefits
 
 ### Code Reduction
+
 - **Before**: 6 files, 2,413 lines (including test)
 - **After**: 2 files, 633 lines (including test)
 - **Savings**: 1,780 lines (73% reduction)
 
 ### Maintenance Improvement
+
 - Single source of truth for BMC component
 - Clear which file to edit for BMC changes
 - Easier to review pull requests
 - Faster IDE search/navigation
 
 ### Developer Experience
+
 - No confusion about which BMC to use
 - Clear file naming (`BusinessModelCanvas.tsx`)
 - Cleaner git history going forward
@@ -259,11 +286,13 @@ None identified - refactored version already active in production
 If issues arise after consolidation:
 
 **Quick Rollback**:
+
 ```bash
 git revert <commit-hash>
 ```
 
 **Selective Restore**:
+
 ```bash
 # Restore specific old file
 git checkout HEAD~1 -- src/components/workspace/BusinessModelCanvas.tsx
@@ -273,6 +302,7 @@ git checkout HEAD~1 -- src/components/workspace/WorkspaceEditor.tsx
 ```
 
 **Full Reset** (nuclear option):
+
 ```bash
 git reset --hard HEAD~1
 ```

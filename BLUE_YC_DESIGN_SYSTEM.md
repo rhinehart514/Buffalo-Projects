@@ -3,6 +3,7 @@
 ## 🎯 Design Philosophy
 
 Buffalo Projects combines:
+
 - **YC/SF directness** - No fluff, just facts
 - **Buffalo blue branding** - Trust, community, tech credibility
 - **Information density** - Builder-focused, scannable
@@ -18,41 +19,41 @@ Buffalo Projects combines:
 
 ```css
 /* Primary - Buffalo Blue (trust, interaction) */
---primary: 213 100% 50%;           /* #0070F3 - Vercel blue */
---primary-hover: 213 100% 45%;     /* Darker on hover */
---primary-foreground: 0 0% 100%;   /* White text on blue */
+--primary: 213 100% 50%; /* #0070F3 - Vercel blue */
+--primary-hover: 213 100% 45%; /* Darker on hover */
+--primary-foreground: 0 0% 100%; /* White text on blue */
 
 /* Blue Accents for YC Style */
---blue-400: #60A5FA;  /* Arrows, badges, highlights */
---blue-500: #3B82F6;  /* Primary actions */
---blue-600: #2563EB;  /* Hover states */
+--blue-400: #60a5fa; /* Arrows, badges, highlights */
+--blue-500: #3b82f6; /* Primary actions */
+--blue-600: #2563eb; /* Hover states */
 ```
 
 ### Neutrals (YC-inspired)
 
 ```css
 /* Canvas - Pure black for YC aesthetic */
---background: 0 0% 0%;             /* #000000 */
---foreground: 0 0% 98%;            /* #FAFAFA */
+--background: 0 0% 0%; /* #000000 */
+--foreground: 0 0% 98%; /* #FAFAFA */
 
 /* Text Hierarchy */
---text-primary: #FFFFFF;           /* Headlines, emphasis */
---text-secondary: #CBD5E1;         /* Body copy (slate-300) */
---text-tertiary: #94A3B8;          /* De-emphasized (slate-400) */
---text-muted: #64748B;             /* Footer, helper (slate-500) */
+--text-primary: #ffffff; /* Headlines, emphasis */
+--text-secondary: #cbd5e1; /* Body copy (slate-300) */
+--text-tertiary: #94a3b8; /* De-emphasized (slate-400) */
+--text-muted: #64748b; /* Footer, helper (slate-500) */
 
 /* Borders */
---border-subtle: rgba(255,255,255,0.1);   /* Dividers */
---border-emphasis: rgba(255,255,255,0.2); /* Focus states */
+--border-subtle: rgba(255, 255, 255, 0.1); /* Dividers */
+--border-emphasis: rgba(255, 255, 255, 0.2); /* Focus states */
 ```
 
 ### Status Colors
 
 ```css
---success: #10B981;   /* Green-500 */
---error: #EF4444;     /* Red-500 */
---warning: #F59E0B;   /* Amber-500 */
---info: #3B82F6;      /* Blue-500 */
+--success: #10b981; /* Green-500 */
+--error: #ef4444; /* Red-500 */
+--warning: #f59e0b; /* Amber-500 */
+--info: #3b82f6; /* Blue-500 */
 ```
 
 ---
@@ -63,25 +64,30 @@ Buffalo Projects combines:
 
 ```css
 /* Sans (Geist Sans) - Default */
-font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+font-family:
+  var(--font-geist-sans),
+  system-ui,
+  -apple-system,
+  sans-serif;
 
 /* Mono (Geist Mono) - Technical elements */
-font-family: var(--font-geist-mono), 'SF Mono', Monaco, 'Cascadia Code', monospace;
+font-family:
+  var(--font-geist-mono), "SF Mono", Monaco, "Cascadia Code", monospace;
 ```
 
 ### Type Scale
 
-| Level | Size | Weight | Font | Line Height | Use Case |
-|-------|------|--------|------|-------------|----------|
-| **H1** | `text-5xl` (48px) | `bold` (700) | Sans | `1.1` | Page titles |
-| **H2** | `text-2xl` (24px) | `semibold` (600) | Sans | `1.3` | Section headers |
-| **H3** | `text-xl` (20px) | `semibold` (600) | Sans | `1.4` | Subsections |
-| **Body L** | `text-lg` (18px) | `normal` (400) | Sans | `1.6` | Intro paragraphs |
-| **Body** | `text-base` (16px) | `normal` (400) | Sans | `1.6` | Default text |
-| **Body S** | `text-sm` (14px) | `normal` (400) | Sans | `1.5` | Helper text |
-| **Caption** | `text-xs` (12px) | `medium` (500) | Mono | `1.4` | Labels, badges |
-| **CLI Prompt** | `text-lg` (18px) | `normal` (400) | Mono | `1.5` | `> Command` style |
-| **Code** | `text-sm` (14px) | `normal` (400) | Mono | `1.5` | Inline code |
+| Level          | Size               | Weight           | Font | Line Height | Use Case          |
+| -------------- | ------------------ | ---------------- | ---- | ----------- | ----------------- |
+| **H1**         | `text-5xl` (48px)  | `bold` (700)     | Sans | `1.1`       | Page titles       |
+| **H2**         | `text-2xl` (24px)  | `semibold` (600) | Sans | `1.3`       | Section headers   |
+| **H3**         | `text-xl` (20px)   | `semibold` (600) | Sans | `1.4`       | Subsections       |
+| **Body L**     | `text-lg` (18px)   | `normal` (400)   | Sans | `1.6`       | Intro paragraphs  |
+| **Body**       | `text-base` (16px) | `normal` (400)   | Sans | `1.6`       | Default text      |
+| **Body S**     | `text-sm` (14px)   | `normal` (400)   | Sans | `1.5`       | Helper text       |
+| **Caption**    | `text-xs` (12px)   | `medium` (500)   | Mono | `1.4`       | Labels, badges    |
+| **CLI Prompt** | `text-lg` (18px)   | `normal` (400)   | Mono | `1.5`       | `> Command` style |
+| **Code**       | `text-sm` (14px)   | `normal` (400)   | Mono | `1.5`       | Inline code       |
 
 ### Typography Rules
 
@@ -149,7 +155,7 @@ font-family: var(--font-geist-mono), 'SF Mono', Monaco, 'Cascadia Code', monospa
 
 ```tsx
 <p className="text-lg text-slate-400 font-mono">
-  {'>'} Decentralized platform for Buffalo entrepreneurs
+  {">"} Decentralized platform for Buffalo entrepreneurs
 </p>
 ```
 
@@ -277,6 +283,7 @@ transition-all duration-150
 ```
 
 **Rules:**
+
 - No complex choreography
 - Fast load, fast interactions (200-400ms max)
 - Stagger only for lists (80ms delay)
@@ -315,6 +322,7 @@ xl: 1280px  /* Desktops */
 ### Voice & Tone
 
 **DO:**
+
 - ✅ "Build in public with workspace tools"
 - ✅ "No gatekeepers. Just builders."
 - ✅ "Free forever"
@@ -323,6 +331,7 @@ xl: 1280px  /* Desktops */
 - ✅ State problems plainly
 
 **DON'T:**
+
 - ❌ "The best platform for..."
 - ❌ "Revolutionary solution..."
 - ❌ Marketing superlatives
@@ -349,6 +358,7 @@ xl: 1280px  /* Desktops */
 ## 🏗️ Site-Wide Integration Plan
 
 ### Phase 1: Core Pages (Priority)
+
 1. ✅ **Coming Soon** (`/coming-soon`) - DONE
 2. **Homepage** (`/`) - Apply YC layout
 3. **Projects Gallery** (`/projects`) - Left-aligned list view
@@ -356,12 +366,14 @@ xl: 1280px  /* Desktops */
 5. **About** (`/about`) - Text-first story
 
 ### Phase 2: App Pages
+
 1. **Workspace** (`/studio`) - Minimal chrome
 2. **Project Detail** (`/p/[slug]`) - Clean reading experience
 3. **Profile** (`/profile`) - Simple settings
 4. **Sign In/Up** (`/signin`, `/signup`) - Stripped forms
 
 ### Phase 3: Components
+
 1. **Navigation** - Simpler, left-aligned
 2. **Buttons** - YC style variants
 3. **Forms** - Clean inputs
@@ -398,6 +410,7 @@ ycGhost: 'text-blue-400 hover:text-blue-300 hover:underline',
 ### Homepage Hero
 
 **Before (Premium):**
+
 ```tsx
 <div className="text-center">
   <h1 className="text-8xl bg-gradient-to-r from-blue-300 to-cyan-300">
@@ -408,6 +421,7 @@ ycGhost: 'text-blue-400 hover:text-blue-300 hover:underline',
 ```
 
 **After (Blue YC):**
+
 ```tsx
 <div className="text-left max-w-2xl">
   <div className="flex items-baseline gap-3">
@@ -419,7 +433,7 @@ ycGhost: 'text-blue-400 hover:text-blue-300 hover:underline',
     </span>
   </div>
   <p className="text-lg font-mono text-slate-400">
-    {'>'} Decentralized platform for Buffalo entrepreneurs
+    {">"} Decentralized platform for Buffalo entrepreneurs
   </p>
 </div>
 ```
@@ -427,6 +441,7 @@ ycGhost: 'text-blue-400 hover:text-blue-300 hover:underline',
 ### Project Cards
 
 **Before:**
+
 ```tsx
 <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-8 shadow-2xl">
   {/* Glassmorphism */}
@@ -434,6 +449,7 @@ ycGhost: 'text-blue-400 hover:text-blue-300 hover:underline',
 ```
 
 **After:**
+
 ```tsx
 <div className="border border-white/10 rounded p-6 hover:border-white/20 transition-colors">
   <div className="flex items-baseline gap-2">
@@ -449,11 +465,13 @@ ycGhost: 'text-blue-400 hover:text-blue-300 hover:underline',
 ## ✅ Implementation Checklist
 
 ### Design Tokens
+
 - [ ] Update `tailwind.config.ts` with blue YC colors
 - [ ] Add mono font utilities
 - [ ] Define spacing system
 
 ### Components
+
 - [ ] Create `Badge` component (BETA, LIVE, SOON)
 - [ ] Create `ArrowList` component
 - [ ] Create `StatCard` component
@@ -461,6 +479,7 @@ ycGhost: 'text-blue-400 hover:text-blue-300 hover:underline',
 - [ ] Update `Input` styles
 
 ### Pages
+
 - [x] Coming Soon - DONE
 - [ ] Homepage
 - [ ] Projects Gallery
@@ -470,6 +489,7 @@ ycGhost: 'text-blue-400 hover:text-blue-300 hover:underline',
 - [ ] Sign In/Up
 
 ### Documentation
+
 - [x] Design system doc - DONE
 - [ ] Component usage examples
 - [ ] Migration guide for existing pages

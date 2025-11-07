@@ -1,6 +1,6 @@
-import { type ComponentProps } from 'react';
+import { type ComponentProps } from "react";
 
-interface StatCardProps extends Omit<ComponentProps<'div'>, 'className'> {
+interface StatCardProps extends Omit<ComponentProps<"div">, "className"> {
   value: string | number;
   label: string;
 }
@@ -31,9 +31,9 @@ interface StatGridProps {
  */
 export function StatGrid({ stats, columns = 2 }: StatGridProps) {
   const gridCols = {
-    2: 'grid-cols-2',
-    3: 'grid-cols-3',
-    4: 'grid-cols-4',
+    2: "grid-cols-2",
+    3: "grid-cols-3",
+    4: "grid-cols-4",
   };
 
   return (

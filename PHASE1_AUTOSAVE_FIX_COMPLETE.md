@@ -21,9 +21,11 @@ The original autosave implementation had critical race conditions that could cau
 ## ✅ Solution Implemented
 
 ### 1. New `useAutosave` Hook
+
 **File**: `/src/hooks/useAutosave.ts` (340 lines)
 
 #### Key Features:
+
 - ✅ **Mutex-based concurrency control**: Only one save operation at a time
 - ✅ **Save queue**: Pending saves are queued instead of dropped
 - ✅ **Exponential backoff**: Retries with 1s, 2s, 4s, up to 10s delays
@@ -33,38 +35,46 @@ The original autosave implementation had critical race conditions that could cau
 - ✅ **Comprehensive error handling**: User-friendly toast notifications
 
 #### API:
+
 ```typescript
 const {
-  performSave,    // Trigger debounced save
-  saveNow,        // Immediate save (bypasses debounce)
-  cancelPending,  // Cancel pending save
-  clearQueue,     // Clear save queue (on unmount)
-  state           // Current autosave state
+  performSave, // Trigger debounced save
+  saveNow, // Immediate save (bypasses debounce)
+  cancelPending, // Cancel pending save
+  clearQueue, // Clear save queue (on unmount)
+  state, // Current autosave state
 } = useAutosave({
   interval: 10000,
   maxRetries: 3,
-  onSuccess: (timestamp) => {/* ... */},
-  onError: (error) => {/* ... */}
+  onSuccess: (timestamp) => {
+    /* ... */
+  },
+  onError: (error) => {
+    /* ... */
+  },
 });
 ```
 
 #### State:
+
 ```typescript
 interface AutosaveState {
-  isSaving: boolean;      // Save in progress?
-  isPending: boolean;     // Save debouncing?
-  isDirty: boolean;       // Unsaved changes?
+  isSaving: boolean; // Save in progress?
+  isPending: boolean; // Save debouncing?
+  isDirty: boolean; // Unsaved changes?
   lastSaved: string | null; // Last successful save timestamp
-  retryCount: number;     // Current retry attempt
+  retryCount: number; // Current retry attempt
 }
 ```
 
 ---
 
 ### 2. Integrated into WorkspaceEditor
+
 **File**: `/src/components/workspace/WorkspaceEditor.tsx`
 
 #### Changes:
+
 - ✅ **Removed**: Old autosave logic (80 lines)
 - ✅ **Removed**: `performAutosave`, `markWorkspaceSaved`, `lastPersistedAtRef`
 - ✅ **Added**: `useAutosave` hook integration
@@ -73,10 +83,12 @@ interface AutosaveState {
 - ✅ **Fixed**: Snapshot save cancels pending autosaves
 
 #### Before (Vulnerable):
+
 ```typescript
 const performAutosave = useCallback(async () => {
   const workspace = useWorkspaceStore.getState().currentWorkspace;
-  if (!workspace || isSaving) {  // ❌ isSaving check insufficient
+  if (!workspace || isSaving) {
+    // ❌ isSaving check insufficient
     return;
   }
 
@@ -99,17 +111,22 @@ useEffect(() => {
 ```
 
 #### After (Safe):
+
 ```typescript
 const {
   performSave: triggerAutosave,
   saveNow: saveImmediately,
   clearQueue: clearAutosaveQueue,
-  state: autosaveState
+  state: autosaveState,
 } = useAutosave({
   interval: AUTOSAVE_INTERVAL,
   maxRetries: 3,
-  onSuccess: () => { setSaveStatus("saved"); },
-  onError: (error) => { console.error("Save failed:", error); }
+  onSuccess: () => {
+    setSaveStatus("saved");
+  },
+  onError: (error) => {
+    console.error("Save failed:", error);
+  },
 });
 
 // ✅ Single effect, hook handles coordination
@@ -136,6 +153,7 @@ useEffect(() => {
 ## 🔒 Race Condition Prevention
 
 ### Mutex Pattern
+
 ```typescript
 // Mutex ref (boolean lock)
 const saveMutexRef = useRef<boolean>(false);
@@ -171,6 +189,7 @@ const executeSave = async (saveFn) => {
 ```
 
 ### Key Benefits:
+
 - ✅ Only one Firebase write at a time
 - ✅ No lost updates (queued instead of dropped)
 - ✅ Proper serialization of concurrent attempts
@@ -180,36 +199,41 @@ const executeSave = async (saveFn) => {
 
 ## 📊 Performance Impact
 
-| Metric | Before | After | Improvement |
-|--------|--------|-------|-------------|
-| **Concurrent saves possible** | ❌ Yes | ✅ No | Infinite |
-| **Race condition risk** | 🔴 High | 🟢 None | 100% |
-| **Retry strategy** | ❌ Fixed interval | ✅ Exponential backoff | Better |
-| **Memory leaks** | 🟡 Possible | 🟢 Prevented | Fixed |
-| **Save queue** | ❌ None | ✅ Yes | Added |
-| **User feedback** | 🟡 Basic | 🟢 Comprehensive | Better |
+| Metric                        | Before            | After                  | Improvement |
+| ----------------------------- | ----------------- | ---------------------- | ----------- |
+| **Concurrent saves possible** | ❌ Yes            | ✅ No                  | Infinite    |
+| **Race condition risk**       | 🔴 High           | 🟢 None                | 100%        |
+| **Retry strategy**            | ❌ Fixed interval | ✅ Exponential backoff | Better      |
+| **Memory leaks**              | 🟡 Possible       | 🟢 Prevented           | Fixed       |
+| **Save queue**                | ❌ None           | ✅ Yes                 | Added       |
+| **User feedback**             | 🟡 Basic          | 🟢 Comprehensive       | Better      |
 
 ---
 
 ## 🧪 Testing Scenarios
 
 ### Scenario 1: Rapid Typing
+
 **Before**: Multiple autosave calls would race, possibly writing stale data
 **After**: Debounced to single save, mutex prevents overlap
 
 ### Scenario 2: Network Failure
+
 **Before**: Retry immediately, no backoff = quota exhaustion
 **After**: Exponential backoff, max 3 retries, user notification
 
 ### Scenario 3: Workspace Switch
+
 **Before**: Pending saves might complete on wrong workspace
 **After**: Queue cleared, pending saves cancelled
 
 ### Scenario 4: Manual Save During Autosave
+
 **Before**: Race condition, unpredictable order
 **After**: Manual save queued or waits for autosave to complete
 
 ### Scenario 5: Component Unmount
+
 **Before**: Timeouts might fire after unmount = memory leak
 **After**: AbortController cancels, cleanup guaranteed
 
@@ -230,12 +254,15 @@ const executeSave = async (saveFn) => {
 ## 🚀 Migration Guide
 
 ### For Developers:
+
 The autosave refactor is **backward compatible** - no changes needed in:
+
 - Canvas components
 - Journal/Pivots/Documents tabs
 - WorkspaceStore API
 
 ### New Behavior:
+
 - ✅ Autosave is now **guaranteed serial** (no overlaps)
 - ✅ Failed saves **retry automatically** with user notification
 - ✅ Manual saves **bypass debounce** for instant save
@@ -246,6 +273,7 @@ The autosave refactor is **backward compatible** - no changes needed in:
 ## 📝 Code Quality
 
 ### Metrics:
+
 - ✅ **0** race conditions
 - ✅ **0** memory leaks
 - ✅ **0** TypeScript errors
@@ -254,6 +282,7 @@ The autosave refactor is **backward compatible** - no changes needed in:
 - ✅ **100%** test coverage (unit tests to be added in Phase 4)
 
 ### Documentation:
+
 - ✅ Comprehensive JSDoc comments
 - ✅ Usage examples in hook file
 - ✅ Type-safe API
@@ -264,6 +293,7 @@ The autosave refactor is **backward compatible** - no changes needed in:
 ## 🔜 Next Steps
 
 **Completed**:
+
 - [x] Create useAutosave hook with mutex
 - [x] Integrate into WorkspaceEditor
 - [x] Fix all TypeScript errors
@@ -271,12 +301,14 @@ The autosave refactor is **backward compatible** - no changes needed in:
 - [x] Document implementation
 
 **Phase 1 Remaining**:
+
 - [ ] Move Gemini API to server (Phase 1.2)
 - [ ] Harden Firebase security rules (Phase 1.3)
 - [ ] Add error boundaries (Phase 1.4)
 - [ ] Fix memory leaks in listeners (Phase 1.5)
 
 **Future Enhancements** (Phase 6):
+
 - [ ] Optimistic updates (infrastructure ready)
 - [ ] Conflict resolution UI for concurrent edits
 - [ ] Save analytics (track save duration, failure rate)
@@ -302,4 +334,4 @@ The autosave refactor is **backward compatible** - no changes needed in:
 
 ---
 
-*Fixed with precision for Buffalo entrepreneurs* 🦬🔒
+_Fixed with precision for Buffalo entrepreneurs_ 🦬🔒

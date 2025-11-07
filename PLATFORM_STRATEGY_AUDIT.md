@@ -55,18 +55,21 @@
 ### Phase 0: Core Product Definition (Choose ONE)
 
 **Option A: LinkedIn for Buffalo Builders**
+
 - Focus: Professional profiles + project portfolio
 - Core action: Showcase your work
 - Growth: Network effects via profiles
 - Monetization: Premium profiles, job board
 
 **Option B: GitHub for Buffalo Projects**
+
 - Focus: Public project pages + community feedback
 - Core action: Add your project
 - Growth: Discovery + commenting
 - Monetization: Premium workspaces, analytics
 
 **Option C: Buffalo Ecosystem Hub**
+
 - Focus: Directory + events + resources
 - Core action: Browse ecosystem
 - Growth: Content + SEO
@@ -75,6 +78,7 @@
 **🎯 RECOMMENDATION: Option B (GitHub for Buffalo)**
 
 **Why**:
+
 - Clearest product concept
 - Easiest to explain in 5 seconds
 - Natural growth loop (projects attract projects)
@@ -132,6 +136,7 @@
 ## 📊 Feature Priority Matrix
 
 ### Ship January 1st (MUST HAVE):
+
 ```
 ┌────────────────────────────────────┐
 │ HIGH IMPACT, LOW EFFORT            │
@@ -145,6 +150,7 @@
 ```
 
 ### Ship January (CAN WAIT 1-2 WEEKS):
+
 ```
 ┌────────────────────────────────────┐
 │ HIGH IMPACT, MEDIUM EFFORT         │
@@ -157,6 +163,7 @@
 ```
 
 ### Ship Q1 2025 (DELAY):
+
 ```
 ┌────────────────────────────────────┐
 │ MEDIUM IMPACT, HIGH EFFORT         │
@@ -169,6 +176,7 @@
 ```
 
 ### Don't Build (CUT):
+
 ```
 ┌────────────────────────────────────┐
 │ LOW IMPACT, ANY EFFORT             │
@@ -188,9 +196,11 @@
 ### The 30-Second Value Prop
 
 **For Builders**:
+
 > "Built something in Buffalo? Get it in front of 1,000+ local entrepreneurs, students, and mentors. Takes 2 minutes."
 
 **For Browsers**:
+
 > "See every project being built in Buffalo. From UB dorm rooms to 43North startups. All in one place."
 
 ### The Core Loop
@@ -216,6 +226,7 @@ LOOP
 ### Distribution Strategy
 
 **Pre-Launch (Now - Dec 31st)**:
+
 1. **Manual outreach** to 50 Buffalo builders
    - "We're creating a directory of every Buffalo project. Can we list yours?"
    - Get commitments to add project on launch day
@@ -231,12 +242,14 @@ LOOP
    - Buffalo News: "See what local entrepreneurs are building"
 
 **Launch Day (Jan 1st)**:
+
 1. Email everyone who committed (20 people)
 2. Post in every Buffalo tech/entrepreneur group
 3. Personal shares from team/friends
 4. Target: 30 projects by end of day
 
 **Post-Launch (Week 1)**:
+
 1. Feature a project daily on social media
 2. "Project of the week" email to growing list
 3. DM interesting projects: "Saw your work, you should be on Buffalo Projects"
@@ -330,6 +343,7 @@ LOOP
 ### Skip the Waitlist
 
 **Why**:
+
 - Waitlists work for B2B SaaS with sales cycles
 - For community platforms, you want instant gratification
 - Buffalo is small enough to activate personally
@@ -356,6 +370,7 @@ In the meantime, check out:
 ### The 56-Day Plan
 
 **Weeks 1-2 (Nov 6-20): Build MVP**
+
 - Homepage with countdown
 - Gallery page (empty state)
 - Add project form
@@ -363,24 +378,28 @@ In the meantime, check out:
 - GitHub import
 
 **Weeks 3-4 (Nov 21-Dec 5): Polish + Test**
+
 - Test GitHub import with 10 repos
 - Mobile responsive
 - Performance optimization
 - Invite 10 friends to test
 
 **Weeks 5-6 (Dec 6-20): Pre-Launch Outreach**
+
 - DM 50 Buffalo builders personally
 - "We're creating a directory of Buffalo projects. Launching Jan 1st. Can I add yours?"
 - Get 20 commitments
 - Prep project details in spreadsheet
 
 **Weeks 7-8 (Dec 21-Jan 1): Final Push**
+
 - Email committed builders: "Ready to add on Jan 1st?"
 - Prep social posts
 - Line up partner announcements (UB, 43North)
 - Test everything one more time
 
 **Jan 1st: Launch**
+
 - Email all 20 committed builders at midnight
 - Add their projects in first hour (with permission)
 - Post in all Buffalo groups
@@ -394,6 +413,7 @@ In the meantime, check out:
 ## 📐 Simplified IA (Final Recommendation)
 
 ### URL Structure
+
 ```
 /                  Homepage
 /projects          Gallery (all projects)
@@ -408,11 +428,13 @@ Future:
 ```
 
 ### Navigation (Before Login)
+
 ```
 Logo | Projects | Add Project | About
 ```
 
 ### Navigation (After Login - Future)
+
 ```
 Logo | Projects | Add Project | My Workspace | [Avatar]
 ```
@@ -420,6 +442,7 @@ Logo | Projects | Add Project | My Workspace | [Avatar]
 ### Search-First Architecture
 
 **Homepage** should be:
+
 ```
 ┌───────────────────────────────────────┐
 │                                       │
@@ -448,6 +471,7 @@ Recent projects:
 
 `★ Insight ─────────────────────────────────────`
 **The "Directory First" Strategy**: Every successful community platform started as a directory:
+
 - LinkedIn: Professional directory
 - GitHub: Code repository directory
 - Product Hunt: Product directory
@@ -456,10 +480,11 @@ Recent projects:
 **The pattern**: Simple directory → Add tools → Add social features
 
 Buffalo Projects should follow this proven path:
+
 1. **Jan 1st**: Project directory (browse, add, search)
 2. **Feb-Mar**: Social layer (profiles, comments, follows)
 3. **Apr-Jun**: Tools layer (workspace, BMC, etc.)
-`─────────────────────────────────────────────────`
+   `─────────────────────────────────────────────────`
 
 `★ Insight ─────────────────────────────────────`
 **The 2-Minute Rule**: If adding a project takes >2 minutes, you'll lose 80% of potential submissions.
@@ -481,36 +506,42 @@ Buffalo Projects could own this by being THE directory. Each project page = SEO 
 ## 🎯 Final Recommendations
 
 ### 1. **Radical Simplification**
+
 - Cut 70% of planned features
 - Launch with 5 pages only
 - GitHub import as the primary flow
 - Everything else is "coming soon"
 
 ### 2. **Directory-First Positioning**
+
 - "The directory of Buffalo projects"
 - Not a workspace, not a community platform (yet)
 - Just: Browse projects + Add yours
 - Social features come later
 
 ### 3. **Personal Launch Strategy**
+
 - Skip elaborate waitlist
 - DM 50 builders directly
 - Get 20 to add projects on Jan 1st
 - Platform looks alive from day one
 
 ### 4. **Search-First UX**
+
 - Big search bar on homepage
 - That's the primary action
 - Projects are discoverable via search
 - SEO benefit long-term
 
 ### 5. **"2-Minute Add" Flow**
+
 - GitHub URL → Auto-fill → Publish
 - No signup required initially
 - Email only to claim ownership
 - Can upgrade to workspace later
 
 ### 6. **Delay Everything Else**
+
 - Workspace tools: March
 - Mentor mode: April
 - Groups: June
@@ -521,21 +552,25 @@ Buffalo Projects could own this by being THE directory. Each project page = SEO 
 ## 📊 Success Metrics (Revised)
 
 ### Launch Day (Jan 1st):
+
 - 30 projects live ✅
 - 200 unique visitors
 - 5+ projects added by community
 
 ### Week 1:
+
 - 50 projects
 - 1,000 visitors
 - 10+ comments left
 
 ### Month 1 (January):
+
 - 100 projects
 - 5,000 visitors
 - Evidence of discovery ("I found X on Buffalo Projects")
 
 ### Month 3 (March):
+
 - 250 projects
 - 15,000 visitors
 - #1 for "Buffalo startups" on Google
@@ -548,21 +583,25 @@ Buffalo Projects could own this by being THE directory. Each project page = SEO 
 **January 1st, 2025 - The Plan**
 
 **Midnight**:
+
 - Email 20 pre-committed builders
 - "Buffalo Projects is live! Add your project:"
 - Include direct link to /add
 
 **8am**:
+
 - Post in Buffalo tech groups (Reddit, Facebook)
 - Post on personal socials
 - Tag partners (UB, 43North)
 
 **Noon**:
+
 - Check: Do we have 20+ projects?
 - If yes: Email local media
 - If no: DM more builders
 
 **6pm**:
+
 - Share highlight: "30 Buffalo projects now on Buffalo Projects"
 - Feature 3 interesting ones
 - Encourage more submissions
@@ -574,22 +613,27 @@ Buffalo Projects could own this by being THE directory. Each project page = SEO 
 ## 🔮 The Next 6 Months
 
 **January**: Directory goes live
+
 - Focus: Get to 100 projects
 - Metric: SEO ranking for "Buffalo startups"
 
 **February**: Social layer
+
 - Add: User profiles, comments, follows
 - Metric: Comments per project
 
 **March**: Tools layer
+
 - Add: Workspace, BMC, journal
 - Metric: Showcase → Workspace conversion
 
 **April**: Ecosystem
+
 - Add: Resources directory, events
 - Metric: Return visits
 
 **May-June**: Scale
+
 - Add: Mentor matching, groups
 - Metric: Connections made
 
@@ -598,6 +642,7 @@ Buffalo Projects could own this by being THE directory. Each project page = SEO 
 ## ✅ Action Items (Priority Order)
 
 ### This Week:
+
 1. ✅ Decide: Directory-first strategy
 2. ✅ Cut scope to 5 pages
 3. ✅ Build MVP countdown homepage
@@ -605,24 +650,28 @@ Buffalo Projects could own this by being THE directory. Each project page = SEO 
 5. ✅ Build empty gallery page
 
 ### Next 2 Weeks:
+
 6. Build project detail pages
 7. Test GitHub import thoroughly
 8. Mobile optimization
 9. SEO basics (meta tags, sitemap)
 
 ### Weeks 3-4:
+
 10. Personal outreach (50 builders)
 11. Get 20 commitments
 12. Prep their project details
 13. Test with 5 beta users
 
 ### Weeks 5-8:
+
 14. Polish everything
 15. Performance testing
 16. Partner coordination
 17. Social post prep
 
 ### Launch Day (Jan 1st):
+
 18. Email committed builders
 19. Add their projects (first hour)
 20. Social blitz
@@ -639,18 +688,20 @@ Buffalo Projects should be so simple that when someone asks "What is it?", the a
 **"Directory of Buffalo projects. Browse."**
 
 Not:
+
 - ❌ "It's a community platform with workspace tools for entrepreneurs to develop business models and get mentor feedback while building in public"
 
 Just:
+
 - ✅ "Directory of Buffalo projects"
 
 Everything else comes later.
 
 ---
 
-*Audit completed: November 6, 2025*
-*Recommendation: Simplify 70%, launch lean, iterate fast*
-*Core strategy: Directory first, community second, tools third*
-*Success metric: 100 projects by end of January*
+_Audit completed: November 6, 2025_
+_Recommendation: Simplify 70%, launch lean, iterate fast_
+_Core strategy: Directory first, community second, tools third_
+_Success metric: 100 projects by end of January_
 
 🦬 **Keep it simple. Ship on January 1st. Grow organically.**

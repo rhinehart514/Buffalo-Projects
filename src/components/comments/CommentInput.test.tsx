@@ -14,8 +14,12 @@ describe("CommentInput", () => {
       { id: "u2", displayName: "Alice Beta", handle: "alicebeta" },
     ];
 
-    const onSubmit = async () => { /* noop */ };
-    render(<CommentInput onSubmit={onSubmit} mentionCandidates={suggestions} />);
+    const onSubmit = async () => {
+      /* noop */
+    };
+    render(
+      <CommentInput onSubmit={onSubmit} mentionCandidates={suggestions} />,
+    );
 
     const textarea = screen.getByRole("textbox");
     await user.type(textarea, "Hello @me");
@@ -31,8 +35,14 @@ describe("CommentInput", () => {
 
   it("toggles preview mode", async () => {
     const user = userEvent.setup();
-    render(<CommentInput onSubmit={async () => { /* noop */ }} />);
-    const previewBtn = screen.getByRole('button', { name: /preview/i });
+    render(
+      <CommentInput
+        onSubmit={async () => {
+          /* noop */
+        }}
+      />,
+    );
+    const previewBtn = screen.getByRole("button", { name: /preview/i });
     await user.click(previewBtn);
     expect(await screen.findByText(/Preview your comment/i)).toBeVisible();
   });

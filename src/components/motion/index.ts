@@ -15,17 +15,8 @@ export { SlideIn } from "./SlideIn";
 
 // Enhanced components
 export { ProgressRing, ProgressRingMini } from "./ProgressRing";
-export {
-  MorphIcon,
-  IconTransition,
-  CheckmarkMorph,
-} from "./MorphIcon";
-export {
-  PulseGlow,
-  PulseBorder,
-  PulseScale,
-  PulseOpacity,
-} from "./PulseGlow";
+export { MorphIcon, IconTransition, CheckmarkMorph } from "./MorphIcon";
+export { PulseGlow, PulseBorder, PulseScale, PulseOpacity } from "./PulseGlow";
 
 // OpenAI/Vercel-inspired components
 export { PageTransition, SubPageTransition } from "./PageTransition";

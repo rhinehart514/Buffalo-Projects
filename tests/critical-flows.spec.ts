@@ -1,7 +1,9 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Critical mentor flows", () => {
-  test("Builder publishes project and mentor leaves feedback", async ({ page }) => {
+  test("Builder publishes project and mentor leaves feedback", async ({
+    page,
+  }) => {
     test.skip(
       !process.env.E2E_EMAIL || !process.env.E2E_PASSWORD,
       "Test requires seeded credentials (E2E_EMAIL/E2E_PASSWORD)",

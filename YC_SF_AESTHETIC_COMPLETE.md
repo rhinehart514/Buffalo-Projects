@@ -11,31 +11,37 @@ We've transformed Buffalo Projects from a premium glassmorph experience to a **Y
 ### Core Principles
 
 **1. Brutally Simple**
+
 - No decoration for decoration's sake
 - If it doesn't serve the message, cut it
 - Form follows function, always
 
 **2. Information Density**
+
 - Say more with less
 - Every word earns its place
 - No marketing fluff, just facts
 
 **3. Directness**
+
 - State what you're building, plainly
 - Explain why it matters, honestly
 - No hyperbole, no superlatives
 
 **4. Monospaced Accents**
+
 - Code/hacker aesthetic
 - Font-mono for technical credibility
 - `>` CLI-style prompts
 
 **5. Orange Highlights**
+
 - Hacker News signature color: `#ff6600`
 - Use sparingly for emphasis
 - Technical badges (`BETA`, `ALPHA`)
 
 **6. Text-First**
+
 - Content over chrome
 - Reading experience > visual effects
 - Left-aligned, scannable hierarchy
@@ -45,6 +51,7 @@ We've transformed Buffalo Projects from a premium glassmorph experience to a **Y
 ## 🏗️ What We Built
 
 ### Before (Premium/Glassmorphism)
+
 ```
 ❌ Gradient orbs
 ❌ Mouse-follow glow
@@ -55,6 +62,7 @@ We've transformed Buffalo Projects from a premium glassmorph experience to a **Y
 ```
 
 ### After (YC/SF Style)
+
 ```
 ✅ Pure black background
 ✅ Orange accents (HN color)
@@ -70,18 +78,22 @@ We've transformed Buffalo Projects from a premium glassmorph experience to a **Y
 ## 📝 Content Transformation
 
 ### Headline
+
 **Before**: "Buffalo Projects" with emojis 🦬🚀
 **After**: "Buffalo Projects" + orange `BETA` badge
 
 ### Tagline
+
 **Before**: "Where Buffalo Builders Ship" (marketing)
 **After**: `> Decentralized platform for Buffalo entrepreneurs` (CLI-style)
 
 ### Value Props
+
 **Before**: Centered cards with glassmorphism
 **After**: Left-aligned bullet list with `→` arrows
 
 **Copy Style:**
+
 ```
 ✅ "Promote your project without gatekeepers"
 ❌ "Share your work with Buffalo's entrepreneurial community"
@@ -91,7 +103,9 @@ We've transformed Buffalo Projects from a premium glassmorph experience to a **Y
 ```
 
 ### Why Section
+
 **Added**: Honest explanation of the problem
+
 ```
 "Buffalo has builders. Buffalo has resources. But there's no
 central place to discover projects, connect builders, or find
@@ -105,29 +119,31 @@ This is pure YC - identify the problem, state it plainly, explain your solution.
 ## 🎨 Design System
 
 ### Colors
-| Element | Color | HEX | Usage |
-|---------|-------|-----|-------|
-| **Background** | Pure black | `#000000` | Canvas |
-| **Text Primary** | White | `#FFFFFF` | Headlines, emphasis |
-| **Text Secondary** | Slate-300 | `#CBD5E1` | Body copy |
-| **Text Tertiary** | Slate-400 | `#94A3B8` | De-emphasized |
-| **Text Muted** | Slate-500 | `#64748B` | Footer, credits |
-| **Accent Orange** | HN Orange | `#ff6600` → `#fb923c` | Highlights, arrows, badges |
-| **Borders** | White/10 | `rgba(255,255,255,0.1)` | Dividers |
+
+| Element            | Color      | HEX                     | Usage                      |
+| ------------------ | ---------- | ----------------------- | -------------------------- |
+| **Background**     | Pure black | `#000000`               | Canvas                     |
+| **Text Primary**   | White      | `#FFFFFF`               | Headlines, emphasis        |
+| **Text Secondary** | Slate-300  | `#CBD5E1`               | Body copy                  |
+| **Text Tertiary**  | Slate-400  | `#94A3B8`               | De-emphasized              |
+| **Text Muted**     | Slate-500  | `#64748B`               | Footer, credits            |
+| **Accent Orange**  | HN Orange  | `#ff6600` → `#fb923c`   | Highlights, arrows, badges |
+| **Borders**        | White/10   | `rgba(255,255,255,0.1)` | Dividers                   |
 
 ### Typography
 
-| Level | Size | Weight | Font | Use Case |
-|-------|------|--------|------|----------|
-| **H1** | `text-5xl` (48px) | `bold` | Sans | Main headline |
-| **H2** | `text-2xl` (24px) | `semibold` | Sans | Section headers |
-| **H3** | `text-xl` (20px) | `semibold` | Sans | Subsections |
-| **Body** | `text-base` (16px) | `normal` | Sans | Paragraphs |
-| **Mono** | `text-base` | `normal` | `font-mono` | CLI prompts, stats |
-| **Small** | `text-sm` (14px) | `normal` | Sans | Helper text |
-| **Badge** | `text-xs` (12px) | `semibold` | `font-mono` | Status indicators |
+| Level     | Size               | Weight     | Font        | Use Case           |
+| --------- | ------------------ | ---------- | ----------- | ------------------ |
+| **H1**    | `text-5xl` (48px)  | `bold`     | Sans        | Main headline      |
+| **H2**    | `text-2xl` (24px)  | `semibold` | Sans        | Section headers    |
+| **H3**    | `text-xl` (20px)   | `semibold` | Sans        | Subsections        |
+| **Body**  | `text-base` (16px) | `normal`   | Sans        | Paragraphs         |
+| **Mono**  | `text-base`        | `normal`   | `font-mono` | CLI prompts, stats |
+| **Small** | `text-sm` (14px)   | `normal`   | Sans        | Helper text        |
+| **Badge** | `text-xs` (12px)   | `semibold` | `font-mono` | Status indicators  |
 
 ### Spacing
+
 - **Section gaps**: `space-y-12` (48px)
 - **Content gaps**: `space-y-3-4` (12-16px)
 - **Minimal padding**: No card padding
@@ -138,6 +154,7 @@ This is pure YC - identify the problem, state it plainly, explain your solution.
 ## 💻 Technical Implementation
 
 ### File Structure
+
 ```
 app/coming-soon/
 └── page.tsx                 # Pure black background, minimal
@@ -151,6 +168,7 @@ src/components/pages/
 ### Key Features
 
 **1. Orange BETA Badge**
+
 ```tsx
 <span className="px-2 py-0.5 text-xs font-mono font-semibold bg-orange-500/20 text-orange-400 rounded border border-orange-500/30">
   BETA
@@ -158,13 +176,15 @@ src/components/pages/
 ```
 
 **2. CLI-Style Prompt**
+
 ```tsx
 <p className="text-lg text-slate-400 font-mono">
-  {'>'} Decentralized platform for Buffalo entrepreneurs
+  {">"} Decentralized platform for Buffalo entrepreneurs
 </p>
 ```
 
 **3. Arrow Bullets**
+
 ```tsx
 <li className="flex gap-3">
   <span className="text-orange-500 font-mono shrink-0">→</span>
@@ -173,6 +193,7 @@ src/components/pages/
 ```
 
 **4. Stats Section (YC loves metrics)**
+
 ```tsx
 <div className="grid grid-cols-2 gap-6">
   <div>
@@ -187,6 +208,7 @@ src/components/pages/
 ```
 
 **5. Minimal Animation**
+
 ```tsx
 // Simple fade, no choreography
 gsap.from(containerRef.current?.children || [], {
@@ -194,7 +216,7 @@ gsap.from(containerRef.current?.children || [], {
   y: 8,
   duration: 0.4,
   stagger: 0.08,
-  ease: 'power1.out',
+  ease: "power1.out",
 });
 ```
 
@@ -202,19 +224,20 @@ gsap.from(containerRef.current?.children || [], {
 
 ## 📊 Comparison: Premium vs. YC
 
-| Aspect | Premium Style | YC/SF Style |
-|--------|---------------|-------------|
-| **Background** | Gradient orbs, blur | Pure black |
-| **Typography** | 96px headlines | 48px headlines |
-| **Alignment** | Center | Left |
-| **Accents** | Blue/cyan gradients | Orange (HN) |
-| **Animation** | 2.3s choreography | 0.4s fade |
-| **Tone** | Marketing | Technical |
-| **Density** | Spacious | Dense |
-| **Focus** | Visual polish | Information |
+| Aspect         | Premium Style       | YC/SF Style    |
+| -------------- | ------------------- | -------------- |
+| **Background** | Gradient orbs, blur | Pure black     |
+| **Typography** | 96px headlines      | 48px headlines |
+| **Alignment**  | Center              | Left           |
+| **Accents**    | Blue/cyan gradients | Orange (HN)    |
+| **Animation**  | 2.3s choreography   | 0.4s fade      |
+| **Tone**       | Marketing           | Technical      |
+| **Density**    | Spacious            | Dense          |
+| **Focus**      | Visual polish       | Information    |
 
 **Which is "better"?**
 Neither. They serve different audiences:
+
 - **Premium**: Consumer SaaS, design-forward products
 - **YC/SF**: Technical products, builder tools, B2B
 
@@ -225,6 +248,7 @@ For **Buffalo Projects** (builder tool, decentralized ethos), **YC/SF is the rig
 ## 🎓 YC/SF Design Patterns
 
 ### 1. The "What We're Building" List
+
 ```
 What we're building:
 → Feature 1 explained plainly
@@ -235,6 +259,7 @@ What we're building:
 **Why it works**: Scannable, honest, no marketing speak
 
 ### 2. The "Why This Matters" Section
+
 ```
 Why [city] needs this:
 [City] has [asset]. [City] has [asset]. But there's no
@@ -244,6 +269,7 @@ central place to [problem]. We're fixing that.
 **Why it works**: Acknowledges existing strengths, identifies gap, states solution
 
 ### 3. Stats Front and Center
+
 ```
 Q1 2026 - Target Launch
 100% - Free Forever
@@ -252,6 +278,7 @@ Q1 2026 - Target Launch
 **Why it works**: YC founders love metrics, transparency builds trust
 
 ### 4. Honest Waitlist Copy
+
 ```
 "We'll email you once. No spam, no weekly updates, no newsletter."
 ```
@@ -259,6 +286,7 @@ Q1 2026 - Target Launch
 **Why it works**: Respects user's time, anti-marketing
 
 ### 5. Minimal Footer
+
 ```
 Built in Buffalo, NY. Made by builders, for builders.
 ```
@@ -270,6 +298,7 @@ Built in Buffalo, NY. Made by builders, for builders.
 ## 🔍 Hacker News Aesthetic Checklist
 
 ✅ **Visual**
+
 - [x] Pure black background
 - [x] Orange accents (`#ff6600` family)
 - [x] Monospaced text for technical elements
@@ -278,12 +307,14 @@ Built in Buffalo, NY. Made by builders, for builders.
 - [x] No gradients (except subtle bg)
 
 ✅ **Typography**
+
 - [x] Clear hierarchy (h1 → h2 → body)
 - [x] `font-mono` for code-like elements
 - [x] No italics, no script fonts
 - [x] Bold for emphasis, not style
 
 ✅ **Content**
+
 - [x] Direct headlines (no puns, no clever)
 - [x] Factual descriptions
 - [x] Problem statement visible
@@ -291,12 +322,14 @@ Built in Buffalo, NY. Made by builders, for builders.
 - [x] Technical credibility (BETA badge, stats)
 
 ✅ **Interaction**
+
 - [x] Minimal animations
 - [x] Fast load time
 - [x] Text-selectable
 - [x] No hover gimmicks
 
 ✅ **Tone**
+
 - [x] Builder-to-builder voice
 - [x] Honest about status
 - [x] Anti-corporate
@@ -310,6 +343,7 @@ Built in Buffalo, NY. Made by builders, for builders.
 **The YC Aesthetic is Anti-Marketing**:
 
 Y Combinator's design philosophy reflects their funding philosophy:
+
 1. **Substance > Style** - Your product matters, not your website
 2. **Honesty > Hype** - Real problems, real solutions
 3. **Density > Decoration** - Information is the interface
@@ -328,15 +362,19 @@ That's the YC way.
 Ask yourself:
 
 **The Hacker News Test**
+
 > "If this were posted on Hacker News, would builders respect it?"
 
 **The Paul Graham Test**
+
 > "Would PG approve of this landing page?"
 
 **The 5-Second Test**
+
 > "Can someone understand what you're building in 5 seconds?"
 
 **The Distraction Test**
+
 > "Does any element exist purely for decoration?"
 
 If you answer "yes" to the last one, cut it.
@@ -346,6 +384,7 @@ If you answer "yes" to the last one, cut it.
 ## 📐 When to Use YC/SF vs. Premium
 
 ### Use YC/SF Style When:
+
 - ✅ Building for developers/builders
 - ✅ B2B product
 - ✅ Technical tool
@@ -354,6 +393,7 @@ If you answer "yes" to the last one, cut it.
 - ✅ Anti-establishment ethos
 
 ### Use Premium Style When:
+
 - ✅ Consumer SaaS
 - ✅ Design-forward product
 - ✅ Lifestyle brand
@@ -371,6 +411,7 @@ Why? Decentralized, builder-focused, community-driven, anti-gatekeepers.
 **After**: YC/SF minimalism (A+ for founder credibility)
 
 **What Changed:**
+
 - Visual polish ↓
 - Information density ↑
 - Marketing tone ↓

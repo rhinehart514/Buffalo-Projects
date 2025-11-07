@@ -4,9 +4,16 @@ const mocks = vi.hoisted(() => ({
   getEmailConfig: vi.fn(),
   isEmailConfigured: vi.fn(),
   getSiteUrl: vi.fn(() => "https://example.com"),
-  logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() } as const,
+  logger: {
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn(),
+    debug: vi.fn(),
+  } as const,
   getDoc: vi.fn(),
-  doc: vi.fn((_db: unknown, path: string, id: string) => ({ path: `${path}/${id}` })),
+  doc: vi.fn((_db: unknown, path: string, id: string) => ({
+    path: `${path}/${id}`,
+  })),
 }));
 
 vi.mock("@/utils/env", () => ({
@@ -50,17 +57,34 @@ describe("emailService.sendCommentNotification", () => {
     expect(res).toBe(false);
 
     // Now exists but opts out
-    mocks.getDoc.mockResolvedValueOnce({ exists: () => true, data: () => ({ email: "x@x.com", emailNotifications: false }) });
+    mocks.getDoc.mockResolvedValueOnce({
+      exists: () => true,
+      data: () => ({ email: "x@x.com", emailNotifications: false }),
+    });
     res = await emailService.sendCommentNotification(payload);
     expect(res).toBe(false);
   });
 
   it("sends via Resend when configured", async () => {
     mocks.isEmailConfigured.mockReturnValue(true);
-    mocks.getDoc.mockResolvedValueOnce({ exists: () => true, data: () => ({ email: "x@x.com", emailNotifications: true, displayName: "Builder" }) });
-    mocks.getEmailConfig.mockReturnValue({ provider: "resend", apiKey: "resend_key", fromEmail: "noreply@buffalo.com", fromName: "Buffalo Projects" });
+    mocks.getDoc.mockResolvedValueOnce({
+      exists: () => true,
+      data: () => ({
+        email: "x@x.com",
+        emailNotifications: true,
+        displayName: "Builder",
+      }),
+    });
+    mocks.getEmailConfig.mockReturnValue({
+      provider: "resend",
+      apiKey: "resend_key",
+      fromEmail: "noreply@buffalo.com",
+      fromName: "Buffalo Projects",
+    });
 
-    const fetchSpy = vi.spyOn(global, "fetch" as any).mockResolvedValue({ ok: true, text: async () => "ok" } as any);
+    const fetchSpy = vi
+      .spyOn(global, "fetch" as any)
+      .mockResolvedValue({ ok: true, text: async () => "ok" } as any);
     const res = await emailService.sendCommentNotification(payload);
     expect(res).toBe(true);
     expect(fetchSpy).toHaveBeenCalled();

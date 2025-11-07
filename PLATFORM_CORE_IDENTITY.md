@@ -9,15 +9,18 @@
 ## 🎯 What This Platform IS
 
 ### Primary Function: Project Portfolio Platform
+
 **Like Behance for designers, but for Buffalo builders**
 
 **Core Actions**:
+
 1. **Post your project** - Showcase what you're building
 2. **Browse projects** - See what others are doing
 3. **Connect directly** - Find mentors, colleagues, co-founders
 4. **Develop privately** - Use workspace tools (optional)
 
 **NOT**:
+
 - ❌ A social network (no feeds, no likes, no follows)
 - ❌ A discussion forum (no general chat)
 - ❌ A job board (connections, not listings)
@@ -73,6 +76,7 @@
 ### Key Distinction: University vs. Non-University
 
 **Why This Matters**:
+
 - University students have different needs (course credit, academic validation)
 - Non-university builders are often more commercially focused
 - Mentors want to know context (student project vs. startup)
@@ -81,7 +85,9 @@
 ### User Categories
 
 #### 1. **University Students** 🎓
+
 **Profile Attributes**:
+
 - University: UB, Buffalo State, Canisius, etc.
 - Graduation year
 - Major/program
@@ -91,11 +97,13 @@
 **Badge Display**: "UB Student • 2025"
 
 **Project Context**:
+
 - Often coursework or capstone
 - May become startup post-graduation
 - Looking for: Mentorship, academic credit, portfolio building
 
 **Unique Needs**:
+
 - Link to academic institution
 - Course integration
 - Professor/advisor visibility
@@ -104,7 +112,9 @@
 ---
 
 #### 2. **Independent Builders** 🔨
+
 **Profile Attributes**:
+
 - Buffalo connection (neighborhood, org, etc.)
 - Builder type: First-time founder, Serial entrepreneur, Side project
 - Industry experience
@@ -113,12 +123,14 @@
 **Badge Display**: "Buffalo Entrepreneur • 43North Alumni"
 
 **Project Context**:
+
 - Commercial ventures
 - Side projects
 - Research initiatives
 - Open source contributions
 
 **Unique Needs**:
+
 - Investor readiness
 - Co-founder matching
 - Business resources
@@ -127,7 +139,9 @@
 ---
 
 #### 3. **Mentors** 🧭
+
 **Profile Attributes**:
+
 - Areas of expertise (Tech, Finance, Marketing, etc.)
 - Background (Founder, Investor, Executive, Professor)
 - Buffalo connection
@@ -136,6 +150,7 @@
 **Badge Display**: "Mentor • SaaS Expert • Former Founder"
 
 **Access**:
+
 - Can browse all projects
 - Students can request mentorship
 - Can offer to help specific projects
@@ -144,7 +159,9 @@
 ---
 
 #### 4. **Educators** 👨‍🏫
+
 **Profile Attributes**:
+
 - Institution
 - Department
 - Courses taught
@@ -153,6 +170,7 @@
 **Badge Display**: "Professor • UB School of Management"
 
 **Access**:
+
 - Create/manage cohorts
 - Track student progress
 - Provide structured feedback
@@ -482,6 +500,7 @@
 ## 🎯 Connection Mechanisms (Not Social Features)
 
 ### 1. Direct Contact Request
+
 **From project page → "Contact Owner"**
 
 ```
@@ -519,6 +538,7 @@
 ```
 
 **What happens**:
+
 - Email sent to project owner
 - Includes your profile link
 - Owner can reply via email
@@ -530,6 +550,7 @@
 ---
 
 ### 2. Mentor Offer
+
 **From mentor dashboard → "Offer to Mentor"**
 
 ```
@@ -569,6 +590,7 @@
 ---
 
 ### 3. Collaboration Request
+
 **From project page → "Interested in Collaborating"**
 
 ```
@@ -606,6 +628,7 @@
 ## 📊 User Profile Structure
 
 ### University Student Profile
+
 ```
 ┌──────────────────────────────────────────┐
 │  John Smith                  🎓          │
@@ -639,6 +662,7 @@
 ```
 
 ### Independent Builder Profile
+
 ```
 ┌──────────────────────────────────────────┐
 │  Sarah Martinez              🔨          │
@@ -673,6 +697,7 @@
 ```
 
 ### Mentor Profile
+
 ```
 ┌──────────────────────────────────────────┐
 │  Dr. Emily Chen                 🧭       │
@@ -707,26 +732,31 @@
 ### What Buffalo Projects DOES NOT Have:
 
 ❌ **News Feed**
+
 - No infinite scroll of updates
 - No "Sarah liked John's project"
 - No posts/status updates
 
 ❌ **Follower/Following System**
+
 - No follower counts
 - No "Follow" buttons
 - No social graph metrics
 
 ❌ **Likes/Hearts/Reactions**
+
 - No gamification
 - No vanity metrics
 - Focus on meaningful connections
 
 ❌ **General Discussion Forums**
+
 - Not a Reddit/Discord replacement
 - Project-specific inquiries only
 - Direct connections, not threads
 
 ❌ **User Profiles as Primary Content**
+
 - Profiles support projects
 - Projects are the primary content
 - Not about building personal brand
@@ -736,29 +766,34 @@
 ### What Buffalo Projects DOES Have:
 
 ✅ **Project Showcase Pages**
+
 - Rich project descriptions
 - Live links and demos
 - Team information
 - Technology stack
 
 ✅ **Direct Connection Mechanisms**
+
 - Contact project owner
 - Request mentorship
 - Propose collaboration
 - Structured inquiry forms
 
 ✅ **University/Builder Distinction**
+
 - Clear badges and context
 - Different profiles for students vs. entrepreneurs
 - Tailored connection opportunities
 
 ✅ **Workspace Tools (Optional)**
+
 - Business Model Canvas
 - Journal and documentation
 - Private development
 - Publish when ready
 
 ✅ **Mentor/Educator Features**
+
 - Curated project feeds
 - Structured mentorship
 - Cohort management
@@ -771,6 +806,7 @@
 ### Institution Partnerships
 
 **Target Universities**:
+
 1. University at Buffalo (UB)
 2. Buffalo State University
 3. Canisius University
@@ -780,6 +816,7 @@
 **Integration Points**:
 
 #### 1. **Course Integration**
+
 ```
 Entrepreneurship courses can:
 • Require students to publish projects
@@ -789,6 +826,7 @@ Entrepreneurship courses can:
 ```
 
 #### 2. **Capstone Projects**
+
 ```
 Engineering/CS capstones can:
 • Showcase final projects
@@ -798,6 +836,7 @@ Engineering/CS capstones can:
 ```
 
 #### 3. **Academic Competitions**
+
 ```
 Buffalo Projects as showcase platform for:
 • Business plan competitions
@@ -807,6 +846,7 @@ Buffalo Projects as showcase platform for:
 ```
 
 #### 4. **Student Organizations**
+
 ```
 Student entrepreneurship clubs can:
 • Create organization pages
@@ -925,21 +965,25 @@ EDUCATOR ACCESS
 ## 🎯 Core Value Props by User Type
 
 ### University Students
+
 **Primary**: "Portfolio for your coursework and side projects"
 **Secondary**: "Find collaborators and get mentorship"
 **Tertiary**: "Transition projects to startups post-graduation"
 
 ### Independent Builders
+
 **Primary**: "Showcase your startup to Buffalo's ecosystem"
 **Secondary**: "Connect with mentors, investors, co-founders"
 **Tertiary**: "Use workspace tools to iterate"
 
 ### Mentors
+
 **Primary**: "Discover promising Buffalo projects to advise"
 **Secondary**: "Give back to Buffalo's builder community"
 **Tertiary**: "Stay connected to innovation ecosystem"
 
 ### Educators
+
 **Primary**: "Manage student projects and track progress"
 **Secondary**: "Connect students with real-world mentors"
 **Tertiary**: "Showcase program outcomes"
@@ -949,6 +993,7 @@ EDUCATOR ACCESS
 ## ✅ Implementation Priority
 
 ### Phase 1 (Jan 1st): Showcase Foundation
+
 1. Public gallery
 2. Project detail pages
 3. Add project (university vs. indie selection)
@@ -956,18 +1001,21 @@ EDUCATOR ACCESS
 5. Contact mechanisms
 
 ### Phase 2 (Late Jan): Connection Layer
+
 1. Contact owner functionality
 2. Mentor offer system
 3. Collaboration requests
 4. Email notifications
 
 ### Phase 3 (Feb-March): Workspace Tools
+
 1. Full authentication
 2. Workspace editor
 3. BMC and journal
 4. Showcase integration
 
 ### Phase 4 (Apr-June): Ecosystem
+
 1. Mentor dashboard
 2. Educator cohorts
 3. Advanced search
@@ -975,9 +1023,9 @@ EDUCATOR ACCESS
 
 ---
 
-*Platform Identity: Project showcase, not social network*
-*Core Value: Give builders a place to post projects*
-*Key Distinction: University vs. Non-university*
-*Connection Model: Direct, purposeful, facilitated*
+_Platform Identity: Project showcase, not social network_
+_Core Value: Give builders a place to post projects_
+_Key Distinction: University vs. Non-university_
+_Connection Model: Direct, purposeful, facilitated_
 
 🦬 **Buffalo Projects: Where Buffalo builders showcase their work and connect with the right people.**

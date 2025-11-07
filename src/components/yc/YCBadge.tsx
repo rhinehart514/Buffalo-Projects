@@ -62,7 +62,7 @@ export function YCBadge({
         "rounded font-medium",
         VARIANT_STYLES[variant],
         SIZE_STYLES[size],
-        className
+        className,
       )}
       {...props}
     >
@@ -90,7 +90,7 @@ export function YCDot({ variant = "default", className, ...props }: DotProps) {
       className={cn(
         "inline-block h-2 w-2 rounded-full",
         DOT_COLORS[variant],
-        className
+        className,
       )}
       {...props}
     />

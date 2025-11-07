@@ -2,7 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const unsetGeminiKey = () => {
   delete process.env["NEXT_PUBLIC_GEMINI_API_KEY"];
-  delete (process.env as Record<string, string | undefined>)["VITE_GEMINI_API_KEY"];
+  delete (process.env as Record<string, string | undefined>)[
+    "VITE_GEMINI_API_KEY"
+  ];
 };
 
 describe("GeminiService", () => {
@@ -19,7 +21,8 @@ describe("GeminiService", () => {
   it("returns an intelligent fallback response when no API key is configured", async () => {
     const { GeminiService } = await import("../geminiService");
 
-    const prompt = "Help me improve my value proposition for a new product launch.";
+    const prompt =
+      "Help me improve my value proposition for a new product launch.";
     const response = await GeminiService.generateContent(prompt, false);
 
     expect(response.text).toContain("value");
@@ -76,7 +79,9 @@ describe("GeminiService", () => {
   it("builds interview questions prompt with context", async () => {
     const { GeminiService } = await import("../geminiService");
     const mockResponse = { text: "ok" } as any;
-    const spy = vi.spyOn(GeminiService as any, "generateContent").mockResolvedValue(mockResponse);
+    const spy = vi
+      .spyOn(GeminiService as any, "generateContent")
+      .mockResolvedValue(mockResponse);
 
     await GeminiService.getInterviewQuestions("early adopters", {
       projectName: "Hydrogen Bikes",
@@ -92,7 +97,9 @@ describe("GeminiService", () => {
   it("builds MVP suggestions prompt with optional value proposition", async () => {
     const { GeminiService } = await import("../geminiService");
     const mockResponse = { text: "ok" } as any;
-    const spy = vi.spyOn(GeminiService as any, "generateContent").mockResolvedValue(mockResponse);
+    const spy = vi
+      .spyOn(GeminiService as any, "generateContent")
+      .mockResolvedValue(mockResponse);
 
     await GeminiService.getMVPSuggestions("web app", {
       projectName: "Campus Connect",

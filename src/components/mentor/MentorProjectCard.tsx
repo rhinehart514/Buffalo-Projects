@@ -3,8 +3,8 @@
 import { formatDistanceToNow } from "date-fns";
 import { Bookmark, BookmarkCheck, ExternalLink, MapPin, Sparkles, Tag as TagIcon } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui-next";
+import { Button } from "@/components/ui-next";
 import type { Workspace } from "@/types";
 
 interface MentorProjectCardProps {

@@ -6,8 +6,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, type FormEvent } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -16,6 +14,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Button } from "@/components/ui-next";
+import { Input } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
 
 type Experience = "student" | "first_time" | "serial" | "educator";
@@ -42,7 +42,7 @@ export function SignUpScreen() {
     if (loading) {
       const timeout = setTimeout(() => {
         setTimeoutError(
-          "Authentication is taking longer than expected. Please check your internet connection and try again."
+          "Authentication is taking longer than expected. Please check your internet connection and try again.",
         );
       }, 5000);
       return () => clearTimeout(timeout);
@@ -80,7 +80,8 @@ export function SignUpScreen() {
       });
 
       // Redirect new users to onboarding
-      const raw = searchParams.get("redirect") || "/workspace/new?onboarding=true";
+      const raw =
+        searchParams.get("redirect") || "/workspace/new?onboarding=true";
       const fallbackRoute: Route = "/workspace/new?onboarding=true" as Route;
       const safeRoute =
         raw.startsWith("/") && !raw.startsWith("//")
@@ -94,36 +95,41 @@ export function SignUpScreen() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="mx-auto max-w-2xl px-6 py-16 sm:py-24">
+      <div className="mx-auto max-w-2xl px-6 py-12 sm:py-16">
         {/* Header */}
-        <div className="mb-12">
-          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight mb-3">
+        <div className="mb-8">
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-2">
             Create account
           </h1>
-          <p className="text-lg text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Join Buffalo&apos;s builder community.
           </p>
         </div>
 
-        <form onSubmit={(event) => { void handleSubmit(event); }} className="space-y-8">
+        <form
+          onSubmit={(event) => {
+            void handleSubmit(event);
+          }}
+          className="space-y-6"
+        >
           {/* Error Alert */}
           {(error || passwordError || timeoutError) && (
             <Alert
               variant="destructive"
-              className="border border-red-500/30 bg-red-500/10 text-red-200"
+              className="rounded-lg border-red-600/30 bg-red-950/10 text-red-200"
             >
-              <AlertDescription className="text-sm">
+              <AlertDescription className="text-xs">
                 {error || passwordError || timeoutError}
               </AlertDescription>
             </Alert>
           )}
 
           {/* Name Fields */}
-          <div className="grid gap-6 sm:grid-cols-2">
-            <div className="space-y-3">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
               <Label
                 htmlFor="firstName"
-                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground"
               >
                 First name
               </Label>
@@ -136,13 +142,13 @@ export function SignUpScreen() {
                   setFormData({ ...formData, firstName: e.target.value })
                 }
                 disabled={loading}
-                className="h-14 text-base"
+                className="h-9 rounded-lg text-sm"
               />
             </div>
-            <div className="space-y-3">
+            <div className="space-y-1.5">
               <Label
                 htmlFor="lastName"
-                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground"
               >
                 Last name
               </Label>
@@ -155,16 +161,16 @@ export function SignUpScreen() {
                   setFormData({ ...formData, lastName: e.target.value })
                 }
                 disabled={loading}
-                className="h-14 text-base"
+                className="h-9 rounded-lg text-sm"
               />
             </div>
           </div>
 
           {/* Email Field */}
-          <div className="space-y-3">
+          <div className="space-y-1.5">
             <Label
               htmlFor="email"
-              className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+              className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground"
             >
               Email
             </Label>
@@ -179,16 +185,16 @@ export function SignUpScreen() {
               required
               autoComplete="email"
               disabled={loading}
-              className="h-14 text-base"
+              className="h-9 rounded-lg text-sm"
             />
           </div>
 
           {/* Password Fields */}
-          <div className="grid gap-6 sm:grid-cols-2">
-            <div className="space-y-3">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
               <Label
                 htmlFor="password"
-                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground"
               >
                 Password
               </Label>
@@ -203,13 +209,13 @@ export function SignUpScreen() {
                 required
                 autoComplete="new-password"
                 disabled={loading}
-                className="h-14 text-base"
+                className="h-9 rounded-lg text-sm"
               />
             </div>
-            <div className="space-y-3">
+            <div className="space-y-1.5">
               <Label
                 htmlFor="confirmPassword"
-                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground"
               >
                 Confirm password
               </Label>
@@ -227,16 +233,16 @@ export function SignUpScreen() {
                 required
                 autoComplete="new-password"
                 disabled={loading}
-                className="h-14 text-base"
+                className="h-9 rounded-lg text-sm"
               />
             </div>
           </div>
 
           {/* Buffalo Connection */}
-          <div className="space-y-3">
+          <div className="space-y-1.5">
             <Label
               htmlFor="buffaloConnection"
-              className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+              className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground"
             >
               Buffalo connection
             </Label>
@@ -251,15 +257,15 @@ export function SignUpScreen() {
                 })
               }
               disabled={loading}
-              className="h-14 text-base"
+              className="h-9 rounded-lg text-sm"
             />
           </div>
 
           {/* Experience Select */}
-          <div className="space-y-3">
+          <div className="space-y-1.5">
             <Label
               htmlFor="experience"
-              className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+              className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground"
             >
               Builder experience
             </Label>
@@ -273,34 +279,23 @@ export function SignUpScreen() {
               }
               disabled={loading}
             >
-              <SelectTrigger
-                id="experience"
-                className="h-14 text-base"
-              >
+              <SelectTrigger id="experience" className="h-9 rounded-lg text-sm">
                 <SelectValue placeholder="Choose your experience" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="student">
-                  Student builder
-                </SelectItem>
-                <SelectItem value="first_time">
-                  First-time founder
-                </SelectItem>
-                <SelectItem value="serial">
-                  Serial entrepreneur
-                </SelectItem>
-                <SelectItem value="educator">
-                  Educator / mentor
-                </SelectItem>
+                <SelectItem value="student">Student builder</SelectItem>
+                <SelectItem value="first_time">First-time founder</SelectItem>
+                <SelectItem value="serial">Serial entrepreneur</SelectItem>
+                <SelectItem value="educator">Educator / mentor</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           {/* Submit Button */}
-          <div className="pt-4">
+          <div className="pt-2">
             <Button
               type="submit"
-              className="h-14 w-full text-base font-semibold"
+              className="h-10 w-full rounded-lg text-sm font-semibold"
               disabled={loading}
             >
               {loading ? "Creating account…" : "Create account"}
@@ -308,7 +303,7 @@ export function SignUpScreen() {
           </div>
 
           {/* Sign in link */}
-          <p className="text-center text-base text-muted-foreground">
+          <p className="text-center text-sm text-muted-foreground">
             Already have an account?{" "}
             <Link
               href="/signin"

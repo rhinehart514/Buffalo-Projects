@@ -1,19 +1,19 @@
-'use client';
+"use client";
 /* eslint-disable react/no-unescaped-entities */
 
-import { gsap } from 'gsap';
-import { useRouter } from 'next/navigation';
-import { useEffect, useRef } from 'react';
+import { gsap } from "gsap";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef } from "react";
 
-import { AnimatedGlow } from './AnimatedGlow';
+import { AnimatedGlow } from "./AnimatedGlow";
 
-import { Button } from '@/components/ui/button';
+import { Button } from "@/components/ui-next";
 import {
   DURATIONS,
   EASINGS,
   flowingGradient,
   prefersReducedMotion,
-} from '@/lib/gsap-utils';
+} from "@/lib/gsap-utils";
 
 /**
  * HeroGradient Component
@@ -29,7 +29,7 @@ export function HeroGradient() {
     if (!containerRef.current || prefersReducedMotion()) {
       // Show all content immediately if reduced motion is preferred
       if (containerRef.current) {
-        gsap.set(containerRef.current.querySelectorAll('.hero-animate'), {
+        gsap.set(containerRef.current.querySelectorAll(".hero-animate"), {
           opacity: 1,
           y: 0,
         });
@@ -47,36 +47,36 @@ export function HeroGradient() {
 
       // Sequence: Fade in tagline → Main heading → Description → CTA
       tl.fromTo(
-        '.hero-tagline',
+        ".hero-tagline",
         { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, duration: DURATIONS.slow }
+        { opacity: 1, y: 0, duration: DURATIONS.slow },
       )
         .fromTo(
-          '.hero-heading-line-1',
+          ".hero-heading-line-1",
           { opacity: 0, y: 40 },
           { opacity: 1, y: 0, duration: DURATIONS.slow },
-          '-=0.3'
+          "-=0.3",
         )
         .fromTo(
-          '.hero-heading-line-2',
+          ".hero-heading-line-2",
           { opacity: 0, y: 40 },
           { opacity: 1, y: 0, duration: DURATIONS.slow },
-          '-=0.4'
+          "-=0.4",
         )
         .fromTo(
-          '.hero-gradient-text',
-          { backgroundPosition: '200% 0' },
-          { backgroundPosition: '0% 0', duration: 1.2 },
-          '-=0.6'
+          ".hero-gradient-text",
+          { backgroundPosition: "200% 0" },
+          { backgroundPosition: "0% 0", duration: 1.2 },
+          "-=0.6",
         )
         .fromTo(
-          '.hero-description',
+          ".hero-description",
           { opacity: 0, y: 20 },
           { opacity: 1, y: 0, duration: DURATIONS.medium },
-          '-=0.3'
+          "-=0.3",
         )
         .fromTo(
-          '.hero-cta',
+          ".hero-cta",
           { opacity: 0, scale: 0.95 },
           {
             opacity: 1,
@@ -84,7 +84,7 @@ export function HeroGradient() {
             stagger: 0.1,
             duration: DURATIONS.medium,
           },
-          '-=0.2'
+          "-=0.2",
         );
     }, containerRef);
 
@@ -104,8 +104,8 @@ export function HeroGradient() {
         className="absolute inset-0 -z-20"
         style={{
           background:
-            'linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 25%, #16213e 50%, #0f3460 75%, #0a0a0a 100%)',
-          backgroundSize: '200% 200%',
+            "linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 25%, #16213e 50%, #0f3460 75%, #0a0a0a 100%)",
+          backgroundSize: "200% 200%",
         }}
         aria-hidden="true"
       />
@@ -115,7 +115,7 @@ export function HeroGradient() {
         className="absolute inset-0 -z-10"
         style={{
           background:
-            'radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.15) 0%, transparent 50%)',
+            "radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.15) 0%, transparent 50%)",
         }}
         aria-hidden="true"
       />
@@ -139,7 +139,7 @@ export function HeroGradient() {
             <AnimatedGlow intensity="medium" speed="medium">
               <span
                 className="hero-gradient-text bg-gradient-to-r from-blue-400 via-blue-500 to-blue-600 bg-clip-text text-transparent"
-                style={{ backgroundSize: '200% 100%' }}
+                style={{ backgroundSize: "200% 100%" }}
               >
                 not just promises
               </span>
@@ -158,7 +158,7 @@ export function HeroGradient() {
           <Button
             size="lg"
             className="hero-cta hero-animate group relative h-14 rounded-full px-8 text-base font-semibold shadow-lg shadow-primary/20 transition-all hover:shadow-primary/40"
-            onClick={() => router.push('/join')}
+            onClick={() => router.push("/join")}
           >
             <AnimatedGlow
               intensity="medium"
@@ -172,7 +172,7 @@ export function HeroGradient() {
             size="lg"
             variant="ghost"
             className="hero-cta hero-animate h-14 rounded-full px-8 text-base font-semibold text-muted-foreground transition-colors hover:text-foreground"
-            onClick={() => router.push('/26')}
+            onClick={() => router.push("/26")}
           >
             Learn about '26
           </Button>
@@ -183,7 +183,7 @@ export function HeroGradient() {
           <div className="mx-auto flex h-8 w-5 items-start justify-center rounded-full border-2 border-muted-foreground/30">
             <div
               className="mt-2 h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground/50"
-              style={{ animationDuration: '2s' }}
+              style={{ animationDuration: "2s" }}
             />
           </div>
         </div>

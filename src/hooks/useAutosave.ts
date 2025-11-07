@@ -58,12 +58,7 @@ interface AutosaveState {
  * ```
  */
 export function useAutosave(options: AutosaveOptions = {}) {
-  const {
-    interval = 10000,
-    maxRetries = 3,
-    onSuccess,
-    onError,
-  } = options;
+  const { interval = 10000, maxRetries = 3, onSuccess, onError } = options;
 
   const [state, setState] = useState<AutosaveState>({
     isSaving: false,
@@ -160,7 +155,10 @@ export function useAutosave(options: AutosaveOptions = {}) {
         }
       } catch (error) {
         // Check if this was a cancellation
-        if (signal.aborted || (error as Error).message === "Save operation cancelled") {
+        if (
+          signal.aborted ||
+          (error as Error).message === "Save operation cancelled"
+        ) {
           setState((prev) => ({ ...prev, isSaving: false }));
           releaseMutex();
           return;
@@ -190,7 +188,7 @@ export function useAutosave(options: AutosaveOptions = {}) {
               recovery: "retry",
             },
             nextRetryCount,
-            maxRetries
+            maxRetries,
           );
 
           setTimeout(() => {
@@ -222,7 +220,14 @@ export function useAutosave(options: AutosaveOptions = {}) {
         }
       }
     },
-    [acquireMutex, releaseMutex, maxRetries, onSuccess, onError, state.retryCount]
+    [
+      acquireMutex,
+      releaseMutex,
+      maxRetries,
+      onSuccess,
+      onError,
+      state.retryCount,
+    ],
   );
 
   /**
@@ -244,7 +249,7 @@ export function useAutosave(options: AutosaveOptions = {}) {
         void executeSave(saveFn);
       }, interval);
     },
-    [interval, executeSave]
+    [interval, executeSave],
   );
 
   /**
@@ -264,7 +269,7 @@ export function useAutosave(options: AutosaveOptions = {}) {
       // Execute immediately
       await executeSave(saveFn);
     },
-    [executeSave]
+    [executeSave],
   );
 
   /**

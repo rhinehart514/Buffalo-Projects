@@ -1,7 +1,7 @@
-import { cva, type VariantProps } from "class-variance-authority"
-import * as React from "react"
+import { cva, type VariantProps } from "class-variance-authority";
+import * as React from "react";
 
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils";
 
 const inputVariants = cva(
   [
@@ -34,21 +34,24 @@ const inputVariants = cva(
       variant: "default",
       inputSize: "lg",
     },
-  }
-)
+  },
+);
 
 export interface InputProps
   extends Omit<React.ComponentPropsWithoutRef<"input">, "size" | "prefix">,
     VariantProps<typeof inputVariants> {
-  error?: string
-  prefix?: React.ReactNode
-  suffix?: React.ReactNode
+  error?: string;
+  prefix?: React.ReactNode;
+  suffix?: React.ReactNode;
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, variant, inputSize, type, error, prefix, suffix, ...props }, ref) => {
-    const hasError = !!error
-    const finalVariant = hasError ? "error" : variant
+  (
+    { className, variant, inputSize, type, error, prefix, suffix, ...props },
+    ref,
+  ) => {
+    const hasError = !!error;
+    const finalVariant = hasError ? "error" : variant;
 
     if (prefix || suffix) {
       return (
@@ -65,7 +68,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
                 inputVariants({ variant: finalVariant, inputSize }),
                 prefix && "pl-10",
                 suffix && "pr-10",
-                className
+                className,
               )}
               ref={ref}
               {...props}
@@ -77,27 +80,33 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             )}
           </div>
           {hasError && (
-            <p className="animate-in slide-in-from-top-1 text-xs text-destructive duration-200">{error}</p>
+            <p className="animate-in slide-in-from-top-1 text-xs text-destructive duration-200">
+              {error}
+            </p>
           )}
         </div>
-      )
+      );
     }
 
     return (
       <div className="w-full space-y-1.5">
         <input
           type={type}
-          className={cn(inputVariants({ variant: finalVariant, inputSize, className }))}
+          className={cn(
+            inputVariants({ variant: finalVariant, inputSize, className }),
+          )}
           ref={ref}
           {...props}
         />
         {hasError && (
-          <p className="animate-in slide-in-from-top-1 text-xs text-destructive duration-200">{error}</p>
+          <p className="animate-in slide-in-from-top-1 text-xs text-destructive duration-200">
+            {error}
+          </p>
         )}
       </div>
-    )
-  }
-)
-Input.displayName = "Input"
+    );
+  },
+);
+Input.displayName = "Input";
 
-export { Input, inputVariants }
+export { Input, inputVariants };

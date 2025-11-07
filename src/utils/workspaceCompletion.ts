@@ -8,7 +8,7 @@
  * - Documents/evidence
  */
 
-import type { Workspace } from '@/types';
+import type { Workspace } from "@/types";
 
 export interface CompletionBreakdown {
   overall: number;
@@ -19,15 +19,15 @@ export interface CompletionBreakdown {
 }
 
 const BMC_FIELDS = [
-  'customerSegments',
-  'valuePropositions',
-  'channels',
-  'customerRelationships',
-  'revenueStreams',
-  'keyResources',
-  'keyActivities',
-  'keyPartners',
-  'costStructure',
+  "customerSegments",
+  "valuePropositions",
+  "channels",
+  "customerRelationships",
+  "revenueStreams",
+  "keyResources",
+  "keyActivities",
+  "keyPartners",
+  "costStructure",
 ] as const;
 
 /**
@@ -51,7 +51,7 @@ export function calculateCanvasCompletion(workspace: Workspace | null): number {
   }
 
   const completedFields = BMC_FIELDS.filter((field) =>
-    hasContent(workspace.bmcData[field])
+    hasContent(workspace.bmcData[field]),
   ).length;
 
   return Math.round((completedFields / BMC_FIELDS.length) * 100);
@@ -60,7 +60,9 @@ export function calculateCanvasCompletion(workspace: Workspace | null): number {
 /**
  * Calculate metadata completion (0-100)
  */
-export function calculateMetadataCompletion(workspace: Workspace | null): number {
+export function calculateMetadataCompletion(
+  workspace: Workspace | null,
+): number {
   if (!workspace) {
     return 0;
   }
@@ -94,7 +96,9 @@ export function calculateMetadataCompletion(workspace: Workspace | null): number
 /**
  * Calculate journal completion (0-100)
  */
-export function calculateJournalCompletion(workspace: Workspace | null): number {
+export function calculateJournalCompletion(
+  workspace: Workspace | null,
+): number {
   if (!workspace?.journal) {
     return 0;
   }
@@ -111,7 +115,9 @@ export function calculateJournalCompletion(workspace: Workspace | null): number 
 /**
  * Calculate documents/evidence completion (0-100)
  */
-export function calculateDocumentsCompletion(workspace: Workspace | null): number {
+export function calculateDocumentsCompletion(
+  workspace: Workspace | null,
+): number {
   if (!workspace?.documents) {
     return 0;
   }
@@ -129,7 +135,7 @@ export function calculateDocumentsCompletion(workspace: Workspace | null): numbe
  * Calculate overall workspace completion with weighted scores
  */
 export function calculateWorkspaceCompletion(
-  workspace: Workspace | null
+  workspace: Workspace | null,
 ): CompletionBreakdown {
   const canvas = calculateCanvasCompletion(workspace);
   const metadata = calculateMetadataCompletion(workspace);
@@ -142,7 +148,7 @@ export function calculateWorkspaceCompletion(
   // - Journal: 10%
   // - Documents: 10%
   const overall = Math.round(
-    canvas * 0.5 + metadata * 0.3 + journal * 0.1 + documents * 0.1
+    canvas * 0.5 + metadata * 0.3 + journal * 0.1 + documents * 0.1,
   );
 
   return {
@@ -159,21 +165,21 @@ export function calculateWorkspaceCompletion(
  */
 export function getCompletionLabel(percentage: number): string {
   if (percentage === 0) {
-    return 'Just started';
+    return "Just started";
   }
   if (percentage < 25) {
-    return 'Getting started';
+    return "Getting started";
   }
   if (percentage < 50) {
-    return 'Making progress';
+    return "Making progress";
   }
   if (percentage < 75) {
-    return 'Taking shape';
+    return "Taking shape";
   }
   if (percentage < 100) {
-    return 'Almost done';
+    return "Almost done";
   }
-  return 'Complete';
+  return "Complete";
 }
 
 /**
@@ -181,31 +187,31 @@ export function getCompletionLabel(percentage: number): string {
  */
 export function getNextAction(workspace: Workspace | null): string {
   if (!workspace) {
-    return 'Start building your project';
+    return "Start building your project";
   }
 
   const completion = calculateWorkspaceCompletion(workspace);
 
   // Check what's least complete
   if (completion.canvas < 30) {
-    return 'Fill out more Business Model Canvas fields';
+    return "Fill out more Business Model Canvas fields";
   }
 
   if (completion.metadata < 50) {
-    return 'Add project details (stage, tags, description)';
+    return "Add project details (stage, tags, description)";
   }
 
   if (completion.journal === 0) {
-    return 'Document your first journal entry';
+    return "Document your first journal entry";
   }
 
   if (completion.documents === 0) {
-    return 'Upload supporting documents or evidence';
+    return "Upload supporting documents or evidence";
   }
 
   if (completion.overall < 100) {
-    return 'Complete remaining canvas fields';
+    return "Complete remaining canvas fields";
   }
 
-  return 'Consider publishing your project';
+  return "Consider publishing your project";
 }

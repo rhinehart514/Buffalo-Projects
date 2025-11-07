@@ -11,12 +11,14 @@
 This document provides the **complete, flawless design system** for Buffalo Projects. It consolidates the existing fragmented token files, eliminates inconsistencies found in the codebase audit, and provides a single source of truth for all design decisions.
 
 ### Goals
+
 1. **Eliminate hardcoded values** across all components
 2. **Unify three competing systems** into one coherent approach
 3. **Enable consistent, scalable design** with clear guidelines
 4. **Improve developer experience** with TypeScript autocomplete and validation
 
 ### What Changed
+
 - ✅ Consolidated `design-system.ts`, `design-tokens.ts`, and `globals.css` into unified tokens
 - ✅ Added missing elevation colors (`elevation1`, `elevation2`, `elevation3`)
 - ✅ Clarified border radius scale (added `pill`, `card`, `input` semantic names)
@@ -52,58 +54,58 @@ This document provides the **complete, flawless design system** for Buffalo Proj
 ```css
 :root {
   /* ─── BACKGROUNDS ─────────────────────────────────────────── */
-  --background: 0 0% 0%;              /* #000000 - Pure black canvas */
-  --card: 0 0% 3%;                    /* #080808 - Elevated cards */
-  --popover: 0 0% 5%;                 /* #0D0D0D - Popovers, tooltips */
-  --muted: 0 0% 12%;                  /* #1F1F1F - Muted backgrounds */
+  --background: 0 0% 0%; /* #000000 - Pure black canvas */
+  --card: 0 0% 3%; /* #080808 - Elevated cards */
+  --popover: 0 0% 5%; /* #0D0D0D - Popovers, tooltips */
+  --muted: 0 0% 12%; /* #1F1F1F - Muted backgrounds */
 
   /* ─── ELEVATIONS (NEW - fixes hardcoded values) ────────────── */
-  --elevation-1: 0 0% 4%;             /* #0A0A0A */
-  --elevation-2: 0 0% 5%;             /* #0B0D0F - Most common */
-  --elevation-3: 0 0% 8%;             /* #111622 */
+  --elevation-1: 0 0% 4%; /* #0A0A0A */
+  --elevation-2: 0 0% 5%; /* #0B0D0F - Most common */
+  --elevation-3: 0 0% 8%; /* #111622 */
 
   /* ─── TEXT ────────────────────────────────────────────────── */
-  --foreground: 0 0% 98%;             /* #FAFAFA - Primary text */
-  --muted-foreground: 0 0% 60%;       /* #999999 - Secondary text */
-  --card-foreground: 0 0% 98%;        /* Card text */
-  --popover-foreground: 0 0% 98%;     /* Popover text */
+  --foreground: 0 0% 98%; /* #FAFAFA - Primary text */
+  --muted-foreground: 0 0% 60%; /* #999999 - Secondary text */
+  --card-foreground: 0 0% 98%; /* Card text */
+  --popover-foreground: 0 0% 98%; /* Popover text */
 
   /* ─── ACCENTS ─────────────────────────────────────────────── */
-  --primary: 217 91% 60%;             /* #2563EB - Primary blue */
+  --primary: 217 91% 60%; /* #2563EB - Primary blue */
   --primary-foreground: 0 0% 100%;
 
-  --accent: 262 80% 60%;              /* #7C3AED - Purple highlights */
+  --accent: 262 80% 60%; /* #7C3AED - Purple highlights */
   --accent-foreground: 0 0% 100%;
 
-  --success: 142 76% 36%;             /* #16A34A - Success green */
+  --success: 142 76% 36%; /* #16A34A - Success green */
   --success-foreground: 0 0% 100%;
 
-  --warning: 38 92% 50%;              /* #F59E0B - Warning orange */
+  --warning: 38 92% 50%; /* #F59E0B - Warning orange */
   --warning-foreground: 0 0% 100%;
 
-  --destructive: 0 72% 51%;           /* #DC2626 - Error red */
+  --destructive: 0 72% 51%; /* #DC2626 - Error red */
   --destructive-foreground: 0 0% 100%;
 
   /* ─── BORDERS ─────────────────────────────────────────────── */
-  --border: 0 0% 15%;                 /* #262626 - Default border */
-  --input: 0 0% 15%;                  /* Input border */
-  --ring: 217 91% 60%;                /* Focus ring (matches primary) */
+  --border: 0 0% 15%; /* #262626 - Default border */
+  --input: 0 0% 15%; /* Input border */
+  --ring: 217 91% 60%; /* Focus ring (matches primary) */
 
   /* ─── RADIUS ──────────────────────────────────────────────── */
-  --radius: 0.75rem;                  /* 12px - Base radius */
-  --radius-sm: 0.5rem;                /* 8px */
-  --radius-md: 0.75rem;               /* 12px */
-  --radius-lg: 1rem;                  /* 16px */
-  --radius-xl: 1.5rem;                /* 24px */
-  --radius-2xl: 2rem;                 /* 32px */
-  --radius-full: 9999px;              /* Pill shape */
+  --radius: 0.75rem; /* 12px - Base radius */
+  --radius-sm: 0.5rem; /* 8px */
+  --radius-md: 0.75rem; /* 12px */
+  --radius-lg: 1rem; /* 16px */
+  --radius-xl: 1.5rem; /* 24px */
+  --radius-2xl: 2rem; /* 32px */
+  --radius-full: 9999px; /* Pill shape */
 
   /* ─── SEMANTIC RADIUS (NEW - clarifies usage) ──────────────── */
-  --radius-button: var(--radius-full);    /* Buttons: pill shaped */
-  --radius-card: var(--radius-2xl);       /* Cards: 32px */
-  --radius-input: var(--radius-xl);       /* Inputs: 24px */
-  --radius-badge: var(--radius-full);     /* Badges: pill shaped */
-  --radius-dialog: var(--radius-2xl);     /* Modals: 32px */
+  --radius-button: var(--radius-full); /* Buttons: pill shaped */
+  --radius-card: var(--radius-2xl); /* Cards: 32px */
+  --radius-input: var(--radius-xl); /* Inputs: 24px */
+  --radius-badge: var(--radius-full); /* Badges: pill shaped */
+  --radius-dialog: var(--radius-2xl); /* Modals: 32px */
 }
 ```
 
@@ -113,32 +115,32 @@ This document provides the **complete, flawless design system** for Buffalo Proj
 // src/config/design-tokens/colors.ts
 export const colors = {
   background: {
-    primary: 'hsl(var(--background))',
-    secondary: 'hsl(var(--elevation-1))',
-    tertiary: 'hsl(var(--elevation-2))',
-    elevated: 'hsl(var(--elevation-3))',
-    muted: 'hsl(var(--muted))',
+    primary: "hsl(var(--background))",
+    secondary: "hsl(var(--elevation-1))",
+    tertiary: "hsl(var(--elevation-2))",
+    elevated: "hsl(var(--elevation-3))",
+    muted: "hsl(var(--muted))",
   },
 
   foreground: {
-    primary: 'hsl(var(--foreground))',
-    secondary: 'hsl(var(--muted-foreground))',
-    muted: 'hsl(var(--muted-foreground))',
+    primary: "hsl(var(--foreground))",
+    secondary: "hsl(var(--muted-foreground))",
+    muted: "hsl(var(--muted-foreground))",
   },
 
   border: {
-    subtle: 'hsl(var(--border) / 0.5)',
-    default: 'hsl(var(--border))',
-    strong: 'hsl(var(--border) / 1.5)',
-    focus: 'hsl(var(--ring))',
+    subtle: "hsl(var(--border) / 0.5)",
+    default: "hsl(var(--border))",
+    strong: "hsl(var(--border) / 1.5)",
+    focus: "hsl(var(--ring))",
   },
 
   accent: {
-    primary: 'hsl(var(--primary))',
-    secondary: 'hsl(var(--accent))',
-    success: 'hsl(var(--success))',
-    warning: 'hsl(var(--warning))',
-    destructive: 'hsl(var(--destructive))',
+    primary: "hsl(var(--primary))",
+    secondary: "hsl(var(--accent))",
+    success: "hsl(var(--success))",
+    warning: "hsl(var(--warning))",
+    destructive: "hsl(var(--destructive))",
   },
 } as const;
 ```
@@ -151,79 +153,79 @@ export const colors = {
 export const TYPOGRAPHY = {
   // Display (Hero sections)
   displayLarge: {
-    fontSize: '3.75rem',      // 60px
-    lineHeight: '1.1',
-    letterSpacing: '-0.02em',
+    fontSize: "3.75rem", // 60px
+    lineHeight: "1.1",
+    letterSpacing: "-0.02em",
     fontWeight: 700,
   },
   displayMedium: {
-    fontSize: '3rem',         // 48px
-    lineHeight: '1.1',
-    letterSpacing: '-0.02em',
+    fontSize: "3rem", // 48px
+    lineHeight: "1.1",
+    letterSpacing: "-0.02em",
     fontWeight: 700,
   },
 
   // Headings
   h1: {
-    fontSize: '2.25rem',      // 36px
-    lineHeight: '1.2',
-    letterSpacing: '-0.01em',
+    fontSize: "2.25rem", // 36px
+    lineHeight: "1.2",
+    letterSpacing: "-0.01em",
     fontWeight: 700,
   },
   h2: {
-    fontSize: '1.875rem',     // 30px
-    lineHeight: '1.3',
-    letterSpacing: '-0.01em',
+    fontSize: "1.875rem", // 30px
+    lineHeight: "1.3",
+    letterSpacing: "-0.01em",
     fontWeight: 600,
   },
   h3: {
-    fontSize: '1.5rem',       // 24px
-    lineHeight: '1.4',
+    fontSize: "1.5rem", // 24px
+    lineHeight: "1.4",
     fontWeight: 600,
   },
   h4: {
-    fontSize: '1.25rem',      // 20px
-    lineHeight: '1.4',
+    fontSize: "1.25rem", // 20px
+    lineHeight: "1.4",
     fontWeight: 600,
   },
   h5: {
-    fontSize: '1.125rem',     // 18px
-    lineHeight: '1.5',
+    fontSize: "1.125rem", // 18px
+    lineHeight: "1.5",
     fontWeight: 600,
   },
   h6: {
-    fontSize: '1rem',         // 16px
-    lineHeight: '1.5',
+    fontSize: "1rem", // 16px
+    lineHeight: "1.5",
     fontWeight: 600,
   },
 
   // Body
   bodyLarge: {
-    fontSize: '1.125rem',     // 18px
-    lineHeight: '1.7',
+    fontSize: "1.125rem", // 18px
+    lineHeight: "1.7",
   },
   bodyBase: {
-    fontSize: '1rem',         // 16px
-    lineHeight: '1.6',
+    fontSize: "1rem", // 16px
+    lineHeight: "1.6",
   },
   bodySmall: {
-    fontSize: '0.875rem',     // 14px
-    lineHeight: '1.6',
+    fontSize: "0.875rem", // 14px
+    lineHeight: "1.6",
   },
 
   // UI Elements
   caption: {
-    fontSize: '0.75rem',      // 12px
-    lineHeight: '1.5',
-    textTransform: 'uppercase' as const,
-    letterSpacing: '0.08em',
+    fontSize: "0.75rem", // 12px
+    lineHeight: "1.5",
+    textTransform: "uppercase" as const,
+    letterSpacing: "0.08em",
     fontWeight: 500,
   },
   overline: {
-    fontSize: '0.625rem',     // 10px
-    lineHeight: '1.4',
-    textTransform: 'uppercase' as const,
-    letterSpacing: '0.12em',
+    fontSize: "0.625rem", // 10px
+    lineHeight: "1.4",
+    textTransform: "uppercase" as const,
+    letterSpacing: "0.12em",
     fontWeight: 600,
   },
 } as const;
@@ -235,56 +237,56 @@ export const TYPOGRAPHY = {
 
 ```typescript
 export const SPACING = {
-  0: '0',
-  1: '0.25rem',   // 4px
-  2: '0.5rem',    // 8px  ← Base unit
-  3: '0.75rem',   // 12px
-  4: '1rem',      // 16px
-  5: '1.25rem',   // 20px
-  6: '1.5rem',    // 24px
-  8: '2rem',      // 32px
-  10: '2.5rem',   // 40px
-  12: '3rem',     // 48px
-  16: '4rem',     // 64px
-  20: '5rem',     // 80px
-  24: '6rem',     // 96px
-  32: '8rem',     // 128px
+  0: "0",
+  1: "0.25rem", // 4px
+  2: "0.5rem", // 8px  ← Base unit
+  3: "0.75rem", // 12px
+  4: "1rem", // 16px
+  5: "1.25rem", // 20px
+  6: "1.5rem", // 24px
+  8: "2rem", // 32px
+  10: "2.5rem", // 40px
+  12: "3rem", // 48px
+  16: "4rem", // 64px
+  20: "5rem", // 80px
+  24: "6rem", // 96px
+  32: "8rem", // 128px
 } as const;
 
 // Component-specific spacing
 export const COMPONENT_SPACING = {
   // Padding
   buttonPadding: {
-    sm: `${SPACING[2]} ${SPACING[4]}`,      // 8px 16px
-    md: `${SPACING[3]} ${SPACING[6]}`,      // 12px 24px
-    lg: `${SPACING[4]} ${SPACING[8]}`,      // 16px 32px
+    sm: `${SPACING[2]} ${SPACING[4]}`, // 8px 16px
+    md: `${SPACING[3]} ${SPACING[6]}`, // 12px 24px
+    lg: `${SPACING[4]} ${SPACING[8]}`, // 16px 32px
   },
 
   inputPadding: {
-    sm: `${SPACING[2]} ${SPACING[3]}`,      // 8px 12px
-    md: `${SPACING[3]} ${SPACING[4]}`,      // 12px 16px
-    lg: `${SPACING[4]} ${SPACING[5]}`,      // 16px 20px
+    sm: `${SPACING[2]} ${SPACING[3]}`, // 8px 12px
+    md: `${SPACING[3]} ${SPACING[4]}`, // 12px 16px
+    lg: `${SPACING[4]} ${SPACING[5]}`, // 16px 20px
   },
 
   cardPadding: {
-    sm: SPACING[4],                         // 16px
-    md: SPACING[6],                         // 24px
-    lg: SPACING[8],                         // 32px
+    sm: SPACING[4], // 16px
+    md: SPACING[6], // 24px
+    lg: SPACING[8], // 32px
   },
 
   // Gaps
   stackGap: {
-    tight: SPACING[2],                      // 8px
-    default: SPACING[4],                    // 16px
-    relaxed: SPACING[6],                    // 24px
-    loose: SPACING[8],                      // 32px
+    tight: SPACING[2], // 8px
+    default: SPACING[4], // 16px
+    relaxed: SPACING[6], // 24px
+    loose: SPACING[8], // 32px
   },
 
   // Section spacing
   section: {
-    compact: `${SPACING[8]} 0`,             // 32px vertical
-    default: `${SPACING[12]} 0`,            // 48px vertical
-    hero: `${SPACING[16]} 0`,               // 64px vertical
+    compact: `${SPACING[8]} 0`, // 32px vertical
+    default: `${SPACING[12]} 0`, // 48px vertical
+    hero: `${SPACING[16]} 0`, // 64px vertical
   },
 } as const;
 ```
@@ -294,20 +296,20 @@ export const COMPONENT_SPACING = {
 ```typescript
 export const RADIUS = {
   // Base scale
-  sm: '0.5rem',      // 8px
-  md: '0.75rem',     // 12px ← Base
-  lg: '1rem',        // 16px
-  xl: '1.5rem',      // 24px
-  '2xl': '2rem',     // 32px
-  full: '9999px',    // Pill
+  sm: "0.5rem", // 8px
+  md: "0.75rem", // 12px ← Base
+  lg: "1rem", // 16px
+  xl: "1.5rem", // 24px
+  "2xl": "2rem", // 32px
+  full: "9999px", // Pill
 
   // Semantic (component-specific)
-  button: '9999px',  // Always pill-shaped
-  card: '2rem',      // Always 32px
-  input: '1.5rem',   // Always 24px
-  badge: '9999px',   // Always pill-shaped
-  dialog: '2rem',    // Always 32px
-  sheet: '2rem',     // Always 32px (was 3xl)
+  button: "9999px", // Always pill-shaped
+  card: "2rem", // Always 32px
+  input: "1.5rem", // Always 24px
+  badge: "9999px", // Always pill-shaped
+  dialog: "2rem", // Always 32px
+  sheet: "2rem", // Always 32px (was 3xl)
 } as const;
 ```
 
@@ -324,62 +326,63 @@ export const RADIUS = {
 const buttonVariants = cva(
   // Base styles (applied to all buttons)
   [
-    'inline-flex items-center justify-center gap-2',
-    'whitespace-nowrap font-semibold',
-    'rounded-full',  // ← ALWAYS pill-shaped
-    'tracking-[0.01em]',
-    'transition-all duration-200 ease-out',
-    'focus-visible:outline-none focus-visible:ring-2',
-    'focus-visible:ring-ring focus-visible:ring-offset-2',
-    'focus-visible:ring-offset-background',
-    'disabled:pointer-events-none disabled:opacity-50',
+    "inline-flex items-center justify-center gap-2",
+    "whitespace-nowrap font-semibold",
+    "rounded-full", // ← ALWAYS pill-shaped
+    "tracking-[0.01em]",
+    "transition-all duration-200 ease-out",
+    "focus-visible:outline-none focus-visible:ring-2",
+    "focus-visible:ring-ring focus-visible:ring-offset-2",
+    "focus-visible:ring-offset-background",
+    "disabled:pointer-events-none disabled:opacity-50",
     '[&_svg]:pointer-events-none [&_svg:not([class*="size-"])]:size-4',
-    '[&_svg]:shrink-0',
+    "[&_svg]:shrink-0",
   ],
   {
     variants: {
       variant: {
         primary: [
-          'bg-primary text-primary-foreground',
-          'shadow-[0_18px_40px_-18px_rgba(31,95,255,0.55)]',
-          'hover:bg-primary/90',
-          'hover:shadow-[0_22px_45px_-18px_rgba(31,95,255,0.65)]',
-          'active:scale-[0.99]',
+          "bg-primary text-primary-foreground",
+          "shadow-[0_18px_40px_-18px_rgba(31,95,255,0.55)]",
+          "hover:bg-primary/90",
+          "hover:shadow-[0_22px_45px_-18px_rgba(31,95,255,0.65)]",
+          "active:scale-[0.99]",
         ],
         secondary: [
-          'bg-elevation-2 text-foreground',
-          'border border-white/10',
-          'hover:bg-elevation-3 hover:border-white/20',
+          "bg-elevation-2 text-foreground",
+          "border border-white/10",
+          "hover:bg-elevation-3 hover:border-white/20",
         ],
         outline: [
-          'border border-white/15 bg-transparent text-foreground',
-          'hover:border-white/25 hover:bg-white/10',
+          "border border-white/15 bg-transparent text-foreground",
+          "hover:border-white/25 hover:bg-white/10",
         ],
         ghost: [
-          'bg-transparent hover:bg-white/5',
-          'text-muted-foreground hover:text-foreground',
+          "bg-transparent hover:bg-white/5",
+          "text-muted-foreground hover:text-foreground",
         ],
         destructive: [
-          'bg-destructive text-destructive-foreground',
-          'hover:bg-destructive/90',
+          "bg-destructive text-destructive-foreground",
+          "hover:bg-destructive/90",
         ],
       },
       size: {
-        sm: 'h-9 px-4 text-sm',
-        md: 'h-11 px-6 text-base',
-        lg: 'h-14 px-8 text-base',
-        xl: 'h-16 px-10 text-lg',
+        sm: "h-9 px-4 text-sm",
+        md: "h-11 px-6 text-base",
+        lg: "h-14 px-8 text-base",
+        xl: "h-16 px-10 text-lg",
       },
     },
     defaultVariants: {
-      variant: 'primary',
-      size: 'md',
+      variant: "primary",
+      size: "md",
     },
-  }
+  },
 );
 ```
 
 **Usage**:
+
 ```tsx
 // ✅ Good
 <Button variant="primary" size="lg">Start Building</Button>
@@ -397,39 +400,40 @@ const buttonVariants = cva(
 // src/components/ui/card.tsx
 const cardVariants = cva(
   [
-    'overflow-hidden rounded-2xl',  // ← ALWAYS 32px
-    'border border-white/10',
-    'bg-gradient-to-b from-white/[0.02] to-transparent',
-    'backdrop-blur-xl',
+    "overflow-hidden rounded-2xl", // ← ALWAYS 32px
+    "border border-white/10",
+    "bg-gradient-to-b from-white/[0.02] to-transparent",
+    "backdrop-blur-xl",
   ],
   {
     variants: {
       variant: {
-        default: '',
-        elevated: 'bg-elevation-2',  // Uses token
+        default: "",
+        elevated: "bg-elevation-2", // Uses token
         interactive: [
-          'transition-all duration-200',
-          'hover:border-white/20',
-          'hover:bg-white/[0.04]',
-          'hover:-translate-y-1',
+          "transition-all duration-200",
+          "hover:border-white/20",
+          "hover:bg-white/[0.04]",
+          "hover:-translate-y-1",
         ],
       },
       padding: {
-        none: '',
-        sm: 'p-4',
-        md: 'p-6',
-        lg: 'p-8',
+        none: "",
+        sm: "p-4",
+        md: "p-6",
+        lg: "p-8",
       },
     },
     defaultVariants: {
-      variant: 'default',
-      padding: 'md',
+      variant: "default",
+      padding: "md",
     },
-  }
+  },
 );
 ```
 
 **Usage**:
+
 ```tsx
 // ✅ Good
 <Card variant="interactive" padding="lg">
@@ -449,30 +453,30 @@ const cardVariants = cva(
 // src/components/ui/input.tsx
 const inputVariants = cva(
   [
-    'w-full rounded-xl',  // ← ALWAYS 24px
-    'border border-input bg-elevation-2',  // Uses tokens
-    'px-4 text-base text-foreground',
-    'placeholder:text-muted-foreground/50',
-    'backdrop-blur-xl',
-    'transition-all',
-    'focus:bg-elevation-3',
-    'focus:border-primary/50',
-    'focus:ring-4 focus:ring-primary/10',
-    'focus:outline-none',
-    'disabled:opacity-50 disabled:cursor-not-allowed',
+    "w-full rounded-xl", // ← ALWAYS 24px
+    "border border-input bg-elevation-2", // Uses tokens
+    "px-4 text-base text-foreground",
+    "placeholder:text-muted-foreground/50",
+    "backdrop-blur-xl",
+    "transition-all",
+    "focus:bg-elevation-3",
+    "focus:border-primary/50",
+    "focus:ring-4 focus:ring-primary/10",
+    "focus:outline-none",
+    "disabled:opacity-50 disabled:cursor-not-allowed",
   ],
   {
     variants: {
       size: {
-        sm: 'h-10 text-sm px-3',
-        md: 'h-12 text-base px-4',
-        lg: 'h-14 text-lg px-5',
+        sm: "h-10 text-sm px-3",
+        md: "h-12 text-base px-4",
+        lg: "h-14 text-lg px-5",
       },
     },
     defaultVariants: {
-      size: 'md',
+      size: "md",
     },
-  }
+  },
 );
 ```
 
@@ -485,11 +489,11 @@ const inputVariants = cva(
 ```typescript
 export const DURATION = {
   instant: 0,
-  fast: 150,      // Hover, press feedback
-  base: 250,      // Standard transitions
-  slow: 350,      // Deliberate movements
-  slower: 500,    // Content transitions
-  slowest: 700,   // Page transitions
+  fast: 150, // Hover, press feedback
+  base: 250, // Standard transitions
+  slow: 350, // Deliberate movements
+  slower: 500, // Content transitions
+  slowest: 700, // Page transitions
 } as const;
 ```
 
@@ -540,9 +544,9 @@ export const RECIPES = {
 
 ```typescript
 // In any component
-import { SPACING, TYPOGRAPHY, RADIUS } from '@/config/design-system';
-import { colors } from '@/config/design-tokens/colors';
-import { MOTION } from '@/config/motion';
+import { SPACING, TYPOGRAPHY, RADIUS } from "@/config/design-system";
+import { colors } from "@/config/design-tokens/colors";
+import { MOTION } from "@/config/motion";
 ```
 
 ### 2. Use Tailwind with CSS Variables
@@ -592,13 +596,13 @@ export function Component({ variant, size, className, ...props }: ComponentProps
 ### 4. Motion Pattern
 
 ```tsx
-import { motion } from 'framer-motion';
-import { RECIPES, getVariants } from '@/config/motion';
+import { motion } from "framer-motion";
+import { RECIPES, getVariants } from "@/config/motion";
 
 function AnimatedCard() {
   return (
     <motion.div
-      {...getVariants(RECIPES.fadeIn)}  // Auto-respects reduced motion
+      {...getVariants(RECIPES.fadeIn)} // Auto-respects reduced motion
       whileHover={{ y: -4 }}
     >
       Card content
@@ -628,6 +632,7 @@ function AnimatedCard() {
    - Export typed color tokens that reference CSS variables
 
 **Files to Update**:
+
 - ✅ `src/styles/globals.css` (add missing variables)
 - ✅ `tailwind.config.ts` (extend theme)
 - ✅ `src/config/design-tokens/colors.ts` (create)
@@ -662,15 +667,18 @@ function AnimatedCard() {
 ### Phase 3: Feature Components (Week 2-3) 📈 MEDIUM PRIORITY
 
 **Workspace Components**
+
 - `CanvasField.tsx` - Use spacing tokens
 - `DocumentManager.tsx` - Use elevation colors
 - `WorkspaceTabs.tsx` - Standardize spacing
 
 **Mentor Components**
+
 - `MentorProjectCard.tsx` - Use Card component instead of custom div
 - `FilterPanel.tsx` - Use design system spacing
 
 **Navigation**
+
 - `PlatformNav.tsx` - Use foreground color tokens
 - `UserMenu.tsx` - Use elevation colors for dropdown
 
@@ -686,18 +694,22 @@ function AnimatedCard() {
 ## Success Metrics
 
 ### Design System Adoption
+
 - **Target**: 95% of components use design tokens (no hardcoded values)
 - **Current**: ~40% (based on audit)
 
 ### Performance
+
 - **Target**: No change in bundle size
 - **Current**: Design system is tree-shakeable
 
 ### Developer Experience
+
 - **Target**: 90% of devs say design system is "easy to use"
 - **Measure**: Post-migration survey
 
 ### Visual Consistency
+
 - **Target**: Pass visual regression tests on all pages
 - **Measure**: Playwright screenshot comparison
 
@@ -708,6 +720,7 @@ function AnimatedCard() {
 ### A. Complete Token Reference
 
 See implementation files:
+
 - `src/config/design-system.ts` - Spacing, typography, radius
 - `src/config/motion.ts` - Animation tokens
 - `src/styles/globals.css` - CSS variables

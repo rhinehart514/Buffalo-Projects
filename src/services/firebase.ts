@@ -21,7 +21,9 @@ const hasMeasurementId =
 // Opt-in flag to force emulator usage in dev/test
 const useEmulator =
   (process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"] ?? "").toString() === "1" ||
-  (process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"] ?? "").toString().toLowerCase() === "true";
+  (process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"] ?? "")
+    .toString()
+    .toLowerCase() === "true";
 
 // Validate Firebase configuration
 const validateFirebaseConfig = () => {
@@ -39,7 +41,7 @@ const validateFirebaseConfig = () => {
   // Check if we're in a build phase (Vercel, local build, etc.)
   const isBuildPhase =
     process.env["NEXT_PHASE"] === "phase-production-build" ||
-    process.env["VERCEL"] === "1" && typeof window === "undefined";
+    (process.env["VERCEL"] === "1" && typeof window === "undefined");
 
   // In development or build phase, warn but don't crash if config is missing
   if (!useEmulator && missing.length > 0) {
@@ -70,13 +72,23 @@ const validateFirebaseConfig = () => {
   if (!useEmulator && hasPlaceholderValues) {
     if (isProd && !isBuild) {
       // Only fail in actual production runtime, not during builds
-      throw new Error("Invalid Firebase API key format - placeholder values detected");
+      throw new Error(
+        "Invalid Firebase API key format - placeholder values detected",
+      );
     }
-    logger.warn("Placeholder Firebase API key detected. Firebase features disabled.");
+    logger.warn(
+      "Placeholder Firebase API key detected. Firebase features disabled.",
+    );
     return false;
   }
 
-  if (!useEmulator && isProd && !isBuild && typeof apiKey === "string" && !apiKey.startsWith("AIza")) {
+  if (
+    !useEmulator &&
+    isProd &&
+    !isBuild &&
+    typeof apiKey === "string" &&
+    !apiKey.startsWith("AIza")
+  ) {
     throw new Error("Invalid Firebase API key format");
   }
 
@@ -127,12 +139,22 @@ if (shouldInitializeFirebase) {
       // no-op
     }
     try {
-      connectFirestoreEmulator(db, process.env["FIRESTORE_EMULATOR_HOST"]?.split(":")[0] || "localhost", Number(process.env["FIRESTORE_EMULATOR_HOST"]?.split(":")[1]) || 8080);
+      connectFirestoreEmulator(
+        db,
+        process.env["FIRESTORE_EMULATOR_HOST"]?.split(":")[0] || "localhost",
+        Number(process.env["FIRESTORE_EMULATOR_HOST"]?.split(":")[1]) || 8080,
+      );
     } catch {
       // no-op
     }
     try {
-      connectStorageEmulator(storage, process.env["FIREBASE_STORAGE_EMULATOR_HOST"]?.split(":")[0] || "localhost", Number(process.env["FIREBASE_STORAGE_EMULATOR_HOST"]?.split(":")[1]) || 9199);
+      connectStorageEmulator(
+        storage,
+        process.env["FIREBASE_STORAGE_EMULATOR_HOST"]?.split(":")[0] ||
+          "localhost",
+        Number(process.env["FIREBASE_STORAGE_EMULATOR_HOST"]?.split(":")[1]) ||
+          9199,
+      );
     } catch {
       // no-op
     }
@@ -142,7 +164,10 @@ if (shouldInitializeFirebase) {
   const browserHasNetwork =
     typeof navigator === "undefined" || navigator.onLine !== false;
   const canInitializeAnalytics =
-    typeof window !== "undefined" && !useEmulator && hasMeasurementId && browserHasNetwork;
+    typeof window !== "undefined" &&
+    !useEmulator &&
+    hasMeasurementId &&
+    browserHasNetwork;
 
   if (canInitializeAnalytics) {
     void isSupported()

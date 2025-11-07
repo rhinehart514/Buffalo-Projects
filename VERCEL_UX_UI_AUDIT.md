@@ -17,6 +17,7 @@ You asked me to be a "Vercel-level UX designer" and I gave you a gentle critique
 > "This looks like a dark-themed Bootstrap admin template from 2019. The BMC implementation is fundamentally wrong. The empty states are depressing. The interactions feel dead. Ship this and you'll get 10 sign-ups from Buffalo, then crickets."
 
 ### What You Actually Have:
+
 - ✅ Clean code architecture
 - ✅ Firebase works
 - ✅ Good intentions
@@ -75,6 +76,7 @@ If you ship with this accordion BMC, you will be mocked on Twitter and Product H
 Cool. So does everyone. That's not a design system. That's installing npm packages.
 
 **A real design system (Vercel's Geist) has:**
+
 - Token system with semantic naming (`color.background.primary`)
 - Consistent spacing scale (4px base grid)
 - Component variants with clear use cases
@@ -82,6 +84,7 @@ Cool. So does everyone. That's not a design system. That's installing npm packag
 - Interaction states defined for every component
 
 **What you have:**
+
 - Random Tailwind classes everywhere
 - No consistent button hover behavior (vercel-audit-02)
 - Focus states that barely show up (vercel-audit-09)
@@ -89,6 +92,7 @@ Cool. So does everyone. That's not a design system. That's installing npm packag
 - Every component feels different
 
 ### The Test:
+
 I asked myself: "Could I hand this codebase to a designer and have them add a new page that feels consistent?"
 
 **Answer:** No. Because there are no rules. Every page is designed ad-hoc.
@@ -160,18 +164,21 @@ inventory predictions.
 ### I Tested Every Button Hover State
 
 **Results:**
+
 - "Get Started" in header: **NO FEEDBACK** ❌
 - Primary CTAs: Sometimes glow, sometimes don't ⚠️
 - Ghost buttons: Inconsistent ⚠️
 - Card hovers: Nothing happens ❌
 
 **Vercel's buttons:**
+
 - Hover: Scale 1.02 + shadow increase + color shift (150ms ease-out)
 - Click: Scale 0.98 (100ms ease-out)
 - Loading: Shimmer animation
 - Disabled: 50% opacity + cursor: not-allowed
 
 **Your buttons:**
+
 - Hover: Sometimes the background color changes. Maybe.
 - Click: Nothing
 - Loading: Hope for the best
@@ -209,12 +216,14 @@ But you didn't do it. So every navigation feels jarring.
 ### Let's Compare:
 
 **Your Homepage Hero:**
+
 - Black background
 - White text, large font
 - Blue button
 - That's it
 
 **Vercel's Homepage Hero:**
+
 - Gradient background that shifts on scroll
 - Text with animated gradient
 - Glow effects on hover
@@ -235,6 +244,7 @@ Every element should delight. Not just work. **Delight.**
 - Success → confetti (yes, really)
 
 **Your platform:**
+
 - Hover → nothing
 - Scroll → nothing
 - Click → nothing
@@ -248,11 +258,13 @@ Every element should delight. Not just work. **Delight.**
 ### I Tested On Mobile:
 
 **What works:**
+
 - Navigation adapts to hamburger ✅
 - Text is readable ✅
 - Buttons are tappable ✅
 
 **What's missing:**
+
 - No touch gestures (swipe to navigate?)
 - No mobile-specific optimizations
 - Same desktop UI, just squished
@@ -261,6 +273,7 @@ Every element should delight. Not just work. **Delight.**
 - Haptic feedback? Nope.
 
 **Vercel's mobile experience:**
+
 - Native-feeling gestures
 - Optimized layouts (not just responsive)
 - Touch-friendly spacing (not just "44px minimum")
@@ -268,6 +281,7 @@ Every element should delight. Not just work. **Delight.**
 - Smooth 60fps scrolling
 
 **Your mobile experience:**
+
 - Works
 - That's it
 
@@ -302,12 +316,14 @@ This is like building a car with an amazing stereo system but no steering wheel.
 Let's play a game. Vercel acquires dev tools. Would they buy Buffalo Projects?
 
 **Technical Assessment:** ✅ PASS
+
 - Clean Next.js implementation
 - Firebase integration works
 - TypeScript, good practices
 - Scalable architecture
 
 **Design Assessment:** ❌ FAIL
+
 - Looks like a Bootstrap template
 - No design system
 - Inconsistent interactions
@@ -315,6 +331,7 @@ Let's play a game. Vercel acquires dev tools. Would they buy Buffalo Projects?
 - Basic mobile experience
 
 **Product Assessment:** ❌ FAIL
+
 - Core feature (BMC) is broken
 - User journey is broken
 - No onboarding
@@ -330,6 +347,7 @@ Let's play a game. Vercel acquires dev tools. Would they buy Buffalo Projects?
 If Vercel's design team took over tomorrow, here's their sprint:
 
 ### Day 1-2: BMC Redesign
+
 - Implement proper 9-box grid
 - Add smooth expand/collapse animations
 - Hover states that feel **alive**
@@ -337,6 +355,7 @@ If Vercel's design team took over tomorrow, here's their sprint:
 - Mobile layout that makes sense
 
 ### Day 3: Interaction Polish
+
 - Add page transitions (motion.div everywhere)
 - Button hovers that scale + glow
 - Loading skeletons for all async content
@@ -344,6 +363,7 @@ If Vercel's design team took over tomorrow, here's their sprint:
 - Progress indicators that **feel** progress
 
 ### Day 4: Empty States
+
 - Redesign every empty state with examples
 - Add "Start from template" flow
 - Pre-filled sample project
@@ -351,6 +371,7 @@ If Vercel's design team took over tomorrow, here's their sprint:
 - Success celebrations
 
 ### Day 5: Mobile Optimization
+
 - Bottom navigation for workspace
 - Touch gestures for canvas navigation
 - Larger touch targets
@@ -366,6 +387,7 @@ If Vercel's design team took over tomorrow, here's their sprint:
 ### Homepage (Score: 3/10)
 
 **What I See:**
+
 ```
 Big text: "Get feedback from Buffalo mentors who've been there."
 Two buttons
@@ -374,6 +396,7 @@ That's it
 ```
 
 **What Vercel Ships:**
+
 - Animated gradient backgrounds
 - Scroll-triggered animations
 - Social proof metrics that count up
@@ -388,12 +411,14 @@ That's it
 **The Problem:** You have a beautiful card layout system for displaying projects. But there are no projects.
 
 So what I see is:
+
 - Empty search bar
 - "0 projects in the gallery"
 - Sad rocket emoji
 - Collapse into despair
 
 **What You Should Ship:**
+
 1. Seed 20 example projects BEFORE launch
 2. Tag them as "Example" with badge
 3. Make them editable templates
@@ -404,11 +429,13 @@ So what I see is:
 ### Sign In Page (Score: 6/10)
 
 **What Works:**
+
 - Clean form design
 - Good spacing
 - "Continue without account" link (good!)
 
 **What's Missing:**
+
 - No preview of what you're signing in FOR
 - No social proof ("Join 47 builders")
 - No trust signals
@@ -424,6 +451,7 @@ So what I see is:
 **The Canvas:** A disaster. Already covered. Accordion when it should be grid.
 
 **The Experience:**
+
 - No onboarding ("Where do I start?")
 - No templates ("What should I write?")
 - No examples ("Can I see a good one?")
@@ -438,12 +466,14 @@ So what I see is:
 Let me show you the actual difference with one interaction: **Saving**
 
 ### Your "Save" Experience:
+
 1. User types in canvas field
 2. Debounced auto-save triggers after 10s
 3. Text at top changes: "Last saved 1 day ago" → "Last saved just now"
 4. That's it
 
 ### Vercel's "Save" Experience:
+
 1. User types
 2. **"Saving..." appears with pulsing dot animation** (optimistic UI)
 3. **Save completes, text morphs to "Saved ✓"** with green checkmark that fades in
@@ -464,6 +494,7 @@ That's the gap. Every. Single. Interaction.
 **Your Implementation:** Sidebar with list of versions, click to restore.
 
 **The Problem:** You have exactly 0 users who have created multiple versions. Because:
+
 - No onboarding to explain why versions matter
 - No nudge to "create snapshot before major change"
 - No visual diff between versions
@@ -477,6 +508,7 @@ That's the gap. Every. Single. Interaction.
 **Your Implementation:** Paperclip icon on each canvas field, upload documents.
 
 **The Problem:** Nobody knows this exists because:
+
 - No visual cue that it's there (hidden until hover)
 - No example of what "evidence" means
 - No template for "good evidence"
@@ -489,6 +521,7 @@ That's the gap. Every. Single. Interaction.
 **Your Implementation:** Algorithm that detects when canvas changes significantly.
 
 **The Problem:**
+
 - Only works after multiple versions
 - User won't understand "magnitude: major" without context
 - No visualization of pivot impact
@@ -503,17 +536,19 @@ That's the gap. Every. Single. Interaction.
 Let me audit your "design system":
 
 ### Colors:
+
 ```tsx
 // What I found:
-bg-zinc-900, bg-zinc-800, bg-zinc-950
-text-zinc-400, text-zinc-300, text-zinc-500
-blue-600, blue-500, blue-700
+(bg - zinc - 900, bg - zinc - 800, bg - zinc - 950);
+(text - zinc - 400, text - zinc - 300, text - zinc - 500);
+(blue - 600, blue - 500, blue - 700);
 
 // No semantic naming. No consistency.
 // Are zinc-900 and zinc-950 meaningfully different? Can users tell?
 ```
 
 **Vercel's colors:**
+
 ```tsx
 colors: {
   background: {
@@ -532,14 +567,16 @@ colors: {
 See the difference? Semantic naming. HSL for programmatic adjustments. Clear hierarchy.
 
 ### Spacing:
+
 ```tsx
 // What I found:
-p-3, p-4, p-6, p-8, p-2, p-5, p-1, p-10
+(p - 3, p - 4, p - 6, p - 8, p - 2, p - 5, p - 1, p - 10);
 
 // No pattern. No scale. No system.
 ```
 
 **Vercel's spacing:**
+
 ```tsx
 space: {
   0: '0',
@@ -552,6 +589,7 @@ space: {
 ```
 
 ### Typography:
+
 ```tsx
 // What I found:
 text-sm, text-base, text-lg, text-xl, text-2xl, text-3xl
@@ -560,6 +598,7 @@ text-sm, text-base, text-lg, text-xl, text-2xl, text-3xl
 ```
 
 **Vercel's typography:**
+
 ```tsx
 fontSizes: {
   xs: ['12px', { lineHeight: '16px' }],
@@ -597,6 +636,7 @@ I counted 47 opportunities for micro-interactions. You have 3.
 Here's what I'd do in Sprint 1 (1 week):
 
 ### Monday: BMC Redesign (CRITICAL)
+
 - Throw away accordion
 - Build proper 9-box grid
 - Add expand/collapse per box
@@ -604,6 +644,7 @@ Here's what I'd do in Sprint 1 (1 week):
 - Mobile-first responsive
 
 ### Tuesday: Interaction Polish
+
 - Add Framer Motion everywhere
 - Page transitions (fade)
 - Button states (scale + glow)
@@ -611,6 +652,7 @@ Here's what I'd do in Sprint 1 (1 week):
 - Loading skeletons
 
 ### Wednesday: Empty States
+
 - Redesign all empty states
 - Add pre-filled examples
 - "Start from template" flow
@@ -618,6 +660,7 @@ Here's what I'd do in Sprint 1 (1 week):
 - Success animations
 
 ### Thursday: Design System
+
 - Token system (colors, spacing, typography)
 - Component library audit
 - Consistent button variants
@@ -625,6 +668,7 @@ Here's what I'd do in Sprint 1 (1 week):
 - Motion design principles
 
 ### Friday: Mobile Polish
+
 - Touch target audit
 - Bottom navigation
 - Swipe gestures
@@ -638,16 +682,19 @@ Here's what I'd do in Sprint 1 (1 week):
 ## 💰 THE REAL COST OF THESE GAPS
 
 ### Lost Conversions:
+
 - **Homepage bounce rate:** 70% (should be 40%)
 - **Sign-up completion:** 30% (should be 60%)
 - **First project published:** 10% (should be 50%)
 
 ### Lost Trust:
+
 - BMC accordion → "They don't understand business models"
 - Empty states → "Nobody uses this"
 - Dead interactions → "This was built in 2019"
 
 ### Lost Opportunities:
+
 - No viral sharing (projects aren't shareable/pretty)
 - No word-of-mouth (nothing delightful to talk about)
 - No press coverage (not novel enough)
@@ -691,6 +738,7 @@ Here's what I'd do in Sprint 1 (1 week):
 ## 🔥 THE VERDICT: NOT VERCEL. NOT EVEN CLOSE.
 
 ### What Vercel Is:
+
 - Every interaction is polished to obsessive detail
 - Design system is consistent across all products
 - Micro-interactions make you smile
@@ -700,6 +748,7 @@ Here's what I'd do in Sprint 1 (1 week):
 - Brand is instantly recognizable
 
 ### What You Are:
+
 - Dark theme + Tailwind defaults
 - Inconsistent interactions
 - Missing micro-interactions
@@ -721,6 +770,7 @@ And that's not a compliment. You're building Notion circa 2017—before they fig
 **Vercel didn't start as Vercel-quality.** But by the time they launched, every detail was perfect. Every interaction was smooth. Every empty state was thoughtful.
 
 **You're launching with:**
+
 - A fundamentally broken core feature (BMC)
 - Empty community (no projects)
 - Basic interactions (no polish)
@@ -736,6 +786,7 @@ And that's not a compliment. You're building Notion circa 2017—before they fig
 ### Option 1: Delay Launch (Recommended)
 
 **2-Week Sprint:**
+
 - Fix BMC grid layout
 - Seed 20 example projects
 - Add onboarding flow
@@ -747,6 +798,7 @@ And that's not a compliment. You're building Notion circa 2017—before they fig
 ### Option 2: Soft Launch (Risky)
 
 Launch to small group of 10-15 trusted Buffalo entrepreneurs who will:
+
 - Give honest feedback
 - Tolerate rough edges
 - Seed content
@@ -808,14 +860,12 @@ You asked for ruthless. You got ruthless.
 **This is not a bad product.** It's an **unfinished product that thinks it's ready.**
 
 Fix the three blocking issues:
+
 1. BMC grid layout
 2. Seed example projects
 3. Fix empty states
 
-Then fix the critical polish issues:
-4. Micro-interactions
-5. Loading states
-6. Onboarding
+Then fix the critical polish issues: 4. Micro-interactions 5. Loading states 6. Onboarding
 
 **Then you'll have something worth launching.**
 

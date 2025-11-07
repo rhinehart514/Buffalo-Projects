@@ -1,4 +1,5 @@
 # Layout & Spacing System - Complete
+
 **Date**: November 4, 2025
 **Status**: ✅ Universal System Implemented
 
@@ -15,16 +16,19 @@ Created a bulletproof, platform-agnostic layout system that ensures consistent s
 ## Files Created
 
 ### 1. Universal Layout System
+
 **File**: `src/config/layout.ts`
 
 Comprehensive layout configuration with:
 
 #### Spacing Scale (8px base unit)
+
 - Micro: 0px → 32px (component spacing)
 - Macro: 40px → 384px (layout spacing)
 - Semantic names: `componentPaddingSm`, `gapMd`, `stackLg`
 
 #### Responsive Breakpoints
+
 ```tsx
 xs: 0px      // Mobile (base)
 sm: 640px    // Large mobile
@@ -35,36 +39,43 @@ xl: 1280px   // Large desktop
 ```
 
 #### Container Widths
+
 - Responsive max-widths for readable content
 - Full-width to 1400px maximum
 
 #### Flex Utilities
+
 - Pre-configured flex patterns
 - `center`, `between`, `betweenStart`, etc.
 
 #### Safe Area Support
+
 - iOS notch handling
 - Android cutouts
 - Dynamic viewport heights
 
 #### Semantic Spacing
+
 Instead of arbitrary numbers, use meaningful names:
+
 ```tsx
 // ❌ Before
-padding: '16px'
+padding: "16px";
 
 // ✅ After
-padding: SEMANTIC.componentPaddingMd
+padding: SEMANTIC.componentPaddingMd;
 ```
 
 ---
 
 ### 2. Layout Components
+
 **File**: `src/components/layout/Container.tsx`
 
 Seven primitive layout components:
 
 #### `<Container>`
+
 Responsive container with automatic padding and safe areas.
 
 ```tsx
@@ -74,21 +85,22 @@ Responsive container with automatic padding and safe areas.
 ```
 
 **Props**:
+
 - `size`: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full'
 - `padding`: Auto-responsive padding (16px mobile → 32px desktop)
 
 #### `<Section>`
+
 Full-width section with vertical padding.
 
 ```tsx
-<Section size="md">
-  {/* Consistent vertical spacing across pages */}
-</Section>
+<Section size="md">{/* Consistent vertical spacing across pages */}</Section>
 ```
 
 **Sizes**: sm (96px mobile) → xl (320px desktop)
 
 #### `<Stack>`
+
 Vertical spacing between children (replaces `space-y-*`).
 
 ```tsx
@@ -102,6 +114,7 @@ Vertical spacing between children (replaces `space-y-*`).
 **Gaps**: xs (8px) → xl (48px)
 
 #### `<Inline>`
+
 Horizontal layout with flexible options.
 
 ```tsx
@@ -113,12 +126,14 @@ Horizontal layout with flexible options.
 ```
 
 **Props**:
+
 - `gap`: Spacing between items
 - `align`: Vertical alignment
 - `justify`: Horizontal distribution
 - `wrap`: Allow wrapping
 
 #### `<Grid>`
+
 Responsive grid that automatically adapts.
 
 ```tsx
@@ -133,6 +148,7 @@ Responsive grid that automatically adapts.
 **Cols**: 2, 3, 4, 6, 12 (auto-responsive)
 
 #### `<Center>`
+
 Perfect centering (horizontal + vertical).
 
 ```tsx
@@ -142,6 +158,7 @@ Perfect centering (horizontal + vertical).
 ```
 
 #### `<Cluster>`
+
 Wrapping group (perfect for tags, buttons).
 
 ```tsx
@@ -160,6 +177,7 @@ Wrapping group (perfect for tags, buttons).
 ### Workspace Header (Before → After)
 
 **Before**:
+
 ```tsx
 <div className="space-y-6 rounded-3xl border border-white/10 bg-white/5 p-6">
   <div className="flex flex-wrap items-center justify-between gap-4">
@@ -176,6 +194,7 @@ Wrapping group (perfect for tags, buttons).
 ```
 
 **After**:
+
 ```tsx
 <Container>
   <Stack gap="md" className="rounded-3xl border border-white/10 bg-white/5 p-6">
@@ -194,6 +213,7 @@ Wrapping group (perfect for tags, buttons).
 ```
 
 **Benefits**:
+
 - Clearer intent (Stack = vertical, Inline = horizontal)
 - Semantic spacing (gap="md" not space-y-6)
 - Responsive by default
@@ -204,20 +224,27 @@ Wrapping group (perfect for tags, buttons).
 ### Project Grid (Before → After)
 
 **Before**:
+
 ```tsx
 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-  {projects.map(project => <ProjectCard key={project.id} {...project} />)}
+  {projects.map((project) => (
+    <ProjectCard key={project.id} {...project} />
+  ))}
 </div>
 ```
 
 **After**:
+
 ```tsx
 <Grid cols={3} gap="lg">
-  {projects.map(project => <ProjectCard key={project.id} {...project} />)}
+  {projects.map((project) => (
+    <ProjectCard key={project.id} {...project} />
+  ))}
 </Grid>
 ```
 
 **Benefits**:
+
 - Less Tailwind repetition
 - Consistent breakpoints
 - Easy to change globally
@@ -227,6 +254,7 @@ Wrapping group (perfect for tags, buttons).
 ### Form Layout (Before → After)
 
 **Before**:
+
 ```tsx
 <div className="space-y-4">
   <div>
@@ -245,6 +273,7 @@ Wrapping group (perfect for tags, buttons).
 ```
 
 **After**:
+
 ```tsx
 <Stack gap="sm">
   <Stack gap="xs">
@@ -263,6 +292,7 @@ Wrapping group (perfect for tags, buttons).
 ```
 
 **Benefits**:
+
 - Semantic gaps (xs = tight, sm = related, md = sections)
 - Clear nesting hierarchy
 - Consistent with design system
@@ -275,16 +305,14 @@ Wrapping group (perfect for tags, buttons).
 
 ```tsx
 // Automatically responsive
-<Container padding>
-  {/* 16px mobile → 24px tablet → 32px desktop */}
-</Container>
+<Container padding>{/* 16px mobile → 24px tablet → 32px desktop */}</Container>;
 
 // Custom responsive padding
-import { LAYOUT } from '@/config/layout';
+import { LAYOUT } from "@/config/layout";
 
 <div style={LAYOUT.responsivePadding(4, 6, 8)}>
   {/* Manual control if needed */}
-</div>
+</div>;
 ```
 
 ### Safe Area Handling (iOS Notches)
@@ -308,12 +336,12 @@ import { LAYOUT } from '@/config/layout';
 ### Dynamic Viewport Height
 
 ```tsx
-import { LAYOUT } from '@/config/layout';
+import { LAYOUT } from "@/config/layout";
 
 // Handles mobile address bars
 <div style={{ minHeight: LAYOUT.viewport.minHeight.dvh }}>
   {/* Full height, accounting for browser chrome */}
-</div>
+</div>;
 ```
 
 ---
@@ -359,12 +387,12 @@ import { LAYOUT } from '@/config/layout';
 
 ```tsx
 // Old
-import { cn } from '@/lib/utils';
+import { cn } from "@/lib/utils";
 
 // New
-import { cn } from '@/lib/utils';
-import { Container, Stack, Inline, Grid } from '@/components/layout';
-import { LAYOUT } from '@/config/layout';
+import { cn } from "@/lib/utils";
+import { Container, Stack, Inline, Grid } from "@/components/layout";
+import { LAYOUT } from "@/config/layout";
 ```
 
 ### Step 2: Replace Ad-Hoc Spacing
@@ -405,26 +433,31 @@ import { SEMANTIC } from '@/config/layout';
 ## Cross-Platform Consistency
 
 ### Desktop
+
 ✅ Max-width containers prevent content stretching
 ✅ Comfortable padding and spacing
 ✅ Multi-column layouts
 
 ### Tablet
+
 ✅ Adaptive columns (3 → 2)
 ✅ Medium padding
 ✅ Touch-friendly spacing
 
 ### Mobile
+
 ✅ Single column layouts
 ✅ Compact padding (conserve space)
 ✅ Safe area insets respected
 
 ### iOS Specific
+
 ✅ Notch handling (iPhone X+)
 ✅ Dynamic viewport height
 ✅ Bottom safe area (home indicator)
 
 ### Android Specific
+
 ✅ Display cutouts handled
 ✅ Navigation gestures respected
 ✅ Responsive to system UI
@@ -434,6 +467,7 @@ import { SEMANTIC } from '@/config/layout';
 ## Design Tokens Reference
 
 ### Spacing Values
+
 ```
 0    → 0px
 1    → 4px
@@ -447,6 +481,7 @@ import { SEMANTIC } from '@/config/layout';
 ```
 
 ### Semantic Names
+
 ```
 componentPaddingXs  → 8px
 componentPaddingSm  → 12px
@@ -472,16 +507,19 @@ stackXl  → 48px
 ## Performance Notes
 
 ### Zero Runtime Cost
+
 - All layout components compile to standard HTML/CSS
 - No JavaScript overhead
 - Tree-shakeable imports
 
 ### CSS Optimization
+
 - Uses Tailwind's JIT compiler
 - Unused styles purged automatically
 - Minimal CSS bundle size
 
 ### Accessibility
+
 - Semantic HTML elements
 - Proper heading hierarchy
 - Keyboard navigation preserved
@@ -491,18 +529,21 @@ stackXl  → 48px
 ## Migration Checklist
 
 ### Phase 1: Core Pages
+
 - [ ] Homepage
 - [ ] Projects listing
 - [ ] Resources page
 - [ ] Workspace editor
 
 ### Phase 2: Components
+
 - [ ] Cards (project, resource)
 - [ ] Forms (sign in, sign up, settings)
 - [ ] Navigation (header, footer)
 - [ ] Modals and dialogs
 
 ### Phase 3: Polish
+
 - [ ] Mobile testing (iOS, Android)
 - [ ] Tablet testing (iPad, Android tablets)
 - [ ] Desktop testing (all browsers)
@@ -527,16 +568,19 @@ stackXl  → 48px
 ## Next Steps
 
 ### Immediate
+
 - Apply to workspace components (header, canvas fields)
 - Replace arbitrary spacing in navigation
 - Update forms and dialogs
 
 ### Short-term
+
 - Create layout documentation site
 - Add Storybook examples
 - Write migration guide for contributors
 
 ### Long-term
+
 - Extract to shared package
 - Open-source as standalone library
 - Add advanced patterns (masonry, isotope)

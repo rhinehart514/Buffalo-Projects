@@ -5,7 +5,8 @@
 ### 🏠 Homepage Analysis
 
 **Primary CTAs**:
-1. "Start building" → `/local` 
+
+1. "Start building" → `/local`
 2. "See projects" → `/projects`
 3. "Get Started" (header) → (unknown destination)
 4. "Sign In" (header) → `/signin`
@@ -21,16 +22,18 @@
 **Problem**: "Start building" takes users to `/local` (offline), not `/studio` (authenticated)
 
 **User Confusion**:
+
 - New users click "Start building" expecting to create an account
 - Instead, they're in offline mode without realizing it
 - No clear path to understand sync vs local
 
 **Recommendation**:
+
 ```
 "Start building" → Check auth state
   - If authenticated: → /studio/new
   - If not: → /signup with redirect to /studio/new
-  
+
 "Try without account" → /local (secondary CTA)
 ```
 
@@ -41,11 +44,13 @@
 **Problem**: No clear way for authenticated users to see their projects
 
 **Current Structure**:
+
 - `/studio` - Is this an editor or a list?
 - `/local` - Local projects list
 - Where's "My Projects" in the nav?
 
 **Recommendation**:
+
 ```
 Add to authenticated nav:
 - "My Studio" or "My Projects" → /studio (project list)
@@ -59,12 +64,14 @@ Add to authenticated nav:
 **Problem**: Users don't understand the difference between Studio, Local, and Projects
 
 **Mental Model Confusion**:
+
 - "Projects" = Public gallery? Or my projects?
 - "Studio" = Editor? Or workspace?
 - "Local" = What's this for?
 
 **Recommendation**:
 Clear terminology:
+
 - **Public Projects** (`/projects`) - Browse community
 - **My Workspace** (`/studio`) - My private/public projects
 - **Offline Mode** (`/local`) - Work without internet (advanced feature)
@@ -76,11 +83,13 @@ Clear terminology:
 **Problem**: Where do users go after signup/signin?
 
 **Test Needed**:
+
 - Signup → Where?
 - Signin → Where?
 - Should land on project list or create new project?
 
 **Recommendation**:
+
 ```
 After Signup:
   - Has no projects → /studio/new (onboarding)
@@ -98,12 +107,14 @@ After Signin:
 **Problem**: Key features not discoverable in navigation
 
 **Missing from Nav**:
+
 - Studio/Workspace (only after auth?)
 - Mentor feed (only if isMentor?)
 - Groups (completely hidden?)
 - Local mode (discoverable how?)
 
 **Recommendation**:
+
 ```
 Authenticated Navigation:
 ┌─────────────────────────────────────────────┐
@@ -248,6 +259,7 @@ Avatar Menu:
 ### 1. Breadcrumbs for Context
 
 Add breadcrumbs to workspace:
+
 ```
 My Studio > Project Name > Review Mode
 ```
@@ -259,6 +271,7 @@ Clear visual indication of current location in nav
 ### 3. Contextual Help
 
 Tooltips explaining:
+
 - "My Studio" = Your private workspace
 - "Discover" = Browse public projects
 - "Mentor Feed" = Review projects (mentors only)
@@ -266,6 +279,7 @@ Tooltips explaining:
 ### 4. Empty States with Direction
 
 When user has no projects:
+
 ```
 ┌────────────────────────────────────┐
 │  Your workspace is empty           │
@@ -352,4 +366,3 @@ When user has no projects:
 6. [ ] Consolidate duplicate routes
 7. [ ] Test with real users
 8. [ ] Iterate based on feedback
-

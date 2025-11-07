@@ -20,10 +20,10 @@ import {
   OpenAITextarea,
 } from "@/components/openai";
 import { ANIMATIONS } from "@/lib/animations";
+import { allowDemoContent } from "@/utils/env";
 
 export default function OpenAIDemoPage() {
-  // Only show demo pages in development
-  if (process.env.NODE_ENV !== "development") {
+  if (!allowDemoContent()) {
     notFound();
   }
 
@@ -63,8 +63,18 @@ export default function OpenAIDemoPage() {
             <motion.div variants={ANIMATIONS.variants.staggerItem}>
               <OpenAIButton
                 leftIcon={
-                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  <svg
+                    className="h-4 w-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M13 10V3L4 14h7v7l9-11h-7z"
+                    />
                   </svg>
                 }
               >
@@ -72,14 +82,10 @@ export default function OpenAIDemoPage() {
               </OpenAIButton>
             </motion.div>
             <motion.div variants={ANIMATIONS.variants.staggerItem}>
-              <OpenAIButton variant="secondary">
-                Learn More
-              </OpenAIButton>
+              <OpenAIButton variant="secondary">Learn More</OpenAIButton>
             </motion.div>
             <motion.div variants={ANIMATIONS.variants.staggerItem}>
-              <OpenAIButton variant="ghost">
-                View Docs
-              </OpenAIButton>
+              <OpenAIButton variant="ghost">View Docs</OpenAIButton>
             </motion.div>
           </motion.div>
         </div>
@@ -97,7 +103,8 @@ export default function OpenAIDemoPage() {
         >
           <h2 className="mb-6 text-2xl font-semibold text-white">Buttons</h2>
           <p className="mb-8 text-[0.875rem] text-white/60">
-            Magnetic hover effect with spring physics. Try clicking and dragging.
+            Magnetic hover effect with spring physics. Try clicking and
+            dragging.
           </p>
 
           <div className="space-y-8">
@@ -113,8 +120,18 @@ export default function OpenAIDemoPage() {
                 <OpenAIButton isLoading>Loading</OpenAIButton>
                 <OpenAIButton
                   rightIcon={
-                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    <svg
+                      className="h-4 w-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M9 5l7 7-7 7"
+                      />
                     </svg>
                   }
                 >
@@ -171,7 +188,8 @@ export default function OpenAIDemoPage() {
         >
           <h2 className="mb-6 text-2xl font-semibold text-white">Cards</h2>
           <p className="mb-8 text-[0.875rem] text-white/60">
-            Glass morphism with smooth hover effects. Try hovering over interactive cards.
+            Glass morphism with smooth hover effects. Try hovering over
+            interactive cards.
           </p>
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -237,7 +255,8 @@ export default function OpenAIDemoPage() {
         >
           <h2 className="mb-6 text-2xl font-semibold text-white">Inputs</h2>
           <p className="mb-8 text-[0.875rem] text-white/60">
-            Smooth focus transitions with animated borders. Try tabbing through them.
+            Smooth focus transitions with animated borders. Try tabbing through
+            them.
           </p>
 
           <div className="grid max-w-2xl gap-6 md:grid-cols-2">
@@ -252,8 +271,18 @@ export default function OpenAIDemoPage() {
               type="email"
               placeholder="you@example.com"
               leftIcon={
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
+                <svg
+                  className="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"
+                  />
                 </svg>
               }
             />
@@ -277,8 +306,18 @@ export default function OpenAIDemoPage() {
               label="Search"
               placeholder="Search..."
               leftIcon={
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                <svg
+                  className="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                  />
                 </svg>
               }
               rightIcon={
@@ -302,7 +341,8 @@ export default function OpenAIDemoPage() {
             Animation Principles
           </h2>
           <p className="mb-8 text-[0.875rem] text-white/60">
-            Every animation uses spring physics for natural, buttery smooth motion.
+            Every animation uses spring physics for natural, buttery smooth
+            motion.
           </p>
 
           <div className="grid gap-6 md:grid-cols-2">

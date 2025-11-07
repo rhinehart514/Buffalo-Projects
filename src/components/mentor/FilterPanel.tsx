@@ -2,10 +2,10 @@
 
 import { useMemo } from "react";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui-next";
+import { Button } from "@/components/ui-next";
 
 type StageValue = "idea" | "building" | "testing" | "launching";
 

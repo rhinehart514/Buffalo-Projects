@@ -1,19 +1,19 @@
-'use client';
+"use client";
 
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useEffect, useRef, type ReactNode } from "react";
 
-import { AnimatedGlow } from './AnimatedGlow';
+import { AnimatedGlow } from "./AnimatedGlow";
 
 import {
   DURATIONS,
   EASINGS,
   prefersReducedMotion,
   staggerReveal,
-} from '@/lib/gsap-utils';
+} from "@/lib/gsap-utils";
 
-if (typeof window !== 'undefined') {
+if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
@@ -43,7 +43,7 @@ export function ProcessSteps({ steps, title, description }: ProcessStepsProps) {
     if (!containerRef.current || !stepsRef.current || prefersReducedMotion()) {
       // Show all content immediately
       if (stepsRef.current) {
-        gsap.set(stepsRef.current.querySelectorAll('.process-step'), {
+        gsap.set(stepsRef.current.querySelectorAll(".process-step"), {
           opacity: 1,
           y: 0,
         });
@@ -54,24 +54,22 @@ export function ProcessSteps({ steps, title, description }: ProcessStepsProps) {
     const ctx = gsap.context(() => {
       // Staggered reveal of step cards
       const stepsEl = stepsRef.current;
-      if (!stepsEl) { return; }
-      staggerReveal(
-        stepsEl,
-        '.process-step',
-        {
-          duration: DURATIONS.slow,
-          stagger: 0.2,
-          y: 40,
-          ease: EASINGS.default,
-          scrollTrigger: {
-            trigger: stepsEl,
-            start: 'top 75%',
-          },
-        }
-      );
+      if (!stepsEl) {
+        return;
+      }
+      staggerReveal(stepsEl, ".process-step", {
+        duration: DURATIONS.slow,
+        stagger: 0.2,
+        y: 40,
+        ease: EASINGS.default,
+        scrollTrigger: {
+          trigger: stepsEl,
+          start: "top 75%",
+        },
+      });
 
       // Animate connecting lines
-      const lines = stepsEl.querySelectorAll('.process-line');
+      const lines = stepsEl.querySelectorAll(".process-line");
       lines.forEach((line, i) => {
         gsap.fromTo(
           line,
@@ -82,10 +80,10 @@ export function ProcessSteps({ steps, title, description }: ProcessStepsProps) {
             ease: EASINGS.default,
             scrollTrigger: {
               trigger: line,
-              start: 'top 80%',
+              start: "top 80%",
             },
             delay: i * 0.2,
-          }
+          },
         );
       });
     }, containerRef);
@@ -95,7 +93,10 @@ export function ProcessSteps({ steps, title, description }: ProcessStepsProps) {
     return () => {
       ctx.revert();
       ScrollTrigger.getAll().forEach((t) => {
-        if (t.vars.trigger === containerEl || t.vars.trigger === stepsElCleanup) {
+        if (
+          t.vars.trigger === containerEl ||
+          t.vars.trigger === stepsElCleanup
+        ) {
           t.kill();
         }
       });
@@ -133,7 +134,7 @@ export function ProcessSteps({ steps, title, description }: ProcessStepsProps) {
                     className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
                     style={{
                       background:
-                        'radial-gradient(circle at top, rgba(59, 130, 246, 0.1), transparent 60%)',
+                        "radial-gradient(circle at top, rgba(59, 130, 246, 0.1), transparent 60%)",
                     }}
                     aria-hidden="true"
                   />
@@ -143,7 +144,7 @@ export function ProcessSteps({ steps, title, description }: ProcessStepsProps) {
                     {/* Step number */}
                     <div className="mb-6 flex items-center justify-between">
                       <span className="text-5xl font-bold text-blue-500/20">
-                        {step.number.toString().padStart(2, '0')}
+                        {step.number.toString().padStart(2, "0")}
                       </span>
                       <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-500/10 text-blue-400 transition-transform duration-300 group-hover:scale-110">
                         {step.icon}
@@ -169,7 +170,7 @@ export function ProcessSteps({ steps, title, description }: ProcessStepsProps) {
                   <div
                     className="process-line h-[2px] w-8 origin-left bg-gradient-to-r from-blue-500/50 to-blue-500/20"
                     style={{
-                      transform: 'translateX(100%) scaleX(0)',
+                      transform: "translateX(100%) scaleX(0)",
                     }}
                     aria-hidden="true"
                   />

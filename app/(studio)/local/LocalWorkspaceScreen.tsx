@@ -65,7 +65,8 @@ export function LocalWorkspaceScreen() {
             Local studio
           </h1>
           <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground">
-            Build offline, sync when ready. Your workspaces stay on this device until you sign in.
+            Build offline, sync when ready. Your workspaces stay on this device
+            until you sign in.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -107,7 +108,8 @@ export function LocalWorkspaceScreen() {
                 Your first project starts here
               </h3>
               <p className="mx-auto max-w-md text-base leading-relaxed text-muted-foreground">
-                Start building now. When you sign in, everything syncs automatically to your account.
+                Start building now. When you sign in, everything syncs
+                automatically to your account.
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-4">

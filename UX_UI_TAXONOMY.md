@@ -9,9 +9,11 @@
 ## 📐 DESIGN SYSTEM ARCHITECTURE
 
 ### Philosophy
+
 > "Vercel-level polish meets Buffalo grit. Every interaction should feel instant, purposeful, and delightful. The design system should be invisible to users but obvious to developers."
 
 ### Core Principles
+
 1. **Speed First** - Every interaction feels instantaneous (< 100ms perceived)
 2. **Progressive Disclosure** - Show what matters now, reveal complexity as needed
 3. **Celebration Over Judgment** - Encourage action, never shame empty states
@@ -29,70 +31,70 @@
 export const colors = {
   // Backgrounds (layered depth)
   background: {
-    primary: 'hsl(0 0% 0%)',           // #000000 - Canvas base
-    secondary: 'hsl(0 0% 7%)',         // #121212 - Cards
-    tertiary: 'hsl(0 0% 11%)',         // #1C1C1C - Elevated
-    quaternary: 'hsl(0 0% 15%)',       // #262626 - Hover states
-    overlay: 'hsla(0 0% 0% / 0.8)',    // Modals/dialogs
+    primary: "hsl(0 0% 0%)", // #000000 - Canvas base
+    secondary: "hsl(0 0% 7%)", // #121212 - Cards
+    tertiary: "hsl(0 0% 11%)", // #1C1C1C - Elevated
+    quaternary: "hsl(0 0% 15%)", // #262626 - Hover states
+    overlay: "hsla(0 0% 0% / 0.8)", // Modals/dialogs
   },
 
   // Foregrounds (text hierarchy)
   foreground: {
-    primary: 'hsl(0 0% 100%)',         // #FFFFFF - Headlines
-    secondary: 'hsl(0 0% 70%)',        // #B3B3B3 - Body text
-    tertiary: 'hsl(0 0% 53%)',         // #878787 - Muted text
-    quaternary: 'hsl(0 0% 40%)',       // #666666 - Placeholder
-    disabled: 'hsl(0 0% 25%)',         // #404040 - Disabled text
+    primary: "hsl(0 0% 100%)", // #FFFFFF - Headlines
+    secondary: "hsl(0 0% 70%)", // #B3B3B3 - Body text
+    tertiary: "hsl(0 0% 53%)", // #878787 - Muted text
+    quaternary: "hsl(0 0% 40%)", // #666666 - Placeholder
+    disabled: "hsl(0 0% 25%)", // #404040 - Disabled text
   },
 
   // Borders (structure)
   border: {
-    default: 'hsl(0 0% 20%)',          // #333333 - Default borders
-    hover: 'hsl(0 0% 30%)',            // #4D4D4D - Hover borders
-    focus: 'hsl(220 100% 50%)',        // #0066FF - Focus rings
-    active: 'hsl(220 100% 60%)',       // #3385FF - Active state
+    default: "hsl(0 0% 20%)", // #333333 - Default borders
+    hover: "hsl(0 0% 30%)", // #4D4D4D - Hover borders
+    focus: "hsl(220 100% 50%)", // #0066FF - Focus rings
+    active: "hsl(220 100% 60%)", // #3385FF - Active state
   },
 
   // Brand (Buffalo blue + accents)
   brand: {
-    primary: 'hsl(220 100% 50%)',      // #0066FF - Primary CTA
-    secondary: 'hsl(220 80% 45%)',     // #1A5CCC - Secondary
-    tertiary: 'hsl(220 60% 40%)',      // #3352A3 - Tertiary
-    buffalo: 'hsl(30 100% 50%)',       // #FF8800 - Buffalo orange accent
+    primary: "hsl(220 100% 50%)", // #0066FF - Primary CTA
+    secondary: "hsl(220 80% 45%)", // #1A5CCC - Secondary
+    tertiary: "hsl(220 60% 40%)", // #3352A3 - Tertiary
+    buffalo: "hsl(30 100% 50%)", // #FF8800 - Buffalo orange accent
   },
 
   // Semantic (status colors)
   semantic: {
     success: {
-      default: 'hsl(142 76% 36%)',     // #16A34A - Success green
-      background: 'hsl(142 76% 36% / 0.1)',
-      border: 'hsl(142 76% 36% / 0.3)',
+      default: "hsl(142 76% 36%)", // #16A34A - Success green
+      background: "hsl(142 76% 36% / 0.1)",
+      border: "hsl(142 76% 36% / 0.3)",
     },
     warning: {
-      default: 'hsl(38 92% 50%)',      // #F59E0B - Warning amber
-      background: 'hsl(38 92% 50% / 0.1)',
-      border: 'hsl(38 92% 50% / 0.3)',
+      default: "hsl(38 92% 50%)", // #F59E0B - Warning amber
+      background: "hsl(38 92% 50% / 0.1)",
+      border: "hsl(38 92% 50% / 0.3)",
     },
     error: {
-      default: 'hsl(0 84% 60%)',       // #EF4444 - Error red
-      background: 'hsl(0 84% 60% / 0.1)',
-      border: 'hsl(0 84% 60% / 0.3)',
+      default: "hsl(0 84% 60%)", // #EF4444 - Error red
+      background: "hsl(0 84% 60% / 0.1)",
+      border: "hsl(0 84% 60% / 0.3)",
     },
     info: {
-      default: 'hsl(220 100% 50%)',    // #0066FF - Info blue
-      background: 'hsl(220 100% 50% / 0.1)',
-      border: 'hsl(220 100% 50% / 0.3)',
+      default: "hsl(220 100% 50%)", // #0066FF - Info blue
+      background: "hsl(220 100% 50% / 0.1)",
+      border: "hsl(220 100% 50% / 0.3)",
     },
   },
 
   // Interactive states
   interactive: {
-    hover: 'hsl(220 100% 55%)',        // Slightly lighter blue
-    active: 'hsl(220 100% 45%)',       // Slightly darker blue
-    focus: 'hsl(220 100% 50% / 0.5)',  // Focus ring
-    disabled: 'hsl(0 0% 25%)',         // Grayed out
+    hover: "hsl(220 100% 55%)", // Slightly lighter blue
+    active: "hsl(220 100% 45%)", // Slightly darker blue
+    focus: "hsl(220 100% 50% / 0.5)", // Focus ring
+    disabled: "hsl(0 0% 25%)", // Grayed out
   },
-}
+};
 ```
 
 ### Spacing Scale (4px Base Grid)
@@ -100,24 +102,24 @@ export const colors = {
 ```typescript
 // src/config/design-tokens/spacing.ts
 export const spacing = {
-  0: '0',           // 0px
-  1: '0.25rem',     // 4px
-  2: '0.5rem',      // 8px
-  3: '0.75rem',     // 12px
-  4: '1rem',        // 16px
-  5: '1.25rem',     // 20px
-  6: '1.5rem',      // 24px
-  8: '2rem',        // 32px
-  10: '2.5rem',     // 40px
-  12: '3rem',       // 48px
-  16: '4rem',       // 64px
-  20: '5rem',       // 80px
-  24: '6rem',       // 96px
-  32: '8rem',       // 128px
-  40: '10rem',      // 160px
-  48: '12rem',      // 192px
-  64: '16rem',      // 256px
-}
+  0: "0", // 0px
+  1: "0.25rem", // 4px
+  2: "0.5rem", // 8px
+  3: "0.75rem", // 12px
+  4: "1rem", // 16px
+  5: "1.25rem", // 20px
+  6: "1.5rem", // 24px
+  8: "2rem", // 32px
+  10: "2.5rem", // 40px
+  12: "3rem", // 48px
+  16: "4rem", // 64px
+  20: "5rem", // 80px
+  24: "6rem", // 96px
+  32: "8rem", // 128px
+  40: "10rem", // 160px
+  48: "12rem", // 192px
+  64: "16rem", // 256px
+};
 ```
 
 ### Typography System
@@ -126,31 +128,31 @@ export const spacing = {
 // src/config/design-tokens/typography.ts
 export const typography = {
   fontFamily: {
-    sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-    mono: ['JetBrains Mono', 'Menlo', 'Monaco', 'monospace'],
+    sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
+    mono: ["JetBrains Mono", "Menlo", "Monaco", "monospace"],
   },
 
   fontSize: {
-    xs: ['0.75rem', { lineHeight: '1rem', letterSpacing: '0.02em' }],      // 12px/16px
-    sm: ['0.875rem', { lineHeight: '1.25rem', letterSpacing: '0.01em' }],  // 14px/20px
-    base: ['1rem', { lineHeight: '1.5rem', letterSpacing: '0' }],          // 16px/24px
-    lg: ['1.125rem', { lineHeight: '1.75rem', letterSpacing: '-0.01em' }], // 18px/28px
-    xl: ['1.25rem', { lineHeight: '1.75rem', letterSpacing: '-0.01em' }],  // 20px/28px
-    '2xl': ['1.5rem', { lineHeight: '2rem', letterSpacing: '-0.02em' }],   // 24px/32px
-    '3xl': ['1.875rem', { lineHeight: '2.25rem', letterSpacing: '-0.02em' }], // 30px/36px
-    '4xl': ['2.25rem', { lineHeight: '2.5rem', letterSpacing: '-0.03em' }],   // 36px/40px
-    '5xl': ['3rem', { lineHeight: '3rem', letterSpacing: '-0.03em' }],        // 48px/48px
-    '6xl': ['3.75rem', { lineHeight: '1', letterSpacing: '-0.04em' }],        // 60px/60px
-    '7xl': ['4.5rem', { lineHeight: '1', letterSpacing: '-0.04em' }],         // 72px/72px
+    xs: ["0.75rem", { lineHeight: "1rem", letterSpacing: "0.02em" }], // 12px/16px
+    sm: ["0.875rem", { lineHeight: "1.25rem", letterSpacing: "0.01em" }], // 14px/20px
+    base: ["1rem", { lineHeight: "1.5rem", letterSpacing: "0" }], // 16px/24px
+    lg: ["1.125rem", { lineHeight: "1.75rem", letterSpacing: "-0.01em" }], // 18px/28px
+    xl: ["1.25rem", { lineHeight: "1.75rem", letterSpacing: "-0.01em" }], // 20px/28px
+    "2xl": ["1.5rem", { lineHeight: "2rem", letterSpacing: "-0.02em" }], // 24px/32px
+    "3xl": ["1.875rem", { lineHeight: "2.25rem", letterSpacing: "-0.02em" }], // 30px/36px
+    "4xl": ["2.25rem", { lineHeight: "2.5rem", letterSpacing: "-0.03em" }], // 36px/40px
+    "5xl": ["3rem", { lineHeight: "3rem", letterSpacing: "-0.03em" }], // 48px/48px
+    "6xl": ["3.75rem", { lineHeight: "1", letterSpacing: "-0.04em" }], // 60px/60px
+    "7xl": ["4.5rem", { lineHeight: "1", letterSpacing: "-0.04em" }], // 72px/72px
   },
 
   fontWeight: {
-    normal: '400',
-    medium: '500',
-    semibold: '600',
-    bold: '700',
+    normal: "400",
+    medium: "500",
+    semibold: "600",
+    bold: "700",
   },
-}
+};
 ```
 
 ### Motion Design Principles
@@ -160,51 +162,51 @@ export const typography = {
 export const motion = {
   // Duration (based on distance traveled)
   duration: {
-    instant: '0ms',        // Instant feedback
-    fast: '150ms',         // Micro-interactions
-    base: '250ms',         // Default transitions
-    slow: '400ms',         // Complex animations
-    slower: '600ms',       // Page transitions
+    instant: "0ms", // Instant feedback
+    fast: "150ms", // Micro-interactions
+    base: "250ms", // Default transitions
+    slow: "400ms", // Complex animations
+    slower: "600ms", // Page transitions
   },
 
   // Easing (natural motion curves)
   easing: {
     // Accelerate out (elements entering)
-    out: 'cubic-bezier(0, 0, 0.2, 1)',           // ease-out
+    out: "cubic-bezier(0, 0, 0.2, 1)", // ease-out
 
     // Decelerate in (elements exiting)
-    in: 'cubic-bezier(0.4, 0, 1, 1)',            // ease-in
+    in: "cubic-bezier(0.4, 0, 1, 1)", // ease-in
 
     // Smooth both ways (elements moving)
-    inOut: 'cubic-bezier(0.4, 0, 0.2, 1)',       // ease-in-out
+    inOut: "cubic-bezier(0.4, 0, 0.2, 1)", // ease-in-out
 
     // Spring (playful interactions)
-    spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)', // Slight overshoot
+    spring: "cubic-bezier(0.34, 1.56, 0.64, 1)", // Slight overshoot
 
     // Sharp (precise movements)
-    sharp: 'cubic-bezier(0.4, 0, 0.6, 1)',       // Material design
+    sharp: "cubic-bezier(0.4, 0, 0.6, 1)", // Material design
   },
 
   // Presets for common patterns
   transitions: {
     fade: {
-      duration: '150ms',
-      easing: 'cubic-bezier(0, 0, 0.2, 1)',
+      duration: "150ms",
+      easing: "cubic-bezier(0, 0, 0.2, 1)",
     },
     scale: {
-      duration: '200ms',
-      easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+      duration: "200ms",
+      easing: "cubic-bezier(0.34, 1.56, 0.64, 1)",
     },
     slide: {
-      duration: '250ms',
-      easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+      duration: "250ms",
+      easing: "cubic-bezier(0.4, 0, 0.2, 1)",
     },
     morph: {
-      duration: '400ms',
-      easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+      duration: "400ms",
+      easing: "cubic-bezier(0.4, 0, 0.2, 1)",
     },
   },
-}
+};
 ```
 
 ### Shadows (Depth Layers)
@@ -213,23 +215,23 @@ export const motion = {
 // src/config/design-tokens/shadows.ts
 export const shadows = {
   // Elevation levels (z-index visual representation)
-  xs: '0 1px 2px 0 hsl(0 0% 0% / 0.05)',                              // Subtle lift
-  sm: '0 1px 3px 0 hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1)', // Cards
-  md: '0 4px 6px -1px hsl(0 0% 0% / 0.1), 0 2px 4px -2px hsl(0 0% 0% / 0.1)', // Dropdowns
-  lg: '0 10px 15px -3px hsl(0 0% 0% / 0.1), 0 4px 6px -4px hsl(0 0% 0% / 0.1)', // Modals
-  xl: '0 20px 25px -5px hsl(0 0% 0% / 0.1), 0 8px 10px -6px hsl(0 0% 0% / 0.1)', // Popovers
-  '2xl': '0 25px 50px -12px hsl(0 0% 0% / 0.25)',                     // Max elevation
+  xs: "0 1px 2px 0 hsl(0 0% 0% / 0.05)", // Subtle lift
+  sm: "0 1px 3px 0 hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1)", // Cards
+  md: "0 4px 6px -1px hsl(0 0% 0% / 0.1), 0 2px 4px -2px hsl(0 0% 0% / 0.1)", // Dropdowns
+  lg: "0 10px 15px -3px hsl(0 0% 0% / 0.1), 0 4px 6px -4px hsl(0 0% 0% / 0.1)", // Modals
+  xl: "0 20px 25px -5px hsl(0 0% 0% / 0.1), 0 8px 10px -6px hsl(0 0% 0% / 0.1)", // Popovers
+  "2xl": "0 25px 50px -12px hsl(0 0% 0% / 0.25)", // Max elevation
 
   // Colored shadows (for brand interactions)
   brand: {
-    sm: '0 0 0 3px hsl(220 100% 50% / 0.1)',                          // Focus ring
-    md: '0 4px 12px hsl(220 100% 50% / 0.2)',                         // Button hover
-    lg: '0 8px 24px hsl(220 100% 50% / 0.3)',                         // Active state
+    sm: "0 0 0 3px hsl(220 100% 50% / 0.1)", // Focus ring
+    md: "0 4px 12px hsl(220 100% 50% / 0.2)", // Button hover
+    lg: "0 8px 24px hsl(220 100% 50% / 0.3)", // Active state
   },
 
   // Inner shadows (for pressed states)
-  inner: 'inset 0 2px 4px 0 hsl(0 0% 0% / 0.05)',
-}
+  inner: "inset 0 2px 4px 0 hsl(0 0% 0% / 0.05)",
+};
 ```
 
 ### Border Radius (Rounding Hierarchy)
@@ -237,16 +239,16 @@ export const shadows = {
 ```typescript
 // src/config/design-tokens/radius.ts
 export const radius = {
-  none: '0',           // Square (tables, grids)
-  xs: '0.125rem',      // 2px (tight elements)
-  sm: '0.25rem',       // 4px (inputs, badges)
-  md: '0.375rem',      // 6px (buttons, cards)
-  lg: '0.5rem',        // 8px (modals, dialogs)
-  xl: '0.75rem',       // 12px (large cards)
-  '2xl': '1rem',       // 16px (feature sections)
-  '3xl': '1.5rem',     // 24px (hero elements)
-  full: '9999px',      // Fully rounded (avatars, pills)
-}
+  none: "0", // Square (tables, grids)
+  xs: "0.125rem", // 2px (tight elements)
+  sm: "0.25rem", // 4px (inputs, badges)
+  md: "0.375rem", // 6px (buttons, cards)
+  lg: "0.5rem", // 8px (modals, dialogs)
+  xl: "0.75rem", // 12px (large cards)
+  "2xl": "1rem", // 16px (feature sections)
+  "3xl": "1.5rem", // 24px (hero elements)
+  full: "9999px", // Fully rounded (avatars, pills)
+};
 ```
 
 ---
@@ -256,6 +258,7 @@ export const radius = {
 ### 1. Atoms (Primitives)
 
 #### Button System
+
 ```typescript
 // src/components/ui/button.tsx
 type ButtonVariant =
@@ -289,6 +292,7 @@ interface ButtonProps {
 ```
 
 #### Input System
+
 ```typescript
 // src/components/ui/input.tsx
 type InputVariant = 'default' | 'filled' | 'outlined'
@@ -319,6 +323,7 @@ interface InputProps {
 ```
 
 #### Typography Components
+
 ```typescript
 // src/components/ui/text.tsx
 type TextVariant = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'body' | 'caption' | 'overline'
@@ -332,10 +337,11 @@ type TextAlign = 'left' | 'center' | 'right' | 'justify'
 ```
 
 #### Icon System
+
 ```typescript
 // src/components/ui/icon.tsx
-type IconSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'
-type IconColor = keyof typeof colors // From design tokens
+type IconSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
+type IconColor = keyof typeof colors; // From design tokens
 
 // All icons from lucide-react with consistent sizing
 // Custom Buffalo-specific icons in /public/icons/
@@ -344,6 +350,7 @@ type IconColor = keyof typeof colors // From design tokens
 ### 2. Molecules (Compound Components)
 
 #### Card System
+
 ```typescript
 // src/components/ui/card.tsx
 type CardVariant = 'default' | 'bordered' | 'elevated' | 'interactive'
@@ -370,6 +377,7 @@ interface CardProps {
 ```
 
 #### Form Field Group
+
 ```typescript
 // src/components/ui/form-field.tsx
 <FormField
@@ -390,6 +398,7 @@ interface CardProps {
 ```
 
 #### Toast Notification
+
 ```typescript
 // src/components/ui/toast.tsx
 type ToastVariant = 'default' | 'success' | 'warning' | 'error' | 'info'
@@ -411,6 +420,7 @@ interface ToastProps {
 ```
 
 #### Modal/Dialog System
+
 ```typescript
 // src/components/ui/dialog.tsx
 type DialogSize = 'sm' | 'md' | 'lg' | 'xl' | 'full'
@@ -431,6 +441,7 @@ interface DialogProps {
 ```
 
 #### Progress Indicators
+
 ```typescript
 // src/components/ui/progress.tsx
 
@@ -457,6 +468,7 @@ interface DialogProps {
 #### Navigation System
 
 ##### Top Navigation Bar
+
 ```typescript
 // src/components/navigation/TopNav.tsx
 <TopNav>
@@ -482,6 +494,7 @@ interface DialogProps {
 ```
 
 ##### Workspace Sidebar
+
 ```typescript
 // src/components/workspace/WorkspaceSidebar.tsx
 <WorkspaceSidebar>
@@ -633,6 +646,7 @@ interface DialogProps {
 ```
 
 #### Project Gallery Grid
+
 ```typescript
 // src/components/projects/ProjectGallery.tsx
 <ProjectGallery>
@@ -677,6 +691,7 @@ interface DialogProps {
 ```
 
 #### Empty States System
+
 ```typescript
 // src/components/ui/empty-state.tsx
 <EmptyState
@@ -707,6 +722,7 @@ interface DialogProps {
 ## 🎭 INTERACTION PATTERNS
 
 ### Page Transitions
+
 ```typescript
 // src/components/layout/PageTransition.tsx
 <AnimatePresence mode="wait">
@@ -723,6 +739,7 @@ interface DialogProps {
 ```
 
 ### Staggered List Animation
+
 ```typescript
 // src/components/ui/staggered-list.tsx
 const container = {
@@ -750,6 +767,7 @@ const item = {
 ```
 
 ### Hover Lift Pattern
+
 ```typescript
 // Universal hover for interactive cards
 <motion.div
@@ -766,6 +784,7 @@ const item = {
 ```
 
 ### Loading State Pattern
+
 ```typescript
 // Optimistic UI with loading fallback
 <Button onClick={handleSave} loading={isSaving}>
@@ -784,6 +803,7 @@ const item = {
 ```
 
 ### Form Validation Pattern
+
 ```typescript
 // Real-time validation with visual feedback
 <FormField
@@ -840,6 +860,7 @@ className="text-sm sm:text-base md:text-lg lg:text-xl"
 ### 1. Marketing Pages (Public)
 
 #### Homepage (`/`)
+
 ```
 ┌─────────────────────────────────────┐
 │   Top Nav (Logo, Links, CTA)       │
@@ -872,6 +893,7 @@ className="text-sm sm:text-base md:text-lg lg:text-xl"
 ```
 
 #### Projects Gallery (`/projects`)
+
 ```
 ┌─────────────────────────────────────┐
 │   Top Nav                           │
@@ -893,6 +915,7 @@ className="text-sm sm:text-base md:text-lg lg:text-xl"
 ```
 
 #### Public Project Detail (`/p/[slug]`)
+
 ```
 ┌─────────────────────────────────────┐
 │   Top Nav                           │
@@ -919,6 +942,7 @@ className="text-sm sm:text-base md:text-lg lg:text-xl"
 ### 2. Application Pages (Authenticated)
 
 #### Workspace Editor (`/project/[id]`)
+
 ```
 ┌─────────────┬───────────────────────┐
 │             │   Top Bar             │
@@ -939,6 +963,7 @@ className="text-sm sm:text-base md:text-lg lg:text-xl"
 ```
 
 #### Local Studio (`/local`)
+
 ```
 ┌─────────────────────────────────────┐
 │   Top Nav                           │
@@ -962,6 +987,7 @@ className="text-sm sm:text-base md:text-lg lg:text-xl"
 ```
 
 #### Sign In / Sign Up (`/signin`, `/signup`)
+
 ```
 ┌─────────────────────────────────────┐
 │   Top Nav (minimal)                 │
@@ -993,38 +1019,42 @@ className="text-sm sm:text-base md:text-lg lg:text-xl"
 ## 🎨 COMPONENT STATE MATRIX
 
 ### Button States
-| State | Visual | Cursor | Animation |
-|-------|--------|--------|-----------|
-| Default | Solid bg, clear text | pointer | - |
-| Hover | +5% brightness, shadow md | pointer | Scale 1.02 (150ms) |
-| Active | -5% brightness, shadow sm | pointer | Scale 0.98 (100ms) |
-| Focus | Ring 3px brand color | pointer | - |
-| Loading | Spinner, maintain width | wait | Spin animation |
-| Disabled | 50% opacity, grayscale | not-allowed | - |
+
+| State    | Visual                    | Cursor      | Animation          |
+| -------- | ------------------------- | ----------- | ------------------ |
+| Default  | Solid bg, clear text      | pointer     | -                  |
+| Hover    | +5% brightness, shadow md | pointer     | Scale 1.02 (150ms) |
+| Active   | -5% brightness, shadow sm | pointer     | Scale 0.98 (100ms) |
+| Focus    | Ring 3px brand color      | pointer     | -                  |
+| Loading  | Spinner, maintain width   | wait        | Spin animation     |
+| Disabled | 50% opacity, grayscale    | not-allowed | -                  |
 
 ### Input States
-| State | Border | Ring | Suffix | Message |
-|-------|--------|------|--------|---------|
-| Default | border-default | - | - | Hint text |
-| Focus | border-focus | ring-2 | - | Hint text |
-| Hover | border-hover | - | - | Hint text |
-| Error | border-error | ring-error | ❌ | Error message (red) |
-| Success | border-success | ring-success | ✓ | Success message (green) |
-| Disabled | border-disabled | - | - | - |
+
+| State    | Border          | Ring         | Suffix | Message                 |
+| -------- | --------------- | ------------ | ------ | ----------------------- |
+| Default  | border-default  | -            | -      | Hint text               |
+| Focus    | border-focus    | ring-2       | -      | Hint text               |
+| Hover    | border-hover    | -            | -      | Hint text               |
+| Error    | border-error    | ring-error   | ❌     | Error message (red)     |
+| Success  | border-success  | ring-success | ✓      | Success message (green) |
+| Disabled | border-disabled | -            | -      | -                       |
 
 ### Card States
-| State | Border | Shadow | Transform | Background |
-|-------|--------|--------|-----------|------------|
-| Default | border-default | shadow-sm | - | bg-secondary |
-| Hover | border-hover | shadow-md | translateY(-4px) | bg-secondary |
-| Active | border-active | shadow-sm | scale(0.99) | bg-tertiary |
-| Focus | border-focus | shadow-brand-sm | - | bg-secondary |
+
+| State   | Border         | Shadow          | Transform        | Background   |
+| ------- | -------------- | --------------- | ---------------- | ------------ |
+| Default | border-default | shadow-sm       | -                | bg-secondary |
+| Hover   | border-hover   | shadow-md       | translateY(-4px) | bg-secondary |
+| Active  | border-active  | shadow-sm       | scale(0.99)      | bg-tertiary  |
+| Focus   | border-focus   | shadow-brand-sm | -                | bg-secondary |
 
 ---
 
 ## 🚀 IMPLEMENTATION ROADMAP
 
 ### Phase 1: Foundation (Week 1)
+
 **Goal:** Establish design system infrastructure
 
 - [ ] **Day 1-2: Design Tokens**
@@ -1050,6 +1080,7 @@ className="text-sm sm:text-base md:text-lg lg:text-xl"
   - [ ] Design review with team
 
 ### Phase 2: BMC Redesign (Week 2)
+
 **Goal:** Fix the critical BMC accordion → grid issue
 
 - [ ] **Day 1: BMC Grid Layout**
@@ -1085,6 +1116,7 @@ className="text-sm sm:text-base md:text-lg lg:text-xl"
   - [ ] Accessibility audit
 
 ### Phase 3: Interaction Polish (Week 3)
+
 **Goal:** Make every interaction feel alive
 
 - [ ] **Day 1: Page Transitions**
@@ -1118,6 +1150,7 @@ className="text-sm sm:text-base md:text-lg lg:text-xl"
   - [ ] Hover tooltips with delay
 
 ### Phase 4: Empty States & Content (Week 4)
+
 **Goal:** Make empty states inspiring
 
 - [ ] **Day 1: Empty State System**
@@ -1151,6 +1184,7 @@ className="text-sm sm:text-base md:text-lg lg:text-xl"
   - [ ] Resources page featured section
 
 ### Phase 5: Mobile Optimization (Week 5)
+
 **Goal:** Mobile experience that rivals native
 
 - [ ] **Day 1: Mobile Navigation**
@@ -1184,6 +1218,7 @@ className="text-sm sm:text-base md:text-lg lg:text-xl"
   - [ ] Push notifications (optional)
 
 ### Phase 6: Final Polish (Week 6)
+
 **Goal:** Ship-ready quality
 
 - [ ] **Day 1: Design System Audit**
@@ -1221,24 +1256,28 @@ className="text-sm sm:text-base md:text-lg lg:text-xl"
 ## 📊 SUCCESS METRICS
 
 ### Design System Adoption
+
 - [ ] 100% of components use design tokens
 - [ ] 0 hardcoded colors/spacing in production
 - [ ] All buttons have consistent hover states
 - [ ] All inputs have consistent focus rings
 
 ### User Experience
+
 - [ ] Time to first project published: < 5 minutes (target: 2 minutes)
 - [ ] Bounce rate on homepage: < 40% (currently ~70%)
 - [ ] BMC completion rate: > 50% (1 block → all blocks)
 - [ ] Return user rate: > 30% within 7 days
 
 ### Technical Performance
+
 - [ ] Lighthouse Performance: >= 90
 - [ ] Lighthouse Accessibility: >= 95
 - [ ] First Contentful Paint: < 1.5s
 - [ ] Cumulative Layout Shift: < 0.1
 
 ### Mobile Experience
+
 - [ ] 60fps scrolling on mobile
 - [ ] Touch targets >= 44x44px
 - [ ] No horizontal scroll on any page
@@ -1278,6 +1317,7 @@ className="text-sm sm:text-base md:text-lg lg:text-xl"
 ## 🔥 CRITICAL SUCCESS FACTORS
 
 ### Must Have Before Launch:
+
 1. ✅ BMC as 9-box grid (NOT accordion)
 2. ✅ 20+ seeded example projects
 3. ✅ Consistent button/input states across site
@@ -1287,6 +1327,7 @@ className="text-sm sm:text-base md:text-lg lg:text-xl"
 7. ✅ Onboarding checklist for first-time users
 
 ### Can Ship Without (But Add Soon):
+
 - Command palette (⌘K)
 - Dark/Light mode toggle
 - Social auth (Google/GitHub)
@@ -1299,6 +1340,7 @@ className="text-sm sm:text-base md:text-lg lg:text-xl"
 ## 📚 RESOURCES & REFERENCES
 
 ### Design Systems to Study:
+
 - **Vercel Geist:** https://vercel.com/geist/introduction
 - **Radix Themes:** https://www.radix-ui.com/themes/docs/overview/getting-started
 - **Tailwind UI:** https://tailwindui.com/components
@@ -1306,11 +1348,13 @@ className="text-sm sm:text-base md:text-lg lg:text-xl"
 - **Linear Design:** https://linear.app (study the app itself)
 
 ### Motion Design:
+
 - **Framer Motion:** https://www.framer.com/motion/
 - **Material Motion:** https://m3.material.io/styles/motion/overview
 - **Apple HIG:** https://developer.apple.com/design/human-interface-guidelines/motion
 
 ### Accessibility:
+
 - **WCAG 2.1 AA:** https://www.w3.org/WAI/WCAG21/quickref/
 - **A11y Project:** https://www.a11yproject.com/
 - **WebAIM:** https://webaim.org/resources/

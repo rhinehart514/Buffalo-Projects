@@ -1,20 +1,26 @@
-import type React from "react"
+import type React from "react";
 
-import { Card } from "@/components/ui/card"
-import { cn } from "@/lib/utils"
+import { Card } from "@/components/ui-next";
+import { cn } from "@/lib/utils";
 
 interface StatCardProps {
-  label: string
-  value: string | number
+  label: string;
+  value: string | number;
   change?: {
-    value: number
-    trend: "up" | "down" | "neutral"
-  }
-  icon?: React.ReactNode
-  className?: string
+    value: number;
+    trend: "up" | "down" | "neutral";
+  };
+  icon?: React.ReactNode;
+  className?: string;
 }
 
-export function StatCard({ label, value, change, icon, className }: StatCardProps) {
+export function StatCard({
+  label,
+  value,
+  change,
+  icon,
+  className,
+}: StatCardProps) {
   return (
     <Card variant="elevated" padding="lg" className={cn("", className)}>
       <div className="flex items-start justify-between gap-6">
@@ -22,7 +28,9 @@ export function StatCard({ label, value, change, icon, className }: StatCardProp
           <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
             {label}
           </p>
-          <p className="text-3xl font-bold leading-none tracking-tight text-foreground">{value}</p>
+          <p className="text-3xl font-bold leading-none tracking-tight text-foreground">
+            {value}
+          </p>
           {change && (
             <div className="flex items-center gap-2 text-sm">
               <span
@@ -30,7 +38,7 @@ export function StatCard({ label, value, change, icon, className }: StatCardProp
                   "font-medium",
                   change.trend === "up" && "text-green-500",
                   change.trend === "down" && "text-red-500",
-                  change.trend === "neutral" && "text-muted-foreground"
+                  change.trend === "neutral" && "text-muted-foreground",
                 )}
               >
                 {change.trend === "up" && "↑"}
@@ -48,5 +56,5 @@ export function StatCard({ label, value, change, icon, className }: StatCardProp
         )}
       </div>
     </Card>
-  )
+  );
 }

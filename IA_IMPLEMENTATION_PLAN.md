@@ -21,6 +21,7 @@ This document provides specific, actionable steps to fix the 5 validated IA issu
 **File**: `app/page.tsx`
 
 **Current Code**:
+
 ```tsx
 <Link href="/local">
   <Button variant="primary" size="lg">
@@ -38,23 +39,24 @@ This document provides specific, actionable steps to fix the 5 validated IA issu
 ```
 
 **New Code**:
+
 ```tsx
 // Add auth check at top of component
-'use client';
-import { useAuthStore } from '@/stores/authStore';
+"use client";
+import { useAuthStore } from "@/stores/authStore";
 
 export default function HomePage() {
   const { user, loading } = useAuthStore();
 
   // Determine CTA destination based on auth
-  const primaryCtaHref = user ? '/studio/new' : '/signup';
+  const primaryCtaHref = user ? "/studio/new" : "/signup";
 
   return (
     <>
       {/* Hero CTA */}
       <Link href={primaryCtaHref}>
         <Button variant="primary" size="lg">
-          {user ? 'Create project' : 'Get started'}
+          {user ? "Create project" : "Get started"}
         </Button>
       </Link>
 
@@ -78,7 +80,7 @@ export default function HomePage() {
       {/* Bottom CTA */}
       <Link href={primaryCtaHref}>
         <Button variant="primary" size="xl">
-          {user ? 'Create your project' : 'Get started free'}
+          {user ? "Create your project" : "Get started free"}
         </Button>
       </Link>
     </>
@@ -87,6 +89,7 @@ export default function HomePage() {
 ```
 
 **Alternative (simpler, no auth check)**:
+
 ```tsx
 // If you don't want client-side auth check, just redirect to signup
 <Link href="/signup">
@@ -108,6 +111,7 @@ export default function HomePage() {
 ```
 
 **Testing**:
+
 - [ ] Unauthenticated: "Get started" goes to `/signup`
 - [ ] Authenticated: "Create project" goes to `/studio/new`
 - [ ] Offline mode link is visible but secondary
@@ -122,6 +126,7 @@ export default function HomePage() {
 **File**: `src/components/navigation/PlatformNavNext.tsx`
 
 **Current Code** (approximately line 80-120):
+
 ```tsx
 <nav>
   <ul>
@@ -139,10 +144,11 @@ export default function HomePage() {
 ```
 
 **New Code**:
+
 ```tsx
-'use client';
-import { useAuthStore } from '@/stores/authStore';
-import { usePathname } from 'next/navigation';
+"use client";
+import { useAuthStore } from "@/stores/authStore";
+import { usePathname } from "next/navigation";
 
 export function PlatformNavNext() {
   const { user } = useAuthStore();
@@ -160,10 +166,10 @@ export function PlatformNavNext() {
             href="/projects"
             className={cn(
               "text-foreground/80 hover:text-foreground transition-colors",
-              isActive('/projects') && "text-foreground font-medium"
+              isActive("/projects") && "text-foreground font-medium",
             )}
           >
-            {user ? 'Discover' : 'Projects'}
+            {user ? "Discover" : "Projects"}
           </Link>
         </li>
 
@@ -174,7 +180,7 @@ export function PlatformNavNext() {
               href="/studio"
               className={cn(
                 "text-foreground/80 hover:text-foreground transition-colors",
-                isActive('/studio') && "text-foreground font-medium"
+                isActive("/studio") && "text-foreground font-medium",
               )}
             >
               My Studio
@@ -188,7 +194,7 @@ export function PlatformNavNext() {
             href="/resources"
             className={cn(
               "text-foreground/80 hover:text-foreground transition-colors",
-              isActive('/resources') && "text-foreground font-medium"
+              isActive("/resources") && "text-foreground font-medium",
             )}
           >
             Resources
@@ -201,7 +207,7 @@ export function PlatformNavNext() {
             href="/about"
             className={cn(
               "text-foreground/80 hover:text-foreground transition-colors",
-              isActive('/about') && "text-foreground font-medium"
+              isActive("/about") && "text-foreground font-medium",
             )}
           >
             About
@@ -214,12 +220,15 @@ export function PlatformNavNext() {
 ```
 
 **Mobile Menu Update** (same file, mobile variant):
+
 ```tsx
-{/* Mobile menu items */}
+{
+  /* Mobile menu items */
+}
 <div className="space-y-2">
   <Link href="/projects">
     <Button variant="ghost" className="w-full justify-start">
-      {user ? 'Discover' : 'Projects'}
+      {user ? "Discover" : "Projects"}
     </Button>
   </Link>
 
@@ -229,7 +238,7 @@ export function PlatformNavNext() {
         variant="ghost"
         className={cn(
           "w-full justify-start",
-          isActive('/studio') && "bg-white/5"
+          isActive("/studio") && "bg-white/5",
         )}
       >
         My Studio
@@ -248,10 +257,11 @@ export function PlatformNavNext() {
       About
     </Button>
   </Link>
-</div>
+</div>;
 ```
 
 **Testing**:
+
 - [ ] Unauthenticated: See "Projects, Resources, About"
 - [ ] Authenticated: See "Discover, My Studio, Resources, About"
 - [ ] Active state highlights current page
@@ -267,6 +277,7 @@ export function PlatformNavNext() {
 **Option A: Environment-Based (Recommended)**
 
 **File 1**: `app/openai-demo/page.tsx`
+
 ```tsx
 import { notFound } from 'next/navigation';
 
@@ -283,6 +294,7 @@ export default function OpenAIDemoPage() {
 ```
 
 **File 2**: `app/design-system/page.tsx`
+
 ```tsx
 import { notFound } from 'next/navigation';
 
@@ -299,6 +311,7 @@ export default function DesignSystemPage() {
 ```
 
 **File 3**: `app/unified-demo/page.tsx`
+
 ```tsx
 import { notFound } from 'next/navigation';
 
@@ -317,16 +330,19 @@ export default function UnifiedDemoPage() {
 **Option B: Feature Flag (More Flexible)**
 
 **Add to `.env.local`**:
+
 ```bash
 NEXT_PUBLIC_ENABLE_DEMO_PAGES=true
 ```
 
 **Add to `.env.production`** (or Vercel env vars):
+
 ```bash
 NEXT_PUBLIC_ENABLE_DEMO_PAGES=false
 ```
 
 **Then in each demo page**:
+
 ```tsx
 import { notFound } from 'next/navigation';
 
@@ -342,6 +358,7 @@ export default function DemoPage() {
 ```
 
 **Option C: Move to Separate Subdomain**
+
 ```bash
 # Create separate Next.js app for design system
 design-system/
@@ -355,6 +372,7 @@ design-system/
 ```
 
 **Testing**:
+
 - [ ] Development: Demo pages load normally
 - [ ] Production: Demo pages return 404
 - [ ] SEO: Demo pages not indexed by search engines
@@ -373,13 +391,14 @@ design-system/
 **File**: `app/(auth)/signup/screen.tsx`
 
 **Find the signup success handler** (approximately line 100-150):
+
 ```tsx
 async function handleSignup(data: SignupFormData) {
   try {
     const userCredential = await createUserWithEmailAndPassword(
       auth,
       data.email,
-      data.password
+      data.password,
     );
 
     // Update user profile
@@ -388,7 +407,7 @@ async function handleSignup(data: SignupFormData) {
     });
 
     // TODO: Where does user go next?
-    router.push('/studio'); // Current behavior
+    router.push("/studio"); // Current behavior
   } catch (error) {
     // ... error handling
   }
@@ -396,13 +415,14 @@ async function handleSignup(data: SignupFormData) {
 ```
 
 **Updated Code**:
+
 ```tsx
 async function handleSignup(data: SignupFormData) {
   try {
     const userCredential = await createUserWithEmailAndPassword(
       auth,
       data.email,
-      data.password
+      data.password,
     );
 
     // Update user profile
@@ -411,7 +431,7 @@ async function handleSignup(data: SignupFormData) {
     });
 
     // Create user document in Firestore
-    await setDoc(doc(db, 'users', userCredential.user.uid), {
+    await setDoc(doc(db, "users", userCredential.user.uid), {
       firstName: data.firstName,
       lastName: data.lastName,
       email: data.email,
@@ -422,7 +442,7 @@ async function handleSignup(data: SignupFormData) {
     });
 
     // Redirect to onboarding flow
-    router.push('/studio/new?onboarding=true');
+    router.push("/studio/new?onboarding=true");
   } catch (error) {
     // ... error handling
   }
@@ -434,17 +454,18 @@ async function handleSignup(data: SignupFormData) {
 **File**: `app/(auth)/signin/screen.tsx`
 
 **Find the signin success handler**:
+
 ```tsx
 async function handleSignin(data: SigninFormData) {
   try {
     const userCredential = await signInWithEmailAndPassword(
       auth,
       data.email,
-      data.password
+      data.password,
     );
 
     // TODO: Where does user go next?
-    router.push('/studio'); // Current behavior
+    router.push("/studio"); // Current behavior
   } catch (error) {
     // ... error handling
   }
@@ -452,17 +473,18 @@ async function handleSignin(data: SigninFormData) {
 ```
 
 **Updated Code**:
+
 ```tsx
 async function handleSignin(data: SigninFormData) {
   try {
     const userCredential = await signInWithEmailAndPassword(
       auth,
       data.email,
-      data.password
+      data.password,
     );
 
     // Fetch user's last viewed project
-    const userDoc = await getDoc(doc(db, 'users', userCredential.user.uid));
+    const userDoc = await getDoc(doc(db, "users", userCredential.user.uid));
     const userData = userDoc.data();
 
     // Determine redirect destination
@@ -471,7 +493,7 @@ async function handleSignin(data: SigninFormData) {
       router.push(`/studio/${userData.lastViewedProject}`);
     } else {
       // Go to project list
-      router.push('/studio');
+      router.push("/studio");
     }
   } catch (error) {
     // ... error handling
@@ -484,6 +506,7 @@ async function handleSignin(data: SigninFormData) {
 **File**: `src/stores/workspaceStore.ts` or workspace loading logic
 
 **Add tracking**:
+
 ```tsx
 // When user opens a project
 async function loadWorkspace(projectId: string) {
@@ -491,7 +514,7 @@ async function loadWorkspace(projectId: string) {
 
   if (user) {
     // Update last viewed project
-    await updateDoc(doc(db, 'users', user.uid), {
+    await updateDoc(doc(db, "users", user.uid), {
       lastViewedProject: projectId,
       lastViewedAt: serverTimestamp(),
     });
@@ -506,22 +529,21 @@ async function loadWorkspace(projectId: string) {
 **File**: `app/(studio)/studio/new/screen.tsx`
 
 **Add onboarding detection**:
+
 ```tsx
-'use client';
-import { useSearchParams } from 'next/navigation';
-import { useState, useEffect } from 'react';
+"use client";
+import { useSearchParams } from "next/navigation";
+import { useState, useEffect } from "react";
 
 export default function NewProjectScreen() {
   const searchParams = useSearchParams();
-  const isOnboarding = searchParams.get('onboarding') === 'true';
+  const isOnboarding = searchParams.get("onboarding") === "true";
   const [showWelcome, setShowWelcome] = useState(isOnboarding);
 
   return (
     <>
       {/* Onboarding Welcome Modal */}
-      {showWelcome && (
-        <WelcomeModal onClose={() => setShowWelcome(false)} />
-      )}
+      {showWelcome && <WelcomeModal onClose={() => setShowWelcome(false)} />}
 
       {/* Regular new project form */}
       <NewProjectForm />
@@ -558,7 +580,8 @@ function WelcomeModal({ onClose }: { onClose: () => void }) {
             <div>
               <h4 className="font-medium">Auto-Save Everything</h4>
               <p className="text-sm text-muted-foreground">
-                Your work syncs automatically. Come back anytime, from any device
+                Your work syncs automatically. Come back anytime, from any
+                device
               </p>
             </div>
           </div>
@@ -575,7 +598,12 @@ function WelcomeModal({ onClose }: { onClose: () => void }) {
         </div>
 
         <DialogFooter>
-          <Button onClick={onClose} variant="primary" size="lg" className="w-full">
+          <Button
+            onClick={onClose}
+            variant="primary"
+            size="lg"
+            className="w-full"
+          >
             Let's get started
           </Button>
         </DialogFooter>
@@ -586,6 +614,7 @@ function WelcomeModal({ onClose }: { onClose: () => void }) {
 ```
 
 **Testing**:
+
 - [ ] Signup → Redirects to `/studio/new?onboarding=true`
 - [ ] Onboarding welcome modal shows for new users
 - [ ] Signin (no projects) → Redirects to `/studio`
@@ -601,10 +630,10 @@ function WelcomeModal({ onClose }: { onClose: () => void }) {
 **Create Component**: `src/components/workspace/WorkspaceBreadcrumbs.tsx`
 
 ```tsx
-'use client';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { ChevronRight } from 'lucide-react';
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ChevronRight } from "lucide-react";
 
 interface Breadcrumb {
   label: string;
@@ -618,7 +647,10 @@ export function WorkspaceBreadcrumbs() {
   const breadcrumbs = generateBreadcrumbs(pathname);
 
   return (
-    <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-muted-foreground">
+    <nav
+      aria-label="Breadcrumb"
+      className="flex items-center gap-2 text-sm text-muted-foreground"
+    >
       {breadcrumbs.map((crumb, index) => (
         <div key={crumb.label} className="flex items-center gap-2">
           {index > 0 && <ChevronRight className="w-4 h-4" />}
@@ -640,62 +672,59 @@ export function WorkspaceBreadcrumbs() {
 }
 
 function generateBreadcrumbs(pathname: string): Breadcrumb[] {
-  const segments = pathname.split('/').filter(Boolean);
+  const segments = pathname.split("/").filter(Boolean);
 
   // Studio routes
-  if (segments[0] === 'studio') {
+  if (segments[0] === "studio") {
     if (segments.length === 1) {
-      return [{ label: 'My Studio' }];
+      return [{ label: "My Studio" }];
     }
 
-    if (segments[1] === 'new') {
+    if (segments[1] === "new") {
       return [
-        { label: 'My Studio', href: '/studio' },
-        { label: 'New Project' },
+        { label: "My Studio", href: "/studio" },
+        { label: "New Project" },
       ];
     }
 
     if (segments[1] && segments.length === 2) {
       return [
-        { label: 'My Studio', href: '/studio' },
-        { label: 'Edit Project' }, // Could fetch project name
+        { label: "My Studio", href: "/studio" },
+        { label: "Edit Project" }, // Could fetch project name
       ];
     }
 
-    if (segments[2] === 'review') {
+    if (segments[2] === "review") {
       return [
-        { label: 'My Studio', href: '/studio' },
-        { label: 'Project', href: `/studio/${segments[1]}` },
-        { label: 'Review Mode' },
+        { label: "My Studio", href: "/studio" },
+        { label: "Project", href: `/studio/${segments[1]}` },
+        { label: "Review Mode" },
       ];
     }
   }
 
   // Local routes
-  if (segments[0] === 'local') {
-    return [{ label: 'Offline Studio' }];
+  if (segments[0] === "local") {
+    return [{ label: "Offline Studio" }];
   }
 
   // Profile routes
-  if (segments[0] === 'profile') {
-    return [{ label: 'Profile' }];
+  if (segments[0] === "profile") {
+    return [{ label: "Profile" }];
   }
 
   // Mentor routes
-  if (segments[0] === 'mentor') {
-    return [{ label: 'Mentor Feed' }];
+  if (segments[0] === "mentor") {
+    return [{ label: "Mentor Feed" }];
   }
 
   // Groups routes
-  if (segments[0] === 'groups') {
+  if (segments[0] === "groups") {
     if (segments.length === 1) {
-      return [{ label: 'Groups' }];
+      return [{ label: "Groups" }];
     }
 
-    return [
-      { label: 'Groups', href: '/groups' },
-      { label: 'Group Detail' },
-    ];
+    return [{ label: "Groups", href: "/groups" }, { label: "Group Detail" }];
   }
 
   return [];
@@ -707,9 +736,13 @@ function generateBreadcrumbs(pathname: string): Breadcrumb[] {
 **File**: `app/(studio)/layout.tsx`
 
 ```tsx
-import { WorkspaceBreadcrumbs } from '@/components/workspace/WorkspaceBreadcrumbs';
+import { WorkspaceBreadcrumbs } from "@/components/workspace/WorkspaceBreadcrumbs";
 
-export default function StudioLayout({ children }: { children: React.ReactNode }) {
+export default function StudioLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <div className="min-h-screen">
       {/* Navigation */}
@@ -730,6 +763,7 @@ export default function StudioLayout({ children }: { children: React.ReactNode }
 ```
 
 **Testing**:
+
 - [ ] `/studio` → "My Studio"
 - [ ] `/studio/new` → "My Studio > New Project"
 - [ ] `/studio/[id]` → "My Studio > Edit Project"
@@ -745,6 +779,7 @@ export default function StudioLayout({ children }: { children: React.ReactNode }
 **File**: `src/components/navigation/PlatformNavNext.tsx`
 
 **Current Code**:
+
 ```tsx
 <Button variant="primary" size="md">
   Get Started
@@ -752,10 +787,11 @@ export default function StudioLayout({ children }: { children: React.ReactNode }
 ```
 
 **Updated Code**:
+
 ```tsx
-'use client';
-import { useAuthStore } from '@/stores/authStore';
-import { useRouter } from 'next/navigation';
+"use client";
+import { useAuthStore } from "@/stores/authStore";
+import { useRouter } from "next/navigation";
 
 export function PlatformNavNext() {
   const { user } = useAuthStore();
@@ -763,20 +799,16 @@ export function PlatformNavNext() {
 
   const handleGetStarted = () => {
     if (user) {
-      router.push('/studio/new');
+      router.push("/studio/new");
     } else {
-      router.push('/signup');
+      router.push("/signup");
     }
   };
 
   return (
     // ... nav structure
-    <Button
-      variant="primary"
-      size="md"
-      onClick={handleGetStarted}
-    >
-      {user ? 'New Project' : 'Get Started'}
+    <Button variant="primary" size="md" onClick={handleGetStarted}>
+      {user ? "New Project" : "Get Started"}
     </Button>
   );
 }
@@ -789,6 +821,7 @@ export function PlatformNavNext() {
 ### Manual Testing:
 
 **Unauthenticated User Flow**:
+
 - [ ] Visit homepage
 - [ ] Click "Start building" → Goes to `/signup`
 - [ ] See "Try offline mode" link
@@ -797,6 +830,7 @@ export function PlatformNavNext() {
 - [ ] "Get Started" button → Goes to `/signup`
 
 **New User Signup Flow**:
+
 - [ ] Fill out signup form
 - [ ] Submit → Redirects to `/studio/new?onboarding=true`
 - [ ] Welcome modal appears
@@ -805,6 +839,7 @@ export function PlatformNavNext() {
 - [ ] Navigation shows: Discover | My Studio | Resources | About
 
 **Returning User Signin Flow**:
+
 - [ ] Sign in with existing account
 - [ ] If has last project → Redirects to `/studio/[id]`
 - [ ] If no last project → Redirects to `/studio`
@@ -812,6 +847,7 @@ export function PlatformNavNext() {
 - [ ] Click "My Studio" → Goes to project list
 
 **Workspace Navigation**:
+
 - [ ] Click "My Studio" in nav → Go to `/studio`
 - [ ] See project list
 - [ ] Click "New project" → Go to `/studio/new`
@@ -820,6 +856,7 @@ export function PlatformNavNext() {
 - [ ] Breadcrumbs show: "My Studio > [Project Name]"
 
 **Demo Route Protection**:
+
 - [ ] In development: `/openai-demo` loads
 - [ ] In development: `/design-system` loads
 - [ ] In development: `/unified-demo` loads
@@ -829,43 +866,48 @@ export function PlatformNavNext() {
 
 ```typescript
 // tests/ia-fixes.spec.ts
-import { test, expect } from '@playwright/test';
+import { test, expect } from "@playwright/test";
 
-test.describe('IA Fixes', () => {
-  test('Homepage CTA redirects to signup', async ({ page }) => {
-    await page.goto('/');
+test.describe("IA Fixes", () => {
+  test("Homepage CTA redirects to signup", async ({ page }) => {
+    await page.goto("/");
     await page.click('text="Start building"');
-    await expect(page).toHaveURL('/signup');
+    await expect(page).toHaveURL("/signup");
   });
 
-  test('Authenticated navigation shows My Studio', async ({ page, context }) => {
+  test("Authenticated navigation shows My Studio", async ({
+    page,
+    context,
+  }) => {
     // Sign in first
     await signInAsTestUser(page);
 
-    await page.goto('/');
+    await page.goto("/");
     const myStudioLink = page.locator('nav a:has-text("My Studio")');
     await expect(myStudioLink).toBeVisible();
 
     await myStudioLink.click();
-    await expect(page).toHaveURL('/studio');
+    await expect(page).toHaveURL("/studio");
   });
 
-  test('Demo routes return 404 in production', async ({ page }) => {
-    const response = await page.goto('/openai-demo');
-    if (process.env.NODE_ENV === 'production') {
+  test("Demo routes return 404 in production", async ({ page }) => {
+    const response = await page.goto("/openai-demo");
+    if (process.env.NODE_ENV === "production") {
       expect(response?.status()).toBe(404);
     } else {
       expect(response?.status()).toBe(200);
     }
   });
 
-  test('Signup redirects to onboarding', async ({ page }) => {
-    await page.goto('/signup');
+  test("Signup redirects to onboarding", async ({ page }) => {
+    await page.goto("/signup");
     await fillSignupForm(page);
     await page.click('button:has-text("Create account")');
 
-    await expect(page).toHaveURL('/studio/new?onboarding=true');
-    await expect(page.locator('text="Welcome to Buffalo Projects"')).toBeVisible();
+    await expect(page).toHaveURL("/studio/new?onboarding=true");
+    await expect(
+      page.locator('text="Welcome to Buffalo Projects"'),
+    ).toBeVisible();
   });
 });
 ```
@@ -875,12 +917,14 @@ test.describe('IA Fixes', () => {
 ## Rollout Strategy
 
 ### Step 1: Deploy to Staging
+
 1. Merge PR with all fixes
 2. Deploy to staging environment
 3. Run full manual test suite
 4. Verify no regressions
 
 ### Step 2: Gradual Production Rollout
+
 1. Deploy Phase 1 fixes first (critical)
 2. Monitor analytics for 24 hours
 3. Check for errors in Sentry
@@ -889,6 +933,7 @@ test.describe('IA Fixes', () => {
 6. Deploy Phase 3 (polish)
 
 ### Step 3: Monitor & Iterate
+
 - Track signup conversion rates
 - Monitor "/studio" page views
 - Check bounce rates on demo routes
@@ -900,12 +945,14 @@ test.describe('IA Fixes', () => {
 ## Success Criteria
 
 **Quantitative Metrics**:
+
 - [ ] ↑ 30%+ signup conversions from homepage
 - [ ] ↑ 50%+ navigation to `/studio` after signin
 - [ ] ↓ 100% traffic to demo routes in production
 - [ ] ↓ 50% bounce rate on auth pages
 
 **Qualitative Metrics**:
+
 - [ ] User feedback: "I know where to find my projects"
 - [ ] User feedback: "Onboarding was clear"
 - [ ] Support requests about navigation ↓ 80%
@@ -966,5 +1013,4 @@ Total: 6 hours over 2 days
 
 ---
 
-*Ready to implement!* 🚀
-
+_Ready to implement!_ 🚀

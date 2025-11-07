@@ -1,11 +1,17 @@
 import { test, expect } from "@playwright/test";
 
-const usingEmulator = (process.env.NEXT_PUBLIC_FIREBASE_EMULATOR || "").toString() === "1";
+const usingEmulator =
+  (process.env.NEXT_PUBLIC_FIREBASE_EMULATOR || "").toString() === "1";
 
 test.describe("Notifications flow (emulator)", () => {
-  test.skip(!usingEmulator, "Run with NEXT_PUBLIC_FIREBASE_EMULATOR=1 and emulators running");
+  test.skip(
+    !usingEmulator,
+    "Run with NEXT_PUBLIC_FIREBASE_EMULATOR=1 and emulators running",
+  );
 
-  test("Owner publishes; commenter leaves feedback; owner sees notification", async ({ browser }) => {
+  test("Owner publishes; commenter leaves feedback; owner sees notification", async ({
+    browser,
+  }) => {
     const rand = Math.random().toString(36).slice(2, 8);
     const ownerEmail = `owner_${rand}@e2e.local`;
     const commenterEmail = `commenter_${rand}@e2e.local`;
@@ -26,18 +32,37 @@ test.describe("Notifications flow (emulator)", () => {
     // Create new project
     await owner.goto("/workspace/new");
     await owner.getByLabel(/project name/i).fill(`Notif E2E ${rand}`);
-    await owner.getByLabel(/description/i).fill("Project for notifications e2e");
+    await owner
+      .getByLabel(/description/i)
+      .fill("Project for notifications e2e");
     await owner.getByLabel(/project stage/i).click();
-    await owner.getByRole("option", { name: /idea|building/i }).first().click();
+    await owner
+      .getByRole("option", { name: /idea|building/i })
+      .first()
+      .click();
     await owner.getByRole("button", { name: /create project/i }).click();
     await expect(owner).toHaveURL(/\/project\//);
 
     // Fill publish checklist fields (value prop, customer segments, channels)
-    const vp = owner.getByRole("heading", { name: /value propositions/i }).locator("..").locator("..").locator("textarea");
+    const vp = owner
+      .getByRole("heading", { name: /value propositions/i })
+      .locator("..")
+      .locator("..")
+      .locator("textarea");
     await vp.fill("Strong value proposition over 20 characters long.");
-    const cs = owner.getByRole("heading", { name: /customer segments/i }).locator("..").locator("..").locator("textarea");
-    await cs.fill("Meaningful customer segment description exceeding 20 chars.");
-    const ch = owner.getByRole("heading", { name: /channels/i }).locator("..").locator("..").locator("textarea");
+    const cs = owner
+      .getByRole("heading", { name: /customer segments/i })
+      .locator("..")
+      .locator("..")
+      .locator("textarea");
+    await cs.fill(
+      "Meaningful customer segment description exceeding 20 chars.",
+    );
+    const ch = owner
+      .getByRole("heading", { name: /channels/i })
+      .locator("..")
+      .locator("..")
+      .locator("textarea");
     await ch.fill("Early adopter outreach via campus and mentors.");
 
     // Publish
@@ -45,7 +70,9 @@ test.describe("Notifications flow (emulator)", () => {
     const publish = owner.getByRole("button", { name: /publish project/i });
     await expect(publish).toBeEnabled();
     await publish.click();
-    const publicUrlInput = owner.getByLabel(/public url/i).or(owner.getByRole("textbox", { name: /public url/i }));
+    const publicUrlInput = owner
+      .getByLabel(/public url/i)
+      .or(owner.getByRole("textbox", { name: /public url/i }));
     await expect(publicUrlInput).toBeVisible();
     const publicUrl = await publicUrlInput.inputValue();
     const slugMatch = publicUrl.match(/\/p\/([^/]+)/);
@@ -67,7 +94,9 @@ test.describe("Notifications flow (emulator)", () => {
     // Navigate to public page and post a comment
     await commenter.goto(`/p/${slug}`);
     // Wait for comment input to load
-    const textArea = commenter.locator("textarea", { hasText: undefined }).first();
+    const textArea = commenter
+      .locator("textarea", { hasText: undefined })
+      .first();
     await textArea.waitFor({ state: "visible" });
     await textArea.fill("Great progress! Excited to see more.");
     await commenter.getByRole("button", { name: /^post$/i }).click();
@@ -80,8 +109,12 @@ test.describe("Notifications flow (emulator)", () => {
     // Should have at least one unread
     const menu = owner.getByText(/notifications/i);
     await expect(menu).toBeVisible();
-    const items = owner.locator('[role="menuitem"]').or(owner.locator('[data-radix-collection-item]'));
-    await expect(items).toContainText(/left feedback|mentioned you/i, { timeout: 10_000 });
+    const items = owner
+      .locator('[role="menuitem"]')
+      .or(owner.locator("[data-radix-collection-item]"));
+    await expect(items).toContainText(/left feedback|mentioned you/i, {
+      timeout: 10_000,
+    });
     await items.first().click();
     await expect(owner).toHaveURL(/\/p\//, { timeout: 10_000 });
   });

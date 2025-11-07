@@ -37,18 +37,21 @@
 ### Homepage (`/`)
 
 **Expected Changes**:
+
 - Hero title: Large, tight letter-spacing
 - CTA buttons: "Get Started" (primary), "See what others are building" (secondary)
 - Buttons are `rounded-md`, not pill
 - No heavy shadows or glows
 
 **Test**:
+
 1. Visit http://localhost:3004
 2. Check hero section layout
 3. Hover over buttons (should be subtle color change)
 4. Check responsive behavior (resize window)
 
 **Look For**:
+
 - ✅ Clean, minimal aesthetic
 - ✅ Buttons have 8px radius, not fully rounded
 - ✅ Text is readable with good hierarchy
@@ -60,18 +63,21 @@
 ### Projects Page (`/projects`)
 
 **Expected Changes**:
+
 - Project cards use `bg-elevation-1`
 - Cards have 12px radius (slightly rounded, not heavy)
 - Hover animation is subtle (1px lift)
 - Filters/search use new input styles
 
 **Test**:
+
 1. Visit http://localhost:3004/projects
 2. Check project card styling
 3. Hover over cards (minimal animation)
 4. Try search input (should be transparent with subtle border)
 
 **Look For**:
+
 - ✅ Cards are consistently styled
 - ✅ Borders are barely visible (white/[0.08])
 - ✅ Hover is smooth and subtle
@@ -83,16 +89,19 @@
 ### Resources Page (`/resources`)
 
 **Expected Changes**:
+
 - Resource cards match new card variants
 - Links use new text colors
 - Category filters (if any) use new button styles
 
 **Test**:
+
 1. Visit http://localhost:3004/resources
 2. Check card consistency
 3. Test any interactive elements
 
 **Look For**:
+
 - ✅ Consistent with other pages
 - ✅ Proper spacing
 - ✅ Readable text hierarchy
@@ -102,6 +111,7 @@
 ### Sign In/Sign Up (`/signin`, `/signup`)
 
 **Expected Changes**:
+
 - Form inputs are 36px height (h-9)
 - Inputs have 8px radius
 - Inputs are transparent with subtle border
@@ -109,6 +119,7 @@
 - Links use new text styles
 
 **Test**:
+
 1. Visit http://localhost:3004/signin
 2. Check input styling
 3. Focus an input (should show blue ring)
@@ -116,6 +127,7 @@
 5. Check button styling
 
 **Look For**:
+
 - ✅ Inputs are clean and minimal
 - ✅ Focus states are visible
 - ✅ Forms feel professional
@@ -127,16 +139,19 @@
 ### About Page (`/about`)
 
 **Expected Changes**:
+
 - Content uses new typography scale
 - Any CTAs use new button variants
 - Spacing follows 8px grid
 
 **Test**:
+
 1. Visit http://localhost:3004/about
 2. Check text readability
 3. Verify spacing consistency
 
 **Look For**:
+
 - ✅ Clean layout
 - ✅ Proper heading hierarchy
 - ✅ Readable body text
@@ -167,6 +182,7 @@
 ```
 
 **Expected Behavior**:
+
 - All buttons have 8px radius (rounded-md)
 - No uppercase text
 - Font weight is medium (500)
@@ -194,6 +210,7 @@
 ```
 
 **Expected Behavior**:
+
 - All cards have 12px radius
 - Border is white/[0.08] (very subtle)
 - Hover on interactive cards lifts 1px
@@ -212,6 +229,7 @@
 4. **Disabled**: Opacity 50%, cursor not-allowed
 
 **Expected Styling**:
+
 - Height: 36px (h-9)
 - Radius: 8px (rounded-md)
 - Background: Transparent (not glass/blur)
@@ -289,12 +307,14 @@ All should meet WCAG AA (4.5:1 minimum).
 **Test**: Enable "Reduce motion" in OS accessibility settings
 
 **Expected**:
+
 - All animations should become instant (0.01ms)
 - No scaling effects
 - No movement
 - Page still functional
 
 **How to Enable**:
+
 - **Mac**: System Preferences → Accessibility → Display → Reduce motion
 - **Windows**: Settings → Ease of Access → Display → Show animations
 
@@ -398,11 +418,13 @@ All should meet WCAG AA (4.5:1 minimum).
 8. Form inputs (all states)
 
 **Compare against**:
+
 - Vercel.com
 - platform.openai.com
 - Linear.app
 
 **Look for similar**:
+
 - Subtlety of borders
 - Minimal use of shadows
 - Clean typography
@@ -417,12 +439,14 @@ All should meet WCAG AA (4.5:1 minimum).
 Run Lighthouse in Chrome DevTools:
 
 **Target Scores**:
+
 - Performance: 90+
 - Accessibility: 95+
 - Best Practices: 95+
 - SEO: 90+
 
 **Key Metrics**:
+
 - Largest Contentful Paint: < 2.5s
 - Total Blocking Time: < 300ms
 - Cumulative Layout Shift: < 0.1
@@ -467,6 +491,7 @@ Before marking as complete:
 4. **Check** if it's component-wide or page-specific
 
 **Common fixes**:
+
 - Hardcoded color → Update to design token
 - Old button style → Add correct variant prop
 - Wrong radius → Check tailwind class

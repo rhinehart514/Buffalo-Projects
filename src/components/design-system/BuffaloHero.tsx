@@ -3,7 +3,7 @@
  */
 import type { ReactNode } from 'react';
 
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ui-next';
 import { cn } from '@/lib/utils';
 import { bodyStyles, headingStyles } from '@/styles/typography';
 

@@ -1,15 +1,21 @@
 "use client";
 
 import { formatDistanceToNow } from "date-fns";
-import { CheckCircle, Copy, ExternalLink, Loader2, ShieldCheck } from "lucide-react";
+import {
+  CheckCircle,
+  Copy,
+  ExternalLink,
+  Loader2,
+  ShieldCheck,
+} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui-next";
+import { Button } from "@/components/ui-next";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui-next";
+import { Input } from "@/components/ui-next";
 import { cn } from "@/lib/utils";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 
@@ -23,9 +29,13 @@ export function WorkspaceSharePanel({ onSaved }: WorkspaceSharePanelProps) {
   const updateWorkspace = useWorkspaceStore((state) => state.updateWorkspace);
   const saveWorkspace = useWorkspaceStore((state) => state.saveWorkspace);
   const publishWorkspace = useWorkspaceStore((state) => state.publishWorkspace);
-  const unpublishWorkspace = useWorkspaceStore((state) => state.unpublishWorkspace);
+  const unpublishWorkspace = useWorkspaceStore(
+    (state) => state.unpublishWorkspace,
+  );
 
-  const [externalLink, setExternalLink] = useState(currentWorkspace?.publicLink ?? "");
+  const [externalLink, setExternalLink] = useState(
+    currentWorkspace?.publicLink ?? "",
+  );
   const [linkSaving, setLinkSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [unpublishing, setUnpublishing] = useState(false);
@@ -41,7 +51,8 @@ export function WorkspaceSharePanel({ onSaved }: WorkspaceSharePanelProps) {
 
   // Simplified publish requirements - just name and description
   const requirements = useMemo(() => {
-    const description = projectDescription || currentWorkspace?.description?.trim() || "";
+    const description =
+      projectDescription || currentWorkspace?.description?.trim() || "";
 
     return [
       {
@@ -71,7 +82,9 @@ export function WorkspaceSharePanel({ onSaved }: WorkspaceSharePanelProps) {
   const publishedAt = currentWorkspace.publishedAt ?? null;
 
   const baseUrl = typeof window !== "undefined" ? window.location.origin : "";
-  const publicUrl = slug ? `${baseUrl ? `${baseUrl}/p/${slug}` : `/p/${slug}`}` : "";
+  const publicUrl = slug
+    ? `${baseUrl ? `${baseUrl}/p/${slug}` : `/p/${slug}`}`
+    : "";
   const editorUrl = `${baseUrl ? `${baseUrl}/project/${currentWorkspace.code}` : `/project/${currentWorkspace.code}`}`;
 
   const publishedAtLabel = publishedAt
@@ -81,7 +94,7 @@ export function WorkspaceSharePanel({ onSaved }: WorkspaceSharePanelProps) {
   const handlePublish = async () => {
     if (!readyToPublish) {
       toast.error(
-        `Almost there! ${requirements.find(r => !r.met)?.helper || "Complete the requirements to publish."}`
+        `Almost there! ${requirements.find((r) => !r.met)?.helper || "Complete the requirements to publish."}`,
       );
       return;
     }
@@ -90,9 +103,12 @@ export function WorkspaceSharePanel({ onSaved }: WorkspaceSharePanelProps) {
     try {
       const updated = await publishWorkspace(currentWorkspace.code);
       onSaved?.(updated.publishedAt ?? updated.lastModified ?? null);
-      toast.success("🎉 Project published! It's now live in Buffalo's project directory.");
+      toast.success(
+        "🎉 Project published! It's now live in Buffalo's project directory.",
+      );
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Failed to publish project.";
+      const message =
+        error instanceof Error ? error.message : "Failed to publish project.";
       toast.error(message);
     } finally {
       setPublishing(false);
@@ -110,7 +126,8 @@ export function WorkspaceSharePanel({ onSaved }: WorkspaceSharePanelProps) {
       onSaved?.(updated.lastModified ?? null);
       toast.success("Project unpublished. It is no longer publicly visible.");
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Failed to unpublish project.";
+      const message =
+        error instanceof Error ? error.message : "Failed to unpublish project.";
       toast.error(message);
     } finally {
       setUnpublishing(false);
@@ -140,7 +157,8 @@ export function WorkspaceSharePanel({ onSaved }: WorkspaceSharePanelProps) {
       const trimmed = externalLink.trim();
       updateWorkspace({ publicLink: trimmed.length > 0 ? trimmed : undefined });
       await saveWorkspace();
-      const latestTimestamp = useWorkspaceStore.getState().currentWorkspace?.lastModified ?? null;
+      const latestTimestamp =
+        useWorkspaceStore.getState().currentWorkspace?.lastModified ?? null;
       onSaved?.(latestTimestamp);
       toast.success("External link saved.");
     } catch (error) {
@@ -156,14 +174,22 @@ export function WorkspaceSharePanel({ onSaved }: WorkspaceSharePanelProps) {
       <Card variant="light" className="border-white/10 bg-white/5">
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle className="text-lg text-foreground">Share your project</CardTitle>
+            <CardTitle className="text-lg text-foreground">
+              Share your project
+            </CardTitle>
             {readyToPublish ? (
-              <Badge variant="outline" className="rounded-full border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
+              <Badge
+                variant="outline"
+                className="rounded-full border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+              >
                 <CheckCircle className="mr-1 h-3 w-3" />
                 Ready
               </Badge>
             ) : (
-              <Badge variant="outline" className="rounded-full border-white/20 text-xs text-muted-foreground">
+              <Badge
+                variant="outline"
+                className="rounded-full border-white/20 text-xs text-muted-foreground"
+              >
                 {completedRequirements}/{requirements.length}
               </Badge>
             )}
@@ -171,7 +197,8 @@ export function WorkspaceSharePanel({ onSaved }: WorkspaceSharePanelProps) {
         </CardHeader>
         <CardContent className="space-y-5">
           <p className="text-sm text-muted-foreground">
-            Make your project visible in Buffalo's project directory. Anyone can view it and leave feedback.
+            Make your project visible in Buffalo&apos;s project directory. Anyone can
+            view it and leave feedback.
           </p>
 
           <div className="space-y-3">
@@ -182,7 +209,7 @@ export function WorkspaceSharePanel({ onSaved }: WorkspaceSharePanelProps) {
                   "flex items-start gap-3 rounded-2xl border px-4 py-3 transition-all",
                   item.met
                     ? "border-emerald-500/30 bg-emerald-500/5"
-                    : "border-white/10 bg-white/5"
+                    : "border-white/10 bg-white/5",
                 )}
               >
                 {item.met ? (
@@ -191,9 +218,13 @@ export function WorkspaceSharePanel({ onSaved }: WorkspaceSharePanelProps) {
                   <div className="mt-0.5 h-5 w-5 flex-shrink-0 rounded-full border-2 border-white/30" />
                 )}
                 <div className="flex-1">
-                  <p className="text-sm font-medium text-foreground">{item.label}</p>
+                  <p className="text-sm font-medium text-foreground">
+                    {item.label}
+                  </p>
                   {!item.met && (
-                    <p className="mt-1 text-xs text-muted-foreground">{item.helper}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {item.helper}
+                    </p>
                   )}
                 </div>
               </div>
@@ -203,7 +234,9 @@ export function WorkspaceSharePanel({ onSaved }: WorkspaceSharePanelProps) {
           {readyToPublish && (
             <div className="flex items-center gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-emerald-100">
               <ShieldCheck className="h-5 w-5 flex-shrink-0" />
-              <p className="text-sm">You're all set! Click below to make your project public.</p>
+              <p className="text-sm">
+                You&apos;re all set! Click below to make your project public.
+              </p>
             </div>
           )}
 
@@ -250,8 +283,13 @@ export function WorkspaceSharePanel({ onSaved }: WorkspaceSharePanelProps) {
       <Card variant="light" className="border-white/10 bg-white/5">
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle className="text-lg text-foreground">Share links</CardTitle>
-            <Badge variant="outline" className="rounded-full border-white/20 text-xs text-muted-foreground">
+            <CardTitle className="text-lg text-foreground">
+              Share links
+            </CardTitle>
+            <Badge
+              variant="outline"
+              className="rounded-full border-white/20 text-xs text-muted-foreground"
+            >
               {isPublic ? "Published" : "Draft"}
             </Badge>
           </div>
@@ -263,7 +301,8 @@ export function WorkspaceSharePanel({ onSaved }: WorkspaceSharePanelProps) {
             </p>
           ) : (
             <p className="text-xs text-muted-foreground">
-              Publish when you&rsquo;re ready. Only you can see this project right now.
+              Publish when you&rsquo;re ready. Only you can see this project
+              right now.
             </p>
           )}
 
@@ -284,11 +323,16 @@ export function WorkspaceSharePanel({ onSaved }: WorkspaceSharePanelProps) {
                 onClick={handleCopyPublicUrl}
                 className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
               >
-                {copiedPublic ? <CheckCircle className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                {copiedPublic ? (
+                  <CheckCircle className="h-4 w-4" />
+                ) : (
+                  <Copy className="h-4 w-4" />
+                )}
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              This is the link students and mentors will visit once the project is public.
+              This is the link students and mentors will visit once the project
+              is public.
             </p>
             {publicUrl ? (
               <Button
@@ -310,21 +354,34 @@ export function WorkspaceSharePanel({ onSaved }: WorkspaceSharePanelProps) {
               Workspace URL
             </Label>
             <div className="flex gap-2">
-              <Input value={editorUrl} readOnly className="flex-1 cursor-text bg-white/5 text-sm text-muted-foreground" />
+              <Input
+                value={editorUrl}
+                readOnly
+                className="flex-1 cursor-text bg-white/5 text-sm text-muted-foreground"
+              />
               <Button
                 variant="outline"
                 size="sm"
                 onClick={handleCopyEditorUrl}
                 className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
               >
-                {copiedEditor ? <CheckCircle className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                {copiedEditor ? (
+                  <CheckCircle className="h-4 w-4" />
+                ) : (
+                  <Copy className="h-4 w-4" />
+                )}
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground">Private editor link for you and collaborators.</p>
+            <p className="text-xs text-muted-foreground">
+              Private editor link for you and collaborators.
+            </p>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="external-link" className="text-xs uppercase tracking-[0.24em] text-muted-foreground/70">
+            <Label
+              htmlFor="external-link"
+              className="text-xs uppercase tracking-[0.24em] text-muted-foreground/70"
+            >
               External link (optional)
             </Label>
             <Input
@@ -334,7 +391,8 @@ export function WorkspaceSharePanel({ onSaved }: WorkspaceSharePanelProps) {
               placeholder="https://your-demo.com"
             />
             <p className="text-xs text-muted-foreground">
-              Point interested mentors to a demo, GitHub repo, pitch deck, or landing page.
+              Point interested mentors to a demo, GitHub repo, pitch deck, or
+              landing page.
             </p>
             <div className="flex justify-end">
               <Button

@@ -11,7 +11,6 @@ import type React from "react";
 import { TwentySixLockBadge } from "@/components/common/TwentySixLockBadge";
 import { UserMenu } from "@/components/common/UserMenu";
 import { NotificationDropdown } from "@/components/notifications/NotificationDropdown";
-import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetClose,
@@ -21,6 +20,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { Button } from "@/components/ui-next";
 import { Button as UnifiedButton } from "@/components/ui-next";
 import { TWENTY_SIX_UNLOCKED } from "@/config/featureFlags";
 import { easings } from "@/lib/motion";
@@ -122,11 +122,12 @@ export function PlatformNavNext() {
   const navItems = useMemo<NavItem[]>(() => {
     // Dynamic navigation based on auth state
     const baseItems: NavItem[] = [
-      { label: "Welcome", href: "/" },
-      ...(user ? [
-        { label: "Workspace", href: "/workspace", requiresAuth: true },
-        { label: "Profile", href: "/profile", requiresAuth: true },
-      ] : []),
+      { label: "Home", href: "/" },
+      ...(user
+        ? [
+            { label: "Profile", href: "/profile", requiresAuth: true },
+          ]
+        : []),
       TWENTY_SIX_UNLOCKED
         ? { label: "Programs", href: "/programs" }
         : { label: "'26", href: "/26" },
@@ -228,26 +229,28 @@ export function PlatformNavNext() {
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
-          <SheetContent
-            side="left"
-            className="w-[280px] border-border bg-background/95"
-          >
-            <SheetHeader className="text-left">
-              <SheetTitle className="font-display text-lg text-foreground">
-                Navigate
-              </SheetTitle>
-              {/* Provide an accessible description for the sheet/dialog */}
-              <SheetDescription className="sr-only">
-                Site navigation menu with links to Explore, My Projects, Resources, and About. Close the menu with the escape key or by tapping outside.
-              </SheetDescription>
-            </SheetHeader>
-            <div className="mt-6 flex flex-col gap-6">
-              <NavItems
-                items={navItems}
-                shouldReduceMotion={Boolean(shouldReduceMotion)}
-                closeOnSelect
-                pathname={pathname}
-              />
+            <SheetContent
+              side="left"
+              className="w-[280px] border-border bg-background/95"
+            >
+              <SheetHeader className="text-left">
+                <SheetTitle className="font-display text-lg text-foreground">
+                  Navigate
+                </SheetTitle>
+                {/* Provide an accessible description for the sheet/dialog */}
+                <SheetDescription className="sr-only">
+                  Site navigation menu with links to Explore, My Projects,
+                  Resources, and About. Close the menu with the escape key or by
+                  tapping outside.
+                </SheetDescription>
+              </SheetHeader>
+              <div className="mt-6 flex flex-col gap-6">
+                <NavItems
+                  items={navItems}
+                  shouldReduceMotion={Boolean(shouldReduceMotion)}
+                  closeOnSelect
+                  pathname={pathname}
+                />
                 <div className="flex flex-col gap-2">
                   {user ? (
                     <>

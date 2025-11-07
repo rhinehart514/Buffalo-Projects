@@ -1,14 +1,13 @@
-
 export type CanvasBlockId =
-  | 'keyPartners'
-  | 'keyActivities'
-  | 'valuePropositions'
-  | 'customerRelationships'
-  | 'customerSegments'
-  | 'keyResources'
-  | 'channels'
-  | 'costStructure'
-  | 'revenueStreams';
+  | "keyPartners"
+  | "keyActivities"
+  | "valuePropositions"
+  | "customerRelationships"
+  | "customerSegments"
+  | "keyResources"
+  | "channels"
+  | "costStructure"
+  | "revenueStreams";
 
 export interface CanvasBlockData {
   id: CanvasBlockId;
@@ -19,7 +18,7 @@ export interface CanvasBlockData {
 export type CanvasState = Record<CanvasBlockId, string>;
 
 export interface ChatMessage {
-  sender: 'user' | 'ai';
+  sender: "user" | "ai";
   text: string;
 }
 
@@ -61,10 +60,10 @@ export interface MVPFeature {
   id: string;
   name: string;
   description: string;
-  priority: 'must-have' | 'should-have' | 'nice-to-have';
-  effort: 'low' | 'medium' | 'high';
-  impact: 'low' | 'medium' | 'high';
-  status: 'idea' | 'planned' | 'in-progress' | 'done';
+  priority: "must-have" | "should-have" | "nice-to-have";
+  effort: "low" | "medium" | "high";
+  impact: "low" | "medium" | "high";
+  status: "idea" | "planned" | "in-progress" | "done";
   dependencies: string[];
   userStory: string;
   acceptanceCriteria: string[];
@@ -92,30 +91,50 @@ export interface MVPPlan {
 // Enhanced Onboarding Context Types
 export interface ProjectContext {
   // Buffalo Connection
-  buffaloConnection: 'resident' | 'student' | 'alumni' | 'visitor' | 'remote';
+  buffaloConnection: "resident" | "student" | "alumni" | "visitor" | "remote";
   buffaloDetails?: string; // UB, Canisius, local business, etc.
 
   // Venture Details
-  industry: 'technology' | 'retail' | 'food-service' | 'healthcare' | 'education' | 'consulting' | 'manufacturing' | 'arts' | 'other';
+  industry:
+    | "technology"
+    | "retail"
+    | "food-service"
+    | "healthcare"
+    | "education"
+    | "consulting"
+    | "manufacturing"
+    | "arts"
+    | "other";
   customIndustry?: string; // if other selected
 
   // Current Stage
-  stage: 'idea' | 'research' | 'prototype' | 'testing' | 'launch-ready' | 'launched';
+  stage:
+    | "idea"
+    | "research"
+    | "prototype"
+    | "testing"
+    | "launch-ready"
+    | "launched";
 
   // Resources & Timeline
-  timeCommitment: 'part-time' | 'full-time' | 'evenings' | 'weekends';
-  timeline: '1-month' | '3-months' | '6-months' | '1-year' | 'ongoing';
-  teamSize: 'solo' | 'duo' | 'small-team' | 'large-team';
-  budget: 'bootstrap' | 'small-budget' | 'funded' | 'well-funded';
+  timeCommitment: "part-time" | "full-time" | "evenings" | "weekends";
+  timeline: "1-month" | "3-months" | "6-months" | "1-year" | "ongoing";
+  teamSize: "solo" | "duo" | "small-team" | "large-team";
+  budget: "bootstrap" | "small-budget" | "funded" | "well-funded";
 
   // Goals & Motivation
-  primaryGoal: 'learning' | 'side-income' | 'full-business' | 'portfolio' | 'class-project';
+  primaryGoal:
+    | "learning"
+    | "side-income"
+    | "full-business"
+    | "portfolio"
+    | "class-project";
   successMetrics?: string;
 }
 
 // New types for BuffaloProjects
 export interface Workspace {
-  code: string;           // "BUF-X7K9"
+  code: string; // "BUF-X7K9"
   projectName: string;
   description: string;
   oneLiner?: string; // Short pitch line for cards
@@ -143,7 +162,7 @@ export interface Workspace {
   };
 
   // Class association
-  classCode?: string;     // Class this project belongs to
+  classCode?: string; // Class this project belongs to
 
   // Tool states
   bmcData: CanvasState;
@@ -211,7 +230,7 @@ export interface Workspace {
   };
   tags?: string[] | undefined;
   stage?: ProjectStage | undefined;
-  location?: 'buffalo' | 'remote' | 'hybrid' | undefined;
+  location?: "buffalo" | "remote" | "hybrid" | undefined;
   buffaloAffiliated?: boolean | undefined;
   views?: number | undefined;
   likes?: number | undefined;
@@ -266,7 +285,7 @@ export interface Version {
   timestamp: string;
   bmcData: CanvasState;
   projectDescription: string;
-  snapshot?: string;       // Brief description
+  snapshot?: string; // Brief description
   note?: string;
 }
 
@@ -275,11 +294,11 @@ export interface Pivot {
   date: string;
   fromVersion: string;
   toVersion: string;
-  fields: string[];       // Which BMC fields changed
-  magnitude: 'minor' | 'major' | 'complete';
+  fields: string[]; // Which BMC fields changed
+  magnitude: "minor" | "major" | "complete";
   userNotes?: string;
   aiAnalysis?: string;
-  impactScore?: number;   // 0-100 score for mobile components
+  impactScore?: number; // 0-100 score for mobile components
 }
 
 export interface JournalEntry {
@@ -290,23 +309,48 @@ export interface JournalEntry {
 }
 
 export interface IframeEmbed {
-  id: string;             // Required for mobile components
+  id: string; // Required for mobile components
   url: string;
   title: string;
   description?: string;
-  type: 'framer' | 'figma' | 'codepen' | 'youtube' | 'vimeo' | 'github_pages' | 'vercel' | 'netlify' | 'custom';
-  embedType?: 'framer' | 'figma' | 'codepen' | 'youtube' | 'vimeo' | 'github_pages' | 'vercel' | 'netlify' | 'custom'; // Legacy
-  addedAt: string;        // Required for mobile components
+  type:
+    | "framer"
+    | "figma"
+    | "codepen"
+    | "youtube"
+    | "vimeo"
+    | "github_pages"
+    | "vercel"
+    | "netlify"
+    | "custom";
+  embedType?:
+    | "framer"
+    | "figma"
+    | "codepen"
+    | "youtube"
+    | "vimeo"
+    | "github_pages"
+    | "vercel"
+    | "netlify"
+    | "custom"; // Legacy
+  addedAt: string; // Required for mobile components
   dimensions?: {
     width?: number;
     height?: number;
-    aspectRatio?: '16:9' | '4:3' | '1:1' | 'auto';
+    aspectRatio?: "16:9" | "4:3" | "1:1" | "auto";
   };
   allowFeatures?: string[]; // ['autoplay', 'camera', 'microphone']
   isVerified?: boolean; // Security validation passed
 }
 
-export type ProjectDocumentKind = 'pdf' | 'txt' | 'md' | 'doc' | 'iframe_embed' | 'image' | 'video';
+export type ProjectDocumentKind =
+  | "pdf"
+  | "txt"
+  | "md"
+  | "doc"
+  | "iframe_embed"
+  | "image"
+  | "video";
 
 export interface ProjectDocument {
   id: string;
@@ -333,11 +377,21 @@ export interface ContextNote {
   content: string;
   createdAt: string;
   tags?: string[];
-  category?: 'research' | 'insight' | 'competitor' | 'customer' | 'market' | 'strategy' | 'general' | 'technical' | 'feature' | 'resource';
+  category?:
+    | "research"
+    | "insight"
+    | "competitor"
+    | "customer"
+    | "market"
+    | "strategy"
+    | "general"
+    | "technical"
+    | "feature"
+    | "resource";
 }
 
-export type ProjectUpdateKind = 'journal' | 'milestone';
-export type ProjectUpdateTag = 'risk' | 'next' | 'bug' | 'note';
+export type ProjectUpdateKind = "journal" | "milestone";
+export type ProjectUpdateTag = "risk" | "next" | "bug" | "note";
 
 export interface ProjectUpdate {
   id: string;
@@ -417,17 +471,23 @@ export interface PublicProfile {
 
   // Controlled media assets
   assets: {
-    logo?: string;          // URL to stored image
+    logo?: string; // URL to stored image
     screenshots?: string[]; // Max 5 screenshots
-    coverImage?: string;    // Hero image for profile
+    coverImage?: string; // Hero image for profile
   };
 
   // Metadata
-  visibility: 'public' | 'unlisted' | 'private';
+  visibility: "public" | "unlisted" | "private";
   tags: string[];
-  category: 'startup' | 'sideproject' | 'opensource' | 'student' | 'research' | 'tool';
+  category:
+    | "startup"
+    | "sideproject"
+    | "opensource"
+    | "student"
+    | "research"
+    | "tool";
   stage: ProjectStage;
-  location?: 'buffalo' | 'remote' | 'hybrid';
+  location?: "buffalo" | "remote" | "hybrid";
 
   // Engagement
   views: number;
@@ -440,14 +500,20 @@ export interface PublicProfile {
 }
 
 // Embed type detection
-export type EmbedType = 'framer' | 'figma' | 'codepen' | 'youtube' | 'github' | 'custom';
+export type EmbedType =
+  | "framer"
+  | "figma"
+  | "codepen"
+  | "youtube"
+  | "github"
+  | "custom";
 
 export interface EmbedConfig {
   type: EmbedType;
   url: string;
   sandbox?: string; // iframe sandbox attributes
   allowFullscreen?: boolean;
-  aspectRatio?: '16:9' | '4:3' | '1:1' | 'auto';
+  aspectRatio?: "16:9" | "4:3" | "1:1" | "auto";
   height?: number;
   copyable?: boolean; // Shows copy embed code button
 }
@@ -455,31 +521,31 @@ export interface EmbedConfig {
 // Class Management Types
 export interface ClassWorkspace {
   id: string;
-  classCode: string;           // "BUF-CLASS-SPRING24-ENT101"
-  teacherCode: string;         // "BUF-TEACH-XXXX" for teacher access
-  name: string;                // Display name (e.g., "Entrepreneurship 101")
+  classCode: string; // "BUF-CLASS-SPRING24-ENT101"
+  teacherCode: string; // "BUF-TEACH-XXXX" for teacher access
+  name: string; // Display name (e.g., "Entrepreneurship 101")
   instructor: string;
   semester: string;
   year: number;
   isActive: boolean;
-  
+
   // Settings
   allowPublicProjects: boolean;
   requireProjectSubmission: boolean;
   maxProjectsPerStudent?: number;
-  
+
   // Dates
   startDate: string;
   endDate: string;
   createdAt: string;
-  
+
   // Teacher permissions
   permissions: TeacherPermissions;
-  
+
   // Student management
-  studentWorkspaces: string[];  // Array of student BUF-XXXX codes
+  studentWorkspaces: string[]; // Array of student BUF-XXXX codes
   assignments: Assignment[];
-  
+
   // Analytics cache
   lastAnalyticsUpdate?: string;
   analytics?: ClassAnalytics;
@@ -495,8 +561,8 @@ export interface TeacherPermissions {
 }
 
 export interface ClassStudent {
-  projectCode: string;    // BUF-XXXX
-  studentName?: string;   // Optional, can be anonymous
+  projectCode: string; // BUF-XXXX
+  studentName?: string; // Optional, can be anonymous
   joinedAt: string;
   lastActive: string;
   projectCount: number;
@@ -519,7 +585,12 @@ export interface Assignment {
 
 export interface AssignmentRequirement {
   id: string;
-  type: 'canvas_completion' | 'journal_entry' | 'version_count' | 'pivot_analysis' | 'custom';
+  type:
+    | "canvas_completion"
+    | "journal_entry"
+    | "version_count"
+    | "pivot_analysis"
+    | "custom";
   description: string;
   criteria: Record<string, unknown>; // Flexible criteria based on type
 }
@@ -529,7 +600,7 @@ export interface StudentSubmission {
   submittedAt: string;
   versionId?: string;
   notes?: string;
-  status: 'pending' | 'completed' | 'late' | 'missing';
+  status: "pending" | "completed" | "late" | "missing";
   grade?: number;
   feedback?: string;
 }
@@ -581,7 +652,7 @@ export interface GroupMember {
   participantName?: string;
   joinedAt: string;
   lastActivity: string;
-  status: 'active' | 'invited' | 'archived';
+  status: "active" | "invited" | "archived";
 }
 
 export interface Group {
@@ -601,16 +672,40 @@ export interface Group {
 }
 
 // Project Stages
-export type ProjectStage = 
-  | 'idea' 
-  | 'research' 
-  | 'planning' 
-  | 'building' 
-  | 'testing' 
-  | 'launching' 
-  | 'scaling';
+export type ProjectStage =
+  | "idea"
+  | "research"
+  | "planning"
+  | "building"
+  | "testing"
+  | "launching"
+  | "scaling";
 
 // User/Session Types
+export interface User {
+  uid: string;
+  email: string | null;
+  displayName: string | null;
+  photoURL: string | null;
+  emailVerified: boolean;
+  createdAt?: string;
+  lastLoginAt?: string;
+  firstName?: string;
+  lastName?: string;
+  bio?: string;
+  buffaloConnection?: string;
+  entrepreneurshipExperience?: "student" | "first_time" | "serial" | "educator";
+  areasOfInterest?: string[];
+  theme?: "dark" | "light";
+  notificationsEnabled?: boolean;
+  isMentor?: boolean;
+  emailNotifications?: boolean;
+  onboardingCompleted?: boolean;
+  subscriptionTier?: "free" | "student" | "professional" | "institutional";
+  subscriptionStatus?: "active" | "past_due" | "canceled" | "trialing";
+  trialEndsAt?: string;
+}
+
 export interface UserSession {
   projectCode?: string;
   classCode?: string;
@@ -619,7 +714,7 @@ export interface UserSession {
 }
 
 export interface UserPreferences {
-  theme: 'dark' | 'light';
+  theme: "dark" | "light";
   autosave: boolean;
   notifications: boolean;
   emailNotifications?: boolean;

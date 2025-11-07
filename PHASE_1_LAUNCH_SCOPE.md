@@ -45,9 +45,11 @@
 ### Two Parallel Tracks (Both Live)
 
 #### Track 1: SHOWCASE (Public)
+
 **Target Users**: Anyone who wants to post their project quickly
 
 **User Flow**:
+
 ```
 1. Visit site → Browse projects
 2. "I should add mine!"
@@ -59,6 +61,7 @@
 ```
 
 **Pages**:
+
 - `/` - Homepage
 - `/projects` - Gallery
 - `/p/[slug]` - Project detail
@@ -66,6 +69,7 @@
 - `/about` - About page
 
 **Features**:
+
 - ✅ Browse all projects
 - ✅ Search by keyword
 - ✅ Filter by: University/Indie, Stage, Tags
@@ -76,9 +80,11 @@
 ---
 
 #### Track 2: DEVELOPMENT (Workspace)
+
 **Target Users**: Builders who want full tools to develop their idea
 
 **User Flow**:
+
 ```
 1. Visit site → See workspace option
 2. "I want full tools to develop my idea"
@@ -91,12 +97,14 @@
 ```
 
 **Pages**:
+
 - `/studio` - Dashboard
 - `/studio/new` - Create workspace
 - `/project/[code]` - Workspace editor
 - `/profile` - User profile
 
 **Features**:
+
 - ✅ Full authentication (Firebase)
 - ✅ Business Model Canvas (all 9 fields)
 - ✅ Journal with timestamped entries
@@ -368,6 +376,7 @@ FULL AUTH (Workspace Development)
 ## 🎯 What's NOT in Phase 1
 
 ### Connection Features (Phase 2 - Late January):
+
 ```
 🔜 Contact owner button
 🔜 Mentor dashboard
@@ -378,11 +387,13 @@ FULL AUTH (Workspace Development)
 ```
 
 **Instead, Phase 1 has**:
+
 - Placeholder messaging: "Connections launching soon"
 - Email capture for connections waitlist
 - Projects display "Looking for" info (visible but not actionable yet)
 
 ### Advanced Features (Phase 3+):
+
 ```
 🔜 Educator cohorts
 🔜 Groups management
@@ -396,6 +407,7 @@ FULL AUTH (Workspace Development)
 ## 🎨 "Coming Soon" Messaging Strategy
 
 ### On Project Detail Pages:
+
 ```
 ┌──────────────────────────────────────────┐
 │  Interested in this project?             │
@@ -416,6 +428,7 @@ FULL AUTH (Workspace Development)
 ```
 
 ### On Homepage:
+
 ```
 🤝 Direct Connections - Coming Late January
 
@@ -426,6 +439,7 @@ collaboration, or co-founding opportunities.
 ```
 
 ### In Navigation:
+
 ```
 A subtle banner at top:
 "New: Connections launching January 20th! [Learn more]"
@@ -436,16 +450,19 @@ A subtle banner at top:
 ## 📊 Phase 1 Success Metrics
 
 ### Showcase Track:
+
 - **Goal**: 50 projects added by end of January
 - **Metric**: Time to publish (target: <3 minutes average)
 - **Quality**: 80% include live link or GitHub
 
 ### Development Track:
+
 - **Goal**: 20 workspace accounts created
 - **Metric**: BMC completion rate (target: 40% of accounts)
 - **Quality**: 5+ journal entries average
 
 ### Engagement:
+
 - **Goal**: 2,000 unique visitors in January
 - **Metric**: Search usage (target: 60% of visits)
 - **Quality**: Average 3 projects viewed per visit
@@ -455,7 +472,9 @@ A subtle banner at top:
 ## 🛠️ Technical Implementation Plan
 
 ### Week 1-2 (Now - Nov 20):
+
 **Showcase Track**:
+
 - [ ] Homepage with search
 - [ ] Gallery with filters
 - [ ] Project detail page template
@@ -463,19 +482,23 @@ A subtle banner at top:
 - [ ] GitHub import integration
 
 **Development Track**:
+
 - [ ] Signup/signin flow
 - [ ] Studio dashboard
 - [ ] Workspace editor shell
 - [ ] BMC field implementation
 
 ### Week 3-4 (Nov 21 - Dec 5):
+
 **Showcase Track**:
+
 - [ ] Mobile responsive
 - [ ] SEO optimization
 - [ ] Search functionality
 - [ ] Filter logic
 
 **Development Track**:
+
 - [ ] Journal implementation
 - [ ] Document uploads
 - [ ] Version control
@@ -483,25 +506,31 @@ A subtle banner at top:
 - [ ] AI assist (Gemini)
 
 ### Week 5-6 (Dec 6-20):
+
 **Polish**:
+
 - [ ] UI/UX refinement
 - [ ] Performance optimization
 - [ ] Cross-browser testing
 - [ ] Accessibility audit
 
 **Connections Prep**:
+
 - [ ] Connection waitlist system
 - [ ] "Coming Soon" banners
 - [ ] Email capture forms
 
 ### Week 7-8 (Dec 21 - Jan 1):
+
 **Launch Prep**:
+
 - [ ] Final testing
 - [ ] Content preparation
 - [ ] Launch materials
 - [ ] Monitoring setup
 
 **Phase 2 Start**:
+
 - [ ] Begin connection features development
 - [ ] Target: Late January launch
 
@@ -510,6 +539,7 @@ A subtle banner at top:
 ## 🎯 User Journeys (Phase 1)
 
 ### Journey 1: Quick Showcase User
+
 ```
 1. Hears about Buffalo Projects
 2. Visits homepage
@@ -529,6 +559,7 @@ A subtle banner at top:
 ---
 
 ### Journey 2: Workspace Developer
+
 ```
 1. Visits homepage
 2. Sees "Full Workspace" option
@@ -552,6 +583,7 @@ A subtle banner at top:
 ---
 
 ### Journey 3: Browser
+
 ```
 1. Googles "Buffalo startups"
 2. Finds Buffalo Projects
@@ -582,6 +614,7 @@ Most platforms force everyone through the same funnel. We let users choose their
 
 `★ Insight ─────────────────────────────────────`
 **"Coming Soon" as Feature**: By showing connection features as "launching soon" with waitlist, we:
+
 1. Validate demand (who joins waitlist?)
 2. Build anticipation (creates return visits)
 3. Launch faster (don't block on connections)
@@ -595,6 +628,7 @@ The placeholder becomes a marketing tool.
 ## ✅ Launch Day Checklist (January 1st)
 
 ### Morning (12am - 8am):
+
 - [ ] Deploy final build
 - [ ] Verify all routes working
 - [ ] Test showcase add flow
@@ -602,18 +636,21 @@ The placeholder becomes a marketing tool.
 - [ ] Monitor error logs
 
 ### Launch (8am - 12pm):
+
 - [ ] Post in Buffalo tech groups
 - [ ] Email committed builders (have 10-20 ready)
 - [ ] Personal social media shares
 - [ ] Partner announcements
 
 ### Afternoon (12pm - 6pm):
+
 - [ ] Respond to questions
 - [ ] Fix any bugs immediately
 - [ ] Feature interesting projects
 - [ ] Encourage more submissions
 
 ### Evening (6pm - 11pm):
+
 - [ ] Review analytics
 - [ ] Celebrate! 🎉
 - [ ] Plan week 2 improvements
@@ -622,8 +659,8 @@ The placeholder becomes a marketing tool.
 
 ---
 
-*Phase 1 Launch: Showcase + Development, both live*
-*Connection features: Phase 2, late January*
-*Strategy: Ship complete value, iterate fast*
+_Phase 1 Launch: Showcase + Development, both live_
+_Connection features: Phase 2, late January_
+_Strategy: Ship complete value, iterate fast_
 
 🦬 **Buffalo Projects: Where Buffalo builders showcase and develop their projects.**

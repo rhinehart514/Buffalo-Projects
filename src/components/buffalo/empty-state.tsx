@@ -1,20 +1,20 @@
-import type React from "react"
+import type React from "react";
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui-next";
 
 interface EmptyStateProps {
-  icon?: React.ReactNode
-  title: string
-  description: string
+  icon?: React.ReactNode;
+  title: string;
+  description: string;
   action?: {
-    label: string
-    onClick: () => void
-    variant?: "default" | "primary" | "secondary" | "ghost"
-  }
+    label: string;
+    onClick: () => void;
+    variant?: "default" | "primary" | "secondary" | "ghost";
+  };
   secondaryAction?: {
-    label: string
-    onClick: () => void
-  }
+    label: string;
+    onClick: () => void;
+  };
 }
 
 export function EmptyState({
@@ -31,8 +31,12 @@ export function EmptyState({
           {icon}
         </div>
       )}
-      <h3 className="mb-3 text-2xl font-semibold leading-tight tracking-tight text-foreground">{title}</h3>
-      <p className="mb-8 max-w-md text-base leading-relaxed text-muted-foreground">{description}</p>
+      <h3 className="mb-3 text-2xl font-semibold leading-tight tracking-tight text-foreground">
+        {title}
+      </h3>
+      <p className="mb-8 max-w-md text-base leading-relaxed text-muted-foreground">
+        {description}
+      </p>
       {(action || secondaryAction) && (
         <div className="flex flex-wrap items-center justify-center gap-3">
           {action && (
@@ -45,16 +49,12 @@ export function EmptyState({
             </Button>
           )}
           {secondaryAction && (
-            <Button
-              variant="ghost"
-              size="lg"
-              onClick={secondaryAction.onClick}
-            >
+            <Button variant="ghost" size="lg" onClick={secondaryAction.onClick}>
               {secondaryAction.label}
             </Button>
           )}
         </div>
       )}
     </div>
-  )
+  );
 }

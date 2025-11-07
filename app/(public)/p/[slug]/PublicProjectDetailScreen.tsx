@@ -238,22 +238,46 @@ export function PublicProjectDetailScreen({
     const embeds = workspace.embeds ?? {};
 
     if (typeof embeds.website === "string" && embeds.website.trim()) {
-      links.push({ label: "Website", url: embeds.website.trim(), aria: "Open project website" });
+      links.push({
+        label: "Website",
+        url: embeds.website.trim(),
+        aria: "Open project website",
+      });
     }
     if (embeds.github?.repoUrl && embeds.github.repoUrl.trim()) {
-      links.push({ label: "GitHub", url: embeds.github.repoUrl.trim(), aria: "Open GitHub repository" });
+      links.push({
+        label: "GitHub",
+        url: embeds.github.repoUrl.trim(),
+        aria: "Open GitHub repository",
+      });
     }
     if (typeof embeds.demo === "string" && embeds.demo.trim()) {
-      links.push({ label: "Demo", url: embeds.demo.trim(), aria: "Open live demo" });
+      links.push({
+        label: "Demo",
+        url: embeds.demo.trim(),
+        aria: "Open live demo",
+      });
     }
     if (typeof embeds.pitch === "string" && embeds.pitch.trim()) {
-      links.push({ label: "Pitch", url: embeds.pitch.trim(), aria: "Open pitch deck" });
+      links.push({
+        label: "Pitch",
+        url: embeds.pitch.trim(),
+        aria: "Open pitch deck",
+      });
     }
     if (embeds.figma?.url && embeds.figma.url.trim()) {
-      links.push({ label: "Figma", url: embeds.figma.url.trim(), aria: "Open Figma file" });
+      links.push({
+        label: "Figma",
+        url: embeds.figma.url.trim(),
+        aria: "Open Figma file",
+      });
     }
     if (embeds.youtube?.url && embeds.youtube.url.trim()) {
-      links.push({ label: "YouTube", url: embeds.youtube.url.trim(), aria: "Open YouTube video" });
+      links.push({
+        label: "YouTube",
+        url: embeds.youtube.url.trim(),
+        aria: "Open YouTube video",
+      });
     }
 
     return links;
@@ -421,520 +445,523 @@ export function PublicProjectDetailScreen({
         dangerouslySetInnerHTML={{ __html: structuredData }}
       />
       <div className="min-h-screen bg-background text-foreground">
-      <section className="relative overflow-hidden border-b border-white/10 bg-gradient-to-b from-primary/10 via-transparent to-background">
-        <div
-          className="pointer-events-none absolute inset-0 bg-hero-grid opacity-60"
-          aria-hidden
-        />
-        <div className="pointer-events-none absolute left-1/2 top-[15%] h-72 w-72 -translate-x-1/2 rounded-full bg-primary/35 blur-[150px]" />
+        <section className="relative overflow-hidden border-b border-white/10 bg-gradient-to-b from-primary/10 via-transparent to-background">
+          <div
+            className="pointer-events-none absolute inset-0 bg-hero-grid opacity-60"
+            aria-hidden
+          />
+          <div className="pointer-events-none absolute left-1/2 top-[15%] h-72 w-72 -translate-x-1/2 rounded-full bg-primary/35 blur-[150px]" />
 
-        <div className="relative mx-auto flex max-w-6xl flex-col gap-8 px-4 py-16 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="w-fit rounded-full px-3 text-xs text-muted-foreground hover:text-foreground"
-              onClick={() => {
-                router.back();
-              }}
-            >
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Back
-            </Button>
-            <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-              <span>{formattedLastUpdated}</span>
-              <span>{workspace.viewCount ?? 0} views</span>
-              <span>{workspace.likeCount ?? 0} appreciations</span>
-            </div>
-          </div>
-
-          <div className="space-y-6 rounded-3xl border border-white/10 bg-white/[0.05] px-6 py-10 backdrop-blur-xl sm:px-10">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge
-                variant="secondary"
-                className="rounded-full border-white/20 text-xs uppercase tracking-[0.24em]"
+          <div className="relative mx-auto flex max-w-6xl flex-col gap-8 px-4 py-16 sm:px-6 lg:px-8">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-fit rounded-full px-3 text-xs text-muted-foreground hover:text-foreground"
+                onClick={() => {
+                  router.back();
+                }}
               >
-                Public workspace
-              </Badge>
-              {stageLabel ? (
-                <Badge className="gap-1 rounded-full bg-primary/90 text-xs text-primary-foreground">
-                  <Sparkles className="h-3 w-3" />
-                  {stageLabel}
-                </Badge>
-              ) : null}
-              {isBuffaloAffiliated ? (
-                <Badge
-                  className="gap-1 rounded-full bg-white/10 text-xs uppercase tracking-[0.24em]"
-                >
-                  🦬 Buffalo affiliated
-                </Badge>
-              ) : null}
-              {workspace.location ? (
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back
+              </Button>
+              <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                <span>{formattedLastUpdated}</span>
+                <span>{workspace.viewCount ?? 0} views</span>
+                <span>{workspace.likeCount ?? 0} appreciations</span>
+              </div>
+            </div>
+
+            <div className="space-y-6 rounded-3xl border border-white/10 bg-white/[0.05] px-6 py-10 backdrop-blur-xl sm:px-10">
+              <div className="flex flex-wrap items-center gap-2">
                 <Badge
                   variant="secondary"
-                  className="gap-1 rounded-full border-white/20 text-xs"
+                  className="rounded-full border-white/20 text-xs uppercase tracking-[0.24em]"
                 >
-                  <MapPin className="h-3 w-3" />
-                  {locationLabel ?? workspace.location}
+                  Public workspace
                 </Badge>
-              ) : null}
-            </div>
-
-            {/* Stage Progress Timeline */}
-            {workspace.stage && (
-              <div className="py-6">
-                <StageProgressBar
-                  currentStage={workspace.stage}
-                  size="lg"
-                  showLabels={true}
-                  className="max-w-4xl"
-                />
+                {stageLabel ? (
+                  <Badge className="gap-1 rounded-full bg-primary/90 text-xs text-primary-foreground">
+                    <Sparkles className="h-3 w-3" />
+                    {stageLabel}
+                  </Badge>
+                ) : null}
+                {isBuffaloAffiliated ? (
+                  <Badge className="gap-1 rounded-full bg-white/10 text-xs uppercase tracking-[0.24em]">
+                    🦬 Buffalo affiliated
+                  </Badge>
+                ) : null}
+                {workspace.location ? (
+                  <Badge
+                    variant="secondary"
+                    className="gap-1 rounded-full border-white/20 text-xs"
+                  >
+                    <MapPin className="h-3 w-3" />
+                    {locationLabel ?? workspace.location}
+                  </Badge>
+                ) : null}
               </div>
-            )}
 
-            <div className="space-y-4">
-              <h1 className="font-display text-4xl text-foreground sm:text-5xl">
-                {workspace.projectName || "Untitled project"}
-              </h1>
-              <p className="max-w-3xl text-sm text-muted-foreground sm:text-base">
-                {heroDescription}
-              </p>
-              {workspace.tags?.length ? (
-                <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                  {workspace.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] px-3 py-1"
-                    >
-                      <TagIcon className="h-3 w-3" />
-                      #{tag}
-                    </span>
-                  ))}
-                </div>
-              ) : null}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-            <Button
-              size="sm"
-              className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
-              onClick={handleShare}
-            >
-                <Share2 className="mr-2 h-4 w-4" />
-                Share project
-              </Button>
-              <Button
-                size="sm"
-                variant="secondary"
-                className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
-                onClick={handleContact}
-              >
-                <MessageCircle className="mr-2 h-4 w-4" />
-                Contact builder
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
-                onClick={() => { void handleCopySummary(); }}
-                aria-label="Copy safe project summary"
-              >
-                <BookOpen className="mr-2 h-4 w-4" />
-                Copy summary
-              </Button>
-              <Button
-                size="sm"
-                variant="secondary"
-                className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
-              >
-                <Sparkles className="mr-2 h-4 w-4" />
-                Request intro
-              </Button>
-              {externalLinks.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2">
-                  {externalLinks.slice(0, 4).map((link) => (
-                    <Button
-                      key={link.label}
-                      size="sm"
-                      variant="secondary"
-                      className="rounded-full px-3 text-xs"
-                      onClick={() => handleOpenExternal(link.url)}
-                      aria-label={link.aria}
-                    >
-                      <ExternalLink className="mr-2 h-3 w-3" />
-                      {link.label}
-                    </Button>
-                  ))}
+              {/* Stage Progress Timeline */}
+              {workspace.stage && (
+                <div className="py-6">
+                  <StageProgressBar
+                    currentStage={workspace.stage}
+                    size="lg"
+                    showLabels={true}
+                    className="max-w-4xl"
+                  />
                 </div>
               )}
-            </div>
 
-            <div className="grid gap-3 sm:grid-cols-3">
-              {stats.map(({ icon: Icon, label, value }) => (
-                <Card
-                  key={label}
-                  variant="default"
-                  className="rounded-2xl border-white/10 bg-white/5"
-                >
-                  <CardContent className="flex items-center gap-3 px-4 py-4">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/15 text-primary">
-                      <Icon className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground">
-                        {label}
-                      </p>
-                      <p className="text-lg font-semibold text-foreground">
-                        {value}
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-
-            {creatorLabel ? (
-              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                <Users className="h-4 w-4" />
-                <span>Created by</span>
-                {creatorLabel.startsWith("http") ? (
-                  <Button
-                    variant="ghost"
-                    className="p-0 text-xs uppercase tracking-[0.24em]"
-                    onClick={() => {
-                      window.open(
-                        creatorLabel,
-                        "_blank",
-                        "noopener,noreferrer",
-                      );
-                    }}
-                  >
-                    View profile
-                  </Button>
-                ) : (
-                  <span className="font-medium text-foreground">
-                    {creatorLabel}
-                  </span>
-                )}
-              </div>
-            ) : null}
-          </div>
-        </div>
-      </section>
-
-      <section className="border-b border-white/10">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)] lg:px-8">
-          <div className="space-y-6">
-            <Card
-              variant="default"
-              className="rounded-3xl border-white/10 bg-white/5"
-            >
-              <CardHeader>
-                <CardTitle className="text-lg font-semibold text-foreground">
-                  Business model snapshot
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                {hasAnyCanvasContent ? (
-                  <div className="grid gap-6 md:grid-cols-2">
-                    {canvasSections.map((section) => (
-                      <div
-                        key={section.id}
-                        className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4"
+              <div className="space-y-4">
+                <h1 className="font-display text-4xl text-foreground sm:text-5xl">
+                  {workspace.projectName || "Untitled project"}
+                </h1>
+                <p className="max-w-3xl text-sm text-muted-foreground sm:text-base">
+                  {heroDescription}
+                </p>
+                {workspace.tags?.length ? (
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    {workspace.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] px-3 py-1"
                       >
-                        <div>
-                          <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground">
-                            {section.title}
-                          </p>
-                          <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-foreground/80">
-                            {section.content.length > 0
-                              ? section.content
-                              : "The team hasn’t published this block yet."}
-                          </p>
-                        </div>
-
-                        {section.evidence.length > 0 ? (
-                          <div className="space-y-2">
-                            <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground">
-                              Linked evidence
-                            </p>
-                            <div className="space-y-3">
-                              {section.evidence.map((document) =>
-                                renderEvidencePreview(document),
-                              )}
-                            </div>
-                          </div>
-                        ) : null}
-                      </div>
+                        <TagIcon className="h-3 w-3" />#{tag}
+                      </span>
                     ))}
                   </div>
-                ) : (
-                  <p className="text-sm text-muted-foreground">
-                    This workspace hasn&apos;t shared their Business Model
-                    Canvas yet. Check back soon or encourage the builder to
-                    publish it.
-                  </p>
-                )}
-              </CardContent>
-            </Card>
+                ) : null}
+              </div>
 
-            {workspace.updates?.length ? (
+              <div className="flex flex-wrap items-center gap-3">
+                <Button
+                  size="sm"
+                  className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
+                  onClick={handleShare}
+                >
+                  <Share2 className="mr-2 h-4 w-4" />
+                  Share project
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
+                  onClick={handleContact}
+                >
+                  <MessageCircle className="mr-2 h-4 w-4" />
+                  Contact builder
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
+                  onClick={() => {
+                    void handleCopySummary();
+                  }}
+                  aria-label="Copy safe project summary"
+                >
+                  <BookOpen className="mr-2 h-4 w-4" />
+                  Copy summary
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
+                >
+                  <Sparkles className="mr-2 h-4 w-4" />
+                  Request intro
+                </Button>
+                {externalLinks.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {externalLinks.slice(0, 4).map((link) => (
+                      <Button
+                        key={link.label}
+                        size="sm"
+                        variant="secondary"
+                        className="rounded-full px-3 text-xs"
+                        onClick={() => handleOpenExternal(link.url)}
+                        aria-label={link.aria}
+                      >
+                        <ExternalLink className="mr-2 h-3 w-3" />
+                        {link.label}
+                      </Button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                {stats.map(({ icon: Icon, label, value }) => (
+                  <Card
+                    key={label}
+                    variant="default"
+                    className="rounded-2xl border-white/10 bg-white/5"
+                  >
+                    <CardContent className="flex items-center gap-3 px-4 py-4">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/15 text-primary">
+                        <Icon className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground">
+                          {label}
+                        </p>
+                        <p className="text-lg font-semibold text-foreground">
+                          {value}
+                        </p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+
+              {creatorLabel ? (
+                <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                  <Users className="h-4 w-4" />
+                  <span>Created by</span>
+                  {creatorLabel.startsWith("http") ? (
+                    <Button
+                      variant="ghost"
+                      className="p-0 text-xs uppercase tracking-[0.24em]"
+                      onClick={() => {
+                        window.open(
+                          creatorLabel,
+                          "_blank",
+                          "noopener,noreferrer",
+                        );
+                      }}
+                    >
+                      View profile
+                    </Button>
+                  ) : (
+                    <span className="font-medium text-foreground">
+                      {creatorLabel}
+                    </span>
+                  )}
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </section>
+
+        <section className="border-b border-white/10">
+          <div className="mx-auto grid max-w-6xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)] lg:px-8">
+            <div className="space-y-6">
               <Card
                 variant="default"
                 className="rounded-3xl border-white/10 bg-white/5"
               >
                 <CardHeader>
                   <CardTitle className="text-lg font-semibold text-foreground">
-                    Updates
+                    Business model snapshot
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  {workspace.updates.map((update: ProjectUpdate) => (
-                    <div
-                      key={update.id}
-                      className="rounded-2xl border border-white/10 bg-white/[0.03] p-4"
-                    >
-                      <div className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
-                        <span className="uppercase tracking-[0.28em]">
-                          {update.kind}
-                        </span>
-                        <span>•</span>
-                        <span>
-                          {typeof update.createdAt === "string" &&
-                          update.createdAt.length > 0
-                            ? (() => {
-                                const createdAtDate = new Date(
-                                  update.createdAt,
-                                );
-                                return Number.isNaN(createdAtDate.getTime())
-                                  ? "—"
-                                  : `${formatDistanceToNow(createdAtDate)} ago`;
-                              })()
-                            : "—"}
-                        </span>
-                      </div>
-                      <p className="whitespace-pre-line text-sm text-foreground/80">
-                        {update.body}
-                      </p>
+                <CardContent className="space-y-6">
+                  {hasAnyCanvasContent ? (
+                    <div className="grid gap-6 md:grid-cols-2">
+                      {canvasSections.map((section) => (
+                        <div
+                          key={section.id}
+                          className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4"
+                        >
+                          <div>
+                            <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground">
+                              {section.title}
+                            </p>
+                            <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-foreground/80">
+                              {section.content.length > 0
+                                ? section.content
+                                : "The team hasn’t published this block yet."}
+                            </p>
+                          </div>
+
+                          {section.evidence.length > 0 ? (
+                            <div className="space-y-2">
+                              <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground">
+                                Linked evidence
+                              </p>
+                              <div className="space-y-3">
+                                {section.evidence.map((document) =>
+                                  renderEvidencePreview(document),
+                                )}
+                              </div>
+                            </div>
+                          ) : null}
+                        </div>
+                      ))}
                     </div>
-                  ))}
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      This workspace hasn&apos;t shared their Business Model
+                      Canvas yet. Check back soon or encourage the builder to
+                      publish it.
+                    </p>
+                  )}
                 </CardContent>
               </Card>
-            ) : null}
-          </div>
 
-          <div className="space-y-6">
-            <Card
-              variant="default"
-              className="rounded-3xl border-white/10 bg-white/5"
-            >
-              <CardHeader>
-                <CardTitle className="text-lg font-semibold text-foreground">
-                  Evidence library
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                {(workspace.documents?.length ?? 0) === 0 ? (
-                  <p className="text-sm text-muted-foreground">
-                    Evidence is copy-protected by default. Ask for a mentor intro
-                    to request access.
-                  </p>
-                ) : (
-                  <>
-                    {workspace.documents?.map((document) =>
-                      renderEvidencePreview(document),
-                    )}
-                    {unlinkedDocuments.length > 0 ? (
-                      <div className="space-y-2">
-                        <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground">
-                          Not yet linked
-                        </p>
-                        <div className="space-y-2">
-                          {unlinkedDocuments.map((document) => (
-                            <button
-                              key={document.id}
-                              type="button"
-                              className="flex w-full items-center justify-between rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-left text-sm text-muted-foreground transition hover:border-primary/50 hover:text-foreground"
-                              onClick={() => {
-                                if (document.storagePath) {
-                                  window.open(
-                                    document.storagePath,
-                                    "_blank",
-                                    "noopener,noreferrer",
+              {workspace.updates?.length ? (
+                <Card
+                  variant="default"
+                  className="rounded-3xl border-white/10 bg-white/5"
+                >
+                  <CardHeader>
+                    <CardTitle className="text-lg font-semibold text-foreground">
+                      Updates
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    {workspace.updates.map((update: ProjectUpdate) => (
+                      <div
+                        key={update.id}
+                        className="rounded-2xl border border-white/10 bg-white/[0.03] p-4"
+                      >
+                        <div className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
+                          <span className="uppercase tracking-[0.28em]">
+                            {update.kind}
+                          </span>
+                          <span>•</span>
+                          <span>
+                            {typeof update.createdAt === "string" &&
+                            update.createdAt.length > 0
+                              ? (() => {
+                                  const createdAtDate = new Date(
+                                    update.createdAt,
                                   );
-                                }
-                              }}
-                            >
-                              <span className="flex items-center gap-3">
-                                {document.type === "image" ? (
-                                  <ImageIcon className="h-4 w-4" />
-                                ) : document.type === "video" ? (
-                                  <VideoIcon className="h-4 w-4" />
-                                ) : (
-                                  <FileText className="h-4 w-4" />
-                                )}
-                                {document.name}
-                              </span>
-                              <Share2 className="h-4 w-4" />
-                            </button>
-                          ))}
+                                  return Number.isNaN(createdAtDate.getTime())
+                                    ? "—"
+                                    : `${formatDistanceToNow(createdAtDate)} ago`;
+                                })()
+                              : "—"}
+                          </span>
                         </div>
+                        <p className="whitespace-pre-line text-sm text-foreground/80">
+                          {update.body}
+                        </p>
                       </div>
-                    ) : null}
-                  </>
-                )}
-              </CardContent>
-            </Card>
+                    ))}
+                  </CardContent>
+                </Card>
+              ) : null}
+            </div>
 
-            <Card
-              variant="default"
-              className="rounded-3xl border-white/10 bg-white/5"
-            >
-              <CardHeader>
-                <CardTitle className="text-lg font-semibold text-foreground">
-                  Publish gate status
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3 text-sm text-muted-foreground">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-primary" />
-                  <span>One-liner complete</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-primary" />
-                  <span>Featured evidence published</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-primary" />
-                  <span>Ask ready for mentors</span>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card
-              variant="default"
-              className="rounded-3xl border-white/10 bg-white/5"
-            >
-              <CardHeader>
-                <CardTitle className="text-lg font-semibold text-foreground">
-                  Team
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3 text-sm text-muted-foreground">
-                {workspace.teamMembers?.length ? (
-                  workspace.teamMembers.map((member) => (
-                    <div
-                      key={member.name}
-                      className="rounded-xl border border-white/10 px-3 py-2"
-                    >
-                      <p className="font-medium text-foreground">
-                        {member.name}
-                      </p>
-                      <p>{member.role}</p>
-                      {member.linkedin ? (
-                        <Button
-                          variant="ghost"
-                          className="p-0 text-xs uppercase tracking-[0.24em]"
-                          onClick={() => {
-                            window.open(
-                              member.linkedin ?? "",
-                              "_blank",
-                              "noopener,noreferrer",
-                            );
-                          }}
-                        >
-                          LinkedIn
-                        </Button>
+            <div className="space-y-6">
+              <Card
+                variant="default"
+                className="rounded-3xl border-white/10 bg-white/5"
+              >
+                <CardHeader>
+                  <CardTitle className="text-lg font-semibold text-foreground">
+                    Evidence library
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  {(workspace.documents?.length ?? 0) === 0 ? (
+                    <p className="text-sm text-muted-foreground">
+                      Evidence is copy-protected by default. Ask for a mentor
+                      intro to request access.
+                    </p>
+                  ) : (
+                    <>
+                      {workspace.documents?.map((document) =>
+                        renderEvidencePreview(document),
+                      )}
+                      {unlinkedDocuments.length > 0 ? (
+                        <div className="space-y-2">
+                          <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground">
+                            Not yet linked
+                          </p>
+                          <div className="space-y-2">
+                            {unlinkedDocuments.map((document) => (
+                              <button
+                                key={document.id}
+                                type="button"
+                                className="flex w-full items-center justify-between rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-left text-sm text-muted-foreground transition hover:border-primary/50 hover:text-foreground"
+                                onClick={() => {
+                                  if (document.storagePath) {
+                                    window.open(
+                                      document.storagePath,
+                                      "_blank",
+                                      "noopener,noreferrer",
+                                    );
+                                  }
+                                }}
+                              >
+                                <span className="flex items-center gap-3">
+                                  {document.type === "image" ? (
+                                    <ImageIcon className="h-4 w-4" />
+                                  ) : document.type === "video" ? (
+                                    <VideoIcon className="h-4 w-4" />
+                                  ) : (
+                                    <FileText className="h-4 w-4" />
+                                  )}
+                                  {document.name}
+                                </span>
+                                <Share2 className="h-4 w-4" />
+                              </button>
+                            ))}
+                          </div>
+                        </div>
                       ) : null}
-                    </div>
-                  ))
-                ) : (
-                  <p>No team members listed yet.</p>
-                )}
-              </CardContent>
-            </Card>
+                    </>
+                  )}
+                </CardContent>
+              </Card>
 
-            <Card
-              variant="default"
-              className="rounded-3xl border-white/10 bg-white/5"
-            >
-              <CardHeader>
-                <CardTitle className="text-lg font-semibold text-foreground">
-                  Resources
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3 text-sm text-muted-foreground">
-                <button
-                  type="button"
-                  className="flex w-full items-center justify-between rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-left transition hover:border-primary/50 hover:text-foreground"
+              <Card
+                variant="default"
+                className="rounded-3xl border-white/10 bg-white/5"
+              >
+                <CardHeader>
+                  <CardTitle className="text-lg font-semibold text-foreground">
+                    Publish gate status
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3 text-sm text-muted-foreground">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="h-4 w-4 text-primary" />
+                    <span>One-liner complete</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="h-4 w-4 text-primary" />
+                    <span>Featured evidence published</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="h-4 w-4 text-primary" />
+                    <span>Ask ready for mentors</span>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card
+                variant="default"
+                className="rounded-3xl border-white/10 bg-white/5"
+              >
+                <CardHeader>
+                  <CardTitle className="text-lg font-semibold text-foreground">
+                    Team
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3 text-sm text-muted-foreground">
+                  {workspace.teamMembers?.length ? (
+                    workspace.teamMembers.map((member) => (
+                      <div
+                        key={member.name}
+                        className="rounded-xl border border-white/10 px-3 py-2"
+                      >
+                        <p className="font-medium text-foreground">
+                          {member.name}
+                        </p>
+                        <p>{member.role}</p>
+                        {member.linkedin ? (
+                          <Button
+                            variant="ghost"
+                            className="p-0 text-xs uppercase tracking-[0.24em]"
+                            onClick={() => {
+                              window.open(
+                                member.linkedin ?? "",
+                                "_blank",
+                                "noopener,noreferrer",
+                              );
+                            }}
+                          >
+                            LinkedIn
+                          </Button>
+                        ) : null}
+                      </div>
+                    ))
+                  ) : (
+                    <p>No team members listed yet.</p>
+                  )}
+                </CardContent>
+              </Card>
+
+              <Card
+                variant="default"
+                className="rounded-3xl border-white/10 bg-white/5"
+              >
+                <CardHeader>
+                  <CardTitle className="text-lg font-semibold text-foreground">
+                    Resources
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3 text-sm text-muted-foreground">
+                  <button
+                    type="button"
+                    className="flex w-full items-center justify-between rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-left transition hover:border-primary/50 hover:text-foreground"
+                    onClick={() => {
+                      router.push("/resources");
+                    }}
+                  >
+                    <span className="flex items-center gap-3">
+                      <BookOpen className="h-4 w-4" />
+                      Buffalo resources
+                    </span>
+                    <ArrowLeft className="h-4 w-4 rotate-180" />
+                  </button>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </section>
+
+        <section
+          ref={feedbackSectionRef}
+          id="feedback"
+          className="border-t border-white/5 bg-white/[0.03]"
+        >
+          <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground/70">
+                  Community feedback
+                </p>
+                <h2 className="font-display text-2xl text-foreground sm:text-3xl">
+                  Comment on this build
+                </h2>
+              </div>
+              <div className="flex items-center gap-2">
+                <Badge
+                  variant="secondary"
+                  className="rounded-full border-white/10 text-xs uppercase tracking-[0.24em]"
+                >
+                  {commentCount} comments
+                </Badge>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="rounded-full px-4 text-xs uppercase tracking-[0.24em] text-muted-foreground hover:text-foreground"
                   onClick={() => {
-                    router.push("/resources");
+                    router.push("/mentor");
                   }}
                 >
-                  <span className="flex items-center gap-3">
-                    <BookOpen className="h-4 w-4" />
-                    Buffalo resources
-                  </span>
-                  <ArrowLeft className="h-4 w-4 rotate-180" />
-                </button>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      <section
-        ref={feedbackSectionRef}
-        id="feedback"
-        className="border-t border-white/5 bg-white/[0.03]"
-      >
-        <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground/70">
-                Community feedback
-              </p>
-              <h2 className="font-display text-2xl text-foreground sm:text-3xl">
-                Comment on this build
-              </h2>
+                  Become a mentor
+                </Button>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <Badge
-                variant="secondary"
-                className="rounded-full border-white/10 text-xs uppercase tracking-[0.24em]"
-              >
-                {commentCount} comments
-              </Badge>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="rounded-full px-4 text-xs uppercase tracking-[0.24em] text-muted-foreground hover:text-foreground"
-                onClick={() => {
-                  router.push("/mentor");
+
+            <div className="mt-8">
+              <CommentThread
+                projectId={workspace.code}
+                projectSlug={projectSlug}
+                projectName={workspace.projectName}
+                currentUserId={currentUserId}
+                isOwner={
+                  currentUserId != null && currentUserId === workspaceOwnerId
+                }
+                ownerProfile={{
+                  ...(workspaceOwnerId ? { id: workspaceOwnerId } : {}),
+                  ...(ownerDisplayName
+                    ? { displayName: ownerDisplayName }
+                    : {}),
                 }}
-              >
-                Become a mentor
-              </Button>
+                onRequireAuth={handleRequireAuth}
+                onCountChange={setCommentCount}
+              />
             </div>
           </div>
-
-          <div className="mt-8">
-            <CommentThread
-              projectId={workspace.code}
-              projectSlug={projectSlug}
-              projectName={workspace.projectName}
-              currentUserId={currentUserId}
-              isOwner={currentUserId != null && currentUserId === workspaceOwnerId}
-              ownerProfile={{
-                ...(workspaceOwnerId ? { id: workspaceOwnerId } : {}),
-                ...(ownerDisplayName ? { displayName: ownerDisplayName } : {}),
-              }}
-              onRequireAuth={handleRequireAuth}
-              onCountChange={setCommentCount}
-            />
-          </div>
-        </div>
-      </section>
+        </section>
       </div>
     </>
   );

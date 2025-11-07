@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui-next";
 import { env } from "@/config/env";
 import { cn } from "@/lib/utils";
 import AnalyticsService from "@/services/analyticsService";
@@ -58,8 +58,8 @@ export default function ConsentBanner({ className }: { className?: string }) {
         </p>
         <p>
           We use PostHog and Google Analytics to understand how Buffalo builders
-          use the platform. Declining keeps everything local. You can change this
-          later in settings.
+          use the platform. Declining keeps everything local. You can change
+          this later in settings.
         </p>
       </div>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">

@@ -1,4 +1,5 @@
 # Buffalo Projects - UX Psychology Audit
+
 **Date**: November 4, 2025
 **Focus**: Identifying AI-generated patterns and optimizing for psychology of use
 
@@ -17,11 +18,13 @@ After a comprehensive audit of the Buffalo Projects platform, I've identified se
 ### 🚨 Priority 1: Empty State Anti-Patterns
 
 **Problem**: The Projects page shows "0 teams building", "0 pivots", "0 signals" prominently
+
 - **Psychology Impact**: Creates perception of abandonment and failure
 - **AI Pattern**: Generic empty state with CTAs that don't match user context
 - **User Thought**: "Why should I be first? This looks dead."
 
 **Fix**:
+
 ```tsx
 // BEFORE (AI-generic)
 <div>0 Teams building in public</div>
@@ -41,23 +44,25 @@ After a comprehensive audit of the Buffalo Projects platform, I've identified se
 ### 🚨 Priority 2: Button Copy Lacks Specificity
 
 **Problem**: Multiple CTAs say generic things like "Start Building (Free)"
+
 - **Psychology Impact**: Users don't know what they're committing to
 - **AI Pattern**: Corporate/SaaS language that's safe but unmotivating
 - **User Thought**: "What exactly happens when I click?"
 
 **Fix**:
+
 ```tsx
 // Homepage
-BEFORE: "Start Building (Free)"
-AFTER: "Create your first project (2 min)"
+BEFORE: "Start Building (Free)";
+AFTER: "Create your first project (2 min)";
 
 // Projects page
-BEFORE: "Share your project"
-AFTER: "Publish your project to Buffalo mentors"
+BEFORE: "Share your project";
+AFTER: "Publish your project to Buffalo mentors";
 
 // Local page
-BEFORE: "New local project"
-AFTER: "Start your business model canvas"
+BEFORE: "New local project";
+AFTER: "Start your business model canvas";
 ```
 
 **Insight**: Specific outcomes reduce friction. Tell users **exactly** what happens next and how long it takes.
@@ -67,11 +72,13 @@ AFTER: "Start your business model canvas"
 ### 🚨 Priority 3: Value Prop Buried in Feature Lists
 
 **Problem**: Homepage leads with "Free workspace tools to develop your business model..."
+
 - **Psychology Impact**: Sounds like work, not opportunity
 - **AI Pattern**: Feature-first thinking instead of outcome-first
 - **User Thought**: "More tools? I'm overwhelmed already."
 
 **Fix**:
+
 ```tsx
 // BEFORE
 "Free workspace tools to develop your business model, document pivots,
@@ -92,11 +99,13 @@ Track your pivots. Build credibility. No meetings required."
 ### 🚨 Priority 4: Information Hierarchy Issues
 
 **Problem**: Resources page shows 8 filter categories immediately
+
 - **Psychology Impact**: Choice paralysis before user understands context
 - **AI Pattern**: Shows all options equally, no progressive disclosure
 - **User Thought**: "I don't know what I need yet."
 
 **Fix**:
+
 ```tsx
 // BEFORE: Show all 8 categories upfront
 // AFTER:
@@ -112,6 +121,7 @@ Track your pivots. Build credibility. No meetings required."
 ### 🚨 Priority 5: Sign In Flow Confusion
 
 **Problem**: Sign in page shows "Signing in..." immediately with disabled fields
+
 - **Psychology Impact**: Looks broken, creates uncertainty
 - **AI Pattern**: Shows loading state before user action
 - **User Thought**: "Is this working? Should I refresh?"
@@ -125,6 +135,7 @@ Track your pivots. Build credibility. No meetings required."
 ### 📋 Issue: Overly Formal Copywriting
 
 **Examples**:
+
 - "Access your Buffalo Projects workspace" → "Welcome back"
 - "The entrepreneurial nerve center" → "Buffalo's startup hub"
 - "Curated for Western New York founders" → "Built for Buffalo"
@@ -138,10 +149,12 @@ Track your pivots. Build credibility. No meetings required."
 ### 📋 Issue: Redundant Sign-In CTAs
 
 **Problem**: "Sign in" appears in navigation AND primary CTA area on multiple pages
+
 - Shows indecision about primary user path
 - Creates redundant choices
 
 **Fix**:
+
 - Navigation: Keep simple "Sign in" link
 - Hero areas: Use action-specific CTAs ("Start your project", not "Sign in")
 
@@ -150,10 +163,12 @@ Track your pivots. Build credibility. No meetings required."
 ### 📋 Issue: Footer Overwhelm
 
 **Problem**: Footer has 3 columns with 10+ links on mobile viewports
+
 - Takes up significant vertical space
 - Repeats navigation that's already in header
 
 **Fix**: Reduce footer to single column on mobile with only:
+
 - Copyright
 - Contact email
 - Terms/Privacy (if required)
@@ -163,6 +178,7 @@ Track your pivots. Build credibility. No meetings required."
 ### 📋 Issue: Badge/Pill Overuse
 
 **Problem**: "Building in Buffalo", "Buffalo Resource Index", "Offline Mode" badges everywhere
+
 - **AI Pattern**: Using design system components as decorative labels
 - **Psychology**: Visual noise that doesn't add information
 
@@ -175,6 +191,7 @@ Track your pivots. Build credibility. No meetings required."
 ### 🎯 1. Social Proof Architecture (Currently Missing)
 
 **Add**:
+
 - "12 Buffalo founders building this week" (even if just tracking local workspaces)
 - "3 new projects published today"
 - Show **activity** not **scale**. Small, recent numbers > large, old numbers
@@ -188,12 +205,11 @@ Track your pivots. Build credibility. No meetings required."
 **Missing**: No indication that signing up → creating project → publishing is a journey
 
 **Add**:
+
 ```tsx
 // After sign up
 <ProgressBar>
-  ✓ Account created
-  → Add your first project
-  ⚪ Publish to community
+  ✓ Account created → Add your first project ⚪ Publish to community
 </ProgressBar>
 ```
 
@@ -206,6 +222,7 @@ Track your pivots. Build credibility. No meetings required."
 **Problem**: Asking users to "Start Building" immediately is high friction
 
 **Fix**: Add **micro-commitments**:
+
 1. "See example projects" (just browsing)
 2. "Try the canvas" (low commitment playground mode)
 3. "Save your work" (requires sign up)
@@ -231,12 +248,13 @@ Track your pivots. Build credibility. No meetings required."
 **Problem**: Emphasizing "FREE" everywhere reduces perceived value
 
 **Fix**:
+
 ```tsx
 // BEFORE
-"Start Building (Free)"
+"Start Building (Free)";
 
 // AFTER
-"Professional tools, Buffalo pricing"
+"Professional tools, Buffalo pricing";
 // Subtext: Free for students and first projects
 ```
 
@@ -255,6 +273,7 @@ Track your pivots. Build credibility. No meetings required."
 
 **Problem**: Multi-line descriptions on small screens
 **Fix**: Show abbreviated versions on mobile:
+
 - Full: "Discover student ventures, community startups, and tenacious teams..."
 - Mobile: "Discover Buffalo builders documenting their journey."
 
@@ -290,13 +309,13 @@ Track your pivots. Build credibility. No meetings required."
 
 ### ✍️ Remove AI Jargon
 
-| AI-Generated | Human Alternative |
-|--------------|------------------|
-| "Artifact-first project pages" | "Show your work, not just promises" |
-| "Async collaboration workflows" | "No meetings required" |
-| "Curated support stack" | "Your Buffalo resource toolkit" |
-| "Triage mentor attention" | "Get feedback fast" |
-| "Unlock rapid progress" | "Ship faster" |
+| AI-Generated                    | Human Alternative                   |
+| ------------------------------- | ----------------------------------- |
+| "Artifact-first project pages"  | "Show your work, not just promises" |
+| "Async collaboration workflows" | "No meetings required"              |
+| "Curated support stack"         | "Your Buffalo resource toolkit"     |
+| "Triage mentor attention"       | "Get feedback fast"                 |
+| "Unlock rapid progress"         | "Ship faster"                       |
 
 ### ✍️ Add Personality
 
@@ -304,6 +323,7 @@ Track your pivots. Build credibility. No meetings required."
 **Goal**: Professional with Buffalo personality
 
 **Examples**:
+
 - "We're building this for Buffalo, in Buffalo" (not "Crafted in Buffalo, for Buffalo")
 - "Real builders. Real pivots. Real progress." (not "Building in public")
 - "Stop Googling 'Buffalo startup programs'" (not "Resource index")
@@ -313,18 +333,22 @@ Track your pivots. Build credibility. No meetings required."
 ## Conversion Psychology Checklist
 
 ### ❌ Missing: Founder Credibility Signal
+
 - **Add**: "Built by [Name], Buffalo entrepreneur since [year]"
 - **Why**: Users need to know a human is behind this, not just a tool
 
 ### ❌ Missing: Early Win
+
 - **Add**: After sign up, immediately show a pre-filled example project they can edit
 - **Why**: Starting from scratch is paralyzing. Starting from an example is empowering.
 
 ### ❌ Missing: Scarcity Elements
+
 - **Add**: "Mentor feedback slots filling up" or "50 founding projects"
 - **Why**: Limited availability increases perceived value
 
 ### ❌ Missing: Exit Intent
+
 - **Add**: If user tries to close tab before creating project, show: "Quick save before you go?"
 - **Why**: Reduces drop-off by 15-30%
 
@@ -333,6 +357,7 @@ Track your pivots. Build credibility. No meetings required."
 ## Implementation Priority
 
 ### 🔥 Do First (Highest ROI)
+
 1. Fix empty state on Projects page (replace with momentum narrative)
 2. Rewrite homepage hero (outcome > features)
 3. Make CTAs specific ("Create project" not "Start building")
@@ -340,6 +365,7 @@ Track your pivots. Build credibility. No meetings required."
 5. Add social proof counters (even if showing local activity)
 
 ### 🎯 Do Second (High Impact)
+
 6. Reduce Resources page cognitive load (show 3 categories, hide 5)
 7. Add progress indicators for signup → publish flow
 8. Audit all copy for AI jargon removal
@@ -347,6 +373,7 @@ Track your pivots. Build credibility. No meetings required."
 10. Add micro-commitment flow (browse → try → save)
 
 ### 📋 Do Third (Polish)
+
 11. Reduce footer on mobile
 12. Remove decorative badges
 13. Consistent spacing audit
@@ -358,12 +385,14 @@ Track your pivots. Build credibility. No meetings required."
 ## Success Metrics
 
 **Before → After**:
+
 - Homepage bounce rate: Expect 20-30% reduction
 - Sign-up completion: Expect 15-25% improvement
 - Project publish rate: Expect 30-40% increase
 - Time to first project: Expect 2-3 min reduction
 
 **Psychological Indicators**:
+
 - Users should be able to explain the platform in < 10 words
 - Users should know what happens when they click before clicking
 - Users should feel Buffalo community, not generic SaaS

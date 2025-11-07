@@ -19,10 +19,10 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { ProgressRingMini } from "@/components/motion";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui-next";
+import { Button } from "@/components/ui-next";
 import type { WorkspaceTabId } from "@/components/workspace/WorkspaceTabs";
 import { cn } from "@/lib/utils";
 import type { Workspace } from "@/types";
@@ -101,7 +101,7 @@ export function WorkspaceSidebar({
       className={cn(
         "fixed left-0 top-16 z-40 flex h-[calc(100vh-4rem)] flex-col border-r border-white/10 bg-[#0a0a0a] transition-all duration-300",
         isCollapsed ? "w-16" : "w-72",
-        className
+        className,
       )}
     >
       {/* Sidebar Header */}
@@ -136,7 +136,11 @@ export function WorkspaceSidebar({
             <div className="mb-4 rounded-lg border border-white/10 bg-white/5 p-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <ProgressRingMini value={completion.overall} size={32} strokeWidth={3} />
+                  <ProgressRingMini
+                    value={completion.overall}
+                    size={32}
+                    strokeWidth={3}
+                  />
                   <div>
                     <p className="text-xs font-medium text-foreground">
                       {completion.overall}% Complete
@@ -184,14 +188,16 @@ export function WorkspaceSidebar({
                     "group flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
                     isActive
                       ? "bg-primary/15 text-foreground"
-                      : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
+                      : "text-muted-foreground hover:bg-white/5 hover:text-foreground",
                   )}
                   title={isCollapsed ? item.label : undefined}
                 >
                   <Icon
                     className={cn(
                       "h-4 w-4 shrink-0",
-                      isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+                      isActive
+                        ? "text-primary"
+                        : "text-muted-foreground group-hover:text-foreground",
                     )}
                   />
                   {!isCollapsed && (
@@ -237,7 +243,9 @@ export function WorkspaceSidebar({
               title={isCollapsed ? "Save now" : undefined}
             >
               <Download className="h-4 w-4 shrink-0" />
-              {!isCollapsed && <span>{isSaving ? "Saving..." : "Save Now"}</span>}
+              {!isCollapsed && (
+                <span>{isSaving ? "Saving..." : "Save Now"}</span>
+              )}
             </button>
 
             {workspace.isPublic && workspace.slug && (
@@ -295,17 +303,16 @@ export function WorkspaceSidebar({
       <div className="border-t border-white/10 p-2">
         {!isCollapsed ? (
           <div className="space-y-1">
-            <Button
-              asChild
-              variant="ghost"
-              size="sm"
-              className="w-full justify-start gap-2 text-xs text-muted-foreground hover:text-foreground"
-            >
-              <Link href="/profile">
+            <Link href="/profile" className="inline-flex w-full">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-full justify-start gap-2 text-xs text-muted-foreground hover:text-foreground"
+              >
                 <ArrowLeft className="h-4 w-4" />
                 Back to Profile
-              </Link>
-            </Button>
+              </Button>
+            </Link>
             <Button
               variant="ghost"
               size="sm"

@@ -30,6 +30,7 @@ The signin and signup pages are stuck showing "Signing in..." / "Creating accoun
 ## 📂 Files Examined
 
 ### 1. **`src/stores/authStore.ts`** ✅
+
 **Status**: Code is correct, but unused
 
 ```typescript
@@ -55,6 +56,7 @@ const baseStore: StateCreator<AuthState> = (set) => ({
 ```
 
 **Analysis**:
+
 - ✅ `initialize()` method exists and is well-implemented
 - ✅ Waits for Firebase auth to be ready
 - ✅ Subscribes to auth state changes
@@ -63,6 +65,7 @@ const baseStore: StateCreator<AuthState> = (set) => ({
 ---
 
 ### 2. **`app/(auth)/signin/screen.tsx`** ✅
+
 **Status**: Code is correct, depends on store state
 
 ```typescript
@@ -80,6 +83,7 @@ const { signIn, loading, error, clearError } = useAuthStore();
 ```
 
 **Analysis**:
+
 - ✅ Correctly reads `loading` from auth store
 - ✅ Correctly disables inputs when loading
 - ❌ `loading` is stuck at `true` because `initialize()` was never called
@@ -87,18 +91,20 @@ const { signIn, loading, error, clearError } = useAuthStore();
 ---
 
 ### 3. **`app/(auth)/signup/screen.tsx`** ✅
+
 **Status**: Same issue as signin
 
 ```typescript
 const { signUp, loading, error, clearError } = useAuthStore();
 
 // All inputs disabled when loading=true
-disabled={loading}
+disabled = { loading };
 ```
 
 ---
 
 ### 4. **`src/services/firebaseAuth.ts`** ✅
+
 **Status**: Code is correct and functional
 
 ```typescript
@@ -118,6 +124,7 @@ private constructor() {
 ```
 
 **Analysis**:
+
 - ✅ Firebase Auth service initializes itself correctly
 - ✅ Listens to `onAuthStateChanged` internally
 - ⚠️ **Problem**: Service's auth state changes don't automatically update the Zustand store
@@ -126,6 +133,7 @@ private constructor() {
 ---
 
 ### 5. **`src/services/firebase.ts`** ✅
+
 **Status**: Initializes correctly, has safeguards
 
 ```typescript
@@ -148,10 +156,11 @@ const validateFirebaseConfig = () => {
     }
   }
   return true;
-}
+};
 ```
 
 **Analysis**:
+
 - ✅ Firebase initialization is robust
 - ✅ Handles missing environment variables gracefully in development
 - ✅ Won't crash the app if Firebase is misconfigured
@@ -160,6 +169,7 @@ const validateFirebaseConfig = () => {
 ---
 
 ### 6. **`app/providers.tsx`** ❌
+
 **Status**: Missing auth initialization
 
 ```typescript
@@ -177,11 +187,13 @@ export function Providers({ children }: ProvidersProps) {
 ```
 
 **Analysis**:
+
 - ❌ **No AuthProvider or auth initialization logic**
 - ❌ No call to `useAuthStore().initialize()`
 - ❌ Auth store is created but never bootstrapped
 
 **Expected**:
+
 ```typescript
 "use client";
 
@@ -254,12 +266,14 @@ export function Providers({ children }: ProvidersProps) {
 ```
 
 **Pros**:
+
 - ✅ Simple, one-line fix
 - ✅ Initializes auth once when app loads
 - ✅ Works for all routes
 - ✅ Follows React best practices
 
 **Cons**:
+
 - None
 
 ---
@@ -277,9 +291,11 @@ useEffect(() => {
 ```
 
 **Pros**:
+
 - Works for auth pages specifically
 
 **Cons**:
+
 - ❌ Duplicated code
 - ❌ Need to add to every auth page
 - ❌ Doesn't help other parts of the app that need auth state
@@ -306,19 +322,20 @@ const createAuthStore = () => {
     // ... other methods
   });
 
-  const store = typeof window === 'undefined'
-    ? create<AuthState>()(baseStore)
-    : create<AuthState>()(
-        persist(baseStore, {
-          name: 'auth-storage',
-          partialize: (state) => ({
-            user: state.user,
+  const store =
+    typeof window === "undefined"
+      ? create<AuthState>()(baseStore)
+      : create<AuthState>()(
+          persist(baseStore, {
+            name: "auth-storage",
+            partialize: (state) => ({
+              user: state.user,
+            }),
           }),
-        })
-      );
+        );
 
   // Auto-initialize in browser
-  if (typeof window !== 'undefined') {
+  if (typeof window !== "undefined") {
     store.getState().initialize();
   }
 
@@ -327,10 +344,12 @@ const createAuthStore = () => {
 ```
 
 **Pros**:
+
 - ✅ No changes needed in components
 - ✅ Initializes automatically
 
 **Cons**:
+
 - ⚠️ Runs outside React lifecycle (might cause issues)
 - ⚠️ Less predictable timing
 - ⚠️ Harder to debug
@@ -350,6 +369,7 @@ This is the cleanest, most maintainable solution that follows React best practic
 After implementing the fix:
 
 1. **Test Signin Flow**:
+
    ```
    1. Navigate to /signin
    2. Verify form inputs are NOT disabled
@@ -360,6 +380,7 @@ After implementing the fix:
    ```
 
 2. **Test Signup Flow**:
+
    ```
    1. Navigate to /signup
    2. Verify form inputs are NOT disabled
@@ -370,6 +391,7 @@ After implementing the fix:
    ```
 
 3. **Test Missing Firebase Config**:
+
    ```
    1. Remove NEXT_PUBLIC_FIREBASE_API_KEY from .env.local
    2. Restart dev server
@@ -402,10 +424,12 @@ The fix itself has no security implications, but while fixing, we should verify:
 ## 📊 Impact Analysis
 
 ### Users Affected
+
 - **100% of users attempting to sign in or sign up**
 - This is a complete blocker for authentication
 
 ### Related Features Blocked
+
 - Cannot access workspace editor (`/studio`)
 - Cannot publish projects
 - Cannot leave comments
@@ -413,6 +437,7 @@ The fix itself has no security implications, but while fixing, we should verify:
 - Cannot access profile settings
 
 ### Severity
+
 - **🚨 CRITICAL** - P0 Launch Blocker
 - Must be fixed before any production deployment
 
@@ -432,12 +457,15 @@ The fix itself has no security implications, but while fixing, we should verify:
 While fixing the auth flow, consider these enhancements:
 
 ### 1. Add Loading Timeout (5 seconds)
+
 ```typescript
 // In SignInScreen
 useEffect(() => {
   if (loading) {
     const timeout = setTimeout(() => {
-      setError('Authentication is taking longer than expected. Please refresh and try again.');
+      setError(
+        "Authentication is taking longer than expected. Please refresh and try again.",
+      );
     }, 5000);
     return () => clearTimeout(timeout);
   }
@@ -445,19 +473,21 @@ useEffect(() => {
 ```
 
 ### 2. Add Firebase Initialization Status Check
+
 ```typescript
 // In authStore.initialize()
 const firebaseConfigured = isFirebaseConfigured;
 if (!firebaseConfigured) {
   set({
     loading: false,
-    error: 'Firebase is not configured. Please contact support.'
+    error: "Firebase is not configured. Please contact support.",
   });
   return;
 }
 ```
 
 ### 3. Add Auth Initialization Indicator (Dev Only)
+
 ```typescript
 // In Providers
 {process.env.NODE_ENV === 'development' && (

@@ -1,19 +1,17 @@
 "use client";
 
 import { formatDistanceToNow } from "date-fns";
-import { ExternalLink, Eye, Lock, MoreVertical, Pencil, Trash2 } from "lucide-react";
+import {
+  ExternalLink,
+  Eye,
+  Lock,
+  MoreVertical,
+  Pencil,
+  Trash2,
+} from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
-import { StageProgressBar } from "@/components/workspace/StageProgressBar";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,6 +19,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Badge } from "@/components/ui-next";
+import { Button } from "@/components/ui-next";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardTitle,
+} from "@/components/ui-next";
+import { StageProgressBar } from "@/components/workspace/StageProgressBar";
 import { cn } from "@/lib/utils";
 import type { Workspace } from "@/types";
 
@@ -65,7 +72,8 @@ export function WorkspaceCard({
 
   const isPaused =
     workspace.lastModified &&
-    Date.now() - new Date(workspace.lastModified).getTime() > 6 * 30 * 24 * 60 * 60 * 1000; // 6 months
+    Date.now() - new Date(workspace.lastModified).getTime() >
+      6 * 30 * 24 * 60 * 60 * 1000; // 6 months
 
   const editorUrl = `/project/${workspace.code}`;
   const publicUrl = workspace.slug ? `/p/${workspace.slug}` : null;
@@ -113,7 +121,9 @@ export function WorkspaceCard({
                 )}
               </div>
               <CardDescription className="line-clamp-2 text-sm text-muted-foreground">
-                {workspace.description || workspace.oneLiner || "No description yet"}
+                {workspace.description ||
+                  workspace.oneLiner ||
+                  "No description yet"}
               </CardDescription>
             </div>
 

@@ -7,7 +7,9 @@
 ## 📚 What's Been Created
 
 ### 1. **YC_SF_DESIGN_SYSTEM.md** - Complete Design Guide
+
 The comprehensive design system covering:
+
 - Philosophy and core principles
 - Visual principles (monochrome, spacing, typography)
 - Complete color system
@@ -20,7 +22,9 @@ The comprehensive design system covering:
 **When to use:** Reference for any design decision
 
 ### 2. **YC_SF_IMPLEMENTATION_GUIDE.md** - Quick Start
+
 Fast reference guide with:
+
 - Core rules to memorize
 - Quick start examples
 - Code snippets for common patterns
@@ -31,7 +35,9 @@ Fast reference guide with:
 **When to use:** Daily development, when implementing features
 
 ### 3. **YC_SF_BEFORE_AFTER_EXAMPLES.md** - Visual Comparison
+
 Side-by-side comparisons showing:
+
 - Button design improvements
 - Card component refinements
 - Form input simplification
@@ -42,7 +48,9 @@ Side-by-side comparisons showing:
 **When to use:** Learning what to change, code reviews
 
 ### 4. **New YC Components** - Production Ready
+
 Four new components in `/src/components/yc/`:
+
 - `YCButton.tsx` - Primary, secondary, ghost, danger variants
 - `YCCard.tsx` - Card with header, content, footer sub-components
 - `YCInput.tsx` - Input and textarea with labels and validation
@@ -51,7 +59,9 @@ Four new components in `/src/components/yc/`:
 **When to use:** Building new features, replacing old components
 
 ### 5. **Design System Demo Page** - Live Examples
+
 Live demo at `/design-system`:
+
 - Interactive showcase of all components
 - Typography scale examples
 - Color system visualization
@@ -86,12 +96,7 @@ const YC_SF_RULES = {
 ### Step 1: Import Components
 
 ```tsx
-import {
-  YCButton,
-  YCCard,
-  YCInput,
-  YCBadge,
-} from "@/components/yc";
+import { YCButton, YCCard, YCInput, YCBadge } from "@/components/yc";
 ```
 
 ### Step 2: Build Your First Component
@@ -105,9 +110,7 @@ export function ProjectCard({ project }) {
           <YCCardTitle>{project.name}</YCCardTitle>
           <YCBadge variant="green">Active</YCBadge>
         </div>
-        <YCCardDescription>
-          {project.description}
-        </YCCardDescription>
+        <YCCardDescription>{project.description}</YCCardDescription>
       </YCCardHeader>
       <YCCardFooter>
         <YCButton variant="secondary" size="sm">
@@ -173,11 +176,11 @@ text-xs uppercase tracking-wide text-white/50
 ### Spacing
 
 ```tsx
-gap-1   // 4px  - Tight grouping
-gap-2   // 8px  - Related items
-gap-4   // 16px - Default
-gap-6   // 24px - Sections
-gap-12  // 48px - Major sections
+gap - 1; // 4px  - Tight grouping
+gap - 2; // 8px  - Related items
+gap - 4; // 16px - Default
+gap - 6; // 24px - Sections
+gap - 12; // 48px - Major sections
 ```
 
 ---
@@ -188,14 +191,10 @@ gap-12  // 48px - Major sections
 
 ```tsx
 <div className="min-h-screen bg-black">
-  <nav className="border-b border-white/10">
-    {/* Navigation */}
-  </nav>
+  <nav className="border-b border-white/10">{/* Navigation */}</nav>
 
   <main className="container mx-auto max-w-6xl px-6 py-12">
-    <h1 className="text-3xl font-semibold text-white mb-6">
-      Page Title
-    </h1>
+    <h1 className="text-3xl font-semibold text-white mb-6">Page Title</h1>
 
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
       {/* Cards */}
@@ -208,16 +207,9 @@ gap-12  // 48px - Major sections
 
 ```tsx
 <form className="max-w-2xl space-y-6">
-  <YCInput
-    label="Project Name"
-    placeholder="Enter name"
-  />
+  <YCInput label="Project Name" placeholder="Enter name" />
 
-  <YCTextarea
-    label="Description"
-    placeholder="Tell us more"
-    rows={4}
-  />
+  <YCTextarea label="Description" placeholder="Tell us more" rows={4} />
 
   <div className="flex gap-2 justify-end">
     <YCButton variant="ghost">Cancel</YCButton>
@@ -230,7 +222,7 @@ gap-12  // 48px - Major sections
 
 ```tsx
 <div className="space-y-1">
-  {items.map(item => (
+  {items.map((item) => (
     <button
       key={item.id}
       className="
@@ -255,6 +247,7 @@ gap-12  // 48px - Major sections
 Use this for every new component:
 
 ### Design Phase
+
 - [ ] Sketch on black background
 - [ ] Use white text with opacity for hierarchy
 - [ ] Apply 24px spacing between sections
@@ -262,6 +255,7 @@ Use this for every new component:
 - [ ] Ensure 15px body text size
 
 ### Development Phase
+
 - [ ] Use YC components where possible
 - [ ] Apply `bg-black` or `bg-[#0A0A0A]`
 - [ ] Borders at `border-white/10`
@@ -270,6 +264,7 @@ Use this for every new component:
 - [ ] Hover states change color or border only
 
 ### Quality Assurance
+
 - [ ] No gradients
 - [ ] No heavy shadows
 - [ ] No continuous animations
@@ -284,18 +279,21 @@ Use this for every new component:
 ## 🎓 Learning Path
 
 ### Week 1: Foundation
+
 1. Read `YC_SF_DESIGN_SYSTEM.md` (sections 1-4)
 2. Study `/design-system` page
 3. Review `YC_SF_BEFORE_AFTER_EXAMPLES.md`
 4. Build one simple page using YC components
 
 ### Week 2: Practice
+
 1. Convert one existing component to YC/SF style
 2. Build a form using `YCInput` and `YCButton`
 3. Create a dashboard with `YCCard` components
 4. Review your work against the checklist
 
 ### Week 3: Mastery
+
 1. Design a new feature from scratch
 2. Code review existing codebase for improvements
 3. Create custom components following YC/SF principles
@@ -336,32 +334,41 @@ Buffalo-Projects/
 ## 💡 Pro Tips
 
 ### 1. Start Simple
+
 Begin with black background and white text. Add complexity only when necessary.
 
 ### 2. Use Opacity for Hierarchy
+
 Instead of multiple grays, use white at different opacities:
+
 - `text-white` - Headings
 - `text-white/80` - Emphasized secondary
 - `text-white/60` - Body text
 - `text-white/40` - Meta text
 
 ### 3. One Accent
+
 Pick one color (usually blue) and use it only for:
+
 - Primary actions
 - Links
 - Active states
 - Success indicators
 
 ### 4. Fast Feedback
+
 Every interaction should feel instant:
+
 - Hover: 150ms
 - Focus: instant (browser default)
 - Loading: Show immediately
 
 ### 5. Generous Spacing
+
 When in doubt, add more space. It's easier to remove than to add.
 
 ### 6. Mobile First
+
 Design for mobile, scale up to desktop. Touch targets should be 44px minimum.
 
 ---
@@ -413,6 +420,7 @@ Design for mobile, scale up to desktop. Touch targets should be 44px minimum.
 ## 📖 Quick Reference
 
 ### Color Values
+
 - Black: `#000000`
 - White: `#FFFFFF`
 - Blue: `#0070F3`
@@ -421,6 +429,7 @@ Design for mobile, scale up to desktop. Touch targets should be 44px minimum.
 - Amber: `#F59E0B`
 
 ### Font Sizes
+
 - Display: `3rem` (48px)
 - H1: `2.25rem` (36px)
 - H2: `1.5rem` (24px)
@@ -429,12 +438,14 @@ Design for mobile, scale up to desktop. Touch targets should be 44px minimum.
 - Tiny: `0.75rem` (12px)
 
 ### Border Radius
+
 - Button: `0.375rem` (6px)
 - Card: `0.5rem` (8px)
 - Input: `0.375rem` (6px)
 - Badge: `0.25rem` (4px)
 
 ### Transitions
+
 - Fast: `150ms`
 - Normal: `200ms`
 - Slow: `300ms`

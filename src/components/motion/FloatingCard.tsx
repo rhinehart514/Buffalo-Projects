@@ -48,15 +48,25 @@ export function FloatingCard({
   const mouseY = useMotionValue(0);
 
   // Transform mouse position to rotation
-  const rotateX = useTransform(mouseY, [-0.5, 0.5], [10 * tiltIntensity, -10 * tiltIntensity]);
-  const rotateY = useTransform(mouseX, [-0.5, 0.5], [-10 * tiltIntensity, 10 * tiltIntensity]);
+  const rotateX = useTransform(
+    mouseY,
+    [-0.5, 0.5],
+    [10 * tiltIntensity, -10 * tiltIntensity],
+  );
+  const rotateY = useTransform(
+    mouseX,
+    [-0.5, 0.5],
+    [-10 * tiltIntensity, 10 * tiltIntensity],
+  );
 
   // Apply spring physics for smooth movement
   const springRotateX = useSpring(rotateX, MOTION.spring.gentle);
   const springRotateY = useSpring(rotateY, MOTION.spring.gentle);
 
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
-    if (!ref.current || !enableTilt) {return;}
+    if (!ref.current || !enableTilt) {
+      return;
+    }
 
     const rect = ref.current.getBoundingClientRect();
     const width = rect.width;

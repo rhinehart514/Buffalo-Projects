@@ -25,12 +25,7 @@ const YC_RULES = {
 ### 1. Import YC Components
 
 ```tsx
-import {
-  YCButton,
-  YCCard,
-  YCInput,
-  YCBadge,
-} from "@/components/yc";
+import { YCButton, YCCard, YCInput, YCBadge } from "@/components/yc";
 ```
 
 ### 2. Use Consistent Colors
@@ -74,11 +69,11 @@ import {
     <YCCardTitle>Project Name</YCCardTitle>
     <YCCardDescription>Brief description</YCCardDescription>
   </YCCardHeader>
-  <YCCardContent>
-    {/* Main content */}
-  </YCCardContent>
+  <YCCardContent>{/* Main content */}</YCCardContent>
   <YCCardFooter>
-    <YCButton variant="secondary" size="sm">View</YCButton>
+    <YCButton variant="secondary" size="sm">
+      View
+    </YCButton>
   </YCCardFooter>
 </YCCard>
 ```
@@ -93,11 +88,7 @@ import {
     helperText="Choose a descriptive name"
   />
 
-  <YCTextarea
-    label="Description"
-    placeholder="Tell us more..."
-    rows={4}
-  />
+  <YCTextarea label="Description" placeholder="Tell us more..." rows={4} />
 
   <YCButton type="submit">Save Changes</YCButton>
 </form>
@@ -223,7 +214,7 @@ bg-[#EF4444]         // Red (error)
 
 ```tsx
 <div className="space-y-1">
-  {items.map(item => (
+  {items.map((item) => (
     <button
       key={item.id}
       className="
@@ -288,12 +279,8 @@ bg-[#EF4444]         // Red (error)
     shadow-xl
   "
 >
-  <h2 className="text-xl font-semibold text-white mb-4">
-    Dialog Title
-  </h2>
-  <p className="text-sm text-white/60 mb-6">
-    Dialog content goes here.
-  </p>
+  <h2 className="text-xl font-semibold text-white mb-4">Dialog Title</h2>
+  <p className="text-sm text-white/60 mb-6">Dialog content goes here.</p>
   <div className="flex gap-2 justify-end">
     <YCButton variant="ghost">Cancel</YCButton>
     <YCButton>Confirm</YCButton>

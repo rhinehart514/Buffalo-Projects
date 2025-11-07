@@ -21,6 +21,7 @@ We've completely rebuilt the workspace experience for logged-in users within the
 **Solution**: Created a comprehensive project dashboard (`WorkspaceOverview.tsx`) that serves as the landing page for every workspace.
 
 **Features**:
+
 - **Hero Section**: Beautiful gradient card showcasing project name, description, stage, and overall completion percentage
 - **Quick Stats Grid**: 4-card layout showing Canvas completion, Journal entries, Pivot count, and last update time
 - **Suggested Next Steps**: Smart recommendation cards based on workspace state (e.g., "Complete your BMC" if < 50%, "Start documenting" if no journal entries)
@@ -32,12 +33,14 @@ We've completely rebuilt the workspace experience for logged-in users within the
 **Before**: Cluttered header with project name, description, completion ring, badges, stage, location, tags, and 4 action buttons - total visual overload
 
 **After**: Clean, focused header with:
+
 - Project name + workspace code
 - Auto-save status indicator
 - Two primary actions: "Snapshot" and "Save"
 - Tab navigation moved into a dedicated component below
 
 **Benefits**:
+
 - Reduced cognitive load by ~60%
 - Clear visual hierarchy
 - More space for actual workspace content
@@ -47,6 +50,7 @@ We've completely rebuilt the workspace experience for logged-in users within the
 **Added**: New "Overview" tab as the default landing view
 
 **Updated Tab Order**:
+
 1. **Overview** (NEW) - Project dashboard
 2. **Canvas** - Business Model Canvas
 3. **Journal** - Project journal entries
@@ -55,6 +59,7 @@ We've completely rebuilt the workspace experience for logged-in users within the
 6. **Share** - Publishing controls
 
 **Visual Improvements**:
+
 - Each tab now shows an icon + description
 - Active tab gets a subtle glow effect
 - Mobile: Dropdown selector for tabs on small screens
@@ -63,11 +68,13 @@ We've completely rebuilt the workspace experience for logged-in users within the
 ### 4. **New UI Components**
 
 #### `Progress` Component (`src/components/ui/progress.tsx`)
+
 - Radix UI-based progress bar
 - Smooth animations (500ms ease-out)
 - Used throughout Overview dashboard for completion tracking
 
 #### `WorkspaceOverview` Component (`src/components/workspace/WorkspaceOverview.tsx`)
+
 - Main dashboard component (432 lines)
 - Fully responsive (mobile, tablet, desktop)
 - Dynamic recommendations based on workspace state
@@ -87,10 +94,12 @@ We've completely rebuilt the workspace experience for logged-in users within the
 ### File Changes
 
 #### New Files:
+
 - `src/components/workspace/WorkspaceOverview.tsx` (NEW)
 - `src/components/ui/progress.tsx` (NEW)
 
 #### Modified Files:
+
 - `src/components/workspace/WorkspaceEditor.tsx`
   - Added Overview tab rendering
   - Simplified header layout
@@ -106,6 +115,7 @@ We've completely rebuilt the workspace experience for logged-in users within the
   - Cleaned up unused imports (Firebase config, env utils)
 
 ### Dependencies Added:
+
 ```bash
 npm install @radix-ui/react-progress --legacy-peer-deps
 ```
@@ -115,6 +125,7 @@ npm install @radix-ui/react-progress --legacy-peer-deps
 ## User Experience Improvements
 
 ### Before:
+
 1. User clicks workspace → immediately thrown into Canvas with 9 empty fields
 2. No guidance on what to do first
 3. No visibility into overall progress
@@ -122,6 +133,7 @@ npm install @radix-ui/react-progress --legacy-peer-deps
 5. "Save" action competes visually with "Share" and "Snapshot"
 
 ### After:
+
 1. User clicks workspace → lands on welcoming Overview dashboard
 2. Clear "Suggested Next Steps" with actionable cards
 3. Progress rings and percentages show completion at a glance
@@ -133,17 +145,20 @@ npm install @radix-ui/react-progress --legacy-peer-deps
 ## Design Patterns Used
 
 ### Visual Hierarchy
+
 - **Level 1**: Hero section (largest, gradient background, main project info)
 - **Level 2**: Stats grid (4 equal cards, key metrics)
 - **Level 3**: Suggested actions (larger cards with clear CTAs)
 - **Level 4**: Tool quick access (3-column grid)
 
 ### Color System
+
 - **Stage Colors**: Each project stage gets a semantic color (Idea = blue, Building = orange, etc.)
 - **Completion Indicators**: Progress bars use primary color with smooth animations
 - **Card Variants**: "ghost" variant for subtle backgrounds, "interactive" for hover effects
 
 ### Typography
+
 - **Display Font**: Used for project names and big numbers
 - **Uppercase Labels**: Small, tracked-out labels for section headers
 - **Hierarchy**: Clear distinction between titles, descriptions, and metadata
@@ -155,23 +170,28 @@ npm install @radix-ui/react-progress --legacy-peer-deps
 The Overview dashboard dynamically adjusts based on workspace state:
 
 ### Incomplete Canvas (< 50%):
+
 - **Primary Recommendation**: "Complete your Business Model Canvas"
 - **Urgency Badge**: Shows "Recommended"
 - **Description**: Shows exact completion %
 
 ### No Journal Entries:
+
 - **Recommendation**: "Start documenting your journey"
 - **Action**: "Open Journal"
 
 ### No Documents:
+
 - **Recommendation**: "Upload supporting documents"
 - **Action**: "Add Documents"
 
 ### Ready to Publish (>= 40% complete):
+
 - **Recommendation**: "Ready to share?"
 - **Action**: "Publish Project"
 
 ### Everything Complete:
+
 - **Falls back to**: "Track your pivots" (advanced feature)
 
 ---
@@ -179,6 +199,7 @@ The Overview dashboard dynamically adjusts based on workspace state:
 ## Mobile Responsiveness
 
 ### Small Screens (< 640px):
+
 - Hero section stacks vertically
 - Stats grid goes to 1 column
 - Suggested actions stack
@@ -186,11 +207,13 @@ The Overview dashboard dynamically adjusts based on workspace state:
 - Tab navigation uses Select dropdown
 
 ### Medium Screens (640px - 1024px):
+
 - Stats grid shows 2 columns
 - Suggested actions show 1 column
 - Tool quick access shows 2 columns
 
 ### Large Screens (> 1024px):
+
 - Full 4-column stats grid
 - Suggested actions show 2 columns
 - Tool quick access shows 3 columns
@@ -236,16 +259,19 @@ The Overview dashboard dynamically adjusts based on workspace state:
 ## Future Enhancements
 
 ### Short Term:
+
 1. **Completion Milestones**: Celebrate when users hit 25%, 50%, 75%, 100%
 2. **Activity Feed**: Show recent changes to the workspace
 3. **Collaborator Preview**: Show team members working on the project
 
 ### Medium Term:
+
 1. **AI-Powered Suggestions**: Use Gemini to recommend next actions based on canvas content
 2. **Workspace Templates**: Quick-start templates for different project types
 3. **Progress Insights**: Charts showing completion over time
 
 ### Long Term:
+
 1. **Mentor Matching**: Suggest mentors based on project stage and industry
 2. **Funding Readiness**: Score how ready the project is for investor pitches
 3. **Peer Comparison**: Anonymous benchmarking against similar projects
@@ -255,15 +281,18 @@ The Overview dashboard dynamically adjusts based on workspace state:
 ## Migration Notes
 
 ### Breaking Changes:
+
 - Default tab changed from "canvas" to "overview"
 - `WorkspaceTabId` type now includes "overview"
 
 ### Backward Compatibility:
+
 - All existing workspace data continues to work
 - No database migrations required
 - Old links to specific tabs still work (e.g., `/project/BUF-1234?tab=canvas`)
 
 ### Rollout Strategy:
+
 1. Deploy to staging for internal testing
 2. Beta test with 5-10 Buffalo entrepreneurs
 3. Collect feedback on new Overview dashboard
@@ -275,18 +304,22 @@ The Overview dashboard dynamically adjusts based on workspace state:
 ## Success Metrics
 
 ### Engagement:
+
 - **Target**: 80% of users view Overview before diving into Canvas
 - **Measure**: Analytics event: "overview_viewed"
 
 ### Completion:
+
 - **Target**: 15% increase in workspace completion rates
 - **Measure**: Track % of workspaces that reach 50%+ completion
 
 ### Retention:
+
 - **Target**: Users with Overview engagement return 2x more often
 - **Measure**: Weekly active users who viewed Overview vs. those who didn't
 
 ### Time to Value:
+
 - **Target**: Users complete first journal entry 30% faster
 - **Measure**: Time from workspace creation to first journal entry
 
@@ -334,7 +367,7 @@ interface WorkspaceOverviewProps {
 <WorkspaceOverview
   workspace={currentWorkspace}
   onNavigateToTab={(tab) => setActiveTab(tab)}
-/>
+/>;
 ```
 
 ### Progress

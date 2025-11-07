@@ -28,6 +28,7 @@ src/config/design-tokens/
 ### 🎨 Color Tokens (`colors.ts`)
 
 **Key Features:**
+
 - References CSS variables for runtime control
 - HSL-based for programmatic adjustments
 - Layered depth system (background → card → elevated)
@@ -35,6 +36,7 @@ src/config/design-tokens/
 - Interactive states (hover, active, focus)
 
 **Usage:**
+
 ```typescript
 import { colors } from '@/config/design-tokens';
 
@@ -45,6 +47,7 @@ import { colors } from '@/config/design-tokens';
 ### ⚡ Motion Tokens (`motion.ts`)
 
 **Complete Animation System:**
+
 - **Duration**: instant (0ms) → slower (600ms)
 - **Easing**: out, in, inOut, spring, sharp
 - **Transitions**: fade, scale, slide, color
@@ -53,6 +56,7 @@ import { colors } from '@/config/design-tokens';
 - **Utility Functions**: `transition()`, `multipleTransitions()`
 
 **Usage:**
+
 ```typescript
 import { duration, easing, variants, transition } from '@/config/design-tokens';
 
@@ -71,6 +75,7 @@ const styles = {
 ### 📏 Spacing Tokens (`spacing.ts`)
 
 **4px Base Grid System:**
+
 - Scale from 0 → 64 (0px → 256px)
 - Component-specific padding (button, card, input)
 - Semantic gaps (tight, base, relaxed, loose)
@@ -79,19 +84,21 @@ const styles = {
 - Container widths (sm → 2xl)
 
 **Usage:**
+
 ```typescript
-import { spacing, radius, zIndex } from '@/config/design-tokens';
+import { spacing, radius, zIndex } from "@/config/design-tokens";
 
 const styles = {
-  padding: spacing[6],        // 24px
-  borderRadius: radius.xl,    // 24px
-  zIndex: zIndex.modal,       // 500
+  padding: spacing[6], // 24px
+  borderRadius: radius.xl, // 24px
+  zIndex: zIndex.modal, // 500
 };
 ```
 
 ### ✍️ Typography Tokens (`typography.ts`)
 
 **Complete Type System:**
+
 - Font families (sans, mono, display)
 - Font sizes (xs → 7xl) with line heights and letter spacing
 - Font weights (normal, medium, semibold, bold)
@@ -99,6 +106,7 @@ const styles = {
 - Utility function: `font(variant)`
 
 **Usage:**
+
 ```typescript
 import { fontSize, semanticType, font } from '@/config/design-tokens';
 
@@ -135,12 +143,13 @@ The TypeScript tokens **reference** the CSS variables defined in `globals.css`:
 // colors.ts
 export const colors = {
   background: {
-    primary: 'hsl(var(--background))',  // References CSS variable
+    primary: "hsl(var(--background))", // References CSS variable
   },
 };
 ```
 
 **Why this approach?**
+
 - CSS variables can be changed at runtime (theme switching)
 - TypeScript provides autocomplete and type safety
 - Single source of truth (CSS variables)
@@ -233,26 +242,31 @@ function Article() {
 ## Benefits
 
 ### 1. **Consistency**
+
 - All spacing uses 4px grid
 - All animations use same easing curves
 - All colors from single palette
 
 ### 2. **Maintainability**
+
 - Change one value, updates everywhere
 - TypeScript autocomplete prevents typos
 - Clear naming conventions
 
 ### 3. **Performance**
+
 - CSS variables are hardware-accelerated
 - No runtime calculation overhead
 - Tree-shakeable imports
 
 ### 4. **Developer Experience**
+
 - Autocomplete for all tokens
 - Type safety prevents invalid values
 - Clear documentation in code
 
 ### 5. **Scalability**
+
 - Easy to add new tokens
 - Extensible for theme variations
 - Ready for dark/light mode
@@ -262,26 +276,34 @@ function Article() {
 ## Next Steps
 
 ### 1. **Apply Motion Tokens** (NEXT)
+
 Add micro-interactions using the new motion system:
+
 - Button hover/press states
 - Card hover effects
 - Page transitions
 - Loading states
 
 ### 2. **Standardize Component Spacing**
+
 Update existing components to use spacing tokens:
+
 - Replace hardcoded padding/margin values
 - Use semantic spacing (component.padding.card)
 - Ensure 4px grid alignment
 
 ### 3. **Typography Consistency**
+
 Apply semantic typography to all text:
+
 - Headers use semanticType.h1-h6
 - Body text uses semanticType.bodyBase
 - UI text uses semanticType.caption
 
 ### 4. **Create Component Variants**
+
 Build reusable component variants using tokens:
+
 - Button variants (primary, secondary, ghost)
 - Card variants (default, elevated, interactive)
 - Input variants (default, error, success)
@@ -291,6 +313,7 @@ Build reusable component variants using tokens:
 ## Files Changed
 
 ### New Files
+
 - ✅ `src/config/design-tokens/index.ts` - Main export
 - ✅ `src/config/design-tokens/colors.ts` - Color system
 - ✅ `src/config/design-tokens/motion.ts` - Animation system
@@ -298,9 +321,11 @@ Build reusable component variants using tokens:
 - ✅ `src/config/design-tokens/typography.ts` - Type system
 
 ### Modified Files
+
 - ✅ `src/components/workspace/BusinessModelCanvasGrid.tsx` - Fixed TypeScript error
 
 ### Existing Files (No Changes Needed)
+
 - `src/styles/globals.css` - Already has CSS variables
 - `tailwind.config.ts` - Already configured
 - `src/config/design-tokens.ts` - Old file (can be deprecated)
@@ -324,6 +349,7 @@ Build reusable component variants using tokens:
 ## Metrics to Track
 
 Post-implementation, measure:
+
 - **Design consistency**: % of components using tokens
 - **Developer velocity**: Time to style new components
 - **Bundle size**: No increase (tokens are mostly types)
@@ -337,13 +363,13 @@ Post-implementation, measure:
 
 ```typescript
 // Always import from the main index
-import { colors, motion, spacing, typography } from '@/config/design-tokens';
+import { colors, motion, spacing, typography } from "@/config/design-tokens";
 
 // Or import specific utilities
-import { transition, variants } from '@/config/design-tokens';
+import { transition, variants } from "@/config/design-tokens";
 
 // Use semantic tokens when possible
-import { semanticType } from '@/config/design-tokens';
+import { semanticType } from "@/config/design-tokens";
 ```
 
 ### Token Naming Convention
@@ -368,6 +394,7 @@ import { semanticType } from '@/config/design-tokens';
 **The design token system is now established as the foundation for consistent visual language.**
 
 This system provides:
+
 - **Single source of truth** for all design decisions
 - **Type-safe** access to design values
 - **Runtime flexibility** through CSS variables

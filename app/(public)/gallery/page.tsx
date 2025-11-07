@@ -1,9 +1,13 @@
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
 
-/**
- * Gallery page now redirects to root landing page
- * The timeline and story are now on the homepage
- */
+import { GalleryScreen } from "./GalleryScreen";
+
+export const metadata: Metadata = {
+  title: "Gallery • Buffalo Projects",
+  description:
+    "Browse every public Buffalo project, filter by stage or tag, and leave thoughtful feedback.",
+};
+
 export default function GalleryPage() {
-  redirect("/");
+  return <GalleryScreen />;
 }

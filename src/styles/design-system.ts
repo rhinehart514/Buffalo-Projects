@@ -124,9 +124,9 @@ export const designSystem = {
   // Typography Scale
   typography: {
     fontFamily: {
-      sans: ['Inter', 'system-ui', 'sans-serif'],
-      mono: ['JetBrains Mono', 'Consolas', 'monospace'],
-      display: ['Inter', 'system-ui', 'sans-serif'],
+      sans: ['Geist Sans', 'system-ui', 'sans-serif'],
+      mono: ['Geist Mono', 'Consolas', 'monospace'],
+      display: ['Geist Sans', 'system-ui', 'sans-serif'],
     },
     
     fontSize: {

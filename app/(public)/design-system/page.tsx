@@ -12,15 +12,15 @@ import {
   CardDescription,
   CardContent,
   Input,
-  Label,
+  Textarea,
   Badge,
   StatCard,
   EmptyState,
 } from "@/components/unified";
+import { allowDemoContent } from "@/utils/env";
 
 export default function DesignSystemPage() {
-  // Only show demo pages in development
-  if (process.env.NODE_ENV !== "development") {
+  if (!allowDemoContent()) {
     notFound();
   }
 
@@ -40,7 +40,9 @@ export default function DesignSystemPage() {
         {/* Buttons */}
         <section className="space-y-10">
           <div className="space-y-3">
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Buttons</h2>
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              Buttons
+            </h2>
             <p className="text-sm text-muted-foreground sm:text-base">
               Button component with variants, sizes, and loading states
             </p>
@@ -49,15 +51,16 @@ export default function DesignSystemPage() {
           <Card>
             <CardHeader>
               <CardTitle>Variants</CardTitle>
-              <CardDescription>Different button styles for different contexts</CardDescription>
+              <CardDescription>
+                Different button styles for different contexts
+              </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-wrap gap-3">
               <Button variant="primary">Primary</Button>
               <Button variant="secondary">Secondary</Button>
-              <Button variant="outline">Outline</Button>
               <Button variant="ghost">Ghost</Button>
+              <Button variant="danger">Danger</Button>
               <Button variant="link">Link</Button>
-              <Button variant="destructive">Destructive</Button>
             </CardContent>
           </Card>
 
@@ -78,10 +81,12 @@ export default function DesignSystemPage() {
           <Card>
             <CardHeader>
               <CardTitle>States</CardTitle>
-              <CardDescription>Loading, disabled, and icon variants</CardDescription>
+              <CardDescription>
+                Loading, disabled, and icon variants
+              </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-wrap gap-3">
-              <Button loading>Loading...</Button>
+              <Button isLoading>Loading...</Button>
               <Button disabled>Disabled</Button>
               <Button size="icon" aria-label="User profile">
                 <User className="h-4 w-4" />
@@ -97,9 +102,12 @@ export default function DesignSystemPage() {
         {/* Inputs */}
         <section className="space-y-10">
           <div className="space-y-3">
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Inputs</h2>
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              Inputs
+            </h2>
             <p className="text-sm text-muted-foreground sm:text-base">
-              Enhanced input components with error states and prefix/suffix support
+              Enhanced inputs with built-in labels, helper text, icons, and
+              error affordances
             </p>
           </div>
 
@@ -109,32 +117,27 @@ export default function DesignSystemPage() {
               <CardDescription>Standard text input with label</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="you@buffaloprojects.com"
-                />
-              </div>
+              <Input
+                label="Email"
+                type="email"
+                placeholder="you@buffaloprojects.com"
+                helperText="We'll share workspace updates here."
+              />
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle>Input with Prefix</CardTitle>
-              <CardDescription>Input with icon prefix</CardDescription>
+              <CardTitle>Input with Icon</CardTitle>
+              <CardDescription>Left icon with magnetic focus</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="search">Search</Label>
-                <Input
-                  id="search"
-                  type="text"
-                  placeholder="Search projects..."
-                  prefix={<Search className="h-4 w-4" />}
-                />
-              </div>
+              <Input
+                label="Search"
+                type="text"
+                placeholder="Search projects..."
+                leftIcon={<Search className="h-4 w-4" />}
+              />
             </CardContent>
           </Card>
 
@@ -144,28 +147,29 @@ export default function DesignSystemPage() {
               <CardDescription>Input showing error state</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="••••••"
-                  error="Password must be at least 8 characters"
-                />
-              </div>
+              <Input
+                label="Password"
+                type="password"
+                placeholder="••••••"
+                error="Password must be at least 8 characters"
+              />
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle>Input Sizes</CardTitle>
-              <CardDescription>Small, medium, large, and extra large inputs</CardDescription>
+              <CardTitle>Textarea</CardTitle>
+              <CardDescription>
+                Long-form writing with the same focus and helper states
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <Input inputSize="sm" placeholder="Small input" />
-              <Input inputSize="md" placeholder="Medium input (default)" />
-              <Input inputSize="lg" placeholder="Large input" />
-              <Input inputSize="xl" placeholder="Extra large input" />
+              <Textarea
+                label="Weekly update"
+                placeholder="Share what moved the needle for your project this week."
+                helperText="Supports markdown for emphasis and links."
+                rows={4}
+              />
             </CardContent>
           </Card>
         </section>
@@ -173,7 +177,9 @@ export default function DesignSystemPage() {
         {/* Cards */}
         <section className="space-y-10">
           <div className="space-y-3">
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Cards</h2>
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              Cards
+            </h2>
             <p className="text-sm text-muted-foreground sm:text-base">
               Card component with multiple variants and composition patterns
             </p>
@@ -183,7 +189,9 @@ export default function DesignSystemPage() {
             <Card variant="default">
               <CardHeader>
                 <CardTitle>Default Card</CardTitle>
-                <CardDescription>Standard card with subtle elevation</CardDescription>
+                <CardDescription>
+                  Standard card with subtle elevation
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground">
@@ -257,8 +265,12 @@ export default function DesignSystemPage() {
         {/* Badges */}
         <section className="space-y-10">
           <div className="space-y-3">
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Badges</h2>
-            <p className="text-sm text-muted-foreground sm:text-base">Small status indicators and labels</p>
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              Badges
+            </h2>
+            <p className="text-sm text-muted-foreground sm:text-base">
+              Small status indicators and labels
+            </p>
           </div>
 
           <Card>
@@ -278,7 +290,9 @@ export default function DesignSystemPage() {
         {/* Buffalo Pattern Components */}
         <section className="space-y-10">
           <div className="space-y-3">
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Buffalo Components</h2>
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              Buffalo Components
+            </h2>
             <p className="text-sm text-muted-foreground sm:text-base">
               Custom pattern components built on shadcn primitives
             </p>
@@ -333,7 +347,9 @@ export default function DesignSystemPage() {
         {/* Typography */}
         <section className="space-y-10">
           <div className="space-y-3">
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Typography</h2>
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              Typography
+            </h2>
             <p className="text-sm text-muted-foreground sm:text-base">
               Text styles and hierarchy throughout the application
             </p>
@@ -342,39 +358,59 @@ export default function DesignSystemPage() {
           <Card>
             <CardContent className="space-y-6 pt-6">
               <div>
-                <div className="font-display text-6xl font-bold" role="heading" aria-level={1}>Display Heading</div>
-                <p className="text-sm text-muted-foreground">text-6xl font-display</p>
+                <div
+                  className="font-display text-6xl font-bold"
+                  role="heading"
+                  aria-level={1}
+                >
+                  Display Heading
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  text-6xl font-display
+                </p>
               </div>
               <div>
                 <h2 className="text-4xl font-bold">Heading 1</h2>
-                <p className="text-sm text-muted-foreground">text-4xl font-bold</p>
+                <p className="text-sm text-muted-foreground">
+                  text-4xl font-bold
+                </p>
               </div>
               <div>
                 <h3 className="text-2xl font-semibold">Heading 2</h3>
-                <p className="text-sm text-muted-foreground">text-2xl font-semibold</p>
+                <p className="text-sm text-muted-foreground">
+                  text-2xl font-semibold
+                </p>
               </div>
               <div>
                 <h4 className="text-xl font-semibold">Heading 3</h4>
-                <p className="text-sm text-muted-foreground">text-xl font-semibold</p>
+                <p className="text-sm text-muted-foreground">
+                  text-xl font-semibold
+                </p>
               </div>
               <div>
                 <p className="text-base">
-                  Body text - This is regular paragraph text. Lorem ipsum dolor sit amet,
-                  consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.
+                  Body text - This is regular paragraph text. Lorem ipsum dolor
+                  sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
+                  incididunt ut labore.
                 </p>
                 <p className="text-sm text-muted-foreground">text-base</p>
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">
-                  Secondary text - Supporting information and less important content.
+                  Secondary text - Supporting information and less important
+                  content.
                 </p>
-                <p className="text-xs text-muted-foreground">text-sm text-muted-foreground</p>
+                <p className="text-xs text-muted-foreground">
+                  text-sm text-muted-foreground
+                </p>
               </div>
               <div>
                 <p className="text-xs uppercase tracking-wider text-muted-foreground">
                   Label Text
                 </p>
-                <p className="text-xs text-muted-foreground">text-xs uppercase tracking-wider</p>
+                <p className="text-xs text-muted-foreground">
+                  text-xs uppercase tracking-wider
+                </p>
               </div>
             </CardContent>
           </Card>
@@ -383,7 +419,9 @@ export default function DesignSystemPage() {
         {/* Colors */}
         <section className="space-y-10">
           <div className="space-y-3">
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Colors</h2>
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              Colors
+            </h2>
             <p className="text-sm text-muted-foreground sm:text-base">
               Semantic color palette based on HSL variables
             </p>
@@ -399,14 +437,18 @@ export default function DesignSystemPage() {
                   <div className="h-12 w-12 rounded-lg bg-background ring-1 ring-white/10" />
                   <div className="text-sm">
                     <div className="font-medium">Background</div>
-                    <div className="text-muted-foreground">hsl(var(--background))</div>
+                    <div className="text-muted-foreground">
+                      hsl(var(--background))
+                    </div>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="h-12 w-12 rounded-lg bg-foreground" />
                   <div className="text-sm">
                     <div className="font-medium">Foreground</div>
-                    <div className="text-muted-foreground">hsl(var(--foreground))</div>
+                    <div className="text-muted-foreground">
+                      hsl(var(--foreground))
+                    </div>
                   </div>
                 </div>
               </CardContent>
@@ -421,7 +463,9 @@ export default function DesignSystemPage() {
                   <div className="h-12 w-12 rounded-lg bg-primary" />
                   <div className="text-sm">
                     <div className="font-medium">Primary</div>
-                    <div className="text-muted-foreground">hsl(var(--primary))</div>
+                    <div className="text-muted-foreground">
+                      hsl(var(--primary))
+                    </div>
                   </div>
                 </div>
               </CardContent>
@@ -436,7 +480,9 @@ export default function DesignSystemPage() {
                   <div className="h-12 w-12 rounded-lg bg-destructive" />
                   <div className="text-sm">
                     <div className="font-medium">Destructive</div>
-                    <div className="text-muted-foreground">hsl(var(--destructive))</div>
+                    <div className="text-muted-foreground">
+                      hsl(var(--destructive))
+                    </div>
                   </div>
                 </div>
               </CardContent>
@@ -451,7 +497,9 @@ export default function DesignSystemPage() {
                   <div className="h-12 w-12 rounded-lg bg-muted ring-1 ring-white/10" />
                   <div className="text-sm">
                     <div className="font-medium">Muted</div>
-                    <div className="text-muted-foreground">hsl(var(--muted))</div>
+                    <div className="text-muted-foreground">
+                      hsl(var(--muted))
+                    </div>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
@@ -462,7 +510,9 @@ export default function DesignSystemPage() {
                   </div>
                   <div className="text-sm">
                     <div className="font-medium">Muted Foreground</div>
-                    <div className="text-muted-foreground">hsl(var(--muted-foreground))</div>
+                    <div className="text-muted-foreground">
+                      hsl(var(--muted-foreground))
+                    </div>
                   </div>
                 </div>
               </CardContent>
@@ -477,7 +527,9 @@ export default function DesignSystemPage() {
                   <div className="h-12 w-12 rounded-lg bg-background ring-2 ring-border" />
                   <div className="text-sm">
                     <div className="font-medium">Border</div>
-                    <div className="text-muted-foreground">hsl(var(--border))</div>
+                    <div className="text-muted-foreground">
+                      hsl(var(--border))
+                    </div>
                   </div>
                 </div>
               </CardContent>
@@ -488,7 +540,9 @@ export default function DesignSystemPage() {
         {/* Spacing */}
         <section className="space-y-10">
           <div className="space-y-3">
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Spacing</h2>
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              Spacing
+            </h2>
             <p className="text-sm text-muted-foreground sm:text-base">
               Consistent spacing scale throughout the application
             </p>
@@ -499,8 +553,13 @@ export default function DesignSystemPage() {
               {[1, 2, 3, 4, 6, 8, 12, 16, 20, 24].map((space) => (
                 <div key={space} className="flex items-center gap-4">
                   <div className="w-16 text-sm font-medium">{space * 4}px</div>
-                  <div className="w-16 text-sm text-muted-foreground">space-{space}</div>
-                  <div className="h-8 bg-primary" style={{ width: `${space * 4}px` }} />
+                  <div className="w-16 text-sm text-muted-foreground">
+                    space-{space}
+                  </div>
+                  <div
+                    className="h-8 bg-primary"
+                    style={{ width: `${space * 4}px` }}
+                  />
                 </div>
               ))}
             </CardContent>

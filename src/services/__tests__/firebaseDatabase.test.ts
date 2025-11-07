@@ -1,16 +1,29 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => {
-  class MockTimestamp { private readonly value: Date; constructor(date: Date){ this.value = date; } toDate(){ return this.value; } }
+  class MockTimestamp {
+    private readonly value: Date;
+    constructor(date: Date) {
+      this.value = date;
+    }
+    toDate() {
+      return this.value;
+    }
+  }
   const mockDb = {};
-  const doc = vi.fn((_db: unknown, path: string, id?: string) => ({ path: id ? `${path}/${id}` : path, id }));
+  const doc = vi.fn((_db: unknown, path: string, id?: string) => ({
+    path: id ? `${path}/${id}` : path,
+    id,
+  }));
   const updateDoc = vi.fn();
   const getDoc = vi.fn();
   const getDocs = vi.fn();
   const setDoc = vi.fn();
   const deleteDoc = vi.fn();
   const collection = vi.fn((_db: unknown, path: string) => ({ path }));
-  const serverTimestamp = vi.fn(() => new MockTimestamp(new Date("2024-01-01T00:00:00.000Z")));
+  const serverTimestamp = vi.fn(
+    () => new MockTimestamp(new Date("2024-01-01T00:00:00.000Z")),
+  );
   const increment = vi.fn((delta: number) => ({ delta }));
   const query = vi.fn((...args: unknown[]) => ({ args }));
   const where = vi.fn();
@@ -22,10 +35,36 @@ const mocks = vi.hoisted(() => {
   const arrayRemove = vi.fn();
   const getCountFromServer = vi.fn();
   const logger = { error: vi.fn(), warn: vi.fn(), debug: vi.fn() };
-  return { MockTimestamp, mockDb, doc, updateDoc, getDoc, getDocs, setDoc, deleteDoc, collection, serverTimestamp, increment, query, where, orderBy, limit, startAfter, onSnapshot, arrayUnion, arrayRemove, getCountFromServer, logger };
+  return {
+    MockTimestamp,
+    mockDb,
+    doc,
+    updateDoc,
+    getDoc,
+    getDocs,
+    setDoc,
+    deleteDoc,
+    collection,
+    serverTimestamp,
+    increment,
+    query,
+    where,
+    orderBy,
+    limit,
+    startAfter,
+    onSnapshot,
+    arrayUnion,
+    arrayRemove,
+    getCountFromServer,
+    logger,
+  };
 });
 
-vi.mock("@/services/firebase", () => ({ db: mocks.mockDb, auth: { currentUser: { uid: "u1" } }, storage: {} }));
+vi.mock("@/services/firebase", () => ({
+  db: mocks.mockDb,
+  auth: { currentUser: { uid: "u1" } },
+  storage: {},
+}));
 vi.mock("@/utils/logger", () => ({ logger: mocks.logger }));
 vi.mock("firebase/firestore", () => ({
   doc: mocks.doc,
@@ -112,8 +151,12 @@ describe("firebaseDatabase.incrementViewCount", () => {
 
 describe("firebaseDatabase.queryWorkspaces", () => {
   it("returns mapped workspaces and hasMore when more docs than limit", async () => {
-    const createdAt = new mocks.MockTimestamp(new Date("2024-05-01T00:00:00.000Z"));
-    const lastModified = new mocks.MockTimestamp(new Date("2024-05-02T00:00:00.000Z"));
+    const createdAt = new mocks.MockTimestamp(
+      new Date("2024-05-01T00:00:00.000Z"),
+    );
+    const lastModified = new mocks.MockTimestamp(
+      new Date("2024-05-02T00:00:00.000Z"),
+    );
 
     const ws1 = {
       code: "ws-1",
@@ -150,13 +193,12 @@ describe("firebaseDatabase.queryWorkspaces", () => {
 
     const ws2 = { ...ws1, code: "ws-2", projectName: "Query Two" };
     mocks.getDocs.mockResolvedValueOnce({
-      docs: [
-        { data: () => ws1 },
-        { data: () => ws2 },
-      ],
+      docs: [{ data: () => ws1 }, { data: () => ws2 }],
     });
 
-    const res = await (await import("../firebaseDatabase")).firebaseDatabase.queryWorkspaces({ limit: 1 });
+    const res = await (
+      await import("../firebaseDatabase")
+    ).firebaseDatabase.queryWorkspaces({ limit: 1 });
     expect(res.hasMore).toBe(true);
     expect(res.workspaces.length).toBe(1);
     expect(res.workspaces.length).toBeGreaterThan(0);
@@ -165,8 +207,12 @@ describe("firebaseDatabase.queryWorkspaces", () => {
     expect(typeof res.workspaces[0]!.lastModified).toBe("string");
   });
   it("getPublicWorkspaceBySlug returns mapped workspace", async () => {
-    const createdAt = new mocks.MockTimestamp(new Date("2024-06-01T00:00:00.000Z"));
-    const lastModified = new mocks.MockTimestamp(new Date("2024-06-02T00:00:00.000Z"));
+    const createdAt = new mocks.MockTimestamp(
+      new Date("2024-06-01T00:00:00.000Z"),
+    );
+    const lastModified = new mocks.MockTimestamp(
+      new Date("2024-06-02T00:00:00.000Z"),
+    );
     mocks.getDocs.mockResolvedValueOnce({
       docs: [
         {
@@ -281,7 +327,9 @@ describe("firebaseDatabase publish/unpublish (online path)", () => {
       expect.objectContaining({ isPublic: true }),
     );
     // public_projects synced
-    const setCalls = mocks.setDoc.mock.calls.filter((c) => (c[0] as any).path?.startsWith("public_projects/"));
+    const setCalls = mocks.setDoc.mock.calls.filter((c) =>
+      (c[0] as any).path?.startsWith("public_projects/"),
+    );
     expect(setCalls.length).toBeGreaterThanOrEqual(1);
   });
 
@@ -333,7 +381,7 @@ describe("firebaseDatabase publish/unpublish (online path)", () => {
       expect.objectContaining({ isPublic: false }),
     );
     expect(mocks.deleteDoc).toHaveBeenCalledWith(
-      expect.objectContaining({ path: "public_projects/publish-me" })
+      expect.objectContaining({ path: "public_projects/publish-me" }),
     );
   });
 });

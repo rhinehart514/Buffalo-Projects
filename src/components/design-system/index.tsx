@@ -2,13 +2,12 @@
  * Buffalo Projects Design System
  */
 
-// Re-export shadcn base components
-export { Button, buttonVariants } from '../ui/button';
-export { Card } from '../ui/card';
-export { Badge } from '../ui/badge';
-export { Input } from '../ui/input';
+// Re-export unified base components
+export { Button } from '../ui-next';
+export { Card } from '../ui-next';
+export { Badge } from '../ui-next';
+export { Input, Textarea } from '../ui-next';
 export { Label } from '../ui/label';
-export { Textarea } from '../ui/textarea';
 export { Separator } from '../ui/separator';
 export {
   Dialog,

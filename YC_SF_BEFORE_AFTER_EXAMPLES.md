@@ -9,7 +9,8 @@
 ### ❌ Before (Too Decorative)
 
 ```tsx
-<button className="
+<button
+  className="
   bg-gradient-to-r from-blue-500 to-purple-600
   text-white
   px-6 py-3
@@ -20,12 +21,14 @@
   transform hover:scale-110 hover:rotate-2
   transition-all duration-500
   animate-pulse
-">
+"
+>
   Click Me! 🚀
 </button>
 ```
 
 **Problems:**
+
 - Gradient background (unnecessary complexity)
 - Heavy border and shadow
 - Slow animation (500ms)
@@ -55,6 +58,7 @@
 ```
 
 **Improvements:**
+
 - Solid white background (high contrast)
 - No shadows or borders
 - Fast transition (150ms)
@@ -69,7 +73,8 @@
 ### ❌ Before (Overdesigned)
 
 ```tsx
-<div className="
+<div
+  className="
   bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900
   rounded-3xl
   p-8
@@ -78,7 +83,8 @@
   backdrop-blur-xl
   transform hover:scale-105 hover:-translate-y-4
   transition-all duration-700
-">
+"
+>
   <div className="flex items-center gap-4 mb-6">
     <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 animate-spin" />
     <h3 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400">
@@ -100,6 +106,7 @@
 ```
 
 **Problems:**
+
 - Multiple gradients (background, avatar, text)
 - Heavy border with glow effect
 - Slow hover animation (700ms, scale + translate)
@@ -158,6 +165,7 @@
 ```
 
 **Improvements:**
+
 - Pure black background (no gradients)
 - Subtle border that becomes visible on hover
 - Fast hover transition (200ms)
@@ -176,14 +184,16 @@
 
 ```tsx
 <div className="relative">
-  <label className="
+  <label
+    className="
     absolute -top-2 left-3
     px-2
     text-xs font-bold
     text-purple-400
     bg-gradient-to-r from-gray-900 to-gray-800
     z-10
-  ">
+  "
+  >
     🌟 PROJECT NAME 🌟
   </label>
   <input
@@ -209,6 +219,7 @@
 ```
 
 **Problems:**
+
 - Floating label with gradient background
 - Heavy border
 - Inner shadow (inset glow)
@@ -256,6 +267,7 @@
 ```
 
 **Improvements:**
+
 - Simple label (no floating, no background)
 - Pure black background
 - Subtle border (barely visible)
@@ -274,14 +286,16 @@
 ### ❌ Before (Too Complex)
 
 ```tsx
-<nav className="
+<nav
+  className="
   fixed top-0 w-full
   bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900
   border-b-4 border-blue-500
   shadow-2xl
   backdrop-blur-3xl
   z-50
-">
+"
+>
   <div className="container flex items-center justify-between py-6">
     <div className="flex items-center gap-4">
       <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 animate-spin" />
@@ -290,14 +304,16 @@
       </h1>
     </div>
     <div className="flex gap-8">
-      {['Projects', 'Resources', 'About'].map(link => (
-        <a className="
+      {["Projects", "Resources", "About"].map((link) => (
+        <a
+          className="
           text-lg font-bold
           text-gray-300
           hover:text-transparent hover:bg-clip-text hover:bg-gradient-to-r hover:from-blue-400 hover:to-purple-400
           transform hover:scale-110 hover:-translate-y-1
           transition-all duration-500
-        ">
+        "
+        >
           {link} ✨
         </a>
       ))}
@@ -307,6 +323,7 @@
 ```
 
 **Problems:**
+
 - Gradient background
 - Heavy border
 - Spinning logo
@@ -320,26 +337,28 @@
 ### ✅ After (YC/SF Style)
 
 ```tsx
-<nav className="
+<nav
+  className="
   fixed top-0 w-full
   h-16
   border-b border-white/10
   bg-black/80
   backdrop-blur-md
   z-50
-">
+"
+>
   <div className="container flex h-full items-center justify-between">
-    <div className="text-lg font-semibold text-white">
-      Buffalo Projects
-    </div>
+    <div className="text-lg font-semibold text-white">Buffalo Projects</div>
     <div className="flex gap-6">
-      {['Projects', 'Resources', 'About'].map(link => (
-        <a className="
+      {["Projects", "Resources", "About"].map((link) => (
+        <a
+          className="
           text-sm
           text-white/60
           hover:text-white
           transition-colors duration-150
-        ">
+        "
+        >
           {link}
         </a>
       ))}
@@ -349,6 +368,7 @@
 ```
 
 **Improvements:**
+
 - Black background with subtle blur
 - Thin border (barely visible)
 - Fixed height (16 = 64px)
@@ -367,7 +387,8 @@
 ### ❌ Before (Too Loud)
 
 ```tsx
-<span className="
+<span
+  className="
   inline-flex items-center gap-2
   px-4 py-2
   rounded-full
@@ -376,13 +397,15 @@
   shadow-[0_0_20px_rgba(34,197,94,0.5)]
   border-2 border-green-400
   animate-pulse
-">
+"
+>
   <span className="w-3 h-3 rounded-full bg-white animate-ping" />
   ACTIVE NOW! 🟢
 </span>
 ```
 
 **Problems:**
+
 - Gradient background
 - Heavy shadow and border
 - Continuous pulse animation
@@ -422,6 +445,7 @@
 ```
 
 **Improvements:**
+
 - Transparent background with color tint
 - Subtle border (same color family)
 - No animations
@@ -437,14 +461,16 @@
 ### ❌ Before (Overdesigned)
 
 ```tsx
-<div className="
+<div
+  className="
   relative overflow-hidden
   bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900
   rounded-3xl
   p-8
   border-4 border-blue-500
   shadow-[0_0_50px_rgba(59,130,246,0.3)]
-">
+"
+>
   <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500 rounded-full blur-3xl opacity-20 animate-pulse" />
   <div className="relative z-10">
     <div className="flex items-center gap-4 mb-6">
@@ -456,9 +482,7 @@
       </h3>
     </div>
     <div className="mb-4">
-      <p className="text-6xl font-black text-white drop-shadow-lg">
-        127
-      </p>
+      <p className="text-6xl font-black text-white drop-shadow-lg">127</p>
     </div>
     <div className="flex items-center gap-2">
       <div className="px-3 py-1 rounded-full bg-green-500 animate-bounce">
@@ -471,6 +495,7 @@
 ```
 
 **Problems:**
+
 - Multiple gradients (background, icon, text)
 - Heavy border and shadow
 - Animated background blob
@@ -528,6 +553,7 @@
 ```
 
 **Improvements:**
+
 - Pure black background
 - Subtle border
 - No animations
@@ -544,6 +570,7 @@
 ## Key Takeaways
 
 ### What to Remove:
+
 - ❌ Gradients (backgrounds, text, borders)
 - ❌ Heavy shadows and glows
 - ❌ Continuous animations (pulse, spin, bounce)
@@ -555,6 +582,7 @@
 - ❌ Complex hover effects (scale + rotate + translate)
 
 ### What to Add:
+
 - ✅ Pure black backgrounds (#000000)
 - ✅ Subtle borders (white/10)
 - ✅ Fast transitions (150-200ms)
@@ -567,6 +595,7 @@
 - ✅ High information density
 
 ### Design Philosophy:
+
 **"Every pixel must earn its place."**
 
 If a design element doesn't directly help the user accomplish their goal, remove it.

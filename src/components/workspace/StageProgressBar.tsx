@@ -19,7 +19,11 @@ const STAGE_PROGRESSION: Array<{
   description: string;
 }> = [
   { value: "idea", label: "Idea", description: "Initial concept" },
-  { value: "research", label: "Research", description: "Validating assumptions" },
+  {
+    value: "research",
+    label: "Research",
+    description: "Validating assumptions",
+  },
   { value: "planning", label: "Planning", description: "Defining scope" },
   { value: "building", label: "Building", description: "Active development" },
   { value: "testing", label: "Testing", description: "User feedback" },
@@ -85,13 +89,17 @@ export function StageProgressBar({
           const isFuture = index > currentIndex;
 
           return (
-            <div key={stage.value} className="relative flex flex-1 items-center">
+            <div
+              key={stage.value}
+              className="relative flex flex-1 items-center"
+            >
               {/* Stage Node */}
               <div
                 className={cn(
                   "relative z-10 flex items-center justify-center rounded-full border-2 bg-background transition-all duration-300",
                   isCompleted && "border-primary bg-primary",
-                  isCurrent && "border-primary bg-background ring-4 ring-primary/20",
+                  isCurrent &&
+                    "border-primary bg-background ring-4 ring-primary/20",
                   isFuture && "border-muted-foreground/30 bg-background",
                 )}
                 aria-label={`${stage.label} - ${isCurrent ? "current stage" : isCompleted ? "completed" : "upcoming"}`}
@@ -125,7 +133,9 @@ export function StageProgressBar({
                   <div
                     className={cn(
                       "h-full transition-all duration-500",
-                      index < currentIndex ? "bg-primary" : "bg-muted-foreground/20",
+                      index < currentIndex
+                        ? "bg-primary"
+                        : "bg-muted-foreground/20",
                     )}
                   />
                 </div>
@@ -137,7 +147,12 @@ export function StageProgressBar({
 
       {/* Stage Labels */}
       {showLabels && (
-        <div className={cn("mt-4 flex items-start justify-between", sizeClasses.gap)}>
+        <div
+          className={cn(
+            "mt-4 flex items-start justify-between",
+            sizeClasses.gap,
+          )}
+        >
           {STAGE_PROGRESSION.map((stage, index) => {
             const isCurrent = index === currentIndex;
 
@@ -176,7 +191,8 @@ export function StageProgressBar({
 
       {/* Screen Reader Progress */}
       <p className="sr-only">
-        Project stage: {currentStage}. Progress: {currentIndex + 1} of {STAGE_PROGRESSION.length}.
+        Project stage: {currentStage}. Progress: {currentIndex + 1} of{" "}
+        {STAGE_PROGRESSION.length}.
       </p>
     </div>
   );

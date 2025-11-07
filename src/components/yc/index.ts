@@ -6,10 +6,10 @@
  */
 
 // Original YC components
-export { Badge } from './Badge';
-export { ArrowList } from './ArrowList';
-export { CLIPrompt } from './CLIPrompt';
-export { StatCard, StatGrid } from './StatCard';
+export { Badge } from "./Badge";
+export { ArrowList } from "./ArrowList";
+export { CLIPrompt } from "./CLIPrompt";
+export { StatCard, StatGrid } from "./StatCard";
 
 // New refined YC/SF components
 export { YCButton } from "./YCButton";

@@ -10,9 +10,9 @@ import {
 } from "react";
 import type { ChangeEvent, KeyboardEvent } from "react";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui-next";
+import { Button } from "@/components/ui-next";
+import { Textarea } from "@/components/ui-next";
 import { cn } from "@/lib/utils";
 import { markdownToHtml } from "@/utils/markdown";
 import {

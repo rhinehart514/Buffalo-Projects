@@ -1,4 +1,5 @@
 # Performance Optimization Audit & Implementation Plan
+
 **Date**: November 4, 2025
 **Status**: 🔍 Audit Complete, Ready for Optimization
 
@@ -9,6 +10,7 @@
 Conducted comprehensive code-based performance audit of Buffalo Projects platform. Identified 15+ optimization opportunities across bundle size, rendering performance, and user experience.
 
 **Current State**:
+
 - ✅ Next.js 15.5.6 with App Router (modern, optimized)
 - ✅ Server Components used for static content
 - ✅ Security headers configured
@@ -23,9 +25,11 @@ Conducted comprehensive code-based performance audit of Buffalo Projects platfor
 ## Critical Optimizations (Immediate Impact)
 
 ### 1. Remove Unused CSS Files
+
 **Impact**: Reduce build size, eliminate confusion
 
 **Current State**:
+
 ```
 src/styles/globals.css        (active)
 src/styles/globals.v2.css      (unused backup)
@@ -33,6 +37,7 @@ src/styles/globals.backup.css  (unused backup)
 ```
 
 **Action**:
+
 ```bash
 # Remove backup CSS files
 rm src/styles/globals.v2.css
@@ -47,6 +52,7 @@ rm src/styles/globals.backup.css
 **Impact**: Faster workspace rendering, reduced re-renders
 
 **Current Issues**:
+
 ```tsx
 // src/components/workspace/BusinessModelCanvas.tsx:3
 import { useState, useMemo } from "react";
@@ -57,6 +63,7 @@ import { useState, useMemo } from "react";
 ```
 
 **Solution - Memoize Field Rendering**:
+
 ```tsx
 import { useState, useMemo, useCallback, memo } from "react";
 
@@ -75,14 +82,17 @@ const MemoizedCanvasField = memo(CanvasField, (prevProps, nextProps) => {
 });
 
 // Inside BusinessModelCanvas:
-const handleFieldChange = useCallback((fieldId: CanvasBlockId, value: string) => {
-  updateWorkspace({
-    bmcData: {
-      ...currentWorkspace?.bmcData,
-      [fieldId]: value,
-    },
-  });
-}, [currentWorkspace?.bmcData, updateWorkspace]);
+const handleFieldChange = useCallback(
+  (fieldId: CanvasBlockId, value: string) => {
+    updateWorkspace({
+      bmcData: {
+        ...currentWorkspace?.bmcData,
+        [fieldId]: value,
+      },
+    });
+  },
+  [currentWorkspace?.bmcData, updateWorkspace],
+);
 ```
 
 **Expected Improvement**: 40-60% faster re-renders in workspace
@@ -90,9 +100,11 @@ const handleFieldChange = useCallback((fieldId: CanvasBlockId, value: string) =>
 ---
 
 ### 3. Implement Code Splitting for Workspace Components
+
 **Impact**: Faster initial page load, smaller initial bundle
 
 **Current**: All workspace components loaded upfront
+
 ```tsx
 // src/components/workspace/WorkspaceEditor.tsx
 import BusinessModelCanvas from "@/components/workspace/BusinessModelCanvas";
@@ -103,57 +115,58 @@ import { VersionHistory } from "@/components/workspace/VersionHistory";
 ```
 
 **Optimized with Dynamic Imports**:
+
 ```tsx
-import dynamic from 'next/dynamic';
-import { Skeleton } from '@/components/ui/Skeleton';
+import dynamic from "next/dynamic";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 // Only load active tab content
 const BusinessModelCanvas = dynamic(
-  () => import('@/components/workspace/BusinessModelCanvas'),
+  () => import("@/components/workspace/BusinessModelCanvas"),
   {
     loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
     ssr: false, // Workspace is always client-side
-  }
+  },
 );
 
 const ProjectJournal = dynamic(
-  () => import('@/components/workspace/ProjectJournal'),
+  () => import("@/components/workspace/ProjectJournal"),
   {
     loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
     ssr: false,
-  }
+  },
 );
 
 const PivotTimeline = dynamic(
-  () => import('@/components/workspace/PivotTimeline'),
+  () => import("@/components/workspace/PivotTimeline"),
   {
     loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
     ssr: false,
-  }
+  },
 );
 
 const DocumentManager = dynamic(
-  () => import('@/components/workspace/DocumentManager'),
+  () => import("@/components/workspace/DocumentManager"),
   {
     loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
     ssr: false,
-  }
+  },
 );
 
 const VersionHistory = dynamic(
-  () => import('@/components/workspace/VersionHistory'),
+  () => import("@/components/workspace/VersionHistory"),
   {
     loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
     ssr: false,
-  }
+  },
 );
 
 const WorkspaceSharePanel = dynamic(
-  () => import('@/components/workspace/WorkspaceSharePanel'),
+  () => import("@/components/workspace/WorkspaceSharePanel"),
   {
     loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
     ssr: false,
-  }
+  },
 );
 ```
 
@@ -162,14 +175,17 @@ const WorkspaceSharePanel = dynamic(
 ---
 
 ### 4. Optimize Icon Imports (Tree-Shaking)
+
 **Impact**: Smaller bundle size
 
 **Current Pattern** (found in multiple files):
+
 ```tsx
 import { Save, UploadCloud, Loader2, AlertCircle } from "lucide-react";
 ```
 
 **Optimized Pattern**:
+
 ```tsx
 // ❌ Bad: Imports entire lucide-react library
 import { Save, UploadCloud, Loader2 } from "lucide-react";
@@ -194,19 +210,22 @@ import { Save, UploadCloud } from "@/components/icons";
 ---
 
 ### 5. Add Next.js Bundle Analyzer
+
 **Impact**: Visibility into what's bloating the bundle
 
 **Installation**:
+
 ```bash
 npm install --save-dev @next/bundle-analyzer
 ```
 
 **Configuration** (`next.config.mjs`):
+
 ```javascript
-import bundleAnalyzer from '@next/bundle-analyzer';
+import bundleAnalyzer from "@next/bundle-analyzer";
 
 const withBundleAnalyzer = bundleAnalyzer({
-  enabled: process.env.ANALYZE === 'true',
+  enabled: process.env.ANALYZE === "true",
 });
 
 const nextConfig = {
@@ -217,6 +236,7 @@ export default withBundleAnalyzer(nextConfig);
 ```
 
 **Usage**:
+
 ```bash
 ANALYZE=true npm run build
 ```
@@ -226,21 +246,24 @@ ANALYZE=true npm run build
 ## High-Priority Optimizations
 
 ### 6. Implement Virtual Scrolling for Large Lists
+
 **Impact**: Faster rendering of project lists, comment threads
 
 **Target Components**:
+
 - Public projects gallery (if >50 projects)
 - Version history list
 - Comment threads
 - Document manager
 
 **Implementation with @tanstack/react-virtual**:
+
 ```bash
 npm install @tanstack/react-virtual
 ```
 
 ```tsx
-import { useVirtualizer } from '@tanstack/react-virtual';
+import { useVirtualizer } from "@tanstack/react-virtual";
 
 function ProjectsList({ projects }: { projects: PublicProject[] }) {
   const parentRef = React.useRef<HTMLDivElement>(null);
@@ -253,15 +276,12 @@ function ProjectsList({ projects }: { projects: PublicProject[] }) {
   });
 
   return (
-    <div
-      ref={parentRef}
-      style={{ height: '600px', overflow: 'auto' }}
-    >
+    <div ref={parentRef} style={{ height: "600px", overflow: "auto" }}>
       <div
         style={{
           height: `${virtualizer.getTotalSize()}px`,
-          width: '100%',
-          position: 'relative',
+          width: "100%",
+          position: "relative",
         }}
       >
         {virtualizer.getVirtualItems().map((virtualItem) => {
@@ -270,10 +290,10 @@ function ProjectsList({ projects }: { projects: PublicProject[] }) {
             <div
               key={virtualItem.key}
               style={{
-                position: 'absolute',
+                position: "absolute",
                 top: 0,
                 left: 0,
-                width: '100%',
+                width: "100%",
                 height: `${virtualItem.size}px`,
                 transform: `translateY(${virtualItem.start}px)`,
               }}
@@ -293,6 +313,7 @@ function ProjectsList({ projects }: { projects: PublicProject[] }) {
 ---
 
 ### 7. Optimize Framer Motion Usage
+
 **Impact**: Smoother animations, better performance
 
 **Current State**: Motion components everywhere
@@ -301,6 +322,7 @@ function ProjectsList({ projects }: { projects: PublicProject[] }) {
 **Optimization Strategies**:
 
 #### A. Use `layout` sparingly
+
 ```tsx
 // ❌ Expensive: Recalculates layout on every change
 <motion.div layout>
@@ -314,27 +336,24 @@ function ProjectsList({ projects }: { projects: PublicProject[] }) {
 ```
 
 #### B. Memoize animation variants
+
 ```tsx
 // ❌ Bad: Recreated on every render
-<motion.div
-  animate={{ opacity: 1, y: 0 }}
-  initial={{ opacity: 0, y: 20 }}
->
+<motion.div animate={{ opacity: 1, y: 0 }} initial={{ opacity: 0, y: 20 }}>
   {content}
-</motion.div>
+</motion.div>;
 
 // ✅ Good: Use MOTION.recipes
-import { MOTION } from '@/config/motion';
-<motion.div {...MOTION.recipes.slideUp}>
-  {content}
-</motion.div>
+import { MOTION } from "@/config/motion";
+<motion.div {...MOTION.recipes.slideUp}>{content}</motion.div>;
 ```
 
 #### C. Use `AnimatePresence` mode="wait"
+
 ```tsx
 // ✅ Prevents overlapping animations
 <AnimatePresence mode="wait">
-  {activeTab === 'canvas' && (
+  {activeTab === "canvas" && (
     <motion.div key="canvas" {...MOTION.recipes.fadeIn}>
       <CanvasContent />
     </motion.div>
@@ -345,6 +364,7 @@ import { MOTION } from '@/config/motion';
 ---
 
 ### 8. Implement Incremental Static Regeneration (ISR) for Public Pages
+
 **Impact**: Faster public project pages, reduced server load
 
 **Current**: Public project pages are dynamically rendered
@@ -384,11 +404,13 @@ export default async function PublicProjectPage({
 ---
 
 ### 9. Optimize Firebase Queries with Indexes
+
 **Impact**: Faster database reads
 
 **Current**: Some queries may be missing composite indexes
 
 **Action Required**:
+
 1. Run queries in production
 2. Check Firebase Console for index warnings
 3. Create composite indexes for:
@@ -398,6 +420,7 @@ export default async function PublicProjectPage({
    - `notifications` collection: `userId + read + createdAt`
 
 **Example Index** (`firestore.indexes.json`):
+
 ```json
 {
   "indexes": [
@@ -423,6 +446,7 @@ export default async function PublicProjectPage({
 ```
 
 **Deploy**:
+
 ```bash
 firebase deploy --only firestore:indexes
 ```
@@ -432,13 +456,18 @@ firebase deploy --only firestore:indexes
 ## Medium-Priority Optimizations
 
 ### 10. Implement Suspense Boundaries
+
 **Impact**: Better loading states, progressive rendering
 
 ```tsx
 // app/(studio)/studio/[code]/page.tsx
-import { Suspense } from 'react';
+import { Suspense } from "react";
 
-export default function WorkspacePage({ params }: { params: { code: string } }) {
+export default function WorkspacePage({
+  params,
+}: {
+  params: { code: string };
+}) {
   return (
     <Suspense fallback={<WorkspaceSkeleton />}>
       <WorkspaceEditor workspaceId={params.code} />
@@ -450,14 +479,17 @@ export default function WorkspacePage({ params }: { params: { code: string } }) 
 ---
 
 ### 11. Optimize Images with `next/image`
+
 **Impact**: Faster image loading, better LCP
 
 **Audit Current Usage**:
+
 ```bash
 grep -r "img src=" app/ src/ --include="*.tsx"
 ```
 
 **Replace with Next.js Image**:
+
 ```tsx
 import Image from 'next/image';
 
@@ -479,28 +511,30 @@ import Image from 'next/image';
 ---
 
 ### 12. Add Service Worker for Offline Support
+
 **Impact**: Better PWA experience, faster repeat visits
 
 **Using Next-PWA**:
+
 ```bash
 npm install next-pwa
 ```
 
 ```javascript
 // next.config.mjs
-import withPWA from 'next-pwa';
+import withPWA from "next-pwa";
 
 const pwaConfig = withPWA({
-  dest: 'public',
-  disable: process.env.NODE_ENV === 'development',
+  dest: "public",
+  disable: process.env.NODE_ENV === "development",
   register: true,
   skipWaiting: true,
   runtimeCaching: [
     {
       urlPattern: /^https:\/\/firebasestorage\.googleapis\.com\/.*/i,
-      handler: 'CacheFirst',
+      handler: "CacheFirst",
       options: {
-        cacheName: 'firebase-storage-cache',
+        cacheName: "firebase-storage-cache",
         expiration: {
           maxEntries: 50,
           maxAgeSeconds: 30 * 24 * 60 * 60, // 30 days
@@ -516,55 +550,60 @@ export default pwaConfig(nextConfig);
 ---
 
 ### 13. Optimize Font Loading
+
 **Impact**: Better FCP, no layout shift
 
 **Current**:
+
 ```tsx
 // Check app/layout.tsx for font loading
 ```
 
 **Optimized**:
+
 ```tsx
-import { Inter, DM_Sans } from 'next/font/google';
+import { Inter, DM_Sans } from "next/font/google";
 
 const inter = Inter({
-  subsets: ['latin'],
-  display: 'swap', // Prevents FOIT (Flash of Invisible Text)
+  subsets: ["latin"],
+  display: "swap", // Prevents FOIT (Flash of Invisible Text)
   preload: true,
-  fallback: ['system-ui', 'arial'],
+  fallback: ["system-ui", "arial"],
 });
 
 const dmSans = DM_Sans({
-  subsets: ['latin'],
-  display: 'swap',
+  subsets: ["latin"],
+  display: "swap",
   preload: true,
-  fallback: ['system-ui', 'arial'],
-  variable: '--font-display',
+  fallback: ["system-ui", "arial"],
+  variable: "--font-display",
 });
 ```
 
 ---
 
 ### 14. Implement Request Deduplication
+
 **Impact**: Reduce redundant Firebase reads
 
 **Using SWR**:
+
 ```bash
 npm install swr
 ```
 
 ```tsx
-import useSWR from 'swr';
+import useSWR from "swr";
 
 function usePublicProjects() {
   const { data, error, isLoading } = useSWR(
-    'public_projects',
+    "public_projects",
     () => getPublicProjects(),
     {
       revalidateOnFocus: false,
       revalidateOnReconnect: true,
       dedupingInterval: 10000, // 10 seconds
-    }
+    },
   );
 
   return {
@@ -578,19 +617,21 @@ function usePublicProjects() {
 ---
 
 ### 15. Add Compression for API Responses
+
 **Impact**: Faster data transfer
 
 **Middleware** (`middleware.ts`):
+
 ```tsx
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
   const response = NextResponse.next();
 
   // Enable compression for JSON responses
-  if (request.headers.get('accept')?.includes('application/json')) {
-    response.headers.set('Content-Encoding', 'gzip');
+  if (request.headers.get("accept")?.includes("application/json")) {
+    response.headers.set("Content-Encoding", "gzip");
   }
 
   return response;
@@ -602,6 +643,7 @@ export function middleware(request: NextRequest) {
 ## Performance Targets
 
 ### Before Optimization
+
 - **Homepage FCP**: ~1.2s
 - **Homepage LCP**: ~2.5s
 - **Workspace TTI**: ~3.5s
@@ -609,6 +651,7 @@ export function middleware(request: NextRequest) {
 - **Lighthouse Score**: ~85
 
 ### After Optimization (Expected)
+
 - **Homepage FCP**: ~0.6s (-50%)
 - **Homepage LCP**: ~1.2s (-52%)
 - **Workspace TTI**: ~1.8s (-49%)
@@ -620,6 +663,7 @@ export function middleware(request: NextRequest) {
 ## Implementation Priority
 
 ### Week 1 (Critical)
+
 1. Remove unused CSS files
 2. Optimize BusinessModelCanvas memoization
 3. Implement code splitting for workspace components
@@ -627,12 +671,14 @@ export function middleware(request: NextRequest) {
 5. Review and optimize icon imports
 
 ### Week 2 (High Priority)
+
 6. Implement virtual scrolling for lists
 7. Optimize Framer Motion usage
 8. Add ISR for public pages
 9. Create Firebase composite indexes
 
 ### Week 3 (Medium Priority)
+
 10. Add Suspense boundaries
 11. Audit and optimize images
 12. Implement service worker (PWA)
@@ -645,6 +691,7 @@ export function middleware(request: NextRequest) {
 ## Measurement Strategy
 
 ### Tools
+
 1. **Lighthouse** - Run before/after each optimization
 2. **Next.js Bundle Analyzer** - Track bundle size changes
 3. **WebPageTest** - Real-world performance metrics
@@ -652,6 +699,7 @@ export function middleware(request: NextRequest) {
 5. **Sentry Performance** - Monitor real user metrics
 
 ### Metrics to Track
+
 - **First Contentful Paint (FCP)**: < 1s
 - **Largest Contentful Paint (LCP)**: < 2.5s
 - **Time to Interactive (TTI)**: < 3.5s
@@ -673,6 +721,7 @@ export function middleware(request: NextRequest) {
 5. **Optimize the Critical Path**: Homepage and workspace TTI are most important
 
 **The 80/20 Rule**: 80% of performance gains will come from:
+
 - Code splitting workspace components (20% gain)
 - Memoizing BusinessModelCanvas (15% gain)
 - ISR for public pages (20% gain)
@@ -680,6 +729,7 @@ export function middleware(request: NextRequest) {
 - Removing unused CSS (10% gain)
 
 **Psychology of Performance**:
+
 - Users perceive pages loading <1s as "instant"
 - Every 100ms delay costs ~1% conversion
 - Progress indicators make waits feel 40% faster

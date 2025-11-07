@@ -11,6 +11,7 @@
 Your codebase has **strong design system foundations** with well-defined tokens for spacing, typography, borders, and motion. However, there are **critical inconsistencies** in how these tokens are applied across components, with significant **color and spacing variability** that undermines design consistency.
 
 **Key Findings**:
+
 - ✅ Strong architectural patterns (CVA variants, layout components)
 - ✅ Comprehensive motion system implementation
 - ⚠️ Limited design token usage in practice (mostly hardcoded values)
@@ -27,6 +28,7 @@ Your codebase has **strong design system foundations** with well-defined tokens 
 **File**: `/src/config/design-system.ts` (lines 9-24)
 
 Comprehensive spacing scale defined (8px base unit):
+
 ```typescript
 export const SPACING = {
   0, 1 (4px), 2 (8px), 3 (12px), 4 (16px), 5 (20px), 6 (24px),
@@ -35,6 +37,7 @@ export const SPACING = {
 ```
 
 **Usage Status**: INCONSISTENT
+
 - ✅ Layout components use design tokens (`/src/components/layout/Container.tsx`)
 - ❌ Most UI components use hardcoded Tailwind classes instead (px-4, py-3, etc.)
 - ❌ Spacing tokens from config never imported or used directly
@@ -44,12 +47,14 @@ export const SPACING = {
 **File**: `/src/config/design-system.ts` (lines 29-107)
 
 Comprehensive typography definitions with scale levels:
+
 - Display: displayLarge, displayMedium (hero sections)
 - Headings: h1-h6 with proper line height & letter spacing
 - Body: bodyLarge, bodyBase, bodySmall
 - UI: caption, overline
 
 **Usage Status**: INCONSISTENT
+
 - ✅ Some components use semantic classes: `className="font-display text-xl font-semibold"`
 - ❌ Most use raw Tailwind: `className="text-sm font-medium"`
 - ❌ Typography tokens defined but rarely imported or referenced
@@ -59,6 +64,7 @@ Comprehensive typography definitions with scale levels:
 **File**: `/src/config/design-system.ts` (lines 112-119)
 
 Defined scale:
+
 ```typescript
 export const RADIUS = {
   sm: "0.5rem" (8px),
@@ -73,6 +79,7 @@ export const RADIUS = {
 **Usage Status**: SEVERE INCONSISTENCY
 
 Actual component usage shows NO adherence to scale:
+
 - ✅ Cards use: `rounded-2xl` (32px) - matches RADIUS.2xl
 - ❌ Buttons use: `rounded-full` - not in system
 - ❌ Sheet components use: `rounded-b-3xl`, `rounded-t-3xl` - not defined
@@ -80,6 +87,7 @@ Actual component usage shows NO adherence to scale:
 - ❌ Input fields: `rounded-xl` (16px) - matches lg, not consistent with card style
 
 **Critical Issue**: Components with identical purpose use DIFFERENT radius:
+
 - Card: `rounded-2xl`
 - Select trigger: `rounded-full`
 - Input: `rounded-xl`
@@ -94,6 +102,7 @@ Actual component usage shows NO adherence to scale:
 **File**: `/src/config/design-tokens.ts` (lines 7-52)
 
 Well-structured color system:
+
 ```typescript
 colors.background: primary (#000000), secondary (#0A0A0A), tertiary (#141414), elevated (#1A1A1A)
 colors.foreground: primary (#FAFAFA), secondary (#A1A1A1), tertiary (#737373), muted (#525252)
@@ -107,6 +116,7 @@ colors.gradient: 4 gradient definitions
 **Issue 1: Hardcoded Hex Colors**
 
 Found in:
+
 - `/src/components/ui/card.tsx:121`: `text-[#a3a3a3]` - Should be `text-muted-foreground`
 - `/src/components/ui/sheet.tsx:10`: `bg-[#0b0d0f]/90` - No token equivalent
 - `/src/components/ui/dropdown-menu.tsx:35`: `bg-[#0b0d0f]/95` - Not using token system
@@ -121,6 +131,7 @@ Found in:
 **Issue 2: Missing Color Tokens**
 
 These hex values have no design token equivalent:
+
 - `#0b0d0f` (variant of background that's slightly elevated)
 - `#0a0a0a` (slightly lighter black)
 - `#a3a3a3` (custom gray - not in muted-foreground)
@@ -142,6 +153,7 @@ These hex values have no design token equivalent:
 **File**: `/src/components/ui/card.tsx` (lines 9-35)
 
 Padding variants defined:
+
 ```typescript
 padding: {
   none: 'p-0',
@@ -152,6 +164,7 @@ padding: {
 ```
 
 **Issues**:
+
 - Cards themselves use these variants properly ✅
 - Sub-components hardcode padding:
   - CardHeader: `pb-6` (fixed, no variant)
@@ -162,19 +175,21 @@ padding: {
 **File**: `/src/components/layout/Container.tsx`
 
 ✅ **EXCELLENT DESIGN SYSTEM USAGE** - Use this as model:
+
 ```typescript
 const sizeClasses = {
-  sm: 'max-w-2xl',
-  md: 'max-w-3xl',
-  lg: 'max-w-6xl',
-  xl: 'max-w-7xl',
-  '2xl': 'max-w-[1400px]',
-  full: 'max-w-full',
+  sm: "max-w-2xl",
+  md: "max-w-3xl",
+  lg: "max-w-6xl",
+  xl: "max-w-7xl",
+  "2xl": "max-w-[1400px]",
+  full: "max-w-full",
 };
-padding && 'px-4 sm:px-6 lg:px-8'
+padding && "px-4 sm:px-6 lg:px-8";
 ```
 
 Spacing components proper use:
+
 ```typescript
 // Stack: space-y-2, space-y-4, space-y-6, space-y-8, space-y-12
 // Inline: gap-1, gap-2, gap-4, gap-6, gap-8
@@ -185,6 +200,7 @@ Spacing components proper use:
 **File**: `/src/components/ui/input.tsx` (lines 10-11)
 
 **Issues**:
+
 - Height hardcoded: `h-12` (48px) - Should be token
 - Padding hardcoded: `px-4` (16px)
 - Border radius: `rounded-xl` (16px) - Inconsistent with cards
@@ -196,18 +212,19 @@ Spacing components proper use:
 
 ### Summary of All Radius Values Used
 
-| Value | Scale Position | Typical Use | Count |
-|-------|----------------|-------------|-------|
-| `rounded-full` | Not in system | Buttons, pills | 15+ |
-| `rounded-2xl` | RADIUS.2xl (32px) | Cards | 8 |
-| `rounded-xl` | RADIUS.lg (16px) | Inputs, dropdowns | 20+ |
-| `rounded-lg` | RADIUS.md (12px) | Dialogs, tabs | 5 |
-| `rounded-3xl` | Not in system | Sheet corners | 6 |
-| `rounded-sm` | Not matching | Tab triggers | 2 |
+| Value          | Scale Position    | Typical Use       | Count |
+| -------------- | ----------------- | ----------------- | ----- |
+| `rounded-full` | Not in system     | Buttons, pills    | 15+   |
+| `rounded-2xl`  | RADIUS.2xl (32px) | Cards             | 8     |
+| `rounded-xl`   | RADIUS.lg (16px)  | Inputs, dropdowns | 20+   |
+| `rounded-lg`   | RADIUS.md (12px)  | Dialogs, tabs     | 5     |
+| `rounded-3xl`  | Not in system     | Sheet corners     | 6     |
+| `rounded-sm`   | Not matching      | Tab triggers      | 2     |
 
 ### The Core Problem
 
 Components with similar purpose use DIFFERENT radius:
+
 ```
 Card:              rounded-2xl (32px)
 Input:             rounded-xl  (16px)
@@ -224,6 +241,7 @@ Select trigger:    rounded-full
 **File**: `/src/config/motion.ts` (1-295 lines)
 
 Comprehensive system with:
+
 - DURATION: instant, fast (150ms), base (250ms), slow (350ms), slower (500ms), slowest (700ms)
 - EASING: 8+ easing functions
 - SPRING: gentle, bouncy, snappy physics presets
@@ -234,6 +252,7 @@ Comprehensive system with:
 ### 5.2 Motion Token Usage (GOOD)
 
 ✅ **Properly using tokens**:
+
 - `/src/components/motion/SlideIn.tsx`
 - `/src/components/motion/ProgressRing.tsx`
 - `/src/components/motion/MorphIcon.tsx`
@@ -241,6 +260,7 @@ Comprehensive system with:
 - `/src/components/ui/card.tsx`
 
 ⚠️ **Not using tokens**:
+
 - `/src/components/navigation/PlatformNav.tsx`: Uses local `easings`, hardcoded stagger (0.08, 0.1)
 - Most animated components use hardcoded values instead of MOTION system
 
@@ -266,6 +286,7 @@ Comprehensive system with:
 ### 6.2 Footer Component
 
 `/src/components/common/AppFooter.tsx` - **ZERO token usage**:
+
 - Uses `text-gray-400`, `text-gray-500`, `text-white`
 - Hardcoded padding: `px-4`, `py-12`, `py-16`
 - No design system reference
@@ -273,6 +294,7 @@ Comprehensive system with:
 ### 6.3 Header Component
 
 `/src/components/common/AppHeader.tsx`:
+
 - Hardcodes padding (py-8), max-width (max-w-6xl)
 - Should use Container/Section components
 
@@ -335,55 +357,55 @@ Comprehensive system with:
 
 ### UI Components Status
 
-| Component | Status | Main Issue |
-|-----------|--------|-----------|
-| button.tsx | ✅ Good | Delegates to variants |
-| card.tsx | ⚠️ Good | CardDescription hardcoded #a3a3a3 |
-| input.tsx | ❌ Needs Work | Fully hardcoded |
-| badge.tsx | ✅ Good | Proper CVA |
-| label.tsx | ✅ Good | Token-based |
-| textarea.tsx | ❌ Needs Work | Hardcoded styles |
-| dropdown-menu.tsx | ❌ Needs Work | bg-[#0b0d0f] repeated |
-| select.tsx | ❌ Needs Work | bg-[#0b0d0f] repeated |
-| sheet.tsx | ❌ Needs Work | Multiple hardcodes |
-| dialog.tsx | ⚠️ Acceptable | Some hardcoding |
+| Component         | Status        | Main Issue                        |
+| ----------------- | ------------- | --------------------------------- |
+| button.tsx        | ✅ Good       | Delegates to variants             |
+| card.tsx          | ⚠️ Good       | CardDescription hardcoded #a3a3a3 |
+| input.tsx         | ❌ Needs Work | Fully hardcoded                   |
+| badge.tsx         | ✅ Good       | Proper CVA                        |
+| label.tsx         | ✅ Good       | Token-based                       |
+| textarea.tsx      | ❌ Needs Work | Hardcoded styles                  |
+| dropdown-menu.tsx | ❌ Needs Work | bg-[#0b0d0f] repeated             |
+| select.tsx        | ❌ Needs Work | bg-[#0b0d0f] repeated             |
+| sheet.tsx         | ❌ Needs Work | Multiple hardcodes                |
+| dialog.tsx        | ⚠️ Acceptable | Some hardcoding                   |
 
 ### Layout Components Status
 
-| Component | Status | Notes |
-|-----------|--------|-------|
-| Container.tsx | ✅ Excellent | **Use as model** |
-| Stack.tsx | ✅ Excellent | **Use as model** |
-| Inline.tsx | ✅ Excellent | **Use as model** |
-| Grid.tsx | ✅ Excellent | **Use as model** |
-| All layout | ✅ Excellent | Best patterns in codebase |
+| Component     | Status       | Notes                     |
+| ------------- | ------------ | ------------------------- |
+| Container.tsx | ✅ Excellent | **Use as model**          |
+| Stack.tsx     | ✅ Excellent | **Use as model**          |
+| Inline.tsx    | ✅ Excellent | **Use as model**          |
+| Grid.tsx      | ✅ Excellent | **Use as model**          |
+| All layout    | ✅ Excellent | Best patterns in codebase |
 
 ### Common Components Status
 
-| Component | Status | Issues |
-|-----------|--------|--------|
-| AppFooter.tsx | ❌ Worst | Zero token usage |
-| AppHeader.tsx | ⚠️ Poor | Hardcoded padding/width |
-| UserMenu.tsx | ⚠️ Poor | Hardcoded colors |
+| Component     | Status   | Issues                  |
+| ------------- | -------- | ----------------------- |
+| AppFooter.tsx | ❌ Worst | Zero token usage        |
+| AppHeader.tsx | ⚠️ Poor  | Hardcoded padding/width |
+| UserMenu.tsx  | ⚠️ Poor  | Hardcoded colors        |
 
 ### Workspace Components Status
 
-| Component | Status | Issues |
-|-----------|--------|--------|
-| BusinessModelCanvas.tsx | ✅ Good | Uses design tokens |
-| WorkspaceTabs.tsx | ✅ Good | Uses layout components |
-| CanvasField.tsx | ❌ Needs Work | Inline styles |
-| ShareDialog.tsx | ❌ Needs Work | Hardcoded colors |
+| Component               | Status        | Issues                 |
+| ----------------------- | ------------- | ---------------------- |
+| BusinessModelCanvas.tsx | ✅ Good       | Uses design tokens     |
+| WorkspaceTabs.tsx       | ✅ Good       | Uses layout components |
+| CanvasField.tsx         | ❌ Needs Work | Inline styles          |
+| ShareDialog.tsx         | ❌ Needs Work | Hardcoded colors       |
 
 ### Motion Components Status
 
-| Component | Status | Notes |
-|-----------|--------|-------|
-| SlideIn.tsx | ✅ Excellent | **Best practices** |
+| Component        | Status       | Notes              |
+| ---------------- | ------------ | ------------------ |
+| SlideIn.tsx      | ✅ Excellent | **Best practices** |
 | ProgressRing.tsx | ✅ Excellent | **Best practices** |
-| MorphIcon.tsx | ✅ Excellent | **Best practices** |
-| PulseGlow.tsx | ✅ Excellent | **Best practices** |
-| AnimatedCard.tsx | ✅ Good | Proper motion |
+| MorphIcon.tsx    | ✅ Excellent | **Best practices** |
+| PulseGlow.tsx    | ✅ Excellent | **Best practices** |
+| AnimatedCard.tsx | ✅ Good      | Proper motion      |
 
 ---
 
@@ -407,15 +429,16 @@ className={cn('text-sm text-muted-foreground', className)}
 
 ```typescript
 // CURRENT (WRONG)
-"border-t border-white/5 bg-black/50 backdrop-blur-xl"
+"border-t border-white/5 bg-black/50 backdrop-blur-xl";
 
 // FIXED
-"border-t border-border-subtle bg-background-secondary/50 backdrop-blur-xl"
+"border-t border-border-subtle bg-background-secondary/50 backdrop-blur-xl";
 ```
 
 ### Example 3: Replace Hardcoded Backgrounds
 
 **Multiple files** use `bg-[#0b0d0f]` with varying opacity:
+
 - `/src/components/ui/sheet.tsx` (lines 10, appears 3 times)
 - `/src/components/ui/dropdown-menu.tsx:35`
 - `/src/components/ui/select.tsx:45`
@@ -425,6 +448,7 @@ className={cn('text-sm text-muted-foreground', className)}
 - `/src/components/common/UserMenu.tsx`
 
 **Solution**: Add to `design-tokens.ts`:
+
 ```typescript
 background: {
   primary: '#000000',      // Pure black
@@ -435,6 +459,7 @@ background: {
 ```
 
 Then replace as:
+
 ```typescript
 // Old: bg-[#0b0d0f]/90
 // New: bg-elevation2/90
@@ -475,13 +500,14 @@ Then replace as:
 **The Challenge**: These tokens are defined but not consistently used in components. Many components hardcode Tailwind classes and hex colors instead of referencing the system.
 
 **Next Steps**:
+
 1. Add missing tokens to config files
 2. Fix the 10-15 components with hardcoded values
 3. Establish and document token usage policies
 4. Use layout components (`Container`, `Stack`, `Inline`) as your structural foundation
 
 **Best Models to Follow**:
+
 - `/src/components/layout/Container.tsx` (spacing & structure)
 - `/src/components/motion/SlideIn.tsx` (motion system)
 - `/src/components/workspace/BusinessModelCanvas.tsx` (token usage)
-

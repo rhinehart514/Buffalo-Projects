@@ -6,7 +6,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, type FormEvent } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui-next";
 import {
   Card,
   CardContent,
@@ -14,9 +15,8 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+} from "@/components/ui-next";
+import { Input } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
 
 export function SignInScreen() {
@@ -32,7 +32,7 @@ export function SignInScreen() {
     if (loading) {
       const timeout = setTimeout(() => {
         setTimeoutError(
-          "Authentication is taking longer than expected. Please check your internet connection and try again."
+          "Authentication is taking longer than expected. Please check your internet connection and try again.",
         );
       }, 5000);
       return () => clearTimeout(timeout);
@@ -62,32 +62,36 @@ export function SignInScreen() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <Card className="w-full max-w-md border-white/[0.08] bg-[#0a0a0a]/80 backdrop-blur-xl">
-        <CardHeader className="space-y-2">
-          <CardTitle className="font-display text-5xl font-bold tracking-tight">
+      <Card className="w-full max-w-md rounded-lg border border-border bg-card">
+        <CardHeader className="space-y-1">
+          <CardTitle className="font-display text-4xl font-bold tracking-tight text-foreground">
             Sign in
           </CardTitle>
-          <CardDescription className="text-[15px] text-muted-foreground/70">
+          <CardDescription className="text-sm text-muted-foreground">
             Continue building your project.
           </CardDescription>
         </CardHeader>
 
-        <form onSubmit={(event) => { void handleSubmit(event); }}>
-          <CardContent className="space-y-6">
+        <form
+          onSubmit={(event) => {
+            void handleSubmit(event);
+          }}
+        >
+          <CardContent className="space-y-4">
             {/* Error Alert */}
             {(error || timeoutError) && (
               <Alert
                 variant="destructive"
-                className="border-red-500/30 bg-red-500/10 text-red-200"
+                className="rounded-lg border-red-600/30 bg-red-950/10 text-red-200"
               >
-                <AlertDescription className="text-sm">
+                <AlertDescription className="text-xs">
                   {error || timeoutError}
                 </AlertDescription>
               </Alert>
             )}
 
             {/* Email Field */}
-            <div className="space-y-2.5">
+            <div className="space-y-1.5">
               <Label
                 htmlFor="email"
                 className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground"
@@ -103,12 +107,12 @@ export function SignInScreen() {
                 required
                 autoComplete="email"
                 disabled={loading}
-                className="h-12 rounded-xl border-white/10 bg-white/[0.03] text-[15px] placeholder:text-muted-foreground/40 focus-visible:border-primary/50 focus-visible:bg-white/[0.05] focus-visible:ring-0"
+                className="h-9 rounded-lg border-border bg-background text-sm placeholder:text-muted-foreground/40 focus-visible:border-primary/50 focus-visible:ring-0"
               />
             </div>
 
             {/* Password Field */}
-            <div className="space-y-2.5">
+            <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <Label
                   htmlFor="password"
@@ -132,23 +136,23 @@ export function SignInScreen() {
                 required
                 autoComplete="current-password"
                 disabled={loading}
-                className="h-12 rounded-xl border-white/10 bg-white/[0.03] text-[15px] placeholder:text-muted-foreground/40 focus-visible:border-primary/50 focus-visible:bg-white/[0.05] focus-visible:ring-0"
+                className="h-9 rounded-lg border-border bg-background text-sm placeholder:text-muted-foreground/40 focus-visible:border-primary/50 focus-visible:ring-0"
               />
             </div>
           </CardContent>
 
           {/* Footer Actions */}
-          <CardFooter className="flex flex-col gap-6">
+          <CardFooter className="flex flex-col gap-4">
             <Button
               type="submit"
-              className="h-13 w-full rounded-full text-[15px] font-semibold shadow-lg shadow-primary/20 transition-all hover:shadow-primary/30"
+              className="h-10 w-full rounded-lg text-sm font-semibold"
               disabled={loading}
             >
               {loading ? "Signing in…" : "Sign in"}
             </Button>
 
-            <div className="flex w-full flex-col gap-4 text-center">
-              <p className="text-[15px] text-muted-foreground/80">
+            <div className="flex w-full flex-col gap-3 text-center">
+              <p className="text-sm text-muted-foreground">
                 New to Buffalo Projects?{" "}
                 <Link
                   href="/join"
@@ -159,7 +163,7 @@ export function SignInScreen() {
               </p>
               <Link
                 href="/local"
-                className="text-sm text-muted-foreground/60 transition-colors hover:text-muted-foreground"
+                className="text-xs text-muted-foreground/60 transition-colors hover:text-muted-foreground"
               >
                 Continue without an account
               </Link>

@@ -9,6 +9,7 @@
 ## Problem Statement
 
 Our current UI/UX is clean and minimal, but **lacks brand personality**:
+
 - Could be mistaken for any SaaS product
 - No connection to Buffalo's identity, culture, or community
 - Missing emotional resonance with local entrepreneurs
@@ -74,6 +75,7 @@ Generic Tech Startup              Buffalo Projects             Overly Nostalgic
 **Proposed Options**:
 
 #### Option A: Industrial Buffalo
+
 ```css
 Primary: #1E3A5F    /* Steel Blue - manufacturing heritage */
 Accent:  #C8102E    /* Buffalo Red - Bills, wings, brick buildings */
@@ -81,6 +83,7 @@ Support: #FFB81C    /* Grain Gold - grain elevators, amber beer */
 ```
 
 #### Option B: Lake Effect
+
 ```css
 Primary: #0047AB    /* Deep Lake Blue - Lake Erie */
 Accent:  #E4002B    /* Buffalo Red */
@@ -88,6 +91,7 @@ Support: #A7A9AC    /* Steel Gray - industrial past */
 ```
 
 #### Option C: Comeback City (Recommended)
+
 ```css
 Primary: #00274C    /* Navy Blue - Stability, trust, lake depth */
 Accent:  #C8102E    /* Buffalo Red - Energy, passion, Bills */
@@ -96,6 +100,7 @@ Warm:    #FFA726    /* Sunset Orange - Hope, transformation */
 ```
 
 **Rationale for Option C**:
+
 - Navy grounds the brand in professionalism
 - Red creates energy and local connection (Bills, wings, brick)
 - Gray nods to industrial heritage without being depressing
@@ -108,18 +113,22 @@ Warm:    #FFA726    /* Sunset Orange - Hope, transformation */
 **Proposed**:
 
 **Display Font**:
+
 - **Inter Display** (keep) - Clean, modern, works at large sizes
 - Use BOLD weights (700-900) for Buffalo confidence
 
 **Body Font**:
+
 - **Inter** (keep) - Readable, professional
 - Standard weights (400-600)
 
 **Accent/Personality Font** (for specific moments):
+
 - Consider: **Space Grotesk** - Geometric, industrial feel, slightly quirky
 - Use sparingly for: Stat callouts, badges, special emphasis
 
 **Typography Rules**:
+
 ```css
 /* Headlines: Bold and Direct */
 h1: 700-900 weight, tight tracking (-0.02em)
@@ -162,33 +171,36 @@ labels: 600 weight, wide tracking (0.15-0.28em), UPPERCASE
 
 **Proposed Buffalo Voice**:
 
-| Generic | Buffalo Projects |
-|---------|-----------------|
-| "Get started for free" | "Start building" |
-| "Join our community" | "Join the roster" (sports ref) |
-| "Learn more" | "See how it works" |
-| "Unlock features" | "Get access" |
-| "Dashboard" | "Workshop" or "Workbench" |
-| "Workspace" | "Project table" |
-| "Published projects" | "Projects in the wild" |
-| "Error occurred" | "Something broke - we're on it" |
-| "Loading..." | "Building..." |
+| Generic                | Buffalo Projects                |
+| ---------------------- | ------------------------------- |
+| "Get started for free" | "Start building"                |
+| "Join our community"   | "Join the roster" (sports ref)  |
+| "Learn more"           | "See how it works"              |
+| "Unlock features"      | "Get access"                    |
+| "Dashboard"            | "Workshop" or "Workbench"       |
+| "Workspace"            | "Project table"                 |
+| "Published projects"   | "Projects in the wild"          |
+| "Error occurred"       | "Something broke - we're on it" |
+| "Loading..."           | "Building..."                   |
 
 ### Buffalo-Specific Microcopy Moments
 
 1. **Empty States**:
+
    ```
    Current: "No projects yet. Create your first project!"
    Buffalo: "Clean slate. Time to build something."
    ```
 
 2. **Success Messages**:
+
    ```
    Current: "Project published successfully!"
    Buffalo: "You're live. Good luck out there."
    ```
 
 3. **Pivot Detection**:
+
    ```
    Current: "Significant changes detected"
    Buffalo: "Looks like you weathered a pivot"
@@ -208,6 +220,7 @@ labels: 600 weight, wide tracking (0.15-0.28em), UPPERCASE
 
 **Current**: Generic logo "B" + text
 **Proposed**:
+
 - Custom buffalo icon (stylized, geometric, not literal)
 - "Buffalo Projects" in bold weight
 - Add tagline in header: "Built in Buffalo" or "Build. Pivot. Repeat."
@@ -216,6 +229,7 @@ labels: 600 weight, wide tracking (0.15-0.28em), UPPERCASE
 
 **Current**: Generic rounded-full buttons
 **Proposed**:
+
 - Keep rounded-full for primary
 - Add "heavy" variant: Thicker borders, bolder text, slight shadow
 - Hover state: Shift instead of fade (more mechanical feel)
@@ -234,30 +248,31 @@ className="border-2 border-red-600 bg-red-600 px-8 py-3 font-bold
 **Proposed Options**:
 
 **A. Industrial Card**:
+
 ```css
 border: 2px solid; /* Thicker, more substantial */
-box-shadow: 4px 4px 0px rgba(0,0,0,0.8); /* Flat shadow, not blur */
+box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.8); /* Flat shadow, not blur */
 ```
 
 **B. Brick Card** (subtle):
+
 ```css
-background: linear-gradient(
-  rgba(255,255,255,0.02),
-  rgba(255,255,255,0.02)
-),
-repeating-linear-gradient(
-  0deg,
-  transparent,
-  transparent 20px,
-  rgba(255,255,255,0.01) 20px,
-  rgba(255,255,255,0.01) 21px
-);
+background:
+  linear-gradient(rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.02)),
+  repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 20px,
+    rgba(255, 255, 255, 0.01) 20px,
+    rgba(255, 255, 255, 0.01) 21px
+  );
 ```
 
 ### 4. Project Stats & Metrics
 
 **Current**: Generic numbers
 **Proposed**:
+
 - Bold numbers in accent color
 - Industrial-style labels (all caps, tracked)
 - Consider "odometer" style for counters
@@ -275,6 +290,7 @@ repeating-linear-gradient(
 
 **Current**: Centered text, clean, minimal
 **Proposed**:
+
 - Keep clean layout but add Buffalo photo background (very subtle, darkened)
 - Grain elevator silhouette
 - City Hall Art Deco pattern
@@ -287,6 +303,7 @@ repeating-linear-gradient(
 ### Homepage
 
 **Elements to Add**:
+
 1. **Buffalo skyline silhouette** (subtle, at bottom or as divider)
 2. **Stat callout** with Buffalo pride:
    ```
@@ -299,6 +316,7 @@ repeating-linear-gradient(
 ### Projects Page
 
 **Elements to Add**:
+
 1. **Filter by Buffalo affiliation** (more prominent)
 2. **"Built in Buffalo" badge** on project cards
 3. **Project location tags** (show which neighborhood/area)
@@ -307,6 +325,7 @@ repeating-linear-gradient(
 ### About Page
 
 **Content to Add**:
+
 1. **Buffalo story** - Why this city, why now
 2. **Founder photos** at Buffalo locations
 3. **Stats about Buffalo ecosystem**
@@ -339,6 +358,7 @@ repeating-linear-gradient(
 ## Implementation Phases
 
 ### Phase 1: Foundation (Week 1)
+
 - [ ] Finalize color palette (Option C recommended)
 - [ ] Update CSS variables in `tailwind.config.ts`
 - [ ] Add custom color classes (buffalo-red, industrial-gray, etc.)
@@ -346,6 +366,7 @@ repeating-linear-gradient(
 - [ ] Create brand guidelines doc
 
 ### Phase 2: Component Updates (Week 2)
+
 - [ ] Update button styles with heavy variant
 - [ ] Redesign card components with industrial feel
 - [ ] Add Buffalo-specific badges and labels
@@ -353,6 +374,7 @@ repeating-linear-gradient(
 - [ ] Update empty states with Buffalo voice
 
 ### Phase 3: Content & Copy (Week 3)
+
 - [ ] Rewrite all microcopy with Buffalo voice
 - [ ] Add Buffalo-specific imagery (photos, illustrations)
 - [ ] Create "Built in Buffalo" badge system
@@ -360,6 +382,7 @@ repeating-linear-gradient(
 - [ ] Add testimonials from local founders
 
 ### Phase 4: Polish & Launch (Week 4)
+
 - [ ] Audit all pages for brand consistency
 - [ ] Add motion design enhancements
 - [ ] Create brand asset library

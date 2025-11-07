@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { LegacyButton as Button } from "@/components/unified";
+import { Button } from "@/components/unified";
 
 export const metadata: Metadata = {
   title: "Support • Buffalo Projects",
@@ -20,9 +20,14 @@ export default function SupportPage() {
           mentor feedback and we’ll help unblock you.
         </p>
       </div>
-      <Button asChild className="rounded-full px-5">
-        <a href="mailto:support@buffaloprojects.com">Email support</a>
-      </Button>
+      <a
+        href="mailto:support@buffaloprojects.com"
+        className="inline-flex"
+      >
+        <Button className="rounded-full px-5" type="button">
+          Email support
+        </Button>
+      </a>
     </div>
   );
 }

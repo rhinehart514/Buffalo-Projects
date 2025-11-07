@@ -13,11 +13,13 @@
 **'26 = The full platform unlocks January 1st, 2026**
 
 **Before '26** (Now - Dec 31, 2025):
+
 - Gallery is live (browse, add projects)
 - Workspace is live (build privately)
 - '26 section is **locked** with countdown
 
 **After '26** (Jan 1, 2026+):
+
 - Gallery + Workspace (continue as normal)
 - '26 unlocks → Becomes **Programs**
 - Programs contains:
@@ -208,16 +210,19 @@ Workspace is live — start building with full tools.
 ### Global Navigation (Pre-'26)
 
 **Unauthenticated**:
+
 ```
 Logo | Gallery | '26 [LOCKED] | About | [Join] [Sign In]
 ```
 
 **Authenticated**:
+
 ```
 Logo | Gallery | '26 [LOCKED] | Workspace | [Profile]
 ```
 
 **Mobile**:
+
 ```
 Gallery
 '26 [LOCKED]
@@ -235,11 +240,13 @@ Sign Out (if auth)
 ### Global Navigation (Post-'26, Jan 1 2026)
 
 **Unauthenticated**:
+
 ```
 Logo | Gallery | Programs | About | [Join] [Sign In]
 ```
 
 **'26 becomes dropdown**:
+
 ```
 Programs ▾
 ├─ Season 01
@@ -248,6 +255,7 @@ Programs ▾
 ```
 
 **Authenticated**:
+
 ```
 Logo | Gallery | Programs | Workspace | [Profile]
 ```
@@ -326,9 +334,7 @@ RESOURCES:
 
 ```tsx
 <div className="text-center space-y-4">
-  <div className="text-6xl font-mono tracking-tight">
-    54 : 12 : 34
-  </div>
+  <div className="text-6xl font-mono tracking-tight">54 : 12 : 34</div>
   <div className="flex justify-center gap-8 text-xs uppercase tracking-wider text-[#A1A1A1]">
     <span>Days</span>
     <span>Hours</span>
@@ -356,23 +362,27 @@ RESOURCES:
 ## 📊 Information Hierarchy (Pre-'26)
 
 ### Priority 1: Gallery (Primary)
+
 - Browse projects
 - Search and filter
 - Add your project
 - **This is the main value now**
 
 ### Priority 2: Workspace (Secondary)
+
 - For builders who want full tools
 - BMC, journal, documents
 - Publish to gallery when ready
 
 ### Priority 3: '26 (Teaser)
+
 - Locked but visible
 - Creates anticipation
 - Countdown timer
 - Waitlist capture
 
 ### Priority 4: About
+
 - Mission and team
 - Contact information
 
@@ -458,6 +468,7 @@ The lock isn't a paywall—it's a launch date. Everyone unlocks together.
 
 `★ Insight ─────────────────────────────────────`
 **'26 as Brand Element**: The abbreviated year format ('26, not "2026") becomes:
+
 - Memorable shorthand
 - Community rallying point
 - Marketing hook ("Are you ready for '26?")
@@ -468,6 +479,7 @@ It's not "features coming soon"—it's "the next chapter of Buffalo Projects."
 
 `★ Insight ─────────────────────────────────────`
 **Scarcity Creates Value**: Season 01 becomes special because:
+
 - It's the FIRST cohort after '26 unlocks
 - Limited time (8 weeks)
 - Limited spots (if we choose)
@@ -488,8 +500,8 @@ interface TwentySixWaitlist {
   email: string;
   name: string;
   joinedAt: Timestamp;
-  notified: boolean;  // Set true on Jan 1, 2026
-  interests: string[];  // Which parts of '26 they want
+  notified: boolean; // Set true on Jan 1, 2026
+  interests: string[]; // Which parts of '26 they want
 }
 ```
 
@@ -567,17 +579,20 @@ export function TwentySixCountdown() {
 ### Now → Dec 31, 2025 (Pre-'26)
 
 **Available**:
+
 - Gallery (browse, search, add)
 - Workspace (BMC, journal, docs)
 - Profiles
 - Authentication
 
 **Locked**:
+
 - Programs (seasons, rituals)
 - Field Guide (templates, how-tos)
 - Resources (Buffalo directory)
 
 **Visible**:
+
 - '26 in navigation (locked)
 - Countdown on /26 page
 - "Coming in '26" banners
@@ -588,12 +603,14 @@ export function TwentySixCountdown() {
 ### Jan 1, 2026 (Launch Day)
 
 **Midnight (12:00am EST)**:
+
 - Feature flag flips: `TWENTY_SIX_UNLOCKED = true`
 - '26 redirects to /programs
 - Navigation updates: '26 → Programs (dropdown)
 - Email all waitlist members
 
 **What Goes Live**:
+
 - Programs overview page
 - Season 01 application
 - Field Guide (all articles)
@@ -602,6 +619,7 @@ export function TwentySixCountdown() {
 - Community calendar
 
 **Announcement**:
+
 - "Buffalo Projects '26 is live"
 - Email blast to waitlist (~500-1000 people)
 - Social media campaign
@@ -614,6 +632,7 @@ export function TwentySixCountdown() {
 **Goal**: Get 30-50 builders to apply
 
 **Activities**:
+
 - Weekly reminders
 - Feature interesting projects
 - Show what Season 01 includes
@@ -626,6 +645,7 @@ export function TwentySixCountdown() {
 ### Jan 20 - March 15, 2026 (Season 01)
 
 **8-week cohort runs**:
+
 - Weekly show & tell (Thursdays)
 - Weekly teardowns (Thursdays)
 - Signal boost Fridays
@@ -637,6 +657,7 @@ export function TwentySixCountdown() {
 ## 🎨 Marketing Copy for '26
 
 ### Homepage Banner
+
 ```
 '26 unlocks January 1st
 Seasons, field guide, and Buffalo resources launching
@@ -644,6 +665,7 @@ Seasons, field guide, and Buffalo resources launching
 ```
 
 ### /26 Page Hero
+
 ```
 '26
 
@@ -657,6 +679,7 @@ Seasons · Field Guide · Resources · Rituals
 ```
 
 ### Navigation Lock Tooltip
+
 ```
 '26 [LOCKED]
 Unlocks Jan 1, 2026
@@ -664,6 +687,7 @@ Click to see what's coming
 ```
 
 ### Email Waitlist Confirmation
+
 ```
 Subject: You're on the '26 waitlist
 
@@ -691,12 +715,14 @@ Build in public. Belong for the long run.
 ## ✅ Implementation Checklist
 
 ### Phase 1: Gallery + Workspace (Now - Dec 15)
+
 - [ ] Build gallery (browse, search, add)
 - [ ] Build workspace (BMC, journal, docs)
 - [ ] Build profiles
 - [ ] Authentication flows
 
 ### Phase 2: '26 Lock (Dec 15-31)
+
 - [ ] Create /26 locked page
 - [ ] Countdown component
 - [ ] Waitlist system
@@ -704,6 +730,7 @@ Build in public. Belong for the long run.
 - [ ] "Coming in '26" messaging throughout
 
 ### Phase 3: '26 Content (Dec 1 - Dec 31)
+
 - [ ] Write field guide articles
 - [ ] Build resources directory
 - [ ] Define Season 01 structure
@@ -711,6 +738,7 @@ Build in public. Belong for the long run.
 - [ ] Prep marketing materials
 
 ### Phase 4: '26 Launch (Jan 1, 2026)
+
 - [ ] Flip feature flag
 - [ ] Update navigation
 - [ ] Email waitlist
@@ -719,8 +747,8 @@ Build in public. Belong for the long run.
 
 ---
 
-*Final Architecture: Gallery + Workspace (live now), '26 (unlocks Jan 1, 2026)*
-*'26 contains: Programs, Field Guide, Resources, Rituals*
-*Strategy: Ship core fast, create anticipation, grow naturally*
+_Final Architecture: Gallery + Workspace (live now), '26 (unlocks Jan 1, 2026)_
+_'26 contains: Programs, Field Guide, Resources, Rituals_
+_Strategy: Ship core fast, create anticipation, grow naturally_
 
 🦬 **Buffalo Projects: Build in public. '26 unlocks January 1st.**

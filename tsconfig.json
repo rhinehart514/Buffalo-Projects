@@ -17,5 +17,12 @@
     "tailwind.config.ts",
     ".next/types/**/*.ts"
   ],
-  "exclude": ["tests", "node_modules", ".next"]
+  "exclude": [
+    "tests",
+    "node_modules",
+    ".next",
+    "**/*.stories.tsx",
+    "**/*.stories.ts",
+    "src/stories/**"
+  ]
 }

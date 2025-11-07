@@ -24,7 +24,8 @@ vi.mock("@/services/firebaseAuth", () => ({
     signOut: (...a: unknown[]) => mocks.signOut(...a),
     register: (...a: unknown[]) => mocks.register(...a),
     updateUserProfile: (...a: unknown[]) => mocks.updateUserProfile(...a),
-    onAuthStateChange: (cb: (u: unknown) => void) => mocks.onAuthStateChange(cb),
+    onAuthStateChange: (cb: (u: unknown) => void) =>
+      mocks.onAuthStateChange(cb),
   },
 }));
 
@@ -67,7 +68,10 @@ describe("authStore", () => {
   });
 
   it("updates profile and persists", async () => {
-    mocks.updateUserProfile.mockResolvedValueOnce({ ...mockUser, displayName: "New Name" });
+    mocks.updateUserProfile.mockResolvedValueOnce({
+      ...mockUser,
+      displayName: "New Name",
+    });
     await useAuthStore.getState().updateProfile({ displayName: "New Name" });
     expect(useAuthStore.getState().user?.displayName).toBe("New Name");
   });

@@ -1,18 +1,26 @@
-import { motion } from 'framer-motion';
-import { Image as ImageIcon, Trash2, Upload, Video, FileText, ExternalLink, FolderOpen } from 'lucide-react';
-import { nanoid } from 'nanoid';
-import NextImage from 'next/image';
-import type { ChangeEvent, DragEvent } from 'react';
-import { useCallback, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { motion } from "framer-motion";
+import {
+  Image as ImageIcon,
+  Trash2,
+  Upload,
+  Video,
+  FileText,
+  ExternalLink,
+  FolderOpen,
+} from "lucide-react";
+import { nanoid } from "nanoid";
+import NextImage from "next/image";
+import type { ChangeEvent, DragEvent } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { isFirebaseConfigured } from '@/services/firebase';
-import { authService } from '@/services/firebaseAuth';
-import { firebaseDatabase } from '@/services/firebaseDatabase';
-import type { ProjectDocument, ProjectDocumentKind } from '@/types';
+import { Badge } from "@/components/ui-next";
+import { Button } from "@/components/ui-next";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui-next";
+import { isFirebaseConfigured } from "@/services/firebase";
+import { authService } from "@/services/firebaseAuth";
+import { firebaseDatabase } from "@/services/firebaseDatabase";
+import type { ProjectDocument, ProjectDocumentKind } from "@/types";
 
 interface DocumentManagerProps {
   documents: ProjectDocument[];
@@ -20,30 +28,33 @@ interface DocumentManagerProps {
   workspaceCode: string;
 }
 
-const ACCEPTED_TYPES: Record<'image' | 'video' | 'pdf', { mime: string[]; maxBytes: number; label: string }> = {
+const ACCEPTED_TYPES: Record<
+  "image" | "video" | "pdf",
+  { mime: string[]; maxBytes: number; label: string }
+> = {
   image: {
-    mime: ['image/jpeg', 'image/png', 'image/gif', 'image/webp'],
+    mime: ["image/jpeg", "image/png", "image/gif", "image/webp"],
     maxBytes: 10 * 1024 * 1024,
-    label: 'Images (JPG, PNG, GIF, WEBP) ≤ 10MB'
+    label: "Images (JPG, PNG, GIF, WEBP) ≤ 10MB",
   },
   video: {
-    mime: ['video/mp4', 'video/webm'],
+    mime: ["video/mp4", "video/webm"],
     maxBytes: 50 * 1024 * 1024,
-    label: 'Videos (MP4, WEBM) ≤ 50MB'
+    label: "Videos (MP4, WEBM) ≤ 50MB",
   },
   pdf: {
-    mime: ['application/pdf'],
+    mime: ["application/pdf"],
     maxBytes: 5 * 1024 * 1024,
-    label: 'PDF documents ≤ 5MB'
-  }
+    label: "PDF documents ≤ 5MB",
+  },
 };
 
 const ACCEPT_ATTR = Object.values(ACCEPTED_TYPES)
   .flatMap((item) => item.mime)
-  .join(',');
+  .join(",");
 
 const readableSize = (size: number) => {
-  const units = ['B', 'KB', 'MB', 'GB'];
+  const units = ["B", "KB", "MB", "GB"];
   let index = 0;
   let value = size;
   while (value >= 1024 && index < units.length - 1) {
@@ -57,11 +68,15 @@ type UploadQueueItem = {
   id: string;
   name: string;
   progress: number;
-  status: 'uploading' | 'processing' | 'completed' | 'error';
+  status: "uploading" | "processing" | "completed" | "error";
   error?: string;
 };
 
-export function DocumentManager({ documents, onDocumentsChange, workspaceCode }: DocumentManagerProps) {
+export function DocumentManager({
+  documents,
+  onDocumentsChange,
+  workspaceCode,
+}: DocumentManagerProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const [queue, setQueue] = useState<Record<string, UploadQueueItem>>({});
@@ -70,15 +85,23 @@ export function DocumentManager({ documents, onDocumentsChange, workspaceCode }:
     fileInputRef.current?.click();
   };
 
-  const updateQueue = useCallback((id: string, update: Partial<UploadQueueItem>) => {
-    setQueue((prev) => ({
-      ...prev,
-      [id]: {
-        ...(prev[id] ?? { id, name: '', progress: 0, status: 'uploading' as const }),
-        ...update,
-      },
-    }));
-  }, []);
+  const updateQueue = useCallback(
+    (id: string, update: Partial<UploadQueueItem>) => {
+      setQueue((prev) => ({
+        ...prev,
+        [id]: {
+          ...(prev[id] ?? {
+            id,
+            name: "",
+            progress: 0,
+            status: "uploading" as const,
+          }),
+          ...update,
+        },
+      }));
+    },
+    [],
+  );
 
   const removeFromQueue = useCallback((id: string) => {
     setQueue((prev) => {
@@ -88,61 +111,72 @@ export function DocumentManager({ documents, onDocumentsChange, workspaceCode }:
     });
   }, []);
 
-  const determineKind = useCallback((file: File): ProjectDocumentKind | 'unsupported' => {
-    const mime = file.type.toLowerCase();
-    if (ACCEPTED_TYPES.image.mime.includes(mime)) {
-      return 'image';
-    }
-    if (ACCEPTED_TYPES.video.mime.includes(mime)) {
-      return 'video';
-    }
-    if (ACCEPTED_TYPES.pdf.mime.includes(mime)) {
-      return 'pdf';
-    }
-    const extension = file.name.split('.').pop()?.toLowerCase();
-    if (!extension) {
-      return 'unsupported';
-    }
-    if (['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(extension)) {
-      return 'image';
-    }
-    if (['mp4', 'webm'].includes(extension)) {
-      return 'video';
-    }
-    if (extension === 'pdf') {
-      return 'pdf';
-    }
-    return 'unsupported';
-  }, []);
+  const determineKind = useCallback(
+    (file: File): ProjectDocumentKind | "unsupported" => {
+      const mime = file.type.toLowerCase();
+      if (ACCEPTED_TYPES.image.mime.includes(mime)) {
+        return "image";
+      }
+      if (ACCEPTED_TYPES.video.mime.includes(mime)) {
+        return "video";
+      }
+      if (ACCEPTED_TYPES.pdf.mime.includes(mime)) {
+        return "pdf";
+      }
+      const extension = file.name.split(".").pop()?.toLowerCase();
+      if (!extension) {
+        return "unsupported";
+      }
+      if (["jpg", "jpeg", "png", "gif", "webp"].includes(extension)) {
+        return "image";
+      }
+      if (["mp4", "webm"].includes(extension)) {
+        return "video";
+      }
+      if (extension === "pdf") {
+        return "pdf";
+      }
+      return "unsupported";
+    },
+    [],
+  );
 
-  const validateFile = useCallback((file: File) => {
-    const kind = determineKind(file);
-    if (kind === 'unsupported') {
-      return { valid: false, message: 'Unsupported file type. Upload images, videos, or PDFs only.' };
-    }
+  const validateFile = useCallback(
+    (file: File) => {
+      const kind = determineKind(file);
+      if (kind === "unsupported") {
+        return {
+          valid: false,
+          message:
+            "Unsupported file type. Upload images, videos, or PDFs only.",
+        };
+      }
 
-    const rules =
-      kind === 'image'
-        ? ACCEPTED_TYPES.image
-        : kind === 'video'
-          ? ACCEPTED_TYPES.video
-          : ACCEPTED_TYPES.pdf;
+      const rules =
+        kind === "image"
+          ? ACCEPTED_TYPES.image
+          : kind === "video"
+            ? ACCEPTED_TYPES.video
+            : ACCEPTED_TYPES.pdf;
 
-    if (file.size > rules.maxBytes) {
-      return {
-        valid: false,
-        message: `${file.name} exceeds the size limit (${readableSize(rules.maxBytes)}).`,
-      };
-    }
+      if (file.size > rules.maxBytes) {
+        return {
+          valid: false,
+          message: `${file.name} exceeds the size limit (${readableSize(rules.maxBytes)}).`,
+        };
+      }
 
-    return { valid: true, kind } as const;
-  }, [determineKind]);
+      return { valid: true, kind } as const;
+    },
+    [determineKind],
+  );
 
   const readFileAsBase64 = (file: File): Promise<string> =>
     new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result as string);
-      reader.onerror = () => reject(reader.error ?? new Error('File read error'));
+      reader.onerror = () =>
+        reject(reader.error ?? new Error("File read error"));
       reader.readAsDataURL(file);
     });
 
@@ -159,19 +193,23 @@ export function DocumentManager({ documents, onDocumentsChange, workspaceCode }:
         id: uploadId,
         name: file.name,
         progress: 0,
-        status: 'uploading',
+        status: "uploading",
       });
 
       try {
         let document: ProjectDocument;
 
         if (isFirebaseConfigured && authService.isAuthenticated()) {
-          document = await firebaseDatabase.uploadDocument(workspaceCode, file, {
-            onProgress: (progress) => {
-              updateQueue(uploadId, { progress });
+          document = await firebaseDatabase.uploadDocument(
+            workspaceCode,
+            file,
+            {
+              onProgress: (progress) => {
+                updateQueue(uploadId, { progress });
+              },
             },
-          });
-          updateQueue(uploadId, { status: 'processing', progress: 100 });
+          );
+          updateQueue(uploadId, { status: "processing", progress: 100 });
         } else {
           const base64 = await readFileAsBase64(file);
           document = {
@@ -180,23 +218,34 @@ export function DocumentManager({ documents, onDocumentsChange, workspaceCode }:
             type: validation.kind,
             size: file.size,
             uploadedAt: new Date().toISOString(),
-            content: validation.kind === 'pdf' ? base64 : undefined,
-            previewUrl: validation.kind === 'image' ? base64 : undefined,
+            content: validation.kind === "pdf" ? base64 : undefined,
+            previewUrl: validation.kind === "image" ? base64 : undefined,
           } as ProjectDocument;
-          updateQueue(uploadId, { status: 'completed', progress: 100 });
+          updateQueue(uploadId, { status: "completed", progress: 100 });
         }
 
         onDocumentsChange([...documents, document]);
         toast.success(`${file.name} added to workspace.`);
         removeFromQueue(uploadId);
       } catch (error) {
-        console.error('Upload failed', error);
-        updateQueue(uploadId, { status: 'error', error: 'Upload failed', progress: 0 });
+        console.error("Upload failed", error);
+        updateQueue(uploadId, {
+          status: "error",
+          error: "Upload failed",
+          progress: 0,
+        });
         toast.error(`Unable to upload ${file.name}.`);
         setTimeout(() => removeFromQueue(uploadId), 4000);
       }
     },
-    [documents, onDocumentsChange, removeFromQueue, updateQueue, validateFile, workspaceCode]
+    [
+      documents,
+      onDocumentsChange,
+      removeFromQueue,
+      updateQueue,
+      validateFile,
+      workspaceCode,
+    ],
   );
 
   const handleFiles = useCallback(
@@ -211,7 +260,7 @@ export function DocumentManager({ documents, onDocumentsChange, workspaceCode }:
         await processFileUpload(file);
       }, Promise.resolve());
     },
-    [processFileUpload]
+    [processFileUpload],
   );
 
   const handleFileSelection = (event: ChangeEvent<HTMLInputElement>) => {
@@ -220,7 +269,7 @@ export function DocumentManager({ documents, onDocumentsChange, workspaceCode }:
       return;
     }
     void handleFiles(files);
-    event.target.value = '';
+    event.target.value = "";
   };
 
   const handleDrop = (event: DragEvent<HTMLDivElement>) => {
@@ -234,20 +283,20 @@ export function DocumentManager({ documents, onDocumentsChange, workspaceCode }:
 
   const handlePreview = (document: ProjectDocument) => {
     if (document.storagePath) {
-      window.open(document.storagePath, '_blank');
+      window.open(document.storagePath, "_blank");
       return;
     }
 
     if (document.previewUrl || document.content) {
       const source = document.previewUrl || document.content;
       if (!source) {
-        toast.info('Preview unavailable. Sync to cloud to generate previews.');
+        toast.info("Preview unavailable. Sync to cloud to generate previews.");
         return;
       }
 
       // Create HTML content based on document type
-      let htmlContent = '';
-      if (document.type === 'video') {
+      let htmlContent = "";
+      if (document.type === "video") {
         htmlContent = `
           <!DOCTYPE html>
           <html>
@@ -264,7 +313,7 @@ export function DocumentManager({ documents, onDocumentsChange, workspaceCode }:
             </body>
           </html>
         `;
-      } else if (document.type === 'image') {
+      } else if (document.type === "image") {
         htmlContent = `
           <!DOCTYPE html>
           <html>
@@ -301,30 +350,30 @@ export function DocumentManager({ documents, onDocumentsChange, workspaceCode }:
       }
 
       // Use Blob URL instead of deprecated document.write()
-      const blob = new Blob([htmlContent], { type: 'text/html' });
+      const blob = new Blob([htmlContent], { type: "text/html" });
       const blobUrl = URL.createObjectURL(blob);
-      const newTab = window.open(blobUrl, '_blank');
+      const newTab = window.open(blobUrl, "_blank");
 
       // Clean up blob URL after tab loads or timeout
       if (newTab) {
         const handleLoad = () => {
           URL.revokeObjectURL(blobUrl);
-          newTab.removeEventListener('load', handleLoad);
+          newTab.removeEventListener("load", handleLoad);
         };
 
-        newTab.addEventListener('load', handleLoad);
+        newTab.addEventListener("load", handleLoad);
 
         // Fallback: clean up after 5 seconds if load event doesn't fire
         setTimeout(() => {
           URL.revokeObjectURL(blobUrl);
-          newTab.removeEventListener('load', handleLoad);
+          newTab.removeEventListener("load", handleLoad);
         }, 5000);
       } else {
         // Tab failed to open, clean up immediately
         URL.revokeObjectURL(blobUrl);
       }
     } else {
-      toast.info('Upload complete. Sync to cloud to generate previews.');
+      toast.info("Upload complete. Sync to cloud to generate previews.");
     }
   };
 
@@ -336,19 +385,19 @@ export function DocumentManager({ documents, onDocumentsChange, workspaceCode }:
       }
       toast.success(`${document.name} removed.`);
     } catch (error) {
-      console.error('Failed to delete document', error);
-      toast.error('Could not delete document right now.');
+      console.error("Failed to delete document", error);
+      toast.error("Could not delete document right now.");
     }
   };
 
   const renderDocumentIcon = (doc: ProjectDocument) => {
-    if (doc.type === 'image') {
+    if (doc.type === "image") {
       return <ImageIcon className="h-5 w-5 text-primary" />;
     }
-    if (doc.type === 'video') {
+    if (doc.type === "video") {
       return <Video className="h-5 w-5 text-primary" />;
     }
-    if (doc.type === 'pdf') {
+    if (doc.type === "pdf") {
       return <FileText className="h-5 w-5 text-primary" />;
     }
     return <FileText className="h-5 w-5 text-primary" />;
@@ -357,16 +406,21 @@ export function DocumentManager({ documents, onDocumentsChange, workspaceCode }:
   const dropzoneHint = useMemo(() => {
     return Object.values(ACCEPTED_TYPES)
       .map((item) => item.label)
-      .join(' • ');
+      .join(" • ");
   }, []);
 
   return (
     <Card variant="light" className="border-white/10 bg-white/5">
       <CardHeader className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <CardTitle className="text-lg text-foreground">Evidence uploads</CardTitle>
+        <CardTitle className="text-lg text-foreground">
+          Evidence uploads
+        </CardTitle>
         <div className="flex items-center gap-2">
-          <Badge variant="outline" className="rounded-full border-white/20 text-xs text-muted-foreground">
-            {documents.length} file{documents.length === 1 ? '' : 's'}
+          <Badge
+            variant="outline"
+            className="rounded-full border-white/20 text-xs text-muted-foreground"
+          >
+            {documents.length} file{documents.length === 1 ? "" : "s"}
           </Badge>
           <Button
             size="sm"
@@ -402,24 +456,31 @@ export function DocumentManager({ documents, onDocumentsChange, workspaceCode }:
           }}
           onDrop={handleDrop}
           className={`rounded-2xl border border-dashed border-white/10 p-6 text-center transition ${
-            dragActive ? 'border-primary/60 bg-primary/10' : 'bg-white/5'
+            dragActive ? "border-primary/60 bg-primary/10" : "bg-white/5"
           }`}
         >
-          <p className="font-medium text-foreground">Drag and drop files here</p>
+          <p className="font-medium text-foreground">
+            Drag and drop files here
+          </p>
           <p className="mt-2 text-xs text-muted-foreground">{dropzoneHint}</p>
         </div>
 
         {Object.values(queue).length > 0 ? (
           <div className="space-y-2">
             {Object.values(queue).map((item) => (
-              <div key={item.id} className="rounded-2xl border border-white/10 bg-white/5 p-3">
+              <div
+                key={item.id}
+                className="rounded-2xl border border-white/10 bg-white/5 p-3"
+              >
                 <div className="flex items-center justify-between text-sm text-foreground">
                   <span>{item.name}</span>
-                  <span>{item.status === 'error' ? 'Error' : `${item.progress}%`}</span>
+                  <span>
+                    {item.status === "error" ? "Error" : `${item.progress}%`}
+                  </span>
                 </div>
                 <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/10">
                   <div
-                    className={`h-full transition-all ${item.status === 'error' ? 'bg-red-500/70' : 'bg-primary'}`}
+                    className={`h-full transition-all ${item.status === "error" ? "bg-red-500/70" : "bg-primary"}`}
                     style={{ width: `${Math.max(item.progress, 5)}%` }}
                   />
                 </div>
@@ -445,7 +506,8 @@ export function DocumentManager({ documents, onDocumentsChange, workspaceCode }:
               Build your evidence library
             </p>
             <p className="mt-2 text-sm text-muted-foreground">
-              Add screenshots, customer interviews, metrics, or pilot results to validate your ideas
+              Add screenshots, customer interviews, metrics, or pilot results to
+              validate your ideas
             </p>
           </div>
         ) : (
@@ -457,7 +519,7 @@ export function DocumentManager({ documents, onDocumentsChange, workspaceCode }:
               >
                 <div className="flex flex-1 items-start gap-3">
                   <span className="mt-1 flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-primary/10">
-                    {document.type === 'image' && document.previewUrl ? (
+                    {document.type === "image" && document.previewUrl ? (
                       <NextImage
                         src={document.previewUrl}
                         alt={document.name}
@@ -466,19 +528,26 @@ export function DocumentManager({ documents, onDocumentsChange, workspaceCode }:
                         className="h-full w-full rounded-full object-cover"
                         sizes="40px"
                       />
-                    ) : document.type === 'video' ? (
+                    ) : document.type === "video" ? (
                       <Video className="h-5 w-5 text-primary" />
                     ) : (
                       renderDocumentIcon(document)
                     )}
                   </span>
                   <div className="min-w-0 pr-2">
-                    <p className="truncate font-medium text-foreground">{document.name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {readableSize(document.size)} · Uploaded {new Date(document.uploadedAt).toLocaleDateString()}
+                    <p className="truncate font-medium text-foreground">
+                      {document.name}
                     </p>
-                    {document.linkedFields && document.linkedFields.length > 0 ? (
-                      <p className="mt-1 text-xs text-primary">Linked to {document.linkedFields.length} canvas block{document.linkedFields.length === 1 ? '' : 's'}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {readableSize(document.size)} · Uploaded{" "}
+                      {new Date(document.uploadedAt).toLocaleDateString()}
+                    </p>
+                    {document.linkedFields &&
+                    document.linkedFields.length > 0 ? (
+                      <p className="mt-1 text-xs text-primary">
+                        Linked to {document.linkedFields.length} canvas block
+                        {document.linkedFields.length === 1 ? "" : "s"}
+                      </p>
                     ) : null}
                   </div>
                 </div>

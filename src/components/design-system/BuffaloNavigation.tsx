@@ -1,13 +1,13 @@
 /**
  * BuffaloNavigation - Modern navigation component
  */
-import { useState } from 'react';
-import type { ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState } from "react";
+import type { ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
 
-import { Button } from '../ui/button';
+import { Button } from "../ui/button";
 
-import { cn } from '@/lib/utils';
+import { cn } from "@/lib/utils";
 
 interface NavLink {
   label: string;
@@ -31,11 +31,11 @@ interface BuffaloNavigationProps {
 
 export const BuffaloNavigation = ({
   logo,
-  logoText = 'Buffalo Projects',
+  logoText = "Buffalo Projects",
   links = [
-    { label: 'Resources', href: '/resources' },
-    { label: 'Gallery', href: '/gallery' },
-    { label: 'About', href: '/about' },
+    { label: "Resources", href: "/resources" },
+    { label: "Gallery", href: "/gallery" },
+    { label: "About", href: "/about" },
   ],
   primaryCTA,
   secondaryCTA,
@@ -43,23 +43,26 @@ export const BuffaloNavigation = ({
 }: BuffaloNavigationProps) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
-  const resolvedPrimaryCTA =
-    primaryCTA ?? {
-      text: 'Start Free',
-      onClick: () => { void navigate('/join'); },
-    };
+  const resolvedPrimaryCTA = primaryCTA ?? {
+    text: "Start Free",
+    onClick: () => {
+      void navigate("/join");
+    },
+  };
 
   return (
     <nav
       className={cn(
-        'fixed top-0 left-0 right-0 bg-black/90 backdrop-blur-md border-b border-white/10 z-50',
-        className
+        "fixed top-0 left-0 right-0 bg-black/90 backdrop-blur-md border-b border-white/10 z-50",
+        className,
       )}
     >
       <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
         {/* Logo */}
         <div
-          onClick={() => { void navigate('/'); }}
+          onClick={() => {
+            void navigate("/");
+          }}
           className="flex items-center gap-3 cursor-pointer"
         >
           {logo || (
@@ -76,7 +79,9 @@ export const BuffaloNavigation = ({
             {links.map((link) => (
               <button
                 key={link.href}
-                onClick={() => { void navigate(link.href); }}
+                onClick={() => {
+                  void navigate(link.href);
+                }}
                 className="text-white/80 hover:text-white text-sm font-medium transition-colors"
               >
                 {link.label}
@@ -88,7 +93,9 @@ export const BuffaloNavigation = ({
               <Button
                 variant="ghost"
                 size="default"
-                onClick={() => { void secondaryCTA.onClick(); }}
+                onClick={() => {
+                  void secondaryCTA.onClick();
+                }}
               >
                 {secondaryCTA.text}
               </Button>
@@ -97,7 +104,9 @@ export const BuffaloNavigation = ({
               <Button
                 variant="default"
                 size="default"
-                onClick={() => { void resolvedPrimaryCTA.onClick(); }}
+                onClick={() => {
+                  void resolvedPrimaryCTA.onClick();
+                }}
               >
                 {resolvedPrimaryCTA.text}
               </Button>
@@ -111,7 +120,14 @@ export const BuffaloNavigation = ({
           className="md:hidden p-2 text-white"
           aria-label="Toggle menu"
         >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
             {mobileMenuOpen ? (
               <path d="M6 18L18 6M6 6l12 12" />
             ) : (

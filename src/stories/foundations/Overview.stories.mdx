@@ -1,0 +1,33 @@
+import { Meta, Title, Subtitle, Description, Primary } from "@storybook/blocks";
+
+<Meta title="Foundations/Overview" />
+
+<Title>Buffalo UI Kit</Title>
+<Subtitle>Storybook-powered docs for the precision Vercel/OpenAI visual language.</Subtitle>
+
+<Description>
+  This Storybook instance loads the same Tailwind tokens, motion recipes, and accessibility
+  scaffolding used in the Next.js app so UI primitives render exactly the way they do in
+  production. Use it to audit hover states, experiment with variants, and document new
+  patterns before they ship to Buffalo cohorts.
+</Description>
+
+### Quick start
+
+1. `npm install`
+2. `npm run storybook`
+3. Share <code>http://localhost:6006</code> with designers and mentors to iterate together.
+
+### UI kit preview
+
+<Primary of="ui-button--primary" />
+
+### Adding stories
+
+- Collocate real components under `src/components` and import them directly via the `@/` alias.
+- Prefer controls/args for props so design partners can explore states without touching code.
+- Include MDX notes (like this page) when you need extra context, accessibility guidance,
+  or motion specs.
+
+If a component requires app-level providers, wrap it with the `withAppShell` decorator in
+`.storybook/preview.ts` so everything behaves like the production shell.

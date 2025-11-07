@@ -29,6 +29,7 @@ Then redeploy or restart your dev server.
 ## What Happens When Disabled
 
 Once disabled, the site will return to normal operation:
+
 - Homepage will show the full Buffalo Projects landing page
 - Authentication middleware will protect `/studio`, `/project`, `/mentor`, `/groups`
 - All public routes (`/projects`, `/resources`, `/about`) will be accessible
@@ -37,6 +38,7 @@ Once disabled, the site will return to normal operation:
 ## Coming Soon Page Location
 
 The coming soon page component is located at:
+
 - `/app/coming-soon/page.tsx`
 
 You can edit the content, styling, and messaging in this file.
@@ -44,6 +46,7 @@ You can edit the content, styling, and messaging in this file.
 ## Design Features
 
 The coming soon page includes:
+
 - ✅ Clean, professional gradient design
 - ✅ Buffalo Projects branding (🦬🚀)
 - ✅ **Decentralized platform messaging** - "No gatekeepers. No barriers."
@@ -75,9 +78,10 @@ Emails are currently stored in the browser's localStorage. To view them:
 4. The value is a JSON array of email addresses
 
 **To export waitlist for launch**:
+
 ```javascript
 // Run this in the browser console to get all emails
-console.log(JSON.parse(localStorage.getItem('bp_waitlist') || '[]'));
+console.log(JSON.parse(localStorage.getItem("bp_waitlist") || "[]"));
 ```
 
 **Future upgrade**: Replace localStorage with a proper backend (Firebase, Supabase, or your own API) to persist emails across browsers and devices.

@@ -104,7 +104,9 @@ class AnalyticsService {
     script.async = true;
     script.src = `https://www.googletagmanager.com/gtag/js?id=${config.analyticsId}`;
     script.onerror = () => {
-      logger.warn("Google Analytics script blocked or failed to load; analytics disabled for this session");
+      logger.warn(
+        "Google Analytics script blocked or failed to load; analytics disabled for this session",
+      );
       windowRef.gtag = undefined;
     };
     document.head.appendChild(script);

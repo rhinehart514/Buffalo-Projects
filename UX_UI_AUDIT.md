@@ -1,4 +1,5 @@
 # Buffalo Projects - UX/UI Audit Report
+
 **OpenAI/Vercel/YC Aesthetic Analysis**
 
 **Date**: November 4, 2025
@@ -15,6 +16,7 @@ Buffalo Projects demonstrates **solid foundational design** with a dark theme an
 ### Overall Grade: **B** (Good, needs refinement)
 
 **Strengths**:
+
 - ✅ Dark theme with good contrast
 - ✅ Clean typography hierarchy
 - ✅ Accessible navigation with skip links
@@ -22,6 +24,7 @@ Buffalo Projects demonstrates **solid foundational design** with a dark theme an
 - ✅ Consistent component library (Radix UI)
 
 **Critical Gaps**:
+
 - ❌ Missing visual hierarchy and whitespace refinement
 - ❌ Inconsistent spacing and density
 - ❌ Empty state CTAs lack visual impact
@@ -35,12 +38,14 @@ Buffalo Projects demonstrates **solid foundational design** with a dark theme an
 ### 1. Navigation & Header
 
 **Current State** (`PlatformNavNext.tsx`):
+
 - Dark header with blur effect (`bg-[#0b0d0f]/80 backdrop-blur-xl`)
 - Logo + text wordmark
 - Horizontal nav with underline active states
 - Sign in / Join CTAs
 
 **✅ What Works**:
+
 - Sticky header with backdrop blur (very Vercel-like)
 - Accessible skip link
 - Clean hover states
@@ -85,6 +90,7 @@ Buffalo Projects demonstrates **solid foundational design** with a dark theme an
 ### 2. Homepage / Projects Gallery
 
 **Current State** (`/projects` page):
+
 - Hero section with emoji (🦬) + badge
 - H1: "Track Buffalo's builders in public"
 - Description paragraph
@@ -94,6 +100,7 @@ Buffalo Projects demonstrates **solid foundational design** with a dark theme an
 - Empty state with rocket icon
 
 **✅ What Works**:
+
 - Clear value proposition in hero
 - Good information architecture
 - Empty states are friendly
@@ -103,11 +110,13 @@ Buffalo Projects demonstrates **solid foundational design** with a dark theme an
 #### A. Hero Section Lacks Impact
 
 **Current Issues**:
+
 1. Buffalo emoji (🦬) + text badge feels playful but not professional
 2. Headline is good but buried in visual hierarchy
 3. CTAs need more breathing room
 
 **Vercel/OpenAI Approach**:
+
 - Larger, bolder headlines with tighter line-height
 - Gradient text or subtle animations
 - More whitespace above/below hero
@@ -144,12 +153,14 @@ Buffalo Projects demonstrates **solid foundational design** with a dark theme an
 #### B. Stat Cards - "Be the first!" Empty States
 
 **Current Issues**:
+
 - Three identical cards with faded icons
 - "Be the first!" feels weak
 - CTAs are small and low-contrast
 - Lacks visual interest
 
 **OpenAI Approach**:
+
 - Use actual numbers or compelling zero-state messaging
 - Add subtle gradients or borders
 - Make CTAs more prominent
@@ -185,11 +196,13 @@ Buffalo Projects demonstrates **solid foundational design** with a dark theme an
 #### C. Search & Filter UI
 
 **Current Issues**:
+
 - Search bar is present but not visually prominent
 - "Filters & Sort" button on mobile is unclear
 - Empty state takes up too much space
 
 **Vercel Approach**:
+
 - Larger search input with icon
 - Filter chips/pills visible
 - Compact empty state
@@ -223,12 +236,14 @@ Buffalo Projects demonstrates **solid foundational design** with a dark theme an
 ### 3. Resources Page
 
 **Current State**:
+
 - Hero with value prop
 - Category filter buttons (8 categories)
 - Stage filter chips
 - Resource cards (loading state shown)
 
 **✅ What Works**:
+
 - Clear categorization
 - Good use of icons
 - Helpful stage guidance
@@ -252,6 +267,7 @@ Buffalo Projects demonstrates **solid foundational design** with a dark theme an
 ### 4. Authentication Pages
 
 **Current State**:
+
 - Centered card with back button
 - Form inputs for email/password
 - "Sign in" CTA
@@ -259,6 +275,7 @@ Buffalo Projects demonstrates **solid foundational design** with a dark theme an
 - Alert banner: "Authentication is not configured. Running in local mode."
 
 **✅ What Works**:
+
 - Clean, focused form
 - Good error messaging (alert banner)
 - Accessible labels
@@ -271,9 +288,7 @@ Buffalo Projects demonstrates **solid foundational design** with a dark theme an
 ```tsx
 <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-white/5 to-transparent backdrop-blur-xl p-8 shadow-2xl">
   <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-purple-500/5" />
-  <div className="relative">
-    {/* Form content */}
-  </div>
+  <div className="relative">{/* Form content */}</div>
 </div>
 ```
 
@@ -296,12 +311,14 @@ className="h-12 rounded-xl border-white/10 bg-white/5 backdrop-blur
 ### 5. Mobile Experience
 
 **Current State** (tested at 375px width):
+
 - Responsive navigation with hamburger menu
 - Stacked content
 - Readable text sizes
 - Touch-friendly buttons
 
 **✅ What Works**:
+
 - Navigation collapses appropriately
 - Content is readable
 - CTAs are tappable (min 44px height)
@@ -312,7 +329,7 @@ className="h-12 rounded-xl border-white/10 bg-white/5 backdrop-blur
    - **Fix**: Reduce heading size on mobile
 
 ```tsx
-className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold"
+className = "text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold";
 ```
 
 2. **Stat Cards on Mobile**: Take up too much vertical space
@@ -326,6 +343,7 @@ className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold"
 ## Color Palette Analysis
 
 ### Current Palette:
+
 - Background: `#0b0d0f` (very dark gray)
 - Primary: Blue (appears to be `#3b82f6` or similar)
 - Borders: `white/10` (10% opacity white)
@@ -334,12 +352,14 @@ className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold"
 ### Vercel/OpenAI Palette Comparison:
 
 **Vercel**:
+
 - Background: `#000000` (pure black)
 - Accents: Subtle grays (`#111`, `#222`)
 - Primary: `#0070f3` (Vercel blue)
 - Borders: Very subtle (`#333`)
 
 **OpenAI**:
+
 - Background: `#0D0D0D` to `#1A1A1A` (gradient blacks)
 - Primary: `#10A37F` (teal green) or `#6366F1` (indigo)
 - Borders: Gradient borders with subtle glow
@@ -359,17 +379,17 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        background: '#000000', // Pure black
-        foreground: '#FAFAFA', // Slightly off-white
-        border: 'rgba(255, 255, 255, 0.08)',
+        background: "#000000", // Pure black
+        foreground: "#FAFAFA", // Slightly off-white
+        border: "rgba(255, 255, 255, 0.08)",
         primary: {
-          DEFAULT: '#2563eb', // Cooler blue
-          foreground: '#FFFFFF',
+          DEFAULT: "#2563eb", // Cooler blue
+          foreground: "#FFFFFF",
         },
       },
     },
   },
-}
+};
 ```
 
 ---
@@ -377,11 +397,13 @@ module.exports = {
 ## Typography & Spacing
 
 ### Current Typography:
+
 - Headings: Likely using default `font-display` (probably Inter or similar)
 - Body: Sans-serif
 - Sizes: Responsive with Tailwind classes
 
 **✅ What Works**:
+
 - Consistent font stack
 - Good use of font weights
 
@@ -399,6 +421,7 @@ module.exports = {
 ### Spacing Audit:
 
 **Current Issues**:
+
 - Inconsistent section padding (some use `py-12`, others `py-16`)
 - Component spacing feels arbitrary
 
@@ -421,11 +444,13 @@ module.exports = {
 ## Animation & Microinteractions
 
 **Current State**:
+
 - Framer Motion used in `PlatformNavNext`
 - Stagger animations on nav items
 - Reduced motion support ✅
 
 **✅ What Works**:
+
 - Accessibility-first (respects `prefers-reduced-motion`)
 - Smooth transitions
 
@@ -435,14 +460,15 @@ module.exports = {
    - **Fix**: Add scale on hover
 
 ```tsx
-className="transition-all hover:scale-105 active:scale-95"
+className = "transition-all hover:scale-105 active:scale-95";
 ```
 
 2. **Card Hover Effects**: No hover states on stat cards
    - **Fix**: Add subtle lift and glow
 
 ```tsx
-className="transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-500/10"
+className =
+  "transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-500/10";
 ```
 
 3. **Page Transitions**: No transitions between routes
@@ -456,6 +482,7 @@ className="transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-blue
 ## Accessibility Score: **A-**
 
 **Strengths**:
+
 - ✅ Skip to main content link
 - ✅ Semantic HTML (header, nav, main, footer)
 - ✅ ARIA labels on buttons
@@ -464,6 +491,7 @@ className="transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-blue
 - ✅ Reduced motion support
 
 **Issues**:
+
 - ⚠️ Some contrast ratios may be borderline (need manual testing)
 - ⚠️ Empty alt attributes on some images (check decorative vs informative)
 - ⚠️ Sheet mobile menu could use better focus trapping
@@ -475,6 +503,7 @@ className="transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-blue
 ### 1. Hero Section (Projects Page)
 
 **BEFORE**:
+
 ```tsx
 <div className="text-center">
   <div className="flex items-center justify-center gap-2 mb-4">
@@ -491,6 +520,7 @@ className="transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-blue
 ```
 
 **AFTER** (Vercel-inspired):
+
 ```tsx
 <div className="text-center max-w-4xl mx-auto space-y-8 py-20 md:py-32">
   {/* Subtle badge */}
@@ -543,6 +573,7 @@ className="transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-blue
 ### 2. Empty State Cards
 
 **BEFORE**:
+
 ```tsx
 <div className="border rounded-lg p-6">
   <img src="/icon.svg" />
@@ -553,6 +584,7 @@ className="transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-blue
 ```
 
 **AFTER** (More visual impact):
+
 ```tsx
 <div className="group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.05] to-transparent backdrop-blur-xl p-8 transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-500/10">
   {/* Gradient overlay */}
@@ -572,7 +604,9 @@ className="transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-blue
     {/* Label */}
     <div>
       <div className="text-lg font-semibold mb-1">Teams building in public</div>
-      <div className="text-sm text-gray-500">Be the first to share your journey</div>
+      <div className="text-sm text-gray-500">
+        Be the first to share your journey
+      </div>
     </div>
 
     {/* CTA */}
@@ -592,6 +626,7 @@ className="transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-blue
 ### 3. Search Input
 
 **BEFORE**:
+
 ```tsx
 <Input
   placeholder="Search Buffalo projects, builders, or ideas…"
@@ -600,6 +635,7 @@ className="transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-blue
 ```
 
 **AFTER** (Vercel-style search):
+
 ```tsx
 <div className="relative group">
   <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-500 group-focus-within:text-blue-400 transition-colors" />
@@ -640,8 +676,8 @@ className="transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-blue
           </div>
         </div>
         <p className="text-sm text-gray-400 max-w-xs leading-relaxed">
-          The entrepreneurial nerve center for Buffalo builders.
-          Crafted in Buffalo, for Buffalo.
+          The entrepreneurial nerve center for Buffalo builders. Crafted in
+          Buffalo, for Buffalo.
         </p>
 
         {/* Trust badges */}
@@ -661,18 +697,48 @@ className="transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-blue
       <div>
         <div className="text-sm font-semibold mb-4">Platform</div>
         <div className="space-y-3 text-sm">
-          <a href="/projects" className="block text-gray-400 hover:text-white transition-colors">Community</a>
-          <a href="/resources" className="block text-gray-400 hover:text-white transition-colors">Resources</a>
-          <a href="/about" className="block text-gray-400 hover:text-white transition-colors">About</a>
+          <a
+            href="/projects"
+            className="block text-gray-400 hover:text-white transition-colors"
+          >
+            Community
+          </a>
+          <a
+            href="/resources"
+            className="block text-gray-400 hover:text-white transition-colors"
+          >
+            Resources
+          </a>
+          <a
+            href="/about"
+            className="block text-gray-400 hover:text-white transition-colors"
+          >
+            About
+          </a>
         </div>
       </div>
 
       <div>
         <div className="text-sm font-semibold mb-4">Support</div>
         <div className="space-y-3 text-sm">
-          <a href="/support" className="block text-gray-400 hover:text-white transition-colors">Help Center</a>
-          <a href="mailto:hello@buffaloprojects.com" className="block text-gray-400 hover:text-white transition-colors">Contact</a>
-          <a href="/privacy" className="block text-gray-400 hover:text-white transition-colors">Privacy</a>
+          <a
+            href="/support"
+            className="block text-gray-400 hover:text-white transition-colors"
+          >
+            Help Center
+          </a>
+          <a
+            href="mailto:hello@buffaloprojects.com"
+            className="block text-gray-400 hover:text-white transition-colors"
+          >
+            Contact
+          </a>
+          <a
+            href="/privacy"
+            className="block text-gray-400 hover:text-white transition-colors"
+          >
+            Privacy
+          </a>
         </div>
       </div>
     </div>
@@ -690,6 +756,7 @@ className="transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-blue
 ## Performance Considerations
 
 ### Current Performance:
+
 - Next.js App Router ✅
 - Server-side rendering ✅
 - Static assets optimized ✅
@@ -747,6 +814,7 @@ className="transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-blue
 ### Vercel (vercel.com)
 
 **What they do well that you should emulate**:
+
 - Pure black background (`#000`)
 - Gradient text on headlines
 - Subtle card shadows and borders
@@ -755,6 +823,7 @@ className="transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-blue
 - Generous whitespace
 
 **Your current gaps**:
+
 - Background is dark gray instead of pure black
 - No gradient text treatments
 - CTAs lack visual impact
@@ -765,6 +834,7 @@ className="transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-blue
 ### OpenAI (openai.com)
 
 **What they do well**:
+
 - Hero sections with massive headlines
 - Subtle gradient backgrounds on cards
 - Clean, minimal UI with focus on content
@@ -772,6 +842,7 @@ className="transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-blue
 - Smooth animations (but not excessive)
 
 **Your current gaps**:
+
 - Headlines are smaller
 - Empty states lack polish
 - Missing social proof elements
@@ -782,12 +853,14 @@ className="transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-blue
 ### Y Combinator (ycombinator.com)
 
 **What they do well**:
+
 - Ultra-minimal design
 - Orange accent color (iconic)
 - Focus on content over chrome
 - Simple, fast, functional
 
 **Your current gaps**:
+
 - YC is almost TOO minimal - you're actually doing fine here
 - Consider if you want a signature accent color beyond blue
 
@@ -801,25 +874,25 @@ Create a `design-tokens.ts` file:
 // design-tokens.ts
 export const colors = {
   background: {
-    primary: '#000000',
-    secondary: '#0A0A0A',
-    tertiary: '#141414',
+    primary: "#000000",
+    secondary: "#0A0A0A",
+    tertiary: "#141414",
   },
   foreground: {
-    primary: '#FAFAFA',
-    secondary: '#A1A1A1',
-    tertiary: '#6B6B6B',
+    primary: "#FAFAFA",
+    secondary: "#A1A1A1",
+    tertiary: "#6B6B6B",
   },
   border: {
-    subtle: 'rgba(255, 255, 255, 0.08)',
-    default: 'rgba(255, 255, 255, 0.12)',
-    strong: 'rgba(255, 255, 255, 0.2)',
+    subtle: "rgba(255, 255, 255, 0.08)",
+    default: "rgba(255, 255, 255, 0.12)",
+    strong: "rgba(255, 255, 255, 0.2)",
   },
   accent: {
     blue: {
-      50: '#EFF6FF',
+      50: "#EFF6FF",
       // ... full scale
-      600: '#2563EB',
+      600: "#2563EB",
       // ...
     },
   },
@@ -827,27 +900,27 @@ export const colors = {
 
 export const spacing = {
   section: {
-    sm: 'py-8 md:py-12',
-    md: 'py-12 md:py-20',
-    lg: 'py-16 md:py-24 lg:py-32',
+    sm: "py-8 md:py-12",
+    md: "py-12 md:py-20",
+    lg: "py-16 md:py-24 lg:py-32",
   },
   component: {
-    tight: 'space-y-2',
-    default: 'space-y-4',
-    relaxed: 'space-y-6',
-    loose: 'space-y-8',
+    tight: "space-y-2",
+    default: "space-y-4",
+    relaxed: "space-y-6",
+    loose: "space-y-8",
   },
 } as const;
 
 export const typography = {
-  hero: 'text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1]',
-  h1: 'text-4xl md:text-5xl font-bold tracking-tight',
-  h2: 'text-3xl md:text-4xl font-bold',
-  h3: 'text-2xl md:text-3xl font-semibold',
+  hero: "text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1]",
+  h1: "text-4xl md:text-5xl font-bold tracking-tight",
+  h2: "text-3xl md:text-4xl font-bold",
+  h3: "text-2xl md:text-3xl font-semibold",
   body: {
-    lg: 'text-lg md:text-xl leading-relaxed',
-    md: 'text-base leading-relaxed',
-    sm: 'text-sm leading-normal',
+    lg: "text-lg md:text-xl leading-relaxed",
+    md: "text-base leading-relaxed",
+    sm: "text-sm leading-normal",
   },
 } as const;
 ```
@@ -896,6 +969,7 @@ You're **80% there** - the last 20% is refinement and polish. Start with the qui
 ---
 
 **Screenshots captured**:
+
 - ✅ Desktop: Projects page (homepage)
 - ✅ Desktop: Resources page
 - ✅ Desktop: About page
@@ -906,8 +980,9 @@ You're **80% there** - the last 20% is refinement and polish. Start with the qui
 All screenshots saved to `.playwright-mcp/.playwright-mcp/audit-*.png`
 
 **Bug Fixed**:
+
 - ✅ `SheetDescription` import missing in `PlatformNavNext.tsx` (fixed via hot reload)
 
 ---
 
-*Generated by Claude Code on November 4, 2025*
+_Generated by Claude Code on November 4, 2025_

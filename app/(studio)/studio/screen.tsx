@@ -3,7 +3,7 @@
 import { PlusCircle, Star } from "lucide-react";
 import Link from "next/link";
 
-import { Badge, LegacyButton as Button } from "@/components/unified";
+import { Badge, Button } from "@/components/unified";
 import {
   Card,
   CardContent,
@@ -45,12 +45,12 @@ export function StudioShelfScreen() {
               Personal Shelf
             </h1>
           </div>
-          <Button asChild size="sm" className="gap-2 rounded-full px-4">
-            <Link href="/workspace/new">
+          <Link href="/workspace/new" className="inline-flex">
+            <Button size="sm" className="gap-2 rounded-full px-4">
               <PlusCircle className="size-4" />
               New project
-            </Link>
-          </Button>
+            </Button>
+          </Link>
         </div>
         <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
           Project canvas, snapshots, and exports live here. Publish in under ten

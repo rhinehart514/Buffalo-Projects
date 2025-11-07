@@ -14,6 +14,7 @@ Buffalo Projects demonstrates a **clean, professional foundation** with consiste
 ### Overall Quality Score: **6.5/10**
 
 **Strengths:**
+
 - ✅ Consistent design system with clear visual hierarchy
 - ✅ Professional color palette (blue primary, dark backgrounds)
 - ✅ Clean typography and spacing
@@ -22,6 +23,7 @@ Buffalo Projects demonstrates a **clean, professional foundation** with consiste
 - ✅ Clear CTAs and navigation patterns
 
 **Critical Gaps:**
+
 - ❌ Minimal to no motion design or animation
 - ❌ Static interactions that feel dated (2015-era web)
 - ❌ No loading states, transitions, or feedback animations
@@ -37,6 +39,7 @@ Buffalo Projects demonstrates a **clean, professional foundation** with consiste
 ### 1. Homepage Experience (/)
 
 **Current State:**
+
 - Hero section is static with no entrance animations
 - "BUILDING IN BUFFALO" badge appears instantly
 - Headline and body text have no reveal or stagger effect
@@ -47,12 +50,14 @@ Buffalo Projects demonstrates a **clean, professional foundation** with consiste
 The homepage feels **lifeless and forgettable**. When users land, nothing guides their eye or creates excitement. It's the digital equivalent of walking into an empty conference room.
 
 **Specific Issues:**
+
 1. **Hero CTA buttons** - Hover only changes color, no scale, shadow, or transform
 2. **Feature cards** (Get real mentorship, Build credibility, Join the network) - No hover lift, no shadow depth, icons are static
 3. **Scroll behavior** - Content appears instantly, no progressive reveal
 4. **Final CTA section** - "Start building today" has zero visual interest
 
 **Recommendations:**
+
 - Add staggered fade-in animations for hero text (100-200ms delays)
 - Implement hover scale (1.02-1.05x) + shadow lift for CTAs
 - Add entrance animations for feature cards on scroll
@@ -67,6 +72,7 @@ Think Linear.app homepage - subtle, sophisticated animations that guide without 
 ### 2. Navigation & Mobile Menu
 
 **Current State:**
+
 - Desktop nav links have no hover effects beyond underline
 - Mobile menu slides in but with no easing curve
 - Menu items appear all at once (no stagger)
@@ -77,12 +83,14 @@ Think Linear.app homepage - subtle, sophisticated animations that guide without 
 The mobile menu works functionally but feels **abrupt and mechanical**. Opening it doesn't feel premium - it's just a drawer that snaps into place.
 
 **Specific Issues:**
+
 1. **Mobile menu animation** - No spring physics or easing
 2. **Menu items** - Should stagger-fade in with 50ms delays
 3. **Get Started button** in menu - Should be prominent with glow/emphasis
 4. **Backdrop** - Pure black overlay feels harsh, needs blur
 
 **Recommendations:**
+
 - Add spring easing to menu slide-in (use Framer Motion or cubic-bezier)
 - Stagger menu item entrances (Projects → Resources → About → CTAs)
 - Add backdrop-blur to overlay for depth
@@ -94,6 +102,7 @@ The mobile menu works functionally but feels **abrupt and mechanical**. Opening 
 ### 3. Projects Gallery (/projects)
 
 **Current State:**
+
 - Page loads instantly with no progressive reveal
 - Hero counters show "0" with no count-up animation
 - Stat cards (Building the Buffalo startup directory) are completely static
@@ -105,6 +114,7 @@ The mobile menu works functionally but feels **abrupt and mechanical**. Opening 
 This page feels **unfinished and empty**, which is understandable for MVP but the lack of motion makes it feel even more barren. The "0 projects" messaging would benefit from playful animations to make the emptiness feel intentional/charming.
 
 **Specific Issues:**
+
 1. **Stat cards** - Should have hover lift and subtle glow
 2. **Counter badges** - "0" should animate in (even if it's zero)
 3. **Search input** - Focus state is good but could use smoother transition
@@ -112,6 +122,7 @@ This page feels **unfinished and empty**, which is understandable for MVP but th
 5. **"Be the first" CTA** - No visual interest or emphasis
 
 **Recommendations:**
+
 - Add hover scale + shadow to stat cards
 - Counter numbers should count up from 0 (creates anticipation for future)
 - Search input should have smooth border-color transition (200ms)
@@ -127,6 +138,7 @@ When this page has content, implement virtualized scrolling with entrance animat
 ### 4. Resources Page (/resources)
 
 **Current State:**
+
 - "Coming soon" message is plain text with no personality
 - No animation or visual interest
 - CTAs are standard buttons with basic hover
@@ -136,12 +148,14 @@ When this page has content, implement virtualized scrolling with entrance animat
 This is the **least polished page** in the product. It communicates "we haven't built this yet" rather than "exciting things coming." Even placeholder pages should feel premium.
 
 **Specific Issues:**
+
 1. No visual interest or illustration
 2. "Coming soon" text is static and boring
 3. CTAs don't stand out or create urgency
 4. No timeline, teaser, or excitement-building elements
 
 **Recommendations:**
+
 - Add animated illustration or icon (construction, blueprint, checklist)
 - Implement typewriter effect for "Coming soon" or fade-in animation
 - Show preview cards of what resources will include (blurred or skeleton)
@@ -154,6 +168,7 @@ This is the **least polished page** in the product. It communicates "we haven't 
 ### 5. About Page (/about)
 
 **Current State:**
+
 - Content appears instantly on load
 - Pure text layout with no visual breaks
 - Email link has default styling
@@ -163,12 +178,14 @@ This is the **least polished page** in the product. It communicates "we haven't 
 The about page is **functional but forgettable**. For a platform about "building in public," this page doesn't showcase any building or personality of its own.
 
 **Specific Issues:**
+
 1. No entrance animations for content blocks
 2. Missing visual elements (photos, illustrations, stats)
 3. Email link should be emphasized as primary CTA
 4. No progressive reveal as user scrolls
 
 **Recommendations:**
+
 - Add fade-up animations for content paragraphs (staggered)
 - Highlight email link with hover glow or underline animation
 - Consider adding founder photo or team section with hover effects
@@ -180,6 +197,7 @@ The about page is **functional but forgettable**. For a platform about "building
 ### 6. Authentication Flows (/signin, /signup)
 
 **Current State:**
+
 - Form fields have clean focus states (blue border) ✅
 - Input focus transition is smooth ✅
 - Submit button has basic hover state
@@ -191,6 +209,7 @@ The about page is **functional but forgettable**. For a platform about "building
 Auth pages are **clean but generic**. They work well functionally but don't build trust or excitement about joining the platform.
 
 **Specific Issues:**
+
 1. **Form entrance** - Appears instantly, should fade/slide in
 2. **Input transitions** - Focus state is good but could be more premium
 3. **Button hover** - Basic color change only
@@ -198,6 +217,7 @@ Auth pages are **clean but generic**. They work well functionally but don't buil
 5. **Error states** - Would appear instantly (need smooth transitions)
 
 **Recommendations:**
+
 - Add form card slide-up animation on page load (300ms ease-out)
 - Input focus should have smooth border-color transition (200ms)
 - Submit button should show loading spinner on click
@@ -214,6 +234,7 @@ Look at Stripe's auth forms - pristine animations without feeling gimmicky.
 ### 7. Local Workspace (/local)
 
 **Current State:**
+
 - Empty state with clear messaging ✅
 - Icon and text are static
 - CTAs have basic styling
@@ -224,6 +245,7 @@ Look at Stripe's auth forms - pristine animations without feeling gimmicky.
 This page successfully communicates the value prop but feels **static and low-energy**. For a creative workspace tool, it should feel more alive.
 
 **Specific Issues:**
+
 1. **Rocket icon** - Completely static, needs personality
 2. **Empty state** - No progressive reveal
 3. **Project cards** - Would appear instantly when they exist
@@ -231,6 +253,7 @@ This page successfully communicates the value prop but feels **static and low-en
 5. **New project button** - Should feel more prominent/exciting
 
 **Recommendations:**
+
 - Rocket icon should have gentle float + rotate animation
 - Empty state should fade in with subtle scale
 - "New project" button should have glow effect and scale on hover
@@ -244,6 +267,7 @@ This page successfully communicates the value prop but feels **static and low-en
 ### 8. Button & Interactive Element Quality
 
 **Current State Across Product:**
+
 - Primary buttons (blue) have basic hover color change
 - Secondary buttons (transparent) have basic hover state
 - No button press states (active/click feedback)
@@ -254,6 +278,7 @@ This page successfully communicates the value prop but feels **static and low-en
 Buttons are the **lowest-hanging fruit for improvement**. They're the most interactive element and currently feel flat and unresponsive.
 
 **Specific Issues:**
+
 1. No scale transform on hover
 2. No shadow depth changes
 3. No press-down effect on click
@@ -264,6 +289,7 @@ Buttons are the **lowest-hanging fruit for improvement**. They're the most inter
 **Recommendations:**
 
 **Primary Buttons (Blue):**
+
 ```css
 /* Hover */
 transform: translateY(-1px) scale(1.02);
@@ -281,6 +307,7 @@ Slight opacity reduction
 ```
 
 **Secondary Buttons (Outline):**
+
 ```css
 /* Hover */
 background: rgba(255, 255, 255, 0.05);
@@ -292,6 +319,7 @@ Arrow icons should translate right 2-3px on hover
 ```
 
 **Icon Buttons:**
+
 ```css
 /* Hover */
 transform: rotate(5deg) scale(1.1);
@@ -303,6 +331,7 @@ Add subtle glow
 ### 9. Input & Form Element Quality
 
 **Current State:**
+
 - Text inputs have good focus states (blue ring) ✅
 - Placeholder text is clear ✅
 - No floating label animation
@@ -313,6 +342,7 @@ Add subtle glow
 Form inputs are **functional but dated**. Modern forms use floating labels, smooth transitions, and micro-feedback.
 
 **Recommendations:**
+
 - Implement floating label pattern (label slides up on focus/fill)
 - Add smooth border-color transition (200ms ease)
 - Validation icons should fade in (checkmark for success, X for error)
@@ -327,6 +357,7 @@ Form inputs are **functional but dated**. Modern forms use floating labels, smoo
 ### 10. Card Component Quality
 
 **Current State:**
+
 - Feature cards are flat rectangles
 - No hover depth or lift effect
 - Icons within cards are completely static
@@ -337,6 +368,7 @@ Form inputs are **functional but dated**. Modern forms use floating labels, smoo
 Cards feel **lifeless and clickable without feedback**. They're one of the primary content containers and need significant animation investment.
 
 **Specific Issues:**
+
 1. No hover lift (translateY)
 2. No shadow depth changes
 3. Icons don't animate
@@ -346,6 +378,7 @@ Cards feel **lifeless and clickable without feedback**. They're one of the prima
 **Recommendations:**
 
 **Card Hover States:**
+
 ```css
 transform: translateY(-4px);
 box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
@@ -354,12 +387,14 @@ transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
 ```
 
 **Icon Animation (within card on hover):**
+
 - Subtle float or scale
 - Glow effect around icon
 - Rotation (5-10 degrees)
 - Color shift to brighter variant
 
 **Content Animation:**
+
 - Title could brighten or shift color slightly
 - Arrow/CTA within card should translate right
 - Background gradient should shift or animate
@@ -369,6 +404,7 @@ transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
 ### 11. Loading States & Skeleton Screens
 
 **Current State:**
+
 - No loading states observed
 - Content appears instantly
 - No skeleton screens for future content
@@ -381,23 +417,27 @@ This is a **critical missing piece**. Modern apps feel fast because they show in
 **Recommendations:**
 
 **Page Load:**
+
 - Implement skeleton screens for all async content
 - Header should fade in immediately (0ms)
 - Content sections should fade in with 100ms stagger
 - Images should blur-up from placeholder
 
 **Button Loading:**
+
 - Show spinner replacing button text
 - Maintain button size (prevent layout shift)
 - Change cursor to 'wait'
 - Disable interaction during load
 
 **Search/Filter:**
+
 - Show loading spinner in search icon position
 - Debounce input (300ms) before triggering search
 - Results should fade out → fade in (not instant replace)
 
 **Data Fetching:**
+
 - Show skeleton cards while fetching projects
 - Implement pulse animation on skeletons
 - Fade in real content when ready
@@ -407,6 +447,7 @@ This is a **critical missing piece**. Modern apps feel fast because they show in
 ### 12. Mobile Experience Quality
 
 **Current State:**
+
 - Responsive layout works ✅
 - Mobile menu functions ✅
 - Touch targets are appropriately sized ✅
@@ -418,6 +459,7 @@ This is a **critical missing piece**. Modern apps feel fast because they show in
 Mobile experience is **functional but lacks mobile-native feel**. It's a shrunk desktop site rather than a crafted mobile experience.
 
 **Specific Issues:**
+
 1. No swipe-to-close for mobile menu
 2. Cards don't respond to touch with visual feedback
 3. No pull-to-refresh gesture
@@ -426,6 +468,7 @@ Mobile experience is **functional but lacks mobile-native feel**. It's a shrunk 
 6. Buttons don't show active/press state on touch
 
 **Recommendations:**
+
 - Add touch ripple effect to buttons on mobile
 - Implement swipe-to-close for mobile menu
 - Add pull-to-refresh on project gallery
@@ -439,6 +482,7 @@ Mobile experience is **functional but lacks mobile-native feel**. It's a shrunk 
 ### 13. Scroll Behavior & Parallax
 
 **Current State:**
+
 - Standard scroll behavior
 - No scroll-triggered animations
 - No parallax effects
@@ -451,21 +495,25 @@ Scrolling feels **flat and uninspired**. There's no depth, no storytelling, no r
 **Recommendations:**
 
 **Implement Intersection Observer:**
+
 - Fade-up animations as sections enter viewport
 - Stagger child elements within sections
 - Add threshold-based animations (50% visible → trigger)
 
 **Add Depth:**
+
 - Background elements scroll slower than foreground (parallax)
 - Hero section could have layered parallax
 - Icons could float at different speeds
 
 **Scroll Progress:**
+
 - Add subtle scroll progress indicator
 - Animate header on scroll (shrink, add shadow)
 - Hide/show elements based on scroll direction
 
 **Smart Reveal:**
+
 - Text sections fade up with slight delay
 - Stats count up when scrolled into view
 - Images blur-in when entering viewport
@@ -475,6 +523,7 @@ Scrolling feels **flat and uninspired**. There's no depth, no storytelling, no r
 ### 14. Microinteractions & Delight
 
 **Current State:**
+
 - Virtually no microinteractions
 - No easter eggs or delight moments
 - No personality animations
@@ -487,6 +536,7 @@ This is the **biggest opportunity for differentiation**. Buffalo Projects feels 
 **Recommendations:**
 
 **Add Delight Moments:**
+
 - Confetti animation when publishing first project
 - Success checkmark with bounce when saving
 - Subtle celebration when completing BMC section
@@ -494,17 +544,20 @@ This is the **biggest opportunity for differentiation**. Buffalo Projects feels 
 - Playful empty states (animated illustrations)
 
 **Easter Eggs:**
+
 - Konami code triggers special animation
 - Long-press logo shows team credit animation
 - Hidden animations for Buffalo references
 
 **Feedback Microinteractions:**
+
 - Heart icon bounces when clicking "like"
 - Copy button shows "Copied!" tooltip with slide-in
 - Share button pulses after successful share
 - Notification badge bounces when new notification arrives
 
 **Sound Design (Optional):**
+
 - Subtle click sounds for important actions
 - Success "ding" for completed actions
 - Consider for screen reader users primarily
@@ -514,12 +567,14 @@ This is the **biggest opportunity for differentiation**. Buffalo Projects feels 
 ### 15. Performance & Animation Budget
 
 **Current Observations:**
+
 - Page loads are fast (good Next.js optimization) ✅
 - No janky animations observed (because minimal animations exist)
 - No layout shift issues ✅
 - Images load quickly ✅
 
 **Recommendations:**
+
 - Use CSS transforms (not position properties) for animations
 - Implement will-change for frequently animated elements
 - Use requestAnimationFrame for JS animations
@@ -529,6 +584,7 @@ This is the **biggest opportunity for differentiation**. Buffalo Projects feels 
 - Use GPU-accelerated properties only
 
 **Animation Budget:**
+
 - Limit simultaneous animations to 3-4 elements max
 - Stagger timings to avoid overwhelming users
 - Keep durations between 150ms-400ms for most interactions
@@ -540,6 +596,7 @@ This is the **biggest opportunity for differentiation**. Buffalo Projects feels 
 ## Priority Matrix
 
 ### Critical (Do First) - Maximum Impact
+
 1. **Button hover states** - Add scale, shadow, transform to all buttons
 2. **Card hover effects** - Lift, shadow depth, icon animation
 3. **Loading states** - Spinners, skeletons, progress indicators
@@ -547,6 +604,7 @@ This is the **biggest opportunity for differentiation**. Buffalo Projects feels 
 5. **Mobile menu animation** - Spring physics, stagger, backdrop blur
 
 ### High Priority (Quick Wins)
+
 6. **Hero entrance animation** - Fade-in stagger for homepage
 7. **Empty state personality** - Animated icons, playful copy
 8. **Input focus states** - Polish existing focus rings
@@ -554,6 +612,7 @@ This is the **biggest opportunity for differentiation**. Buffalo Projects feels 
 10. **Scroll reveals** - Intersection Observer for content
 
 ### Medium Priority (Polish)
+
 11. **Parallax effects** - Add depth to hero sections
 12. **Icon animations** - Subtle movement within cards/buttons
 13. **Counter animations** - Count-up for stats
@@ -561,6 +620,7 @@ This is the **biggest opportunity for differentiation**. Buffalo Projects feels 
 15. **Mobile touch feedback** - Ripples, press states
 
 ### Low Priority (Nice to Have)
+
 16. **Advanced parallax** - Multi-layer depth
 17. **Easter eggs** - Hidden animations
 18. **Sound design** - Subtle audio feedback
@@ -574,22 +634,27 @@ This is the **biggest opportunity for differentiation**. Buffalo Projects feels 
 ### Compared to Modern Platforms:
 
 **Linear** (Project management):
+
 - ⭐⭐⭐⭐⭐ Motion design
 - Buffalo Projects: ⭐⭐☆☆☆
 
 **Framer** (Design tool):
+
 - ⭐⭐⭐⭐⭐ Interactive polish
 - Buffalo Projects: ⭐⭐☆☆☆
 
 **Vercel** (Developer platform):
+
 - ⭐⭐⭐⭐☆ Sophisticated animations
 - Buffalo Projects: ⭐⭐☆☆☆
 
 **Stripe** (Payments):
+
 - ⭐⭐⭐⭐⭐ Form interactions
 - Buffalo Projects: ⭐⭐⭐☆☆
 
 **Notion** (Productivity):
+
 - ⭐⭐⭐⭐☆ Microinteractions
 - Buffalo Projects: ⭐☆☆☆☆
 
@@ -620,6 +685,7 @@ This is the **biggest opportunity for differentiation**. Buffalo Projects feels 
 ### Code Patterns:
 
 **Example: Button Component**
+
 ```typescript
 import { motion } from 'framer-motion';
 
@@ -647,6 +713,7 @@ const Button = ({ children, ...props }) => (
 ```
 
 **Example: Page Transition**
+
 ```typescript
 const pageVariants = {
   initial: { opacity: 0, y: 20 },
@@ -655,31 +722,32 @@ const pageVariants = {
     y: 0,
     transition: {
       duration: 0.3,
-      ease: 'easeOut'
-    }
+      ease: "easeOut",
+    },
   },
   exit: {
     opacity: 0,
-    transition: { duration: 0.2 }
-  }
+    transition: { duration: 0.2 },
+  },
 };
 ```
 
 **Example: Stagger Children**
+
 ```typescript
 const containerVariants = {
   hidden: { opacity: 0 },
   show: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.1
-    }
-  }
+      staggerChildren: 0.1,
+    },
+  },
 };
 
 const itemVariants = {
   hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0 }
+  show: { opacity: 1, y: 0 },
 };
 ```
 
@@ -688,9 +756,12 @@ const itemVariants = {
 ## Accessibility Considerations
 
 ### Respect User Preferences:
+
 ```css
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -699,12 +770,14 @@ const itemVariants = {
 ```
 
 ### Keyboard Navigation:
+
 - Ensure all animated elements maintain keyboard focus
 - Focus states should override hover states
 - Tab order must remain logical during animations
 - Skip links should bypass animated content
 
 ### Screen Readers:
+
 - Use aria-live for dynamic content changes
 - Announce loading states
 - Don't rely solely on animation for critical information
@@ -715,28 +788,33 @@ const itemVariants = {
 ## Motion Design Principles for Buffalo Projects
 
 ### 1. **Speed: Fast but not rushed**
+
 - UI should feel snappy (200ms default)
 - Page loads should feel instant (even with loading states)
 - Never make users wait for animations
 
 ### 2. **Ease: Natural physics**
+
 - Use spring animations for interactive elements
 - Ease-out for entrances, ease-in for exits
 - Avoid linear timing (feels robotic)
 
 ### 3. **Purpose: Every animation has a reason**
+
 - Guide attention to important elements
 - Provide feedback for user actions
 - Show relationships between elements
 - Never animate just because you can
 
 ### 4. **Personality: Professional but warm**
+
 - Subtle playfulness (not over-the-top)
 - Buffalo theme opportunities (🦬 could be mascot)
 - Celebrate user achievements
 - Make errors feel recoverable, not punishing
 
 ### 5. **Consistency: Reusable patterns**
+
 - Same timing curves across similar actions
 - Consistent hover/press behaviors
 - Shared animation variants
@@ -747,79 +825,82 @@ const itemVariants = {
 ## Recommended Motion Design System
 
 ### Timing Values:
+
 ```typescript
 export const timing = {
-  instant: 50,    // Immediate feedback
-  fast: 150,      // Hover states, focus
-  base: 200,      // Default transitions
-  moderate: 300,  // Cards, modals
-  slow: 400,      // Page transitions
-  slowest: 600,   // Complex sequences
+  instant: 50, // Immediate feedback
+  fast: 150, // Hover states, focus
+  base: 200, // Default transitions
+  moderate: 300, // Cards, modals
+  slow: 400, // Page transitions
+  slowest: 600, // Complex sequences
 };
 ```
 
 ### Easing Curves:
+
 ```typescript
 export const easing = {
   // Entrances (ease-out)
-  easeOut: 'cubic-bezier(0.4, 0, 0.2, 1)',
+  easeOut: "cubic-bezier(0.4, 0, 0.2, 1)",
 
   // Exits (ease-in)
-  easeIn: 'cubic-bezier(0.4, 0, 1, 1)',
+  easeIn: "cubic-bezier(0.4, 0, 1, 1)",
 
   // Interactive (ease-in-out)
-  easeInOut: 'cubic-bezier(0.4, 0, 0.2, 1)',
+  easeInOut: "cubic-bezier(0.4, 0, 0.2, 1)",
 
   // Bouncy (spring)
   spring: {
-    type: 'spring',
+    type: "spring",
     stiffness: 400,
-    damping: 30
+    damping: 30,
   },
 
   // Smooth spring
   smoothSpring: {
-    type: 'spring',
+    type: "spring",
     stiffness: 300,
-    damping: 25
-  }
+    damping: 25,
+  },
 };
 ```
 
 ### Animation Variants Library:
+
 ```typescript
 export const animations = {
   fadeIn: {
     initial: { opacity: 0 },
     animate: { opacity: 1 },
-    exit: { opacity: 0 }
+    exit: { opacity: 0 },
   },
 
   fadeUp: {
     initial: { opacity: 0, y: 20 },
     animate: { opacity: 1, y: 0 },
-    exit: { opacity: 0, y: -20 }
+    exit: { opacity: 0, y: -20 },
   },
 
   scaleIn: {
     initial: { scale: 0.95, opacity: 0 },
     animate: { scale: 1, opacity: 1 },
-    exit: { scale: 0.95, opacity: 0 }
+    exit: { scale: 0.95, opacity: 0 },
   },
 
   slideInRight: {
-    initial: { x: '100%' },
+    initial: { x: "100%" },
     animate: { x: 0 },
-    exit: { x: '100%' }
+    exit: { x: "100%" },
   },
 
   staggerContainer: {
     animate: {
       transition: {
-        staggerChildren: 0.1
-      }
-    }
-  }
+        staggerChildren: 0.1,
+      },
+    },
+  },
 };
 ```
 
@@ -827,27 +908,32 @@ export const animations = {
 
 ## Final Subjective Take
 
-Buffalo Projects has **solid bones but no soul**. The UX is competent, the design is clean, but there's nothing that makes me *feel* anything. It's a tool, not an experience.
+Buffalo Projects has **solid bones but no soul**. The UX is competent, the design is clean, but there's nothing that makes me _feel_ anything. It's a tool, not an experience.
 
 ### The Good:
+
 - You've nailed the fundamentals (layout, responsive, accessible)
 - The product is functional and usable
 - Design system is consistent
 - No major UX mistakes or dark patterns
 
 ### The Gap:
+
 - I don't feel excited clicking around
 - Nothing surprises or delights me
 - It feels like every other SaaS from 2018
 - There's no personality or brand expression through motion
 
 ### The Opportunity:
-Motion design is your **biggest opportunity for differentiation**. Your competitors (Y Combinator, Indie Hackers, Product Hunt) also have minimal animations. If Buffalo Projects feels *alive*, it will stand out.
+
+Motion design is your **biggest opportunity for differentiation**. Your competitors (Y Combinator, Indie Hackers, Product Hunt) also have minimal animations. If Buffalo Projects feels _alive_, it will stand out.
 
 ### My Honest Opinion:
-Right now, I'd rate the motion quality as **below average for 2025 standards**, but **acceptable for MVP**. If you want to launch, ship it as-is. But if you want people to *love* using this product, invest 2-3 weeks in motion design before launch.
+
+Right now, I'd rate the motion quality as **below average for 2025 standards**, but **acceptable for MVP**. If you want to launch, ship it as-is. But if you want people to _love_ using this product, invest 2-3 weeks in motion design before launch.
 
 **Most impactful 1-week motion sprint:**
+
 - Day 1-2: Button hover states, card effects
 - Day 3: Loading states and spinners
 - Day 4: Page entrance animations

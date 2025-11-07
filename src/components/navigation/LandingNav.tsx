@@ -9,8 +9,8 @@ import { useState } from "react";
 
 import { TwentySixLockBadge } from "@/components/common/TwentySixLockBadge";
 import { UserMenu } from "@/components/common/UserMenu";
-import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Button } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
 
 /**
@@ -33,7 +33,6 @@ export function LandingNav() {
 
   // Navigation items that appear when authenticated
   const authenticatedNavItems = [
-    { label: "Workspace", href: "/workspace" },
     { label: "Profile", href: "/profile" },
   ];
 
@@ -119,22 +118,25 @@ export function LandingNav() {
           </motion.div>
 
           {/* Authenticated nav items */}
-          {user && authenticatedNavItems.map((item, index) => (
-            <motion.div
-              key={item.href}
-              initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.9 }}
-              animate={shouldReduceMotion ? {} : { opacity: 1, scale: 1 }}
-              transition={{ duration: 0.2, delay: 0.3 + (index * 0.05) }}
-              whileHover={shouldReduceMotion ? {} : { y: -1 }}
-            >
-              <Link
-                href={item.href}
-                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+          {user &&
+            authenticatedNavItems.map((item, index) => (
+              <motion.div
+                key={item.href}
+                initial={
+                  shouldReduceMotion ? false : { opacity: 0, scale: 0.9 }
+                }
+                animate={shouldReduceMotion ? {} : { opacity: 1, scale: 1 }}
+                transition={{ duration: 0.2, delay: 0.3 + index * 0.05 }}
+                whileHover={shouldReduceMotion ? {} : { y: -1 }}
               >
-                {item.label}
-              </Link>
-            </motion.div>
-          ))}
+                <Link
+                  href={item.href}
+                  className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  {item.label}
+                </Link>
+              </motion.div>
+            ))}
         </motion.nav>
 
         {/* Right: Auth Actions */}
@@ -194,16 +196,17 @@ export function LandingNav() {
                 </button>
 
                 {/* Authenticated nav items */}
-                {user && authenticatedNavItems.map((item) => (
-                  <button
-                    key={item.href}
-                    type="button"
-                    onClick={() => handleNavigation(item.href)}
-                    className="w-full rounded-lg px-4 py-3 text-left text-base font-medium text-muted-foreground hover:bg-white/5 hover:text-foreground transition-all"
-                  >
-                    {item.label}
-                  </button>
-                ))}
+                {user &&
+                  authenticatedNavItems.map((item) => (
+                    <button
+                      key={item.href}
+                      type="button"
+                      onClick={() => handleNavigation(item.href)}
+                      className="w-full rounded-lg px-4 py-3 text-left text-base font-medium text-muted-foreground hover:bg-white/5 hover:text-foreground transition-all"
+                    >
+                      {item.label}
+                    </button>
+                  ))}
 
                 {/* Divider */}
                 <div className="my-2 h-px bg-border" />
@@ -227,7 +230,9 @@ export function LandingNav() {
                       <UserMenu />
                       <div className="flex flex-col">
                         <p className="text-sm font-semibold text-foreground">
-                          {user.displayName || user.email?.split('@')[0] || 'User'}
+                          {user.displayName ||
+                            user.email?.split("@")[0] ||
+                            "User"}
                         </p>
                         <p className="text-xs text-muted-foreground">
                           {user.email}

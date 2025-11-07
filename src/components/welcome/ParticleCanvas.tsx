@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { gsap } from 'gsap';
-import { useEffect, useRef } from 'react';
+import { gsap } from "gsap";
+import { useEffect, useRef } from "react";
 
-import { prefersReducedMotion } from '@/lib/gsap-utils';
+import { prefersReducedMotion } from "@/lib/gsap-utils";
 
 interface Particle {
   x: number;
@@ -27,7 +27,7 @@ interface ParticleCanvasProps {
  */
 export function ParticleCanvas({
   particleCount = 30,
-  particleColor = 'rgba(59, 130, 246, 0.3)',
+  particleColor = "rgba(59, 130, 246, 0.3)",
   className,
 }: ParticleCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -36,10 +36,14 @@ export function ParticleCanvas({
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) {return;}
+    if (!canvas) {
+      return;
+    }
 
-    const ctx = canvas.getContext('2d');
-    if (!ctx) {return;}
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      return;
+    }
 
     // Skip animation if reduced motion is preferred
     if (prefersReducedMotion()) {
@@ -54,7 +58,7 @@ export function ParticleCanvas({
     };
 
     resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener("resize", resizeCanvas);
 
     // Initialize particles
     particlesRef.current = Array.from({ length: particleCount }, () => ({
@@ -75,7 +79,7 @@ export function ParticleCanvas({
         duration: gsap.utils.random(8, 15),
         repeat: -1,
         yoyo: true,
-        ease: 'sine.inOut',
+        ease: "sine.inOut",
       });
 
       // Subtle opacity pulse
@@ -84,7 +88,7 @@ export function ParticleCanvas({
         duration: gsap.utils.random(2, 4),
         repeat: -1,
         yoyo: true,
-        ease: 'sine.inOut',
+        ease: "sine.inOut",
       });
     });
 
@@ -98,10 +102,18 @@ export function ParticleCanvas({
         particle.y += particle.speedY;
 
         // Wrap around edges
-        if (particle.x < 0) {particle.x = canvas.offsetWidth;}
-        if (particle.x > canvas.offsetWidth) {particle.x = 0;}
-        if (particle.y < 0) {particle.y = canvas.offsetHeight;}
-        if (particle.y > canvas.offsetHeight) {particle.y = 0;}
+        if (particle.x < 0) {
+          particle.x = canvas.offsetWidth;
+        }
+        if (particle.x > canvas.offsetWidth) {
+          particle.x = 0;
+        }
+        if (particle.y < 0) {
+          particle.y = canvas.offsetHeight;
+        }
+        if (particle.y > canvas.offsetHeight) {
+          particle.y = 0;
+        }
 
         // Draw particle
         ctx.beginPath();
@@ -118,7 +130,7 @@ export function ParticleCanvas({
 
     // Cleanup
     return () => {
-      window.removeEventListener('resize', resizeCanvas);
+      window.removeEventListener("resize", resizeCanvas);
       if (rafRef.current) {
         window.cancelAnimationFrame(rafRef.current);
       }
@@ -134,9 +146,9 @@ export function ParticleCanvas({
       className={className}
       aria-hidden="true"
       style={{
-        display: 'block',
-        width: '100%',
-        height: '100%',
+        display: "block",
+        width: "100%",
+        height: "100%",
       }}
     />
   );

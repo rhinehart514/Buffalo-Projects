@@ -1,15 +1,19 @@
-'use client';
+"use client";
 
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useEffect, useRef, type ReactNode } from "react";
 
-import { AnimatedGlow } from './AnimatedGlow';
+import { AnimatedGlow } from "./AnimatedGlow";
 
-import { countUp, prefersReducedMotion, createMagneticHover } from '@/lib/gsap-utils';
-import { cn } from '@/lib/utils';
+import {
+  countUp,
+  prefersReducedMotion,
+  createMagneticHover,
+} from "@/lib/gsap-utils";
+import { cn } from "@/lib/utils";
 
-if (typeof window !== 'undefined') {
+if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
@@ -30,7 +34,7 @@ interface StatCounterProps {
 export function StatCounter({
   value,
   label,
-  suffix = '',
+  suffix = "",
   icon,
   delay = 0,
   className,
@@ -41,10 +45,12 @@ export function StatCounter({
   useEffect(() => {
     const cardEl = cardRef.current;
     const numberEl = numberRef.current;
-    if (!cardEl || !numberEl) {return;}
+    if (!cardEl || !numberEl) {
+      return;
+    }
 
     // Set initial value
-    numberEl.textContent = '0' + suffix;
+    numberEl.textContent = "0" + suffix;
 
     if (prefersReducedMotion()) {
       // Skip animation, show final value
@@ -59,8 +65,8 @@ export function StatCounter({
       duration: 2,
       scrollTrigger: {
         trigger: cardEl,
-        start: 'top 85%',
-        toggleActions: 'play none none none',
+        start: "top 85%",
+        toggleActions: "play none none none",
       },
     });
 
@@ -87,9 +93,9 @@ export function StatCounter({
       <div
         ref={cardRef}
         className={cn(
-          'group relative overflow-hidden rounded-2xl border border-white/10 bg-[#0a0a0a]/80 p-8 backdrop-blur-xl transition-all duration-300',
-          'hover:border-blue-500/30 hover:bg-[#0a0a0a]/90',
-          className
+          "group relative overflow-hidden rounded-2xl border border-white/10 bg-[#0a0a0a]/80 p-8 backdrop-blur-xl transition-all duration-300",
+          "hover:border-blue-500/30 hover:bg-[#0a0a0a]/90",
+          className,
         )}
         style={{
           transitionDelay: `${delay}ms`,
@@ -100,7 +106,7 @@ export function StatCounter({
           className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
           style={{
             background:
-              'radial-gradient(circle at top, rgba(59, 130, 246, 0.1), transparent 60%)',
+              "radial-gradient(circle at top, rgba(59, 130, 246, 0.1), transparent 60%)",
           }}
           aria-hidden="true"
         />
@@ -134,7 +140,7 @@ export function StatCounter({
         <div
           className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-500 group-hover:opacity-100"
           style={{
-            boxShadow: '0 0 30px rgba(59, 130, 246, 0.2)',
+            boxShadow: "0 0 30px rgba(59, 130, 246, 0.2)",
           }}
           aria-hidden="true"
         />

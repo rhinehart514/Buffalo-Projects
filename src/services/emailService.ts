@@ -114,7 +114,7 @@ class EmailService {
     const salutation = recipientName ? `Hi ${escapeHtml(recipientName)},` : "Hi,";
 
     const html = `
-      <div style="font-family: Inter, system-ui, -apple-system, sans-serif; color: #0b0d0f; line-height: 1.6;">
+      <div style="font-family: 'Geist Sans', system-ui, -apple-system, sans-serif; color: #0b0d0f; line-height: 1.6;">
         <p>${salutation}</p>
         <p><strong>${escapeHtml(payload.actorName)}</strong> ${
       payload.type === "mention"

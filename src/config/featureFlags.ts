@@ -5,7 +5,7 @@
  */
 
 // '26 Launch Date: January 1, 2026 at midnight EST
-export const TWENTY_SIX_LAUNCH_DATE = new Date('2026-01-01T00:00:00-05:00');
+export const TWENTY_SIX_LAUNCH_DATE = new Date("2026-01-01T00:00:00-05:00");
 
 /**
  * Determines if the '26 section has unlocked
@@ -40,14 +40,17 @@ export function getTimeUntilTwentySix() {
 export function getFormattedCountdown() {
   const time = getTimeUntilTwentySix();
 
-  const days = String(time.days).padStart(2, '0');
-  const hours = String(time.hours).padStart(2, '0');
-  const minutes = String(time.minutes).padStart(2, '0');
+  const days = String(time.days).padStart(2, "0");
+  const hours = String(time.hours).padStart(2, "0");
+  const minutes = String(time.minutes).padStart(2, "0");
 
   return `${days} : ${hours} : ${minutes}`;
 }
 
 // Other feature flags
-export const ENABLE_COMMENTS = process.env['NEXT_PUBLIC_ENABLE_COMMENTS'] === 'true';
-export const ENABLE_MENTOR_MODE = process.env['NEXT_PUBLIC_ENABLE_MENTOR_MODE'] === 'true';
-export const ENABLE_GROUPS = process.env['NEXT_PUBLIC_ENABLE_GROUPS'] === 'true';
+export const ENABLE_COMMENTS =
+  process.env["NEXT_PUBLIC_ENABLE_COMMENTS"] === "true";
+export const ENABLE_MENTOR_MODE =
+  process.env["NEXT_PUBLIC_ENABLE_MENTOR_MODE"] === "true";
+export const ENABLE_GROUPS =
+  process.env["NEXT_PUBLIC_ENABLE_GROUPS"] === "true";

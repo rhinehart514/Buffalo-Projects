@@ -5,9 +5,9 @@ import { Edit2, MoreHorizontal, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui-next";
+import { Textarea } from "@/components/ui-next";
 import type { Comment } from "@/types";
 import { markdownToHtml } from "@/utils/markdown";
 import {

@@ -13,6 +13,7 @@ Buffalo Projects isn't a SaaS product. It's not a tool-first platform.
 **It's Buffalo's builder community hub.**
 
 A place where:
+
 - Entrepreneurs can see what others are building
 - Students can showcase their projects
 - Mentors can discover who needs help
@@ -27,6 +28,7 @@ The workspace tools are nice-to-have. The **community is everything**.
 ### January 1st Launch with Countdown
 
 **Homepage Before Jan 1st**:
+
 ```
 ┌─────────────────────────────────────────────┐
 │                                             │
@@ -72,6 +74,7 @@ What's launching January 1st:
 **Goal**: Have 20-30 projects ready for Jan 1st launch
 
 **How**:
+
 1. **Manual outreach** to Buffalo entrepreneurs:
    - UB students with senior projects
    - 43North alumni
@@ -90,6 +93,7 @@ What's launching January 1st:
    - Test accounts with real-looking data
 
 **Target Mix**:
+
 - 10 launched/live projects (credibility)
 - 10 building projects (activity)
 - 10 idea-stage projects (approachability)
@@ -99,6 +103,7 @@ What's launching January 1st:
 ### Phase 2: Community Building (December)
 
 **Waitlist Page** (`/waitlist`):
+
 ```typescript
 interface WaitlistSignup {
   email: string;
@@ -111,12 +116,14 @@ interface WaitlistSignup {
 ```
 
 **Email Sequence**:
+
 1. **Confirmation**: "You're on the list! 🦬"
 2. **1 week out**: "Meet 3 projects launching Jan 1st" (tease content)
 3. **Launch day**: "Buffalo Projects is live!" (CTA to explore)
 4. **3 days post**: "Have you showcased your project yet?"
 
 **Social Media Countdown**:
+
 - Daily posts featuring a different Buffalo project
 - "X days until Buffalo Projects launches"
 - Tag founders, encourage sharing
@@ -135,6 +142,7 @@ interface WaitlistSignup {
 ✅ Mentor feed (invite select mentors pre-launch)
 
 **Launch Activities**:
+
 - Email all waitlist members
 - Post in Buffalo tech/entrepreneur groups
 - Reach out to local media (Buffalo News, Business First)
@@ -148,16 +156,19 @@ interface WaitlistSignup {
 ### Must-Have for Jan 1st:
 
 #### 1. **Public Gallery** (`/projects`)
+
 - Browse all projects (no auth required)
 - Search, filter, sort
 - Beautiful cards with project info
 
 #### 2. **Project Pages** (`/p/[slug]`)
+
 - SEO-optimized
 - Comments enabled
 - Link to live project/GitHub
 
 #### 3. **Quick Showcase** (`/showcase/new`)
+
 ```
 "Add Your Project to Buffalo Projects"
 
@@ -185,16 +196,19 @@ Optional:
 ```
 
 #### 4. **Resources Page** (`/resources`)
+
 - Curated list of Buffalo ecosystem resources
 - Searchable, categorized
 
 #### 5. **About Page** (`/about`)
+
 - Mission: Build Buffalo's builder community
 - Story: Why this exists
 - Team: Who made it
 - Contact: How to get involved
 
 #### 6. **Homepage with Countdown** (`/`)
+
 - Hero with countdown to Jan 1st
 - Preview of what's launching
 - Waitlist signup
@@ -205,11 +219,13 @@ Optional:
 ## 🎨 Design Updates Needed
 
 ### Current Homepage Issues:
+
 - Too product-focused ("Show your work. Get real feedback.")
 - Implies you need to build HERE
 - Workspace features front and center
 
 ### New Homepage (Pre-Launch):
+
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -246,6 +262,7 @@ Join 247 Buffalo builders on the waitlist
 ```
 
 ### New Homepage (Post-Launch, Jan 1st):
+
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -288,21 +305,25 @@ a side project, or a launched startup.
 ## 📊 Success Metrics (First 90 Days)
 
 ### Launch Day (Jan 1st):
+
 - 20-30 projects live
 - 200+ waitlist signups
 - 50+ visitors in first hour
 
 ### Week 1:
+
 - 50+ projects added
 - 500+ unique visitors
 - 10+ comments/feedback exchanges
 
 ### Month 1 (January):
+
 - 100+ projects
 - 2,000+ unique visitors
 - 50+ active community members (commenting, connecting)
 
 ### Month 3 (March):
+
 - 250+ projects
 - 5,000+ unique visitors
 - Evidence of real connections (co-founders met, mentorship, collaborations)
@@ -313,6 +334,7 @@ a side project, or a launched startup.
 ## 🎯 Community-First Feature Priorities
 
 ### Must-Have (Launch):
+
 1. ✅ Public project gallery
 2. ✅ Project detail pages
 3. ✅ Quick showcase import
@@ -322,6 +344,7 @@ a side project, or a launched startup.
 7. 🚧 Waitlist signup & management
 
 ### Nice-to-Have (Post-Launch):
+
 - User profiles (list of their projects)
 - Follow other builders
 - DMs between members
@@ -330,6 +353,7 @@ a side project, or a launched startup.
 - Email digests ("New projects this week")
 
 ### Future (3-6 months):
+
 - Full workspace tools (BMC, journal)
 - Mentor matching
 - Educator/cohort features
@@ -434,6 +458,7 @@ function TimeUnit({ value, label }: { value: number; label: string }) {
 ## 📧 Waitlist System
 
 ### Database Schema:
+
 ```typescript
 interface WaitlistEntry {
   id: string;
@@ -448,6 +473,7 @@ interface WaitlistEntry {
 ```
 
 ### API Route: `/api/waitlist/join`
+
 ```typescript
 export async function POST(request: Request) {
   const data = await request.json();
@@ -461,6 +487,7 @@ export async function POST(request: Request) {
 ```
 
 ### Thank You Page: `/waitlist/thanks`
+
 ```
 You're on the list! 🦬
 
@@ -482,6 +509,7 @@ https://buffaloprojects.com?ref=abc123
 ## 🎬 Launch Day Checklist
 
 ### Technical:
+
 - [ ] Remove countdown, show live content
 - [ ] Ensure 20-30 projects are live
 - [ ] Test comments system
@@ -490,6 +518,7 @@ https://buffaloprojects.com?ref=abc123
 - [ ] Monitor server load
 
 ### Content:
+
 - [ ] Homepage copy updated
 - [ ] About page finalized
 - [ ] Resources directory complete
@@ -497,6 +526,7 @@ https://buffaloprojects.com?ref=abc123
 - [ ] Email templates ready
 
 ### Marketing:
+
 - [ ] Email all waitlist members
 - [ ] Social media posts scheduled
 - [ ] Press release to local media
@@ -505,6 +535,7 @@ https://buffaloprojects.com?ref=abc123
 - [ ] Buffalo Reddit/Facebook groups
 
 ### Community:
+
 - [ ] Welcome first users personally
 - [ ] Respond to all comments
 - [ ] Feature interesting projects
@@ -527,6 +558,7 @@ https://buffaloprojects.com?ref=abc123
 ## 🦬 The Vision
 
 By January 1st, someone in Buffalo should be able to:
+
 1. Visit BuffaloProjects.com
 2. Immediately see 30+ local projects
 3. Think: "Wow, I didn't know all this was happening here"
@@ -538,9 +570,9 @@ By January 1st, someone in Buffalo should be able to:
 
 ---
 
-*Document created: November 6, 2025*
-*Launch target: January 1, 2025 (56 days)*
-*Mission: Build Buffalo's builder community*
-*Metric that matters: Real connections made*
+_Document created: November 6, 2025_
+_Launch target: January 1, 2025 (56 days)_
+_Mission: Build Buffalo's builder community_
+_Metric that matters: Real connections made_
 
 🦬 **Let's make Buffalo's builder community visible.**

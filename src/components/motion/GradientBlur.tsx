@@ -12,7 +12,12 @@ interface GradientBlurProps {
   /**
    * Position preset for the blur
    */
-  position?: "top-left" | "top-right" | "bottom-left" | "bottom-right" | "center";
+  position?:
+    | "top-left"
+    | "top-right"
+    | "bottom-left"
+    | "bottom-right"
+    | "center";
   /**
    * Color preset
    */

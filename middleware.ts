@@ -14,17 +14,17 @@ export function middleware(request: NextRequest) {
   if (COMING_SOON_MODE) {
     // Allow access to the coming-soon page and static assets
     if (
-      pathname === '/coming-soon' ||
-      pathname.startsWith('/_next') ||
-      pathname.startsWith('/api') ||
-      pathname.startsWith('/favicon') ||
+      pathname === "/coming-soon" ||
+      pathname.startsWith("/_next") ||
+      pathname.startsWith("/api") ||
+      pathname.startsWith("/favicon") ||
       pathname.match(/\.(png|jpg|jpeg|gif|svg|ico|webp|css|js)$/)
     ) {
       return NextResponse.next();
     }
 
     // Redirect everything else to coming-soon
-    return NextResponse.redirect(new URL('/coming-soon', request.url));
+    return NextResponse.redirect(new URL("/coming-soon", request.url));
   }
 
   // ============================================
@@ -43,7 +43,9 @@ export function middleware(request: NextRequest) {
     "__session",
     "buffalo-auth",
     "buffalo-auth-token",
-  ].filter((value): value is string => Boolean(value && value.trim().length > 0));
+  ].filter((value): value is string =>
+    Boolean(value && value.trim().length > 0),
+  );
 
   const guardEnabled = process.env.AUTH_MIDDLEWARE_ENABLED === "true";
 
@@ -76,12 +78,16 @@ export function middleware(request: NextRequest) {
   // Cookie is managed by LocalWorkspaceService on the client
   // Format: bp_local_projects=BUF-ABCD|BUF-EFGH
   try {
-    if (pathname.startsWith('/project/')) {
-      const parts = pathname.split('/');
-      const code = parts[2] || '';
+    if (pathname.startsWith("/project/")) {
+      const parts = pathname.split("/");
+      const code = parts[2] || "";
       if (code && /^(BUF-[A-Z0-9]{4,})$/.test(code)) {
-        const cookieValue = request.cookies.get('bp_local_projects')?.value || '';
-        const codes = cookieValue.split('|').map((s) => s.trim()).filter(Boolean);
+        const cookieValue =
+          request.cookies.get("bp_local_projects")?.value || "";
+        const codes = cookieValue
+          .split("|")
+          .map((s) => s.trim())
+          .filter(Boolean);
         if (codes.includes(code)) {
           return NextResponse.next();
         }
@@ -102,6 +108,6 @@ export function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     // Match all routes when in coming soon mode
-    '/((?!_next/static|_next/image|favicon.ico).*)',
+    "/((?!_next/static|_next/image|favicon.ico).*)",
   ],
 };

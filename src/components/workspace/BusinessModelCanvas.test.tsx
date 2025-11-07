@@ -50,8 +50,11 @@ describe("BusinessModelCanvas", () => {
     const user = userEvent.setup();
 
     // Find the Value propositions textarea via heading context
-    const sectionHeading = await screen.findByRole("heading", { name: /value propositions/i });
-    const textarea = sectionHeading.parentElement?.parentElement?.querySelector("textarea");
+    const sectionHeading = await screen.findByRole("heading", {
+      name: /value propositions/i,
+    });
+    const textarea =
+      sectionHeading.parentElement?.parentElement?.querySelector("textarea");
     expect(textarea).toBeTruthy();
 
     await user.clear(textarea as HTMLTextAreaElement);
@@ -61,4 +64,3 @@ describe("BusinessModelCanvas", () => {
     expect(updated.bmcData.valuePropositions).toBe("Clear value promise");
   });
 });
-

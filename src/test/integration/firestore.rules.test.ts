@@ -1,5 +1,10 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { initializeTestEnvironment, type RulesTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
+import {
+  initializeTestEnvironment,
+  type RulesTestEnvironment,
+  assertFails,
+  assertSucceeds,
+} from "@firebase/rules-unit-testing";
 import { readFile } from "node:fs/promises";
 import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 
@@ -49,11 +54,15 @@ describe.skip("Firestore security rules", () => {
 
     const pubRef = doc(db, "public_projects/react-demo");
     await expect(
-      assertSucceeds(setDoc(pubRef, { workspaceCode: "ws-1", slug: "react-demo" })),
+      assertSucceeds(
+        setDoc(pubRef, { workspaceCode: "ws-1", slug: "react-demo" }),
+      ),
     ).resolves.toBeDefined();
 
     await expect(
-      assertSucceeds(updateDoc(pubRef as any, { workspaceCode: "ws-1", likes: 1 } as any)),
+      assertSucceeds(
+        updateDoc(pubRef as any, { workspaceCode: "ws-1", likes: 1 } as any),
+      ),
     ).resolves.toBeDefined();
   });
 
@@ -71,12 +80,19 @@ describe.skip("Firestore security rules", () => {
     );
 
     const stranger = testEnv.authenticatedContext("user-x").firestore();
-    await expect(assertFails(getDoc(doc(stranger, "workspaces/secret")))).resolves.toBeDefined();
+    await expect(
+      assertFails(getDoc(doc(stranger, "workspaces/secret"))),
+    ).resolves.toBeDefined();
 
     await assertSucceeds(
-      updateDoc(doc(dbOwner, "workspaces/secret") as any, { isPublic: true } as any),
+      updateDoc(
+        doc(dbOwner, "workspaces/secret") as any,
+        { isPublic: true } as any,
+      ),
     );
     const dbPublic = testEnv.unauthenticatedContext().firestore();
-    await expect(assertSucceeds(getDoc(doc(dbPublic, "workspaces/secret")))).resolves.toBeDefined();
+    await expect(
+      assertSucceeds(getDoc(doc(dbPublic, "workspaces/secret"))),
+    ).resolves.toBeDefined();
   });
 });

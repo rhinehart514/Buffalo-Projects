@@ -41,7 +41,11 @@ vi.mock("@/utils/logger", () => ({
 // Domain services: provide deterministic behavior
 vi.mock("@/domain/services/VersionService", () => ({
   VersionService: class {
-    createSnapshot(bmcData: unknown, projectDescription: string, note?: string) {
+    createSnapshot(
+      bmcData: unknown,
+      projectDescription: string,
+      note?: string,
+    ) {
       return {
         id: `v-${Math.random().toString(36).slice(2)}`,
         timestamp: new Date().toISOString(),
@@ -56,7 +60,12 @@ vi.mock("@/domain/services/VersionService", () => ({
 vi.mock("@/domain/services/PivotDetectionService", () => ({
   PivotDetectionService: class {
     // Always return a pivot when invoked
-    detectPivot(_prev: unknown, _curr: unknown, fromVersion: string, toVersion: string) {
+    detectPivot(
+      _prev: unknown,
+      _curr: unknown,
+      fromVersion: string,
+      toVersion: string,
+    ) {
       return {
         id: `p-${Math.random().toString(36).slice(2)}`,
         date: new Date().toISOString(),
@@ -84,7 +93,10 @@ const getState = () => useWorkspaceStore.getState();
 describe("workspaceStore - offline CRUD", () => {
   it("creates a workspace locally and updates state", async () => {
     const { createWorkspace } = getState();
-    const ws = await createWorkspace({ projectName: "Test Project", description: "Desc" });
+    const ws = await createWorkspace({
+      projectName: "Test Project",
+      description: "Desc",
+    });
 
     const state = getState();
     expect(state.currentWorkspace?.code).toBe(ws.code);
@@ -102,9 +114,9 @@ describe("workspaceStore - offline CRUD", () => {
 
     const afterState = getState();
     expect(afterState.currentWorkspace?.description).toBe("New Desc");
-    expect(new Date(afterState.currentWorkspace!.lastModified).getTime()).toBeGreaterThanOrEqual(
-      new Date(before).getTime(),
-    );
+    expect(
+      new Date(afterState.currentWorkspace!.lastModified).getTime(),
+    ).toBeGreaterThanOrEqual(new Date(before).getTime());
   });
 
   it("loads workspaces from local service when offline", async () => {
@@ -149,10 +161,15 @@ describe("workspaceStore - snapshots and pivots", () => {
 
     // Modify data and create another snapshot -> pivot detected by mock
     getState().updateWorkspace({
-      bmcData: { ...(getState().currentWorkspace!.bmcData), valuePropositions: "New VP" },
+      bmcData: {
+        ...getState().currentWorkspace!.bmcData,
+        valuePropositions: "New VP",
+      },
     });
 
-    const secondPivot = await getState().saveAndCreateSnapshot("Pivot-worthy change");
+    const secondPivot = await getState().saveAndCreateSnapshot(
+      "Pivot-worthy change",
+    );
     expect(secondPivot).toBe(true);
 
     const ws = getState().currentWorkspace!;

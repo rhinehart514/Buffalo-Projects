@@ -7,6 +7,7 @@
 ## Mission Accomplished
 
 We've successfully created a unified design system that combines the best of both worlds:
+
 - **YC/SF Visual Minimalism**: Pure black, subtle borders, high contrast, 15px body text
 - **OpenAI Buttery Smooth Interactions**: Spring physics, magnetic hover, 60fps animations
 
@@ -19,6 +20,7 @@ The result is a design system that's **fast, clear, AND delightful**.
 ### 1. Core Components (`/src/components/ui-next/`)
 
 #### Button
+
 - **Visual**: YC/SF clean white background with subtle shadows
 - **Interaction**: Magnetic hover (scale 1.02), smooth tap (scale 0.98), spring physics
 - **Polish**: Shimmer effect on primary buttons, independent icon animations
@@ -34,6 +36,7 @@ import { Button } from "@/components/ui-next";
 ```
 
 #### Card
+
 - **Visual**: Minimal black background with white/10 borders
 - **Interaction**: Smooth entrance animation (viewport-aware), lift on hover
 - **Polish**: Glass overlay effect, staggered sub-component animations
@@ -53,6 +56,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui-next";
 ```
 
 #### Input & Textarea
+
 - **Visual**: YC/SF 15px text, clean borders (white/10)
 - **Interaction**: Smooth focus transitions, animated focus ring
 - **Polish**: Icon color transitions, error state animations
@@ -74,6 +78,7 @@ import { Input, Textarea } from "@/components/ui-next";
 ```
 
 #### Badge & Dot
+
 - **Visual**: Minimal pill design with subtle backgrounds
 - **Interaction**: Bounce entrance animation
 - **Variants**: Default, Blue, Green, Red, Amber
@@ -93,13 +98,14 @@ import { Badge, Dot } from "@/components/ui-next";
 ## 2. Animation Library (`/src/lib/animations.ts`)
 
 ### Spring Physics
+
 ```typescript
 export const SPRING = {
   butter: {
     type: "spring" as const,
-    stiffness: 200,  // How much it bounces back
-    damping: 30,     // How much it slows down
-    mass: 0.8,       // How heavy it feels
+    stiffness: 200, // How much it bounces back
+    damping: 30, // How much it slows down
+    mass: 0.8, // How heavy it feels
   },
   bounce: {
     type: "spring" as const,
@@ -117,15 +123,17 @@ export const SPRING = {
 ```
 
 ### Custom Easing
+
 ```typescript
 export const EASE = {
-  butter: [0.16, 1, 0.3, 1] as const,      // OpenAI signature
-  smooth: [0.4, 0, 0.2, 1] as const,       // Material ease out
-  snappy: [0.4, 0, 1, 1] as const,         // Quick start
+  butter: [0.16, 1, 0.3, 1] as const, // OpenAI signature
+  smooth: [0.4, 0, 0.2, 1] as const, // Material ease out
+  snappy: [0.4, 0, 1, 1] as const, // Quick start
 };
 ```
 
 ### Transition Presets
+
 ```typescript
 export const ANIMATIONS = {
   transition: {
@@ -143,6 +151,7 @@ export const ANIMATIONS = {
 ```
 
 ### Reusable Variants
+
 ```typescript
 // Fade in
 const fadeIn: Variants = {
@@ -169,6 +178,7 @@ const staggerContainer: Variants = {
 ## 3. Demo Page (`/app/unified-demo/page.tsx`)
 
 A comprehensive showcase featuring:
+
 - **Hero Section**: Animated badge, title, description, CTAs
 - **Design Principles**: Three-card grid explaining the philosophy
 - **Button Showcase**: All variants, sizes, states (loading, disabled, icons)
@@ -185,14 +195,15 @@ A comprehensive showcase featuring:
 ## Design Philosophy
 
 ### YC/SF Foundation
+
 ```css
 /* Pure black - no grays */
 background: #000000;
 
 /* High contrast text */
-color: rgba(255, 255, 255, 0.9);  /* Primary text */
-color: rgba(255, 255, 255, 0.6);  /* Secondary text */
-color: rgba(255, 255, 255, 0.4);  /* Tertiary text */
+color: rgba(255, 255, 255, 0.9); /* Primary text */
+color: rgba(255, 255, 255, 0.6); /* Secondary text */
+color: rgba(255, 255, 255, 0.4); /* Tertiary text */
 
 /* Subtle borders */
 border: 1px solid rgba(255, 255, 255, 0.1);
@@ -205,6 +216,7 @@ border-radius: 0.375rem; /* 6px */
 ```
 
 ### OpenAI Polish Layer
+
 ```typescript
 // Magnetic hover
 whileHover={{ scale: 1.02 }}
@@ -238,6 +250,7 @@ className="bg-black/40 backdrop-blur-md"
 ## Performance Optimization
 
 ### GPU-Accelerated Animations
+
 ```typescript
 // ✅ Good - GPU accelerated
 transform: scale(1.02);
@@ -252,6 +265,7 @@ left: 50px;
 ```
 
 ### Viewport-Aware Animations
+
 ```typescript
 // Only animate when scrolled into view
 <motion.div
@@ -262,15 +276,18 @@ left: 50px;
 ```
 
 ### Reduced Motion Support
+
 ```typescript
 // Automatically respects user preferences
 import { useReducedMotion } from "framer-motion";
 
 const shouldReduceMotion = useReducedMotion();
-const animationProps = shouldReduceMotion ? {} : {
-  whileHover: { scale: 1.02 },
-  transition: ANIMATIONS.spring.butter,
-};
+const animationProps = shouldReduceMotion
+  ? {}
+  : {
+      whileHover: { scale: 1.02 },
+      transition: ANIMATIONS.spring.butter,
+    };
 ```
 
 ---
@@ -278,6 +295,7 @@ const animationProps = shouldReduceMotion ? {} : {
 ## When to Use What
 
 ### 🎯 Unified Components (Default Choice)
+
 **Use for**: 90% of your interface
 **Why**: Perfect balance of speed and delight
 **Examples**: Forms, cards, buttons, navigation, content sections
@@ -287,6 +305,7 @@ import { Button, Card, Input } from "@/components/ui-next";
 ```
 
 ### ⚡ Pure YC/SF (Speed & Clarity)
+
 **Use for**: Content-heavy pages, data tables, documentation
 **Why**: Minimal animations, maximum readability
 **Examples**: Dashboard tables, admin panels, text-heavy pages
@@ -296,6 +315,7 @@ import { YCButton, YCCard, YCInput } from "@/components/yc";
 ```
 
 ### ✨ Pure OpenAI (Delight & Wow Moments)
+
 **Use for**: Hero sections, landing pages, key CTAs
 **Why**: Premium feel with glass effects and magnetic interactions
 **Examples**: Homepage hero, pricing cards, onboarding flows
@@ -309,16 +329,19 @@ import { OpenAIButton, OpenAICard, OpenAIInput } from "@/components/openai";
 ## Key Metrics
 
 ### Animation Timing
+
 - **Quick**: 150ms - Hover states, micro-interactions
 - **Smooth**: 250ms - Transitions, state changes
 - **Butter**: 300ms - Entrances, major state changes
 
 ### Spring Physics Settings
+
 - **Stiffness: 200** - How springy (higher = bouncier)
 - **Damping: 30** - How much resistance (lower = more oscillation)
 - **Mass: 0.8** - How heavy it feels (higher = slower)
 
 ### Performance Targets
+
 - **60fps animations** - GPU-accelerated transforms only
 - **Lighthouse Performance: 90+** - Fast initial load
 - **First Contentful Paint: <1s** - Quick to visual
@@ -329,6 +352,7 @@ import { OpenAIButton, OpenAICard, OpenAIInput } from "@/components/openai";
 ## Code Examples
 
 ### Basic Button with Icon
+
 ```typescript
 import { Button } from "@/components/ui-next";
 import { ArrowRight } from "lucide-react";
@@ -343,6 +367,7 @@ import { ArrowRight } from "lucide-react";
 ```
 
 ### Interactive Card
+
 ```typescript
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui-next";
 
@@ -357,6 +382,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui-next";
 ```
 
 ### Form with Validation
+
 ```typescript
 import { Input } from "@/components/ui-next";
 import { Mail } from "lucide-react";
@@ -372,6 +398,7 @@ import { Mail } from "lucide-react";
 ```
 
 ### Status Badge
+
 ```typescript
 import { Badge, Dot } from "@/components/ui-next";
 
@@ -382,6 +409,7 @@ import { Badge, Dot } from "@/components/ui-next";
 ```
 
 ### Animated List
+
 ```typescript
 import { motion } from "framer-motion";
 import { ANIMATIONS } from "@/lib/animations";
@@ -436,6 +464,7 @@ src/
 ## Visual Examples
 
 ### Screenshots
+
 1. **Hero Section** - Animated badge, title, CTAs with spring physics
 2. **Button Showcase** - All variants, sizes, loading states
 3. **Input Examples** - Forms with labels, errors, icons, focus states
@@ -449,11 +478,13 @@ All screenshots saved in `.playwright-mcp/unified-demo-*.png`
 ## Integration Guide
 
 ### Step 1: Import Components
+
 ```typescript
 import { Button, Card, Input, Badge } from "@/components/ui-next";
 ```
 
 ### Step 2: Use in Your App
+
 ```typescript
 export default function MyPage() {
   return (
@@ -475,6 +506,7 @@ export default function MyPage() {
 ```
 
 ### Step 3: Customize with Animations
+
 ```typescript
 import { ANIMATIONS } from "@/lib/animations";
 import { motion } from "framer-motion";
@@ -493,12 +525,14 @@ import { motion } from "framer-motion";
 ## Next Steps
 
 ### Immediate
+
 - ✅ Core components implemented
 - ✅ Animation library complete
 - ✅ Demo page live
 - ✅ Documentation written
 
 ### Near Future
+
 - [ ] Add more components (Select, Checkbox, Radio, Toggle)
 - [ ] Create Storybook documentation
 - [ ] Add accessibility tests
@@ -506,6 +540,7 @@ import { motion } from "framer-motion";
 - [ ] Dark/light mode variants
 
 ### Long Term
+
 - [ ] Component playground
 - [ ] Figma design tokens
 - [ ] Animation cookbook
@@ -517,6 +552,7 @@ import { motion } from "framer-motion";
 ## Success Metrics
 
 ### Achieved ✅
+
 - **Visual Clarity**: Pure black, high contrast, 15px body text
 - **Smooth Interactions**: Spring physics, 60fps animations
 - **Perfect Balance**: YC/SF speed + OpenAI delight
@@ -524,6 +560,7 @@ import { motion } from "framer-motion";
 - **Performance**: GPU-accelerated, viewport-aware
 
 ### Targets 🎯
+
 - **Component Reuse**: 90% of UI uses unified components
 - **Animation Performance**: 60fps on all devices
 - **Lighthouse Score**: 90+ across the board
@@ -535,18 +572,21 @@ import { motion } from "framer-motion";
 ## Credits & Inspiration
 
 ### YC/SF Aesthetic
+
 - **Y Combinator**: Minimal, fast, focused on content
 - **San Francisco Startups**: Clean, professional, no-nonsense
 - **Linear**: Beautiful simplicity
 - **Stripe**: Clear hierarchy
 
 ### OpenAI Polish
+
 - **ChatGPT**: Buttery smooth animations
 - **Spring Physics**: Natural, organic motion
 - **Glass Morphism**: Modern, premium feel
 - **Micro-interactions**: Delightful details
 
 ### Combined Vision
+
 The best product design comes from **respecting the user's time** (YC/SF) while **delighting them in the details** (OpenAI). Our unified system achieves both.
 
 ---
@@ -554,16 +594,19 @@ The best product design comes from **respecting the user's time** (YC/SF) while 
 ## Resources
 
 ### Documentation
+
 - `YC_SF_DESIGN_SYSTEM.md` - Complete YC/SF guide
 - `OPENAI_COMPONENTS_COMPLETE.md` - OpenAI animation guide
 - `ANIMATION_DOCUMENTATION_INDEX.md` - Animation reference
 
 ### Demo
+
 - `/unified-demo` - Live interactive showcase
 - `/design-system` - Pure YC/SF examples
 - `/openai-demo` - Pure OpenAI examples
 
 ### Code
+
 - `/src/components/ui-next/` - Unified components
 - `/src/lib/animations.ts` - Animation library
 - `/src/components/yc/` - Pure YC/SF components
@@ -572,4 +615,4 @@ The best product design comes from **respecting the user's time** (YC/SF) while 
 ---
 
 **Built with YC/SF minimalism + OpenAI buttery smooth animations**
-*The perfect balance of fast, clear, and delightful* ✨
+_The perfect balance of fast, clear, and delightful_ ✨
