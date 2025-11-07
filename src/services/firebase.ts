@@ -4,16 +4,24 @@ import { getAnalytics, isSupported } from "firebase/analytics";
 import type { FirebaseApp, FirebaseOptions } from "firebase/app";
 import { initializeApp } from "firebase/app";
 import type { Auth } from "firebase/auth";
-import { getAuth } from "firebase/auth";
+import { getAuth, connectAuthEmulator } from "firebase/auth";
 import type { Firestore } from "firebase/firestore";
-import { getFirestore } from "firebase/firestore";
+import { getFirestore, connectFirestoreEmulator } from "firebase/firestore";
 import type { FirebaseStorage } from "firebase/storage";
-import { getStorage } from "firebase/storage";
+import { getStorage, connectStorageEmulator } from "firebase/storage";
 
 import { getFirebaseConfig } from "../utils/env";
 import { logger } from "../utils/logger";
 
 const firebaseConfig: FirebaseOptions = getFirebaseConfig();
+const hasMeasurementId =
+  typeof firebaseConfig.measurementId === "string" &&
+  firebaseConfig.measurementId.trim().length > 0;
+
+// Opt-in flag to force emulator usage in dev/test
+const useEmulator =
+  (process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"] ?? "").toString() === "1" ||
+  (process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"] ?? "").toString().toLowerCase() === "true";
 
 // Validate Firebase configuration
 const validateFirebaseConfig = () => {
@@ -34,10 +42,10 @@ const validateFirebaseConfig = () => {
     process.env["VERCEL"] === "1" && typeof window === "undefined";
 
   // In development or build phase, warn but don't crash if config is missing
-  if (missing.length > 0) {
+  if (!useEmulator && missing.length > 0) {
     const isDev = process.env.NODE_ENV === "development";
     if (isDev || isBuildPhase) {
-      logger.warn(`⚠️ Missing Firebase configuration: ${missing.join(", ")}`);
+      logger.warn(`Missing Firebase configuration: ${missing.join(", ")}`);
       logger.warn(
         "Firebase features will be disabled during build. Add environment variables to enable.",
       );
@@ -59,16 +67,16 @@ const validateFirebaseConfig = () => {
     typeof apiKey === "string" &&
     (apiKey.includes("your_") || apiKey.includes("_here") || apiKey === "");
 
-  if (hasPlaceholderValues) {
+  if (!useEmulator && hasPlaceholderValues) {
     if (isProd && !isBuild) {
       // Only fail in actual production runtime, not during builds
       throw new Error("Invalid Firebase API key format - placeholder values detected");
     }
-    logger.warn("⚠️ Placeholder Firebase API key detected. Firebase features disabled.");
+    logger.warn("Placeholder Firebase API key detected. Firebase features disabled.");
     return false;
   }
 
-  if (isProd && !isBuild && typeof apiKey === "string" && !apiKey.startsWith("AIza")) {
+  if (!useEmulator && isProd && !isBuild && typeof apiKey === "string" && !apiKey.startsWith("AIza")) {
     throw new Error("Invalid Firebase API key format");
   }
 
@@ -88,7 +96,7 @@ const validateFirebaseConfig = () => {
 };
 
 // Check if Firebase should be initialized
-const shouldInitializeFirebase = validateFirebaseConfig();
+const shouldInitializeFirebase = validateFirebaseConfig() || useEmulator;
 
 // Initialize Firebase conditionally
 let app: FirebaseApp | null = null;
@@ -107,17 +115,49 @@ if (shouldInitializeFirebase) {
   db = getFirestore(initializedApp);
   storage = getStorage(initializedApp);
 
+  // Connect to emulators when requested
+  if (useEmulator) {
+    try {
+      connectAuthEmulator(
+        auth,
+        process.env["FIREBASE_AUTH_EMULATOR_URL"] || "http://localhost:9099",
+        { disableWarnings: true },
+      );
+    } catch {
+      // no-op
+    }
+    try {
+      connectFirestoreEmulator(db, process.env["FIRESTORE_EMULATOR_HOST"]?.split(":")[0] || "localhost", Number(process.env["FIRESTORE_EMULATOR_HOST"]?.split(":")[1]) || 8080);
+    } catch {
+      // no-op
+    }
+    try {
+      connectStorageEmulator(storage, process.env["FIREBASE_STORAGE_EMULATOR_HOST"]?.split(":")[0] || "localhost", Number(process.env["FIREBASE_STORAGE_EMULATOR_HOST"]?.split(":")[1]) || 9199);
+    } catch {
+      // no-op
+    }
+  }
+
   // Initialize Analytics only if supported (browser environment)
-  if (typeof window !== "undefined") {
-    void isSupported().then((supported) => {
-      if (supported) {
-        analytics = getAnalytics(initializedApp);
-      }
-    });
+  const browserHasNetwork =
+    typeof navigator === "undefined" || navigator.onLine !== false;
+  const canInitializeAnalytics =
+    typeof window !== "undefined" && !useEmulator && hasMeasurementId && browserHasNetwork;
+
+  if (canInitializeAnalytics) {
+    void isSupported()
+      .then((supported) => {
+        if (supported) {
+          analytics = getAnalytics(initializedApp);
+        }
+      })
+      .catch(() => {
+        logger.warn("Firebase Analytics is not supported in this environment");
+      });
   }
 } else {
   // Create mock services for development without Firebase
-  logger.warn("🔧 Running without Firebase. Using local storage only.");
+  logger.warn("Running without Firebase. Using local storage only.");
 
   // Export null services that components can check
   auth = null;

@@ -1,10 +1,9 @@
 "use client";
 
-import { ArrowRight, LogIn } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -26,15 +25,31 @@ export function SignInScreen() {
   const { signIn, loading, error, clearError } = useAuthStore();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [timeoutError, setTimeoutError] = useState<string | null>(null);
+
+  // Add timeout for loading state (5 seconds)
+  useEffect(() => {
+    if (loading) {
+      const timeout = setTimeout(() => {
+        setTimeoutError(
+          "Authentication is taking longer than expected. Please check your internet connection and try again."
+        );
+      }, 5000);
+      return () => clearTimeout(timeout);
+    } else {
+      setTimeoutError(null);
+    }
+  }, [loading]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     clearError();
+    setTimeoutError(null);
 
     try {
       await signIn(email, password);
-      const raw = searchParams.get("redirect") || "/studio";
-      const fallbackRoute: Route = "/studio";
+      const raw = searchParams.get("redirect") || "/workspace";
+      const fallbackRoute: Route = "/workspace";
       const safeRoute =
         raw.startsWith("/") && !raw.startsWith("//")
           ? (raw as Route)
@@ -46,147 +61,112 @@ export function SignInScreen() {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-background">
-      <div
-        className="pointer-events-none absolute inset-0 bg-hero-grid opacity-60"
-        aria-hidden
-      />
-      <div className="pointer-events-none absolute left-[10%] top-[20%] h-64 w-64 rounded-full bg-primary/25 blur-[140px]" />
-      <div className="pointer-events-none absolute right-[5%] bottom-[15%] h-72 w-72 rounded-full bg-blue-400/20 blur-[160px]" />
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <Card className="w-full max-w-md border-white/[0.08] bg-[#0a0a0a]/80 backdrop-blur-xl">
+        <CardHeader className="space-y-2">
+          <CardTitle className="font-display text-5xl font-bold tracking-tight">
+            Sign in
+          </CardTitle>
+          <CardDescription className="text-[15px] text-muted-foreground/70">
+            Continue building your project.
+          </CardDescription>
+        </CardHeader>
 
-      <div className="relative z-10 grid w-full max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
-        <div className="hidden flex-col justify-between rounded-3xl border border-white/10 bg-white/[0.04] p-10 backdrop-blur-2xl lg:flex">
-          <div className="space-y-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-1 text-xs uppercase tracking-[0.28em] text-muted-foreground">
-              Buffalo Projects
-            </span>
-            <h1 className="font-display text-4xl text-foreground">
-              Welcome back to the Buffalo entrepreneur workspace.
-            </h1>
-            <p className="text-sm leading-6 text-muted-foreground">
-              Continue documenting your pivots, sharing updates with professors,
-              and collaborating with classmates. Every workspace is secured by
-              Firebase and synced across devices.
-            </p>
-          </div>
-
-          <div className="space-y-4 rounded-2xl border border-white/10 bg-white/5 p-6">
-            <p className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
-              What&apos;s new
-            </p>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>• AI prompt templates for customer discovery</li>
-              <li>• Weekly timeline view to showcase milestones</li>
-              <li>• Shareable public project profiles</li>
-            </ul>
-          </div>
-        </div>
-
-        <Card className="relative overflow-hidden border border-white/10 bg-white/[0.05] backdrop-blur-xl">
-          <div className="pointer-events-none absolute -top-24 right-0 h-40 w-40 rounded-full bg-primary/30 blur-[110px]" />
-          <CardHeader className="space-y-4">
-            <Link
-              href="/projects"
-              className="inline-flex items-center gap-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-soft">
-                B
-              </span>
-              Back to projects
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <div className="space-y-2">
-              <CardTitle className="font-display text-3xl text-foreground">
-                Sign in
-              </CardTitle>
-              <CardDescription className="text-sm text-muted-foreground">
-                Access your Buffalo Projects workspace.
-              </CardDescription>
-            </div>
-          </CardHeader>
-
-          <form
-            onSubmit={(event) => {
-              void handleSubmit(event);
-            }}
-          >
-            <CardContent className="space-y-5">
-              {error && (
-                <Alert
-                  variant="destructive"
-                  className="border border-red-500/50 bg-red-500/10 text-red-100"
-                >
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
-              )}
-
-              <div className="space-y-2">
-                <Label
-                  htmlFor="email"
-                  className="text-xs uppercase tracking-[0.28em] text-muted-foreground"
-                >
-                  Email
-                </Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="you@buffaloprojects.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  disabled={loading}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label
-                    htmlFor="password"
-                    className="text-xs uppercase tracking-[0.28em] text-muted-foreground"
-                  >
-                    Password
-                  </Label>
-                  <Link
-                    href="/support"
-                    className="text-xs font-medium text-primary transition hover:text-primary/80"
-                  >
-                    Forgot password?
-                  </Link>
-                </div>
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  disabled={loading}
-                />
-              </div>
-            </CardContent>
-
-            <CardFooter className="flex flex-col gap-4 pt-2">
-              <Button
-                type="submit"
-                className="h-11 w-full rounded-full text-sm font-semibold"
-                disabled={loading}
+        <form onSubmit={(event) => { void handleSubmit(event); }}>
+          <CardContent className="space-y-6">
+            {/* Error Alert */}
+            {(error || timeoutError) && (
+              <Alert
+                variant="destructive"
+                className="border-red-500/30 bg-red-500/10 text-red-200"
               >
-                <LogIn className="mr-2 h-4 w-4" />
-                {loading ? "Signing in…" : "Sign in"}
-              </Button>
-              <p className="text-center text-sm text-muted-foreground">
+                <AlertDescription className="text-sm">
+                  {error || timeoutError}
+                </AlertDescription>
+              </Alert>
+            )}
+
+            {/* Email Field */}
+            <div className="space-y-2.5">
+              <Label
+                htmlFor="email"
+                className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground"
+              >
+                Email
+              </Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="you@buffaloprojects.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                autoComplete="email"
+                disabled={loading}
+                className="h-12 rounded-xl border-white/10 bg-white/[0.03] text-[15px] placeholder:text-muted-foreground/40 focus-visible:border-primary/50 focus-visible:bg-white/[0.05] focus-visible:ring-0"
+              />
+            </div>
+
+            {/* Password Field */}
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <Label
+                  htmlFor="password"
+                  className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground"
+                >
+                  Password
+                </Label>
+                <Link
+                  href="/support"
+                  className="text-xs font-medium text-primary transition-colors hover:text-primary/80"
+                >
+                  Forgot password?
+                </Link>
+              </div>
+              <Input
+                id="password"
+                type="password"
+                placeholder="••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                autoComplete="current-password"
+                disabled={loading}
+                className="h-12 rounded-xl border-white/10 bg-white/[0.03] text-[15px] placeholder:text-muted-foreground/40 focus-visible:border-primary/50 focus-visible:bg-white/[0.05] focus-visible:ring-0"
+              />
+            </div>
+          </CardContent>
+
+          {/* Footer Actions */}
+          <CardFooter className="flex flex-col gap-6">
+            <Button
+              type="submit"
+              className="h-13 w-full rounded-full text-[15px] font-semibold shadow-lg shadow-primary/20 transition-all hover:shadow-primary/30"
+              disabled={loading}
+            >
+              {loading ? "Signing in…" : "Sign in"}
+            </Button>
+
+            <div className="flex w-full flex-col gap-4 text-center">
+              <p className="text-[15px] text-muted-foreground/80">
                 New to Buffalo Projects?{" "}
                 <Link
-                  href="/signup"
-                  className="font-medium text-primary transition hover:text-primary/80"
+                  href="/join"
+                  className="font-semibold text-primary transition-colors hover:text-primary/80"
                 >
                   Create an account
                 </Link>
               </p>
-            </CardFooter>
-          </form>
-        </Card>
-      </div>
+              <Link
+                href="/local"
+                className="text-sm text-muted-foreground/60 transition-colors hover:text-muted-foreground"
+              >
+                Continue without an account
+              </Link>
+            </div>
+          </CardFooter>
+        </form>
+      </Card>
     </div>
   );
 }

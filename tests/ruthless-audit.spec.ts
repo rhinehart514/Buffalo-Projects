@@ -126,7 +126,7 @@ test.describe('Ruthless UX/UI/IA Audit - Buffalo Projects', () => {
   });
 
   test('Projects Gallery Audit', async ({ page }) => {
-    await page.goto('http://localhost:5175/projects');
+    await page.goto('http://localhost:5175/gallery');
     await page.screenshot({ path: 'ruthless-audit-projects-gallery.png', fullPage: true });
 
     // Test project cards if they exist

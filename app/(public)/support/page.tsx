@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { Button } from "@/components/ui/button";
+import { LegacyButton as Button } from "@/components/unified";
 
 export const metadata: Metadata = {
   title: "Support • Buffalo Projects",

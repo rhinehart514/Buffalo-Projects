@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { PagePlaceholder } from "@/components/common/PagePlaceholder";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/unified";
 
 interface GroupPageProps {
   params: { id: string };
@@ -27,7 +27,7 @@ export default function GroupPage({ params }: GroupPageProps) {
             {params.id.replace(/-/g, " ")}
           </h1>
         </div>
-        <Badge variant="outline" className="rounded-full px-3">
+        <Badge variant="secondary" className="rounded-full px-3">
           Cohort
         </Badge>
       </header>

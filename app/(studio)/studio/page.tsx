@@ -1,13 +1,11 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-import { StudioShelfScreen } from "./screen";
-
-export const metadata: Metadata = {
-  title: "Studio • Buffalo Projects",
-  description:
-    "Manage your project canvases, publish gates, and mentor interactions in one place.",
-};
-
-export default function StudioPage() {
-  return <StudioShelfScreen />;
+/**
+ * Legacy route: /studio
+ * Redirects to: /workspace
+ *
+ * This maintains backward compatibility for bookmarks and shared links.
+ */
+export default function StudioRedirect() {
+  redirect("/workspace");
 }

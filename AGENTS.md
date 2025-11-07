@@ -18,7 +18,7 @@ Vitest runs under JSDOM with coverage thresholds of ≥70% lines/statements and 
 
 ## Commit & Pull Request Guidelines
 
-Commits follow Conventional Commits (example: `feat: add onboarding wizard`) and often include matching emojis. Let Lefthook’s pre-commit hooks pass; rerun linting or tests when they fail. Pull requests should summarize intent, link issues, call out environment or config changes, and list verification steps such as `npm run build`, unit tests, and updated Playwright evidence.
+Commits follow Conventional Commits (example: `feat: add onboarding wizard`). Do not use emojis in commit messages or PR titles. Let Lefthook’s hooks pass; rerun linting or tests when they fail. Pull requests should summarize intent, link issues, call out environment or config changes, and list verification steps such as `npm run build`, unit tests, and updated Playwright evidence.
 
 ## Security & Configuration Tips
 

@@ -34,7 +34,7 @@ export const BuffaloNavigation = ({
   logoText = 'Buffalo Projects',
   links = [
     { label: 'Resources', href: '/resources' },
-    { label: 'Community', href: '/projects' },
+    { label: 'Gallery', href: '/gallery' },
     { label: 'About', href: '/about' },
   ],
   primaryCTA,
@@ -46,7 +46,7 @@ export const BuffaloNavigation = ({
   const resolvedPrimaryCTA =
     primaryCTA ?? {
       text: 'Start Free',
-      onClick: () => { void navigate('/signup'); },
+      onClick: () => { void navigate('/join'); },
     };
 
   return (

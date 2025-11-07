@@ -17,7 +17,7 @@ test.describe("Critical mentor flows", () => {
     await page.fill('input[type="password"]', password);
     await page.getByRole("button", { name: /sign in/i }).click();
 
-    await expect(page).toHaveURL(/\/studio/i, { timeout: 15_000 });
+    await expect(page).toHaveURL(/\/workspace/i, { timeout: 15_000 });
 
     await page.getByRole("button", { name: /create/i }).click();
     await expect(page).toHaveURL(/\/project\//i, { timeout: 10_000 });

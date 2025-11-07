@@ -1,5 +1,7 @@
 'use client';
 
+import { motion } from "framer-motion";
+import { MessageSquare } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -223,8 +225,21 @@ export function CommentThread({
       )}
 
       {comments.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-white/10 bg-white/5 p-6 text-center text-sm text-muted-foreground">
-          No comments yet. Be the first to share advice or encouragement.
+        <div className="rounded-3xl border border-dashed border-white/10 bg-white/5 px-6 py-12 text-center">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.4, ease: [0.34, 1.56, 0.64, 1] }}
+            className="mx-auto mb-4"
+          >
+            <MessageSquare className="mx-auto h-10 w-10 text-primary/70" />
+          </motion.div>
+          <p className="text-base font-medium text-foreground">
+            Start the conversation
+          </p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Be the first to share advice, questions, or encouragement
+          </p>
         </div>
       ) : (
         <div className="space-y-4">

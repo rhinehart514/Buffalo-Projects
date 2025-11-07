@@ -105,7 +105,7 @@ export function PlatformNav() {
 
   const navItems = useMemo<NavItem[]>(() => {
     const items: NavItem[] = [
-      { label: 'Community', to: '/projects' },
+      { label: 'Gallery', to: '/gallery' },
       { label: 'Resources', to: '/resources' },
       { label: 'About', to: '/about' },
     ];
@@ -188,7 +188,7 @@ export function PlatformNav() {
               <Button variant="ghost" size="sm" onClick={() => { void navigate('/signin'); }} className="text-muted-foreground hover:text-foreground">
                 Sign in
               </Button>
-              <Button size="sm" onClick={() => { void navigate('/signup'); }} className="rounded-full px-4 shadow-soft">
+              <Button size="sm" onClick={() => { void navigate('/join'); }} className="rounded-full px-4 shadow-soft">
                 Start a workspace
               </Button>
             </>
@@ -238,7 +238,7 @@ export function PlatformNav() {
                   {!user ? (
                     <>
                       <SheetClose asChild>
-                        <Button onClick={() => { void navigate('/signup'); }} className="rounded-full px-4 shadow-soft">
+                        <Button onClick={() => { void navigate('/join'); }} className="rounded-full px-4 shadow-soft">
                           Start a workspace
                         </Button>
                       </SheetClose>

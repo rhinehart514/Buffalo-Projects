@@ -11,6 +11,7 @@ import {
   MapPin,
   MessageCircle,
   Share2,
+  ExternalLink,
   Sparkles,
   Tag as TagIcon,
   Users,
@@ -22,10 +23,11 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { Badge } from "@/components/unified";
+import { Button } from "@/components/unified";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/unified";
+import { StageProgressBar } from "@/components/workspace/StageProgressBar";
 import { CANVAS_BLOCKS } from "@/constants";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
 import { useAuthStore } from "@/stores/authStore";
@@ -36,6 +38,7 @@ import type {
   Workspace,
 } from "@/types";
 import { getSiteUrl } from "@/utils/env";
+import { toPublicProjectFields } from "@/utils/publicProjectMapping";
 
 interface PublicProjectDetailScreenProps {
   workspace: Workspace;
@@ -230,6 +233,52 @@ export function PublicProjectDetailScreen({
     (section) => section.content.length > 0,
   );
 
+  const externalLinks = useMemo(() => {
+    const links: Array<{ label: string; url: string; aria: string }> = [];
+    const embeds = workspace.embeds ?? {};
+
+    if (typeof embeds.website === "string" && embeds.website.trim()) {
+      links.push({ label: "Website", url: embeds.website.trim(), aria: "Open project website" });
+    }
+    if (embeds.github?.repoUrl && embeds.github.repoUrl.trim()) {
+      links.push({ label: "GitHub", url: embeds.github.repoUrl.trim(), aria: "Open GitHub repository" });
+    }
+    if (typeof embeds.demo === "string" && embeds.demo.trim()) {
+      links.push({ label: "Demo", url: embeds.demo.trim(), aria: "Open live demo" });
+    }
+    if (typeof embeds.pitch === "string" && embeds.pitch.trim()) {
+      links.push({ label: "Pitch", url: embeds.pitch.trim(), aria: "Open pitch deck" });
+    }
+    if (embeds.figma?.url && embeds.figma.url.trim()) {
+      links.push({ label: "Figma", url: embeds.figma.url.trim(), aria: "Open Figma file" });
+    }
+    if (embeds.youtube?.url && embeds.youtube.url.trim()) {
+      links.push({ label: "YouTube", url: embeds.youtube.url.trim(), aria: "Open YouTube video" });
+    }
+
+    return links;
+  }, [workspace.embeds]);
+
+  const handleOpenExternal = (url: string) => {
+    try {
+      const safeUrl = new URL(url);
+      window.open(safeUrl.toString(), "_blank", "noopener,noreferrer");
+    } catch {
+      toast.error("Invalid external link");
+    }
+  };
+
+  const handleCopySummary = async () => {
+    try {
+      const safe = toPublicProjectFields(workspace);
+      const pretty = JSON.stringify(safe, null, 2);
+      await navigator.clipboard.writeText(pretty);
+      toast.success("Project summary copied to clipboard");
+    } catch {
+      toast.error("Could not copy summary");
+    }
+  };
+
   const renderEvidencePreview = (document: ProjectDocument) => {
     const previewUrl = document.previewUrl || document.storagePath;
     const openDocument = () => {
@@ -402,7 +451,7 @@ export function PublicProjectDetailScreen({
           <div className="space-y-6 rounded-3xl border border-white/10 bg-white/[0.05] px-6 py-10 backdrop-blur-xl sm:px-10">
             <div className="flex flex-wrap items-center gap-2">
               <Badge
-                variant="outline"
+                variant="secondary"
                 className="rounded-full border-white/20 text-xs uppercase tracking-[0.24em]"
               >
                 Public workspace
@@ -422,7 +471,7 @@ export function PublicProjectDetailScreen({
               ) : null}
               {workspace.location ? (
                 <Badge
-                  variant="outline"
+                  variant="secondary"
                   className="gap-1 rounded-full border-white/20 text-xs"
                 >
                   <MapPin className="h-3 w-3" />
@@ -430,6 +479,18 @@ export function PublicProjectDetailScreen({
                 </Badge>
               ) : null}
             </div>
+
+            {/* Stage Progress Timeline */}
+            {workspace.stage && (
+              <div className="py-6">
+                <StageProgressBar
+                  currentStage={workspace.stage}
+                  size="lg"
+                  showLabels={true}
+                  className="max-w-4xl"
+                />
+              </div>
+            )}
 
             <div className="space-y-4">
               <h1 className="font-display text-4xl text-foreground sm:text-5xl">
@@ -473,19 +534,46 @@ export function PublicProjectDetailScreen({
               </Button>
               <Button
                 size="sm"
-                variant="outline"
+                variant="ghost"
+                className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
+                onClick={() => { void handleCopySummary(); }}
+                aria-label="Copy safe project summary"
+              >
+                <BookOpen className="mr-2 h-4 w-4" />
+                Copy summary
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
                 className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
               >
                 <Sparkles className="mr-2 h-4 w-4" />
                 Request intro
               </Button>
+              {externalLinks.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {externalLinks.slice(0, 4).map((link) => (
+                    <Button
+                      key={link.label}
+                      size="sm"
+                      variant="secondary"
+                      className="rounded-full px-3 text-xs"
+                      onClick={() => handleOpenExternal(link.url)}
+                      aria-label={link.aria}
+                    >
+                      <ExternalLink className="mr-2 h-3 w-3" />
+                      {link.label}
+                    </Button>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="grid gap-3 sm:grid-cols-3">
               {stats.map(({ icon: Icon, label, value }) => (
                 <Card
                   key={label}
-                  variant="light"
+                  variant="default"
                   className="rounded-2xl border-white/10 bg-white/5"
                 >
                   <CardContent className="flex items-center gap-3 px-4 py-4">
@@ -511,7 +599,7 @@ export function PublicProjectDetailScreen({
                 <span>Created by</span>
                 {creatorLabel.startsWith("http") ? (
                   <Button
-                    variant="link"
+                    variant="ghost"
                     className="p-0 text-xs uppercase tracking-[0.24em]"
                     onClick={() => {
                       window.open(
@@ -538,7 +626,7 @@ export function PublicProjectDetailScreen({
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)] lg:px-8">
           <div className="space-y-6">
             <Card
-              variant="light"
+              variant="default"
               className="rounded-3xl border-white/10 bg-white/5"
             >
               <CardHeader>
@@ -592,7 +680,7 @@ export function PublicProjectDetailScreen({
 
             {workspace.updates?.length ? (
               <Card
-                variant="light"
+                variant="default"
                 className="rounded-3xl border-white/10 bg-white/5"
               >
                 <CardHeader>
@@ -637,7 +725,7 @@ export function PublicProjectDetailScreen({
 
           <div className="space-y-6">
             <Card
-              variant="light"
+              variant="default"
               className="rounded-3xl border-white/10 bg-white/5"
             >
               <CardHeader>
@@ -699,7 +787,7 @@ export function PublicProjectDetailScreen({
             </Card>
 
             <Card
-              variant="light"
+              variant="default"
               className="rounded-3xl border-white/10 bg-white/5"
             >
               <CardHeader>
@@ -724,7 +812,7 @@ export function PublicProjectDetailScreen({
             </Card>
 
             <Card
-              variant="light"
+              variant="default"
               className="rounded-3xl border-white/10 bg-white/5"
             >
               <CardHeader>
@@ -745,7 +833,7 @@ export function PublicProjectDetailScreen({
                       <p>{member.role}</p>
                       {member.linkedin ? (
                         <Button
-                          variant="link"
+                          variant="ghost"
                           className="p-0 text-xs uppercase tracking-[0.24em]"
                           onClick={() => {
                             window.open(
@@ -767,7 +855,7 @@ export function PublicProjectDetailScreen({
             </Card>
 
             <Card
-              variant="light"
+              variant="default"
               className="rounded-3xl border-white/10 bg-white/5"
             >
               <CardHeader>
@@ -812,7 +900,7 @@ export function PublicProjectDetailScreen({
             </div>
             <div className="flex items-center gap-2">
               <Badge
-                variant="outline"
+                variant="secondary"
                 className="rounded-full border-white/10 text-xs uppercase tracking-[0.24em]"
               >
                 {commentCount} comments

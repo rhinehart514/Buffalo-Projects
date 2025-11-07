@@ -5,9 +5,10 @@ import { Menu } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
-import { toast } from "sonner";
+import { useMemo } from "react";
+import type React from "react";
 
+import { TwentySixLockBadge } from "@/components/common/TwentySixLockBadge";
 import { UserMenu } from "@/components/common/UserMenu";
 import { NotificationDropdown } from "@/components/notifications/NotificationDropdown";
 import { Button } from "@/components/ui/button";
@@ -16,19 +17,22 @@ import {
   SheetClose,
   SheetContent,
   SheetHeader,
+  SheetDescription,
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { Button as UnifiedButton } from "@/components/ui-next";
+import { TWENTY_SIX_UNLOCKED } from "@/config/featureFlags";
 import { easings } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import { isFirebaseConfigured } from "@/services/firebase";
 import { useAuthStore } from "@/stores/authStore";
-import { useWorkspaceStore } from "@/stores/workspaceStore";
 
 interface NavItem {
   label: string;
   href: string;
   requiresAuth?: boolean;
+  locked?: boolean;
+  badge?: React.ReactNode;
 }
 
 const listVariants = {
@@ -76,17 +80,26 @@ function NavItems({
         const isActive =
           pathname === item.href ||
           (item.href !== "/" && pathname.startsWith(`${item.href}/`));
+        const isTwentySix = item.label === "'26";
+        if (isTwentySix) {
+          return (
+            <motion.li key={item.label} variants={itemVariants}>
+              <TwentySixLockBadge />
+            </motion.li>
+          );
+        }
         const link = (
           <Link
             href={item.href as Route}
             className={cn(
-              "relative text-sm font-medium tracking-tight text-muted-foreground transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary focus-visible:ring-offset-background px-1 py-1",
+              "relative flex items-center gap-2 text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md px-3 py-1.5",
               isActive
-                ? "text-foreground after:absolute after:left-0 after:bottom-0 after:h-px after:w-full after:bg-primary"
-                : "hover:text-foreground",
+                ? "text-foreground"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted",
             )}
           >
-            {item.label}
+            <span>{item.label}</span>
+            {item.badge}
           </Link>
         );
 
@@ -105,75 +118,34 @@ export function PlatformNavNext() {
   const router = useRouter();
   const pathname = usePathname();
   const shouldReduceMotion = useReducedMotion();
-  const createWorkspace = useWorkspaceStore((state) => state.createWorkspace);
-  const [creatingWorkspace, setCreatingWorkspace] = useState(false);
-  const [offlineMode, setOfflineMode] = useState(false);
-
-  useEffect(() => {
-    setOfflineMode(!isFirebaseConfigured);
-  }, []);
 
   const navItems = useMemo<NavItem[]>(() => {
-    const myProjectsPath = user ? "/studio" : "/signin?redirect=/studio";
+    // Dynamic navigation based on auth state
     const baseItems: NavItem[] = [
-      { label: "Explore", href: "/projects" },
-      {
-        label: "My Projects",
-        href: offlineMode ? "/local" : myProjectsPath,
-      },
-      { label: "Collections", href: "/collections" },
-      { label: "Resources", href: "/resources" },
-      { label: "About", href: "/about" },
+      { label: "Welcome", href: "/" },
+      ...(user ? [
+        { label: "Workspace", href: "/workspace", requiresAuth: true },
+        { label: "Profile", href: "/profile", requiresAuth: true },
+      ] : []),
+      TWENTY_SIX_UNLOCKED
+        ? { label: "Programs", href: "/programs" }
+        : { label: "'26", href: "/26" },
     ];
+    return baseItems;
+  }, [user]);
 
-    if (user) {
-      baseItems.splice(2, 0, {
-        label: "Groups",
-        href: "/groups",
-        requiresAuth: true,
-      });
-    }
-
-    return baseItems.filter((item) => !item.requiresAuth || Boolean(user));
-  }, [user, offlineMode]);
-
-  const handleQuickWorkspace = async () => {
-    if (creatingWorkspace) {
-      return;
-    }
-
-    try {
-      setCreatingWorkspace(true);
-      const workspace = await createWorkspace({
-        projectName: "Untitled Project",
-        description: "",
-      });
-      if (!workspace?.code) {
-        toast.error("Workspace creation failed. Please try again.");
-        router.push("/studio");
-        return;
-      }
-      router.push(`/project/${workspace.code}`);
-      toast.success("Workspace ready. Start building!");
-    } catch (error) {
-      console.error("Quick workspace create failed", error);
-      toast.error("Unable to create workspace right now.");
-      router.push("/studio");
-    } finally {
-      setCreatingWorkspace(false);
-    }
-  };
+  // quick workspace handler removed (unused)
 
   return (
     <motion.header
-      className="sticky top-0 z-50 border-b border-white/10 bg-[#0b0d0f]/80 backdrop-blur-xl"
-      initial={shouldReduceMotion ? false : { opacity: 0, y: -16 }}
+      className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md"
+      initial={shouldReduceMotion ? false : { opacity: 0, y: -8 }}
       {...(!shouldReduceMotion
         ? {
             animate: {
               opacity: 1,
               y: 0,
-              transition: { duration: 0.4, ease: easings.easeOut },
+              transition: { duration: 0.2, ease: "easeOut" },
             },
           }
         : {})}
@@ -185,23 +157,21 @@ export function PlatformNavNext() {
       >
         Skip to main content
       </a>
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto grid h-16 max-w-6xl grid-cols-[auto_1fr_auto] items-center gap-4 px-4 sm:px-6 lg:px-8">
         <button
           type="button"
-          className="group flex items-center gap-3 rounded-full border border-transparent bg-transparent px-2 py-1 text-base font-semibold text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="group flex items-center gap-2.5 rounded-md border border-transparent bg-transparent px-1.5 py-1 text-sm font-medium text-foreground transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           onClick={() => {
-            router.push("/projects");
+            router.push("/");
           }}
+          aria-label="Buffalo Projects home"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-glow transition-transform duration-200 group-hover:scale-105">
+          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-foreground text-background font-semibold text-sm transition-all duration-200">
             B
-          </span>
-          <span className="hidden font-display text-sm font-semibold uppercase tracking-[0.32em] text-muted-foreground transition-colors duration-200 group-hover:text-foreground sm:inline">
-            Buffalo Projects
           </span>
         </button>
 
-        <nav className="hidden items-center gap-8 md:flex">
+        <nav className="hidden items-center justify-center gap-8 md:flex">
           <NavItems
             items={navItems}
             shouldReduceMotion={Boolean(shouldReduceMotion)}
@@ -209,137 +179,114 @@ export function PlatformNavNext() {
           />
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center justify-end gap-2">
           {user ? (
             <>
-              <Button
+              <UnifiedButton
                 size="sm"
-                className="hidden rounded-full px-4 text-xs uppercase tracking-[0.24em] md:inline-flex"
+                className="hidden md:inline-flex"
                 onClick={() => {
-                  router.push("/studio/new");
+                  router.push("/workspace/new");
                 }}
               >
-                Create
-              </Button>
+                New Project
+              </UnifiedButton>
               <NotificationDropdown userId={user.uid} />
               {user?.isMentor ? (
-                <Button
+                <UnifiedButton
                   size="sm"
-                  variant="outline"
-                  className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
+                  variant="ghost"
                   onClick={() => {
                     router.push("/mentor");
                   }}
                 >
-                  Mentor Mode
-                </Button>
+                  Mentor
+                </UnifiedButton>
               ) : null}
-              <Button
-                size="sm"
-                variant="ghost"
-                className="md:hidden"
-                onClick={() => {
-                  void handleQuickWorkspace();
-                }}
-              >
-                New
-              </Button>
               <UserMenu />
             </>
           ) : (
-            <>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
-                onClick={() => {
-                  router.push("/signin");
-                }}
-              >
-                Sign in
-              </Button>
-              <Button
-                size="sm"
-                className="hidden rounded-full px-4 text-xs uppercase tracking-[0.24em] md:inline-flex"
-                onClick={() => {
-                  router.push("/signup");
-                }}
-              >
-                Join
-              </Button>
-            </>
+            <UnifiedButton
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                router.push("/signin");
+              }}
+            >
+              Sign In
+            </UnifiedButton>
           )}
 
           <Sheet>
             <SheetTrigger asChild>
               <Button
-                variant="outline"
-                size="icon"
-                className="h-10 w-10 rounded-full border-white/10 bg-white/5 text-foreground hover:bg-white/10 md:hidden"
+                variant="ghost"
+                size="icon-sm"
+                className="md:hidden"
                 aria-label="Open navigation menu"
               >
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent
-              side="left"
-              className="w-[280px] border-white/10 bg-[#0b0d0f]/95"
-            >
-              <SheetHeader className="text-left">
-                <SheetTitle className="font-display text-lg text-foreground">
-                  Navigate
-                </SheetTitle>
-              </SheetHeader>
-              <div className="mt-6 flex flex-col gap-6">
-                <NavItems
-                  items={navItems}
-                  shouldReduceMotion={Boolean(shouldReduceMotion)}
-                  closeOnSelect
-                  pathname={pathname}
-                />
-                <div className="flex flex-col gap-3">
+          <SheetContent
+            side="left"
+            className="w-[280px] border-border bg-background/95"
+          >
+            <SheetHeader className="text-left">
+              <SheetTitle className="font-display text-lg text-foreground">
+                Navigate
+              </SheetTitle>
+              {/* Provide an accessible description for the sheet/dialog */}
+              <SheetDescription className="sr-only">
+                Site navigation menu with links to Explore, My Projects, Resources, and About. Close the menu with the escape key or by tapping outside.
+              </SheetDescription>
+            </SheetHeader>
+            <div className="mt-6 flex flex-col gap-6">
+              <NavItems
+                items={navItems}
+                shouldReduceMotion={Boolean(shouldReduceMotion)}
+                closeOnSelect
+                pathname={pathname}
+              />
+                <div className="flex flex-col gap-2">
                   {user ? (
                     <>
-                      <Button
-                        onClick={() => {
-                          router.push("/studio/new");
-                        }}
-                        className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
-                      >
-                        Create project
-                      </Button>
-                      {user?.isMentor ? (
+                      <SheetClose asChild>
                         <Button
-                          variant="outline"
                           onClick={() => {
-                            router.push("/mentor");
+                            router.push("/workspace/new");
                           }}
-                          className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
+                          block
                         >
-                          Mentor Mode
+                          New Project
                         </Button>
+                      </SheetClose>
+                      {user?.isMentor ? (
+                        <SheetClose asChild>
+                          <Button
+                            variant="ghost"
+                            onClick={() => {
+                              router.push("/mentor");
+                            }}
+                            block
+                          >
+                            Mentor Mode
+                          </Button>
+                        </SheetClose>
                       ) : null}
                     </>
                   ) : (
-                    <>
+                    <SheetClose asChild>
                       <Button
-                        onClick={() => {
-                          router.push("/signup");
-                        }}
-                        className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
-                      >
-                        Join Buffalo Projects
-                      </Button>
-                      <Button
-                        variant="outline"
+                        variant="ghost"
                         onClick={() => {
                           router.push("/signin");
                         }}
-                        className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
+                        block
                       >
-                        Sign in
+                        Sign In
                       </Button>
-                    </>
+                    </SheetClose>
                   )}
                 </div>
               </div>

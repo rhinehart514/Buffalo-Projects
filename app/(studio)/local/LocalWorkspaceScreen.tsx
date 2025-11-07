@@ -1,20 +1,21 @@
 "use client";
 
 import { formatDistanceToNow } from "date-fns";
-import { ArrowRight, FolderOpen, PlusCircle, RefreshCcw } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowRight, PlusCircle, RefreshCcw, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/unified";
+import { Button } from "@/components/unified";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from "@/components/unified";
 import { localWorkspaceService } from "@/services/localWorkspaceService";
 import type { Workspace } from "@/types";
 
@@ -52,76 +53,87 @@ export function LocalWorkspaceScreen() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 py-16 sm:px-6 lg:px-8">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-2">
-          <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground/70">
-            Offline mode
-          </p>
-          <h1 className="font-display text-3xl text-foreground sm:text-4xl">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 py-20 sm:px-6 lg:px-8">
+      <header className="flex flex-wrap items-start justify-between gap-6">
+        <div className="space-y-4">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-4 py-1.5">
+            <span className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
+              Offline mode
+            </span>
+          </div>
+          <h1 className="font-display text-5xl text-foreground tracking-tight">
             Local studio
           </h1>
-          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
-            Capture ideas, pivots, and project updates without Firebase. These
-            workspaces stay on this device until you sign in, then they sync to
-            your account.
+          <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground">
+            Build offline, sync when ready. Your workspaces stay on this device until you sign in.
           </p>
         </div>
         <div className="flex items-center gap-3">
           <Button
-            variant="outline"
-            size="sm"
-            className="rounded-full px-4"
+            variant="ghost"
+            size="md"
+            className="rounded-full px-5"
             onClick={() => {
               loadWorkspaces();
-              toast.info("Local workspace list refreshed");
+              toast.info("Workspace list refreshed");
             }}
           >
             <RefreshCcw className="mr-2 h-4 w-4" />
             Refresh
           </Button>
           <Button
-            size="sm"
-            className="rounded-full px-4"
+            size="md"
+            className="rounded-full px-6"
             onClick={handleCreateWorkspace}
           >
             <PlusCircle className="mr-2 h-4 w-4" />
-            New local project
+            New project
           </Button>
         </div>
       </header>
 
       {workspaces.length === 0 ? (
-        <Card className="border-dashed border-white/10 bg-white/5 py-16 text-center text-sm text-muted-foreground">
-          <CardContent className="space-y-4">
-            <FolderOpen className="mx-auto h-10 w-10 text-primary" />
-            <p>You do not have any local workspaces yet.</p>
-            <p className="text-xs">
-              Create one now or sign in to access your synced Buffalo Projects
-              studio.
-            </p>
-            <div className="flex items-center justify-center gap-3">
+        <Card className="border-dashed border-white/10 bg-white/[0.02] py-20 text-center">
+          <CardContent className="space-y-8">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.3 }}
+            >
+              <Sparkles className="mx-auto h-14 w-14 text-blue-400" />
+            </motion.div>
+            <div className="space-y-3">
+              <h3 className="text-2xl font-semibold text-foreground">
+                Your first project starts here
+              </h3>
+              <p className="mx-auto max-w-md text-base leading-relaxed text-muted-foreground">
+                Start building now. When you sign in, everything syncs automatically to your account.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-4">
               <Button
-                variant="default"
-                className="rounded-full px-4"
+                size="lg"
+                className="rounded-full px-8"
                 onClick={handleCreateWorkspace}
               >
-                Create local project
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Start building
               </Button>
               <Button
                 variant="ghost"
-                className="rounded-full px-4 text-muted-foreground hover:text-foreground"
+                size="lg"
+                className="rounded-full px-8"
                 onClick={() => {
-                  router.push("/signin?redirect=/studio");
+                  router.push("/signin?redirect=/workspace");
                 }}
               >
-                Sign in
+                Sign in to sync
               </Button>
             </div>
           </CardContent>
         </Card>
       ) : (
-        <section className="grid gap-4 md:grid-cols-2">
+        <section className="grid gap-6 md:grid-cols-2">
           {workspaces.map((workspace) => {
             const lastSavedLabel = workspace.lastModified
               ? formatDistanceToNow(new Date(workspace.lastModified), {
@@ -133,36 +145,36 @@ export function LocalWorkspaceScreen() {
               <Card
                 key={workspace.code}
                 variant="interactive"
-                className="flex h-full flex-col justify-between p-0"
+                className="group flex h-full flex-col justify-between p-0 transition-all duration-200"
               >
                 <button
                   type="button"
                   onClick={() => {
                     router.push(`/project/${workspace.code}`);
                   }}
-                  className="flex flex-1 flex-col items-start gap-4 p-6 text-left transition hover:bg-white/5"
+                  className="flex flex-1 flex-col items-start gap-5 p-6 text-left transition-colors group-hover:bg-white/[0.03]"
                 >
-                  <CardHeader className="w-full space-y-2 p-0">
+                  <CardHeader className="w-full space-y-3 p-0">
                     <Badge
-                      variant="outline"
+                      variant="secondary"
                       className="w-fit rounded-full text-xs"
                     >
                       Local draft
                     </Badge>
-                    <CardTitle className="text-xl text-foreground">
+                    <CardTitle className="text-2xl text-foreground">
                       {workspace.projectName || "Untitled project"}
                     </CardTitle>
-                    <CardDescription className="text-sm leading-6 text-muted-foreground">
+                    <CardDescription className="text-sm leading-relaxed text-muted-foreground">
                       {workspace.description ||
                         workspace.projectDescription ||
-                        "Keep building. Publish to share with mentors when you connect Buffalo Projects to Firebase."}
+                        "Keep building. Sign in to sync and publish when ready."}
                     </CardDescription>
                   </CardHeader>
-                  <CardContent className="flex w-full items-center justify-between p-0 text-xs uppercase tracking-[0.24em] text-muted-foreground/70">
-                    <span>Last saved {lastSavedLabel}</span>
-                    <span className="inline-flex items-center gap-2 text-primary">
+                  <CardContent className="flex w-full items-center justify-between p-0 text-xs uppercase tracking-[0.24em] text-muted-foreground">
+                    <span>Saved {lastSavedLabel}</span>
+                    <span className="inline-flex items-center gap-2 text-blue-400 transition-colors group-hover:text-blue-300">
                       Open
-                      <ArrowRight className="h-3.5 w-3.5" />
+                      <ArrowRight className="h-4 w-4" />
                     </span>
                   </CardContent>
                 </button>

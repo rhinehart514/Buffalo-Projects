@@ -27,15 +27,6 @@ import {
 } from "react";
 
 import { FadeIn, StaggerContainer, StaggerItem } from "@/components/motion";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -52,10 +43,14 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { Badge } from "@/components/unified";
+import { Button } from "@/components/unified";
+import { Card, CardDescription, CardTitle } from "@/components/unified";
+import { Input } from "@/components/unified";
 import { cn } from "@/lib/utils";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
 import { localWorkspaceService } from "@/services/localWorkspaceService";
-import { bodyStyles, headingStyles } from "@/styles/typography";
+import { headingStyles } from "@/styles/typography";
 import type { Workspace } from "@/types";
 
 const RESULTS_PER_PAGE = 20;
@@ -491,30 +486,33 @@ export function PublicProjectsScreen() {
   const statCards = [
     {
       label: "Projects shared",
-      helper: "Teams building in public",
+      helper: totalProjects > 0 ? "Teams building in public" : "Building the Buffalo startup directory",
       value: totalProjects,
       icon: Users,
-      emptyActionLabel: "Share yours",
+      emptyActionLabel: "Claim your spot",
+      emptyMessage: "Join the founding cohort of 50 builders launching together",
       onEmptyAction: () => {
-        router.push("/signup");
+        router.push("/join");
       },
     },
     {
       label: "Pivots logged",
-      helper: "Documented course corrections",
+      helper: pivotCount > 0 ? "Documented course corrections" : "Real pivots from real builders",
       value: pivotCount,
       icon: TrendingUp,
-      emptyActionLabel: "Log a pivot",
+      emptyActionLabel: "Share your pivot story",
+      emptyMessage: "Be the first to show how Buffalo builders adapt and win",
       onEmptyAction: () => {
-        router.push("/studio");
+        router.push("/workspace");
       },
     },
     {
       label: "Mentor reactions",
-      helper: "Signals of community support",
+      helper: totalMentorReactions > 0 ? "Signals of community support" : "Buffalo mentors ready to help",
       value: totalMentorReactions,
       icon: Heart,
-      emptyActionLabel: "Request feedback",
+      emptyActionLabel: "Get feedback",
+      emptyMessage: "Connect with experienced Buffalo entrepreneurs",
       onEmptyAction: () => {
         router.push("/mentor");
       },
@@ -657,120 +655,104 @@ export function PublicProjectsScreen() {
 
   return (
     <div className="bg-background text-foreground">
-      <section className="relative overflow-hidden border-b border-white/10 bg-[#05060a]">
-        <div className="pointer-events-none absolute inset-0" aria-hidden>
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.18),_rgba(15,23,42,0.25)_55%,_transparent_80%)]" />
-          <div className="absolute -left-32 top-24 h-[420px] w-[420px] rounded-full bg-gradient-to-br from-primary/25 via-transparent to-transparent blur-[160px]" />
-          <div className="absolute -right-24 bottom-16 h-[360px] w-[360px] rounded-full bg-gradient-to-br from-purple-500/30 via-transparent to-transparent blur-[150px]" />
-        </div>
-
-        <div className="relative mx-auto flex max-w-6xl flex-col items-center gap-8 px-4 py-28 text-center sm:px-6 lg:px-8">
-          <FadeIn delay={0.15}>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-5 py-1 text-[11px] uppercase tracking-[0.32em] text-muted-foreground backdrop-blur">
-              <span className="text-base">🦬</span>
-              Buffalo community showcase
-            </span>
+      {/* Hero Section */}
+      <section className="relative border-b border-white/5">
+        <div className="relative mx-auto flex max-w-6xl flex-col items-center gap-8 px-4 py-20 text-center sm:px-6 lg:px-8">
+          <FadeIn delay={0.1}>
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-4 py-1.5">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-blue-500" />
+              </span>
+              <span className="text-xs font-medium tracking-wide text-muted-foreground">
+                Building in Buffalo
+              </span>
+            </div>
           </FadeIn>
-          <FadeIn delay={0.25}>
-            <h1
-              className={cn(
-                headingStyles({
-                  level: "hero",
-                  weight: "bold",
-                  align: "center",
-                }),
-                "mx-auto max-w-4xl text-balance bg-gradient-to-br from-white via-white/90 to-white/70 text-transparent"
-              )}
-            >
-              Track Buffalo&apos;s builders in public.
+          <FadeIn delay={0.2}>
+            <h1 className="mx-auto max-w-5xl text-5xl font-bold leading-[1.05] tracking-tight text-foreground sm:text-6xl md:text-7xl">
+              Buffalo builders <span className="text-blue-500">in public</span>
             </h1>
           </FadeIn>
-          <FadeIn delay={0.35}>
-            <p
-              className={cn(
-                bodyStyles({ variant: "lead", align: "center" }),
-                "mx-auto max-w-3xl text-muted-foreground/90"
-              )}
-            >
-              Discover student ventures, community startups, and tenacious teams
-              documenting every pivot. Follow what&apos;s working, learn from their
-              experiments, and ship alongside Buffalo&apos;s builders.
+          <FadeIn delay={0.3}>
+            <p className="mx-auto max-w-2xl text-lg leading-relaxed text-muted-foreground">
+              Real projects. Real pivots. Real feedback from Buffalo&apos;s startup community.
             </p>
           </FadeIn>
-          <FadeIn delay={0.45}>
-            <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+          <FadeIn delay={0.4}>
+            <div className="flex flex-wrap items-center justify-center gap-4">
               <Button
-                variant="primary"
                 size="lg"
-                className="gap-2"
+                className="rounded-full px-8"
                 onClick={() => {
-                  router.push("/signup");
+                  router.push("/join");
                 }}
               >
-                <Rocket className="h-4 w-4" />
                 Share your project
               </Button>
               <Button
-                variant="secondary"
+                variant="ghost"
                 size="lg"
-                className="gap-2 text-sm text-muted-foreground hover:text-foreground"
+                className="rounded-full px-8"
                 onClick={() => {
-                  router.push("/about");
+                  const searchEl = document.getElementById("projects-search");
+                  searchEl?.scrollIntoView({ behavior: "smooth" });
+                  searchEl?.focus();
                 }}
               >
-                Learn about the community
+                Explore projects
               </Button>
             </div>
           </FadeIn>
         </div>
       </section>
 
-      <section className="border-b border-white/10 bg-[#070910]">
+      {/* Stats Section */}
+      <section className="border-b border-white/5">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-          <StaggerContainer className="grid gap-5 sm:grid-cols-3">
+          <StaggerContainer className="grid gap-6 sm:grid-cols-3">
             {statCards.map((stat) => {
               const StatIcon = stat.icon;
               const isZero = !stat.value;
               return (
                 <StaggerItem key={stat.label}>
-                  <Card
-                    variant="light"
-                    className="group relative overflow-hidden rounded-3xl border-white/10 bg-white/[0.04] p-0 shadow-[0_24px_60px_-32px_rgba(15,20,35,0.85)] transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:bg-white/[0.07] hover:shadow-[0_34px_75px_-28px_rgba(59,130,246,0.55)]"
-                  >
-                    <div
-                      className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                      aria-hidden
-                    >
-                      <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-transparent to-purple-500/15" />
-                    </div>
-                    <CardContent className="relative space-y-4 rounded-3xl p-8 text-left">
-                      <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-primary shadow-[0_12px_32px_-20px_rgba(59,130,246,0.75)]">
-                        <StatIcon className="h-5 w-5" aria-hidden />
+                  <div className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] p-8 transition-all duration-200 hover:border-white/20 hover:bg-white/[0.04]">
+                    <div className="space-y-4">
+                      <div className="inline-flex rounded-xl bg-blue-500/10 p-3">
+                        <StatIcon className="h-6 w-6 text-blue-400" aria-hidden />
                       </div>
                       {isZero ? (
-                        <p className="font-display text-2xl text-foreground">
-                          Be the first!
-                        </p>
+                        <div className="text-5xl font-bold text-foreground">
+                          0
+                        </div>
                       ) : (
-                        <p className="font-display text-4xl text-foreground">
+                        <div className="text-5xl font-bold text-foreground">
                           {stat.value.toLocaleString()}
-                        </p>
+                        </div>
                       )}
-                      <p className="text-sm text-muted-foreground">
-                        {stat.helper}
-                      </p>
+                      <div className="space-y-1">
+                        <div className="text-lg font-semibold text-white">
+                          {stat.helper}
+                        </div>
+                        {isZero && (
+                          <div className="text-sm text-gray-400">
+                            {stat.emptyMessage}
+                          </div>
+                        )}
+                      </div>
                       {isZero ? (
                         <Button
                           variant="secondary"
                           size="sm"
-                          className="w-fit rounded-full px-4 text-xs uppercase tracking-[0.24em]"
+                          className="w-full rounded-xl border-white/10 bg-transparent hover:border-blue-500/50 hover:bg-blue-500/10 transition-all"
                           onClick={stat.onEmptyAction}
                         >
                           {stat.emptyActionLabel}
+                          <TrendingUp className="ml-2 h-4 w-4" />
                         </Button>
                       ) : null}
-                    </CardContent>
-                  </Card>
+                    </div>
+                  </div>
                 </StaggerItem>
               );
             })}
@@ -782,31 +764,30 @@ export function PublicProjectsScreen() {
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="mb-8 space-y-6">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-              <div className="relative w-full max-w-xl">
+              <div className="group relative w-full max-w-xl">
                 <label
                   htmlFor="public-projects-search"
                   className="sr-only"
                 >
                   Search Buffalo projects
                 </label>
-                <Search className="pointer-events-none absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-500 transition-colors group-focus-within:text-blue-400" />
                 <Input
-                  id="public-projects-search"
+                  id="projects-search"
                   type="text"
-                  placeholder="Search Buffalo projects, builders, or ideas…"
+                  placeholder="Search projects, builders, or ideas..."
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
-                  className="h-12 rounded-full border-white/10 bg-white/5 pl-12 pr-12 text-sm shadow-[0_18px_40px_-22px_rgba(15,23,42,0.65)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05060a]"
+                  className="h-12 rounded-full border-white/10 bg-white/[0.03] pl-12 pr-4 text-base transition-all focus:bg-white/[0.05] focus:border-blue-500/50"
                 />
                 {debouncedSearch.length > 0 ? (
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    {filteredProjects.length} result
-                    {filteredProjects.length === 1 ? "" : "s"} for “
-                    {debouncedSearch}”
+                  <p className="mt-2 text-sm text-gray-400">
+                    <span className="font-semibold text-white">{filteredProjects.length}</span> result
+                    {filteredProjects.length === 1 ? "" : "s"} for {debouncedSearch}
                   </p>
                 ) : (
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    Showing {filteredProjects.length} project
+                  <p className="mt-2 text-sm text-gray-400">
+                    Showing <span className="font-semibold text-white">{filteredProjects.length}</span> project
                     {filteredProjects.length === 1 ? "" : "s"} in the gallery
                   </p>
                 )}
@@ -816,7 +797,7 @@ export function PublicProjectsScreen() {
                 {renderSortSelect("w-[220px] rounded-full border-white/10 bg-white/5 text-sm")}
                 <Button
                   type="button"
-                  variant="tertiary"
+                  variant="ghost"
                   size="sm"
                   className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
                   onClick={resetFilters}
@@ -847,7 +828,7 @@ export function PublicProjectsScreen() {
                 </SheetTrigger>
                 <Button
                   type="button"
-                  variant="tertiary"
+                  variant="ghost"
                   size="sm"
                   className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
                   onClick={() => {
@@ -910,7 +891,7 @@ export function PublicProjectsScreen() {
 
           {fetchError ? (
             <Card
-              variant="light"
+              variant="default"
               className="mb-6 border border-red-500/40 bg-red-500/5 p-6 text-sm text-red-100"
             >
               {fetchError}
@@ -918,60 +899,87 @@ export function PublicProjectsScreen() {
           ) : null}
 
           {loading ? (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <StaggerContainer
+              className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+              staggerDelay={0.1}
+            >
               {Array.from({ length: 6 }).map((_, index) => (
-                <Card
-                  key={`skeleton-${index}`}
-                  variant="light"
-                  className="rounded-3xl border-white/10 bg-white/5 p-6 animate-pulse"
-                >
-                  <div className="space-y-4">
-                    <Skeleton className="h-4 w-24 rounded-full" />
-                    <Skeleton className="h-6 w-3/4 rounded" />
-                    <Skeleton className="h-20 rounded" />
-                    <div className="flex gap-3">
-                      <Skeleton className="h-8 w-24 rounded-full" />
-                      <Skeleton className="h-8 w-24 rounded-full" />
+                <StaggerItem key={`skeleton-${index}`}>
+                  <Card
+                    variant="default"
+                    className="rounded-3xl border-white/10 bg-white/5 p-6"
+                  >
+                    <div className="space-y-4">
+                      <Skeleton className="h-4 w-24 rounded-full animate-pulse" />
+                      <Skeleton className="h-6 w-3/4 rounded animate-pulse" />
+                      <Skeleton className="h-20 rounded animate-pulse" />
+                      <div className="flex gap-3">
+                        <Skeleton className="h-8 w-24 rounded-full animate-pulse" />
+                        <Skeleton className="h-8 w-24 rounded-full animate-pulse" />
+                      </div>
                     </div>
-                  </div>
-                </Card>
+                  </Card>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerContainer>
           ) : filteredProjects.length === 0 ? (
             <Card
-              variant="light"
+              variant="default"
               className="flex flex-col items-center gap-6 rounded-3xl border-white/10 bg-white/5 py-16 text-center"
             >
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/15 text-primary shadow-[0_24px_45px_-28px_rgba(59,130,246,0.55)] animate-pulse">
                 <Rocket className="h-7 w-7" aria-hidden />
               </div>
-              <p className={cn(headingStyles({ level: "h3", weight: "semibold", align: "center" }), "text-balance")}>
-                No projects match your filters… yet.
-              </p>
-              <p className="max-w-md text-sm text-muted-foreground">
-                Adjust your search, remove a few tags, or clear filters to see more
-                of Buffalo’s builders. Ready to contribute? Share your own project.
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-3">
-                <Button
-                  type="button"
-                  variant="primary"
-                  size="md"
-                  className="rounded-full px-5 text-sm"
-                  onClick={() => router.push("/signup")}
-                >
-                  Share a project
-                </Button>
-                <Button
-                  type="button"
-                  size="md"
-                  variant="secondary"
-                  className="rounded-full px-5 text-sm"
-                  onClick={resetFilters}
-                >
-                  Clear filters
-                </Button>
-              </div>
+              {totalProjects === 0 ? (
+                <>
+                  <p className={cn(headingStyles({ level: "h3", weight: "semibold", align: "center" }), "text-balance")}>
+                    Community Gallery Coming Soon
+                  </p>
+                  <p className="max-w-md text-sm text-muted-foreground">
+                    Buffalo Projects is launching soon. Start building your project now,
+                    and be ready to share when the community gallery goes live.
+                  </p>
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="md"
+                    className="rounded-full px-5 text-sm"
+                    onClick={() => router.push("/join")}
+                  >
+                    Start building
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <p className={cn(headingStyles({ level: "h3", weight: "semibold", align: "center" }), "text-balance")}>
+                    No projects match your filters… yet.
+                  </p>
+                  <p className="max-w-md text-sm text-muted-foreground">
+                    Adjust your search, remove a few tags, or clear filters to see more
+                    of Buffalo&apos;s builders. Ready to contribute? Share your own project.
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-3">
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="md"
+                      className="rounded-full px-5 text-sm"
+                      onClick={() => router.push("/join")}
+                    >
+                      Share a project
+                    </Button>
+                    <Button
+                      type="button"
+                      size="md"
+                      variant="secondary"
+                      className="rounded-full px-5 text-sm"
+                      onClick={resetFilters}
+                    >
+                      Clear filters
+                    </Button>
+                  </div>
+                </>
+              )}
             </Card>
           ) : (
             <>
@@ -982,7 +990,7 @@ export function PublicProjectsScreen() {
                 {filteredProjects.map((project) => (
                   <StaggerItem key={project.code}>
                     <Card
-                      variant="light"
+                      variant="default"
                       className="group flex h-full flex-col justify-between rounded-3xl border-white/10 bg-white/5 p-6 shadow-[0_20px_50px_-32px_rgba(15,23,42,0.8)] transition-all duration-300 hover:-translate-y-2 hover:border-primary/50 hover:bg-white/10 hover:shadow-[0_34px_75px_-28px_rgba(59,130,246,0.6)]"
                     >
                       <div className="space-y-3">
@@ -1042,7 +1050,7 @@ export function PublicProjectsScreen() {
                           <Button
                             type="button"
                             size="sm"
-                            variant="tertiary"
+                            variant="ghost"
                             className="gap-2 text-sm"
                             onClick={() => {
                               void window.open(project.publicLink ?? "", "_blank", "noopener");

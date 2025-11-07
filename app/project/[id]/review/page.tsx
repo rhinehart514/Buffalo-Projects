@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 import { PagePlaceholder } from "@/components/common/PagePlaceholder";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/unified";
+import { Button } from "@/components/unified";
 
 interface ProjectReviewPageProps {
   params: { id: string };
@@ -35,7 +35,7 @@ export default function ProjectReviewPage({ params }: ProjectReviewPageProps) {
           <Button size="sm" className="rounded-full px-4">
             Pass
           </Button>
-          <Button variant="outline" size="sm" className="rounded-full px-4">
+          <Button variant="secondary" size="sm" className="rounded-full px-4">
             Needs work
           </Button>
         </div>

@@ -6,7 +6,7 @@ import { getSiteUrl } from "@/utils/env";
 
 const STATIC_ROUTES = [
   "/",
-  "/projects",
+  "/gallery",
   "/about",
   "/support",
   "/resources",

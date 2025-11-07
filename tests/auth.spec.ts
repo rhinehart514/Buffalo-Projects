@@ -24,7 +24,7 @@ test.describe("Authentication flows", () => {
     await page.fill('input[type="password"]', builderPassword!);
     await page.getByRole("button", { name: /sign in/i }).click();
 
-    await expect(page).toHaveURL(/studio/i, { timeout: 15_000 });
+    await expect(page).toHaveURL(/workspace/i, { timeout: 15_000 });
 
     await page.locator("[data-radix-dropdown-menu-trigger]").click();
     await page.getByRole("menuitem", { name: /sign out/i }).click();

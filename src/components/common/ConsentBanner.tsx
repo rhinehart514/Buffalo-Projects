@@ -58,7 +58,7 @@ export default function ConsentBanner({ className }: { className?: string }) {
         </p>
         <p>
           We use PostHog and Google Analytics to understand how Buffalo builders
-          use the studio. Declining keeps everything local. You can change this
+          use the platform. Declining keeps everything local. You can change this
           later in settings.
         </p>
       </div>

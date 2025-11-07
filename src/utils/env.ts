@@ -63,33 +63,62 @@ const getNextDataEnvValue = (key: string): EnvPrimitive => {
 };
 
 const normalizeEnvKeys = (key: string): string[] => {
-  const keys = new Set<string>([key]);
+  // Prefer NEXT_PUBLIC_ over VITE_ (Vite is deprecated)
+  const keys = new Set<string>();
+
   if (key.startsWith("VITE_")) {
+    // VITE_ is deprecated, check NEXT_PUBLIC_ first
     keys.add(key.replace(/^VITE_/, "NEXT_PUBLIC_"));
+    keys.add(key); // Fallback to VITE_ for migration
+  } else if (key.startsWith("NEXT_PUBLIC_")) {
+    keys.add(key); // NEXT_PUBLIC_ is preferred
+    keys.add(key.replace(/^NEXT_PUBLIC_/, "VITE_")); // Fallback to VITE_
+  } else {
+    keys.add(key);
   }
-  if (key.startsWith("NEXT_PUBLIC_")) {
-    keys.add(key.replace(/^NEXT_PUBLIC_/, "VITE_"));
-  }
+
   return Array.from(keys);
 };
 
+// Track deprecated VITE_ usage in development
+const warnDeprecatedViteUsage = (key: string, _value: string) => {
+  if (typeof process !== "undefined" && process.env?.NODE_ENV === "development") {
+    console.warn(
+      `DEPRECATED: ${key} is using VITE_ prefix. Please migrate to NEXT_PUBLIC_${key.replace(/^VITE_/, "")}`
+    );
+  }
+};
+
 /**
- * Get an environment variable value, checking both Vite and Next.js sources
+ * Get an environment variable value, checking both Next.js and Vite sources
+ * Prefers NEXT_PUBLIC_ prefix over deprecated VITE_ prefix
  */
 export function getEnvVar(key: string): string | undefined {
-  for (const candidate of normalizeEnvKeys(key)) {
+  const candidates = normalizeEnvKeys(key);
+
+  for (const candidate of candidates) {
     const processValue = getProcessEnvValue(candidate);
     if (typeof processValue === "string") {
+      // Warn if using deprecated VITE_ prefix
+      if (candidate.startsWith("VITE_")) {
+        warnDeprecatedViteUsage(candidate, processValue);
+      }
       return processValue;
     }
 
     const nextDataValue = getNextDataEnvValue(candidate);
     if (typeof nextDataValue === "string") {
+      if (candidate.startsWith("VITE_")) {
+        warnDeprecatedViteUsage(candidate, nextDataValue);
+      }
       return nextDataValue;
     }
 
     const importMetaValue = getImportMetaEnvValue(candidate);
     if (typeof importMetaValue === "string") {
+      if (candidate.startsWith("VITE_")) {
+        warnDeprecatedViteUsage(candidate, importMetaValue);
+      }
       return importMetaValue;
     }
 
@@ -163,9 +192,11 @@ export function getFirebaseConfig() {
 
 /**
  * Get Gemini API key from environment
+ * @deprecated API key now handled server-side in /api/ai/suggest
+ * This function is kept for backward compatibility but should not be used
  */
 export function getGeminiApiKey(): string {
-  return process.env['NEXT_PUBLIC_GEMINI_API_KEY'] || getEnvVar("VITE_GEMINI_API_KEY") || "";
+  return ""; // API key now handled server-side
 }
 
 /**
@@ -173,10 +204,10 @@ export function getGeminiApiKey(): string {
  */
 export function getAnalyticsConfig() {
   return {
-    enabled: getEnvVar("VITE_ENABLE_ANALYTICS") === "true",
-    analyticsId: getEnvVar("VITE_ANALYTICS_ID") || "",
-    posthogKey: getEnvVar("VITE_POSTHOG_KEY") || "",
-    posthogHost: getEnvVar("VITE_POSTHOG_HOST") || "https://app.posthog.com",
+    enabled: getEnvVar("NEXT_PUBLIC_ENABLE_ANALYTICS") === "true",
+    analyticsId: getEnvVar("NEXT_PUBLIC_ANALYTICS_ID") || "",
+    posthogKey: getEnvVar("NEXT_PUBLIC_POSTHOG_KEY") || "",
+    posthogHost: getEnvVar("NEXT_PUBLIC_POSTHOG_HOST") || "https://app.posthog.com",
   };
 }
 
@@ -185,17 +216,17 @@ export function getAnalyticsConfig() {
  */
 export function getErrorTrackingConfig() {
   return {
-    enabled: getEnvVar("VITE_ENABLE_ERROR_TRACKING") === "true",
-    sentryDsn: getEnvVar("VITE_SENTRY_DSN") || "",
-    environment: getEnvVar("VITE_SENTRY_ENVIRONMENT") || "development",
+    enabled: getEnvVar("NEXT_PUBLIC_ENABLE_ERROR_TRACKING") === "true",
+    sentryDsn: getEnvVar("NEXT_PUBLIC_SENTRY_DSN") || "",
+    environment: getEnvVar("NEXT_PUBLIC_SENTRY_ENVIRONMENT") || "development",
     tracesSampleRate: parseFloat(
-      getEnvVar("VITE_SENTRY_TRACES_SAMPLE_RATE") || "0.1",
+      getEnvVar("NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE") || "0.1",
     ),
     replaySampleRate: parseFloat(
-      getEnvVar("VITE_SENTRY_REPLAY_SAMPLE_RATE") || "0.0",
+      getEnvVar("NEXT_PUBLIC_SENTRY_REPLAY_SAMPLE_RATE") || "0.0",
     ),
     replayErrorSampleRate: parseFloat(
-      getEnvVar("VITE_SENTRY_REPLAY_ERROR_SAMPLE_RATE") || "1.0",
+      getEnvVar("NEXT_PUBLIC_SENTRY_REPLAY_ERROR_SAMPLE_RATE") || "1.0",
     ),
   };
 }
@@ -206,30 +237,15 @@ export function getErrorTrackingConfig() {
  */
 export function getSiteUrl(): string {
   const fallback = "https://buffaloprojects.com";
-  const raw =
-    getEnvVar("NEXT_PUBLIC_SITE_URL") ||
-    getEnvVar("VITE_SITE_URL") ||
-    fallback;
+  const raw = getEnvVar("NEXT_PUBLIC_SITE_URL") || fallback;
   return raw.replace(/\/+$/, "") || fallback;
 }
 
 export function getEmailConfig() {
-  const provider =
-    getEnvVar("EMAIL_PROVIDER") ||
-    getEnvVar("VITE_EMAIL_PROVIDER") ||
-    "";
-  const apiKey =
-    getEnvVar("EMAIL_API_KEY") ||
-    getEnvVar("VITE_EMAIL_API_KEY") ||
-    "";
-  const fromEmail =
-    getEnvVar("EMAIL_FROM_ADDRESS") ||
-    getEnvVar("VITE_EMAIL_FROM_ADDRESS") ||
-    "";
-  const fromName =
-    getEnvVar("EMAIL_FROM_NAME") ||
-    getEnvVar("VITE_EMAIL_FROM_NAME") ||
-    "Buffalo Projects";
+  const provider = getEnvVar("EMAIL_PROVIDER") || "";
+  const apiKey = getEnvVar("EMAIL_API_KEY") || "";
+  const fromEmail = getEnvVar("EMAIL_FROM_ADDRESS") || "";
+  const fromName = getEnvVar("EMAIL_FROM_NAME") || "Buffalo Projects";
 
   return {
     provider: provider.toLowerCase(),

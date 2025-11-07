@@ -1,7 +1,7 @@
 import { Search } from "lucide-react";
 
 import { PagePlaceholder } from "@/components/common/PagePlaceholder";
-import { Input } from "@/components/ui/input";
+import { Input } from "@/components/unified";
 
 export const metadata = {
   title: "Search • Buffalo Projects",

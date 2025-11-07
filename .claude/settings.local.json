@@ -119,11 +119,39 @@
       "Bash(src/components/mentor/FilterPanel.tsx )",
       "Bash(src/components/common/ConsentBanner.tsx )",
       "Bash(src/components/notifications/NotificationDropdown.tsx)",
-      "Bash(do)"
+      "Bash(do)",
+      "Bash(npm --version:*)",
+      "Bash(echo:*)",
+      "Bash(export PATH=\"/opt/homebrew/bin:$PATH\")",
+      "Bash(TURBOPACK=0 npm run build:*)",
+      "Bash(test:*)",
+      "Bash(npm run lint:fix:*)",
+      "Bash(git rm:*)",
+      "Bash(git mv:*)",
+      "Bash(command -v:*)",
+      "Bash(npm run build:skip-verify:*)",
+      "Bash(NODE_ENV=production node:*)",
+      "Bash(export PATH=\"/opt/homebrew/bin:/usr/local/bin:$PATH\")",
+      "Bash(npm view:*)",
+      "Bash(npm run test:coverage:*)",
+      "Bash(open http://localhost:3000/)",
+      "Bash(for route in \"/projects\" \"/studio\" \"/signin\" \"/about\")",
+      "WebFetch(domain:resend.com)",
+      "WebSearch",
+      "Bash(scripts/auto-migrate-unified.sh:*)",
+      "WebFetch(domain:ui.shadcn.com)",
+      "Bash(scripts/update-routes.sh:*)",
+      "Bash(open http://localhost:3004/)",
+      "Bash(open http://localhost:3000/26)",
+      "Bash(head:*)"
     ],
     "deny": [],
     "ask": []
   },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "playwright"
+  ],
   "outputStyle": "Explanatory",
   "mcpServers": {
     "playwright": {

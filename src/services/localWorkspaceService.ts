@@ -88,6 +88,7 @@ class LocalWorkspaceService {
     };
 
     this.saveWorkspace(workspace, { markForSync: true });
+    this.syncLocalProjectsCookie();
     return workspace;
   }
 
@@ -118,12 +119,14 @@ class LocalWorkspaceService {
     } else {
       this.clearPendingSync(workspace.code);
     }
+    this.syncLocalProjectsCookie();
   }
 
   deleteWorkspace(code: string): void {
     this.removeFromStorage(code);
     this.removeFromIndex(code);
     this.clearPendingSync(code);
+    this.syncLocalProjectsCookie();
   }
 
   getPendingSyncCodes(): string[] {
@@ -234,6 +237,26 @@ class LocalWorkspaceService {
 
   private isStorageAvailable(): boolean {
     return typeof window !== 'undefined' && typeof window.localStorage !== 'undefined';
+  }
+
+  /**
+   * Mirror local workspace codes into a cookie for middleware to allow access
+   * when auth is not present. The cookie is read-only by the Edge middleware.
+   */
+  private syncLocalProjectsCookie(): void {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    try {
+      const codes = this.getWorkspaceIndex();
+      // Limit cookie size — keep most recent 20 codes
+      const trimmed = codes.slice(0, 20);
+      const value = trimmed.join('|');
+      const maxAge = 60 * 60 * 24 * 30; // 30 days
+      document.cookie = `bp_local_projects=${encodeURIComponent(value)}; Path=/; Max-Age=${maxAge}; SameSite=Lax`;
+    } catch (error) {
+      logger.warn('Failed to sync local projects cookie', error);
+    }
   }
 }
 

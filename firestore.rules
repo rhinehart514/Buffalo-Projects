@@ -136,26 +136,66 @@ service cloud.firestore {
     }
 
     match /comments/{commentId} {
+      // Read: anyone can read comments (comments are on public projects only)
       allow read: if true;
 
+      // Create: authenticated users can comment on public projects
       allow create: if isAuthenticated() &&
+                        // Project must be public
                         projectIsPublic(request.resource.data.projectId) &&
+                        // User must be the comment author
                         request.auth.uid == request.resource.data.userId &&
+                        // Required fields validation
                         request.resource.data.projectId is string &&
                         request.resource.data.content is string &&
                         request.resource.data.content.size() > 0 &&
-                        request.resource.data.content.size() <= 2000;
+                        request.resource.data.content.size() <= 5000 &&
+                        // Timestamp must be set to server time
+                        request.resource.data.createdAt is timestamp &&
+                        request.resource.data.updatedAt is timestamp &&
+                        request.resource.data.createdAt == request.time &&
+                        request.resource.data.updatedAt == request.time &&
+                        // isEdited must start as false
+                        request.resource.data.isEdited == false &&
+                        // Display name must match authenticated user
+                        request.resource.data.userDisplayName == request.auth.token.name &&
+                        // Mentions array validation (max 10 mentions)
+                        (request.resource.data.mentions is list &&
+                         request.resource.data.mentions.size() <= 10) &&
+                        // Photo URL validation (must be from Firebase or Gravatar if present)
+                        (!request.resource.data.keys().hasAny(['userPhotoURL']) ||
+                         request.resource.data.userPhotoURL.matches('https://(firebasestorage\\.googleapis\\.com|.*\\.googleusercontent\\.com|www\\.gravatar\\.com)/.*'));
 
+      // Update: only comment owner can edit their own comments
       allow update: if isAuthenticated() &&
+                        // Must be the comment owner
                         request.auth.uid == resource.data.userId &&
+                        // Cannot change immutable fields
                         resource.data.projectId == request.resource.data.projectId &&
-                        request.resource.data.projectId is string &&
+                        resource.data.userId == request.resource.data.userId &&
+                        resource.data.createdAt == request.resource.data.createdAt &&
+                        resource.data.userDisplayName == request.resource.data.userDisplayName &&
+                        // Content validation
                         request.resource.data.content is string &&
                         request.resource.data.content.size() > 0 &&
-                        request.resource.data.content.size() <= 2000;
+                        request.resource.data.content.size() <= 5000 &&
+                        // Must update timestamp
+                        request.resource.data.updatedAt is timestamp &&
+                        request.resource.data.updatedAt == request.time &&
+                        // Must set isEdited flag if content changed
+                        (resource.data.content == request.resource.data.content ||
+                         request.resource.data.isEdited == true) &&
+                        // Mentions array validation
+                        (request.resource.data.mentions is list &&
+                         request.resource.data.mentions.size() <= 10);
 
-      allow delete: if isAuthenticated() &&
-                        request.auth.uid == resource.data.userId;
+      // Delete: comment owner OR project owner can delete comments
+      allow delete: if isAuthenticated() && (
+                        // Comment owner can delete their own comments
+                        request.auth.uid == resource.data.userId ||
+                        // Project owner can delete spam comments on their projects
+                        isProjectOwner(resource.data.projectId)
+                      );
     }
 
     match /notifications/{notificationId} {

@@ -15,6 +15,7 @@ const config = {
     extend: {
       colors: {
         border: 'hsl(var(--border))',
+        'border-hover': 'hsl(var(--border-hover))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
         background: 'hsl(var(--background))',
@@ -22,6 +23,7 @@ const config = {
         primary: {
           DEFAULT: 'hsl(var(--primary))',
           foreground: 'hsl(var(--primary-foreground))',
+          hover: 'hsl(var(--primary-hover))',
         },
         secondary: {
           DEFAULT: 'hsl(var(--secondary))',
@@ -39,6 +41,14 @@ const config = {
           DEFAULT: 'hsl(var(--destructive))',
           foreground: 'hsl(var(--destructive-foreground))',
         },
+        success: {
+          DEFAULT: 'hsl(var(--success))',
+          foreground: 'hsl(var(--success-foreground))',
+        },
+        warning: {
+          DEFAULT: 'hsl(var(--warning))',
+          foreground: 'hsl(var(--warning-foreground))',
+        },
         card: {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
@@ -47,20 +57,38 @@ const config = {
           DEFAULT: 'hsl(var(--popover))',
           foreground: 'hsl(var(--popover-foreground))',
         },
-        focus: '#1F5FFF',
+        // Elevation colors - Vercel-style layering
+        'elevation-1': 'hsl(var(--elevation-1))',
+        'elevation-2': 'hsl(var(--elevation-2))',
+        'elevation-3': 'hsl(var(--elevation-3))',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-geist-sans)', 'system-ui', 'sans-serif'],
+        mono: ['var(--font-geist-mono)', 'Consolas', 'monospace'],
+        display: ['var(--font-geist-sans)', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
-        glow: '0 24px 80px rgba(8, 15, 30, 0.35)',
-        soft: '0 12px 50px rgba(15, 21, 38, 0.35)',
+        // Vercel-style subtle shadows
+        'sm': '0 1px 2px 0 rgba(0, 0, 0, 0.25)',
+        'DEFAULT': '0 2px 8px 0 rgba(0, 0, 0, 0.25)',
+        'md': '0 4px 12px 0 rgba(0, 0, 0, 0.25)',
+        'lg': '0 8px 24px 0 rgba(0, 0, 0, 0.3)',
+        'xl': '0 16px 48px 0 rgba(0, 0, 0, 0.35)',
+        // Legacy support
+        glow: '0 8px 24px rgba(0, 0, 0, 0.3)',
+        soft: '0 4px 12px rgba(0, 0, 0, 0.25)',
       },
       borderRadius: {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 4px)',
         sm: 'calc(var(--radius) - 6px)',
+        // Semantic radius (NEW - component-specific)
+        button: 'var(--radius-button)',
+        card: 'var(--radius-card)',
+        input: 'var(--radius-input)',
+        badge: 'var(--radius-badge)',
+        dialog: 'var(--radius-dialog)',
+        sheet: 'var(--radius-sheet)',
       },
       backgroundImage: {
         'hero-grid':

@@ -1,17 +1,31 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
+import Link from "next/link";
+import { Menu } from "lucide-react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { TwentySixLockBadge } from "@/components/common/TwentySixLockBadge";
 
 /**
- * Minimal Navigation Component
- * Ultra-simple nav with just logo and Sign In button
+ * Enhanced Minimal Navigation Component
+ * Clean navigation with essential tabs (Projects, Resources, '26) and rainbow countdown badge
  */
 export function MinimalNav() {
   const router = useRouter();
+  const pathname = usePathname();
   const shouldReduceMotion = useReducedMotion();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const navItems = [
+    { label: "Projects", href: "/projects" },
+    { label: "Resources", href: "/resources" },
+  ];
+
+  const isActive = (href: string) => pathname === href;
 
   return (
     <motion.header
@@ -49,16 +63,86 @@ export function MinimalNav() {
           </span>
         </button>
 
-        {/* Sign In Button */}
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => {
-            router.push("/signin");
-          }}
-        >
-          Sign In
-        </Button>
+        {/* Desktop Navigation */}
+        <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
+          {navItems.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                isActive(item.href)
+                  ? "text-foreground bg-secondary"
+                  : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
+          {/* Rainbow '26 Badge */}
+          <TwentySixLockBadge size="sm" />
+        </nav>
+
+        {/* Right Side Actions */}
+        <div className="flex items-center gap-3">
+          {/* Sign In Button (Desktop) */}
+          <Button
+            size="sm"
+            variant="ghost"
+            className="hidden md:inline-flex"
+            onClick={() => {
+              router.push("/signin");
+            }}
+          >
+            Sign In
+          </Button>
+
+          {/* Mobile Menu */}
+          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+            <SheetTrigger asChild className="md:hidden">
+              <Button
+                size="sm"
+                variant="ghost"
+                aria-label="Open menu"
+              >
+                <Menu className="h-5 w-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-[280px] sm:w-[320px]">
+              <nav className="flex flex-col gap-4 mt-8" aria-label="Mobile navigation">
+                {navItems.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`px-4 py-3 text-base font-medium rounded-md transition-colors ${
+                      isActive(item.href)
+                        ? "text-foreground bg-secondary"
+                        : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+                {/* Rainbow '26 Badge (Mobile) */}
+                <div className="px-4 py-2">
+                  <TwentySixLockBadge size="md" />
+                </div>
+                <div className="border-t border-border my-4" />
+                <Button
+                  size="default"
+                  variant="default"
+                  className="w-full"
+                  onClick={() => {
+                    router.push("/signin");
+                    setMobileMenuOpen(false);
+                  }}
+                >
+                  Sign In
+                </Button>
+              </nav>
+            </SheetContent>
+          </Sheet>
+        </div>
       </div>
     </motion.header>
   );

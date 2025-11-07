@@ -3,14 +3,13 @@
 import { PlusCircle, Star } from "lucide-react";
 import Link from "next/link";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge, LegacyButton as Button } from "@/components/unified";
 import {
   Card,
   CardContent,
   CardDescription,
   CardTitle,
-} from "@/components/ui/card";
+} from "@/components/unified";
 
 const myProjects = [
   {
@@ -47,7 +46,7 @@ export function StudioShelfScreen() {
             </h1>
           </div>
           <Button asChild size="sm" className="gap-2 rounded-full px-4">
-            <Link href="/studio/new">
+            <Link href="/workspace/new">
               <PlusCircle className="size-4" />
               New project
             </Link>
@@ -95,7 +94,7 @@ export function StudioShelfScreen() {
                         Featured evidence
                       </Badge>
                     ) : (
-                      <Badge variant="outline">Add featured evidence</Badge>
+                      <Badge variant="secondary">Add featured evidence</Badge>
                     )}
                   </CardContent>
                 </Link>
@@ -116,7 +115,7 @@ export function StudioShelfScreen() {
               </div>
               <div className="flex items-center justify-between">
                 <span>HeatWatch</span>
-                <Badge variant="outline">Needs demo</Badge>
+                <Badge variant="secondary">Needs demo</Badge>
               </div>
             </div>
           </section>

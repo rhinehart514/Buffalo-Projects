@@ -11,9 +11,9 @@ export async function generateMetadata({
 }: ProjectWorkspacePageProps): Promise<Metadata> {
   const { id } = await params;
   return {
-    title: `Project Studio • ${id} • Buffalo Projects`,
+    title: `Project Workspace • ${id} • Buffalo Projects`,
     description:
-      "Edit your project canvas, evidence, updates, and structured comments inside Buffalo Projects Studio.",
+      "Edit your project canvas, evidence, updates, and structured comments inside Buffalo Projects Workspace.",
   };
 }
 

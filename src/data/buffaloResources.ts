@@ -360,73 +360,73 @@ export const RESOURCE_CATEGORIES = [
   {
     id: 'incubator',
     name: 'Incubators',
-    icon: '🏢',
+    icon: '',
     description: 'Physical spaces and programs that nurture early-stage startups'
   },
   {
     id: 'accelerator',
     name: 'Accelerators',
-    icon: '🚀',
+    icon: '',
     description: 'Intensive programs that rapidly scale startups'
   },
   {
     id: 'funding',
     name: 'Funding',
-    icon: '💰',
+    icon: '',
     description: 'Grants, loans, and investment opportunities'
   },
   {
     id: 'coworking',
     name: 'Coworking Spaces',
-    icon: '💼',
+    icon: '',
     description: 'Shared workspaces for entrepreneurs and teams'
   },
   {
     id: 'education',
     name: 'Education',
-    icon: '🎓',
+    icon: '',
     description: 'Courses, workshops, and training programs'
   },
   {
     id: 'networking',
     name: 'Networking',
-    icon: '🤝',
+    icon: '',
     description: 'Events and communities for making connections'
   },
   {
     id: 'mentorship',
     name: 'Mentorship',
-    icon: '🧑‍🏫',
+    icon: '',
     description: 'Guidance from experienced entrepreneurs'
   },
   {
     id: 'government',
     name: 'Government',
-    icon: '🏛️',
+    icon: '',
     description: 'Public sector support and incentives'
   },
   {
     id: 'competition',
     name: 'Competitions',
-    icon: '🏆',
+    icon: '',
     description: 'Pitch competitions and business plan contests'
   },
   {
     id: 'legal',
     name: 'Legal Services',
-    icon: '⚖️',
+    icon: '',
     description: 'Legal support for business formation and growth'
   },
   {
     id: 'marketing',
     name: 'Marketing & PR',
-    icon: '📢',
+    icon: '',
     description: 'Media coverage and marketing resources'
   },
   {
     id: 'technical',
     name: 'Technical Resources',
-    icon: '💻',
+    icon: '',
     description: 'Developer communities and technical support'
   }
 ];

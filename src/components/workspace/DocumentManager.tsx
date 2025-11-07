@@ -1,4 +1,5 @@
-import { Image as ImageIcon, Trash2, Upload, Video, FileText, ExternalLink } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Image as ImageIcon, Trash2, Upload, Video, FileText, ExternalLink, FolderOpen } from 'lucide-react';
 import { nanoid } from 'nanoid';
 import NextImage from 'next/image';
 import type { ChangeEvent, DragEvent } from 'react';
@@ -243,15 +244,84 @@ export function DocumentManager({ documents, onDocumentsChange, workspaceCode }:
         toast.info('Preview unavailable. Sync to cloud to generate previews.');
         return;
       }
-      const newTab = window.open();
+
+      // Create HTML content based on document type
+      let htmlContent = '';
+      if (document.type === 'video') {
+        htmlContent = `
+          <!DOCTYPE html>
+          <html>
+            <head>
+              <meta charset="utf-8">
+              <title>${document.name}</title>
+              <style>
+                body { margin: 0; padding: 0; background: #000; }
+                video { width: 100vw; height: 100vh; object-fit: contain; }
+              </style>
+            </head>
+            <body>
+              <video src="${source}" controls autoplay></video>
+            </body>
+          </html>
+        `;
+      } else if (document.type === 'image') {
+        htmlContent = `
+          <!DOCTYPE html>
+          <html>
+            <head>
+              <meta charset="utf-8">
+              <title>${document.name}</title>
+              <style>
+                body { margin: 0; padding: 0; background: #000; display: flex; align-items: center; justify-content: center; }
+                img { max-width: 100vw; max-height: 100vh; object-fit: contain; }
+              </style>
+            </head>
+            <body>
+              <img src="${source}" alt="${document.name}" />
+            </body>
+          </html>
+        `;
+      } else {
+        htmlContent = `
+          <!DOCTYPE html>
+          <html>
+            <head>
+              <meta charset="utf-8">
+              <title>${document.name}</title>
+              <style>
+                body { margin: 0; padding: 0; }
+                iframe { width: 100vw; height: 100vh; border: none; }
+              </style>
+            </head>
+            <body>
+              <iframe src="${source}" title="${document.name}"></iframe>
+            </body>
+          </html>
+        `;
+      }
+
+      // Use Blob URL instead of deprecated document.write()
+      const blob = new Blob([htmlContent], { type: 'text/html' });
+      const blobUrl = URL.createObjectURL(blob);
+      const newTab = window.open(blobUrl, '_blank');
+
+      // Clean up blob URL after tab loads or timeout
       if (newTab) {
-        if (document.type === 'video') {
-          newTab.document.write(`<video src="${source}" controls style="width:100%;height:100%"></video>`);
-        } else if (document.type === 'image') {
-          newTab.document.write(`<img src="${source}" alt="${document.name}" style="width:100%;height:100%;object-fit:contain" />`);
-        } else {
-          newTab.document.write(`<iframe src="${source}" title="${document.name}" style="width:100%;height:100%;border:none;"></iframe>`);
-        }
+        const handleLoad = () => {
+          URL.revokeObjectURL(blobUrl);
+          newTab.removeEventListener('load', handleLoad);
+        };
+
+        newTab.addEventListener('load', handleLoad);
+
+        // Fallback: clean up after 5 seconds if load event doesn't fire
+        setTimeout(() => {
+          URL.revokeObjectURL(blobUrl);
+          newTab.removeEventListener('load', handleLoad);
+        }, 5000);
+      } else {
+        // Tab failed to open, clean up immediately
+        URL.revokeObjectURL(blobUrl);
       }
     } else {
       toast.info('Upload complete. Sync to cloud to generate previews.');
@@ -362,8 +432,21 @@ export function DocumentManager({ documents, onDocumentsChange, workspaceCode }:
         ) : null}
 
         {documents.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-white/10 px-4 py-10 text-center text-sm text-muted-foreground">
-            Upload evidence such as research interviews, product screenshots, or pilot metrics to support your canvas.
+          <div className="rounded-2xl border border-dashed border-white/10 px-4 py-12 text-center">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.4, ease: [0.34, 1.56, 0.64, 1] }}
+              className="mb-4"
+            >
+              <FolderOpen className="mx-auto h-10 w-10 text-primary/70" />
+            </motion.div>
+            <p className="text-base font-medium text-foreground">
+              Build your evidence library
+            </p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Add screenshots, customer interviews, metrics, or pilot results to validate your ideas
+            </p>
           </div>
         ) : (
           <div className="space-y-3">
