@@ -31,13 +31,13 @@ class EnvironmentValidator {
 
     // Check for required API key in production
     if (isProd && (!geminiKey || geminiKey === "your_api_key_here")) {
-      errors.push("VITE_GEMINI_API_KEY is required for production");
+      errors.push("NEXT_PUBLIC_GEMINI_API_KEY is required for production");
     }
 
     // In development, warn but don't fail
     if (isDev && (!geminiKey || geminiKey === "your_api_key_here")) {
       console.warn(
-        "[Config] Warning: VITE_GEMINI_API_KEY is not configured. AI features will be disabled.",
+        "[Config] Warning: NEXT_PUBLIC_GEMINI_API_KEY is not configured. AI features will be disabled.",
       );
     }
 

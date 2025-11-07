@@ -7,10 +7,10 @@ import { toast } from "sonner";
 
 import { FilterPanel } from "@/components/mentor/FilterPanel";
 import { MentorProjectCard } from "@/components/mentor/MentorProjectCard";
-import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/unified";
 import { usePublicProjects } from "@/hooks/usePublicProjects";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
 import { useAuthStore } from "@/stores/authStore";
@@ -284,7 +284,7 @@ export default function MentorPageClient() {
             </Tabs>
             <div className="flex items-center gap-3">
               <Button
-                variant="outline"
+                variant="secondary"
                 className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
                 onClick={() => {
                   void refresh();
@@ -365,7 +365,7 @@ export default function MentorPageClient() {
               ) : (
                 <>
                   <Button
-                    variant="outline"
+                    variant="secondary"
                     className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
                     onClick={handleResetFilters}
                   >

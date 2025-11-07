@@ -1,13 +1,13 @@
 "use client";
-
 import { formatDistanceToNow } from "date-fns";
-import { AlertCircle, Loader2, Save, UploadCloud } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { Container, Stack } from "@/components/layout";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,29 +19,91 @@ import {
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Textarea } from "@/components/ui/textarea";
-import { BusinessModelCanvas } from "@/components/workspace/BusinessModelCanvas";
-import { DocumentManager } from "@/components/workspace/DocumentManager";
-import { PivotTimeline } from "@/components/workspace/PivotTimeline";
-import { ProjectJournal } from "@/components/workspace/ProjectJournal";
-import { VersionHistory } from "@/components/workspace/VersionHistory";
-import { WorkspaceSharePanel } from "@/components/workspace/WorkspaceSharePanel";
-import { WorkspaceTabs, type WorkspaceTabId } from "@/components/workspace/WorkspaceTabs";
+import { WorkspaceErrorBoundary } from "@/components/workspace/WorkspaceErrorBoundary";
+import type { WorkspaceTabId } from "@/components/workspace/WorkspaceTabs";
+import { useAutosave } from "@/hooks/useAutosave";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { Workspace, CanvasBlockId, ProjectDocument } from "@/types";
+// import { calculateWorkspaceCompletion } from "@/utils/workspaceCompletion";
+
+// Code-split workspace components - only load active tab
+const WorkspaceSidebar = dynamic(
+  () => import("@/components/workspace/WorkspaceSidebar").then((mod) => ({ default: mod.WorkspaceSidebar })),
+  {
+    loading: () => <div className="h-full w-72 animate-pulse bg-white/5" />,
+    ssr: false,
+  }
+);
+
+const WorkspaceOverview = dynamic(
+  () => import("@/components/workspace/WorkspaceOverview").then((mod) => ({ default: mod.WorkspaceOverview })),
+  {
+    loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
+    ssr: false,
+  }
+);
+
+const BusinessModelCanvas = dynamic(
+  () => import("@/components/workspace/BusinessModelCanvas"),
+  {
+    loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
+    ssr: false, // Workspace is always client-side
+  }
+);
+
+const ProjectJournal = dynamic(
+  () => import("@/components/workspace/ProjectJournal").then((mod) => ({ default: mod.ProjectJournal })),
+  {
+    loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
+    ssr: false,
+  }
+);
+
+const PivotTimeline = dynamic(
+  () => import("@/components/workspace/PivotTimeline").then((mod) => ({ default: mod.PivotTimeline })),
+  {
+    loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
+    ssr: false,
+  }
+);
+
+const DocumentManager = dynamic(
+  () => import("@/components/workspace/DocumentManager"),
+  {
+    loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
+    ssr: false,
+  }
+);
+
+const VersionHistory = dynamic(
+  () => import("@/components/workspace/VersionHistory"),
+  {
+    loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
+    ssr: false,
+  }
+);
+
+const WorkspaceSharePanel = dynamic(
+  () => import("@/components/workspace/WorkspaceSharePanel"),
+  {
+    loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
+    ssr: false,
+  }
+);
 
 interface WorkspaceEditorProps {
   workspaceId: string;
 }
 
-const STAGE_LABELS: Record<string, string> = {
-  idea: "Idea",
-  research: "Research",
-  planning: "Planning",
-  building: "Building",
-  testing: "Testing",
-  launching: "Launching",
-  scaling: "Scaling",
-};
+// const STAGE_LABELS: Record<string, string> = {
+//   idea: "Idea",
+//   research: "Research",
+//   planning: "Planning",
+//   building: "Building",
+//   testing: "Testing",
+//   launching: "Launching",
+//   scaling: "Scaling",
+// };
 
 const AUTOSAVE_INTERVAL = 10_000;
 
@@ -57,36 +119,59 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
   const loading = useWorkspaceStore((state) => state.loading);
   const error = useWorkspaceStore((state) => state.error);
 
-  const [activeTab, setActiveTab] = useState<WorkspaceTabId>("canvas");
-  const [isSaving, setIsSaving] = useState(false);
+  const [activeTab, setActiveTab] = useState<WorkspaceTabId>("overview");
   const [saveStatus, setSaveStatus] = useState<"idle" | "saved">("idle");
-  const [isAutosaving, setIsAutosaving] = useState(false);
-  const [dirty, setDirty] = useState(false);
   const [isSnapshotDialogOpen, setSnapshotDialogOpen] = useState(false);
   const [snapshotNote, setSnapshotNote] = useState("");
   const [isSnapshotSaving, setIsSnapshotSaving] = useState(false);
 
-  const autosaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const saveStatusTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastPersistedAtRef = useRef<string | null>(null);
+
+  // Use new autosave hook with mutex-based concurrency control
+  const {
+    performSave: triggerAutosave,
+    saveNow: saveImmediately,
+    cancelPending: cancelAutosave,
+    clearQueue: clearAutosaveQueue,
+    state: autosaveState,
+  } = useAutosave({
+    interval: AUTOSAVE_INTERVAL,
+    maxRetries: 3,
+    onSuccess: () => {
+      // Mark as saved in UI
+      setSaveStatus("saved");
+      if (saveStatusTimeoutRef.current) {
+        clearTimeout(saveStatusTimeoutRef.current);
+      }
+      saveStatusTimeoutRef.current = setTimeout(() => {
+        setSaveStatus("idle");
+      }, 2000);
+    },
+    onError: (error) => {
+      console.error("Autosave failed after retries:", error);
+      // Error toast is handled by the hook
+    },
+  });
+
+  // Aliases for backward compatibility
+  const isSaving = autosaveState.isSaving;
+  const isAutosaving = autosaveState.isPending || autosaveState.isSaving;
+  const dirty = autosaveState.isDirty;
 
   useEffect(() => {
     clearError();
     void loadWorkspace(workspaceId);
 
     return () => {
+      // Cancel any pending saves and clear queue on workspace switch
+      clearAutosaveQueue();
       clearWorkspace();
     };
-  }, [workspaceId, loadWorkspace, clearWorkspace, clearError]);
+  }, [workspaceId, loadWorkspace, clearWorkspace, clearError, clearAutosaveQueue]);
 
+  // Reset save status when workspace loads
   useEffect(() => {
     if (currentWorkspace) {
-      lastPersistedAtRef.current = currentWorkspace.lastModified;
-      setDirty(false);
-      setSaveStatus("idle");
-    } else {
-      lastPersistedAtRef.current = null;
-      setDirty(false);
       setSaveStatus("idle");
     }
   }, [currentWorkspace]);
@@ -98,166 +183,61 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
     }
   }, [isSnapshotDialogOpen]);
 
+  // Cleanup on unmount
   useEffect(() => {
     return () => {
-      if (autosaveTimeoutRef.current) {
-        clearTimeout(autosaveTimeoutRef.current);
-      }
       if (saveStatusTimeoutRef.current) {
         clearTimeout(saveStatusTimeoutRef.current);
       }
     };
   }, []);
 
-  const markWorkspaceSaved = useCallback(
-    (timestamp?: string | null) => {
-      if (autosaveTimeoutRef.current) {
-        clearTimeout(autosaveTimeoutRef.current);
-        autosaveTimeoutRef.current = null;
-      }
-
-      const resolvedTimestamp =
-        timestamp ??
-        useWorkspaceStore.getState().currentWorkspace?.lastModified ??
-        null;
-
-      if (resolvedTimestamp) {
-        lastPersistedAtRef.current = resolvedTimestamp;
-      }
-
-      toast.dismiss("autosave-error");
-      setDirty(false);
-      setIsAutosaving(false);
-
-      if (saveStatusTimeoutRef.current) {
-        clearTimeout(saveStatusTimeoutRef.current);
-      }
-      setSaveStatus("saved");
-      saveStatusTimeoutRef.current = setTimeout(() => {
-        setSaveStatus("idle");
-        saveStatusTimeoutRef.current = null;
-      }, 3000);
-    },
-    []
-  );
-
-  const performAutosave = useCallback(async () => {
-    const workspace = useWorkspaceStore.getState().currentWorkspace;
-    if (!workspace || isSaving) {
-      return;
-    }
-
-    setIsAutosaving(true);
-    try {
-      await saveWorkspace();
-      const latest =
-        useWorkspaceStore.getState().currentWorkspace?.lastModified ??
-        workspace.lastModified;
-      markWorkspaceSaved(latest);
-    } catch (autosaveError) {
-      console.error("Autosave failed", autosaveError);
-      toast.error("Autosave failed. We'll try again shortly.", {
-        id: "autosave-error",
-      });
-      setDirty(true);
-      const retryTimeout = setTimeout(() => {
-        autosaveTimeoutRef.current = null;
-        void performAutosave();
-      }, AUTOSAVE_INTERVAL);
-      autosaveTimeoutRef.current = retryTimeout;
-    } finally {
-      setIsAutosaving(false);
-    }
-  }, [saveWorkspace, markWorkspaceSaved, isSaving]);
-
+  // Trigger autosave when workspace changes
   useEffect(() => {
     if (!currentWorkspace || loading) {
       return;
     }
 
-    const lastPersisted = lastPersistedAtRef.current;
-    if (!lastPersisted) {
-      lastPersistedAtRef.current = currentWorkspace.lastModified;
-      return;
-    }
-
-    if (
-      currentWorkspace.lastModified === lastPersisted ||
-      isSaving ||
-      isAutosaving
-    ) {
-      return;
-    }
-
-    setDirty(true);
-    setSaveStatus("idle");
-
-    if (autosaveTimeoutRef.current) {
-      clearTimeout(autosaveTimeoutRef.current);
-    }
-
-    const timeout = setTimeout(() => {
-      autosaveTimeoutRef.current = null;
-      void performAutosave();
-    }, AUTOSAVE_INTERVAL);
-    autosaveTimeoutRef.current = timeout;
-
-    return () => {
-      clearTimeout(timeout);
-    };
-  }, [
-    currentWorkspace,
-    currentWorkspace?.lastModified,
-    loading,
-    isSaving,
-    isAutosaving,
-    performAutosave,
-  ]);
+    // Trigger autosave via the hook
+    triggerAutosave(async () => {
+      await saveWorkspace();
+      return useWorkspaceStore.getState().currentWorkspace?.lastModified ?? new Date().toISOString();
+    });
+  }, [currentWorkspace, currentWorkspace?.lastModified, loading, triggerAutosave, saveWorkspace]);
 
   const handleManualSave = useCallback(async () => {
     if (!currentWorkspace) {
       return;
     }
 
-    if (autosaveTimeoutRef.current) {
-      clearTimeout(autosaveTimeoutRef.current);
-      autosaveTimeoutRef.current = null;
-    }
-
-    setIsSaving(true);
-    setSaveStatus("idle");
-    try {
+    // Use immediate save (bypasses debounce)
+    await saveImmediately(async () => {
       await saveWorkspace();
-      const latest =
-        useWorkspaceStore.getState().currentWorkspace?.lastModified ??
-        currentWorkspace.lastModified;
-      markWorkspaceSaved(latest);
-    } catch (saveError) {
-      console.error("Manual save failed", saveError);
-      toast.error("Unable to save right now. Changes are stored locally.");
-      setDirty(true);
-    } finally {
-      setIsSaving(false);
-    }
-  }, [currentWorkspace, saveWorkspace, markWorkspaceSaved]);
+      const latest = useWorkspaceStore.getState().currentWorkspace?.lastModified ?? currentWorkspace.lastModified;
+      toast.success("Workspace saved successfully");
+      return latest;
+    });
+  }, [currentWorkspace, saveWorkspace, saveImmediately]);
 
   const handleSnapshotSave = async () => {
     if (!currentWorkspace) {
       return;
     }
 
-    if (autosaveTimeoutRef.current) {
-      clearTimeout(autosaveTimeoutRef.current);
-      autosaveTimeoutRef.current = null;
-    }
+    // Cancel any pending autosaves before snapshot
+    cancelAutosave();
 
     setIsSnapshotSaving(true);
     try {
       const pivotDetected = await saveAndCreateSnapshot(snapshotNote);
-      const latest =
-        useWorkspaceStore.getState().currentWorkspace?.lastModified ??
-        currentWorkspace.lastModified;
-      markWorkspaceSaved(latest);
+      // Snapshot saves bypass autosave system
+      setSaveStatus("saved");
+      if (saveStatusTimeoutRef.current) {
+        clearTimeout(saveStatusTimeoutRef.current);
+      }
+      saveStatusTimeoutRef.current = setTimeout(() => {
+        setSaveStatus("idle");
+      }, 2000);
       if (pivotDetected) {
         toast.success("Snapshot saved. Pivot detected! Check the Pivots tab.");
       } else {
@@ -307,7 +287,7 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
   };
 
   const resolvedLastSavedTimestamp =
-    lastPersistedAtRef.current ?? currentWorkspace?.lastModified ?? null;
+    autosaveState.lastSaved ?? currentWorkspace?.lastModified ?? null;
 
   let lastSavedLabel = "Never";
   if (resolvedLastSavedTimestamp) {
@@ -341,19 +321,7 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
       : "Never saved";
   })();
 
-  const stageBadge = currentWorkspace?.stage
-    ? STAGE_LABELS[currentWorkspace.stage] ?? currentWorkspace.stage
-    : null;
-
-  const locationLabel = currentWorkspace?.location
-    ? currentWorkspace.location === "buffalo"
-      ? "Buffalo based"
-      : currentWorkspace.location === "hybrid"
-        ? "Hybrid team"
-        : "Remote team"
-    : null;
-
-  const tags = currentWorkspace?.tags ?? [];
+  // (computed labels and completion moved out; not needed in this component)
 
   const showLoadingState =
     loading && (!currentWorkspace || currentWorkspace.code !== workspaceId);
@@ -375,16 +343,16 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
         <div className="flex gap-3">
           <Button
             variant="outline"
-            onClick={() => router.push("/studio/new")}
+            onClick={() => router.push("/workspace/new")}
             className="rounded-full px-4 text-sm"
           >
             Create new project
           </Button>
           <Button
-            onClick={() => router.push("/studio")}
+            onClick={() => router.push("/workspace")}
             className="rounded-full px-4 text-sm"
           >
-            Back to studio
+            Back to workspace
           </Button>
         </div>
       </div>
@@ -392,101 +360,47 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
   }
 
   return (
-    <div className="space-y-10">
-      <header className="space-y-6 rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur">
-        {showLoadingState ? (
-          <div className="space-y-4">
-            <Skeleton className="h-4 w-32 rounded-full" />
-            <Skeleton className="h-8 w-48 rounded-full" />
-            <Skeleton className="h-10 w-full rounded-2xl" />
-          </div>
-        ) : (
+    <div className="flex min-h-screen">
+      {/* Sidebar */}
+      {currentWorkspace && !showLoadingState && (
+        <WorkspaceSidebar
+          workspace={currentWorkspace}
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          onSnapshotClick={() => setSnapshotDialogOpen(true)}
+          onSaveClick={() => {
+            void handleManualSave();
+          }}
+          isSaving={isSaving}
+        />
+      )}
+
+      {/* Main Content Area - offset by sidebar */}
+      <div className="flex-1 transition-all duration-300" style={{ marginLeft: currentWorkspace && !showLoadingState ? "18rem" : "0" }}>
+        <Container size="lg" padding={true}>
+          <Stack gap="lg">
+        {/* Minimal Status Bar */}
+        {!showLoadingState && (
           <>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-3">
-            <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground/70">
-              Project workspace
-            </p>
-                <h1 className="font-display text-3xl text-foreground sm:text-4xl">
-                  {currentWorkspace?.projectName || "Untitled project"}
-                </h1>
-                <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
-                  {currentWorkspace?.projectDescription?.trim() ||
-                    "Fill out the canvas, capture journal entries, and keep your pivots close. Everything autosaves as you build."}
-                </p>
-              </div>
-              <div className="flex flex-col items-end gap-3">
-                <div className="flex flex-wrap justify-end gap-2">
-                  {stageBadge ? (
-                    <Badge variant="outline" className="rounded-full border-white/15 text-xs">
-                      {stageBadge}
-                    </Badge>
-                  ) : null}
-                  {locationLabel ? (
-                    <Badge variant="outline" className="rounded-full border-white/15 text-xs">
-                      {locationLabel}
-                    </Badge>
-                  ) : null}
-                  {tags.slice(0, 3).map((tag) => (
-                    <Badge key={tag} variant="secondary" className="rounded-full text-xs">
-                      {tag}
-                    </Badge>
-                  ))}
-                  {tags.length > 3 ? (
-                    <Badge variant="outline" className="rounded-full text-xs text-muted-foreground">
-                      +{tags.length - 3} more
-                    </Badge>
-              ) : null}
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
-                {statusLabel}
-              </div>
-              <Button
-                variant="outline"
-                size="sm"
-                className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
-                onClick={() => setSnapshotDialogOpen(true)}
-                disabled={isSnapshotSaving || !currentWorkspace}
-              >
-                Snapshot
-              </Button>
-              <Button
-                size="sm"
-                className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
-                onClick={() => {
-                  void handleManualSave();
-                    }}
-                    disabled={isSaving || !currentWorkspace}
-                  >
-                    {isSaving ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Saving…
-                      </>
-                    ) : (
-                      <>
-                        <Save className="mr-2 h-4 w-4" />
-                        Save now
-                      </>
-                    )}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
-                    onClick={() => setActiveTab("share")}
-                  >
-                    <UploadCloud className="mr-2 h-4 w-4" />
-                    Share
-                  </Button>
-                </div>
+            <div className="flex items-center justify-end rounded-lg border border-white/10 bg-white/5 px-4 py-2 backdrop-blur">
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                {(isSaving || isAutosaving) && (
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                )}
+                <span>{statusLabel}</span>
               </div>
             </div>
-            <WorkspaceTabs activeTab={activeTab} onTabChange={setActiveTab} />
+            {/* Screen reader live region for save status */}
+            <div
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+              className="sr-only"
+            >
+              {statusLabel}
+            </div>
           </>
         )}
-      </header>
 
       {error && !showLoadingState && !hasNotFoundError ? (
         <Alert variant="destructive">
@@ -497,46 +411,77 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
       ) : null}
 
       {showLoadingState ? (
-        <div className="space-y-4">
+        <Stack gap="sm">
           <Skeleton className="h-6 w-56 rounded-full" />
           <div className="grid gap-4 md:grid-cols-3">
             {Array.from({ length: 6 }).map((_, index) => (
               <Skeleton key={`loading-block-${index}`} className="h-48 rounded-3xl" />
             ))}
           </div>
-        </div>
+        </Stack>
       ) : (
-        <section className="space-y-10">
-          {activeTab === "canvas" ? (
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-              <div className="space-y-6">
-                <BusinessModelCanvas />
+        <WorkspaceErrorBoundary
+          workspaceId={workspaceId}
+          onSaveAttempt={async () => {
+            await saveWorkspace();
+          }}
+          onReset={() => {
+            clearError();
+            void loadWorkspace(workspaceId);
+          }}
+        >
+          <section>
+            {activeTab === "overview" && currentWorkspace ? (
+              <WorkspaceOverview
+                workspace={currentWorkspace}
+                onNavigateToTab={setActiveTab}
+              />
+            ) : null}
+            {activeTab === "canvas" ? (
+              <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+                <Stack gap="md">
+                  <BusinessModelCanvas />
+                </Stack>
+                <VersionHistory
+                  onRestoreComplete={() => {
+                    // Mark workspace as saved after restore
+                    setSaveStatus("saved");
+                    if (saveStatusTimeoutRef.current) {
+                      clearTimeout(saveStatusTimeoutRef.current);
+                    }
+                    saveStatusTimeoutRef.current = setTimeout(() => {
+                      setSaveStatus("idle");
+                    }, 2000);
+                  }}
+                />
               </div>
-              <VersionHistory
-                onRestoreComplete={(timestamp) => {
-                  markWorkspaceSaved(timestamp);
+            ) : null}
+            {activeTab === "journal" ? <ProjectJournal /> : null}
+            {activeTab === "pivots" ? <PivotTimeline /> : null}
+            {activeTab === "documents" && currentWorkspace ? (
+              <DocumentManager
+                documents={currentWorkspace.documents ?? []}
+                onDocumentsChange={handleDocumentsChange}
+                workspaceCode={currentWorkspace.code}
+              />
+            ) : null}
+            {activeTab === "share" ? (
+              <WorkspaceSharePanel
+                onNavigateToCanvas={() => setActiveTab("canvas")}
+                onSaved={() => {
+                  // Mark workspace as saved after publish
+                  setSaveStatus("saved");
+                  if (saveStatusTimeoutRef.current) {
+                    clearTimeout(saveStatusTimeoutRef.current);
+                  }
+                  saveStatusTimeoutRef.current = setTimeout(() => {
+                    setSaveStatus("idle");
+                  }, 2000);
                 }}
               />
-            </div>
-          ) : null}
-          {activeTab === "journal" ? <ProjectJournal /> : null}
-          {activeTab === "pivots" ? <PivotTimeline /> : null}
-          {activeTab === "documents" && currentWorkspace ? (
-            <DocumentManager
-              documents={currentWorkspace.documents ?? []}
-              onDocumentsChange={handleDocumentsChange}
-              workspaceCode={currentWorkspace.code}
-            />
-          ) : null}
-          {activeTab === "share" ? (
-            <WorkspaceSharePanel
-              onNavigateToCanvas={() => setActiveTab("canvas")}
-              onSaved={(timestamp) => {
-                markWorkspaceSaved(timestamp);
-              }}
-            />
-          ) : null}
-        </section>
+            ) : null}
+          </section>
+        </WorkspaceErrorBoundary>
       )}
       <Dialog open={isSnapshotDialogOpen} onOpenChange={setSnapshotDialogOpen}>
         <DialogContent className="max-w-md border-white/10 bg-[#0b0d0f]/90">
@@ -582,6 +527,9 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+          </Stack>
+        </Container>
+      </div>
     </div>
   );
 }

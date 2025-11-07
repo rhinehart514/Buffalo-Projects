@@ -1,13 +1,11 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-import { PublicProjectsScreen } from "./PublicProjectsScreen";
-
-export const metadata: Metadata = {
-  title: "Projects • Buffalo Projects",
-  description:
-    "Browse Buffalo’s public projects, pivots, and builders sharing their journey.",
-};
-
-export default function ProjectsPage() {
-  return <PublicProjectsScreen />;
+/**
+ * Legacy route: /projects
+ * Redirects to: /gallery
+ *
+ * This maintains backward compatibility for bookmarks and shared links.
+ */
+export default function ProjectsRedirect() {
+  redirect("/gallery");
 }

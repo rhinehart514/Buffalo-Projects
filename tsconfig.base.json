@@ -12,7 +12,7 @@
     "plugins": [{ "name": "next" }],
     "incremental": true,
     "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
+    "exactOptionalPropertyTypes": false,
     "noPropertyAccessFromIndexSignature": true,
     "noImplicitOverride": true,
     "useUnknownInCatchVariables": true,

@@ -7,21 +7,38 @@ import { cn } from '@/lib/utils';
 
 
 const cardVariants = cva(
-  'rounded-2xl border border-white/10 bg-white/[0.05] backdrop-blur-xl transition-all duration-300',
+  'rounded-lg border border-white/[0.08] bg-elevation-1 transition-all duration-200',
   {
     variants: {
       variant: {
-        light: 'border-white/10 bg-white/[0.05] hover:border-white/20 hover:bg-white/[0.07]',
-        default: 'border-white/10 bg-white/[0.05] shadow-sm hover:border-white/20',
-        elevated: 'border-white/10 bg-white/[0.08] shadow-soft hover:border-white/30',
+        // Default - Subtle elevation
+        default: 'border-white/[0.08] bg-elevation-1 hover:border-white/[0.12]',
+
+        // Interactive - Clickable cards
         interactive:
-          'group cursor-pointer border-white/10 bg-white/[0.05] hover:border-white/30 hover:bg-white/[0.08]',
-        minimal: 'border border-white/5 bg-transparent hover:border-white/10',
-        ghost: 'border border-white/10 bg-white/[0.04]',
-        feature: 'border-white/10 bg-primary/10 hover:border-white/20',
+          'group cursor-pointer border-white/[0.08] bg-elevation-1 hover:border-white/[0.12] hover:bg-elevation-2 hover:shadow-[0_12px_24px_rgba(0,0,0,0.2)]',
+
+        // Elevated - Higher layer
+        elevated: 'border-white/[0.1] bg-elevation-2',
+
+        // Minimal - Nearly invisible
+        minimal: 'border border-white/[0.05] bg-transparent hover:border-white/[0.08]',
+
+        // Ghost - Transparent background
+        ghost: 'border border-transparent bg-transparent hover:border-white/[0.05]',
+
+        // Outline - Border only
+        outline: 'border border-white/[0.12] bg-transparent',
+
+        // Feature - Accent highlight
+        feature: 'border-accent/20 bg-accent/5 hover:border-accent/30',
+
+        // Light - Soft translucent panel used widely in app
+        light: 'border-white/10 bg-white/5 hover:border-white/20',
       },
       padding: {
         none: 'p-0',
+        xs: 'p-3',
         sm: 'p-4',
         default: 'p-6',
         lg: 'p-8',
@@ -56,8 +73,13 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
         <motion.div
           ref={ref}
           className={cardClassName}
-          whileHover={hover ? { scale: 1.02, y: -2 } : {}}
-          transition={{ type: "spring", stiffness: 300, damping: 30 }}
+          whileHover={hover ? { y: -4 } : {}}
+          whileTap={hover ? { scale: 0.98, y: 0 } : {}}
+          transition={{
+            type: "spring",
+            stiffness: 300,
+            damping: 25,
+          }}
           onClick={props.onClick}
           onMouseEnter={props.onMouseEnter}
           onMouseLeave={props.onMouseLeave}
@@ -94,7 +116,7 @@ const CardHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn('flex flex-col space-y-1.5 pb-6', className)}
+    className={cn('flex flex-col space-y-2', className)}
     {...props}
   />
 ));
@@ -106,7 +128,7 @@ const CardTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <h3
     ref={ref}
-    className={cn('font-display text-xl font-semibold text-foreground leading-none tracking-tight', className)}
+    className={cn('text-lg font-semibold leading-none tracking-tight text-foreground', className)}
     {...props}
   />
 ));
@@ -118,7 +140,7 @@ const CardDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <p
     ref={ref}
-    className={cn('text-sm text-[#a3a3a3]', className)}
+    className={cn('text-sm leading-relaxed text-muted-foreground', className)}
     {...props}
   />
 ));
@@ -128,7 +150,7 @@ const CardContent = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn('pt-0', className)} {...props} />
+  <div ref={ref} className={cn('pt-6', className)} {...props} />
 ));
 CardContent.displayName = 'CardContent';
 

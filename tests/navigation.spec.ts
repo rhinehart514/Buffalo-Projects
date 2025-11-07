@@ -7,7 +7,7 @@ test.describe('Navigation', () => {
     // Check navigation menu or links
     const navLinks = [
       { name: /home/i, path: '/' },
-      { name: /projects/i, path: '/projects' },
+      { name: /gallery/i, path: '/gallery' },
       { name: /about/i, path: '/about' }
     ];
 

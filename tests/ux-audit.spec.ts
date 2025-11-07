@@ -46,7 +46,7 @@ test.describe('Buffalo Projects UX Audit', () => {
     const exploreLink = page.locator('text=Explore');
     if (await exploreLink.isVisible()) {
       await exploreLink.click();
-      await expect(page).toHaveURL(/\/projects/);
+      await expect(page).toHaveURL(/\/gallery/);
     }
   });
 
@@ -176,7 +176,7 @@ test.describe('Visual Regression Tests', () => {
     const pages = [
       { url: 'http://localhost:5173', name: 'homepage' },
       { url: 'http://localhost:5173/create', name: 'create-project' },
-      { url: 'http://localhost:5173/projects', name: 'public-projects' },
+      { url: 'http://localhost:5173/gallery', name: 'public-projects' },
       { url: 'http://localhost:5173/about', name: 'about' }
     ];
 

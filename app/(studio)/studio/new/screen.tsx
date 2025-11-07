@@ -7,13 +7,18 @@ import {
   Tag as TagIcon,
   X,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -24,6 +29,9 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/unified";
+import { Button } from "@/components/unified";
+import { Badge } from "@/components/unified";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { ProjectStage } from "@/types";
 
@@ -83,9 +91,14 @@ const TAG_SUGGESTIONS = [
 
 export function StudioNewScreen() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const createWorkspace = useWorkspaceStore((state) => state.createWorkspace);
   const clearWorkspaceError = useWorkspaceStore((state) => state.clearError);
   const workspaceError = useWorkspaceStore((state) => state.error);
+
+  // Check if this is onboarding for a new user
+  const isOnboarding = searchParams.get("onboarding") === "true";
+  const [showWelcomeModal, setShowWelcomeModal] = useState(isOnboarding);
 
   const [projectName, setProjectName] = useState("");
   const [description, setDescription] = useState("");
@@ -187,7 +200,65 @@ export function StudioNewScreen() {
   const disableSubmit = isSubmitting || projectName.trim().length < 3;
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 py-16 sm:px-6 lg:px-8">
+    <>
+      {/* Welcome Modal for New Users */}
+      <Dialog open={showWelcomeModal} onOpenChange={setShowWelcomeModal}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle className="text-2xl">
+              Welcome to Buffalo Projects! 🦬
+            </DialogTitle>
+            <DialogDescription className="text-base">
+              Let&apos;s create your first project. You can develop your business idea
+              over time, get feedback from mentors, and publish when ready.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-4">
+            <div className="flex items-start gap-3">
+              <div className="text-2xl">💡</div>
+              <div>
+                <h4 className="font-medium text-foreground">Build in Public</h4>
+                <p className="text-sm text-muted-foreground">
+                  Document your pivots and get real feedback from Buffalo mentors
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <div className="text-2xl">💾</div>
+              <div>
+                <h4 className="font-medium text-foreground">Auto-Save Everything</h4>
+                <p className="text-sm text-muted-foreground">
+                  Your work syncs automatically. Come back anytime, from any device
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <div className="text-2xl">🚀</div>
+              <div>
+                <h4 className="font-medium text-foreground">Publish When Ready</h4>
+                <p className="text-sm text-muted-foreground">
+                  Share your project with the Buffalo community and beyond
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              onClick={() => setShowWelcomeModal(false)}
+              className="w-full"
+              size="lg"
+            >
+              Let&apos;s get started
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 py-16 sm:px-6 lg:px-8">
       <header>
         <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground/70">
           Builder workspace
@@ -312,7 +383,7 @@ export function StudioNewScreen() {
               </div>
               <Button
                 type="button"
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 onClick={() => handleAddTag(tagInput)}
                 disabled={!tagInput.trim()}
@@ -409,9 +480,9 @@ export function StudioNewScreen() {
               </p>
               <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
                 {selectedStage ? (
-                  <Badge variant="outline">{selectedStage.label}</Badge>
+                  <Badge variant="secondary">{selectedStage.label}</Badge>
                 ) : null}
-                <Badge variant="outline">
+                <Badge variant="secondary">
                   {isBuffaloAffiliated ? "Buffalo based" : "Remote"}
                 </Badge>
                 {tags.length > 0
@@ -438,5 +509,6 @@ export function StudioNewScreen() {
         </aside>
       </form>
     </div>
+    </>
   );
 }

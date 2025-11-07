@@ -11,3 +11,7 @@ pre-push:
       run: npm run typecheck
     tests:
       run: npm run test
+commit-msg:
+  commands:
+    no-emoji:
+      run: node scripts/check-no-emoji-commit-msg.mjs {1}

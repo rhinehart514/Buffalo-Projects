@@ -118,6 +118,7 @@ export interface Workspace {
   code: string;           // "BUF-X7K9"
   projectName: string;
   description: string;
+  oneLiner?: string; // Short pitch line for cards
   createdAt: string;
   lastModified: string;
   isPublic: boolean;

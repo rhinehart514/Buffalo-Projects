@@ -33,7 +33,7 @@ export class ExperimentalFlows {
     } : {
       showInteractiveDemo: false,
       primaryCTA: 'Start Building Your Idea',
-      secondaryCTA: 'Browse Projects',
+      secondaryCTA: 'Browse Gallery',
       hideProjectTypeSelection: false
     };
   }

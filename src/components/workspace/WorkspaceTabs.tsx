@@ -1,13 +1,14 @@
 "use client";
 
 import type { LucideIcon } from "lucide-react";
-import { FileArchive, FileText, Layers3, Share2, StickyNote } from "lucide-react";
+import { FileArchive, FileText, Layers3, Share2, StickyNote, LayoutDashboard } from "lucide-react";
 
+import { Stack, Inline } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
-export type WorkspaceTabId = "canvas" | "journal" | "pivots" | "documents" | "share";
+export type WorkspaceTabId = "overview" | "canvas" | "journal" | "pivots" | "documents" | "share";
 
 interface WorkspaceTabsProps {
   activeTab: WorkspaceTabId;
@@ -20,6 +21,12 @@ const TAB_CONFIG: Array<{
   description: string;
   icon: LucideIcon;
 }> = [
+  {
+    id: "overview",
+    label: "Overview",
+    description: "Project dashboard and next steps",
+    icon: LayoutDashboard,
+  },
   {
     id: "canvas",
     label: "Canvas",
@@ -54,7 +61,8 @@ const TAB_CONFIG: Array<{
 
 export function WorkspaceTabs({ activeTab, onTabChange }: WorkspaceTabsProps) {
   return (
-    <div className="space-y-4">
+    <Stack gap="sm">
+      {/* Mobile Select */}
       <div className="md:hidden">
         <Select value={activeTab} onValueChange={(value) => onTabChange(value as WorkspaceTabId)}>
           <SelectTrigger aria-label="Select workspace section">
@@ -70,8 +78,9 @@ export function WorkspaceTabs({ activeTab, onTabChange }: WorkspaceTabsProps) {
         </Select>
       </div>
 
+      {/* Desktop Tabs */}
       <nav className="hidden md:block" aria-label="Workspace tabs">
-        <div className="grid gap-2 rounded-2xl border border-white/10 bg-white/5 p-2 md:grid-cols-5">
+        <div className="grid gap-2 rounded-2xl border border-white/10 bg-white/5 p-2 md:grid-cols-6">
           {TAB_CONFIG.map((tab) => {
             const Icon = tab.icon;
             const isActive = tab.id === activeTab;
@@ -90,17 +99,17 @@ export function WorkspaceTabs({ activeTab, onTabChange }: WorkspaceTabsProps) {
                     : "border border-transparent text-muted-foreground"
                 )}
               >
-                <span className="flex items-center gap-2 text-sm font-medium">
+                <Inline gap="xs" align="center">
                   <Icon className="h-4 w-4" aria-hidden="true" />
-                  {tab.label}
-                </span>
+                  <span className="text-sm font-medium">{tab.label}</span>
+                </Inline>
                 <span className="text-xs text-muted-foreground">{tab.description}</span>
               </Button>
             );
           })}
         </div>
       </nav>
-    </div>
+    </Stack>
   );
 }
 

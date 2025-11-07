@@ -42,6 +42,9 @@ interface AnalyticsWindow extends Window {
 const analyticsWindow: AnalyticsWindow | undefined =
   typeof window !== "undefined" ? (window as AnalyticsWindow) : undefined;
 
+const isBrowserOffline = () =>
+  typeof navigator !== "undefined" && navigator.onLine === false;
+
 class AnalyticsService {
   private static initialized = false;
   private static userId: string | null = null;
@@ -56,6 +59,11 @@ class AnalyticsService {
     const config = getAnalyticsConfig();
     if (!config.enabled) {
       logger.log("Analytics disabled");
+      return;
+    }
+
+    if (isBrowserOffline()) {
+      logger.log("Analytics skipped while offline");
       return;
     }
 
@@ -85,10 +93,20 @@ class AnalyticsService {
       logger.warn("Window not available; skipping GA initialization");
       return;
     }
+
+    if (isBrowserOffline()) {
+      logger.log("Skipping GA initialization while offline");
+      return;
+    }
+
     const config = getAnalyticsConfig();
     const script = document.createElement("script");
     script.async = true;
     script.src = `https://www.googletagmanager.com/gtag/js?id=${config.analyticsId}`;
+    script.onerror = () => {
+      logger.warn("Google Analytics script blocked or failed to load; analytics disabled for this session");
+      windowRef.gtag = undefined;
+    };
     document.head.appendChild(script);
 
     windowRef.dataLayer = windowRef.dataLayer || [];
@@ -104,6 +122,11 @@ class AnalyticsService {
     const windowRef = analyticsWindow;
     if (!windowRef) {
       logger.warn("Window not available; skipping PostHog initialization");
+      return;
+    }
+
+    if (isBrowserOffline()) {
+      logger.log("Skipping PostHog initialization while offline");
       return;
     }
 

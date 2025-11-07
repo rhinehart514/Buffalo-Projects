@@ -93,7 +93,7 @@ test.describe('Buffalo Projects - Focused UX/UI/IA Audit', () => {
 
   test('Projects Page Analysis', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('http://localhost:5177/projects');
+    await page.goto('http://localhost:5177/gallery');
     await page.waitForLoadState('networkidle');
 
     await page.screenshot({

@@ -1,75 +1,91 @@
 import { cva, type VariantProps } from "class-variance-authority";
 
 /**
- * Shared CTA hierarchy for Buffalo Projects.
- * Mirrors TODO Task 13a guidance so primary/secondary/tertiary CTAs
- * stay consistent across the app.
+ * Vercel/OpenAI-inspired button system
+ * Clean, minimal, precise interactions
  */
 export const buttonVariants = cva(
   [
     "inline-flex items-center justify-center gap-2 whitespace-nowrap",
-    "rounded-full font-semibold tracking-[0.01em]",
-    "transition-all duration-200 ease-out",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-[#05060a]",
+    "font-medium tracking-[-0.01em]",
+    "transition-all duration-200",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
     "disabled:pointer-events-none disabled:opacity-50",
     "[&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0",
+    "relative",
   ].join(" "),
   {
     variants: {
       variant: {
+        // Primary - Vercel's signature blue
         primary: [
-          "bg-primary text-primary-foreground shadow-[0_18px_40px_-18px_rgba(31,95,255,0.55)]",
-          "hover:bg-primary/90 hover:shadow-[0_22px_45px_-18px_rgba(31,95,255,0.65)]",
-          "active:scale-[0.99]",
+          "bg-primary text-primary-foreground",
+          "hover:bg-primary-hover hover:shadow-[0_4px_12px_rgba(0,123,255,0.3)]",
+          "active:opacity-90",
         ].join(" "),
+
+        // Secondary - Subtle borders like Vercel
         secondary: [
-          "border border-white/15 bg-white/5 text-foreground shadow-[0_18px_40px_-18px_rgba(16,24,40,0.35)]",
-          "hover:border-white/25 hover:bg-white/10",
-          "active:scale-[0.99]",
+          "border border-white/[0.12] bg-transparent text-foreground",
+          "hover:bg-white/[0.05] hover:border-white/[0.16] hover:shadow-[0_2px_8px_rgba(255,255,255,0.08)]",
         ].join(" "),
-        tertiary: [
-          "bg-transparent text-[#93c5fd]",
-          "hover:text-[#bfdbfe] hover:underline underline-offset-4",
-          "active:text-[#dbeafe]",
-        ].join(" "),
+
+        // Outline - Clean and minimal
         outline: [
-          "border border-white/15 bg-transparent text-foreground",
-          "hover:border-white/25 hover:bg-white/10",
+          "border border-white/[0.12] bg-transparent text-foreground",
+          "hover:bg-white/[0.05]",
         ].join(" "),
+
+        // Ghost - Invisible until hover
         ghost: [
           "bg-transparent text-muted-foreground",
-          "hover:bg-white/5 hover:text-foreground",
+          "hover:bg-white/[0.05] hover:text-foreground",
         ].join(" "),
-        subtle: [
-          "bg-white/10 text-foreground",
-          "hover:bg-white/20",
+
+        // Link - Text-only interaction
+        link: [
+          "bg-transparent p-0 text-primary underline-offset-4",
+          "hover:underline",
         ].join(" "),
+
+        // Destructive - Error actions
         destructive: [
-          "bg-destructive text-destructive-foreground shadow-[0_18px_40px_-18px_rgba(239,68,68,0.45)]",
-          "hover:bg-destructive/90",
+          "bg-destructive text-destructive-foreground",
+          "hover:opacity-90",
         ].join(" "),
-        muted: [
-          "bg-muted text-muted-foreground",
-          "hover:bg-muted/80",
+
+        // Success - Positive actions (OpenAI green)
+        success: [
+          "bg-accent text-accent-foreground",
+          "hover:opacity-90",
         ].join(" "),
-        link: "bg-transparent p-0 text-primary underline underline-offset-4 hover:text-primary/80",
+
+        // Tertiary - Extra subtle action
+        tertiary: [
+          "bg-transparent text-muted-foreground",
+          "hover:bg-white/[0.04] hover:text-foreground",
+          "border border-transparent",
+        ].join(" "),
+
+        // Default
         default: [
-          "bg-primary text-primary-foreground shadow-[0_18px_40px_-18px_rgba(31,95,255,0.55)]",
-          "hover:bg-primary/90 hover:shadow-[0_22px_45px_-18px_rgba(31,95,255,0.65)]",
-          "active:scale-[0.99]",
+          "bg-primary text-primary-foreground",
+          "hover:bg-primary-hover",
         ].join(" "),
       },
+
       size: {
-        xs: "h-8 px-3 text-xs",
-        sm: "h-9 px-4 text-xs uppercase tracking-[0.2em]",
-        md: "h-11 px-5 text-sm",
-        lg: "h-12 px-6 text-base",
-        xl: "h-14 px-8 text-lg",
-        icon: "h-10 w-10",
-        "icon-sm": "h-9 w-9",
-        "icon-lg": "h-12 w-12",
-        default: "h-11 px-5 text-sm",
+        xs: "h-7 px-2.5 text-xs rounded-md",
+        sm: "h-8 px-3 text-sm rounded-md",
+        md: "h-9 px-4 text-sm rounded-md",
+        lg: "h-10 px-5 text-base rounded-lg",
+        xl: "h-12 px-6 text-base rounded-lg",
+        icon: "h-9 w-9 rounded-md",
+        "icon-sm": "h-8 w-8 rounded-md",
+        "icon-lg": "h-10 w-10 rounded-lg",
+        default: "h-9 px-4 text-sm rounded-md",
       },
+
       block: {
         true: "w-full",
         false: "",

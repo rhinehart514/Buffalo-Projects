@@ -18,17 +18,20 @@ import {
   arrayRemove,
   Timestamp,
   type FieldValue,
-  getCountFromServer
+  getCountFromServer,
+  runTransaction
 } from 'firebase/firestore';
 import type { DocumentSnapshot } from 'firebase/firestore';
 import { ref, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
 import { nanoid } from 'nanoid';
 
 import type { Workspace, JournalEntry, ContextNote, ProjectDocument, ProjectDocumentKind } from '../types';
+import { isOfflineFirebaseError } from '../utils/firebaseErrors';
 import { logger } from '../utils/logger';
 import { toPublicProjectFields } from '../utils/publicProjectMapping';
 import { createSlug, withRandomSuffix } from '../utils/slugGenerator';
 
+import { failureNotificationService } from './failureNotificationService';
 import { db, storage, auth } from './firebase';
 
 
@@ -252,6 +255,10 @@ class FirebaseDatabaseService {
 
       return this.convertFirebaseWorkspace(data);
     } catch (error) {
+      if (isOfflineFirebaseError(error)) {
+        logger.warn('Firestore offline; returning null for workspace lookup');
+        return null;
+      }
       logger.error('Error getting workspace:', error);
       // Return null to allow fallback to localStorage instead of throwing
       return null;
@@ -282,6 +289,10 @@ class FirebaseDatabaseService {
       const data = docSnapshot.data() as FirebaseWorkspace;
       return this.convertFirebaseWorkspace(data);
     } catch (error) {
+      if (isOfflineFirebaseError(error)) {
+        logger.warn('Firestore offline; returning null for slug lookup');
+        return null;
+      }
       logger.error('Error fetching public workspace by slug:', error);
       return null;
     }
@@ -437,36 +448,84 @@ class FirebaseDatabaseService {
     }
 
     try {
-      const workspaceRef = doc(firestore, 'workspaces', code);
-      const workspaceDoc = await getDoc(workspaceRef);
-      if (!workspaceDoc.exists()) {
-        throw new Error('Workspace not found');
-      }
+      // Use transaction to ensure atomic updates across workspaces and public_projects
+      const result = await runTransaction(firestore, async (transaction) => {
+        const workspaceRef = doc(firestore, 'workspaces', code);
+        const workspaceDoc = await transaction.get(workspaceRef);
 
-      const data = workspaceDoc.data() as FirebaseWorkspace & { publishedAt?: Timestamp | null; slug?: string };
-      if (data.ownerId !== authInstance.currentUser.uid) {
-        throw new Error('Access denied - you do not own this workspace');
-      }
+        if (!workspaceDoc.exists()) {
+          throw new Error('Workspace not found');
+        }
 
-      const previousSlug = data.slug ?? null;
-      const slug = await this.generateUniqueSlugFromName(data.projectName, code, previousSlug ?? undefined);
+        const data = workspaceDoc.data() as FirebaseWorkspace & { publishedAt?: Timestamp | null; slug?: string };
+        if (data.ownerId !== authInstance.currentUser!.uid) {
+          throw new Error('Access denied - you do not own this workspace');
+        }
 
-      await updateDoc(workspaceRef, {
-        isPublic: true,
-        slug,
-        publishedAt: serverTimestamp(),
-        lastModified: serverTimestamp()
+        // Generate slug before transaction (read-only operation)
+        const previousSlug = data.slug ?? null;
+        const slug = await this.generateUniqueSlugFromName(data.projectName, code, previousSlug ?? undefined);
+
+        // Atomic update: workspace document
+        transaction.update(workspaceRef, {
+          isPublic: true,
+          slug,
+          publishedAt: serverTimestamp(),
+          lastModified: serverTimestamp()
+        });
+
+        // Atomic update: public_projects document
+        const publicProjectRef = doc(firestore, 'public_projects', slug);
+        const publicProjectPayload: PublicProjectDocumentPayload = {
+          ...toPublicProjectFields({
+            ...this.convertFirebaseWorkspace(data),
+            isPublic: true,
+            slug,
+            publishedAt: new Date().toISOString()
+          }),
+          slug,
+          workspaceCode: code,
+          publishedAt: new Date().toISOString(),
+          updatedAt: serverTimestamp()
+        };
+
+        transaction.set(publicProjectRef, publicProjectPayload, { merge: true });
+
+        // Clean up old slug if it changed
+        if (previousSlug && previousSlug !== slug) {
+          const oldPublicProjectRef = doc(firestore, 'public_projects', previousSlug);
+          transaction.delete(oldPublicProjectRef);
+        }
+
+        return { slug, previousSlug };
       });
 
+      // Fetch updated workspace after transaction
       const updatedWorkspace = await this.getWorkspace(code);
       if (!updatedWorkspace) {
         throw new Error('Workspace not found after publish');
       }
 
-      await this.syncPublicProjectDocument(updatedWorkspace, previousSlug);
+      logger.info('Workspace published successfully', {
+        code,
+        slug: result.slug,
+        ...(result.previousSlug ? { previousSlug: result.previousSlug } : {})
+      });
+
       return updatedWorkspace;
     } catch (error) {
       logger.error('Error publishing workspace:', error);
+
+      // Report failure to notification service
+      failureNotificationService.reportFailure(error, {
+        operation: "Publish project",
+        category: "publish",
+        message: "Failed to publish project",
+        isTransient: false,
+        recovery: "retry",
+        metadata: { workspaceCode: code }
+      });
+
       throw error;
     }
   }
@@ -484,32 +543,63 @@ class FirebaseDatabaseService {
     }
 
     try {
-      const workspaceRef = doc(firestore, 'workspaces', code);
-      const workspaceDoc = await getDoc(workspaceRef);
-      if (!workspaceDoc.exists()) {
-        throw new Error('Workspace not found');
-      }
+      // Use transaction to ensure atomic updates across workspaces and public_projects
+      const result = await runTransaction(firestore, async (transaction) => {
+        const workspaceRef = doc(firestore, 'workspaces', code);
+        const workspaceDoc = await transaction.get(workspaceRef);
 
-      const data = workspaceDoc.data() as FirebaseWorkspace & { slug?: string };
-      if (data.ownerId !== authInstance.currentUser.uid) {
-        throw new Error('Access denied - you do not own this workspace');
-      }
+        if (!workspaceDoc.exists()) {
+          throw new Error('Workspace not found');
+        }
 
-      await updateDoc(workspaceRef, {
-        isPublic: false,
-        publishedAt: null,
-        lastModified: serverTimestamp()
+        const data = workspaceDoc.data() as FirebaseWorkspace & { slug?: string };
+        if (data.ownerId !== authInstance.currentUser!.uid) {
+          throw new Error('Access denied - you do not own this workspace');
+        }
+
+        const slug = data.slug;
+
+        // Atomic update: workspace document
+        transaction.update(workspaceRef, {
+          isPublic: false,
+          publishedAt: null,
+          lastModified: serverTimestamp()
+        });
+
+        // Atomic delete: public_projects document
+        if (slug) {
+          const publicProjectRef = doc(firestore, 'public_projects', slug);
+          transaction.delete(publicProjectRef);
+        }
+
+        return { slug };
       });
 
+      // Fetch updated workspace after transaction
       const updatedWorkspace = await this.getWorkspace(code);
       if (!updatedWorkspace) {
         throw new Error('Workspace not found after unpublish');
       }
 
-      await this.removePublicProjectDocument(data.slug);
+      logger.info('Workspace unpublished successfully', {
+        code,
+        ...(result.slug ? { slug: result.slug } : {})
+      });
+
       return updatedWorkspace;
     } catch (error) {
       logger.error('Error unpublishing workspace:', error);
+
+      // Report failure to notification service
+      failureNotificationService.reportFailure(error, {
+        operation: "Unpublish project",
+        category: "publish",
+        message: "Failed to unpublish project",
+        isTransient: false,
+        recovery: "retry",
+        metadata: { workspaceCode: code }
+      });
+
       throw error;
     }
   }
@@ -596,6 +686,13 @@ class FirebaseDatabaseService {
         hasMore
       };
     } catch (error) {
+      if (isOfflineFirebaseError(error)) {
+        logger.warn('Firestore offline; returning empty workspace query result');
+        return {
+          workspaces: [],
+          hasMore: false
+        };
+      }
       logger.error('Error querying workspaces:', error);
       throw error;
     }
@@ -712,6 +809,26 @@ class FirebaseDatabaseService {
     const result = await this.queryWorkspaces(queryOptions);
 
     return result.workspaces;
+  }
+
+  // Backwards-compatible wrapper for older callers expecting `{ projects }`
+  // Accepts `{ limit, orderBy, direction, stage, tags }` and maps to
+  // the newer getPublicWorkspaces/getPublicWorkspacesPage APIs.
+  async getPublicProjects(options: {
+    limit?: number;
+    orderBy?: WorkspaceQuery['orderBy'];
+    direction?: WorkspaceQuery['orderDirection'];
+    stage?: Workspace['stage'];
+    tags?: string[];
+    cursor?: DocumentSnapshot;
+  } = {}): Promise<{ projects: Workspace[]; hasMore?: boolean; cursor?: DocumentSnapshot }>{
+    const { direction, cursor, ...rest } = options;
+    const page = await this.getPublicWorkspacesPage({
+      ...rest,
+      ...(direction ? { orderDirection: direction } : {}),
+      ...(cursor ? { startAfter: cursor } : {}),
+    });
+    return { projects: page.workspaces, hasMore: page.hasMore, ...(page.cursor ? { cursor: page.cursor } : {}) };
   }
 
   async getPublicWorkspacesPage(options: {
@@ -867,6 +984,17 @@ class FirebaseDatabaseService {
       return document;
     } catch (error) {
       logger.error('Error uploading document:', error);
+
+      // Report failure to notification service
+      failureNotificationService.reportFailure(error, {
+        operation: "Upload document",
+        category: "upload",
+        message: "Failed to upload document",
+        isTransient: false,
+        recovery: "retry",
+        metadata: { workspaceCode, fileName: file.name, fileSize: file.size }
+      });
+
       throw error;
     }
   }
@@ -909,6 +1037,17 @@ class FirebaseDatabaseService {
       });
     } catch (error) {
       logger.error('Error deleting document:', error);
+
+      // Report failure to notification service
+      failureNotificationService.reportFailure(error, {
+        operation: "Delete document",
+        category: "delete",
+        message: "Failed to delete document",
+        isTransient: false,
+        recovery: "retry",
+        metadata: { workspaceCode, documentId: document.id, documentName: document.name }
+      });
+
       throw error;
     }
   }
@@ -1234,48 +1373,6 @@ class FirebaseDatabaseService {
     }
 
     return false;
-  }
-
-  private async syncPublicProjectDocument(workspace: Workspace, previousSlug?: string | null): Promise<void> {
-    const firestore = db;
-    if (!firestore || !workspace.slug) {
-      return;
-    }
-
-    try {
-      const payload: PublicProjectDocumentPayload = {
-        ...toPublicProjectFields(workspace),
-        slug: workspace.slug,
-        workspaceCode: workspace.code,
-        publishedAt: workspace.publishedAt ?? new Date().toISOString(),
-        updatedAt: serverTimestamp()
-      };
-
-      await setDoc(doc(firestore, 'public_projects', workspace.slug), payload, { merge: true });
-
-      if (previousSlug && previousSlug !== workspace.slug) {
-        try {
-          await deleteDoc(doc(firestore, 'public_projects', previousSlug));
-        } catch (cleanupError) {
-          logger.warn('Failed to remove previous public project slug', cleanupError);
-        }
-      }
-    } catch (error) {
-      logger.warn('Failed to sync public project directory; ensure backend sync handles this.', error);
-    }
-  }
-
-  private async removePublicProjectDocument(slug?: string | null): Promise<void> {
-    const firestore = db;
-    if (!firestore || !slug) {
-      return;
-    }
-
-    try {
-      await deleteDoc(doc(firestore, 'public_projects', slug));
-    } catch (error) {
-      logger.warn('Failed to remove public project document', error);
-    }
   }
 
   private getFileType(filename: string, mimeType?: string): ProjectDocumentKind {

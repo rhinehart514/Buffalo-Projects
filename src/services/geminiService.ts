@@ -1,17 +1,24 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
+/**
+ * Gemini AI Service (Client-side)
+ *
+ * Calls server-side API route for AI suggestions.
+ * Server route handles:
+ * - API key protection
+ * - Rate limiting (10 req/min per user)
+ * - Request validation
+ *
+ * @deprecated Direct API key usage - now proxied through /api/ai/suggest
+ */
 
 import { logger } from "../utils/logger";
-
-import { getGeminiApiKey } from "@/utils/env";
-
-const apiKey = getGeminiApiKey();
-const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
 
 interface GeminiResponse {
   text: string;
   suggestions?: string[];
   insights?: string;
   confidence?: number;
+  fallback?: boolean;
+  error?: string;
 }
 
 interface ProjectContext {
@@ -23,34 +30,88 @@ interface ProjectContext {
 }
 
 export class GeminiService {
-  private static model = genAI?.getGenerativeModel({ model: "gemini-pro" });
   private static cache = new Map<string, GeminiResponse>();
-  private static requestCount = 0;
-  private static resetTime = Date.now() + 60000;
+  private static apiEndpoint = "/api/ai/suggest";
 
-  // Rate limiting
-  private static async checkRateLimit(): Promise<boolean> {
-    const now = Date.now();
+  /**
+   * Call server-side AI API
+   */
+  private static async callAI(
+    prompt: string,
+    type: "bmc" | "interview" | "mvp" | "advice" | "general" = "general",
+    context?: Record<string, unknown>
+  ): Promise<GeminiResponse> {
+    try {
+      const response = await fetch(this.apiEndpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          prompt,
+          type,
+          context,
+        }),
+      });
 
-    if (now > this.resetTime) {
-      this.requestCount = 0;
-      this.resetTime = now + 60000;
+      // Handle rate limiting
+      if (response.status === 429) {
+        const data: unknown = await response.json();
+        const retryAfter = (typeof data === 'object' && data && 'retryAfter' in data && typeof (data as { retryAfter?: unknown }).retryAfter === 'number')
+          ? (data as { retryAfter: number }).retryAfter
+          : 60;
+        logger.warn(`Rate limit exceeded. Retry after ${retryAfter}s`);
+
+        return {
+          text: `You've reached the AI suggestion limit (10 per minute). Please wait ${retryAfter} seconds before trying again.`,
+          suggestions: [
+            "Take a moment to review your current content",
+            "Consider what real customers have told you",
+            "Consult with Buffalo mentors for personalized advice",
+          ],
+          insights:
+            "Sometimes stepping back and reflecting is more valuable than generating new ideas.",
+          confidence: 0.7,
+          error: "rate_limit",
+        };
+      }
+
+      // Handle service unavailable
+      if (response.status === 503) {
+        const data: unknown = await response.json();
+        const obj = (typeof data === 'object' && data) ? data as Record<string, unknown> : {};
+        return {
+          text: typeof obj['text'] === 'string' ? obj['text'] : "AI service temporarily unavailable",
+          suggestions: Array.isArray(obj['suggestions']) ? (obj['suggestions'] as string[]) : [],
+          insights: typeof obj['insights'] === 'string' ? obj['insights'] : "",
+          confidence: typeof obj['confidence'] === 'number' ? obj['confidence'] : 0.5,
+          fallback: true,
+        };
+      }
+
+      // Handle other errors
+      if (!response.ok) {
+        const data: unknown = await response.json();
+        const message = (typeof data === 'object' && data && 'error' in data && typeof (data as { error?: unknown }).error === 'string')
+          ? (data as { error: string }).error
+          : `AI API error: ${response.status}`;
+        throw new Error(message);
+      }
+
+      const data: unknown = await response.json();
+      // naively trust shape; in practice the API returns our expected shape
+      return data as GeminiResponse;
+    } catch (error) {
+      logger.error("AI API call failed:", error);
+
+      // Return intelligent fallback
+      return this.getIntelligentFallback(prompt);
     }
-
-    if (this.requestCount >= 60) {
-      // Gemini free tier: 60 requests per minute
-      const waitTime = this.resetTime - now;
-      logger.warn(`Rate limit reached. Waiting ${waitTime}ms`);
-      await new Promise((resolve) => setTimeout(resolve, waitTime));
-      this.requestCount = 0;
-      this.resetTime = Date.now() + 60000;
-    }
-
-    this.requestCount++;
-    return true;
   }
 
-  // Generate content with Gemini
+  /**
+   * Generate content with AI (cached)
+   */
   static async generateContent(
     prompt: string,
     useCache = true
@@ -60,34 +121,15 @@ export class GeminiService {
       return this.cache.get(prompt)!;
     }
 
-    // If no API key, return intelligent fallback
-    if (!genAI || !this.model) {
-      return this.getIntelligentFallback(prompt);
-    }
-
     try {
-      await this.checkRateLimit();
+      const response = await this.callAI(prompt, "general");
 
-      const model = this.model;
-      if (!model) {
-        return this.getIntelligentFallback(prompt);
+      // Cache successful responses
+      if (!response.error) {
+        this.cache.set(prompt, response);
       }
 
-      const result = await model.generateContent(prompt);
-      const response = result.response;
-      const text = response?.text() || "";
-
-      const geminiResponse: GeminiResponse = {
-        text,
-        suggestions: this.extractSuggestions(text),
-        insights: this.extractInsights(text),
-        confidence: 0.85,
-      };
-
-      // Cache the response
-      this.cache.set(prompt, geminiResponse);
-
-      return geminiResponse;
+      return response;
     } catch (error) {
       logger.error("Gemini API error:", error);
       const fallback = this.getIntelligentFallback(prompt);
@@ -96,205 +138,148 @@ export class GeminiService {
     }
   }
 
-  // Extract suggestions from response text
-  private static extractSuggestions(text: string): string[] {
-    const suggestions: string[] = [];
-
-    // Look for numbered lists
-    const numberedMatches = text.match(/\d+\.\s*([^.]+)/g);
-    if (numberedMatches) {
-      numberedMatches.forEach((match) => {
-        suggestions.push(match.replace(/^\d+\.\s*/, "").trim());
-      });
-    }
-
-    // Look for bullet points
-    const bulletMatches = text.match(/[•\-*]\s*([^•\-*\n]+)/g);
-    if (bulletMatches) {
-      bulletMatches.forEach((match) => {
-        suggestions.push(match.replace(/^[•\-*]\s*/, "").trim());
-      });
-    }
-
-    // If no structured suggestions found, split by sentences
-    if (suggestions.length === 0) {
-      const sentences = text
-        .split(/[.!?]+/)
-        .filter((s) => s.trim().length > 20);
-      return sentences.slice(0, 3).map((s) => s.trim());
-    }
-
-    return suggestions.slice(0, 5);
-  }
-
-  // Extract key insights
-  private static extractInsights(text: string): string {
-    // Look for key phrases
-    const insightPhrases = [
-      /key insight[s]?:?\s*([^.]+)/i,
-      /important[ly]?:?\s*([^.]+)/i,
-      /note:?\s*([^.]+)/i,
-      /remember:?\s*([^.]+)/i,
-    ];
-
-    for (const pattern of insightPhrases) {
-      const match = text.match(pattern);
-      if (match && typeof match[1] === 'string') {
-        return match[1].trim();
-      }
-    }
-
-    // Return first meaningful sentence as insight
-    const sentences = text.split(/[.!?]+/).filter((s) => s.trim().length > 30);
-    return (
-      sentences[0]?.trim() ||
-      "Consider iterating based on feedback and market validation."
-    );
-  }
-
-  // Business Model Canvas specific prompts
+  /**
+   * Business Model Canvas specific prompts
+   */
   static async getBMCSuggestions(
     section: string,
     currentContent: string,
     otherSections: Record<string, string>,
     projectContext?: ProjectContext
   ): Promise<GeminiResponse> {
-    const prompt = `As a business advisor helping with a Business Model Canvas, provide suggestions for the ${section} section.
+    const cacheKey = `bmc:${section}:${currentContent}:${projectContext?.projectName || ""}`;
 
-Current content: "${currentContent}"
+    if (this.cache.has(cacheKey)) {
+      return this.cache.get(cacheKey)!;
+    }
 
-Other sections for context:
-${Object.entries(otherSections)
-  .map(([key, value]) => `${key}: ${value || "Not filled"}`)
-  .join("\n")}
+    try {
+      const response = await this.callAI(currentContent, "bmc", {
+        section,
+        projectName: projectContext?.projectName,
+        description: projectContext?.description,
+        bmcData: otherSections,
+        stage: projectContext?.stage,
+      });
 
-Project context: ${projectContext?.projectName || "Startup project"}
-${
-  projectContext?.description
-    ? `Description: ${projectContext.description}`
-    : ""
-}
+      if (!response.error) {
+        this.cache.set(cacheKey, response);
+      }
 
-Provide 3 specific, actionable suggestions to improve the ${section} section. Focus on:
-- Practical implementation
-- Clear value creation
-- Market validation
-- Competitive advantage
-
-Format your response as:
-1. [First suggestion]
-2. [Second suggestion]
-3. [Third suggestion]
-
-Key insight: [One sentence summary of most important consideration]`;
-
-    return this.generateContent(prompt);
+      return response;
+    } catch (error) {
+      logger.error("BMC suggestions error:", error);
+      const fallback = this.getIntelligentFallback(`${section}: ${currentContent}`);
+      this.cache.set(cacheKey, fallback);
+      return fallback;
+    }
   }
 
-  // Customer interview questions
+  /**
+   * Customer interview questions
+   */
   static async getInterviewQuestions(
     customerSegment: string,
     projectContext?: ProjectContext
   ): Promise<GeminiResponse> {
-    const prompt = `Generate customer interview questions for validating a business idea.
+    const cacheKey = `interview:${customerSegment}:${projectContext?.projectName || ""}`;
 
-Target customer segment: "${customerSegment}"
-Project: ${projectContext?.projectName || "New venture"}
-${
-  projectContext?.description
-    ? `Description: ${projectContext.description}`
-    : ""
-}
+    if (this.cache.has(cacheKey)) {
+      return this.cache.get(cacheKey)!;
+    }
 
-Create 5 open-ended questions that will help validate:
-- Problem existence and severity
-- Current solutions and pain points
-- Willingness to pay
-- Decision-making process
-- Feature priorities
+    try {
+      const response = await this.callAI(customerSegment, "interview", {
+        customerSegment,
+        projectName: projectContext?.projectName,
+        description: projectContext?.description,
+      });
 
-Format as:
-1. [Question]
-2. [Question]
-3. [Question]
-4. [Question]
-5. [Question]
+      if (!response.error) {
+        this.cache.set(cacheKey, response);
+      }
 
-Key insight: What's the most critical assumption to validate?`;
-
-    return this.generateContent(prompt);
+      return response;
+    } catch (error) {
+      logger.error("Interview questions error:", error);
+      const fallback = this.getInterviewFallback(customerSegment);
+      this.cache.set(cacheKey, fallback);
+      return fallback;
+    }
   }
 
-  // MVP feature suggestions
+  /**
+   * MVP feature suggestions
+   */
   static async getMVPSuggestions(
     projectType: string,
     projectContext?: ProjectContext
   ): Promise<GeminiResponse> {
-    const prompt = `Suggest MVP features for a ${projectType} project.
+    const cacheKey = `mvp:${projectType}:${projectContext?.projectName || ""}`;
 
-Project: ${projectContext?.projectName || "Startup"}
-${
-  projectContext?.description
-    ? `Description: ${projectContext.description}`
-    : ""
-}
-${(() => {
-  const vp = projectContext?.bmcData?.['valuePropositions'];
-  return typeof vp === 'string' && vp.trim().length > 0
-    ? `Value Proposition: ${vp}`
-    : "";
-})()}
+    if (this.cache.has(cacheKey)) {
+      return this.cache.get(cacheKey)!;
+    }
 
-Recommend 3-5 must-have features for an MVP that:
-- Solve the core problem
-- Can be built quickly (2-4 weeks)
-- Provide immediate value
-- Enable learning from users
+    try {
+      const response = await this.callAI(projectType, "mvp", {
+        projectType,
+        projectName: projectContext?.projectName,
+        description: projectContext?.description,
+        bmcData: projectContext?.bmcData,
+      });
 
-Format as:
-1. [Feature name]: [Brief description and why it's essential]
-2. [Feature name]: [Brief description and why it's essential]
-3. [Feature name]: [Brief description and why it's essential]
+      if (!response.error) {
+        this.cache.set(cacheKey, response);
+      }
 
-Key insight: What's the riskiest assumption this MVP should test?`;
-
-    return this.generateContent(prompt);
+      return response;
+    } catch (error) {
+      logger.error("MVP suggestions error:", error);
+      const fallback = this.getMVPFallback();
+      this.cache.set(cacheKey, fallback);
+      return fallback;
+    }
   }
 
-  // Business coaching and advice
+  /**
+   * Business coaching and advice
+   */
   static async getBusinessAdvice(
     question: string,
     projectContext?: ProjectContext
   ): Promise<GeminiResponse> {
-    const prompt = `As an experienced business advisor, answer this question:
+    const cacheKey = `advice:${question}:${projectContext?.projectName || ""}`;
 
-"${question}"
+    if (this.cache.has(cacheKey)) {
+      return this.cache.get(cacheKey)!;
+    }
 
-Context:
-- Project: ${projectContext?.projectName || "Startup venture"}
-- Description: ${projectContext?.description || "Not specified"}
-- Stage: ${projectContext?.stage || "Early stage"}
-- Value Proposition: ${(() => {
-      const vp = projectContext?.bmcData?.['valuePropositions'];
-      return typeof vp === 'string' && vp.trim().length > 0 ? vp : 'In development';
-    })()}
-- Customer Segments: ${(() => {
-      const cs = projectContext?.bmcData?.['customerSegments'];
-      return typeof cs === 'string' && cs.trim().length > 0 ? cs : 'Being identified';
-    })()}
+    try {
+      const response = await this.callAI(question, "advice", {
+        question,
+        projectName: projectContext?.projectName,
+        description: projectContext?.description,
+        stage: projectContext?.stage,
+        bmcData: projectContext?.bmcData,
+      });
 
-Provide:
-1. Direct answer to the question
-2. 2-3 actionable next steps
-3. Common pitfalls to avoid
-4. Success metrics to track
+      if (!response.error) {
+        this.cache.set(cacheKey, response);
+      }
 
-Be specific, practical, and encouraging. Focus on execution.`;
-
-    return this.generateContent(prompt);
+      return response;
+    } catch (error) {
+      logger.error("Business advice error:", error);
+      const fallback = this.getIntelligentFallback(question);
+      this.cache.set(cacheKey, fallback);
+      return fallback;
+    }
   }
 
-  // Intelligent fallback when API is not available
+  /**
+   * Intelligent fallback when API is not available
+   */
   private static getIntelligentFallback(prompt: string): GeminiResponse {
     const promptLower = prompt.toLowerCase();
 
@@ -310,6 +295,7 @@ Be specific, practical, and encouraging. Focus on execution.`;
         insights:
           "The best value propositions focus on outcomes, not features.",
         confidence: 0.7,
+        fallback: true,
       };
     }
 
@@ -324,6 +310,7 @@ Be specific, practical, and encouraging. Focus on execution.`;
         insights:
           "Better to delight 100 customers than to mildly please 10,000.",
         confidence: 0.7,
+        fallback: true,
       };
     }
 
@@ -337,34 +324,7 @@ Be specific, practical, and encouraging. Focus on execution.`;
         ],
         insights: "Price based on value delivered, not cost to produce.",
         confidence: 0.7,
-      };
-    }
-
-    if (promptLower.includes("mvp") || promptLower.includes("feature")) {
-      return {
-        text: "Build the simplest version that solves the core problem. Every feature should directly address validated customer pain points.",
-        suggestions: [
-          "List all features, then cut 80% - keep only what's essential for the core value prop",
-          "Build one feature that works perfectly rather than five that work poorly",
-          "Launch in 2-4 weeks with manual processes before automating",
-        ],
-        insights:
-          "If you're not embarrassed by your MVP, you launched too late.",
-        confidence: 0.7,
-      };
-    }
-
-    if (promptLower.includes("interview") || promptLower.includes("validate")) {
-      return {
-        text: "Customer validation is crucial. Talk to customers about their problems, not your solution. Listen more than you speak.",
-        suggestions: [
-          'Ask "Tell me about the last time you faced [problem]" to get specific stories',
-          "Use the Mom Test: ask questions that even your mom couldn't lie about",
-          "Focus on past behavior and current pain, not future intentions",
-        ],
-        insights:
-          "Customers often don't know what they want, but they always know their problems.",
-        confidence: 0.7,
+        fallback: true,
       };
     }
 
@@ -379,17 +339,73 @@ Be specific, practical, and encouraging. Focus on execution.`;
       insights:
         "Success comes from solving real problems for real people who will really pay.",
       confidence: 0.6,
+      fallback: true,
     };
   }
 
-  // Clear cache periodically
+  /**
+   * Interview questions fallback
+   */
+  private static getInterviewFallback(segment: string): GeminiResponse {
+    return {
+      text: `Customer interview questions for: ${segment}`,
+      suggestions: [
+        `Tell me about the last time you faced [the problem your product solves]`,
+        "What solutions have you tried? What worked and what didn't?",
+        "If this problem went away tomorrow, how would your life/work change?",
+        "How much time/money do you currently spend dealing with this?",
+        "Who else is involved in deciding whether to use a solution like this?",
+      ],
+      insights:
+        "Ask about past behavior, not future intentions. Customers often don't know what they want until they see it.",
+      confidence: 0.75,
+      fallback: true,
+    };
+  }
+
+  /**
+   * MVP suggestions fallback
+   */
+  private static getMVPFallback(): GeminiResponse {
+    return {
+      text: "Build the simplest version that solves the core problem.",
+      suggestions: [
+        "Core feature that delivers the main value proposition",
+        "Simple onboarding to get users started quickly",
+        "Basic analytics to measure if it's solving the problem",
+        "Feedback mechanism to learn from early users",
+      ],
+      insights:
+        "If you're not embarrassed by your MVP, you launched too late. - Reid Hoffman",
+      confidence: 0.7,
+      fallback: true,
+    };
+  }
+
+  /**
+   * Clear cache periodically
+   */
   static clearCache(): void {
     this.cache.clear();
   }
 
-  // Check if service is available
-  static isAvailable(): boolean {
-    return !!genAI && !!this.model;
+  /**
+   * Check if service is available (makes GET request to health endpoint)
+   */
+  static async isAvailable(): Promise<boolean> {
+    try {
+      const response = await fetch(this.apiEndpoint, { method: "GET" });
+      if (!response.ok) {return false;}
+
+      const data: unknown = await response.json();
+      if (typeof data !== 'object' || data === null) { return false; }
+      const obj = data as Record<string, unknown>;
+      const status = obj['status'];
+      const configured = obj['configured'];
+      return status === "ok" && configured === true;
+    } catch {
+      return false;
+    }
   }
 }
 

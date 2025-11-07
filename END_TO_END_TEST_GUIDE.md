@@ -95,8 +95,8 @@ Follow this systematic testing approach to validate all Firebase features:
 2. **Go** to Console tab
 3. **Try** to access another user's data (should fail)
 4. **Expected Result**:
-   - ✅ Security rules prevent unauthorized access
-   - ✅ No cross-user data leakage
+- ✅ Security rules prevent unauthorized access
+- ✅ No cross-user data leakage
 
 ---
 
@@ -198,6 +198,39 @@ Follow this systematic testing approach to validate all Firebase features:
 - [ ] Real-time updates functional
 - [ ] Security rules enforced
 - [ ] Main application integrated
+
+---
+
+## ⚙️ Emulator-backed E2E (Optional)
+
+Some end-to-end tests require Firebase emulators (Auth, Firestore, Storage).
+
+1) Configure environment
+
+```
+cp .env.example .env.local
+echo "NEXT_PUBLIC_FIREBASE_EMULATOR=1" >> .env.local
+```
+
+2) Start emulators (terminal A)
+
+```
+npm run emulators
+```
+
+3) Seed demo data (terminal B)
+
+```
+npm run seed:emulator
+```
+
+4) Run Playwright E2E
+
+```
+NEXT_PUBLIC_FIREBASE_EMULATOR=1 npm run test:e2e -- --project=chromium
+```
+
+This enables emulator-gated specs like `notifications-e2e.next.spec.ts` and `public-project.next.spec.ts`.
 - [ ] Error handling robust
 - [ ] Performance acceptable
 

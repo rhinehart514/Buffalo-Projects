@@ -1,5 +1,6 @@
 import { format } from 'date-fns';
-import { Plus, Calendar, Link as LinkIcon } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Plus, Calendar, Link as LinkIcon, BookOpen } from 'lucide-react';
 import { nanoid } from 'nanoid';
 import { useState } from 'react';
 
@@ -102,10 +103,20 @@ export function ProjectJournal() {
 
       <div className="space-y-4">
         {journal.length === 0 ? (
-          <Card variant="light" className="border-white/10 bg-white/5">
-            <CardContent className="py-16 text-center text-muted-foreground">
-              <p className="font-display text-lg text-foreground">No entries yet</p>
-              <p className="mt-2 text-sm">Capture your pivots, interviews, and instincts as they happen.</p>
+          <Card variant="light" className="border-dashed border-white/10 bg-white/5">
+            <CardContent className="py-12 text-center">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.4, ease: [0.34, 1.56, 0.64, 1] }}
+                className="mb-4"
+              >
+                <BookOpen className="mx-auto h-10 w-10 text-primary/70" />
+              </motion.div>
+              <p className="font-display text-lg text-foreground">Your journey starts here</p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Capture pivots, customer insights, and breakthrough moments as they happen
+              </p>
             </CardContent>
           </Card>
         ) : (

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { PagePlaceholder } from "@/components/common/PagePlaceholder";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/unified";
 
 export const metadata: Metadata = {
   title: "Groups • Buffalo Projects",

@@ -156,7 +156,7 @@ class EnhancedPerformanceMonitor {
     // Set up continuous monitoring
     this.setupContinuousMonitoring();
 
-    logger.log("🚀 Enhanced Performance Monitor initialized");
+    logger.log("Enhanced Performance Monitor initialized");
   }
 
   /**

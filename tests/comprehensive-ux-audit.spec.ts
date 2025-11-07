@@ -154,7 +154,7 @@ test.describe('Comprehensive Buffalo Projects UX/UI/IA Audit', () => {
     const pages = [
       { url: 'http://localhost:5177', name: 'mobile-homepage' },
       { url: 'http://localhost:5177/workspace/BUF-TEST', name: 'mobile-workspace' },
-      { url: 'http://localhost:5177/projects', name: 'mobile-projects' },
+      { url: 'http://localhost:5177/gallery', name: 'mobile-projects' },
       { url: 'http://localhost:5177/about', name: 'mobile-about' }
     ];
 
@@ -283,7 +283,7 @@ test.describe('Comprehensive Buffalo Projects UX/UI/IA Audit', () => {
     const journey = [
       { step: 'Landing', url: 'http://localhost:5177' },
       { step: 'About', url: 'http://localhost:5177/about' },
-      { step: 'Projects', url: 'http://localhost:5177/projects' },
+      { step: 'Projects', url: 'http://localhost:5177/gallery' },
       { step: 'Create', url: 'http://localhost:5177/create' },
       { step: 'Workspace', url: 'http://localhost:5177/workspace/BUF-TEST' }
     ];

@@ -1,5 +1,7 @@
+"use client";
+
 import { User, LogOut, FolderOpen } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
@@ -13,7 +15,7 @@ import {
 import { useAuthStore } from '@/stores/authStore';
 
 export function UserMenu() {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { user, signOut } = useAuthStore();
 
   if (!user) {
@@ -24,53 +26,78 @@ export function UserMenu() {
     if (user.firstName && user.lastName) {
       return `${user.firstName[0]}${user.lastName[0]}`.toUpperCase();
     }
+    if (user.displayName) {
+      const parts = user.displayName.split(' ');
+      return parts.length > 1
+        ? `${parts[0]![0]}${parts[parts.length - 1]![0]}`.toUpperCase()
+        : parts[0]!.substring(0, 2).toUpperCase();
+    }
     if (user.email) {
       return user.email.substring(0, 2).toUpperCase();
     }
     return 'U';
   };
 
+  const displayName = () => {
+    if (user.displayName) {return user.displayName;}
+    if (user.firstName && user.lastName) {
+      return `${user.firstName} ${user.lastName}`;
+    }
+    if (user.firstName) {return user.firstName;}
+    if (user.email) {return user.email.split('@')[0];}
+    return 'User';
+  };
+
   const handleSignOut = async () => {
     await signOut();
-    void navigate('/');
+    router.push('/');
   };
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="focus:outline-none">
         <Avatar className="h-9 w-9 cursor-pointer transition hover:opacity-80">
-          <AvatarFallback className="rounded-xl bg-primary text-xs font-semibold uppercase tracking-[0.28em] text-primary-foreground">
-            {getInitials()}
-          </AvatarFallback>
+          {user.photoURL ? (
+            <img
+              src={user.photoURL}
+              alt={displayName()}
+              className="h-full w-full rounded-xl object-cover"
+            />
+          ) : (
+            <AvatarFallback className="rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 text-xs font-semibold uppercase tracking-[0.28em] text-white">
+              {getInitials()}
+            </AvatarFallback>
+          )}
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64 border-white/10 bg-[#0b0d0f]/90 backdrop-blur-xl">
         <DropdownMenuLabel>
           <div className="flex flex-col gap-1">
             <p className="text-sm font-semibold text-foreground">
-              {user.firstName && user.lastName
-                ? `${user.firstName} ${user.lastName}`
-                : 'User'}
+              {displayName()}
             </p>
             <p className="text-xs text-muted-foreground">{user.email}</p>
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          onClick={() => { void navigate('/dashboard'); }}
-          className="rounded-xl text-sm text-muted-foreground hover:text-foreground"
+          onClick={() => router.push('/workspace')}
+          className="rounded-xl text-sm text-muted-foreground hover:text-foreground cursor-pointer"
         >
           <FolderOpen className="mr-2 h-4 w-4 text-primary" />
           My projects
         </DropdownMenuItem>
-        <DropdownMenuItem disabled>
-          <User className="mr-2 h-4 w-4 text-muted-foreground" />
+        <DropdownMenuItem
+          onClick={() => router.push('/profile')}
+          className="rounded-xl text-sm text-muted-foreground hover:text-foreground cursor-pointer"
+        >
+          <User className="mr-2 h-4 w-4 text-primary" />
           Profile settings
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onClick={() => { void handleSignOut(); }}
-          className="rounded-xl text-sm text-muted-foreground hover:text-foreground"
+          className="rounded-xl text-sm text-muted-foreground hover:text-foreground cursor-pointer"
         >
           <LogOut className="mr-2 h-4 w-4 text-destructive-foreground" />
           Sign out

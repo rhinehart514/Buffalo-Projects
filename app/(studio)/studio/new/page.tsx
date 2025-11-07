@@ -1,13 +1,11 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-import { StudioNewScreen } from "./screen";
-
-export const metadata: Metadata = {
-  title: "Create Project • Buffalo Projects",
-  description:
-    "Draft a new project canvas with publish gates, featured evidence, and asks.",
-};
-
-export default function StudioNewPage() {
-  return <StudioNewScreen />;
+/**
+ * Legacy route: /studio/new
+ * Redirects to: /workspace/new
+ *
+ * This maintains backward compatibility for bookmarks and shared links.
+ */
+export default function StudioNewRedirect() {
+  redirect("/workspace/new");
 }

@@ -303,7 +303,7 @@ class FirebaseAuthService {
       return null;
     }
 
-    return new Promise((resolve) => {
+    const initPromise = new Promise<User | null>((resolve) => {
       const unsubscribe = onAuthStateChanged(authInstance, (firebaseUser) => {
         unsubscribe();
         void (async () => {
@@ -317,6 +317,16 @@ class FirebaseAuthService {
         })();
       });
     });
+
+    // Enforce a 5s timeout to avoid indefinite loading states in UI
+    const timeoutPromise = new Promise<User | null>((resolve) => {
+      setTimeout(() => {
+        logger.warn('Auth init timeout after 5s');
+        resolve(null);
+      }, 5000);
+    });
+
+    return await Promise.race([initPromise, timeoutPromise]);
   }
 }
 

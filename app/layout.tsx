@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { Providers } from "./providers";
 
 import "@/styles/globals.css";
-import { MinimalNav } from "@/components/navigation/MinimalNav";
+import { LandingNav } from "@/components/navigation/LandingNav";
 
 export const metadata: Metadata = {
   title: "Buffalo Projects",
@@ -21,7 +21,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         className={`${GeistSans.variable} ${GeistMono.variable} font-sans antialiased`}
       >
         <Providers>
-          <MinimalNav />
+          <LandingNav />
           <main id="main-content" className="min-h-screen">
             {children}
           </main>

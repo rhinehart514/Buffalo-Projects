@@ -1,21 +1,12 @@
 "use client";
 
-import { ArrowRight, Sparkles } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -44,11 +35,27 @@ export function SignUpScreen() {
     entrepreneurshipExperience: "" as Experience | "",
   });
   const [passwordError, setPasswordError] = useState("");
+  const [timeoutError, setTimeoutError] = useState<string | null>(null);
+
+  // Add timeout for loading state (5 seconds)
+  useEffect(() => {
+    if (loading) {
+      const timeout = setTimeout(() => {
+        setTimeoutError(
+          "Authentication is taking longer than expected. Please check your internet connection and try again."
+        );
+      }, 5000);
+      return () => clearTimeout(timeout);
+    } else {
+      setTimeoutError(null);
+    }
+  }, [loading]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     clearError();
     setPasswordError("");
+    setTimeoutError(null);
 
     if (formData.password !== formData.confirmPassword) {
       setPasswordError("Passwords must match");
@@ -71,8 +78,10 @@ export function SignUpScreen() {
           ? { entrepreneurshipExperience: formData.entrepreneurshipExperience }
           : {}),
       });
-      const raw = searchParams.get("redirect") || "/studio";
-      const fallbackRoute: Route = "/studio";
+
+      // Redirect new users to onboarding
+      const raw = searchParams.get("redirect") || "/workspace/new?onboarding=true";
+      const fallbackRoute: Route = "/workspace/new?onboarding=true" as Route;
       const safeRoute =
         raw.startsWith("/") && !raw.startsWith("//")
           ? (raw as Route)
@@ -84,248 +93,231 @@ export function SignUpScreen() {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-background">
-      <div
-        className="pointer-events-none absolute inset-0 bg-hero-grid opacity-60"
-        aria-hidden
-      />
-      <div className="pointer-events-none absolute left-[12%] top-[18%] h-72 w-72 rounded-full bg-primary/25 blur-[150px]" />
-      <div className="pointer-events-none absolute right-[8%] bottom-[12%] h-80 w-80 rounded-full bg-blue-400/20 blur-[160px]" />
-
-      <div className="relative z-10 grid w-full max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:px-8">
-        <Card className="relative overflow-hidden border border-white/10 bg-white/[0.05] backdrop-blur-xl">
-          <div className="pointer-events-none absolute -left-10 top-[-80px] h-56 w-56 rounded-full bg-primary/25 blur-[120px]" />
-          <CardHeader className="space-y-4">
-            <Link
-              href="/projects"
-              className="inline-flex items-center gap-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-soft">
-                B
-              </span>
-              Back to projects
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <div className="space-y-2">
-              <CardTitle className="font-display text-3xl text-foreground">
-                Create your account
-              </CardTitle>
-              <CardDescription className="text-sm text-muted-foreground">
-                Join Buffalo’s community of builders and collaborators.
-              </CardDescription>
-            </div>
-          </CardHeader>
-
-          <form
-            onSubmit={(event) => {
-              void handleSubmit(event);
-            }}
-          >
-            <CardContent className="space-y-5">
-              {(error || passwordError) && (
-                <Alert
-                  variant="destructive"
-                  className="border border-red-500/40 bg-red-500/10 text-red-100"
-                >
-                  <AlertDescription>{error || passwordError}</AlertDescription>
-                </Alert>
-              )}
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <Label
-                    htmlFor="firstName"
-                    className="text-xs uppercase tracking-[0.28em] text-muted-foreground"
-                  >
-                    First name
-                  </Label>
-                  <Input
-                    id="firstName"
-                    type="text"
-                    placeholder="Jordan"
-                    value={formData.firstName}
-                    onChange={(e) =>
-                      setFormData({ ...formData, firstName: e.target.value })
-                    }
-                    disabled={loading}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label
-                    htmlFor="lastName"
-                    className="text-xs uppercase tracking-[0.28em] text-muted-foreground"
-                  >
-                    Last name
-                  </Label>
-                  <Input
-                    id="lastName"
-                    type="text"
-                    placeholder="Williams"
-                    value={formData.lastName}
-                    onChange={(e) =>
-                      setFormData({ ...formData, lastName: e.target.value })
-                    }
-                    disabled={loading}
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label
-                  htmlFor="email"
-                  className="text-xs uppercase tracking-[0.28em] text-muted-foreground"
-                >
-                  Email
-                </Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="you@buffaloprojects.com"
-                  value={formData.email}
-                  onChange={(e) =>
-                    setFormData({ ...formData, email: e.target.value })
-                  }
-                  required
-                  disabled={loading}
-                />
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <Label
-                    htmlFor="password"
-                    className="text-xs uppercase tracking-[0.28em] text-muted-foreground"
-                  >
-                    Password
-                  </Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    placeholder="••••••"
-                    value={formData.password}
-                    onChange={(e) =>
-                      setFormData({ ...formData, password: e.target.value })
-                    }
-                    required
-                    disabled={loading}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label
-                    htmlFor="confirmPassword"
-                    className="text-xs uppercase tracking-[0.28em] text-muted-foreground"
-                  >
-                    Confirm password
-                  </Label>
-                  <Input
-                    id="confirmPassword"
-                    type="password"
-                    placeholder="••••••"
-                    value={formData.confirmPassword}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        confirmPassword: e.target.value,
-                      })
-                    }
-                    required
-                    disabled={loading}
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
-                  Buffalo connection
-                </Label>
-                <Input
-                  placeholder="UB student, 43North founder, etc."
-                  value={formData.buffaloConnection}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      buffaloConnection: e.target.value,
-                    })
-                  }
-                  disabled={loading}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
-                  Builder experience
-                </Label>
-                <Select
-                  value={formData.entrepreneurshipExperience}
-                  onValueChange={(value) =>
-                    setFormData({
-                      ...formData,
-                      entrepreneurshipExperience: value as Experience,
-                    })
-                  }
-                  disabled={loading}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Choose your experience" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="student">Student builder</SelectItem>
-                    <SelectItem value="first_time">
-                      First-time founder
-                    </SelectItem>
-                    <SelectItem value="serial">Serial entrepreneur</SelectItem>
-                    <SelectItem value="educator">Educator / mentor</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </CardContent>
-
-            <CardFooter className="flex flex-col gap-4 pt-2">
-              <Button
-                type="submit"
-                className="h-11 w-full rounded-full text-sm font-semibold"
-                disabled={loading}
-              >
-                <Sparkles className="mr-2 h-4 w-4" />
-                {loading ? "Creating account…" : "Create account"}
-              </Button>
-              <p className="text-center text-sm text-muted-foreground">
-                Already have an account?{" "}
-                <Link
-                  href="/signin"
-                  className="font-medium text-primary transition hover:text-primary/80"
-                >
-                  Sign in
-                </Link>
-              </p>
-            </CardFooter>
-          </form>
-        </Card>
-
-        <div className="hidden flex-col justify-between rounded-3xl border border-white/10 bg-white/[0.04] p-10 backdrop-blur-2xl lg:flex">
-          <div className="space-y-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-1 text-xs uppercase tracking-[0.28em] text-muted-foreground">
-              Buffalo Projects
-            </span>
-            <h2 className="font-display text-4xl text-foreground">
-              Builders publish credible public projects in minutes.
-            </h2>
-            <p className="text-sm leading-6 text-muted-foreground">
-              Ship artifact-first project profiles, connect with qualified
-              mentors, and stay in sync with cohorts across Buffalo.
-            </p>
-          </div>
-          <div className="space-y-4 rounded-2xl border border-white/10 bg-white/5 p-6">
-            <p className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
-              You’ll unlock
-            </p>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>• Builder canvas with autosave and snapshots</li>
-              <li>• Mentor Mode triage matched to your asks</li>
-              <li>• Cohort nudges, digests, and checkpoint tracking</li>
-            </ul>
-          </div>
+    <div className="min-h-screen bg-background">
+      <div className="mx-auto max-w-2xl px-6 py-16 sm:py-24">
+        {/* Header */}
+        <div className="mb-12">
+          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight mb-3">
+            Create account
+          </h1>
+          <p className="text-lg text-muted-foreground">
+            Join Buffalo&apos;s builder community.
+          </p>
         </div>
+
+        <form onSubmit={(event) => { void handleSubmit(event); }} className="space-y-8">
+          {/* Error Alert */}
+          {(error || passwordError || timeoutError) && (
+            <Alert
+              variant="destructive"
+              className="border border-red-500/30 bg-red-500/10 text-red-200"
+            >
+              <AlertDescription className="text-sm">
+                {error || passwordError || timeoutError}
+              </AlertDescription>
+            </Alert>
+          )}
+
+          {/* Name Fields */}
+          <div className="grid gap-6 sm:grid-cols-2">
+            <div className="space-y-3">
+              <Label
+                htmlFor="firstName"
+                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+              >
+                First name
+              </Label>
+              <Input
+                id="firstName"
+                type="text"
+                placeholder="Jordan"
+                value={formData.firstName}
+                onChange={(e) =>
+                  setFormData({ ...formData, firstName: e.target.value })
+                }
+                disabled={loading}
+                className="h-14 text-base"
+              />
+            </div>
+            <div className="space-y-3">
+              <Label
+                htmlFor="lastName"
+                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+              >
+                Last name
+              </Label>
+              <Input
+                id="lastName"
+                type="text"
+                placeholder="Williams"
+                value={formData.lastName}
+                onChange={(e) =>
+                  setFormData({ ...formData, lastName: e.target.value })
+                }
+                disabled={loading}
+                className="h-14 text-base"
+              />
+            </div>
+          </div>
+
+          {/* Email Field */}
+          <div className="space-y-3">
+            <Label
+              htmlFor="email"
+              className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+            >
+              Email
+            </Label>
+            <Input
+              id="email"
+              type="email"
+              placeholder="you@buffaloprojects.com"
+              value={formData.email}
+              onChange={(e) =>
+                setFormData({ ...formData, email: e.target.value })
+              }
+              required
+              autoComplete="email"
+              disabled={loading}
+              className="h-14 text-base"
+            />
+          </div>
+
+          {/* Password Fields */}
+          <div className="grid gap-6 sm:grid-cols-2">
+            <div className="space-y-3">
+              <Label
+                htmlFor="password"
+                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+              >
+                Password
+              </Label>
+              <Input
+                id="password"
+                type="password"
+                placeholder="••••••"
+                value={formData.password}
+                onChange={(e) =>
+                  setFormData({ ...formData, password: e.target.value })
+                }
+                required
+                autoComplete="new-password"
+                disabled={loading}
+                className="h-14 text-base"
+              />
+            </div>
+            <div className="space-y-3">
+              <Label
+                htmlFor="confirmPassword"
+                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+              >
+                Confirm password
+              </Label>
+              <Input
+                id="confirmPassword"
+                type="password"
+                placeholder="••••••"
+                value={formData.confirmPassword}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    confirmPassword: e.target.value,
+                  })
+                }
+                required
+                autoComplete="new-password"
+                disabled={loading}
+                className="h-14 text-base"
+              />
+            </div>
+          </div>
+
+          {/* Buffalo Connection */}
+          <div className="space-y-3">
+            <Label
+              htmlFor="buffaloConnection"
+              className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+            >
+              Buffalo connection
+            </Label>
+            <Input
+              id="buffaloConnection"
+              placeholder="UB student, 43North founder, etc."
+              value={formData.buffaloConnection}
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  buffaloConnection: e.target.value,
+                })
+              }
+              disabled={loading}
+              className="h-14 text-base"
+            />
+          </div>
+
+          {/* Experience Select */}
+          <div className="space-y-3">
+            <Label
+              htmlFor="experience"
+              className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+            >
+              Builder experience
+            </Label>
+            <Select
+              value={formData.entrepreneurshipExperience}
+              onValueChange={(value) =>
+                setFormData({
+                  ...formData,
+                  entrepreneurshipExperience: value as Experience,
+                })
+              }
+              disabled={loading}
+            >
+              <SelectTrigger
+                id="experience"
+                className="h-14 text-base"
+              >
+                <SelectValue placeholder="Choose your experience" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="student">
+                  Student builder
+                </SelectItem>
+                <SelectItem value="first_time">
+                  First-time founder
+                </SelectItem>
+                <SelectItem value="serial">
+                  Serial entrepreneur
+                </SelectItem>
+                <SelectItem value="educator">
+                  Educator / mentor
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Submit Button */}
+          <div className="pt-4">
+            <Button
+              type="submit"
+              className="h-14 w-full text-base font-semibold"
+              disabled={loading}
+            >
+              {loading ? "Creating account…" : "Create account"}
+            </Button>
+          </div>
+
+          {/* Sign in link */}
+          <p className="text-center text-base text-muted-foreground">
+            Already have an account?{" "}
+            <Link
+              href="/signin"
+              className="font-semibold text-primary hover:text-primary/80 transition-colors"
+            >
+              Sign in
+            </Link>
+          </p>
+        </form>
       </div>
     </div>
   );

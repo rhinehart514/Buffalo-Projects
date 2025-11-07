@@ -1,16 +1,16 @@
 "use client";
 
 import { formatDistanceToNow } from "date-fns";
-import { CheckCircle, Copy, ExternalLink, Info, Loader2, ShieldCheck, XCircle } from "lucide-react";
+import { CheckCircle, Copy, ExternalLink, Loader2, ShieldCheck } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 
 interface WorkspaceSharePanelProps {
@@ -18,7 +18,7 @@ interface WorkspaceSharePanelProps {
   onSaved?: (timestamp?: string | null) => void;
 }
 
-export function WorkspaceSharePanel({ onNavigateToCanvas, onSaved }: WorkspaceSharePanelProps) {
+export function WorkspaceSharePanel({ onSaved }: WorkspaceSharePanelProps) {
   const currentWorkspace = useWorkspaceStore((state) => state.currentWorkspace);
   const updateWorkspace = useWorkspaceStore((state) => state.updateWorkspace);
   const saveWorkspace = useWorkspaceStore((state) => state.saveWorkspace);
@@ -30,7 +30,7 @@ export function WorkspaceSharePanel({ onNavigateToCanvas, onSaved }: WorkspaceSh
   const [publishing, setPublishing] = useState(false);
   const [unpublishing, setUnpublishing] = useState(false);
   const [copiedPublic, setCopiedPublic] = useState(false);
-  const [copiedStudio, setCopiedStudio] = useState(false);
+  const [copiedEditor, setCopiedEditor] = useState(false);
 
   useEffect(() => {
     setExternalLink(currentWorkspace?.publicLink ?? "");
@@ -38,62 +38,29 @@ export function WorkspaceSharePanel({ onNavigateToCanvas, onSaved }: WorkspaceSh
 
   const projectName = currentWorkspace?.projectName?.trim() ?? "";
   const projectDescription = currentWorkspace?.projectDescription?.trim() ?? "";
-  const bmcData = currentWorkspace?.bmcData ?? {
-    valuePropositions: "",
-    customerSegments: "",
-    channels: "",
-  };
 
+  // Simplified publish requirements - just name and description
   const requirements = useMemo(() => {
-    const oneLiner = projectDescription || currentWorkspace?.description?.trim() || "";
-    const problem = (bmcData.customerSegments ?? "").trim();
-    const solution = (bmcData.valuePropositions ?? "").trim();
-    const audience = (bmcData.channels ?? "").trim();
+    const description = projectDescription || currentWorkspace?.description?.trim() || "";
 
     return [
       {
         id: "title",
-        label: "Title set",
+        label: "Project name",
         met: projectName.length >= 3,
-        helper: "Add a descriptive project name.",
+        helper: "Give your project a name (at least 3 characters)",
       },
       {
-        id: "one-liner",
-        label: "One-liner captured",
-        met: oneLiner.length >= 10,
-        helper: "Write a short summary in the project description field.",
-      },
-      {
-        id: "problem",
-        label: "Problem described",
-        met: problem.length >= 20,
-        helper: "Outline the problem inside Customer Segments.",
-      },
-      {
-        id: "solution",
-        label: "Solution outlined",
-        met: solution.length >= 20,
-        helper: "Capture how you solve it in Value Propositions.",
-      },
-      {
-        id: "audience",
-        label: "Audience defined",
-        met: audience.length >= 10,
-        helper: "List channels you will use to reach your audience.",
+        id: "description",
+        label: "Description",
+        met: description.length >= 20,
+        helper: "Write a brief description (at least 20 characters)",
       },
     ];
-  }, [
-    projectName,
-    projectDescription,
-    bmcData.channels,
-    bmcData.customerSegments,
-    bmcData.valuePropositions,
-    currentWorkspace?.description,
-  ]);
+  }, [projectName, projectDescription, currentWorkspace?.description]);
 
   const completedRequirements = requirements.filter((item) => item.met).length;
   const readyToPublish = completedRequirements === requirements.length;
-  const publishProgress = Math.round((completedRequirements / requirements.length) * 100);
 
   if (!currentWorkspace) {
     return null;
@@ -105,7 +72,7 @@ export function WorkspaceSharePanel({ onNavigateToCanvas, onSaved }: WorkspaceSh
 
   const baseUrl = typeof window !== "undefined" ? window.location.origin : "";
   const publicUrl = slug ? `${baseUrl ? `${baseUrl}/p/${slug}` : `/p/${slug}`}` : "";
-  const studioUrl = `${baseUrl ? `${baseUrl}/project/${currentWorkspace.code}` : `/project/${currentWorkspace.code}`}`;
+  const editorUrl = `${baseUrl ? `${baseUrl}/project/${currentWorkspace.code}` : `/project/${currentWorkspace.code}`}`;
 
   const publishedAtLabel = publishedAt
     ? formatDistanceToNow(new Date(publishedAt), { addSuffix: true })
@@ -113,7 +80,9 @@ export function WorkspaceSharePanel({ onNavigateToCanvas, onSaved }: WorkspaceSh
 
   const handlePublish = async () => {
     if (!readyToPublish) {
-      toast.warning("Complete the publish checklist before publishing.");
+      toast.error(
+        `Almost there! ${requirements.find(r => !r.met)?.helper || "Complete the requirements to publish."}`
+      );
       return;
     }
 
@@ -121,7 +90,7 @@ export function WorkspaceSharePanel({ onNavigateToCanvas, onSaved }: WorkspaceSh
     try {
       const updated = await publishWorkspace(currentWorkspace.code);
       onSaved?.(updated.publishedAt ?? updated.lastModified ?? null);
-      toast.success("Project published. It's now listed in the public directory.");
+      toast.success("🎉 Project published! It's now live in Buffalo's project directory.");
     } catch (error) {
       const message = error instanceof Error ? error.message : "Failed to publish project.";
       toast.error(message);
@@ -158,10 +127,10 @@ export function WorkspaceSharePanel({ onNavigateToCanvas, onSaved }: WorkspaceSh
     toast.success("Public URL copied to clipboard.");
   };
 
-  const handleCopyStudioUrl = () => {
-    void navigator.clipboard.writeText(studioUrl);
-    setCopiedStudio(true);
-    setTimeout(() => setCopiedStudio(false), 2000);
+  const handleCopyEditorUrl = () => {
+    void navigator.clipboard.writeText(editorUrl);
+    setCopiedEditor(true);
+    setTimeout(() => setCopiedEditor(false), 2000);
     toast.success("Editor link copied to clipboard.");
   };
 
@@ -187,70 +156,55 @@ export function WorkspaceSharePanel({ onNavigateToCanvas, onSaved }: WorkspaceSh
       <Card variant="light" className="border-white/10 bg-white/5">
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle className="text-lg text-foreground">Publish checklist</CardTitle>
-            <Badge variant="outline" className="rounded-full border-white/20 text-xs text-muted-foreground">
-              {completedRequirements}/{requirements.length}
-            </Badge>
+            <CardTitle className="text-lg text-foreground">Share your project</CardTitle>
+            {readyToPublish ? (
+              <Badge variant="outline" className="rounded-full border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
+                <CheckCircle className="mr-1 h-3 w-3" />
+                Ready
+              </Badge>
+            ) : (
+              <Badge variant="outline" className="rounded-full border-white/20 text-xs text-muted-foreground">
+                {completedRequirements}/{requirements.length}
+              </Badge>
+            )}
           </div>
         </CardHeader>
         <CardContent className="space-y-5">
-          <div className="space-y-3">
-            <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
-              <div
-                className="h-full bg-primary transition-all"
-                style={{ width: `${publishProgress}%` }}
-              />
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {readyToPublish
-                ? "All requirements complete."
-                : `${completedRequirements} of ${requirements.length} requirements complete.`}
-            </p>
-          </div>
+          <p className="text-sm text-muted-foreground">
+            Make your project visible in Buffalo's project directory. Anyone can view it and leave feedback.
+          </p>
+
           <div className="space-y-3">
             {requirements.map((item) => (
               <div
                 key={item.id}
-                className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3"
+                className={cn(
+                  "flex items-start gap-3 rounded-2xl border px-4 py-3 transition-all",
+                  item.met
+                    ? "border-emerald-500/30 bg-emerald-500/5"
+                    : "border-white/10 bg-white/5"
+                )}
               >
                 {item.met ? (
-                  <CheckCircle className="mt-1 h-5 w-5 text-emerald-400" />
+                  <CheckCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-emerald-400" />
                 ) : (
-                  <XCircle className="mt-1 h-5 w-5 text-orange-400" />
+                  <div className="mt-0.5 h-5 w-5 flex-shrink-0 rounded-full border-2 border-white/30" />
                 )}
-                <div>
+                <div className="flex-1">
                   <p className="text-sm font-medium text-foreground">{item.label}</p>
-                  {!item.met ? (
-                    <p className="text-xs text-muted-foreground">
-                      {item.helper}{" "}
-                      {onNavigateToCanvas ? (
-                        <button
-                          type="button"
-                          onClick={onNavigateToCanvas}
-                          className="font-semibold text-primary underline-offset-4 hover:underline"
-                        >
-                          Update canvas
-                        </button>
-                      ) : null}
-                    </p>
-                  ) : null}
+                  {!item.met && (
+                    <p className="mt-1 text-xs text-muted-foreground">{item.helper}</p>
+                  )}
                 </div>
               </div>
             ))}
           </div>
 
-          {readyToPublish ? (
+          {readyToPublish && (
             <div className="flex items-center gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-emerald-100">
-              <ShieldCheck className="h-5 w-5" />
-              <p className="text-sm">Ready to publish. Share your project with mentors and peers.</p>
+              <ShieldCheck className="h-5 w-5 flex-shrink-0" />
+              <p className="text-sm">You're all set! Click below to make your project public.</p>
             </div>
-          ) : (
-            <Alert>
-              <Info className="h-4 w-4" />
-              <AlertDescription className="text-xs text-muted-foreground">
-                Finish the remaining items before publishing. Your project stays private until then.
-              </AlertDescription>
-            </Alert>
           )}
 
           <div className="flex flex-col gap-3 sm:flex-row">
@@ -356,14 +310,14 @@ export function WorkspaceSharePanel({ onNavigateToCanvas, onSaved }: WorkspaceSh
               Workspace URL
             </Label>
             <div className="flex gap-2">
-              <Input value={studioUrl} readOnly className="flex-1 cursor-text bg-white/5 text-sm text-muted-foreground" />
+              <Input value={editorUrl} readOnly className="flex-1 cursor-text bg-white/5 text-sm text-muted-foreground" />
               <Button
                 variant="outline"
                 size="sm"
-                onClick={handleCopyStudioUrl}
+                onClick={handleCopyEditorUrl}
                 className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
               >
-                {copiedStudio ? <CheckCircle className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                {copiedEditor ? <CheckCircle className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">Private editor link for you and collaborators.</p>

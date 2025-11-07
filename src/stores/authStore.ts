@@ -2,6 +2,7 @@ import type { StateCreator } from 'zustand';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+import { isFirebaseConfigured } from '../services/firebase';
 import { authService, type User } from '../services/firebaseAuth';
 import { logger } from '../utils/logger';
 
@@ -28,12 +29,22 @@ interface AuthState {
 const createAuthStore = () => {
   const baseStore: StateCreator<AuthState> = (set) => ({
     user: null,
-    loading: true,
+    loading: false,
     error: null,
 
     initialize: async () => {
       try {
         set({ loading: true });
+
+        // Check if Firebase is configured
+        if (!isFirebaseConfigured) {
+          logger.warn('Firebase is not configured, running in local-only mode');
+          set({
+            loading: false,
+            error: 'Authentication is not configured. Running in local mode.',
+          });
+          return;
+        }
 
         // Wait for Firebase auth to initialize
         const user = await authService.waitForAuthInit();
@@ -52,6 +63,15 @@ const createAuthStore = () => {
     signIn: async (email: string, password: string) => {
       try {
         set({ loading: true, error: null });
+
+        // Check if Firebase is configured
+        if (!isFirebaseConfigured) {
+          const errorMessage = 'Authentication requires Firebase configuration. Running in local mode without auth.';
+          logger.warn(errorMessage);
+          set({ loading: false, error: errorMessage });
+          throw new Error(errorMessage);
+        }
+
         const user = await authService.signIn(email, password);
         set({ user, loading: false });
       } catch (error: unknown) {
@@ -69,6 +89,15 @@ const createAuthStore = () => {
       }) => {
         try {
           set({ loading: true, error: null });
+
+          // Check if Firebase is configured
+          if (!isFirebaseConfigured) {
+            const errorMessage = 'Authentication requires Firebase configuration. Running in local mode without auth.';
+            logger.warn(errorMessage);
+            set({ loading: false, error: errorMessage });
+            throw new Error(errorMessage);
+          }
+
           const user = await authService.register(email, password, profile);
           set({ user, loading: false });
         } catch (error: unknown) {
@@ -81,6 +110,14 @@ const createAuthStore = () => {
       signOut: async () => {
         try {
           set({ loading: true, error: null });
+
+          // Check if Firebase is configured
+          if (!isFirebaseConfigured) {
+            logger.warn('Signing out in local mode (no Firebase)');
+            set({ user: null, loading: false });
+            return;
+          }
+
           await authService.signOut();
           set({ user: null, loading: false });
         } catch (error: unknown) {
@@ -93,6 +130,15 @@ const createAuthStore = () => {
       updateProfile: async (updates: Partial<User>) => {
         try {
           set({ loading: true, error: null });
+
+          // Check if Firebase is configured
+          if (!isFirebaseConfigured) {
+            const errorMessage = 'Profile updates require Firebase configuration. Running in local mode.';
+            logger.warn(errorMessage);
+            set({ loading: false, error: errorMessage });
+            throw new Error(errorMessage);
+          }
+
           const user = await authService.updateUserProfile(updates);
           set({ user, loading: false });
         } catch (error: unknown) {

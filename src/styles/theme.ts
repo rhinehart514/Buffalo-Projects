@@ -80,8 +80,10 @@ export const theme = {
   // Typography - Vercel's refined scale
   typography: {
     fonts: {
-      sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-      mono: ['JetBrains Mono', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+      // Use Geist via CSS vars provided in app/layout.tsx
+      // Falls back to system if variables are missing
+      sans: ['var(--font-geist-sans)', 'system-ui', '-apple-system', 'sans-serif'],
+      mono: ['var(--font-geist-mono)', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
     },
     
     scale: {

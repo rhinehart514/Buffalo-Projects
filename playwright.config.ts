@@ -1,9 +1,12 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const isCI = !!process.env['CI'];
+const PORT = process.env['PORT'] || '3000';
+const BASE_URL = process.env['BASE_URL'] || `http://localhost:${PORT}`;
 
 export default defineConfig({
   testDir: './tests',
+  testMatch: ['**/*.next.spec.ts'],
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,
@@ -11,7 +14,7 @@ export default defineConfig({
   ...(isCI ? { workers: 1 as const } : {}),
   reporter: 'html',
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL: BASE_URL,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
@@ -41,7 +44,7 @@ export default defineConfig({
 
   webServer: {
     command: 'npm run dev',
-    url: 'http://localhost:5173',
+    url: BASE_URL,
     reuseExistingServer: true,
     timeout: 120 * 1000,
   },

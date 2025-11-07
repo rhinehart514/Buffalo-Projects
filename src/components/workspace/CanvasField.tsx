@@ -1,5 +1,5 @@
 import { Loader2, Sparkles, RefreshCcw, Link as LinkIcon, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, memo } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -39,7 +39,8 @@ interface CanvasFieldProps {
   onChange: (value: string) => void;
 }
 
-export function CanvasField({
+// Memoized to prevent unnecessary re-renders when other fields change
+export const CanvasField = memo(function CanvasField({
   blockId,
   title,
   placeholder,
@@ -294,6 +295,16 @@ export function CanvasField({
       </Dialog>
     </div>
   );
-}
+}, (prevProps, nextProps) => {
+  // Custom comparison: only re-render if these props change
+  return (
+    prevProps.value === nextProps.value &&
+    prevProps.blockId === nextProps.blockId &&
+    prevProps.title === nextProps.title &&
+    prevProps.placeholder === nextProps.placeholder &&
+    prevProps.projectName === nextProps.projectName &&
+    prevProps.projectDescription === nextProps.projectDescription
+  );
+});
 
 export default CanvasField;
