@@ -11,23 +11,27 @@
 ### 🎭 New Motion Components Created
 
 #### 1. **PageTransition.tsx**
+
 - Smooth fade + subtle slide transitions between pages
 - Creates polished, premium feel during navigation
 - Respects reduced motion preferences
 - Uses optimized willChange for performance
 
 **Usage:**
+
 ```tsx
 <PageTransition>{children}</PageTransition>
 ```
 
 #### 2. **MagneticButton.tsx**
+
 - Subtle magnetic hover effect following cursor
 - Spring physics for natural, smooth movement
 - Optional rotation on hover
 - Configurable strength parameter
 
 **Usage:**
+
 ```tsx
 <MagneticButton strength={0.3} enableRotation={false}>
   Click Me
@@ -35,24 +39,28 @@
 ```
 
 #### 3. **GradientBlur.tsx**
+
 - Ambient gradient blur animations (OpenAI-style)
 - Slow-moving background atmospherics
 - Multiple color presets: blue, purple, pink, green, amber
 - `HeroGradients` component with multiple overlapping blurs
 
 **Usage:**
+
 ```tsx
 <HeroGradients /> // Multiple gradients for depth
 <GradientBlur position="top-right" color="blue" speed="slow" />
 ```
 
 #### 4. **RevealText.tsx**
+
 - Animated text reveal with multiple variants
 - Word-by-word, line-by-line, or fade animations
 - Stagger effects for dramatic reveals
 - `RevealHeading` component for titles
 
 **Usage:**
+
 ```tsx
 <RevealText type="word" delay={0.2}>
   Your text here
@@ -62,12 +70,14 @@
 ```
 
 #### 5. **ScrollReveal.tsx**
+
 - Scroll-triggered reveal animations
 - Multiple variants: fade, slide-up, slide-left, slide-right, scale, flip
 - Configurable viewport margins and thresholds
 - `ScrollRevealList` + `ScrollRevealItem` for staggered lists
 
 **Usage:**
+
 ```tsx
 <ScrollReveal variant="slide-up" delay={0.2}>
   <div>Content appears on scroll</div>
@@ -80,12 +90,14 @@
 ```
 
 #### 6. **FloatingCard.tsx**
+
 - 3D tilt effect responding to mouse movement
 - Subtle floating animation for depth
 - Spring-based smooth transforms
 - Configurable tilt intensity
 
 **Usage:**
+
 ```tsx
 <FloatingCard enableTilt={true} tiltIntensity={0.15} enableFloat={true}>
   <div>Card content</div>
@@ -101,12 +113,14 @@
 ## 🏠 Homepage Transformation
 
 ### Before
+
 - Static, minimal animations
 - Basic fade-in on scroll
 - No background atmosphere
 - Standard button interactions
 
 ### After
+
 - **Ambient Gradients**: Multi-layered, slowly animating background blurs
 - **Staggered Text Reveals**: Badge, heading, subheading appear in sequence
 - **Hero Section**:
@@ -130,6 +144,7 @@
 ## 🎨 Design Philosophy
 
 ### OpenAI/Vercel Inspiration
+
 1. **Subtle, Not Overwhelming**: Animations enhance UX, don't distract
 2. **Spring Physics**: Natural, organic movement using spring easing
 3. **Ambient Atmosphere**: Gradient blurs create depth and warmth
@@ -138,6 +153,7 @@
 6. **Accessibility**: Full support for prefers-reduced-motion
 
 ### Community-Focused Feel
+
 - **Welcoming**: Smooth, inviting animations make users feel comfortable
 - **Open**: Transparent gradients and glassmorphism suggest openness
 - **Professional**: Premium animations signal quality and care
@@ -149,6 +165,7 @@
 ## ⚙️ Technical Implementation
 
 ### Motion System Architecture
+
 ```
 src/config/motion.ts          # Core motion tokens (DURATION, EASING, SPRING)
 src/lib/motion.ts              # Legacy motion variants (to be consolidated)
@@ -163,6 +180,7 @@ src/components/motion/         # Reusable animation components
 ```
 
 ### Key Technologies
+
 - **Framer Motion**: Industry-standard animation library
 - **Spring Physics**: Natural, organic movement
 - **useInView Hook**: Efficient scroll detection
@@ -170,6 +188,7 @@ src/components/motion/         # Reusable animation components
 - **GPU Acceleration**: Transform and opacity for 60fps
 
 ### Performance Optimizations
+
 1. `willChange: 'transform, opacity'` - GPU hints
 2. `viewport={{ once: true }}` - Animate only once
 3. `prefers-reduced-motion` - Accessibility first
@@ -181,24 +200,27 @@ src/components/motion/         # Reusable animation components
 ## 📊 Animation Timing System
 
 ### Duration Scale (milliseconds)
+
 ```typescript
-instant: 0
-fast: 150      // Quick feedback
-base: 250      // Standard transitions
-slow: 350      // Deliberate movements
-slower: 500    // Content transitions
-slowest: 700   // Page transitions
+instant: 0;
+fast: 150; // Quick feedback
+base: 250; // Standard transitions
+slow: 350; // Deliberate movements
+slower: 500; // Content transitions
+slowest: 700; // Page transitions
 ```
 
 ### Easing Functions
+
 ```typescript
-easeOut: [0, 0, 0.2, 1]           // Standard (most common)
-smooth: [0.45, 0, 0.55, 1]        // Smooth acceleration/deceleration
-spring: [0.34, 1.56, 0.64, 1]     // Bouncy spring
-anticipate: [0.68, -0.55, 0.265, 1.55]  // Pull back before forward
+easeOut: [0, 0, 0.2, 1]; // Standard (most common)
+smooth: [0.45, 0, 0.55, 1]; // Smooth acceleration/deceleration
+spring: [0.34, 1.56, 0.64, 1]; // Bouncy spring
+anticipate: [0.68, -0.55, 0.265, 1.55]; // Pull back before forward
 ```
 
 ### Spring Physics
+
 ```typescript
 gentle: { stiffness: 120, damping: 14, mass: 0.5 }
 bouncy: { stiffness: 300, damping: 20, mass: 0.8 }
@@ -212,34 +234,40 @@ snappy: { stiffness: 400, damping: 30, mass: 1 }
 ### When to Use Each Component
 
 **PageTransition**
+
 - Wrap entire page content
 - Creates seamless navigation feel
 - Use for route changes
 
 **MagneticButton**
+
 - Hero CTAs
 - Important action buttons
 - Standalone buttons (not in forms)
 
 **GradientBlur / HeroGradients**
+
 - Hero sections
 - Feature highlights
 - Ambient backgrounds
 - Landing pages
 
 **RevealText**
+
 - Headlines and titles
 - Important copy
 - Sequential reveals
 - Marketing content
 
 **ScrollReveal**
+
 - Content sections
 - Feature lists
 - Testimonials
 - Anything below the fold
 
 **FloatingCard**
+
 - Feature cards
 - Product showcases
 - Interactive elements
@@ -250,12 +278,14 @@ snappy: { stiffness: 400, damping: 30, mass: 1 }
 ## 🎯 Impact on User Experience
 
 ### Emotional Response
+
 - **First Impression**: "This feels premium and polished"
 - **Exploration**: "I want to scroll and see more"
 - **Trust**: "This team cares about quality"
 - **Community**: "This feels welcoming and open"
 
 ### UX Improvements
+
 1. **Visual Hierarchy**: Animations guide attention
 2. **Perceived Performance**: Smooth transitions feel faster
 3. **Engagement**: Users scroll more, explore more
@@ -267,6 +297,7 @@ snappy: { stiffness: 400, damping: 30, mass: 1 }
 ## 📈 Next Steps
 
 ### Additional Pages to Enhance
+
 - [ ] Projects Gallery (`/projects`) - Add FloatingCard to project cards
 - [ ] Project Detail Pages - Add ScrollReveal to content sections
 - [ ] Resources Page - Add staggered reveals
@@ -274,6 +305,7 @@ snappy: { stiffness: 400, damping: 30, mass: 1 }
 - [ ] Sign In/Sign Up - Add smooth form animations
 
 ### Advanced Animations to Add
+
 - [ ] Page transition effects between routes
 - [ ] Form validation micro-animations
 - [ ] Success/error state animations
@@ -282,6 +314,7 @@ snappy: { stiffness: 400, damping: 30, mass: 1 }
 - [ ] Scroll progress indicators
 
 ### Performance Monitoring
+
 - [ ] Lighthouse animation performance audit
 - [ ] FPS monitoring during animations
 - [ ] Bundle size impact analysis
@@ -292,6 +325,7 @@ snappy: { stiffness: 400, damping: 30, mass: 1 }
 ## 💡 Code Examples
 
 ### Simple Fade-In on Scroll
+
 ```tsx
 <ScrollReveal variant="fade">
   <p>This fades in when scrolled into view</p>
@@ -299,9 +333,10 @@ snappy: { stiffness: 400, damping: 30, mass: 1 }
 ```
 
 ### Staggered List with Custom Timing
+
 ```tsx
 <ScrollRevealList staggerDelay={0.2}>
-  {items.map(item => (
+  {items.map((item) => (
     <ScrollRevealItem key={item.id}>
       <Card>{item.content}</Card>
     </ScrollRevealItem>
@@ -310,6 +345,7 @@ snappy: { stiffness: 400, damping: 30, mass: 1 }
 ```
 
 ### 3D Tilt Card with Float
+
 ```tsx
 <FloatingCard
   enableTilt={true}
@@ -323,6 +359,7 @@ snappy: { stiffness: 400, damping: 30, mass: 1 }
 ```
 
 ### Ambient Hero Section
+
 ```tsx
 <section className="relative">
   <HeroGradients />
@@ -359,11 +396,13 @@ snappy: { stiffness: 400, damping: 30, mass: 1 }
 ## 🎓 Learning Resources
 
 ### Framer Motion Documentation
+
 - [Animation Variants](https://www.framer.com/motion/animation/)
 - [Gestures](https://www.framer.com/motion/gestures/)
 - [Scroll Animations](https://www.framer.com/motion/scroll-animations/)
 
 ### Design Inspiration
+
 - [Vercel Design System](https://vercel.com/design)
 - [OpenAI Platform](https://platform.openai.com/)
 - [Stripe Website](https://stripe.com/)

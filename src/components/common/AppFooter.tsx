@@ -18,13 +18,17 @@ export function AppFooter({ className }: { className?: string }) {
                 B
               </div>
               <div>
-                <div className="font-bold text-lg text-foreground">Buffalo Projects</div>
-                <div className="text-sm text-muted-foreground">Build in public</div>
+                <div className="font-bold text-lg text-foreground">
+                  Buffalo Projects
+                </div>
+                <div className="text-sm text-muted-foreground">
+                  Build in public
+                </div>
               </div>
             </div>
             <p className="text-sm text-muted-foreground max-w-xs leading-relaxed">
-              The entrepreneurial nerve center for Buffalo builders.
-              Crafted in Buffalo, for Buffalo.
+              The entrepreneurial nerve center for Buffalo builders. Crafted in
+              Buffalo, for Buffalo.
             </p>
             <div className="flex gap-4 text-xs text-muted-foreground">
               <div className="flex items-center gap-1.5">
@@ -39,7 +43,9 @@ export function AppFooter({ className }: { className?: string }) {
           </div>
 
           <div className="space-y-4">
-            <div className="text-sm font-semibold text-foreground">Platform</div>
+            <div className="text-sm font-semibold text-foreground">
+              Platform
+            </div>
             <div className="space-y-3 text-sm">
               <Link
                 href="/resources"

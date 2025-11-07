@@ -56,11 +56,12 @@ describe("WorkspaceSharePanel", () => {
 
     render(<WorkspaceSharePanel />);
 
-    const publish = await screen.findByRole("button", { name: /publish project/i });
+    const publish = await screen.findByRole("button", {
+      name: /publish project/i,
+    });
     expect(publish).toBeEnabled();
     await user.click(publish);
 
     expect(publishSpy).toHaveBeenCalledWith("ws-share");
   });
 });
-

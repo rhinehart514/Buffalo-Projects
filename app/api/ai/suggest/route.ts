@@ -17,12 +17,14 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 // Initialize Redis rate limiter (10 requests per minute per user)
-const redis = process.env['UPSTASH_REDIS_REST_URL'] && process.env['UPSTASH_REDIS_REST_TOKEN']
-  ? new Redis({
-      url: process.env['UPSTASH_REDIS_REST_URL'],
-      token: process.env['UPSTASH_REDIS_REST_TOKEN'],
-    })
-  : null;
+const redis =
+  process.env["UPSTASH_REDIS_REST_URL"] &&
+  process.env["UPSTASH_REDIS_REST_TOKEN"]
+    ? new Redis({
+        url: process.env["UPSTASH_REDIS_REST_URL"],
+        token: process.env["UPSTASH_REDIS_REST_TOKEN"],
+      })
+    : null;
 
 const ratelimit = redis
   ? new Ratelimit({
@@ -34,7 +36,7 @@ const ratelimit = redis
   : null;
 
 // Initialize Gemini AI (server-side only)
-const apiKey = process.env['GEMINI_API_KEY'];
+const apiKey = process.env["GEMINI_API_KEY"];
 const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
 const model = genAI?.getGenerativeModel({ model: "gemini-pro" });
 
@@ -84,9 +86,7 @@ function extractSuggestions(text: string): string[] {
 
   // If no structured suggestions, split by sentences
   if (suggestions.length === 0) {
-    const sentences = text
-      .split(/[.!?]+/)
-      .filter((s) => s.trim().length > 20);
+    const sentences = text.split(/[.!?]+/).filter((s) => s.trim().length > 20);
     return sentences.slice(0, 3).map((s) => s.trim());
   }
 
@@ -106,7 +106,7 @@ function extractInsights(text: string): string {
 
   for (const pattern of insightPatterns) {
     const match = text.match(pattern);
-    if (match && typeof match[1] === 'string') {
+    if (match && typeof match[1] === "string") {
       return match[1].trim();
     }
   }
@@ -137,10 +137,14 @@ function buildPrompt(body: RequestBody): string {
 
 Current content: "${prompt}"
 
-${context?.bmcData ? `Other sections for context:
+${
+  context?.bmcData
+    ? `Other sections for context:
 ${Object.entries(context.bmcData)
   .map(([key, value]) => `${key}: ${value || "Not filled"}`)
-  .join("\n")}` : ""}
+  .join("\n")}`
+    : ""
+}
 
 Project context: ${context?.projectName || "Startup project"}
 ${context?.description ? `Description: ${context.description}` : ""}
@@ -186,7 +190,7 @@ Key insight: What's the most critical assumption to validate?`;
 
 Project: ${context?.projectName || "Startup"}
 ${context?.description ? `Description: ${context.description}` : ""}
-${context?.bmcData?.['valuePropositions'] ? `Value Proposition: ${context.bmcData['valuePropositions']}` : ""}
+${context?.bmcData?.["valuePropositions"] ? `Value Proposition: ${context.bmcData["valuePropositions"]}` : ""}
 
 Recommend 3-5 must-have features for an MVP that:
 - Solve the core problem
@@ -210,8 +214,8 @@ Context:
 - Project: ${context?.projectName || "Startup venture"}
 - Description: ${context?.description || "Not specified"}
 - Stage: ${context?.stage || "Early stage"}
-- Value Proposition: ${context?.bmcData?.['valuePropositions'] || "In development"}
-- Customer Segments: ${context?.bmcData?.['customerSegments'] || "Being identified"}
+- Value Proposition: ${context?.bmcData?.["valuePropositions"] || "In development"}
+- Customer Segments: ${context?.bmcData?.["customerSegments"] || "Being identified"}
 
 Provide:
 1. Direct answer to the question
@@ -234,19 +238,23 @@ export async function POST(request: NextRequest) {
   try {
     // Parse request body
     const raw: unknown = await request.json();
-    if (typeof raw !== 'object' || raw === null) {
+    if (typeof raw !== "object" || raw === null) {
       return NextResponse.json(
         { error: "Invalid request body" },
-        { status: 400 }
+        { status: 400 },
       );
     }
     const body = raw as Partial<RequestBody>;
 
     // Validate prompt
-    if (!body.prompt || typeof body.prompt !== "string" || body.prompt.trim().length === 0) {
+    if (
+      !body.prompt ||
+      typeof body.prompt !== "string" ||
+      body.prompt.trim().length === 0
+    ) {
       return NextResponse.json(
         { error: "Invalid prompt: must be a non-empty string" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -254,18 +262,21 @@ export async function POST(request: NextRequest) {
     if (body.prompt.length > 5000) {
       return NextResponse.json(
         { error: "Prompt too long: maximum 5000 characters" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     // Get user ID from auth header or IP for rate limiting
     const forwarded = request.headers.get("x-forwarded-for");
-    const ip = forwarded ? forwarded.split(",")[0] : request.headers.get("x-real-ip");
+    const ip = forwarded
+      ? forwarded.split(",")[0]
+      : request.headers.get("x-real-ip");
     const userId = request.headers.get("x-user-id") || ip || "anonymous";
 
     // Check rate limit
     if (ratelimit) {
-      const { success, limit, remaining, reset } = await ratelimit.limit(userId);
+      const { success, limit, remaining, reset } =
+        await ratelimit.limit(userId);
 
       // Add rate limit headers
       const headers = new Headers();
@@ -279,7 +290,7 @@ export async function POST(request: NextRequest) {
             error: "Rate limit exceeded",
             retryAfter: Math.ceil((reset - Date.now()) / 1000),
           },
-          { status: 429, headers }
+          { status: 429, headers },
         );
       }
     }
@@ -296,10 +307,11 @@ export async function POST(request: NextRequest) {
             "Test your riskiest assumptions first",
             "Build the simplest version that delivers value",
           ],
-          insights: "Success comes from solving real problems for real customers.",
+          insights:
+            "Success comes from solving real problems for real customers.",
           confidence: 0.5,
         },
-        { status: 503 }
+        { status: 503 },
       );
     }
 
@@ -328,7 +340,7 @@ export async function POST(request: NextRequest) {
       if (error.message.includes("API key")) {
         return NextResponse.json(
           { error: "AI configuration error" },
-          { status: 500 }
+          { status: 500 },
         );
       }
       if (error.message.includes("quota")) {
@@ -345,7 +357,7 @@ export async function POST(request: NextRequest) {
             insights: "Sometimes the best advice comes from human experience.",
             confidence: 0.7,
           },
-          { status: 503 }
+          { status: 503 },
         );
       }
     }
@@ -360,10 +372,11 @@ export async function POST(request: NextRequest) {
           "Test assumptions with real users",
           "Iterate based on feedback",
         ],
-        insights: "Build, measure, learn - the core of lean startup methodology.",
+        insights:
+          "Build, measure, learn - the core of lean startup methodology.",
         confidence: 0.6,
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -381,6 +394,8 @@ export function GET() {
     configured: isConfigured,
     rateLimitEnabled: redisConfigured,
     model: "gemini-pro",
-    rateLimit: redisConfigured ? "10 requests per minute per user" : "unlimited (dev mode)",
+    rateLimit: redisConfigured
+      ? "10 requests per minute per user"
+      : "unlimited (dev mode)",
   });
 }

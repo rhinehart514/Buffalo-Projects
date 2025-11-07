@@ -26,21 +26,21 @@ Buffalo Projects uses a **4px base grid** system for all spacing:
 ```typescript
 // From: src/config/design-tokens/spacing.ts
 export const spacing = {
-  0: '0',           // 0px
-  1: '0.25rem',     // 4px
-  2: '0.5rem',      // 8px
-  3: '0.75rem',     // 12px
-  4: '1rem',        // 16px
-  5: '1.25rem',     // 20px
-  6: '1.5rem',      // 24px
-  8: '2rem',        // 32px
-  10: '2.5rem',     // 40px
-  12: '3rem',       // 48px
-  16: '4rem',       // 64px
-  20: '5rem',       // 80px
-  24: '6rem',       // 96px
-  32: '8rem',       // 128px
-}
+  0: "0", // 0px
+  1: "0.25rem", // 4px
+  2: "0.5rem", // 8px
+  3: "0.75rem", // 12px
+  4: "1rem", // 16px
+  5: "1.25rem", // 20px
+  6: "1.5rem", // 24px
+  8: "2rem", // 32px
+  10: "2.5rem", // 40px
+  12: "3rem", // 48px
+  16: "4rem", // 64px
+  20: "5rem", // 80px
+  24: "6rem", // 96px
+  32: "8rem", // 128px
+};
 ```
 
 **Rule**: All spacing must use values from this scale (Tailwind classes or design tokens)
@@ -91,19 +91,20 @@ Use `space-y-{n}` for consistent vertical spacing between sibling elements:
 
 ### Vertical Spacing Scale
 
-| Class | Pixels | Use Case |
-|-------|--------|----------|
-| `space-y-1` | 4px | Very tight (chips, tags) |
-| `space-y-2` | 8px | Tight (form label + input, related text) |
-| `space-y-3` | 12px | Compact (small cards, list items) |
-| `space-y-4` | 16px | **Default** (form fields, cards, standard content) |
-| `space-y-6` | 24px | Relaxed (card sections, grouped content) |
-| `space-y-8` | 32px | Loose (major content blocks) |
-| `space-y-12` | 48px | Generous (page sections) |
+| Class        | Pixels | Use Case                                           |
+| ------------ | ------ | -------------------------------------------------- |
+| `space-y-1`  | 4px    | Very tight (chips, tags)                           |
+| `space-y-2`  | 8px    | Tight (form label + input, related text)           |
+| `space-y-3`  | 12px   | Compact (small cards, list items)                  |
+| `space-y-4`  | 16px   | **Default** (form fields, cards, standard content) |
+| `space-y-6`  | 24px   | Relaxed (card sections, grouped content)           |
+| `space-y-8`  | 32px   | Loose (major content blocks)                       |
+| `space-y-12` | 48px   | Generous (page sections)                           |
 
 ### When NOT to Use space-y
 
 **Don't use space-y when:**
+
 - Children have different spacing needs → Use individual margins
 - Using CSS Grid with `gap` → Use `gap-{n}` instead
 - Absolute/fixed positioned elements → They don't participate in flow
@@ -146,13 +147,13 @@ Use `space-x-{n}` for horizontal spacing between inline elements:
 
 ### Horizontal Spacing Scale
 
-| Class | Pixels | Use Case |
-|-------|--------|----------|
-| `space-x-1` | 4px | Very tight (icon + text in button) |
-| `space-x-2` | 8px | Tight (small inline elements) |
-| `space-x-3` | 12px | **Default** (button groups, breadcrumbs) |
-| `space-x-4` | 16px | Relaxed (navigation items) |
-| `space-x-6` | 24px | Loose (major inline sections) |
+| Class       | Pixels | Use Case                                 |
+| ----------- | ------ | ---------------------------------------- |
+| `space-x-1` | 4px    | Very tight (icon + text in button)       |
+| `space-x-2` | 8px    | Tight (small inline elements)            |
+| `space-x-3` | 12px   | **Default** (button groups, breadcrumbs) |
+| `space-x-4` | 16px   | Relaxed (navigation items)               |
+| `space-x-6` | 24px   | Loose (major inline sections)            |
 
 ---
 
@@ -181,11 +182,11 @@ Use responsive padding for page sections:
 
 ### Section Padding Scale
 
-| Class Pattern | Mobile | Tablet | Desktop | Use Case |
-|---------------|--------|--------|---------|----------|
-| `py-8 md:py-12` | 32px | 48px | 48px | Footer, secondary sections |
-| `py-12 md:py-20` | 48px | 80px | 80px | **Default** standard sections |
-| `py-16 md:py-24 lg:py-32` | 64px | 96px | 128px | Hero, feature sections |
+| Class Pattern             | Mobile | Tablet | Desktop | Use Case                      |
+| ------------------------- | ------ | ------ | ------- | ----------------------------- |
+| `py-8 md:py-12`           | 32px   | 48px   | 48px    | Footer, secondary sections    |
+| `py-12 md:py-20`          | 48px   | 80px   | 80px    | **Default** standard sections |
+| `py-16 md:py-24 lg:py-32` | 64px   | 96px   | 128px   | Hero, feature sections        |
 
 ### Full Section Template
 
@@ -196,9 +197,7 @@ Use responsive padding for page sections:
     <div className="space-y-8">
       <div className="space-y-4">
         <h2 className="text-3xl font-bold">Section Title</h2>
-        <p className="text-lg text-muted-foreground">
-          Section description
-        </p>
+        <p className="text-lg text-muted-foreground">Section description</p>
       </div>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {/* Content */}
@@ -217,13 +216,13 @@ Use responsive padding for page sections:
 ```typescript
 // From: src/config/design-tokens/spacing.ts
 export const container = {
-  sm: '640px',    // Reading content (articles, narrow forms)
-  md: '768px',    // Standard forms, single-column pages
-  lg: '1024px',   // Dashboards, multi-column layouts
-  xl: '1280px',   // Wide layouts, data tables
-  '2xl': '1536px', // Very wide layouts (uncommon)
-  full: '100%',   // Full-width (hero images, backgrounds)
-}
+  sm: "640px", // Reading content (articles, narrow forms)
+  md: "768px", // Standard forms, single-column pages
+  lg: "1024px", // Dashboards, multi-column layouts
+  xl: "1280px", // Wide layouts, data tables
+  "2xl": "1536px", // Very wide layouts (uncommon)
+  full: "100%", // Full-width (hero images, backgrounds)
+};
 ```
 
 ### Container Selection
@@ -267,6 +266,7 @@ export const container = {
 ```
 
 **Standard horizontal padding scale**:
+
 - Mobile: `px-4` (16px)
 - Tablet: `sm:px-6` (24px)
 - Desktop: `lg:px-8` (32px)
@@ -296,17 +296,18 @@ Use `gap-{n}` for CSS Grid spacing:
 
 ### Grid Gap Scale
 
-| Class | Pixels | Use Case |
-|-------|--------|----------|
-| `gap-2` | 8px | Tight grids (small cards, chips) |
-| `gap-3` | 12px | Compact grids |
-| `gap-4` | 16px | **Default** (standard card grids) |
-| `gap-6` | 24px | Relaxed grids (featured content) |
-| `gap-8` | 32px | Loose grids (hero cards) |
+| Class   | Pixels | Use Case                          |
+| ------- | ------ | --------------------------------- |
+| `gap-2` | 8px    | Tight grids (small cards, chips)  |
+| `gap-3` | 12px   | Compact grids                     |
+| `gap-4` | 16px   | **Default** (standard card grids) |
+| `gap-6` | 24px   | Relaxed grids (featured content)  |
+| `gap-8` | 32px   | Loose grids (hero cards)          |
 
 ### Common Grid Patterns
 
 **1. Responsive Card Grid**:
+
 ```tsx
 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
   {/* Mobile: 1 col, Tablet: 2 cols, Desktop: 3 cols */}
@@ -314,6 +315,7 @@ Use `gap-{n}` for CSS Grid spacing:
 ```
 
 **2. Two-Column Layout**:
+
 ```tsx
 <div className="grid gap-8 lg:grid-cols-2">
   {/* Mobile: 1 col, Desktop: 2 cols */}
@@ -321,6 +323,7 @@ Use `gap-{n}` for CSS Grid spacing:
 ```
 
 **3. Sidebar Layout**:
+
 ```tsx
 <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
   <aside>Sidebar (240px)</aside>
@@ -403,13 +406,13 @@ grep -r "className=" src/components --include="*.tsx" | grep -E "(m|p)(t|b|l|r|x
 module.exports = {
   rules: {
     // Disallow arbitrary spacing values
-    'no-arbitrary-spacing': 'warn',
+    "no-arbitrary-spacing": "warn",
 
     // Enforce space-y for vertical spacing
-    'prefer-space-y': 'warn',
+    "prefer-space-y": "warn",
 
     // Enforce gap for grid/flex spacing
-    'prefer-gap': 'warn',
+    "prefer-gap": "warn",
   },
 };
 ```
@@ -421,13 +424,13 @@ module.exports = {
 module.exports = {
   rules: {
     // Only allow spacing values from scale
-    'declaration-property-value-allowed-list': {
-      '/^(margin|padding)/': [
-        '0',
-        '0.25rem',  // 4px
-        '0.5rem',   // 8px
-        '0.75rem',  // 12px
-        '1rem',     // 16px
+    "declaration-property-value-allowed-list": {
+      "/^(margin|padding)/": [
+        "0",
+        "0.25rem", // 4px
+        "0.5rem", // 8px
+        "0.75rem", // 12px
+        "1rem", // 16px
         // ... etc
       ],
     },
@@ -470,6 +473,7 @@ module.exports = {
 ```
 
 **Spacing breakdown**:
+
 - `space-y-6` (24px) between field groups
 - `space-y-2` (8px) between label and input
 - `space-x-3` (12px) between buttons
@@ -499,6 +503,7 @@ module.exports = {
 ```
 
 **Spacing breakdown**:
+
 - `space-y-1` (4px) between title and description (tight)
 - `space-y-4` (16px) between card content sections (default)
 - Footer uses flexbox `justify-between` (no explicit spacing)
@@ -537,6 +542,7 @@ module.exports = {
 ```
 
 **Spacing breakdown**:
+
 - `py-12 md:py-20` main section padding (responsive)
 - `space-y-8` (32px) between major page sections
 - `space-y-4` (16px) between heading and description
@@ -548,17 +554,18 @@ module.exports = {
 
 ### Quick Reference
 
-| Spacing | Pixels | Tailwind | Use Case |
-|---------|--------|----------|----------|
-| **Tight** | 4px | `1` | Icon + text, chips |
-| **Compact** | 8px | `2` | Label + input, related text |
-| **Default** | 16px | `4` | **Most common** - cards, forms |
-| **Relaxed** | 24px | `6` | Card sections, grouped content |
-| **Loose** | 32px | `8` | Major content blocks |
-| **Generous** | 48px | `12` | Page sections |
-| **Extra Large** | 64px | `16` | Hero spacing |
+| Spacing         | Pixels | Tailwind | Use Case                       |
+| --------------- | ------ | -------- | ------------------------------ |
+| **Tight**       | 4px    | `1`      | Icon + text, chips             |
+| **Compact**     | 8px    | `2`      | Label + input, related text    |
+| **Default**     | 16px   | `4`      | **Most common** - cards, forms |
+| **Relaxed**     | 24px   | `6`      | Card sections, grouped content |
+| **Loose**       | 32px   | `8`      | Major content blocks           |
+| **Generous**    | 48px   | `12`     | Page sections                  |
+| **Extra Large** | 64px   | `16`     | Hero spacing                   |
 
 ### Vertical (space-y)
+
 - `space-y-2` → Form label + input
 - `space-y-4` → Standard content (cards, list items)
 - `space-y-6` → Card sections
@@ -566,17 +573,20 @@ module.exports = {
 - `space-y-12` → Major page sections
 
 ### Horizontal (space-x)
+
 - `space-x-1` → Icon + text in button
 - `space-x-2` → Small inline elements
 - `space-x-3` → Button groups
 - `space-x-4` → Navigation items
 
 ### Grid Gap
+
 - `gap-4` → Standard card grids
 - `gap-6` → Relaxed grids
 - `gap-8` → Hero grids
 
 ### Section Padding
+
 - `py-8 md:py-12` → Footer, secondary
 - `py-12 md:py-20` → **Default** sections
 - `py-16 md:py-24 lg:py-32` → Hero sections

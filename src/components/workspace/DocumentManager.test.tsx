@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";
+import {
+  render,
+  screen,
+  fireEvent,
+  act,
+  waitFor,
+} from "@testing-library/react";
 import React from "react";
 
 // Mocks
@@ -11,7 +17,10 @@ vi.mock("@/services/firebaseAuth", () => ({
   authService: { isAuthenticated: () => false },
 }));
 
-const mocks = vi.hoisted(() => ({ uploadDocument: vi.fn(), deleteDocument: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  uploadDocument: vi.fn(),
+  deleteDocument: vi.fn(),
+}));
 vi.mock("@/services/firebaseDatabase", () => ({
   firebaseDatabase: {
     uploadDocument: (...a: unknown[]) => mocks.uploadDocument(...a),
@@ -36,8 +45,12 @@ describe("DocumentManager", () => {
       />,
     );
 
-    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
-    const file = new File([new Uint8Array([0, 1, 2])], "image.png", { type: "image/png" });
+    const input = document.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement;
+    const file = new File([new Uint8Array([0, 1, 2])], "image.png", {
+      type: "image/png",
+    });
     const fileList = {
       0: file,
       length: 1,
@@ -80,8 +93,10 @@ describe("DocumentManager", () => {
       />,
     );
 
-    const remove = screen.getByRole('button', { name: /remove/i });
-    act(() => { fireEvent.click(remove); });
+    const remove = screen.getByRole("button", { name: /remove/i });
+    act(() => {
+      fireEvent.click(remove);
+    });
 
     expect(onDocumentsChange).toHaveBeenCalled();
     const docs = onDocumentsChange.mock.calls.at(-1)![0] as any[];

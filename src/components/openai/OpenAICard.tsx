@@ -12,7 +12,11 @@ import type React from "react";
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 
-interface OpenAICardProps extends Omit<ComponentPropsWithoutRef<"div">, 'onDrag' | 'onDragStart' | 'onDragEnd'> {
+interface OpenAICardProps
+  extends Omit<
+    ComponentPropsWithoutRef<"div">,
+    "onDrag" | "onDragStart" | "onDragEnd"
+  > {
   variant?: "default" | "elevated" | "interactive";
   animated?: boolean;
 }
@@ -53,9 +57,7 @@ export function OpenAICard({
     ? {
         ...ANIMATIONS.presets.card,
         whileHover:
-          variant === "interactive"
-            ? { y: -4, scale: 1.01 }
-            : undefined,
+          variant === "interactive" ? { y: -4, scale: 1.01 } : undefined,
         transition: ANIMATIONS.transition.butter,
       }
     : {};
@@ -67,7 +69,7 @@ export function OpenAICard({
         "group relative rounded-xl p-6",
         "transition-all duration-300",
         VARIANT_STYLES[variant],
-        className
+        className,
       )}
       {...animationProps}
       {...props}
@@ -123,7 +125,7 @@ export function OpenAICardTitle({
       className={cn(
         "text-lg font-semibold text-white",
         "tracking-tight",
-        className
+        className,
       )}
       {...props}
     >
@@ -142,7 +144,7 @@ export function OpenAICardDescription({
       className={cn(
         "text-[0.875rem] text-white/60",
         "leading-relaxed",
-        className
+        className,
       )}
       {...props}
     >

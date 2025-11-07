@@ -1,7 +1,7 @@
-import bundleAnalyzer from '@next/bundle-analyzer';
+import bundleAnalyzer from "@next/bundle-analyzer";
 
 const withBundleAnalyzer = bundleAnalyzer({
-  enabled: process.env.ANALYZE === 'true',
+  enabled: process.env.ANALYZE === "true",
 });
 
 const CONTENT_SECURITY_POLICY = `
@@ -14,7 +14,9 @@ const CONTENT_SECURITY_POLICY = `
   frame-src 'self' https://www.youtube.com https://player.vimeo.com;
   media-src 'self' blob:;
   object-src 'none';
-`.replace(/\s{2,}/g, " ").trim();
+`
+  .replace(/\s{2,}/g, " ")
+  .trim();
 
 const securityHeaders = [
   {
@@ -49,7 +51,7 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   // Note: Turbopack is the default in Next.js 16, but production builds use Webpack
-  output: 'standalone',
+  output: "standalone",
   experimental: {
     // Skip static optimization to avoid Html import errors during build
     isrMemoryCacheSize: 0,

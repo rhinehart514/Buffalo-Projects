@@ -9,14 +9,14 @@
  * Usage: node scripts/migrate-to-unified-design-system.mjs
  */
 
-import { readFileSync, writeFileSync } from 'fs';
-import { glob } from 'glob';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { readFileSync, writeFileSync } from "fs";
+import { glob } from "glob";
+import { join, dirname } from "path";
+import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-const rootDir = join(__dirname, '..');
+const rootDir = join(__dirname, "..");
 
 // Component migration mappings
 const migrations = {
@@ -44,7 +44,8 @@ const migrations = {
   buttonChanges: [
     // Remove asChild and wrap with Link
     {
-      pattern: /<Button\s+asChild([^>]*)>\s*<Link\s+href="([^"]+)">([^<]+)<\/Link>\s*<\/Button>/g,
+      pattern:
+        /<Button\s+asChild([^>]*)>\s*<Link\s+href="([^"]+)">([^<]+)<\/Link>\s*<\/Button>/g,
       replacement: '<Link href="$2"><Button$1>$3</Button></Link>',
     },
   ],
@@ -52,18 +53,18 @@ const migrations = {
 
 // Files to process
 const patterns = [
-  'app/**/*.{ts,tsx}',
-  'src/components/**/*.{ts,tsx}',
-  '!src/components/ui-next/**', // Skip the new components
-  '!src/components/yc/**', // Skip YC components
-  '!src/components/openai/**', // Skip OpenAI components
-  '!**/*.test.{ts,tsx}', // Skip tests for now
-  '!**/node_modules/**',
+  "app/**/*.{ts,tsx}",
+  "src/components/**/*.{ts,tsx}",
+  "!src/components/ui-next/**", // Skip the new components
+  "!src/components/yc/**", // Skip YC components
+  "!src/components/openai/**", // Skip OpenAI components
+  "!**/*.test.{ts,tsx}", // Skip tests for now
+  "!**/node_modules/**",
 ];
 
 async function migrateFile(filePath) {
   try {
-    let content = readFileSync(filePath, 'utf-8');
+    let content = readFileSync(filePath, "utf-8");
     let modified = false;
 
     // Apply import replacements
@@ -83,7 +84,7 @@ async function migrateFile(filePath) {
     }
 
     if (modified) {
-      writeFileSync(filePath, content, 'utf-8');
+      writeFileSync(filePath, content, "utf-8");
       console.log(`✓ Migrated: ${filePath}`);
       return true;
     }
@@ -96,7 +97,7 @@ async function migrateFile(filePath) {
 }
 
 async function main() {
-  console.log('🚀 Starting unified design system migration...\n');
+  console.log("🚀 Starting unified design system migration...\n");
 
   const files = await glob(patterns, {
     cwd: rootDir,
@@ -117,19 +118,19 @@ async function main() {
     }
   }
 
-  console.log('\n📊 Migration Summary:');
+  console.log("\n📊 Migration Summary:");
   console.log(`✓ Migrated: ${migratedCount} files`);
   console.log(`○ Skipped: ${skippedCount} files (no changes needed)`);
   console.log(`📁 Total: ${files.length} files checked`);
 
   if (migratedCount > 0) {
-    console.log('\n✨ Migration complete! Next steps:');
-    console.log('1. Run `npm run typecheck` to verify types');
-    console.log('2. Run `npm run lint` to check for issues');
-    console.log('3. Test the app thoroughly');
-    console.log('4. Commit the changes');
+    console.log("\n✨ Migration complete! Next steps:");
+    console.log("1. Run `npm run typecheck` to verify types");
+    console.log("2. Run `npm run lint` to check for issues");
+    console.log("3. Test the app thoroughly");
+    console.log("4. Commit the changes");
   } else {
-    console.log('\n✓ No migrations needed - all files are up to date!');
+    console.log("\n✓ No migrations needed - all files are up to date!");
   }
 }
 

@@ -1,4 +1,5 @@
 # UX Improvements Implemented
+
 **Date**: November 4, 2025
 **Status**: Phase 1 Complete (High-Priority Fixes)
 
@@ -23,20 +24,25 @@ Completed the highest-ROI UX improvements identified in the comprehensive psycho
 **Solution**: Replaced with momentum-focused messaging that creates FOMO and founding member exclusivity.
 
 **Before**:
+
 ```tsx
-helper: "Teams building in public"
-emptyMessage: "Be the first to share your journey"
-emptyActionLabel: "Share yours"
+helper: "Teams building in public";
+emptyMessage: "Be the first to share your journey";
+emptyActionLabel: "Share yours";
 ```
 
 **After**:
+
 ```tsx
-helper: totalProjects > 0 ? "Teams building in public" : "Building the Buffalo startup directory"
-emptyMessage: "Join the founding cohort of 50 builders launching together"
-emptyActionLabel: "Claim your spot"
+helper: totalProjects > 0
+  ? "Teams building in public"
+  : "Building the Buffalo startup directory";
+emptyMessage: "Join the founding cohort of 50 builders launching together";
+emptyActionLabel: "Claim your spot";
 ```
 
 **Psychology Applied**:
+
 - Scarcity ("founding cohort of 50")
 - Exclusivity ("claim your spot")
 - Social proof ("launching together")
@@ -53,6 +59,7 @@ emptyActionLabel: "Claim your spot"
 **Solution**: Lead with the #1 user outcome - getting feedback from experienced mentors.
 
 **Before**:
+
 ```
 Headline: "Build in public."
 Body: "Free workspace tools to develop your business model, document pivots,
@@ -61,6 +68,7 @@ CTA: "Start Building (Free)"
 ```
 
 **After**:
+
 ```
 Headline: "Get feedback from Buffalo mentors who've been there."
 Body: "Track your pivots. Build credibility. No meetings required."
@@ -69,6 +77,7 @@ CTA: "Create your first project (2 min)"
 ```
 
 **Psychology Applied**:
+
 - Benefit before features (feedback > tools)
 - Specific time commitment (2 min reduces friction)
 - Remove barrier ("No meetings required")
@@ -94,6 +103,7 @@ CTA: "Create your first project (2 min)"
 | Projects mentor card | "Request feedback" | "Get feedback" | Direct outcome |
 
 **Psychology Applied**:
+
 - Specificity reduces uncertainty
 - Active voice increases urgency
 - Time estimates reduce commitment fear
@@ -103,6 +113,7 @@ CTA: "Create your first project (2 min)"
 ### ✅ 4. Fixed Sign-In Loading State Bug
 
 **Files**:
+
 - `src/stores/authStore.ts`
 - `app/(auth)/signin/screen.tsx`
 
@@ -111,6 +122,7 @@ CTA: "Create your first project (2 min)"
 **Solution**: Changed initial loading state to `false`. Loading only activates when user takes action.
 
 **Before**:
+
 ```tsx
 const baseStore: StateCreator<AuthState> = (set) => ({
   user: null,
@@ -119,6 +131,7 @@ const baseStore: StateCreator<AuthState> = (set) => ({
 ```
 
 **After**:
+
 ```tsx
 const baseStore: StateCreator<AuthState> = (set) => ({
   user: null,
@@ -133,6 +146,7 @@ const baseStore: StateCreator<AuthState> = (set) => ({
 ### ✅ 5. Removed AI Jargon from Copy
 
 **Files**:
+
 - `app/(auth)/signin/screen.tsx`
 - `app/(public)/about/page.tsx`
 
@@ -143,6 +157,7 @@ const baseStore: StateCreator<AuthState> = (set) => ({
 #### Sign-In Page
 
 **Before**:
+
 ```
 Headline: "Welcome back to the Buffalo entrepreneur workspace."
 Body: "Continue documenting your pivots, sharing updates with professors,
@@ -151,6 +166,7 @@ Card title: "Access your Buffalo Projects workspace."
 ```
 
 **After**:
+
 ```
 Headline: "Welcome back."
 Body: "Pick up where you left off. Your projects sync across devices
@@ -161,12 +177,14 @@ Card title: "Continue building your project."
 #### About Page
 
 **Before**:
+
 ```
 "Buffalo Projects is the wedge for builders to publish artifact-first
 project pages, triage mentor attention, and generate qualified intros."
 ```
 
 **After**:
+
 ```
 "Buffalo Projects helps you build in public and get feedback from experienced
 Buffalo entrepreneurs. Track your pivots, document your progress, and connect
@@ -174,6 +192,7 @@ with mentors who actually want to help."
 ```
 
 **Words Removed**:
+
 - ❌ "wedge" → ✅ "helps you"
 - ❌ "artifact-first" → ✅ "show your work"
 - ❌ "triage mentor attention" → ✅ "connect with mentors"
@@ -182,6 +201,7 @@ with mentors who actually want to help."
 - ❌ "unlock rapid progress" → ✅ "move faster"
 
 **Psychology Applied**:
+
 - Conversational tone builds trust
 - Simple language increases comprehension
 - Action verbs increase motivation
@@ -191,16 +211,19 @@ with mentors who actually want to help."
 ## Metrics to Track
 
 ### Primary Conversion Metrics
+
 - [ ] Homepage → Sign-up rate (expect +20-30%)
 - [ ] Sign-up → First project creation (expect +15-25%)
 - [ ] Project creation → Publish rate (expect +30-40%)
 
 ### Engagement Metrics
+
 - [ ] Time on homepage (expect -15% as users convert faster)
 - [ ] Bounce rate on empty projects page (expect -25-35%)
 - [ ] Sign-in page abandonment (expect -20% from loading fix)
 
 ### Qualitative Signals
+
 - [ ] User interviews: Can users explain platform in < 10 words?
 - [ ] User interviews: Do users know what happens before clicking CTAs?
 - [ ] User feedback: Mentions of "Buffalo community" vs "another tool"
@@ -210,6 +233,7 @@ with mentors who actually want to help."
 ## Before/After Screenshots
 
 Screenshots saved in `.playwright-mcp/`:
+
 - `ux-audit-01-homepage.png` → Homepage (before)
 - `ux-audit-02-projects.png` → Projects page empty state (before)
 - `ux-audit-05-signin.png` → Sign-in page (before)
@@ -221,6 +245,7 @@ Screenshots saved in `.playwright-mcp/`:
 Based on the UX Psychology Audit, the next highest-ROI changes are:
 
 ### 🎯 High Impact (Next Sprint)
+
 1. **Add social proof counters** - Even if showing local activity, numbers create momentum
 2. **Reduce Resources page cognitive load** - Show 3 categories, hide 5 with expander
 3. **Add progress indicators** for signup → publish flow
@@ -228,6 +253,7 @@ Based on the UX Psychology Audit, the next highest-ROI changes are:
 5. **Add micro-commitment flow** - Browse → Try → Save sequence
 
 ### 📋 Polish (Following Sprint)
+
 6. Reduce footer on mobile (single column, essential links only)
 7. Remove decorative badges that don't convey status
 8. Consistent spacing audit (4/8/16/24/32/48/64px scale)
@@ -253,6 +279,7 @@ Based on the UX Psychology Audit, the next highest-ROI changes are:
 ## Testing Strategy
 
 ### A/B Test Candidates
+
 These changes are significant enough to warrant A/B testing:
 
 1. **Homepage headline**: Test outcome-first vs feature-first
@@ -260,6 +287,7 @@ These changes are significant enough to warrant A/B testing:
 3. **CTA specificity**: Test time estimates vs no time estimates
 
 ### Quick Wins (Ship Immediately)
+
 These changes have minimal downside:
 
 - ✅ Sign-in loading state fix (pure bug fix)
@@ -271,6 +299,7 @@ These changes have minimal downside:
 ## Code Quality Notes
 
 All changes:
+
 - ✅ Maintain existing component structure
 - ✅ Preserve TypeScript types
 - ✅ No new dependencies added
@@ -283,6 +312,7 @@ All changes:
 ## Implementation Time
 
 **Total**: ~45 minutes
+
 - UX Audit: 20 min
 - Copy changes: 15 min
 - Loading state fix: 5 min

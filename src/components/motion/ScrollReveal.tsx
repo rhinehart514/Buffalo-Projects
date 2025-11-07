@@ -15,7 +15,13 @@ interface ScrollRevealProps {
   /**
    * Animation variant
    */
-  variant?: "fade" | "slide-up" | "slide-left" | "slide-right" | "scale" | "flip";
+  variant?:
+    | "fade"
+    | "slide-up"
+    | "slide-left"
+    | "slide-right"
+    | "scale"
+    | "flip";
   /**
    * Delay before animation (in seconds)
    */
@@ -27,7 +33,11 @@ interface ScrollRevealProps {
   /**
    * Margin around viewport for triggering (negative = trigger before visible)
    */
-  margin?: `${number}px` | `${number}%` | `${number}px ${number}px` | `${number}px ${number}px ${number}px ${number}px`;
+  margin?:
+    | `${number}px`
+    | `${number}%`
+    | `${number}px ${number}px`
+    | `${number}px ${number}px ${number}px ${number}px`;
   /**
    * Amount of element that must be visible (0-1)
    */

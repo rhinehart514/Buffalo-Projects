@@ -9,36 +9,42 @@ Buffalo Projects now has a **flawless, premium coming soon page** that competes 
 ## 🎯 What Makes It Premium
 
 ### 1. **Glassmorphism & Depth** (2025 Trend)
+
 - **Frosted glass effects** with backdrop-blur
 - **Layered shadows** create visual hierarchy
 - **Gradient orbs** animate subtly in background
 - **Textured overlay** adds sophistication
 
 ### 2. **Premium Typography Hierarchy**
+
 - **Hero**: 96px (8xl) headline with tracking-tight
 - **Tagline**: Gradient text from blue → cyan
 - **Body**: Font-light for elegance, strategic bold for emphasis
 - **Micro-copy**: ALL CAPS with tracking-wide
 
 ### 3. **Sophisticated Animation** (GSAP + CSS)
+
 - **Staggered entrance**: Each element fades in with precision timing
 - **Power3.out easing**: Smoother than standard power2
 - **Overlapping sequences**: Creates flow, not mechanical steps
 - **Mouse-follow glow**: Subtle interactivity
 
 ### 4. **Micro-Interactions** (Hover states)
+
 - **Cards**: Translate up (-4px), glow appears, border brightens
 - **Form**: Group hover triggers gradient glow
 - **Smooth transitions**: 300-500ms duration
 - **Focus states**: Accessible ring indicators
 
 ### 5. **Strategic Spacing**
+
 - **space-y-16**: Generous breathing room between sections
 - **max-w-5xl**: Comfortable reading width
 - **p-8**: Padding creates luxury feel
 - **Leading-relaxed**: Line height for readability
 
 ### 6. **Color Sophistication**
+
 - **Monochromatic base**: Slate 950 → blue 950 gradient
 - **Accent pops**: Blue/cyan/purple gradients
 - **White/10 borders**: Subtle containment
@@ -69,6 +75,7 @@ src/styles/
 ### Key Features
 
 **1. Background Effects** (`app/coming-soon/page.tsx`)
+
 ```tsx
 // Subtle grid texture
 <div className="bg-[url('data:image/svg+xml...')]" />
@@ -80,17 +87,21 @@ src/styles/
 ```
 
 **2. Mouse-Follow Glow** (`ComingSoonPremium.tsx`)
+
 ```tsx
 const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
 
 // Radial gradient follows cursor
-<div style={{
-  background: `radial-gradient(600px at ${mousePosition.x}px ${mousePosition.y}px,
-    rgba(59, 130, 246, 0.15), transparent 40%)`
-}} />
+<div
+  style={{
+    background: `radial-gradient(600px at ${mousePosition.x}px ${mousePosition.y}px,
+    rgba(59, 130, 246, 0.15), transparent 40%)`,
+  }}
+/>;
 ```
 
 **3. Glassmorphism Cards**
+
 ```tsx
 <div className="bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10">
   {/* Content with frosted glass effect */}
@@ -98,6 +109,7 @@ const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
 ```
 
 **4. Gradient Text**
+
 ```tsx
 <p className="text-transparent bg-clip-text bg-gradient-to-r from-blue-300 via-blue-200 to-cyan-300">
   Where Buffalo Builders Ship
@@ -105,6 +117,7 @@ const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
 ```
 
 **5. Premium Hover States**
+
 ```tsx
 // Glow on hover
 <div className="group">
@@ -120,26 +133,29 @@ const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
 ## 🎨 Design System Alignment
 
 ### Colors Used
-| Element | Color | Usage |
-|---------|-------|-------|
-| **Background** | `slate-950 → blue-950` | Gradient base |
-| **Text Primary** | `white` | Headlines, emphasis |
-| **Text Secondary** | `slate-200` | Body copy |
-| **Text Tertiary** | `slate-400` | De-emphasized |
-| **Accent** | `blue-300/400` | CTAs, highlights |
-| **Borders** | `white/10-30` | Subtle containment |
-| **Glow** | `blue-500/20` | Hover effects |
+
+| Element            | Color                  | Usage               |
+| ------------------ | ---------------------- | ------------------- |
+| **Background**     | `slate-950 → blue-950` | Gradient base       |
+| **Text Primary**   | `white`                | Headlines, emphasis |
+| **Text Secondary** | `slate-200`            | Body copy           |
+| **Text Tertiary**  | `slate-400`            | De-emphasized       |
+| **Accent**         | `blue-300/400`         | CTAs, highlights    |
+| **Borders**        | `white/10-30`          | Subtle containment  |
+| **Glow**           | `blue-500/20`          | Hover effects       |
 
 ### Typography Scale
-| Level | Size | Weight | Use Case |
-|-------|------|--------|----------|
-| **Hero** | `text-8xl` (96px) | `font-bold` | Main headline |
-| **Tagline** | `text-4xl` (36px) | `font-semibold` | Value prop |
-| **Body Large** | `text-2xl` (24px) | `font-light` | Description |
-| **Body** | `text-lg` (18px) | `font-normal` | Paragraphs |
-| **Caption** | `text-sm` (14px) | `font-medium` | Micro-copy |
+
+| Level          | Size              | Weight          | Use Case      |
+| -------------- | ----------------- | --------------- | ------------- |
+| **Hero**       | `text-8xl` (96px) | `font-bold`     | Main headline |
+| **Tagline**    | `text-4xl` (36px) | `font-semibold` | Value prop    |
+| **Body Large** | `text-2xl` (24px) | `font-light`    | Description   |
+| **Body**       | `text-lg` (18px)  | `font-normal`   | Paragraphs    |
+| **Caption**    | `text-sm` (14px)  | `font-medium`   | Micro-copy    |
 
 ### Spacing System
+
 - **Section gaps**: `space-y-16` (64px)
 - **Content gaps**: `space-y-6` (24px)
 - **Card padding**: `p-8` (32px)
@@ -150,36 +166,42 @@ const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
 ## 📊 Premium Details Checklist
 
 ✅ **Visual Depth**
+
 - [x] Layered shadows (shadow-2xl)
 - [x] Backdrop blur (backdrop-blur-xl)
 - [x] Gradient orbs for atmosphere
 - [x] Textured background overlay
 
 ✅ **Typography**
+
 - [x] Clear hierarchy (8xl → xs)
 - [x] Gradient text for emphasis
 - [x] Strategic font weights
 - [x] Proper line heights
 
 ✅ **Interactions**
+
 - [x] Hover states on all cards
 - [x] Glow effects on hover
 - [x] Translate animations (-translate-y-1)
 - [x] Smooth transitions (duration-300-500)
 
 ✅ **Animations**
+
 - [x] GSAP entrance sequence
 - [x] Staggered reveals
 - [x] Mouse-follow effects
 - [x] Blob animations
 
 ✅ **Accessibility**
+
 - [x] Reduced motion support
 - [x] ARIA labels
 - [x] Focus states
 - [x] Semantic HTML
 
 ✅ **Performance**
+
 - [x] Hardware-accelerated transforms
 - [x] Optimized animations
 - [x] Clean inline styles
@@ -208,14 +230,14 @@ Total sequence: ~2.3 seconds
 
 ## 🎭 Comparison with Top Startups
 
-| Feature | Vercel | Resend | Linear | Buffalo Projects |
-|---------|--------|--------|--------|------------------|
-| **Glassmorphism** | ✅ | ✅ | ❌ | ✅ |
-| **Gradient text** | ❌ | ✅ | ✅ | ✅ |
-| **Mouse effects** | ✅ | ❌ | ✅ | ✅ |
-| **GSAP animations** | ✅ | ✅ | ✅ | ✅ |
-| **Depth layers** | ✅ | ✅ | ✅ | ✅ |
-| **Premium spacing** | ✅ | ✅ | ✅ | ✅ |
+| Feature             | Vercel | Resend | Linear | Buffalo Projects |
+| ------------------- | ------ | ------ | ------ | ---------------- |
+| **Glassmorphism**   | ✅     | ✅     | ❌     | ✅               |
+| **Gradient text**   | ❌     | ✅     | ✅     | ✅               |
+| **Mouse effects**   | ✅     | ❌     | ✅     | ✅               |
+| **GSAP animations** | ✅     | ✅     | ✅     | ✅               |
+| **Depth layers**    | ✅     | ✅     | ✅     | ✅               |
+| **Premium spacing** | ✅     | ✅     | ✅     | ✅               |
 
 **Verdict**: Buffalo Projects matches or exceeds top tech startup standards. ✅
 
@@ -224,11 +246,13 @@ Total sequence: ~2.3 seconds
 ## 📱 Responsive Behavior
 
 ### Breakpoints
+
 - **Mobile** (`< 640px`): Single column, text-6xl
 - **Tablet** (`640px - 1024px`): text-7xl, 2-col grid
 - **Desktop** (`> 1024px`): Full text-8xl, 3-col grid
 
 ### Mobile Optimizations
+
 - Reduced font sizes (text-6xl → text-8xl)
 - Single column layout
 - Increased padding (p-4 → p-6)
@@ -239,6 +263,7 @@ Total sequence: ~2.3 seconds
 ## 🔧 Customization Guide
 
 ### Change Colors
+
 ```tsx
 // In ComingSoonPremium.tsx, find:
 bg-gradient-to-r from-blue-300 via-blue-200 to-cyan-300
@@ -248,6 +273,7 @@ bg-gradient-to-r from-purple-300 via-pink-200 to-red-300
 ```
 
 ### Adjust Animation Speed
+
 ```tsx
 // In useEffect GSAP timeline:
 defaults: {
@@ -257,6 +283,7 @@ defaults: {
 ```
 
 ### Modify Spacing
+
 ```tsx
 // Change section gaps:
 <div className="space-y-16"> // 16 = 64px, try 12 (48px) or 20 (80px)

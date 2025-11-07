@@ -8,7 +8,6 @@ import { toast } from "sonner";
 
 import { Container, Stack } from "@/components/layout";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -18,7 +17,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui-next";
+import { Textarea } from "@/components/ui-next";
 import { WorkspaceErrorBoundary } from "@/components/workspace/WorkspaceErrorBoundary";
 import type { WorkspaceTabId } from "@/components/workspace/WorkspaceTabs";
 import { useAutosave } from "@/hooks/useAutosave";
@@ -28,19 +28,25 @@ import type { Workspace, CanvasBlockId, ProjectDocument } from "@/types";
 
 // Code-split workspace components - only load active tab
 const WorkspaceSidebar = dynamic(
-  () => import("@/components/workspace/WorkspaceSidebar").then((mod) => ({ default: mod.WorkspaceSidebar })),
+  () =>
+    import("@/components/workspace/WorkspaceSidebar").then((mod) => ({
+      default: mod.WorkspaceSidebar,
+    })),
   {
     loading: () => <div className="h-full w-72 animate-pulse bg-white/5" />,
     ssr: false,
-  }
+  },
 );
 
 const WorkspaceOverview = dynamic(
-  () => import("@/components/workspace/WorkspaceOverview").then((mod) => ({ default: mod.WorkspaceOverview })),
+  () =>
+    import("@/components/workspace/WorkspaceOverview").then((mod) => ({
+      default: mod.WorkspaceOverview,
+    })),
   {
     loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
     ssr: false,
-  }
+  },
 );
 
 const BusinessModelCanvas = dynamic(
@@ -48,23 +54,29 @@ const BusinessModelCanvas = dynamic(
   {
     loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
     ssr: false, // Workspace is always client-side
-  }
+  },
 );
 
 const ProjectJournal = dynamic(
-  () => import("@/components/workspace/ProjectJournal").then((mod) => ({ default: mod.ProjectJournal })),
+  () =>
+    import("@/components/workspace/ProjectJournal").then((mod) => ({
+      default: mod.ProjectJournal,
+    })),
   {
     loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
     ssr: false,
-  }
+  },
 );
 
 const PivotTimeline = dynamic(
-  () => import("@/components/workspace/PivotTimeline").then((mod) => ({ default: mod.PivotTimeline })),
+  () =>
+    import("@/components/workspace/PivotTimeline").then((mod) => ({
+      default: mod.PivotTimeline,
+    })),
   {
     loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
     ssr: false,
-  }
+  },
 );
 
 const DocumentManager = dynamic(
@@ -72,7 +84,7 @@ const DocumentManager = dynamic(
   {
     loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
     ssr: false,
-  }
+  },
 );
 
 const VersionHistory = dynamic(
@@ -80,7 +92,7 @@ const VersionHistory = dynamic(
   {
     loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
     ssr: false,
-  }
+  },
 );
 
 const WorkspaceSharePanel = dynamic(
@@ -88,7 +100,7 @@ const WorkspaceSharePanel = dynamic(
   {
     loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
     ssr: false,
-  }
+  },
 );
 
 interface WorkspaceEditorProps {
@@ -115,7 +127,9 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
   const clearError = useWorkspaceStore((state) => state.clearError);
   const updateWorkspace = useWorkspaceStore((state) => state.updateWorkspace);
   const saveWorkspace = useWorkspaceStore((state) => state.saveWorkspace);
-  const saveAndCreateSnapshot = useWorkspaceStore((state) => state.saveAndCreateSnapshot);
+  const saveAndCreateSnapshot = useWorkspaceStore(
+    (state) => state.saveAndCreateSnapshot,
+  );
   const loading = useWorkspaceStore((state) => state.loading);
   const error = useWorkspaceStore((state) => state.error);
 
@@ -125,7 +139,10 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
   const [snapshotNote, setSnapshotNote] = useState("");
   const [isSnapshotSaving, setIsSnapshotSaving] = useState(false);
 
-  const saveStatusTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const saveStatusTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
+  const lastAutosaveTokenRef = useRef<string | null>(null);
 
   // Use new autosave hook with mutex-based concurrency control
   const {
@@ -160,14 +177,22 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
 
   useEffect(() => {
     clearError();
+    lastAutosaveTokenRef.current = null;
     void loadWorkspace(workspaceId);
 
     return () => {
       // Cancel any pending saves and clear queue on workspace switch
       clearAutosaveQueue();
       clearWorkspace();
+      lastAutosaveTokenRef.current = null;
     };
-  }, [workspaceId, loadWorkspace, clearWorkspace, clearError, clearAutosaveQueue]);
+  }, [
+    workspaceId,
+    loadWorkspace,
+    clearWorkspace,
+    clearError,
+    clearAutosaveQueue,
+  ]);
 
   // Reset save status when workspace loads
   useEffect(() => {
@@ -192,18 +217,37 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
     };
   }, []);
 
+  const workspaceCode = currentWorkspace?.code;
+  const workspaceLastModified = currentWorkspace?.lastModified ?? "no-ts";
+
   // Trigger autosave when workspace changes
   useEffect(() => {
-    if (!currentWorkspace || loading) {
+    if (!workspaceCode || loading) {
       return;
     }
+
+    const autosaveToken = `${workspaceCode}:${workspaceLastModified}`;
+    if (autosaveToken === lastAutosaveTokenRef.current) {
+      return;
+    }
+
+    lastAutosaveTokenRef.current = autosaveToken;
 
     // Trigger autosave via the hook
     triggerAutosave(async () => {
       await saveWorkspace();
-      return useWorkspaceStore.getState().currentWorkspace?.lastModified ?? new Date().toISOString();
+      return (
+        useWorkspaceStore.getState().currentWorkspace?.lastModified ??
+        new Date().toISOString()
+      );
     });
-  }, [currentWorkspace, currentWorkspace?.lastModified, loading, triggerAutosave, saveWorkspace]);
+  }, [
+    workspaceCode,
+    workspaceLastModified,
+    loading,
+    triggerAutosave,
+    saveWorkspace,
+  ]);
 
   const handleManualSave = useCallback(async () => {
     if (!currentWorkspace) {
@@ -213,7 +257,9 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
     // Use immediate save (bypasses debounce)
     await saveImmediately(async () => {
       await saveWorkspace();
-      const latest = useWorkspaceStore.getState().currentWorkspace?.lastModified ?? currentWorkspace.lastModified;
+      const latest =
+        useWorkspaceStore.getState().currentWorkspace?.lastModified ??
+        currentWorkspace.lastModified;
       toast.success("Workspace saved successfully");
       return latest;
     });
@@ -257,14 +303,19 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
     const existingLinks = current?.evidenceLinks ?? {};
     const validDocumentIds = new Set(documents.map((doc) => doc.id));
 
-    const filteredLinks = Object.entries(existingLinks).reduce<Record<CanvasBlockId, string[]>>(
+    const filteredLinks = Object.entries(existingLinks).reduce<
+      Record<CanvasBlockId, string[]>
+    >(
       (acc, [field, docIds]) => {
-      const filtered = docIds?.filter((docId) => validDocumentIds.has(docId)) ?? [];
-      if (filtered.length > 0) {
-        acc[field as CanvasBlockId] = filtered;
-      }
-      return acc;
-    }, {} as Record<CanvasBlockId, string[]>);
+        const filtered =
+          docIds?.filter((docId) => validDocumentIds.has(docId)) ?? [];
+        if (filtered.length > 0) {
+          acc[field as CanvasBlockId] = filtered;
+        }
+        return acc;
+      },
+      {} as Record<CanvasBlockId, string[]>,
+    );
 
     const documentsWithLinks = documents.map((doc) => {
       const linkedFields = Object.entries(filteredLinks)
@@ -283,7 +334,10 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
       return doc;
     });
 
-    updateWorkspace({ documents: documentsWithLinks, evidenceLinks: filteredLinks });
+    updateWorkspace({
+      documents: documentsWithLinks,
+      evidenceLinks: filteredLinks,
+    });
   };
 
   const resolvedLastSavedTimestamp =
@@ -376,157 +430,168 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
       )}
 
       {/* Main Content Area - offset by sidebar */}
-      <div className="flex-1 transition-all duration-300" style={{ marginLeft: currentWorkspace && !showLoadingState ? "18rem" : "0" }}>
+      <div
+        className="flex-1 transition-all duration-300"
+        style={{
+          marginLeft: currentWorkspace && !showLoadingState ? "18rem" : "0",
+        }}
+      >
         <Container size="lg" padding={true}>
           <Stack gap="lg">
-        {/* Minimal Status Bar */}
-        {!showLoadingState && (
-          <>
-            <div className="flex items-center justify-end rounded-lg border border-white/10 bg-white/5 px-4 py-2 backdrop-blur">
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                {(isSaving || isAutosaving) && (
-                  <Loader2 className="h-3 w-3 animate-spin" />
-                )}
-                <span>{statusLabel}</span>
-              </div>
-            </div>
-            {/* Screen reader live region for save status */}
-            <div
-              role="status"
-              aria-live="polite"
-              aria-atomic="true"
-              className="sr-only"
-            >
-              {statusLabel}
-            </div>
-          </>
-        )}
+            {/* Minimal Status Bar */}
+            {!showLoadingState && (
+              <>
+                <div className="flex items-center justify-end rounded-lg border border-white/10 bg-white/5 px-4 py-2 backdrop-blur">
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    {(isSaving || isAutosaving) && (
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                    )}
+                    <span>{statusLabel}</span>
+                  </div>
+                </div>
+                {/* Screen reader live region for save status */}
+                <div
+                  role="status"
+                  aria-live="polite"
+                  aria-atomic="true"
+                  className="sr-only"
+                >
+                  {statusLabel}
+                </div>
+              </>
+            )}
 
-      {error && !showLoadingState && !hasNotFoundError ? (
-        <Alert variant="destructive">
-          <AlertCircle className="h-4 w-4" />
-          <AlertTitle>Something went wrong</AlertTitle>
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      ) : null}
+            {error && !showLoadingState && !hasNotFoundError ? (
+              <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertTitle>Something went wrong</AlertTitle>
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            ) : null}
 
-      {showLoadingState ? (
-        <Stack gap="sm">
-          <Skeleton className="h-6 w-56 rounded-full" />
-          <div className="grid gap-4 md:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, index) => (
-              <Skeleton key={`loading-block-${index}`} className="h-48 rounded-3xl" />
-            ))}
-          </div>
-        </Stack>
-      ) : (
-        <WorkspaceErrorBoundary
-          workspaceId={workspaceId}
-          onSaveAttempt={async () => {
-            await saveWorkspace();
-          }}
-          onReset={() => {
-            clearError();
-            void loadWorkspace(workspaceId);
-          }}
-        >
-          <section>
-            {activeTab === "overview" && currentWorkspace ? (
-              <WorkspaceOverview
-                workspace={currentWorkspace}
-                onNavigateToTab={setActiveTab}
-              />
-            ) : null}
-            {activeTab === "canvas" ? (
-              <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-                <Stack gap="md">
-                  <BusinessModelCanvas />
-                </Stack>
-                <VersionHistory
-                  onRestoreComplete={() => {
-                    // Mark workspace as saved after restore
-                    setSaveStatus("saved");
-                    if (saveStatusTimeoutRef.current) {
-                      clearTimeout(saveStatusTimeoutRef.current);
-                    }
-                    saveStatusTimeoutRef.current = setTimeout(() => {
-                      setSaveStatus("idle");
-                    }, 2000);
-                  }}
-                />
-              </div>
-            ) : null}
-            {activeTab === "journal" ? <ProjectJournal /> : null}
-            {activeTab === "pivots" ? <PivotTimeline /> : null}
-            {activeTab === "documents" && currentWorkspace ? (
-              <DocumentManager
-                documents={currentWorkspace.documents ?? []}
-                onDocumentsChange={handleDocumentsChange}
-                workspaceCode={currentWorkspace.code}
-              />
-            ) : null}
-            {activeTab === "share" ? (
-              <WorkspaceSharePanel
-                onNavigateToCanvas={() => setActiveTab("canvas")}
-                onSaved={() => {
-                  // Mark workspace as saved after publish
-                  setSaveStatus("saved");
-                  if (saveStatusTimeoutRef.current) {
-                    clearTimeout(saveStatusTimeoutRef.current);
-                  }
-                  saveStatusTimeoutRef.current = setTimeout(() => {
-                    setSaveStatus("idle");
-                  }, 2000);
+            {showLoadingState ? (
+              <Stack gap="sm">
+                <Skeleton className="h-6 w-56 rounded-full" />
+                <div className="grid gap-4 md:grid-cols-3">
+                  {Array.from({ length: 6 }).map((_, index) => (
+                    <Skeleton
+                      key={`loading-block-${index}`}
+                      className="h-48 rounded-3xl"
+                    />
+                  ))}
+                </div>
+              </Stack>
+            ) : (
+              <WorkspaceErrorBoundary
+                workspaceId={workspaceId}
+                onSaveAttempt={async () => {
+                  await saveWorkspace();
                 }}
-              />
-            ) : null}
-          </section>
-        </WorkspaceErrorBoundary>
-      )}
-      <Dialog open={isSnapshotDialogOpen} onOpenChange={setSnapshotDialogOpen}>
-        <DialogContent className="max-w-md border-white/10 bg-[#0b0d0f]/90">
-          <DialogHeader>
-            <DialogTitle className="font-display text-xl text-foreground">
-              Save snapshot
-            </DialogTitle>
-            <DialogDescription className="text-sm text-muted-foreground">
-              Add an optional note so teammates understand what changed in this
-              version.
-            </DialogDescription>
-          </DialogHeader>
-          <Textarea
-            value={snapshotNote}
-            onChange={(event) => setSnapshotNote(event.target.value)}
-            placeholder="Example: Added evidence from customer interviews and updated revenue streams."
-            rows={4}
-          />
-          <DialogFooter className="gap-2">
-            <Button
-              variant="ghost"
-              onClick={() => setSnapshotDialogOpen(false)}
-              className="rounded-full px-4 text-xs uppercase tracking-[0.24em] text-muted-foreground hover:text-foreground"
+                onReset={() => {
+                  clearError();
+                  void loadWorkspace(workspaceId);
+                }}
+              >
+                <section>
+                  {activeTab === "overview" && currentWorkspace ? (
+                    <WorkspaceOverview
+                      workspace={currentWorkspace}
+                      onNavigateToTab={setActiveTab}
+                    />
+                  ) : null}
+                  {activeTab === "canvas" ? (
+                    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+                      <Stack gap="md">
+                        <BusinessModelCanvas />
+                      </Stack>
+                      <VersionHistory
+                        onRestoreComplete={() => {
+                          // Mark workspace as saved after restore
+                          setSaveStatus("saved");
+                          if (saveStatusTimeoutRef.current) {
+                            clearTimeout(saveStatusTimeoutRef.current);
+                          }
+                          saveStatusTimeoutRef.current = setTimeout(() => {
+                            setSaveStatus("idle");
+                          }, 2000);
+                        }}
+                      />
+                    </div>
+                  ) : null}
+                  {activeTab === "journal" ? <ProjectJournal /> : null}
+                  {activeTab === "pivots" ? <PivotTimeline /> : null}
+                  {activeTab === "documents" && currentWorkspace ? (
+                    <DocumentManager
+                      documents={currentWorkspace.documents ?? []}
+                      onDocumentsChange={handleDocumentsChange}
+                      workspaceCode={currentWorkspace.code}
+                    />
+                  ) : null}
+                  {activeTab === "share" ? (
+                    <WorkspaceSharePanel
+                      onNavigateToCanvas={() => setActiveTab("canvas")}
+                      onSaved={() => {
+                        // Mark workspace as saved after publish
+                        setSaveStatus("saved");
+                        if (saveStatusTimeoutRef.current) {
+                          clearTimeout(saveStatusTimeoutRef.current);
+                        }
+                        saveStatusTimeoutRef.current = setTimeout(() => {
+                          setSaveStatus("idle");
+                        }, 2000);
+                      }}
+                    />
+                  ) : null}
+                </section>
+              </WorkspaceErrorBoundary>
+            )}
+            <Dialog
+              open={isSnapshotDialogOpen}
+              onOpenChange={setSnapshotDialogOpen}
             >
-              Cancel
-            </Button>
-            <Button
-              onClick={() => {
-                void handleSnapshotSave();
-              }}
-              disabled={isSnapshotSaving}
-              className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
-            >
-              {isSnapshotSaving ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Saving…
-                </>
-              ) : (
-                "Save snapshot"
-              )}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+              <DialogContent className="max-w-md border-white/10 bg-[#0b0d0f]/90">
+                <DialogHeader>
+                  <DialogTitle className="font-display text-xl text-foreground">
+                    Save snapshot
+                  </DialogTitle>
+                  <DialogDescription className="text-sm text-muted-foreground">
+                    Add an optional note so teammates understand what changed in
+                    this version.
+                  </DialogDescription>
+                </DialogHeader>
+                <Textarea
+                  value={snapshotNote}
+                  onChange={(event) => setSnapshotNote(event.target.value)}
+                  placeholder="Example: Added evidence from customer interviews and updated revenue streams."
+                  rows={4}
+                />
+                <DialogFooter className="gap-2">
+                  <Button
+                    variant="ghost"
+                    onClick={() => setSnapshotDialogOpen(false)}
+                    className="rounded-full px-4 text-xs uppercase tracking-[0.24em] text-muted-foreground hover:text-foreground"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      void handleSnapshotSave();
+                    }}
+                    disabled={isSnapshotSaving}
+                    className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
+                  >
+                    {isSnapshotSaving ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Saving…
+                      </>
+                    ) : (
+                      "Save snapshot"
+                    )}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </Stack>
         </Container>
       </div>

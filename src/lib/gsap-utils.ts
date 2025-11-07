@@ -3,11 +3,11 @@
  * Shared configurations, easing presets, and helper functions for GSAP animations
  */
 
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 // Register GSAP plugins
-if (typeof window !== 'undefined') {
+if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
@@ -16,10 +16,10 @@ if (typeof window !== 'undefined') {
  * Based on design system timing standards
  */
 export const DURATIONS = {
-  fast: 0.2,      // Hover states, quick interactions
-  medium: 0.4,    // Standard reveals and transitions
-  slow: 0.6,      // Complex sequences
-  ambient: 3,     // Background loops (glows, gradients)
+  fast: 0.2, // Hover states, quick interactions
+  medium: 0.4, // Standard reveals and transitions
+  slow: 0.6, // Complex sequences
+  ambient: 3, // Background loops (glows, gradients)
 } as const;
 
 /**
@@ -27,12 +27,12 @@ export const DURATIONS = {
  * Consistent easing functions across all animations
  */
 export const EASINGS = {
-  default: 'power2.out',
-  smooth: 'power1.inOut',
-  bounce: 'back.out(1.2)',
-  elastic: 'elastic.out(1, 0.5)',
-  linear: 'linear',
-  sine: 'sine.inOut',
+  default: "power2.out",
+  smooth: "power1.inOut",
+  bounce: "back.out(1.2)",
+  elastic: "elastic.out(1, 0.5)",
+  linear: "linear",
+  sine: "sine.inOut",
 } as const;
 
 /**
@@ -40,9 +40,11 @@ export const EASINGS = {
  * Returns true if reduced motion is preferred
  */
 export function prefersReducedMotion(): boolean {
-  if (typeof window === 'undefined') {return false;}
+  if (typeof window === "undefined") {
+    return false;
+  }
 
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /**
@@ -51,11 +53,11 @@ export function prefersReducedMotion(): boolean {
  */
 export function createReducedMotionContext(
   scope: gsap.DOMTarget,
-  animations: (ctx: gsap.Context) => void
+  animations: (ctx: gsap.Context) => void,
 ): gsap.Context | null {
   if (prefersReducedMotion()) {
     // Set all elements to final state immediately
-    gsap.set(scope, { clearProps: 'all' });
+    gsap.set(scope, { clearProps: "all" });
     return null;
   }
 
@@ -74,7 +76,7 @@ export function fadeIn(
     y?: number;
     stagger?: number;
     ease?: string;
-  } = {}
+  } = {},
 ) {
   const {
     duration = DURATIONS.medium,
@@ -105,7 +107,7 @@ export function scaleIn(
     scale?: number;
     stagger?: number;
     ease?: string;
-  } = {}
+  } = {},
 ) {
   const {
     duration = DURATIONS.medium,
@@ -136,7 +138,7 @@ export function pulseGlow(
     opacityRange?: [number, number];
     scaleRange?: [number, number];
     ease?: string;
-  } = {}
+  } = {},
 ) {
   const {
     duration = DURATIONS.ambient,
@@ -163,15 +165,12 @@ export function flowingGradient(
   target: gsap.DOMTarget,
   options: {
     duration?: number;
-    direction?: 'horizontal' | 'vertical';
-  } = {}
+    direction?: "horizontal" | "vertical";
+  } = {},
 ) {
-  const {
-    duration = 8,
-    direction = 'horizontal',
-  } = options;
+  const { duration = 8, direction = "horizontal" } = options;
 
-  const position = direction === 'horizontal' ? '200% 0%' : '0% 200%';
+  const position = direction === "horizontal" ? "200% 0%" : "0% 200%";
 
   return gsap.to(target, {
     backgroundPosition: position,
@@ -191,13 +190,9 @@ export function createMagneticHover(
     strength?: number;
     speed?: number;
     rotation?: number;
-  } = {}
+  } = {},
 ) {
-  const {
-    strength = 0.15,
-    speed = 0.4,
-    rotation = 0.03,
-  } = options;
+  const { strength = 0.15, speed = 0.4, rotation = 0.03 } = options;
 
   const handleMouseMove = (e: MouseEvent) => {
     const rect = element.getBoundingClientRect();
@@ -223,13 +218,13 @@ export function createMagneticHover(
     });
   };
 
-  element.addEventListener('mousemove', handleMouseMove);
-  element.addEventListener('mouseleave', handleMouseLeave);
+  element.addEventListener("mousemove", handleMouseMove);
+  element.addEventListener("mouseleave", handleMouseLeave);
 
   // Return cleanup function
   return () => {
-    element.removeEventListener('mousemove', handleMouseMove);
-    element.removeEventListener('mouseleave', handleMouseLeave);
+    element.removeEventListener("mousemove", handleMouseMove);
+    element.removeEventListener("mouseleave", handleMouseLeave);
   };
 }
 
@@ -246,14 +241,14 @@ export function countUp(
     ease?: string;
     suffix?: string;
     scrollTrigger?: ScrollTrigger.Vars;
-  }
+  },
 ) {
   const {
     from = 0,
     to,
     duration = 2,
     ease = EASINGS.smooth,
-    suffix = '',
+    suffix = "",
     scrollTrigger,
   } = options;
 
@@ -265,8 +260,10 @@ export function countUp(
     onUpdate: () => {
       const elements = gsap.utils.toArray(target);
       const element = elements[0] as HTMLElement | undefined;
-      if (!element) { return; }
-      const value = Math.round(parseFloat(element.textContent || '0'));
+      if (!element) {
+        return;
+      }
+      const value = Math.round(parseFloat(element.textContent || "0"));
       element.textContent = value + suffix;
     },
   };
@@ -285,12 +282,12 @@ export function countUp(
 export function scrollTriggerAnimation(
   target: gsap.DOMTarget,
   animation: gsap.TweenVars,
-  scrollOptions: Partial<ScrollTrigger.Vars> = {}
+  scrollOptions: Partial<ScrollTrigger.Vars> = {},
 ) {
   const defaultScrollOptions: ScrollTrigger.Vars = {
     trigger: target,
-    start: 'top 80%',
-    toggleActions: 'play none none none',
+    start: "top 80%",
+    toggleActions: "play none none none",
     ...scrollOptions,
   };
 
@@ -313,7 +310,7 @@ export function staggerReveal(
     y?: number;
     ease?: string;
     scrollTrigger?: ScrollTrigger.Vars;
-  } = {}
+  } = {},
 ) {
   const {
     duration = DURATIONS.medium,
@@ -339,14 +336,15 @@ export function staggerReveal(
   if (scrollTrigger) {
     animConfig.scrollTrigger = {
       trigger: parent,
-      start: 'top 80%',
+      start: "top 80%",
       ...scrollTrigger,
     };
   }
 
-  const children = typeof parent === 'string'
-    ? document.querySelectorAll(`${parent} ${childrenSelector}`)
-    : (parent as Element).querySelectorAll(childrenSelector);
+  const children =
+    typeof parent === "string"
+      ? document.querySelectorAll(`${parent} ${childrenSelector}`)
+      : (parent as Element).querySelectorAll(childrenSelector);
 
   return gsap.fromTo(children, config, animConfig);
 }
@@ -356,6 +354,6 @@ export function staggerReveal(
  * Call this in component cleanup/unmount
  */
 export function cleanupGSAP() {
-  ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+  ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
   gsap.globalTimeline.clear();
 }

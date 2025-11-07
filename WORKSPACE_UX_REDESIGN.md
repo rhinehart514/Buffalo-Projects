@@ -1,4 +1,5 @@
 # Buffalo Projects - Workspace UX Redesign & Motion System
+
 **Date**: November 4, 2025
 **Focus**: Transform workspace into an intuitive, platform-grade experience with comprehensive motion system
 
@@ -15,6 +16,7 @@ The current workspace is functional but lacks the polish and intuitive flow of p
 ## Current State Analysis
 
 ### ✅ What's Working
+
 - **Progressive disclosure** with priority-based field grouping (critical/high/medium)
 - **Autosave** with 10-second debounce
 - **Tab-based organization** (Canvas, Journal, Documents, History, Pivots)
@@ -24,26 +26,31 @@ The current workspace is functional but lacks the polish and intuitive flow of p
 ### ❌ What Needs Improvement
 
 #### 1. **Workspace Entry is Confusing**
+
 - No onboarding or "first run" experience
 - Users see empty canvas with no guidance
 - "What do I do first?" moment creates drop-off
 
 #### 2. **Visual Hierarchy is Flat**
+
 - All fields look equally important
 - No visual distinction between completed/incomplete
 - Save states are subtle text, not visual feedback
 
 #### 3. **Motion is Inconsistent**
+
 - Some components use framer-motion, others don't
 - No unified motion language
 - Transitions feel abrupt, not intentional
 
 #### 4. **Tab Navigation Lacks Context**
+
 - Current tab not visually prominent
 - No indication of content in other tabs
 - No breadcrumb or "you are here" signal
 
 #### 5. **Canvas Feels Like a Form**
+
 - Static fields in vertical list
 - No sense of building something
 - Missing the "canvas" feeling of visual workspace tools
@@ -53,18 +60,23 @@ The current workspace is functional but lacks the polish and intuitive flow of p
 ## Design Principles
 
 ### 1. **Progressive Disclosure**
+
 Show users what they need, when they need it. Don't overwhelm with all 9 fields upfront.
 
 ### 2. **Visual Momentum**
+
 Every interaction should feel like progress. Use motion to reinforce forward movement.
 
 ### 3. **Immediate Feedback**
+
 All actions (save, complete, edit) need instant visual confirmation.
 
 ### 4. **Guided, Not Gated**
+
 Suggest next steps but don't force a linear path. Users can explore freely.
 
 ### 5. **Platform-Grade Polish**
+
 Smooth animations, consistent interactions, delightful micro-moments.
 
 ---
@@ -82,14 +94,14 @@ Smooth animations, consistent interactions, delightful micro-moments.
 <AnimatedOverlay>
   <MotionPanel>
     <Heading>Let's build your business model</Heading>
-    <Text>Answer 3 critical questions first. You can always come back and refine.</Text>
+    <Text>
+      Answer 3 critical questions first. You can always come back and refine.
+    </Text>
 
     <StepIndicator current={1} total={3} />
 
     <Card highlight="valuePropositions">
-      <QuestionPrompt>
-        What problem are you solving?
-      </QuestionPrompt>
+      <QuestionPrompt>What problem are you solving?</QuestionPrompt>
       <Examples collapsed />
     </Card>
 
@@ -102,6 +114,7 @@ Smooth animations, consistent interactions, delightful micro-moments.
 ```
 
 **Behavior**:
+
 1. Show overlay only on first workspace visit
 2. Focus on 3 critical fields (Value Prop, Customer, Revenue)
 3. One field at a time with large, centered UI
@@ -110,6 +123,7 @@ Smooth animations, consistent interactions, delightful micro-moments.
 6. Store preference in localStorage (`onboarding_completed`)
 
 **Motion**:
+
 - Overlay fades in with blur backdrop
 - Question slides in from right
 - Skip/Continue buttons scale on hover
@@ -126,35 +140,36 @@ Smooth animations, consistent interactions, delightful micro-moments.
 ```tsx
 // Field state system
 interface FieldState {
-  status: 'empty' | 'draft' | 'complete'
-  focusRing: 'default' | 'active' | 'complete'
-  icon: ReactNode
-  accentColor: string
+  status: "empty" | "draft" | "complete";
+  focusRing: "default" | "active" | "complete";
+  icon: ReactNode;
+  accentColor: string;
 }
 
 const FIELD_STATES: Record<FieldStatus, FieldState> = {
   empty: {
-    status: 'empty',
-    focusRing: 'border-white/10',
+    status: "empty",
+    focusRing: "border-white/10",
     icon: <Circle className="opacity-30" />,
-    accentColor: 'text-gray-500'
+    accentColor: "text-gray-500",
   },
   draft: {
-    status: 'draft',
-    focusRing: 'border-blue-500/50',
+    status: "draft",
+    focusRing: "border-blue-500/50",
     icon: <CircleDashed className="text-blue-400" />,
-    accentColor: 'text-blue-400'
+    accentColor: "text-blue-400",
   },
   complete: {
-    status: 'complete',
-    focusRing: 'border-green-500/30 bg-green-500/5',
+    status: "complete",
+    focusRing: "border-green-500/30 bg-green-500/5",
     icon: <CheckCircle2 className="text-green-400" />,
-    accentColor: 'text-green-400'
-  }
-}
+    accentColor: "text-green-400",
+  },
+};
 ```
 
 **Visual Design**:
+
 ```
 EMPTY STATE:
 ┌─────────────────────────────────────────┐
@@ -185,6 +200,7 @@ COMPLETE STATE:
 ```
 
 **Motion**:
+
 - Icon transitions: Circle → CircleDashed → CheckCircle (morph animation)
 - Border color: Smooth 300ms transition
 - Checkmark: Scale from 0.8 → 1.2 → 1.0 (bounce)
@@ -229,6 +245,7 @@ COMPLETE STATE:
 ```
 
 **Behavior**:
+
 - Per-field save status (know exactly what saved)
 - Toast appears bottom-center for 2 seconds
 - Conflicts show inline warning
@@ -247,11 +264,13 @@ COMPLETE STATE:
 <TabNav>
   <Tab
     id="canvas"
-    active={current === 'canvas'}
+    active={current === "canvas"}
     completion={75}
-    badge={hasUnsavedChanges ? 'unsaved' : undefined}
+    badge={hasUnsavedChanges ? "unsaved" : undefined}
   >
-    <Icon><Grid /></Icon>
+    <Icon>
+      <Grid />
+    </Icon>
     <Label>Canvas</Label>
     <Progress value={75} />
   </Tab>
@@ -261,24 +280,25 @@ COMPLETE STATE:
     disabled={!hasCompletedOnboarding}
     hint="Complete canvas first"
   >
-    <Icon><FileText /></Icon>
+    <Icon>
+      <FileText />
+    </Icon>
     <Label>Journal</Label>
     {entryCount > 0 && <Count>{entryCount}</Count>}
   </Tab>
 
   <Tab id="pivots">
-    <Icon><TrendingUp /></Icon>
+    <Icon>
+      <TrendingUp />
+    </Icon>
     <Label>Pivots</Label>
-    {pivotCount > 0 && (
-      <Badge variant="new">
-        {pivotCount} detected
-      </Badge>
-    )}
+    {pivotCount > 0 && <Badge variant="new">{pivotCount} detected</Badge>}
   </Tab>
 </TabNav>
 ```
 
 **Visual Enhancements**:
+
 - Active tab: Bold text, colored underline (3px), subtle glow
 - Inactive tabs: Muted text, 1px border
 - Disabled tabs: Grayed out with tooltip explaining why
@@ -287,6 +307,7 @@ COMPLETE STATE:
 - Hover: Gentle lift (translateY: -2px) + shadow
 
 **Motion**:
+
 - Active indicator slides between tabs (not instant jump)
 - Tab switch: Crossfade content (200ms)
 - Completion ring: Smooth arc animation as fields complete
@@ -321,24 +342,24 @@ COMPLETE STATE:
       <CardRow>
         <FieldCard
           id="valuePropositions"
-          state={getFieldState('valuePropositions')}
+          state={getFieldState("valuePropositions")}
         />
         <FieldCard
           id="customerSegments"
-          state={getFieldState('customerSegments')}
+          state={getFieldState("customerSegments")}
         />
       </CardRow>
 
       <FieldCard
         id="revenueStreams"
-        state={getFieldState('revenueStreams')}
+        state={getFieldState("revenueStreams")}
         fullWidth
       />
     </SectionCard>
 
     {/* HIGH SECTION - Collapsible, shows completion */}
     <SectionCard priority="high" collapsed={!expanded.high}>
-      <SectionHeader onClick={() => toggleSection('high')}>
+      <SectionHeader onClick={() => toggleSection("high")}>
         <Badge variant="secondary">High Priority</Badge>
         <Title>Go-to-Market</Title>
         <CompletionRing mini value={highCompletion} />
@@ -348,11 +369,9 @@ COMPLETE STATE:
       {expanded.high && (
         <motion.div
           initial={{ height: 0, opacity: 0 }}
-          animate={{ height: 'auto', opacity: 1 }}
+          animate={{ height: "auto", opacity: 1 }}
         >
-          <CardRow>
-            {/* High priority fields */}
-          </CardRow>
+          <CardRow>{/* High priority fields */}</CardRow>
         </motion.div>
       )}
     </SectionCard>
@@ -372,14 +391,13 @@ COMPLETE STATE:
     <Button variant="outline" icon={<Eye />}>
       Preview Public Page
     </Button>
-    <Button icon={<Save />}>
-      Create Snapshot
-    </Button>
+    <Button icon={<Save />}>Create Snapshot</Button>
   </QuickActions>
 </CanvasContainer>
 ```
 
 **Layout Specs**:
+
 ```
 DESKTOP (>1024px):
 ┌──────────────────────────────────────┐
@@ -411,6 +429,7 @@ MOBILE (<768px):
 ```
 
 **Motion**:
+
 - Section expand/collapse: Height animation + opacity fade
 - Card hover: Lift 4px + subtle shadow
 - Completion ring: Animated arc from 0 → current %
@@ -424,12 +443,14 @@ MOBILE (<768px):
 ### Philosophy
 
 **Motion should**:
+
 - Provide feedback (you did something)
 - Show relationships (this causes that)
 - Guide attention (look here next)
 - Create delight (not just function)
 
 **Motion should NOT**:
+
 - Delay critical actions (< 300ms total)
 - Distract from content
 - Trigger motion sickness (respect `prefers-reduced-motion`)
@@ -461,9 +482,9 @@ export const MOTION = {
     easeInOut: [0.4, 0, 0.2, 1],
 
     // Custom easings
-    spring: [0.34, 1.56, 0.64, 1],        // Bouncy spring
+    spring: [0.34, 1.56, 0.64, 1], // Bouncy spring
     anticipate: [0.68, -0.55, 0.265, 1.55], // Pull back before forward
-    smooth: [0.45, 0, 0.55, 1],            // Smooth acceleration
+    smooth: [0.45, 0, 0.55, 1], // Smooth acceleration
 
     // iOS-style
     ios: [0.4, 0, 0.2, 1],
@@ -472,19 +493,19 @@ export const MOTION = {
   // Spring physics
   spring: {
     gentle: {
-      type: 'spring',
+      type: "spring",
       stiffness: 120,
       damping: 14,
       mass: 0.5,
     },
     bouncy: {
-      type: 'spring',
+      type: "spring",
       stiffness: 300,
       damping: 20,
       mass: 0.8,
     },
     snappy: {
-      type: 'spring',
+      type: "spring",
       stiffness: 400,
       damping: 30,
       mass: 1,
@@ -493,9 +514,9 @@ export const MOTION = {
 
   // Stagger delays for lists
   stagger: {
-    fast: 0.05,    // 50ms between items
-    base: 0.1,     // 100ms between items
-    slow: 0.15,    // 150ms between items
+    fast: 0.05, // 50ms between items
+    base: 0.1, // 100ms between items
+    slow: 0.15, // 150ms between items
   },
 } as const;
 ```
@@ -518,6 +539,7 @@ export const MOTION = {
 ```
 
 **Use cases**:
+
 - Page transitions
 - Modal/dialog entrance
 - Content loading states
@@ -529,8 +551,8 @@ export const MOTION = {
 ```tsx
 // src/components/motion/SlideIn.tsx
 export function SlideIn({
-  direction = 'up',  // 'up' | 'down' | 'left' | 'right'
-  distance = 24,      // pixels
+  direction = "up", // 'up' | 'down' | 'left' | 'right'
+  distance = 24, // pixels
   delay = 0,
   children,
 }: SlideInProps) {
@@ -558,6 +580,7 @@ export function SlideIn({
 ```
 
 **Use cases**:
+
 - Tab content changes
 - Dropdown menus
 - Notification toasts
@@ -597,6 +620,7 @@ export function ScaleIn({
 ```
 
 **Use cases**:
+
 - Button press feedback
 - Card interactions
 - Completion checkmarks
@@ -642,6 +666,7 @@ export function StaggerChildren({
 ```
 
 **Use cases**:
+
 - List items appearing
 - Form fields appearing
 - Card grids loading
@@ -653,11 +678,7 @@ export function StaggerChildren({
 
 ```tsx
 // src/components/motion/MorphIcon.tsx
-export function MorphIcon({
-  from,
-  to,
-  isTransitioning,
-}: MorphIconProps) {
+export function MorphIcon({ from, to, isTransitioning }: MorphIconProps) {
   return (
     <AnimatePresence mode="wait">
       {isTransitioning ? (
@@ -685,6 +706,7 @@ export function MorphIcon({
 ```
 
 **Use cases**:
+
 - Field state icons (Circle → CircleDashed → CheckCircle)
 - Save/saved icon transitions
 - Expand/collapse chevrons
@@ -696,7 +718,7 @@ export function MorphIcon({
 ```tsx
 // src/components/motion/ProgressRing.tsx
 export function ProgressRing({
-  value,       // 0-100
+  value, // 0-100
   size = 120,
   strokeWidth = 8,
   showLabel = true,
@@ -731,7 +753,7 @@ export function ProgressRing({
           strokeDashoffset={animated ? offset : 0}
           strokeLinecap="round"
           className="text-blue-500"
-          style={{ transform: 'rotate(-90deg)', transformOrigin: 'center' }}
+          style={{ transform: "rotate(-90deg)", transformOrigin: "center" }}
           initial={{ strokeDashoffset: circumference }}
           animate={{ strokeDashoffset: offset }}
           transition={{ duration: 1, ease: MOTION.easing.smooth }}
@@ -756,6 +778,7 @@ export function ProgressRing({
 ```
 
 **Use cases**:
+
 - Workspace completion indicator
 - Section completion badges
 - Loading states
@@ -768,7 +791,7 @@ export function ProgressRing({
 ```tsx
 // src/components/motion/PulseGlow.tsx
 export function PulseGlow({
-  color = 'blue',
+  color = "blue",
   intensity = 0.3,
   duration = 2000,
   children,
@@ -786,7 +809,7 @@ export function PulseGlow({
       transition={{
         duration: duration / 1000,
         repeat: Infinity,
-        ease: 'easeInOut',
+        ease: "easeInOut",
       }}
     >
       {children}
@@ -796,6 +819,7 @@ export function PulseGlow({
 ```
 
 **Use cases**:
+
 - "Next step" indicators
 - Unsaved changes warning
 - New content badges
@@ -807,10 +831,7 @@ export function PulseGlow({
 
 ```tsx
 // src/components/motion/ShakeError.tsx
-export function ShakeError({
-  trigger,
-  children,
-}: ShakeErrorProps) {
+export function ShakeError({ trigger, children }: ShakeErrorProps) {
   const controls = useAnimation();
 
   useEffect(() => {
@@ -822,15 +843,12 @@ export function ShakeError({
     }
   }, [trigger, controls]);
 
-  return (
-    <motion.div animate={controls}>
-      {children}
-    </motion.div>
-  );
+  return <motion.div animate={controls}>{children}</motion.div>;
 }
 ```
 
 **Use cases**:
+
 - Form validation errors
 - Invalid input feedback
 - Delete confirmation
@@ -854,7 +872,7 @@ export const RECIPES = {
   cardHover: {
     whileHover: {
       y: -4,
-      boxShadow: '0 12px 24px rgba(0, 0, 0, 0.15)',
+      boxShadow: "0 12px 24px rgba(0, 0, 0, 0.15)",
     },
     transition: { duration: 0.2 },
   },
@@ -904,7 +922,7 @@ export const RECIPES = {
     transition: {
       duration: 1,
       repeat: Infinity,
-      ease: 'linear',
+      ease: "linear",
     },
   },
 };
@@ -915,24 +933,28 @@ export const RECIPES = {
 ## Implementation Roadmap
 
 ### Phase 1: Foundation (Week 1)
+
 - [ ] Create motion token system (`src/config/motion.ts`)
 - [ ] Build core motion components (SlideIn, StaggerChildren, MorphIcon)
 - [ ] Implement ProgressRing component
 - [ ] Add motion recipes file
 
 ### Phase 2: Workspace Core (Week 2)
+
 - [ ] Implement field state system (empty/draft/complete)
 - [ ] Add per-field save indicators
 - [ ] Create card-based canvas layout
 - [ ] Implement section expand/collapse with animation
 
 ### Phase 3: Onboarding (Week 3)
+
 - [ ] Build first-run onboarding overlay
 - [ ] Create step-by-step field focus mode
 - [ ] Add completion celebration animation
 - [ ] Implement skip/resume onboarding logic
 
 ### Phase 4: Polish (Week 4)
+
 - [ ] Enhanced tab navigation with progress rings
 - [ ] Quick actions toolbar
 - [ ] Hover states and micro-interactions
@@ -940,6 +962,7 @@ export const RECIPES = {
 - [ ] Accessibility audit (reduced motion support)
 
 ### Phase 5: Advanced (Week 5)
+
 - [ ] AI suggestion panel
 - [ ] Real-time collaboration cursors
 - [ ] Keyboard shortcuts overlay
@@ -950,6 +973,7 @@ export const RECIPES = {
 ## Success Metrics
 
 ### Quantitative
+
 - **Onboarding completion**: 80% of users complete 3 critical fields
 - **Canvas completion**: 60% reach 100% canvas completion
 - **Time to first save**: < 3 minutes average
@@ -957,6 +981,7 @@ export const RECIPES = {
 - **Return rate**: 70% return within 7 days
 
 ### Qualitative
+
 - Users describe workspace as "intuitive" and "polished"
 - Reduced support tickets about "how to use workspace"
 - Positive feedback on animations ("feels professional")
@@ -981,6 +1006,7 @@ export const RECIPES = {
 ## Technical Notes
 
 ### Performance Considerations
+
 - Use `will-change` sparingly (only during animation)
 - Prefer `transform` and `opacity` (GPU-accelerated)
 - Debounce autosave to 10 seconds
@@ -988,6 +1014,7 @@ export const RECIPES = {
 - Test on low-end devices (< 60fps threshold)
 
 ### Accessibility
+
 - Respect `prefers-reduced-motion`
 - All animations have instant fallback
 - Keyboard navigation works identically
@@ -995,6 +1022,7 @@ export const RECIPES = {
 - Focus indicators remain visible during animations
 
 ### Browser Support
+
 - Chrome/Edge: Full support
 - Firefox: Full support
 - Safari: Full support (test iOS carefully)

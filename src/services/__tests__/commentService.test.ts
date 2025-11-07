@@ -3,9 +3,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => {
   class MockTimestamp {
     private readonly value: Date;
-    constructor(date: Date) { this.value = date; }
-    toDate() { return this.value; }
-    static now() { return new MockTimestamp(new Date()); }
+    constructor(date: Date) {
+      this.value = date;
+    }
+    toDate() {
+      return this.value;
+    }
+    static now() {
+      return new MockTimestamp(new Date());
+    }
   }
   interface MockFirebaseUser {
     uid: string;
@@ -27,7 +33,10 @@ const mocks = vi.hoisted(() => {
   const addDoc = vi.fn();
   const collection = vi.fn((_db: unknown, path: string) => ({ path }));
   const deleteDoc = vi.fn();
-  const doc = vi.fn((_db: unknown, path: string, id?: string) => ({ path: id ? `${path}/${id}` : path, id }));
+  const doc = vi.fn((_db: unknown, path: string, id?: string) => ({
+    path: id ? `${path}/${id}` : path,
+    id,
+  }));
   const getDocs = vi.fn();
   const getDoc = vi.fn();
   const limit = vi.fn();
@@ -45,15 +54,59 @@ const mocks = vi.hoisted(() => {
   const adjustCommentCount = vi.fn();
   const createNotification = vi.fn();
   const sendCommentNotification = vi.fn();
-  const logger = { error: vi.fn(), warn: vi.fn(), debug: vi.fn(), info: vi.fn(), log: vi.fn(), metric: vi.fn() };
-  return { MockTimestamp, mockAuth, mockDb, addDoc, collection, deleteDoc, doc, getDocs, getDoc, limit, onSnapshot, orderBy, query, serverTimestamp, updateDoc, where, increment, arrayUnion, arrayRemove, startAfter, mockGetCurrentUser, adjustCommentCount, createNotification, sendCommentNotification, logger };
+  const logger = {
+    error: vi.fn(),
+    warn: vi.fn(),
+    debug: vi.fn(),
+    info: vi.fn(),
+    log: vi.fn(),
+    metric: vi.fn(),
+  };
+  return {
+    MockTimestamp,
+    mockAuth,
+    mockDb,
+    addDoc,
+    collection,
+    deleteDoc,
+    doc,
+    getDocs,
+    getDoc,
+    limit,
+    onSnapshot,
+    orderBy,
+    query,
+    serverTimestamp,
+    updateDoc,
+    where,
+    increment,
+    arrayUnion,
+    arrayRemove,
+    startAfter,
+    mockGetCurrentUser,
+    adjustCommentCount,
+    createNotification,
+    sendCommentNotification,
+    logger,
+  };
 });
 
-vi.mock("@/services/firebase", () => ({ auth: mocks.mockAuth, db: mocks.mockDb }));
-vi.mock("@/services/firebaseAuth", () => ({ authService: { getCurrentUser: mocks.mockGetCurrentUser } }));
-vi.mock("@/services/firebaseDatabase", () => ({ firebaseDatabase: { adjustCommentCount: mocks.adjustCommentCount } }));
-vi.mock("@/services/notificationService", () => ({ notificationService: { createNotification: mocks.createNotification } }));
-vi.mock("@/services/emailService", () => ({ emailService: { sendCommentNotification: mocks.sendCommentNotification } }));
+vi.mock("@/services/firebase", () => ({
+  auth: mocks.mockAuth,
+  db: mocks.mockDb,
+}));
+vi.mock("@/services/firebaseAuth", () => ({
+  authService: { getCurrentUser: mocks.mockGetCurrentUser },
+}));
+vi.mock("@/services/firebaseDatabase", () => ({
+  firebaseDatabase: { adjustCommentCount: mocks.adjustCommentCount },
+}));
+vi.mock("@/services/notificationService", () => ({
+  notificationService: { createNotification: mocks.createNotification },
+}));
+vi.mock("@/services/emailService", () => ({
+  emailService: { sendCommentNotification: mocks.sendCommentNotification },
+}));
 vi.mock("@/utils/logger", () => ({ logger: mocks.logger }));
 vi.mock("firebase/firestore", () => ({
   addDoc: mocks.addDoc,
@@ -79,7 +132,15 @@ vi.mock("firebase/firestore", () => ({
 
 import { commentService } from "../commentService";
 
-const setCurrentUser = (overrides?: Partial<{ uid: string; email: string | null; displayName: string | null; photoURL: string | null; emailVerified?: boolean }>) => {
+const setCurrentUser = (
+  overrides?: Partial<{
+    uid: string;
+    email: string | null;
+    displayName: string | null;
+    photoURL: string | null;
+    emailVerified?: boolean;
+  }>,
+) => {
   mocks.mockAuth.currentUser = {
     uid: "user-123",
     email: "founder@example.com",
@@ -90,10 +151,7 @@ const setCurrentUser = (overrides?: Partial<{ uid: string; email: string | null;
   };
 };
 
-const createSnapshotDoc = (
-  id: string,
-  data: Record<string, unknown>,
-) => ({
+const createSnapshotDoc = (id: string, data: Record<string, unknown>) => ({
   id,
   data: () => data,
 });
@@ -109,7 +167,10 @@ beforeEach(() => {
   }));
   mocks.query.mockImplementation((...args) => ({ args }));
   mocks.limit.mockImplementation((value) => value);
-  mocks.orderBy.mockImplementation((field, direction) => ({ field, direction }));
+  mocks.orderBy.mockImplementation((field, direction) => ({
+    field,
+    direction,
+  }));
   mocks.where.mockImplementation((field, op, value) => ({ field, op, value }));
   mocks.onSnapshot.mockImplementation(() => vi.fn());
   mocks.increment.mockImplementation((delta: number) => ({ delta }));
@@ -133,7 +194,10 @@ describe("commentService.createComment", () => {
     });
 
     expect(mocks.addDoc).toHaveBeenCalledTimes(1);
-    const addDocPayload = mocks.addDoc.mock.calls[0]?.[1] as Record<string, unknown>;
+    const addDocPayload = mocks.addDoc.mock.calls[0]?.[1] as Record<
+      string,
+      unknown
+    >;
     expect(addDocPayload).toMatchObject({
       projectId: "workspace-42",
       userId: "user-123",
@@ -239,8 +303,12 @@ describe("commentService.createComment", () => {
 
 describe("commentService.getCommentsByProject", () => {
   it("maps Firestore comments to domain model with ISO timestamps", async () => {
-    const createdAt = new mocks.MockTimestamp(new Date("2024-02-15T12:34:56.000Z"));
-    const updatedAt = new mocks.MockTimestamp(new Date("2024-02-16T08:00:00.000Z"));
+    const createdAt = new mocks.MockTimestamp(
+      new Date("2024-02-15T12:34:56.000Z"),
+    );
+    const updatedAt = new mocks.MockTimestamp(
+      new Date("2024-02-16T08:00:00.000Z"),
+    );
 
     mocks.getDocs.mockResolvedValueOnce({
       docs: [
@@ -276,17 +344,26 @@ describe("commentService.getCommentsByProject", () => {
 
 describe("commentService.subscribeToProjectComments", () => {
   it("invokes listener with mapped comments on snapshot", async () => {
-    let captured: ((snapshot: { docs: Array<{ id: string; data: () => unknown }> }) => void) | null = null;
+    let captured:
+      | ((snapshot: {
+          docs: Array<{ id: string; data: () => unknown }>;
+        }) => void)
+      | null = null;
     mocks.onSnapshot.mockImplementation((_q, onNext) => {
       captured = onNext as typeof captured;
       return vi.fn();
     });
 
     const listener = vi.fn();
-    const unsubscribe = commentService.subscribeToProjectComments("ws-sub", listener);
+    const unsubscribe = commentService.subscribeToProjectComments(
+      "ws-sub",
+      listener,
+    );
     expect(typeof unsubscribe).toBe("function");
 
-    const createdAt = new mocks.MockTimestamp(new Date("2024-04-01T00:00:00.000Z"));
+    const createdAt = new mocks.MockTimestamp(
+      new Date("2024-04-01T00:00:00.000Z"),
+    );
     (captured as any)?.({
       docs: [
         createSnapshotDoc("c-1", {
@@ -328,7 +405,9 @@ describe("commentService.buildDefaultMentionSuggestions", () => {
           userId: "mentor-1",
           userDisplayName: "Mentor Alpha",
           content: "Great job!",
-          createdAt: new mocks.MockTimestamp(new Date("2024-01-01T00:00:00.000Z")),
+          createdAt: new mocks.MockTimestamp(
+            new Date("2024-01-01T00:00:00.000Z"),
+          ),
           updatedAt: null,
         }),
         createSnapshotDoc("comment-b", {
@@ -336,7 +415,9 @@ describe("commentService.buildDefaultMentionSuggestions", () => {
           userId: "mentor-1",
           userDisplayName: "Mentor Alpha",
           content: "Following up",
-          createdAt: new mocks.MockTimestamp(new Date("2024-01-02T00:00:00.000Z")),
+          createdAt: new mocks.MockTimestamp(
+            new Date("2024-01-02T00:00:00.000Z"),
+          ),
           updatedAt: null,
         }),
         createSnapshotDoc("comment-c", {
@@ -344,7 +425,9 @@ describe("commentService.buildDefaultMentionSuggestions", () => {
           userId: "founder-9",
           userDisplayName: "Founder 9!",
           content: "Thanks!",
-          createdAt: new mocks.MockTimestamp(new Date("2024-01-03T00:00:00.000Z")),
+          createdAt: new mocks.MockTimestamp(
+            new Date("2024-01-03T00:00:00.000Z"),
+          ),
           updatedAt: null,
         }),
       ],
@@ -382,7 +465,7 @@ describe("commentService.buildDefaultMentionSuggestions", () => {
 
 describe("commentService.deleteComment", () => {
   it("removes comment and adjusts comment count", async () => {
-    const docRef = { path: "comments/comment-123", id: 'comment-123' };
+    const docRef = { path: "comments/comment-123", id: "comment-123" };
     mocks.doc.mockReturnValueOnce(docRef);
 
     await commentService.deleteComment("comment-123", "workspace-7");
@@ -395,7 +478,7 @@ describe("commentService.deleteComment", () => {
 describe("commentService.updateComment", () => {
   it("updates trimmed content, filters self mentions, and sets edited flag", async () => {
     setCurrentUser({ uid: "user-xyz" });
-    const ref = { path: "comments/c-55", id: 'c-55' };
+    const ref = { path: "comments/c-55", id: "c-55" };
     mocks.doc.mockReturnValueOnce(ref);
 
     await commentService.updateComment({

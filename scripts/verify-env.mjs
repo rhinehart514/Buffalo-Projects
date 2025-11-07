@@ -5,6 +5,34 @@
  * This helps debug Firebase config issues
  */
 
+import { readFileSync } from 'fs';
+import { join, dirname } from 'path';
+import { fileURLToPath } from 'url';
+
+// Load environment variables from .env.local manually (like Next.js does)
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+// Try to load .env.local
+const envFiles = ['.env.local', '.env'];
+for (const envFile of envFiles) {
+  try {
+    const envPath = join(__dirname, '..', envFile);
+    const envContent = readFileSync(envPath, 'utf8');
+    envContent.split('\n').forEach(line => {
+      const trimmed = line.trim();
+      if (trimmed && !trimmed.startsWith('#')) {
+        const [key, ...valueParts] = trimmed.split('=');
+        if (key && valueParts.length > 0 && !process.env[key.trim()]) {
+          process.env[key.trim()] = valueParts.join('=').trim();
+        }
+      }
+    });
+  } catch (error) {
+    // File doesn't exist, continue
+  }
+}
+
 const EXPECTED_VARS = [
   'NEXT_PUBLIC_FIREBASE_API_KEY',
   'NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN',

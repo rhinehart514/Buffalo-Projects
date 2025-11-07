@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { motion } from "framer-motion";
 import { MessageSquare } from "lucide-react";
@@ -9,10 +9,7 @@ import { CommentInput } from "@/components/comments/CommentInput";
 import { CommentItem } from "@/components/comments/CommentItem";
 import { commentService } from "@/services/commentService";
 import type { Comment } from "@/types";
-import {
-  type MentionSuggestion,
-  toMentionHandle,
-} from "@/utils/mentionParser";
+import { type MentionSuggestion, toMentionHandle } from "@/utils/mentionParser";
 
 export interface CommentThreadProps {
   projectId: string;
@@ -75,7 +72,10 @@ export function CommentThread({
       if (!comment.userDisplayName) {
         return;
       }
-      const candidate = buildMentionCandidate(comment.userId, comment.userDisplayName);
+      const candidate = buildMentionCandidate(
+        comment.userId,
+        comment.userDisplayName,
+      );
       if (candidate) {
         candidates.set(candidate.id, candidate);
       }
@@ -212,7 +212,8 @@ export function CommentThread({
         <div className="flex flex-col items-center justify-center gap-2 rounded-3xl border border-white/10 bg-white/5 p-6 text-center text-sm text-muted-foreground">
           <p className="text-base text-foreground">Sign in to leave feedback</p>
           <p className="max-w-md text-xs uppercase tracking-[0.24em] text-muted-foreground/70">
-            Authentic feedback builds trust. Join the Buffalo community to share notes and resources.
+            Authentic feedback builds trust. Join the Buffalo community to share
+            notes and resources.
           </p>
           <button
             type="button"

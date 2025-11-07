@@ -1,18 +1,18 @@
-import { format } from 'date-fns';
-import { motion } from 'framer-motion';
-import { Plus, Calendar, Link as LinkIcon, BookOpen } from 'lucide-react';
-import { nanoid } from 'nanoid';
-import { useState } from 'react';
+import { format } from "date-fns";
+import { motion } from "framer-motion";
+import { Plus, Calendar, Link as LinkIcon, BookOpen } from "lucide-react";
+import { nanoid } from "nanoid";
+import { useState } from "react";
 
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Textarea } from '@/components/ui/textarea';
-import { useWorkspaceStore } from '@/stores/workspaceStore';
-import type { JournalEntry } from '@/types';
+import { Button } from "@/components/ui-next";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui-next";
+import { Textarea } from "@/components/ui-next";
+import { useWorkspaceStore } from "@/stores/workspaceStore";
+import type { JournalEntry } from "@/types";
 
 export function ProjectJournal() {
   const { currentWorkspace, updateWorkspace } = useWorkspaceStore();
-  const [newEntry, setNewEntry] = useState('');
+  const [newEntry, setNewEntry] = useState("");
   const [isAdding, setIsAdding] = useState(false);
 
   const journal = currentWorkspace?.journal || [];
@@ -35,7 +35,7 @@ export function ProjectJournal() {
       journal: [...journal, entry],
     });
 
-    setNewEntry('');
+    setNewEntry("");
     setIsAdding(false);
   };
 
@@ -59,7 +59,9 @@ export function ProjectJournal() {
       ) : (
         <Card variant="light" className="border-white/10 bg-white/5">
           <CardHeader>
-            <CardTitle className="text-lg text-foreground">Capture a moment</CardTitle>
+            <CardTitle className="text-lg text-foreground">
+              Capture a moment
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <Textarea
@@ -84,7 +86,7 @@ export function ProjectJournal() {
                   className="rounded-full px-4 text-sm"
                   onClick={() => {
                     setIsAdding(false);
-                    setNewEntry('');
+                    setNewEntry("");
                   }}
                 >
                   Cancel
@@ -103,7 +105,10 @@ export function ProjectJournal() {
 
       <div className="space-y-4">
         {journal.length === 0 ? (
-          <Card variant="light" className="border-dashed border-white/10 bg-white/5">
+          <Card
+            variant="light"
+            className="border-dashed border-white/10 bg-white/5"
+          >
             <CardContent className="py-12 text-center">
               <motion.div
                 initial={{ opacity: 0, scale: 0.8 }}
@@ -113,9 +118,12 @@ export function ProjectJournal() {
               >
                 <BookOpen className="mx-auto h-10 w-10 text-primary/70" />
               </motion.div>
-              <p className="font-display text-lg text-foreground">Your journey starts here</p>
+              <p className="font-display text-lg text-foreground">
+                Your journey starts here
+              </p>
               <p className="mt-2 text-sm text-muted-foreground">
-                Capture pivots, customer insights, and breakthrough moments as they happen
+                Capture pivots, customer insights, and breakthrough moments as
+                they happen
               </p>
             </CardContent>
           </Card>
@@ -135,7 +143,10 @@ export function ProjectJournal() {
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-2 text-xs uppercase tracking-[0.24em] text-muted-foreground">
                         <Calendar className="h-4 w-4" />
-                        {format(new Date(entry.timestamp), 'MMM d, yyyy h:mm a')}
+                        {format(
+                          new Date(entry.timestamp),
+                          "MMM d, yyyy h:mm a",
+                        )}
                       </div>
                       {linkedVersion && (
                         <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/15 px-3 py-1 text-[11px] uppercase tracking-[0.28em] text-primary-foreground">
@@ -144,7 +155,9 @@ export function ProjectJournal() {
                         </span>
                       )}
                     </div>
-                    <p className="whitespace-pre-wrap text-sm leading-6 text-foreground">{entry.content}</p>
+                    <p className="whitespace-pre-wrap text-sm leading-6 text-foreground">
+                      {entry.content}
+                    </p>
                   </CardContent>
                 </Card>
               );

@@ -1,14 +1,33 @@
 "use client";
 
 import type { LucideIcon } from "lucide-react";
-import { FileArchive, FileText, Layers3, Share2, StickyNote, LayoutDashboard } from "lucide-react";
+import {
+  FileArchive,
+  FileText,
+  Layers3,
+  Share2,
+  StickyNote,
+  LayoutDashboard,
+} from "lucide-react";
 
 import { Stack, Inline } from "@/components/layout";
-import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Button } from "@/components/ui-next";
 import { cn } from "@/lib/utils";
 
-export type WorkspaceTabId = "overview" | "canvas" | "journal" | "pivots" | "documents" | "share";
+export type WorkspaceTabId =
+  | "overview"
+  | "canvas"
+  | "journal"
+  | "pivots"
+  | "documents"
+  | "share";
 
 interface WorkspaceTabsProps {
   activeTab: WorkspaceTabId;
@@ -64,7 +83,10 @@ export function WorkspaceTabs({ activeTab, onTabChange }: WorkspaceTabsProps) {
     <Stack gap="sm">
       {/* Mobile Select */}
       <div className="md:hidden">
-        <Select value={activeTab} onValueChange={(value) => onTabChange(value as WorkspaceTabId)}>
+        <Select
+          value={activeTab}
+          onValueChange={(value) => onTabChange(value as WorkspaceTabId)}
+        >
           <SelectTrigger aria-label="Select workspace section">
             <SelectValue placeholder="Select section" />
           </SelectTrigger>
@@ -96,14 +118,16 @@ export function WorkspaceTabs({ activeTab, onTabChange }: WorkspaceTabsProps) {
                   "hover:bg-white/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                   isActive
                     ? "border border-primary/40 bg-primary/15 text-foreground shadow-soft"
-                    : "border border-transparent text-muted-foreground"
+                    : "border border-transparent text-muted-foreground",
                 )}
               >
                 <Inline gap="xs" align="center">
                   <Icon className="h-4 w-4" aria-hidden="true" />
                   <span className="text-sm font-medium">{tab.label}</span>
                 </Inline>
-                <span className="text-xs text-muted-foreground">{tab.description}</span>
+                <span className="text-xs text-muted-foreground">
+                  {tab.description}
+                </span>
               </Button>
             );
           })}

@@ -44,11 +44,7 @@ export function YCCard({
 }: YCCardProps) {
   return (
     <div
-      className={cn(
-        "rounded-lg p-6",
-        VARIANT_STYLES[variant],
-        className
-      )}
+      className={cn("rounded-lg p-6", VARIANT_STYLES[variant], className)}
       {...props}
     >
       {children}
@@ -76,10 +72,7 @@ export function YCCardTitle({
 }: ComponentPropsWithoutRef<"h3">) {
   return (
     <h3
-      className={cn(
-        "text-lg font-semibold text-white",
-        className
-      )}
+      className={cn("text-lg font-semibold text-white", className)}
       {...props}
     >
       {children}
@@ -93,13 +86,7 @@ export function YCCardDescription({
   ...props
 }: ComponentPropsWithoutRef<"p">) {
   return (
-    <p
-      className={cn(
-        "text-sm text-white/60",
-        className
-      )}
-      {...props}
-    >
+    <p className={cn("text-sm text-white/60", className)} {...props}>
       {children}
     </p>
   );
@@ -123,13 +110,7 @@ export function YCCardFooter({
   ...props
 }: ComponentPropsWithoutRef<"div">) {
   return (
-    <div
-      className={cn(
-        "mt-6 flex items-center gap-2",
-        className
-      )}
-      {...props}
-    >
+    <div className={cn("mt-6 flex items-center gap-2", className)} {...props}>
       {children}
     </div>
   );

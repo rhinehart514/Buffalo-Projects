@@ -9,12 +9,14 @@ Buffalo Projects has a **comprehensive, well-structured motion design system** b
 ## Core Animation Libraries & Dependencies
 
 ### Primary Libraries
+
 - **Framer Motion** (^12.23.12) - Primary motion library for React components
 - **Tailwind CSS** (^3.4.17) - CSS-based animations with `tailwindcss-animate` plugin
 - **tailwindcss-animate** (^1.0.7) - Pre-built Tailwind animation utilities
 - **Next.js** (^15.1.3) - App Router with built-in optimization
 
 ### Supporting Libraries
+
 - **Lucide React** (^0.544.0) - Icon system for morphing/animated icons
 - **Sonner** (^2.0.7) - Toast notifications with animated transitions
 
@@ -25,7 +27,9 @@ Buffalo Projects has a **comprehensive, well-structured motion design system** b
 ### 1. Configuration Files
 
 #### `/src/config/motion.ts` - Primary Motion Tokens
+
 **Provides comprehensive motion vocabulary:**
+
 - 8 duration presets (instant, fast, normal, smooth, slow, deliberate, dramatic)
 - 6 easing functions (easeOut, easeIn, easeInOut, smooth, snappy, elastic)
 - 4 spring physics presets (gentle, medium, snappy, bouncy)
@@ -33,15 +37,18 @@ Buffalo Projects has a **comprehensive, well-structured motion design system** b
 - 5 distance values for translates (sm, md, lg, xl, xxl)
 
 **Key exports:**
+
 ```typescript
-DURATION, EASING, SPRING, STAGGER, DISTANCE
-pageVariants, staggerContainer, staggerItem, cardVariants, buttonVariants
-fadeIn, fadeInUp, fadeInDown, scaleIn, popIn, slideInLeft, slideInRight
-modalVariants, overlayVariants, revealVariants
+(DURATION, EASING, SPRING, STAGGER, DISTANCE);
+(pageVariants, staggerContainer, staggerItem, cardVariants, buttonVariants);
+(fadeIn, fadeInUp, fadeInDown, scaleIn, popIn, slideInLeft, slideInRight);
+(modalVariants, overlayVariants, revealVariants);
 ```
 
 #### `/src/lib/motion.ts` - Legacy Motion Config
+
 **Alternative/supplementary motion configuration:**
+
 - Similar structure to `config/motion.ts`
 - Utility functions: `createTransition()`, `createStagger()`
 - Viewport detection helpers
@@ -56,6 +63,7 @@ Located in `/src/components/motion/`:
 #### **Core Wrapper Components**
 
 **MotionProvider** (`MotionProvider.tsx`)
+
 - Global motion configuration with `<MotionConfig>`
 - Respects `prefers-reduced-motion` media query
 - Sets default duration (0.3s) and easing
@@ -64,6 +72,7 @@ Located in `/src/components/motion/`:
 #### **Entry Animation Components**
 
 **FadeIn** (`FadeIn.tsx`)
+
 - Simple fade-in with optional vertical translate
 - Directions: "up", "down", "none"
 - Props: direction, delay, duration
@@ -71,18 +80,21 @@ Located in `/src/components/motion/`:
 - Perfect for hero content, sections
 
 **SlideIn** (`SlideIn.tsx`)
+
 - Directional slide animations (up, down, left, right)
 - Configurable distance and spring/ease transitions
 - Props: direction, distance, delay, duration, spring
 - Uses `MOTION.getTransition()` for reduced motion support
 
 **ScaleIn** (`ScaleIn.tsx`)
+
 - Scale-based entry animations
 - Types: "smooth" or "pop" (bouncy)
 - Props: type, delay
 - Great for modals, tooltips, cards
 
 **AnimatedPage** (`AnimatedPage.tsx`)
+
 - Route-level page transitions
 - Variants: initial, enter, exit
 - Used for page navigation effects
@@ -90,16 +102,19 @@ Located in `/src/components/motion/`:
 #### **Container Components**
 
 **StaggerContainer** (`StaggerContainer.tsx`)
+
 - Parent for sequential child animations
 - Configurable stagger delay between children
 - Props: staggerDelay, delayChildren
 - Uses viewport detection
 
 **StaggerItem** (`StaggerContainer.tsx`)
+
 - Child component of StaggerContainer
 - Automatically receives stagger animation variants
 
 **AnimatedCard** (`AnimatedCard.tsx`)
+
 - Card with hover/tap effects
 - Props: enableHover, enableTap
 - Lift effect on hover (scale + shadow)
@@ -108,39 +123,47 @@ Located in `/src/components/motion/`:
 #### **Specialized Components**
 
 **PulseGlow** (`PulseGlow.tsx`)
+
 - Pulsing glow animation around element
 - Colors: blue, green, yellow, red, purple
 - Props: color, intensity, duration, enabled
 - Perfect for: next step indicators, unsaved changes, new content
 
 **PulseBorder** (`PulseGlow.tsx`)
+
 - Pulsing border opacity animation
 - Subtle alternative to glow
 - Better for dark backgrounds
 
 **PulseScale** (`PulseGlow.tsx`)
+
 - Subtle scale pulsing
 - Use cases: badges, notification dots, status indicators
 
 **PulseOpacity** (`PulseGlow.tsx`)
+
 - Breathing opacity animation
 - Use cases: loading states, subtle emphasis
 
 **MorphIcon** (`MorphIcon.tsx`)
+
 - Smooth icon transitions with morph effect
 - Perfect for state changes (empty → loading → complete)
 - Uses `AnimatePresence` for graceful unmounting
 
 **IconTransition** (`MorphIcon.tsx`)
+
 - Crossfade between two icons
 - Simple A/B icon switches
 
 **CheckmarkMorph** (`MorphIcon.tsx`)
+
 - Animated circle → checkmark morph
 - Success state indicator
 - Circle fades out, checkmark animates in
 
 **ProgressRing** (`ProgressRing.tsx`)
+
 - Animated circular progress indicator
 - Color coding: red (<30%), yellow (<70%), green (70%+)
 - Props: value, size, strokeWidth, showLabel, animated
@@ -151,7 +174,9 @@ Located in `/src/components/motion/`:
 ### 3. Global Styles
 
 #### `/src/styles/globals.css`
+
 **CSS-based animation definitions:**
+
 ```css
 .animate-in          /* 0.4s fade + slide-up */
 @keyframes animate-in
@@ -161,6 +186,7 @@ Located in `/src/components/motion/`:
 ```
 
 **Reduced Motion Support:**
+
 ```css
 @media (prefers-reduced-motion: reduce) {
   animation-duration: 0.01ms !important;
@@ -169,7 +195,9 @@ Located in `/src/components/motion/`:
 ```
 
 #### `/tailwind.config.ts`
+
 **Tailwind Animation Extensions:**
+
 ```typescript
 keyframes: {
   'accordion-down': { /* Radix UI animations */ }
@@ -218,6 +246,7 @@ export function ProjectsList({ projects }) {
 ```
 
 **Current Usage:**
+
 - `/app/(public)/home/HomeScreen.tsx` - Stats section with staggered cards
 - `/app/(public)/projects/PublicProjectsScreen.tsx` - Project grid with staggered items
 
@@ -244,12 +273,15 @@ export function Card({ item }) {
 ```
 
 **Implementation in `/src/components/ui/button.tsx`:**
+
 ```typescript
-const motionProps = animated ? {
-  whileHover: { scale: 1.03 },
-  whileTap: { scale: 0.97 },
-  transition: { type: "spring", stiffness: 400, damping: 25 }
-} : {};
+const motionProps = animated
+  ? {
+      whileHover: { scale: 1.03 },
+      whileTap: { scale: 0.97 },
+      transition: { type: "spring", stiffness: 400, damping: 25 },
+    }
+  : {};
 ```
 
 ### Pattern 5: Emphasis Animations
@@ -285,15 +317,18 @@ import { MorphIcon, CheckmarkMorph } from '@/components/motion';
 ## Accessibility Considerations
 
 ### 1. Reduced Motion Support
+
 **Implemented at multiple levels:**
 
 **MotionProvider** - Respects OS preference
+
 ```typescript
 const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 setShouldReduceMotion(mediaQuery.matches);
 ```
 
 **CSS Override** - Disables animations globally
+
 ```css
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -306,20 +341,24 @@ setShouldReduceMotion(mediaQuery.matches);
 ```
 
 **Helper Functions** in `/src/config/motion.ts`
+
 ```typescript
-export function prefersReducedMotion(): boolean
-export function getTransition(defaultTransition, reducedMotion)
-export function getVariants(animated, instant)
+export function prefersReducedMotion(): boolean;
+export function getTransition(defaultTransition, reducedMotion);
+export function getVariants(animated, instant);
 ```
 
 ### 2. Semantic Motion Use
+
 All animations serve clear purposes:
+
 - **Entry animations** - Help orient user to content
 - **Micro-interactions** - Provide feedback on interactions
 - **Emphasis** - Draw attention to important states
 - **Transitions** - Clarify navigation and state changes
 
 ### 3. Performance Considerations
+
 - Viewport detection prevents animating off-screen content
 - Spring transitions optimized for 60fps
 - CSS transforms used instead of expensive properties
@@ -360,6 +399,7 @@ All animations serve clear purposes:
 ## Motion Token Hierarchy
 
 ### Duration Scale (in milliseconds)
+
 ```
 instant: 0      → No animation
 fast: 150       → Hover effects, micro-interactions
@@ -370,6 +410,7 @@ slowest: 700    → Page transitions, complex sequences
 ```
 
 ### Easing Selection Guide
+
 ```
 easeOut         → Most common, quick start, smooth deceleration
 easeIn          → Exit animations, when element leaves
@@ -380,6 +421,7 @@ elastic         → Emphasis, attention-seeking
 ```
 
 ### Distance Values (in pixels)
+
 ```
 sm: 8px         → Subtle shifts (opacity changes)
 md: 16px        → Standard slides (dropdowns, tooltips)
@@ -393,40 +435,48 @@ xxl: 48px       → Hero animations
 ## Opportunities for Enhancement
 
 ### 1. **Increased Animation Coverage**
+
 - Many pages don't use motion components yet
 - Workspace editor could benefit from more spatial animations
 - Form animations (invalid states, validation feedback)
 
 ### 2. **Scroll-Triggered Animations**
+
 - Current use of viewport detection could be expanded
 - Parallax effects for hero sections
 - Counter animations for stats
 
 ### 3. **Gesture Animations**
+
 - Drag-to-reorder for BMC fields
 - Swipe gestures for mobile navigation
 - Pinch-to-zoom for canvas elements
 
 ### 4. **Page Transition Animations**
+
 - AnimatedPage component exists but may not be consistently applied
 - Could add exit animations when navigating away
 
 ### 5. **Collaborative Animation Feedback**
+
 - Real-time presence indicators
 - Collaborative cursor tracking (future)
 - Activity feed animations
 
 ### 6. **Loading State Animations**
+
 - More sophisticated skeleton loaders
 - Multi-step progress indicators
 - Perceived performance improvements
 
 ### 7. **Data Visualization**
+
 - Animated charts and graphs
 - Progress ring variations
 - Timeline animations for pivot tracking
 
 ### 8. **Micro-interaction Enhancements**
+
 - Keyboard focus indicators (animated outline)
 - Field focus animations
 - Success/error state celebrations
@@ -492,16 +542,19 @@ tailwind.config.ts              # Tailwind animation extensions
 ### With Other Systems
 
 **MotionProvider Integration:**
+
 - Wrapped in `app/providers.tsx` (root level)
 - Combines with AccessibilityProvider and Toaster
 - Ensures all child components inherit motion config
 
 **UI Component Integration:**
+
 - Button component has built-in micro-interactions
 - Card component supports animated states
 - Radix UI components enhanced with motion variants
 
 **Feature Integration:**
+
 - Comments system could use reveal animations
 - Notifications use Sonner (has built-in animations)
 - Canvas workspace could animate field changes
@@ -512,6 +565,7 @@ tailwind.config.ts              # Tailwind animation extensions
 ## Performance Notes
 
 ### Optimizations in Place
+
 - GPU acceleration via `transform` properties
 - `opacity` property (no layout recalculation)
 - Viewport detection prevents off-screen animations
@@ -519,11 +573,13 @@ tailwind.config.ts              # Tailwind animation extensions
 - Framer Motion handles layout shifts
 
 ### Potential Performance Concerns
+
 - Multiple simultaneous stagger animations on large lists
 - Complex SVG animations (MorphIcon, ProgressRing)
 - PulseGlow with infinite repeating animations (may battery drain on mobile)
 
 ### Recommendations
+
 - Lazy-load motion components
 - Consider `prefers-reduced-motion` defaults for mobile
 - Monitor performance with Lighthouse/Core Web Vitals
@@ -533,6 +589,7 @@ tailwind.config.ts              # Tailwind animation extensions
 ## Summary Statistics
 
 **Motion Infrastructure:**
+
 - 11 reusable motion components
 - 2 motion configuration files
 - 8 duration presets
@@ -542,6 +599,7 @@ tailwind.config.ts              # Tailwind animation extensions
 - 100% TypeScript coverage
 
 **Animation Patterns:**
+
 - Entry animations (fade, slide, scale)
 - Micro-interactions (hover, tap)
 - Emphasis animations (pulse, glow)
@@ -549,6 +607,7 @@ tailwind.config.ts              # Tailwind animation extensions
 - Sequential animations (stagger)
 
 **Library Versions:**
+
 - Framer Motion 12.23.12 (stable, well-maintained)
 - Tailwind CSS 3.4.17 (comprehensive)
 - Next.js 15.1.3 (latest with App Router)
@@ -564,4 +623,3 @@ tailwind.config.ts              # Tailwind animation extensions
 5. **Performance Audit** - Lighthouse audit with animation effects
 6. **Accessibility Audit** - Test with screen readers and reduced motion
 7. **Mobile Optimization** - Optimize pulse/glow animations for mobile battery
-

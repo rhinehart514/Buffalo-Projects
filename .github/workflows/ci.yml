@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
   pull_request:
 
 jobs:
@@ -16,8 +16,8 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'npm'
+          node-version: "20"
+          cache: "npm"
 
       - name: Install dependencies
         run: npm ci
@@ -36,7 +36,6 @@ jobs:
 
       - name: Run E2E (Chromium)
         env:
-          CI: '1'
-          NEXT_PUBLIC_FIREBASE_EMULATOR: '0'
+          CI: "1"
+          NEXT_PUBLIC_FIREBASE_EMULATOR: "0"
         run: npx playwright test --project=chromium
-

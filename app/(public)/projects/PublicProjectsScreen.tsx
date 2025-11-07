@@ -19,12 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { FadeIn, StaggerContainer, StaggerItem } from "@/components/motion";
 import {
@@ -99,8 +94,7 @@ const SORT_OPTIONS: SortOption[] = [
     label: "Most Pivots",
     orderBy: "lastModified",
     direction: "desc",
-    localSort: (a, b) =>
-      (b.pivots?.length ?? 0) - (a.pivots?.length ?? 0),
+    localSort: (a, b) => (b.pivots?.length ?? 0) - (a.pivots?.length ?? 0),
   },
   {
     value: "alpha",
@@ -161,8 +155,7 @@ export function PublicProjectsScreen() {
   const [fetchError, setFetchError] = useState<string | null>(null);
 
   const [stageFilter, setStageFilter] = useState<StageFilterValue>("all");
-  const [sortOption, setSortOption] =
-    useState<SortOptionValue>(DEFAULT_SORT);
+  const [sortOption, setSortOption] = useState<SortOptionValue>(DEFAULT_SORT);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -184,10 +177,7 @@ export function PublicProjectsScreen() {
 
   useEffect(() => {
     const stageParam = searchParams.get("stage");
-    if (
-      stageParam &&
-      STAGE_VALUES.includes(stageParam as StageFilterValue)
-    ) {
+    if (stageParam && STAGE_VALUES.includes(stageParam as StageFilterValue)) {
       setStageFilter(stageParam as StageFilterValue);
     } else if (!stageParam) {
       setStageFilter("all");
@@ -225,7 +215,11 @@ export function PublicProjectsScreen() {
     const buffaloParam = searchParams.get("buffalo");
     if (buffaloParam === "1" || buffaloParam === "true") {
       setBuffaloOnly(true);
-    } else if (buffaloParam === "0" || buffaloParam === "false" || buffaloParam === null) {
+    } else if (
+      buffaloParam === "0" ||
+      buffaloParam === "false" ||
+      buffaloParam === null
+    ) {
       setBuffaloOnly(false);
     }
   }, [searchParams]);
@@ -249,11 +243,18 @@ export function PublicProjectsScreen() {
     }
 
     const queryString = params.toString();
-    router.replace(
-      queryString ? `${pathname}?${queryString}` : pathname,
-      { scroll: false },
-    );
-  }, [buffaloOnly, pathname, router, stageFilter, sortOption, selectedTags, searchQuery]);
+    router.replace(queryString ? `${pathname}?${queryString}` : pathname, {
+      scroll: false,
+    });
+  }, [
+    buffaloOnly,
+    pathname,
+    router,
+    stageFilter,
+    sortOption,
+    selectedTags,
+    searchQuery,
+  ]);
 
   useEffect(() => {
     const stageKeys = STAGE_FILTERS.filter(
@@ -377,9 +378,7 @@ export function PublicProjectsScreen() {
         const projectTags = (project.tags ?? []).map((tag) =>
           tag.toLowerCase(),
         );
-        const matchesAny = projectTags.some((tag) =>
-          tagFilters.includes(tag),
-        );
+        const matchesAny = projectTags.some((tag) => tagFilters.includes(tag));
         if (!matchesAny) {
           return false;
         }
@@ -423,23 +422,24 @@ export function PublicProjectsScreen() {
     }
 
     return sorted;
-  }, [activeSort, buffaloOnly, debouncedSearch, projects, selectedTags, stageFilter]);
+  }, [
+    activeSort,
+    buffaloOnly,
+    debouncedSearch,
+    projects,
+    selectedTags,
+    stageFilter,
+  ]);
 
   const pivotCount = useMemo(
     () =>
-      projects.reduce(
-        (acc, project) => acc + (project.pivots?.length ?? 0),
-        0,
-      ),
+      projects.reduce((acc, project) => acc + (project.pivots?.length ?? 0), 0),
     [projects],
   );
 
   const totalStageCount = useMemo(
     () =>
-      Object.values(stageCounts).reduce(
-        (acc, value) => acc + (value ?? 0),
-        0,
-      ),
+      Object.values(stageCounts).reduce((acc, value) => acc + (value ?? 0), 0),
     [stageCounts],
   );
 
@@ -449,8 +449,7 @@ export function PublicProjectsScreen() {
   );
 
   const totalMentorReactions = useMemo(
-    () =>
-      projects.reduce((acc, project) => acc + (project.likes ?? 0), 0),
+    () => projects.reduce((acc, project) => acc + (project.likes ?? 0), 0),
     [projects],
   );
 
@@ -486,18 +485,25 @@ export function PublicProjectsScreen() {
   const statCards = [
     {
       label: "Projects shared",
-      helper: totalProjects > 0 ? "Teams building in public" : "Building the Buffalo startup directory",
+      helper:
+        totalProjects > 0
+          ? "Teams building in public"
+          : "Building the Buffalo startup directory",
       value: totalProjects,
       icon: Users,
       emptyActionLabel: "Claim your spot",
-      emptyMessage: "Join the founding cohort of 50 builders launching together",
+      emptyMessage:
+        "Join the founding cohort of 50 builders launching together",
       onEmptyAction: () => {
         router.push("/join");
       },
     },
     {
       label: "Pivots logged",
-      helper: pivotCount > 0 ? "Documented course corrections" : "Real pivots from real builders",
+      helper:
+        pivotCount > 0
+          ? "Documented course corrections"
+          : "Real pivots from real builders",
       value: pivotCount,
       icon: TrendingUp,
       emptyActionLabel: "Share your pivot story",
@@ -508,7 +514,10 @@ export function PublicProjectsScreen() {
     },
     {
       label: "Mentor reactions",
-      helper: totalMentorReactions > 0 ? "Signals of community support" : "Buffalo mentors ready to help",
+      helper:
+        totalMentorReactions > 0
+          ? "Signals of community support"
+          : "Buffalo mentors ready to help",
       value: totalMentorReactions,
       icon: Heart,
       emptyActionLabel: "Get feedback",
@@ -540,7 +549,7 @@ export function PublicProjectsScreen() {
                   "rounded-full px-5 text-sm transition-all",
                   isActive
                     ? "shadow-[0_24px_45px_-28px_rgba(59,130,246,0.55)]"
-                    : "bg-white/8 text-muted-foreground hover:text-foreground"
+                    : "bg-white/8 text-muted-foreground hover:text-foreground",
                 )}
                 onClick={() => handleStageClick(stage.value)}
                 aria-pressed={isActive}
@@ -565,7 +574,7 @@ export function PublicProjectsScreen() {
               "rounded-full px-5 text-sm transition-all",
               buffaloOnly
                 ? "shadow-[0_24px_45px_-28px_rgba(59,130,246,0.55)]"
-                : "bg-white/8 text-muted-foreground hover:text-foreground"
+                : "bg-white/8 text-muted-foreground hover:text-foreground",
             )}
             onClick={() => setBuffaloOnly((prev) => !prev)}
             aria-pressed={buffaloOnly}
@@ -592,7 +601,7 @@ export function PublicProjectsScreen() {
                     isActive
                       ? "border-primary/60 bg-primary/20 text-foreground shadow-[0_18px_40px_-28px_rgba(59,130,246,0.55)]"
                       : "border-white/10 bg-white/5 text-muted-foreground hover:border-primary/40 hover:text-foreground",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-[#05060a]"
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-[#05060a]",
                   )}
                   onClick={() => toggleTag(tag)}
                   aria-pressed={isActive}
@@ -633,14 +642,9 @@ export function PublicProjectsScreen() {
   const renderSortSelect = (className: string) => (
     <Select
       value={sortOption}
-      onValueChange={(value: SortOptionValue) =>
-        setSortOption(value)
-      }
+      onValueChange={(value: SortOptionValue) => setSortOption(value)}
     >
-      <SelectTrigger
-        aria-label="Sort projects"
-        className={className}
-      >
+      <SelectTrigger aria-label="Sort projects" className={className}>
         <SelectValue placeholder="Sort projects" />
       </SelectTrigger>
       <SelectContent align="end">
@@ -676,7 +680,8 @@ export function PublicProjectsScreen() {
           </FadeIn>
           <FadeIn delay={0.3}>
             <p className="mx-auto max-w-2xl text-lg leading-relaxed text-muted-foreground">
-              Real projects. Real pivots. Real feedback from Buffalo&apos;s startup community.
+              Real projects. Real pivots. Real feedback from Buffalo&apos;s
+              startup community.
             </p>
           </FadeIn>
           <FadeIn delay={0.4}>
@@ -719,7 +724,10 @@ export function PublicProjectsScreen() {
                   <div className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] p-8 transition-all duration-200 hover:border-white/20 hover:bg-white/[0.04]">
                     <div className="space-y-4">
                       <div className="inline-flex rounded-xl bg-blue-500/10 p-3">
-                        <StatIcon className="h-6 w-6 text-blue-400" aria-hidden />
+                        <StatIcon
+                          className="h-6 w-6 text-blue-400"
+                          aria-hidden
+                        />
                       </div>
                       {isZero ? (
                         <div className="text-5xl font-bold text-foreground">
@@ -765,10 +773,7 @@ export function PublicProjectsScreen() {
           <div className="mb-8 space-y-6">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
               <div className="group relative w-full max-w-xl">
-                <label
-                  htmlFor="public-projects-search"
-                  className="sr-only"
-                >
+                <label htmlFor="public-projects-search" className="sr-only">
                   Search Buffalo projects
                 </label>
                 <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-500 transition-colors group-focus-within:text-blue-400" />
@@ -782,19 +787,29 @@ export function PublicProjectsScreen() {
                 />
                 {debouncedSearch.length > 0 ? (
                   <p className="mt-2 text-sm text-gray-400">
-                    <span className="font-semibold text-white">{filteredProjects.length}</span> result
-                    {filteredProjects.length === 1 ? "" : "s"} for {debouncedSearch}
+                    <span className="font-semibold text-white">
+                      {filteredProjects.length}
+                    </span>{" "}
+                    result
+                    {filteredProjects.length === 1 ? "" : "s"} for{" "}
+                    {debouncedSearch}
                   </p>
                 ) : (
                   <p className="mt-2 text-sm text-gray-400">
-                    Showing <span className="font-semibold text-white">{filteredProjects.length}</span> project
+                    Showing{" "}
+                    <span className="font-semibold text-white">
+                      {filteredProjects.length}
+                    </span>{" "}
+                    project
                     {filteredProjects.length === 1 ? "" : "s"} in the gallery
                   </p>
                 )}
               </div>
 
               <div className="hidden flex-wrap items-center gap-3 lg:flex">
-                {renderSortSelect("w-[220px] rounded-full border-white/10 bg-white/5 text-sm")}
+                {renderSortSelect(
+                  "w-[220px] rounded-full border-white/10 bg-white/5 text-sm",
+                )}
                 <Button
                   type="button"
                   variant="ghost"
@@ -856,7 +871,9 @@ export function PublicProjectsScreen() {
                     <p className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
                       Sort
                     </p>
-                    {renderSortSelect("w-full rounded-full border-white/10 bg-white/5 text-sm")}
+                    {renderSortSelect(
+                      "w-full rounded-full border-white/10 bg-white/5 text-sm",
+                    )}
                   </div>
                   {filtersContent}
                   <div className="flex items-center justify-between">
@@ -932,12 +949,22 @@ export function PublicProjectsScreen() {
               </div>
               {totalProjects === 0 ? (
                 <>
-                  <p className={cn(headingStyles({ level: "h3", weight: "semibold", align: "center" }), "text-balance")}>
+                  <p
+                    className={cn(
+                      headingStyles({
+                        level: "h3",
+                        weight: "semibold",
+                        align: "center",
+                      }),
+                      "text-balance",
+                    )}
+                  >
                     Community Gallery Coming Soon
                   </p>
                   <p className="max-w-md text-sm text-muted-foreground">
-                    Buffalo Projects is launching soon. Start building your project now,
-                    and be ready to share when the community gallery goes live.
+                    Buffalo Projects is launching soon. Start building your
+                    project now, and be ready to share when the community
+                    gallery goes live.
                   </p>
                   <Button
                     type="button"
@@ -951,12 +978,22 @@ export function PublicProjectsScreen() {
                 </>
               ) : (
                 <>
-                  <p className={cn(headingStyles({ level: "h3", weight: "semibold", align: "center" }), "text-balance")}>
+                  <p
+                    className={cn(
+                      headingStyles({
+                        level: "h3",
+                        weight: "semibold",
+                        align: "center",
+                      }),
+                      "text-balance",
+                    )}
+                  >
                     No projects match your filters… yet.
                   </p>
                   <p className="max-w-md text-sm text-muted-foreground">
-                    Adjust your search, remove a few tags, or clear filters to see more
-                    of Buffalo&apos;s builders. Ready to contribute? Share your own project.
+                    Adjust your search, remove a few tags, or clear filters to
+                    see more of Buffalo&apos;s builders. Ready to contribute?
+                    Share your own project.
                   </p>
                   <div className="flex flex-wrap items-center justify-center gap-3">
                     <Button
@@ -1003,11 +1040,12 @@ export function PublicProjectsScreen() {
                               Stage: {project.stage}
                             </Badge>
                           ) : null}
-                          {(project.buffaloAffiliated || project.location === "buffalo") && (
+                          {(project.buffaloAffiliated ||
+                            project.location === "buffalo") && (
                             <Badge className="rounded-full bg-white/10 text-xs uppercase tracking-[0.24em]">
                               🦬 Buffalo
                             </Badge>
-                            )}
+                          )}
                           <span>
                             Updated{" "}
                             {format(
@@ -1021,7 +1059,7 @@ export function PublicProjectsScreen() {
                         <CardTitle
                           className={cn(
                             headingStyles({ level: "h3", weight: "semibold" }),
-                            "text-left text-lg sm:text-xl"
+                            "text-left text-lg sm:text-xl",
                           )}
                         >
                           {project.projectName}
@@ -1040,7 +1078,9 @@ export function PublicProjectsScreen() {
                           className="rounded-full px-5 text-sm"
                           onClick={() => {
                             router.push(
-                              project.slug ? `/p/${project.slug}` : `/p/${project.code}`,
+                              project.slug
+                                ? `/p/${project.slug}`
+                                : `/p/${project.code}`,
                             );
                           }}
                         >
@@ -1053,7 +1093,11 @@ export function PublicProjectsScreen() {
                             variant="ghost"
                             className="gap-2 text-sm"
                             onClick={() => {
-                              void window.open(project.publicLink ?? "", "_blank", "noopener");
+                              void window.open(
+                                project.publicLink ?? "",
+                                "_blank",
+                                "noopener",
+                              );
                             }}
                           >
                             <ExternalLink className="h-4 w-4" aria-hidden />

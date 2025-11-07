@@ -9,18 +9,21 @@
 ## Why shadcn/ui Approach?
 
 ✅ **Already have the dependencies**:
+
 - All Radix UI primitives installed
 - CVA for variants
 - tailwind-merge for class management
 - Proper TypeScript setup
 
 ✅ **Benefits**:
+
 - Own the code (not node_modules)
 - Full customization control
 - Great accessibility baked in
 - Proven patterns
 
 ✅ **Our additions**:
+
 - Custom variants for Buffalo brand
 - Unique styling patterns
 - Buffalo-specific components
@@ -30,6 +33,7 @@
 ## Current Component Inventory
 
 ### What We Have (src/components/ui/)
+
 ```
 ├── alert.tsx
 ├── badge.tsx
@@ -47,6 +51,7 @@
 ```
 
 ### Problems with Current Setup:
+
 1. **Minimal variants** - Most components have basic styling only
 2. **No consistency** - Each component styled differently
 3. **Missing components** - No dialog, toast, skeleton, etc.
@@ -100,100 +105,100 @@ src/
 export const tokens = {
   // Spacing scale (8px base)
   spacing: {
-    px: '1px',
-    0: '0',
-    0.5: '0.125rem',   // 2px
-    1: '0.25rem',      // 4px
-    1.5: '0.375rem',   // 6px
-    2: '0.5rem',       // 8px - BASE
-    2.5: '0.625rem',   // 10px
-    3: '0.75rem',      // 12px
-    3.5: '0.875rem',   // 14px
-    4: '1rem',         // 16px
-    5: '1.25rem',      // 20px
-    6: '1.5rem',       // 24px
-    7: '1.75rem',      // 28px
-    8: '2rem',         // 32px
-    9: '2.25rem',      // 36px
-    10: '2.5rem',      // 40px
-    12: '3rem',        // 48px
-    14: '3.5rem',      // 56px
-    16: '4rem',        // 64px
-    20: '5rem',        // 80px
-    24: '6rem',        // 96px
+    px: "1px",
+    0: "0",
+    0.5: "0.125rem", // 2px
+    1: "0.25rem", // 4px
+    1.5: "0.375rem", // 6px
+    2: "0.5rem", // 8px - BASE
+    2.5: "0.625rem", // 10px
+    3: "0.75rem", // 12px
+    3.5: "0.875rem", // 14px
+    4: "1rem", // 16px
+    5: "1.25rem", // 20px
+    6: "1.5rem", // 24px
+    7: "1.75rem", // 28px
+    8: "2rem", // 32px
+    9: "2.25rem", // 36px
+    10: "2.5rem", // 40px
+    12: "3rem", // 48px
+    14: "3.5rem", // 56px
+    16: "4rem", // 64px
+    20: "5rem", // 80px
+    24: "6rem", // 96px
   },
 
   // Border radius
   radius: {
-    none: '0',
-    sm: '0.375rem',    // 6px
-    md: '0.5rem',      // 8px
-    lg: '0.75rem',     // 12px
-    xl: '1rem',        // 16px
-    '2xl': '1.5rem',   // 24px
-    '3xl': '2rem',     // 32px
-    full: '9999px',
+    none: "0",
+    sm: "0.375rem", // 6px
+    md: "0.5rem", // 8px
+    lg: "0.75rem", // 12px
+    xl: "1rem", // 16px
+    "2xl": "1.5rem", // 24px
+    "3xl": "2rem", // 32px
+    full: "9999px",
   },
 
   // Font sizes
   fontSize: {
-    xs: ['0.75rem', { lineHeight: '1rem' }],      // 12px
-    sm: ['0.875rem', { lineHeight: '1.25rem' }],  // 14px
-    base: ['1rem', { lineHeight: '1.5rem' }],     // 16px
-    lg: ['1.125rem', { lineHeight: '1.75rem' }],  // 18px
-    xl: ['1.25rem', { lineHeight: '1.75rem' }],   // 20px
-    '2xl': ['1.5rem', { lineHeight: '2rem' }],    // 24px
-    '3xl': ['1.875rem', { lineHeight: '2.25rem' }], // 30px
-    '4xl': ['2.25rem', { lineHeight: '2.5rem' }], // 36px
-    '5xl': ['3rem', { lineHeight: '1' }],         // 48px
-    '6xl': ['3.75rem', { lineHeight: '1' }],      // 60px
+    xs: ["0.75rem", { lineHeight: "1rem" }], // 12px
+    sm: ["0.875rem", { lineHeight: "1.25rem" }], // 14px
+    base: ["1rem", { lineHeight: "1.5rem" }], // 16px
+    lg: ["1.125rem", { lineHeight: "1.75rem" }], // 18px
+    xl: ["1.25rem", { lineHeight: "1.75rem" }], // 20px
+    "2xl": ["1.5rem", { lineHeight: "2rem" }], // 24px
+    "3xl": ["1.875rem", { lineHeight: "2.25rem" }], // 30px
+    "4xl": ["2.25rem", { lineHeight: "2.5rem" }], // 36px
+    "5xl": ["3rem", { lineHeight: "1" }], // 48px
+    "6xl": ["3.75rem", { lineHeight: "1" }], // 60px
   },
 
   // Font weights
   fontWeight: {
-    normal: '400',
-    medium: '500',
-    semibold: '600',
-    bold: '700',
-    extrabold: '800',
-    black: '900',
+    normal: "400",
+    medium: "500",
+    semibold: "600",
+    bold: "700",
+    extrabold: "800",
+    black: "900",
   },
 
   // Letter spacing
   letterSpacing: {
-    tighter: '-0.05em',
-    tight: '-0.025em',
-    normal: '0em',
-    wide: '0.025em',
-    wider: '0.05em',
-    widest: '0.1em',
+    tighter: "-0.05em",
+    tight: "-0.025em",
+    normal: "0em",
+    wide: "0.025em",
+    wider: "0.05em",
+    widest: "0.1em",
   },
 
   // Shadows
   boxShadow: {
-    sm: '0 1px 2px 0 rgb(0 0 0 / 0.3)',
-    DEFAULT: '0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.4)',
-    md: '0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.4)',
-    lg: '0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.4)',
-    xl: '0 20px 25px -5px rgb(0 0 0 / 0.6), 0 8px 10px -6px rgb(0 0 0 / 0.5)',
-    '2xl': '0 25px 50px -12px rgb(0 0 0 / 0.7)',
-    inner: 'inset 0 2px 4px 0 rgb(0 0 0 / 0.3)',
-    none: 'none',
+    sm: "0 1px 2px 0 rgb(0 0 0 / 0.3)",
+    DEFAULT: "0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.4)",
+    md: "0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.4)",
+    lg: "0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.4)",
+    xl: "0 20px 25px -5px rgb(0 0 0 / 0.6), 0 8px 10px -6px rgb(0 0 0 / 0.5)",
+    "2xl": "0 25px 50px -12px rgb(0 0 0 / 0.7)",
+    inner: "inset 0 2px 4px 0 rgb(0 0 0 / 0.3)",
+    none: "none",
   },
 
   // Transitions
   transitionDuration: {
-    fast: '150ms',
-    base: '200ms',
-    slow: '300ms',
-    slower: '500ms',
+    fast: "150ms",
+    base: "200ms",
+    slow: "300ms",
+    slower: "500ms",
   },
 
   transitionTimingFunction: {
-    default: 'cubic-bezier(0.4, 0, 0.2, 1)',
-    in: 'cubic-bezier(0.4, 0, 1, 1)',
-    out: 'cubic-bezier(0, 0, 0.2, 1)',
-    inOut: 'cubic-bezier(0.4, 0, 0.2, 1)',
+    default: "cubic-bezier(0.4, 0, 0.2, 1)",
+    in: "cubic-bezier(0.4, 0, 1, 1)",
+    out: "cubic-bezier(0, 0, 0.2, 1)",
+    inOut: "cubic-bezier(0.4, 0, 0.2, 1)",
   },
 } as const;
 
@@ -204,15 +209,12 @@ export default tokens;
 ### Update tailwind.config.ts
 
 ```typescript
-import type { Config } from 'tailwindcss';
-import tokens from './src/lib/design-tokens';
+import type { Config } from "tailwindcss";
+import tokens from "./src/lib/design-tokens";
 
 const config: Config = {
-  darkMode: ['class'],
-  content: [
-    './app/**/*.{ts,tsx}',
-    './src/**/*.{ts,tsx}',
-  ],
+  darkMode: ["class"],
+  content: ["./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       spacing: tokens.spacing,
@@ -225,43 +227,43 @@ const config: Config = {
       transitionTimingFunction: tokens.transitionTimingFunction,
 
       colors: {
-        border: 'hsl(var(--border))',
-        input: 'hsl(var(--input))',
-        ring: 'hsl(var(--ring))',
-        background: 'hsl(var(--background))',
-        foreground: 'hsl(var(--foreground))',
+        border: "hsl(var(--border))",
+        input: "hsl(var(--input))",
+        ring: "hsl(var(--ring))",
+        background: "hsl(var(--background))",
+        foreground: "hsl(var(--foreground))",
         primary: {
-          DEFAULT: 'hsl(var(--primary))',
-          foreground: 'hsl(var(--primary-foreground))',
+          DEFAULT: "hsl(var(--primary))",
+          foreground: "hsl(var(--primary-foreground))",
         },
         secondary: {
-          DEFAULT: 'hsl(var(--secondary))',
-          foreground: 'hsl(var(--secondary-foreground))',
+          DEFAULT: "hsl(var(--secondary))",
+          foreground: "hsl(var(--secondary-foreground))",
         },
         destructive: {
-          DEFAULT: 'hsl(var(--destructive))',
-          foreground: 'hsl(var(--destructive-foreground))',
+          DEFAULT: "hsl(var(--destructive))",
+          foreground: "hsl(var(--destructive-foreground))",
         },
         muted: {
-          DEFAULT: 'hsl(var(--muted))',
-          foreground: 'hsl(var(--muted-foreground))',
+          DEFAULT: "hsl(var(--muted))",
+          foreground: "hsl(var(--muted-foreground))",
         },
         accent: {
-          DEFAULT: 'hsl(var(--accent))',
-          foreground: 'hsl(var(--accent-foreground))',
+          DEFAULT: "hsl(var(--accent))",
+          foreground: "hsl(var(--accent-foreground))",
         },
         popover: {
-          DEFAULT: 'hsl(var(--popover))',
-          foreground: 'hsl(var(--popover-foreground))',
+          DEFAULT: "hsl(var(--popover))",
+          foreground: "hsl(var(--popover-foreground))",
         },
         card: {
-          DEFAULT: 'hsl(var(--card))',
-          foreground: 'hsl(var(--card-foreground))',
+          DEFAULT: "hsl(var(--card))",
+          foreground: "hsl(var(--card-foreground))",
         },
       },
     },
   },
-  plugins: [require('tailwindcss-animate')],
+  plugins: [require("tailwindcss-animate")],
 };
 
 export default config;
@@ -276,35 +278,35 @@ export default config;
 
 @layer base {
   :root {
-    --background: 0 0% 0%;              /* Pure black */
-    --foreground: 0 0% 100%;            /* Pure white */
+    --background: 0 0% 0%; /* Pure black */
+    --foreground: 0 0% 100%; /* Pure white */
 
-    --card: 0 0% 2%;                    /* Slightly lifted black */
+    --card: 0 0% 2%; /* Slightly lifted black */
     --card-foreground: 0 0% 100%;
 
     --popover: 0 0% 5%;
     --popover-foreground: 0 0% 100%;
 
-    --primary: 217 91% 60%;             /* Blue #3B82F6 */
+    --primary: 217 91% 60%; /* Blue #3B82F6 */
     --primary-foreground: 0 0% 100%;
 
     --secondary: 0 0% 10%;
     --secondary-foreground: 0 0% 100%;
 
     --muted: 0 0% 10%;
-    --muted-foreground: 0 0% 64%;       /* rgba(255,255,255,0.64) */
+    --muted-foreground: 0 0% 64%; /* rgba(255,255,255,0.64) */
 
     --accent: 0 0% 10%;
     --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84% 60%;           /* Red #EF4444 */
+    --destructive: 0 84% 60%; /* Red #EF4444 */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 10%;                 /* rgba(255,255,255,0.1) */
+    --border: 0 0% 10%; /* rgba(255,255,255,0.1) */
     --input: 0 0% 10%;
-    --ring: 217 91% 60%;                /* Blue focus ring */
+    --ring: 217 91% 60%; /* Blue focus ring */
 
-    --radius: 0.75rem;                  /* 12px default */
+    --radius: 0.75rem; /* 12px default */
   }
 
   * {
@@ -313,7 +315,9 @@ export default config;
 
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: "rlig" 1, "calt" 1;
+    font-feature-settings:
+      "rlig" 1,
+      "calt" 1;
   }
 }
 ```
@@ -622,24 +626,62 @@ export function EmptyState({
 
 ```typescript
 // UI Primitives
-export { Button, buttonVariants, type ButtonProps } from './ui/button'
-export { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, cardVariants } from './ui/card'
-export { Input, type InputProps } from './ui/input'
-export { Label } from './ui/label'
-export { Badge, badgeVariants, type BadgeProps } from './ui/badge'
-export { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from './ui/select'
-export { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from './ui/dropdown-menu'
-export { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription } from './ui/dialog'
-export { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetDescription } from './ui/sheet'
+export { Button, buttonVariants, type ButtonProps } from "./ui/button";
+export {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  CardFooter,
+  cardVariants,
+} from "./ui/card";
+export { Input, type InputProps } from "./ui/input";
+export { Label } from "./ui/label";
+export { Badge, badgeVariants, type BadgeProps } from "./ui/badge";
+export {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "./ui/select";
+export {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "./ui/dropdown-menu";
+export {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "./ui/dialog";
+export {
+  Sheet,
+  SheetTrigger,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from "./ui/sheet";
 
 // Buffalo Components
-export { StatCard } from './buffalo/stat-card'
-export { EmptyState } from './buffalo/empty-state'
+export { StatCard } from "./buffalo/stat-card";
+export { EmptyState } from "./buffalo/empty-state";
 
 // Motion Components
-export { RevealText, ScrollReveal, ScrollRevealList, ScrollRevealItem } from './motion'
-export { HeroGradients } from './motion/HeroGradients'
-export { FloatingCard } from './motion/FloatingCard'
+export {
+  RevealText,
+  ScrollReveal,
+  ScrollRevealList,
+  ScrollRevealItem,
+} from "./motion";
+export { HeroGradients } from "./motion/HeroGradients";
+export { FloatingCard } from "./motion/FloatingCard";
 ```
 
 ---
@@ -647,12 +689,14 @@ export { FloatingCard } from './motion/FloatingCard'
 ## Implementation Roadmap
 
 ### Phase 1: Foundation (1 day)
+
 - [x] Create design tokens file
 - [ ] Update Tailwind config
 - [ ] Update global CSS with HSL colors
 - [ ] Test token usage
 
 ### Phase 2: Core Components (2-3 days)
+
 - [ ] Enhance Button with variants
 - [ ] Enhance Card with variants
 - [ ] Enhance Input with states
@@ -661,6 +705,7 @@ export { FloatingCard } from './motion/FloatingCard'
 - [ ] Add Toast (using sonner)
 
 ### Phase 3: Buffalo Components (2 days)
+
 - [ ] Create StatCard
 - [ ] Create EmptyState
 - [ ] Create ProjectCard
@@ -668,12 +713,14 @@ export { FloatingCard } from './motion/FloatingCard'
 - [ ] Create Section layout component
 
 ### Phase 4: Integration (2 days)
+
 - [ ] Refactor all pages to use new components
 - [ ] Update unified exports
 - [ ] Remove old inconsistent styling
 - [ ] Test all pages
 
 ### Phase 5: Documentation (1 day)
+
 - [ ] Create component usage guide
 - [ ] Document all variants
 - [ ] Add TypeScript examples

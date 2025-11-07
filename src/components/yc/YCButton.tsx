@@ -82,16 +82,13 @@ export function YCButton({
         VARIANT_STYLES[variant],
         // Size styles
         SIZE_STYLES[size],
-        className
+        className,
       )}
       disabled={isDisabled}
       {...props}
     >
       {isLoading ? (
-        <svg
-          className="h-4 w-4 animate-spin"
-          viewBox="0 0 24 24"
-        >
+        <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24">
           <circle
             className="opacity-25"
             cx="12"

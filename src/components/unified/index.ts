@@ -10,8 +10,8 @@
 // CORE UI COMPONENTS - Enhanced shadcn primitives
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-export { Button, buttonVariants } from "../ui/button";
-export { Input, inputVariants } from "../ui/input";
+export { Button } from "../ui-next";
+export { Input, Textarea } from "../ui-next";
 export {
   Card,
   CardHeader,
@@ -19,10 +19,10 @@ export {
   CardDescription,
   CardContent,
   CardFooter,
-  FeatureCard,
-} from "../ui/card";
-export { Badge } from "../ui/badge";
+} from "../ui-next";
+export { Badge, Dot } from "../ui-next";
 export { Label } from "../ui/label";
+export { FeatureCard } from "../ui/card";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // BUFFALO COMPONENTS - Custom pattern components
@@ -56,5 +56,5 @@ export { ANIMATIONS } from "../../lib/animations";
 // These will be removed in future versions
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-// Export old Button for components that need asChild prop
+// Export old Button for components that still need asChild support
 export { Button as LegacyButton } from "../ui/button";

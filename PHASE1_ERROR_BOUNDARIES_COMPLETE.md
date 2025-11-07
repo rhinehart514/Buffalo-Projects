@@ -18,6 +18,7 @@ The workspace editor lacked comprehensive error handling for React component err
 6. **No automatic recovery**: Simple errors required manual intervention
 
 ### Original Issues:
+
 - ❌ Workspace crashes on any component error
 - ❌ No way to save work when error occurs
 - ❌ Generic error UI with no workspace context
@@ -36,6 +37,7 @@ The workspace editor lacked comprehensive error handling for React component err
 #### Key Features:
 
 **1. Error Classification**
+
 ```typescript
 private static classifyError(error: Error): "render" | "data" | "network" | "unknown" {
   const message = error.message.toLowerCase();
@@ -61,6 +63,7 @@ private static classifyError(error: Error): "render" | "data" | "network" | "unk
 ```
 
 **2. Automatic Recovery**
+
 ```typescript
 componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
   // Attempt automatic recovery for data errors
@@ -82,6 +85,7 @@ private attemptAutomaticRecovery = () => {
 ```
 
 **3. Save-and-Exit Recovery**
+
 ```typescript
 private handleSaveAttempt = async () => {
   try {
@@ -98,18 +102,27 @@ private handleSaveAttempt = async () => {
 ```
 
 **4. Contextual Error Messages**
+
 ```typescript
-{errorType === "network" &&
-  "We're having trouble connecting to the server. Your changes may not be saved."}
-{errorType === "data" &&
-  "There's an issue with your workspace data. We'll try to recover it."}
-{errorType === "render" &&
-  "Something went wrong while displaying your workspace."}
-{errorType === "unknown" &&
-  "An unexpected error occurred in your workspace."}
+{
+  errorType === "network" &&
+    "We're having trouble connecting to the server. Your changes may not be saved.";
+}
+{
+  errorType === "data" &&
+    "There's an issue with your workspace data. We'll try to recover it.";
+}
+{
+  errorType === "render" &&
+    "Something went wrong while displaying your workspace.";
+}
+{
+  errorType === "unknown" && "An unexpected error occurred in your workspace.";
+}
 ```
 
 **5. Development-Only Stack Traces**
+
 ```typescript
 {process.env.NODE_ENV === "development" && error && (
   <Alert variant="destructive">
@@ -125,6 +138,7 @@ private handleSaveAttempt = async () => {
 ```
 
 **6. Error Logging Integration**
+
 ```typescript
 componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
   // Log to monitoring service (Sentry, LogRocket, etc.)
@@ -147,11 +161,13 @@ componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
 #### Changes:
 
 **1. Import Error Boundary**
+
 ```typescript
 import { WorkspaceErrorBoundary } from "@/components/workspace/WorkspaceErrorBoundary";
 ```
 
 **2. Wrap Workspace Content**
+
 ```typescript
 <WorkspaceErrorBoundary
   workspaceId={workspaceId}
@@ -174,6 +190,7 @@ import { WorkspaceErrorBoundary } from "@/components/workspace/WorkspaceErrorBou
 ```
 
 **3. Recovery Actions**
+
 - **Save Attempt**: Calls `saveWorkspace()` before navigating away
 - **Reset**: Clears error state and reloads workspace from Firestore
 - **Workspace ID**: Passed for logging and context
@@ -194,41 +211,46 @@ import { WorkspaceErrorBoundary } from "@/components/workspace/WorkspaceErrorBou
 
 ## 📊 Error Handling Improvements
 
-| Scenario | Before | After | Improvement |
-|----------|--------|-------|-------------|
-| **Component Error** | 🔴 White screen crash | 🟢 Fallback UI with retry | User can recover |
-| **Data Validation Error** | 🔴 Crash | 🟢 Auto-recovery attempt | Often fixes itself |
-| **Network Error** | 🔴 Crash | 🟢 Contextual message + retry | User understands issue |
-| **Save Before Exit** | ❌ Not possible | ✅ Save-and-exit option | No data loss |
-| **Error Logging** | ❌ No logging | ✅ Full context logged | Can debug issues |
-| **Stack Traces** | ❌ Not shown | ✅ Dev mode only | Better debugging |
-| **User Guidance** | ❌ None | ✅ Error-specific help | Clear next steps |
+| Scenario                  | Before                | After                         | Improvement            |
+| ------------------------- | --------------------- | ----------------------------- | ---------------------- |
+| **Component Error**       | 🔴 White screen crash | 🟢 Fallback UI with retry     | User can recover       |
+| **Data Validation Error** | 🔴 Crash              | 🟢 Auto-recovery attempt      | Often fixes itself     |
+| **Network Error**         | 🔴 Crash              | 🟢 Contextual message + retry | User understands issue |
+| **Save Before Exit**      | ❌ Not possible       | ✅ Save-and-exit option       | No data loss           |
+| **Error Logging**         | ❌ No logging         | ✅ Full context logged        | Can debug issues       |
+| **Stack Traces**          | ❌ Not shown          | ✅ Dev mode only              | Better debugging       |
+| **User Guidance**         | ❌ None               | ✅ Error-specific help        | Clear next steps       |
 
 ---
 
 ## 🧪 Testing Scenarios
 
 ### Scenario 1: Data Validation Error
+
 **Trigger**: Undefined property access in canvas rendering
 **Result**: ✅ Automatic recovery attempts once, then shows error UI if fails
 **Recovery**: User clicks "Try Again" → workspace reloads successfully
 
 ### Scenario 2: Network Error
+
 **Trigger**: Firebase connection fails during document save
 **Result**: ✅ Error boundary shows "trouble connecting to server" message
 **Recovery**: User checks connection, clicks "Try Again" → operation succeeds
 
 ### Scenario 3: Render Error in Canvas
+
 **Trigger**: React hook error in BusinessModelCanvas component
 **Result**: ✅ Error boundary catches, shows render error message
 **Recovery**: User clicks "Save & Exit" → saves current state, navigates to /studio
 
 ### Scenario 4: Unrecoverable Error
+
 **Trigger**: Critical data corruption in workspace
 **Result**: ✅ Error boundary shows fallback, "Try Again" doesn't work
 **Recovery**: User clicks "Back to Studio" → navigates safely without crash loop
 
 ### Scenario 5: Development Debugging
+
 **Trigger**: Any error in development mode
 **Result**: ✅ Full stack trace shown in expandable details
 **Developer**: Can see exact error location and component stack
@@ -238,6 +260,7 @@ import { WorkspaceErrorBoundary } from "@/components/workspace/WorkspaceErrorBou
 ## 🔒 Error Boundary Scope
 
 ### Protected Components:
+
 ✅ **WorkspaceOverview** - Dashboard view
 ✅ **BusinessModelCanvas** - Full canvas editor
 ✅ **ProjectJournal** - Journal entries
@@ -247,11 +270,13 @@ import { WorkspaceErrorBoundary } from "@/components/workspace/WorkspaceErrorBou
 ✅ **WorkspaceSharePanel** - Publishing flow
 
 ### Not Protected (Intentionally):
+
 - **WorkspaceSidebar**: Navigation should stay stable
 - **Status Bar**: Save status should always work
 - **Snapshot Dialog**: Isolated from main content
 
 ### Additional Boundaries Needed:
+
 - Root-level error boundary (already exists in `app/error.tsx`)
 - API route error handling (handled by Next.js)
 - Zustand store errors (caught by try-catch in store methods)
@@ -296,6 +321,7 @@ import { WorkspaceErrorBoundary } from "@/components/workspace/WorkspaceErrorBou
 ## 🚀 Integration with Monitoring
 
 ### Sentry Integration (Future):
+
 ```typescript
 componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
   if (typeof window !== "undefined" && window.Sentry) {
@@ -315,6 +341,7 @@ componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
 ```
 
 ### PostHog Integration (Future):
+
 ```typescript
 componentDidCatch(error: Error) {
   if (typeof window !== "undefined" && window.posthog) {
@@ -332,6 +359,7 @@ componentDidCatch(error: Error) {
 ## 🔜 Future Enhancements
 
 **Phase 6** (Advanced Error Handling):
+
 - [ ] Partial error boundaries for individual canvas blocks
 - [ ] Error replay functionality (reproduce errors in dev)
 - [ ] Automatic error report submission
@@ -360,6 +388,7 @@ componentDidCatch(error: Error) {
 ## 📋 Deployment Checklist
 
 ### Pre-deployment:
+
 - [x] Test error boundary with simulated errors
 - [x] Verify save-and-exit functionality
 - [x] Test automatic recovery for data errors
@@ -367,6 +396,7 @@ componentDidCatch(error: Error) {
 - [x] Check error logging integration
 
 ### Post-deployment:
+
 - [ ] Monitor error rates in Sentry/PostHog
 - [ ] Track error recovery success rate
 - [ ] Analyze error classification accuracy
@@ -380,4 +410,4 @@ componentDidCatch(error: Error) {
 
 ---
 
-*Built with resilience for Buffalo entrepreneurs* 🦬🛡️
+_Built with resilience for Buffalo entrepreneurs_ 🦬🛡️

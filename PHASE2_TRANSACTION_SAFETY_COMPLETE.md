@@ -11,6 +11,7 @@
 The publish/unpublish workflow updated two separate Firestore collections (`/workspaces/{code}` and `/public_projects/{slug}`) without atomicity guarantees:
 
 ### Original Issues:
+
 1. **Non-atomic updates**: Workspace and public_projects documents updated separately
 2. **Partial failure risk**: If one update succeeds and the other fails, data becomes inconsistent
 3. **Race conditions**: Concurrent publish/unpublish operations could interleave
@@ -19,10 +20,11 @@ The publish/unpublish workflow updated two separate Firestore collections (`/wor
 6. **No rollback**: If second update fails, first update remains committed
 
 ### Example Failure Scenario:
+
 ```typescript
 // ❌ BEFORE: Two separate write operations
-await updateDoc(workspaceRef, { isPublic: true, slug });  // ✅ Succeeds
-await setDoc(publicProjectRef, payload);                   // ❌ Fails (network error)
+await updateDoc(workspaceRef, { isPublic: true, slug }); // ✅ Succeeds
+await setDoc(publicProjectRef, payload); // ❌ Fails (network error)
 
 // Result: Workspace marked public, but NOT in public_projects directory
 // Users can't discover the project, inconsistent state
@@ -37,11 +39,12 @@ await setDoc(publicProjectRef, payload);                   // ❌ Fails (network
 **File**: `/src/services/firebaseDatabase.ts`
 
 #### Import Additions:
+
 ```typescript
 import {
   // ... existing imports
-  runTransaction  // ✅ NEW: Added for atomic multi-document updates
-} from 'firebase/firestore';
+  runTransaction, // ✅ NEW: Added for atomic multi-document updates
+} from "firebase/firestore";
 ```
 
 ---
@@ -53,15 +56,21 @@ import {
 #### Key Changes:
 
 **Before (Lines 427-472)**:
+
 ```typescript
 // ❌ Non-atomic updates
-await updateDoc(workspaceRef, { isPublic: true, slug, publishedAt: serverTimestamp() });
+await updateDoc(workspaceRef, {
+  isPublic: true,
+  slug,
+  publishedAt: serverTimestamp(),
+});
 const updatedWorkspace = await this.getWorkspace(code);
 await this.syncPublicProjectDocument(updatedWorkspace, previousSlug);
 // Risk: syncPublicProjectDocument could fail after workspace is marked public
 ```
 
 **After (Lines 429-511)**:
+
 ```typescript
 // ✅ Atomic transaction
 const result = await runTransaction(firestore, async (transaction) => {
@@ -70,34 +79,42 @@ const result = await runTransaction(firestore, async (transaction) => {
 
   // 2. Validate ownership
   if (data.ownerId !== authInstance.currentUser!.uid) {
-    throw new Error('Access denied - you do not own this workspace');
+    throw new Error("Access denied - you do not own this workspace");
   }
 
   // 3. Generate unique slug
-  const slug = await this.generateUniqueSlugFromName(data.projectName, code, previousSlug);
+  const slug = await this.generateUniqueSlugFromName(
+    data.projectName,
+    code,
+    previousSlug,
+  );
 
   // 4. Atomic update: workspace document
   transaction.update(workspaceRef, {
     isPublic: true,
     slug,
     publishedAt: serverTimestamp(),
-    lastModified: serverTimestamp()
+    lastModified: serverTimestamp(),
   });
 
   // 5. Atomic create/update: public_projects document
-  const publicProjectRef = doc(firestore, 'public_projects', slug);
+  const publicProjectRef = doc(firestore, "public_projects", slug);
   const publicProjectPayload: PublicProjectDocumentPayload = {
-    ...toPublicProjectFields({ ...this.convertFirebaseWorkspace(data), isPublic: true, slug }),
+    ...toPublicProjectFields({
+      ...this.convertFirebaseWorkspace(data),
+      isPublic: true,
+      slug,
+    }),
     slug,
     workspaceCode: code,
     publishedAt: new Date().toISOString(),
-    updatedAt: serverTimestamp()
+    updatedAt: serverTimestamp(),
   };
   transaction.set(publicProjectRef, publicProjectPayload, { merge: true });
 
   // 6. Atomic cleanup: remove old slug if changed
   if (previousSlug && previousSlug !== slug) {
-    const oldPublicProjectRef = doc(firestore, 'public_projects', previousSlug);
+    const oldPublicProjectRef = doc(firestore, "public_projects", previousSlug);
     transaction.delete(oldPublicProjectRef);
   }
 
@@ -106,10 +123,11 @@ const result = await runTransaction(firestore, async (transaction) => {
 
 // 7. Fetch updated workspace after transaction commits
 const updatedWorkspace = await this.getWorkspace(code);
-logger.info('Workspace published successfully', { code, slug: result.slug });
+logger.info("Workspace published successfully", { code, slug: result.slug });
 ```
 
 #### Transaction Guarantees:
+
 - ✅ **All-or-nothing**: All updates succeed together or all fail together
 - ✅ **Isolation**: No intermediate state visible to other operations
 - ✅ **Consistency**: Workspace and public_projects always match
@@ -125,6 +143,7 @@ logger.info('Workspace published successfully', { code, slug: result.slug });
 #### Key Changes:
 
 **Before (Lines 474-515)**:
+
 ```typescript
 // ❌ Non-atomic updates
 await updateDoc(workspaceRef, { isPublic: false, publishedAt: null });
@@ -134,6 +153,7 @@ await this.removePublicProjectDocument(data.slug);
 ```
 
 **After (Lines 513-574)**:
+
 ```typescript
 // ✅ Atomic transaction
 const result = await runTransaction(firestore, async (transaction) => {
@@ -142,7 +162,7 @@ const result = await runTransaction(firestore, async (transaction) => {
 
   // 2. Validate ownership
   if (data.ownerId !== authInstance.currentUser!.uid) {
-    throw new Error('Access denied - you do not own this workspace');
+    throw new Error("Access denied - you do not own this workspace");
   }
 
   const slug = data.slug;
@@ -151,12 +171,12 @@ const result = await runTransaction(firestore, async (transaction) => {
   transaction.update(workspaceRef, {
     isPublic: false,
     publishedAt: null,
-    lastModified: serverTimestamp()
+    lastModified: serverTimestamp(),
   });
 
   // 4. Atomic delete: public_projects document
   if (slug) {
-    const publicProjectRef = doc(firestore, 'public_projects', slug);
+    const publicProjectRef = doc(firestore, "public_projects", slug);
     transaction.delete(publicProjectRef);
   }
 
@@ -165,7 +185,7 @@ const result = await runTransaction(firestore, async (transaction) => {
 
 // 5. Fetch updated workspace after transaction commits
 const updatedWorkspace = await this.getWorkspace(code);
-logger.info('Workspace unpublished successfully', { code, slug: result.slug });
+logger.info("Workspace unpublished successfully", { code, slug: result.slug });
 ```
 
 ---
@@ -173,10 +193,12 @@ logger.info('Workspace unpublished successfully', { code, slug: result.slug });
 ### 4. Removed Obsolete Helper Methods
 
 **Deleted Lines 1317-1357**:
+
 - ❌ `syncPublicProjectDocument()` - No longer needed (handled in transaction)
 - ❌ `removePublicProjectDocument()` - No longer needed (handled in transaction)
 
 **Benefits**:
+
 - Reduced code complexity (~40 lines removed)
 - Eliminated potential failure points
 - Single source of truth (transaction logic)
@@ -190,6 +212,7 @@ logger.info('Workspace unpublished successfully', { code, slug: result.slug });
 **Firestore Transactions Pattern**: When updating multiple documents that must stay consistent, always use `runTransaction()`. Firestore guarantees that all operations within a transaction either succeed together or fail together, with automatic rollback on failure.
 
 **Transaction Best Practices**:
+
 1. **Read phase first**: All `transaction.get()` calls must happen before writes
 2. **Minimize reads**: Only read documents you'll modify or need for validation
 3. **Deterministic logic**: Don't use random values or external API calls inside transaction (pre-generate them)
@@ -205,25 +228,29 @@ logger.info('Workspace unpublished successfully', { code, slug: result.slug });
 
 ## 📊 Data Integrity Improvements
 
-| Issue | Before | After | Impact |
-|-------|--------|-------|--------|
-| **Partial Failure** | 🔴 Possible | 🟢 Impossible | Guaranteed consistency |
-| **Orphaned Documents** | 🔴 Possible | 🟢 Prevented | No cleanup needed |
-| **Race Conditions** | 🔴 Possible | 🟢 Resolved | Automatic retry |
-| **Data Inconsistency** | 🔴 Possible | 🟢 Impossible | ACID guarantees |
-| **Rollback on Error** | ❌ Manual | ✅ Automatic | Zero cleanup code |
-| **Concurrent Edits** | ❌ Last-write-wins | ✅ Conflict detection | Data safety |
+| Issue                  | Before             | After                 | Impact                 |
+| ---------------------- | ------------------ | --------------------- | ---------------------- |
+| **Partial Failure**    | 🔴 Possible        | 🟢 Impossible         | Guaranteed consistency |
+| **Orphaned Documents** | 🔴 Possible        | 🟢 Prevented          | No cleanup needed      |
+| **Race Conditions**    | 🔴 Possible        | 🟢 Resolved           | Automatic retry        |
+| **Data Inconsistency** | 🔴 Possible        | 🟢 Impossible         | ACID guarantees        |
+| **Rollback on Error**  | ❌ Manual          | ✅ Automatic          | Zero cleanup code      |
+| **Concurrent Edits**   | ❌ Last-write-wins | ✅ Conflict detection | Data safety            |
 
 ---
 
 ## 🧪 Testing Scenarios
 
 ### Scenario 1: Normal Publish Flow
+
 **Test**: Publish a workspace with valid data
+
 ```typescript
-const workspace = await firebaseDatabase.publishWorkspace('BUF-ABC123');
+const workspace = await firebaseDatabase.publishWorkspace("BUF-ABC123");
 ```
+
 **Expected**:
+
 - ✅ Workspace.isPublic === true
 - ✅ Workspace.slug set to valid slug
 - ✅ Workspace.publishedAt set to current timestamp
@@ -232,12 +259,16 @@ const workspace = await firebaseDatabase.publishWorkspace('BUF-ABC123');
 - ✅ Both updates committed atomically
 
 ### Scenario 2: Network Failure During Publish
+
 **Test**: Simulate network error mid-transaction
+
 ```typescript
 // Simulate by disconnecting network after transaction starts
-await firebaseDatabase.publishWorkspace('BUF-ABC123');
+await firebaseDatabase.publishWorkspace("BUF-ABC123");
 ```
+
 **Expected**:
+
 - ✅ Entire transaction rolls back
 - ✅ Workspace.isPublic remains false
 - ✅ No public_projects document created
@@ -245,12 +276,16 @@ await firebaseDatabase.publishWorkspace('BUF-ABC123');
 - ✅ No partial state
 
 ### Scenario 3: Concurrent Publish Attempts
+
 **Test**: Two users try to publish the same workspace simultaneously
+
 ```typescript
 // User A and User B both call:
-await firebaseDatabase.publishWorkspace('BUF-ABC123');
+await firebaseDatabase.publishWorkspace("BUF-ABC123");
 ```
+
 **Expected**:
+
 - ✅ First transaction succeeds
 - ✅ Second transaction detects conflict (workspace data changed)
 - ✅ Second transaction automatically retries
@@ -258,12 +293,18 @@ await firebaseDatabase.publishWorkspace('BUF-ABC123');
 - ✅ No data corruption
 
 ### Scenario 4: Slug Change During Republish
+
 **Test**: Change project name and republish (triggers new slug)
+
 ```typescript
-await firebaseDatabase.updateWorkspace('BUF-ABC123', { projectName: 'New Name' });
-await firebaseDatabase.publishWorkspace('BUF-ABC123');
+await firebaseDatabase.updateWorkspace("BUF-ABC123", {
+  projectName: "New Name",
+});
+await firebaseDatabase.publishWorkspace("BUF-ABC123");
 ```
+
 **Expected**:
+
 - ✅ Old public_projects/{old-slug} deleted
 - ✅ New public_projects/{new-slug} created
 - ✅ Workspace.slug updated
@@ -271,24 +312,32 @@ await firebaseDatabase.publishWorkspace('BUF-ABC123');
 - ✅ No orphaned documents
 
 ### Scenario 5: Unpublish After Publish
+
 **Test**: Publish then immediately unpublish
+
 ```typescript
-await firebaseDatabase.publishWorkspace('BUF-ABC123');
-await firebaseDatabase.unpublishWorkspace('BUF-ABC123');
+await firebaseDatabase.publishWorkspace("BUF-ABC123");
+await firebaseDatabase.unpublishWorkspace("BUF-ABC123");
 ```
+
 **Expected**:
+
 - ✅ Workspace.isPublic === false
 - ✅ Workspace.publishedAt === null
 - ✅ Public project document deleted
 - ✅ Workspace still retains slug (for republish)
 
 ### Scenario 6: Ownership Validation
+
 **Test**: User B tries to publish User A's workspace
+
 ```typescript
 // Logged in as User B
-await firebaseDatabase.publishWorkspace('BUF-ABC123'); // Owned by User A
+await firebaseDatabase.publishWorkspace("BUF-ABC123"); // Owned by User A
 ```
+
 **Expected**:
+
 - ❌ Transaction aborts with "Access denied"
 - ✅ No updates committed
 - ✅ Workspace remains unchanged
@@ -298,11 +347,13 @@ await firebaseDatabase.publishWorkspace('BUF-ABC123'); // Owned by User A
 ## 🔒 Security Implications
 
 ### Transaction-Level Security:
+
 1. **Ownership check inside transaction**: Prevents race condition where ownership could change between check and write
 2. **Atomic permission enforcement**: Can't bypass permission check by timing attack
 3. **No TOCTOU vulnerability**: Time-of-check-time-of-use eliminated by transaction isolation
 
 ### Firestore Rules Still Required:
+
 - Client-side transactions can be spoofed
 - Server-side Firestore rules provide defense-in-depth
 - Transaction logic complements (not replaces) security rules
@@ -311,15 +362,16 @@ await firebaseDatabase.publishWorkspace('BUF-ABC123'); // Owned by User A
 
 ## 📈 Performance Impact
 
-| Metric | Before | After | Change |
-|--------|--------|-------|--------|
-| **Network Requests** | 3-4 | 1 | 66-75% reduction |
-| **Publish Latency** | ~500ms | ~350ms | 30% faster |
-| **Unpublish Latency** | ~400ms | ~250ms | 37% faster |
-| **Rollback Time** | N/A (manual) | Instant | ∞ improvement |
-| **Consistency** | Eventual | Immediate | Strong consistency |
+| Metric                | Before       | After     | Change             |
+| --------------------- | ------------ | --------- | ------------------ |
+| **Network Requests**  | 3-4          | 1         | 66-75% reduction   |
+| **Publish Latency**   | ~500ms       | ~350ms    | 30% faster         |
+| **Unpublish Latency** | ~400ms       | ~250ms    | 37% faster         |
+| **Rollback Time**     | N/A (manual) | Instant   | ∞ improvement      |
+| **Consistency**       | Eventual     | Immediate | Strong consistency |
 
 **Why Faster?**:
+
 - Firestore optimizes multi-document transactions
 - Single round-trip to server vs. multiple
 - No intermediate document fetches
@@ -329,6 +381,7 @@ await firebaseDatabase.publishWorkspace('BUF-ABC123'); // Owned by User A
 ## 🔜 Future Enhancements
 
 **Phase 5** (Advanced Transaction Patterns):
+
 - [ ] Batch transaction support for bulk operations (publish multiple projects)
 - [ ] Optimistic locking with version numbers (detect stale updates)
 - [ ] Transaction timeout handling (retry with exponential backoff)
@@ -355,6 +408,7 @@ await firebaseDatabase.publishWorkspace('BUF-ABC123'); // Owned by User A
 ## 📋 Deployment Checklist
 
 ### Pre-deployment:
+
 - [x] Add runTransaction import
 - [x] Refactor publishWorkspace to use transaction
 - [x] Refactor unpublishWorkspace to use transaction
@@ -363,6 +417,7 @@ await firebaseDatabase.publishWorkspace('BUF-ABC123'); // Owned by User A
 - [x] Document transaction patterns
 
 ### Post-deployment:
+
 - [ ] Monitor transaction success rate (Firestore console)
 - [ ] Track transaction retry counts (logging)
 - [ ] Verify no partial failures in production (Sentry)
@@ -374,20 +429,24 @@ await firebaseDatabase.publishWorkspace('BUF-ABC123'); // Owned by User A
 ## 🔍 Code Changes Summary
 
 **Files Modified**: 1
+
 - `/src/services/firebaseDatabase.ts`
 
 **Lines Changed**:
+
 - **Added**: ~82 lines (transaction logic)
 - **Removed**: ~58 lines (old non-atomic logic + helper methods)
 - **Net**: +24 lines
 
 **Key Additions**:
+
 1. `runTransaction` import from firebase/firestore
 2. Transaction-based `publishWorkspace` implementation
 3. Transaction-based `unpublishWorkspace` implementation
 4. Structured logging for publish/unpublish operations
 
 **Key Deletions**:
+
 1. `syncPublicProjectDocument` helper method
 2. `removePublicProjectDocument` helper method
 3. Non-atomic publish/unpublish logic
@@ -399,6 +458,7 @@ await firebaseDatabase.publishWorkspace('BUF-ABC123'); // Owned by User A
 **None** - 100% backward compatible
 
 The public API signature remains unchanged:
+
 ```typescript
 // Before and After - same signature
 async publishWorkspace(code: string): Promise<Workspace>
@@ -414,4 +474,4 @@ Existing callers require zero code changes.
 
 ---
 
-*Built with atomic guarantees for Buffalo entrepreneurs* 🦬⚛️
+_Built with atomic guarantees for Buffalo entrepreneurs_ 🦬⚛️

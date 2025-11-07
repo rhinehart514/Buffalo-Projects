@@ -2,11 +2,9 @@
 
 import { ExternalLink, Loader2, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -15,7 +13,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui-next";
+import { Input } from "@/components/ui-next";
+import { Textarea } from "@/components/ui-next";
 import type { ProjectStage } from "@/types";
 
 interface QuickAddProjectProps {
@@ -55,9 +55,10 @@ export function QuickAddProject({
   const [stage, setStage] = useState<ProjectStage>("building");
   const [externalLink, setExternalLink] = useState("");
 
-  const canSubmit = projectName.trim().length >= 3 && description.trim().length >= 20;
+  const canSubmit =
+    projectName.trim().length >= 3 && description.trim().length >= 20;
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (!canSubmit) {
@@ -93,7 +94,9 @@ export function QuickAddProject({
       // Auto-publish if requested
       if (autoPublish) {
         await publishWorkspace(workspace.code);
-        toast.success("🎉 Project published! It's now live in Buffalo's directory.");
+        toast.success(
+          "🎉 Project published! It's now live in Buffalo's directory.",
+        );
         onProjectCreated?.(workspace.code);
         router.push("/projects");
       } else {
@@ -111,10 +114,18 @@ export function QuickAddProject({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form
+      onSubmit={(event) => {
+        void handleSubmit(event);
+      }}
+      className="space-y-6"
+    >
       {/* Project Name */}
       <div className="space-y-2">
-        <Label htmlFor="project-name" className="text-sm font-medium text-foreground">
+        <Label
+          htmlFor="project-name"
+          className="text-sm font-medium text-foreground"
+        >
           Project Name <span className="text-red-400">*</span>
         </Label>
         <Input
@@ -127,14 +138,15 @@ export function QuickAddProject({
           required
           minLength={3}
         />
-        <p className="text-xs text-muted-foreground">
-          At least 3 characters
-        </p>
+        <p className="text-xs text-muted-foreground">At least 3 characters</p>
       </div>
 
       {/* Description */}
       <div className="space-y-2">
-        <Label htmlFor="description" className="text-sm font-medium text-foreground">
+        <Label
+          htmlFor="description"
+          className="text-sm font-medium text-foreground"
+        >
           Description <span className="text-red-400">*</span>
         </Label>
         <Textarea
@@ -155,28 +167,44 @@ export function QuickAddProject({
       {/* Stage (Optional) */}
       <div className="space-y-2">
         <Label htmlFor="stage" className="text-sm font-medium text-foreground">
-          Current Stage <span className="text-muted-foreground">(optional)</span>
+          Current Stage{" "}
+          <span className="text-muted-foreground">(optional)</span>
         </Label>
-        <Select value={stage} onValueChange={(v) => setStage(v as ProjectStage)}>
+        <Select
+          value={stage}
+          onValueChange={(v) => setStage(v as ProjectStage)}
+        >
           <SelectTrigger id="stage">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="idea">Idea - Just getting started</SelectItem>
-            <SelectItem value="research">Research - Validating assumptions</SelectItem>
+            <SelectItem value="research">
+              Research - Validating assumptions
+            </SelectItem>
             <SelectItem value="planning">Planning - Defining scope</SelectItem>
-            <SelectItem value="building">Building - Active development</SelectItem>
-            <SelectItem value="testing">Testing - Getting user feedback</SelectItem>
+            <SelectItem value="building">
+              Building - Active development
+            </SelectItem>
+            <SelectItem value="testing">
+              Testing - Getting user feedback
+            </SelectItem>
             <SelectItem value="launching">Launching - Going live</SelectItem>
-            <SelectItem value="scaling">Scaling - Growing the business</SelectItem>
+            <SelectItem value="scaling">
+              Scaling - Growing the business
+            </SelectItem>
           </SelectContent>
         </Select>
       </div>
 
       {/* External Link (Optional) */}
       <div className="space-y-2">
-        <Label htmlFor="external-link" className="text-sm font-medium text-foreground">
-          Website or Demo <span className="text-muted-foreground">(optional)</span>
+        <Label
+          htmlFor="external-link"
+          className="text-sm font-medium text-foreground"
+        >
+          Website or Demo{" "}
+          <span className="text-muted-foreground">(optional)</span>
         </Label>
         <Input
           id="external-link"
@@ -221,7 +249,9 @@ export function QuickAddProject({
           <Button
             type="button"
             variant="outline"
-            onClick={() => window.open(externalLink, "_blank", "noopener,noreferrer")}
+            onClick={() =>
+              window.open(externalLink, "_blank", "noopener,noreferrer")
+            }
             size="lg"
             className="rounded-full"
           >
@@ -236,13 +266,13 @@ export function QuickAddProject({
         <p className="text-xs text-muted-foreground leading-relaxed">
           {autoPublish ? (
             <>
-              Your project will be immediately visible in Buffalo's project directory.
-              You can add more details later from your profile.
+              Your project will be immediately visible in Buffalo&apos;s project
+              directory. You can add more details later from your profile.
             </>
           ) : (
             <>
               You can publish your project later from your profile. It will stay
-              private until you're ready to share it.
+              private until you&apos;re ready to share it.
             </>
           )}
         </p>

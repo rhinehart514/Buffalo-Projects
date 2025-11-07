@@ -24,10 +24,10 @@ import {
   Dot,
 } from "@/components/ui-next";
 import { ANIMATIONS } from "@/lib/animations";
+import { allowDemoContent } from "@/utils/env";
 
 export default function UnifiedDemoPage() {
-  // Only show demo pages in development
-  if (process.env.NODE_ENV !== "development") {
+  if (!allowDemoContent()) {
     notFound();
   }
 
@@ -125,8 +125,8 @@ export default function UnifiedDemoPage() {
               </CardHeader>
               <CardContent>
                 <CardDescription>
-                  Speed and clarity from YC/SF. Delight from OpenAI. The best
-                  of both worlds for your users.
+                  Speed and clarity from YC/SF. Delight from OpenAI. The best of
+                  both worlds for your users.
                 </CardDescription>
               </CardContent>
             </Card>
@@ -244,8 +244,8 @@ export default function UnifiedDemoPage() {
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-white/60">
-                  Use for important information that needs to stand out from
-                  the page.
+                  Use for important information that needs to stand out from the
+                  page.
                 </p>
               </CardContent>
             </Card>

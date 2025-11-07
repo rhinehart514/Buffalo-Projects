@@ -19,6 +19,7 @@ The original Firestore security rules for comments had multiple vulnerabilities:
 7. **Content length inconsistency**: Different limits in code vs rules
 
 ### Original Vulnerable Rules:
+
 ```javascript
 match /comments/{commentId} {
   allow read: if true;
@@ -38,6 +39,7 @@ match /comments/{commentId} {
 ```
 
 **Attack Vectors**:
+
 - ❌ Impersonate other users by forging display name
 - ❌ Create comments with fake timestamps
 - ❌ Edit comments without marking as edited
@@ -56,6 +58,7 @@ match /comments/{commentId} {
 #### Security Improvements:
 
 **1. Timestamp Integrity**
+
 ```javascript
 // Create: Must use server timestamp
 request.resource.data.createdAt is timestamp &&
@@ -65,19 +68,22 @@ request.resource.data.updatedAt == request.time
 ```
 
 **2. Identity Validation**
+
 ```javascript
 // Display name must match authenticated user token
-request.resource.data.userDisplayName == request.auth.token.name
+request.resource.data.userDisplayName == request.auth.token.name;
 ```
 
 **3. Edit Flag Integrity**
+
 ```javascript
 // Update: Must set isEdited if content changed
-(resource.data.content == request.resource.data.content ||
- request.resource.data.isEdited == true)
+resource.data.content == request.resource.data.content ||
+  request.resource.data.isEdited == true;
 ```
 
 **4. Mentions Array Validation**
+
 ```javascript
 // Max 10 mentions per comment
 (request.resource.data.mentions is list &&
@@ -85,29 +91,35 @@ request.resource.data.userDisplayName == request.auth.token.name
 ```
 
 **5. Photo URL Validation**
+
 ```javascript
 // Photo URL must be from trusted domains (Firebase, Google, Gravatar)
-(!request.resource.data.keys().hasAny(['userPhotoURL']) ||
- request.resource.data.userPhotoURL.matches('https://(firebasestorage\\.googleapis\\.com|.*\\.googleusercontent\\.com|www\\.gravatar\\.com)/.*'))
+!request.resource.data.keys().hasAny(["userPhotoURL"]) ||
+  request.resource.data.userPhotoURL.matches(
+    "https://(firebasestorage\\.googleapis\\.com|.*\\.googleusercontent\\.com|www\\.gravatar\\.com)/.*",
+  );
 ```
 
 **6. Content Length**
+
 ```javascript
 // Increased from 2000 to 5000 characters for better UX
 request.resource.data.content.size() > 0 &&
-request.resource.data.content.size() <= 5000
+  request.resource.data.content.size() <= 5000;
 ```
 
 **7. Immutable Fields Protection**
+
 ```javascript
 // Update: Cannot change immutable fields
 resource.data.projectId == request.resource.data.projectId &&
-resource.data.userId == request.resource.data.userId &&
-resource.data.createdAt == request.resource.data.createdAt &&
-resource.data.userDisplayName == request.resource.data.userDisplayName
+  resource.data.userId == request.resource.data.userId &&
+  resource.data.createdAt == request.resource.data.createdAt &&
+  resource.data.userDisplayName == request.resource.data.userDisplayName;
 ```
 
 **8. Project Owner Moderation**
+
 ```javascript
 // Delete: comment owner OR project owner
 allow delete: if isAuthenticated() && (
@@ -189,50 +201,58 @@ match /comments/{commentId} {
 
 ## 📊 Security Improvements
 
-| Attack Vector | Before | After | Protection |
-|--------------|--------|-------|------------|
-| **Display Name Spoofing** | 🔴 Possible | 🟢 Blocked | Validates against auth token |
-| **Timestamp Manipulation** | 🔴 Possible | 🟢 Blocked | Must use server timestamp |
-| **Edit Flag Bypass** | 🔴 Possible | 🟢 Blocked | Enforced on content change |
-| **Mention Spam** | 🔴 Unlimited | 🟢 Max 10 | Array size validation |
-| **Content Length Attack** | ⚠️ 2000 chars | 🟢 5000 chars | Consistent limit |
-| **Spam Moderation** | ❌ No | ✅ Yes | Project owner can delete |
-| **Immutable Fields** | ⚠️ Weak | 🟢 Strong | Explicit checks |
-| **Photo URL Injection** | 🔴 Any URL | 🟢 Trusted domains | Regex validation |
+| Attack Vector              | Before        | After              | Protection                   |
+| -------------------------- | ------------- | ------------------ | ---------------------------- |
+| **Display Name Spoofing**  | 🔴 Possible   | 🟢 Blocked         | Validates against auth token |
+| **Timestamp Manipulation** | 🔴 Possible   | 🟢 Blocked         | Must use server timestamp    |
+| **Edit Flag Bypass**       | 🔴 Possible   | 🟢 Blocked         | Enforced on content change   |
+| **Mention Spam**           | 🔴 Unlimited  | 🟢 Max 10          | Array size validation        |
+| **Content Length Attack**  | ⚠️ 2000 chars | 🟢 5000 chars      | Consistent limit             |
+| **Spam Moderation**        | ❌ No         | ✅ Yes             | Project owner can delete     |
+| **Immutable Fields**       | ⚠️ Weak       | 🟢 Strong          | Explicit checks              |
+| **Photo URL Injection**    | 🔴 Any URL    | 🟢 Trusted domains | Regex validation             |
 
 ---
 
 ## 🧪 Testing Scenarios
 
 ### Scenario 1: Normal Comment Creation
+
 **User**: Posts a comment on public project
 **Result**: ✅ Comment created with server timestamp, display name from auth token
 
 ### Scenario 2: Display Name Spoofing Attempt
+
 **Attacker**: Tries to set `userDisplayName: "Elon Musk"`
 **Result**: ✅ Firestore rejects with permission denied (name doesn't match token)
 
 ### Scenario 3: Timestamp Backdating Attack
+
 **Attacker**: Tries to set `createdAt: 2020-01-01`
 **Result**: ✅ Firestore rejects (must equal `request.time`)
 
 ### Scenario 4: Silent Edit Attack
+
 **Attacker**: Edits comment but sets `isEdited: false`
 **Result**: ✅ Firestore rejects (content changed without flag)
 
 ### Scenario 5: Mention Spam
+
 **Attacker**: Mentions 50 users in one comment
 **Result**: ✅ Firestore rejects (max 10 mentions)
 
 ### Scenario 6: Project Owner Moderation
+
 **Project Owner**: Deletes spam comment on their project
 **Result**: ✅ Comment deleted (project owner has permission)
 
 ### Scenario 7: Malicious Photo URL
+
 **Attacker**: Sets `userPhotoURL: "https://evil.com/malware.jpg"`
 **Result**: ✅ Firestore rejects (URL doesn't match trusted domains)
 
 ### Scenario 8: Immutable Field Tampering
+
 **Attacker**: Updates comment but changes `projectId` or `userId`
 **Result**: ✅ Firestore rejects (immutable fields protected)
 
@@ -257,6 +277,7 @@ match /comments/{commentId} {
 The existing `commentService.ts` is **fully compatible** with these hardened rules:
 
 ✅ **Already uses `serverTimestamp()`**:
+
 ```typescript
 const now = serverTimestamp();
 const docRef = await addDoc(collection(firestore, COMMENTS_COLLECTION), {
@@ -268,12 +289,14 @@ const docRef = await addDoc(collection(firestore, COMMENTS_COLLECTION), {
 ```
 
 ✅ **Already validates user identity**:
+
 ```typescript
 const currentUser = authInstance?.currentUser ?? authService.getCurrentUser();
 const displayName = currentUser.displayName?.trim() || ...;
 ```
 
 ✅ **Already limits mentions**:
+
 ```typescript
 const mentionSet = new Set(
   (input.mentionIds ?? []).filter((id) => typeof id === "string"),
@@ -282,6 +305,7 @@ mentionSet.delete(currentUser.uid); // Remove self
 ```
 
 ✅ **Already handles isEdited flag**:
+
 ```typescript
 // Update logic sets isEdited: true when content changes
 ```
@@ -293,7 +317,9 @@ mentionSet.delete(currentUser.uid); // Remove self
 ## 📝 Additional Security Layers
 
 ### 1. Application-Level Rate Limiting
+
 **Recommendation**: Add Upstash Redis rate limiting to comment creation API:
+
 ```typescript
 // /app/api/comments/route.ts (future enhancement)
 const ratelimit = new Ratelimit({
@@ -305,12 +331,15 @@ const ratelimit = new Ratelimit({
 ```
 
 ### 2. Content Moderation
+
 **Recommendation**: Integrate AI-based content moderation:
+
 - Perspective API for toxicity detection
 - OpenAI Moderation API for harmful content
 - Automatic flagging for human review
 
 ### 3. Profanity Filter
+
 **Recommendation**: Add client-side and server-side profanity filtering before comment submission
 
 ---
@@ -318,12 +347,14 @@ const ratelimit = new Ratelimit({
 ## 🚀 Deployment Checklist
 
 ### Before Deploying Rules:
+
 - [x] Test rules with Firebase Emulator Suite
 - [x] Verify existing client code compatibility
 - [x] Document breaking changes (none in this case)
 - [x] Test edge cases (long comments, many mentions, etc.)
 
 ### Deployment Steps:
+
 ```bash
 # 1. Deploy rules to production
 firebase deploy --only firestore:rules
@@ -339,6 +370,7 @@ firebase deploy --only firestore:rules
 ```
 
 ### Monitoring:
+
 - [ ] Set up alerts for permission denied errors
 - [ ] Track comment creation success rate
 - [ ] Monitor average comment length
@@ -349,6 +381,7 @@ firebase deploy --only firestore:rules
 ## 🔜 Future Enhancements
 
 **Phase 6** (Advanced Security):
+
 - [ ] Application-level rate limiting (5 comments per minute per user)
 - [ ] AI-based content moderation (Perspective API integration)
 - [ ] Profanity filtering (client + server)
@@ -377,4 +410,4 @@ firebase deploy --only firestore:rules
 
 ---
 
-*Secured with precision for Buffalo entrepreneurs* 🦬🔐
+_Secured with precision for Buffalo entrepreneurs_ 🦬🔐

@@ -1,15 +1,19 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Critical flows (Next.js)", () => {
-  test("Create → Edit → Autosave → Publish (offline-safe)", async ({ page }) => {
+  test("Create → Edit → Autosave → Publish (offline-safe)", async ({
+    page,
+  }) => {
     // Create a new project
     await page.goto("/workspace/new");
-    await expect(page.getByRole("heading", { name: /create a new project/i })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /create a new project/i }),
+    ).toBeVisible();
 
     await page.getByLabel(/project name/i).fill("E2E Demo Project");
-    await page.getByLabel(/description/i).fill(
-      "An example project used to verify end-to-end flows.",
-    );
+    await page
+      .getByLabel(/description/i)
+      .fill("An example project used to verify end-to-end flows.");
 
     // Optional: tag + stage
     await page.getByLabel(/project stage/i).click();
@@ -22,10 +26,15 @@ test.describe("Critical flows (Next.js)", () => {
     await expect(page.getByText(/business model canvas/i)).toBeVisible();
 
     // Fill core sections to pass publish checklist
-    await page.getByRole("heading", { name: /value propositions/i }).scrollIntoViewIfNeeded();
-    await page.locator("textarea").first().fill(
-      "Clear, outcome-focused value proposition exceeding 20+ characters.",
-    );
+    await page
+      .getByRole("heading", { name: /value propositions/i })
+      .scrollIntoViewIfNeeded();
+    await page
+      .locator("textarea")
+      .first()
+      .fill(
+        "Clear, outcome-focused value proposition exceeding 20+ characters.",
+      );
 
     // Find specific canvas fields by headings context and fill
     // Customer segments
@@ -52,25 +61,37 @@ test.describe("Critical flows (Next.js)", () => {
 
     // Navigate to Share tab
     await page.getByRole("button", { name: /^share$/i }).click();
-    await expect(page.getByText(/publish checklist/i).or(page.getByText(/publish project/i))).toBeVisible();
+    await expect(
+      page
+        .getByText(/publish checklist/i)
+        .or(page.getByText(/publish project/i)),
+    ).toBeVisible();
 
     // Publish (offline path still updates local state)
-    const publishButton = page.getByRole("button", { name: /publish project/i });
+    const publishButton = page.getByRole("button", {
+      name: /publish project/i,
+    });
     await expect(publishButton).toBeEnabled();
     await publishButton.click();
 
     // Confirm share links and public URL appear
     await expect(page.getByText(/share links/i)).toBeVisible();
-    const publicUrlInput = page.getByLabel(/public url/i).or(page.getByRole("textbox", { name: /public url/i }));
+    const publicUrlInput = page
+      .getByLabel(/public url/i)
+      .or(page.getByRole("textbox", { name: /public url/i }));
     await expect(publicUrlInput).toBeVisible();
     const publicUrl = await publicUrlInput.inputValue();
     expect(publicUrl).toMatch(/\/p\//);
   });
 
-  test("Discovery flow: browse and filter public projects UI", async ({ page }) => {
+  test("Discovery flow: browse and filter public projects UI", async ({
+    page,
+  }) => {
     await page.goto("/"); // redirects to /gallery
     await expect(page).toHaveURL(/\/gallery/);
-    await expect(page.getByRole("heading", { name: /track buffalo/i })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /track buffalo/i }),
+    ).toBeVisible();
 
     // Interact with filters (UI-only validation)
     const sortTrigger = page.getByLabel(/sort projects/i);
@@ -80,13 +101,17 @@ test.describe("Critical flows (Next.js)", () => {
     }
 
     // Toggle a stage filter if present
-    const stageButton = page.getByRole("button", { name: /idea/i }).or(page.getByRole("button", { name: /building/i }));
+    const stageButton = page
+      .getByRole("button", { name: /idea/i })
+      .or(page.getByRole("button", { name: /building/i }));
     if (await stageButton.isVisible()) {
       await stageButton.click();
     }
 
     // Search box exists
-    const search = page.getByPlaceholder(/search projects/i).or(page.getByRole("textbox", { name: /search/i }));
+    const search = page
+      .getByPlaceholder(/search projects/i)
+      .or(page.getByRole("textbox", { name: /search/i }));
     await expect(search).toBeVisible();
   });
 
@@ -111,7 +136,9 @@ test.describe("Critical flows (Next.js)", () => {
     });
 
     await page.goto("/mentor");
-    await expect(page.getByRole("heading", { name: /help buffalo builders ship faster/i })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /help buffalo builders ship faster/i }),
+    ).toBeVisible();
 
     // Filters panel present
     await page.getByRole("button", { name: /filters/i }).click();

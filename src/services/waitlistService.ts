@@ -1,9 +1,16 @@
-import { collection, addDoc, serverTimestamp, query, where, getDocs } from 'firebase/firestore';
+import {
+  collection,
+  addDoc,
+  serverTimestamp,
+  query,
+  where,
+  getDocs,
+} from "firebase/firestore";
 
-import { db } from '@/services/firebase';
-import type { WaitlistInterest } from '@/types/waitlist';
+import { db } from "@/services/firebase";
+import type { WaitlistInterest } from "@/types/waitlist";
 
-const WAITLIST_COLLECTION = 'twenty_six_waitlist';
+const WAITLIST_COLLECTION = "twenty_six_waitlist";
 
 interface AddToWaitlistParams {
   email: string;
@@ -23,20 +30,20 @@ export async function addToWaitlist({
 }: AddToWaitlistParams): Promise<{ success: boolean; error?: string }> {
   try {
     if (!db) {
-      throw new Error('Firebase not initialized');
+      throw new Error("Firebase not initialized");
     }
 
     // Check if email already exists
     const existingQuery = query(
       collection(db, WAITLIST_COLLECTION),
-      where('email', '==', email.toLowerCase())
+      where("email", "==", email.toLowerCase()),
     );
     const existingDocs = await getDocs(existingQuery);
 
     if (!existingDocs.empty) {
       return {
         success: false,
-        error: 'This email is already on the waitlist.',
+        error: "This email is already on the waitlist.",
       };
     }
 
@@ -52,10 +59,10 @@ export async function addToWaitlist({
 
     return { success: true };
   } catch (error) {
-    console.error('Error adding to waitlist:', error);
+    console.error("Error adding to waitlist:", error);
     return {
       success: false,
-      error: 'Failed to join waitlist. Please try again.',
+      error: "Failed to join waitlist. Please try again.",
     };
   }
 }
@@ -71,12 +78,12 @@ export async function isOnWaitlist(email: string): Promise<boolean> {
 
     const q = query(
       collection(db, WAITLIST_COLLECTION),
-      where('email', '==', email.toLowerCase())
+      where("email", "==", email.toLowerCase()),
     );
     const querySnapshot = await getDocs(q);
     return !querySnapshot.empty;
   } catch (error) {
-    console.error('Error checking waitlist:', error);
+    console.error("Error checking waitlist:", error);
     return false;
   }
 }

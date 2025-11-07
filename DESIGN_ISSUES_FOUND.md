@@ -6,32 +6,31 @@
 
 ## Summary by Severity
 
-| Severity | Count |
-|----------|-------|
-| 🔴 Critical | 2 |
-| 🟠 High | 9 |
-| 🟡 Medium | 62 |
-| 🟢 Low | 42 |
+| Severity    | Count |
+| ----------- | ----- |
+| 🔴 Critical | 2     |
+| 🟠 High     | 9     |
+| 🟡 Medium   | 62    |
+| 🟢 Low      | 42    |
 
 ## Summary by Category
 
-| Category | Count |
-|----------|-------|
-| accessibility | 9 |
-| page-load | 2 |
-| responsive | 62 |
-| spacing | 42 |
+| Category      | Count |
+| ------------- | ----- |
+| accessibility | 9     |
+| page-load     | 2     |
+| responsive    | 62    |
+| spacing       | 42    |
 
 ## 🔴 Critical Issues
 
 - **[Resources]** Failed to load: page.goto: Timeout 30000ms exceeded.
-Call log:
-[2m  - navigating to "http://localhost:3000/resources", waiting until "networkidle"[22m
+  Call log:
+  [2m - navigating to "http://localhost:3000/resources", waiting until "networkidle"[22m
 
 - **[Sign Up]** Failed to load: page.goto: Timeout 30000ms exceeded.
-Call log:
-[2m  - navigating to "http://localhost:3000/signup", waiting until "networkidle"[22m
-
+  Call log:
+  [2m - navigating to "http://localhost:3000/signup", waiting until "networkidle"[22m
 
 ## 🟠 High Priority Issues
 
@@ -61,7 +60,7 @@ Call log:
 - **[Projects]** SPAN: Text too small on mobile: 12px (minimum 14px)
 - **[Projects]** BUTTON: Text too small on mobile: 12px (minimum 14px)
 
-*... and 52 more responsive issues*
+_... and 52 more responsive issues_
 
 ## 🟢 Low Priority Issues
 
@@ -71,6 +70,7 @@ See detailed breakdown by category above.
 ---
 
 **Next Steps**:
+
 1. Fix all critical issues immediately
 2. Address high-priority accessibility and color issues
 3. Review medium-priority items for quick wins

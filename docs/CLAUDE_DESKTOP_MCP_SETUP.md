@@ -21,16 +21,19 @@ ln -s $(pwd)/@config.toml ~/@config.toml
 2. **Or place it in Claude Desktop's config directory:**
 
 **macOS:**
+
 ```bash
 cp @config.toml ~/Library/Application\ Support/Claude/@config.toml
 ```
 
 **Linux:**
+
 ```bash
 cp @config.toml ~/.config/claude/@config.toml
 ```
 
 **Windows:**
+
 ```bash
 copy @config.toml %APPDATA%\Claude\@config.toml
 ```
@@ -66,7 +69,9 @@ For the custom server:
   "mcpServers": {
     "playwright-custom": {
       "command": "node",
-      "args": ["/Users/laneyfraass/Buffalo-Projects/tools/playwright-mcp/server.mjs"],
+      "args": [
+        "/Users/laneyfraass/Buffalo-Projects/tools/playwright-mcp/server.mjs"
+      ],
       "env": {
         "PWD": "/Users/laneyfraass/Buffalo-Projects"
       }
@@ -99,17 +104,20 @@ claude mcp add playwright npx -y @playwright/mcp@latest
 ### MCP Server Not Connecting
 
 1. **Check Node.js is available:**
+
    ```bash
    which node
    node --version  # Should be 18+
    ```
 
 2. **Verify Playwright is installed:**
+
    ```bash
    npx playwright --version
    ```
 
 3. **Test the MCP server manually:**
+
    ```bash
    npx -y @playwright/mcp@latest
    ```
@@ -123,6 +131,7 @@ claude mcp add playwright npx -y @playwright/mcp@latest
 If tests can't find your project files:
 
 1. **Set PWD environment variable** in the config:
+
    ```toml
    [mcp_servers.playwright]
    command = "npx"
@@ -149,6 +158,7 @@ args = ["-y", "@playwright/mcp@latest"]
 ```
 
 This uses the official Microsoft-maintained Playwright MCP package, which:
+
 - ✅ Automatically updates with `@latest`
 - ✅ Works with any Playwright project
 - ✅ Requires no local dependencies
@@ -159,6 +169,7 @@ This uses the official Microsoft-maintained Playwright MCP package, which:
 If you prefer the custom server (`tools/playwright-mcp/server.mjs`):
 
 1. Make sure it's executable:
+
    ```bash
    chmod +x tools/playwright-mcp/server.mjs
    ```
@@ -203,6 +214,3 @@ After setup, try these in Claude Desktop:
 - [Playwright MCP Package](https://www.npmjs.com/package/@playwright/mcp)
 - [Claude Desktop MCP Documentation](https://claude.ai/docs/mcp)
 - [MCP Specification](https://modelcontextprotocol.io/)
-
-
-

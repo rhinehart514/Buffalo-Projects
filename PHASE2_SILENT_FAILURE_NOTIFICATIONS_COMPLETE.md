@@ -11,6 +11,7 @@
 Background operations could fail silently without users knowing:
 
 ### Original Issues:
+
 1. **Silent autosave failures**: Users unaware their work wasn't being saved
 2. **No publish failure feedback**: Failed publishes left users confused about project visibility
 3. **Inconsistent error handling**: Each service handled errors differently
@@ -19,12 +20,13 @@ Background operations could fail silently without users knowing:
 6. **No recovery guidance**: Users didn't know what to do when operations failed
 
 ### Example Silent Failure:
+
 ```typescript
 // ❌ BEFORE: Error logged but user never notified
 try {
   await publishWorkspace(code);
 } catch (error) {
-  logger.error('Publish failed', error); // Only developers see this
+  logger.error("Publish failed", error); // Only developers see this
   throw error; // UI component might catch and swallow this
 }
 
@@ -77,21 +79,22 @@ try {
 
 ```typescript
 export type FailureCategory =
-  | "autosave"      // ⚠️ CRITICAL: Data loss risk
-  | "publish"       // 🔥 HIGH: User-initiated operation
-  | "upload"        // 🔥 HIGH: User-initiated file operation
-  | "delete"        // ⚠️ CRITICAL: Data loss risk
-  | "sync"          // 📊 MEDIUM: Background sync
-  | "comment"       // 📊 MEDIUM: User interaction
-  | "notification"  // 🔔 LOW: Non-critical feature
-  | "analytics"     // 🔔 LOW: Non-critical feature
-  | "ai"            // 🔔 LOW: Non-critical feature
-  | "unknown";      // ❓ MEDIUM: Unknown errors
+  | "autosave" // ⚠️ CRITICAL: Data loss risk
+  | "publish" // 🔥 HIGH: User-initiated operation
+  | "upload" // 🔥 HIGH: User-initiated file operation
+  | "delete" // ⚠️ CRITICAL: Data loss risk
+  | "sync" // 📊 MEDIUM: Background sync
+  | "comment" // 📊 MEDIUM: User interaction
+  | "notification" // 🔔 LOW: Non-critical feature
+  | "analytics" // 🔔 LOW: Non-critical feature
+  | "ai" // 🔔 LOW: Non-critical feature
+  | "unknown"; // ❓ MEDIUM: Unknown errors
 
 export type FailureSeverity = "low" | "medium" | "high" | "critical";
 ```
 
 **Severity Determination**:
+
 - **Critical**: Autosave, Delete (data loss risk)
 - **High**: Publish, Upload (user-initiated)
 - **Medium**: Sync, Comment (background operations)
@@ -102,6 +105,7 @@ export type FailureSeverity = "low" | "medium" | "high" | "critical";
 ### 3. Rate Limiting to Prevent Spam
 
 **Configurable Rate Limits**:
+
 ```typescript
 // Max 3 notifications per category per 5 minutes
 private readonly RATE_LIMIT_WINDOW = 5 * 60 * 1000; // 5 minutes
@@ -109,6 +113,7 @@ private readonly RATE_LIMIT_MAX = 3;
 ```
 
 **Tracking Mechanism**:
+
 ```typescript
 interface FailureRecord {
   category: FailureCategory;
@@ -120,6 +125,7 @@ private failureHistory = new Map<string, FailureRecord>();
 ```
 
 **Rate Limit Logic**:
+
 ```typescript
 private shouldNotify(category: FailureCategory): boolean {
   const record = this.failureHistory.get(category);
@@ -146,18 +152,20 @@ private shouldNotify(category: FailureCategory): boolean {
 ### 4. Recovery Actions
 
 **Failure Context Interface**:
+
 ```typescript
 export interface FailureContext {
-  operation: string;                // "Publish project"
-  category: FailureCategory;        // "publish"
-  message?: string;                 // User-facing message
+  operation: string; // "Publish project"
+  category: FailureCategory; // "publish"
+  message?: string; // User-facing message
   metadata?: Record<string, unknown>; // Debug context
-  isTransient?: boolean;            // Can retry succeed?
+  isTransient?: boolean; // Can retry succeed?
   recovery?: "retry" | "manual" | "ignore" | "reload";
 }
 ```
 
 **Recovery Strategies**:
+
 ```typescript
 private getRecoveryMessage(context: FailureContext): string {
   switch (context.category) {
@@ -187,21 +195,23 @@ private getRecoveryMessage(context: FailureContext): string {
 #### Changes:
 
 **Before**:
+
 ```typescript
 import { toast } from "sonner";
 
 // Retry notification
 toast.error(
-  `Save failed. Retrying in ${Math.ceil(backoffMs / 1000)}s... (${nextRetryCount}/${maxRetries})`
+  `Save failed. Retrying in ${Math.ceil(backoffMs / 1000)}s... (${nextRetryCount}/${maxRetries})`,
 );
 
 // Permanent failure notification
 toast.error(
-  "Unable to save changes. Your work is stored locally and will sync when connection is restored."
+  "Unable to save changes. Your work is stored locally and will sync when connection is restored.",
 );
 ```
 
 **After**:
+
 ```typescript
 import { failureNotificationService } from "@/services/failureNotificationService";
 
@@ -216,7 +226,7 @@ failureNotificationService.reportTransientFailure(
     recovery: "retry",
   },
   nextRetryCount,
-  maxRetries
+  maxRetries,
 );
 
 // Permanent failure
@@ -230,6 +240,7 @@ failureNotificationService.reportPermanentFailure(err, {
 ```
 
 **Benefits**:
+
 - Consistent error messages across all autosave scenarios
 - Automatic severity classification
 - Rate limiting prevents notification spam during connection issues
@@ -242,11 +253,13 @@ failureNotificationService.reportPermanentFailure(err, {
 **File**: `/src/services/firebaseDatabase.ts`
 
 #### Added Import:
+
 ```typescript
-import { failureNotificationService } from './failureNotificationService';
+import { failureNotificationService } from "./failureNotificationService";
 ```
 
 #### Publish Workflow (Lines 507-521):
+
 ```typescript
 } catch (error) {
   logger.error('Error publishing workspace:', error);
@@ -266,6 +279,7 @@ import { failureNotificationService } from './failureNotificationService';
 ```
 
 #### Unpublish Workflow (Lines 581-595):
+
 ```typescript
 } catch (error) {
   logger.error('Error unpublishing workspace:', error);
@@ -285,6 +299,7 @@ import { failureNotificationService } from './failureNotificationService';
 ```
 
 #### Document Upload (Lines 969-983):
+
 ```typescript
 } catch (error) {
   logger.error('Error uploading document:', error);
@@ -304,6 +319,7 @@ import { failureNotificationService } from './failureNotificationService';
 ```
 
 #### Document Delete (Lines 1022-1036):
+
 ```typescript
 } catch (error) {
   logger.error('Error deleting document:', error);
@@ -335,12 +351,14 @@ import { failureNotificationService } from './failureNotificationService';
 4. **Recovery Guidance**: Users get actionable next steps instead of generic error messages
 
 **Toast Notification Best Practices**:
+
 - **Transient failures**: Show retry countdown, shorter duration (3-5s)
 - **Permanent failures**: Show recovery action, longer duration (7-10s)
 - **Critical failures**: Show error + description, optional action button
 - **Success notifications**: Brief confirmation (3s), positive tone
 
 **When to Notify Users vs. Silent Logging**:
+
 - ❌ **Don't notify**: Non-critical background operations (analytics, non-blocking sync)
 - ✅ **Do notify**: User-initiated operations (save, publish, upload, delete)
 - ⚠️ **Conditionally notify**: Rate-limited or first occurrence only
@@ -352,26 +370,30 @@ import { failureNotificationService } from './failureNotificationService';
 
 ## 📊 User Experience Improvements
 
-| Scenario | Before | After | Impact |
-|----------|--------|-------|--------|
-| **Autosave Failure** | ❌ Silent | ✅ Toast + retry countdown | User aware |
-| **Publish Failure** | ❌ Silent | ✅ Toast + retry button | User can retry |
-| **Upload Failure** | ❌ Silent | ✅ Toast + error details | User knows what failed |
-| **Delete Failure** | ❌ Silent | ✅ Toast + reload suggestion | User can recover |
-| **Multiple Failures** | 🔴 Spam | 🟢 Rate limited | No spam |
-| **Recovery** | ❌ No guidance | ✅ Actionable steps | Clear next action |
+| Scenario              | Before         | After                        | Impact                 |
+| --------------------- | -------------- | ---------------------------- | ---------------------- |
+| **Autosave Failure**  | ❌ Silent      | ✅ Toast + retry countdown   | User aware             |
+| **Publish Failure**   | ❌ Silent      | ✅ Toast + retry button      | User can retry         |
+| **Upload Failure**    | ❌ Silent      | ✅ Toast + error details     | User knows what failed |
+| **Delete Failure**    | ❌ Silent      | ✅ Toast + reload suggestion | User can recover       |
+| **Multiple Failures** | 🔴 Spam        | 🟢 Rate limited              | No spam                |
+| **Recovery**          | ❌ No guidance | ✅ Actionable steps          | Clear next action      |
 
 ---
 
 ## 🧪 Testing Scenarios
 
 ### Scenario 1: Autosave Failure with Retry
+
 **Test**: Disconnect network, edit workspace
+
 ```typescript
 // Triggers autosave failure
 await workspaceStore.saveWorkspace();
 ```
+
 **Expected**:
+
 - ✅ Toast shows "Save failed. Retrying in 1s... (1/3)"
 - ✅ After 1s, retries automatically
 - ✅ If network still down, shows "Retrying in 2s... (2/3)"
@@ -379,46 +401,62 @@ await workspaceStore.saveWorkspace();
 - ✅ Rate limit prevents spam if user keeps editing
 
 ### Scenario 2: Publish Failure
+
 **Test**: Simulate Firestore permission error
+
 ```typescript
-await firebaseDatabase.publishWorkspace('BUF-ABC123');
+await firebaseDatabase.publishWorkspace("BUF-ABC123");
 ```
+
 **Expected**:
+
 - ✅ Toast shows "Failed to publish project"
 - ✅ Description: "Your workspace is still private. Please try publishing again."
 - ✅ Action button: "Retry"
 - ✅ Error logged to Sentry with full context
 
 ### Scenario 3: Upload Failure
+
 **Test**: Upload large file with poor connection
+
 ```typescript
 await firebaseDatabase.uploadDocument(workspaceCode, file);
 ```
+
 **Expected**:
+
 - ✅ Toast shows "Failed to upload document"
 - ✅ Includes file name in toast
 - ✅ Suggests retry
 - ✅ Logged with file size and name
 
 ### Scenario 4: Rate Limiting
+
 **Test**: Trigger 5 autosave failures within 5 minutes
+
 ```typescript
 for (let i = 0; i < 5; i++) {
   await workspaceStore.saveWorkspace(); // All fail
 }
 ```
+
 **Expected**:
+
 - ✅ First 3 failures show toasts
 - ✅ Failures 4-5 logged but not shown (rate limited)
 - ✅ After 5 minutes, rate limit resets
 - ✅ No notification spam
 
 ### Scenario 5: Successful Recovery
+
 **Test**: Network reconnects after failure
+
 ```typescript
 failureNotificationService.reportRecovery("autosave", "Autosave");
 ```
+
 **Expected**:
+
 - ✅ Success toast: "Autosave completed successfully"
 - ✅ Failure history cleared for autosave category
 - ✅ Green checkmark icon
@@ -430,12 +468,14 @@ failureNotificationService.reportRecovery("autosave", "Autosave");
 ### Error Logging Format
 
 **Before**:
+
 ```typescript
-logger.error('Error publishing workspace:', error);
+logger.error("Error publishing workspace:", error);
 // Context: minimal, hard to reproduce
 ```
 
 **After**:
+
 ```typescript
 logger.error(`Silent failure: Publish project`, {
   error: err,
@@ -452,6 +492,7 @@ logger.error(`Silent failure: Publish project`, {
 ### Failure Statistics API
 
 **Get failure stats for monitoring dashboard**:
+
 ```typescript
 const stats = failureNotificationService.getStatistics();
 // Returns:
@@ -465,21 +506,22 @@ const stats = failureNotificationService.getStatistics();
 
 ## 📈 Impact Metrics
 
-| Metric | Value |
-|--------|-------|
-| **Code Added** | ~380 lines |
-| **Services Integrated** | 2 (autosave, firebaseDatabase) |
+| Metric                   | Value                                            |
+| ------------------------ | ------------------------------------------------ |
+| **Code Added**           | ~380 lines                                       |
+| **Services Integrated**  | 2 (autosave, firebaseDatabase)                   |
 | **Operations Protected** | 5 (autosave, publish, unpublish, upload, delete) |
-| **Categories Defined** | 10 |
-| **Rate Limit Window** | 5 minutes |
-| **Max Notifications** | 3 per category per window |
-| **Recovery Actions** | 4 (retry, manual, ignore, reload) |
+| **Categories Defined**   | 10                                               |
+| **Rate Limit Window**    | 5 minutes                                        |
+| **Max Notifications**    | 3 per category per window                        |
+| **Recovery Actions**     | 4 (retry, manual, ignore, reload)                |
 
 ---
 
 ## 🔜 Future Enhancements
 
 **Phase 5** (Advanced Monitoring):
+
 - [ ] Sentry integration for automatic error reporting
 - [ ] PostHog event tracking for failure analytics
 - [ ] User-facing failure dashboard (show retry history)
@@ -488,6 +530,7 @@ const stats = failureNotificationService.getStatistics();
 - [ ] Failure pattern detection (same error repeatedly → suggest support)
 
 **Phase 6** (Extended Coverage):
+
 - [ ] Comment service failure notifications
 - [ ] Notification service failure notifications
 - [ ] AI service failure notifications (Gemini API)
@@ -514,6 +557,7 @@ const stats = failureNotificationService.getStatistics();
 ## 📋 Deployment Checklist
 
 ### Pre-deployment:
+
 - [x] Create failureNotificationService
 - [x] Integrate with useAutosave hook
 - [x] Integrate with firebaseDatabase publish/unpublish
@@ -523,6 +567,7 @@ const stats = failureNotificationService.getStatistics();
 - [x] Document all failure categories
 
 ### Post-deployment:
+
 - [ ] Monitor toast notification frequency in production
 - [ ] Track failure rate by category (Sentry dashboard)
 - [ ] Collect user feedback on error messages
@@ -535,18 +580,22 @@ const stats = failureNotificationService.getStatistics();
 ## 🔍 Code Changes Summary
 
 **Files Created**: 1
+
 - `/src/services/failureNotificationService.ts` (315 lines)
 
 **Files Modified**: 2
+
 - `/src/hooks/useAutosave.ts` (replaced direct toast calls with service)
 - `/src/services/firebaseDatabase.ts` (added failure reporting to 4 operations)
 
 **Lines Changed**:
+
 - **Added**: ~380 lines (service + integrations)
 - **Modified**: ~40 lines (autosave + firebaseDatabase)
 - **Net**: +420 lines
 
 **Key Additions**:
+
 1. `FailureNotificationService` class with singleton pattern
 2. `reportFailure`, `reportTransientFailure`, `reportPermanentFailure` methods
 3. Rate limiting with 5-minute window
@@ -569,4 +618,4 @@ All existing error handling continues to work. The service provides additional f
 
 ---
 
-*Built with clear feedback for Buffalo entrepreneurs* 🦬🔔
+_Built with clear feedback for Buffalo entrepreneurs_ 🦬🔔

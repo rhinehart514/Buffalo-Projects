@@ -56,3 +56,6 @@ coverage/
 
 # Deployment helper files (contain template credentials)
 VERCEL_ENV_VARS.txt
+
+*storybook.log
+storybook-static

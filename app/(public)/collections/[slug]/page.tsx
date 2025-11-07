@@ -11,15 +11,20 @@ interface CollectionPageProps {
   params: { slug: string };
 }
 
-const COLLECTION_META: Record<string, { title: string; description: string; tags: string[] }> = {
+const COLLECTION_META: Record<
+  string,
+  { title: string; description: string; tags: string[] }
+> = {
   "cohort-highlights": {
     title: "Cohort Highlights",
-    description: "Hand-picked student projects showcasing traction and crisp asks.",
+    description:
+      "Hand-picked student projects showcasing traction and crisp asks.",
     tags: ["highlight", "cohort"],
   },
   "customer-discovery-wins": {
     title: "Customer Discovery Wins",
-    description: "Evidence-backed projects demonstrating validated problem-solution fit.",
+    description:
+      "Evidence-backed projects demonstrating validated problem-solution fit.",
     tags: ["discovery", "customer", "interview"],
   },
   "mentor-picks": {
@@ -83,9 +88,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
         </p>
       </header>
 
-      {error ? (
-        <p className="text-sm text-red-300">{error}</p>
-      ) : null}
+      {error ? <p className="text-sm text-red-300">{error}</p> : null}
 
       {projects.length === 0 ? (
         <div className="rounded-3xl border border-white/10 bg-white/[0.05] p-8 text-center">
@@ -93,7 +96,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
             No projects found for this collection yet.
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
-            Explore the full directory on the {" "}
+            Explore the full directory on the{" "}
             <Link className="text-primary underline" href="/gallery">
               Projects
             </Link>{" "}
@@ -115,7 +118,9 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
                 </CardHeader>
                 <CardContent>
                   <p className="line-clamp-3 text-sm text-muted-foreground">
-                    {w.description || w.projectDescription || "A Buffalo builder project."}
+                    {w.description ||
+                      w.projectDescription ||
+                      "A Buffalo builder project."}
                   </p>
                 </CardContent>
               </Card>

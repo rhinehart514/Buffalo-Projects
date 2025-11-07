@@ -308,7 +308,7 @@ export const getStaggerDelay = (index: number, baseDelay = 0.05) => ({
 export const createSpring = (
   stiffness: number,
   damping: number,
-  mass = 1
+  mass = 1,
 ): Transition => ({
   type: "spring",
   stiffness,
@@ -321,7 +321,7 @@ export const createSpring = (
  */
 export const createEase = (
   duration: number,
-  ease: readonly number[]
+  ease: readonly number[],
 ): Transition => ({
   duration,
   ease: ease as unknown as Transition["ease"],

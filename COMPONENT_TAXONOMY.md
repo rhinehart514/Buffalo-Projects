@@ -29,6 +29,7 @@
 ### 1. Button (`button.tsx`)
 
 **Variants**: 8 total
+
 - `default` - Standard button (same as primary)
 - `primary` - Vercel blue, main CTAs
 - `secondary` - Subtle background, less prominent
@@ -40,6 +41,7 @@
 - `tertiary` - Additional variant
 
 **Sizes**: 5 total
+
 - `xs` - 28px height (h-7), text-xs
 - `sm` - 32px height (h-8), text-sm
 - `md` - 36px height (h-9), text-base (default)
@@ -48,26 +50,38 @@
 - `icon` - Square button for icon-only (h-9 w-9)
 
 **Props**:
+
 ```typescript
 interface ButtonProps {
-  variant?: "default" | "primary" | "secondary" | "outline" | "ghost" | "link" | "destructive" | "success" | "tertiary"
-  size?: "xs" | "sm" | "md" | "lg" | "xl" | "icon"
-  block?: boolean              // Full width
-  animated?: boolean           // Enable Framer Motion (default: true)
-  loading?: boolean            // Show spinner, disable button
-  asChild?: boolean            // Render as child element (Slot pattern)
-  disabled?: boolean
-  children: React.ReactNode
+  variant?:
+    | "default"
+    | "primary"
+    | "secondary"
+    | "outline"
+    | "ghost"
+    | "link"
+    | "destructive"
+    | "success"
+    | "tertiary";
+  size?: "xs" | "sm" | "md" | "lg" | "xl" | "icon";
+  block?: boolean; // Full width
+  animated?: boolean; // Enable Framer Motion (default: true)
+  loading?: boolean; // Show spinner, disable button
+  asChild?: boolean; // Render as child element (Slot pattern)
+  disabled?: boolean;
+  children: React.ReactNode;
 }
 ```
 
 **Motion Behavior**:
+
 - Primary: `scale: 1.02, y: -2` on hover (lift effect)
 - Secondary: `scale: 1.01, y: -1` (subtle lift)
 - Tap: `scale: 0.98` (press down)
 - Duration: 150ms, spring easing
 
 **Usage Pattern**:
+
 ```tsx
 // Primary CTA
 <Button variant="primary" size="lg">Get Started</Button>
@@ -82,6 +96,7 @@ interface ButtonProps {
 ```
 
 **Accessibility**:
+
 - ✅ Keyboard navigable
 - ✅ Focus ring on `:focus-visible`
 - ✅ Disabled state prevents interaction
@@ -92,6 +107,7 @@ interface ButtonProps {
 ### 2. Card (`card.tsx`)
 
 **Variants**: 7 total
+
 - `default` - Standard card with `bg-elevation-1`
 - `elevated` - Higher layer with shadow (`bg-elevation-2`)
 - `interactive` - Hover effects, clickable card
@@ -102,6 +118,7 @@ interface ButtonProps {
 - `light` - Light variant (may be deprecated)
 
 **Sub-components**:
+
 - `Card` - Main container
 - `CardHeader` - Top section with padding
 - `CardTitle` - Heading (h3 by default)
@@ -111,21 +128,32 @@ interface ButtonProps {
 - `FeatureCard` - Pre-composed feature card
 
 **Props**:
+
 ```typescript
 interface CardProps {
-  variant?: "default" | "elevated" | "interactive" | "minimal" | "ghost" | "outline" | "feature" | "light"
-  className?: string
-  children: React.ReactNode
-  onClick?: () => void  // For interactive variant
+  variant?:
+    | "default"
+    | "elevated"
+    | "interactive"
+    | "minimal"
+    | "ghost"
+    | "outline"
+    | "feature"
+    | "light";
+  className?: string;
+  children: React.ReactNode;
+  onClick?: () => void; // For interactive variant
 }
 ```
 
 **Padding Scale**:
+
 - Header: `p-6`
 - Content: `p-6 pt-0` (no top padding)
 - Footer: `p-6 pt-0`
 
 **Usage Pattern**:
+
 ```tsx
 // Standard card
 <Card variant="default">
@@ -151,27 +179,31 @@ interface CardProps {
 ### 3. Input (`input.tsx`)
 
 **Sizes**: 4 total
+
 - `sm` - Compact input
 - `md` - Default size
 - `lg` - Large input
 - `xl` - Extra large input
 
 **Special Features**:
+
 - Prefix/Suffix support (icons, text)
 - Error state styling
 - Password visibility toggle (built-in)
 
 **Props**:
+
 ```typescript
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  inputSize?: "sm" | "md" | "lg" | "xl"
-  error?: string                // Error message, triggers error styling
-  prefix?: React.ReactNode      // Icon/text before input
-  suffix?: React.ReactNode      // Icon/text after input
+  inputSize?: "sm" | "md" | "lg" | "xl";
+  error?: string; // Error message, triggers error styling
+  prefix?: React.ReactNode; // Icon/text before input
+  suffix?: React.ReactNode; // Icon/text after input
 }
 ```
 
 **States**:
+
 - Default: `border-white/[0.08]`
 - Hover: `border-white/[0.12]`, `bg-white/[0.04]`
 - Focus: `border-primary/50`, `ring-2 ring-primary/40`
@@ -181,6 +213,7 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 **Border Radius**: `rounded-2xl` ⚠️ **Very rounded - consider aligning with design system (rounded-md/lg)**
 
 **Usage Pattern**:
+
 ```tsx
 // Basic input
 <Input
@@ -209,6 +242,7 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 ### 4. Badge (`badge.tsx`)
 
 **Variants**: 4 total
+
 - `default` - Primary background
 - `secondary` - Muted background
 - `destructive` - Red background
@@ -217,15 +251,17 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 **Usage**: Status indicators, tags, labels
 
 **Props**:
+
 ```typescript
 interface BadgeProps {
-  variant?: "default" | "secondary" | "destructive" | "outline"
-  className?: string
-  children: React.ReactNode
+  variant?: "default" | "secondary" | "destructive" | "outline";
+  className?: string;
+  children: React.ReactNode;
 }
 ```
 
 **Usage Pattern**:
+
 ```tsx
 <Badge variant="default">New</Badge>
 <Badge variant="secondary">Draft</Badge>
@@ -238,6 +274,7 @@ interface BadgeProps {
 ### 5. Dialog (`dialog.tsx`)
 
 **Sub-components**:
+
 - `Dialog` - Root container
 - `DialogTrigger` - Button to open
 - `DialogContent` - Modal content
@@ -248,6 +285,7 @@ interface BadgeProps {
 - `DialogClose` - Close button
 
 **Features**:
+
 - Focus trap (keyboard nav stays in dialog)
 - Backdrop click to close
 - ESC to close
@@ -255,10 +293,12 @@ interface BadgeProps {
 - Scroll lock on body
 
 **Motion**:
+
 - Backdrop: `opacity 0 → 1` (200ms)
 - Content: `opacity 0, scale 0.95 → 1, 1` (350ms)
 
 **Usage Pattern**:
+
 ```tsx
 <Dialog>
   <DialogTrigger asChild>
@@ -283,12 +323,14 @@ interface BadgeProps {
 ### 6. Sheet (`sheet.tsx`)
 
 **Sides**: 4 directions
+
 - `top` - Slide from top
 - `bottom` - Slide from bottom
 - `left` - Slide from left
 - `right` - Slide from right (default, used for mobile menu)
 
 **Sub-components**:
+
 - `Sheet` - Root
 - `SheetTrigger` - Open trigger
 - `SheetContent` - Drawer content
@@ -301,6 +343,7 @@ interface BadgeProps {
 **Usage**: Mobile navigation, side panels, filters
 
 **Motion**:
+
 - Content slides in from `side` direction
 - Duration: 300ms
 - Easing: `ease-out`
@@ -310,6 +353,7 @@ interface BadgeProps {
 ### 7. Dropdown Menu (`dropdown-menu.tsx`)
 
 **Sub-components**:
+
 - `DropdownMenu` - Root
 - `DropdownMenuTrigger` - Button
 - `DropdownMenuContent` - Popover content
@@ -323,12 +367,14 @@ interface BadgeProps {
 - `DropdownMenuGroup` - Logical grouping
 
 **Keyboard Navigation**:
+
 - Arrow keys to navigate
 - Enter to select
 - ESC to close
 - Tab to exit
 
 **Usage Pattern**:
+
 ```tsx
 <DropdownMenu>
   <DropdownMenuTrigger asChild>
@@ -340,9 +386,7 @@ interface BadgeProps {
     <DropdownMenuItem>Edit</DropdownMenuItem>
     <DropdownMenuItem>Duplicate</DropdownMenuItem>
     <DropdownMenuSeparator />
-    <DropdownMenuItem className="text-destructive">
-      Delete
-    </DropdownMenuItem>
+    <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
   </DropdownMenuContent>
 </DropdownMenu>
 ```
@@ -383,38 +427,45 @@ interface BadgeProps {
 ### Core Motion Components
 
 **1. MotionProvider** (`MotionProvider.tsx`)
+
 - Context provider for motion preferences
 - Detects `prefers-reduced-motion` setting
 - Wrap app root with this component
 
 **2. AnimatedPage** (`AnimatedPage.tsx`)
+
 - Page-level transitions
 - Fade in + slide up effect
 - Wraps page content
 
 **3. FadeIn** (`FadeIn.tsx`)
+
 - Simple opacity fade
 - Duration: 400ms
 - Usage: Content reveal on mount
 
 **4. ScaleIn** (`ScaleIn.tsx`)
+
 - Scale from 0.95 → 1
 - Usage: Modal/dialog entrance
 
 **5. SlideIn** (`SlideIn.tsx`)
+
 - Directional slide animation
 - Directions: `top`, `bottom`, `left`, `right`
 - Usage: Drawers, toasts, side panels
 
 **6. StaggerContainer** + **StaggerItem** (`StaggerContainer.tsx`)
+
 - Sequential animations for lists/grids
 - Delay between items: 80ms (0.08s)
 - Creates cascading effect
 
 **Usage Pattern**:
+
 ```tsx
 <StaggerContainer>
-  {projects.map(project => (
+  {projects.map((project) => (
     <StaggerItem key={project.id}>
       <ProjectCard {...project} />
     </StaggerItem>
@@ -423,6 +474,7 @@ interface BadgeProps {
 ```
 
 **7. AnimatedCard** (`AnimatedCard.tsx`)
+
 - Card with hover micro-interactions
 - Hover: `y: -4px`, scale: `1.01`
 - Tap: scale: `0.98`
@@ -430,11 +482,13 @@ interface BadgeProps {
 ### Enhanced Motion Components
 
 **8. ProgressRing** + **ProgressRingMini** (`ProgressRing.tsx`)
+
 - Circular progress indicators
 - Animates SVG `stroke-dashoffset`
 - Supports percentage completion
 
 **9. MorphIcon** (`MorphIcon.tsx`)
+
 - Icon transformation animations
 - Sub-components:
   - `IconTransition` - Generic icon morph
@@ -442,6 +496,7 @@ interface BadgeProps {
 - Usage: State change indicators
 
 **10. PulseGlow** (`PulseGlow.tsx`)
+
 - Pulsing effect components
 - Variants:
   - `PulseGlow` - Glow effect
@@ -453,32 +508,38 @@ interface BadgeProps {
 ### OpenAI/Vercel-Inspired Components
 
 **11. PageTransition** + **SubPageTransition** (`PageTransition.tsx`)
+
 - Full-page navigation transitions
 - Blur + scale effect
 - Duration: 500ms
 
 **12. MagneticButton** (`MagneticButton.tsx`)
+
 - Button that follows cursor
 - Magnetic pull effect on hover
 - Usage: Premium CTAs
 
 **13. GradientBlur** + **HeroGradients** (`GradientBlur.tsx`)
+
 - Animated gradient backgrounds
 - Blur + position animation
 - Usage: Hero sections, feature highlights
 
 **14. RevealText** + **RevealHeading** (`RevealText.tsx`)
+
 - Text animation on mount
 - Letter-by-letter or word-by-word reveal
 - Usage: Headlines, hero text
 
 **15. ScrollReveal** + **ScrollRevealList** + **ScrollRevealItem** (`ScrollReveal.tsx`)
+
 - Scroll-triggered animations
 - Intersection Observer-based
 - Threshold: 10% visible
 - Usage: Content sections that animate in on scroll
 
 **16. FloatingCard** + **FloatingElement** (`FloatingCard.tsx`)
+
 - Floating/hovering effects
 - Subtle up-down animation
 - Usage: Interactive cards, call-outs
@@ -493,37 +554,44 @@ interface BadgeProps {
 ### Primary Workspace Components
 
 **1. WorkspaceEditor** (`WorkspaceEditor.tsx`)
+
 - Main container for entire workspace
 - Tab navigation for tools
 - Code-split lazy loading
 - Auto-save integration (10s debounce)
 
 **2. WorkspaceTabs** (`WorkspaceTabs.tsx`)
+
 - Tab navigation UI
 - Tabs: Overview, Canvas, Journal, Documents, Pivots, Versions, Share
 - Active state management
 
 **3. WorkspaceSidebar** (`WorkspaceSidebar.tsx`)
+
 - Left navigation panel
 - Collapsible on mobile
 - Quick links to workspace sections
 
 **4. WorkspaceOverview** (`WorkspaceOverview.tsx`)
+
 - Dashboard view of project
 - Summary stats, completion metrics
 - Quick actions
 
 **5. WorkspaceSharePanel** (`WorkspaceSharePanel.tsx`)
+
 - Publishing controls
 - Public/private toggle
 - Slug generation
 - Publish gate checklist
 
 **6. WorkspaceProgress** (implied, may be in another file)
+
 - Completion tracking
 - Progress visualization
 
 **7. WorkspaceErrorBoundary** (`WorkspaceErrorBoundary.tsx`)
+
 - Error handling for workspace
 - Graceful error recovery
 - Prevents full app crash
@@ -533,6 +601,7 @@ interface BadgeProps {
 **CANONICAL VERSION**: `BusinessModelCanvasRefactored.tsx` ✅ (569 lines, actively used)
 
 **DEPRECATED VERSIONS** ⚠️:
+
 - `BusinessModelCanvas.tsx` (494 lines) - Original
 - `BusinessModelCanvas.v2.tsx` (494 lines) - Version 2
 - `BusinessModelCanvas.backup.tsx` (203 lines) - Backup
@@ -541,6 +610,7 @@ interface BadgeProps {
 **Action Required**: Delete deprecated versions after confirming refactored version works
 
 **BusinessModelCanvasRefactored Features**:
+
 - 9-field interactive canvas
 - CSS Grid layout (responsive)
 - Field-level AI suggestions (Gemini)
@@ -551,6 +621,7 @@ interface BadgeProps {
 - Help dialog with examples
 
 **Fields**:
+
 1. Key Partners (left column)
 2. Key Activities (left column)
 3. Key Resources (left column)
@@ -562,6 +633,7 @@ interface BadgeProps {
 9. Revenue Streams (bottom right)
 
 **Grid Layout** (desktop):
+
 ```
 ┌─────────────┬─────────────┬─────────────┐
 │   Partners  │             │ Relationships│
@@ -575,6 +647,7 @@ interface BadgeProps {
 ```
 
 **10. CanvasField** (`CanvasField.tsx`)
+
 - Individual BMC field component
 - Rich text editing
 - AI suggestion button
@@ -585,28 +658,33 @@ interface BadgeProps {
 ### Other Workspace Tools
 
 **11. ProjectJournal** (`ProjectJournal.tsx`)
+
 - Timestamped journal entries
 - Markdown support
 - Entry management (add, edit, delete)
 
 **12. DocumentManager** (`DocumentManager.tsx`)
+
 - File uploads to Firebase Storage
 - Document organization
 - Preview support
 - Delete functionality
 
 **13. PivotTimeline** (`PivotTimeline.tsx`)
+
 - Visual pivot tracking
 - Timeline display
 - Magnitude indicators (minor, major, complete)
 - Pivot notes and AI analysis
 
 **14. VersionHistory** (implied)
+
 - Snapshot management
 - Version comparison
 - Restore capability
 
 **15. ShareDialog** (`ShareDialog.tsx`)
+
 - Quick share modal
 - Copy link functionality
 - Social sharing options
@@ -620,6 +698,7 @@ interface BadgeProps {
 ### Active Navigation Components
 
 **1. PlatformNav** (`PlatformNav.tsx`) - **PRIMARY NAVIGATION** ✅
+
 - Global header navigation
 - Logo + nav links + CTAs + user menu
 - Responsive: Desktop horizontal → Mobile sheet drawer
@@ -627,6 +706,7 @@ interface BadgeProps {
 - Sticky: `position: sticky; top: 0; z-index: 50`
 
 **Nav Links**:
+
 - Gallery (public projects)
 - Resources (Buffalo ecosystem)
 - About
@@ -634,16 +714,19 @@ interface BadgeProps {
 - Groups (authenticated, role-based)
 
 **CTAs**:
+
 - "Sign In" (unauthenticated)
 - "New workspace" (authenticated)
 - User menu dropdown (authenticated)
 
 **Mobile Behavior**:
+
 - Hamburger menu → Sheet from right
 - Stacked nav links
 - CTAs at bottom of sheet
 
 **2. PlatformNavNext** (`PlatformNavNext.tsx`)
+
 - Updated variant of PlatformNav
 - **Usage unclear** - document when to use vs PlatformNav
 
@@ -652,24 +735,29 @@ interface BadgeProps {
 ### Deprecated/Unclear Navigation
 
 **3. MinimalNav** (location unclear)
+
 - Simplified header
 - Logo + minimal links
 - **Usage**: Unknown, may be unused
 
 **4. AppHeader** (`src/components/common/AppHeader.tsx`)
+
 - Likely deprecated in favor of PlatformNav
 - **Action**: Verify usage and remove if unused
 
 **5. WorkspaceSidebar** (`src/components/workspace/WorkspaceSidebar.tsx`)
+
 - Workspace-specific nav (not global)
 - Categorized under workspace components
 
 **6. Breadcrumbs** (component exists but usage unclear)
+
 - Hierarchical navigation
 - **Status**: Component exists but not widely used
 - **Action**: Implement in workspace routes
 
 **7. User Menu** (`src/components/common/UserMenu.tsx`)
+
 - Avatar + dropdown menu
 - Profile, Settings, Sign out
 - Part of PlatformNav
@@ -682,24 +770,27 @@ interface BadgeProps {
 **Purpose**: Custom pattern components built on shadcn primitives
 
 **1. StatCard** (`stat-card.tsx`)
+
 - Metric display card
 - Label, value, change indicator, icon
 - Trend visualization (↑↓)
 
 **Props**:
+
 ```typescript
 interface StatCardProps {
-  label: string
-  value: string | number
+  label: string;
+  value: string | number;
   change?: {
-    value: number      // Percentage change
-    trend: "up" | "down"
-  }
-  icon?: React.ReactNode
+    value: number; // Percentage change
+    trend: "up" | "down";
+  };
+  icon?: React.ReactNode;
 }
 ```
 
 **Usage**:
+
 ```tsx
 <StatCard
   label="Total Projects"
@@ -710,27 +801,30 @@ interface StatCardProps {
 ```
 
 **2. EmptyState** (`empty-state.tsx`)
+
 - Empty state UI pattern
 - Icon, title, description, actions
 
 **Props**:
+
 ```typescript
 interface EmptyStateProps {
-  icon: React.ReactNode
-  title: string
-  description: string
+  icon: React.ReactNode;
+  title: string;
+  description: string;
   action?: {
-    label: string
-    onClick: () => void
-  }
+    label: string;
+    onClick: () => void;
+  };
   secondaryAction?: {
-    label: string
-    onClick: () => void
-  }
+    label: string;
+    onClick: () => void;
+  };
 }
 ```
 
 **Usage**:
+
 ```tsx
 <EmptyState
   icon={<Folder />}
@@ -738,16 +832,17 @@ interface EmptyStateProps {
   description="Get started by creating your first project."
   action={{
     label: "Create Project",
-    onClick: handleCreate
+    onClick: handleCreate,
   }}
   secondaryAction={{
     label: "Learn More",
-    onClick: handleLearnMore
+    onClick: handleLearnMore,
   }}
 />
 ```
 
 **3-8. Additional Buffalo Components** (may exist):
+
 - Check `src/components/buffalo/` for complete list
 
 ---
@@ -755,19 +850,23 @@ interface EmptyStateProps {
 ## Layout & Structure Components (4)
 
 **1. Container** (`src/components/layout/Container.tsx` - if exists)
+
 - Max-width content wrapper
 - Responsive padding
 - Pattern: `max-w-6xl mx-auto px-4 sm:px-6 lg:px-8`
 
 **2. Stack** (implied)
+
 - Vertical spacing utility
 - Consistent gap between children
 
 **3. Section** (implied)
+
 - Page section with consistent padding
 - Pattern: `py-12 sm:py-16 lg:py-24`
 
 **4. Grid** (not a component, but pattern)
+
 - Responsive grid layouts
 - Pattern: `grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6`
 
@@ -780,6 +879,7 @@ interface EmptyStateProps {
 **Rule**: Maximum ONE primary button per section/screen
 
 **✅ Correct**:
+
 ```tsx
 <section>
   <Button variant="primary">Create Project</Button>
@@ -789,6 +889,7 @@ interface EmptyStateProps {
 ```
 
 **❌ Incorrect**:
+
 ```tsx
 <section>
   <Button variant="primary">Create Project</Button>
@@ -799,6 +900,7 @@ interface EmptyStateProps {
 ### Card Selection Guide
 
 **When to use each variant**:
+
 - **default**: Standard content cards, project cards
 - **elevated**: Important content, featured items
 - **interactive**: Clickable cards (project list, selection)
@@ -810,11 +912,13 @@ interface EmptyStateProps {
 ### Input Patterns
 
 **Always include**:
+
 - Label (for accessibility)
 - Placeholder (for UX guidance)
 - Error message space (for validation feedback)
 
 **Pattern**:
+
 ```tsx
 <div className="space-y-2">
   <Label htmlFor="email">Email</Label>
@@ -830,11 +934,19 @@ interface EmptyStateProps {
 ### Form Composition
 
 **Use React Hook Form + Zod**:
+
 ```tsx
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
+import {
+  Form,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormControl,
+  FormMessage,
+} from "@/components/ui/form";
 
 const schema = z.object({
   email: z.string().email(),
@@ -890,6 +1002,7 @@ import {
 ```
 
 **Available from `@/components/unified`**:
+
 - All core UI components (Button, Card, Input, Badge, Label)
 - Buffalo custom components (StatCard, EmptyState)
 - Select motion components (HeroGradients, RevealText, ScrollReveal, FloatingCard, SlideIn)
@@ -904,7 +1017,10 @@ import { Card } from "@/components/ui/card";
 
 // Motion
 import { AnimatedPage } from "@/components/motion/AnimatedPage";
-import { StaggerContainer, StaggerItem } from "@/components/motion/StaggerContainer";
+import {
+  StaggerContainer,
+  StaggerItem,
+} from "@/components/motion/StaggerContainer";
 
 // Workspace
 import { WorkspaceEditor } from "@/components/workspace/WorkspaceEditor";
@@ -923,16 +1039,19 @@ import { EmptyState } from "@/components/buffalo/empty-state";
 ## Consolidation Status
 
 ### ✅ Completed
+
 - Design System Showcase Page (confirmed working)
 - Unified component export system (barrel export functional)
 
 ### ⚠️ In Progress
+
 - Component mapping documentation (this file)
 - BMC component consolidation
 
 ### 🚨 Action Required
 
 **1. Business Model Canvas Consolidation**
+
 - **Keep**: `BusinessModelCanvasRefactored.tsx` (canonical, 569 lines)
 - **Delete**:
   - `BusinessModelCanvas.tsx` (494 lines)
@@ -942,17 +1061,20 @@ import { EmptyState } from "@/components/buffalo/empty-state";
 - **Update**: Test file to import from refactored version
 
 **2. Navigation Component Standardization**
+
 - **Clarify**: PlatformNav vs PlatformNavNext usage
 - **Document**: When to use which navigation component
 - **Remove**: AppHeader if deprecated
 - **Implement**: Breadcrumbs in workspace routes
 
 **3. Input Border Radius Alignment**
+
 - **Current**: `rounded-2xl` (32px - very rounded)
 - **Design System**: `rounded-md` (8px) or `rounded-lg` (12px)
 - **Action**: Align inputs with button/card radii
 
 **4. Design Token Consolidation**
+
 - **Merge**: `src/config/design-tokens.ts` + `src/config/design-tokens/` directory
 - **Establish**: Single source of truth for tokens
 - **Sync**: Tailwind config with token system
@@ -961,15 +1083,15 @@ import { EmptyState } from "@/components/buffalo/empty-state";
 
 ## Component Count Summary
 
-| Category | Count | Status |
-|----------|-------|--------|
-| Core UI Components | 20 | ✅ Stable |
-| Motion Components | 17 | ✅ Excellent |
-| Workspace Components | 24 | ⚠️ Needs consolidation |
-| Navigation Components | 7 | ⚠️ Needs clarification |
-| Buffalo Custom | 2+ | ✅ Good |
-| Layout/Structure | 4 | ✅ Good |
-| **TOTAL** | **74+** | **80% Ready** |
+| Category              | Count   | Status                 |
+| --------------------- | ------- | ---------------------- |
+| Core UI Components    | 20      | ✅ Stable              |
+| Motion Components     | 17      | ✅ Excellent           |
+| Workspace Components  | 24      | ⚠️ Needs consolidation |
+| Navigation Components | 7       | ⚠️ Needs clarification |
+| Buffalo Custom        | 2+      | ✅ Good                |
+| Layout/Structure      | 4       | ✅ Good                |
+| **TOTAL**             | **74+** | **80% Ready**          |
 
 ---
 

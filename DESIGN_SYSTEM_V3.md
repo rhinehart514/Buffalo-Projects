@@ -1,4 +1,5 @@
 # Buffalo Projects Design System V3
+
 ## Vercel/OpenAI Inspired
 
 **Last Updated**: November 4, 2025
@@ -24,21 +25,21 @@ This design system is inspired by Vercel's minimalist precision and OpenAI's cle
 ### Canvas & Surfaces
 
 ```css
---background: 0 0% 0%;        /* #000000 - Pure black canvas */
---foreground: 0 0% 98%;       /* #FAFAFA - Vercel text */
+--background: 0 0% 0%; /* #000000 - Pure black canvas */
+--foreground: 0 0% 98%; /* #FAFAFA - Vercel text */
 
---card: 0 0% 4%;              /* #0A0A0A - Elevated cards */
---popover: 0 0% 6%;           /* #0F0F0F - Popovers */
---secondary: 0 0% 9%;         /* #171717 - Secondary surfaces */
---muted: 0 0% 15%;            /* #262626 - Muted backgrounds */
+--card: 0 0% 4%; /* #0A0A0A - Elevated cards */
+--popover: 0 0% 6%; /* #0F0F0F - Popovers */
+--secondary: 0 0% 9%; /* #171717 - Secondary surfaces */
+--muted: 0 0% 15%; /* #262626 - Muted backgrounds */
 ```
 
 ### Elevation Layers
 
 ```css
---elevation-1: 0 0% 4%;       /* #0A0A0A - First layer */
---elevation-2: 0 0% 6%;       /* #0F0F0F - Second layer */
---elevation-3: 0 0% 9%;       /* #171717 - Third layer */
+--elevation-1: 0 0% 4%; /* #0A0A0A - First layer */
+--elevation-2: 0 0% 6%; /* #0F0F0F - Second layer */
+--elevation-3: 0 0% 9%; /* #171717 - Third layer */
 ```
 
 Use these for layered interfaces where depth is communicated through subtle background changes.
@@ -46,27 +47,27 @@ Use these for layered interfaces where depth is communicated through subtle back
 ### Brand & Semantic
 
 ```css
---primary: 213 100% 50%;      /* #0070F3 - Vercel blue */
+--primary: 213 100% 50%; /* #0070F3 - Vercel blue */
 --primary-hover: 213 100% 45%;
 
---accent: 174 72% 56%;        /* #10A37F - OpenAI teal */
---destructive: 0 84% 60%;     /* #F31260 - Vercel red */
---success: 142 76% 36%;       /* #16A34A - Green */
---warning: 38 92% 50%;        /* #F59E0B - Amber */
+--accent: 174 72% 56%; /* #10A37F - OpenAI teal */
+--destructive: 0 84% 60%; /* #F31260 - Vercel red */
+--success: 142 76% 36%; /* #16A34A - Green */
+--warning: 38 92% 50%; /* #F59E0B - Amber */
 ```
 
 ### Text Colors
 
 ```css
---foreground: 0 0% 98%;       /* #FAFAFA - Primary text */
+--foreground: 0 0% 98%; /* #FAFAFA - Primary text */
 --muted-foreground: 0 0% 63%; /* #A1A1A1 - Secondary text */
 ```
 
 ### Borders
 
 ```css
---border: 0 0% 18%;           /* #2E2E2E - Default borders */
---border-hover: 0 0% 25%;     /* #404040 - Hover state */
+--border: 0 0% 18%; /* #2E2E2E - Default borders */
+--border-hover: 0 0% 25%; /* #404040 - Hover state */
 ```
 
 **Usage**: Vercel uses very subtle borders. Use `border-white/[0.08]` for default, `border-white/[0.12]` for hover.
@@ -78,22 +79,22 @@ Use these for layered interfaces where depth is communicated through subtle back
 ### Font Stack
 
 ```typescript
-sans: ['Geist Sans', 'system-ui', 'sans-serif']
-mono: ['Geist Mono', 'Consolas', 'monospace']
+sans: ["Geist Sans", "system-ui", "sans-serif"];
+mono: ["Geist Mono", "Consolas", "monospace"];
 ```
 
 ### Type Scale
 
-| Element | Size | Line Height | Letter Spacing | Weight |
-|---------|------|-------------|----------------|--------|
-| h1 | 32-48px (clamp) | 1.25 | -0.025em | Semibold (600) |
-| h2 | 24-36px (clamp) | 1.25 | -0.02em | Semibold (600) |
-| h3 | 20-24px | 1.25 | -0.015em | Semibold (600) |
-| h4 | 18-20px | 1.25 | -0.01em | Semibold (600) |
-| Body Large | 18px | 1.625 | 0 | Regular (400) |
-| Body | 16px | 1.5 | 0 | Regular (400) |
-| Body Small | 14px | 1.5 | 0 | Regular (400) |
-| Caption | 12px | 1.5 | 0 | Regular (400) |
+| Element    | Size            | Line Height | Letter Spacing | Weight         |
+| ---------- | --------------- | ----------- | -------------- | -------------- |
+| h1         | 32-48px (clamp) | 1.25        | -0.025em       | Semibold (600) |
+| h2         | 24-36px (clamp) | 1.25        | -0.02em        | Semibold (600) |
+| h3         | 20-24px         | 1.25        | -0.015em       | Semibold (600) |
+| h4         | 18-20px         | 1.25        | -0.01em        | Semibold (600) |
+| Body Large | 18px            | 1.625       | 0              | Regular (400)  |
+| Body       | 16px            | 1.5         | 0              | Regular (400)  |
+| Body Small | 14px            | 1.5         | 0              | Regular (400)  |
+| Caption    | 12px            | 1.5         | 0              | Regular (400)  |
 
 ### Typography Guidelines
 
@@ -128,21 +129,18 @@ Based on **4px base unit** with 8px grid preference:
 ### Conservative Approach (Vercel Style)
 
 ```css
---radius-sm: 6px      /* Small elements (badges) */
---radius-md: 8px      /* Default (inputs, buttons) */
---radius-lg: 12px     /* Cards, dialogs */
---radius-xl: 16px     /* Large cards */
+--radius-sm: 6px /* Small elements (badges) */ --radius-md: 8px
+  /* Default (inputs, buttons) */ --radius-lg: 12px /* Cards, dialogs */
+  --radius-xl: 16px /* Large cards */;
 ```
 
 ### Component-Specific
 
 ```css
---radius-button: 8px  /* Subtle, not pill-shaped */
---radius-card: 12px   /* Slightly rounded */
---radius-input: 8px   /* Clean forms */
---radius-badge: 4px   /* Minimal */
---radius-dialog: 12px
---radius-sheet: 0px   /* Full edge-to-edge */
+--radius-button: 8px /* Subtle, not pill-shaped */ --radius-card: 12px
+  /* Slightly rounded */ --radius-input: 8px /* Clean forms */
+  --radius-badge: 4px /* Minimal */ --radius-dialog: 12px --radius-sheet: 0px
+  /* Full edge-to-edge */;
 ```
 
 **Note**: We moved away from `rounded-full` buttons to `rounded-md` for a more refined look.
@@ -172,33 +170,41 @@ xl:      0 16px 48px 0 rgba(0, 0, 0, 0.35)
 #### Variants
 
 **Primary** - Main actions
+
 ```tsx
 <Button variant="primary">Get Started</Button>
 ```
+
 - Background: `hsl(var(--primary))` (#0070F3)
 - Hover: Darker blue
 - Text: White
 
 **Secondary** - Alternative actions
+
 ```tsx
 <Button variant="secondary">Learn More</Button>
 ```
+
 - Border: `border-white/[0.12]`
 - Background: Transparent
 - Hover: `bg-white/[0.05]`
 
 **Ghost** - Tertiary actions
+
 ```tsx
 <Button variant="ghost">Cancel</Button>
 ```
+
 - Invisible until hover
 - Hover: `bg-white/[0.05]`
 - Text: Muted foreground → Foreground
 
 **Outline** - Low emphasis
+
 ```tsx
 <Button variant="outline">Settings</Button>
 ```
+
 - Border only, no background
 - Minimal hover effect
 
@@ -226,31 +232,39 @@ xl: h-12 px-6    text-base (48px height)
 #### Variants
 
 **Default** - Standard elevation
+
 ```tsx
 <Card variant="default">Content</Card>
 ```
+
 - Border: `border-white/[0.08]`
 - Background: `bg-elevation-1`
 - Hover: `border-white/[0.12]`
 
 **Interactive** - Clickable cards
+
 ```tsx
 <Card variant="interactive">Click me</Card>
 ```
+
 - Cursor: pointer
 - Hover: Lifts 1px with background change
 
 **Elevated** - Higher layer
+
 ```tsx
 <Card variant="elevated">Important content</Card>
 ```
+
 - Background: `bg-elevation-2`
 - Stronger border
 
 **Minimal** - Nearly invisible
+
 ```tsx
 <Card variant="minimal">Subtle content</Card>
 ```
+
 - Border: `border-white/[0.05]`
 - Transparent background
 
@@ -267,6 +281,7 @@ lg: p-8    (32px)
 #### Animations
 
 Cards use **subtle animations** (1px lift, 150ms duration):
+
 ```tsx
 <Card animate hover>
   {/* Lifts 1px on hover */}
@@ -392,6 +407,7 @@ section-lg: py-24 md:py-32
 ### Grid Spacing
 
 Prefer 8px-based gaps:
+
 ```tsx
 gap-2  (8px)
 gap-4  (16px)
@@ -406,6 +422,7 @@ gap-8  (32px)
 ### Focus States
 
 **Ring-based focus** (Vercel style):
+
 ```tsx
 focus-visible:outline-none
 focus-visible:ring-2
@@ -502,7 +519,9 @@ All text meets **WCAG AA** (4.5:1 for normal text):
     </p>
     <div className="flex gap-3 justify-center">
       <Button size="lg">Get Started</Button>
-      <Button size="lg" variant="secondary">Learn More</Button>
+      <Button size="lg" variant="secondary">
+        Learn More
+      </Button>
     </div>
   </div>
 </section>
@@ -531,13 +550,8 @@ All text meets **WCAG AA** (4.5:1 for normal text):
 ```tsx
 <div className="space-y-2">
   <label className="text-sm font-medium">Email</label>
-  <Input
-    type="email"
-    placeholder="you@example.com"
-  />
-  <p className="text-xs text-muted-foreground">
-    We'll never share your email
-  </p>
+  <Input type="email" placeholder="you@example.com" />
+  <p className="text-xs text-muted-foreground">We'll never share your email</p>
 </div>
 ```
 

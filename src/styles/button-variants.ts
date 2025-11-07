@@ -55,10 +55,9 @@ export const buttonVariants = cva(
         ].join(" "),
 
         // Success - Positive actions (OpenAI green)
-        success: [
-          "bg-accent text-accent-foreground",
-          "hover:opacity-90",
-        ].join(" "),
+        success: ["bg-accent text-accent-foreground", "hover:opacity-90"].join(
+          " ",
+        ),
 
         // Tertiary - Extra subtle action
         tertiary: [

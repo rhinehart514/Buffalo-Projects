@@ -4,13 +4,16 @@ import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { getTimeUntilTwentySix, TWENTY_SIX_UNLOCKED } from "@/config/featureFlags";
+import {
+  getTimeUntilTwentySix,
+  TWENTY_SIX_UNLOCKED,
+} from "@/config/featureFlags";
 
 interface TwentySixLockBadgeProps {
   /**
    * Size variant
    */
-  size?: 'sm' | 'md';
+  size?: "sm" | "md";
 
   /**
    * Custom class names
@@ -23,7 +26,10 @@ interface TwentySixLockBadgeProps {
  * Default: Shows "'26" with rainbow gradient
  * Hover: Transforms to countdown (55d : 08h : 30m) with smooth animation
  */
-export function TwentySixLockBadge({ size = "md", className = "" }: TwentySixLockBadgeProps) {
+export function TwentySixLockBadge({
+  size = "md",
+  className = "",
+}: TwentySixLockBadgeProps) {
   const [timeLeft, setTimeLeft] = useState(getTimeUntilTwentySix());
   const [isHovered, setIsHovered] = useState(false);
 
@@ -36,8 +42,8 @@ export function TwentySixLockBadge({ size = "md", className = "" }: TwentySixLoc
   }, []);
 
   const textSizeClasses = {
-    sm: 'text-sm',
-    md: 'text-base',
+    sm: "text-sm",
+    md: "text-base",
   };
 
   // After unlock, this badge becomes a simple Programs link
@@ -53,12 +59,12 @@ export function TwentySixLockBadge({ size = "md", className = "" }: TwentySixLoc
   }
 
   const rainbowStyle = {
-    background: 'linear-gradient(to right, #e879f9, #f472b6, #fb923c)',
-    backgroundSize: '200% 100%',
-    WebkitBackgroundClip: 'text',
-    WebkitTextFillColor: 'transparent',
-    backgroundClip: 'text',
-    animation: 'rainbow-shift 3s ease infinite',
+    background: "linear-gradient(to right, #e879f9, #f472b6, #fb923c)",
+    backgroundSize: "200% 100%",
+    WebkitBackgroundClip: "text",
+    WebkitTextFillColor: "transparent",
+    backgroundClip: "text",
+    animation: "rainbow-shift 3s ease infinite",
   };
 
   return (
@@ -69,7 +75,7 @@ export function TwentySixLockBadge({ size = "md", className = "" }: TwentySixLoc
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       style={{
-        filter: 'drop-shadow(0 0 8px rgba(232, 121, 249, 0.3))',
+        filter: "drop-shadow(0 0 8px rgba(232, 121, 249, 0.3))",
       }}
     >
       <motion.div
@@ -79,7 +85,7 @@ export function TwentySixLockBadge({ size = "md", className = "" }: TwentySixLoc
           y: isHovered ? -1 : 0,
         }}
         transition={{
-          type: 'spring',
+          type: "spring",
           stiffness: 400,
           damping: 25,
           mass: 0.5,
@@ -89,9 +95,9 @@ export function TwentySixLockBadge({ size = "md", className = "" }: TwentySixLoc
           {isHovered ? (
             <motion.span
               key="countdown"
-              initial={{ opacity: 0, y: -4, filter: 'blur(4px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, y: 4, filter: 'blur(4px)' }}
+              initial={{ opacity: 0, y: -4, filter: "blur(4px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={{ opacity: 0, y: 4, filter: "blur(4px)" }}
               transition={{
                 duration: 0.35,
                 ease: [0.16, 1, 0.3, 1],
@@ -104,7 +110,7 @@ export function TwentySixLockBadge({ size = "md", className = "" }: TwentySixLoc
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{
                   delay: 0.05,
-                  type: 'spring',
+                  type: "spring",
                   stiffness: 400,
                   damping: 20,
                 }}
@@ -117,12 +123,12 @@ export function TwentySixLockBadge({ size = "md", className = "" }: TwentySixLoc
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{
                   delay: 0.08,
-                  type: 'spring',
+                  type: "spring",
                   stiffness: 400,
                   damping: 20,
                 }}
               >
-                {String(timeLeft.hours).padStart(2, '0')}h
+                {String(timeLeft.hours).padStart(2, "0")}h
               </motion.span>
               <span className="opacity-40">:</span>
               <motion.span
@@ -130,20 +136,20 @@ export function TwentySixLockBadge({ size = "md", className = "" }: TwentySixLoc
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{
                   delay: 0.11,
-                  type: 'spring',
+                  type: "spring",
                   stiffness: 400,
                   damping: 20,
                 }}
               >
-                {String(timeLeft.minutes).padStart(2, '0')}m
+                {String(timeLeft.minutes).padStart(2, "0")}m
               </motion.span>
             </motion.span>
           ) : (
             <motion.span
               key="default"
-              initial={{ opacity: 0, y: -4, filter: 'blur(4px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, y: 4, filter: 'blur(4px)' }}
+              initial={{ opacity: 0, y: -4, filter: "blur(4px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={{ opacity: 0, y: 4, filter: "blur(4px)" }}
               transition={{
                 duration: 0.35,
                 ease: [0.16, 1, 0.3, 1],

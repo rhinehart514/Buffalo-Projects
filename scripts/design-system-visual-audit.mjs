@@ -4,26 +4,46 @@
  * Captures screenshots of all major pages for design system documentation
  */
 
-import { chromium } from 'playwright';
-import { mkdir } from 'fs/promises';
-import { join } from 'path';
+import { chromium } from "playwright";
+import { mkdir } from "fs/promises";
+import { join } from "path";
 
-const BASE_URL = 'http://localhost:3000';
-const OUTPUT_DIR = '.playwright-mcp/design-system-audit';
+const BASE_URL = "http://localhost:3000";
+const OUTPUT_DIR = ".playwright-mcp/design-system-audit";
 
 const pages = [
-  { name: '01-homepage', url: '/', viewport: { width: 1440, height: 900 } },
-  { name: '02-homepage-mobile', url: '/', viewport: { width: 375, height: 812 } },
-  { name: '03-projects', url: '/projects', viewport: { width: 1440, height: 900 } },
-  { name: '04-projects-mobile', url: '/projects', viewport: { width: 375, height: 812 } },
-  { name: '05-resources', url: '/resources', viewport: { width: 1440, height: 900 } },
-  { name: '06-about', url: '/about', viewport: { width: 1440, height: 900 } },
-  { name: '07-signin', url: '/signin', viewport: { width: 1440, height: 900 } },
-  { name: '08-local-workspace', url: '/local', viewport: { width: 1440, height: 900 } },
+  { name: "01-homepage", url: "/", viewport: { width: 1440, height: 900 } },
+  {
+    name: "02-homepage-mobile",
+    url: "/",
+    viewport: { width: 375, height: 812 },
+  },
+  {
+    name: "03-projects",
+    url: "/projects",
+    viewport: { width: 1440, height: 900 },
+  },
+  {
+    name: "04-projects-mobile",
+    url: "/projects",
+    viewport: { width: 375, height: 812 },
+  },
+  {
+    name: "05-resources",
+    url: "/resources",
+    viewport: { width: 1440, height: 900 },
+  },
+  { name: "06-about", url: "/about", viewport: { width: 1440, height: 900 } },
+  { name: "07-signin", url: "/signin", viewport: { width: 1440, height: 900 } },
+  {
+    name: "08-local-workspace",
+    url: "/local",
+    viewport: { width: 1440, height: 900 },
+  },
 ];
 
 async function captureDesignSystemAudit() {
-  console.log('🎨 Design System Visual Audit Starting...\n');
+  console.log("🎨 Design System Visual Audit Starting...\n");
 
   // Ensure output directory exists
   await mkdir(OUTPUT_DIR, { recursive: true });
@@ -41,8 +61,8 @@ async function captureDesignSystemAudit() {
 
     try {
       await browserPage.goto(`${BASE_URL}${page.url}`, {
-        waitUntil: 'networkidle',
-        timeout: 30000
+        waitUntil: "networkidle",
+        timeout: 30000,
       });
 
       // Wait for animations to settle
@@ -51,7 +71,7 @@ async function captureDesignSystemAudit() {
       const screenshotPath = join(OUTPUT_DIR, `${page.name}.png`);
       await browserPage.screenshot({
         path: screenshotPath,
-        fullPage: true
+        fullPage: true,
       });
 
       console.log(`   ✅ Saved to: ${screenshotPath}\n`);
@@ -64,7 +84,7 @@ async function captureDesignSystemAudit() {
 
   await browser.close();
 
-  console.log('✨ Design System Visual Audit Complete!');
+  console.log("✨ Design System Visual Audit Complete!");
   console.log(`📁 Screenshots saved to: ${OUTPUT_DIR}\n`);
 }
 

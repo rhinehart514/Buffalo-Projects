@@ -12,6 +12,7 @@
 **But "What launches when?"**
 
 All features are valuable. The question is:
+
 1. What needs to be ready January 1st?
 2. What can launch in January (weeks 1-4)?
 3. What's better suited for Q1 2025?
@@ -23,9 +24,11 @@ All features are valuable. The question is:
 ## 📅 Three-Phase Launch Strategy
 
 ### Phase 1: Community Foundation (Jan 1st)
+
 **Mission**: Make Buffalo's project ecosystem visible
 
 **What Goes Live**:
+
 ```
 ✅ Homepage with search
 ✅ Project gallery (/projects or /community)
@@ -36,12 +39,14 @@ All features are valuable. The question is:
 ```
 
 **Why These First**:
+
 - Creates the "directory" that attracts people
 - Low barrier to entry (no account required to browse)
 - GitHub import makes adding projects fast
 - SEO-friendly (100 projects = 100 indexed pages)
 
 **User Experience Jan 1st**:
+
 - Visit site → See projects immediately
 - Search "AI" → Find relevant projects
 - Click project → Read details, see links
@@ -51,9 +56,11 @@ All features are valuable. The question is:
 ---
 
 ### Phase 2: Community Engagement (January 2-31)
+
 **Mission**: Enable connections and feedback
 
 **What Launches Week 1-2**:
+
 ```
 ✅ Comments system on projects
 ✅ User profiles (basic)
@@ -62,6 +69,7 @@ All features are valuable. The question is:
 ```
 
 **What Launches Week 3-4**:
+
 ```
 ✅ Stage filters
 ✅ Tag filters
@@ -71,12 +79,14 @@ All features are valuable. The question is:
 ```
 
 **Why This Timing**:
+
 - Need projects first (Phase 1) before comments make sense
 - Comments drive engagement and return visits
 - Profiles give identity to community members
 - Filters become valuable once you have 30+ projects
 
 **User Experience Late January**:
+
 - Browse projects → Leave feedback
 - Get notified when someone comments
 - Build reputation through helpful comments
@@ -85,9 +95,11 @@ All features are valuable. The question is:
 ---
 
 ### Phase 3: Deep Tools & Workspace (Feb-March)
+
 **Mission**: Enable project development and iteration
 
 **What Launches February**:
+
 ```
 ✅ Signup/authentication flow
 ✅ /studio dashboard (my projects)
@@ -97,6 +109,7 @@ All features are valuable. The question is:
 ```
 
 **What Launches March**:
+
 ```
 ✅ Business Model Canvas (full 9 fields)
 ✅ Journal with entries
@@ -107,12 +120,14 @@ All features are valuable. The question is:
 ```
 
 **Why This Timing**:
+
 - Community needs to exist first (100+ projects)
 - Workspace is for power users (5-10% of community)
 - Tools require more onboarding/education
 - Natural upgrade path: Showcase → Workspace
 
 **User Experience Feb-March**:
+
 - Have showcase project → Want more tools
 - Create workspace to develop idea
 - Use BMC to think through model
@@ -122,9 +137,11 @@ All features are valuable. The question is:
 ---
 
 ### Phase 4: Ecosystem & Advanced Features (Q2 2025)
+
 **Mission**: Deepen community connections
 
 **What Launches April**:
+
 ```
 ✅ Mentor mode (/mentor)
 ✅ Mentor feed with filters
@@ -133,6 +150,7 @@ All features are valuable. The question is:
 ```
 
 **What Launches May**:
+
 ```
 ✅ Direct messaging
 ✅ Follow users/projects
@@ -141,6 +159,7 @@ All features are valuable. The question is:
 ```
 
 **What Launches June**:
+
 ```
 ✅ Groups/cohorts (/groups)
 ✅ Educator dashboard
@@ -149,6 +168,7 @@ All features are valuable. The question is:
 ```
 
 **Why This Timing**:
+
 - Need critical mass (250+ projects, 500+ users)
 - Mentors need projects to review
 - DMs need established community
@@ -159,12 +179,14 @@ All features are valuable. The question is:
 ## 🗺️ Feature Organization Map
 
 ### Always Available (Core Infrastructure):
+
 - Homepage
 - About page
 - Resources directory
 - Signin/signup (when needed)
 
 ### Community Tier (Jan 1st → Ongoing):
+
 ```
 January 1st:
 ├─ Browse projects
@@ -184,6 +206,7 @@ Week 3-4:
 ```
 
 ### Workspace Tier (Feb → Ongoing):
+
 ```
 February:
 ├─ Create workspace account
@@ -200,6 +223,7 @@ March:
 ```
 
 ### Ecosystem Tier (April → Ongoing):
+
 ```
 April:
 ├─ Mentor mode
@@ -222,27 +246,35 @@ June:
 ## 🎯 How This Solves Organization
 
 ### Problem 1: "Too much to build for Jan 1st"
+
 **Solution**: Only community tier launches Jan 1st
+
 - 5 core pages
 - GitHub import flow
 - Basic search/browse
 - Rest launches in weeks, not months
 
 ### Problem 2: "Unclear what's primary vs secondary"
+
 **Solution**: Clear hierarchy by launch phase
+
 - Phase 1 (Jan 1): Discovery & showcasing
 - Phase 2 (Jan): Engagement
 - Phase 3 (Feb-Mar): Development tools
 - Phase 4 (Apr-Jun): Advanced community
 
 ### Problem 3: "When do users need accounts?"
+
 **Solution**: Progressive authentication by tier
+
 - Community tier: Optional (email for ownership)
 - Workspace tier: Required (full account)
 - Ecosystem tier: Required (verified users)
 
 ### Problem 4: "How to explain what this is?"
+
 **Solution**: Messaging evolves with platform
+
 - **Jan 1st**: "Directory of Buffalo projects"
 - **February**: "Buffalo's project community with workspace tools"
 - **April**: "Complete ecosystem for Buffalo builders"
@@ -254,24 +286,29 @@ June:
 ### What Depends on What
 
 **Comments** depend on:
+
 - ✅ Projects existing (Phase 1)
 - ✅ User identity (email or account)
 
 **Filters** depend on:
+
 - ✅ Enough projects to filter (30+)
 - ✅ Consistent tagging
 
 **Workspace** depends on:
+
 - ✅ Authentication system
 - ✅ Database schema
 - ✅ Auto-save mechanism
 
 **Mentor mode** depends on:
+
 - ✅ Enough projects to review (100+)
 - ✅ Comment system working
 - ✅ Verified mentor accounts
 
 **Groups** depends on:
+
 - ✅ Workspace tools built
 - ✅ Educator demand validated
 - ✅ Assignment system designed
@@ -283,6 +320,7 @@ June:
 ## 🏗️ Development Timeline (Realistic)
 
 ### Weeks 1-2 (Nov 6-20): Phase 1 Core
+
 ```
 Week 1:
 - Homepage with search
@@ -297,6 +335,7 @@ Week 2:
 ```
 
 ### Weeks 3-4 (Nov 21-Dec 5): Phase 1 Polish
+
 ```
 Week 3:
 - Mobile responsive
@@ -312,6 +351,7 @@ Week 4:
 ```
 
 ### Weeks 5-6 (Dec 6-20): Phase 2 Prep
+
 ```
 Week 5:
 - Comment system implementation
@@ -326,6 +366,7 @@ Week 6:
 ```
 
 ### Weeks 7-8 (Dec 21-Jan 1): Launch Prep + Phase 2 Finish
+
 ```
 Week 7:
 - Phase 2 features testing
@@ -341,6 +382,7 @@ Week 8:
 ```
 
 ### January (Post-Launch): Phase 2 Live
+
 ```
 Week 1-2:
 - Monitor launch
@@ -356,6 +398,7 @@ Week 3-4:
 ```
 
 ### Feb-March: Phase 3 Rollout
+
 ```
 February:
 - Workspace authentication
@@ -370,6 +413,7 @@ March:
 ```
 
 ### Apr-June: Phase 4 Rollout
+
 ```
 April:
 - Mentor mode launch
@@ -389,6 +433,7 @@ June:
 ## 🎨 User Journey Evolution
 
 ### January 1st Experience:
+
 ```
 "I'm a Buffalo builder"
     ↓
@@ -404,6 +449,7 @@ Share with network
 ```
 
 ### Late January Experience:
+
 ```
 "I added my project last week"
     ↓
@@ -419,6 +465,7 @@ Leave feedback on theirs
 ```
 
 ### March Experience:
+
 ```
 "I want to develop my idea more"
     ↓
@@ -436,6 +483,7 @@ Showcase page reflects workspace progress
 ```
 
 ### May Experience:
+
 ```
 "I've been building for 4 months"
     ↓
@@ -455,21 +503,25 @@ Both projects grow together
 ## 🎯 Success Metrics by Phase
 
 ### Phase 1 (Jan 1st - Jan 14):
+
 - **Primary**: 50 projects added
 - **Secondary**: 2,000 unique visitors
 - **Tertiary**: 5+ GitHub imports used
 
 ### Phase 2 (Jan 15 - Jan 31):
+
 - **Primary**: 50 comments left
 - **Secondary**: 100 projects total
 - **Tertiary**: 20% of projects have comments
 
 ### Phase 3 (Feb - March):
+
 - **Primary**: 20 workspace accounts created
 - **Secondary**: 10 BMCs filled out
 - **Tertiary**: 5 workspace → showcase publishes
 
 ### Phase 4 (Apr - June):
+
 - **Primary**: 10 active mentors
 - **Secondary**: 50 DM conversations
 - **Tertiary**: 3 cohorts using groups
@@ -482,6 +534,7 @@ Both projects grow together
 **Foundation → Engagement → Tools → Ecosystem**
 
 This is the proven pattern for community platforms:
+
 1. **Foundation**: Content that attracts (projects)
 2. **Engagement**: Interactions that retain (comments)
 3. **Tools**: Features that deepen (workspace)
@@ -494,6 +547,7 @@ Each phase makes the next one more valuable. You can't skip steps.
 **Progressive Complexity**
 
 Users grow with the platform:
+
 - **Week 1**: "I'll just browse" → Discovers projects
 - **Week 2**: "I'll add mine" → Becomes contributor
 - **Month 2**: "I want more tools" → Becomes workspace user
@@ -507,17 +561,20 @@ The phasing matches user maturity curve.
 ## ✅ What This Means for Development
 
 ### Nothing Gets Cut
+
 - ✅ All features in original topology exist
 - ✅ All pages eventually get built
 - ✅ All user flows eventually work
 
 ### Everything Gets Organized
+
 - ✅ Clear launch phases
 - ✅ Dependency-based ordering
 - ✅ Value-first sequencing
 - ✅ Realistic timeline
 
 ### Development Becomes Manageable
+
 - ✅ 8-week sprints per phase
 - ✅ Ship something every 2 weeks
 - ✅ Validate before building next phase
@@ -528,6 +585,7 @@ The phasing matches user maturity curve.
 ## 🎬 Launch Day (Jan 1st) - What's Live
 
 **Available Immediately**:
+
 1. Homepage with search
 2. Gallery with 20+ projects
 3. Project detail pages
@@ -535,18 +593,12 @@ The phasing matches user maturity curve.
 5. About page
 6. Resources directory
 
-**Coming This Month** (visible but not yet):
-7. Comments (Week 1-2)
-8. User profiles (Week 1-2)
-9. Filters (Week 3-4)
-10. Project editing (Week 3-4)
+**Coming This Month** (visible but not yet): 7. Comments (Week 1-2) 8. User profiles (Week 1-2) 9. Filters (Week 3-4) 10. Project editing (Week 3-4)
 
-**Coming Soon** (mentioned but not detailed):
-11. Workspace tools (February)
-12. Mentor features (April)
-13. Groups (June)
+**Coming Soon** (mentioned but not detailed): 11. Workspace tools (February) 12. Mentor features (April) 13. Groups (June)
 
 **Message on every page**:
+
 > "Buffalo Projects is growing! New features launching monthly. Join the community now to be part of Buffalo's builder movement."
 
 ---
@@ -554,6 +606,7 @@ The phasing matches user maturity curve.
 ## 📋 Immediate Next Steps
 
 ### This Week:
+
 1. ✅ Finalize Phase 1 scope (5 pages)
 2. ✅ Set up project structure
 3. ✅ Build homepage with search
@@ -561,6 +614,7 @@ The phasing matches user maturity curve.
 5. ✅ Build project detail template
 
 ### Next Week:
+
 6. Build /add form
 7. Implement GitHub import
 8. Database schema for projects
@@ -568,6 +622,7 @@ The phasing matches user maturity curve.
 10. Start outreach list (50 people)
 
 ### Week 3-4:
+
 11. Polish UI/UX
 12. Mobile optimization
 13. SEO setup
@@ -577,9 +632,9 @@ Then: Phases 2, 3, 4 roll out on schedule.
 
 ---
 
-*Strategy: Everything gets built, properly organized by phase*
-*Timeline: 8 weeks per major phase*
-*Launch: Jan 1st with Phase 1, iterate monthly*
-*Success: Each phase validates before building next*
+_Strategy: Everything gets built, properly organized by phase_
+_Timeline: 8 weeks per major phase_
+_Launch: Jan 1st with Phase 1, iterate monthly_
+_Success: Each phase validates before building next_
 
 🦬 **All features. Right timing. Proper organization.**

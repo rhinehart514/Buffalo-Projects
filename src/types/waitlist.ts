@@ -1,4 +1,4 @@
-import type { Timestamp } from 'firebase/firestore';
+import type { Timestamp } from "firebase/firestore";
 
 /**
  * '26 Waitlist Entry
@@ -18,11 +18,12 @@ export interface TwentySixWaitlist {
  * Waitlist interests (what user wants access to)
  */
 export const WAITLIST_INTERESTS = {
-  SEASONS: 'seasons',
-  FIELD_GUIDE: 'field_guide',
-  RESOURCES: 'resources',
-  RITUALS: 'rituals',
-  ALL: 'all',
+  SEASONS: "seasons",
+  FIELD_GUIDE: "field_guide",
+  RESOURCES: "resources",
+  RITUALS: "rituals",
+  ALL: "all",
 } as const;
 
-export type WaitlistInterest = (typeof WAITLIST_INTERESTS)[keyof typeof WAITLIST_INTERESTS];
+export type WaitlistInterest =
+  (typeof WAITLIST_INTERESTS)[keyof typeof WAITLIST_INTERESTS];

@@ -5,20 +5,20 @@
  * It's automatically loaded before tests run via vitest.config.ts setupFiles.
  */
 
-import { vi } from 'vitest';
+import { vi } from "vitest";
 
 // ============================================================================
 // Firestore Mocks
 // ============================================================================
 
 export const mockFirestoreDoc: any = {
-  id: 'mock-doc-id',
+  id: "mock-doc-id",
   exists: () => true,
   data: () => ({ mockData: true }),
 };
 
 export const mockFirestoreCollection = {
-  id: 'mock-collection-id',
+  id: "mock-collection-id",
 };
 
 // Mock Timestamp class for instanceof checks
@@ -70,9 +70,9 @@ export const mockOnSnapshot = vi.fn(() => vi.fn()); // Returns unsubscribe funct
 // ============================================================================
 
 export const mockUser = {
-  uid: 'test-user-id',
-  email: 'test@example.com',
-  displayName: 'Test User',
+  uid: "test-user-id",
+  email: "test@example.com",
+  displayName: "Test User",
   photoURL: null,
   emailVerified: true,
 };
@@ -99,13 +99,15 @@ export const mockOnAuthStateChanged = vi.fn((_auth, callback) => {
 // ============================================================================
 
 export const mockStorageRef = {
-  fullPath: 'mock/path',
-  name: 'mock-file',
+  fullPath: "mock/path",
+  name: "mock-file",
 };
 
 export const mockRef = vi.fn(() => mockStorageRef);
 export const mockUploadBytes = vi.fn(async () => ({ ref: mockStorageRef }));
-export const mockGetDownloadURL = vi.fn(async () => 'https://example.com/mock-download-url');
+export const mockGetDownloadURL = vi.fn(
+  async () => "https://example.com/mock-download-url",
+);
 export const mockDeleteObject = vi.fn(() => Promise.resolve());
 
 // ============================================================================
@@ -113,11 +115,11 @@ export const mockDeleteObject = vi.fn(() => Promise.resolve());
 // ============================================================================
 
 export const mockFirebaseApp = {
-  name: '[DEFAULT]',
+  name: "[DEFAULT]",
   options: {
-    apiKey: 'mock-api-key',
-    authDomain: 'mock-app.firebaseapp.com',
-    projectId: 'mock-project',
+    apiKey: "mock-api-key",
+    authDomain: "mock-app.firebaseapp.com",
+    projectId: "mock-project",
   },
   automaticDataCollectionEnabled: false,
 };
@@ -131,8 +133,8 @@ export const mockGetApps = vi.fn(() => [mockFirebaseApp]);
 // ============================================================================
 
 // Mock firebase/firestore
-vi.mock('firebase/firestore', () => ({
-  getFirestore: vi.fn(() => ({ type: 'firestore' })),
+vi.mock("firebase/firestore", () => ({
+  getFirestore: vi.fn(() => ({ type: "firestore" })),
   collection: mockCollection,
   doc: mockDoc,
   getDoc: mockGetDoc,
@@ -151,7 +153,7 @@ vi.mock('firebase/firestore', () => ({
 }));
 
 // Mock firebase/auth
-vi.mock('firebase/auth', () => ({
+vi.mock("firebase/auth", () => ({
   getAuth: vi.fn(() => mockAuth),
   signInWithEmailAndPassword: mockSignInWithEmailAndPassword,
   signOut: mockSignOut,
@@ -159,8 +161,8 @@ vi.mock('firebase/auth', () => ({
 }));
 
 // Mock firebase/storage
-vi.mock('firebase/storage', () => ({
-  getStorage: vi.fn(() => ({ type: 'storage' })),
+vi.mock("firebase/storage", () => ({
+  getStorage: vi.fn(() => ({ type: "storage" })),
   ref: mockRef,
   uploadBytes: mockUploadBytes,
   getDownloadURL: mockGetDownloadURL,
@@ -168,7 +170,7 @@ vi.mock('firebase/storage', () => ({
 }));
 
 // Mock firebase/app
-vi.mock('firebase/app', () => ({
+vi.mock("firebase/app", () => ({
   initializeApp: mockInitializeApp,
   getApp: mockGetApp,
   getApps: mockGetApps,
@@ -296,6 +298,6 @@ export const firebaseMocks = {
 };
 
 // Log that mocks are loaded
-if (process.env['VITEST']) {
-  console.log('Firebase mocks loaded');
+if (process.env["VITEST"]) {
+  console.log("Firebase mocks loaded");
 }

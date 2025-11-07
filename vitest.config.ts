@@ -9,7 +9,7 @@ const __dirname = path.dirname(__filename);
 
 export default defineConfig(({ mode }) => {
   // Load test environment variables from .env.test
-  const env = loadEnv(mode, process.cwd(), '');
+  const env = loadEnv(mode, process.cwd(), "");
 
   return {
     plugins: [react()],
@@ -20,10 +20,7 @@ export default defineConfig(({ mode }) => {
     },
     test: {
       environment: "jsdom",
-      setupFiles: [
-        "./src/test/setup.ts",
-        "./src/test/setup/firebase-mocks.ts",
-      ],
+      setupFiles: ["./src/test/setup.ts", "./src/test/setup/firebase-mocks.ts"],
       exclude: [
         "**/node_modules/**",
         "**/dist/**",

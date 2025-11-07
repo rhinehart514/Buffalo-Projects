@@ -8,11 +8,11 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 export const DURATION = {
   instant: 0,
-  fast: 150,      // Quick feedback (hover, press)
-  base: 250,      // Standard transitions (opacity, color)
-  slow: 350,      // Deliberate movements (slides, scales)
-  slower: 500,    // Content transitions (tab switches)
-  slowest: 700,   // Page transitions, complex animations
+  fast: 150, // Quick feedback (hover, press)
+  base: 250, // Standard transitions (opacity, color)
+  slow: 350, // Deliberate movements (slides, scales)
+  slower: 500, // Content transitions (tab switches)
+  slowest: 700, // Page transitions, complex animations
 } as const;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -26,13 +26,13 @@ export const EASING = {
   easeInOut: [0.4, 0, 0.2, 1],
 
   // Custom easings for specific effects
-  spring: [0.34, 1.56, 0.64, 1],        // Bouncy spring (buttons, success states)
+  spring: [0.34, 1.56, 0.64, 1], // Bouncy spring (buttons, success states)
   anticipate: [0.68, -0.55, 0.265, 1.55], // Pull back before forward (dramatic reveals)
-  smooth: [0.45, 0, 0.55, 1],            // Smooth acceleration/deceleration (content transitions)
-  sharp: [0.4, 0, 0.6, 1],               // Quick ease (dropdown menus, tooltips)
+  smooth: [0.45, 0, 0.55, 1], // Smooth acceleration/deceleration (content transitions)
+  sharp: [0.4, 0, 0.6, 1], // Quick ease (dropdown menus, tooltips)
 
   // Platform-specific
-  ios: [0.4, 0, 0.2, 1],                 // iOS-style smooth ease
+  ios: [0.4, 0, 0.2, 1], // iOS-style smooth ease
 } as const;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -40,19 +40,19 @@ export const EASING = {
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 export const SPRING = {
   gentle: {
-    type: 'spring' as const,
+    type: "spring" as const,
     stiffness: 120,
     damping: 14,
     mass: 0.5,
   },
   bouncy: {
-    type: 'spring' as const,
+    type: "spring" as const,
     stiffness: 300,
     damping: 20,
     mass: 0.8,
   },
   snappy: {
-    type: 'spring' as const,
+    type: "spring" as const,
     stiffness: 400,
     damping: 30,
     mass: 1,
@@ -63,9 +63,9 @@ export const SPRING = {
 // STAGGER DELAYS (for sequential animations)
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 export const STAGGER = {
-  fast: 0.05,    // 50ms between items (quick lists)
-  base: 0.1,     // 100ms between items (standard lists)
-  slow: 0.15,    // 150ms between items (dramatic reveals)
+  fast: 0.05, // 50ms between items (quick lists)
+  base: 0.1, // 100ms between items (standard lists)
+  slow: 0.15, // 150ms between items (dramatic reveals)
 } as const;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -98,7 +98,7 @@ export const RECIPES = {
   cardHover: {
     whileHover: {
       y: -4,
-      boxShadow: '0 12px 24px rgba(0, 0, 0, 0.15)',
+      boxShadow: "0 12px 24px rgba(0, 0, 0, 0.15)",
     },
     transition: { duration: DURATION.base / 1000, ease: EASING.easeOut },
   },
@@ -226,7 +226,7 @@ export const RECIPES = {
     transition: {
       duration: 1,
       repeat: Infinity,
-      ease: 'linear',
+      ease: "linear",
     },
   },
 
@@ -238,7 +238,7 @@ export const RECIPES = {
     transition: {
       duration: 2,
       repeat: Infinity,
-      ease: 'easeInOut',
+      ease: "easeInOut",
     },
   },
 } as const;
@@ -251,20 +251,20 @@ export const RECIPES = {
  * Check if user prefers reduced motion
  */
 export function prefersReducedMotion(): boolean {
-  if (typeof window === 'undefined') {
+  if (typeof window === "undefined") {
     return false;
   }
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /**
  * Get transition with reduced motion fallback
  */
-import type { Transition, Variants } from 'framer-motion';
+import type { Transition, Variants } from "framer-motion";
 
 export function getTransition(
   defaultTransition: Transition,
-  reducedMotion: Transition = { duration: 0 }
+  reducedMotion: Transition = { duration: 0 },
 ): Transition {
   return prefersReducedMotion() ? reducedMotion : defaultTransition;
 }
@@ -278,7 +278,7 @@ export function getVariants(
     initial: {},
     animate: {},
     exit: {},
-  }
+  },
 ): Variants {
   return prefersReducedMotion() ? instant : animated;
 }

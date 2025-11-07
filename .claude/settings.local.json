@@ -143,7 +143,13 @@
       "Bash(scripts/update-routes.sh:*)",
       "Bash(open http://localhost:3004/)",
       "Bash(open http://localhost:3000/26)",
-      "Bash(head:*)"
+      "Bash(head:*)",
+      "Bash(firebase use:*)",
+      "Bash(firebase apps:sdkconfig:*)",
+      "WebFetch(domain:console.firebase.google.com)",
+      "Bash(firebase storage:rules:list:*)",
+      "Bash(open https://console.firebase.google.com/project/buffalo-projects-4ca32/storage)",
+      "Bash(open:*)"
     ],
     "deny": [],
     "ask": []

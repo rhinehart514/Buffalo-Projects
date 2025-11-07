@@ -3,24 +3,49 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => {
   class MockTimestamp {
     private readonly value: Date;
-    constructor(date: Date) { this.value = date; }
-    toDate() { return this.value; }
+    constructor(date: Date) {
+      this.value = date;
+    }
+    toDate() {
+      return this.value;
+    }
   }
   const mockDb = {};
   const addDoc = vi.fn();
   const collection = vi.fn((_db: unknown, path: string) => ({ path }));
   const deleteDoc = vi.fn();
-  const doc = vi.fn((_db: unknown, path: string, id?: string) => ({ path: id ? `${path}/${id}` : path, id }));
+  const doc = vi.fn((_db: unknown, path: string, id?: string) => ({
+    path: id ? `${path}/${id}` : path,
+    id,
+  }));
   const getDocs = vi.fn();
   const limit = vi.fn();
   const onSnapshot = vi.fn();
   const orderBy = vi.fn();
   const query = vi.fn((...args: unknown[]) => ({ args }));
-  const serverTimestamp = vi.fn(() => new MockTimestamp(new Date("2024-01-01T00:00:00.000Z")));
+  const serverTimestamp = vi.fn(
+    () => new MockTimestamp(new Date("2024-01-01T00:00:00.000Z")),
+  );
   const updateDoc = vi.fn();
   const where = vi.fn();
   const logger = { error: vi.fn(), warn: vi.fn(), debug: vi.fn() };
-  return { MockTimestamp, mockDb, addDoc, collection, deleteDoc, doc, getDocs, limit, onSnapshot, orderBy, query, serverTimestamp, updateDoc, where, logger };
+  return {
+    MockTimestamp,
+    mockDb,
+    addDoc,
+    collection,
+    deleteDoc,
+    doc,
+    getDocs,
+    limit,
+    onSnapshot,
+    orderBy,
+    query,
+    serverTimestamp,
+    updateDoc,
+    where,
+    logger,
+  };
 });
 
 vi.mock("@/services/firebase", () => ({ db: mocks.mockDb }));
@@ -43,18 +68,25 @@ vi.mock("firebase/firestore", () => ({
 
 import { notificationService } from "../notificationService";
 
-const createSnapshotDoc = (
-  id: string,
-  data: Record<string, unknown>,
-) => ({ id, data: () => data, ref: { id, path: `notifications/${id}` } });
+const createSnapshotDoc = (id: string, data: Record<string, unknown>) => ({
+  id,
+  data: () => data,
+  ref: { id, path: `notifications/${id}` },
+});
 
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.collection.mockImplementation((_db, path) => ({ path }));
-  mocks.doc.mockImplementation((_db, path, id) => ({ path: id ? `${path}/${id}` : path, id }));
+  mocks.doc.mockImplementation((_db, path, id) => ({
+    path: id ? `${path}/${id}` : path,
+    id,
+  }));
   mocks.query.mockImplementation((...args) => ({ args }));
   mocks.limit.mockImplementation((value) => value);
-  mocks.orderBy.mockImplementation((field, direction) => ({ field, direction }));
+  mocks.orderBy.mockImplementation((field, direction) => ({
+    field,
+    direction,
+  }));
   mocks.where.mockImplementation((field, op, value) => ({ field, op, value }));
 });
 
@@ -103,24 +135,35 @@ describe("notificationService.createNotification", () => {
       actorAvatarUrl: "https://example.com/a.png",
       link: "/p/solar-sense",
     });
-    expect((payload as any)['createdAt']).toBeInstanceOf(mocks.MockTimestamp);
+    expect((payload as any)["createdAt"]).toBeInstanceOf(mocks.MockTimestamp);
   });
 });
 
 describe("notificationService.subscribeToNotifications", () => {
   it("maps snapshots to domain notifications and invokes listener", async () => {
-    let capturedOnNext: ((snapshot: { docs: Array<{ id: string; data: () => unknown }> }) => void) | null = null;
+    let capturedOnNext:
+      | ((snapshot: {
+          docs: Array<{ id: string; data: () => unknown }>;
+        }) => void)
+      | null = null;
     mocks.onSnapshot.mockImplementation((_q, onNext) => {
       capturedOnNext = onNext as typeof capturedOnNext;
       return vi.fn();
     });
 
     const listener = vi.fn();
-    const unsubscribe = notificationService.subscribeToNotifications("u1", listener);
+    const unsubscribe = notificationService.subscribeToNotifications(
+      "u1",
+      listener,
+    );
     expect(typeof unsubscribe).toBe("function");
 
-    const createdAt = new mocks.MockTimestamp(new Date("2024-02-01T10:00:00.000Z"));
-    const readAt = new mocks.MockTimestamp(new Date("2024-02-02T12:00:00.000Z"));
+    const createdAt = new mocks.MockTimestamp(
+      new Date("2024-02-01T10:00:00.000Z"),
+    );
+    const readAt = new mocks.MockTimestamp(
+      new Date("2024-02-02T12:00:00.000Z"),
+    );
 
     (capturedOnNext as any)?.({
       docs: [
@@ -168,7 +211,9 @@ describe("notificationService.subscribeToNotifications", () => {
 
 describe("notificationService unread and read operations", () => {
   it("getUnreadNotifications queries and maps results", async () => {
-    const createdAt = new mocks.MockTimestamp(new Date("2024-03-01T00:00:00.000Z"));
+    const createdAt = new mocks.MockTimestamp(
+      new Date("2024-03-01T00:00:00.000Z"),
+    );
     mocks.getDocs.mockResolvedValueOnce({
       docs: [
         createSnapshotDoc("n-2", {
@@ -213,16 +258,18 @@ describe("notificationService unread and read operations", () => {
   it("markAllAsRead updates each unread notification", async () => {
     const ids = ["n-10", "n-11", "n-12"];
     mocks.getDocs.mockResolvedValueOnce({
-      docs: ids.map((id) => createSnapshotDoc(id, {
-        userId: "u5",
-        projectId: "p5",
-        type: "comment",
-        actorId: "a5",
-        actorName: "Ann",
-        message: "left feedback",
-        read: false,
-        createdAt: new mocks.MockTimestamp(new Date()),
-      })),
+      docs: ids.map((id) =>
+        createSnapshotDoc(id, {
+          userId: "u5",
+          projectId: "p5",
+          type: "comment",
+          actorId: "a5",
+          actorName: "Ann",
+          message: "left feedback",
+          read: false,
+          createdAt: new mocks.MockTimestamp(new Date()),
+        }),
+      ),
     });
 
     await notificationService.markAllAsRead("u5");

@@ -1,8 +1,8 @@
 import { format } from 'date-fns';
 import { TrendingUp, TrendingDown, Zap, Calendar } from 'lucide-react';
 
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui-next';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui-next';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
 import type { Pivot as PivotType } from '@/types';
 

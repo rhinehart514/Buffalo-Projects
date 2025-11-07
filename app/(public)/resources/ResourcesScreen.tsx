@@ -19,7 +19,8 @@ export function ResourcesScreen() {
             Coming soon
           </h1>
           <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
-            We&apos;re curating a directory of Buffalo accelerators, grants, co-working spaces, and mentors. Check back soon.
+            We&apos;re curating a directory of Buffalo accelerators, grants,
+            co-working spaces, and mentors. Check back soon.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Button
@@ -52,7 +53,8 @@ export function ResourcesScreen() {
             Know a resource we should include?
           </h2>
           <p className="mt-4 text-lg text-muted-foreground">
-            Help Buffalo founders by sharing programs, mentors, or funding opportunities.
+            Help Buffalo founders by sharing programs, mentors, or funding
+            opportunities.
           </p>
           <div className="mt-8">
             <Button

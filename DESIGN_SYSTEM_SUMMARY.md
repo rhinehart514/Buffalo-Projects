@@ -11,11 +11,13 @@
 ### 1. Comprehensive Audit ✅
 
 **Analyzed**:
+
 - 3 existing design token files (design-system.ts, design-tokens.ts, globals.css)
 - 50+ React components across all feature areas
 - Current visual state captured via Playwright screenshots
 
 **Found**:
+
 - 40+ instances of hardcoded colors
 - 3 competing "card" systems causing inconsistencies
 - Missing CSS variables for commonly used colors (elevations)
@@ -24,6 +26,7 @@
 ### 2. Visual Documentation ✅
 
 **Captured Screenshots**:
+
 - ✅ Homepage (desktop & mobile)
 - ✅ Projects page (desktop & mobile)
 - ✅ Sign-in page
@@ -36,6 +39,7 @@
 **Created**: `DESIGN_SYSTEM_COMPLETE.md` (comprehensive 500+ line spec)
 
 **Includes**:
+
 - Unified color system with all missing variables
 - Complete typography scale (8px base)
 - Spacing tokens (8px grid)
@@ -50,6 +54,7 @@
 
 **Timeline**: 4 weeks, 4 phases
 **Priority Tasks** (Week 1):
+
 1. Add missing CSS variables to globals.css
 2. Fix 6 critical components (Card, Input, Sheet, Dropdown, Select, AppFooter)
 3. Expected impact: 90% of visual inconsistencies resolved
@@ -60,12 +65,12 @@
 
 ### 🎯 Biggest Issues
 
-| Issue | Impact | Effort to Fix |
-|-------|--------|---------------|
-| Hardcoded `#0b0d0f` everywhere | HIGH - visual inconsistency | LOW - add CSS variable |
-| AppFooter uses zero design tokens | HIGH - most visible component | MEDIUM - 20 min refactor |
-| Input component hardcoded styles | MEDIUM - used on every form | MEDIUM - 30 min CVA conversion |
-| Three competing card systems | MEDIUM - developer confusion | LOW - document which to use |
+| Issue                             | Impact                        | Effort to Fix                  |
+| --------------------------------- | ----------------------------- | ------------------------------ |
+| Hardcoded `#0b0d0f` everywhere    | HIGH - visual inconsistency   | LOW - add CSS variable         |
+| AppFooter uses zero design tokens | HIGH - most visible component | MEDIUM - 20 min refactor       |
+| Input component hardcoded styles  | MEDIUM - used on every form   | MEDIUM - 30 min CVA conversion |
+| Three competing card systems      | MEDIUM - developer confusion  | LOW - document which to use    |
 
 ### ✨ What's Working Well
 
@@ -81,11 +86,12 @@
 ### Phase 1: Foundation (Week 1, Days 1-2) ⚡ CRITICAL
 
 **Add Missing Tokens**:
+
 ```css
 /* globals.css */
---elevation-1: 0 0% 4%;              /* #0A0A0A */
---elevation-2: 0 0% 5%;              /* #0B0D0F - replaces hardcoded */
---elevation-3: 0 0% 8%;              /* #111622 */
+--elevation-1: 0 0% 4%; /* #0A0A0A */
+--elevation-2: 0 0% 5%; /* #0B0D0F - replaces hardcoded */
+--elevation-3: 0 0% 8%; /* #111622 */
 
 --radius-button: var(--radius-full);
 --radius-card: var(--radius-2xl);
@@ -93,6 +99,7 @@
 ```
 
 **Extend Tailwind**:
+
 ```typescript
 // tailwind.config.ts
 colors: {
@@ -142,6 +149,7 @@ colors: {
 ### Phase 3: Feature Components (Week 2-3) 📈
 
 **Workspace, Mentor, Navigation components**
+
 - See detailed task list in implementation plan
 
 ### Phase 4: Documentation & Tests (Week 3-4) 📚
@@ -185,11 +193,13 @@ colors: {
 ### Best Practice Examples
 
 **Perfect Components** (use as reference):
+
 - ✅ `src/components/layout/Container.tsx`
 - ✅ `src/components/motion/SlideIn.tsx`
 - ✅ `src/components/ui/badge.tsx`
 
 **Needs Fixing**:
+
 - ❌ `src/components/common/AppFooter.tsx`
 - ❌ `src/components/ui/input.tsx`
 - ❌ `src/components/ui/sheet.tsx`
@@ -199,21 +209,25 @@ colors: {
 ## Design System Principles
 
 ### 1. Single Source of Truth
+
 - CSS variables in `globals.css` define actual values
 - TypeScript tokens reference CSS variables
 - Components use tokens, never hardcode
 
 ### 2. Semantic Naming
+
 - `elevation-2` instead of `#0b0d0f`
 - `text-foreground` instead of `text-white`
 - `rounded-card` instead of `rounded-2xl`
 
 ### 3. Component Patterns
+
 - Use CVA (class-variance-authority) for variants
 - Export `VariantProps` types
 - Use `cn()` utility for className merging
 
 ### 4. Accessibility First
+
 - Reduced motion support in all animations
 - WCAG-compliant focus rings
 - Semantic color names aid understanding
@@ -223,18 +237,22 @@ colors: {
 ## Success Metrics
 
 ### Design Token Adoption
+
 - **Current**: ~40% of components use tokens
 - **Target**: 95% after Phase 2
 
 ### Code Quality
+
 - **Current**: 40+ hardcoded color instances
 - **Target**: 0 hardcoded colors in UI components
 
 ### Developer Experience
+
 - **Before**: Developers guess values or copy from other files
 - **After**: Autocomplete suggests correct tokens
 
 ### Visual Consistency
+
 - **Before**: Subtle variations in card backgrounds, text colors
 - **After**: Perfect consistency, verified by visual regression tests
 
@@ -243,21 +261,25 @@ colors: {
 ## Next Steps
 
 ### Immediate (Today)
+
 1. Review `DESIGN_SYSTEM_COMPLETE.md`
 2. Review `DESIGN_SYSTEM_IMPLEMENTATION_PLAN.md`
 3. Decide: Start implementation or request changes?
 
 ### This Week (Phase 1 & 2)
+
 1. Update `globals.css` with missing variables (1 hour)
 2. Fix 6 critical components (1 hour)
 3. Visual QA on staging
 
 ### This Sprint (Phase 3)
+
 1. Migrate workspace components
 2. Migrate mentor components
 3. Migrate navigation components
 
 ### Next Sprint (Phase 4)
+
 1. Storybook documentation
 2. Visual regression test suite
 3. Team training & handoff
@@ -267,15 +289,18 @@ colors: {
 ## Risk Assessment
 
 ### Low Risk ✅
+
 - Adding new CSS variables (doesn't affect existing code)
 - Replacing `bg-[#0b0d0f]` with `bg-elevation-2` (same visual result)
 - Extending Tailwind config (purely additive)
 
 ### Medium Risk ⚠️
+
 - Refactoring Input component (high usage, but good tests)
 - AppFooter changes (very visible, but easy to verify)
 
 ### Mitigation
+
 - Phase rollout allows for testing at each step
 - Visual regression screenshots provide baseline
 - Git allows instant rollback if needed

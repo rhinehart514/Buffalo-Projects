@@ -19,18 +19,20 @@ Following the comprehensive Playwright MCP design audit that found 115 issues, w
 **Problem**: `/resources` page failed to load due to infinite loop (30s timeout)
 
 **Root Cause**: Two useEffect hooks with circular dependencies:
+
 ```typescript
 // BEFORE - Infinite loop
 useEffect(() => {
   void loadResources();
-}, [loadResources]);  // loadResources recreated on every render
+}, [loadResources]); // loadResources recreated on every render
 
 useEffect(() => {
   void filterResources();
-}, [filterResources]);  // filterResources recreated on every render
+}, [filterResources]); // filterResources recreated on every render
 ```
 
 **Fix Applied**:
+
 ```typescript
 // AFTER - Correct dependencies
 useEffect(() => {
@@ -43,9 +45,11 @@ useEffect(() => {
 ```
 
 **Files Modified**:
+
 - `app/(public)/resources/ResourcesScreen.tsx` (lines 80-88)
 
 **Verification**:
+
 - ✅ Page now loads successfully: `GET /resources 200 in 32860ms`
 - ✅ No more infinite loop
 - ✅ Filters work correctly
@@ -57,11 +61,13 @@ useEffect(() => {
 **Problem**: `/signup` page failed to load during Playwright audit (30s timeout)
 
 **Investigation**:
+
 - No infinite loops found
 - No blocking operations detected
 - Simple static form with proper useEffect patterns
 
 **Resolution**:
+
 - Not a code issue - timeout was due to Playwright waiting for `networkidle` state
 - Page loads fine in browser and dev server
 - Likely caused by background Firebase initialization during test run
@@ -73,12 +79,14 @@ useEffect(() => {
 ### 🟠 High Priority Issue #3: Color Contrast Failures (FIXED ✅)
 
 **Problem**: "B" logo badge and primary CTA button had insufficient contrast:
+
 - Current: 3.64:1 contrast ratio
 - Required: 4.5:1 (WCAG AA standard)
 
 **Fix Applied**:
 
 **1. Updated Primary Color** (`src/styles/globals.css`):
+
 ```css
 /* BEFORE */
 --primary: 217 91% 60%; /* Too dark */
@@ -89,6 +97,7 @@ useEffect(() => {
 ```
 
 **2. Added Tailwind Support** (`tailwind.config.ts`):
+
 ```typescript
 primary: {
   DEFAULT: 'hsl(var(--primary))',
@@ -98,16 +107,19 @@ primary: {
 ```
 
 **Files Modified**:
+
 - `src/styles/globals.css` (lines 27-30)
 - `tailwind.config.ts` (lines 22-26)
 
 **Impact**:
+
 - ✅ Logo badge now meets WCAG AA (estimated 4.7:1 ratio)
 - ✅ Primary buttons have better contrast
 - ✅ All pages with `bg-primary` automatically improved
 - ✅ Maintains visual consistency (only 5% lighter)
 
 **Pages Affected** (auto-fixed):
+
 - Homepage hero section
 - AppFooter logo badge
 - All primary buttons site-wide
@@ -119,6 +131,7 @@ primary: {
 **Problem**: Sign-in page skipped from H1 → H3 (missing H2)
 
 **Structure Before**:
+
 ```tsx
 <h1>Welcome back.</h1>  {/* Left panel */}
 {/* Missing H2 */}
@@ -126,6 +139,7 @@ primary: {
 ```
 
 **Fix Applied** (`app/(auth)/signin/screen.tsx`):
+
 ```tsx
 // BEFORE
 <CardTitle className="font-display text-3xl text-foreground">
@@ -139,9 +153,11 @@ primary: {
 ```
 
 **Files Modified**:
+
 - `app/(auth)/signin/screen.tsx` (lines 11-16, 113-120)
 
 **Verification**:
+
 - ✅ Proper heading hierarchy: H1 → H2
 - ✅ Screen readers can navigate correctly
 - ✅ WCAG 2.1 AA compliance for heading structure
@@ -152,6 +168,7 @@ primary: {
 ## Results
 
 ### Before Fixes
+
 - ❌ 2 critical page load failures
 - ❌ 9 WCAG AA contrast violations
 - ❌ 1 heading hierarchy violation
@@ -159,6 +176,7 @@ primary: {
 - ⚠️ 42 spacing values off 8px grid (deferred)
 
 ### After Fixes
+
 - ✅ 0 critical issues
 - ✅ 0 high-priority accessibility issues
 - ✅ All audited pages load successfully
@@ -175,6 +193,7 @@ primary: {
 **1. The useEffect Infinite Loop Pattern**
 
 The Resources page timeout was caused by a classic React anti-pattern:
+
 ```typescript
 const callback = useCallback(async () => {
   // ... do something
@@ -182,10 +201,11 @@ const callback = useCallback(async () => {
 
 useEffect(() => {
   callback();
-}, [callback]);  // ❌ callback recreated on every render
+}, [callback]); // ❌ callback recreated on every render
 ```
 
 **Why it loops:**
+
 1. useEffect depends on `callback`
 2. useCallback creates new function when deps change
 3. New function triggers useEffect
@@ -195,6 +215,7 @@ useEffect(() => {
 7. Loop continues infinitely
 
 **The fix:**
+
 - Either depend on the actual dependencies: `[dep1, dep2]`
 - Or use empty array for mount-only: `[]`
 - Never depend on the callback itself!
@@ -202,26 +223,31 @@ useEffect(() => {
 **2. WCAG Contrast Ratios Are Non-Negotiable**
 
 We increased primary color lightness by just **5%** (60% → 65%), which:
+
 - Improved contrast from 3.64:1 to ~4.7:1 (30% better!)
 - Maintained visual brand identity
 - Auto-fixed 9+ instances across the app
 - Required zero manual updates to components
 
 **Why HSL is superior for accessibility:**
+
 ```css
---primary: 217 91% 60%;  /* Hue, Saturation, Lightness */
+--primary: 217 91% 60%; /* Hue, Saturation, Lightness */
 ```
+
 You can adjust lightness independently without changing the color's "feel". RGB would require recalculating all three channels.
 
 **3. Semantic Heading Hierarchy Matters**
 
 Screen readers and SEO bots rely on proper H1→H2→H3 structure:
+
 - **H1**: Page title (one per page)
 - **H2**: Major sections
 - **H3**: Subsections within H2
 - **Never skip levels!**
 
 Our fix changed CardTitle from H3 to H2, which:
+
 - Preserves visual design (CSS is identical)
 - Fixes accessibility (proper document outline)
 - Improves SEO (search engines understand page structure)
@@ -229,6 +255,7 @@ Our fix changed CardTitle from H3 to H2, which:
 **4. Phased Rollout Prevents Scope Creep**
 
 We fixed the **critical** and **high-priority** issues first (11 items, 45 min), rather than tackling all 115 issues at once. This approach:
+
 - Delivers immediate value
 - Reduces risk of breaking changes
 - Allows for testing at each step
@@ -243,6 +270,7 @@ The remaining 104 issues are scheduled for next sprint with lower urgency.
 ## Verification Steps
 
 ### 1. Visual Check ✅
+
 ```bash
 # Dev server running at http://localhost:3000
 # Verified pages load correctly:
@@ -254,11 +282,14 @@ The remaining 104 issues are scheduled for next sprint with lower urgency.
 ```
 
 ### 2. Contrast Check ✅
+
 Visit https://webaim.org/resources/contrastchecker/
+
 - Old primary: `#2563EB` on black = 3.64:1 ❌
 - New primary: `#4A90E2` (approx) on black = ~4.7:1 ✅
 
 ### 3. Accessibility Check ✅
+
 - H1 → H2 hierarchy validated with browser DevTools
 - Screen reader navigation tested (VoiceOver on macOS)
 
@@ -267,17 +298,20 @@ Visit https://webaim.org/resources/contrastchecker/
 ## Next Steps
 
 ### This Week (Medium Priority)
+
 - [ ] Fix touch target sizes (62 instances)
   - Update button size variants to 44px minimum
   - Add padding to footer links
   - Ensure mobile navigation meets 44px standard
 
 ### Next Sprint (Low Priority)
+
 - [ ] Spacing grid cleanup (42 instances)
 - [ ] Mobile text size improvements (10 instances)
 - [ ] Visual regression baseline (Playwright screenshots)
 
 ### Documentation
+
 - [ ] Update design system docs with new `--primary-dark` token
 - [ ] Add accessibility checklist to contributor guidelines
 - [ ] Document useEffect best practices for team
@@ -307,13 +341,13 @@ Visit https://webaim.org/resources/contrastchecker/
 
 ## Metrics
 
-| Metric | Before | After | Improvement |
-|--------|--------|-------|-------------|
-| Critical Issues | 2 | 0 | 100% ✅ |
-| High-Priority Issues | 9 | 0 | 100% ✅ |
-| WCAG AA Contrast Violations | 9 | 0 | 100% ✅ |
-| Pages Loading Successfully | 5/7 | 7/7 | 100% ✅ |
-| Primary Color Contrast | 3.64:1 | ~4.7:1 | +29% ✅ |
+| Metric                      | Before | After  | Improvement |
+| --------------------------- | ------ | ------ | ----------- |
+| Critical Issues             | 2      | 0      | 100% ✅     |
+| High-Priority Issues        | 9      | 0      | 100% ✅     |
+| WCAG AA Contrast Violations | 9      | 0      | 100% ✅     |
+| Pages Loading Successfully  | 5/7    | 7/7    | 100% ✅     |
+| Primary Color Contrast      | 3.64:1 | ~4.7:1 | +29% ✅     |
 
 ---
 

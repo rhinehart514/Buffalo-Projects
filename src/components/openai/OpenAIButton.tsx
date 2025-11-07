@@ -15,7 +15,11 @@ import { cn } from "@/lib/utils";
 type ButtonVariant = "primary" | "secondary" | "ghost";
 type ButtonSize = "sm" | "md" | "lg";
 
-interface OpenAIButtonProps extends Omit<ComponentPropsWithoutRef<"button">, 'onDrag' | 'onDragStart' | 'onDragEnd'> {
+interface OpenAIButtonProps
+  extends Omit<
+    ComponentPropsWithoutRef<"button">,
+    "onDrag" | "onDragStart" | "onDragEnd"
+  > {
   variant?: ButtonVariant;
   size?: ButtonSize;
   isLoading?: boolean;
@@ -44,7 +48,7 @@ const VARIANT_STYLES = {
 
 const SIZE_STYLES = {
   sm: "px-3 py-1.5 text-[0.8125rem]", // 13px
-  md: "px-4 py-2 text-[0.875rem]",    // 14px
+  md: "px-4 py-2 text-[0.875rem]", // 14px
   lg: "px-5 py-2.5 text-[0.9375rem]", // 15px
 } as const;
 
@@ -75,7 +79,7 @@ export function OpenAIButton({
         VARIANT_STYLES[variant],
         // Size styles
         SIZE_STYLES[size],
-        className
+        className,
       )}
       disabled={isDisabled}
       // Buttery smooth hover & tap

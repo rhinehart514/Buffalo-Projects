@@ -5,7 +5,12 @@
  * Now imports from the universal env helper instead of accessing directly
  */
 
-import { getEnvVar, getGeminiApiKey, isDevelopment, isProduction } from "../utils/env";
+import {
+  getEnvVar,
+  getGeminiApiKey,
+  isDevelopment,
+  isProduction,
+} from "../utils/env";
 
 interface EnvConfig {
   GEMINI_API_KEY: string;
@@ -29,19 +34,20 @@ class EnvironmentValidator {
     // Validation rules
     const errors: string[] = [];
 
-    // Check for required API key in production
-    if (isProd && (!geminiKey || geminiKey === "your_api_key_here")) {
-      errors.push("NEXT_PUBLIC_GEMINI_API_KEY is required for production");
+    // Gemini API key is optional - AI features will be disabled without it
+    if (!geminiKey || geminiKey === "your_api_key_here" || geminiKey === "dev_disabled") {
+      if (isProd) {
+        console.warn(
+          "[Config] Warning: NEXT_PUBLIC_GEMINI_API_KEY is not configured. AI features will be disabled in production.",
+        );
+      } else if (isDev) {
+        console.warn(
+          "[Config] Warning: NEXT_PUBLIC_GEMINI_API_KEY is not configured. AI features will be disabled.",
+        );
+      }
     }
 
-    // In development, warn but don't fail
-    if (isDev && (!geminiKey || geminiKey === "your_api_key_here")) {
-      console.warn(
-        "[Config] Warning: NEXT_PUBLIC_GEMINI_API_KEY is not configured. AI features will be disabled.",
-      );
-    }
-
-    // Throw if critical errors in production
+    // Throw if critical errors exist (currently none - all features are optional)
     if (errors.length > 0 && isProd) {
       const errorMessage = `Environment configuration errors:\n${errors.join("\n")}`;
       throw new Error(errorMessage);

@@ -1,14 +1,14 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { useRouter, usePathname } from "next/navigation";
-import Link from "next/link";
 import { Menu } from "lucide-react";
+import Link from "next/link";
+import { useRouter, usePathname } from "next/navigation";
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { TwentySixLockBadge } from "@/components/common/TwentySixLockBadge";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Button } from "@/components/ui-next";
 
 /**
  * Enhanced Minimal Navigation Component
@@ -64,7 +64,10 @@ export function MinimalNav() {
         </button>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
+        <nav
+          className="hidden md:flex items-center gap-1"
+          aria-label="Main navigation"
+        >
           {navItems.map((item) => (
             <Link
               key={item.href}
@@ -99,16 +102,15 @@ export function MinimalNav() {
           {/* Mobile Menu */}
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild className="md:hidden">
-              <Button
-                size="sm"
-                variant="ghost"
-                aria-label="Open menu"
-              >
+              <Button size="sm" variant="ghost" aria-label="Open menu">
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
             <SheetContent side="right" className="w-[280px] sm:w-[320px]">
-              <nav className="flex flex-col gap-4 mt-8" aria-label="Mobile navigation">
+              <nav
+                className="flex flex-col gap-4 mt-8"
+                aria-label="Mobile navigation"
+              >
                 {navItems.map((item) => (
                   <Link
                     key={item.href}

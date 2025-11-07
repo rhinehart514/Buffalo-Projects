@@ -11,6 +11,7 @@ Follow this systematic testing approach to validate all Firebase features:
 ## **Phase 1: Authentication Flow Test** ✅
 
 ### **Step 1: User Registration**
+
 1. **Navigate** to `http://localhost:5174/test`
 2. **Fill in** registration form:
    - Email: `test@buffalo.edu` (or your email)
@@ -21,6 +22,7 @@ Follow this systematic testing approach to validate all Firebase features:
    - ✅ Firebase Console shows new user in Authentication section
 
 ### **Step 2: User Sign Out/In**
+
 1. **Click** "Sign Out"
 2. **Expected Result**: Form returns to sign-in state
 3. **Fill in** same credentials and click "Sign In"
@@ -29,6 +31,7 @@ Follow this systematic testing approach to validate all Firebase features:
    - ✅ Same user UID displayed
 
 ### **Step 3: Authentication Persistence**
+
 1. **Refresh** the page
 2. **Expected Result**:
    - ✅ User remains authenticated
@@ -39,6 +42,7 @@ Follow this systematic testing approach to validate all Firebase features:
 ## **Phase 2: Workspace Creation & Persistence** 📝
 
 ### **Step 4: Create Test Workspace**
+
 1. **Ensure** you're authenticated from Phase 1
 2. **Enter** project name: `My Test Project`
 3. **Click** "Create Test Workspace"
@@ -47,6 +51,7 @@ Follow this systematic testing approach to validate all Firebase features:
    - ✅ Workspace details displayed (name, code, creation time)
 
 ### **Step 5: Verify Firebase Storage**
+
 1. **Open** [Firebase Console - Firestore](https://console.firebase.google.com/project/buffalo-projects-4ca32/firestore/data)
 2. **Navigate** to `workspaces` collection
 3. **Find** your workspace document
@@ -60,6 +65,7 @@ Follow this systematic testing approach to validate all Firebase features:
 ## **Phase 3: Real-time Synchronization** ⚡
 
 ### **Step 6: Test Live Updates**
+
 1. **Keep** test page open in browser
 2. **Open** Firebase Console Firestore in another tab
 3. **Edit** your workspace document directly in Firebase Console:
@@ -71,6 +77,7 @@ Follow this systematic testing approach to validate all Firebase features:
    - ✅ No page refresh needed
 
 ### **Step 7: Test Client-side Updates**
+
 1. **Refresh** test page to reset
 2. **Create** another workspace with different name
 3. **Expected Result**:
@@ -82,6 +89,7 @@ Follow this systematic testing approach to validate all Firebase features:
 ## **Phase 4: Data Integrity & Security** 🔒
 
 ### **Step 8: Test User Isolation**
+
 1. **Sign out** from current account
 2. **Register** new user: `test2@buffalo.edu` / `testpassword123`
 3. **Try** to create workspace
@@ -91,10 +99,12 @@ Follow this systematic testing approach to validate all Firebase features:
    - ✅ Each user has isolated data
 
 ### **Step 9: Verify Security Rules**
+
 1. **Open** browser developer tools (F12)
 2. **Go** to Console tab
 3. **Try** to access another user's data (should fail)
 4. **Expected Result**:
+
 - ✅ Security rules prevent unauthorized access
 - ✅ No cross-user data leakage
 
@@ -103,6 +113,7 @@ Follow this systematic testing approach to validate all Firebase features:
 ## **Phase 5: Main Application Integration** 🌐
 
 ### **Step 10: Test Production Routes**
+
 1. **Navigate** to `http://localhost:5174/` (main landing page)
 2. **Click** "Start Project" or navigate to workspace creation
 3. **Test** the main application flow with Firebase
@@ -111,17 +122,23 @@ Follow this systematic testing approach to validate all Firebase features:
    - ✅ No localStorage dependencies
 
 ### **Step 11: Test Migration Flow**
+
 1. **Add** some fake localStorage data:
    ```javascript
    // In browser console:
-   localStorage.setItem('buffalo_workspaces', JSON.stringify([{
-     code: 'BUF-TEST',
-     projectName: 'Old Project',
-     description: 'Test migration',
-     createdAt: new Date().toISOString(),
-     lastModified: new Date().toISOString(),
-     bmcData: { keyPartners: 'Test data' }
-   }]));
+   localStorage.setItem(
+     "buffalo_workspaces",
+     JSON.stringify([
+       {
+         code: "BUF-TEST",
+         projectName: "Old Project",
+         description: "Test migration",
+         createdAt: new Date().toISOString(),
+         lastModified: new Date().toISOString(),
+         bmcData: { keyPartners: "Test data" },
+       },
+     ]),
+   );
    ```
 2. **Sign in** to Firebase account
 3. **Check** if migration prompt appears
@@ -134,6 +151,7 @@ Follow this systematic testing approach to validate all Firebase features:
 ## **Phase 6: Performance & Error Handling** ⚡
 
 ### **Step 12: Test Offline Behavior**
+
 1. **Disconnect** internet/WiFi
 2. **Try** to create workspace
 3. **Reconnect** internet
@@ -142,6 +160,7 @@ Follow this systematic testing approach to validate all Firebase features:
    - ✅ Data syncs when connection restored
 
 ### **Step 13: Test Error Recovery**
+
 1. **Enter** invalid data (empty forms, etc.)
 2. **Try** rapid-fire workspace creation
 3. **Expected Result**:
@@ -153,21 +172,25 @@ Follow this systematic testing approach to validate all Firebase features:
 ## **🎯 Success Criteria Summary**
 
 **Authentication** ✅
+
 - [x] User registration works
 - [x] Sign in/out functions properly
 - [x] Session persistence across page reloads
 
 **Data Persistence** ✅
+
 - [x] Workspaces save to Firestore
 - [x] Data persists across sessions
 - [x] Real-time updates function
 
 **Security** ✅
+
 - [x] Users can only access their own data
 - [x] Firebase security rules enforced
 - [x] No unauthorized data access
 
 **Integration** ✅
+
 - [x] Main application works with Firebase
 - [x] Migration system functional
 - [x] Error handling robust
@@ -205,32 +228,33 @@ Follow this systematic testing approach to validate all Firebase features:
 
 Some end-to-end tests require Firebase emulators (Auth, Firestore, Storage).
 
-1) Configure environment
+1. Configure environment
 
 ```
 cp .env.example .env.local
 echo "NEXT_PUBLIC_FIREBASE_EMULATOR=1" >> .env.local
 ```
 
-2) Start emulators (terminal A)
+2. Start emulators (terminal A)
 
 ```
 npm run emulators
 ```
 
-3) Seed demo data (terminal B)
+3. Seed demo data (terminal B)
 
 ```
 npm run seed:emulator
 ```
 
-4) Run Playwright E2E
+4. Run Playwright E2E
 
 ```
 NEXT_PUBLIC_FIREBASE_EMULATOR=1 npm run test:e2e -- --project=chromium
 ```
 
 This enables emulator-gated specs like `notifications-e2e.next.spec.ts` and `public-project.next.spec.ts`.
+
 - [ ] Error handling robust
 - [ ] Performance acceptable
 

@@ -2,112 +2,112 @@
 
 ```yaml
 - generic [ref=e1]:
-  - banner [ref=e2]:
-    - link "Skip to main content" [ref=e3] [cursor=pointer]:
-      - /url: "#main-content"
-    - generic [ref=e4]:
-      - link "Buffalo Projects home" [ref=e6] [cursor=pointer]:
-        - /url: /
-        - img "Buffalo Projects Logo" [ref=e8]
-      - navigation [ref=e9]:
-        - link "Home" [ref=e11] [cursor=pointer]:
-          - /url: /
-        - link "'26" [ref=e13] [cursor=pointer]:
-          - /url: /26
-          - generic [ref=e14]: "'26"
-      - button "Sign In" [ref=e16] [cursor=pointer]
-  - main [ref=e17]:
-    - generic [ref=e18]:
-      - generic [ref=e20]:
-        - heading "Build in public. Belong for the long run." [level=1] [ref=e22]:
-          - text: Build in public.
-          - text: Belong for the long run.
-        - paragraph [ref=e24]: Add your project in 30 seconds. Get feedback from Buffalo mentors. Earn a lasting place in the gallery—before and after launch.
-        - generic [ref=e26]:
-          - link "Add Your Project →" [active] [ref=e27] [cursor=pointer]:
-            - /url: /signup
-            - text: Add Your Project
-            - generic [ref=e28]: →
-          - link "Browse Projects" [ref=e29] [cursor=pointer]:
-            - /url: /projects
-      - generic [ref=e34]:
-        - generic [ref=e35]:
-          - heading "See Who's Building in Buffalo" [level=2] [ref=e36]
-          - paragraph [ref=e37]: Students, founders, and entrepreneurs building the next generation of Buffalo companies. All in one gallery. All staying visible.
-        - link "Browse the Gallery →" [ref=e40] [cursor=pointer]:
-          - /url: /projects
-      - generic [ref=e42]:
-        - heading "How It Works" [level=2] [ref=e44]
-        - generic [ref=e45]:
-          - generic [ref=e47]:
-            - generic [ref=e49]: ▢
-            - heading "1. Publish" [level=3] [ref=e50]
-            - paragraph [ref=e51]: Add your project in seconds. Just a name and description—that's it. You're in the gallery.
-          - generic [ref=e53]:
-            - generic [ref=e55]: ◐
-            - heading "2. Develop (Optional)" [level=3] [ref=e56]
-            - paragraph [ref=e57]: Use workspace tools if you want. Canvas, journal, version history—all optional, always yours.
-          - generic [ref=e59]:
-            - generic [ref=e61]: ◯
-            - heading "3. Connect" [level=3] [ref=e62]
-            - paragraph [ref=e63]: Get feedback from Buffalo mentors and founders. Build relationships that last beyond launch.
-      - generic [ref=e65]:
-        - paragraph [ref=e67]:
-          - text: We built something
-          - text: for a year.
-          - text: No one knew.
-        - paragraph [ref=e69]: That's the problem Buffalo Projects solves. Every builder deserves a visible place to showcase their work—not just at launch, but throughout the entire journey.
-        - paragraph [ref=e71]:
-          - text: No vanity metrics. No fake numbers.
-          - text: Just a permanent space for Buffalo builders to be seen.
-      - generic [ref=e73]:
-        - 'timer "Time until ''26 launch: 54 days, 21 hours, 51 minutes" [ref=e76]':
-          - generic [ref=e78]:
-            - generic [ref=e80]: "54"
-            - generic [ref=e81]: Days
-          - generic [ref=e83]:
-            - generic [ref=e85]: "21"
-            - generic [ref=e86]: Hours
-          - generic [ref=e88]:
-            - generic [ref=e90]: "51"
-            - generic [ref=e91]: Minutes
-        - paragraph [ref=e93]: Something unlocks January 1, 2026
-        - paragraph [ref=e95]: A new season begins. Programs, field guide, and resources for Buffalo builders.
-        - link "Discover what's coming →" [ref=e97] [cursor=pointer]:
-          - /url: /26
-          - text: Discover what's coming
-          - generic [ref=e98]: →
-      - generic [ref=e100]:
-        - paragraph [ref=e102]:
-          - text: Your work doesn't disappear
-          - text: after launch day.
-        - paragraph [ref=e104]:
-          - text: Every version. Every pivot. Every milestone.
-          - text: Your project lives in Buffalo's gallery permanently.
-        - paragraph [ref=e106]: It stays. It matters. It's yours.
-      - generic [ref=e108]:
-        - generic [ref=e109]:
-          - heading "Start in 30 Seconds" [level=2] [ref=e110]
-          - paragraph [ref=e111]: Just a name and description. Publish to Buffalo's directory immediately, or use workspace tools to develop your idea over time.
-        - generic [ref=e113]:
-          - link "Add Your Project" [ref=e114] [cursor=pointer]:
-            - /url: /signup
-          - link "Browse Projects" [ref=e115] [cursor=pointer]:
-            - /url: /projects
-        - paragraph [ref=e117]: Free for everyone. No credit card required.
-  - region "Notifications alt+T"
-  - generic [ref=e122] [cursor=pointer]:
-    - button "Open Next.js Dev Tools" [ref=e123]:
-      - img [ref=e124]
-    - generic [ref=e127]:
-      - button "Open issues overlay" [ref=e128]:
-        - generic [ref=e129]:
-          - generic [ref=e130]: "1"
-          - generic [ref=e131]: "2"
-        - generic [ref=e132]:
-          - text: Issue
-          - generic [ref=e133]: s
-      - button "Collapse issues badge" [ref=e134]:
-        - img [ref=e135]
-  - alert [ref=e137]
+    - banner [ref=e2]:
+        - link "Skip to main content" [ref=e3] [cursor=pointer]:
+            - /url: "#main-content"
+        - generic [ref=e4]:
+            - link "Buffalo Projects home" [ref=e6] [cursor=pointer]:
+                - /url: /
+                - img "Buffalo Projects Logo" [ref=e8]
+            - navigation [ref=e9]:
+                - link "Home" [ref=e11] [cursor=pointer]:
+                    - /url: /
+                - link "'26" [ref=e13] [cursor=pointer]:
+                    - /url: /26
+                    - generic [ref=e14]: "'26"
+            - button "Sign In" [ref=e16] [cursor=pointer]
+    - main [ref=e17]:
+        - generic [ref=e18]:
+            - generic [ref=e20]:
+                - heading "Build in public. Belong for the long run." [level=1] [ref=e22]:
+                    - text: Build in public.
+                    - text: Belong for the long run.
+                - paragraph [ref=e24]: Add your project in 30 seconds. Get feedback from Buffalo mentors. Earn a lasting place in the gallery—before and after launch.
+                - generic [ref=e26]:
+                    - link "Add Your Project →" [active] [ref=e27] [cursor=pointer]:
+                        - /url: /signup
+                        - text: Add Your Project
+                        - generic [ref=e28]: →
+                    - link "Browse Projects" [ref=e29] [cursor=pointer]:
+                        - /url: /projects
+            - generic [ref=e34]:
+                - generic [ref=e35]:
+                    - heading "See Who's Building in Buffalo" [level=2] [ref=e36]
+                    - paragraph [ref=e37]: Students, founders, and entrepreneurs building the next generation of Buffalo companies. All in one gallery. All staying visible.
+                - link "Browse the Gallery →" [ref=e40] [cursor=pointer]:
+                    - /url: /projects
+            - generic [ref=e42]:
+                - heading "How It Works" [level=2] [ref=e44]
+                - generic [ref=e45]:
+                    - generic [ref=e47]:
+                        - generic [ref=e49]: ▢
+                        - heading "1. Publish" [level=3] [ref=e50]
+                        - paragraph [ref=e51]: Add your project in seconds. Just a name and description—that's it. You're in the gallery.
+                    - generic [ref=e53]:
+                        - generic [ref=e55]: ◐
+                        - heading "2. Develop (Optional)" [level=3] [ref=e56]
+                        - paragraph [ref=e57]: Use workspace tools if you want. Canvas, journal, version history—all optional, always yours.
+                    - generic [ref=e59]:
+                        - generic [ref=e61]: ◯
+                        - heading "3. Connect" [level=3] [ref=e62]
+                        - paragraph [ref=e63]: Get feedback from Buffalo mentors and founders. Build relationships that last beyond launch.
+            - generic [ref=e65]:
+                - paragraph [ref=e67]:
+                    - text: We built something
+                    - text: for a year.
+                    - text: No one knew.
+                - paragraph [ref=e69]: That's the problem Buffalo Projects solves. Every builder deserves a visible place to showcase their work—not just at launch, but throughout the entire journey.
+                - paragraph [ref=e71]:
+                    - text: No vanity metrics. No fake numbers.
+                    - text: Just a permanent space for Buffalo builders to be seen.
+            - generic [ref=e73]:
+                - 'timer "Time until ''26 launch: 54 days, 21 hours, 51 minutes" [ref=e76]':
+                    - generic [ref=e78]:
+                        - generic [ref=e80]: "54"
+                        - generic [ref=e81]: Days
+                    - generic [ref=e83]:
+                        - generic [ref=e85]: "21"
+                        - generic [ref=e86]: Hours
+                    - generic [ref=e88]:
+                        - generic [ref=e90]: "51"
+                        - generic [ref=e91]: Minutes
+                - paragraph [ref=e93]: Something unlocks January 1, 2026
+                - paragraph [ref=e95]: A new season begins. Programs, field guide, and resources for Buffalo builders.
+                - link "Discover what's coming →" [ref=e97] [cursor=pointer]:
+                    - /url: /26
+                    - text: Discover what's coming
+                    - generic [ref=e98]: →
+            - generic [ref=e100]:
+                - paragraph [ref=e102]:
+                    - text: Your work doesn't disappear
+                    - text: after launch day.
+                - paragraph [ref=e104]:
+                    - text: Every version. Every pivot. Every milestone.
+                    - text: Your project lives in Buffalo's gallery permanently.
+                - paragraph [ref=e106]: It stays. It matters. It's yours.
+            - generic [ref=e108]:
+                - generic [ref=e109]:
+                    - heading "Start in 30 Seconds" [level=2] [ref=e110]
+                    - paragraph [ref=e111]: Just a name and description. Publish to Buffalo's directory immediately, or use workspace tools to develop your idea over time.
+                - generic [ref=e113]:
+                    - link "Add Your Project" [ref=e114] [cursor=pointer]:
+                        - /url: /signup
+                    - link "Browse Projects" [ref=e115] [cursor=pointer]:
+                        - /url: /projects
+                - paragraph [ref=e117]: Free for everyone. No credit card required.
+    - region "Notifications alt+T"
+    - generic [ref=e122] [cursor=pointer]:
+        - button "Open Next.js Dev Tools" [ref=e123]:
+            - img [ref=e124]
+        - generic [ref=e127]:
+            - button "Open issues overlay" [ref=e128]:
+                - generic [ref=e129]:
+                    - generic [ref=e130]: "1"
+                    - generic [ref=e131]: "2"
+                - generic [ref=e132]:
+                    - text: Issue
+                    - generic [ref=e133]: s
+            - button "Collapse issues badge" [ref=e134]:
+                - img [ref=e135]
+    - alert [ref=e137]
 ```

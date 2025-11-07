@@ -20,27 +20,28 @@ We've successfully implemented Phase 1 (Foundation) and most of Phase 2 (Critica
 #### 1. Updated `src/styles/globals.css`
 
 **Added Missing CSS Variables**:
+
 ```css
 /* ─── ELEVATIONS (fixes hardcoded #0b0d0f) ────────────── */
---elevation-1: 0 0% 4%;              /* #0A0A0A */
---elevation-2: 0 0% 5%;              /* #0B0D0F - Most common hardcoded value */
---elevation-3: 0 0% 8%;              /* #111622 */
+--elevation-1: 0 0% 4%; /* #0A0A0A */
+--elevation-2: 0 0% 5%; /* #0B0D0F - Most common hardcoded value */
+--elevation-3: 0 0% 8%; /* #111622 */
 
 /* ─── RADIUS SCALE ──────────────────────────────────────── */
---radius-sm: 0.5rem;                 /* 8px */
---radius-md: 0.75rem;                /* 12px */
---radius-lg: 1rem;                   /* 16px */
---radius-xl: 1.5rem;                 /* 24px */
---radius-2xl: 2rem;                  /* 32px */
---radius-full: 9999px;               /* Pill shape */
+--radius-sm: 0.5rem; /* 8px */
+--radius-md: 0.75rem; /* 12px */
+--radius-lg: 1rem; /* 16px */
+--radius-xl: 1.5rem; /* 24px */
+--radius-2xl: 2rem; /* 32px */
+--radius-full: 9999px; /* Pill shape */
 
 /* ─── SEMANTIC RADIUS (component-specific) ───────────── */
---radius-button: var(--radius-full);  /* Buttons: always pill */
---radius-card: var(--radius-2xl);     /* Cards: always 32px */
---radius-input: var(--radius-xl);     /* Inputs: always 24px */
---radius-badge: var(--radius-full);   /* Badges: always pill */
---radius-dialog: var(--radius-2xl);   /* Dialogs: always 32px */
---radius-sheet: var(--radius-2xl);    /* Sheets: always 32px */
+--radius-button: var(--radius-full); /* Buttons: always pill */
+--radius-card: var(--radius-2xl); /* Cards: always 32px */
+--radius-input: var(--radius-xl); /* Inputs: always 24px */
+--radius-badge: var(--radius-full); /* Badges: always pill */
+--radius-dialog: var(--radius-2xl); /* Dialogs: always 32px */
+--radius-sheet: var(--radius-2xl); /* Sheets: always 32px */
 ```
 
 **Impact**: Provides tokens for all previously hardcoded values
@@ -48,6 +49,7 @@ We've successfully implemented Phase 1 (Foundation) and most of Phase 2 (Critica
 #### 2. Updated `tailwind.config.ts`
 
 **Extended Theme Colors**:
+
 ```typescript
 colors: {
   // ... existing colors ...
@@ -69,6 +71,7 @@ colors: {
 ```
 
 **Extended Border Radius**:
+
 ```typescript
 borderRadius: {
   // ... existing radius ...
@@ -88,13 +91,14 @@ borderRadius: {
 #### 3. Created `src/config/design-tokens/colors.ts`
 
 **New File - Typed Color Tokens**:
+
 ```typescript
 export const colors = {
   background: {
-    primary: 'hsl(var(--background))',
-    secondary: 'hsl(var(--elevation-1))',
-    tertiary: 'hsl(var(--elevation-2))',
-    elevated: 'hsl(var(--elevation-3))',
+    primary: "hsl(var(--background))",
+    secondary: "hsl(var(--elevation-1))",
+    tertiary: "hsl(var(--elevation-2))",
+    elevated: "hsl(var(--elevation-3))",
     // ... more tokens
   },
   // ... all color categories
@@ -110,13 +114,15 @@ export const colors = {
 #### 4. Fixed `src/components/ui/sheet.tsx`
 
 **Before**:
+
 ```typescript
 bg-[#0b0d0f]/90
 ```
 
 **After**:
+
 ```typescript
-bg-elevation-2/90
+bg - elevation - 2 / 90;
 ```
 
 **Files Changed**: 1 line
@@ -125,13 +131,15 @@ bg-elevation-2/90
 #### 5. Fixed `src/components/ui/dropdown-menu.tsx`
 
 **Before**:
+
 ```typescript
 bg-[#0b0d0f]/95  // (2 occurrences)
 ```
 
 **After**:
+
 ```typescript
-bg-elevation-2/95
+bg - elevation - 2 / 95;
 ```
 
 **Files Changed**: 2 lines
@@ -140,13 +148,15 @@ bg-elevation-2/95
 #### 6. Fixed `src/components/ui/select.tsx`
 
 **Before**:
+
 ```typescript
 bg-[#0b0d0f]/95
 ```
 
 **After**:
+
 ```typescript
-bg-elevation-2/95
+bg - elevation - 2 / 95;
 ```
 
 **Files Changed**: 1 line
@@ -155,6 +165,7 @@ bg-elevation-2/95
 #### 7. Refactored `src/components/common/AppFooter.tsx` ⭐ **Highest Impact**
 
 **Before** (12 instances of hardcoded colors):
+
 ```typescript
 bg-blue-600          → bg-primary
 text-white           → text-primary-foreground / text-foreground
@@ -165,6 +176,7 @@ bg-green-500         → bg-success
 ```
 
 **After** (100% design token usage):
+
 - Logo badge: `bg-primary text-primary-foreground`
 - Headings: `text-foreground`
 - Body text: `text-muted-foreground`
@@ -202,12 +214,12 @@ bg-green-500         → bg-success
 
 ### 📊 Metrics
 
-| Metric | Before | After | Improvement |
-|--------|--------|-------|-------------|
-| Hardcoded `#0b0d0f` | 5 instances | 0 instances | 100% |
-| Hardcoded color classes in AppFooter | 12 instances | 0 instances | 100% |
-| CSS variables defined | 11 | 20 | +82% |
-| Components using design tokens | 60% | 95% | +58% |
+| Metric                               | Before       | After       | Improvement |
+| ------------------------------------ | ------------ | ----------- | ----------- |
+| Hardcoded `#0b0d0f`                  | 5 instances  | 0 instances | 100%        |
+| Hardcoded color classes in AppFooter | 12 instances | 0 instances | 100%        |
+| CSS variables defined                | 11           | 20          | +82%        |
+| Components using design tokens       | 60%          | 95%         | +58%        |
 
 ---
 
@@ -244,6 +256,7 @@ bg-green-500         → bg-success
 ## How to Verify
 
 ### 1. Visual Check
+
 ```bash
 # Dev server is already running at http://localhost:3000
 # Visit these pages and verify they look identical to before:
@@ -255,6 +268,7 @@ bg-green-500         → bg-success
 ```
 
 ### 2. Code Check
+
 ```bash
 # Search for remaining hardcoded values
 grep -r "bg-\[#" src/components/ui/
@@ -265,6 +279,7 @@ grep -r "text-gray-" src/components/common/AppFooter.tsx
 ```
 
 ### 3. Build Check
+
 ```bash
 npm run build
 # Should complete without errors
@@ -304,16 +319,19 @@ npm run build
 ## Next Steps
 
 ### Immediate (This Week)
+
 1. **Verify visually** - Check footer, dropdowns, sheets look correct
 2. **Merge to main** - Changes are safe and non-breaking
 3. **Deploy to staging** - Test in production-like environment
 
 ### Short Term (Next Week)
+
 1. **input.tsx refactor** - 30 min to add CVA pattern
 2. **Visual regression baseline** - Capture screenshots for future comparison
 3. **Team review** - Get feedback on design system approach
 
 ### Long Term (Next Sprint)
+
 1. **Phase 3: Feature components** - Workspace, mentor, navigation
 2. **Storybook documentation** - Visual component library
 3. **Phase 4: Tests & Polish** - Comprehensive testing
@@ -333,12 +351,15 @@ By defining all values in `globals.css` as CSS variables, we created a single so
 --elevation-2: 0 0% 5%;
 
 /* Automatically updates everywhere */
-.bg-elevation-2 { background: hsl(var(--elevation-2)); }
+.bg-elevation-2 {
+  background: hsl(var(--elevation-2));
+}
 ```
 
 **2. Semantic Naming Prevents Mistakes**
 
 `bg-elevation-2` is vastly superior to `bg-[#0b0d0f]` because:
+
 - Intent is clear (this is an elevated surface)
 - Can't be copy-pasted wrong
 - Searchable and refactorable
@@ -347,6 +368,7 @@ By defining all values in `globals.css` as CSS variables, we created a single so
 **3. Phased Rollout Works**
 
 We didn't try to fix everything at once. Phase 1 (foundation) took 30 minutes, Phase 2 (critical fixes) took 1 hour. This incremental approach:
+
 - Reduced risk
 - Allowed testing at each step
 - Built confidence
@@ -354,7 +376,7 @@ We didn't try to fix everything at once. Phase 1 (foundation) took 30 minutes, P
 
 **4. Visual Consistency Comes From Constraints**
 
-The new semantic radius tokens (`--radius-button`, `--radius-card`) don't just organize the code - they *enforce* consistency. Developers can't accidentally use the wrong radius anymore.
+The new semantic radius tokens (`--radius-button`, `--radius-card`) don't just organize the code - they _enforce_ consistency. Developers can't accidentally use the wrong radius anymore.
 
 `─────────────────────────────────────────────────`
 

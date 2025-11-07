@@ -9,9 +9,11 @@
 ## 🎯 Brand Identity Foundation
 
 ### Core Promise
+
 **"A home for builders and their projects"**
 
 ### Voice Principles
+
 - Clear, direct, warm
 - Short sentences, no hype
 - Celebrate progress, not perfection
@@ -19,6 +21,7 @@
 - Concrete outcomes over metaphors
 
 ### Visual System
+
 ```css
 /* Monochrome Palette */
 Canvas:    #000000  /* Pure black backgrounds */
@@ -32,11 +35,13 @@ Used for: CTAs, focus rings, important actions
 ```
 
 ### Typography
+
 - **Geist Sans** - All UI, headings, body text
 - **Geist Mono** - Code snippets, measurements only
 - **Principles**: Tracking tight, generous leading, minimal weights
 
 ### Motion
+
 - **Timing**: 80-120ms (fast and subtle)
 - **Properties**: Opacity + translate only
 - **Respect**: `prefers-reduced-motion`
@@ -79,6 +84,7 @@ Buffalo Projects
 ```
 
 **Naming Rationale**:
+
 - **"Gallery"** > "Projects" - More inviting, less transactional
 - **"Field Guide"** > "Resources" - More helpful, less corporate
 - **"Programs"** > "Events" - Ongoing rituals, not one-offs
@@ -102,6 +108,7 @@ Buffalo Projects
 ```
 
 **Naming Rationale**:
+
 - **"Workspace"** - Clear, builder-focused
 - **"Project"** - Direct, no confusion
 - **"Profile"** - Standard, familiar
@@ -117,6 +124,7 @@ Buffalo Projects
 ```
 
 **Naming Rationale**:
+
 - **"Join"** > "Sign up" - Community language
 - **"Sign in"** - Standard, clear
 
@@ -203,6 +211,7 @@ Week 3 of 8 — 24 builders shipping
 ```
 
 **Card Structure**:
+
 ```
 ┌──────────────────────────────────┐
 │ Project Name                     │
@@ -220,6 +229,7 @@ Week 3 of 8 — 24 builders shipping
 ```
 
 **Design Notes**:
+
 - White/[0.08] borders
 - Hover: Slight elevation
 - Monochrome with white accents
@@ -460,6 +470,7 @@ Week 3 of 8 — 24 builders shipping
 ```
 
 **Canvas Tab**:
+
 - All 9 BMC fields
 - Rich text editing
 - AI assist (Gemini)
@@ -467,12 +478,14 @@ Week 3 of 8 — 24 builders shipping
 - Version control
 
 **Journal Tab**:
+
 - Timestamped entries
 - Markdown support
 - Tag: Milestone, Pivot, Learning
 - Attach to specific canvas fields
 
 **Settings Tab**:
+
 - Privacy: Public/Private
 - Gallery integration
 - Custom slug
@@ -551,6 +564,7 @@ Week 3 of 8 — 24 builders shipping
 ## 📝 Complete Taxonomy System
 
 ### Project States
+
 ```
 Stage:
 ├─ Idea        (Initial concept)
@@ -573,6 +587,7 @@ Season:
 ```
 
 ### Builder Types
+
 ```
 Student:
 ├─ University      (UB, Buffalo State, etc.)
@@ -587,6 +602,7 @@ Independent:
 ```
 
 ### Content Types
+
 ```
 Gallery:
 ├─ Project Cards   (Main showcase)
@@ -611,6 +627,7 @@ Programs:
 ### Buttons
 
 **Primary (White Fill)**:
+
 ```tsx
 <button className="bg-white text-black hover:bg-white/90">
   Apply to Season 01
@@ -618,6 +635,7 @@ Programs:
 ```
 
 **Secondary (Outline)**:
+
 ```tsx
 <button className="border border-white/20 text-white hover:bg-white/5">
   Browse the Gallery
@@ -625,15 +643,15 @@ Programs:
 ```
 
 **Tertiary (Ghost)**:
+
 ```tsx
-<button className="text-white hover:bg-white/5">
-  Learn More
-</button>
+<button className="text-white hover:bg-white/5">Learn More</button>
 ```
 
 ### Cards
 
 **Project Card**:
+
 ```tsx
 <div className="border border-white/[0.08] bg-[#0F0F0F] rounded-lg p-6 hover:border-white/[0.15] transition-all duration-100">
   {/* Content */}
@@ -641,6 +659,7 @@ Programs:
 ```
 
 **Elevated Card**:
+
 ```tsx
 <div className="border border-white/[0.08] bg-[#171717] rounded-lg p-6 shadow-lg">
   {/* Content */}
@@ -650,6 +669,7 @@ Programs:
 ### Typography
 
 **Headlines**:
+
 ```tsx
 <h1 className="font-sans text-4xl tracking-tight leading-tight">
   Build in public. Belong for the long run.
@@ -657,14 +677,16 @@ Programs:
 ```
 
 **Body Text**:
+
 ```tsx
 <p className="font-sans text-base text-[#A1A1A1] leading-relaxed">
-  Share your work, get kind teardowns, and earn a lasting place
-  in the gallery — beyond launch day.
+  Share your work, get kind teardowns, and earn a lasting place in the gallery —
+  beyond launch day.
 </p>
 ```
 
 **Labels**:
+
 ```tsx
 <span className="font-sans text-sm uppercase tracking-wider text-[#A1A1A1]">
   Season 01
@@ -674,6 +696,7 @@ Programs:
 ### Badges
 
 **Stage Badge**:
+
 ```tsx
 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/10 text-white border border-white/20">
   Building
@@ -681,6 +704,7 @@ Programs:
 ```
 
 **Type Badge**:
+
 ```tsx
 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/5 text-[#A1A1A1]">
   Student
@@ -694,16 +718,19 @@ Programs:
 ### Global Navigation (All Pages)
 
 **Unauthenticated**:
+
 ```
 Logo | Gallery | Field Guide | Programs | About | [Join] [Sign In]
 ```
 
 **Authenticated**:
+
 ```
 Logo | Gallery | Field Guide | Programs | Workspace | [Profile Icon]
 ```
 
 **Mobile** (Hamburger):
+
 ```
 Gallery
 Field Guide
@@ -722,6 +749,7 @@ Sign Out
 ## 📊 Information Hierarchy
 
 ### Homepage Priority
+
 1. **Hero** - Brand promise (6-9 words)
 2. **Subhead** - Value proposition (1 sentence)
 3. **Primary CTA** - Apply to Season 01
@@ -731,12 +759,14 @@ Sign Out
 7. **This Season** - Current stats
 
 ### Gallery Priority
+
 1. **Search** - Primary action
 2. **Filters** - Student/Indie, Stage, Season, Tags
 3. **Project Cards** - Grid display
 4. **Sort** - Recent, Progress, Alphabetical
 
 ### Project Page Priority
+
 1. **Project Info** - Name, pitch, builder
 2. **Links** - Live demo, GitHub
 3. **About** - Full description
@@ -749,6 +779,7 @@ Sign Out
 ## 🔤 Copy Standards by Context
 
 ### Homepage
+
 ```
 Hero: "Build in public. Belong for the long run."
 Subhead: "Share your work, get kind teardowns, and earn
@@ -758,6 +789,7 @@ Secondary CTA: "Browse the Gallery"
 ```
 
 ### Gallery
+
 ```
 Header: "Gallery"
 Empty state: "No projects match your filters. Try adjusting
@@ -766,6 +798,7 @@ Loading: "Loading projects..."
 ```
 
 ### Project Pages
+
 ```
 Back link: "← Gallery"
 No updates: "No progress updates yet."
@@ -773,6 +806,7 @@ Looking for: "This builder is looking for:"
 ```
 
 ### Forms
+
 ```
 Errors: "This field is required."
 Success: "Project published to gallery."
@@ -780,6 +814,7 @@ Loading: "Publishing..."
 ```
 
 ### Navigation
+
 ```
 Authenticated: "Workspace" not "Dashboard"
 Sign out: "Sign Out" not "Logout"
@@ -800,6 +835,7 @@ Profile: "Profile" not "Account"
 
 `★ Insight ─────────────────────────────────────`
 **Monochrome as Signal**: The all-black, minimal aesthetic does three things:
+
 1. Focuses attention on content (projects, not chrome)
 2. Signals seriousness and longevity (not trendy)
 3. Unifies disparate projects (consistent frame)
@@ -809,6 +845,7 @@ White accents = importance. Used sparingly for CTAs and focus states.
 
 `★ Insight ─────────────────────────────────────`
 **Seasons as Structure**: 8-week cohorts create:
+
 - Urgency (join this season)
 - Rhythm (weekly rituals)
 - Belonging (cohort identity)
@@ -822,6 +859,7 @@ Not a feature, a ritual. This is community-first design.
 ## ✅ Implementation Checklist
 
 ### Brand Application
+
 - [ ] Apply `.brand-mono` class to root element
 - [ ] Update all routes to new naming (gallery, field-guide, etc.)
 - [ ] Replace emoji usage with text badges
@@ -829,18 +867,21 @@ Not a feature, a ritual. This is community-first design.
 - [ ] Implement Geist Sans/Mono consistently
 
 ### Navigation
+
 - [ ] Rename "Projects" → "Gallery"
 - [ ] Add "Field Guide" section
 - [ ] Add "Programs" section
 - [ ] Update authenticated navigation
 
 ### Components
+
 - [ ] Redesign buttons (outline-first)
 - [ ] Redesign cards (minimal borders)
 - [ ] Update badge system
 - [ ] Apply monochrome palette
 
 ### Content
+
 - [ ] Rewrite homepage hero
 - [ ] Create field guide articles
 - [ ] Define Season 01 details
@@ -848,9 +889,9 @@ Not a feature, a ritual. This is community-first design.
 
 ---
 
-*Complete taxonomy: Gallery, Workspace, Field Guide, Programs, Members*
-*Brand voice: Clear, direct, warm. No hype, no emojis.*
-*Visual system: Monochrome with white accents. Geist typography.*
-*Philosophy: Community-first, founder-forward, minimal.*
+_Complete taxonomy: Gallery, Workspace, Field Guide, Programs, Members_
+_Brand voice: Clear, direct, warm. No hype, no emojis._
+_Visual system: Monochrome with white accents. Geist typography._
+_Philosophy: Community-first, founder-forward, minimal._
 
 🦬 **Buffalo Projects: A home for builders and their projects.**

@@ -78,7 +78,7 @@ export function validateBMCData(
     autoRepair?: boolean;
     /** Strict mode: fail on warnings? */
     strict?: boolean;
-  } = {}
+  } = {},
 ): ValidationResult {
   const { autoRepair = true, strict = false } = options;
 
@@ -114,7 +114,7 @@ export function validateBMCData(
 
   // Check for required fields
   const missingFields = REQUIRED_BMC_FIELDS.filter(
-    (field) => !(field in bmcData)
+    (field) => !(field in bmcData),
   );
 
   if (missingFields.length > 0) {
@@ -136,7 +136,7 @@ export function validateBMCData(
 
   // Check for extra fields (legacy or malformed data)
   const extraFields = Object.keys(bmcData).filter(
-    (field) => !REQUIRED_BMC_FIELDS.includes(field as CanvasBlockId)
+    (field) => !REQUIRED_BMC_FIELDS.includes(field as CanvasBlockId),
   );
 
   if (extraFields.length > 0) {
@@ -174,10 +174,10 @@ export function validateBMCData(
           value === null || value === undefined
             ? ""
             : typeof value === "string"
-            ? value
-            : typeof value === "number" || typeof value === "boolean"
-            ? String(value)
-            : "";
+              ? value
+              : typeof value === "number" || typeof value === "boolean"
+                ? String(value)
+                : "";
         wasRepaired = true;
       }
       return;
@@ -210,7 +210,7 @@ export function validateBMCData(
       if (autoRepair) {
         repairedData = repairedData || ({ ...bmcData } as CanvasState);
         // Use dynamic regex to avoid control-char literal in source
-        const nullByte = new RegExp(String.fromCharCode(0), 'g');
+        const nullByte = new RegExp(String.fromCharCode(0), "g");
         repairedData[field] = value.replace(nullByte, "");
         wasRepaired = true;
       }
@@ -218,7 +218,8 @@ export function validateBMCData(
   });
 
   // Determine validity
-  const isValid = errors.length === 0 && (strict ? warnings.length === 0 : true);
+  const isValid =
+    errors.length === 0 && (strict ? warnings.length === 0 : true);
 
   return {
     isValid,
@@ -307,7 +308,7 @@ export function sanitizeBMCData(data: CanvasState): CanvasState {
     let value = sanitized[field];
 
     // Remove null bytes using dynamic regex to satisfy lint
-    value = value.replace(new RegExp(String.fromCharCode(0), 'g'), "");
+    value = value.replace(new RegExp(String.fromCharCode(0), "g"), "");
 
     // Normalize line endings
     value = value.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
@@ -358,7 +359,7 @@ export function validateAndRepairBMCData(data: unknown): CanvasState {
  */
 export function logValidationResults(
   result: ValidationResult,
-  context: { workspaceId?: string; source?: string } = {}
+  context: { workspaceId?: string; source?: string } = {},
 ): void {
   if (!result.isValid) {
     logger.error("BMC data validation failed", {

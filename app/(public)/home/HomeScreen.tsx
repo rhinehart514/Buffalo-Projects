@@ -45,7 +45,7 @@ export function HomeScreen() {
         // Calculate total pivots
         const totalPivots = projects.reduce(
           (sum: number, p: Workspace) => sum + (p.pivots?.length || 0),
-          0
+          0,
         );
         setStats((prev) => ({
           ...prev,
@@ -128,8 +128,12 @@ export function HomeScreen() {
             <div className="text-center mb-16">
               <h2
                 className={cn(
-                  headingStyles({ level: "h2", weight: "bold", align: "center" }),
-                  "mb-4"
+                  headingStyles({
+                    level: "h2",
+                    weight: "bold",
+                    align: "center",
+                  }),
+                  "mb-4",
                 )}
               >
                 Buffalo builders shipping in public
@@ -189,8 +193,12 @@ export function HomeScreen() {
             <div className="text-center mb-16">
               <h2
                 className={cn(
-                  headingStyles({ level: "h2", weight: "bold", align: "center" }),
-                  "mb-4"
+                  headingStyles({
+                    level: "h2",
+                    weight: "bold",
+                    align: "center",
+                  }),
+                  "mb-4",
                 )}
               >
                 Ship faster with the right support
@@ -198,12 +206,12 @@ export function HomeScreen() {
               <p
                 className={cn(
                   bodyStyles({ variant: "lead", align: "center" }),
-                  "max-w-3xl mx-auto"
+                  "max-w-3xl mx-auto",
                 )}
               >
                 No more working in isolation. Build your business model,
-                document your journey, and get connected with Buffalo mentors who
-                actually want to help.
+                document your journey, and get connected with Buffalo mentors
+                who actually want to help.
               </p>
             </div>
           </FadeIn>
@@ -260,15 +268,15 @@ export function HomeScreen() {
             <h2
               className={cn(
                 headingStyles({ level: "h2", weight: "bold", align: "center" }),
-                "mb-6"
+                "mb-6",
               )}
             >
               Buffalo&apos;s entrepreneurial nerve center
             </h2>
             <p
-                className={cn(
+              className={cn(
                 bodyStyles({ variant: "lead", align: "center" }),
-                "mb-12"
+                "mb-12",
               )}
             >
               Join students, professors, and founders documenting their startup
@@ -315,7 +323,9 @@ function StatCard({
       <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-orange-500/20 to-red-500/20 border border-orange-500/30 mb-4">
         <Icon className="w-6 h-6 text-orange-400" />
       </div>
-      <div className={cn(headingStyles({ level: "h1", weight: "bold" }), "mb-2")}>
+      <div
+        className={cn(headingStyles({ level: "h1", weight: "bold" }), "mb-2")}
+      >
         {value}
       </div>
       <div className={cn(bodyStyles({ variant: "base" }), "mb-1")}>{label}</div>
@@ -341,7 +351,7 @@ function ProjectCard({ project }: { project: Workspace }) {
           <Badge
             className={cn(
               "text-xs px-2 py-1",
-              stageColors[stage as keyof typeof stageColors]
+              stageColors[stage as keyof typeof stageColors],
             )}
           >
             {stage.charAt(0).toUpperCase() + stage.slice(1)}
@@ -358,7 +368,9 @@ function ProjectCard({ project }: { project: Workspace }) {
         </CardTitle>
 
         <CardDescription className="line-clamp-3 mb-4">
-          {project.oneLiner || project.description || "Building something new..."}
+          {project.oneLiner ||
+            project.description ||
+            "Building something new..."}
         </CardDescription>
 
         {project.tags && project.tags.length > 0 && (
@@ -386,18 +398,21 @@ function EmptyProjectsState() {
       <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-orange-500/20 to-red-500/20 border border-orange-500/30 mb-6">
         <Users className="w-8 h-8 text-orange-400" />
       </div>
-      <h3 className={cn(headingStyles({ level: "h3", align: "center" }), "mb-3")}>
+      <h3
+        className={cn(headingStyles({ level: "h3", align: "center" }), "mb-3")}
+      >
         Be the first Buffalo builder
       </h3>
-      <p className={cn(bodyStyles({ variant: "base", align: "center" }), "mb-8 max-w-lg mx-auto")}>
-        Start your project today. Document your journey. Show other entrepreneurs
-        that building in public works.
-      </p>
-      <Button
-        variant="primary"
-        size="lg"
-        onClick={() => router.push("/local")}
+      <p
+        className={cn(
+          bodyStyles({ variant: "base", align: "center" }),
+          "mb-8 max-w-lg mx-auto",
+        )}
       >
+        Start your project today. Document your journey. Show other
+        entrepreneurs that building in public works.
+      </p>
+      <Button variant="primary" size="lg" onClick={() => router.push("/local")}>
         Share your project →
       </Button>
     </div>
@@ -423,7 +438,9 @@ function FeatureCard({
           {step}
         </div>
       </div>
-      <h3 className={cn(headingStyles({ level: "h3", align: "center" }), "mb-3")}>
+      <h3
+        className={cn(headingStyles({ level: "h3", align: "center" }), "mb-3")}
+      >
         {title}
       </h3>
       <p className={bodyStyles({ variant: "base", align: "center" })}>

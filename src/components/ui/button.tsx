@@ -47,8 +47,8 @@ function Button({
         whileHover: isPrimary
           ? { scale: 1.02, y: -2 } // Lift effect for primary
           : isSecondary
-          ? { scale: 1.01, y: -1 } // Subtle lift for secondary
-          : { scale: 1.03 }, // Default for others
+            ? { scale: 1.01, y: -1 } // Subtle lift for secondary
+            : { scale: 1.03 }, // Default for others
         whileTap: { scale: 0.98, y: 0 },
         transition: {
           type: "spring",
@@ -84,7 +84,7 @@ function Button({
     <motion.button
       data-slot="button"
       className={cn(buttonVariants({ variant, size, block, className }))}
-      style={{ willChange: 'transform, opacity' }}
+      style={{ willChange: "transform, opacity" }}
       disabled={disabled || loading}
       {...motionProps}
       {...(props as React.ButtonHTMLAttributes<HTMLButtonElement>)}

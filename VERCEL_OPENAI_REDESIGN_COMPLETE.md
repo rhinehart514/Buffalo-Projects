@@ -31,6 +31,7 @@ Successfully transformed Buffalo Projects UI/UX to match Vercel and OpenAI's sop
 ```
 
 **Key Additions**:
+
 - OpenAI teal accent (#10A37F)
 - Vercel red for destructive actions (#F31260)
 - Elevation tokens (elevation-1, elevation-2, elevation-3)
@@ -52,6 +53,7 @@ Successfully transformed Buffalo Projects UI/UX to match Vercel and OpenAI's sop
 ```
 
 **Improvements**:
+
 - Responsive font sizing with `clamp()`
 - Negative letter-spacing (-0.025em to -0.01em) on headings
 - Precise line heights using CSS variables
@@ -79,6 +81,7 @@ Successfully transformed Buffalo Projects UI/UX to match Vercel and OpenAI's sop
 ```
 
 **New Variants**:
+
 - `primary`: Vercel blue background
 - `secondary`: Transparent with subtle border
 - `ghost`: Invisible until hover
@@ -255,15 +258,15 @@ Spacing:
 
 ### Visual Changes
 
-| Aspect | Before | After |
-|--------|--------|-------|
-| **Button radius** | 9999px (pill) | 8px (subtle) |
-| **Card radius** | 32px | 12px |
-| **Input height** | 48px | 36px |
-| **Nav logo size** | 36px | 28px |
-| **Primary color** | #4C9AFF | #0070F3 (Vercel) |
-| **Borders** | white/10 (10%) | white/[0.08] (8%) |
-| **Shadows** | Heavy glows | Minimal or none |
+| Aspect               | Before             | After              |
+| -------------------- | ------------------ | ------------------ |
+| **Button radius**    | 9999px (pill)      | 8px (subtle)       |
+| **Card radius**      | 32px               | 12px               |
+| **Input height**     | 48px               | 36px               |
+| **Nav logo size**    | 36px               | 28px               |
+| **Primary color**    | #4C9AFF            | #0070F3 (Vercel)   |
+| **Borders**          | white/10 (10%)     | white/[0.08] (8%)  |
+| **Shadows**          | Heavy glows        | Minimal or none    |
 | **Hover animations** | Scale + Y movement | Minimal Y movement |
 
 ### Code Changes
@@ -302,26 +305,31 @@ Spacing:
 ## Key Design Principles
 
 ### 1. **Subtle Over Flashy**
+
 - No aggressive scale animations
 - No heavy glows or shadows
 - Borders over shadows for depth
 
 ### 2. **Precision Typography**
+
 - Negative letter-spacing on headings
 - Precise line heights (1.25, 1.5, 1.625)
 - Responsive sizing with clamp()
 
 ### 3. **Functional Clarity**
+
 - Components serve purpose over decoration
 - Visual hierarchy through size/weight, not effects
 - Consistent spacing on 8px grid
 
 ### 4. **Minimal Motion**
+
 - 150ms transitions (fast but noticeable)
 - 1px lifts instead of 8px
 - No scale effects > 1.01
 
 ### 5. **Neutral Palette**
+
 - Black canvas (#000)
 - Subtle grays (4%, 6%, 9%)
 - Strategic blue accent
@@ -397,6 +405,7 @@ Spacing:
 ### Quick Reference
 
 **Colors**:
+
 ```tsx
 // Old → New
 border-white/10           → border-white/[0.08]
@@ -406,6 +415,7 @@ text-gray-400            → text-muted-foreground
 ```
 
 **Buttons**:
+
 ```tsx
 // Old → New
 variant="primary"        → variant="primary" (same name, new style)
@@ -414,6 +424,7 @@ size="sm"                → size="sm" (same, but smaller now)
 ```
 
 **Cards**:
+
 ```tsx
 // Old → New
 variant="elevated"       → variant="elevated" (same name, new background)
@@ -437,16 +448,19 @@ All component APIs remain the same. Just visual updates.
 ## Resources
 
 ### Design Inspiration
+
 - Vercel: https://vercel.com
 - OpenAI: https://platform.openai.com
 - Linear: https://linear.app
 
 ### Documentation
+
 - Full design system: `DESIGN_SYSTEM_V3.md`
 - Color tokens: `src/styles/globals.css` (lines 15-109)
 - Button variants: `src/styles/button-variants.ts`
 
 ### Tools
+
 - Tailwind Play: Test color combinations
 - Contrast Checker: Verify WCAG compliance
 - Chrome DevTools: Inspect spacing/sizing

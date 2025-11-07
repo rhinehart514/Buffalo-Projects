@@ -17,11 +17,12 @@ The original implementation exposed the Gemini API key in the client-side JavaSc
 5. **Security violation**: API keys should NEVER be in client code
 
 ### Original Vulnerable Code:
+
 ```typescript
 // ❌ CLIENT-SIDE: Key exposed in bundle
 import { getGeminiApiKey } from "@/utils/env";
 
-const apiKey = getGeminiApiKey();  // From NEXT_PUBLIC_GEMINI_API_KEY
+const apiKey = getGeminiApiKey(); // From NEXT_PUBLIC_GEMINI_API_KEY
 const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
 ```
 
@@ -30,9 +31,11 @@ const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
 ## ✅ Solution Implemented
 
 ### 1. New Server-Side API Route
+
 **File**: `/app/api/ai/suggest/route.ts` (430 lines)
 
 #### Key Features:
+
 - ✅ **Server-side API key**: Only accessible in Next.js API route
 - ✅ **Upstash Redis rate limiting**: 10 requests per minute per user
 - ✅ **Request validation**: Prompt length limits, type checking
@@ -43,6 +46,7 @@ const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
 #### API Endpoints:
 
 **POST /api/ai/suggest**
+
 ```typescript
 // Request
 {
@@ -85,6 +89,7 @@ const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
 ```
 
 **GET /api/ai/suggest**
+
 ```typescript
 // Health check response
 {
@@ -97,10 +102,11 @@ const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
 ```
 
 #### Rate Limiting:
+
 ```typescript
 const ratelimit = new Ratelimit({
   redis,
-  limiter: Ratelimit.slidingWindow(10, "1 m"),  // 10 req/min
+  limiter: Ratelimit.slidingWindow(10, "1 m"), // 10 req/min
   analytics: true,
   prefix: "ratelimit:ai",
 });
@@ -118,9 +124,11 @@ headers.set("X-RateLimit-Reset", reset.toString());
 ---
 
 ### 2. Refactored GeminiService (Client)
+
 **File**: `/src/services/geminiService.ts` (400 lines)
 
 #### Changes:
+
 - ✅ **Removed**: Direct GoogleGenerativeAI initialization
 - ✅ **Removed**: Client-side API key usage
 - ✅ **Added**: Fetch-based API route calls
@@ -129,6 +137,7 @@ headers.set("X-RateLimit-Reset", reset.toString());
 - ✅ **Kept**: Client-side caching (reduces API calls)
 
 #### Before (Vulnerable):
+
 ```typescript
 // ❌ Key exposed on client
 const apiKey = getGeminiApiKey();
@@ -139,6 +148,7 @@ const result = await model.generateContent(prompt);
 ```
 
 #### After (Secure):
+
 ```typescript
 // ✅ No key on client
 private static apiEndpoint = "/api/ai/suggest";
@@ -169,15 +179,18 @@ if (response.status === 429) {
 ---
 
 ### 3. Updated Environment Configuration
+
 **File**: `.env.example`
 
 #### Before:
+
 ```bash
 # ❌ Client-side (exposed in bundle)
 NEXT_PUBLIC_GEMINI_API_KEY=your_key_here
 ```
 
 #### After:
+
 ```bash
 # ✅ Server-only (never exposed to client)
 GEMINI_API_KEY=your_key_here
@@ -191,32 +204,36 @@ UPSTASH_REDIS_REST_TOKEN=your_token_here
 
 ## 🔒 Security Improvements
 
-| Aspect | Before | After | Improvement |
-|--------|--------|-------|-------------|
-| **API Key Location** | 🔴 Client bundle | 🟢 Server-only | ∞ |
-| **Key Visibility** | 🔴 Public | 🟢 Hidden | 100% |
-| **Rate Limiting** | ❌ None | ✅ 10/min per user | Added |
-| **Cost Protection** | 🔴 Unlimited | 🟢 Capped | ∞ |
-| **User Attribution** | ❌ No | ✅ Yes (IP/ID) | Added |
-| **Abuse Prevention** | 🔴 None | 🟢 Strong | ∞ |
+| Aspect               | Before           | After              | Improvement |
+| -------------------- | ---------------- | ------------------ | ----------- |
+| **API Key Location** | 🔴 Client bundle | 🟢 Server-only     | ∞           |
+| **Key Visibility**   | 🔴 Public        | 🟢 Hidden          | 100%        |
+| **Rate Limiting**    | ❌ None          | ✅ 10/min per user | Added       |
+| **Cost Protection**  | 🔴 Unlimited     | 🟢 Capped          | ∞           |
+| **User Attribution** | ❌ No            | ✅ Yes (IP/ID)     | Added       |
+| **Abuse Prevention** | 🔴 None          | 🟢 Strong          | ∞           |
 
 ---
 
 ## 📊 Attack Vectors Eliminated
 
 ### 1. API Key Theft
+
 **Before**: Anyone could view-source, copy API key, use it unlimited
 **After**: Key never leaves server, requests proxied through authenticated endpoint
 
 ### 2. Quota Exhaustion
+
 **Before**: Attacker makes 1000s of requests → exhausts Gemini quota
 **After**: Rate limited to 10 requests per minute per user
 
 ### 3. Cost Explosion
+
 **Before**: No limit = potentially unlimited cost
 **After**: Max 10 requests/min/user × number of users = predictable cost
 
 ### 4. Account Linking
+
 **Before**: All requests appear to come from same key
 **After**: Each user tracked separately via IP or auth ID
 
@@ -237,22 +254,27 @@ UPSTASH_REDIS_REST_TOKEN=your_token_here
 ## 🧪 Testing Scenarios
 
 ### Scenario 1: Normal Usage
+
 **User**: Makes 5 AI requests in a minute
 **Result**: ✅ All succeed, 5 remaining requests
 
 ### Scenario 2: Rate Limit Hit
+
 **User**: Makes 11 requests in a minute
 **Result**: ✅ First 10 succeed, 11th returns 429 with `retryAfter: 60`
 
 ### Scenario 3: API Key Stolen (Hypothetical)
+
 **Attacker**: Tries to extract API key from client
 **Result**: ✅ Key not found in client bundle, requests fail without server access
 
 ### Scenario 4: API Down
+
 **User**: Makes request when Gemini API is down
 **Result**: ✅ Returns fallback suggestions, user not blocked
 
 ### Scenario 5: Quota Exceeded
+
 **System**: Hits Gemini monthly quota limit
 **Result**: ✅ Returns 503 with fallback, explains quota exceeded
 
@@ -260,13 +282,13 @@ UPSTASH_REDIS_REST_TOKEN=your_token_here
 
 ## 📈 Performance Impact
 
-| Metric | Before | After | Impact |
-|--------|--------|-------|--------|
-| **Request Latency** | ~500ms (direct) | ~600ms (+server hop) | +20% |
-| **Security** | 0/10 | 10/10 | +∞ |
-| **Cost Control** | None | Strong | Added |
-| **Caching** | Client-side | Client-side | Same |
-| **Fallback Quality** | Good | Good | Same |
+| Metric               | Before          | After                | Impact |
+| -------------------- | --------------- | -------------------- | ------ |
+| **Request Latency**  | ~500ms (direct) | ~600ms (+server hop) | +20%   |
+| **Security**         | 0/10            | 10/10                | +∞     |
+| **Cost Control**     | None            | Strong               | Added  |
+| **Caching**          | Client-side     | Client-side          | Same   |
+| **Fallback Quality** | Good            | Good                 | Same   |
 
 The 100ms latency increase is acceptable for the massive security improvement.
 
@@ -284,7 +306,7 @@ const response = await GeminiService.getBMCSuggestions(
   section,
   currentContent,
   otherSections,
-  projectContext
+  projectContext,
 );
 
 // User experience unchanged
@@ -295,6 +317,7 @@ console.log(response.suggestions);
 ### For DevOps:
 
 **Environment variable migration:**
+
 1. Rename `NEXT_PUBLIC_GEMINI_API_KEY` → `GEMINI_API_KEY` (remove prefix!)
 2. Add Upstash Redis credentials:
    - `UPSTASH_REDIS_REST_URL`
@@ -306,6 +329,7 @@ console.log(response.suggestions);
 ## 📝 Code Quality
 
 ### Metrics:
+
 - ✅ **0** exposed API keys
 - ✅ **0** TypeScript errors
 - ✅ **430** lines of secure API route code
@@ -315,6 +339,7 @@ console.log(response.suggestions);
 - ✅ **100%** backward compatible API
 
 ### Documentation:
+
 - ✅ Comprehensive JSDoc comments
 - ✅ Request/response type definitions
 - ✅ Rate limit header documentation
@@ -326,13 +351,15 @@ console.log(response.suggestions);
 ## 🚀 Deployment Checklist
 
 ### Before Launch:
-- [ ] Set `GEMINI_API_KEY` in Vercel (server-only, no NEXT_PUBLIC_ prefix)
+
+- [ ] Set `GEMINI_API_KEY` in Vercel (server-only, no NEXT*PUBLIC* prefix)
 - [ ] Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`
 - [ ] Test health check: `curl https://your-domain.com/api/ai/suggest`
 - [ ] Verify rate limiting works (make 11 requests quickly)
 - [ ] Remove old `NEXT_PUBLIC_GEMINI_API_KEY` from environment
 
 ### Monitoring:
+
 - [ ] Track rate limit events in Upstash dashboard
 - [ ] Monitor Gemini API quota usage
 - [ ] Set up alerts for 429 error rate > 5%
@@ -343,6 +370,7 @@ console.log(response.suggestions);
 ## 🔜 Future Enhancements
 
 **Phase 6** (Advanced Features):
+
 - [ ] Per-tier rate limits (free: 5/min, pro: 20/min)
 - [ ] Request queuing for burst traffic
 - [ ] Response streaming for long-form content
@@ -370,4 +398,4 @@ console.log(response.suggestions);
 
 ---
 
-*Secured with precision for Buffalo entrepreneurs* 🦬🔐
+_Secured with precision for Buffalo entrepreneurs_ 🦬🔐

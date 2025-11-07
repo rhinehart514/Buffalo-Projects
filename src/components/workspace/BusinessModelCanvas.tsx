@@ -5,7 +5,6 @@ import { CheckCircle2, HelpCircle, Sparkles } from "lucide-react";
 import { useState, useMemo, useCallback, useEffect } from "react";
 import type React from "react";
 
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -14,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { Button } from "@/components/ui-next";
 import { CanvasField } from "@/components/workspace/CanvasField";
 import { useViewport } from "@/hooks/useViewport";
 import { cn } from "@/lib/utils";
@@ -42,7 +42,8 @@ const BMC_FIELDS: BMCFieldConfig[] = [
     title: "Key Partners",
     hint: "Who helps you deliver?",
     placeholder: "Strategic partners, key suppliers, critical collaborators...",
-    helpText: "Who are your most important partners? Which key resources do they provide?",
+    helpText:
+      "Who are your most important partners? Which key resources do they provide?",
     examples: [
       "City of Buffalo permit office, Chamber of Commerce",
       "Local HVAC contractors, senior centers, EMS partners",
@@ -79,8 +80,10 @@ const BMC_FIELDS: BMCFieldConfig[] = [
     id: "valuePropositions",
     title: "Value Propositions",
     hint: "Why do customers care?",
-    placeholder: "What problem are you solving? What makes your solution compelling?",
-    helpText: "What value do you deliver to the customer? Which customer problems are you solving?",
+    placeholder:
+      "What problem are you solving? What makes your solution compelling?",
+    helpText:
+      "What value do you deliver to the customer? Which customer problems are you solving?",
     examples: [
       "Save small businesses 10+ hours/week on permit applications",
       "Prevent furnace failures for seniors with 24/7 smart monitoring",
@@ -107,7 +110,8 @@ const BMC_FIELDS: BMCFieldConfig[] = [
     title: "Channels",
     hint: "How do you reach people?",
     placeholder: "Acquisition, sales, and delivery channels...",
-    helpText: "Through which channels do your customer segments want to be reached?",
+    helpText:
+      "Through which channels do your customer segments want to be reached?",
     examples: [
       "Direct sales to restaurants, referrals from accountants",
       "Partnership with senior centers, word-of-mouth, local ads",
@@ -119,7 +123,8 @@ const BMC_FIELDS: BMCFieldConfig[] = [
     title: "Customer Segments",
     hint: "Who feels the pain most?",
     placeholder: "Describe your target customers...",
-    helpText: "For whom are you creating value? Who are your most important customers?",
+    helpText:
+      "For whom are you creating value? Who are your most important customers?",
     examples: [
       "Buffalo restaurant owners, $500K-$2M annual revenue",
       "Senior homeowners (65+) living alone in Buffalo area",
@@ -133,7 +138,8 @@ const BMC_FIELDS: BMCFieldConfig[] = [
     title: "Cost Structure",
     hint: "Where does money go?",
     placeholder: "Fixed and variable costs to operate...",
-    helpText: "What are the most important costs? Which key resources are most expensive?",
+    helpText:
+      "What are the most important costs? Which key resources are most expensive?",
     examples: [
       "Fixed: $15K/mo salaries, $2K hosting. Variable: $5 per permit",
       "Fixed: $8K/mo ops. Variable: $150 hardware + $5/mo cellular",
@@ -145,7 +151,8 @@ const BMC_FIELDS: BMCFieldConfig[] = [
     title: "Revenue Streams",
     hint: "How do you earn?",
     placeholder: "Pricing, billing model, payment terms...",
-    helpText: "For what value are customers willing to pay? What do they currently pay?",
+    helpText:
+      "For what value are customers willing to pay? What do they currently pay?",
     examples: [
       "$49/mo SaaS subscription + $5 per permit application",
       "$299 hardware + $29/mo monitoring subscription",
@@ -165,14 +172,9 @@ interface BMCBlockProps {
   onExpand: () => void;
 }
 
-function BMCBlock({
-  field,
-  value,
-  isComplete,
-  onExpand,
-}: BMCBlockProps) {
+function BMCBlock({ field, value, isComplete, onExpand }: BMCBlockProps) {
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' || e.key === ' ') {
+    if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       onExpand();
     }
@@ -191,10 +193,10 @@ function BMCBlock({
           ? "border-primary/40 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent"
           : "border-white/[0.08] bg-white/[0.02]",
         isComplete && !field.isCore && "border-primary/20 bg-primary/5",
-        "hover:border-white/[0.12] hover:shadow-lg hover:shadow-primary/10"
+        "hover:border-white/[0.12] hover:shadow-lg hover:shadow-primary/10",
       )}
       style={{ gridArea: field.gridArea }}
-      aria-label={`${field.title}: ${value || 'Not yet filled'}`}
+      aria-label={`${field.title}: ${value || "Not yet filled"}`}
     >
       {/* Header */}
       <div className="flex flex-col border-b border-white/[0.08] bg-white/[0.02] p-4 pointer-events-none">
@@ -209,7 +211,7 @@ function BMCBlock({
               <h3
                 className={cn(
                   "text-sm font-bold uppercase tracking-wider",
-                  field.isCore ? "text-primary" : "text-foreground"
+                  field.isCore ? "text-primary" : "text-foreground",
                 )}
               >
                 {field.title}
@@ -219,8 +221,18 @@ function BMCBlock({
           </div>
 
           <div className="h-8 w-8 flex items-center justify-center">
-            <svg className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+            <svg
+              className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"
+              />
             </svg>
           </div>
         </div>
@@ -229,9 +241,13 @@ function BMCBlock({
       {/* Content Preview */}
       <div className="flex-1 overflow-auto p-4 pointer-events-none">
         {value ? (
-          <p className="text-sm leading-relaxed text-foreground/80 line-clamp-6">{value}</p>
+          <p className="text-sm leading-relaxed text-foreground/80 line-clamp-6">
+            {value}
+          </p>
         ) : (
-          <p className="text-sm leading-relaxed italic text-muted-foreground/50">{field.placeholder}</p>
+          <p className="text-sm leading-relaxed italic text-muted-foreground/50">
+            {field.placeholder}
+          </p>
         )}
       </div>
     </div>
@@ -247,7 +263,7 @@ interface BlockDialogProps {
   value: string;
   projectName: string;
   description: string;
-  bmcData: Workspace['bmcData'];
+  bmcData: Workspace["bmcData"];
   isOpen: boolean;
   onClose: () => void;
   onChange: (value: string) => void;
@@ -270,13 +286,13 @@ function BlockDialog({
   // Handle Escape key
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
+      if (e.key === "Escape" && isOpen) {
         onClose();
       }
     };
 
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
   }, [isOpen, onClose]);
 
   return (
@@ -326,7 +342,10 @@ function BlockDialog({
                 </p>
                 <ul className="space-y-2">
                   {field.examples.map((example, idx) => (
-                    <li key={idx} className="text-sm italic text-muted-foreground">
+                    <li
+                      key={idx}
+                      className="text-sm italic text-muted-foreground"
+                    >
                       • {example}
                     </li>
                   ))}
@@ -365,14 +384,18 @@ export function BusinessModelCanvasRefactored() {
 
   // Changed from Set to Record for better performance
   const [showExamples, setShowExamples] = useState<Record<string, boolean>>({});
-  const [expandedField, setExpandedField] = useState<CanvasBlockId | null>(null);
+  const [expandedField, setExpandedField] = useState<CanvasBlockId | null>(
+    null,
+  );
 
   const projectName = workspace?.projectName ?? "Untitled project";
   const description = workspace?.projectDescription ?? "";
 
   // ─── COMPLETION TRACKING ──────────────────────────────────────────
   const completion = useMemo(() => {
-    if (!workspace) {return { completed: 0, total: BMC_FIELDS.length };}
+    if (!workspace) {
+      return { completed: 0, total: BMC_FIELDS.length };
+    }
 
     let completed = 0;
     BMC_FIELDS.forEach((field) => {
@@ -400,7 +423,7 @@ export function BusinessModelCanvasRefactored() {
         lastModified: new Date().toISOString(),
       });
     },
-    [workspace, updateWorkspace]
+    [workspace, updateWorkspace],
   );
 
   const toggleExamples = useCallback((fieldId: CanvasBlockId) => {
@@ -417,8 +440,12 @@ export function BusinessModelCanvasRefactored() {
     );
   }
 
-  const percentComplete = Math.round((completion.completed / completion.total) * 100);
-  const expandedFieldConfig = expandedField ? BMC_FIELDS.find(f => f.id === expandedField) : null;
+  const percentComplete = Math.round(
+    (completion.completed / completion.total) * 100,
+  );
+  const expandedFieldConfig = expandedField
+    ? BMC_FIELDS.find((f) => f.id === expandedField)
+    : null;
 
   return (
     <div className="space-y-8">
@@ -432,14 +459,17 @@ export function BusinessModelCanvasRefactored() {
             The 9-Box Canvas
           </h2>
           <p className="max-w-2xl text-sm text-muted-foreground">
-            Click any block to expand and edit. The spatial layout shows how your business model fits together.
+            Click any block to expand and edit. The spatial layout shows how
+            your business model fits together.
           </p>
         </div>
 
         {/* Progress */}
         <div className="flex items-center gap-4 rounded-2xl border border-white/[0.08] bg-white/[0.02] px-6 py-4 backdrop-blur-sm">
           <div className="text-center">
-            <div className="text-3xl font-bold text-foreground">{percentComplete}%</div>
+            <div className="text-3xl font-bold text-foreground">
+              {percentComplete}%
+            </div>
             <div className="text-xs text-muted-foreground">Complete</div>
           </div>
           <div className="h-12 w-px bg-white/[0.08]" />
@@ -453,7 +483,7 @@ export function BusinessModelCanvasRefactored() {
       </header>
 
       {/* ─── THE CANVAS GRID ────────────────────────────────── */}
-      {breakpoint === 'mobile' ? (
+      {breakpoint === "mobile" ? (
         // Mobile: Vertical stack
         <div className="space-y-4">
           {BMC_FIELDS.map((field) => {
@@ -471,7 +501,7 @@ export function BusinessModelCanvasRefactored() {
             );
           })}
         </div>
-      ) : breakpoint === 'tablet' ? (
+      ) : breakpoint === "tablet" ? (
         // Tablet: 3-column grid
         <div className="grid grid-cols-3 gap-4">
           {BMC_FIELDS.map((field) => {
@@ -500,7 +530,8 @@ export function BusinessModelCanvasRefactored() {
               "costs costs costs revenue revenue"
             `,
             gridTemplateColumns: "repeat(5, 1fr)",
-            gridTemplateRows: "repeat(2, minmax(200px, 1fr)) minmax(200px, auto)",
+            gridTemplateRows:
+              "repeat(2, minmax(200px, 1fr)) minmax(200px, auto)",
           }}
         >
           {BMC_FIELDS.map((field) => {
@@ -530,7 +561,9 @@ export function BusinessModelCanvasRefactored() {
           bmcData={workspace.bmcData}
           isOpen={expandedField === expandedFieldConfig.id}
           onClose={() => setExpandedField(null)}
-          onChange={(newValue) => handleChange(expandedFieldConfig.id, newValue)}
+          onChange={(newValue) =>
+            handleChange(expandedFieldConfig.id, newValue)
+          }
           showExamples={showExamples[expandedFieldConfig.id] || false}
           onToggleExamples={() => toggleExamples(expandedFieldConfig.id)}
         />
@@ -545,16 +578,21 @@ export function BusinessModelCanvasRefactored() {
             exit={{ opacity: 0, y: 20 }}
             className="rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/10 to-accent/10 p-8 text-center"
           >
-            <h3 className="mb-2 text-xl font-semibold text-foreground">Canvas complete! 🎉</h3>
+            <h3 className="mb-2 text-xl font-semibold text-foreground">
+              Canvas complete! 🎉
+            </h3>
             <p className="mb-6 text-sm text-muted-foreground">
-              Your business model is fully mapped. Ready to publish and get feedback from Buffalo mentors?
+              Your business model is fully mapped. Ready to publish and get
+              feedback from Buffalo mentors?
             </p>
             <Button
               size="lg"
               className="rounded-full px-8"
               onClick={() => {
                 // Navigate to share tab
-                const event = new CustomEvent('workspace:navigate', { detail: { tab: 'share' } });
+                const event = new CustomEvent("workspace:navigate", {
+                  detail: { tab: "share" },
+                });
                 window.dispatchEvent(event);
               }}
             >

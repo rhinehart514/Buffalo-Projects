@@ -39,7 +39,7 @@ export class GeminiService {
   private static async callAI(
     prompt: string,
     type: "bmc" | "interview" | "mvp" | "advice" | "general" = "general",
-    context?: Record<string, unknown>
+    context?: Record<string, unknown>,
   ): Promise<GeminiResponse> {
     try {
       const response = await fetch(this.apiEndpoint, {
@@ -57,9 +57,13 @@ export class GeminiService {
       // Handle rate limiting
       if (response.status === 429) {
         const data: unknown = await response.json();
-        const retryAfter = (typeof data === 'object' && data && 'retryAfter' in data && typeof (data as { retryAfter?: unknown }).retryAfter === 'number')
-          ? (data as { retryAfter: number }).retryAfter
-          : 60;
+        const retryAfter =
+          typeof data === "object" &&
+          data &&
+          "retryAfter" in data &&
+          typeof (data as { retryAfter?: unknown }).retryAfter === "number"
+            ? (data as { retryAfter: number }).retryAfter
+            : 60;
         logger.warn(`Rate limit exceeded. Retry after ${retryAfter}s`);
 
         return {
@@ -79,12 +83,21 @@ export class GeminiService {
       // Handle service unavailable
       if (response.status === 503) {
         const data: unknown = await response.json();
-        const obj = (typeof data === 'object' && data) ? data as Record<string, unknown> : {};
+        const obj =
+          typeof data === "object" && data
+            ? (data as Record<string, unknown>)
+            : {};
         return {
-          text: typeof obj['text'] === 'string' ? obj['text'] : "AI service temporarily unavailable",
-          suggestions: Array.isArray(obj['suggestions']) ? (obj['suggestions'] as string[]) : [],
-          insights: typeof obj['insights'] === 'string' ? obj['insights'] : "",
-          confidence: typeof obj['confidence'] === 'number' ? obj['confidence'] : 0.5,
+          text:
+            typeof obj["text"] === "string"
+              ? obj["text"]
+              : "AI service temporarily unavailable",
+          suggestions: Array.isArray(obj["suggestions"])
+            ? (obj["suggestions"] as string[])
+            : [],
+          insights: typeof obj["insights"] === "string" ? obj["insights"] : "",
+          confidence:
+            typeof obj["confidence"] === "number" ? obj["confidence"] : 0.5,
           fallback: true,
         };
       }
@@ -92,9 +105,13 @@ export class GeminiService {
       // Handle other errors
       if (!response.ok) {
         const data: unknown = await response.json();
-        const message = (typeof data === 'object' && data && 'error' in data && typeof (data as { error?: unknown }).error === 'string')
-          ? (data as { error: string }).error
-          : `AI API error: ${response.status}`;
+        const message =
+          typeof data === "object" &&
+          data &&
+          "error" in data &&
+          typeof (data as { error?: unknown }).error === "string"
+            ? (data as { error: string }).error
+            : `AI API error: ${response.status}`;
         throw new Error(message);
       }
 
@@ -114,7 +131,7 @@ export class GeminiService {
    */
   static async generateContent(
     prompt: string,
-    useCache = true
+    useCache = true,
   ): Promise<GeminiResponse> {
     // Check cache first
     if (useCache && this.cache.has(prompt)) {
@@ -145,7 +162,7 @@ export class GeminiService {
     section: string,
     currentContent: string,
     otherSections: Record<string, string>,
-    projectContext?: ProjectContext
+    projectContext?: ProjectContext,
   ): Promise<GeminiResponse> {
     const cacheKey = `bmc:${section}:${currentContent}:${projectContext?.projectName || ""}`;
 
@@ -169,7 +186,9 @@ export class GeminiService {
       return response;
     } catch (error) {
       logger.error("BMC suggestions error:", error);
-      const fallback = this.getIntelligentFallback(`${section}: ${currentContent}`);
+      const fallback = this.getIntelligentFallback(
+        `${section}: ${currentContent}`,
+      );
       this.cache.set(cacheKey, fallback);
       return fallback;
     }
@@ -180,7 +199,7 @@ export class GeminiService {
    */
   static async getInterviewQuestions(
     customerSegment: string,
-    projectContext?: ProjectContext
+    projectContext?: ProjectContext,
   ): Promise<GeminiResponse> {
     const cacheKey = `interview:${customerSegment}:${projectContext?.projectName || ""}`;
 
@@ -213,7 +232,7 @@ export class GeminiService {
    */
   static async getMVPSuggestions(
     projectType: string,
-    projectContext?: ProjectContext
+    projectContext?: ProjectContext,
   ): Promise<GeminiResponse> {
     const cacheKey = `mvp:${projectType}:${projectContext?.projectName || ""}`;
 
@@ -247,7 +266,7 @@ export class GeminiService {
    */
   static async getBusinessAdvice(
     question: string,
-    projectContext?: ProjectContext
+    projectContext?: ProjectContext,
   ): Promise<GeminiResponse> {
     const cacheKey = `advice:${question}:${projectContext?.projectName || ""}`;
 
@@ -395,13 +414,17 @@ export class GeminiService {
   static async isAvailable(): Promise<boolean> {
     try {
       const response = await fetch(this.apiEndpoint, { method: "GET" });
-      if (!response.ok) {return false;}
+      if (!response.ok) {
+        return false;
+      }
 
       const data: unknown = await response.json();
-      if (typeof data !== 'object' || data === null) { return false; }
+      if (typeof data !== "object" || data === null) {
+        return false;
+      }
       const obj = data as Record<string, unknown>;
-      const status = obj['status'];
-      const configured = obj['configured'];
+      const status = obj["status"];
+      const configured = obj["configured"];
       return status === "ok" && configured === true;
     } catch {
       return false;

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Badge, LegacyButton as Button } from "@/components/unified";
+import { Badge, Button } from "@/components/unified";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/unified";
 
 export const metadata: Metadata = {
@@ -22,13 +22,15 @@ const featuredCollections: CollectionMeta[] = [
   {
     slug: "cohort-highlights",
     title: "Cohort Highlights",
-    description: "Hand-picked student projects showcasing traction and crisp asks.",
+    description:
+      "Hand-picked student projects showcasing traction and crisp asks.",
     count: 8,
   },
   {
     slug: "customer-discovery-wins",
     title: "Customer Discovery Wins",
-    description: "Evidence-backed projects demonstrating validated problem-solution fit.",
+    description:
+      "Evidence-backed projects demonstrating validated problem-solution fit.",
     count: 12,
   },
   {
@@ -80,9 +82,14 @@ export default function CollectionsIndexPage() {
                 ) : (
                   <span />
                 )}
-                <Button asChild variant="secondary" size="sm">
-                  <Link href={`/collections/${c.slug}`}>View</Link>
-                </Button>
+                <Link
+                  href={`/collections/${c.slug}`}
+                  className="inline-flex"
+                >
+                  <Button variant="secondary" size="sm">
+                    View
+                  </Button>
+                </Link>
               </div>
             </CardContent>
           </Card>
@@ -91,4 +98,3 @@ export default function CollectionsIndexPage() {
     </div>
   );
 }
-

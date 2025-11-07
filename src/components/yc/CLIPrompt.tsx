@@ -1,33 +1,27 @@
-import type React from 'react';
-import { type ComponentProps } from 'react';
+import type React from "react";
+import { type ComponentProps } from "react";
 
-import { cn } from '@/utils/cn';
+import { cn } from "@/utils/cn";
 
-interface CLIPromptProps extends Omit<ComponentProps<'p'>, 'className'> {
+interface CLIPromptProps extends Omit<ComponentProps<"p">, "className"> {
   children: React.ReactNode;
-  size?: 'sm' | 'base' | 'lg';
+  size?: "sm" | "base" | "lg";
 }
 
 const sizes = {
-  sm: 'text-sm',
-  base: 'text-base',
-  lg: 'text-lg',
+  sm: "text-sm",
+  base: "text-base",
+  lg: "text-lg",
 };
 
 /**
  * YC-style CLI prompt
  * `> Command` aesthetic for technical credibility
  */
-export function CLIPrompt({ children, size = 'lg', ...props }: CLIPromptProps) {
+export function CLIPrompt({ children, size = "lg", ...props }: CLIPromptProps) {
   return (
-    <p
-      className={cn(
-        'font-mono text-slate-400',
-        sizes[size]
-      )}
-      {...props}
-    >
-      {'>'} {children}
+    <p className={cn("font-mono text-slate-400", sizes[size])} {...props}>
+      {">"} {children}
     </p>
   );
 }

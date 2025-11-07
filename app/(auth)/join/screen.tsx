@@ -6,8 +6,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, type FormEvent } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -16,6 +14,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Button } from "@/components/ui-next";
+import { Input } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
 
 type Experience = "student" | "first_time" | "serial" | "educator";
@@ -42,7 +42,7 @@ export function SignUpScreen() {
     if (loading) {
       const timeout = setTimeout(() => {
         setTimeoutError(
-          "Authentication is taking longer than expected. Please check your internet connection and try again."
+          "Authentication is taking longer than expected. Please check your internet connection and try again.",
         );
       }, 5000);
       return () => clearTimeout(timeout);
@@ -80,7 +80,8 @@ export function SignUpScreen() {
       });
 
       // Redirect new users to onboarding
-      const raw = searchParams.get("redirect") || "/workspace/new?onboarding=true";
+      const raw =
+        searchParams.get("redirect") || "/workspace/new?onboarding=true";
       const fallbackRoute: Route = "/workspace/new?onboarding=true" as Route;
       const safeRoute =
         raw.startsWith("/") && !raw.startsWith("//")
@@ -105,7 +106,12 @@ export function SignUpScreen() {
           </p>
         </div>
 
-        <form onSubmit={(event) => { void handleSubmit(event); }} className="space-y-8">
+        <form
+          onSubmit={(event) => {
+            void handleSubmit(event);
+          }}
+          className="space-y-8"
+        >
           {/* Error Alert */}
           {(error || passwordError || timeoutError) && (
             <Alert
@@ -273,25 +279,14 @@ export function SignUpScreen() {
               }
               disabled={loading}
             >
-              <SelectTrigger
-                id="experience"
-                className="h-14 text-base"
-              >
+              <SelectTrigger id="experience" className="h-14 text-base">
                 <SelectValue placeholder="Choose your experience" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="student">
-                  Student builder
-                </SelectItem>
-                <SelectItem value="first_time">
-                  First-time founder
-                </SelectItem>
-                <SelectItem value="serial">
-                  Serial entrepreneur
-                </SelectItem>
-                <SelectItem value="educator">
-                  Educator / mentor
-                </SelectItem>
+                <SelectItem value="student">Student builder</SelectItem>
+                <SelectItem value="first_time">First-time founder</SelectItem>
+                <SelectItem value="serial">Serial entrepreneur</SelectItem>
+                <SelectItem value="educator">Educator / mentor</SelectItem>
               </SelectContent>
             </Select>
           </div>

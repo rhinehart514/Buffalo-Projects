@@ -560,7 +560,8 @@
 
 /* Rainbow gradient shift for '26 countdown */
 @keyframes rainbow-shift {
-  0%, 100% {
+  0%,
+  100% {
     background-position: 0% 50%;
   }
   50% {

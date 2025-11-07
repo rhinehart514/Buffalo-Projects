@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { gsap } from 'gsap';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { gsap } from "gsap";
+import { useEffect, useRef, type ReactNode } from "react";
 
-import { prefersReducedMotion, EASINGS } from '@/lib/gsap-utils';
-import { cn } from '@/lib/utils';
+import { prefersReducedMotion, EASINGS } from "@/lib/gsap-utils";
+import { cn } from "@/lib/utils";
 
 interface FlowingBorderProps {
   children: ReactNode;
@@ -23,7 +23,7 @@ interface FlowingBorderProps {
 export function FlowingBorder({
   children,
   className,
-  borderColor = 'rgba(59, 130, 246, 0.5)',
+  borderColor = "rgba(59, 130, 246, 0.5)",
   borderWidth = 2,
   speed = 4,
   enabled = true,
@@ -63,15 +63,21 @@ export function FlowingBorder({
   }
 
   return (
-    <div ref={containerRef} className={cn('relative', className)}>
+    <div ref={containerRef} className={cn("relative", className)}>
       {/* SVG border overlay */}
       <svg
         className="pointer-events-none absolute inset-0 h-full w-full"
-        style={{ overflow: 'visible' }}
+        style={{ overflow: "visible" }}
         aria-hidden="true"
       >
         <defs>
-          <linearGradient id="borderGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+          <linearGradient
+            id="borderGradient"
+            x1="0%"
+            y1="0%"
+            x2="100%"
+            y2="100%"
+          >
             <stop offset="0%" stopColor={borderColor} stopOpacity="0" />
             <stop offset="50%" stopColor={borderColor} stopOpacity="1" />
             <stop offset="100%" stopColor={borderColor} stopOpacity="0" />

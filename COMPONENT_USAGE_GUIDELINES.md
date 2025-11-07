@@ -85,6 +85,7 @@ What's the context?
 #### Button Usage Examples
 
 **✅ GOOD - Clear hierarchy**
+
 ```tsx
 // Primary action (one per page)
 <Button variant="primary" size="lg">
@@ -103,6 +104,7 @@ What's the context?
 ```
 
 **❌ BAD - Multiple primary buttons**
+
 ```tsx
 // ❌ Don't use multiple primary buttons
 <Button variant="primary">Save</Button>
@@ -116,6 +118,7 @@ What's the context?
 ```
 
 **✅ GOOD - Icon-only with label**
+
 ```tsx
 <Button variant="ghost" size="icon" aria-label="Close dialog">
   <X className="h-4 w-4" />
@@ -123,6 +126,7 @@ What's the context?
 ```
 
 **❌ BAD - Icon-only without label**
+
 ```tsx
 // ❌ Screen readers can't understand this
 <Button variant="ghost" size="icon">
@@ -168,24 +172,22 @@ Need a container for content?
 #### Card Component Structure
 
 **Anatomy**:
+
 ```tsx
 <Card>
   <CardHeader>
     <CardTitle>Heading</CardTitle>
     <CardDescription>Subheading (optional)</CardDescription>
   </CardHeader>
-  <CardContent>
-    {/* Main content */}
-  </CardContent>
-  <CardFooter>
-    {/* Actions (optional) */}
-  </CardFooter>
+  <CardContent>{/* Main content */}</CardContent>
+  <CardFooter>{/* Actions (optional) */}</CardFooter>
 </Card>
 ```
 
 #### Card Usage Examples
 
 **✅ GOOD - Interactive card with semantic HTML**
+
 ```tsx
 <Card variant="interactive" asChild>
   <Link href={`/projects/${project.id}`}>
@@ -201,6 +203,7 @@ Need a container for content?
 ```
 
 **❌ BAD - Div-based clickable card**
+
 ```tsx
 // ❌ Not semantic, bad for accessibility
 <Card variant="interactive" onClick={() => router.push('/...')}>
@@ -216,16 +219,23 @@ Need a container for content?
 ```
 
 **✅ GOOD - Nested card hierarchy**
+
 ```tsx
-<Card variant="elevated">  {/* Outer: prominent */}
+<Card variant="elevated">
+  {" "}
+  {/* Outer: prominent */}
   <CardHeader>
     <CardTitle>Project Details</CardTitle>
   </CardHeader>
   <CardContent className="space-y-4">
-    <Card variant="minimal">  {/* Inner: subtle */}
+    <Card variant="minimal">
+      {" "}
+      {/* Inner: subtle */}
       <CardContent>Section 1</CardContent>
     </Card>
-    <Card variant="minimal">  {/* Inner: subtle */}
+    <Card variant="minimal">
+      {" "}
+      {/* Inner: subtle */}
       <CardContent>Section 2</CardContent>
     </Card>
   </CardContent>
@@ -282,6 +292,7 @@ What's the context?
 #### Input Usage Examples
 
 **✅ GOOD - Input with label and error**
+
 ```tsx
 <div className="space-y-2">
   <Label htmlFor="email">Email</Label>
@@ -293,14 +304,13 @@ What's the context?
     aria-invalid={!!errors.email}
   />
   {errors.email && (
-    <p className="text-sm text-destructive">
-      {errors.email.message}
-    </p>
+    <p className="text-sm text-destructive">{errors.email.message}</p>
   )}
 </div>
 ```
 
 **❌ BAD - Input without label**
+
 ```tsx
 // ❌ No label - bad for accessibility
 <Input placeholder="Enter your email" />
@@ -311,6 +321,7 @@ What's the context?
 ```
 
 **✅ GOOD - Input with prefix/suffix**
+
 ```tsx
 <Input
   prefix={<Mail className="h-4 w-4" />}
@@ -380,6 +391,7 @@ Choose animation type:
 ### Motion Usage Examples
 
 **✅ GOOD - Modal with enter/exit animation**
+
 ```tsx
 <AnimatePresence>
   {isOpen && (
@@ -399,6 +411,7 @@ Choose animation type:
 ```
 
 **❌ BAD - Overanimating everything**
+
 ```tsx
 // ❌ Too much motion - jarring
 <motion.div animate={{ rotate: 360, scale: [1, 1.5, 1] }}>
@@ -410,6 +423,7 @@ Choose animation type:
 ```
 
 **✅ GOOD - Staggered list animation**
+
 ```tsx
 <motion.ul
   variants={variants.staggerChildren}
@@ -425,6 +439,7 @@ Choose animation type:
 ```
 
 **⚠️ IMPORTANT - Respect reduced motion**
+
 ```tsx
 // ✅ All motion components respect prefers-reduced-motion
 // Users with motion sensitivity get instant appearance
@@ -453,9 +468,12 @@ Choose container width:
 ### Spacing Patterns
 
 **Vertical Spacing** (Stack):
+
 ```tsx
 // ✅ Use semantic spacing utilities
-<div className="space-y-4">  {/* 16px between children */}
+<div className="space-y-4">
+  {" "}
+  {/* 16px between children */}
   <Card>...</Card>
   <Card>...</Card>
 </div>
@@ -469,12 +487,13 @@ Choose container width:
 ```
 
 **Section Spacing**:
+
 ```tsx
 // ✅ Consistent section padding
-<section className="py-12 md:py-20">  {/* Mobile: 48px, Desktop: 80px */}
-  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    {/* Content */}
-  </div>
+<section className="py-12 md:py-20">
+  {" "}
+  {/* Mobile: 48px, Desktop: 80px */}
+  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">{/* Content */}</div>
 </section>
 
 // Section spacing scale:
@@ -486,6 +505,7 @@ Choose container width:
 ### Layout Usage Examples
 
 **✅ GOOD - Consistent container + spacing**
+
 ```tsx
 <section className="py-12 md:py-20">
   <div className="max-w-5xl mx-auto px-4 sm:px-6">
@@ -502,6 +522,7 @@ Choose container width:
 ```
 
 **❌ BAD - Inconsistent spacing**
+
 ```tsx
 // ❌ Manual margins everywhere
 <section style={{ paddingTop: '45px', paddingBottom: '67px' }}>
@@ -753,7 +774,7 @@ useEffect(() => {
   <DialogContent ref={dialogRef} tabIndex={-1}>
     {/* Content */}
   </DialogContent>
-</Dialog>
+</Dialog>;
 ```
 
 ### Color Contrast
@@ -785,14 +806,12 @@ useEffect(() => {
 ```tsx
 // ✅ GOOD - Lazy load workspace editor (large component)
 const WorkspaceEditor = dynamic(
-  () => import('@/components/workspace/WorkspaceEditor'),
-  { loading: () => <LoadingSpinner /> }
+  () => import("@/components/workspace/WorkspaceEditor"),
+  { loading: () => <LoadingSpinner /> },
 );
 
 // ✅ GOOD - Lazy load modals (not needed on initial render)
-const ShareDialog = dynamic(
-  () => import('@/components/workspace/ShareDialog')
-);
+const ShareDialog = dynamic(() => import("@/components/workspace/ShareDialog"));
 ```
 
 ---
@@ -802,11 +821,11 @@ const ShareDialog = dynamic(
 ```tsx
 // ✅ GOOD - Memoize filtered list
 const filteredProjects = useMemo(() => {
-  return projects.filter(p => p.stage === selectedStage);
+  return projects.filter((p) => p.stage === selectedStage);
 }, [projects, selectedStage]);
 
 // ❌ BAD - Recalculates on every render
-const filteredProjects = projects.filter(p => p.stage === selectedStage);
+const filteredProjects = projects.filter((p) => p.stage === selectedStage);
 ```
 
 ---
@@ -863,41 +882,41 @@ import Image from 'next/image';
 
 ### Button Variant Selection
 
-| Use Case | Variant | Example |
-|----------|---------|---------|
-| Primary CTA (one per page) | `primary` | "Save Project", "Get Started" |
-| Secondary action | `secondary` | "Cancel", "Back" |
-| Tertiary action | `ghost` | "Edit", "Share", "Options" |
-| Destructive action | `destructive` | "Delete", "Remove" |
-| Positive confirmation | `success` | "Approve", "Confirm" |
-| Border only | `outline` | "Learn More", "View Details" |
-| Text-only link | `link` | "Show more", "Expand" |
+| Use Case                   | Variant       | Example                       |
+| -------------------------- | ------------- | ----------------------------- |
+| Primary CTA (one per page) | `primary`     | "Save Project", "Get Started" |
+| Secondary action           | `secondary`   | "Cancel", "Back"              |
+| Tertiary action            | `ghost`       | "Edit", "Share", "Options"    |
+| Destructive action         | `destructive` | "Delete", "Remove"            |
+| Positive confirmation      | `success`     | "Approve", "Confirm"          |
+| Border only                | `outline`     | "Learn More", "View Details"  |
+| Text-only link             | `link`        | "Show more", "Expand"         |
 
 ### Card Variant Selection
 
-| Use Case | Variant | Example |
-|----------|---------|---------|
-| Clickable card | `interactive` | Project cards, resource cards |
-| Featured content | `elevated` | Pricing cards, hero cards |
-| Standard content | `default` | Forms, content blocks |
-| Subtle container | `minimal` | Nested cards, secondary content |
-| Transparent until hover | `ghost` | Optional sections |
-| Border only | `outline` | Empty states, placeholders |
+| Use Case                | Variant       | Example                         |
+| ----------------------- | ------------- | ------------------------------- |
+| Clickable card          | `interactive` | Project cards, resource cards   |
+| Featured content        | `elevated`    | Pricing cards, hero cards       |
+| Standard content        | `default`     | Forms, content blocks           |
+| Subtle container        | `minimal`     | Nested cards, secondary content |
+| Transparent until hover | `ghost`       | Optional sections               |
+| Border only             | `outline`     | Empty states, placeholders      |
 
 ### Input Type Selection
 
-| Data Type | Component | Example |
-|-----------|-----------|---------|
-| Single line text | `<Input />` | Name, email, URL |
-| Multi-line text | `<Textarea />` | Description, bio, feedback |
-| Email | `<Input type="email" />` | Email address |
-| Password | `<Input type="password" />` | Password, API key |
-| Number | `<Input type="number" />` | Age, quantity |
-| Boolean toggle | `<Switch />` | Settings, feature flags |
-| Boolean agreement | `<Checkbox />` | Terms agreement, consent |
-| Single selection (< 5 options) | `<RadioGroup />` | Size, priority |
-| Single selection (> 5 options) | `<Select />` | Country, category |
-| Multiple selections | `<Checkbox />` (multiple) | Tags, features, permissions |
+| Data Type                      | Component                   | Example                     |
+| ------------------------------ | --------------------------- | --------------------------- |
+| Single line text               | `<Input />`                 | Name, email, URL            |
+| Multi-line text                | `<Textarea />`              | Description, bio, feedback  |
+| Email                          | `<Input type="email" />`    | Email address               |
+| Password                       | `<Input type="password" />` | Password, API key           |
+| Number                         | `<Input type="number" />`   | Age, quantity               |
+| Boolean toggle                 | `<Switch />`                | Settings, feature flags     |
+| Boolean agreement              | `<Checkbox />`              | Terms agreement, consent    |
+| Single selection (< 5 options) | `<RadioGroup />`            | Size, priority              |
+| Single selection (> 5 options) | `<Select />`                | Country, category           |
+| Multiple selections            | `<Checkbox />` (multiple)   | Tags, features, permissions |
 
 ---
 
@@ -924,8 +943,12 @@ import Image from 'next/image';
     </form>
   </CardContent>
   <CardFooter className="flex justify-end gap-3">
-    <Button variant="ghost" type="button">Cancel</Button>
-    <Button variant="primary" type="submit">Create</Button>
+    <Button variant="ghost" type="button">
+      Cancel
+    </Button>
+    <Button variant="primary" type="submit">
+      Create
+    </Button>
   </CardFooter>
 </Card>
 ```
@@ -970,9 +993,7 @@ import Image from 'next/image';
   <DialogContent as={motion.div} variants={variants.slideUp}>
     <DialogHeader>
       <DialogTitle>Confirm Action</DialogTitle>
-      <DialogDescription>
-        This action cannot be undone.
-      </DialogDescription>
+      <DialogDescription>This action cannot be undone.</DialogDescription>
     </DialogHeader>
     <DialogFooter className="flex gap-3">
       <Button variant="ghost" onClick={() => setIsOpen(false)}>

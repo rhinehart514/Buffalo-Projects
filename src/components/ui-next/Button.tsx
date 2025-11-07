@@ -13,10 +13,28 @@ import type React from "react";
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 
-type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
-type ButtonSize = "sm" | "md" | "lg";
+type CoreButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "link";
+type ButtonVariant =
+  | CoreButtonVariant
+  | "default"
+  | "outline"
+  | "destructive";
+type ButtonSize =
+  | "xs"
+  | "sm"
+  | "md"
+  | "lg"
+  | "xl"
+  | "default"
+  | "icon"
+  | "icon-sm"
+  | "icon-lg";
 
-interface ButtonProps extends Omit<ComponentPropsWithoutRef<"button">, 'onDrag' | 'onDragStart' | 'onDragEnd'> {
+interface ButtonProps
+  extends Omit<
+    ComponentPropsWithoutRef<"button">,
+    "onDrag" | "onDragStart" | "onDragEnd"
+  > {
   variant?: ButtonVariant;
   size?: ButtonSize;
   isLoading?: boolean;
@@ -47,13 +65,36 @@ const VARIANT_STYLES = {
     hover:bg-red-600
     shadow-[0_1px_2px_rgba(0,0,0,0.25)]
   `,
-} as const;
+  link: `
+    bg-transparent text-white/80 underline underline-offset-4 decoration-white/30
+    hover:text-white hover:decoration-white/60
+    shadow-none border-none px-0
+  `,
+} as const satisfies Record<CoreButtonVariant, string>;
 
-const SIZE_STYLES = {
-  sm: "h-8 px-3 text-xs",      // 32px height, 12px text
-  md: "h-9 px-4 text-sm",       // 36px height, 14px text
-  lg: "h-10 px-5 text-[0.9375rem]", // 40px height, 15px text
-} as const;
+const SIZE_STYLES: Record<ButtonSize, string> = {
+  xs: "h-7 px-2.5 text-xs",
+  sm: "h-8 px-3 text-xs",
+  md: "h-9 px-4 text-sm",
+  lg: "h-10 px-5 text-[0.9375rem]",
+  xl: "h-12 px-6 text-base",
+  default: "h-9 px-4 text-sm",
+  icon: "h-9 w-9 px-0 rounded-full",
+  "icon-sm": "h-8 w-8 px-0 rounded-full",
+  "icon-lg": "h-10 w-10 px-0 rounded-full",
+};
+
+const BUTTON_VARIANT_MAP: Record<ButtonVariant, CoreButtonVariant> = {
+  primary: "primary",
+  secondary: "secondary",
+  ghost: "ghost",
+  danger: "danger",
+  link: "link",
+  default: "primary",
+  outline: "secondary",
+  destructive: "danger",
+};
+
 
 export function Button({
   variant = "primary",
@@ -68,8 +109,11 @@ export function Button({
   ...props
 }: ButtonProps) {
   const isDisabled = disabled || isLoading;
+  const resolvedVariant = BUTTON_VARIANT_MAP[variant];
+  const isLinkVariant = resolvedVariant === "link";
+  const sizeClasses = isLinkVariant ? "h-auto p-0 text-sm" : SIZE_STYLES[size];
 
-  const motionProps = isDisabled
+  const motionProps = isDisabled || isLinkVariant
     ? {}
     : {
         whileHover: { scale: 1.02 },
@@ -88,16 +132,16 @@ export function Button({
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-black",
         "disabled:cursor-not-allowed disabled:opacity-50",
         // Variant styles
-        VARIANT_STYLES[variant],
+        VARIANT_STYLES[resolvedVariant],
         // Size styles
-        SIZE_STYLES[size],
+        sizeClasses,
         // Block styles
         block && "w-full",
-        className
+        className,
       )}
       disabled={isDisabled}
       {...motionProps}
-      {...(props as React.ButtonHTMLAttributes<HTMLButtonElement>)}
+      {...props}
     >
       {/* Loading spinner */}
       {isLoading && (
@@ -149,7 +193,7 @@ export function Button({
       )}
 
       {/* Shimmer on primary hover */}
-      {variant === "primary" && !isDisabled && (
+      {resolvedVariant === "primary" && !isDisabled && (
         <motion.div
           className="pointer-events-none absolute inset-0 overflow-hidden rounded-md"
           initial={{ opacity: 0 }}

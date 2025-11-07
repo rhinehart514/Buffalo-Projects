@@ -2,11 +2,8 @@
 
 import { PlusCircle, Search } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 
-import { WorkspaceCard } from "@/components/workspace/WorkspaceCard";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -14,6 +11,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Button } from "@/components/ui-next";
+import { Input } from "@/components/ui-next";
+import { WorkspaceCard } from "@/components/workspace/WorkspaceCard";
 import type { ProjectStage, Workspace } from "@/types";
 
 interface WorkspaceListProps {
@@ -21,7 +21,7 @@ interface WorkspaceListProps {
   onEdit?: (workspace: Workspace) => void;
   onDelete?: (workspace: Workspace) => void;
   onViewPublic?: (workspace: Workspace) => void;
-  emptyState?: React.ReactNode;
+  emptyState?: ReactNode;
   showCreateButton?: boolean;
 }
 
@@ -79,7 +79,9 @@ export function WorkspaceList({
       result = result.filter((w) => !w.isPublic);
     } else if (filterBy === "paused") {
       result = result.filter((w) => {
-        if (!w.lastModified) {return false;}
+        if (!w.lastModified) {
+          return false;
+        }
         const sixMonthsAgo = Date.now() - 6 * 30 * 24 * 60 * 60 * 1000;
         return new Date(w.lastModified).getTime() < sixMonthsAgo;
       });
@@ -141,7 +143,10 @@ export function WorkspaceList({
 
           {/* Filters and Sort */}
           <div className="flex gap-2">
-            <Select value={filterBy} onValueChange={(v) => setFilterBy(v as FilterOption)}>
+            <Select
+              value={filterBy}
+              onValueChange={(v) => setFilterBy(v as FilterOption)}
+            >
               <SelectTrigger className="w-32">
                 <SelectValue placeholder="Filter" />
               </SelectTrigger>
@@ -153,7 +158,10 @@ export function WorkspaceList({
               </SelectContent>
             </Select>
 
-            <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortOption)}>
+            <Select
+              value={sortBy}
+              onValueChange={(v) => setSortBy(v as SortOption)}
+            >
               <SelectTrigger className="w-40">
                 <SelectValue placeholder="Sort by" />
               </SelectTrigger>
@@ -190,9 +198,12 @@ export function WorkspaceList({
             <Search className="h-8 w-8 text-muted-foreground" />
           </div>
           <div className="space-y-2">
-            <h3 className="font-display text-xl text-foreground">No projects found</h3>
+            <h3 className="font-display text-xl text-foreground">
+              No projects found
+            </h3>
             <p className="max-w-sm text-sm text-muted-foreground">
-              Try adjusting your search or filters to find what you're looking for.
+              Try adjusting your search or filters to find what you&apos;re looking
+              for.
             </p>
           </div>
           <Button
@@ -208,8 +219,8 @@ export function WorkspaceList({
       )}
 
       {/* Empty State */}
-      {isEmpty && (
-        emptyState || (
+      {isEmpty &&
+        (emptyState || (
           <div className="flex flex-col items-center justify-center gap-6 rounded-2xl border border-white/10 bg-white/[0.02] p-12 text-center">
             <div className="rounded-full bg-white/5 p-4">
               <PlusCircle className="h-10 w-10 text-muted-foreground" />
@@ -219,21 +230,20 @@ export function WorkspaceList({
                 No projects yet
               </h3>
               <p className="max-w-md text-sm text-muted-foreground">
-                Start your first project and begin building something amazing with
-                Buffalo's entrepreneurship community.
+                Start your first project and begin building something amazing
+                with Buffalo&apos;s entrepreneurship community.
               </p>
             </div>
             {showCreateButton && (
-              <Button asChild size="lg" className="rounded-full px-6">
-                <Link href="/workspace/new">
+              <Link href="/workspace/new" className="inline-flex">
+                <Button size="lg" className="rounded-full px-6">
                   <PlusCircle className="mr-2 h-4 w-4" />
                   Create your first project
-                </Link>
-              </Button>
+                </Button>
+              </Link>
             )}
           </div>
-        )
-      )}
+        ))}
     </div>
   );
 }

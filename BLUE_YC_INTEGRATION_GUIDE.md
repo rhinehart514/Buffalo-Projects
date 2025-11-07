@@ -3,6 +3,7 @@
 ## ✅ What's Been Completed
 
 ### 1. Design System
+
 - ✅ Full design system document (`BLUE_YC_DESIGN_SYSTEM.md`)
 - ✅ Color palette defined (Blue + YC neutrals)
 - ✅ Typography scale established
@@ -10,6 +11,7 @@
 - ✅ Spacing system defined
 
 ### 2. Component Library
+
 - ✅ `Badge` - Status indicators (BETA, LIVE, SOON)
 - ✅ `ArrowList` - YC-style bullet lists
 - ✅ `CLIPrompt` - Technical `> command` style
@@ -18,6 +20,7 @@
 **Location**: `/src/components/yc/`
 
 ### 3. Coming Soon Page
+
 - ✅ Updated with blue YC aesthetic
 - ✅ Uses new component library
 - ✅ Pure black background
@@ -36,16 +39,15 @@
 **Target**: Left-aligned, YC directness
 
 **Changes Needed:**
+
 ```tsx
 // Before
 <div className="text-center">
-  <h1 className="text-8xl bg-gradient-to-r...">
-    Buffalo Projects
-  </h1>
-</div>
+  <h1 className="text-8xl bg-gradient-to-r...">Buffalo Projects</h1>
+</div>;
 
 // After
-import { Badge, CLIPrompt, ArrowList } from '@/components/yc';
+import { Badge, CLIPrompt, ArrowList } from "@/components/yc";
 
 <div className="text-left max-w-2xl">
   <div className="flex items-baseline gap-3">
@@ -56,11 +58,11 @@ import { Badge, CLIPrompt, ArrowList } from '@/components/yc';
 
   <ArrowList
     items={[
-      { title: 'Promote your project', description: 'without gatekeepers...' },
-      { title: 'Build in public', description: 'with workspace tools...' },
+      { title: "Promote your project", description: "without gatekeepers..." },
+      { title: "Build in public", description: "with workspace tools..." },
     ]}
   />
-</div>
+</div>;
 ```
 
 **Effort**: 2-3 hours
@@ -73,6 +75,7 @@ import { Badge, CLIPrompt, ArrowList } from '@/components/yc';
 **Target**: Simple list with minimal borders
 
 **Changes Needed:**
+
 ```tsx
 // Card component
 <div className="border border-white/10 rounded p-6 hover:border-white/20 transition-colors">
@@ -84,8 +87,10 @@ import { Badge, CLIPrompt, ArrowList } from '@/components/yc';
 
   {/* Tags */}
   <div className="flex gap-2 mt-3">
-    {project.tags.map(tag => (
-      <span key={tag} className="text-xs text-slate-500">#{tag}</span>
+    {project.tags.map((tag) => (
+      <span key={tag} className="text-xs text-slate-500">
+        #{tag}
+      </span>
     ))}
   </div>
 </div>
@@ -101,18 +106,25 @@ import { Badge, CLIPrompt, ArrowList } from '@/components/yc';
 **Target**: Simple table or list
 
 **Changes Needed:**
+
 ```tsx
 <div className="space-y-8">
   <div>
     <h2 className="text-2xl font-semibold text-white mb-4">Funding</h2>
     <ul className="space-y-3">
-      {fundingResources.map(resource => (
-        <li key={resource.id} className="flex justify-between items-center border-b border-white/10 pb-3">
+      {fundingResources.map((resource) => (
+        <li
+          key={resource.id}
+          className="flex justify-between items-center border-b border-white/10 pb-3"
+        >
           <div>
             <h3 className="text-white font-medium">{resource.name}</h3>
             <p className="text-sm text-slate-400">{resource.description}</p>
           </div>
-          <a href={resource.url} className="text-blue-400 hover:text-blue-300 text-sm">
+          <a
+            href={resource.url}
+            className="text-blue-400 hover:text-blue-300 text-sm"
+          >
             Visit →
           </a>
         </li>
@@ -132,11 +144,16 @@ import { Badge, CLIPrompt, ArrowList } from '@/components/yc';
 **Target**: Left-aligned, text-first story
 
 **Changes Needed:**
+
 ```tsx
 <div className="max-w-3xl mx-auto text-left space-y-12">
   <div>
-    <h1 className="text-5xl font-bold text-white mb-4">About Buffalo Projects</h1>
-    <CLIPrompt>Building tools for Buffalo's entrepreneurial community</CLIPrompt>
+    <h1 className="text-5xl font-bold text-white mb-4">
+      About Buffalo Projects
+    </h1>
+    <CLIPrompt>
+      Building tools for Buffalo's entrepreneurial community
+    </CLIPrompt>
   </div>
 
   <div className="space-y-4 text-slate-300 leading-relaxed">
@@ -146,9 +163,9 @@ import { Badge, CLIPrompt, ArrowList } from '@/components/yc';
 
   <StatGrid
     stats={[
-      { value: '2025', label: 'Founded' },
-      { value: '100%', label: 'Free' },
-      { value: 'Buffalo', label: 'Location' },
+      { value: "2025", label: "Founded" },
+      { value: "100%", label: "Free" },
+      { value: "Buffalo", label: "Location" },
     ]}
   />
 </div>
@@ -166,12 +183,14 @@ import { Badge, CLIPrompt, ArrowList } from '@/components/yc';
 **Target**: Minimal chrome, content-focused
 
 **Changes Needed:**
+
 - Simplify header (remove gradients)
 - Use subtle borders instead of glassmorphism
 - Left-align all controls
 - Add status badges (DRAFT, PUBLISHED)
 
 **Example Header:**
+
 ```tsx
 <header className="border-b border-white/10 p-4">
   <div className="flex items-center justify-between max-w-6xl mx-auto">
@@ -196,6 +215,7 @@ import { Badge, CLIPrompt, ArrowList } from '@/components/yc';
 **Target**: Clean reading experience
 
 **Changes Needed:**
+
 - Remove glassmorphism
 - Use simple borders
 - Add status badge
@@ -211,12 +231,16 @@ import { Badge, CLIPrompt, ArrowList } from '@/components/yc';
 **Target**: Simple, left-aligned forms
 
 **Changes Needed:**
+
 ```tsx
 <div className="max-w-md mx-auto text-left space-y-6">
   <div>
     <h1 className="text-3xl font-bold text-white mb-2">Sign in</h1>
     <p className="text-sm text-slate-400">
-      New to Buffalo Projects? <a href="/signup" className="text-blue-400">Create an account</a>
+      New to Buffalo Projects?{" "}
+      <a href="/signup" className="text-blue-400">
+        Create an account
+      </a>
     </p>
   </div>
 
@@ -242,6 +266,7 @@ import { Badge, CLIPrompt, ArrowList } from '@/components/yc';
 **Update**: `PlatformNavNext.tsx`
 
 **Changes:**
+
 - Simpler design
 - Remove gradients
 - Use blue accents
@@ -256,6 +281,7 @@ import { Badge, CLIPrompt, ArrowList } from '@/components/yc';
 **Update**: `/src/styles/button-variants.ts`
 
 **Add YC variants:**
+
 ```typescript
 yc: 'bg-blue-500 hover:bg-blue-600 text-white font-medium transition-colors',
 ycSecondary: 'bg-white/5 hover:bg-white/10 border border-white/10 text-white transition-colors',
@@ -273,10 +299,12 @@ ycGhost: 'text-blue-400 hover:text-blue-300 hover:underline transition-colors',
 ```tsx
 export function YCCard({ children, hover = true }) {
   return (
-    <div className={cn(
-      'border border-white/10 rounded p-6',
-      hover && 'hover:border-white/20 transition-colors'
-    )}>
+    <div
+      className={cn(
+        "border border-white/10 rounded p-6",
+        hover && "hover:border-white/20 transition-colors",
+      )}
+    >
       {children}
     </div>
   );
@@ -290,22 +318,26 @@ export function YCCard({ children, hover = true }) {
 ## 📋 Complete Checklist
 
 ### ✅ Foundation
+
 - [x] Design system document
 - [x] Component library created
 - [x] Coming soon page updated
 
 ### 🔄 Phase 1: Marketing Pages
+
 - [ ] Homepage
 - [ ] Projects Gallery
 - [ ] Resources
 - [ ] About
 
 ### 🔄 Phase 2: App Experience
+
 - [ ] Workspace
 - [ ] Project Detail
 - [ ] Sign In/Up
 
 ### 🔄 Phase 3: Components
+
 - [ ] Navigation
 - [ ] Buttons
 - [ ] Cards
@@ -317,16 +349,19 @@ export function YCCard({ children, hover = true }) {
 ## 🎯 Quick Wins (Start Here)
 
 **1. Homepage Hero** (30 min)
+
 - Replace center-aligned hero with left-aligned YC style
 - Add BETA badge
 - Use CLIPrompt component
 
 **2. Project Cards** (1 hour)
+
 - Remove glassmorphism
 - Add simple borders
 - Use Badge component for status
 
 **3. Navigation** (1 hour)
+
 - Simplify header
 - Remove gradients
 - Add blue accents
@@ -430,17 +465,20 @@ After: "Workspace tools: Business Model Canvas, journal, version history"
 ## 🚢 Deployment Strategy
 
 ### 1. Feature Branch
+
 ```bash
 git checkout -b feature/blue-yc-aesthetic
 ```
 
 ### 2. Incremental Rollout
+
 - Start with homepage
 - Test with users
 - Roll out to other pages
 - Update components as needed
 
 ### 3. A/B Test (Optional)
+
 - Test YC aesthetic vs. Premium
 - Measure: Waitlist signups, time on page
 - Decide based on data
@@ -450,6 +488,7 @@ git checkout -b feature/blue-yc-aesthetic
 ## 📊 Success Metrics
 
 **Design Quality:**
+
 - [ ] All pages use blue (not orange)
 - [ ] Left-aligned layouts
 - [ ] Monospaced accents where appropriate
@@ -457,12 +496,14 @@ git checkout -b feature/blue-yc-aesthetic
 - [ ] Simple borders, no glassmorphism
 
 **Content Quality:**
+
 - [ ] Direct, factual copy
 - [ ] No marketing superlatives
 - [ ] Stats/metrics visible
 - [ ] Problem statements clear
 
 **Technical:**
+
 - [ ] Fast load times (<1s)
 - [ ] Minimal animations
 - [ ] Accessible (keyboard nav, screen readers)
@@ -473,6 +514,7 @@ git checkout -b feature/blue-yc-aesthetic
 ## 🎓 Training for Team
 
 ### Core Principles
+
 1. **Blue, not orange** - Buffalo brand
 2. **Left-aligned, not centered** - Scannable
 3. **Direct, not clever** - Factual
@@ -480,6 +522,7 @@ git checkout -b feature/blue-yc-aesthetic
 5. **Stats visible** - Transparency
 
 ### When in Doubt
+
 Ask: "Would this work on Hacker News?"
 If yes → ship it
 If no → simplify more

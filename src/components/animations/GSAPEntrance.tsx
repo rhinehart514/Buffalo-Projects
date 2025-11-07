@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
-import { useEffect, useRef } from 'react';
-import type React from 'react';
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
+import { useEffect, useRef } from "react";
+import type React from "react";
 
 // Register ScrollTrigger plugin
-if (typeof window !== 'undefined') {
+if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
@@ -15,7 +15,7 @@ interface GSAPEntranceProps {
   delay?: number;
   duration?: number;
   stagger?: number;
-  from?: 'bottom' | 'top' | 'left' | 'right' | 'scale' | 'fade';
+  from?: "bottom" | "top" | "left" | "right" | "scale" | "fade";
   className?: string;
   triggerOnScroll?: boolean;
   triggerStart?: string;
@@ -36,19 +36,23 @@ export function GSAPEntrance({
   delay = 0,
   duration = 0.6,
   stagger = 0,
-  from = 'bottom',
-  className = '',
+  from = "bottom",
+  className = "",
   triggerOnScroll = false,
-  triggerStart = 'top 80%',
+  triggerStart = "top 80%",
 }: GSAPEntranceProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!containerRef.current) {return;}
+    if (!containerRef.current) {
+      return;
+    }
 
     const ctx = gsap.context(() => {
       const children = containerRef.current?.children;
-      if (!children || children.length === 0) {return;}
+      if (!children || children.length === 0) {
+        return;
+      }
 
       // Define entrance states based on direction
       const fromStates: Record<typeof from, gsap.TweenVars> = {
@@ -61,23 +65,19 @@ export function GSAPEntrance({
       };
 
       // Resend-style easing: smooth and natural
-      const ease = 'power2.out';
+      const ease = "power2.out";
 
-      const animation = gsap.fromTo(
-        children,
-        fromStates[from],
-        {
-          y: 0,
-          x: 0,
-          scale: 1,
-          opacity: 1,
-          duration,
-          stagger,
-          delay,
-          ease,
-          clearProps: 'all', // Clean up inline styles after animation
-        }
-      );
+      const animation = gsap.fromTo(children, fromStates[from], {
+        y: 0,
+        x: 0,
+        scale: 1,
+        opacity: 1,
+        duration,
+        stagger,
+        delay,
+        ease,
+        clearProps: "all", // Clean up inline styles after animation
+      });
 
       // Optional scroll trigger
       if (triggerOnScroll) {

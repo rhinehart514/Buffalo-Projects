@@ -17,10 +17,10 @@ import {
 
 import { Container, Stack, Grid, Inline, Cluster } from "@/components/layout";
 import { ProgressRingMini } from "@/components/motion";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { Badge } from "@/components/ui-next";
+import { Button } from "@/components/ui-next";
+import { Card, CardDescription, CardTitle } from "@/components/ui-next";
 import type { WorkspaceTabId } from "@/components/workspace/WorkspaceTabs";
 import { cn } from "@/lib/utils";
 import type { Workspace } from "@/types";
@@ -31,7 +31,10 @@ interface WorkspaceOverviewProps {
   onNavigateToTab: (tab: WorkspaceTabId) => void;
 }
 
-const STAGE_CONFIG: Record<string, { label: string; color: string; icon: typeof TrendingUp }> = {
+const STAGE_CONFIG: Record<
+  string,
+  { label: string; color: string; icon: typeof TrendingUp }
+> = {
   idea: { label: "Idea", color: "text-blue-400", icon: Sparkles },
   research: { label: "Research", color: "text-purple-400", icon: Users },
   planning: { label: "Planning", color: "text-indigo-400", icon: Target },
@@ -41,7 +44,10 @@ const STAGE_CONFIG: Record<string, { label: string; color: string; icon: typeof 
   scaling: { label: "Scaling", color: "text-emerald-400", icon: TrendingUp },
 };
 
-export function WorkspaceOverview({ workspace, onNavigateToTab }: WorkspaceOverviewProps) {
+export function WorkspaceOverview({
+  workspace,
+  onNavigateToTab,
+}: WorkspaceOverviewProps) {
   const completion = calculateWorkspaceCompletion(workspace);
   const stageConfig = workspace.stage ? STAGE_CONFIG[workspace.stage] : null;
   const StageIcon = stageConfig?.icon || Sparkles;
@@ -82,7 +88,8 @@ export function WorkspaceOverview({ workspace, onNavigateToTab }: WorkspaceOverv
   if (stats.documents === 0) {
     nextActions.push({
       title: "Upload supporting documents",
-      description: "Add pitch decks, research, or evidence to strengthen your project.",
+      description:
+        "Add pitch decks, research, or evidence to strengthen your project.",
       action: "Add Documents",
       tab: "documents" as WorkspaceTabId,
       icon: FileArchive,
@@ -93,7 +100,8 @@ export function WorkspaceOverview({ workspace, onNavigateToTab }: WorkspaceOverv
   if (!workspace.isPublic && completion.overall >= 40) {
     nextActions.push({
       title: "Ready to share?",
-      description: "Your project is taking shape. Consider publishing for feedback.",
+      description:
+        "Your project is taking shape. Consider publishing for feedback.",
       action: "Publish Project",
       tab: "share" as WorkspaceTabId,
       icon: Share2,
@@ -126,7 +134,12 @@ export function WorkspaceOverview({ workspace, onNavigateToTab }: WorkspaceOverv
                 <Stack gap="sm">
                   <Inline gap="sm" align="center">
                     {stageConfig && (
-                      <div className={cn("rounded-lg bg-white/5 p-2", stageConfig.color)}>
+                      <div
+                        className={cn(
+                          "rounded-lg bg-white/5 p-2",
+                          stageConfig.color,
+                        )}
+                      >
                         <StageIcon className="h-5 w-5" />
                       </div>
                     )}
@@ -141,22 +154,33 @@ export function WorkspaceOverview({ workspace, onNavigateToTab }: WorkspaceOverv
                   </Inline>
 
                   <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
-                    {workspace.projectDescription || "No description provided yet."}
+                    {workspace.projectDescription ||
+                      "No description provided yet."}
                   </p>
 
                   <Cluster gap="xs">
-                    <Badge variant="outline" className="rounded-full border-white/15">
+                    <Badge
+                      variant="outline"
+                      className="rounded-full border-white/15"
+                    >
                       <Calendar className="mr-1 h-3 w-3" />
                       {workspace.code}
                     </Badge>
                     {workspace.location && (
                       <Badge variant="secondary" className="rounded-full">
-                        {workspace.location === "buffalo" ? "Buffalo based" :
-                         workspace.location === "hybrid" ? "Hybrid team" : "Remote team"}
+                        {workspace.location === "buffalo"
+                          ? "Buffalo based"
+                          : workspace.location === "hybrid"
+                            ? "Hybrid team"
+                            : "Remote team"}
                       </Badge>
                     )}
                     {workspace.tags?.slice(0, 3).map((tag) => (
-                      <Badge key={tag} variant="secondary" className="rounded-full">
+                      <Badge
+                        key={tag}
+                        variant="secondary"
+                        className="rounded-full"
+                      >
                         {tag}
                       </Badge>
                     ))}
@@ -173,7 +197,11 @@ export function WorkspaceOverview({ workspace, onNavigateToTab }: WorkspaceOverv
                         {completion.overall}%
                       </p>
                     </div>
-                    <ProgressRingMini value={completion.overall} size={56} strokeWidth={4} />
+                    <ProgressRingMini
+                      value={completion.overall}
+                      size={56}
+                      strokeWidth={4}
+                    />
                   </div>
 
                   {workspace.isPublic && (
@@ -198,7 +226,9 @@ export function WorkspaceOverview({ workspace, onNavigateToTab }: WorkspaceOverv
                 </p>
                 <Layers3 className="h-4 w-4 text-primary" />
               </Inline>
-              <p className="font-display text-2xl text-foreground">{completion.canvas}%</p>
+              <p className="font-display text-2xl text-foreground">
+                {completion.canvas}%
+              </p>
               <Progress value={completion.canvas} className="h-1" />
             </Stack>
           </Card>
@@ -211,10 +241,15 @@ export function WorkspaceOverview({ workspace, onNavigateToTab }: WorkspaceOverv
                 </p>
                 <StickyNote className="h-4 w-4 text-primary" />
               </Inline>
-              <p className="font-display text-2xl text-foreground">{stats.journalEntries}</p>
+              <p className="font-display text-2xl text-foreground">
+                {stats.journalEntries}
+              </p>
               <p className="text-xs text-muted-foreground">
-                {stats.journalEntries === 0 ? "No entries yet" :
-                 stats.journalEntries === 1 ? "1 entry" : `${stats.journalEntries} entries`}
+                {stats.journalEntries === 0
+                  ? "No entries yet"
+                  : stats.journalEntries === 1
+                    ? "1 entry"
+                    : `${stats.journalEntries} entries`}
               </p>
             </Stack>
           </Card>
@@ -227,10 +262,15 @@ export function WorkspaceOverview({ workspace, onNavigateToTab }: WorkspaceOverv
                 </p>
                 <TrendingUp className="h-4 w-4 text-primary" />
               </Inline>
-              <p className="font-display text-2xl text-foreground">{stats.pivots}</p>
+              <p className="font-display text-2xl text-foreground">
+                {stats.pivots}
+              </p>
               <p className="text-xs text-muted-foreground">
-                {stats.pivots === 0 ? "No pivots detected" :
-                 stats.pivots === 1 ? "1 pivot" : `${stats.pivots} pivots`}
+                {stats.pivots === 0
+                  ? "No pivots detected"
+                  : stats.pivots === 1
+                    ? "1 pivot"
+                    : `${stats.pivots} pivots`}
               </p>
             </Stack>
           </Card>
@@ -244,7 +284,9 @@ export function WorkspaceOverview({ workspace, onNavigateToTab }: WorkspaceOverv
                 <Clock className="h-4 w-4 text-primary" />
               </Inline>
               <p className="text-sm text-foreground">
-                {formatDistanceToNow(new Date(stats.lastModified), { addSuffix: true })}
+                {formatDistanceToNow(new Date(stats.lastModified), {
+                  addSuffix: true,
+                })}
               </p>
             </Stack>
           </Card>
@@ -264,7 +306,7 @@ export function WorkspaceOverview({ workspace, onNavigateToTab }: WorkspaceOverv
                   variant="interactive"
                   className={cn(
                     "group cursor-pointer p-6 transition-all hover:border-primary/50",
-                    action.urgent && "border-primary/30 bg-primary/5"
+                    action.urgent && "border-primary/30 bg-primary/5",
                   )}
                   onClick={() => onNavigateToTab(action.tab)}
                 >
@@ -274,7 +316,10 @@ export function WorkspaceOverview({ workspace, onNavigateToTab }: WorkspaceOverv
                         <ActionIcon className="h-5 w-5 text-primary" />
                       </div>
                       {action.urgent && (
-                        <Badge variant="default" className="rounded-full text-xs">
+                        <Badge
+                          variant="default"
+                          className="rounded-full text-xs"
+                        >
                           Recommended
                         </Badge>
                       )}
@@ -342,7 +387,8 @@ export function WorkspaceOverview({ workspace, onNavigateToTab }: WorkspaceOverv
                   Document learnings, customer interviews, and key decisions
                 </CardDescription>
                 <p className="mt-2 text-xs text-muted-foreground">
-                  {stats.journalEntries} {stats.journalEntries === 1 ? "entry" : "entries"}
+                  {stats.journalEntries}{" "}
+                  {stats.journalEntries === 1 ? "entry" : "entries"}
                 </p>
               </Stack>
             </Card>

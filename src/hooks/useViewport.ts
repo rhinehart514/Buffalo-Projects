@@ -1,23 +1,23 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 
-export type Breakpoint = 'mobile' | 'tablet' | 'desktop';
+export type Breakpoint = "mobile" | "tablet" | "desktop";
 
 /**
  * Single viewport hook to replace duplicate mobile detection
  * Uses Tailwind breakpoints: mobile (<768px), tablet (768-1024px), desktop (>1024px)
  */
 export function useViewport(): Breakpoint {
-  const [breakpoint, setBreakpoint] = useState<Breakpoint>('desktop');
+  const [breakpoint, setBreakpoint] = useState<Breakpoint>("desktop");
 
   useEffect(() => {
     const updateBreakpoint = () => {
       const width = window.innerWidth;
       if (width < 768) {
-        setBreakpoint('mobile');
+        setBreakpoint("mobile");
       } else if (width < 1024) {
-        setBreakpoint('tablet');
+        setBreakpoint("tablet");
       } else {
-        setBreakpoint('desktop');
+        setBreakpoint("desktop");
       }
     };
 
@@ -25,8 +25,8 @@ export function useViewport(): Breakpoint {
     updateBreakpoint();
 
     // Single listener for entire app
-    window.addEventListener('resize', updateBreakpoint);
-    return () => window.removeEventListener('resize', updateBreakpoint);
+    window.addEventListener("resize", updateBreakpoint);
+    return () => window.removeEventListener("resize", updateBreakpoint);
   }, []);
 
   return breakpoint;
@@ -36,13 +36,13 @@ export function useViewport(): Breakpoint {
  * Helper hooks for common checks
  */
 export function useIsMobile(): boolean {
-  return useViewport() === 'mobile';
+  return useViewport() === "mobile";
 }
 
 export function useIsTablet(): boolean {
-  return useViewport() === 'tablet';
+  return useViewport() === "tablet";
 }
 
 export function useIsDesktop(): boolean {
-  return useViewport() === 'desktop';
+  return useViewport() === "desktop";
 }

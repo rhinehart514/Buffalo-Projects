@@ -97,7 +97,9 @@ class FailureNotificationService {
 
     // Check rate limit
     if (!this.shouldNotify(context.category)) {
-      logger.warn(`Rate limit exceeded for ${context.category} failures - suppressing notification`);
+      logger.warn(
+        `Rate limit exceeded for ${context.category} failures - suppressing notification`,
+      );
       return;
     }
 
@@ -115,28 +117,34 @@ class FailureNotificationService {
     error: unknown,
     context: FailureContext,
     retryCount: number,
-    maxRetries: number
+    maxRetries: number,
   ): void {
     const err = error instanceof Error ? error : new Error(String(error));
 
-    logger.warn(`Transient failure: ${context.operation} (retry ${retryCount}/${maxRetries})`, {
-      error: err,
-      category: context.category,
-      retryCount,
-      maxRetries,
-      metadata: context.metadata,
-    });
+    logger.warn(
+      `Transient failure: ${context.operation} (retry ${retryCount}/${maxRetries})`,
+      {
+        error: err,
+        category: context.category,
+        retryCount,
+        maxRetries,
+        metadata: context.metadata,
+      },
+    );
 
     // Only notify user if we're approaching max retries
     if (retryCount >= maxRetries - 1) {
-      const backoffSeconds = Math.ceil(Math.min(1000 * Math.pow(2, retryCount), 10000) / 1000);
+      const backoffSeconds = Math.ceil(
+        Math.min(1000 * Math.pow(2, retryCount), 10000) / 1000,
+      );
 
       toast.warning(
-        context.message || `${context.operation} failed. Retrying in ${backoffSeconds}s... (${retryCount}/${maxRetries})`,
+        context.message ||
+          `${context.operation} failed. Retrying in ${backoffSeconds}s... (${retryCount}/${maxRetries})`,
         {
           id: `retry-${context.category}`,
           duration: backoffSeconds * 1000,
-        }
+        },
       );
     }
   }
@@ -163,22 +171,25 @@ class FailureNotificationService {
     toast.error(message, {
       id: `failed-${context.category}`,
       duration: 10000, // Longer duration for permanent failures
-      action: context.recovery === "retry"
-        ? {
-            label: "Retry",
-            onClick: () => {
-              // Emit custom event for retry
-              window.dispatchEvent(
-                new CustomEvent(`retry-${context.category}`, { detail: context })
-              );
-            },
-          }
-        : context.recovery === "reload"
-        ? {
-            label: "Reload",
-            onClick: () => window.location.reload(),
-          }
-        : undefined,
+      action:
+        context.recovery === "retry"
+          ? {
+              label: "Retry",
+              onClick: () => {
+                // Emit custom event for retry
+                window.dispatchEvent(
+                  new CustomEvent(`retry-${context.category}`, {
+                    detail: context,
+                  }),
+                );
+              },
+            }
+          : context.recovery === "reload"
+            ? {
+                label: "Reload",
+                onClick: () => window.location.reload(),
+              }
+            : undefined,
     });
 
     this.recordFailure(context.category);
@@ -210,12 +221,18 @@ class FailureNotificationService {
   /**
    * Get failure statistics for monitoring
    */
-  getStatistics(): Array<{ category: FailureCategory; count: number; lastSeen: Date }> {
-    return Array.from(this.failureHistory.entries()).map(([category, record]) => ({
-      category: category as FailureCategory,
-      count: record.count,
-      lastSeen: new Date(record.lastSeen),
-    }));
+  getStatistics(): Array<{
+    category: FailureCategory;
+    count: number;
+    lastSeen: Date;
+  }> {
+    return Array.from(this.failureHistory.entries()).map(
+      ([category, record]) => ({
+        category: category as FailureCategory,
+        count: record.count,
+        lastSeen: new Date(record.lastSeen),
+      }),
+    );
   }
 
   // Private methods
@@ -277,12 +294,13 @@ class FailureNotificationService {
   private showNotification(
     error: Error,
     context: FailureContext,
-    severity: FailureSeverity
+    severity: FailureSeverity,
   ): void {
     const message =
       context.message || `${context.operation} failed: ${error.message}`;
 
-    const duration = severity === "critical" ? 10000 : severity === "high" ? 7000 : 5000;
+    const duration =
+      severity === "critical" ? 10000 : severity === "high" ? 7000 : 5000;
 
     if (severity === "critical" || severity === "high") {
       toast.error(message, {
@@ -316,8 +334,7 @@ class FailureNotificationService {
 
   private getRecoveryMessage(context: FailureContext): string {
     const baseMessage =
-      context.message ||
-      `Unable to complete ${context.operation}. `;
+      context.message || `Unable to complete ${context.operation}. `;
 
     switch (context.category) {
       case "autosave":
@@ -333,10 +350,7 @@ class FailureNotificationService {
         );
 
       case "upload":
-        return (
-          baseMessage +
-          "The file was not uploaded. Please try again."
-        );
+        return baseMessage + "The file was not uploaded. Please try again.";
 
       case "delete":
         return (
@@ -351,10 +365,7 @@ class FailureNotificationService {
         );
 
       case "comment":
-        return (
-          baseMessage +
-          "Your comment was not posted. Please try again."
-        );
+        return baseMessage + "Your comment was not posted. Please try again.";
 
       case "notification":
         return (
@@ -369,11 +380,14 @@ class FailureNotificationService {
         );
 
       default:
-        return baseMessage + "Please try again or contact support if this persists.";
+        return (
+          baseMessage + "Please try again or contact support if this persists."
+        );
     }
   }
 }
 
 // Export singleton instance
-export const failureNotificationService = FailureNotificationService.getInstance();
+export const failureNotificationService =
+  FailureNotificationService.getInstance();
 export default failureNotificationService;

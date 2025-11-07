@@ -9,6 +9,7 @@
 ## Current Problem
 
 Our components are **functionally correct but visually generic**:
+
 - Radix UI primitives with minimal styling
 - Could be from any Tailwind template
 - No unique visual language or component patterns
@@ -52,6 +53,7 @@ src/components/
 ```
 
 ### Problems:
+
 1. `unified/` is just re-exports, not actual unification
 2. No clear component hierarchy (atoms → molecules → organisms)
 3. Styling is scattered between files
@@ -111,21 +113,21 @@ src/design-system/
 // src/design-system/foundations/spacing.ts
 
 export const spacing = {
-  px: '1px',
-  0: '0',
-  0.5: '0.125rem',  // 2px
-  1: '0.25rem',      // 4px
-  2: '0.5rem',       // 8px  ← BASE UNIT
-  3: '0.75rem',      // 12px
-  4: '1rem',         // 16px
-  5: '1.25rem',      // 20px
-  6: '1.5rem',       // 24px
-  8: '2rem',         // 32px
-  10: '2.5rem',      // 40px
-  12: '3rem',        // 48px
-  16: '4rem',        // 64px
-  20: '5rem',        // 80px
-  24: '6rem',        // 96px
+  px: "1px",
+  0: "0",
+  0.5: "0.125rem", // 2px
+  1: "0.25rem", // 4px
+  2: "0.5rem", // 8px  ← BASE UNIT
+  3: "0.75rem", // 12px
+  4: "1rem", // 16px
+  5: "1.25rem", // 20px
+  6: "1.5rem", // 24px
+  8: "2rem", // 32px
+  10: "2.5rem", // 40px
+  12: "3rem", // 48px
+  16: "4rem", // 64px
+  20: "5rem", // 80px
+  24: "6rem", // 96px
 } as const;
 
 // Usage guidelines:
@@ -142,88 +144,88 @@ export const spacing = {
 export const typography = {
   // Display (Headings)
   display: {
-    '2xl': {
-      fontSize: '4.5rem',      // 72px
-      lineHeight: '1',
-      letterSpacing: '-0.02em',
-      fontWeight: '700',
+    "2xl": {
+      fontSize: "4.5rem", // 72px
+      lineHeight: "1",
+      letterSpacing: "-0.02em",
+      fontWeight: "700",
     },
     xl: {
-      fontSize: '3.75rem',     // 60px
-      lineHeight: '1',
-      letterSpacing: '-0.02em',
-      fontWeight: '700',
+      fontSize: "3.75rem", // 60px
+      lineHeight: "1",
+      letterSpacing: "-0.02em",
+      fontWeight: "700",
     },
     lg: {
-      fontSize: '3rem',        // 48px
-      lineHeight: '1.05',
-      letterSpacing: '-0.015em',
-      fontWeight: '700',
+      fontSize: "3rem", // 48px
+      lineHeight: "1.05",
+      letterSpacing: "-0.015em",
+      fontWeight: "700",
     },
     md: {
-      fontSize: '2.25rem',     // 36px
-      lineHeight: '1.1',
-      letterSpacing: '-0.01em',
-      fontWeight: '600',
+      fontSize: "2.25rem", // 36px
+      lineHeight: "1.1",
+      letterSpacing: "-0.01em",
+      fontWeight: "600",
     },
     sm: {
-      fontSize: '1.875rem',    // 30px
-      lineHeight: '1.2',
-      letterSpacing: '-0.005em',
-      fontWeight: '600',
+      fontSize: "1.875rem", // 30px
+      lineHeight: "1.2",
+      letterSpacing: "-0.005em",
+      fontWeight: "600",
     },
   },
 
   // Body text
   body: {
     lg: {
-      fontSize: '1.125rem',    // 18px
-      lineHeight: '1.6',
-      letterSpacing: '0',
-      fontWeight: '400',
+      fontSize: "1.125rem", // 18px
+      lineHeight: "1.6",
+      letterSpacing: "0",
+      fontWeight: "400",
     },
     md: {
-      fontSize: '1rem',        // 16px (BASE)
-      lineHeight: '1.5',
-      letterSpacing: '0',
-      fontWeight: '400',
+      fontSize: "1rem", // 16px (BASE)
+      lineHeight: "1.5",
+      letterSpacing: "0",
+      fontWeight: "400",
     },
     sm: {
-      fontSize: '0.875rem',    // 14px
-      lineHeight: '1.5',
-      letterSpacing: '0',
-      fontWeight: '400',
+      fontSize: "0.875rem", // 14px
+      lineHeight: "1.5",
+      letterSpacing: "0",
+      fontWeight: "400",
     },
     xs: {
-      fontSize: '0.75rem',     // 12px
-      lineHeight: '1.4',
-      letterSpacing: '0.01em',
-      fontWeight: '500',
+      fontSize: "0.75rem", // 12px
+      lineHeight: "1.4",
+      letterSpacing: "0.01em",
+      fontWeight: "500",
     },
   },
 
   // Labels (all caps, tracked)
   label: {
     lg: {
-      fontSize: '0.875rem',    // 14px
-      lineHeight: '1.2',
-      letterSpacing: '0.1em',
-      fontWeight: '600',
-      textTransform: 'uppercase',
+      fontSize: "0.875rem", // 14px
+      lineHeight: "1.2",
+      letterSpacing: "0.1em",
+      fontWeight: "600",
+      textTransform: "uppercase",
     },
     md: {
-      fontSize: '0.75rem',     // 12px
-      lineHeight: '1.2',
-      letterSpacing: '0.12em',
-      fontWeight: '600',
-      textTransform: 'uppercase',
+      fontSize: "0.75rem", // 12px
+      lineHeight: "1.2",
+      letterSpacing: "0.12em",
+      fontWeight: "600",
+      textTransform: "uppercase",
     },
     sm: {
-      fontSize: '0.625rem',    // 10px
-      lineHeight: '1.2',
-      letterSpacing: '0.15em',
-      fontWeight: '600',
-      textTransform: 'uppercase',
+      fontSize: "0.625rem", // 10px
+      lineHeight: "1.2",
+      letterSpacing: "0.15em",
+      fontWeight: "600",
+      textTransform: "uppercase",
     },
   },
 } as const;
@@ -237,43 +239,43 @@ export const typography = {
 export const colors = {
   // Surfaces
   background: {
-    base: '#000000',           // Pure black
-    elevated: '#0A0A0A',       // Slightly lifted
-    overlay: '#141414',        // Modals, dropdowns
+    base: "#000000", // Pure black
+    elevated: "#0A0A0A", // Slightly lifted
+    overlay: "#141414", // Modals, dropdowns
   },
 
   // Borders
   border: {
-    subtle: 'rgba(255, 255, 255, 0.05)',   // Dividers
-    default: 'rgba(255, 255, 255, 0.1)',   // Cards, inputs
-    strong: 'rgba(255, 255, 255, 0.2)',    // Focus, hover
+    subtle: "rgba(255, 255, 255, 0.05)", // Dividers
+    default: "rgba(255, 255, 255, 0.1)", // Cards, inputs
+    strong: "rgba(255, 255, 255, 0.2)", // Focus, hover
   },
 
   // Text
   text: {
-    primary: '#FFFFFF',                     // Main content
-    secondary: 'rgba(255, 255, 255, 0.7)', // Supporting text
-    tertiary: 'rgba(255, 255, 255, 0.5)',  // Placeholder, disabled
-    inverse: '#000000',                     // On colored backgrounds
+    primary: "#FFFFFF", // Main content
+    secondary: "rgba(255, 255, 255, 0.7)", // Supporting text
+    tertiary: "rgba(255, 255, 255, 0.5)", // Placeholder, disabled
+    inverse: "#000000", // On colored backgrounds
   },
 
   // Brand
   brand: {
-    primary: '#3B82F6',        // Keep or update to Buffalo colors
-    hover: '#2563EB',
-    active: '#1D4ED8',
+    primary: "#3B82F6", // Keep or update to Buffalo colors
+    hover: "#2563EB",
+    active: "#1D4ED8",
   },
 
   // Semantic
   semantic: {
-    success: '#10B981',
-    successSubtle: 'rgba(16, 185, 129, 0.1)',
-    warning: '#F59E0B',
-    warningSubtle: 'rgba(245, 158, 11, 0.1)',
-    error: '#EF4444',
-    errorSubtle: 'rgba(239, 68, 68, 0.1)',
-    info: '#3B82F6',
-    infoSubtle: 'rgba(59, 130, 246, 0.1)',
+    success: "#10B981",
+    successSubtle: "rgba(16, 185, 129, 0.1)",
+    warning: "#F59E0B",
+    warningSubtle: "rgba(245, 158, 11, 0.1)",
+    error: "#EF4444",
+    errorSubtle: "rgba(239, 68, 68, 0.1)",
+    info: "#3B82F6",
+    infoSubtle: "rgba(59, 130, 246, 0.1)",
   },
 } as const;
 ```
@@ -285,22 +287,22 @@ export const colors = {
 
 export const shadows = {
   // Subtle depth
-  sm: '0 1px 2px rgba(0, 0, 0, 0.3)',
+  sm: "0 1px 2px rgba(0, 0, 0, 0.3)",
 
   // Cards, dropdowns
-  md: '0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.3)',
+  md: "0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.3)",
 
   // Modals
-  lg: '0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.3)',
+  lg: "0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.3)",
 
   // Popovers
-  xl: '0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 10px 10px -5px rgba(0, 0, 0, 0.4)',
+  xl: "0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 10px 10px -5px rgba(0, 0, 0, 0.4)",
 
   // Focus rings
-  focus: '0 0 0 3px rgba(59, 130, 246, 0.5)',
+  focus: "0 0 0 3px rgba(59, 130, 246, 0.5)",
 
   // Glow effects
-  glow: '0 0 20px rgba(59, 130, 246, 0.3)',
+  glow: "0 0 20px rgba(59, 130, 246, 0.3)",
 } as const;
 ```
 
@@ -427,6 +429,7 @@ Button.displayName = 'Button';
 ```
 
 **Usage Examples**:
+
 ```tsx
 // Primary action
 <Button variant="primary" size="lg">Start building</Button>
@@ -823,13 +826,13 @@ export function EmptyState({
 ```json
 {
   "dependencies": {
-    "class-variance-authority": "^0.7.0",  // Variant management
-    "clsx": "^2.0.0",                      // Class merging
-    "tailwind-merge": "^2.0.0"             // Tailwind class deduplication
+    "class-variance-authority": "^0.7.0", // Variant management
+    "clsx": "^2.0.0", // Class merging
+    "tailwind-merge": "^2.0.0" // Tailwind class deduplication
   },
   "devDependencies": {
-    "@storybook/react": "^7.5.0",          // Component docs
-    "@storybook/addon-a11y": "^7.5.0"      // Accessibility testing
+    "@storybook/react": "^7.5.0", // Component docs
+    "@storybook/addon-a11y": "^7.5.0" // Accessibility testing
   }
 }
 ```

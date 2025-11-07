@@ -489,6 +489,7 @@ Buffalo Projects
 ## 🎯 Information Architecture Principles
 
 ### 1. **Progressive Disclosure**
+
 - Homepage: High-level (community, resources, workspace)
 - Gallery: Medium-level (browse, filter, search)
 - Project page: Deep-level (full details, comments)
@@ -496,34 +497,40 @@ Buffalo Projects
 ### 2. **Clear Mental Models**
 
 **Community** = Discover + Showcase
+
 - Browse what others built
 - Add your own project
 - Connect via comments
 
 **Workspace** = Build + Develop
+
 - Private project development
 - Business Model Canvas tools
 - Publish when ready
 
 **Resources** = Learn + Connect
+
 - Buffalo ecosystem directory
 - Funding, education, workspace, networking
 
 ### 3. **Hierarchy of Actions**
 
 **Primary (Most Common)**:
+
 - Browse community projects
 - Add/showcase project
 - Create workspace
 - Leave comment
 
 **Secondary (Frequent)**:
+
 - Search/filter projects
 - View profile
 - Access resources
 - Edit project
 
 **Tertiary (Occasional)**:
+
 - Manage notifications
 - Update profile
 - Workspace settings
@@ -532,16 +539,19 @@ Buffalo Projects
 ### 4. **Entry Points**
 
 **Public (No Auth)**:
+
 - Homepage → Community gallery
 - Homepage → Resources directory
 - Homepage → About
 
 **Light Auth (Email Only)**:
+
 - Quick showcase submission
 - Commenting on projects
 - Basic profile
 
 **Full Auth (Account)**:
+
 - Workspace creation
 - Mentor mode
 - Notifications
@@ -567,48 +577,39 @@ Tiny: 11px - Captions, metadata
 
 ```css
 /* Base */
---background: #000000 (pure black)
---foreground: #ffffff (pure white)
-
-/* Muted */
---muted: #fafafa10 (10% white)
---muted-foreground: #ffffff60 (60% white)
-
-/* Borders */
---border: #ffffff10 (subtle)
---border-hover: #ffffff25 (on hover)
-
-/* Accents */
---primary: #3b82f6 (blue - CTAs)
---secondary: #ffffff15 (ghost buttons)
---destructive: #ef4444 (red - delete)
---success: #10b981 (green - published)
-
-/* Buffalo Brand */
---buffalo-orange: #ff6b35 (accents)
---buffalo-blue: #004e89 (links)
+--background: #000000 (pure black) --foreground: #ffffff (pure white)
+  /* Muted */ --muted: #fafafa10 (10% white) --muted-foreground: #ffffff60
+  (60% white) /* Borders */ --border: #ffffff10 (subtle)
+  --border-hover: #ffffff25 (on hover) /* Accents */ --primary: #3b82f6
+  (blue - CTAs) --secondary: #ffffff15 (ghost buttons) --destructive: #ef4444
+  (red - delete) --success: #10b981 (green - published) /* Buffalo Brand */
+  --buffalo-orange: #ff6b35 (accents) --buffalo-blue: #004e89 (links);
 ```
 
 ### Component Library
 
 **Buttons**:
+
 - Primary: Blue fill, white text
 - Secondary: Transparent, white border
 - Ghost: Transparent, hover state
 - Destructive: Red fill, white text
 
 **Cards**:
+
 - Default: Border, subtle background
 - Elevated: Shadow, more background
 - Interactive: Hover lift animation
 
 **Inputs**:
+
 - Text input: Border, focus ring
 - Textarea: Auto-resize
 - Select: Custom dropdown
 - Switch: Toggle with animation
 
 **Badges**:
+
 - Stage: Colored (Idea=blue, Building=yellow, etc.)
 - Tags: Gray with hover
 - Status: Green (published), gray (draft)
@@ -616,11 +617,13 @@ Tiny: 11px - Captions, metadata
 ### Layout System
 
 **Grid**:
+
 - Max width: 1280px (desktop)
 - Padding: 24px (mobile), 48px (desktop)
 - Columns: 12-column grid system
 
 **Spacing Scale**:
+
 ```
 4px   (tight)
 8px   (compact)
@@ -633,6 +636,7 @@ Tiny: 11px - Captions, metadata
 ```
 
 **Breakpoints**:
+
 ```
 sm: 640px   (mobile)
 md: 768px   (tablet)
@@ -647,21 +651,25 @@ xl: 1280px  (desktop)
 ### Global Navigation (All Pages)
 
 **Unauthenticated**:
+
 ```
 Logo | Community | Resources | About | [Sign In] [Get Started]
 ```
 
 **Authenticated (Non-Mentor)**:
+
 ```
 Logo | Community | My Studio | Resources | About | [+ New] [🔔] [Avatar Menu]
 ```
 
 **Authenticated (Mentor)**:
+
 ```
 Logo | Community | Mentor | My Studio | Resources | [+ New] [🔔] [Avatar Menu]
 ```
 
 ### Avatar Menu Dropdown:
+
 - Profile
 - Settings
 - Notifications
@@ -669,6 +677,7 @@ Logo | Community | Mentor | My Studio | Resources | [+ New] [🔔] [Avatar Menu]
 - Sign Out
 
 ### Mobile Navigation:
+
 - Hamburger menu
 - Slide-out drawer
 - Same items as desktop
@@ -679,19 +688,23 @@ Logo | Community | Mentor | My Studio | Resources | [+ New] [🔔] [Avatar Menu]
 ## 📱 Responsive Behavior
 
 ### Homepage:
+
 - Desktop: Side-by-side hero + countdown
 - Mobile: Stacked, countdown prioritized
 
 ### Community Gallery:
+
 - Desktop: 3-column grid
 - Tablet: 2-column grid
 - Mobile: 1-column stack
 
 ### Project Detail:
+
 - Desktop: Content + sidebar
 - Mobile: Stacked, sidebar becomes accordion
 
 ### Workspace Editor:
+
 - Desktop: Full BMC grid (3×3)
 - Mobile: Vertical stack, collapsible fields
 
@@ -700,40 +713,44 @@ Logo | Community | Mentor | My Studio | Resources | [+ New] [🔔] [Avatar Menu]
 ## 🔄 State Management
 
 ### Client State (Zustand):
+
 ```typescript
 // Auth state
-authStore: { user, loading, signIn, signUp, signOut }
+authStore: {
+  (user, loading, signIn, signUp, signOut);
+}
 
 // Workspace state
-workspaceStore: { workspace, bmcData, journal, autosave }
+workspaceStore: {
+  (workspace, bmcData, journal, autosave);
+}
 
 // UI state
 uiStore: {
-  sidebarOpen,
-  mobileMenuOpen,
-  currentTab,
-  notifications
+  (sidebarOpen, mobileMenuOpen, currentTab, notifications);
 }
 ```
 
 ### Server State (React Query):
+
 ```typescript
 // Public projects
-usePublicProjects()
-useProjectBySlug(slug)
+usePublicProjects();
+useProjectBySlug(slug);
 
 // Comments
-useComments(projectId)
-useAddComment()
+useComments(projectId);
+useAddComment();
 
 // Resources
-useResources()
+useResources();
 
 // User profiles
-useUserProfile(userId)
+useUserProfile(userId);
 ```
 
 ### URL State (Next.js):
+
 ```typescript
 // Search params
 /community?search=AI&stage=launched&tags=saas,climate
@@ -752,10 +769,11 @@ useUserProfile(userId)
 **Dual-Track Architecture**: The platform has two parallel tracks—Community (lightweight, showcase) and Workspace (full-featured, develop). Most users will only use Community. Power users graduate to Workspace. This separation keeps the core experience simple while offering depth for those who want it.
 
 **Entry Point Flexibility**: Users can enter through multiple paths:
+
 - Browse community (no signup)
 - Quick showcase (light signup)
 - Full workspace (account required)
-This progressive auth reduces friction while maintaining quality.
+  This progressive auth reduces friction while maintaining quality.
 
 **Post-Jan-1st Activation**: The countdown creates a forcing function. Everything builds to January 1st when Community launches. This gives us time to polish, build anticipation, and ensure the ecosystem (Resources, Workspace) is solid before the flood.
 `─────────────────────────────────────────────────`
@@ -765,6 +783,7 @@ This progressive auth reduces friction while maintaining quality.
 ## ✅ Platform Readiness Checklist
 
 ### Before December 1st (Countdown Phase):
+
 - [ ] Homepage with countdown
 - [ ] Waitlist system
 - [ ] Email confirmation flow
@@ -772,6 +791,7 @@ This progressive auth reduces friction while maintaining quality.
 - [ ] Social share functionality
 
 ### December 1-31st (Pre-Launch):
+
 - [ ] Waitlist email campaign
 - [ ] Social media countdown posts
 - [ ] Partner outreach (UB, 43North, etc.)
@@ -779,6 +799,7 @@ This progressive auth reduces friction while maintaining quality.
 - [ ] Performance optimization
 
 ### January 1st (Launch):
+
 - [ ] Remove countdown
 - [ ] Activate /community gallery
 - [ ] Launch showcase/import flow
@@ -787,6 +808,7 @@ This progressive auth reduces friction while maintaining quality.
 - [ ] Social announcement
 
 ### January 2-31st (Post-Launch):
+
 - [ ] Monitor first projects
 - [ ] Respond to all feedback
 - [ ] Feature interesting projects
@@ -795,6 +817,6 @@ This progressive auth reduces friction while maintaining quality.
 
 ---
 
-*This topology represents the complete vision for Buffalo Projects as a community-first platform with optional workspace tools.*
+_This topology represents the complete vision for Buffalo Projects as a community-first platform with optional workspace tools._
 
 **Next Step**: Implement countdown homepage and waitlist system to begin the journey to January 1st launch. 🦬

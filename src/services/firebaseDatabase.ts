@@ -19,23 +19,34 @@ import {
   Timestamp,
   type FieldValue,
   getCountFromServer,
-  runTransaction
-} from 'firebase/firestore';
-import type { DocumentSnapshot } from 'firebase/firestore';
-import { ref, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
-import { nanoid } from 'nanoid';
+  runTransaction,
+} from "firebase/firestore";
+import type { DocumentSnapshot } from "firebase/firestore";
+import {
+  ref,
+  uploadBytesResumable,
+  getDownloadURL,
+  deleteObject,
+} from "firebase/storage";
+import { nanoid } from "nanoid";
 
-import type { Workspace, JournalEntry, ContextNote, ProjectDocument, ProjectDocumentKind } from '../types';
-import { isOfflineFirebaseError } from '../utils/firebaseErrors';
-import { logger } from '../utils/logger';
-import { toPublicProjectFields } from '../utils/publicProjectMapping';
-import { createSlug, withRandomSuffix } from '../utils/slugGenerator';
+import type {
+  Workspace,
+  JournalEntry,
+  ContextNote,
+  ProjectDocument,
+  ProjectDocumentKind,
+} from "../types";
+import { isOfflineFirebaseError } from "../utils/firebaseErrors";
+import { logger } from "../utils/logger";
+import { toPublicProjectFields } from "../utils/publicProjectMapping";
+import { createSlug, withRandomSuffix } from "../utils/slugGenerator";
 
-import { failureNotificationService } from './failureNotificationService';
-import { db, storage, auth } from './firebase';
+import { failureNotificationService } from "./failureNotificationService";
+import { db, storage, auth } from "./firebase";
 
-
-export interface FirebaseWorkspace extends Omit<Workspace, 'createdAt' | 'lastModified'> {
+export interface FirebaseWorkspace
+  extends Omit<Workspace, "createdAt" | "lastModified"> {
   createdAt: Timestamp;
   lastModified: Timestamp;
   ownerId: string; // Firebase UID
@@ -44,8 +55,8 @@ export interface FirebaseWorkspace extends Omit<Workspace, 'createdAt' | 'lastMo
 
 export interface WorkspaceQuery {
   limit?: number;
-  orderBy?: 'createdAt' | 'lastModified' | 'projectName' | 'publishedAt';
-  orderDirection?: 'asc' | 'desc';
+  orderBy?: "createdAt" | "lastModified" | "projectName" | "publishedAt";
+  orderDirection?: "asc" | "desc";
   category?: string;
   stage?: string;
   isPublic?: boolean;
@@ -65,9 +76,9 @@ type PublicProjectDocumentPayload = ReturnType<typeof toPublicProjectFields> & {
 export interface CreateProjectInput {
   projectName: string;
   description?: string;
-  stage?: Workspace['stage'];
+  stage?: Workspace["stage"];
   tags?: string[];
-  location?: Workspace['location'];
+  location?: Workspace["location"];
   category?: string;
   classCode?: string;
   buffaloAffiliated?: boolean;
@@ -89,8 +100,8 @@ class FirebaseDatabaseService {
 
   // Generate unique workspace code
   generateWorkspaceCode(): string {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-    let code = 'BUF-';
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    let code = "BUF-";
     for (let i = 0; i < 4; i++) {
       code += chars.charAt(Math.floor(Math.random() * chars.length));
     }
@@ -102,14 +113,16 @@ class FirebaseDatabaseService {
     try {
       const firestore = db;
       if (!firestore) {
-        logger.warn('Firestore not initialized; treating workspace code as unique');
+        logger.warn(
+          "Firestore not initialized; treating workspace code as unique",
+        );
         return true;
       }
 
-      const workspaceDoc = await getDoc(doc(firestore, 'workspaces', code));
+      const workspaceDoc = await getDoc(doc(firestore, "workspaces", code));
       return !workspaceDoc.exists();
     } catch (error) {
-      logger.error('Error checking workspace code uniqueness:', error);
+      logger.error("Error checking workspace code uniqueness:", error);
       return false;
     }
   }
@@ -125,7 +138,7 @@ class FirebaseDatabaseService {
     }
 
     if (attempts >= 10) {
-      throw new Error('Unable to generate unique workspace code');
+      throw new Error("Unable to generate unique workspace code");
     }
 
     return code;
@@ -134,20 +147,22 @@ class FirebaseDatabaseService {
   async createProject(projectData: CreateProjectInput): Promise<Workspace> {
     const authInstance = auth;
     if (!authInstance || !authInstance.currentUser) {
-      throw new Error('User must be authenticated to create project');
+      throw new Error("User must be authenticated to create project");
     }
 
     try {
       const firestore = db;
       if (!firestore) {
-        throw new Error('Firebase Firestore is not initialized');
+        throw new Error("Firebase Firestore is not initialized");
       }
 
-      const projectRef = doc(collection(firestore, 'workspaces'));
+      const projectRef = doc(collection(firestore, "workspaces"));
       const projectId = projectRef.id;
       const now = serverTimestamp();
 
-      const firebaseWorkspace: Partial<Omit<FirebaseWorkspace, 'createdAt' | 'lastModified'>> & {
+      const firebaseWorkspace: Partial<
+        Omit<FirebaseWorkspace, "createdAt" | "lastModified">
+      > & {
         createdAt: FieldValue;
         lastModified: FieldValue;
       } = {
@@ -155,8 +170,8 @@ class FirebaseDatabaseService {
         ownerId: authInstance.currentUser.uid,
         userId: authInstance.currentUser.uid,
         projectName: projectData.projectName,
-        description: projectData.description || '',
-        projectDescription: projectData.description || '',
+        description: projectData.description || "",
+        projectDescription: projectData.description || "",
         ...(projectData.stage ? { stage: projectData.stage } : {}),
         tags: projectData.tags ?? [],
         ...(projectData.location ? { location: projectData.location } : {}),
@@ -167,15 +182,15 @@ class FirebaseDatabaseService {
         lastModified: now,
         isPublic: false,
         bmcData: {
-          keyPartners: '',
-          keyActivities: '',
-          keyResources: '',
-          valuePropositions: '',
-          customerRelationships: '',
-          channels: '',
-          customerSegments: '',
-          costStructure: '',
-          revenueStreams: ''
+          keyPartners: "",
+          keyActivities: "",
+          keyResources: "",
+          valuePropositions: "",
+          customerRelationships: "",
+          channels: "",
+          customerSegments: "",
+          costStructure: "",
+          revenueStreams: "",
         },
         journal: [],
         versions: [],
@@ -188,7 +203,7 @@ class FirebaseDatabaseService {
         // Analytics
         viewCount: 0,
         likeCount: 0,
-        commentCount: 0
+        commentCount: 0,
       };
 
       await setDoc(projectRef, firebaseWorkspace);
@@ -197,10 +212,10 @@ class FirebaseDatabaseService {
       return this.convertFirebaseWorkspace({
         ...firebaseWorkspace,
         createdAt: Timestamp.now(),
-        lastModified: Timestamp.now()
+        lastModified: Timestamp.now(),
       } as FirebaseWorkspace);
     } catch (error) {
-      logger.error('Error creating project:', error);
+      logger.error("Error creating project:", error);
       throw error;
     }
   }
@@ -211,16 +226,20 @@ class FirebaseDatabaseService {
     description?: string;
     category?: string;
     classCode?: string;
-    stage?: Workspace['stage'];
+    stage?: Workspace["stage"];
     tags?: string[];
-    location?: Workspace['location'];
+    location?: Workspace["location"];
     buffaloAffiliated?: boolean;
   }): Promise<Workspace> {
     return this.createProject({
       projectName: workspaceData.projectName,
-      ...(workspaceData.description ? { description: workspaceData.description } : {}),
+      ...(workspaceData.description
+        ? { description: workspaceData.description }
+        : {}),
       ...(workspaceData.category ? { category: workspaceData.category } : {}),
-      ...(workspaceData.classCode ? { classCode: workspaceData.classCode } : {}),
+      ...(workspaceData.classCode
+        ? { classCode: workspaceData.classCode }
+        : {}),
       ...(workspaceData.stage ? { stage: workspaceData.stage } : {}),
       ...(workspaceData.tags ? { tags: workspaceData.tags } : {}),
       ...(workspaceData.location ? { location: workspaceData.location } : {}),
@@ -235,11 +254,13 @@ class FirebaseDatabaseService {
     try {
       const firestore = db;
       if (!firestore) {
-        logger.warn('Firestore not initialized; returning null for workspace lookup');
+        logger.warn(
+          "Firestore not initialized; returning null for workspace lookup",
+        );
         return null;
       }
 
-      const workspaceDoc = await getDoc(doc(firestore, 'workspaces', code));
+      const workspaceDoc = await getDoc(doc(firestore, "workspaces", code));
 
       if (!workspaceDoc.exists()) {
         return null;
@@ -249,17 +270,17 @@ class FirebaseDatabaseService {
 
       // Check if user has access to this workspace
       if (!this.hasWorkspaceAccess(data)) {
-        logger.warn('Access denied to workspace:', code);
+        logger.warn("Access denied to workspace:", code);
         return null; // Return null instead of throwing to allow fallback
       }
 
       return this.convertFirebaseWorkspace(data);
     } catch (error) {
       if (isOfflineFirebaseError(error)) {
-        logger.warn('Firestore offline; returning null for workspace lookup');
+        logger.warn("Firestore offline; returning null for workspace lookup");
         return null;
       }
-      logger.error('Error getting workspace:', error);
+      logger.error("Error getting workspace:", error);
       // Return null to allow fallback to localStorage instead of throwing
       return null;
     }
@@ -269,15 +290,17 @@ class FirebaseDatabaseService {
     try {
       const firestore = db;
       if (!firestore) {
-        logger.warn('Firestore not initialized; returning null for public workspace lookup');
+        logger.warn(
+          "Firestore not initialized; returning null for public workspace lookup",
+        );
         return null;
       }
 
       const q = query(
-        collection(firestore, 'workspaces'),
-        where('slug', '==', slug),
-        where('isPublic', '==', true),
-        limit(1)
+        collection(firestore, "workspaces"),
+        where("slug", "==", slug),
+        where("isPublic", "==", true),
+        limit(1),
       );
 
       const snapshot = await getDocs(q);
@@ -290,10 +313,10 @@ class FirebaseDatabaseService {
       return this.convertFirebaseWorkspace(data);
     } catch (error) {
       if (isOfflineFirebaseError(error)) {
-        logger.warn('Firestore offline; returning null for slug lookup');
+        logger.warn("Firestore offline; returning null for slug lookup");
         return null;
       }
-      logger.error('Error fetching public workspace by slug:', error);
+      logger.error("Error fetching public workspace by slug:", error);
       return null;
     }
   }
@@ -306,12 +329,12 @@ class FirebaseDatabaseService {
 
       // Skip Firebase save if no auth
       if (!authInstance || !authInstance.currentUser) {
-        logger.debug('No authenticated user, skipping Firebase save');
+        logger.debug("No authenticated user, skipping Firebase save");
         return;
       }
 
       if (!firestore) {
-        logger.warn('Firestore not initialized; skipping workspace save');
+        logger.warn("Firestore not initialized; skipping workspace save");
         return;
       }
 
@@ -323,65 +346,71 @@ class FirebaseDatabaseService {
         ...cleanWorkspace,
         createdAt: Timestamp.fromDate(new Date(workspace.createdAt)),
         lastModified: Timestamp.fromDate(new Date(workspace.lastModified)),
-        ownerId: authInstance.currentUser?.uid || 'anonymous'
+        ownerId: authInstance.currentUser?.uid || "anonymous",
       };
 
-      await setDoc(doc(firestore, 'workspaces', workspace.code), firebaseWorkspace);
+      await setDoc(
+        doc(firestore, "workspaces", workspace.code),
+        firebaseWorkspace,
+      );
     } catch (error) {
-      logger.error('Error saving workspace to Firebase:', error);
+      logger.error("Error saving workspace to Firebase:", error);
       // Don't throw - just log error to prevent blocking local saves
       // throw error;
     }
   }
 
   // Update workspace
-  async updateWorkspace(code: string, updates: Partial<Workspace>): Promise<Workspace> {
+  async updateWorkspace(
+    code: string,
+    updates: Partial<Workspace>,
+  ): Promise<Workspace> {
     const authInstance = auth;
     const firestore = db;
 
     if (!authInstance || !authInstance.currentUser) {
-      throw new Error('User must be authenticated');
+      throw new Error("User must be authenticated");
     }
 
     if (!firestore) {
-      throw new Error('Firebase Firestore is not initialized');
+      throw new Error("Firebase Firestore is not initialized");
     }
 
     try {
       // Check if user owns this workspace
-      const workspaceDoc = await getDoc(doc(firestore, 'workspaces', code));
+      const workspaceDoc = await getDoc(doc(firestore, "workspaces", code));
       if (!workspaceDoc.exists()) {
-        throw new Error('Workspace not found');
+        throw new Error("Workspace not found");
       }
 
       const workspace = workspaceDoc.data() as FirebaseWorkspace;
       if (workspace.ownerId !== authInstance.currentUser.uid) {
-        throw new Error('Access denied - you do not own this workspace');
+        throw new Error("Access denied - you do not own this workspace");
       }
 
       // Prepare updates with server timestamp
       const updateData = {
         ...updates,
-        lastModified: serverTimestamp()
+        lastModified: serverTimestamp(),
       };
 
       // Remove undefined values
-      Object.keys(updateData).forEach(key => {
+      Object.keys(updateData).forEach((key) => {
         if (updateData[key as keyof typeof updateData] === undefined) {
           delete updateData[key as keyof typeof updateData];
         }
       });
 
-      await updateDoc(doc(firestore, 'workspaces', code), updateData);
+      await updateDoc(doc(firestore, "workspaces", code), updateData);
 
       // Return updated workspace
       const updatedWorkspace = await this.getWorkspace(code);
       if (!updatedWorkspace) {
-        throw new Error('Workspace not found after update');
+        throw new Error("Workspace not found after update");
       }
       return updatedWorkspace;
     } catch (error) {
-      logger.error('Error updating workspace:', error);
+      logger.error("Error updating workspace:", error);
       throw error;
     }
   }
@@ -393,34 +422,41 @@ class FirebaseDatabaseService {
     const storageInstance = storage;
 
     if (!authInstance || !authInstance.currentUser) {
-      throw new Error('User must be authenticated');
+      throw new Error("User must be authenticated");
     }
 
     if (!firestore) {
-      throw new Error('Firebase Firestore is not initialized');
+      throw new Error("Firebase Firestore is not initialized");
     }
 
     try {
       // Check ownership
-      const workspaceDoc = await getDoc(doc(firestore, 'workspaces', code));
+      const workspaceDoc = await getDoc(doc(firestore, "workspaces", code));
       if (!workspaceDoc.exists()) {
-        throw new Error('Workspace not found');
+        throw new Error("Workspace not found");
       }
 
       const workspace = workspaceDoc.data() as FirebaseWorkspace;
       if (workspace.ownerId !== authInstance.currentUser.uid) {
-        throw new Error('Access denied - you do not own this workspace');
+        throw new Error("Access denied - you do not own this workspace");
       }
 
       // Delete associated documents from storage
-      if (storageInstance && workspace.documents && workspace.documents.length > 0) {
+      if (
+        storageInstance &&
+        workspace.documents &&
+        workspace.documents.length > 0
+      ) {
         const deletePromises = workspace.documents.map(async (doc) => {
-          if (doc.type !== 'iframe_embed') {
+          if (doc.type !== "iframe_embed") {
             try {
-              const storageRef = ref(storageInstance, `documents/${code}/${doc.id}`);
+              const storageRef = ref(
+                storageInstance,
+                `documents/${code}/${doc.id}`,
+              );
               await deleteObject(storageRef);
             } catch (error) {
-              logger.warn('Error deleting document from storage:', error);
+              logger.warn("Error deleting document from storage:", error);
             }
           }
         });
@@ -428,9 +464,9 @@ class FirebaseDatabaseService {
       }
 
       // Delete workspace document
-      await deleteDoc(doc(firestore, 'workspaces', code));
+      await deleteDoc(doc(firestore, "workspaces", code));
     } catch (error) {
-      logger.error('Error deleting workspace:', error);
+      logger.error("Error deleting workspace:", error);
       throw error;
     }
   }
@@ -440,60 +476,73 @@ class FirebaseDatabaseService {
     const firestore = db;
 
     if (!authInstance || !authInstance.currentUser) {
-      throw new Error('User must be authenticated to publish workspace');
+      throw new Error("User must be authenticated to publish workspace");
     }
 
     if (!firestore) {
-      throw new Error('Firebase Firestore is not initialized');
+      throw new Error("Firebase Firestore is not initialized");
     }
 
     try {
       // Use transaction to ensure atomic updates across workspaces and public_projects
       const result = await runTransaction(firestore, async (transaction) => {
-        const workspaceRef = doc(firestore, 'workspaces', code);
+        const workspaceRef = doc(firestore, "workspaces", code);
         const workspaceDoc = await transaction.get(workspaceRef);
 
         if (!workspaceDoc.exists()) {
-          throw new Error('Workspace not found');
+          throw new Error("Workspace not found");
         }
 
-        const data = workspaceDoc.data() as FirebaseWorkspace & { publishedAt?: Timestamp | null; slug?: string };
+        const data = workspaceDoc.data() as FirebaseWorkspace & {
+          publishedAt?: Timestamp | null;
+          slug?: string;
+        };
         if (data.ownerId !== authInstance.currentUser!.uid) {
-          throw new Error('Access denied - you do not own this workspace');
+          throw new Error("Access denied - you do not own this workspace");
         }
 
         // Generate slug before transaction (read-only operation)
         const previousSlug = data.slug ?? null;
-        const slug = await this.generateUniqueSlugFromName(data.projectName, code, previousSlug ?? undefined);
+        const slug = await this.generateUniqueSlugFromName(
+          data.projectName,
+          code,
+          previousSlug ?? undefined,
+        );
 
         // Atomic update: workspace document
         transaction.update(workspaceRef, {
           isPublic: true,
           slug,
           publishedAt: serverTimestamp(),
-          lastModified: serverTimestamp()
+          lastModified: serverTimestamp(),
         });
 
         // Atomic update: public_projects document
-        const publicProjectRef = doc(firestore, 'public_projects', slug);
+        const publicProjectRef = doc(firestore, "public_projects", slug);
         const publicProjectPayload: PublicProjectDocumentPayload = {
           ...toPublicProjectFields({
             ...this.convertFirebaseWorkspace(data),
             isPublic: true,
             slug,
-            publishedAt: new Date().toISOString()
+            publishedAt: new Date().toISOString(),
           }),
           slug,
           workspaceCode: code,
           publishedAt: new Date().toISOString(),
-          updatedAt: serverTimestamp()
+          updatedAt: serverTimestamp(),
         };
 
-        transaction.set(publicProjectRef, publicProjectPayload, { merge: true });
+        transaction.set(publicProjectRef, publicProjectPayload, {
+          merge: true,
+        });
 
         // Clean up old slug if it changed
         if (previousSlug && previousSlug !== slug) {
-          const oldPublicProjectRef = doc(firestore, 'public_projects', previousSlug);
+          const oldPublicProjectRef = doc(
+            firestore,
+            "public_projects",
+            previousSlug,
+          );
           transaction.delete(oldPublicProjectRef);
         }
 
@@ -503,18 +552,18 @@ class FirebaseDatabaseService {
       // Fetch updated workspace after transaction
       const updatedWorkspace = await this.getWorkspace(code);
       if (!updatedWorkspace) {
-        throw new Error('Workspace not found after publish');
+        throw new Error("Workspace not found after publish");
       }
 
-      logger.info('Workspace published successfully', {
+      logger.info("Workspace published successfully", {
         code,
         slug: result.slug,
-        ...(result.previousSlug ? { previousSlug: result.previousSlug } : {})
+        ...(result.previousSlug ? { previousSlug: result.previousSlug } : {}),
       });
 
       return updatedWorkspace;
     } catch (error) {
-      logger.error('Error publishing workspace:', error);
+      logger.error("Error publishing workspace:", error);
 
       // Report failure to notification service
       failureNotificationService.reportFailure(error, {
@@ -523,7 +572,7 @@ class FirebaseDatabaseService {
         message: "Failed to publish project",
         isTransient: false,
         recovery: "retry",
-        metadata: { workspaceCode: code }
+        metadata: { workspaceCode: code },
       });
 
       throw error;
@@ -535,26 +584,28 @@ class FirebaseDatabaseService {
     const firestore = db;
 
     if (!authInstance || !authInstance.currentUser) {
-      throw new Error('User must be authenticated to unpublish workspace');
+      throw new Error("User must be authenticated to unpublish workspace");
     }
 
     if (!firestore) {
-      throw new Error('Firebase Firestore is not initialized');
+      throw new Error("Firebase Firestore is not initialized");
     }
 
     try {
       // Use transaction to ensure atomic updates across workspaces and public_projects
       const result = await runTransaction(firestore, async (transaction) => {
-        const workspaceRef = doc(firestore, 'workspaces', code);
+        const workspaceRef = doc(firestore, "workspaces", code);
         const workspaceDoc = await transaction.get(workspaceRef);
 
         if (!workspaceDoc.exists()) {
-          throw new Error('Workspace not found');
+          throw new Error("Workspace not found");
         }
 
-        const data = workspaceDoc.data() as FirebaseWorkspace & { slug?: string };
+        const data = workspaceDoc.data() as FirebaseWorkspace & {
+          slug?: string;
+        };
         if (data.ownerId !== authInstance.currentUser!.uid) {
-          throw new Error('Access denied - you do not own this workspace');
+          throw new Error("Access denied - you do not own this workspace");
         }
 
         const slug = data.slug;
@@ -563,12 +614,12 @@ class FirebaseDatabaseService {
         transaction.update(workspaceRef, {
           isPublic: false,
           publishedAt: null,
-          lastModified: serverTimestamp()
+          lastModified: serverTimestamp(),
         });
 
         // Atomic delete: public_projects document
         if (slug) {
-          const publicProjectRef = doc(firestore, 'public_projects', slug);
+          const publicProjectRef = doc(firestore, "public_projects", slug);
           transaction.delete(publicProjectRef);
         }
 
@@ -578,17 +629,17 @@ class FirebaseDatabaseService {
       // Fetch updated workspace after transaction
       const updatedWorkspace = await this.getWorkspace(code);
       if (!updatedWorkspace) {
-        throw new Error('Workspace not found after unpublish');
+        throw new Error("Workspace not found after unpublish");
       }
 
-      logger.info('Workspace unpublished successfully', {
+      logger.info("Workspace unpublished successfully", {
         code,
-        ...(result.slug ? { slug: result.slug } : {})
+        ...(result.slug ? { slug: result.slug } : {}),
       });
 
       return updatedWorkspace;
     } catch (error) {
-      logger.error('Error unpublishing workspace:', error);
+      logger.error("Error unpublishing workspace:", error);
 
       // Report failure to notification service
       failureNotificationService.reportFailure(error, {
@@ -597,7 +648,7 @@ class FirebaseDatabaseService {
         message: "Failed to unpublish project",
         isTransient: false,
         recovery: "retry",
-        metadata: { workspaceCode: code }
+        metadata: { workspaceCode: code },
       });
 
       throw error;
@@ -613,48 +664,50 @@ class FirebaseDatabaseService {
     try {
       const firestore = db;
       if (!firestore) {
-        logger.warn('Firestore not initialized; returning empty workspace query result');
+        logger.warn(
+          "Firestore not initialized; returning empty workspace query result",
+        );
         return {
           workspaces: [],
-          hasMore: false
+          hasMore: false,
         };
       }
 
       const {
         limit: queryLimit = 20,
-        orderBy: orderField = 'lastModified',
-        orderDirection = 'desc',
+        orderBy: orderField = "lastModified",
+        orderDirection = "desc",
         category,
         stage,
         isPublic,
         ownerId,
         classCode,
         startAfter: startAfterDoc,
-        tagsAny
+        tagsAny,
       } = queryOptions;
 
-      let q = query(collection(firestore, 'workspaces'));
+      let q = query(collection(firestore, "workspaces"));
 
       // Add filters
       if (category) {
-        q = query(q, where('category', '==', category));
+        q = query(q, where("category", "==", category));
       }
       if (stage) {
-        q = query(q, where('stage', '==', stage));
+        q = query(q, where("stage", "==", stage));
       }
       if (isPublic !== undefined) {
-        q = query(q, where('isPublic', '==', isPublic));
+        q = query(q, where("isPublic", "==", isPublic));
       }
       if (ownerId) {
-        q = query(q, where('ownerId', '==', ownerId));
+        q = query(q, where("ownerId", "==", ownerId));
       }
       if (classCode) {
-        q = query(q, where('classCode', '==', classCode));
+        q = query(q, where("classCode", "==", classCode));
       }
       if (tagsAny && tagsAny.length > 0) {
         const uniqueTags = Array.from(new Set(tagsAny)).slice(0, 10);
         if (uniqueTags.length > 0) {
-          q = query(q, where('tags', 'array-contains-any', uniqueTags));
+          q = query(q, where("tags", "array-contains-any", uniqueTags));
         }
       }
 
@@ -674,26 +727,31 @@ class FirebaseDatabaseService {
       const workspaceDocs = hasMore ? docs.slice(0, -1) : docs;
 
       const workspaces = workspaceDocs
-        .map(doc => doc.data() as FirebaseWorkspace)
-        .filter(workspace => this.hasWorkspaceAccess(workspace))
-        .map(workspace => this.convertFirebaseWorkspace(workspace));
+        .map((doc) => doc.data() as FirebaseWorkspace)
+        .filter((workspace) => this.hasWorkspaceAccess(workspace))
+        .map((workspace) => this.convertFirebaseWorkspace(workspace));
 
-      const lastDoc = workspaceDocs.length > 0 ? workspaceDocs[workspaceDocs.length - 1] : undefined;
+      const lastDoc =
+        workspaceDocs.length > 0
+          ? workspaceDocs[workspaceDocs.length - 1]
+          : undefined;
 
       return {
         workspaces,
         ...(lastDoc ? { lastDoc } : {}),
-        hasMore
+        hasMore,
       };
     } catch (error) {
       if (isOfflineFirebaseError(error)) {
-        logger.warn('Firestore offline; returning empty workspace query result');
+        logger.warn(
+          "Firestore offline; returning empty workspace query result",
+        );
         return {
           workspaces: [],
-          hasMore: false
+          hasMore: false,
         };
       }
-      logger.error('Error querying workspaces:', error);
+      logger.error("Error querying workspaces:", error);
       throw error;
     }
   }
@@ -703,13 +761,13 @@ class FirebaseDatabaseService {
     const currentAuth = auth;
     const targetUserId = userId || currentAuth?.currentUser?.uid;
     if (!targetUserId) {
-      throw new Error('User ID required');
+      throw new Error("User ID required");
     }
 
     const result = await this.queryWorkspaces({
       ownerId: targetUserId,
-      orderBy: 'lastModified',
-      orderDirection: 'desc'
+      orderBy: "lastModified",
+      orderDirection: "desc",
     });
 
     return result.workspaces;
@@ -728,74 +786,91 @@ class FirebaseDatabaseService {
     }
 
     try {
-      const userRef = doc(firestore, 'users', targetUserId);
+      const userRef = doc(firestore, "users", targetUserId);
       const snapshot = await getDoc(userRef);
       if (!snapshot.exists()) {
         return [];
       }
-      const data = snapshot.data() as { shortlistedProjects?: unknown } | undefined;
+      const data = snapshot.data() as
+        | { shortlistedProjects?: unknown }
+        | undefined;
       const shortlist = data?.shortlistedProjects;
       return Array.isArray(shortlist)
-        ? shortlist.filter((value): value is string => typeof value === 'string')
+        ? shortlist.filter(
+            (value): value is string => typeof value === "string",
+          )
         : [];
     } catch (error) {
-      logger.warn('Failed to load shortlist', error);
+      logger.warn("Failed to load shortlist", error);
       return [];
     }
   }
 
-  async addProjectToShortlist(projectCode: string, userId?: string): Promise<void> {
+  async addProjectToShortlist(
+    projectCode: string,
+    userId?: string,
+  ): Promise<void> {
     const authInstance = auth;
     const targetUserId = userId || authInstance?.currentUser?.uid;
     if (!targetUserId) {
-      throw new Error('User must be signed in to shortlist projects');
+      throw new Error("User must be signed in to shortlist projects");
     }
 
     const firestore = db;
     if (!firestore) {
-      throw new Error('Firebase Firestore is not initialized');
+      throw new Error("Firebase Firestore is not initialized");
     }
 
     await setDoc(
-      doc(firestore, 'users', targetUserId),
+      doc(firestore, "users", targetUserId),
       { shortlistedProjects: arrayUnion(projectCode) },
-      { merge: true }
+      { merge: true },
     );
   }
 
-  async removeProjectFromShortlist(projectCode: string, userId?: string): Promise<void> {
+  async removeProjectFromShortlist(
+    projectCode: string,
+    userId?: string,
+  ): Promise<void> {
     const authInstance = auth;
     const targetUserId = userId || authInstance?.currentUser?.uid;
     if (!targetUserId) {
-      throw new Error('User must be signed in to update shortlist');
+      throw new Error("User must be signed in to update shortlist");
     }
 
     const firestore = db;
     if (!firestore) {
-      throw new Error('Firebase Firestore is not initialized');
+      throw new Error("Firebase Firestore is not initialized");
     }
 
     await setDoc(
-      doc(firestore, 'users', targetUserId),
+      doc(firestore, "users", targetUserId),
       { shortlistedProjects: arrayRemove(projectCode) },
-      { merge: true }
+      { merge: true },
     );
   }
 
   // Get public workspaces (legacy signature retained for compatibility)
   async getPublicWorkspaces(
-    options: number | (Omit<WorkspaceQuery, 'isPublic' | 'tagsAny'> & { tags?: string[] }) = 20
+    options:
+      | number
+      | (Omit<WorkspaceQuery, "isPublic" | "tagsAny"> & {
+          tags?: string[];
+        }) = 20,
   ): Promise<Workspace[]> {
     const normalized =
-      typeof options === 'number' ? { limit: options } : options;
+      typeof options === "number" ? { limit: options } : options;
 
-    const { tags, ...rest } = normalized as Omit<WorkspaceQuery, 'isPublic' | 'tagsAny'> & {
+    const { tags, ...rest } = normalized as Omit<
+      WorkspaceQuery,
+      "isPublic" | "tagsAny"
+    > & {
       tags?: string[];
     };
 
     const queryOptions: WorkspaceQuery = {
       isPublic: true,
-      ...(typeof rest.limit === 'number' ? { limit: rest.limit } : {}),
+      ...(typeof rest.limit === "number" ? { limit: rest.limit } : {}),
       ...(rest.orderBy ? { orderBy: rest.orderBy } : {}),
       ...(rest.orderDirection ? { orderDirection: rest.orderDirection } : {}),
       ...(rest.category ? { category: rest.category } : {}),
@@ -814,40 +889,54 @@ class FirebaseDatabaseService {
   // Backwards-compatible wrapper for older callers expecting `{ projects }`
   // Accepts `{ limit, orderBy, direction, stage, tags }` and maps to
   // the newer getPublicWorkspaces/getPublicWorkspacesPage APIs.
-  async getPublicProjects(options: {
-    limit?: number;
-    orderBy?: WorkspaceQuery['orderBy'];
-    direction?: WorkspaceQuery['orderDirection'];
-    stage?: Workspace['stage'];
-    tags?: string[];
+  async getPublicProjects(
+    options: {
+      limit?: number;
+      orderBy?: WorkspaceQuery["orderBy"];
+      direction?: WorkspaceQuery["orderDirection"];
+      stage?: Workspace["stage"];
+      tags?: string[];
+      cursor?: DocumentSnapshot;
+    } = {},
+  ): Promise<{
+    projects: Workspace[];
+    hasMore?: boolean;
     cursor?: DocumentSnapshot;
-  } = {}): Promise<{ projects: Workspace[]; hasMore?: boolean; cursor?: DocumentSnapshot }>{
+  }> {
     const { direction, cursor, ...rest } = options;
     const page = await this.getPublicWorkspacesPage({
       ...rest,
       ...(direction ? { orderDirection: direction } : {}),
       ...(cursor ? { startAfter: cursor } : {}),
     });
-    return { projects: page.workspaces, hasMore: page.hasMore, ...(page.cursor ? { cursor: page.cursor } : {}) };
+    return {
+      projects: page.workspaces,
+      hasMore: page.hasMore,
+      ...(page.cursor ? { cursor: page.cursor } : {}),
+    };
   }
 
-  async getPublicWorkspacesPage(options: {
-    limit?: number;
-    stage?: Workspace['stage'];
-    orderBy?: WorkspaceQuery['orderBy'];
-    orderDirection?: WorkspaceQuery['orderDirection'];
-    startAfter?: DocumentSnapshot;
-    tags?: string[];
-  } = {}): Promise<{
+  async getPublicWorkspacesPage(
+    options: {
+      limit?: number;
+      stage?: Workspace["stage"];
+      orderBy?: WorkspaceQuery["orderBy"];
+      orderDirection?: WorkspaceQuery["orderDirection"];
+      startAfter?: DocumentSnapshot;
+      tags?: string[];
+    } = {},
+  ): Promise<{
     workspaces: Workspace[];
     hasMore: boolean;
     cursor?: DocumentSnapshot;
   }> {
     const queryOptions: WorkspaceQuery = {
       isPublic: true,
-      ...(typeof options.limit === 'number' ? { limit: options.limit } : {}),
+      ...(typeof options.limit === "number" ? { limit: options.limit } : {}),
       ...(options.orderBy ? { orderBy: options.orderBy } : {}),
-      ...(options.orderDirection ? { orderDirection: options.orderDirection } : {}),
+      ...(options.orderDirection
+        ? { orderDirection: options.orderDirection }
+        : {}),
       ...(options.stage ? { stage: options.stage } : {}),
       ...(options.startAfter ? { startAfter: options.startAfter } : {}),
       ...(Array.isArray(options.tags) && options.tags.length > 0
@@ -855,55 +944,54 @@ class FirebaseDatabaseService {
         : {}),
     };
 
-    const { workspaces, hasMore, lastDoc } = await this.queryWorkspaces(queryOptions);
+    const { workspaces, hasMore, lastDoc } =
+      await this.queryWorkspaces(queryOptions);
 
     return {
       workspaces,
       hasMore,
-      ...(lastDoc ? { cursor: lastDoc } : {})
+      ...(lastDoc ? { cursor: lastDoc } : {}),
     };
   }
 
   async getPublicWorkspaceStageCounts(
-    stages: Array<Exclude<Workspace['stage'], undefined>>
-  ): Promise<Partial<Record<Exclude<Workspace['stage'], undefined>, number>>> {
+    stages: Array<Exclude<Workspace["stage"], undefined>>,
+  ): Promise<Partial<Record<Exclude<Workspace["stage"], undefined>, number>>> {
     const firestore = db;
     const uniqueStages = Array.from(new Set(stages));
 
     if (!firestore || uniqueStages.length === 0) {
-      return uniqueStages.reduce<Partial<Record<Exclude<Workspace['stage'], undefined>, number>>>(
-        (acc, stage) => {
-          acc[stage] = 0;
-          return acc;
-        },
-        {}
-      );
+      return uniqueStages.reduce<
+        Partial<Record<Exclude<Workspace["stage"], undefined>, number>>
+      >((acc, stage) => {
+        acc[stage] = 0;
+        return acc;
+      }, {});
     }
 
     const results = await Promise.all(
       uniqueStages.map(async (stage) => {
         try {
           const stageQuery = query(
-            collection(firestore, 'workspaces'),
-            where('isPublic', '==', true),
-            where('stage', '==', stage)
+            collection(firestore, "workspaces"),
+            where("isPublic", "==", true),
+            where("stage", "==", stage),
           );
           const snapshot = await getCountFromServer(stageQuery);
           return [stage, snapshot.data().count] as const;
         } catch (error) {
-          logger.warn('Unable to fetch stage count', { stage, error });
+          logger.warn("Unable to fetch stage count", { stage, error });
           return [stage, 0] as const;
         }
-      })
+      }),
     );
 
-    return results.reduce<Partial<Record<Exclude<Workspace['stage'], undefined>, number>>>(
-      (acc, [stage, count]) => {
-        acc[stage] = count;
-        return acc;
-      },
-      {}
-    );
+    return results.reduce<
+      Partial<Record<Exclude<Workspace["stage"], undefined>, number>>
+    >((acc, [stage, count]) => {
+      acc[stage] = count;
+      return acc;
+    }, {});
   }
 
   // Upload document
@@ -914,55 +1002,62 @@ class FirebaseDatabaseService {
       title?: string;
       category?: string;
       onProgress?: (progress: number) => void;
-    } = {}
+    } = {},
   ): Promise<ProjectDocument> {
     const authInstance = auth;
     const firestore = db;
     const storageInstance = storage;
 
     if (!authInstance || !authInstance.currentUser) {
-      throw new Error('User must be authenticated');
+      throw new Error("User must be authenticated");
     }
 
     if (!firestore) {
-      throw new Error('Firebase Firestore is not initialized');
+      throw new Error("Firebase Firestore is not initialized");
     }
 
     if (!storageInstance) {
-      throw new Error('Firebase Storage is not initialized');
+      throw new Error("Firebase Storage is not initialized");
     }
 
     try {
       // Verify workspace ownership
       const workspace = await this.getWorkspace(workspaceCode);
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error("Workspace not found");
       }
 
       const documentId = nanoid();
       const fileName = `${documentId}_${file.name}`;
-      const storageRef = ref(storageInstance, `evidence/${authInstance.currentUser.uid}/${workspaceCode}/${fileName}`);
+      const storageRef = ref(
+        storageInstance,
+        `evidence/${authInstance.currentUser.uid}/${workspaceCode}/${fileName}`,
+      );
 
       const uploadTask = uploadBytesResumable(storageRef, file);
 
-      const snapshot = await new Promise<ReturnType<typeof uploadBytesResumable>['snapshot']>((resolve, reject) => {
+      const snapshot = await new Promise<
+        ReturnType<typeof uploadBytesResumable>["snapshot"]
+      >((resolve, reject) => {
         uploadTask.on(
-          'state_changed',
+          "state_changed",
           (taskSnapshot) => {
             if (options.onProgress && taskSnapshot.totalBytes > 0) {
-              const progress = Math.round((taskSnapshot.bytesTransferred / taskSnapshot.totalBytes) * 100);
+              const progress = Math.round(
+                (taskSnapshot.bytesTransferred / taskSnapshot.totalBytes) * 100,
+              );
               options.onProgress(progress);
             }
           },
           (error) => reject(error),
-          () => resolve(uploadTask.snapshot)
+          () => resolve(uploadTask.snapshot),
         );
       });
 
       const downloadURL = await getDownloadURL(snapshot.ref);
 
       const docType = this.getFileType(file.name, file.type);
-      const previewUrl = docType === 'image' ? downloadURL : undefined;
+      const previewUrl = docType === "image" ? downloadURL : undefined;
 
       const document: ProjectDocument = {
         id: documentId,
@@ -976,14 +1071,14 @@ class FirebaseDatabaseService {
       };
 
       // Update workspace with new document
-      await updateDoc(doc(firestore, 'workspaces', workspaceCode), {
+      await updateDoc(doc(firestore, "workspaces", workspaceCode), {
         documents: arrayUnion(document),
-        lastModified: serverTimestamp()
+        lastModified: serverTimestamp(),
       });
 
       return document;
     } catch (error) {
-      logger.error('Error uploading document:', error);
+      logger.error("Error uploading document:", error);
 
       // Report failure to notification service
       failureNotificationService.reportFailure(error, {
@@ -992,24 +1087,27 @@ class FirebaseDatabaseService {
         message: "Failed to upload document",
         isTransient: false,
         recovery: "retry",
-        metadata: { workspaceCode, fileName: file.name, fileSize: file.size }
+        metadata: { workspaceCode, fileName: file.name, fileSize: file.size },
       });
 
       throw error;
     }
   }
 
-  async deleteDocument(workspaceCode: string, document: ProjectDocument): Promise<void> {
+  async deleteDocument(
+    workspaceCode: string,
+    document: ProjectDocument,
+  ): Promise<void> {
     const authInstance = auth;
     const firestore = db;
     const storageInstance = storage;
 
     if (!authInstance || !authInstance.currentUser) {
-      throw new Error('User must be authenticated');
+      throw new Error("User must be authenticated");
     }
 
     if (!firestore) {
-      throw new Error('Firebase Firestore is not initialized');
+      throw new Error("Firebase Firestore is not initialized");
     }
 
     try {
@@ -1018,25 +1116,27 @@ class FirebaseDatabaseService {
           const storageRef = ref(storageInstance, document.storageFullPath);
           await deleteObject(storageRef);
         } catch (storageError) {
-          logger.warn('Failed to remove document from storage', storageError);
+          logger.warn("Failed to remove document from storage", storageError);
         }
       }
 
-      const workspaceRef = doc(firestore, 'workspaces', workspaceCode);
+      const workspaceRef = doc(firestore, "workspaces", workspaceCode);
       const workspaceSnapshot = await getDoc(workspaceRef);
       if (!workspaceSnapshot.exists()) {
         return;
       }
 
       const workspaceData = workspaceSnapshot.data() as FirebaseWorkspace;
-      const documents = (workspaceData.documents ?? []).filter((entry) => entry.id !== document.id);
+      const documents = (workspaceData.documents ?? []).filter(
+        (entry) => entry.id !== document.id,
+      );
 
       await updateDoc(workspaceRef, {
         documents,
-        lastModified: serverTimestamp()
+        lastModified: serverTimestamp(),
       });
     } catch (error) {
-      logger.error('Error deleting document:', error);
+      logger.error("Error deleting document:", error);
 
       // Report failure to notification service
       failureNotificationService.reportFailure(error, {
@@ -1045,7 +1145,11 @@ class FirebaseDatabaseService {
         message: "Failed to delete document",
         isTransient: false,
         recovery: "retry",
-        metadata: { workspaceCode, documentId: document.id, documentName: document.name }
+        metadata: {
+          workspaceCode,
+          documentId: document.id,
+          documentName: document.name,
+        },
       });
 
       throw error;
@@ -1055,34 +1159,34 @@ class FirebaseDatabaseService {
   // Add journal entry
   async addJournalEntry(
     workspaceCode: string,
-    entry: Omit<JournalEntry, 'id' | 'timestamp'>
+    entry: Omit<JournalEntry, "id" | "timestamp">,
   ): Promise<JournalEntry> {
     const authInstance = auth;
     const firestore = db;
 
     if (!authInstance || !authInstance.currentUser) {
-      throw new Error('User must be authenticated');
+      throw new Error("User must be authenticated");
     }
 
     if (!firestore) {
-      throw new Error('Firebase Firestore is not initialized');
+      throw new Error("Firebase Firestore is not initialized");
     }
 
     try {
       const journalEntry: JournalEntry = {
         id: nanoid(),
         timestamp: new Date().toISOString(),
-        ...entry
+        ...entry,
       };
 
-      await updateDoc(doc(firestore, 'workspaces', workspaceCode), {
+      await updateDoc(doc(firestore, "workspaces", workspaceCode), {
         journal: arrayUnion(journalEntry),
-        lastModified: serverTimestamp()
+        lastModified: serverTimestamp(),
       });
 
       return journalEntry;
     } catch (error) {
-      logger.error('Error adding journal entry:', error);
+      logger.error("Error adding journal entry:", error);
       throw error;
     }
   }
@@ -1090,34 +1194,34 @@ class FirebaseDatabaseService {
   // Add context note
   async addContextNote(
     workspaceCode: string,
-    note: Omit<ContextNote, 'id' | 'createdAt'>
+    note: Omit<ContextNote, "id" | "createdAt">,
   ): Promise<ContextNote> {
     const authInstance = auth;
     const firestore = db;
 
     if (!authInstance || !authInstance.currentUser) {
-      throw new Error('User must be authenticated');
+      throw new Error("User must be authenticated");
     }
 
     if (!firestore) {
-      throw new Error('Firebase Firestore is not initialized');
+      throw new Error("Firebase Firestore is not initialized");
     }
 
     try {
       const contextNote: ContextNote = {
         id: nanoid(),
         createdAt: new Date().toISOString(),
-        ...note
+        ...note,
       };
 
-      await updateDoc(doc(firestore, 'workspaces', workspaceCode), {
+      await updateDoc(doc(firestore, "workspaces", workspaceCode), {
         contextNotes: arrayUnion(contextNote),
-        lastModified: serverTimestamp()
+        lastModified: serverTimestamp(),
       });
 
       return contextNote;
     } catch (error) {
-      logger.error('Error adding context note:', error);
+      logger.error("Error adding context note:", error);
       throw error;
     }
   }
@@ -1125,11 +1229,11 @@ class FirebaseDatabaseService {
   // Subscribe to workspace changes (real-time)
   subscribeToWorkspace(
     code: string,
-    callback: (workspace: Workspace | null) => void
+    callback: (workspace: Workspace | null) => void,
   ): () => void {
     const firestore = db;
     if (!firestore) {
-      logger.warn('Firestore not initialized; workspace subscription disabled');
+      logger.warn("Firestore not initialized; workspace subscription disabled");
       callback(null);
       return () => {
         return;
@@ -1137,7 +1241,7 @@ class FirebaseDatabaseService {
     }
 
     const unsubscribe = onSnapshot(
-      doc(firestore, 'workspaces', code),
+      doc(firestore, "workspaces", code),
       (docSnapshot) => {
         if (docSnapshot.exists()) {
           const data = docSnapshot.data() as FirebaseWorkspace;
@@ -1151,9 +1255,9 @@ class FirebaseDatabaseService {
         }
       },
       (error) => {
-        logger.error('Error in workspace subscription:', error);
+        logger.error("Error in workspace subscription:", error);
         callback(null);
-      }
+      },
     );
 
     return unsubscribe;
@@ -1164,16 +1268,18 @@ class FirebaseDatabaseService {
     try {
       const firestore = db;
       if (!firestore) {
-        logger.debug('Firestore not initialized; skipping view count increment');
+        logger.debug(
+          "Firestore not initialized; skipping view count increment",
+        );
         return;
       }
 
-      await updateDoc(doc(firestore, 'workspaces', code), {
+      await updateDoc(doc(firestore, "workspaces", code), {
         viewCount: increment(1),
-        lastViewedAt: serverTimestamp()
+        lastViewedAt: serverTimestamp(),
       });
     } catch (error) {
-      logger.error('Error incrementing view count:', error);
+      logger.error("Error incrementing view count:", error);
       // Don't throw - this is non-critical
     }
   }
@@ -1182,7 +1288,9 @@ class FirebaseDatabaseService {
     try {
       const firestore = db;
       if (!firestore) {
-        logger.debug("Firestore not initialized; skipping comment count adjustment");
+        logger.debug(
+          "Firestore not initialized; skipping comment count adjustment",
+        );
         return;
       }
 
@@ -1194,7 +1302,9 @@ class FirebaseDatabaseService {
       });
 
       const workspaceSnapshot = await getDoc(workspaceRef);
-      const workspaceData = workspaceSnapshot.data() as FirebaseWorkspace | undefined;
+      const workspaceData = workspaceSnapshot.data() as
+        | FirebaseWorkspace
+        | undefined;
       const currentCount = workspaceData?.commentCount ?? 0;
       if (currentCount < 0) {
         await updateDoc(workspaceRef, { commentCount: 0 });
@@ -1242,8 +1352,9 @@ class FirebaseDatabaseService {
 
     return Boolean(
       workspace.ownerId === currentUserId ||
-      workspace.isPublic ||
-      (workspace.collaborators && workspace.collaborators.includes(currentUserId))
+        workspace.isPublic ||
+        (workspace.collaborators &&
+          workspace.collaborators.includes(currentUserId)),
     );
   }
 
@@ -1253,7 +1364,7 @@ class FirebaseDatabaseService {
       return obj;
     }
 
-    if (typeof obj !== 'object') {
+    if (typeof obj !== "object") {
       return obj;
     }
 
@@ -1263,37 +1374,44 @@ class FirebaseDatabaseService {
 
     if (Array.isArray(obj)) {
       const cleanedArray = obj
-        .map(item => this.cleanDataForFirebase(item) as unknown)
-        .filter((item): item is Exclude<typeof item, undefined> => item !== undefined);
+        .map((item) => this.cleanDataForFirebase(item) as unknown)
+        .filter(
+          (item): item is Exclude<typeof item, undefined> => item !== undefined,
+        );
       // The generic preserves the original array shape; casting is safe here after runtime filtering
-       
+
       return cleanedArray as unknown as T;
     }
 
-    const cleanedObject = Object.entries(obj as Record<string, unknown>).reduce<Record<string, unknown>>(
-      (acc, [key, value]) => {
-        if (value !== undefined) {
-          acc[key] = this.cleanDataForFirebase(value);
-        }
-        return acc;
-      },
-      {}
-    );
+    const cleanedObject = Object.entries(obj as Record<string, unknown>).reduce<
+      Record<string, unknown>
+    >((acc, [key, value]) => {
+      if (value !== undefined) {
+        acc[key] = this.cleanDataForFirebase(value);
+      }
+      return acc;
+    }, {});
 
     return cleanedObject as unknown as T;
   }
 
-  private convertFirebaseWorkspace(firebaseWorkspace: FirebaseWorkspace): Workspace {
+  private convertFirebaseWorkspace(
+    firebaseWorkspace: FirebaseWorkspace,
+  ): Workspace {
     const cloned: Workspace = {
       ...firebaseWorkspace,
       createdAt: firebaseWorkspace.createdAt.toDate().toISOString(),
-      lastModified: firebaseWorkspace.lastModified.toDate().toISOString()
+      lastModified: firebaseWorkspace.lastModified.toDate().toISOString(),
     } as unknown as Workspace;
 
-    const publishedAtValue = (firebaseWorkspace as unknown as { publishedAt?: Timestamp | string | null }).publishedAt;
+    const publishedAtValue = (
+      firebaseWorkspace as unknown as {
+        publishedAt?: Timestamp | string | null;
+      }
+    ).publishedAt;
     if (publishedAtValue instanceof Timestamp) {
       cloned.publishedAt = publishedAtValue.toDate().toISOString();
-    } else if (typeof publishedAtValue === 'string') {
+    } else if (typeof publishedAtValue === "string") {
       cloned.publishedAt = publishedAtValue;
     } else {
       delete (cloned as Partial<Workspace>).publishedAt;
@@ -1302,8 +1420,12 @@ class FirebaseDatabaseService {
     return cloned;
   }
 
-  private async generateUniqueSlugFromName(projectName: string, workspaceCode: string, currentSlug?: string): Promise<string> {
-    const baseSlug = createSlug(projectName) || 'project';
+  private async generateUniqueSlugFromName(
+    projectName: string,
+    workspaceCode: string,
+    currentSlug?: string,
+  ): Promise<string> {
+    const baseSlug = createSlug(projectName) || "project";
     const firestore = db;
 
     if (!firestore) {
@@ -1311,20 +1433,26 @@ class FirebaseDatabaseService {
     }
 
     if (currentSlug) {
-      const slugTaken = await this.slugExists(currentSlug, { excludeWorkspaceCode: workspaceCode });
+      const slugTaken = await this.slugExists(currentSlug, {
+        excludeWorkspaceCode: workspaceCode,
+      });
       if (!slugTaken) {
         return currentSlug;
       }
     }
 
-    const baseTaken = await this.slugExists(baseSlug, { excludeWorkspaceCode: workspaceCode });
+    const baseTaken = await this.slugExists(baseSlug, {
+      excludeWorkspaceCode: workspaceCode,
+    });
     if (!baseTaken) {
       return baseSlug;
     }
 
     for (let attempt = 0; attempt < 10; attempt++) {
       const candidate = withRandomSuffix(baseSlug);
-      const exists = await this.slugExists(candidate, { excludeWorkspaceCode: workspaceCode });
+      const exists = await this.slugExists(candidate, {
+        excludeWorkspaceCode: workspaceCode,
+      });
       if (!exists) {
         return candidate;
       }
@@ -1333,7 +1461,10 @@ class FirebaseDatabaseService {
     return `${baseSlug}-${Date.now().toString(36)}`.slice(0, 48);
   }
 
-  private async slugExists(slug: string, options: { excludeWorkspaceCode?: string } = {}): Promise<boolean> {
+  private async slugExists(
+    slug: string,
+    options: { excludeWorkspaceCode?: string } = {},
+  ): Promise<boolean> {
     const firestore = db;
     if (!firestore) {
       return false;
@@ -1342,9 +1473,9 @@ class FirebaseDatabaseService {
     const { excludeWorkspaceCode } = options;
 
     const workspaceQuery = query(
-      collection(firestore, 'workspaces'),
-      where('slug', '==', slug),
-      limit(1)
+      collection(firestore, "workspaces"),
+      where("slug", "==", slug),
+      limit(1),
     );
     const workspaceSnapshot = await getDocs(workspaceQuery);
     if (workspaceSnapshot.docs.length > 0) {
@@ -1355,7 +1486,7 @@ class FirebaseDatabaseService {
     }
 
     try {
-      const publicDoc = await getDoc(doc(firestore, 'public_projects', slug));
+      const publicDoc = await getDoc(doc(firestore, "public_projects", slug));
       if (publicDoc.exists()) {
         if (!excludeWorkspaceCode) {
           return true;
@@ -1364,53 +1495,59 @@ class FirebaseDatabaseService {
         const linkedWorkspaceCode =
           (data?.["workspaceCode"] as string | undefined) ??
           (data?.["code"] as string | undefined);
-        if (!linkedWorkspaceCode || linkedWorkspaceCode !== excludeWorkspaceCode) {
+        if (
+          !linkedWorkspaceCode ||
+          linkedWorkspaceCode !== excludeWorkspaceCode
+        ) {
           return true;
         }
       }
     } catch (error) {
-      logger.warn('Unable to verify public project slug', error);
+      logger.warn("Unable to verify public project slug", error);
     }
 
     return false;
   }
 
-  private getFileType(filename: string, mimeType?: string): ProjectDocumentKind {
+  private getFileType(
+    filename: string,
+    mimeType?: string,
+  ): ProjectDocumentKind {
     const normalizedMime = mimeType?.toLowerCase();
     if (normalizedMime) {
-      if (normalizedMime.startsWith('image/')) {
-        return 'image';
+      if (normalizedMime.startsWith("image/")) {
+        return "image";
       }
-      if (normalizedMime.startsWith('video/')) {
-        return 'video';
+      if (normalizedMime.startsWith("video/")) {
+        return "video";
       }
-      if (normalizedMime === 'application/pdf') {
-        return 'pdf';
+      if (normalizedMime === "application/pdf") {
+        return "pdf";
       }
     }
 
-    const extension = filename.split('.').pop()?.toLowerCase();
+    const extension = filename.split(".").pop()?.toLowerCase();
     switch (extension) {
-      case 'pdf':
-        return 'pdf';
-      case 'jpg':
-      case 'jpeg':
-      case 'png':
-      case 'gif':
-      case 'webp':
-        return 'image';
-      case 'mp4':
-      case 'webm':
-        return 'video';
-      case 'md':
-        return 'md';
-      case 'doc':
-      case 'docx':
-        return 'doc';
-      case 'txt':
-        return 'txt';
+      case "pdf":
+        return "pdf";
+      case "jpg":
+      case "jpeg":
+      case "png":
+      case "gif":
+      case "webp":
+        return "image";
+      case "mp4":
+      case "webm":
+        return "video";
+      case "md":
+        return "md";
+      case "doc":
+      case "docx":
+        return "doc";
+      case "txt":
+        return "txt";
       default:
-        return 'txt';
+        return "txt";
     }
   }
 }

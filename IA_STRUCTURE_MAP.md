@@ -110,11 +110,13 @@ Buffalo Projects
 **Issue**: Unclear primary workspace entry point
 
 **Current**:
+
 - `/studio` - Workspace editor?
 - `/local` - Local workspaces?
 - `/project/[id]` - Individual project?
 
 **Proposed**:
+
 ```
 /studio
 ├── / (list of my projects)
@@ -129,6 +131,7 @@ Buffalo Projects
 ### Priority 2: Remove Demo Routes
 
 **Action**: Move to development-only
+
 - `/openai-demo` → Remove or hide behind flag
 - `/unified-demo` → Remove or hide behind flag
 - `/design-system` → Move to docs or dev-only
@@ -138,13 +141,15 @@ Buffalo Projects
 
 **Issue**: `/` vs `/home`
 
-**Recommendation**: 
+**Recommendation**:
+
 - Keep `/` as homepage
 - Remove `/home` or redirect to `/`
 
 **Issue**: Public vs Private Digests
 
 **Recommendation**:
+
 - `/groups/[id]/digest` - Authenticated group members
 - `/digest/[id]` - Public share link
 - OR consolidate to single route with permission check
@@ -156,10 +161,11 @@ Buffalo Projects
 **Missing**: Studio, Mentor, Profile (hidden until login?)
 
 **Proposed**:
+
 ```
 Unauthenticated:
 - Projects
-- Resources  
+- Resources
 - About
 - [Get Started] [Sign In]
 
@@ -218,4 +224,3 @@ Let's map out the key user flows:
 4. [ ] Demo route removal
 5. [ ] Post-auth landing page decision
 6. [ ] Workspace structure finalization
-
