@@ -19,16 +19,16 @@ export function ProfileAccountDanger({
   onAccountDelete,
 }: ProfileAccountDangerProps) {
   return (
-    <Card className="rounded-lg border border-border bg-card">
+    <Card variant="default" padding="md">
       <CardHeader>
-        <CardTitle className="text-lg text-foreground">
+        <CardTitle>
           Account Management
         </CardTitle>
-        <CardDescription className="text-xs text-muted-foreground">
+        <CardDescription>
           Manage your account security and data
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent className="space-y-6">
         <div className="flex flex-col gap-2 rounded border border-border bg-background/50 p-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-0.5">
             <div className="text-sm font-medium text-foreground">Password</div>

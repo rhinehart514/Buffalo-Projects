@@ -1,6 +1,6 @@
 "use client";
 import { formatDistanceToNow } from "date-fns";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle, Check, Loader2 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -27,13 +27,24 @@ import type { Workspace, CanvasBlockId, ProjectDocument } from "@/types";
 // import { calculateWorkspaceCompletion } from "@/utils/workspaceCompletion";
 
 // Code-split workspace components - only load active tab
-const WorkspaceSidebar = dynamic(
+const WorkspaceContextPanel = dynamic(
   () =>
-    import("@/components/workspace/WorkspaceSidebar").then((mod) => ({
-      default: mod.WorkspaceSidebar,
+    import("@/components/workspace/WorkspaceContextPanel").then((mod) => ({
+      default: mod.WorkspaceContextPanel,
     })),
   {
     loading: () => <div className="h-full w-72 animate-pulse bg-white/5" />,
+    ssr: false,
+  },
+);
+
+const WorkspaceAssistPanel = dynamic(
+  () =>
+    import("@/components/workspace/WorkspaceAssistPanel").then((mod) => ({
+      default: mod.WorkspaceAssistPanel,
+    })),
+  {
+    loading: () => <div className="h-full w-96 animate-pulse bg-white/5" />,
     ssr: false,
   },
 );
@@ -415,9 +426,9 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
 
   return (
     <div className="flex min-h-screen">
-      {/* Sidebar */}
+      {/* Context Panel (Left Sidebar) */}
       {currentWorkspace && !showLoadingState && (
-        <WorkspaceSidebar
+        <WorkspaceContextPanel
           workspace={currentWorkspace}
           activeTab={activeTab}
           onTabChange={setActiveTab}
@@ -429,11 +440,12 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
         />
       )}
 
-      {/* Main Content Area - offset by sidebar */}
+      {/* Main Content Area - offset by sidebars */}
       <div
         className="flex-1 transition-all duration-300"
         style={{
           marginLeft: currentWorkspace && !showLoadingState ? "18rem" : "0",
+          marginRight: currentWorkspace && !showLoadingState ? "24rem" : "0",
         }}
       >
         <Container size="lg" padding={true}>
@@ -445,6 +457,9 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     {(isSaving || isAutosaving) && (
                       <Loader2 className="h-3 w-3 animate-spin" />
+                    )}
+                    {!isSaving && !isAutosaving && saveStatus === "saved" && (
+                      <Check className="h-3 w-3 text-green-500" />
                     )}
                     <span>{statusLabel}</span>
                   </div>
@@ -595,6 +610,14 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
           </Stack>
         </Container>
       </div>
+
+      {/* Assist Panel (Right Sidebar) */}
+      {currentWorkspace && !showLoadingState && (
+        <WorkspaceAssistPanel
+          workspace={currentWorkspace}
+          activeTab={activeTab}
+        />
+      )}
     </div>
   );
 }

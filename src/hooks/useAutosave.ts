@@ -58,7 +58,7 @@ interface AutosaveState {
  * ```
  */
 export function useAutosave(options: AutosaveOptions = {}) {
-  const { interval = 10000, maxRetries = 3, onSuccess, onError } = options;
+  const { interval = 5000, maxRetries = 3, onSuccess, onError } = options;
 
   const [state, setState] = useState<AutosaveState>({
     isSaving: false,

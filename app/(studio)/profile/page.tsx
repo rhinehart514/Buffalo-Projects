@@ -5,10 +5,12 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { ProfileAccountDanger } from "./components/ProfileAccountDanger";
+import { ProfileCompletionCard } from "./components/ProfileCompletionCard";
 import { ProfileEditDialog } from "./components/ProfileEditDialog";
 import { ProfileHeader } from "./components/ProfileHeader";
 import { ProfilePreferences } from "./components/ProfilePreferences";
 import { ProfileProjectsSection } from "./components/ProfileProjectsSection";
+import { ProfileQuickActions } from "./components/ProfileQuickActions";
 import { ProfileStats } from "./components/ProfileStats";
 import { useProfileStats } from "./hooks/useProfileStats";
 
@@ -240,38 +242,66 @@ export default function ProfilePage() {
 
   if (loading || !user) {
     return (
-      <div className="mx-auto flex h-full max-w-4xl items-center justify-center px-4 py-24">
-        <div className="text-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent mx-auto mb-4" />
-          <p className="text-sm text-muted-foreground">Loading profile...</p>
+      <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        {/* Header Skeleton */}
+        <div className="mb-8 animate-pulse">
+          <div className="flex items-start gap-4">
+            <div className="h-16 w-16 rounded-full bg-muted" />
+            <div className="flex-1 space-y-3">
+              <div className="h-6 w-48 rounded bg-muted" />
+              <div className="h-4 w-64 rounded bg-muted" />
+              <div className="h-4 w-32 rounded bg-muted" />
+            </div>
+          </div>
+        </div>
+
+        {/* Content Skeleton */}
+        <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
+          {/* Main Content Skeleton */}
+          <main className="flex flex-col gap-8">
+            {/* Quick Actions Skeleton */}
+            <div className="h-32 rounded-lg border border-border bg-card animate-pulse" />
+
+            {/* Stats Grid Skeleton */}
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
+              {[...Array(5)].map((_, i) => (
+                <div
+                  key={i}
+                  className="h-28 rounded-lg border border-border bg-card animate-pulse"
+                />
+              ))}
+            </div>
+
+            {/* Projects Skeleton */}
+            <div className="h-64 rounded-lg border border-border bg-card animate-pulse" />
+          </main>
+
+          {/* Sidebar Skeleton */}
+          <aside className="flex flex-col gap-6">
+            <div className="h-48 rounded-lg border border-border bg-card animate-pulse" />
+            <div className="h-40 rounded-lg border border-border bg-card animate-pulse" />
+          </aside>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
-      {/* Profile Header */}
-      <ProfileHeader
-        displayName={displayName}
-        initials={initials}
-        email={user.email}
-        photoURL={user.photoURL}
-        buffaloConnection={user.buffaloConnection}
-        memberSince={memberSince}
-        bio={user.bio}
-        isEditing={isEditing}
-        onEditClick={() => setIsEditing(true)}
-      />
-
-      {/* Statistics Cards */}
-      <ProfileStats
-        projects={stats.projects}
-        pivots={stats.pivots}
-        publicProjects={stats.publicProjects}
-        versions={stats.versions}
-        comments={stats.comments}
-      />
+    <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      {/* Profile Header - Full Width */}
+      <div className="mb-8">
+        <ProfileHeader
+          displayName={displayName}
+          initials={initials}
+          email={user.email}
+          photoURL={user.photoURL}
+          buffaloConnection={user.buffaloConnection}
+          memberSince={memberSince}
+          bio={user.bio}
+          isEditing={isEditing}
+          onEditClick={() => setIsEditing(true)}
+        />
+      </div>
 
       {/* Edit Profile Form */}
       <ProfileEditDialog
@@ -282,32 +312,61 @@ export default function ProfilePage() {
         saving={saving}
       />
 
-      {/* Preferences */}
-      <ProfilePreferences
-        emailNotifications={emailNotifications}
-        mentorMode={mentorMode}
-        onToggleEmail={handleToggleEmailNotifications}
-        onToggleMentor={handleToggleMentorMode}
-        saving={saving}
-        mentorSaving={mentorSaving}
-      />
+      {/* 2-Column Layout: Main Content + Sidebar */}
+      <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
+        {/* Main Content */}
+        <main className="flex flex-col gap-8">
+          {/* Quick Actions */}
+          <ProfileQuickActions
+            hasProjects={stats.projects > 0}
+            hasPublicProjects={stats.publicProjects > 0}
+          />
 
-      {/* Account Management */}
-      <ProfileAccountDanger
-        onPasswordReset={handlePasswordReset}
-        onAccountDelete={handleAccountDelete}
-      />
+          {/* Statistics Cards */}
+          <ProfileStats
+            projects={stats.projects}
+            pivots={stats.pivots}
+            publicProjects={stats.publicProjects}
+            versions={stats.versions}
+            comments={stats.comments}
+          />
 
-      {/* Projects Section */}
-      <ProfileProjectsSection
-        projects={userWorkspaces}
-        publicProjectsCount={stats.publicProjects}
-        onEdit={handleEditWorkspace}
-        onDelete={handleDeleteWorkspace}
-        onViewPublic={handleViewPublicWorkspace}
-        onCreateNew={() => router.push("/workspace/new")}
-        onViewPublicProjects={() => router.push("/projects")}
-      />
+          {/* Projects Section */}
+          <div id="profile-projects">
+            <ProfileProjectsSection
+              projects={userWorkspaces}
+              publicProjectsCount={stats.publicProjects}
+              onEdit={handleEditWorkspace}
+              onDelete={handleDeleteWorkspace}
+              onViewPublic={handleViewPublicWorkspace}
+              onCreateNew={() => router.push("/studio/new")}
+              onViewPublicProjects={() => router.push("/projects")}
+            />
+          </div>
+        </main>
+
+        {/* Sidebar: Profile Health & Settings */}
+        <aside className="flex flex-col gap-6 lg:sticky lg:top-24 lg:self-start">
+          {/* Profile Completion - Only show if incomplete */}
+          <ProfileCompletionCard user={user} />
+
+          {/* Preferences - Collapsible */}
+          <ProfilePreferences
+            emailNotifications={emailNotifications}
+            mentorMode={mentorMode}
+            onToggleEmail={handleToggleEmailNotifications}
+            onToggleMentor={handleToggleMentorMode}
+            saving={saving}
+            mentorSaving={mentorSaving}
+          />
+
+          {/* Account Management */}
+          <ProfileAccountDanger
+            onPasswordReset={handlePasswordReset}
+            onAccountDelete={handleAccountDelete}
+          />
+        </aside>
+      </div>
     </div>
   );
 }
