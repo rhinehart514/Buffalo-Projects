@@ -54,6 +54,11 @@ tsconfig.tsbuildinfo
 coverage/
 *.lcov
 
+# Playwright test artifacts
+test-results/
+playwright-report/
+ruthless-audit-*.png
+
 # Deployment helper files (contain template credentials)
 VERCEL_ENV_VARS.txt
 

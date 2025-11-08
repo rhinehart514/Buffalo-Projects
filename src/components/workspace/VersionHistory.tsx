@@ -107,8 +107,8 @@ export function VersionHistory({ onRestoreComplete }: VersionHistoryProps) {
   };
 
   return (
-    <aside className="space-y-4 lg:sticky lg:top-32">
-      <div className="flex items-center justify-between">
+    <aside className="pointer-events-none z-10 space-y-4 lg:sticky lg:top-32">
+      <div className="pointer-events-auto flex items-center justify-between">
         <div>
           <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground/70">
             Version history
@@ -124,7 +124,7 @@ export function VersionHistory({ onRestoreComplete }: VersionHistoryProps) {
       </div>
 
       {versions.length === 0 ? (
-        <Card variant="light" className="border-dashed border-white/10 bg-white/5">
+        <Card variant="light" className="pointer-events-auto border-dashed border-white/10 bg-white/5">
           <CardContent className="py-10 text-center text-sm text-muted-foreground">
             Take your first snapshot to track how the canvas evolves over time.
           </CardContent>
@@ -149,7 +149,7 @@ export function VersionHistory({ onRestoreComplete }: VersionHistoryProps) {
               <Card
                 key={version.id}
                 variant="light"
-                className="border-white/10 bg-white/5 transition hover:border-white/20"
+                className="pointer-events-auto border-white/10 bg-white/5 transition hover:border-white/20"
               >
                 <CardHeader className="space-y-2 p-4 pb-2">
                   <div className="flex items-start justify-between gap-3">

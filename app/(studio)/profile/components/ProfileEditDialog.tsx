@@ -2,17 +2,17 @@
 
 import { useState, useEffect } from "react";
 
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui-next";
-import { Textarea } from "@/components/ui-next";
 import {
+  Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
+  Input,
+  Label,
+  Textarea,
 } from "@/components/unified";
-import { Button } from "@/components/unified";
 import type { User } from "@/types";
 
 interface ProfileEditDialogProps {
@@ -82,14 +82,14 @@ export function ProfileEditDialog({
   }
 
   return (
-    <Card className="rounded-lg border border-border bg-card">
+    <Card variant="default" padding="md">
       <CardHeader>
-        <CardTitle className="text-lg text-foreground">Edit Profile</CardTitle>
-        <CardDescription className="text-xs text-muted-foreground">
+        <CardTitle>Edit Profile</CardTitle>
+        <CardDescription>
           Update your personal information and Buffalo connection
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-6">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="firstName" className="text-xs">

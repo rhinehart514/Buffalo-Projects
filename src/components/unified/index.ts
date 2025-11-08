@@ -23,6 +23,8 @@ export {
 export { Badge, Dot } from "../ui-next";
 export { Label } from "../ui/label";
 export { FeatureCard } from "../ui/card";
+export { Progress } from "../ui/progress";
+export { Switch } from "../ui/switch";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // BUFFALO COMPONENTS - Custom pattern components
@@ -50,6 +52,20 @@ export {
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export { ANIMATIONS } from "../../lib/animations";
+export {
+  SPACING,
+  PADDING,
+  PADDING_X,
+  PADDING_Y,
+  TYPOGRAPHY,
+  RADIUS,
+  SHADOW,
+  BORDER,
+  BACKGROUND,
+  TRANSITION,
+  LAYOUT,
+  PATTERNS,
+} from "../../lib/tokens";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // LEGACY SUPPORT - Keep for gradual migration

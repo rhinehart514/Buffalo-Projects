@@ -30,10 +30,10 @@ export function ProfileHeader({
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex gap-4">
-          {/* Avatar - YC/SF Style: Sharp, monochrome */}
-          <div className="relative">
-            <div className="flex h-16 w-16 items-center justify-center rounded-lg border-2 border-border bg-black text-xl font-bold text-white">
+        <div className="flex gap-3 sm:gap-4">
+          {/* Avatar - Larger on desktop */}
+          <div className="relative shrink-0">
+            <div className="flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-lg border-2 border-border bg-black text-lg sm:text-xl font-bold text-white transition-transform hover:scale-105">
               {photoURL ? (
                 <img
                   src={photoURL}
@@ -46,48 +46,48 @@ export function ProfileHeader({
             </div>
           </div>
 
-          {/* Name and info - Tighter spacing */}
-          <div className="flex flex-col justify-center space-y-1">
-            <h1 className="font-display text-2xl font-bold leading-tight text-foreground">
+          {/* Name and info - Better wrapping on mobile */}
+          <div className="flex min-w-0 flex-1 flex-col justify-center space-y-1.5">
+            <h1 className="font-display text-xl sm:text-2xl font-bold leading-tight text-foreground truncate">
               {displayName}
             </h1>
-            <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+            <div className="flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:gap-3 text-xs text-muted-foreground">
               {email && (
-                <div className="flex items-center gap-1">
-                  <Mail className="h-3 w-3" />
-                  {email}
+                <div className="flex items-center gap-1 min-w-0">
+                  <Mail className="h-3 w-3 shrink-0" />
+                  <span className="truncate">{email}</span>
                 </div>
               )}
               {buffaloConnection && (
                 <div className="flex items-center gap-1">
-                  <MapPin className="h-3 w-3" />
-                  {buffaloConnection}
+                  <MapPin className="h-3 w-3 shrink-0" />
+                  <span>{buffaloConnection}</span>
                 </div>
               )}
               <div className="flex items-center gap-1">
-                <Calendar className="h-3 w-3" />
-                Member since {memberSince}
+                <Calendar className="h-3 w-3 shrink-0" />
+                <span>Member since {memberSince}</span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Edit Button */}
+        {/* Edit Button - Better mobile placement */}
         {!isEditing && (
           <Button
             variant="outline"
             size="sm"
             onClick={onEditClick}
-            className="w-full sm:w-auto"
+            className="w-full sm:w-auto sm:shrink-0"
           >
             Edit Profile
           </Button>
         )}
       </div>
 
-      {/* Bio - Tighter leading */}
+      {/* Bio - Better line height and max width */}
       {!isEditing && bio && (
-        <p className="text-sm text-muted-foreground leading-snug max-w-2xl">
+        <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
           {bio}
         </p>
       )}

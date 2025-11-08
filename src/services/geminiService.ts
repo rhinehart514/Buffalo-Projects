@@ -409,6 +409,70 @@ export class GeminiService {
   }
 
   /**
+   * Analyze an image with AI (for project import)
+   * Returns structured JSON response
+   */
+  static async analyzeImage(params: {
+    imageData: string; // base64
+    mimeType: string;
+    prompt: string;
+  }): Promise<string> {
+    try {
+      const response = await fetch("/api/ai/analyze-image", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(params),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || "Image analysis failed");
+      }
+
+      const data = await response.json();
+      return data.text || data.response || "";
+    } catch (error) {
+      logger.error("Image analysis error:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Generate structured content (JSON) from AI
+   * Used for project import and data extraction
+   */
+  static async generateStructuredContent(params: {
+    prompt: string;
+  }): Promise<string> {
+    try {
+      const response = await fetch("/api/ai/suggest", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          prompt: params.prompt,
+          type: "general",
+          structured: true, // Request JSON response
+        }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || "Structured content generation failed");
+      }
+
+      const data = await response.json();
+      return data.text || "";
+    } catch (error) {
+      logger.error("Structured content generation error:", error);
+      throw error;
+    }
+  }
+
+  /**
    * Check if service is available (makes GET request to health endpoint)
    */
   static async isAvailable(): Promise<boolean> {
@@ -433,3 +497,4 @@ export class GeminiService {
 }
 
 export default GeminiService;
+export const geminiService = GeminiService;
