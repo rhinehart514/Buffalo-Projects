@@ -4,16 +4,51 @@ import { m } from "framer-motion";
 import { ArrowLeft, User, Shield, Bell, Lock } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { toast } from "sonner";
 
 import { ProfileAccountDanger } from "../profile/components/ProfileAccountDanger";
 import { ProfilePreferences } from "../profile/components/ProfilePreferences";
 import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/stores/authStore";
 
 type SettingsSection = "profile" | "account" | "notifications" | "privacy";
 
 export default function SettingsPage() {
+  const { user } = useAuthStore();
   const [activeSection, setActiveSection] =
     useState<SettingsSection>("profile");
+  const [emailNotifications, setEmailNotifications] = useState(true);
+  const [mentorMode, setMentorMode] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [mentorSaving, setMentorSaving] = useState(false);
+
+  const handleToggleEmail = async (value: boolean) => {
+    setSaving(true);
+    try {
+      setEmailNotifications(value);
+      toast.success(
+        value
+          ? "Email notifications enabled"
+          : "Email notifications disabled",
+      );
+    } catch (error) {
+      toast.error("Failed to update email preferences");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleToggleMentor = async (value: boolean) => {
+    setMentorSaving(true);
+    try {
+      setMentorMode(value);
+      toast.success(value ? "Mentor mode enabled" : "Mentor mode disabled");
+    } catch (error) {
+      toast.error("Failed to update mentor mode");
+    } finally {
+      setMentorSaving(false);
+    }
+  };
 
   const sections = [
     {
@@ -127,7 +162,14 @@ export default function SettingsPage() {
                     Customize how your profile appears to others
                   </p>
                 </div>
-                <ProfilePreferences />
+                <ProfilePreferences
+                  emailNotifications={emailNotifications}
+                  mentorMode={mentorMode}
+                  onToggleEmail={handleToggleEmail}
+                  onToggleMentor={handleToggleMentor}
+                  saving={saving}
+                  mentorSaving={mentorSaving}
+                />
               </div>
             )}
 
@@ -139,7 +181,12 @@ export default function SettingsPage() {
                     Manage your account security and data
                   </p>
                 </div>
-                <ProfileAccountDanger />
+                {user && (
+                  <ProfileAccountDanger
+                    userId={user.uid}
+                    userEmail={user.email || ""}
+                  />
+                )}
               </div>
             )}
 

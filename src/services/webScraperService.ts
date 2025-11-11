@@ -55,7 +55,8 @@ async function fetchHTML(url: string): Promise<string> {
   try {
     const response = await fetch(url, {
       headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; BuffaloProjects/1.0; +https://buffaloprojects.com)",
+        "User-Agent":
+          "Mozilla/5.0 (compatible; BuffaloProjects/1.0; +https://buffaloprojects.com)",
       },
     });
 
@@ -80,13 +81,18 @@ function extractMetadata(html: string, url: string): WebsiteMetadata {
   const getMetaContent = (selectors: string[]): string | undefined => {
     for (const selector of selectors) {
       const content = $(selector).attr("content");
-      if (content) {return content;}
+      if (content) {
+        return content;
+      }
     }
     return undefined;
   };
 
   const title =
-    getMetaContent(['meta[property="og:title"]', 'meta[name="twitter:title"]']) ||
+    getMetaContent([
+      'meta[property="og:title"]',
+      'meta[name="twitter:title"]',
+    ]) ||
     $("title").text() ||
     $("h1").first().text() ||
     "Untitled Project";
@@ -99,8 +105,10 @@ function extractMetadata(html: string, url: string): WebsiteMetadata {
     ]) || $('meta[name="description"]').attr("content");
 
   const image =
-    getMetaContent(['meta[property="og:image"]', 'meta[name="twitter:image"]']) ||
-    $("img").first().attr("src");
+    getMetaContent([
+      'meta[property="og:image"]',
+      'meta[name="twitter:image"]',
+    ]) || $("img").first().attr("src");
 
   const keywords = $('meta[name="keywords"]')
     .attr("content")
@@ -112,7 +120,10 @@ function extractMetadata(html: string, url: string): WebsiteMetadata {
     $('link[rel="shortcut icon"]').attr("href") ||
     "/favicon.ico";
 
-  const author = getMetaContent(['meta[name="author"]', 'meta[property="article:author"]']);
+  const author = getMetaContent([
+    'meta[name="author"]',
+    'meta[property="article:author"]',
+  ]);
 
   return {
     title: title.trim(),
@@ -192,34 +203,76 @@ function detectTechStack(html: string): TechStackInfo {
   const htmlLower = html.toLowerCase();
 
   // Detect frameworks
-  if (htmlLower.includes("next.js") || htmlLower.includes("_next")) {frameworks.add("Next.js");}
-  if (htmlLower.includes("react")) {frameworks.add("React");}
-  if (htmlLower.includes("vue.js") || htmlLower.includes("vue")) {frameworks.add("Vue.js");}
-  if (htmlLower.includes("angular")) {frameworks.add("Angular");}
-  if (htmlLower.includes("svelte")) {frameworks.add("Svelte");}
-  if (htmlLower.includes("gatsby")) {frameworks.add("Gatsby");}
-  if (htmlLower.includes("nuxt")) {frameworks.add("Nuxt.js");}
-  if (htmlLower.includes("remix")) {frameworks.add("Remix");}
+  if (htmlLower.includes("next.js") || htmlLower.includes("_next")) {
+    frameworks.add("Next.js");
+  }
+  if (htmlLower.includes("react")) {
+    frameworks.add("React");
+  }
+  if (htmlLower.includes("vue.js") || htmlLower.includes("vue")) {
+    frameworks.add("Vue.js");
+  }
+  if (htmlLower.includes("angular")) {
+    frameworks.add("Angular");
+  }
+  if (htmlLower.includes("svelte")) {
+    frameworks.add("Svelte");
+  }
+  if (htmlLower.includes("gatsby")) {
+    frameworks.add("Gatsby");
+  }
+  if (htmlLower.includes("nuxt")) {
+    frameworks.add("Nuxt.js");
+  }
+  if (htmlLower.includes("remix")) {
+    frameworks.add("Remix");
+  }
 
   // Detect libraries
-  if (htmlLower.includes("tailwind")) {libraries.add("Tailwind CSS");}
-  if (htmlLower.includes("bootstrap")) {libraries.add("Bootstrap");}
-  if (htmlLower.includes("jquery")) {libraries.add("jQuery");}
-  if (htmlLower.includes("framer")) {libraries.add("Framer Motion");}
-  if (htmlLower.includes("gsap")) {libraries.add("GSAP");}
+  if (htmlLower.includes("tailwind")) {
+    libraries.add("Tailwind CSS");
+  }
+  if (htmlLower.includes("bootstrap")) {
+    libraries.add("Bootstrap");
+  }
+  if (htmlLower.includes("jquery")) {
+    libraries.add("jQuery");
+  }
+  if (htmlLower.includes("framer")) {
+    libraries.add("Framer Motion");
+  }
+  if (htmlLower.includes("gsap")) {
+    libraries.add("GSAP");
+  }
 
   // Detect platforms/hosting
-  if (htmlLower.includes("vercel")) {platforms.add("Vercel");}
-  if (htmlLower.includes("netlify")) {platforms.add("Netlify");}
-  if (htmlLower.includes("cloudflare")) {platforms.add("Cloudflare");}
-  if (htmlLower.includes("github pages")) {platforms.add("GitHub Pages");}
-  if (htmlLower.includes("firebase")) {platforms.add("Firebase");}
-  if (htmlLower.includes("supabase")) {platforms.add("Supabase");}
-  if (htmlLower.includes("aws")) {platforms.add("AWS");}
+  if (htmlLower.includes("vercel")) {
+    platforms.add("Vercel");
+  }
+  if (htmlLower.includes("netlify")) {
+    platforms.add("Netlify");
+  }
+  if (htmlLower.includes("cloudflare")) {
+    platforms.add("Cloudflare");
+  }
+  if (htmlLower.includes("github pages")) {
+    platforms.add("GitHub Pages");
+  }
+  if (htmlLower.includes("firebase")) {
+    platforms.add("Firebase");
+  }
+  if (htmlLower.includes("supabase")) {
+    platforms.add("Supabase");
+  }
+  if (htmlLower.includes("aws")) {
+    platforms.add("AWS");
+  }
 
   // Detect languages (always include these)
   languages.add("JavaScript");
-  if (htmlLower.includes("typescript")) {languages.add("TypeScript");}
+  if (htmlLower.includes("typescript")) {
+    languages.add("TypeScript");
+  }
 
   return {
     frameworks: Array.from(frameworks),
@@ -235,7 +288,7 @@ function detectTechStack(html: string): TechStackInfo {
 async function extractBMCFromWebsite(
   metadata: WebsiteMetadata,
   content: ScrapedContent,
-  techStack: TechStackInfo
+  techStack: TechStackInfo,
 ): Promise<Partial<CanvasState>> {
   const prompt = `Analyze this website and extract Business Model Canvas information.
 
@@ -302,7 +355,9 @@ If a field cannot be determined, use an empty string. Focus on what's explicitly
 /**
  * Import project data from a live website URL
  */
-export async function importFromWebsite(url: string): Promise<WebsiteImportResult> {
+export async function importFromWebsite(
+  url: string,
+): Promise<WebsiteImportResult> {
   // Validate URL
   let parsedURL: URL;
   try {
@@ -327,7 +382,9 @@ export async function importFromWebsite(url: string): Promise<WebsiteImportResul
   const bmcData = await extractBMCFromWebsite(metadata, content, techStack);
 
   // Calculate confidence
-  const filledFields = Object.values(bmcData).filter((v) => v && v.trim().length > 0).length;
+  const filledFields = Object.values(bmcData).filter(
+    (v) => v && v.trim().length > 0,
+  ).length;
   const confidence = Math.min(0.9, 0.2 + (filledFields / 9) * 0.7);
 
   // Build tags
@@ -339,10 +396,18 @@ export async function importFromWebsite(url: string): Promise<WebsiteImportResul
 
   // Build warnings
   const warnings: string[] = [];
-  if (!metadata.description) {warnings.push("No meta description found");}
-  if (content.paragraphs.length === 0) {warnings.push("Very little text content found - may be a single-page app");}
-  if (techStack.frameworks.length === 0) {warnings.push("Could not detect web framework");}
-  if (Object.keys(bmcData).length === 0) {warnings.push("Could not extract BMC fields automatically");}
+  if (!metadata.description) {
+    warnings.push("No meta description found");
+  }
+  if (content.paragraphs.length === 0) {
+    warnings.push("Very little text content found - may be a single-page app");
+  }
+  if (techStack.frameworks.length === 0) {
+    warnings.push("Could not detect web framework");
+  }
+  if (Object.keys(bmcData).length === 0) {
+    warnings.push("Could not extract BMC fields automatically");
+  }
 
   return {
     projectName: metadata.title,

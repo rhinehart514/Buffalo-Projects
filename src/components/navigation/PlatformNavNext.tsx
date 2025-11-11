@@ -125,9 +125,7 @@ export function PlatformNavNext() {
     const baseItems: NavItem[] = [
       { label: "Home", href: "/" },
       ...(user
-        ? [
-            { label: "Profile", href: "/profile", requiresAuth: true },
-          ]
+        ? [{ label: "Profile", href: "/profile", requiresAuth: true }]
         : []),
       TWENTY_SIX_UNLOCKED
         ? { label: "Programs", href: "/programs" }

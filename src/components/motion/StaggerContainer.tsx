@@ -12,7 +12,8 @@ import type { ReactNode } from "react";
 
 import { staggerContainer, staggerItem } from "@/lib/motion";
 
-interface StaggerContainerProps extends Omit<HTMLMotionProps<"div">, "variants"> {
+interface StaggerContainerProps
+  extends Omit<HTMLMotionProps<"div">, "variants"> {
   staggerDelay?: number;
   delayChildren?: number;
 }

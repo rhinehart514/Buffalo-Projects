@@ -42,7 +42,9 @@ export function ProfileSkills({
   const interests = user.areasOfInterest || [];
 
   const handleAddSkill = async () => {
-    if (!newSkill.trim() || !onUpdateSkills) {return;}
+    if (!newSkill.trim() || !onUpdateSkills) {
+      return;
+    }
 
     const updatedSkills = [...skills, newSkill.trim()];
     await onUpdateSkills(updatedSkills);
@@ -50,13 +52,17 @@ export function ProfileSkills({
   };
 
   const handleRemoveSkill = async (skillToRemove: string) => {
-    if (!onUpdateSkills) {return;}
+    if (!onUpdateSkills) {
+      return;
+    }
     const updatedSkills = skills.filter((s) => s !== skillToRemove);
     await onUpdateSkills(updatedSkills);
   };
 
   const handleAddInterest = async () => {
-    if (!newInterest.trim() || !onUpdateInterests) {return;}
+    if (!newInterest.trim() || !onUpdateInterests) {
+      return;
+    }
 
     const updatedInterests = [...interests, newInterest.trim()];
     await onUpdateInterests(updatedInterests);
@@ -64,7 +70,9 @@ export function ProfileSkills({
   };
 
   const handleRemoveInterest = async (interestToRemove: string) => {
-    if (!onUpdateInterests) {return;}
+    if (!onUpdateInterests) {
+      return;
+    }
     const updatedInterests = interests.filter((i) => i !== interestToRemove);
     await onUpdateInterests(updatedInterests);
   };
@@ -84,7 +92,9 @@ export function ProfileSkills({
         {skills.length > 0 && (
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <h4 className="text-[10px] font-semibold text-muted-foreground uppercase">Skills</h4>
+              <h4 className="text-[10px] font-semibold text-muted-foreground uppercase">
+                Skills
+              </h4>
               {editable && (
                 <Button
                   variant="ghost"
@@ -98,7 +108,11 @@ export function ProfileSkills({
             </div>
             <div className="flex flex-wrap gap-1">
               {skills.map((skill) => (
-                <Badge key={skill} variant="secondary" className="text-[10px] py-0 h-5 gap-1">
+                <Badge
+                  key={skill}
+                  variant="secondary"
+                  className="text-[10px] py-0 h-5 gap-1"
+                >
                   {skill}
                   {isEditingSkills && editable && (
                     <button
@@ -125,7 +139,12 @@ export function ProfileSkills({
                   }}
                   className="h-7 text-xs"
                 />
-                <Button size="sm" onClick={handleAddSkill} disabled={!newSkill.trim()} className="h-7 w-7 p-0">
+                <Button
+                  size="sm"
+                  onClick={handleAddSkill}
+                  disabled={!newSkill.trim()}
+                  className="h-7 w-7 p-0"
+                >
                   <Plus className="h-3 w-3" />
                 </Button>
               </div>
@@ -137,7 +156,9 @@ export function ProfileSkills({
         {interests.length > 0 && (
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <h4 className="text-[10px] font-semibold text-muted-foreground uppercase">Interests</h4>
+              <h4 className="text-[10px] font-semibold text-muted-foreground uppercase">
+                Interests
+              </h4>
               {editable && (
                 <Button
                   variant="ghost"
@@ -186,7 +207,12 @@ export function ProfileSkills({
                   }}
                   className="h-7 text-xs"
                 />
-                <Button size="sm" onClick={handleAddInterest} disabled={!newInterest.trim()} className="h-7 w-7 p-0">
+                <Button
+                  size="sm"
+                  onClick={handleAddInterest}
+                  disabled={!newInterest.trim()}
+                  className="h-7 w-7 p-0"
+                >
                   <Plus className="h-3 w-3" />
                 </Button>
               </div>

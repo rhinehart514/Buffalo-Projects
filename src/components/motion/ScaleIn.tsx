@@ -12,7 +12,8 @@ import { scaleIn, popIn } from "@/lib/motion";
 
 type ScaleType = "smooth" | "pop";
 
-interface ScaleInProps extends Omit<HTMLMotionProps<"div">, "initial" | "animate"> {
+interface ScaleInProps
+  extends Omit<HTMLMotionProps<"div">, "initial" | "animate"> {
   type?: ScaleType;
   delay?: number;
 }

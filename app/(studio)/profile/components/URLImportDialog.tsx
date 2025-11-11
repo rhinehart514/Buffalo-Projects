@@ -1,7 +1,15 @@
 "use client";
 
 import { m, AnimatePresence } from "framer-motion";
-import { Loader2, Github, Globe, Link2, AlertCircle, CheckCircle2, Sparkles } from "lucide-react";
+import {
+  Loader2,
+  Github,
+  Globe,
+  Link2,
+  AlertCircle,
+  CheckCircle2,
+  Sparkles,
+} from "lucide-react";
 import { useState } from "react";
 
 import { ImportSuccessPreview } from "./ImportSuccessPreview";
@@ -17,8 +25,10 @@ import {
 } from "@/components/ui/dialog";
 import { Badge, Button, Input, Label, Progress } from "@/components/unified";
 import { type GitHubConnection } from "@/services/githubOAuthService";
-import { urlAnalyzerService, type UnifiedImportResult } from "@/services/urlAnalyzerService";
-
+import {
+  urlAnalyzerService,
+  type UnifiedImportResult,
+} from "@/services/urlAnalyzerService";
 
 interface URLImportDialogProps {
   isOpen: boolean;
@@ -27,9 +37,20 @@ interface URLImportDialogProps {
   githubConnection?: GitHubConnection | null;
 }
 
-type ImportStatus = "idle" | "analyzing" | "fetching" | "extracting" | "success" | "error";
+type ImportStatus =
+  | "idle"
+  | "analyzing"
+  | "fetching"
+  | "extracting"
+  | "success"
+  | "error";
 
-export function URLImportDialog({ isOpen, onClose, onImport, githubConnection = null }: URLImportDialogProps) {
+export function URLImportDialog({
+  isOpen,
+  onClose,
+  onImport,
+  githubConnection = null,
+}: URLImportDialogProps) {
   const [url, setUrl] = useState("");
   const [status, setStatus] = useState<ImportStatus>("idle");
   const [progress, setProgress] = useState(0);
@@ -41,7 +62,9 @@ export function URLImportDialog({ isOpen, onClose, onImport, githubConnection = 
 
   const handleImport = async () => {
     if (!isValidURL) {
-      setError("Please enter a valid URL (must start with http:// or https://)");
+      setError(
+        "Please enter a valid URL (must start with http:// or https://)",
+      );
       return;
     }
 
@@ -60,7 +83,10 @@ export function URLImportDialog({ isOpen, onClose, onImport, githubConnection = 
 
       // Pass GitHub access token if connected
       const accessToken = githubConnection?.accessToken;
-      const importResult = await urlAnalyzerService.importFromURL(url, accessToken);
+      const importResult = await urlAnalyzerService.importFromURL(
+        url,
+        accessToken,
+      );
 
       // Step 3: Extracting BMC
       setStatus("extracting");
@@ -100,7 +126,9 @@ export function URLImportDialog({ isOpen, onClose, onImport, githubConnection = 
       case "analyzing":
         return "Analyzing URL...";
       case "fetching":
-        return urlType === "github" ? "Fetching repository data..." : "Fetching website content...";
+        return urlType === "github"
+          ? "Fetching repository data..."
+          : "Fetching website content...";
       case "extracting":
         return "Extracting project details with AI...";
       case "success":
@@ -113,7 +141,9 @@ export function URLImportDialog({ isOpen, onClose, onImport, githubConnection = 
   };
 
   const getURLTypeIcon = () => {
-    if (!urlType) {return <Link2 className="h-4 w-4" />;}
+    if (!urlType) {
+      return <Link2 className="h-4 w-4" />;
+    }
 
     switch (urlType) {
       case "github":
@@ -131,7 +161,8 @@ export function URLImportDialog({ isOpen, onClose, onImport, githubConnection = 
         <DialogHeader>
           <DialogTitle>Import Project from URL</DialogTitle>
           <DialogDescription>
-            Paste a GitHub repository or website URL to automatically import your project.
+            Paste a GitHub repository or website URL to automatically import
+            your project.
           </DialogDescription>
         </DialogHeader>
 
@@ -148,7 +179,9 @@ export function URLImportDialog({ isOpen, onClose, onImport, githubConnection = 
                 disabled={status !== "idle" && status !== "error"}
                 className="pr-10"
               />
-              <div className="absolute right-3 top-1/2 -translate-y-1/2">{getURLTypeIcon()}</div>
+              <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                {getURLTypeIcon()}
+              </div>
             </div>
 
             {/* URL Type Badge */}
@@ -179,8 +212,9 @@ export function URLImportDialog({ isOpen, onClose, onImport, githubConnection = 
                   >
                     <Sparkles className="h-4 w-4 text-primary shrink-0 mt-0.5" />
                     <p className="text-xs text-muted-foreground">
-                      <strong className="text-foreground">Tip:</strong> Connect GitHub for{" "}
-                      <strong>5,000 req/hr</strong> (vs 60), access to private repos, and enhanced data.
+                      <strong className="text-foreground">Tip:</strong> Connect
+                      GitHub for <strong>5,000 req/hr</strong> (vs 60), access
+                      to private repos, and enhanced data.
                     </p>
                   </m.div>
                 )}
@@ -195,12 +229,16 @@ export function URLImportDialog({ isOpen, onClose, onImport, githubConnection = 
                 {status === "success" ? (
                   <>
                     <CheckCircle2 className="h-4 w-4 text-green-600" />
-                    <span className="text-green-600 font-medium">{getStatusMessage()}</span>
+                    <span className="text-green-600 font-medium">
+                      {getStatusMessage()}
+                    </span>
                   </>
                 ) : (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin text-primary" />
-                    <span className="text-muted-foreground">{getStatusMessage()}</span>
+                    <span className="text-muted-foreground">
+                      {getStatusMessage()}
+                    </span>
                   </>
                 )}
               </div>
@@ -244,14 +282,23 @@ export function URLImportDialog({ isOpen, onClose, onImport, githubConnection = 
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={handleClose} disabled={status === "fetching" || status === "extracting"}>
+          <Button
+            variant="outline"
+            onClick={handleClose}
+            disabled={status === "fetching" || status === "extracting"}
+          >
             Cancel
           </Button>
           <Button
             onClick={() => {
               void handleImport();
             }}
-            disabled={!isValidURL || status === "fetching" || status === "extracting" || status === "success"}
+            disabled={
+              !isValidURL ||
+              status === "fetching" ||
+              status === "extracting" ||
+              status === "success"
+            }
           >
             {status === "idle" || status === "error" ? (
               <>Import Project</>

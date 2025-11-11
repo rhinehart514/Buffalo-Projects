@@ -33,7 +33,10 @@ export function GridPattern({
 }: GridPatternProps) {
   return (
     <div
-      className={cn("pointer-events-none absolute inset-0 overflow-hidden", className)}
+      className={cn(
+        "pointer-events-none absolute inset-0 overflow-hidden",
+        className,
+      )}
       aria-hidden="true"
     >
       <svg
@@ -83,7 +86,10 @@ export function LineGrid({
 }: LineGridProps) {
   return (
     <div
-      className={cn("pointer-events-none absolute inset-0 overflow-hidden", className)}
+      className={cn(
+        "pointer-events-none absolute inset-0 overflow-hidden",
+        className,
+      )}
       aria-hidden="true"
     >
       <svg

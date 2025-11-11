@@ -34,17 +34,27 @@ const mocks = vi.hoisted(() => {
   const arrayUnion = vi.fn();
   const arrayRemove = vi.fn();
   const getCountFromServer = vi.fn();
-  const logger = { error: vi.fn(), warn: vi.fn(), debug: vi.fn(), info: vi.fn() };
-  const runTransaction = vi.fn(async (_firestore: unknown, updateFunction: (transaction: unknown) => Promise<unknown>) => {
-    const transaction = {
-      get: (ref: unknown) => getDoc(ref),
-      update: (ref: unknown, data: unknown) => updateDoc(ref, data),
-      set: (ref: unknown, data: unknown, options?: unknown) =>
-        setDoc(ref, data, options),
-      delete: (ref: unknown) => deleteDoc(ref),
-    };
-    return updateFunction(transaction as never);
-  });
+  const logger = {
+    error: vi.fn(),
+    warn: vi.fn(),
+    debug: vi.fn(),
+    info: vi.fn(),
+  };
+  const runTransaction = vi.fn(
+    async (
+      _firestore: unknown,
+      updateFunction: (transaction: unknown) => Promise<unknown>,
+    ) => {
+      const transaction = {
+        get: (ref: unknown) => getDoc(ref),
+        update: (ref: unknown, data: unknown) => updateDoc(ref, data),
+        set: (ref: unknown, data: unknown, options?: unknown) =>
+          setDoc(ref, data, options),
+        delete: (ref: unknown) => deleteDoc(ref),
+      };
+      return updateFunction(transaction as never);
+    },
+  );
   return {
     MockTimestamp,
     mockDb,

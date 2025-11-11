@@ -19,7 +19,10 @@ export interface ScrollIndicatorProps {
  * - Clickable to trigger smooth scroll
  * - Fades out when user scrolls down
  */
-export function ScrollIndicator({ onClick, className = "" }: ScrollIndicatorProps) {
+export function ScrollIndicator({
+  onClick,
+  className = "",
+}: ScrollIndicatorProps) {
   const handleClick = () => {
     if (onClick) {
       onClick();

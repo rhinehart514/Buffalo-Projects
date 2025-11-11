@@ -3,7 +3,15 @@
 import { BookOpen, Download, Lightbulb, Target } from "lucide-react";
 import Link from "next/link";
 
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/unified";
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/unified";
 import { headingStyles, bodyStyles } from "@/styles/typography";
 
 const GUIDE_SECTIONS = [
@@ -26,7 +34,8 @@ const GUIDE_SECTIONS = [
   },
   {
     title: "Proof Hubs",
-    description: "Show traction with screenshots, journal entries, or data drops.",
+    description:
+      "Show traction with screenshots, journal entries, or data drops.",
     icon: Target,
     resources: [
       {
@@ -73,8 +82,9 @@ export function FieldGuideScreen() {
               Systems, not inspiration
             </h1>
             <p className={bodyStyles({ variant: "lead" })}>
-              Every section is built from Buffalo founders shipping in public. Use
-              these playbooks to ship faster and keep your gallery page fresh.
+              Every section is built from Buffalo founders shipping in public.
+              Use these playbooks to ship faster and keep your gallery page
+              fresh.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -106,7 +116,10 @@ export function FieldGuideScreen() {
           {GUIDE_SECTIONS.map((section) => {
             const Icon = section.icon;
             return (
-              <Card key={section.title} className="border-white/10 bg-white/[0.02] p-8">
+              <Card
+                key={section.title}
+                className="border-white/10 bg-white/[0.02] p-8"
+              >
                 <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-1 text-xs uppercase tracking-[0.24em] text-muted-foreground">
                   <Icon className="h-4 w-4" />
                   {section.title}
@@ -139,7 +152,10 @@ export function FieldGuideScreen() {
                             <Download className="h-4 w-4" />
                             Download
                           </Link>
-                          <Badge variant="outline" className="rounded-full border-white/20">
+                          <Badge
+                            variant="outline"
+                            className="rounded-full border-white/20"
+                          >
                             PDF / Doc
                           </Badge>
                         </CardContent>

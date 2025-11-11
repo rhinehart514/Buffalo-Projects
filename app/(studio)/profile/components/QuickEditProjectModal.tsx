@@ -15,7 +15,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
-import type { Workspace } from "@/types";
+import type { Workspace, ProjectStage } from "@/types";
 import { BUFFALO_BRAND } from "@/tokens/brand";
 
 interface QuickEditProjectModalProps {
@@ -60,7 +60,10 @@ export function QuickEditProjectModal({
         description: formData.description || undefined,
         stage: formData.stage as Workspace["stage"],
         tags: formData.tags
-          ? formData.tags.split(",").map((t) => t.trim()).filter(Boolean)
+          ? formData.tags
+              .split(",")
+              .map((t) => t.trim())
+              .filter(Boolean)
           : [],
       };
 
@@ -96,7 +99,9 @@ export function QuickEditProjectModal({
             {/* Header */}
             <div className="flex items-start justify-between mb-6">
               <div>
-                <h2 className="text-2xl font-bold text-foreground">Quick Edit Project</h2>
+                <h2 className="text-2xl font-bold text-foreground">
+                  Quick Edit Project
+                </h2>
                 <p className="text-sm text-muted-foreground mt-1">
                   Update your project details quickly
                 </p>
@@ -173,7 +178,7 @@ export function QuickEditProjectModal({
                 <Select
                   value={formData.stage}
                   onValueChange={(value) =>
-                    setFormData({ ...formData, stage: value })
+                    setFormData({ ...formData, stage: value as ProjectStage })
                   }
                 >
                   <SelectTrigger id="stage">
@@ -213,7 +218,9 @@ export function QuickEditProjectModal({
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => window.open(`/workspace/${workspace.code}`, "_blank")}
+                onClick={() =>
+                  window.open(`/workspace/${workspace.code}`, "_blank")
+                }
                 leftIcon={<ExternalLink className="h-3.5 w-3.5" />}
               >
                 Open Full Editor

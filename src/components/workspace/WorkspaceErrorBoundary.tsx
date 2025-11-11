@@ -274,7 +274,11 @@ export class WorkspaceErrorBoundary extends Component<
           {/* Recovery Actions */}
           <div className="flex flex-col gap-3">
             {/* Primary action: Retry */}
-            <Button onClick={this.handleRetry} size="lg" className="flex w-full items-center gap-2">
+            <Button
+              onClick={this.handleRetry}
+              size="lg"
+              className="flex w-full items-center gap-2"
+            >
               <RefreshCcw className="h-4 w-4 shrink-0" />
               <span className="whitespace-nowrap">Try Again</span>
             </Button>

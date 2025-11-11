@@ -16,18 +16,14 @@ import {
 } from "lucide-react";
 
 import { Stack } from "@/components/layout";
-import {
-  Badge,
-  STAGE_COLORS,
-  WORKSPACE_SURFACE,
-} from "@/components/unified";
+import { Badge, STAGE_COLORS, WORKSPACE_SURFACE } from "@/components/unified";
 import type { WorkspaceTabId } from "@/components/workspace/WorkspaceTabs";
 import { cn } from "@/lib/utils";
 import { FONT_SIZES } from "@/tokens/primitives/typography";
 import type { Workspace } from "@/types";
 import {
   calculateWorkspaceCompletion,
-  getCompletionLabel
+  getCompletionLabel,
 } from "@/utils/workspaceCompletion";
 
 interface WorkspaceOverviewProps {
@@ -35,18 +31,16 @@ interface WorkspaceOverviewProps {
   onNavigateToTab: (tab: WorkspaceTabId) => void;
 }
 
-const STAGE_CONFIG: Record<
-  string,
-  { label: string; icon: typeof TrendingUp }
-> = {
-  idea: { label: "Idea", icon: Lightbulb },
-  research: { label: "Research", icon: Users },
-  planning: { label: "Planning", icon: Target },
-  building: { label: "Building", icon: Zap },
-  testing: { label: "Testing", icon: TrendingUp },
-  launching: { label: "Launching", icon: TrendingUp },
-  scaling: { label: "Scaling", icon: TrendingUp },
-};
+const STAGE_CONFIG: Record<string, { label: string; icon: typeof TrendingUp }> =
+  {
+    idea: { label: "Idea", icon: Lightbulb },
+    research: { label: "Research", icon: Users },
+    planning: { label: "Planning", icon: Target },
+    building: { label: "Building", icon: Zap },
+    testing: { label: "Testing", icon: TrendingUp },
+    launching: { label: "Launching", icon: TrendingUp },
+    scaling: { label: "Scaling", icon: TrendingUp },
+  };
 
 /**
  * Get color for completion percentage
@@ -181,7 +175,12 @@ export function WorkspaceOverview({
                     >
                       <div
                         className="flex h-5 w-5 items-center justify-center rounded-md bg-white/10 shrink-0"
-                        style={{ color: STAGE_COLORS[workspace.stage as keyof typeof STAGE_COLORS] }}
+                        style={{
+                          color:
+                            STAGE_COLORS[
+                              workspace.stage as keyof typeof STAGE_COLORS
+                            ],
+                        }}
                         aria-hidden="true"
                       >
                         <StageIcon className="h-3.5 w-3.5" />
@@ -214,7 +213,10 @@ export function WorkspaceOverview({
                       Published
                     </Badge>
                   )}
-                  <Badge variant="outline" className="border-white/20 bg-white/5 px-3 py-1">
+                  <Badge
+                    variant="outline"
+                    className="border-white/20 bg-white/5 px-3 py-1"
+                  >
                     <Calendar className="mr-1.5 h-3.5 w-3.5" />
                     {workspace.code}
                   </Badge>
@@ -233,7 +235,10 @@ export function WorkspaceOverview({
                     </Badge>
                   ))}
                   {workspace.tags && workspace.tags.length > 3 && (
-                    <Badge variant="outline" className="border-white/20 bg-white/5 px-3 py-1 text-muted-foreground">
+                    <Badge
+                      variant="outline"
+                      className="border-white/20 bg-white/5 px-3 py-1 text-muted-foreground"
+                    >
                       +{workspace.tags.length - 3}
                     </Badge>
                   )}
@@ -248,7 +253,11 @@ export function WorkspaceOverview({
               {/* Circular Progress - Simplified */}
               <div className="flex flex-col items-center">
                 <div className="relative">
-                  <svg width="120" height="120" className="transform -rotate-90">
+                  <svg
+                    width="120"
+                    height="120"
+                    className="transform -rotate-90"
+                  >
                     {/* Background circle */}
                     <circle
                       cx="60"
@@ -292,7 +301,9 @@ export function WorkspaceOverview({
                       <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/20">
                         <Layers3 className="h-4 w-4 text-primary" />
                       </div>
-                      <span className="text-sm font-medium text-foreground">Canvas</span>
+                      <span className="text-sm font-medium text-foreground">
+                        Canvas
+                      </span>
                     </div>
                     <span className="text-lg font-bold tabular-nums text-foreground">
                       {completion.canvas}%
@@ -312,7 +323,9 @@ export function WorkspaceOverview({
                     <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/20">
                       <StickyNote className="h-4 w-4 text-primary" />
                     </div>
-                    <span className="text-sm font-medium text-foreground">Journey</span>
+                    <span className="text-sm font-medium text-foreground">
+                      Journey
+                    </span>
                   </div>
                   <span className="text-lg font-bold tabular-nums text-foreground">
                     {stats.journalEntries}
@@ -325,7 +338,9 @@ export function WorkspaceOverview({
                     <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/20">
                       <TrendingUp className="h-4 w-4 text-primary" />
                     </div>
-                    <span className="text-sm font-medium text-foreground">Pivots</span>
+                    <span className="text-sm font-medium text-foreground">
+                      Pivots
+                    </span>
                   </div>
                   <span className="text-lg font-bold tabular-nums text-foreground">
                     {stats.pivots}
@@ -338,7 +353,9 @@ export function WorkspaceOverview({
                     <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/20">
                       <FileArchive className="h-4 w-4 text-primary" />
                     </div>
-                    <span className="text-sm font-medium text-foreground">Docs</span>
+                    <span className="text-sm font-medium text-foreground">
+                      Docs
+                    </span>
                   </div>
                   <span className="text-lg font-bold tabular-nums text-foreground">
                     {stats.documents}
@@ -351,7 +368,9 @@ export function WorkspaceOverview({
                 <div className="flex items-center gap-2">
                   <Clock className="h-4 w-4 text-muted-foreground" />
                   <div>
-                    <p className="text-xs text-muted-foreground/80">Last Updated</p>
+                    <p className="text-xs text-muted-foreground/80">
+                      Last Updated
+                    </p>
                     <p className="text-sm font-semibold text-foreground">
                       {formatDistanceToNow(new Date(stats.lastModified), {
                         addSuffix: true,
@@ -364,13 +383,16 @@ export function WorkspaceOverview({
           </div>
         </div>
 
-
         {/* Suggested Next Steps - Redesigned */}
         <div>
           <div className="mb-6 flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-bold text-foreground">What&apos;s Next?</h2>
-              <p className="text-sm text-muted-foreground">Keep your project moving forward</p>
+              <h2 className="text-lg font-bold text-foreground">
+                What&apos;s Next?
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Keep your project moving forward
+              </p>
             </div>
           </div>
 
@@ -444,8 +466,12 @@ export function WorkspaceOverview({
         <div>
           <div className="mb-6 flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-bold text-foreground">Your Toolkit</h2>
-              <p className="text-sm text-muted-foreground">Everything you need to build and iterate</p>
+              <h2 className="text-lg font-bold text-foreground">
+                Your Toolkit
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Everything you need to build and iterate
+              </p>
             </div>
           </div>
 
@@ -460,7 +486,9 @@ export function WorkspaceOverview({
                 </div>
 
                 <div>
-                  <h3 className="mb-1 text-lg font-bold text-foreground">Business Model</h3>
+                  <h3 className="mb-1 text-lg font-bold text-foreground">
+                    Business Model
+                  </h3>
                   <p className="text-sm leading-relaxed text-muted-foreground/80">
                     Map your value prop and revenue model
                   </p>
@@ -468,8 +496,12 @@ export function WorkspaceOverview({
 
                 <div className="space-y-2 pt-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-muted-foreground">Progress</span>
-                    <span className="font-bold tabular-nums text-foreground">{completion.canvas}%</span>
+                    <span className="font-medium text-muted-foreground">
+                      Progress
+                    </span>
+                    <span className="font-bold tabular-nums text-foreground">
+                      {completion.canvas}%
+                    </span>
                   </div>
                   <div className="h-2 overflow-hidden rounded-full bg-white/10">
                     <div
@@ -491,7 +523,9 @@ export function WorkspaceOverview({
                 </div>
 
                 <div>
-                  <h3 className="mb-1 text-lg font-bold text-foreground">Project Journey</h3>
+                  <h3 className="mb-1 text-lg font-bold text-foreground">
+                    Project Journey
+                  </h3>
                   <p className="text-sm leading-relaxed text-muted-foreground/80">
                     Document learnings and decisions
                   </p>
@@ -524,7 +558,9 @@ export function WorkspaceOverview({
                 </div>
 
                 <div>
-                  <h3 className="mb-1 text-lg font-bold text-foreground">Evidence Library</h3>
+                  <h3 className="mb-1 text-lg font-bold text-foreground">
+                    Evidence Library
+                  </h3>
                   <p className="text-sm leading-relaxed text-muted-foreground/80">
                     Store decks, research, and materials
                   </p>

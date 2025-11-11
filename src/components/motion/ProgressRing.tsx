@@ -178,7 +178,10 @@ export function ProgressRingMini({
   strokeWidth = 3,
   className,
   animated = true,
-}: Pick<ProgressRingProps, "value" | "size" | "className" | "strokeWidth" | "animated">) {
+}: Pick<
+  ProgressRingProps,
+  "value" | "size" | "className" | "strokeWidth" | "animated"
+>) {
   return (
     <ProgressRing
       value={value}

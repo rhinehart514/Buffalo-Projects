@@ -13,9 +13,9 @@ import { doc, getDoc, setDoc } from "firebase/firestore";
 
 import { requireFirestore } from "./firebase";
 
-const GITHUB_CLIENT_ID = process.env['GITHUB_CLIENT_ID'];
-const GITHUB_CLIENT_SECRET = process.env['GITHUB_CLIENT_SECRET'];
-const GITHUB_REDIRECT_URI = process.env['GITHUB_REDIRECT_URI'];
+const GITHUB_CLIENT_ID = process.env["GITHUB_CLIENT_ID"];
+const GITHUB_CLIENT_SECRET = process.env["GITHUB_CLIENT_SECRET"];
+const GITHUB_REDIRECT_URI = process.env["GITHUB_REDIRECT_URI"];
 
 export interface GitHubUser {
   id: number;
@@ -57,7 +57,9 @@ export function getGitHubAuthorizationUrl(state: string): string {
 
   const params = new URLSearchParams({
     client_id: GITHUB_CLIENT_ID,
-    redirect_uri: GITHUB_REDIRECT_URI || `${process.env['NEXT_PUBLIC_SITE_URL']}/api/auth/github/callback`,
+    redirect_uri:
+      GITHUB_REDIRECT_URI ||
+      `${process.env["NEXT_PUBLIC_SITE_URL"]}/api/auth/github/callback`,
     scope: "read:user user:email repo", // Permissions: user info, email, repo access
     state, // CSRF protection token
   });
@@ -69,9 +71,13 @@ export function getGitHubAuthorizationUrl(state: string): string {
  * Exchange authorization code for access token
  * Called in the OAuth callback after user grants permissions
  */
-export async function exchangeCodeForToken(code: string): Promise<GitHubOAuthTokens> {
+export async function exchangeCodeForToken(
+  code: string,
+): Promise<GitHubOAuthTokens> {
   if (!GITHUB_CLIENT_ID || !GITHUB_CLIENT_SECRET) {
-    throw new Error("GitHub OAuth is not configured. Set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET.");
+    throw new Error(
+      "GitHub OAuth is not configured. Set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET.",
+    );
   }
 
   const response = await fetch("https://github.com/login/oauth/access_token", {
@@ -84,7 +90,9 @@ export async function exchangeCodeForToken(code: string): Promise<GitHubOAuthTok
       client_id: GITHUB_CLIENT_ID,
       client_secret: GITHUB_CLIENT_SECRET,
       code,
-      redirect_uri: GITHUB_REDIRECT_URI || `${process.env['NEXT_PUBLIC_SITE_URL']}/api/auth/github/callback`,
+      redirect_uri:
+        GITHUB_REDIRECT_URI ||
+        `${process.env["NEXT_PUBLIC_SITE_URL"]}/api/auth/github/callback`,
     }),
   });
 
@@ -95,7 +103,9 @@ export async function exchangeCodeForToken(code: string): Promise<GitHubOAuthTok
   const data = await response.json();
 
   if (data.error) {
-    throw new Error(`GitHub OAuth error: ${data.error_description || data.error}`);
+    throw new Error(
+      `GitHub OAuth error: ${data.error_description || data.error}`,
+    );
   }
 
   return {
@@ -129,7 +139,7 @@ export async function getGitHubUser(accessToken: string): Promise<GitHubUser> {
 export async function storeGitHubConnection(
   userId: string,
   tokens: GitHubOAuthTokens,
-  githubUser: GitHubUser
+  githubUser: GitHubUser,
 ): Promise<void> {
   const connection: GitHubConnection = {
     userId,
@@ -148,14 +158,16 @@ export async function storeGitHubConnection(
     {
       githubConnection: connection,
     },
-    { merge: true }
+    { merge: true },
   );
 }
 
 /**
  * Get user's GitHub connection from their profile
  */
-export async function getGitHubConnection(userId: string): Promise<GitHubConnection | null> {
+export async function getGitHubConnection(
+  userId: string,
+): Promise<GitHubConnection | null> {
   try {
     const db = requireFirestore();
     const userRef = doc(db, "users", userId);
@@ -166,7 +178,7 @@ export async function getGitHubConnection(userId: string): Promise<GitHubConnect
     }
 
     const userData = userSnap.data();
-    return (userData?.['githubConnection'] as GitHubConnection) || null;
+    return (userData?.["githubConnection"] as GitHubConnection) || null;
   } catch (error) {
     console.error("Error fetching GitHub connection:", error);
     return null;
@@ -184,7 +196,7 @@ export async function disconnectGitHub(userId: string): Promise<void> {
     {
       githubConnection: null,
     },
-    { merge: true }
+    { merge: true },
   );
 }
 
@@ -203,7 +215,7 @@ export async function isGitHubConnected(userId: string): Promise<boolean> {
 export async function getUserRepositories(
   accessToken: string,
   page: number = 1,
-  perPage: number = 30
+  perPage: number = 30,
 ): Promise<any[]> {
   const response = await fetch(
     `https://api.github.com/user/repos?page=${page}&per_page=${perPage}&sort=updated`,
@@ -212,7 +224,7 @@ export async function getUserRepositories(
         Authorization: `Bearer ${accessToken}`,
         Accept: "application/vnd.github.v3+json",
       },
-    }
+    },
   );
 
   if (!response.ok) {
@@ -226,7 +238,9 @@ export async function getUserRepositories(
  * Validate that an access token is still valid
  * Returns true if valid, false if expired/revoked
  */
-export async function validateAccessToken(accessToken: string): Promise<boolean> {
+export async function validateAccessToken(
+  accessToken: string,
+): Promise<boolean> {
   try {
     const response = await fetch("https://api.github.com/user", {
       headers: {

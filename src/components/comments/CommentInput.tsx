@@ -1,13 +1,7 @@
-'use client';
+"use client";
 
 import { AtSign, Eye, EyeOff, Send } from "lucide-react";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, KeyboardEvent } from "react";
 
 import { Badge } from "@/components/ui-next";
@@ -26,7 +20,10 @@ import {
 const DEFAULT_MAX_LENGTH = 2000;
 
 export interface CommentInputProps {
-  onSubmit: (payload: { content: string; mentionIds: string[] }) => Promise<void>;
+  onSubmit: (payload: {
+    content: string;
+    mentionIds: string[];
+  }) => Promise<void>;
   isSubmitting?: boolean;
   mentionCandidates?: MentionSuggestion[];
   maxLength?: number;
@@ -215,7 +212,11 @@ export function CommentInput({
             aria-pressed={isPreviewMode}
             aria-label={isPreviewMode ? "Exit preview mode" : "Preview comment"}
           >
-            {isPreviewMode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            {isPreviewMode ? (
+              <EyeOff className="h-4 w-4" />
+            ) : (
+              <Eye className="h-4 w-4" />
+            )}
           </Button>
         </div>
       </div>
@@ -296,7 +297,9 @@ export function CommentInput({
           onClick={() => {
             void handleSubmit();
           }}
-          disabled={isSubmitting || content.trim().length === 0 || remaining < 0}
+          disabled={
+            isSubmitting || content.trim().length === 0 || remaining < 0
+          }
         >
           <Send className="h-4 w-4 shrink-0" />
           <span className="whitespace-nowrap">Post</span>

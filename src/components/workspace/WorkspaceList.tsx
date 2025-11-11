@@ -202,8 +202,8 @@ export function WorkspaceList({
               No projects found
             </h3>
             <p className="max-w-sm text-sm text-muted-foreground">
-              Try adjusting your search or filters to find what you&apos;re looking
-              for.
+              Try adjusting your search or filters to find what you&apos;re
+              looking for.
             </p>
           </div>
           <Button

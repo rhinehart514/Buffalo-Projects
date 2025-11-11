@@ -42,16 +42,7 @@ export function AnimatedLine({
   const shouldReduceMotion = useReducedMotion();
 
   if (shouldReduceMotion) {
-    return (
-      <div
-        className={cn(
-          "w-full",
-          thickness,
-          color,
-          className
-        )}
-      />
-    );
+    return <div className={cn("w-full", thickness, color, className)} />;
   }
 
   return (
@@ -60,7 +51,7 @@ export function AnimatedLine({
         direction === "horizontal" ? "w-full" : "h-full w-px",
         thickness,
         color,
-        className
+        className,
       )}
       initial={{
         scaleX: direction === "horizontal" ? 0 : 1,
@@ -100,14 +91,5 @@ export function AccentLine({
   thickness = "h-px",
   width = "w-12",
 }: AccentLineProps) {
-  return (
-    <div
-      className={cn(
-        width,
-        thickness,
-        color,
-        className
-      )}
-    />
-  );
+  return <div className={cn(width, thickness, color, className)} />;
 }

@@ -7,13 +7,20 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
 
-    const { userId, userEmail, workspaceId, workspaceName, category, request: requestText } = body;
+    const {
+      userId,
+      userEmail,
+      workspaceId,
+      workspaceName,
+      category,
+      request: requestText,
+    } = body;
 
     // Validate required fields
     if (!category || !requestText?.trim()) {
       return NextResponse.json(
         { error: "Category and request text are required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -45,7 +52,7 @@ export async function POST(request: Request) {
     console.error("Feature request API error:", error);
     return NextResponse.json(
       { error: "Failed to submit feature request" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

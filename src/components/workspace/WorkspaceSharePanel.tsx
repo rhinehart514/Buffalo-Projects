@@ -105,7 +105,7 @@ export function WorkspaceSharePanel({ onSaved }: WorkspaceSharePanelProps) {
       const updated = await publishWorkspace(currentWorkspace.code);
       const timestamp = updated.publishedAt
         ? new Date(updated.publishedAt).toISOString()
-        : updated.lastModified ?? null;
+        : (updated.lastModified ?? null);
       onSaved?.(timestamp);
       toast.success(
         "🎉 Project published! It's now live in Buffalo's project directory.",

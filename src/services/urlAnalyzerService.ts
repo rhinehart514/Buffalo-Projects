@@ -5,18 +5,37 @@
  * Detects URL type and routes to appropriate import service.
  */
 
-import { githubImportService, type GitHubImportResult } from "./githubImportService";
-import { webScraperService, type WebsiteImportResult } from "./webScraperService";
+import {
+  githubImportService,
+  type GitHubImportResult,
+} from "./githubImportService";
+import {
+  webScraperService,
+  type WebsiteImportResult,
+} from "./webScraperService";
 
 import type { CanvasState } from "@/types";
 
-export type URLType = "github" | "website" | "product-hunt" | "portfolio" | "file" | "unknown";
+export type URLType =
+  | "github"
+  | "website"
+  | "product-hunt"
+  | "portfolio"
+  | "file"
+  | "unknown";
 
 export interface UnifiedImportResult {
   projectName: string;
   oneLiner?: string;
   description: string;
-  stage: "idea" | "research" | "planning" | "building" | "testing" | "launching" | "scaling";
+  stage:
+    | "idea"
+    | "research"
+    | "planning"
+    | "building"
+    | "testing"
+    | "launching"
+    | "scaling";
   tags: string[];
   bmcData: Partial<CanvasState>;
 
@@ -91,7 +110,10 @@ export function detectURLType(url: string): URLType {
 /**
  * Convert GitHub import result to unified format
  */
-function convertGitHubResult(result: GitHubImportResult, url: string): UnifiedImportResult {
+function convertGitHubResult(
+  result: GitHubImportResult,
+  url: string,
+): UnifiedImportResult {
   return {
     projectName: result.projectName,
     oneLiner: result.oneLiner,
@@ -111,7 +133,10 @@ function convertGitHubResult(result: GitHubImportResult, url: string): UnifiedIm
 /**
  * Convert website import result to unified format
  */
-function convertWebsiteResult(result: WebsiteImportResult, url: string): UnifiedImportResult {
+function convertWebsiteResult(
+  result: WebsiteImportResult,
+  url: string,
+): UnifiedImportResult {
   return {
     projectName: result.projectName,
     oneLiner: result.oneLiner,
@@ -138,12 +163,18 @@ function convertWebsiteResult(result: WebsiteImportResult, url: string): Unified
  * @param url - URL to import from
  * @param githubAccessToken - Optional GitHub access token for authenticated requests (5K req/hr vs 60)
  */
-export async function importFromURL(url: string, githubAccessToken?: string): Promise<UnifiedImportResult> {
+export async function importFromURL(
+  url: string,
+  githubAccessToken?: string,
+): Promise<UnifiedImportResult> {
   const urlType = detectURLType(url);
 
   switch (urlType) {
     case "github": {
-      const result = await githubImportService.importFromGitHub(url, githubAccessToken);
+      const result = await githubImportService.importFromGitHub(
+        url,
+        githubAccessToken,
+      );
       return convertGitHubResult(result, url);
     }
 
@@ -154,15 +185,21 @@ export async function importFromURL(url: string, githubAccessToken?: string): Pr
 
     case "product-hunt":
       // TODO: Implement Product Hunt scraper
-      throw new Error("Product Hunt import coming soon! For now, paste your project's website URL.");
+      throw new Error(
+        "Product Hunt import coming soon! For now, paste your project's website URL.",
+      );
 
     case "portfolio":
       // TODO: Implement portfolio site scraper
-      throw new Error("Portfolio site import coming soon! For now, paste your project URLs one at a time.");
+      throw new Error(
+        "Portfolio site import coming soon! For now, paste your project URLs one at a time.",
+      );
 
     case "unknown":
     default:
-      throw new Error("Could not recognize URL type. Please provide a valid GitHub repo or website URL.");
+      throw new Error(
+        "Could not recognize URL type. Please provide a valid GitHub repo or website URL.",
+      );
   }
 }
 
@@ -172,8 +209,13 @@ export async function importFromURL(url: string, githubAccessToken?: string): Pr
  */
 export async function importMultipleURLs(
   urls: string[],
-  onProgress?: (current: number, total: number, url: string, status: "success" | "error") => void,
-  githubAccessToken?: string
+  onProgress?: (
+    current: number,
+    total: number,
+    url: string,
+    status: "success" | "error",
+  ) => void,
+  githubAccessToken?: string,
 ): Promise<{
   successful: UnifiedImportResult[];
   failed: { url: string; error: string }[];
@@ -183,21 +225,29 @@ export async function importMultipleURLs(
 
   for (let i = 0; i < urls.length; i++) {
     const url = urls[i]!.trim();
-    if (!url) {continue;} // Skip empty lines
+    if (!url) {
+      continue;
+    } // Skip empty lines
 
     try {
-      if (onProgress) {onProgress(i + 1, urls.length, url, "success");}
+      if (onProgress) {
+        onProgress(i + 1, urls.length, url, "success");
+      }
 
       const result = await importFromURL(url, githubAccessToken);
       successful.push(result);
 
-      if (onProgress) {onProgress(i + 1, urls.length, url, "success");}
+      if (onProgress) {
+        onProgress(i + 1, urls.length, url, "success");
+      }
     } catch (error: unknown) {
       console.error(`Failed to import ${url}:`, error);
       const message = error instanceof Error ? error.message : "Unknown error";
       failed.push({ url, error: message });
 
-      if (onProgress) {onProgress(i + 1, urls.length, url, "error");}
+      if (onProgress) {
+        onProgress(i + 1, urls.length, url, "error");
+      }
     }
 
     // Rate limiting: Wait 600ms between requests
@@ -217,8 +267,12 @@ export function parseURLList(text: string): string[] {
     .split("\n")
     .map((line) => line.trim())
     .filter((line) => {
-      if (!line) {return false;} // Skip empty lines
-      if (line.startsWith("#") || line.startsWith("//")) {return false;} // Skip comments
+      if (!line) {
+        return false;
+      } // Skip empty lines
+      if (line.startsWith("#") || line.startsWith("//")) {
+        return false;
+      } // Skip comments
 
       try {
         new URL(line);

@@ -3,6 +3,7 @@
 Buffalo Projects is a workspace platform for builders documenting their startup journey. Plan with the Business Model Canvas, link evidence documents, track versions and pivots, and prepare your project for showcase when the community gallery launches.
 
 ## First Launch Features (January 2025)
+
 - **Workspace editor** with Business Model Canvas (9 blocks) and autosave
 - **Evidence management** - Upload documents and link them to specific canvas blocks
 - **Import tools** - Bring in existing work from GitHub repos, URLs, or pitch decks
@@ -11,6 +12,7 @@ Buffalo Projects is a workspace platform for builders documenting their startup 
 - **Offline-first** - Works without internet, syncs automatically when online
 
 ## Coming in '26
+
 - **Public gallery** - Discover and showcase projects across Western New York
 - **Mentor feedback** - Get comments and guidance from ecosystem mentors
 - **Collaboration** - Groups and team workspaces
@@ -19,15 +21,15 @@ Buffalo Projects is a workspace platform for builders documenting their startup 
 
 ## Tech Stack
 
-| Area | Tools |
-| ---- | ----- |
-| Framework | Next.js 16 (App Router) + React 19 |
-| Language | TypeScript, Zod for validation |
-| Styling | Tailwind CSS, custom design system, motion primitives |
-| Data | Firebase Auth, Firestore, Storage with offline mirrors |
-| State | Zustand stores, TanStack Query (select flows), custom hooks |
-| AI & Email | Google Gemini, Resend-compatible email service |
-| Testing | Vitest (unit), Playwright (E2E), axe-playwright for accessibility |
+| Area       | Tools                                                             |
+| ---------- | ----------------------------------------------------------------- |
+| Framework  | Next.js 16 (App Router) + React 19                                |
+| Language   | TypeScript, Zod for validation                                    |
+| Styling    | Tailwind CSS, custom design system, motion primitives             |
+| Data       | Firebase Auth, Firestore, Storage with offline mirrors            |
+| State      | Zustand stores, TanStack Query (select flows), custom hooks       |
+| AI & Email | Google Gemini, Resend-compatible email service                    |
+| Testing    | Vitest (unit), Playwright (E2E), axe-playwright for accessibility |
 
 ## Getting Started
 
@@ -45,24 +47,25 @@ Buffalo Projects is a workspace platform for builders documenting their startup 
 
 ## Core Scripts
 
-| Purpose | Command |
-| ------- | ------- |
-| Local development | `npm run dev` |
-| Production build | `npm run build` |
-| Start production server | `npm run start` |
-| Bundle analysis | `npm run analyze` (opens Next.js analyzer with `ANALYZE=true`) |
-| Type checking | `npm run typecheck` |
-| ESLint | `npm run lint` |
-| Vitest unit tests | `npm test` |
-| Playwright E2E | `npm run test:e2e` (requires seeded test account in env) |
-| Format with Prettier | `npm run format` |
-| Full quality gate | `npm run check:deep` |
+| Purpose                 | Command                                                        |
+| ----------------------- | -------------------------------------------------------------- |
+| Local development       | `npm run dev`                                                  |
+| Production build        | `npm run build`                                                |
+| Start production server | `npm run start`                                                |
+| Bundle analysis         | `npm run analyze` (opens Next.js analyzer with `ANALYZE=true`) |
+| Type checking           | `npm run typecheck`                                            |
+| ESLint                  | `npm run lint`                                                 |
+| Vitest unit tests       | `npm test`                                                     |
+| Playwright E2E          | `npm run test:e2e` (requires seeded test account in env)       |
+| Format with Prettier    | `npm run format`                                               |
+| Full quality gate       | `npm run check:deep`                                           |
 
 ## Environment Variables
 
 All variables support both `NEXT_PUBLIC_` and `VITE_` prefixes for compatibility with tooling. Populate `.env.local` (development) and configure the same values in Vercel for Preview/Production.
 
 **Firebase**
+
 ```
 NEXT_PUBLIC_FIREBASE_API_KEY=
 NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=
@@ -74,6 +77,7 @@ NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID=
 ```
 
 **AI & Analytics**
+
 ```
 NEXT_PUBLIC_GEMINI_API_KEY=
 NEXT_PUBLIC_ENABLE_ANALYTICS=false
@@ -83,6 +87,7 @@ NEXT_PUBLIC_POSTHOG_HOST=https://app.posthog.com
 ```
 
 **Email + Notifications**
+
 ```
 EMAIL_PROVIDER=resend
 EMAIL_API_KEY=
@@ -91,6 +96,7 @@ EMAIL_FROM_NAME=Buffalo Projects
 ```
 
 **Security & Rate Limiting**
+
 ```
 UPSTASH_REDIS_REST_URL=
 UPSTASH_REDIS_REST_TOKEN=
@@ -138,4 +144,3 @@ Refer to `docs/END_TO_END_TEST_GUIDE.md` and `docs/SECURITY_VERIFICATION.md` for
 
 Copyright © Buffalo Projects.  
 All rights reserved — contact the Buffalo Projects team for partnership or licensing inquiries.
-

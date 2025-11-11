@@ -6,7 +6,13 @@
 import Link from "next/link";
 
 import { StaggerContainer, StaggerItem } from "@/components/motion";
-import { Badge, Button, Card, CardDescription, CardTitle } from "@/components/unified";
+import {
+  Badge,
+  Button,
+  Card,
+  CardDescription,
+  CardTitle,
+} from "@/components/unified";
 import { cn } from "@/lib/utils";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
 import type { Workspace } from "@/types";
@@ -75,7 +81,9 @@ interface FeaturedProjectsProps {
   viewAllHref?: string;
 }
 
-export async function FeaturedProjects({ viewAllHref = "/projects" }: FeaturedProjectsProps) {
+export async function FeaturedProjects({
+  viewAllHref = "/projects",
+}: FeaturedProjectsProps) {
   const { projects } = await firebaseDatabase.getPublicProjects({
     limit: 6,
     orderBy: "publishedAt",
@@ -86,8 +94,18 @@ export async function FeaturedProjects({ viewAllHref = "/projects" }: FeaturedPr
     return (
       <div className="text-center py-16">
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-blue-500/20 to-blue-600/20 border border-blue-500/30 mb-6">
-          <svg className="w-8 h-8 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+          <svg
+            className="w-8 h-8 text-blue-400"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+            />
           </svg>
         </div>
         <h3 className="text-2xl font-bold text-white mb-3">

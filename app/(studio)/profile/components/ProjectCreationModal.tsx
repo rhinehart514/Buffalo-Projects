@@ -121,7 +121,8 @@ export function ProjectCreationModal({
             How do you want to start?
           </DialogTitle>
           <DialogDescription>
-            Choose to build your project from scratch or import from an existing source
+            Choose to build your project from scratch or import from an existing
+            source
           </DialogDescription>
         </DialogHeader>
 
@@ -158,8 +159,9 @@ export function ProjectCreationModal({
 
                   {/* Description */}
                   <p className="text-sm text-muted-foreground leading-relaxed">
-                    Build your project step-by-step with our guided Business Model Canvas.
-                    Perfect for new ideas or when you want full control.
+                    Build your project step-by-step with our guided Business
+                    Model Canvas. Perfect for new ideas or when you want full
+                    control.
                   </p>
 
                   {/* Features */}
@@ -191,7 +193,12 @@ export function ProjectCreationModal({
             <m.div
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ type: "spring", stiffness: 300, damping: 30, delay: 0.1 }}
+              transition={{
+                type: "spring",
+                stiffness: 300,
+                damping: 30,
+                delay: 0.1,
+              }}
             >
               <button
                 onClick={handleQuickImportClick}
@@ -217,8 +224,8 @@ export function ProjectCreationModal({
 
                   {/* Description */}
                   <p className="text-sm text-muted-foreground leading-relaxed">
-                    Import from GitHub, websites, PDFs, or LinkedIn.
-                    AI extracts your business model automatically.
+                    Import from GitHub, websites, PDFs, or LinkedIn. AI extracts
+                    your business model automatically.
                   </p>
 
                   {/* Import sources preview */}
@@ -226,13 +233,22 @@ export function ProjectCreationModal({
                     <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted transition-transform duration-300 group-hover:scale-110">
                       <Github className="h-4 w-4 text-muted-foreground" />
                     </div>
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted transition-transform duration-300 group-hover:scale-110" style={{ transitionDelay: "50ms" }}>
+                    <div
+                      className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted transition-transform duration-300 group-hover:scale-110"
+                      style={{ transitionDelay: "50ms" }}
+                    >
                       <Globe className="h-4 w-4 text-muted-foreground" />
                     </div>
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted transition-transform duration-300 group-hover:scale-110" style={{ transitionDelay: "100ms" }}>
+                    <div
+                      className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted transition-transform duration-300 group-hover:scale-110"
+                      style={{ transitionDelay: "100ms" }}
+                    >
                       <FileText className="h-4 w-4 text-muted-foreground" />
                     </div>
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted/50 transition-transform duration-300 group-hover:scale-110" style={{ transitionDelay: "150ms" }}>
+                    <div
+                      className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted/50 transition-transform duration-300 group-hover:scale-110"
+                      style={{ transitionDelay: "150ms" }}
+                    >
                       <Linkedin className="h-4 w-4 text-muted-foreground/50" />
                     </div>
                   </div>
@@ -295,16 +311,18 @@ export function ProjectCreationModal({
                       "group relative flex items-start gap-4 rounded-lg border-2 p-5 text-left transition-all duration-200",
                       option.available
                         ? "border-border bg-card hover:border-primary/50 hover:shadow-lg hover:scale-[1.02] active:scale-[0.99] cursor-pointer"
-                        : "border-border/50 bg-muted/30 opacity-60 cursor-not-allowed"
+                        : "border-border/50 bg-muted/30 opacity-60 cursor-not-allowed",
                     )}
                   >
                     {/* Icon */}
-                    <div className={cn(
-                      "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-all duration-200",
-                      option.available
-                        ? "bg-primary/10 text-primary group-hover:scale-110 group-hover:bg-primary/20"
-                        : "bg-muted text-muted-foreground"
-                    )}>
+                    <div
+                      className={cn(
+                        "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-all duration-200",
+                        option.available
+                          ? "bg-primary/10 text-primary group-hover:scale-110 group-hover:bg-primary/20"
+                          : "bg-muted text-muted-foreground",
+                      )}
+                    >
                       <Icon className="h-5 w-5" />
                     </div>
 
@@ -351,8 +369,12 @@ export function ProjectCreationModal({
                     <Upload className="h-5 w-5 text-primary" />
                   </div>
                   <div className="text-left">
-                    <h4 className="font-semibold text-foreground">Bulk Import</h4>
-                    <p className="text-sm text-muted-foreground">Import multiple projects at once</p>
+                    <h4 className="font-semibold text-foreground">
+                      Bulk Import
+                    </h4>
+                    <p className="text-sm text-muted-foreground">
+                      Import multiple projects at once
+                    </p>
                   </div>
                 </div>
                 <ArrowRight className="h-5 w-5 text-muted-foreground transition-transform duration-200 group-hover:translate-x-1" />

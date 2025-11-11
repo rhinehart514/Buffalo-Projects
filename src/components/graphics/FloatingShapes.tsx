@@ -14,8 +14,29 @@ interface FloatingShapesProps {
 }
 
 type Shape =
-  | { type: "circle" | "square"; size: number; top?: string; left?: string; right?: string; bottom?: string; opacity: number; duration: number; rotate?: number }
-  | { type: "rectangle"; width: number; height: number; top?: string; left?: string; right?: string; bottom?: string; opacity: number; duration: number; rotate?: number };
+  | {
+      type: "circle" | "square";
+      size: number;
+      top?: string;
+      left?: string;
+      right?: string;
+      bottom?: string;
+      opacity: number;
+      duration: number;
+      rotate?: number;
+    }
+  | {
+      type: "rectangle";
+      width: number;
+      height: number;
+      top?: string;
+      left?: string;
+      right?: string;
+      bottom?: string;
+      opacity: number;
+      duration: number;
+      rotate?: number;
+    };
 
 export function FloatingShapes({ className }: FloatingShapesProps) {
   const shouldReduceMotion = useReducedMotion();
@@ -59,7 +80,10 @@ export function FloatingShapes({ className }: FloatingShapesProps) {
 
   return (
     <div
-      className={cn("pointer-events-none absolute inset-0 overflow-hidden", className)}
+      className={cn(
+        "pointer-events-none absolute inset-0 overflow-hidden",
+        className,
+      )}
       aria-hidden="true"
     >
       {shapes.map((shape, index) => {
@@ -129,21 +153,21 @@ export function GeometricAccent({
   opacity = 0.1,
   className,
 }: GeometricAccentProps) {
-  const borderRadius = shape === "circle" ? "50%" : shape === "square" ? "8px" : "0";
+  const borderRadius =
+    shape === "circle" ? "50%" : shape === "square" ? "8px" : "0";
 
   return (
     <div
-      className={cn(
-        "border-2",
-        color,
-        className
-      )}
+      className={cn("border-2", color, className)}
       style={{
         width: size,
         height: size,
         borderRadius,
         opacity,
-        clipPath: shape === "triangle" ? "polygon(50% 0%, 0% 100%, 100% 100%)" : undefined,
+        clipPath:
+          shape === "triangle"
+            ? "polygon(50% 0%, 0% 100%, 100% 100%)"
+            : undefined,
       }}
       aria-hidden="true"
     />

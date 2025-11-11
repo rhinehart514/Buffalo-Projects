@@ -8,12 +8,7 @@
 "use client";
 
 import { m, AnimatePresence } from "framer-motion";
-import {
-  HelpCircle,
-  Lightbulb,
-  FileText,
-  Zap,
-} from "lucide-react";
+import { HelpCircle, Lightbulb, FileText, Zap } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
 import { toast } from "sonner";
 
@@ -66,7 +61,9 @@ export function BMCFieldDialog({
   const [aiInsight, setAiInsight] = useState<string | null>(null);
 
   // Get evidence documents linked to this block
-  const documents = useWorkspaceStore((state) => state.currentWorkspace?.documents ?? []);
+  const documents = useWorkspaceStore(
+    (state) => state.currentWorkspace?.documents ?? [],
+  );
   const linkedDocuments = useMemo(() => {
     return documents.filter((doc) => doc.linkedFields?.includes(field.id));
   }, [documents, field.id]);
@@ -91,21 +88,28 @@ export function BMCFieldDialog({
   const handleAskAI = async () => {
     setAiLoading(true);
     try {
-      const { default: GeminiService } = await import("@/services/geminiService");
+      const { default: GeminiService } = await import(
+        "@/services/geminiService"
+      );
 
-      const contentForAI = value.trim() || `Help me fill in the ${field.title} section`;
+      const contentForAI =
+        value.trim() || `Help me fill in the ${field.title} section`;
 
       // Get other sections for context
       const otherSections = Object.fromEntries(
-        Object.entries(bmcData || {}).filter(([key]) => key !== field.id)
+        Object.entries(bmcData || {}).filter(([key]) => key !== field.id),
       );
 
       // Build evidence context
-      const evidenceContext = linkedDocuments.length > 0
-        ? `\n\nLinked Evidence (${linkedDocuments.length} ${linkedDocuments.length === 1 ? 'document' : 'documents'}):\n${linkedDocuments
-            .map((doc, idx) => `${idx + 1}. ${doc.name} (${doc.type || 'document'})${doc.extractedText ? `\n   Content: ${doc.extractedText.slice(0, 500)}...` : ''}`)
-            .join('\n')}`
-        : '';
+      const evidenceContext =
+        linkedDocuments.length > 0
+          ? `\n\nLinked Evidence (${linkedDocuments.length} ${linkedDocuments.length === 1 ? "document" : "documents"}):\n${linkedDocuments
+              .map(
+                (doc, idx) =>
+                  `${idx + 1}. ${doc.name} (${doc.type || "document"})${doc.extractedText ? `\n   Content: ${doc.extractedText.slice(0, 500)}...` : ""}`,
+              )
+              .join("\n")}`
+          : "";
 
       // Enhanced prompt with evidence
       const enhancedContent = `${contentForAI}${evidenceContext}`;
@@ -121,27 +125,30 @@ export function BMCFieldDialog({
         },
       );
 
-      const suggestions = response.suggestions?.filter(s => s.trim().length > 0) || [];
+      const suggestions =
+        response.suggestions?.filter((s) => s.trim().length > 0) || [];
       setAiSuggestions(suggestions.slice(0, 3));
       setAiInsight(response.insights || null);
 
       if (response.fallback) {
         // Service unavailable, but we have fallback suggestions
         toast.info("AI service unavailable", {
-          description: "Showing general guidance instead"
+          description: "Showing general guidance instead",
         });
       } else if (suggestions.length > 0) {
-        const evidenceNote = linkedDocuments.length > 0
-          ? ` Analyzed ${linkedDocuments.length} evidence ${linkedDocuments.length === 1 ? 'document' : 'documents'}.`
-          : '';
+        const evidenceNote =
+          linkedDocuments.length > 0
+            ? ` Analyzed ${linkedDocuments.length} evidence ${linkedDocuments.length === 1 ? "document" : "documents"}.`
+            : "";
         toast.success("AI suggestions ready!", {
-          description: `Review the suggestions below for inspiration.${evidenceNote}`
+          description: `Review the suggestions below for inspiration.${evidenceNote}`,
         });
       } else {
         toast.info("No suggestions this time", {
-          description: linkedDocuments.length === 0
-            ? "Try adding evidence documents to get more specific suggestions"
-            : "Try adding more context to your canvas"
+          description:
+            linkedDocuments.length === 0
+              ? "Try adding evidence documents to get more specific suggestions"
+              : "Try adding more context to your canvas",
         });
       }
     } catch (error) {
@@ -152,12 +159,14 @@ export function BMCFieldDialog({
       setAiSuggestions([
         "Start by clearly defining the problem you're solving",
         "Talk to potential customers to validate your assumptions",
-        "Focus on the most critical aspect first, then iterate"
+        "Focus on the most critical aspect first, then iterate",
       ]);
-      setAiInsight("Sometimes the best insights come from real customer conversations");
+      setAiInsight(
+        "Sometimes the best insights come from real customer conversations",
+      );
 
       toast.error("AI unavailable", {
-        description: "Showing general guidance instead"
+        description: "Showing general guidance instead",
       });
     } finally {
       setAiLoading(false);
@@ -195,7 +204,10 @@ export function BMCFieldDialog({
         <div className="flex-1 overflow-y-auto space-y-6 py-6">
           {/* Help Callout */}
           <div className="flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4">
-            <HelpCircle className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <HelpCircle
+              className="h-5 w-5 text-primary flex-shrink-0 mt-0.5"
+              aria-hidden="true"
+            />
             <div className="flex-1">
               <p className="text-sm font-medium text-primary mb-1">Guidance</p>
               <p className="text-sm leading-relaxed text-foreground/80">
@@ -207,9 +219,11 @@ export function BMCFieldDialog({
           {/* Editor Section */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-sm font-semibold text-foreground">Your Content</label>
+              <label className="text-sm font-semibold text-foreground">
+                Your Content
+              </label>
               <span className="text-xs text-muted-foreground/60">
-                {charCount} character{charCount !== 1 ? 's' : ''}
+                {charCount} character{charCount !== 1 ? "s" : ""}
               </span>
             </div>
             <textarea
@@ -221,7 +235,7 @@ export function BMCFieldDialog({
                 "w-full resize-none rounded-xl border border-white/20 bg-white/[0.03] px-4 py-3",
                 "text-sm leading-relaxed text-foreground placeholder:text-muted-foreground/40",
                 "focus:border-primary/50 focus:bg-white/[0.05] focus:outline-none focus:ring-2 focus:ring-primary/20",
-                "transition-all duration-200"
+                "transition-all duration-200",
               )}
               autoFocus
             />
@@ -234,7 +248,12 @@ export function BMCFieldDialog({
               onClick={onToggleExamples}
               className="flex items-center gap-2 text-sm font-semibold text-foreground transition-colors hover:text-primary"
             >
-              <Lightbulb className={cn("h-4 w-4 transition-colors", showExamples && "text-primary")} />
+              <Lightbulb
+                className={cn(
+                  "h-4 w-4 transition-colors",
+                  showExamples && "text-primary",
+                )}
+              />
               {showExamples ? "Hide" : "Show"} Examples
             </button>
 
@@ -280,10 +299,17 @@ export function BMCFieldDialog({
                   disabled={aiLoading}
                   className={cn(
                     "flex items-center gap-2 text-sm font-semibold transition-colors",
-                    aiLoading ? "text-muted-foreground" : "text-foreground hover:text-primary"
+                    aiLoading
+                      ? "text-muted-foreground"
+                      : "text-foreground hover:text-primary",
                   )}
                 >
-                  <Zap className={cn("h-4 w-4 transition-colors", aiLoading && "animate-pulse text-primary")} />
+                  <Zap
+                    className={cn(
+                      "h-4 w-4 transition-colors",
+                      aiLoading && "animate-pulse text-primary",
+                    )}
+                  />
                   {aiLoading ? "Thinking..." : "Ask AI for Suggestions"}
                 </button>
                 {linkedDocuments.length > 0 && (
@@ -326,13 +352,17 @@ export function BMCFieldDialog({
                           key={idx}
                           className="rounded-lg border border-white/10 bg-white/5 p-3"
                         >
-                          <p className="text-sm leading-relaxed text-foreground/90">{suggestion}</p>
+                          <p className="text-sm leading-relaxed text-foreground/90">
+                            {suggestion}
+                          </p>
                         </div>
                       ))}
                     </div>
                     {aiInsight && (
                       <div className="rounded-lg border border-primary/30 bg-primary/10 px-3 py-2.5 text-xs leading-relaxed">
-                        <strong className="font-semibold text-primary">Key insight:</strong>{" "}
+                        <strong className="font-semibold text-primary">
+                          Key insight:
+                        </strong>{" "}
                         <span className="text-foreground/90">{aiInsight}</span>
                       </div>
                     )}
@@ -346,7 +376,11 @@ export function BMCFieldDialog({
         {/* Footer Actions */}
         <div className="flex items-center justify-between gap-4 border-t border-white/10 pt-6">
           <div className="text-xs text-muted-foreground/60">
-            Press <kbd className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px]">ESC</kbd> to close
+            Press{" "}
+            <kbd className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px]">
+              ESC
+            </kbd>{" "}
+            to close
           </div>
           <div className="flex items-center gap-3">
             <Button

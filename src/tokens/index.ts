@@ -180,14 +180,12 @@ export function getToken<TResult = unknown>(
   tokenObject: Record<string, unknown>,
   path: string,
 ): TResult | undefined {
-  return path
-    .split(".")
-    .reduce<unknown>((obj, key) => {
-      if (!isRecord(obj)) {
-        return undefined;
-      }
-      return obj[key];
-    }, tokenObject) as TResult | undefined;
+  return path.split(".").reduce<unknown>((obj, key) => {
+    if (!isRecord(obj)) {
+      return undefined;
+    }
+    return obj[key];
+  }, tokenObject) as TResult | undefined;
 }
 
 /**

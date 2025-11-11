@@ -26,8 +26,8 @@ export function DocumentGrid({
           No documents yet
         </h3>
         <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-          Upload evidence documents to support your business model canvas.
-          Drag files here or click the upload button.
+          Upload evidence documents to support your business model canvas. Drag
+          files here or click the upload button.
         </p>
       </div>
     );

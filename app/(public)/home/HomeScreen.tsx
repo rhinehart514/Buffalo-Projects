@@ -58,11 +58,14 @@ export function HomeScreen() {
               >
                 Build your project. Make it public.
               </h2>
-              <p className={cn(
-                bodyStyles({ variant: "lead", align: "center" }),
-                "text-neutral-400"
-              )}>
-                Document your work today. When the gallery launches, you&apos;ll be ready to share.
+              <p
+                className={cn(
+                  bodyStyles({ variant: "lead", align: "center" }),
+                  "text-neutral-400",
+                )}
+              >
+                Document your work today. When the gallery launches, you&apos;ll
+                be ready to share.
               </p>
             </div>
           </ScrollReveal>
@@ -151,7 +154,11 @@ export function HomeScreen() {
           <div className="max-w-3xl mx-auto text-center space-y-10 md:space-y-12">
             <h2
               className={cn(
-                headingStyles({ level: "h2", weight: "medium", align: "center" }),
+                headingStyles({
+                  level: "h2",
+                  weight: "medium",
+                  align: "center",
+                }),
                 "text-neutral-200",
               )}
             >
@@ -166,10 +173,12 @@ export function HomeScreen() {
               >
                 Get Building
               </Button>
-              <p className={cn(
-                bodyStyles({ variant: "caption", align: "center" }),
-                "text-neutral-500"
-              )}>
+              <p
+                className={cn(
+                  bodyStyles({ variant: "caption", align: "center" }),
+                  "text-neutral-500",
+                )}
+              >
                 No sign-up needed to start
               </p>
             </div>
@@ -204,18 +213,22 @@ function PublishJourneyCard({
                  group"
     >
       {/* Title */}
-      <h3 className={cn(
-        headingStyles({ level: "h3" }),
-        "mb-4 text-neutral-200 transition-colors group-hover:text-white"
-      )}>
+      <h3
+        className={cn(
+          headingStyles({ level: "h3" }),
+          "mb-4 text-neutral-200 transition-colors group-hover:text-white",
+        )}
+      >
         {title}
       </h3>
 
       {/* Description */}
-      <p className={cn(
-        bodyStyles({ variant: "base" }),
-        "text-neutral-400 leading-relaxed transition-colors group-hover:text-neutral-300"
-      )}>
+      <p
+        className={cn(
+          bodyStyles({ variant: "base" }),
+          "text-neutral-400 leading-relaxed transition-colors group-hover:text-neutral-300",
+        )}
+      >
         {description}
       </p>
     </div>
@@ -231,17 +244,21 @@ function FeatureCard({
 }) {
   return (
     <div className="text-center group cursor-default">
-      <h3 className={cn(
-        headingStyles({ level: "h3", align: "center" }),
-        "mb-3 text-neutral-200 transition-colors group-hover:text-white relative inline-block"
-      )}>
+      <h3
+        className={cn(
+          headingStyles({ level: "h3", align: "center" }),
+          "mb-3 text-neutral-200 transition-colors group-hover:text-white relative inline-block",
+        )}
+      >
         {title}
         <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-blue-500 transition-all duration-300 group-hover:w-full" />
       </h3>
-      <p className={cn(
-        bodyStyles({ variant: "base", align: "center" }),
-        "text-neutral-500 transition-colors group-hover:text-neutral-400"
-      )}>
+      <p
+        className={cn(
+          bodyStyles({ variant: "base", align: "center" }),
+          "text-neutral-500 transition-colors group-hover:text-neutral-400",
+        )}
+      >
         {description}
       </p>
     </div>

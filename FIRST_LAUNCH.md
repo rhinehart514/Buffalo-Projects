@@ -15,6 +15,7 @@ Buffalo Projects is a **workspace for builders** to document their startup journ
 **"Get your project documented and ready for '26."**
 
 Builders can:
+
 - Plan their startup using the Business Model Canvas
 - Link evidence documents to specific canvas blocks
 - Track versions and pivots over time
@@ -28,30 +29,35 @@ Builders can:
 ### ✅ Core Features
 
 **1. Workspace Management**
+
 - Create unlimited private workspaces with unique BUF-XXXX codes
 - Business Model Canvas editor with 9 blocks
 - Autosave every 3 seconds with version snapshots
 - Offline-first: works without internet, syncs when online
 
 **2. Evidence & Documents**
+
 - Upload PDFs, images, and documents
 - Link evidence to specific canvas blocks
 - Document grid with preview and management
 - Import from GitHub repos, URLs, or pitch decks
 
 **3. Profile & Projects**
+
 - Personal profile with bio, location, and skills
 - Project list with filtering and search
 - GitHub integration for enhanced imports
 - Bulk URL import for multiple projects
 
 **4. Publishing System**
+
 - Mark projects as "public when available"
 - TwentySix publish dialog with amber branding
 - Projects ready to go live when gallery opens
 - Public/private toggle for future gallery
 
 **5. Import Accelerators**
+
 - GitHub repository analysis with README extraction
 - URL analyzer for websites and landing pages
 - PDF/DOCX document parsing
@@ -64,18 +70,21 @@ Builders can:
 These were planned but explicitly deferred until the '26 program:
 
 ### 🔮 Customer Validation Tools
+
 - Interview logging and customer conversation tracking
 - Validation scoring (evidence-based project health)
 - Customer quote extraction and analysis
 - Pivot suggestions based on customer feedback
 
 ### 🔮 Community & Collaboration
+
 - Public project gallery with discovery
 - Groups and team collaboration
 - Mentor comments and feedback system
 - Notifications for mentions and interactions
 
 ### 🔮 Advanced Features
+
 - AI analysis of interview patterns
 - Mentor matching algorithms
 - Featured projects and showcases
@@ -90,6 +99,7 @@ These were planned but explicitly deferred until the '26 program:
 **Primary Metric**: Projects created and actively maintained
 
 **Success Criteria**:
+
 - 100+ workspaces created in first month
 - 50+ projects marked "public when available"
 - 7-day retention ≥40% (users returning to edit)
@@ -110,6 +120,7 @@ Mark "Public When Available" → Continue Documenting
 ## Technical Foundation
 
 ### Architecture (Production-Ready)
+
 - **Framework**: Next.js 15 App Router with React 18
 - **Database**: Firebase Firestore with offline mirrors
 - **Storage**: Firebase Storage for documents
@@ -118,6 +129,7 @@ Mark "Public When Available" → Continue Documenting
 - **Styling**: Design tokens system with Buffalo branding
 
 ### Routes (Live)
+
 ```
 /                          → Landing page
 /signin, /signup           → Authentication
@@ -128,6 +140,7 @@ Mark "Public When Available" → Continue Documenting
 ```
 
 ### Routes (Coming in '26)
+
 ```
 /projects                  → Public gallery (not yet live)
 /p/[slug]                  → Public project pages (not yet live)
@@ -140,6 +153,7 @@ Mark "Public When Available" → Continue Documenting
 ## What We're NOT Launching With
 
 ### ❌ Removed/Deferred
+
 - **Public gallery**: Projects marked public will go live when gallery opens (might be '26)
 - **Interviews tab**: Customer validation tools deferred to '26
 - **Comments**: Mentor feedback system deferred to '26
@@ -150,12 +164,14 @@ Mark "Public When Available" → Continue Documenting
 ### Why These Deferrals Make Sense
 
 **Focus on the core loop:**
+
 1. Create workspace
 2. Document your project
 3. Build up evidence
 4. Be ready for showcase
 
 **'26 adds the network effects:**
+
 1. Gallery goes live
 2. Community discovers projects
 3. Mentors provide feedback
@@ -166,21 +182,27 @@ Mark "Public When Available" → Continue Documenting
 ## Marketing Message
 
 ### Pre-Launch (Now - Jan 2025)
+
 **"Get your project ready for '26."**
+
 - Buffalo's new platform for documenting your startup journey
 - Business Model Canvas + Evidence Management
 - Import from GitHub, URLs, pitch decks
 - Be first when the community launches
 
 ### First Launch (Jan 2025)
+
 **"Document your project. Be ready for '26."**
+
 - Private workspace to plan and build
 - Mark projects public when ready
 - Gallery opens when we hit critical mass
 - Early adopters get featured placement
 
 ### Post-'26 Launch
+
 **"Buffalo's startup community platform."**
+
 - Discover projects across WNY
 - Get mentor feedback and connections
 - Join groups and collaborate
@@ -191,6 +213,7 @@ Mark "Public When Available" → Continue Documenting
 ## Deployment Checklist
 
 ### ✅ Production Ready
+
 - [x] Firebase production environment configured
 - [x] Vercel deployment with environment variables
 - [x] Security headers and CSRF protection
@@ -200,12 +223,14 @@ Mark "Public When Available" → Continue Documenting
 - [x] Mobile-responsive design
 
 ### ✅ Content Ready
+
 - [x] Landing page with clear value prop
 - [x] Onboarding flow for new users
 - [x] TwentySix program messaging
 - [x] Feature request tool for user feedback
 
 ### 🔜 Launch Day Tasks
+
 - [ ] Deploy to production domain
 - [ ] Send invite emails to Buffalo ecosystem
 - [ ] Post in startup communities (43North, StartFast, etc.)
@@ -217,18 +242,21 @@ Mark "Public When Available" → Continue Documenting
 ## Post-Launch Iteration
 
 ### Week 1: Collect Feedback
+
 - Monitor feature request tool submissions
 - Track which import sources are most used
 - Identify canvas blocks causing confusion
 - Watch evidence linking patterns
 
 ### Month 1: Optimize Core Loop
+
 - Improve onboarding based on dropoff points
 - Enhance import accuracy for GitHub/URLs
 - Add requested categories or filters
 - Polish workspace autosave UX
 
 ### Month 2-3: Build Toward '26
+
 - Reach critical mass of documented projects
 - Begin building gallery infrastructure
 - Test public project pages with early adopters
@@ -239,6 +267,7 @@ Mark "Public When Available" → Continue Documenting
 ## Success Looks Like
 
 **First Launch (Pre-'26):**
+
 - 100+ active workspaces
 - 50+ projects marked "public when available"
 - 300+ documents uploaded across platform
@@ -246,6 +275,7 @@ Mark "Public When Available" → Continue Documenting
 - Rich feature request data for '26 planning
 
 **'26 Launch:**
+
 - Gallery goes live with 50+ showcase-ready projects
 - Community features activate network effects
 - Mentors discover and engage with projects
@@ -256,6 +286,7 @@ Mark "Public When Available" → Continue Documenting
 ## Questions or Concerns?
 
 Use the **Feature Request Tool** inside any workspace to:
+
 - Request missing functionality
 - Report bugs or issues
 - Suggest improvements

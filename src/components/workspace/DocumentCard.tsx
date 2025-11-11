@@ -77,12 +77,19 @@ export function DocumentCard({
                 : ImageIcon;
 
     const gradientClass =
-      document.type === "txt" || document.type === "md" || document.type === "doc"
+      document.type === "txt" ||
+      document.type === "md" ||
+      document.type === "doc"
         ? "from-blue-500/10 to-blue-600/5"
         : "from-primary/10 to-primary/5";
 
     return (
-      <div className={cn("flex h-full w-full items-center justify-center bg-gradient-to-br", gradientClass)}>
+      <div
+        className={cn(
+          "flex h-full w-full items-center justify-center bg-gradient-to-br",
+          gradientClass,
+        )}
+      >
         <Icon className="h-16 w-16 text-primary/40" />
       </div>
     );

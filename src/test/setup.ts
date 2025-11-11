@@ -1,6 +1,6 @@
-import { cleanup } from '@testing-library/react';
-import { afterEach, vi } from 'vitest';
-import '@testing-library/jest-dom';
+import { cleanup } from "@testing-library/react";
+import { afterEach, vi } from "vitest";
+import "@testing-library/jest-dom";
 
 // Cleanup after each test
 afterEach(() => {
@@ -31,17 +31,17 @@ const createMemoryStorage = (): Storage => {
 
 const memoryStorage = createMemoryStorage();
 
-vi.stubGlobal('localStorage', memoryStorage);
+vi.stubGlobal("localStorage", memoryStorage);
 
-if (typeof window !== 'undefined') {
-  Object.defineProperty(window, 'localStorage', {
+if (typeof window !== "undefined") {
+  Object.defineProperty(window, "localStorage", {
     value: memoryStorage,
     configurable: true,
   });
 }
 
 // Mock window.matchMedia
-Object.defineProperty(window, 'matchMedia', {
+Object.defineProperty(window, "matchMedia", {
   writable: true,
   value: vi.fn().mockImplementation((query: string) => ({
     matches: false,
@@ -56,15 +56,18 @@ Object.defineProperty(window, 'matchMedia', {
 });
 
 // Mock IntersectionObserver
-global.IntersectionObserver = vi.fn().mockImplementation((): IntersectionObserver => ({
-  root: null,
-  rootMargin: '',
-  thresholds: [],
-  observe: vi.fn(),
-  unobserve: vi.fn(),
-  disconnect: vi.fn(),
-  takeRecords: () => [],
-} as unknown as IntersectionObserver));
+global.IntersectionObserver = vi.fn().mockImplementation(
+  (): IntersectionObserver =>
+    ({
+      root: null,
+      rootMargin: "",
+      thresholds: [],
+      observe: vi.fn(),
+      unobserve: vi.fn(),
+      disconnect: vi.fn(),
+      takeRecords: () => [],
+    }) as unknown as IntersectionObserver,
+);
 
 // Mock ResizeObserver
 class MockResizeObserver {
@@ -75,13 +78,15 @@ class MockResizeObserver {
 
 const resizeObserver = MockResizeObserver;
 
-if (typeof global.ResizeObserver === 'undefined') {
-  // @ts-expect-error Allow assignment in test environment
+if (typeof global.ResizeObserver === "undefined") {
   global.ResizeObserver = resizeObserver as unknown as typeof ResizeObserver;
 }
 
-if (typeof window !== 'undefined' && typeof window.ResizeObserver === 'undefined') {
-  Object.defineProperty(window, 'ResizeObserver', {
+if (
+  typeof window !== "undefined" &&
+  typeof window.ResizeObserver === "undefined"
+) {
+  Object.defineProperty(window, "ResizeObserver", {
     value: resizeObserver,
     configurable: true,
   });

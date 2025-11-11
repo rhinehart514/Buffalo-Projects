@@ -30,7 +30,6 @@ import { cn } from "@/lib/utils";
 import { importService } from "@/services/importService";
 import type { UnifiedImportResult } from "@/services/urlAnalyzerService";
 
-
 interface FileImportDialogProps {
   isOpen: boolean;
   onClose: () => void;
@@ -41,14 +40,20 @@ type ImportStatus = "idle" | "uploading" | "processing" | "success" | "error";
 
 const ACCEPTED_FILE_TYPES = {
   "application/pdf": [".pdf"],
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [
+    ".docx",
+  ],
   "text/plain": [".txt"],
   "text/markdown": [".md"],
 };
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
-export function FileImportDialog({ isOpen, onClose, onImport }: FileImportDialogProps) {
+export function FileImportDialog({
+  isOpen,
+  onClose,
+  onImport,
+}: FileImportDialogProps) {
   const [file, setFile] = useState<File | null>(null);
   const [status, setStatus] = useState<ImportStatus>("idle");
   const [progress, setProgress] = useState(0);
@@ -57,20 +62,26 @@ export function FileImportDialog({ isOpen, onClose, onImport }: FileImportDialog
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileSelect = useCallback((selectedFile: File | null) => {
-    if (!selectedFile) {return;}
+    if (!selectedFile) {
+      return;
+    }
 
     // Validate file type
     const fileExtension = `.${selectedFile.name.split(".").pop()?.toLowerCase()}`;
     const acceptedExtensions = Object.values(ACCEPTED_FILE_TYPES).flat();
 
     if (!acceptedExtensions.includes(fileExtension)) {
-      setError(`Unsupported file type. Please upload: ${acceptedExtensions.join(", ")}`);
+      setError(
+        `Unsupported file type. Please upload: ${acceptedExtensions.join(", ")}`,
+      );
       return;
     }
 
     // Validate file size
     if (selectedFile.size > MAX_FILE_SIZE) {
-      setError(`File too large. Maximum size is ${MAX_FILE_SIZE / (1024 * 1024)}MB`);
+      setError(
+        `File too large. Maximum size is ${MAX_FILE_SIZE / (1024 * 1024)}MB`,
+      );
       return;
     }
 
@@ -86,7 +97,7 @@ export function FileImportDialog({ isOpen, onClose, onImport }: FileImportDialog
         handleFileSelect(droppedFile);
       }
     },
-    [handleFileSelect]
+    [handleFileSelect],
   );
 
   const handleImport = async () => {
@@ -112,18 +123,20 @@ export function FileImportDialog({ isOpen, onClose, onImport }: FileImportDialog
 
       // Convert ImportResult to UnifiedImportResult
       // Map stage values from ImportResult to UnifiedImportResult
-      const stageMap: Record<string, UnifiedImportResult['stage']> = {
-        'idea': 'idea',
-        'building': 'building',
-        'testing': 'testing',
-        'launched': 'launching',
+      const stageMap: Record<string, UnifiedImportResult["stage"]> = {
+        idea: "idea",
+        building: "building",
+        testing: "testing",
+        launched: "launching",
       };
 
       const unifiedResult: UnifiedImportResult = {
         projectName: importResult.projectName,
         oneLiner: importResult.oneLiner,
         description: importResult.description || importResult.projectName,
-        stage: importResult.stage ? stageMap[importResult.stage] || 'idea' : 'idea',
+        stage: importResult.stage
+          ? stageMap[importResult.stage] || "idea"
+          : "idea",
         tags: importResult.tags,
         bmcData: importResult.bmcData,
         confidence: importResult.confidence,
@@ -148,7 +161,8 @@ export function FileImportDialog({ isOpen, onClose, onImport }: FileImportDialog
       }, 2000);
     } catch (err: unknown) {
       setStatus("error");
-      const message = err instanceof Error ? err.message : "Failed to import file";
+      const message =
+        err instanceof Error ? err.message : "Failed to import file";
       setError(message);
       setProgress(0);
       toast.error(message);
@@ -189,10 +203,15 @@ export function FileImportDialog({ isOpen, onClose, onImport }: FileImportDialog
 
   const getFileIcon = (fileName: string) => {
     const extension = fileName.split(".").pop()?.toLowerCase();
-    if (extension === "pdf") {return <FileText className="h-5 w-5 text-red-500" />;}
-    if (extension === "docx") {return <File className="h-5 w-5 text-blue-500" />;}
-    if (extension === "txt" || extension === "md")
-      {return <FileText className="h-5 w-5 text-gray-500" />;}
+    if (extension === "pdf") {
+      return <FileText className="h-5 w-5 text-red-500" />;
+    }
+    if (extension === "docx") {
+      return <File className="h-5 w-5 text-blue-500" />;
+    }
+    if (extension === "txt" || extension === "md") {
+      return <FileText className="h-5 w-5 text-gray-500" />;
+    }
     return <File className="h-5 w-5" />;
   };
 
@@ -202,7 +221,8 @@ export function FileImportDialog({ isOpen, onClose, onImport }: FileImportDialog
         <DialogHeader>
           <DialogTitle>Import Project from File</DialogTitle>
           <DialogDescription>
-            Upload a PDF, Word document, or text file to automatically extract project details.
+            Upload a PDF, Word document, or text file to automatically extract
+            project details.
           </DialogDescription>
         </DialogHeader>
 
@@ -215,7 +235,7 @@ export function FileImportDialog({ isOpen, onClose, onImport }: FileImportDialog
               className={cn(
                 "relative flex flex-col items-center justify-center h-48 rounded-lg border-2 border-dashed transition-all duration-200",
                 "hover:border-primary/50 hover:bg-primary/5",
-                "cursor-pointer group"
+                "cursor-pointer group",
               )}
               onClick={() => fileInputRef.current?.click()}
             >
@@ -237,7 +257,8 @@ export function FileImportDialog({ isOpen, onClose, onImport }: FileImportDialog
                     Click to upload or drag and drop
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    PDF, DOCX, TXT, or MD (max {MAX_FILE_SIZE / (1024 * 1024)}MB)
+                    PDF, DOCX, TXT, or MD (max {MAX_FILE_SIZE / (1024 * 1024)}
+                    MB)
                   </p>
                 </div>
 
@@ -260,15 +281,20 @@ export function FileImportDialog({ isOpen, onClose, onImport }: FileImportDialog
               </div>
 
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-foreground truncate">{file.name}</p>
+                <p className="text-sm font-medium text-foreground truncate">
+                  {file.name}
+                </p>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   {(file.size / 1024).toFixed(1)} KB
                 </p>
                 <div className="flex items-center gap-2 mt-2">
                   <Badge variant="outline" className="text-xs">
-                    {file.type.split("/").pop()?.toUpperCase() || file.name.split(".").pop()?.toUpperCase()}
+                    {file.type.split("/").pop()?.toUpperCase() ||
+                      file.name.split(".").pop()?.toUpperCase()}
                   </Badge>
-                  <span className="text-xs text-muted-foreground">Ready to import</span>
+                  <span className="text-xs text-muted-foreground">
+                    Ready to import
+                  </span>
                 </div>
               </div>
 
@@ -290,12 +316,16 @@ export function FileImportDialog({ isOpen, onClose, onImport }: FileImportDialog
                 {status === "success" ? (
                   <>
                     <CheckCircle2 className="h-4 w-4 text-green-600" />
-                    <span className="text-green-600 font-medium">{getStatusMessage()}</span>
+                    <span className="text-green-600 font-medium">
+                      {getStatusMessage()}
+                    </span>
                   </>
                 ) : (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin text-primary" />
-                    <span className="text-muted-foreground">{getStatusMessage()}</span>
+                    <span className="text-muted-foreground">
+                      {getStatusMessage()}
+                    </span>
                   </>
                 )}
               </div>
@@ -331,10 +361,13 @@ export function FileImportDialog({ isOpen, onClose, onImport }: FileImportDialog
               <div className="flex items-start gap-2 p-3 rounded-md bg-primary/5 border border-primary/20">
                 <Sparkles className="h-4 w-4 text-primary shrink-0 mt-0.5" />
                 <div className="text-xs text-muted-foreground">
-                  <p className="font-medium text-foreground mb-1">AI-Powered Extraction</p>
+                  <p className="font-medium text-foreground mb-1">
+                    AI-Powered Extraction
+                  </p>
                   <p>
-                    Our AI will automatically analyze your document and extract project details
-                    including Business Model Canvas fields, stage, and tags.
+                    Our AI will automatically analyze your document and extract
+                    project details including Business Model Canvas fields,
+                    stage, and tags.
                   </p>
                 </div>
               </div>
@@ -363,7 +396,12 @@ export function FileImportDialog({ isOpen, onClose, onImport }: FileImportDialog
             onClick={() => {
               void handleImport();
             }}
-            disabled={!file || status === "uploading" || status === "processing" || status === "success"}
+            disabled={
+              !file ||
+              status === "uploading" ||
+              status === "processing" ||
+              status === "success"
+            }
           >
             {status === "idle" || status === "error" ? (
               <>Import File</>

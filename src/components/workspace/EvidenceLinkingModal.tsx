@@ -1,5 +1,12 @@
 import { m } from "framer-motion";
-import { CheckCircle2, FileText, Image as ImageIcon, Video, FileCode, Book } from "lucide-react";
+import {
+  CheckCircle2,
+  FileText,
+  Image as ImageIcon,
+  Video,
+  FileCode,
+  Book,
+} from "lucide-react";
 import NextImage from "next/image";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -158,7 +165,10 @@ export function EvidenceLinkingModal({
     }
 
     // Text document preview
-    if ((document.type === "txt" || document.type === "md") && document.content) {
+    if (
+      (document.type === "txt" || document.type === "md") &&
+      document.content
+    ) {
       return (
         <div className="aspect-[4/3] w-full overflow-hidden rounded-xl border border-white/10 bg-white/5">
           <div className="h-full overflow-y-auto p-4">
@@ -185,12 +195,16 @@ export function EvidenceLinkingModal({
                 : ImageIcon;
 
     const gradientClass =
-      document.type === "txt" || document.type === "md" || document.type === "doc"
+      document.type === "txt" ||
+      document.type === "md" ||
+      document.type === "doc"
         ? "from-blue-500/10 to-blue-600/5"
         : "from-primary/10 to-primary/5";
 
     return (
-      <div className={`flex aspect-[4/3] w-full items-center justify-center rounded-xl border border-white/10 bg-gradient-to-br ${gradientClass}`}>
+      <div
+        className={`flex aspect-[4/3] w-full items-center justify-center rounded-xl border border-white/10 bg-gradient-to-br ${gradientClass}`}
+      >
         <Icon className="h-20 w-20 text-primary/40" />
       </div>
     );
@@ -215,11 +229,15 @@ export function EvidenceLinkingModal({
               <div className="sticky top-0 space-y-3">
                 {renderDocumentPreview()}
                 <div>
-                  <h4 className="truncate font-semibold text-foreground" title={document.name}>
+                  <h4
+                    className="truncate font-semibold text-foreground"
+                    title={document.name}
+                  >
                     {document.name}
                   </h4>
                   <p className="text-xs text-muted-foreground">
-                    {document.type.toUpperCase()} • {(document.size / 1024).toFixed(1)} KB
+                    {document.type.toUpperCase()} •{" "}
+                    {(document.size / 1024).toFixed(1)} KB
                   </p>
                 </div>
               </div>

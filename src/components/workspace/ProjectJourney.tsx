@@ -17,12 +17,7 @@ import { nanoid } from "nanoid";
 import { useState, useMemo } from "react";
 
 import { Stack } from "@/components/layout";
-import {
-  Button,
-  Badge,
-  WORKSPACE_SURFACE,
-  PIVOT,
-} from "@/components/unified";
+import { Button, Badge, WORKSPACE_SURFACE, PIVOT } from "@/components/unified";
 import { cn } from "@/lib/utils";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import { FONT_SIZES } from "@/tokens/primitives/typography";
@@ -76,7 +71,8 @@ export function ProjectJourney() {
 
     // Sort by timestamp descending (newest first)
     return events.sort(
-      (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+      (a, b) =>
+        new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
     );
   }, [journal, pivots, currentWorkspace?.createdAt]);
 
@@ -118,7 +114,9 @@ export function ProjectJourney() {
     totalEvents: journal.length + pivots.length,
     journalEntries: journal.length,
     totalPivots: pivots.length,
-    majorPivots: pivots.filter((p) => p.magnitude === "major" || p.magnitude === "complete").length,
+    majorPivots: pivots.filter(
+      (p) => p.magnitude === "major" || p.magnitude === "complete",
+    ).length,
   };
 
   return (
@@ -131,7 +129,8 @@ export function ProjectJourney() {
               Project Journey
             </h2>
             <p className="mt-2 text-base text-muted-foreground">
-              Your complete story: journal entries, pivots, and key milestones in one timeline.
+              Your complete story: journal entries, pivots, and key milestones
+              in one timeline.
             </p>
           </div>
           {!isAdding && timeline.length > 0 && (
@@ -154,7 +153,9 @@ export function ProjectJourney() {
                 <Calendar className="h-6 w-6 text-primary" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-foreground">{stats.totalEvents}</p>
+                <p className="text-2xl font-bold text-foreground">
+                  {stats.totalEvents}
+                </p>
                 <p className="text-xs uppercase tracking-wider text-muted-foreground">
                   Total Events
                 </p>
@@ -167,7 +168,9 @@ export function ProjectJourney() {
                 <BookOpen className="h-6 w-6 text-primary" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-foreground">{stats.journalEntries}</p>
+                <p className="text-2xl font-bold text-foreground">
+                  {stats.journalEntries}
+                </p>
                 <p className="text-xs uppercase tracking-wider text-muted-foreground">
                   Journal
                 </p>
@@ -180,7 +183,9 @@ export function ProjectJourney() {
                 <Zap className="h-6 w-6 text-amber-500" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-foreground">{stats.totalPivots}</p>
+                <p className="text-2xl font-bold text-foreground">
+                  {stats.totalPivots}
+                </p>
                 <p className="text-xs uppercase tracking-wider text-muted-foreground">
                   Pivots
                 </p>
@@ -193,7 +198,9 @@ export function ProjectJourney() {
                 <TrendingUp className="h-6 w-6 text-blue-400" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-foreground">{stats.majorPivots}</p>
+                <p className="text-2xl font-bold text-foreground">
+                  {stats.majorPivots}
+                </p>
                 <p className="text-xs uppercase tracking-wider text-muted-foreground">
                   Major Pivots
                 </p>
@@ -218,7 +225,9 @@ export function ProjectJourney() {
               <Stack gap="lg">
                 <div className="flex items-start justify-between">
                   <div>
-                    <h3 className="text-xl font-bold text-foreground">New Journal Entry</h3>
+                    <h3 className="text-xl font-bold text-foreground">
+                      New Journal Entry
+                    </h3>
                     <p className="mt-1 text-sm text-muted-foreground">
                       Capture this moment in your project's journey
                     </p>
@@ -244,7 +253,7 @@ export function ProjectJourney() {
                     "w-full resize-none rounded-xl border bg-white/[0.03] px-4 py-3",
                     "text-sm leading-relaxed text-foreground placeholder:text-muted-foreground/40",
                     "focus:border-primary/50 focus:bg-white/[0.05] focus:outline-none focus:ring-2 focus:ring-primary/20",
-                    "transition-all duration-200"
+                    "transition-all duration-200",
                   )}
                   style={{
                     borderColor: WORKSPACE_SURFACE.subtle.border,
@@ -268,7 +277,8 @@ export function ProjectJourney() {
 
                 <div className="flex items-center justify-between gap-4 pt-2">
                   <p className="text-xs text-muted-foreground">
-                    {newEntry.trim().length} character{newEntry.trim().length !== 1 ? "s" : ""}
+                    {newEntry.trim().length} character
+                    {newEntry.trim().length !== 1 ? "s" : ""}
                   </p>
                   <div className="flex gap-3">
                     <Button
@@ -317,8 +327,9 @@ export function ProjectJourney() {
                 Start Your Journey
               </h3>
               <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-muted-foreground">
-                Document pivots, customer interviews, and breakthrough moments. Your journey
-                becomes a powerful record of how your project evolved.
+                Document pivots, customer interviews, and breakthrough moments.
+                Your journey becomes a powerful record of how your project
+                evolved.
               </p>
               <Button
                 onClick={() => setIsAdding(true)}
@@ -353,7 +364,10 @@ export function ProjectJourney() {
                       key={`journal-${entry.id}`}
                       initial={{ opacity: 0, x: -30 }}
                       animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.4, delay: Math.min(index * 0.08, 0.4) }}
+                      transition={{
+                        duration: 0.4,
+                        delay: Math.min(index * 0.08, 0.4),
+                      }}
                       className="relative"
                     >
                       {/* Timeline node */}
@@ -362,10 +376,15 @@ export function ProjectJourney() {
                           "absolute -left-8 top-8 flex h-8 w-8 items-center justify-center rounded-full border-4 border-[#0a0a0a]",
                           isRecent
                             ? "bg-primary shadow-lg shadow-primary/50"
-                            : "bg-white/20"
+                            : "bg-white/20",
                         )}
                       >
-                        <BookOpen className={cn("h-4 w-4", isRecent ? "text-white" : "text-muted-foreground")} />
+                        <BookOpen
+                          className={cn(
+                            "h-4 w-4",
+                            isRecent ? "text-white" : "text-muted-foreground",
+                          )}
+                        />
                       </div>
 
                       <div
@@ -373,7 +392,7 @@ export function ProjectJourney() {
                           "relative overflow-hidden rounded-2xl border p-6 transition-all duration-200",
                           isRecent
                             ? "border-primary/30 bg-gradient-to-br from-primary/[0.08] to-white/[0.02] shadow-xl shadow-primary/10"
-                            : "border-white/10 bg-gradient-to-br from-white/[0.04] to-white/[0.01] hover:border-white/20"
+                            : "border-white/10 bg-gradient-to-br from-white/[0.04] to-white/[0.01] hover:border-white/20",
                         )}
                       >
                         <Stack gap="md">
@@ -387,7 +406,10 @@ export function ProjectJourney() {
                                 className="mt-1 uppercase tracking-wider text-muted-foreground"
                                 style={{ fontSize: FONT_SIZES.xs }}
                               >
-                                {format(entryDate, "h:mm a")} • {formatDistanceToNow(entryDate, { addSuffix: true })}
+                                {format(entryDate, "h:mm a")} •{" "}
+                                {formatDistanceToNow(entryDate, {
+                                  addSuffix: true,
+                                })}
                               </p>
                             </div>
                             {isRecent && (
@@ -445,7 +467,10 @@ export function ProjectJourney() {
                       key={`pivot-${pivot.id}`}
                       initial={{ opacity: 0, x: -30 }}
                       animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.4, delay: Math.min(index * 0.08, 0.4) }}
+                      transition={{
+                        duration: 0.4,
+                        delay: Math.min(index * 0.08, 0.4),
+                      }}
                       className="relative"
                     >
                       {/* Prominent timeline node for pivots */}
@@ -489,7 +514,8 @@ export function ProjectJourney() {
                                     color: pivotColors.text,
                                   }}
                                 >
-                                  {pivot.fields.length} field{pivot.fields.length !== 1 ? "s" : ""} changed
+                                  {pivot.fields.length} field
+                                  {pivot.fields.length !== 1 ? "s" : ""} changed
                                 </Badge>
                               </div>
                               <p className="text-base font-bold text-foreground">
@@ -505,7 +531,10 @@ export function ProjectJourney() {
                           </div>
 
                           {/* Version transition */}
-                          <div className="flex items-center gap-4 rounded-lg border bg-white/[0.03] p-4" style={{ borderColor: pivotColors.border }}>
+                          <div
+                            className="flex items-center gap-4 rounded-lg border bg-white/[0.03] p-4"
+                            style={{ borderColor: pivotColors.border }}
+                          >
                             <div className="flex-1 text-center">
                               <p
                                 className="uppercase tracking-wider text-muted-foreground"
@@ -517,7 +546,10 @@ export function ProjectJourney() {
                                 {fromVersion?.snapshot || "?"}
                               </p>
                             </div>
-                            <ArrowRight className="h-6 w-6 flex-shrink-0" style={{ color: pivotColors.text }} />
+                            <ArrowRight
+                              className="h-6 w-6 flex-shrink-0"
+                              style={{ color: pivotColors.text }}
+                            />
                             <div className="flex-1 text-center">
                               <p
                                 className="uppercase tracking-wider text-muted-foreground"
@@ -560,7 +592,10 @@ export function ProjectJourney() {
                                 borderColor: WORKSPACE_SURFACE.subtle.border,
                               }}
                             >
-                              <p className="mb-2 text-xs font-bold uppercase tracking-wider" style={{ color: pivotColors.text }}>
+                              <p
+                                className="mb-2 text-xs font-bold uppercase tracking-wider"
+                                style={{ color: pivotColors.text }}
+                              >
                                 Notes
                               </p>
                               <p className="whitespace-pre-wrap text-sm leading-7 text-foreground">
@@ -579,10 +614,7 @@ export function ProjectJourney() {
                   const startDate = parseISO(event.timestamp);
 
                   return (
-                    <div
-                      key="project-start"
-                      className="relative"
-                    >
+                    <div key="project-start" className="relative">
                       {/* Start marker node */}
                       <div className="absolute -left-8 top-6 flex h-8 w-8 items-center justify-center rounded-full border-4 border-[#0a0a0a] bg-emerald-500 shadow-lg shadow-emerald-500/50">
                         <Flag className="h-4 w-4 text-white" />

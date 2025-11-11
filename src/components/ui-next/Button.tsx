@@ -14,11 +14,7 @@ import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 
 type CoreButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "link";
-type ButtonVariant =
-  | CoreButtonVariant
-  | "default"
-  | "outline"
-  | "destructive";
+type ButtonVariant = CoreButtonVariant | "default" | "outline" | "destructive";
 type ButtonSize =
   | "xs"
   | "sm"
@@ -95,7 +91,6 @@ const BUTTON_VARIANT_MAP: Record<ButtonVariant, CoreButtonVariant> = {
   destructive: "danger",
 };
 
-
 export function Button({
   variant = "primary",
   size = "md",
@@ -111,15 +106,18 @@ export function Button({
   const isDisabled = disabled || isLoading;
   const resolvedVariant = BUTTON_VARIANT_MAP[variant];
   const isLinkVariant = resolvedVariant === "link";
-  const sizeClasses = isLinkVariant ? "h-auto p-0 text-sm gap-1.5" : SIZE_STYLES[size];
+  const sizeClasses = isLinkVariant
+    ? "h-auto p-0 text-sm gap-1.5"
+    : SIZE_STYLES[size];
 
-  const motionProps = isDisabled || isLinkVariant
-    ? {}
-    : {
-        whileHover: { scale: 1.02 },
-        whileTap: { scale: 0.98 },
-        transition: ANIMATIONS.transition.quick,
-      };
+  const motionProps =
+    isDisabled || isLinkVariant
+      ? {}
+      : {
+          whileHover: { scale: 1.02 },
+          whileTap: { scale: 0.98 },
+          transition: ANIMATIONS.transition.quick,
+        };
 
   return (
     // @ts-expect-error - Framer Motion types conflict with React HTMLAttributes for drag events

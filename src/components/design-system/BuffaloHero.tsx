@@ -4,12 +4,11 @@
  */
 "use client";
 
-
-import { FloatingShapes } from '@/components/graphics';
-import { FadeIn } from '@/components/motion';
-import { Button } from '@/components/ui-next';
-import { cn } from '@/lib/utils';
-import { bodyStyles, headingStyles } from '@/styles/typography';
+import { FloatingShapes } from "@/components/graphics";
+import { FadeIn } from "@/components/motion";
+import { Button } from "@/components/ui-next";
+import { cn } from "@/lib/utils";
+import { bodyStyles, headingStyles } from "@/styles/typography";
 
 interface BuffaloHeroProps {
   title: string;
@@ -35,8 +34,8 @@ export const BuffaloHero = ({
   return (
     <section
       className={cn(
-        'relative pt-32 md:pt-40 pb-24 md:pb-32 px-6 overflow-hidden min-h-[85vh] flex items-center',
-        className
+        "relative pt-32 md:pt-40 pb-24 md:pb-32 px-6 overflow-hidden min-h-[85vh] flex items-center",
+        className,
       )}
     >
       {/* Minimal background - single subtle gradient */}
@@ -44,8 +43,9 @@ export const BuffaloHero = ({
         <div
           className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[800px] opacity-20"
           style={{
-            background: 'radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, transparent 70%)',
-            filter: 'blur(120px)',
+            background:
+              "radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, transparent 70%)",
+            filter: "blur(120px)",
           }}
         />
 
@@ -59,7 +59,11 @@ export const BuffaloHero = ({
           <FadeIn delay={0.1}>
             <h1
               className={cn(
-                headingStyles({ level: 'display', weight: 'bold', align: 'center' }),
+                headingStyles({
+                  level: "display",
+                  weight: "bold",
+                  align: "center",
+                }),
               )}
             >
               {title}
@@ -70,8 +74,8 @@ export const BuffaloHero = ({
           <FadeIn delay={0.3}>
             <p
               className={cn(
-                bodyStyles({ variant: 'lead', align: 'center' }),
-                'max-w-3xl mx-auto text-neutral-400'
+                bodyStyles({ variant: "lead", align: "center" }),
+                "max-w-3xl mx-auto text-neutral-400",
               )}
             >
               {description}
@@ -86,7 +90,9 @@ export const BuffaloHero = ({
                   <Button
                     variant="primary"
                     size="lg"
-                    onClick={() => { void primaryCTA.onClick(); }}
+                    onClick={() => {
+                      void primaryCTA.onClick();
+                    }}
                     className="w-full sm:w-auto transition-transform hover:scale-105"
                   >
                     {primaryCTA.text}
@@ -96,7 +102,9 @@ export const BuffaloHero = ({
                   <Button
                     variant="ghost"
                     size="lg"
-                    onClick={() => { void secondaryCTA.onClick(); }}
+                    onClick={() => {
+                      void secondaryCTA.onClick();
+                    }}
                     className="w-full sm:w-auto"
                   >
                     {secondaryCTA.text}

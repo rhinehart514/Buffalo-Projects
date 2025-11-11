@@ -15,6 +15,7 @@ Security audit completed on 2025-11-09. **2 Critical** and **3 High Priority** i
 **Issue**: Middleware only checks for cookie existence, not validity. No JWT signature verification or session validation.
 
 **Current Code** (`middleware.ts:56-63`):
+
 ```typescript
 const hasAuthCookie = (request: NextRequest): boolean => {
   for (const name of AUTH_COOKIE_CANDIDATES) {
@@ -29,8 +30,9 @@ const hasAuthCookie = (request: NextRequest): boolean => {
 **Impact**: Attacker can set any cookie value to bypass authentication at edge layer.
 
 **Recommended Fix**:
+
 ```typescript
-import { jwtVerify } from 'jose';
+import { jwtVerify } from "jose";
 
 const hasValidAuthCookie = async (request: NextRequest): Promise<boolean> => {
   for (const name of AUTH_COOKIE_CANDIDATES) {
@@ -73,33 +75,34 @@ npm install @edge-csrf/nextjs
 
 ```typescript
 // middleware.ts
-import { createCsrfMiddleware } from '@edge-csrf/nextjs';
+import { createCsrfMiddleware } from "@edge-csrf/nextjs";
 
 const csrfMiddleware = createCsrfMiddleware({
   cookie: {
-    name: '_csrf',
-    path: '/',
+    name: "_csrf",
+    path: "/",
     httpOnly: true,
-    sameSite: 'strict',
-    secure: process.env.NODE_ENV === 'production',
+    sameSite: "strict",
+    secure: process.env.NODE_ENV === "production",
   },
-  ignoredMethods: ['GET', 'HEAD', 'OPTIONS'],
+  ignoredMethods: ["GET", "HEAD", "OPTIONS"],
   token: {
-    responseHeader: 'X-CSRF-Token',
+    responseHeader: "X-CSRF-Token",
     value: undefined, // Auto-generate
   },
 });
 
 // In middleware function
-if (process.env.CSRF_PROTECTION_ENABLED === 'true') {
+if (process.env.CSRF_PROTECTION_ENABLED === "true") {
   const csrfError = await csrfMiddleware(request);
   if (csrfError) {
-    return new NextResponse('Invalid CSRF token', { status: 403 });
+    return new NextResponse("Invalid CSRF token", { status: 403 });
   }
 }
 ```
 
 Then in client components:
+
 ```typescript
 // Get token from header
 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
@@ -129,8 +132,9 @@ fetch('/api/...', {
 **Recommended**: Use single cookie `__session` (Firebase convention)
 
 **Fix**: Remove legacy cookie checks after migration period:
+
 ```typescript
-const AUTH_COOKIE_NAME = process.env.AUTH_COOKIE_NAME || '__session';
+const AUTH_COOKIE_NAME = process.env.AUTH_COOKIE_NAME || "__session";
 
 const hasAuthCookie = (request: NextRequest): boolean => {
   return Boolean(request.cookies.get(AUTH_COOKIE_NAME)?.value);
@@ -147,7 +151,7 @@ const hasAuthCookie = (request: NextRequest): boolean => {
 
 ```typescript
 if (error || !result.success) {
-  console.error('Rate limiting error:', error);
+  console.error("Rate limiting error:", error);
   return; // ❌ Fails open!
 }
 ```
@@ -155,14 +159,15 @@ if (error || !result.success) {
 **Impact**: Under DDoS or Redis outage, rate limiting is completely bypassed.
 
 **Recommended Fix**:
+
 ```typescript
-const RATE_LIMIT_FAIL_OPEN = process.env.RATE_LIMIT_FAIL_OPEN === 'true';
+const RATE_LIMIT_FAIL_OPEN = process.env.RATE_LIMIT_FAIL_OPEN === "true";
 
 if (error || !result.success) {
-  console.error('Rate limiting error:', error);
+  console.error("Rate limiting error:", error);
 
-  if (!RATE_LIMIT_FAIL_OPEN && process.env.NODE_ENV === 'production') {
-    return new Response('Service temporarily unavailable', { status: 503 });
+  if (!RATE_LIMIT_FAIL_OPEN && process.env.NODE_ENV === "production") {
+    return new Response("Service temporarily unavailable", { status: 503 });
   }
 
   return; // Only fail open in dev or when explicitly configured
@@ -178,10 +183,12 @@ if (error || !result.success) {
 **Issue**: Client enforces 2000 chars, Firestore rules allow 5000 chars for comments.
 
 **Files**:
+
 - `src/components/comments/CommentInput.tsx`: `maxLength={2000}`
 - `firestore.rules`: `request.resource.data.content.size() < 5000`
 
 **Recommended Fix**: Align to 2000 characters:
+
 ```javascript
 // firestore.rules
 allow create: if request.auth != null
@@ -202,24 +209,28 @@ allow create: if request.auth != null
 **Issue**: `bp_local_projects` cookie has no signature, can be modified to access any project.
 
 **Recommended Fix**: Add HMAC signature using crypto:
+
 ```typescript
-import { createHmac } from 'crypto';
+import { createHmac } from "crypto";
 
 function signLocalProjects(codes: string[]): string {
-  const payload = codes.join('|');
-  const secret = process.env.LOCAL_PROJECT_SECRET || 'change-me';
-  const signature = createHmac('sha256', secret).update(payload).digest('hex');
+  const payload = codes.join("|");
+  const secret = process.env.LOCAL_PROJECT_SECRET || "change-me";
+  const signature = createHmac("sha256", secret).update(payload).digest("hex");
   return `${payload}.${signature}`;
 }
 
 function verifyLocalProjects(signed: string): string[] {
-  const [payload, signature] = signed.split('.');
-  const expected = createHmac('sha256', process.env.LOCAL_PROJECT_SECRET || 'change-me')
+  const [payload, signature] = signed.split(".");
+  const expected = createHmac(
+    "sha256",
+    process.env.LOCAL_PROJECT_SECRET || "change-me",
+  )
     .update(payload)
-    .digest('hex');
+    .digest("hex");
 
   if (signature !== expected) return [];
-  return payload.split('|');
+  return payload.split("|");
 }
 ```
 
@@ -230,17 +241,18 @@ function verifyLocalProjects(signed: string): string[] {
 **Issue**: Relies on `x-forwarded-for` which can be spoofed.
 
 **Fix**: Use Vercel-specific headers:
+
 ```typescript
 function getClientIp(request: Request): string {
   // Vercel provides x-real-ip (most reliable)
-  const vercelIp = request.headers.get('x-real-ip');
+  const vercelIp = request.headers.get("x-real-ip");
   if (vercelIp) return vercelIp;
 
   // Fallback to x-forwarded-for (first IP)
-  const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) return forwarded.split(',')[0].trim();
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) return forwarded.split(",")[0].trim();
 
-  return 'unknown';
+  return "unknown";
 }
 ```
 
@@ -251,6 +263,7 @@ function getClientIp(request: Request): string {
 **Issue**: Content Security Policy allows unsafe-inline and unsafe-eval, weakening XSS protection.
 
 **Recommended**: Implement CSP nonces (Next.js 13+ supports this):
+
 ```typescript
 // middleware.ts
 const nonce = crypto.randomUUID();
@@ -263,8 +276,8 @@ const csp = `
 `;
 
 // Add to response headers
-response.headers.set('Content-Security-Policy', csp);
-response.headers.set('x-nonce', nonce);
+response.headers.set("Content-Security-Policy", csp);
+response.headers.set("x-nonce", nonce);
 ```
 
 ---
@@ -298,6 +311,7 @@ response.headers.set('x-nonce', nonce);
 ## Implementation Roadmap
 
 ### Phase 1: Critical Fixes (Before Production Launch)
+
 1. ✅ Audit completed
 2. ⏳ Implement JWT verification in middleware
 3. ⏳ Implement CSRF protection
@@ -305,12 +319,14 @@ response.headers.set('x-nonce', nonce);
 5. ⏳ Penetration testing of auth system
 
 ### Phase 2: High Priority (First Week Post-Launch)
+
 1. Standardize to single auth cookie
 2. Configure rate limiter fail-closed for production
 3. Align character limits across client/server
 4. Add monitoring/alerting for security events
 
 ### Phase 3: Hardening (Ongoing)
+
 1. Implement local project cookie signatures
 2. Improve IP detection for rate limiting
 3. CSP nonce implementation

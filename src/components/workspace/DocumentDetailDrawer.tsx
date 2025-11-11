@@ -62,9 +62,11 @@ export function DocumentDetailDrawer({
   const unlinkEvidence = useWorkspaceStore((state) => state.unlinkEvidence);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  if (!document) {return null;}
+  if (!document) {
+    return null;
+  }
 
-  const linkedBlocks = (document.linkedFields || []);
+  const linkedBlocks = document.linkedFields || [];
   const hasLinks = linkedBlocks.length > 0;
 
   const handleDownload = () => {
@@ -109,7 +111,10 @@ export function DocumentDetailDrawer({
     }
 
     // Text documents: Show content preview
-    if ((document.type === "txt" || document.type === "md") && document.content) {
+    if (
+      (document.type === "txt" || document.type === "md") &&
+      document.content
+    ) {
       return (
         <div className="w-full rounded-xl border border-white/10 bg-white/5">
           <div className="max-h-[400px] overflow-y-auto p-6">
@@ -161,12 +166,16 @@ export function DocumentDetailDrawer({
                 : ImageIcon;
 
     const gradientClass =
-      document.type === "txt" || document.type === "md" || document.type === "doc"
+      document.type === "txt" ||
+      document.type === "md" ||
+      document.type === "doc"
         ? "from-blue-500/10 to-blue-600/5"
         : "from-primary/10 to-primary/5";
 
     return (
-      <div className={`flex aspect-video w-full items-center justify-center rounded-xl border border-white/10 bg-gradient-to-br ${gradientClass}`}>
+      <div
+        className={`flex aspect-video w-full items-center justify-center rounded-xl border border-white/10 bg-gradient-to-br ${gradientClass}`}
+      >
         <Icon className="h-24 w-24 text-primary/40" />
       </div>
     );
@@ -344,7 +353,9 @@ export function DocumentDetailDrawer({
                 className="flex items-center gap-2 rounded-full"
               >
                 <Trash2 className="h-4 w-4 shrink-0" />
-                <span className="whitespace-nowrap">{isDeleting ? "Deleting..." : "Delete"}</span>
+                <span className="whitespace-nowrap">
+                  {isDeleting ? "Deleting..." : "Delete"}
+                </span>
               </Button>
             </div>
           </m.div>

@@ -14,7 +14,9 @@ interface ProjectWorkspaceScreenProps {
  * Project detail page - shows comprehensive project information
  * Workspace editor is on a separate route: /project/[id]/edit
  */
-export function ProjectWorkspaceScreen({ workspaceId }: ProjectWorkspaceScreenProps) {
+export function ProjectWorkspaceScreen({
+  workspaceId,
+}: ProjectWorkspaceScreenProps) {
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const currentWorkspace = useWorkspaceStore((state) => state.currentWorkspace);
   const loadWorkspace = useWorkspaceStore((state) => state.loadWorkspace);

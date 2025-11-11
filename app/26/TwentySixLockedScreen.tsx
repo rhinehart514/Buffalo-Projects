@@ -33,7 +33,7 @@ export function TwentySixLockedScreen() {
   const starPositions = Array.from({ length: 18 }, (_, i) => {
     // Use index-based distribution for deterministic positions
     const angle = (i * 137.5) % 360; // Golden angle distribution
-    const radius = 30 + (i * 7) % 40; // Spread between 30-70%
+    const radius = 30 + ((i * 7) % 40); // Spread between 30-70%
     const x = 50 + radius * Math.cos((angle * Math.PI) / 180);
     const y = 50 + radius * Math.sin((angle * Math.PI) / 180);
     return { x: `${x}%`, y: `${y}%`, delay: (i * 0.5) % 5 };

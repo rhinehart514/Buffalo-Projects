@@ -60,13 +60,7 @@ export const TextHoverEffect: React.FC<TextHoverEffectProps> = ({
     >
       <defs>
         {/* Buffalo Projects gradient: purple → pink → blue */}
-        <linearGradient
-          id="textGradient"
-          x1="0%"
-          y1="50%"
-          x2="100%"
-          y2="50%"
-        >
+        <linearGradient id="textGradient" x1="0%" y1="50%" x2="100%" y2="50%">
           <stop offset="0%" stopColor="#a855f7" />
           {/* purple-500 */}
           <stop offset="33%" stopColor="#d946ef" />
@@ -127,10 +121,10 @@ export const TextHoverEffect: React.FC<TextHoverEffectProps> = ({
         strokeWidth="2"
         className="font-bold"
         style={{
-          fontSize: '72px',
-          fontFamily: 'system-ui, -apple-system, sans-serif',
-          fill: 'url(#textGradient)',
-          stroke: 'url(#textGradient)',
+          fontSize: "72px",
+          fontFamily: "system-ui, -apple-system, sans-serif",
+          fill: "url(#textGradient)",
+          stroke: "url(#textGradient)",
           opacity: 0.95,
         }}
       >
@@ -148,9 +142,9 @@ export const TextHoverEffect: React.FC<TextHoverEffectProps> = ({
         mask="url(#textMask)"
         className="font-bold transition-opacity duration-300"
         style={{
-          fontSize: '72px',
-          fontFamily: 'system-ui, -apple-system, sans-serif',
-          fill: 'url(#textGradientBright)',
+          fontSize: "72px",
+          fontFamily: "system-ui, -apple-system, sans-serif",
+          fill: "url(#textGradientBright)",
           opacity: hovered ? 1 : 0,
         }}
       >

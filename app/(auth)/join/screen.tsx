@@ -41,9 +41,10 @@ export function SignUpScreen() {
   useEffect(() => {
     if (user && !loading) {
       const redirect = searchParams.get("redirect");
-      const destination: Route = redirect && redirect.startsWith("/") && !redirect.startsWith("//")
-        ? (redirect as Route)
-        : "/profile";
+      const destination: Route =
+        redirect && redirect.startsWith("/") && !redirect.startsWith("//")
+          ? (redirect as Route)
+          : "/profile";
       router.replace(destination);
     }
   }, [user, loading, searchParams, router]);
@@ -91,8 +92,7 @@ export function SignUpScreen() {
       });
 
       // Redirect new users to profile
-      const raw =
-        searchParams.get("redirect") || "/profile";
+      const raw = searchParams.get("redirect") || "/profile";
       const fallbackRoute: Route = "/profile";
       const safeRoute =
         raw.startsWith("/") && !raw.startsWith("//")

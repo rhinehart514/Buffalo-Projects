@@ -64,7 +64,9 @@ export function ProfileHeader({
                 className="h-full w-full rounded-xl object-cover"
               />
             ) : (
-              <span style={{ color: BUFFALO_BRAND.blue.primary }}>{initials}</span>
+              <span style={{ color: BUFFALO_BRAND.blue.primary }}>
+                {initials}
+              </span>
             )}
           </div>
         </div>

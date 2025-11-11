@@ -172,7 +172,9 @@ function validateFile(file: File): { valid: boolean; error?: string } {
 function mapStageToImportStage(
   stage: string | undefined,
 ): ImportResult["stage"] {
-  if (!stage) {return undefined;}
+  if (!stage) {
+    return undefined;
+  }
 
   const stageMap: Record<string, ImportResult["stage"]> = {
     idea: "idea",
@@ -319,7 +321,7 @@ async function extractFromPDF(file: File): Promise<ImportResult> {
     const arrayBuffer = await file.arrayBuffer();
 
     // Dynamically import pdf-parse
-    const pdfParseModule = await import('pdf-parse') as any;
+    const pdfParseModule = (await import("pdf-parse")) as any;
     const pdfParse = pdfParseModule.default || pdfParseModule;
 
     // Extract text from PDF
@@ -327,14 +329,16 @@ async function extractFromPDF(file: File): Promise<ImportResult> {
     const pdfText = data.text;
 
     if (!pdfText || pdfText.trim().length < 50) {
-      throw new Error("Could not extract meaningful text from PDF. The PDF may be image-based or encrypted.");
+      throw new Error(
+        "Could not extract meaningful text from PDF. The PDF may be image-based or encrypted.",
+      );
     }
 
     // Use Gemini to extract structured data from PDF text
     const prompt = `Analyze this pitch deck or business document and extract Business Model Canvas information.
 
 PDF Content:
-${pdfText.slice(0, 8000)} ${pdfText.length > 8000 ? '...(truncated)' : ''}
+${pdfText.slice(0, 8000)} ${pdfText.length > 8000 ? "...(truncated)" : ""}
 
 Extract and structure the following information in JSON format:
 {
@@ -365,15 +369,19 @@ Focus on extracting concrete information from the document. If a field is not me
 
     // Provide helpful error messages
     if (error instanceof Error) {
-      if (error.message.includes('pdf-parse')) {
-        throw new Error("Failed to parse PDF. The file may be corrupted or password-protected.");
-      } else if (error.message.includes('text')) {
-        throw new Error("Could not extract text from PDF. Try converting it to a text file first.");
+      if (error.message.includes("pdf-parse")) {
+        throw new Error(
+          "Failed to parse PDF. The file may be corrupted or password-protected.",
+        );
+      } else if (error.message.includes("text")) {
+        throw new Error(
+          "Could not extract text from PDF. Try converting it to a text file first.",
+        );
       }
     }
 
     throw new Error(
-      `Failed to extract information from PDF: ${error instanceof Error ? error.message : "Unknown error"}`
+      `Failed to extract information from PDF: ${error instanceof Error ? error.message : "Unknown error"}`,
     );
   }
 }

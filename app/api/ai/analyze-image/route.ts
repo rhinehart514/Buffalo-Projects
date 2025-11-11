@@ -108,7 +108,10 @@ export async function POST(request: NextRequest) {
     const rawBody = (await request.json()) as unknown;
     if (!isRequestBody(rawBody)) {
       return NextResponse.json(
-        { error: "Invalid request body. Provide imageData, mimeType, and prompt." },
+        {
+          error:
+            "Invalid request body. Provide imageData, mimeType, and prompt.",
+        },
         { status: 400 },
       );
     }
