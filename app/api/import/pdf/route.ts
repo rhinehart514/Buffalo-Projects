@@ -8,12 +8,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
-// pdf-parse is a CommonJS module without TypeScript types
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const pdfParse = require("pdf-parse") as (
-  buffer: Buffer,
-) => Promise<PDFParseResult>;
-
 // Type definition for pdf-parse result
 interface PDFParseResult {
   text: string;
@@ -23,6 +17,9 @@ interface PDFParseResult {
 }
 
 const MAX_PDF_SIZE = 10 * 1024 * 1024; // 10MB
+
+// Prevent static generation of this route
+export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
   try {
@@ -55,6 +52,13 @@ export async function POST(request: NextRequest) {
     // Convert File to Buffer
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
+
+    // Dynamic import to prevent loading during build phase
+    // pdf-parse has canvas dependencies that aren't available at build time
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const pdfParse = require("pdf-parse") as (
+      buffer: Buffer,
+    ) => Promise<PDFParseResult>;
 
     // Parse PDF
     const data = await pdfParse(buffer);
