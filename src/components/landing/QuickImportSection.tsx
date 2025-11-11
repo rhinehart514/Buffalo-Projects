@@ -7,7 +7,6 @@ import { ScrollReveal } from "@/components/motion";
 import { cn } from "@/lib/utils";
 import { headingStyles } from "@/styles/typography";
 
-
 export function QuickImportSection() {
   return (
     <section className="py-20 md:py-28 px-6 md:px-8 border-t border-white/[0.06]">
@@ -89,14 +88,10 @@ function ImportStepCard({
       </div>
 
       {/* Icon */}
-      <div className="text-blue-400">
-        {icon}
-      </div>
+      <div className="text-blue-400">{icon}</div>
 
       {/* Title */}
-      <h3 className="text-lg font-semibold text-white">
-        {title}
-      </h3>
+      <h3 className="text-lg font-semibold text-white">{title}</h3>
     </div>
   );
 }

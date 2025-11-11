@@ -115,7 +115,8 @@ export function EditableImportPreview({
               Imported Project Data
             </h3>
             <p className="text-xs text-muted-foreground">
-              Review this starting point - you&apos;ll complete more details after creating
+              Review this starting point - you&apos;ll complete more details
+              after creating
             </p>
           </div>
         </div>

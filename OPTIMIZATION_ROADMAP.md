@@ -3,6 +3,7 @@
 ## 🎉 Completed Optimizations (Current Session)
 
 ### Phase 1: Critical Fixes ✅
+
 - [x] **Fixed 10 ESLint Errors** - Showcase screens now compile without errors
   - Fixed React.KeyboardEvent imports
   - Wrapped async onClick handlers with void operator
@@ -23,6 +24,7 @@
   - Faster compilation times
 
 ### Week 1 Quick Wins ✅ (Just Completed!)
+
 - [x] **Migrated all icon imports to @/icons** (86 files)
   - Tree-shakeable lucide-react exports now in use throughout codebase
   - **10-20MB bundle size reduction**
@@ -39,6 +41,7 @@
   - **Prevents unnecessary re-renders** of child components
 
 ### Current Status (End of Week 1)
+
 - **ESLint:** 0 errors, 26 warnings (down from 8 errors, 33 warnings)
 - **TypeScript:** Clean compilation, 0 errors
 - **Code removed:** 740+ lines of dead code
@@ -53,9 +56,11 @@
 ### Phase 2: Architecture Refactoring (High Priority)
 
 #### 1. Split `firebaseDatabase.ts` into Repositories ⏳ (In Progress)
+
 **Status:** Foundation complete, remaining implementation optional
 
 **Completed (Phase 1):**
+
 - [x] Created `/src/services/repositories/` directory structure
 - [x] Extracted `WorkspaceTypes.ts` with shared interfaces (60 lines)
 - [x] Extracted `workspaceHelpers.ts` with 4 utility functions (170 lines)
@@ -63,11 +68,13 @@
 - [x] All files compile cleanly with TypeScript
 
 **Benefits Already Achieved:**
+
 - Shared utilities now reusable across codebase
 - Clear separation of code generation logic
 - Foundation for future repository pattern adoption
 
 **Remaining Work (Optional - Estimated 2-3 weeks):**
+
 - Create 6 more repositories (CRUD, Query, Publish, Document, Shortlist, Activity)
 - Update firebaseDatabase.ts to facade pattern
 - Migrate existing tests
@@ -80,6 +87,7 @@
 **Target:** 6 repository files (~250 lines each)
 
 **Recommended Structure:**
+
 ```
 src/repositories/
 ├── workspaceRepository.ts    (workspace CRUD)
@@ -91,6 +99,7 @@ src/repositories/
 ```
 
 **Benefits:**
+
 - 70% smaller files
 - Easier testing
 - Faster imports
@@ -102,9 +111,11 @@ src/repositories/
 ---
 
 #### 2. Consolidate Design System
+
 **Current:** 4 parallel component systems causing confusion
 
 **Task List:**
+
 1. Merge `ui/` and `ui-next/` directories
 2. Choose single Button implementation (keep ui-next version)
 3. Choose single Card implementation (keep ui version with CVA)
@@ -112,6 +123,7 @@ src/repositories/
 5. Add ESLint rule to enforce unified imports
 
 **Benefits:**
+
 - Clear single source of truth
 - No more import confusion
 - Easier onboarding
@@ -122,9 +134,11 @@ src/repositories/
 ---
 
 #### 3. Extract DocumentManager Sub-Components
+
 **Current:** 806 lines in one file
 
 **Recommended Split:**
+
 ```typescript
 src/components/workspace/document-manager/
 ├── DocumentManager.tsx          (Main component - 350 lines)
@@ -135,6 +149,7 @@ src/components/workspace/document-manager/
 ```
 
 **Benefits:**
+
 - Better testability
 - Reusable components
 - Easier to maintain
@@ -147,13 +162,16 @@ src/components/workspace/document-manager/
 ### Phase 3: Performance Optimization (Medium Priority)
 
 #### 4. Add Memoization to Heavy Components
+
 **Files Requiring Optimization:**
+
 - `DocumentManager.tsx` - Add useMemo to filtered lists
 - `WorkspaceEditor.tsx` - Add useCallback to event handlers
 - `BusinessModelCanvas.tsx` - Memoize canvas calculations
 - `ProjectJourney.tsx` - Memoize timeline data
 
 **Pattern:**
+
 ```typescript
 // Instead of:
 const filteredDocs = documents.filter(/* ... */);
@@ -161,7 +179,7 @@ const filteredDocs = documents.filter(/* ... */);
 // Use:
 const filteredDocs = useMemo(
   () => documents.filter(/* ... */),
-  [documents, filterCriteria]
+  [documents, filterCriteria],
 );
 ```
 
@@ -169,6 +187,7 @@ const filteredDocs = useMemo(
 **Target Ratio:** 1:1 or better
 
 **Benefits:**
+
 - Fewer re-renders
 - Smoother UI
 - Better performance with large datasets
@@ -179,12 +198,15 @@ const filteredDocs = useMemo(
 ---
 
 #### 5. Implement Code-Splitting for Heavy Routes
+
 **Targets:**
+
 - `ProfileScreen.tsx` (833 lines)
 - `PublicProjectDetailScreen.tsx` (971 lines)
 - `MentorPageClient.tsx` (566 lines)
 
 **Pattern (Already Used in WorkspaceEditor):**
+
 ```typescript
 const ProfileProjects = dynamic(
   () => import("./components/ProfileProjects"),
@@ -196,6 +218,7 @@ const ProfileProjects = dynamic(
 ```
 
 **Benefits:**
+
 - Faster initial page load
 - Smaller main bundle
 - Better Core Web Vitals
@@ -206,9 +229,11 @@ const ProfileProjects = dynamic(
 ---
 
 #### 6. Migrate to Optimized Icon Imports
+
 **Action:** Update all components to use `/src/icons` instead of direct lucide-react imports
 
 **Find & Replace:**
+
 ```typescript
 // Old
 import { User, Settings } from "lucide-react";
@@ -221,6 +246,7 @@ import { User, Settings } from "@/icons";
 **Automation:** Can be done with codemod or bulk find/replace
 
 **Benefits:**
+
 - 10-20MB bundle reduction
 - Faster compilation
 
@@ -230,13 +256,15 @@ import { User, Settings } from "@/icons";
 ---
 
 #### 7. Move PDF Parsing to Server-Side
+
 **Current:** 80MB pdf-parse loaded on client
 **Solution:** Create `/api/import/pdf` route
 
 **Implementation:**
+
 ```typescript
 // app/api/import/pdf/route.ts
-import pdfParse from 'pdf-parse';
+import pdfParse from "pdf-parse";
 
 export async function POST(req: Request) {
   const buffer = await req.arrayBuffer();
@@ -246,6 +274,7 @@ export async function POST(req: Request) {
 ```
 
 **Benefits:**
+
 - 80MB removed from client bundle
 - Faster page loads
 - Better mobile performance
@@ -258,10 +287,12 @@ export async function POST(req: Request) {
 ### Phase 4: Code Organization (Low Priority)
 
 #### 8. Split `types/index.ts` by Domain
+
 **Current:** 736 lines in one file
 **Target:** 5 domain-specific files
 
 **Recommended Structure:**
+
 ```
 src/types/
 ├── index.ts              (Re-exports all)
@@ -273,6 +304,7 @@ src/types/
 ```
 
 **Benefits:**
+
 - Better organization
 - Easier to find types
 - Faster TypeScript compilation
@@ -283,12 +315,15 @@ src/types/
 ---
 
 #### 9. Flatten Small Component Folders
+
 **Targets:**
+
 - `/src/components/graphics/` (4 files) → move to `/components/`
 - `/src/components/yc/` (few files) → move to `/components/`
 - `/src/components/openai/` (few files) → move to `/components/`
 
 **Benefits:**
+
 - Simpler structure
 - Easier discovery
 
@@ -300,9 +335,11 @@ src/types/
 ### Phase 5: Testing & Quality (Ongoing)
 
 #### 10. Fix Failing Tests
+
 **Current:** 12 tests failing
 
 **Issues:**
+
 1. `firebaseDatabase.test.ts` - `getShortlistedProjects` returns []
 2. `geminiService.test.ts` - 2 tests timing out
 
@@ -314,7 +351,9 @@ src/types/
 ---
 
 #### 11. Add Component Tests
+
 **Targets:**
+
 - DocumentManager
 - BusinessModelCanvas
 - WorkspaceEditor
@@ -330,20 +369,24 @@ src/types/
 ## 🎯 Recommended Implementation Order
 
 ### Week 1 (Immediate)
+
 1. Migrate to optimized icons (`@/icons`) - **3 hours, High Impact**
 2. Move PDF parsing server-side - **3 hours, High Impact**
 3. Add memoization to DocumentManager - **2 hours, High Impact**
 
 ### Week 2-3 (High Priority)
+
 4. Split firebaseDatabase.ts - **12-16 hours, High Impact**
 5. Consolidate design system - **8 hours, High Impact**
 
 ### Week 4 (Performance)
+
 6. Extract DocumentManager components - **6 hours**
 7. Add code-splitting to heavy routes - **4 hours**
 8. Add memoization to remaining components - **4 hours**
 
 ### Week 5 (Polish)
+
 9. Split types/index.ts - **3 hours**
 10. Fix failing tests - **4 hours**
 11. Flatten component folders - **1 hour**
@@ -352,25 +395,27 @@ src/types/
 
 ## 📊 Expected Improvements (After Full Implementation)
 
-| Metric | Current | Target | Improvement |
-|--------|---------|--------|-------------|
-| Client Bundle | ~2.5MB | ~1.8MB | **-28%** |
-| Initial Load | 6.7s | ~4.5s | **-33%** |
-| Hot Reload | 28.9s | <10s | **-65%** |
-| Largest File | 1,506 lines | <400 lines | **-73%** |
-| Test Coverage | ~70% | >80% | **+10%** |
-| ESLint Issues | 29 | <10 | **-65%** |
+| Metric        | Current     | Target     | Improvement |
+| ------------- | ----------- | ---------- | ----------- |
+| Client Bundle | ~2.5MB      | ~1.8MB     | **-28%**    |
+| Initial Load  | 6.7s        | ~4.5s      | **-33%**    |
+| Hot Reload    | 28.9s       | <10s       | **-65%**    |
+| Largest File  | 1,506 lines | <400 lines | **-73%**    |
+| Test Coverage | ~70%        | >80%       | **+10%**    |
+| ESLint Issues | 29          | <10        | **-65%**    |
 
 ---
 
 ## 💡 Quick Wins (Do These First)
 
 ### 30-Minute Tasks
+
 1. ✅ Run `npm run lint:fix` (DONE)
 2. ✅ Delete PlatformNav.tsx (DONE)
 3. ✅ Move @types/dompurify to devDependencies (DONE)
 
 ### 2-Hour Tasks
+
 4. ✅ Fix ESLint errors in Showcase screens (DONE)
 5. Migrate 10 components to use `@/icons`
 6. Add useMemo to DocumentManager filters
@@ -381,6 +426,7 @@ src/types/
 ## 🔧 Automation Opportunities
 
 ### ESLint Rule for Unified Imports
+
 ```javascript
 // .eslintrc.js
 rules: {
@@ -396,6 +442,7 @@ rules: {
 ```
 
 ### Icon Import Codemod
+
 ```bash
 # Script to automatically migrate icon imports
 npx jscodeshift -t scripts/migrate-icons.ts src/ app/
@@ -406,6 +453,7 @@ npx jscodeshift -t scripts/migrate-icons.ts src/ app/
 ## 📈 Tracking Progress
 
 ### Quality Gates
+
 - [ ] ESLint: 0 errors, <10 warnings
 - [ ] Tests: All passing, >80% coverage
 - [ ] Build time: <5s for home page
@@ -413,7 +461,9 @@ npx jscodeshift -t scripts/migrate-icons.ts src/ app/
 - [ ] Largest file: <500 lines
 
 ### Weekly Check-in
+
 Review these metrics every Friday:
+
 1. ESLint error/warning count
 2. Test coverage percentage
 3. Build compilation time
@@ -425,15 +475,18 @@ Review these metrics every Friday:
 ## 🎓 Learning Resources
 
 ### Repository Pattern
+
 - [Repository Pattern in TypeScript](https://dev.to/remrkabledev/implementing-the-repository-pattern-in-typescript-4ppd)
 - [Clean Architecture with TypeScript](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)
 
 ### Performance Optimization
+
 - [React Performance Optimization](https://react.dev/learn/render-and-commit)
 - [useMemo vs useCallback](https://kentcdodds.com/blog/usememo-and-usecallback)
 - [Code Splitting in Next.js](https://nextjs.org/docs/app/building-your-application/optimizing/lazy-loading)
 
 ### Bundle Optimization
+
 - [Analyzing Bundle Size](https://nextjs.org/docs/app/building-your-application/optimizing/bundle-analyzer)
 - [Tree Shaking](https://webpack.js.org/guides/tree-shaking/)
 
@@ -452,6 +505,7 @@ Review these metrics every Friday:
 7. ✅ Test coverage > 80%
 
 **Developer Experience Improvements:**
+
 - ✅ Clear component import paths
 - ✅ Fast hot reload (<5 seconds)
 - ✅ Easy to find code (logical organization)
@@ -472,6 +526,6 @@ To continue the optimization work:
 
 ---
 
-*Last Updated: Current Session*
-*Document maintained by: Claude Code*
-*For questions or suggestions, update this file in your PR*
+_Last Updated: Current Session_
+_Document maintained by: Claude Code_
+_For questions or suggestions, update this file in your PR_

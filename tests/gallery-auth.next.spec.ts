@@ -124,8 +124,12 @@ test.describe("Gallery Auth Flow", () => {
     await expect(searchInput).toBeVisible();
 
     // Check for filter buttons (location and stage filters)
-    await expect(page.getByRole("button", { name: /All Locations/i })).toBeVisible();
-    await expect(page.getByRole("button", { name: /All Stages/i })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /All Locations/i }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /All Stages/i }),
+    ).toBeVisible();
 
     // If there are projects, verify the grid displays
     const projectCards = page.locator("a[href^='/p/']");
@@ -179,7 +183,10 @@ test.describe("Gallery Auth Flow", () => {
 
       // Either more projects loaded, or we see the "end" message
       const hasMoreProjects = newProjectCount > initialProjectCount;
-      const hasEndMessage = await page.locator("text=/reached the end/i").isVisible().catch(() => false);
+      const hasEndMessage = await page
+        .locator("text=/reached the end/i")
+        .isVisible()
+        .catch(() => false);
 
       expect(hasMoreProjects || hasEndMessage).toBeTruthy();
     }

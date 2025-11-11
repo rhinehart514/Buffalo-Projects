@@ -7,7 +7,6 @@ import { ScrollReveal } from "@/components/motion";
 import { cn } from "@/lib/utils";
 import { headingStyles, bodyStyles } from "@/styles/typography";
 
-
 interface TestimonialProps {
   quote: string;
   author: string;

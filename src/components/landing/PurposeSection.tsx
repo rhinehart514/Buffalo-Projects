@@ -7,7 +7,6 @@ import { ScrollReveal } from "@/components/motion";
 import { cn } from "@/lib/utils";
 import { headingStyles, bodyStyles } from "@/styles/typography";
 
-
 export function PurposeSection() {
   return (
     <section className="py-20 md:py-32 px-6 md:px-8 border-t border-white/20">

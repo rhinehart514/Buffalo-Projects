@@ -396,6 +396,7 @@ app/(studio)/profile/components/
    - **Recommendation:** Investigate separately in future session
 
 2. **Missing Gemini API Key Warning**
+
    ```
    [Config] Warning: NEXT_PUBLIC_GEMINI_API_KEY is not configured
    ```

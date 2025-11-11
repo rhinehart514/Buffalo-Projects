@@ -44,6 +44,7 @@
 ## Recommended Routing Strategy
 
 ### Smart Routing Pattern
+
 ```
 /project/[code] → Checks projectType:
   - If "showcase" → Redirect to /showcase/[code]
@@ -51,6 +52,7 @@
 ```
 
 ### Routes Structure
+
 ```
 /showcase/new           → ShowcaseNewScreen (simple form)
 /showcase/[code]        → ShowcaseEditorScreen (profile editor) [TODO]
@@ -62,11 +64,13 @@
 ## Implementation Plan
 
 ### Phase 1: Fix Import Flows ✅ COMPLETE
+
 - [x] Update `handleSingleImport` to set `projectType: "showcase"`
 - [x] Update routing to `/showcase/${code}` after import
 - [x] Update `handleBatchImport` similarly
 
 ### Phase 2: Create Showcase Editor ✅ COMPLETE
+
 - [x] Create `/app/(studio)/showcase/[code]/page.tsx`
 - [x] Create `ShowcaseEditorScreen` component
 - [x] Build editable profile form with:
@@ -76,17 +80,20 @@
   - Gallery card preview sidebar
 
 ### Phase 3: Smart Routing ✅ COMPLETE
+
 - [x] Update `ProjectWorkspaceScreen` to check projectType
 - [x] Redirect showcase types to `/showcase/[code]` using router.replace
 - [x] Keep workspace types in place (full BMC editor)
 
 ### Phase 4: Fix Navigation Entry Points ✅ COMPLETE
+
 - [x] Update "New Project" in nav (desktop & mobile) to route to `/profile`
   - Updated PlatformNavNext.tsx lines 188 and 258
 - [x] Update empty state to route to `/profile`
   - Updated WorkspaceList.tsx line 238
 
 ### Phase 5: Update ProjectCard ✅ DECIDED
+
 - [x] Keep routing to `/project/${code}` (let smart router handle it)
   - ProjectCard.tsx:79 already routes to `/project/${code}`
   - Smart router in ProjectWorkspaceScreen redirects showcases automatically

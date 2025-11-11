@@ -150,8 +150,9 @@ export function URLImportDialog({
         <DialogHeader>
           <DialogTitle>Import Project from URL</DialogTitle>
           <DialogDescription>
-            Paste a GitHub repository or website URL to import your project as a starting point.
-            You&apos;ll review and complete the details after import.
+            Paste a GitHub repository or website URL to import your project as a
+            starting point. You&apos;ll review and complete the details after
+            import.
           </DialogDescription>
         </DialogHeader>
 
