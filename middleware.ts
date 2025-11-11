@@ -63,7 +63,7 @@ export function middleware(request: NextRequest) {
     "/project",
     "/mentor",
     "/groups",
-    "/gallery", // Auth-required public gallery
+    // Note: /gallery is public, /showcase is protected via (studio) route group
   ] as const;
 
   // Standard Firebase auth cookie (preferred)

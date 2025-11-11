@@ -233,7 +233,6 @@ export function WorkspaceCard({
           {/* Footer: Metadata */}
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>Updated {lastModifiedLabel}</span>
-            <span className="text-muted-foreground/70">{workspace.code}</span>
           </div>
         </CardContent>
       </Link>

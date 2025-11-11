@@ -191,6 +191,7 @@ export function PlatformNavNext() {
                 New Project
               </UnifiedButton>
               <NotificationDropdown userId={user.uid} />
+              {/* Mentor mode hidden for launch - feature deferred to '26
               {user?.isMentor ? (
                 <UnifiedButton
                   size="sm"
@@ -202,6 +203,7 @@ export function PlatformNavNext() {
                   Mentor
                 </UnifiedButton>
               ) : null}
+              */}
               <UserMenu />
             </>
           ) : (
@@ -262,6 +264,7 @@ export function PlatformNavNext() {
                           New Project
                         </Button>
                       </SheetClose>
+                      {/* Mentor mode hidden for launch - feature deferred to '26
                       {user?.isMentor ? (
                         <SheetClose asChild>
                           <Button
@@ -275,6 +278,7 @@ export function PlatformNavNext() {
                           </Button>
                         </SheetClose>
                       ) : null}
+                      */}
                     </>
                   ) : (
                     <SheetClose asChild>

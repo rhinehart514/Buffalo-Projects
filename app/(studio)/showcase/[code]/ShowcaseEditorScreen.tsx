@@ -104,9 +104,7 @@ export function ShowcaseEditorScreen({
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState("");
   const [isBuffaloAffiliated, setIsBuffaloAffiliated] = useState(true);
-  const [location, setLocation] = useState<"buffalo" | "remote" | "hybrid">(
-    "buffalo",
-  );
+  const [location, setLocation] = useState<"buffalo" | "remote">("buffalo");
   const [externalLink, setExternalLink] = useState("");
 
   // Load workspace data
@@ -496,7 +494,7 @@ export function ShowcaseEditorScreen({
               <Select
                 value={location}
                 onValueChange={(value) =>
-                  setLocation(value as "buffalo" | "remote" | "hybrid")
+                  setLocation(value as "buffalo" | "remote")
                 }
               >
                 <SelectTrigger id="location">
@@ -505,7 +503,6 @@ export function ShowcaseEditorScreen({
                 <SelectContent>
                   <SelectItem value="buffalo">Buffalo-based</SelectItem>
                   <SelectItem value="remote">Remote</SelectItem>
-                  <SelectItem value="hybrid">Hybrid</SelectItem>
                 </SelectContent>
               </Select>
             </div>

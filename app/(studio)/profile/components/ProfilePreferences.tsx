@@ -1,7 +1,7 @@
 "use client";
 
 import { m, AnimatePresence } from "framer-motion";
-import { ChevronDown, Settings, Bell, UserCheck } from "@/icons";
+import { ChevronDown, Settings } from "@/icons";
 import { useState } from "react";
 
 import {
@@ -10,8 +10,6 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  Label,
-  Switch,
 } from "@/components/unified";
 import { cn } from "@/lib/utils";
 
@@ -25,12 +23,12 @@ interface ProfilePreferencesProps {
 }
 
 export function ProfilePreferences({
-  emailNotifications,
-  mentorMode,
-  onToggleEmail,
-  onToggleMentor,
-  saving = false,
-  mentorSaving = false,
+  emailNotifications: _emailNotifications,
+  mentorMode: _mentorMode,
+  onToggleEmail: _onToggleEmail,
+  onToggleMentor: _onToggleMentor,
+  saving: _saving = false,
+  mentorSaving: _mentorSaving = false,
 }: ProfilePreferencesProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -84,7 +82,9 @@ export function ProfilePreferences({
             transition={{ duration: 0.2 }}
           >
             <CardContent id="preferences-content" className="space-y-4 pt-4">
-              {/* Mentor Mode */}
+              {/* Features hidden for January launch - deferred to '26
+
+              Mentor Mode
               <div className="group flex flex-col gap-3 rounded-lg border-2 border-border bg-card p-4 transition-all duration-200 hover:border-primary/30 hover:bg-muted/20 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 transition-transform duration-200 group-hover:scale-110">
@@ -114,7 +114,7 @@ export function ProfilePreferences({
                 />
               </div>
 
-              {/* Email Notifications */}
+              Email Notifications
               <div className="group flex flex-col gap-3 rounded-lg border-2 border-border bg-card p-4 transition-all duration-200 hover:border-primary/30 hover:bg-muted/20 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 transition-transform duration-200 group-hover:scale-110">
@@ -142,6 +142,17 @@ export function ProfilePreferences({
                   }}
                   className="shrink-0"
                 />
+              </div>
+              */}
+
+              {/* Placeholder for when no preferences are visible */}
+              <div className="text-center py-8 text-muted-foreground">
+                <p className="text-sm">
+                  No preferences available at this time.
+                </p>
+                <p className="text-xs mt-2">
+                  Check back after January 2026 for additional settings.
+                </p>
               </div>
             </CardContent>
           </m.div>
