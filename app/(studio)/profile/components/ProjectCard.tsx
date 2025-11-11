@@ -114,10 +114,6 @@ export function ProjectCard({
                 )}
               </div>
               <div className="flex items-center gap-1 flex-wrap">
-                <code className="text-[10px] text-muted-foreground font-mono">
-                  {workspace.code}
-                </code>
-
                 {/* Project Type Badge - Compact */}
                 {workspace.projectType === "showcase" && (
                   <Badge

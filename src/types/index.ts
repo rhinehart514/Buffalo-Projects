@@ -237,7 +237,7 @@ export interface Workspace {
   };
   tags?: string[] | undefined;
   stage?: ProjectStage | undefined;
-  location?: "buffalo" | "remote" | "hybrid" | undefined;
+  location?: "buffalo" | "remote" | undefined;
   buffaloAffiliated?: boolean | undefined;
   views?: number | undefined;
   likes?: number | undefined;

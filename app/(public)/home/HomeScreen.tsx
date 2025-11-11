@@ -132,10 +132,10 @@ export function HomeScreen() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.3 }}
           >
-            Stop building in private.
+            See who's building in Buffalo.
             <span className="text-white font-semibold">
               {" "}
-              Share what you're working on with Buffalo.
+              Share what you're working on.
             </span>
           </m.p>
 

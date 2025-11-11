@@ -31,7 +31,7 @@ export function ShowcaseGalleryScreen() {
   const [searchQuery, setSearchQuery] = useState("");
   const [stageFilter, setStageFilter] = useState<ProjectStage | "all">("all");
   const [locationFilter, setLocationFilter] = useState<
-    "all" | "buffalo" | "remote" | "hybrid"
+    "all" | "buffalo" | "remote"
   >("all");
 
   // Load showcase projects
@@ -190,7 +190,6 @@ export function ShowcaseGalleryScreen() {
                   <SelectItem value="all">All Locations</SelectItem>
                   <SelectItem value="buffalo">Buffalo-based</SelectItem>
                   <SelectItem value="remote">Remote</SelectItem>
-                  <SelectItem value="hybrid">Hybrid</SelectItem>
                 </SelectContent>
               </Select>
             </div>
