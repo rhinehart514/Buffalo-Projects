@@ -166,18 +166,26 @@
       "Bash(npm run knip:*)",
       "Bash(npm run depcheck:*)",
       "Bash(mcp__playwright__browser_navigate http://localhost:3000/profile)",
-      "Bash(npm update:*)"
+      "Bash(npm update:*)",
+      "Bash(while read file)",
+      "Bash(do if head -1 \"$file\")",
+      "Bash(then if ! grep -q \"export const dynamic\" \"$file\")",
+      "Bash(then echo \"Missing dynamic export: $file\" fi fi done)"
     ],
     "deny": [],
     "ask": []
   },
   "enableAllProjectMcpServers": true,
-  "enabledMcpjsonServers": ["playwright"],
+  "enabledMcpjsonServers": [
+    "playwright"
+  ],
   "outputStyle": "Explanatory",
   "mcpServers": {
     "playwright": {
       "command": "npx",
-      "args": ["@playwright/mcp@latest"]
+      "args": [
+        "@playwright/mcp@latest"
+      ]
     }
   }
 }
