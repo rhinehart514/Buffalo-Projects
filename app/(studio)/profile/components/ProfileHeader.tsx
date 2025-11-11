@@ -31,7 +31,9 @@ export function ProfileHeader({
   onEditClick,
 }: ProfileHeaderProps) {
   const formatExperience = (exp?: string) => {
-    if (!exp) {return null;}
+    if (!exp) {
+      return null;
+    }
     const map: Record<string, string> = {
       student: "Student",
       first_time: "First-time Founder",

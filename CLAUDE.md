@@ -25,7 +25,7 @@ npm start                  # Start production server
 
 ```bash
 npm run typecheck          # TypeScript type checking
-npm run lint               # ESLint (max 0 warnings)
+npm run lint               # ESLint (max 150 warnings)
 npm run lint:fix           # Auto-fix linting issues
 npm test                   # Run Vitest unit tests with coverage
 npm run test:watch         # Watch mode for tests
@@ -37,9 +37,12 @@ npm run check:deep         # Full quality gate (includes knip, cycles, depcheck,
 
 ```bash
 npm test                   # Vitest unit tests (requires ≥70% lines/statements, ≥60% branches/functions)
+npm run test:watch         # Watch mode for unit tests
+vitest run path/to/test.test.ts  # Run single test file
 npm run test:e2e           # Playwright E2E tests (requires E2E_EMAIL and E2E_PASSWORD env vars)
 npm run test:e2e:ui        # E2E tests with Playwright UI
 npm run test:e2e:headed    # E2E tests in headed mode
+npm run test:e2e:next      # E2E tests tagged with @next (chromium only)
 ```
 
 ### Firebase & Emulators
@@ -47,6 +50,7 @@ npm run test:e2e:headed    # E2E tests in headed mode
 ```bash
 npm run emulators          # Start Firebase emulators (firestore, storage, auth)
 npm run seed:emulator      # Seed emulator with test data
+# To use emulators in your app, set: NEXT_PUBLIC_FIREBASE_EMULATOR=1 in .env.local
 ```
 
 ### Deployment
@@ -77,7 +81,12 @@ npm run cycles             # Circular dependency detection
 - `app/(studio)/` - Authenticated workspace (profile, workspace editor)
 - `app/(auth)/` - Authentication pages (signin, signup)
 - `app/26/` - TwentySix program countdown page
-- `app/api/` - API routes (ai, feature requests, og images)
+- `app/api/` - API routes
+  - `app/api/ai/` - AI endpoints (Gemini integration for imports)
+  - `app/api/auth/` - Authentication endpoints (session management)
+  - `app/api/feature-request/` - Feature request submission
+  - `app/api/import/` - Server-side import operations (GitHub, URL analysis)
+  - `app/api/og/` - Open Graph image generation
 
 **Key Routes (First Launch):**
 
@@ -121,10 +130,10 @@ Stores use Zustand with persistence middleware (browser-only). Version snapshots
 
 **Service Layer:**
 
-- `geminiService.ts` - Google Gemini AI integration for imports
+- `geminiService.ts` - Google Gemini AI integration (uses gemini-2.5-flash model)
 - `importService.ts` - Document import (PDF, DOCX)
 - `urlAnalyzerService.ts` - GitHub/URL import analysis
-- `githubImportService.ts` - GitHub repository analysis
+- `githubImportService.ts` - GitHub repository analysis (server-side via API to avoid browser CORS issues)
 - `webScraperService.ts` - URL content extraction
 
 **Deferred Services ('26):**
@@ -244,10 +253,12 @@ See `.env.example` for complete list.
 - **Next.js 15 + React 18** with App Router
 - **Turbopack** is default in dev, Webpack for production builds
 - **Standalone output** configured for Vercel deployment
-- **Firebase emulators** available for local testing without production data
-- **Coming Soon mode** can redirect all traffic to `/coming-soon` page
-- **Buffalo blue (#0070f3)** is the primary brand color—use design tokens, not hardcoded values
+- **Firebase emulators** available for local testing without production data (set `NEXT_PUBLIC_FIREBASE_EMULATOR=1`)
+- **Coming Soon mode** can redirect all traffic to `/coming-soon` page (set `COMING_SOON_MODE=true` in middleware.ts)
+- **Buffalo blue (#0070f3)** is the primary brand color—use design tokens from `@/tokens`, not hardcoded values
 - **Offline-first** - all workspace operations work without network, sync automatically
+- **GitHub imports** must use server-side API routes (`/api/import/github`) to avoid browser CORS/authentication issues
+- **Auth middleware** checks cookie existence only—actual security is enforced by Firestore rules
 
 ## Project Structure Reference
 
@@ -257,15 +268,113 @@ app/                    # Next.js App Router pages
   (public)/            # Public pages (landing, gallery, resources)
   (studio)/            # Authenticated workspace
   api/                 # API routes
+    ai/                # Gemini AI endpoints
+    auth/              # Authentication
+    feature-request/   # User feedback
+    import/            # Server-side imports
+    og/                # Open Graph images
+  project/             # Legacy workspace routes (redirects to /workspace)
 src/
-  components/          # UI components (ui, buffalo, motion, unified)
+  components/          # UI components
+    ui/                # shadcn/ui base components
+    ui-next/           # Enhanced Buffalo-styled components
+    buffalo/           # Custom Buffalo patterns (StatCard, EmptyState)
+    unified/           # Single import point for all design system components
+    motion/            # Animation components (framer-motion, GSAP)
+    workspace/         # Workspace-specific components
+    navigation/        # Navigation components
   services/            # Firebase, AI, email, notifications
   stores/              # Zustand state management
-  tokens/              # Design system tokens
+    authStore.ts       # Auth state & user profile
+    workspaceStore.ts  # Workspace data, canvas, versions
+    groupStore.ts      # Group membership (deferred)
+  tokens/              # Design system tokens (primitives + semantic)
   hooks/               # React hooks
-  utils/               # Utilities
+  utils/               # Utilities (sanitize, validation, etc.)
   types/               # TypeScript types
   middleware/          # Rate limiting, auth
+  test/                # Test setup and mocks
+```
+
+## Common Development Patterns
+
+### Server-Side API Pattern
+
+When operations require server-side execution (authentication, external APIs), use Next.js API routes:
+
+```typescript
+// app/api/example/route.ts
+import { NextRequest, NextResponse } from "next/server";
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    // Process server-side
+    return NextResponse.json({ success: true, data: result });
+  } catch (error) {
+    return NextResponse.json({ error: "Error message" }, { status: 500 });
+  }
+}
+```
+
+**Why:** GitHub imports moved to server-side to avoid browser Octokit errors and CORS issues.
+
+### Component Import Pattern
+
+Always import from unified component library:
+
+```typescript
+// ✅ Correct
+import { Button, Card, StatCard } from "@/components/unified";
+import { BUFFALO_BLUE, BUTTON, TEXT } from "@/tokens";
+
+// ❌ Avoid
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/buffalo/Card";
+```
+
+### Store Pattern (Zustand)
+
+Stores use persistence middleware and are initialized only on client:
+
+```typescript
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+
+interface MyStore {
+  data: string;
+  setData: (data: string) => void;
+}
+
+export const useMyStore = create<MyStore>()(
+  persist(
+    (set) => ({
+      data: "",
+      setData: (data) => set({ data }),
+    }),
+    {
+      name: "my-store",
+      // Only in browser
+      storage: typeof window !== "undefined" ? localStorage : undefined,
+    },
+  ),
+);
+```
+
+### Error Handling Pattern
+
+Use try-catch with specific error types and user-friendly messages:
+
+```typescript
+import { toast } from "sonner";
+
+try {
+  await riskyOperation();
+  toast.success("Operation completed");
+} catch (error) {
+  console.error("Operation failed:", error);
+  toast.error("Failed to complete operation. Please try again.");
+}
 ```
 
 See README.md for detailed setup and deployment instructions.

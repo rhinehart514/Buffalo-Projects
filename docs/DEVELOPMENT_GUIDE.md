@@ -3,6 +3,7 @@
 ## Getting Started
 
 ### Prerequisites
+
 - Node.js 18+ (recommend using nvm)
 - npm or yarn
 - Git
@@ -13,6 +14,7 @@
   - Tailwind CSS IntelliSense
 
 ### Initial Setup
+
 ```bash
 # Clone the repository
 git clone https://github.com/Buffalo-Projects/HIVE.git
@@ -36,6 +38,7 @@ npm run dev
 ## Development Workflow
 
 ### Daily Development Cycle
+
 ```bash
 # Morning setup
 git pull origin main
@@ -61,6 +64,7 @@ git push origin feature/your-feature-name
 ### Code Style Guide
 
 #### TypeScript Best Practices
+
 ```typescript
 // ✅ DO: Use proper types
 interface UserData {
@@ -70,7 +74,8 @@ interface UserData {
 }
 
 // ❌ DON'T: Use any
-const processData = (data: any) => { // Bad!
+const processData = (data: any) => {
+  // Bad!
   return data.someField;
 };
 
@@ -79,12 +84,12 @@ try {
   const result = await riskyOperation();
   return { success: true, data: result };
 } catch (error) {
-  logger.error('Operation failed', error);
-  return { success: false, error: 'Operation failed' };
+  logger.error("Operation failed", error);
+  return { success: false, error: "Operation failed" };
 }
 
 // ✅ DO: Use optional chaining
-const value = workspace?.canvas?.valueProps ?? 'Default';
+const value = workspace?.canvas?.valueProps ?? "Default";
 
 // ✅ DO: Use const for immutable values
 const MAX_RETRIES = 3;
@@ -92,6 +97,7 @@ const API_TIMEOUT = 5000;
 ```
 
 #### React Best Practices
+
 ```tsx
 // ✅ DO: Use functional components with hooks
 const MyComponent: FC<Props> = ({ title, onAction }) => {
@@ -123,6 +129,7 @@ const handleClick = useCallback((e: MouseEvent<HTMLButtonElement>) => {
 ```
 
 #### Tailwind CSS Patterns
+
 ```tsx
 // ✅ DO: Use responsive utilities
 <div className="w-full md:w-1/2 lg:w-1/3">
@@ -146,6 +153,7 @@ const cardStyles = 'rounded-lg bg-surface p-6 shadow-lg';
 ### Adding a New Tool
 
 1. **Create the component**
+
 ```typescript
 // src/components/tools/YourNewTool.tsx
 import { FC, useState, useEffect } from 'react';
@@ -169,18 +177,24 @@ export const YourNewTool: FC = () => {
 ```
 
 2. **Add to workspace**
+
 ```typescript
 // src/pages/WorkspaceOptimized.tsx
-import { YourNewTool } from '@/components/tools/YourNewTool';
+import { YourNewTool } from "@/components/tools/YourNewTool";
 
 // Add to tool tabs
 const tools = [
-  { id: 'canvas', name: 'Business Model Canvas', component: BusinessModelCanvas },
-  { id: 'your-tool', name: 'Your Tool', component: YourNewTool }, // New!
+  {
+    id: "canvas",
+    name: "Business Model Canvas",
+    component: BusinessModelCanvas,
+  },
+  { id: "your-tool", name: "Your Tool", component: YourNewTool }, // New!
 ];
 ```
 
 3. **Update types**
+
 ```typescript
 // src/types/index.ts
 export interface Workspace {
@@ -190,6 +204,7 @@ export interface Workspace {
 ```
 
 4. **Add service methods**
+
 ```typescript
 // src/services/projectService.ts
 public async updateYourToolData(code: string, data: YourToolData): Promise<void> {
@@ -206,10 +221,11 @@ public async updateYourToolData(code: string, data: YourToolData): Promise<void>
 ### Adding a New Page
 
 1. **Create page component**
+
 ```tsx
 // src/pages/YourPage.tsx
-import { FC } from 'react';
-import { Layout } from '@/components/layout/Layout';
+import { FC } from "react";
+import { Layout } from "@/components/layout/Layout";
 
 export const YourPage: FC = () => {
   return (
@@ -224,26 +240,28 @@ export const YourPage: FC = () => {
 ```
 
 2. **Add route**
+
 ```tsx
 // src/App.tsx
-import { YourPage } from '@/pages/YourPage';
+import { YourPage } from "@/pages/YourPage";
 
 const router = createBrowserRouter([
   // Existing routes...
   {
-    path: '/your-page',
+    path: "/your-page",
     element: <YourPage />,
-    errorElement: <ErrorBoundary />
-  }
+    errorElement: <ErrorBoundary />,
+  },
 ]);
 ```
 
 3. **Add navigation link**
+
 ```tsx
 // src/components/navigation/Navigation.tsx
 const navItems = [
   // Existing items...
-  { path: '/your-page', label: 'Your Page', icon: YourIcon }
+  { path: "/your-page", label: "Your Page", icon: YourIcon },
 ];
 ```
 
@@ -252,20 +270,22 @@ const navItems = [
 ### Using Zustand Stores
 
 #### Reading from stores
+
 ```typescript
 // Get specific values
-const workspace = useWorkspaceStore(state => state.workspace);
-const updateCanvas = useWorkspaceStore(state => state.updateCanvas);
+const workspace = useWorkspaceStore((state) => state.workspace);
+const updateCanvas = useWorkspaceStore((state) => state.updateCanvas);
 
 // Get multiple values
-const { workspace, loading, error } = useWorkspaceStore(state => ({
+const { workspace, loading, error } = useWorkspaceStore((state) => ({
   workspace: state.workspace,
   loading: state.loading,
-  error: state.error
+  error: state.error,
 }));
 ```
 
 #### Updating store state
+
 ```typescript
 // In your store definition
 const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
@@ -273,12 +293,13 @@ const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
 
   setWorkspace: (workspace) => set({ workspace }),
 
-  updateCanvas: (updates) => set(state => ({
-    workspace: {
-      ...state.workspace,
-      canvas: { ...state.workspace?.canvas, ...updates }
-    }
-  })),
+  updateCanvas: (updates) =>
+    set((state) => ({
+      workspace: {
+        ...state.workspace,
+        canvas: { ...state.workspace?.canvas, ...updates },
+      },
+    })),
 
   // Async actions
   loadWorkspace: async (code) => {
@@ -289,13 +310,14 @@ const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
     } catch (error) {
       set({ error, loading: false });
     }
-  }
+  },
 }));
 ```
 
 ### Service Layer Integration
 
 #### Creating a service
+
 ```typescript
 // src/services/YourService.ts
 class YourService {
@@ -316,7 +338,7 @@ class YourService {
     try {
       // Validate params
       if (!params.isValid) {
-        throw new Error('Invalid parameters');
+        throw new Error("Invalid parameters");
       }
 
       // Make API call or process data
@@ -327,7 +349,7 @@ class YourService {
 
       return result;
     } catch (error) {
-      logger.error('Failed to fetch data', error);
+      logger.error("Failed to fetch data", error);
       throw error;
     }
   }
@@ -343,6 +365,7 @@ export default YourService.getInstance();
 ## Testing
 
 ### Unit Testing Components
+
 ```typescript
 // src/components/tools/YourTool.test.tsx
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
@@ -381,37 +404,39 @@ describe('YourTool', () => {
 ```
 
 ### Testing Services
+
 ```typescript
 // src/services/YourService.test.ts
-import YourService from './YourService';
+import YourService from "./YourService";
 
-describe('YourService', () => {
+describe("YourService", () => {
   beforeEach(() => {
     // Clear any caches or mocks
     jest.clearAllMocks();
   });
 
-  it('should fetch data successfully', async () => {
-    const result = await YourService.fetchData({ id: '123' });
+  it("should fetch data successfully", async () => {
+    const result = await YourService.fetchData({ id: "123" });
     expect(result).toEqual(expectedData);
   });
 
-  it('should handle errors gracefully', async () => {
+  it("should handle errors gracefully", async () => {
     const invalidParams = { id: null };
 
-    await expect(YourService.fetchData(invalidParams))
-      .rejects.toThrow('Invalid parameters');
+    await expect(YourService.fetchData(invalidParams)).rejects.toThrow(
+      "Invalid parameters",
+    );
   });
 
-  it('should cache results', async () => {
-    const spy = jest.spyOn(YourService, 'processData');
+  it("should cache results", async () => {
+    const spy = jest.spyOn(YourService, "processData");
 
     // First call
-    await YourService.fetchData({ id: '123' });
+    await YourService.fetchData({ id: "123" });
     expect(spy).toHaveBeenCalledTimes(1);
 
     // Second call should use cache
-    await YourService.fetchData({ id: '123' });
+    await YourService.fetchData({ id: "123" });
     expect(spy).toHaveBeenCalledTimes(1);
   });
 });
@@ -422,6 +447,7 @@ describe('YourService', () => {
 ### Common Issues and Solutions
 
 #### 1. Canvas not saving
+
 ```typescript
 // Check LocalStorage quota
 const checkQuota = () => {
@@ -431,28 +457,30 @@ const checkQuota = () => {
 
 // Clear old data if needed
 const clearOldVersions = () => {
-  const workspace = JSON.parse(localStorage.getItem('workspace') || '{}');
+  const workspace = JSON.parse(localStorage.getItem("workspace") || "{}");
   workspace.versions = workspace.versions?.slice(-10); // Keep last 10
-  localStorage.setItem('workspace', JSON.stringify(workspace));
+  localStorage.setItem("workspace", JSON.stringify(workspace));
 };
 ```
 
 #### 2. AI suggestions not loading
+
 ```typescript
 // Check API key
-console.log('API Key configured:', !!import.meta.env.VITE_GEMINI_API_KEY);
+console.log("API Key configured:", !!import.meta.env.VITE_GEMINI_API_KEY);
 
 // Check rate limiting
 const checkRateLimit = () => {
-  const attempts = JSON.parse(localStorage.getItem('api_attempts') || '[]');
+  const attempts = JSON.parse(localStorage.getItem("api_attempts") || "[]");
   const recentAttempts = attempts.filter(
-    (time: number) => Date.now() - time < 60000
+    (time: number) => Date.now() - time < 60000,
   );
   console.log(`API calls in last minute: ${recentAttempts.length}`);
 };
 ```
 
 #### 3. Performance issues
+
 ```typescript
 // Profile component renders
 import { Profiler } from 'react';
@@ -481,22 +509,25 @@ const checkMemoryUsage = () => {
 ### Debug Tools
 
 #### Browser DevTools
+
 ```javascript
 // Add to window for debugging
 window.debug = {
-  workspace: () => JSON.parse(localStorage.getItem('workspace_current')),
+  workspace: () => JSON.parse(localStorage.getItem("workspace_current")),
   clearCache: () => localStorage.clear(),
-  showMetrics: () => performance.getEntriesByType('measure'),
-  logState: () => console.log(useWorkspaceStore.getState())
+  showMetrics: () => performance.getEntriesByType("measure"),
+  logState: () => console.log(useWorkspaceStore.getState()),
 };
 ```
 
 #### React DevTools
+
 - Install React DevTools browser extension
 - Use Components tab to inspect props/state
 - Use Profiler tab to find performance issues
 
 #### VS Code Debugging
+
 ```json
 // .vscode/launch.json
 {
@@ -517,6 +548,7 @@ window.debug = {
 ## Performance Optimization
 
 ### Code Splitting
+
 ```typescript
 // Lazy load heavy components
 const PDFViewer = lazy(() => import('./PDFViewer'));
@@ -528,6 +560,7 @@ const PDFViewer = lazy(() => import('./PDFViewer'));
 ```
 
 ### Memoization
+
 ```typescript
 // Memoize expensive calculations
 const analysis = useMemo(() => {
@@ -546,18 +579,19 @@ const ExpensiveComponent = memo(({ data }) => {
 ```
 
 ### Bundle Optimization
+
 ```javascript
 // vite.config.ts optimizations
 build: {
   rollupOptions: {
     output: {
       manualChunks: (id) => {
-        if (id.includes('node_modules')) {
-          if (id.includes('react')) return 'react';
-          if (id.includes('framer')) return 'animation';
-          return 'vendor';
+        if (id.includes("node_modules")) {
+          if (id.includes("react")) return "react";
+          if (id.includes("framer")) return "animation";
+          return "vendor";
         }
-      }
+      };
     }
   }
 }
@@ -566,6 +600,7 @@ build: {
 ## Deployment
 
 ### Pre-deployment Checklist
+
 ```bash
 # 1. Update version
 npm version patch/minor/major
@@ -591,6 +626,7 @@ git push origin main --tags
 ```
 
 ### Environment Variables
+
 ```bash
 # Required for production
 VITE_GEMINI_API_KEY=your_production_key
@@ -603,15 +639,14 @@ VITE_FEATURE_FLAGS=feature1,feature2
 ```
 
 ### Vercel Deployment
+
 ```json
 // vercel.json
 {
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "framework": "vite",
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/" }
-  ],
+  "rewrites": [{ "source": "/(.*)", "destination": "/" }],
   "headers": [
     {
       "source": "/(.*)",
@@ -630,16 +665,19 @@ VITE_FEATURE_FLAGS=feature1,feature2
 ### Common Error Messages
 
 #### "API key not configured"
+
 - Check .env.local has VITE_GEMINI_API_KEY
 - Restart dev server after changing .env
 - Verify key at https://aistudio.google.com/app/apikey
 
 #### "Workspace not found"
+
 - Check localStorage for corrupted data
 - Verify code format (BUF-XXXX)
 - Clear cache and retry
 
 #### "QuotaExceededError"
+
 - LocalStorage is full (10MB limit)
 - Clear old workspaces
 - Implement cleanup in settings
@@ -653,4 +691,4 @@ VITE_FEATURE_FLAGS=feature1,feature2
 
 ---
 
-*Happy coding! Build something amazing for Buffalo.* 🦬
+_Happy coding! Build something amazing for Buffalo._ 🦬

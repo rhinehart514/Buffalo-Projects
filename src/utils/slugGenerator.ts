@@ -39,7 +39,10 @@ export function withRandomSuffix(slug: string): string {
     return combined;
   }
 
-  const allowedPrefixLength = Math.max(MAX_SLUG_LENGTH - (suffix.length + 1), 12);
+  const allowedPrefixLength = Math.max(
+    MAX_SLUG_LENGTH - (suffix.length + 1),
+    12,
+  );
   const prefix = cleaned
     .slice(0, allowedPrefixLength)
     .replace(/(^-|-$)+/g, "")

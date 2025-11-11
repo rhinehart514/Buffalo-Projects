@@ -1,30 +1,30 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from "react";
 
 // Development-only utilities that will be tree-shaken in production builds
-export const isDevelopment = process.env['NODE_ENV'] === 'development';
+export const isDevelopment = process.env["NODE_ENV"] === "development";
 
 // Development logging utilities that no-op outside dev
 export const devLog = (...args: unknown[]) => {
   if (isDevelopment) {
     // eslint-disable-next-line no-console
-    console.log('[DEV]', ...args);
+    console.log("[DEV]", ...args);
   }
 };
 
 export const devWarn = (...args: unknown[]) => {
   if (isDevelopment) {
-    console.warn('[DEV]', ...args);
+    console.warn("[DEV]", ...args);
   }
 };
 
 export const devError = (...args: unknown[]) => {
   if (isDevelopment) {
-    console.error('[DEV]', ...args);
+    console.error("[DEV]", ...args);
   }
 };
 
 const canUsePerformance = (): boolean =>
-  typeof window !== 'undefined' && typeof window.performance !== 'undefined';
+  typeof window !== "undefined" && typeof window.performance !== "undefined";
 
 // Performance monitoring for development
 export const perfMark = (name: string) => {
@@ -33,12 +33,16 @@ export const perfMark = (name: string) => {
   }
 };
 
-export const perfMeasure = (name: string, startMark: string, endMark: string) => {
+export const perfMeasure = (
+  name: string,
+  startMark: string,
+  endMark: string,
+) => {
   if (isDevelopment && canUsePerformance()) {
     window.performance.measure(name, startMark, endMark);
     const measures = window.performance.getEntriesByName(name);
     const duration = measures[0]?.duration;
-    if (typeof duration === 'number') {
+    if (typeof duration === "number") {
       devLog(`Performance: ${name} took ${duration.toFixed(2)}ms`);
     }
   }
@@ -48,10 +52,10 @@ export const perfMeasure = (name: string, startMark: string, endMark: string) =>
 export const logChunkInfo = () => {
   if (
     isDevelopment &&
-    typeof window !== 'undefined' &&
-    typeof navigator !== 'undefined'
+    typeof window !== "undefined" &&
+    typeof navigator !== "undefined"
   ) {
-    devLog('Chunk loading info:', {
+    devLog("Chunk loading info:", {
       timestamp: new Date().toISOString(),
       userAgent: navigator.userAgent,
       url: window.location.href,
@@ -60,7 +64,13 @@ export const logChunkInfo = () => {
 };
 
 // Development-only component debugging
-export const DebugComponent = ({ children, name }: { children: ReactNode; name: string }) => {
+export const DebugComponent = ({
+  children,
+  name,
+}: {
+  children: ReactNode;
+  name: string;
+}) => {
   if (isDevelopment) {
     devLog(`Rendering component: ${name}`);
   }

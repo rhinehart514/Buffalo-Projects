@@ -219,10 +219,7 @@ class CommentService {
     );
 
     return snapshot.docs.map((docSnapshot) =>
-      mapComment(
-        docSnapshot.id,
-        docSnapshot.data() as FirestoreComment,
-      ),
+      mapComment(docSnapshot.id, docSnapshot.data() as FirestoreComment),
     );
   }
 
@@ -242,10 +239,7 @@ class CommentService {
       q,
       (snapshot) => {
         const comments = snapshot.docs.map((docSnapshot) =>
-          mapComment(
-            docSnapshot.id,
-            docSnapshot.data() as FirestoreComment,
-          ),
+          mapComment(docSnapshot.id, docSnapshot.data() as FirestoreComment),
         );
         listener(comments);
       },

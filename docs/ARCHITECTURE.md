@@ -42,6 +42,7 @@ graph TB
 ## Core Design Patterns
 
 ### 1. Service Layer Pattern
+
 All business logic is encapsulated in service classes that act as singletons.
 
 ```typescript
@@ -71,6 +72,7 @@ class ServiceName {
 ```
 
 ### 2. Store Pattern (Zustand)
+
 State management uses Zustand with TypeScript for type safety.
 
 ```typescript
@@ -101,11 +103,12 @@ const useStore = create<StoreState>((set, get) => ({
     } catch (error) {
       set({ error, loading: false });
     }
-  }
+  },
 }));
 ```
 
 ### 3. Component Composition Pattern
+
 Components are built using composition for maximum reusability.
 
 ```typescript
@@ -131,24 +134,27 @@ const ToolCard: FC<ToolCardProps> = ({ tool, onSelect }) => (
 ## Data Flow Architecture
 
 ### 1. Unidirectional Data Flow
+
 ```
 User Action → Component → Store Action → Service → Storage → Store Update → Component Re-render
 ```
 
 ### 2. State Synchronization
+
 ```typescript
 // Three-tier state management
 // 1. Component State - UI-specific, temporary
 const [isOpen, setIsOpen] = useState(false);
 
 // 2. Store State - Shared across components
-const workspace = useWorkspaceStore(state => state.workspace);
+const workspace = useWorkspaceStore((state) => state.workspace);
 
 // 3. Persistent State - Survives page refresh
-localStorage.setItem('workspace', JSON.stringify(workspace));
+localStorage.setItem("workspace", JSON.stringify(workspace));
 ```
 
 ### 3. Optimistic Updates
+
 ```typescript
 // Update UI immediately, rollback on error
 const updateCanvas = async (updates: CanvasUpdate) => {
@@ -169,6 +175,7 @@ const updateCanvas = async (updates: CanvasUpdate) => {
 ## Storage Architecture
 
 ### LocalStorage Structure
+
 ```javascript
 // Key naming convention: {prefix}_{identifier}
 {
@@ -189,15 +196,14 @@ const updateCanvas = async (updates: CanvasUpdate) => {
 ```
 
 ### Storage Limits & Management
+
 ```typescript
 // Storage quota management
 const STORAGE_LIMIT = 10 * 1024 * 1024; // 10MB
 const VERSIONS_TO_KEEP = 20;
 
 const checkStorageQuota = () => {
-  const usage = new Blob(
-    Object.values(localStorage)
-  ).size;
+  const usage = new Blob(Object.values(localStorage)).size;
 
   if (usage > STORAGE_LIMIT * 0.9) {
     // Clean up old versions
@@ -209,64 +215,67 @@ const checkStorageQuota = () => {
 ## API Integration Architecture
 
 ### Gemini AI Integration
+
 ```typescript
 interface AIServiceArchitecture {
   // Request flow
   request: {
-    throttling: 'Rate limited to 60 RPM',
-    caching: 'Responses cached for 5 minutes',
-    fallback: 'Graceful degradation on failure'
-  },
+    throttling: "Rate limited to 60 RPM";
+    caching: "Responses cached for 5 minutes";
+    fallback: "Graceful degradation on failure";
+  };
 
   // Context building
   context: {
-    workspace: 'Current canvas state',
-    history: 'Previous versions',
-    documents: 'Uploaded file content',
-    projectType: 'Student/Startup context'
-  },
+    workspace: "Current canvas state";
+    history: "Previous versions";
+    documents: "Uploaded file content";
+    projectType: "Student/Startup context";
+  };
 
   // Response processing
   processing: {
-    parsing: 'JSON structured output',
-    validation: 'Schema validation',
-    enrichment: 'Add Buffalo context'
-  }
+    parsing: "JSON structured output";
+    validation: "Schema validation";
+    enrichment: "Add Buffalo context";
+  };
 }
 ```
 
 ## Security Architecture
 
 ### Client-Side Security
+
 ```typescript
 // Input sanitization
 const sanitize = {
   html: (input: string) => DOMPurify.sanitize(input),
-  code: (input: string) => input.toUpperCase().replace(/[^A-Z0-9-]/g, ''),
-  filename: (input: string) => input.replace(/[^a-zA-Z0-9.-]/g, '_')
+  code: (input: string) => input.toUpperCase().replace(/[^A-Z0-9-]/g, ""),
+  filename: (input: string) => input.replace(/[^a-zA-Z0-9.-]/g, "_"),
 };
 
 // API key protection
 const secureApiCall = async (endpoint: string) => {
   const key = import.meta.env.VITE_API_KEY;
-  if (!key || key === 'your_api_key_here') {
-    throw new Error('API key not configured');
+  if (!key || key === "your_api_key_here") {
+    throw new Error("API key not configured");
   }
   // Make request
 };
 ```
 
 ### Data Privacy
+
 ```typescript
 // No PII stored
 interface WorkspaceData {
-  code: string;          // Anonymous identifier
-  projectName: string;   // User-defined, not PII
+  code: string; // Anonymous identifier
+  projectName: string; // User-defined, not PII
   // No emails, names, or identifying info
 }
 
 // Analytics anonymization
-posthog.capture('event', {
+posthog.capture("event", {
   workspace_code: hashCode(workspace.code),
   // No user identification
 });
@@ -275,23 +284,25 @@ posthog.capture('event', {
 ## Performance Architecture
 
 ### Code Splitting Strategy
+
 ```javascript
 // Route-based splitting
 const pages = {
-  Landing: lazy(() => import('./pages/Landing')),
-  Workspace: lazy(() => import('./pages/WorkspaceOptimized')),
-  TeacherDashboard: lazy(() => import('./pages/TeacherDashboard'))
+  Landing: lazy(() => import("./pages/Landing")),
+  Workspace: lazy(() => import("./pages/WorkspaceOptimized")),
+  TeacherDashboard: lazy(() => import("./pages/TeacherDashboard")),
 };
 
 // Tool-based splitting
 const tools = {
-  Canvas: lazy(() => import('./tools/BusinessModelCanvas')),
-  LeanCanvas: lazy(() => import('./tools/LeanCanvas')),
-  MVPPlanner: lazy(() => import('./tools/MVPPlanner'))
+  Canvas: lazy(() => import("./tools/BusinessModelCanvas")),
+  LeanCanvas: lazy(() => import("./tools/LeanCanvas")),
+  MVPPlanner: lazy(() => import("./tools/MVPPlanner")),
 };
 ```
 
 ### Optimization Techniques
+
 ```typescript
 // 1. Debouncing expensive operations
 const debouncedSave = debounce(saveWorkspace, 500);
@@ -320,6 +331,7 @@ const optimizedImage = {
 ## Component Architecture
 
 ### Component Hierarchy
+
 ```
 App
 ├── Router
@@ -338,21 +350,25 @@ App
 ### Component Categories
 
 #### 1. Page Components (`/pages`)
+
 - Own route
 - Compose multiple features
 - Handle page-level state
 
 #### 2. Feature Components (`/components/tools`)
+
 - Complex business logic
 - Multiple sub-components
 - Own local state
 
 #### 3. UI Components (`/components/ui`)
+
 - Pure presentation
 - Highly reusable
 - Props-driven
 
 #### 4. Layout Components (`/components/layout`)
+
 - Structure and navigation
 - Responsive containers
 - Consistent spacing
@@ -360,6 +376,7 @@ App
 ## Build & Deployment Architecture
 
 ### Build Pipeline
+
 ```yaml
 pipeline:
   1_typecheck:
@@ -378,6 +395,7 @@ pipeline:
 ```
 
 ### Environment Configuration
+
 ```bash
 # Development
 .env.local
@@ -395,29 +413,32 @@ pipeline:
 ## Scalability Architecture
 
 ### Current MVP (0-1,000 users)
+
 - LocalStorage for persistence
 - Client-side processing
 - Gemini API for AI
 
 ### Phase 2 (1,000-10,000 users)
+
 ```typescript
 // Migration to Supabase
 interface SupabaseArchitecture {
-  database: 'PostgreSQL',
-  auth: 'Supabase Auth',
-  storage: 'Supabase Storage',
-  realtime: 'WebSocket subscriptions',
+  database: "PostgreSQL";
+  auth: "Supabase Auth";
+  storage: "Supabase Storage";
+  realtime: "WebSocket subscriptions";
 
   // Migration strategy
   migration: {
-    dual_write: 'Write to both LocalStorage and Supabase',
-    gradual: 'Migrate users in batches',
-    fallback: 'LocalStorage backup for offline'
-  }
+    dual_write: "Write to both LocalStorage and Supabase";
+    gradual: "Migrate users in batches";
+    fallback: "LocalStorage backup for offline";
+  };
 }
 ```
 
 ### Phase 3 (10,000+ users)
+
 - Microservices architecture
 - Redis caching layer
 - CDN for static assets
@@ -426,6 +447,7 @@ interface SupabaseArchitecture {
 ## Error Handling Architecture
 
 ### Error Boundary Hierarchy
+
 ```typescript
 // Global error boundary
 <ErrorBoundary fallback={<ErrorPage />}>
@@ -447,6 +469,7 @@ try {
 ```
 
 ### Error Recovery Strategies
+
 1. **Automatic retry** - Network failures
 2. **Fallback UI** - Component errors
 3. **Cache fallback** - API failures
@@ -455,6 +478,7 @@ try {
 ## Testing Architecture
 
 ### Testing Pyramid
+
 ```
          /\
         /  \  E2E Tests (5%)
@@ -472,6 +496,7 @@ try {
 ```
 
 ### Testing Strategy
+
 ```typescript
 // Component testing
 describe('BusinessModelCanvas', () => {
@@ -492,9 +517,10 @@ describe('BusinessModelCanvas', () => {
 ## Monitoring & Analytics Architecture
 
 ### Analytics Events Structure
+
 ```typescript
 interface AnalyticsEvent {
-  category: 'workspace' | 'tool' | 'navigation' | 'error';
+  category: "workspace" | "tool" | "navigation" | "error";
   action: string;
   label?: string;
   value?: number;
@@ -502,27 +528,28 @@ interface AnalyticsEvent {
 }
 
 // Event examples
-track('workspace', 'created', 'BUF-X7K9');
-track('tool', 'canvas_completed', undefined, 9);
-track('error', 'api_failure', 'gemini_timeout');
+track("workspace", "created", "BUF-X7K9");
+track("tool", "canvas_completed", undefined, 9);
+track("error", "api_failure", "gemini_timeout");
 ```
 
 ### Performance Monitoring
+
 ```typescript
 // Web Vitals tracking
 const metrics = {
-  FCP: 'First Contentful Paint',
-  LCP: 'Largest Contentful Paint',
-  FID: 'First Input Delay',
-  CLS: 'Cumulative Layout Shift',
-  TTFB: 'Time to First Byte'
+  FCP: "First Contentful Paint",
+  LCP: "Largest Contentful Paint",
+  FID: "First Input Delay",
+  CLS: "Cumulative Layout Shift",
+  TTFB: "Time to First Byte",
 };
 
 // Custom metrics
-performance.mark('canvas_interactive');
-performance.measure('canvas_load', 'navigation', 'canvas_interactive');
+performance.mark("canvas_interactive");
+performance.measure("canvas_load", "navigation", "canvas_interactive");
 ```
 
 ---
 
-*This architecture document defines the technical foundation and patterns used throughout the Buffalo Projects codebase.*
+_This architecture document defines the technical foundation and patterns used throughout the Buffalo Projects codebase._

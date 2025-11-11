@@ -12,6 +12,7 @@
 ## ✅ Proper Firebase Security Setup
 
 ### Client-Side Configuration (Public Config)
+
 Firebase web config values are not secrets, but we still source them from environment variables for consistency and safer operational hygiene:
 
 ```typescript
@@ -30,6 +31,7 @@ const firebaseConfig = {
 Do not hardcode real project values in source. Prefer environment-specific `.env` files and CI/CD secrets management.
 
 ### Environment Variables (For sensitive config)
+
 Create `.env` files for different environments:
 
 ```bash
@@ -42,10 +44,11 @@ VITE_FIREBASE_PROJECT_ID=your_production_project_id
 ## 🔒 What to NEVER Commit
 
 ❌ **Service Account Private Keys**
+
 ```json
 {
   "private_key": "-----BEGIN PRIVATE KEY-----\n...",
-  "private_key_id": "...",
+  "private_key_id": "..."
   // These provide admin access to your entire Firebase project
 }
 ```
@@ -63,6 +66,7 @@ VITE_FIREBASE_PROJECT_ID=your_production_project_id
 ## 🛡️ Security Best Practices
 
 ### 1. **Firestore Security Rules**
+
 ```javascript
 // Always require authentication
 allow read, write: if request.auth != null;
@@ -72,11 +76,13 @@ allow read, write: if resource.data.ownerId == request.auth.uid;
 ```
 
 ### 2. **Environment Management**
+
 - Use different Firebase projects for dev/staging/production
 - Never put production credentials in development code
 - Use environment variables for deployment
 
 ### 3. **Access Control**
+
 - Use Firebase Auth for user management
 - Implement role-based permissions in Firestore rules
 - Validate all input on both client and server side

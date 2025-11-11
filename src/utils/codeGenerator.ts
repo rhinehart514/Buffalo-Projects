@@ -1,7 +1,7 @@
-import { customAlphabet } from 'nanoid';
+import { customAlphabet } from "nanoid";
 
 // Custom alphabet without ambiguous characters
-const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 const generateId = customAlphabet(alphabet, 4);
 
 export const generateWorkspaceCode = (): string => {

@@ -21,6 +21,7 @@ npm run build      # Build succeeds
 ## Step 1: External Services Setup (30 minutes)
 
 ### Firebase
+
 ```
 ✅ Enable Firestore (production mode)
 ✅ Enable Cloud Storage
@@ -30,12 +31,14 @@ npm run build      # Build succeeds
 ```
 
 ### Upstash Redis
+
 ```
 ✅ Create database (US East region)
 ✅ Copy REST_URL and REST_TOKEN
 ```
 
 ### Resend Email
+
 ```
 ✅ Create account, verify domain
 ✅ Add DNS records (SPF, DKIM)
@@ -43,6 +46,7 @@ npm run build      # Build succeeds
 ```
 
 ### PostHog (Optional)
+
 ```
 ✅ Create project
 ✅ Copy API key (phc_...)
@@ -53,6 +57,7 @@ npm run build      # Build succeeds
 ## Step 2: Vercel Deployment (15 minutes)
 
 ### Create Project
+
 1. Go to https://vercel.com/new
 2. Import GitHub repository
 3. Framework: **Next.js**
@@ -98,6 +103,7 @@ NEXT_PUBLIC_SITE_URL=https://buffaloprojects.com
 ```
 
 ### Redeploy
+
 1. Go to **Deployments** tab
 2. Click **"..."** → **"Redeploy"**
 3. Wait 2-5 minutes
@@ -108,12 +114,14 @@ NEXT_PUBLIC_SITE_URL=https://buffaloprojects.com
 ## Step 3: Custom Domain (10 minutes)
 
 ### In Vercel
+
 1. **Project Settings → Domains**
 2. Click **"Add Domain"**
 3. Enter: `buffaloprojects.com`
 4. Also add: `www.buffaloprojects.com` (redirect to apex)
 
 ### In DNS Provider
+
 Add these records (example for most providers):
 
 ```
@@ -131,6 +139,7 @@ TTL: 3600
 **See `docs/DNS_SETUP_GUIDE.md` for your specific registrar!**
 
 ### Wait & Verify
+
 - Wait 10-30 minutes for DNS propagation
 - Check: https://buffaloprojects.com loads
 - ✅ SSL certificate auto-issued (padlock icon visible)
@@ -140,6 +149,7 @@ TTL: 3600
 ## Step 4: Monitoring Setup (20 minutes)
 
 ### Vercel Analytics (2 min)
+
 ```
 1. Go to Vercel → Analytics tab
 2. Click "Enable Vercel Analytics"
@@ -147,6 +157,7 @@ TTL: 3600
 ```
 
 ### PostHog (5 min)
+
 ```
 1. PostHog dashboard → Live Events
 2. Visit your site
@@ -155,6 +166,7 @@ TTL: 3600
 ```
 
 ### UptimeRobot (5 min)
+
 ```
 1. Go to uptimerobot.com
 2. Add monitor: https://buffaloprojects.com
@@ -164,6 +176,7 @@ TTL: 3600
 ```
 
 ### Sentry (Optional - 10 min)
+
 ```
 1. sentry.io → Create Next.js project
 2. npx @sentry/wizard@latest -i nextjs
@@ -177,6 +190,7 @@ TTL: 3600
 ## Step 5: Verification (10 minutes)
 
 ### Smoke Test
+
 ```
 ✅ Visit homepage: https://buffaloprojects.com
 ✅ Sign up with test account
@@ -188,6 +202,7 @@ TTL: 3600
 ```
 
 ### Performance Test
+
 ```
 ✅ Run Lighthouse on homepage (target: 90+)
 ✅ Run Lighthouse on /projects (target: 90+)
@@ -195,6 +210,7 @@ TTL: 3600
 ```
 
 ### Security Test
+
 ```bash
 # Test rate limiting (should get 429 after 10 requests)
 for i in {1..15}; do curl https://buffaloprojects.com/api/test; done
@@ -209,24 +225,28 @@ curl -I https://buffaloprojects.com
 ## Troubleshooting
 
 ### Build Fails
+
 ```
 Issue: TypeScript errors
 Fix: npm run typecheck locally, fix errors, push
 ```
 
 ### DNS Not Working
+
 ```
 Issue: Domain not resolving
 Fix: Wait longer (up to 48h), check DNS records with: dig buffaloprojects.com
 ```
 
 ### SSL Not Issuing
+
 ```
 Issue: No padlock icon
 Fix: Wait 15 min for Vercel auto-retry, ensure DNS is correct
 ```
 
 ### Firebase Errors
+
 ```
 Issue: Auth/Firestore not working
 Fix: Double-check Firebase env vars in Vercel, verify API keys
@@ -237,6 +257,7 @@ Fix: Double-check Firebase env vars in Vercel, verify API keys
 ## Post-Launch Checklist
 
 **First 24 Hours**:
+
 - [ ] Monitor Sentry for errors (target: < 1% error rate)
 - [ ] Check Vercel Analytics for traffic
 - [ ] Verify email notifications are delivering
@@ -244,6 +265,7 @@ Fix: Double-check Firebase env vars in Vercel, verify API keys
 - [ ] Test on mobile devices
 
 **First Week**:
+
 - [ ] Run Lighthouse audits again
 - [ ] Review error patterns in Sentry
 - [ ] Gather user feedback
@@ -255,6 +277,7 @@ Fix: Double-check Firebase env vars in Vercel, verify API keys
 ## Success Metrics
 
 ### Technical Health
+
 ```
 Uptime: 99.9%+
 Error rate: < 1%
@@ -263,6 +286,7 @@ Response time (P95): < 2s
 ```
 
 ### Product Metrics (First Month)
+
 ```
 Sign ups: 50+
 Projects created: 20+
@@ -286,6 +310,7 @@ Comments: 50+
 ## Need Detailed Instructions?
 
 📖 **Full Guides**:
+
 - `docs/PRODUCTION_CHECKLIST.md` - Comprehensive 50+ step checklist
 - `docs/DEPLOYMENT.md` - Detailed deployment runbook
 - `docs/DNS_SETUP_GUIDE.md` - DNS configuration by registrar

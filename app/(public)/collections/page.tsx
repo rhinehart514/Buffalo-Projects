@@ -82,10 +82,7 @@ export default function CollectionsIndexPage() {
                 ) : (
                   <span />
                 )}
-                <Link
-                  href={`/collections/${c.slug}`}
-                  className="inline-flex"
-                >
+                <Link href={`/collections/${c.slug}`} className="inline-flex">
                   <Button variant="secondary" size="sm">
                     View
                   </Button>

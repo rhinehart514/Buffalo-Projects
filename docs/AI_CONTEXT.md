@@ -7,6 +7,7 @@ This document provides comprehensive context for AI assistants working on the Bu
 BuffaloProjects.com is Buffalo's complete entrepreneurial resource hub. We're building the platform that **never loses startup context** - helping students, entrepreneurs, and educators develop business ideas with persistent workspace tools.
 
 ### Core Philosophy
+
 - **Context is everything**: Every decision, pivot, and insight is remembered
 - **No login required**: Code-based access (BUF-XXXX) removes friction
 - **Education first**: Built for classroom integration from day one
@@ -15,6 +16,7 @@ BuffaloProjects.com is Buffalo's complete entrepreneurial resource hub. We're bu
 ## 🏗️ Architecture Overview
 
 ### Tech Stack Decision Rationale
+
 ```
 React 19 + TypeScript + Vite
 ├── Why React 19: Latest features, better performance
@@ -26,6 +28,7 @@ React 19 + TypeScript + Vite
 ```
 
 ### Project Structure Map
+
 ```
 src/
 ├── pages/              # Route components (11 routes)
@@ -64,6 +67,7 @@ src/
    - Needs: Local mentors, funding info, workspace tools
 
 ### Current Traction
+
 - **Users**: Targeting 1,000 students by Spring 2025
 - **Universities**: UB, Buffalo State, Canisius interested
 - **Partners**: 43North, Launch NY, Seneca One
@@ -87,9 +91,9 @@ import { Button } from '@/components/ui/Button';
 // Store structure:
 interface AppState {
   // Global application state
-  workspace: WorkspaceData;      // Current workspace
-  user: UserData;                // User session
-  ui: UIState;                   // UI preferences
+  workspace: WorkspaceData; // Current workspace
+  user: UserData; // User session
+  ui: UIState; // UI preferences
 
   // Actions (always prefix with 'set', 'update', 'reset')
   setWorkspace: (workspace: WorkspaceData) => void;
@@ -119,6 +123,7 @@ class ProjectService {
 ## 🔑 Key Features Deep Dive
 
 ### 1. Code-Based Access System
+
 ```typescript
 // Code format: BUF-XXXX (4 alphanumeric characters)
 // Generated using nanoid with custom alphabet
@@ -132,17 +137,18 @@ const generateCode = () => `BUF-${nanoid(4)}`;
 ```
 
 ### 2. Business Model Canvas
+
 The crown jewel of our platform. Interactive, AI-powered, mobile-responsive.
 
 ```typescript
 // Canvas has 9 blocks, each with:
 interface CanvasBlock {
-  id: string;              // 'value-propositions'
-  title: string;           // 'Value Propositions'
-  content: string;         // User input
-  placeholder: string;     // Helper text
+  id: string; // 'value-propositions'
+  title: string; // 'Value Propositions'
+  content: string; // User input
+  placeholder: string; // Helper text
   aiSuggestions: string[]; // AI-generated ideas
-  color: string;          // Visual theming
+  color: string; // Visual theming
 }
 
 // AI suggestions are context-aware:
@@ -152,6 +158,7 @@ interface CanvasBlock {
 ```
 
 ### 3. Pivot Detection System
+
 Automatically tracks when users make significant changes.
 
 ```typescript
@@ -166,15 +173,16 @@ Automatically tracks when users make significant changes.
 ```
 
 ### 4. Document Processing
+
 Extracts insights from uploaded files.
 
 ```typescript
 // Supported formats and processing:
 const processors = {
-  'application/pdf': processPDF,      // Uses pdfjs-dist
-  'application/msword': processWord,  // Uses mammoth
-  'text/plain': processText,          // Direct parsing
-  'text/csv': processCSV              // Custom parser
+  "application/pdf": processPDF, // Uses pdfjs-dist
+  "application/msword": processWord, // Uses mammoth
+  "text/plain": processText, // Direct parsing
+  "text/csv": processCSV, // Custom parser
 };
 
 // Extraction pipeline:
@@ -188,6 +196,7 @@ const processors = {
 ## 🚀 Performance Optimization
 
 ### Current Optimizations
+
 ```javascript
 // 1. Code splitting - Load tools on demand
 const BusinessModelCanvas = lazy(() => import('./tools/BusinessModelCanvas'));
@@ -211,6 +220,7 @@ const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
 ```
 
 ### Performance Metrics
+
 - **First Contentful Paint**: <1.5s
 - **Time to Interactive**: <3s
 - **Bundle Size**: 124KB gzipped
@@ -219,10 +229,11 @@ const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
 ## 🔒 Security Considerations
 
 ### Current Implementation
+
 ```typescript
 // 1. Input sanitization
 const sanitizeInput = (input: string) => {
-  return input.replace(/<script>/gi, '');
+  return input.replace(/<script>/gi, "");
 };
 
 // 2. API key management
@@ -237,6 +248,7 @@ const rateLimiter = new Map<string, number>();
 ```
 
 ### Security Checklist
+
 - [x] No hardcoded secrets
 - [x] Input validation on all forms
 - [x] XSS prevention
@@ -247,18 +259,20 @@ const rateLimiter = new Map<string, number>();
 ## 🐛 Common Issues & Solutions
 
 ### Issue 1: Canvas Not Saving
+
 ```typescript
 // Problem: Auto-save debounce too aggressive
 // Solution: Reduced from 2000ms to 500ms
 const AUTOSAVE_DELAY = 500;
 
 // Check: localStorage quota
-if (e.name === 'QuotaExceededError') {
+if (e.name === "QuotaExceededError") {
   // Clear old versions, keep last 10
 }
 ```
 
 ### Issue 2: Mobile Layout Breaking
+
 ```typescript
 // Problem: Fixed widths on mobile
 // Solution: Use responsive utilities
@@ -267,10 +281,11 @@ if (e.name === 'QuotaExceededError') {
 ```
 
 ### Issue 3: AI Suggestions Not Loading
+
 ```typescript
 // Check API key configuration
 if (!import.meta.env.VITE_GEMINI_API_KEY) {
-  console.warn('Gemini API key not configured');
+  console.warn("Gemini API key not configured");
   return fallbackSuggestions;
 }
 ```
@@ -278,28 +293,30 @@ if (!import.meta.env.VITE_GEMINI_API_KEY) {
 ## 📈 Analytics & Tracking
 
 ### Current Implementation
+
 ```typescript
 // PostHog for product analytics
-posthog.capture('canvas_updated', {
+posthog.capture("canvas_updated", {
   workspace_code: workspace.code,
   block_id: blockId,
-  has_content: content.length > 0
+  has_content: content.length > 0,
 });
 
 // Custom metrics we track:
 const metrics = {
-  'workspace_created': 'New workspace started',
-  'canvas_completed': 'All blocks filled',
-  'pivot_detected': 'Major change identified',
-  'ai_suggestion_used': 'AI help accepted',
-  'document_uploaded': 'File processed',
-  'project_published': 'Made public'
+  workspace_created: "New workspace started",
+  canvas_completed: "All blocks filled",
+  pivot_detected: "Major change identified",
+  ai_suggestion_used: "AI help accepted",
+  document_uploaded: "File processed",
+  project_published: "Made public",
 };
 ```
 
 ## 🔄 State Management Details
 
 ### Store Architecture
+
 ```typescript
 // Three main stores:
 // 1. AppStore - Global application state
@@ -320,19 +337,21 @@ const metrics = {
 ## 🎨 Design System
 
 ### Color Palette
+
 ```css
---primary: #0066CC;      /* Buffalo Blue */
---secondary: #FF6B35;    /* Energetic Orange */
---success: #00C851;      /* Growth Green */
---warning: #FFB900;      /* Caution Yellow */
---error: #FF3B30;        /* Alert Red */
---background: #0A0F1C;   /* Deep Navy */
---surface: #1A1F2E;      /* Card Background */
---text: #FFFFFF;         /* Primary Text */
---text-muted: #94A3B8;   /* Secondary Text */
+--primary: #0066cc; /* Buffalo Blue */
+--secondary: #ff6b35; /* Energetic Orange */
+--success: #00c851; /* Growth Green */
+--warning: #ffb900; /* Caution Yellow */
+--error: #ff3b30; /* Alert Red */
+--background: #0a0f1c; /* Deep Navy */
+--surface: #1a1f2e; /* Card Background */
+--text: #ffffff; /* Primary Text */
+--text-muted: #94a3b8; /* Secondary Text */
 ```
 
 ### Component Patterns
+
 ```tsx
 // All components follow this structure:
 interface ComponentProps {
@@ -352,11 +371,13 @@ interface ComponentProps {
 ## 🚦 Testing Strategy
 
 ### Current Coverage
+
 - **Unit Tests**: Services and utilities (planned)
 - **Integration Tests**: User flows (planned)
 - **E2E Tests**: Critical paths with Playwright (planned)
 
 ### Testing Principles
+
 ```typescript
 // Test user behavior, not implementation
 // ❌ expect(component.state.isOpen).toBe(true)
@@ -372,6 +393,7 @@ interface ComponentProps {
 ## 📝 Documentation Standards
 
 ### Code Comments
+
 ```typescript
 /**
  * Processes uploaded documents and extracts business insights.
@@ -389,6 +411,7 @@ interface ComponentProps {
 ```
 
 ### Commit Messages
+
 ```bash
 # Format: type(scope): description
 
@@ -402,18 +425,21 @@ test(auth): Add code validation unit tests
 ## 🔮 Future Roadmap
 
 ### Phase 1: Current MVP (Now - Feb 2025)
+
 - [x] Core workspace tools
 - [x] Code-based access
 - [x] AI integration
 - [ ] Teacher portal completion
 
 ### Phase 2: Scale (Mar - Jun 2025)
+
 - [ ] Backend migration (Supabase)
 - [ ] Team collaboration features
 - [ ] Advanced analytics dashboard
 - [ ] Mobile app (React Native)
 
 ### Phase 3: Ecosystem (Jul - Dec 2025)
+
 - [ ] Mentor marketplace
 - [ ] Investor connections
 - [ ] Grant application tools
@@ -465,4 +491,4 @@ npm run preview
 
 ---
 
-*This document is the source of truth for AI assistants. When in doubt, refer back to these principles and patterns.*
+_This document is the source of truth for AI assistants. When in doubt, refer back to these principles and patterns._

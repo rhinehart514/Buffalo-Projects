@@ -1,7 +1,7 @@
-import { ChevronRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { ChevronRight } from "lucide-react";
+import { Link } from "react-router-dom";
 
-import { cn } from '@/lib/utils';
+import { cn } from "@/lib/utils";
 
 export interface BreadcrumbItem {
   label: string;
@@ -20,11 +20,19 @@ export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
 
   return (
     <nav aria-label="Breadcrumb">
-      <ol className={cn('flex flex-wrap items-center gap-1 text-xs uppercase tracking-[0.28em] text-muted-foreground', className)}>
+      <ol
+        className={cn(
+          "flex flex-wrap items-center gap-1 text-xs uppercase tracking-[0.28em] text-muted-foreground",
+          className,
+        )}
+      >
         {items.map((item, index) => {
           const isLast = index === items.length - 1;
           return (
-            <li key={`${item.label}-${index}`} className="flex items-center gap-1">
+            <li
+              key={`${item.label}-${index}`}
+              className="flex items-center gap-1"
+            >
               {item.href && !isLast ? (
                 <Link
                   to={item.href}
@@ -33,11 +41,19 @@ export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
                   {item.label}
                 </Link>
               ) : (
-                <span className="rounded-full px-3 py-1 text-[11px] text-muted-foreground/80" aria-current={isLast ? 'page' : undefined}>
+                <span
+                  className="rounded-full px-3 py-1 text-[11px] text-muted-foreground/80"
+                  aria-current={isLast ? "page" : undefined}
+                >
                   {item.label}
                 </span>
               )}
-              {!isLast && <ChevronRight className="h-3 w-3 text-muted-foreground/60" aria-hidden="true" />}
+              {!isLast && (
+                <ChevronRight
+                  className="h-3 w-3 text-muted-foreground/60"
+                  aria-hidden="true"
+                />
+              )}
             </li>
           );
         })}

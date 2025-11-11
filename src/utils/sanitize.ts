@@ -138,4 +138,7 @@ export const sanitizeURL = (value: string): string => sanitizeURLInput(value);
 export const escapeHTML = (input: string): string => escapeHtml(input);
 
 export const sanitizeSearchQuery = (query: string): string =>
-  query.replace(/[^\w\s-]/g, "").trim().slice(0, 100);
+  query
+    .replace(/[^\w\s-]/g, "")
+    .trim()
+    .slice(0, 100);

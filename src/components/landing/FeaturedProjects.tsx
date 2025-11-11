@@ -116,7 +116,7 @@ export async function FeaturedProjects({
           entrepreneurs that building in public works.
         </p>
         <Button variant="primary" size="lg">
-          <Link href="/local">Share your project →</Link>
+          <Link href="/signup">Share your project →</Link>
         </Button>
       </div>
     );

@@ -1,11 +1,16 @@
-'use client';
+"use client";
 
 import { formatDistanceToNow } from "date-fns";
 import { Edit2, MoreHorizontal, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui-next";
 import { Textarea } from "@/components/ui-next";
 import type { Comment } from "@/types";
@@ -21,7 +26,11 @@ export interface CommentItemProps {
   comment: Comment;
   canEdit: boolean;
   canDelete: boolean;
-  onUpdate: (payload: { commentId: string; content: string; mentionIds: string[] }) => Promise<void>;
+  onUpdate: (payload: {
+    commentId: string;
+    content: string;
+    mentionIds: string[];
+  }) => Promise<void>;
   onDelete: (commentId: string) => Promise<void>;
   mentionCandidates?: MentionSuggestion[];
 }
@@ -101,7 +110,9 @@ export function CommentItem({
     <article className="rounded-3xl border border-white/10 bg-white/5 p-4">
       <header className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-medium text-foreground">{comment.userDisplayName}</p>
+          <p className="font-medium text-foreground">
+            {comment.userDisplayName}
+          </p>
           <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground/70">
             {createdLabel}
             {comment.isEdited ? " • Edited" : null}
@@ -120,9 +131,15 @@ export function CommentItem({
                 <MoreHorizontal className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-[160px] rounded-xl border-white/10 bg-black/90 text-sm">
+            <DropdownMenuContent
+              align="end"
+              className="min-w-[160px] rounded-xl border-white/10 bg-black/90 text-sm"
+            >
               {canEdit ? (
-                <DropdownMenuItem onSelect={() => setIsEditing(true)} className="flex items-center gap-2">
+                <DropdownMenuItem
+                  onSelect={() => setIsEditing(true)}
+                  className="flex items-center gap-2"
+                >
                   <Edit2 className="h-4 w-4" />
                   Edit
                 </DropdownMenuItem>
@@ -148,7 +165,9 @@ export function CommentItem({
           <div className="space-y-3">
             <Textarea
               value={editValue}
-              onChange={(event) => setEditValue(event.target.value.slice(0, 2000))}
+              onChange={(event) =>
+                setEditValue(event.target.value.slice(0, 2000))
+              }
               className="min-h-[140px] resize-none rounded-2xl border border-white/10 bg-black/20 text-sm focus-visible:ring-1 focus-visible:ring-primary"
             />
             <div className="flex items-center justify-end gap-2">

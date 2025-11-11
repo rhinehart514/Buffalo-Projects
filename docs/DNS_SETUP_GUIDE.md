@@ -21,6 +21,7 @@ You need to point your domain (`buffaloprojects.com`) to Vercel's servers so tha
 4. Vercel will show you DNS configuration instructions specific to your setup
 
 **Note the following from Vercel:**
+
 - CNAME target: `cname.vercel-dns.com`
 - Or A record IPs (check Vercel dashboard for current IPs)
 
@@ -35,6 +36,7 @@ You need to point your domain (`buffaloprojects.com`) to Vercel's servers so tha
 3. **Add records**:
 
 #### For apex domain (buffaloprojects.com):
+
 ```
 Type: ALIAS Record (or CNAME if supported)
 Host: @
@@ -43,6 +45,7 @@ TTL: Automatic
 ```
 
 #### For www subdomain:
+
 ```
 Type: CNAME Record
 Host: www
@@ -51,6 +54,7 @@ TTL: Automatic
 ```
 
 #### Alternative: A Records (if ALIAS not available)
+
 ```
 Type: A Record
 Host: @
@@ -69,6 +73,7 @@ TTL: Automatic
 2. **Add records**:
 
 #### For apex domain:
+
 ```
 Type: A
 Name: @
@@ -77,6 +82,7 @@ TTL: 600 seconds (or Custom)
 ```
 
 #### For www:
+
 ```
 Type: CNAME
 Name: www
@@ -95,6 +101,7 @@ TTL: 1 Hour
 3. **Add records**:
 
 #### For apex domain:
+
 ```
 Type: CNAME
 Name: @ (or buffaloprojects.com)
@@ -104,6 +111,7 @@ TTL: Auto
 ```
 
 #### For www:
+
 ```
 Type: CNAME
 Name: www
@@ -125,6 +133,7 @@ TTL: Auto
 3. **Add records**:
 
 #### For apex domain:
+
 ```
 Name: @
 Type: A
@@ -133,6 +142,7 @@ Data: 76.76.21.21
 ```
 
 #### For www:
+
 ```
 Name: www
 Type: CNAME
@@ -150,6 +160,7 @@ Data: cname.vercel-dns.com
 2. **Add records**:
 
 #### For apex:
+
 ```
 Type: A
 Hostname: @
@@ -157,6 +168,7 @@ Value: 76.76.21.21
 ```
 
 #### For www:
+
 ```
 Type: CNAME
 Hostname: www
@@ -182,11 +194,13 @@ If you're migrating from Netlify:
 In **Vercel → Project Settings → Domains**, you can configure:
 
 ### Option A: Redirect www to apex
+
 ```
 www.buffaloprojects.com → buffaloprojects.com (301 redirect)
 ```
 
 ### Option B: Redirect apex to www
+
 ```
 buffaloprojects.com → www.buffaloprojects.com (301 redirect)
 ```
@@ -198,20 +212,24 @@ buffaloprojects.com → www.buffaloprojects.com (301 redirect)
 ## Step 4: Verify DNS Propagation
 
 ### Check DNS with dig (Terminal)
+
 ```bash
 dig buffaloprojects.com
 dig www.buffaloprojects.com
 ```
 
 You should see:
+
 - **A records** pointing to Vercel IPs (e.g., 76.76.21.21)
 - Or **CNAME** records pointing to `cname.vercel-dns.com`
 
 ### Online Tools
+
 - https://dnschecker.org
 - https://www.whatsmydns.net
 
 Enter `buffaloprojects.com` and check:
+
 - **A Record**: Should show Vercel IPs
 - **CNAME Record**: Should show `cname.vercel-dns.com`
 
@@ -224,11 +242,13 @@ Enter `buffaloprojects.com` and check:
 Vercel automatically issues SSL certificates via Let's Encrypt once DNS is configured correctly.
 
 ### Verify SSL
+
 1. **In Vercel dashboard**: Domain should show "Valid Configuration" with SSL badge
 2. **Visit site**: `https://buffaloprojects.com` - should load with padlock icon
 3. **Check certificate**: Click padlock → Certificate → Should show Let's Encrypt
 
 ### Troubleshooting SSL
+
 - **Certificate not issuing**: Wait 10-15 minutes after DNS propagation, Vercel auto-retries
 - **Mixed content warnings**: Ensure all resources (images, scripts) load via HTTPS
 - **Certificate expired**: Vercel auto-renews; check Vercel status page if issues persist
@@ -240,6 +260,7 @@ Vercel automatically issues SSL certificates via Let's Encrypt once DNS is confi
 If you're using Resend for transactional emails, you also need to add email authentication records.
 
 ### SPF Record
+
 ```
 Type: TXT
 Name: @
@@ -248,6 +269,7 @@ TTL: 3600
 ```
 
 ### DKIM Record (from Resend dashboard)
+
 ```
 Type: TXT
 Name: resend._domainkey
@@ -256,6 +278,7 @@ TTL: 3600
 ```
 
 ### DMARC Record (Recommended)
+
 ```
 Type: TXT
 Name: _dmarc
@@ -270,7 +293,9 @@ TTL: 3600
 ## Common Issues & Solutions
 
 ### Issue: DNS not propagating
+
 **Solutions**:
+
 - Wait longer (up to 48 hours maximum)
 - Clear browser cache: Cmd+Shift+R (Mac) or Ctrl+Shift+R (Windows)
 - Try incognito/private browsing mode
@@ -278,7 +303,9 @@ TTL: 3600
 - Check for typos in DNS records
 
 ### Issue: SSL certificate not issuing
+
 **Solutions**:
+
 - Ensure DNS is fully propagated (check with dig)
 - Disable Cloudflare proxy if using Cloudflare (set to "DNS only")
 - Verify domain in Vercel shows "Valid Configuration"
@@ -286,19 +313,25 @@ TTL: 3600
 - Remove and re-add domain in Vercel if still failing
 
 ### Issue: www not working
+
 **Solutions**:
+
 - Ensure you added CNAME record for `www` subdomain
 - Configure redirect in Vercel (www → apex or apex → www)
 - Check DNS propagation for www separately: `dig www.buffaloprojects.com`
 
 ### Issue: Old site still showing
+
 **Solutions**:
+
 - Clear browser cache
 - DNS may still be pointing to old host - double-check DNS records
 - Check if old hosting provider has "parking page" that needs to be removed
 
 ### Issue: Email not sending
+
 **Solutions**:
+
 - Verify email DNS records (SPF, DKIM) are correct
 - Check Resend dashboard for domain verification status
 - Wait 24 hours for email DNS to propagate

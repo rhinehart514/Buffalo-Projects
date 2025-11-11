@@ -72,11 +72,9 @@ describe("WorkspaceEditor autosave", () => {
     // Simulate user changing a field: update lastModified triggers autosave timer
     const { useWorkspaceStore } = await import("@/stores/workspaceStore");
     await act(async () => {
-      useWorkspaceStore
-        .getState()
-        .updateWorkspace({
-          lastModified: new Date(Date.now() + 1000).toISOString(),
-        });
+      useWorkspaceStore.getState().updateWorkspace({
+        lastModified: new Date(Date.now() + 1000).toISOString(),
+      });
     });
     // Advance timers for AUTOSAVE_INTERVAL (10s) and flush any pending tasks
     vi.advanceTimersByTime(10_000);

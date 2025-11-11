@@ -1,20 +1,20 @@
-import { test } from '@playwright/test';
+import { test } from "@playwright/test";
 
-test.describe('Debug BMC Demo State', () => {
-  test('Debug current page state and navigation', async ({ page }) => {
-    console.log('Starting debug validation...');
+test.describe("Debug BMC Demo State", () => {
+  test("Debug current page state and navigation", async ({ page }) => {
+    console.log("Starting debug validation...");
 
     // Navigate to homepage
-    await page.goto('http://localhost:5182/');
+    await page.goto("http://localhost:5182/");
 
     // Take screenshot of homepage
     await page.screenshot({
-      path: '.playwright-mcp/debug-01-homepage.png',
-      fullPage: true
+      path: ".playwright-mcp/debug-01-homepage.png",
+      fullPage: true,
     });
 
     // Log what buttons are available
-    const buttons = await page.locator('button').all();
+    const buttons = await page.locator("button").all();
     console.log(`Found ${buttons.length} buttons on homepage`);
 
     for (let i = 0; i < buttons.length; i++) {
@@ -23,7 +23,9 @@ test.describe('Debug BMC Demo State', () => {
     }
 
     // Try to find the Local Food Delivery button
-    const foodDeliveryButton = page.locator('button:has-text("Local Food Delivery")');
+    const foodDeliveryButton = page.locator(
+      'button:has-text("Local Food Delivery")',
+    );
     const isVisible = await foodDeliveryButton.isVisible();
     console.log(`Local Food Delivery button visible: ${isVisible}`);
 
@@ -33,8 +35,8 @@ test.describe('Debug BMC Demo State', () => {
 
       // Take screenshot after click
       await page.screenshot({
-        path: '.playwright-mcp/debug-02-after-click.png',
-        fullPage: true
+        path: ".playwright-mcp/debug-02-after-click.png",
+        fullPage: true,
       });
 
       // Wait a bit for any loading
@@ -42,8 +44,8 @@ test.describe('Debug BMC Demo State', () => {
 
       // Take screenshot after waiting
       await page.screenshot({
-        path: '.playwright-mcp/debug-03-after-wait.png',
-        fullPage: true
+        path: ".playwright-mcp/debug-03-after-wait.png",
+        fullPage: true,
       });
 
       // Check what elements are now present
@@ -51,15 +53,19 @@ test.describe('Debug BMC Demo State', () => {
       console.log(`Current URL: ${currentUrl}`);
 
       // Look for any canvas-related elements
-      const canvasElements = await page.locator('[data-testid*="canvas"], [class*="canvas"], [class*="bmc"]').all();
+      const canvasElements = await page
+        .locator('[data-testid*="canvas"], [class*="canvas"], [class*="bmc"]')
+        .all();
       console.log(`Found ${canvasElements.length} canvas-related elements`);
 
       // Look for textareas
-      const textareas = await page.locator('textarea').all();
+      const textareas = await page.locator("textarea").all();
       console.log(`Found ${textareas.length} textareas`);
 
       // Look for any loading indicators
-      const loadingElements = await page.locator('[class*="loading"], [data-testid*="loading"]').all();
+      const loadingElements = await page
+        .locator('[class*="loading"], [data-testid*="loading"]')
+        .all();
       console.log(`Found ${loadingElements.length} loading elements`);
 
       // Get page title
@@ -67,28 +73,31 @@ test.describe('Debug BMC Demo State', () => {
       console.log(`Page title: ${title}`);
 
       // Check for any error messages in console
-      page.on('console', msg => {
-        if (msg.type() === 'error') {
+      page.on("console", (msg) => {
+        if (msg.type() === "error") {
           console.log(`Console error: ${msg.text()}`);
         }
       });
-
     } else {
       // Look for alternative buttons
-      const alternativeButtons = await page.locator('button').all();
+      const alternativeButtons = await page.locator("button").all();
       for (let i = 0; i < alternativeButtons.length; i++) {
         const text = await alternativeButtons[i].textContent();
-        if (text && text.toLowerCase().includes('food') || text && text.toLowerCase().includes('delivery') || text && text.toLowerCase().includes('local')) {
+        if (
+          (text && text.toLowerCase().includes("food")) ||
+          (text && text.toLowerCase().includes("delivery")) ||
+          (text && text.toLowerCase().includes("local"))
+        ) {
           console.log(`Found potential alternative: "${text}"`);
         }
       }
     }
   });
 
-  test('Check current workspace/BMC implementation', async ({ page }) => {
-    console.log('Checking workspace implementation...');
+  test("Check current workspace/BMC implementation", async ({ page }) => {
+    console.log("Checking workspace implementation...");
 
-    await page.goto('http://localhost:5182/');
+    await page.goto("http://localhost:5182/");
 
     // Try different navigation paths
     const navigationAttempts = [
@@ -99,7 +108,7 @@ test.describe('Debug BMC Demo State', () => {
       'a[href*="canvas"]',
       'button:has-text("Local Food Delivery")',
       'button:has-text("Food Delivery")',
-      'button:has-text("Demo")'
+      'button:has-text("Demo")',
     ];
 
     for (const selector of navigationAttempts) {
@@ -118,16 +127,20 @@ test.describe('Debug BMC Demo State', () => {
           console.log(`After clicking, URL: ${newUrl}`);
 
           await page.screenshot({
-            path: `.playwright-mcp/debug-navigation-${selector.replace(/[^a-zA-Z0-9]/g, '-')}.png`,
-            fullPage: true
+            path: `.playwright-mcp/debug-navigation-${selector.replace(/[^a-zA-Z0-9]/g, "-")}.png`,
+            fullPage: true,
           });
 
           // Check if we now have BMC elements
-          const bmcElements = await page.locator('textarea, [data-testid*="canvas"], [class*="canvas"]').all();
-          console.log(`Found ${bmcElements.length} potential BMC elements after navigation`);
+          const bmcElements = await page
+            .locator('textarea, [data-testid*="canvas"], [class*="canvas"]')
+            .all();
+          console.log(
+            `Found ${bmcElements.length} potential BMC elements after navigation`,
+          );
 
           if (bmcElements.length > 0) {
-            console.log('✓ Successfully found BMC elements!');
+            console.log("✓ Successfully found BMC elements!");
             break;
           }
 

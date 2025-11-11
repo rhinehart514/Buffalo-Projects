@@ -48,10 +48,13 @@ export function indexMentionCandidates(
   return map;
 }
 
-export function detectActiveTrigger(text: string, cursor: number): string | null {
+export function detectActiveTrigger(
+  text: string,
+  cursor: number,
+): string | null {
   const slice = text.slice(0, cursor);
   const match = slice.match(/@([a-zA-Z0-9_]{0,32})$/);
-  return match ? match[1] ?? "" : null;
+  return match ? (match[1] ?? "") : null;
 }
 
 export function findMentionedUserIds(

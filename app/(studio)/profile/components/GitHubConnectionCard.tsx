@@ -1,5 +1,5 @@
 "use client";
-/* eslint-disable @typescript-eslint/no-misused-promises, @typescript-eslint/no-floating-promises, @typescript-eslint/require-await, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, no-alert, no-undef, no-console, no-case-declarations */
+/* eslint-disable @typescript-eslint/no-misused-promises, @typescript-eslint/no-floating-promises, @typescript-eslint/require-await, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, no-alert, no-undef */
 
 import { Github, Check } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -115,10 +115,15 @@ export function GitHubConnectionCard({
 
       <CardContent className="p-4 pt-0 space-y-3">
         {!isConnected ? (
-          // Disconnected State
+          // Disconnected State - Coming Soon
           <>
+            <div className="flex items-center gap-2 px-3 py-2 rounded-md bg-blue-500/10 border border-blue-500/20">
+              <span className="text-xs font-medium text-blue-400">
+                Coming Soon
+              </span>
+            </div>
             <p className="text-xs text-muted-foreground">
-              Connect to import private repositories and increase rate limits.
+              GitHub OAuth connection will allow private repository imports.
             </p>
 
             <Button
@@ -126,7 +131,7 @@ export function GitHubConnectionCard({
               size="sm"
               className="w-full"
               leftIcon={<Github className="h-4 w-4" />}
-              disabled={isLoading}
+              disabled={true}
             >
               Connect GitHub
             </Button>

@@ -39,13 +39,17 @@ class EmailService {
     return true;
   }
 
-  async sendCommentNotification(payload: CommentEmailPayload): Promise<boolean> {
+  async sendCommentNotification(
+    payload: CommentEmailPayload,
+  ): Promise<boolean> {
     if (!this.canSend()) {
       return false;
     }
 
     if (!db) {
-      logger.warn("Firestore is not initialized; cannot resolve recipient email");
+      logger.warn(
+        "Firestore is not initialized; cannot resolve recipient email",
+      );
       return false;
     }
 
@@ -79,9 +83,7 @@ class EmailService {
       return await this.dispatchEmail({
         toEmail,
         payload,
-        ...(profile.displayName
-          ? { recipientName: profile.displayName }
-          : {}),
+        ...(profile.displayName ? { recipientName: profile.displayName } : {}),
       });
     } catch (error) {
       logger.error("Failed to prepare email notification", error);
@@ -111,16 +113,18 @@ class EmailService {
         : `${payload.actorName} left feedback on ${projectName}`;
 
     const preview = escapeHtml(payload.commentPreview.trim()).slice(0, 400);
-    const salutation = recipientName ? `Hi ${escapeHtml(recipientName)},` : "Hi,";
+    const salutation = recipientName
+      ? `Hi ${escapeHtml(recipientName)},`
+      : "Hi,";
 
     const html = `
       <div style="font-family: 'Geist Sans', system-ui, -apple-system, sans-serif; color: #0b0d0f; line-height: 1.6;">
         <p>${salutation}</p>
         <p><strong>${escapeHtml(payload.actorName)}</strong> ${
-      payload.type === "mention"
-        ? "mentioned you in a comment"
-        : "shared new feedback"
-    } on <strong>${escapeHtml(projectName)}</strong>.</p>
+          payload.type === "mention"
+            ? "mentioned you in a comment"
+            : "shared new feedback"
+        } on <strong>${escapeHtml(projectName)}</strong>.</p>
         <blockquote style="margin: 16px 0; padding: 12px 16px; border-left: 3px solid #7c3aed; background: #f4f3ff; color: #312e81;">
           ${preview || "(No additional comment text)"}
         </blockquote>

@@ -1,7 +1,15 @@
-import { nanoid } from 'nanoid';
+import { nanoid } from "nanoid";
 
-import type { CanvasState, Version, JournalEntry, Pivot, ChatMessage, ProjectDocument, ContextNote } from '../../../types';
-import { ProjectCode } from '../../shared/value-objects/ProjectCode';
+import type {
+  CanvasState,
+  Version,
+  JournalEntry,
+  Pivot,
+  ChatMessage,
+  ProjectDocument,
+  ContextNote,
+} from "../../../types";
+import { ProjectCode } from "../../shared/value-objects/ProjectCode";
 
 interface WorkspaceProps {
   code: ProjectCode;
@@ -52,27 +60,27 @@ export class Workspace {
     private _chatMessages: ChatMessage[] = [],
     private _documents: ProjectDocument[] = [],
     private _contextNotes: ContextNote[] = [],
-    private _classCode?: string
+    private _classCode?: string,
   ) {}
 
   // Factory method
   static create(props: WorkspaceProps): Workspace {
     // Business rule: Project name cannot be empty
     if (!props.projectName || props.projectName.trim().length === 0) {
-      throw new Error('Project name cannot be empty');
+      throw new Error("Project name cannot be empty");
     }
 
     const now = new Date().toISOString();
     const emptyCanvas: CanvasState = {
-      keyPartners: '',
-      keyActivities: '',
-      valuePropositions: '',
-      customerRelationships: '',
-      customerSegments: '',
-      keyResources: '',
-      channels: '',
-      costStructure: '',
-      revenueStreams: '',
+      keyPartners: "",
+      keyActivities: "",
+      valuePropositions: "",
+      customerRelationships: "",
+      customerSegments: "",
+      keyResources: "",
+      channels: "",
+      costStructure: "",
+      revenueStreams: "",
     };
 
     return new Workspace(
@@ -90,7 +98,7 @@ export class Workspace {
       [],
       [],
       [],
-      props.classCode
+      props.classCode,
     );
   }
 
@@ -156,7 +164,10 @@ export class Workspace {
   }
 
   // Business methods
-  updateCanvas(updates: Partial<CanvasState>, createVersion: boolean = false): void {
+  updateCanvas(
+    updates: Partial<CanvasState>,
+    createVersion: boolean = false,
+  ): void {
     this._bmcData = { ...this._bmcData, ...updates };
     this._lastModified = new Date().toISOString();
 
@@ -167,7 +178,7 @@ export class Workspace {
 
   updateProjectInfo(name: string, description: string): void {
     if (!name || name.trim().length === 0) {
-      throw new Error('Project name cannot be empty');
+      throw new Error("Project name cannot be empty");
     }
 
     this._projectName = name;
@@ -192,7 +203,7 @@ export class Workspace {
 
   addJournalEntry(content: string, linkedVersion?: string): JournalEntry {
     if (!content || content.trim().length === 0) {
-      throw new Error('Journal entry cannot be empty');
+      throw new Error("Journal entry cannot be empty");
     }
 
     const entry: JournalEntry = {
@@ -273,7 +284,7 @@ export class Workspace {
       data.chatMessages || [],
       data.documents || [],
       data.contextNotes || [],
-      data.classCode
+      data.classCode,
     );
   }
 }

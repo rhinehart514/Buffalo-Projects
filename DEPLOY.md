@@ -21,15 +21,20 @@ vercel
 ## Quick Deploy to Netlify
 
 # Option 1: CLI
+
 npm i -g netlify-cli
 npm run build
 netlify deploy --prod --dir=dist
 
 # Option 2: Drag & Drop
+
 # 1. Run: npm run build
+
 # 2. Go to: https://app.netlify.com/drop
+
 # 3. Drag the 'dist' folder to the browser
-```
+
+````
 
 ## Environment Variables (Optional)
 
@@ -38,16 +43,18 @@ Create these in your hosting dashboard if you want enhanced features:
 ```env
 VITE_GEMINI_API_KEY=your_key_here     # For AI features
 VITE_ANALYTICS_ID=your_id_here        # For analytics
-```
+````
 
 ## Pre-Deployment Checklist
 
 ✅ **Code Quality**
+
 - No console.log statements in production
 - No hardcoded API keys
 - Build completes without errors
 
 ✅ **Features Working**
+
 - Code generation (BUF-XXXX)
 - Workspace tools (Canvas, MVP Planner, etc.)
 - Public project gallery
@@ -55,6 +62,7 @@ VITE_ANALYTICS_ID=your_id_here        # For analytics
 - Resource directory
 
 ✅ **Performance**
+
 - Bundle size optimized
 - Lazy loading implemented
 - LocalStorage for data persistence
@@ -85,11 +93,13 @@ VITE_ANALYTICS_ID=your_id_here        # For analytics
 ## Custom Domain Setup
 
 ### Vercel
+
 ```
 Domain Settings → Add Domain → Enter your domain
 ```
 
 ### Netlify
+
 ```
 Domain Management → Add Custom Domain → Enter your domain
 ```
@@ -97,6 +107,7 @@ Domain Management → Add Custom Domain → Enter your domain
 ## Monitoring
 
 After deployment, monitor:
+
 - Page load times (should be < 3s)
 - Error rates (should be 0)
 - User engagement metrics
@@ -104,6 +115,7 @@ After deployment, monitor:
 ## Support
 
 If you encounter issues:
+
 1. Check browser console for errors
 2. Verify environment variables are set
 3. Clear browser cache and localStorage

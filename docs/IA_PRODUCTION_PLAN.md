@@ -3,6 +3,7 @@
 Last updated: 2025-10-07
 
 ## 1) Product Goals & Success
+
 - North Star: Weekly Active Workspaces (WAW) completing a guided step
 - Activation: % of new users creating a workspace and making a first Canvas entry in session 1
 - Retention: 7-day return rate; % groups with weekly progress
@@ -10,6 +11,7 @@ Last updated: 2025-10-07
 - Readiness: A11y AA checks, perf budgets met, zero known P0 bugs
 
 ## 2) Information Architecture (IA)
+
 - Global Navigation (top): Explore | My Work | Resources | Groups | Profile
 - Workspace Navigation (left): Hub | Canvas | Lean | MVP | Interviews | Journal | Documents | Share
 - Site Map (routes)
@@ -36,6 +38,7 @@ Last updated: 2025-10-07
   - Resources: category taxonomy + keyword search
 
 ## 3) Page Templates & States
+
 - Templates
   - Landing: value prop, Start a Project, Join with Group Code
   - Dashboard: recent workspaces, quick actions, join/create group
@@ -50,6 +53,7 @@ Last updated: 2025-10-07
   - Offline indicator with retry + local save
 
 ## 4) Component Inventory (Design System)
+
 - Navigation: PlatformNav (desktop/mobile), WorkspaceSidebar, Breadcrumbs
 - Actions: Primary/Secondary/Ghost Buttons, Icon Buttons, Split Buttons
 - Inputs: Text/Area, Select, Switch, Slider, Tags, Date, File Upload
@@ -61,6 +65,7 @@ Last updated: 2025-10-07
   - Color contrast AA, motion-reduced variants
 
 ## 5) Flows to Complete (End-to-End)
+
 - Onboarding
   - Start a Project → workspace created (BUF-XXXX) → checklist shown
   - Join Group (code) → associate workspace → show group context chip
@@ -78,6 +83,7 @@ Last updated: 2025-10-07
   - Inline “Ask for help” in text areas; accept/insert suggestions with change highlighting
 
 ## 6) Analytics & Observability
+
 - Events (name, props)
   - workspace_created {source}
   - canvas_first_edit {tool, length}
@@ -94,6 +100,7 @@ Last updated: 2025-10-07
   - Error categories: network, firebase, storage, ai, UI
 
 ## 7) Delivery Plan (4–6 Weeks)
+
 - Week 1 — Foundation & IA Lock (P0)
   - Confirm nav labels/routes and site map; finalize copy guidelines
   - Build PlatformNav + WorkspaceSidebar + Breadcrumbs
@@ -118,6 +125,7 @@ Last updated: 2025-10-07
   - DOD: All P0/P1 bugs closed; docs complete; go/no-go checklist green
 
 ## 8) Acceptance Criteria (Go/No-Go)
+
 - Navigation consistent and accessible on all pages
 - Onboarding to first Canvas edit < 2 minutes
 - Group creation-to-roster visible flow works end-to-end
@@ -127,12 +135,14 @@ Last updated: 2025-10-07
 - A11y: No critical issues (axe) on key pages
 
 ## 9) Risks & Mitigations
+
 - Terminology drift (Class vs Group) → Standardize labels; code rename via alias + migration
 - Offline vs Firebase sync conflicts → clear fallback + sync queue messages
 - Heavy libraries → split/lazy-load; avoid loading AI libs on non-AI pages
 - Privacy/PII in analytics → minimal properties; opt-in flags; DSN/IDs via env
 
 ## 10) Launch Plan
+
 - Feature flags for publish, groups, AI usage limits
 - Domain/DNS, SEO basics, analytics dashboards
 - Support: feedback link, issue templates, status doc

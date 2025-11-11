@@ -7,6 +7,7 @@ This checklist walks through every step of deploying Buffalo Projects to product
 ## Pre-Deployment (Local Machine)
 
 ### Code Quality & Tests
+
 - [ ] **Run TypeScript check**: `npm run typecheck` → 0 errors
 - [ ] **Run linter**: `npm run lint` → 0 errors, 0 warnings
 - [ ] **Run unit tests**: `npm test` → All passing
@@ -21,6 +22,7 @@ This checklist walks through every step of deploying Buffalo Projects to product
 ## Firebase Configuration
 
 ### Firestore
+
 - [ ] **Enable Firestore** in production mode
 - [ ] **Deploy Firestore rules**: `firebase deploy --only firestore:rules`
 - [ ] **Deploy Firestore indexes**: `firebase deploy --only firestore:indexes`
@@ -32,12 +34,14 @@ This checklist walks through every step of deploying Buffalo Projects to product
   - `users`
 
 ### Storage
+
 - [ ] **Enable Cloud Storage**
 - [ ] **Deploy storage rules**: `firebase deploy --only storage`
 - [ ] **Configure CORS** (if needed for cross-origin assets)
 - [ ] **Test file upload** in development
 
 ### Authentication
+
 - [ ] **Enable Email/Password** sign-in method
 - [ ] **Configure authorized domains**: Add `buffaloprojects.com` and `www.buffaloprojects.com`
 - [ ] **Test sign up/sign in** in development
@@ -49,12 +53,14 @@ This checklist walks through every step of deploying Buffalo Projects to product
 ## External Services Setup
 
 ### Upstash Redis (Rate Limiting)
+
 - [ ] **Create Upstash database** (region: closest to target users - US East recommended)
 - [ ] **Copy REST URL** from Upstash dashboard
 - [ ] **Copy REST Token** from Upstash dashboard
 - [ ] **Note down**: Will add to Vercel environment variables
 
 ### Resend (Email Notifications)
+
 - [ ] **Create Resend account** at https://resend.com
 - [ ] **Verify sending domain** (`buffaloprojects.com` or subdomain like `mail.buffaloprojects.com`)
 - [ ] **Add DNS records** (SPF, DKIM) provided by Resend to domain registrar
@@ -63,11 +69,13 @@ This checklist walks through every step of deploying Buffalo Projects to product
 - [ ] **Test email** using Resend dashboard
 
 ### PostHog (Analytics - Optional)
+
 - [ ] **Create PostHog project** at https://posthog.com
 - [ ] **Copy project API key** (starts with `phc_`)
 - [ ] **Note host**: `https://app.posthog.com` (or self-hosted URL)
 
 ### Sentry (Error Tracking - Optional)
+
 - [ ] **Create Sentry project**
 - [ ] **Copy DSN** (starts with `https://`)
 - [ ] **Set environment**: `production`
@@ -80,6 +88,7 @@ This checklist walks through every step of deploying Buffalo Projects to product
 ## Vercel Project Setup
 
 ### 1. Create Vercel Project
+
 - [ ] **Push repository** to GitHub (ensure `main` branch is up to date)
 - [ ] **Go to Vercel dashboard**: https://vercel.com/new
 - [ ] **Click "Add New" → "Project"**
@@ -97,6 +106,7 @@ This checklist walks through every step of deploying Buffalo Projects to product
 Go to **Project Settings → Environment Variables** and add the following for **Production**, **Preview**, and **Development**:
 
 #### Firebase (Required)
+
 ```
 NEXT_PUBLIC_FIREBASE_API_KEY=AIzaSy...
 NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=buffalo-projects.firebaseapp.com
@@ -110,6 +120,7 @@ NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID=G-XXXXXXXXXX
 - [ ] Firebase variables added
 
 #### AI & Analytics
+
 ```
 NEXT_PUBLIC_GEMINI_API_KEY=AIzaSy...
 NEXT_PUBLIC_ENABLE_ANALYTICS=true
@@ -121,6 +132,7 @@ NEXT_PUBLIC_POSTHOG_HOST=https://app.posthog.com
 - [ ] AI & Analytics variables added
 
 #### Email Notifications
+
 ```
 EMAIL_PROVIDER=resend
 EMAIL_API_KEY=re_...
@@ -131,6 +143,7 @@ EMAIL_FROM_NAME=Buffalo Projects
 - [ ] Email variables added
 
 #### Security & Rate Limiting
+
 ```
 UPSTASH_REDIS_REST_URL=https://...upstash.io
 UPSTASH_REDIS_REST_TOKEN=AbCd...
@@ -144,6 +157,7 @@ CSRF_PROTECTION_ENABLED=true
 - [ ] Security variables added
 
 #### Site Configuration
+
 ```
 NEXT_PUBLIC_SITE_URL=https://buffaloprojects.com
 ```
@@ -151,6 +165,7 @@ NEXT_PUBLIC_SITE_URL=https://buffaloprojects.com
 - [ ] Site URL configured
 
 #### Optional: Error Tracking
+
 ```
 VITE_ENABLE_ERROR_TRACKING=true
 VITE_SENTRY_DSN=https://...@sentry.io/...
@@ -161,6 +176,7 @@ VITE_SENTRY_TRACES_SAMPLE_RATE=0.1
 - [ ] Error tracking configured (if using Sentry)
 
 ### 3. Trigger Deployment
+
 - [ ] **Go to Deployments tab**
 - [ ] **Click "..." on latest deployment → "Redeploy"** (now with env vars)
 - [ ] **Monitor build logs** for errors
@@ -174,6 +190,7 @@ VITE_SENTRY_TRACES_SAMPLE_RATE=0.1
 ## Custom Domain Configuration
 
 ### 1. Add Domain in Vercel
+
 - [ ] **Go to Project Settings → Domains**
 - [ ] **Click "Add Domain"**
 - [ ] **Enter**: `buffaloprojects.com`
@@ -186,6 +203,7 @@ VITE_SENTRY_TRACES_SAMPLE_RATE=0.1
 Go to your **domain registrar** (e.g., Namecheap, GoDaddy, Cloudflare, etc.) and add:
 
 #### Option A: Using CNAME (Preferred for most setups)
+
 ```
 Type: CNAME
 Name: www
@@ -194,7 +212,9 @@ TTL: 3600 (or Auto)
 ```
 
 #### Option B: Using A Records (For apex domain)
+
 If your DNS provider supports ALIAS/ANAME records:
+
 ```
 Type: ALIAS (or ANAME)
 Name: @
@@ -203,6 +223,7 @@ TTL: 3600
 ```
 
 If not, use Vercel's A records (check Vercel dashboard for current IPs):
+
 ```
 Type: A
 Name: @
@@ -216,6 +237,7 @@ TTL: 3600
 - [ ] **Verify in Vercel**: Domain should show "Valid Configuration" with SSL certificate
 
 ### 3. SSL Certificate
+
 - [ ] **Automatic SSL**: Vercel auto-issues Let's Encrypt certificate
 - [ ] **Verify HTTPS**: Visit `https://buffaloprojects.com` and check for padlock icon
 - [ ] **Force HTTPS**: Enabled by default in Vercel
@@ -227,12 +249,14 @@ TTL: 3600
 ## Monitoring & Observability Setup
 
 ### Vercel Analytics
+
 - [ ] **Go to Project → Analytics tab**
 - [ ] **Enable Vercel Analytics**
 - [ ] **Enable Web Vitals** tracking
 - [ ] **Set up alerts** (optional): Deploy failures, performance degradation
 
 ### PostHog Analytics
+
 - [ ] **Verify PostHog key** in environment variables
 - [ ] **Visit site**: https://buffaloprojects.com
 - [ ] **Check PostHog dashboard**: Verify page view event captured
@@ -243,6 +267,7 @@ TTL: 3600
   - Mentor activity
 
 ### Sentry Error Tracking (if enabled)
+
 - [ ] **Verify Sentry DSN** in environment variables
 - [ ] **Trigger test error** (optional): Add `throw new Error('Test')` temporarily
 - [ ] **Check Sentry dashboard**: Verify error captured
@@ -250,6 +275,7 @@ TTL: 3600
 - [ ] **Remove test error**
 
 ### Uptime Monitoring (UptimeRobot or similar)
+
 - [ ] **Create UptimeRobot account** (or use Pingdom, StatusCake, etc.)
 - [ ] **Add monitor**:
   - URL: `https://buffaloprojects.com`
@@ -261,6 +287,7 @@ TTL: 3600
   - Expected: 200 status code
 
 ### Firebase Monitoring
+
 - [ ] **Go to Firebase Console → Performance**
 - [ ] **Enable Performance Monitoring**
 - [ ] **Go to Firebase Console → Crashlytics** (optional)
@@ -273,6 +300,7 @@ TTL: 3600
 ## Post-Deployment Verification
 
 ### Smoke Tests
+
 - [ ] **Visit homepage**: https://buffaloprojects.com
 - [ ] **Sign up** with test account
 - [ ] **Create a project**
@@ -287,6 +315,7 @@ TTL: 3600
 - [ ] **Check email notification** received
 
 ### Performance Tests
+
 - [ ] **Run Lighthouse audit** on:
   - [ ] Homepage (`/`)
   - [ ] Projects gallery (`/projects`)
@@ -299,25 +328,32 @@ TTL: 3600
   - CLS (Cumulative Layout Shift): < 0.1
 
 ### Security Verification
+
 - [ ] **Test rate limiting**:
+
   ```bash
   # Make 15+ rapid requests to an API endpoint
   for i in {1..15}; do curl https://buffaloprojects.com/api/test; done
   ```
+
   - [ ] Verify rate limit kicks in (429 status after 10 requests)
 
 - [ ] **Test CSRF protection**:
+
   ```bash
   curl -X POST https://buffaloprojects.com/api/test \
     -H "Content-Type: application/json" \
     -d '{"test": "data"}'
   ```
+
   - [ ] Verify CSRF error (403 without valid token)
 
 - [ ] **Check security headers**:
+
   ```bash
   curl -I https://buffaloprojects.com
   ```
+
   - [ ] Verify headers: X-Frame-Options, X-Content-Type-Options, etc.
 
 - [ ] **Review Firestore rules**: Test with Firestore emulator or manual checks
@@ -326,6 +362,7 @@ TTL: 3600
   - [ ] Comments can only be edited by authors
 
 ### Accessibility Check
+
 - [ ] **Keyboard navigation**: Tab through all pages, verify focus indicators
 - [ ] **Screen reader test**: Use VoiceOver (Mac) or NVDA (Windows)
 - [ ] **ARIA labels**: All buttons/inputs have accessible names
@@ -333,6 +370,7 @@ TTL: 3600
 - [ ] **Lighthouse accessibility score**: >= 95
 
 ### Cross-Browser Testing
+
 - [ ] **Chrome** (latest)
 - [ ] **Safari** (latest)
 - [ ] **Firefox** (latest)
@@ -341,6 +379,7 @@ TTL: 3600
 - [ ] **Chrome Mobile** (Android)
 
 ### Mobile Testing
+
 - [ ] **iPhone** (actual device if possible)
 - [ ] **Android phone** (actual device if possible)
 - [ ] **Touch targets**: All buttons >= 44x44px
@@ -354,23 +393,27 @@ TTL: 3600
 ## Final Checklist
 
 ### Documentation
+
 - [ ] **Update README.md**: Ensure deployment section references this checklist
 - [ ] **Update DEPLOYMENT.md**: Add any lessons learned
 - [ ] **Document environment variables**: Ensure `.env.example` is complete
 - [ ] **Create runbook**: Document common issues and fixes
 
 ### Communication
+
 - [ ] **Notify team**: Send deployment notification
 - [ ] **Update status page**: Mark production as live
 - [ ] **Announce launch**: Social media, email list, etc. (if public launch)
 
 ### Backup & Recovery
+
 - [ ] **Export Firestore data**: Create initial backup
 - [ ] **Document rollback process**: Test `vercel rollback` command
 - [ ] **Note deployment ID**: Record successful deployment for reference
 - [ ] **Create incident response plan**: Who to contact if things break
 
 ### Monitoring Dashboard
+
 - [ ] **Set up monitoring dashboard**: Centralize metrics from:
   - Vercel Analytics
   - PostHog
@@ -416,24 +459,28 @@ TTL: 3600
 ## Troubleshooting Common Issues
 
 ### Build Failures
+
 - **Issue**: Build fails with TypeScript errors
   - **Fix**: Run `npm run typecheck` locally, fix errors, commit, push
 - **Issue**: Build fails with missing environment variables
   - **Fix**: Check Vercel environment variables, ensure all required vars are set
 
 ### DNS Issues
+
 - **Issue**: Domain not resolving
   - **Fix**: Wait longer (up to 48 hours), verify DNS records, use `dig buffaloprojects.com` to check
 - **Issue**: SSL certificate not issuing
   - **Fix**: Ensure DNS is configured correctly, wait for Vercel to retry
 
 ### Runtime Errors
+
 - **Issue**: Firebase errors in production
   - **Fix**: Check Firebase config in Vercel env vars, verify API keys
 - **Issue**: Rate limiting too aggressive
   - **Fix**: Increase `RATE_LIMIT_MAX_REQUESTS` in Vercel env vars, redeploy
 
 ### Performance Issues
+
 - **Issue**: Slow page loads
   - **Fix**: Check Vercel Analytics for slow functions, optimize Firestore queries, add caching
 - **Issue**: High Firestore costs
@@ -444,6 +491,7 @@ TTL: 3600
 ## Success Metrics
 
 ### Technical Health
+
 - ✅ Uptime: 99.9%+
 - ✅ Error rate: < 1%
 - ✅ Lighthouse scores: All >= 90
@@ -451,6 +499,7 @@ TTL: 3600
 - ✅ Build time: < 5 minutes
 
 ### Product Metrics (First Month)
+
 - 🎯 Sign ups: 50+
 - 🎯 Projects created: 20+
 - 🎯 Projects published: 10+
@@ -459,9 +508,9 @@ TTL: 3600
 
 ---
 
-**Deployment completed by**: ________________
-**Deployment date**: ________________
+**Deployment completed by**: ******\_\_\_\_******
+**Deployment date**: ******\_\_\_\_******
 **Deployment URL**: https://buffaloprojects.com
-**Vercel deployment ID**: ________________
+**Vercel deployment ID**: ******\_\_\_\_******
 
 🎉 **Congratulations on launching Buffalo Projects!** 🦬🚀

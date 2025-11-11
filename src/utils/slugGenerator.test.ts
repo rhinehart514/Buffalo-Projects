@@ -9,7 +9,9 @@ describe("slugGenerator", () => {
     });
 
     it("strips diacritics and punctuation", () => {
-      expect(createSlug("A/B Testing & Growth – 2025!")).toBe("a-b-testing-growth-2025");
+      expect(createSlug("A/B Testing & Growth – 2025!")).toBe(
+        "a-b-testing-growth-2025",
+      );
     });
 
     it("falls back to random id when input empty", () => {

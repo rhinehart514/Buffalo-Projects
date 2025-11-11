@@ -25,7 +25,7 @@ export function ResourcesScreen() {
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Button
               onClick={() => {
-                router.push("/local");
+                router.push("/signup");
               }}
               size="lg"
               className="rounded-full px-8"

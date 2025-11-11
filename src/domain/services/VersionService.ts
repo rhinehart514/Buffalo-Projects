@@ -1,6 +1,6 @@
-import { nanoid } from 'nanoid';
+import { nanoid } from "nanoid";
 
-import type { CanvasState, Version } from '@/types';
+import type { CanvasState, Version } from "@/types";
 
 export class VersionService {
   /**
@@ -9,7 +9,11 @@ export class VersionService {
    * @param projectDescription - Optional project description
    * @returns A Version object with snapshot metadata
    */
-  createSnapshot(canvasData: CanvasState, projectDescription: string = '', note?: string): Version {
+  createSnapshot(
+    canvasData: CanvasState,
+    projectDescription: string = "",
+    note?: string,
+  ): Version {
     return {
       id: nanoid(),
       timestamp: new Date().toISOString(),
@@ -28,7 +32,7 @@ export class VersionService {
     const filledFields = this.getFilledFields(canvas);
 
     if (filledFields.length === 0) {
-      return 'Empty canvas';
+      return "Empty canvas";
     }
 
     // Prioritize value proposition and customer segments for description
@@ -45,11 +49,12 @@ export class VersionService {
       // Fallback to first filled field
       const firstField = filledFields[0];
       if (!firstField) {
-        return 'Canvas snapshot';
+        return "Canvas snapshot";
       }
       const fieldValue: unknown = canvas[firstField];
-      const snippet = typeof fieldValue === 'string' ? fieldValue.substring(0, 100) : '';
-      return snippet || 'Canvas snapshot';
+      const snippet =
+        typeof fieldValue === "string" ? fieldValue.substring(0, 100) : "";
+      return snippet || "Canvas snapshot";
     }
   }
 
@@ -75,15 +80,15 @@ export class VersionService {
    */
   private getFilledFields(canvas: CanvasState): (keyof CanvasState)[] {
     const fields: (keyof CanvasState)[] = [
-      'keyPartners',
-      'keyActivities',
-      'keyResources',
-      'valuePropositions',
-      'customerRelationships',
-      'channels',
-      'customerSegments',
-      'costStructure',
-      'revenueStreams',
+      "keyPartners",
+      "keyActivities",
+      "keyResources",
+      "valuePropositions",
+      "customerRelationships",
+      "channels",
+      "customerSegments",
+      "costStructure",
+      "revenueStreams",
     ];
 
     return fields.filter((field) => {

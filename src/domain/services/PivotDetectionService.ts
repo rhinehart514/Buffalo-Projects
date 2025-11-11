@@ -1,6 +1,6 @@
-import { nanoid } from 'nanoid';
+import { nanoid } from "nanoid";
 
-import type { CanvasState, Pivot } from '@/types';
+import type { CanvasState, Pivot } from "@/types";
 
 export class PivotDetectionService {
   /**
@@ -15,7 +15,7 @@ export class PivotDetectionService {
     previousCanvas: CanvasState,
     currentCanvas: CanvasState,
     fromVersion: string,
-    toVersion: string
+    toVersion: string,
   ): Pivot | null {
     const changedFields = this.getChangedFields(previousCanvas, currentCanvas);
 
@@ -41,23 +41,23 @@ export class PivotDetectionService {
    */
   private getChangedFields(
     previous: CanvasState,
-    current: CanvasState
+    current: CanvasState,
   ): string[] {
     const canvasFields: (keyof CanvasState)[] = [
-      'keyPartners',
-      'keyActivities',
-      'keyResources',
-      'valuePropositions',
-      'customerRelationships',
-      'channels',
-      'customerSegments',
-      'costStructure',
-      'revenueStreams',
+      "keyPartners",
+      "keyActivities",
+      "keyResources",
+      "valuePropositions",
+      "customerRelationships",
+      "channels",
+      "customerSegments",
+      "costStructure",
+      "revenueStreams",
     ];
 
-    return canvasFields.filter(field => {
-      const previousValue = (previous[field] || '').trim();
-      const currentValue = (current[field] || '').trim();
+    return canvasFields.filter((field) => {
+      const previousValue = (previous[field] || "").trim();
+      const currentValue = (current[field] || "").trim();
       return previousValue !== currentValue;
     });
   }
@@ -70,14 +70,14 @@ export class PivotDetectionService {
    * - 6+ fields: complete pivot
    */
   private determineMagnitude(
-    changedFieldCount: number
-  ): 'minor' | 'major' | 'complete' {
+    changedFieldCount: number,
+  ): "minor" | "major" | "complete" {
     if (changedFieldCount <= 2) {
-      return 'minor';
+      return "minor";
     } else if (changedFieldCount <= 5) {
-      return 'major';
+      return "major";
     } else {
-      return 'complete';
+      return "complete";
     }
   }
 }

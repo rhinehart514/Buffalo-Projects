@@ -9,9 +9,7 @@ export function FullPageLoader({
   message = "Loading Buffalo Projects",
   fullHeight = true,
 }: FullPageLoaderProps) {
-  const containerClass = fullHeight
-    ? "min-h-screen"
-    : "min-h-[50vh]";
+  const containerClass = fullHeight ? "min-h-screen" : "min-h-[50vh]";
 
   return (
     <div
@@ -20,10 +18,7 @@ export function FullPageLoader({
       aria-live="polite"
     >
       <Loader2 className="h-8 w-8 animate-spin" aria-hidden />
-      <span className="text-xs uppercase tracking-[0.24em]">
-        {message}
-      </span>
+      <span className="text-xs uppercase tracking-[0.24em]">{message}</span>
     </div>
   );
 }
-

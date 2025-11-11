@@ -1,4 +1,4 @@
-import { logger } from '../utils/logger';
+import { logger } from "../utils/logger";
 
 export interface StorageOptions {
   compress?: boolean;
@@ -14,20 +14,24 @@ export interface StorageItem<T = unknown> {
 }
 
 export class StorageService {
-  private static readonly VERSION = '1.0.0';
-  private static readonly PREFIX = 'buffalo_';
+  private static readonly VERSION = "1.0.0";
+  private static readonly PREFIX = "buffalo_";
 
   /**
    * Safely set an item in localStorage with error handling and optional compression
    */
-  static setItem<T>(key: string, value: T, options: StorageOptions = {}): boolean {
+  static setItem<T>(
+    key: string,
+    value: T,
+    options: StorageOptions = {},
+  ): boolean {
     try {
       const fullKey = this.getFullKey(key);
 
       const item: StorageItem<T> = {
         data: value,
         timestamp: Date.now(),
-        version: this.VERSION
+        version: this.VERSION,
       };
 
       if (options.ttl) {
@@ -45,10 +49,9 @@ export class StorageService {
       localStorage.setItem(fullKey, serialized);
       logger.debug(`Storage: Set item ${key}`, { size: serialized.length });
       return true;
-
     } catch (error) {
       if (error instanceof Error) {
-        if (error.name === 'QuotaExceededError') {
+        if (error.name === "QuotaExceededError") {
           logger.error(`Storage quota exceeded when setting ${key}`);
           this.cleanupExpiredItems();
           // Try again after cleanup
@@ -57,13 +60,16 @@ export class StorageService {
             const item: StorageItem<T> = {
               data: value,
               timestamp: Date.now(),
-              version: this.VERSION
+              version: this.VERSION,
             };
             const serialized = JSON.stringify(item);
             localStorage.setItem(fullKey, serialized);
             return true;
           } catch (retryError) {
-            logger.error(`Storage: Failed to set ${key} after cleanup:`, retryError);
+            logger.error(
+              `Storage: Failed to set ${key} after cleanup:`,
+              retryError,
+            );
             return false;
           }
         } else {
@@ -87,17 +93,21 @@ export class StorageService {
       }
 
       const parsed: unknown = JSON.parse(stored);
-      if (!parsed || typeof parsed !== 'object') {
-        throw new Error('Invalid storage format');
+      if (!parsed || typeof parsed !== "object") {
+        throw new Error("Invalid storage format");
       }
       const item = parsed as Partial<StorageItem<T>>;
-      if (typeof item.timestamp !== 'number' || !('data' in item)) {
-        throw new Error('Invalid storage payload');
+      if (typeof item.timestamp !== "number" || !("data" in item)) {
+        throw new Error("Invalid storage payload");
       }
 
       // Check TTL
       const timestamp = item.timestamp;
-      if (item.ttl && typeof timestamp === 'number' && Date.now() > timestamp + item.ttl) {
+      if (
+        item.ttl &&
+        typeof timestamp === "number" &&
+        Date.now() > timestamp + item.ttl
+      ) {
         logger.debug(`Storage: Item ${key} expired, removing`);
         this.removeItem(key);
         return defaultValue ?? null;
@@ -105,15 +115,16 @@ export class StorageService {
 
       // Version check
       if (item.version && item.version !== this.VERSION) {
-        logger.warn(`Storage: Item ${key} version mismatch, may need migration`);
+        logger.warn(
+          `Storage: Item ${key} version mismatch, may need migration`,
+        );
       }
 
       logger.debug(`Storage: Retrieved item ${key}`);
-      if ('data' in item) {
+      if ("data" in item) {
         return (item as StorageItem<T>).data;
       }
       return defaultValue ?? null;
-
     } catch (error) {
       logger.error(`Storage: Failed to get ${key}:`, error);
       // Try to remove corrupted data
@@ -159,12 +170,12 @@ export class StorageService {
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
         if (key && key.startsWith(this.PREFIX)) {
-          keys.push(key.replace(this.PREFIX, ''));
+          keys.push(key.replace(this.PREFIX, ""));
         }
       }
       return keys;
     } catch (error) {
-      logger.error('Storage: Failed to get all keys:', error);
+      logger.error("Storage: Failed to get all keys:", error);
       return [];
     }
   }
@@ -175,11 +186,11 @@ export class StorageService {
   static clear(): boolean {
     try {
       const keys = this.getAllKeys();
-      keys.forEach(key => this.removeItem(key));
+      keys.forEach((key) => this.removeItem(key));
       logger.info(`Storage: Cleared ${keys.length} items`);
       return true;
     } catch (error) {
-      logger.error('Storage: Failed to clear:', error);
+      logger.error("Storage: Failed to clear:", error);
       return false;
     }
   }
@@ -213,10 +224,10 @@ export class StorageService {
         buffaloItems: buffaloItemCount,
         totalSize: totalSize,
         buffaloSize: buffaloSize,
-        percentageUsed: this.getStoragePercentageUsed()
+        percentageUsed: this.getStoragePercentageUsed(),
       };
     } catch (error) {
-      logger.error('Storage: Failed to get stats:', error);
+      logger.error("Storage: Failed to get stats:", error);
       return null;
     }
   }
@@ -229,7 +240,7 @@ export class StorageService {
       const keys = this.getAllKeys();
       let cleanedCount = 0;
 
-      keys.forEach(key => {
+      keys.forEach((key) => {
         const item = this.getItem(key); // This will auto-remove expired items
         if (item === null) {
           cleanedCount++;
@@ -242,7 +253,7 @@ export class StorageService {
 
       return cleanedCount;
     } catch (error) {
-      logger.error('Storage: Failed to cleanup expired items:', error);
+      logger.error("Storage: Failed to cleanup expired items:", error);
       return 0;
     }
   }
@@ -255,7 +266,7 @@ export class StorageService {
       const keys = this.getAllKeys();
       const data: Record<string, unknown> = {};
 
-      keys.forEach(key => {
+      keys.forEach((key) => {
         const value = this.getItem(key);
         if (value !== null) {
           data[key] = value;
@@ -265,10 +276,10 @@ export class StorageService {
       return JSON.stringify({
         version: this.VERSION,
         timestamp: Date.now(),
-        data
+        data,
       });
     } catch (error) {
-      logger.error('Storage: Failed to export data:', error);
+      logger.error("Storage: Failed to export data:", error);
       return null;
     }
   }
@@ -279,12 +290,12 @@ export class StorageService {
   static importData(jsonData: string): boolean {
     try {
       const parsed: unknown = JSON.parse(jsonData);
-      if (!parsed || typeof parsed !== 'object') {
-        throw new Error('Invalid backup format');
+      if (!parsed || typeof parsed !== "object") {
+        throw new Error("Invalid backup format");
       }
       const obj = parsed as { data?: unknown; version?: unknown };
-      if (!obj.data || typeof obj.version !== 'string') {
-        throw new Error('Invalid backup format');
+      if (!obj.data || typeof obj.version !== "string") {
+        throw new Error("Invalid backup format");
       }
       const entries = Object.entries(obj.data as Record<string, unknown>);
       entries.forEach(([key, value]) => {
@@ -294,7 +305,7 @@ export class StorageService {
       logger.info(`Storage: Imported ${entries.length} items`);
       return true;
     } catch (error) {
-      logger.error('Storage: Failed to import data:', error);
+      logger.error("Storage: Failed to import data:", error);
       return false;
     }
   }
@@ -312,7 +323,7 @@ export class StorageService {
       const dataSize = data.length;
       const estimatedLimit = 5 * 1024 * 1024; // 5MB
 
-      return (currentUsage + dataSize) > (estimatedLimit * 0.8); // 80% threshold
+      return currentUsage + dataSize > estimatedLimit * 0.8; // 80% threshold
     } catch {
       return false;
     }

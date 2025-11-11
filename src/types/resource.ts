@@ -4,22 +4,22 @@
  */
 
 export type ResourceCategory =
-  | 'funding'
-  | 'coworking'
-  | 'accelerator'
-  | 'education'
-  | 'networking'
-  | 'mentorship'
-  | 'legal'
-  | 'government';
+  | "funding"
+  | "coworking"
+  | "accelerator"
+  | "education"
+  | "networking"
+  | "mentorship"
+  | "legal"
+  | "government";
 
 export type ResourceStage =
-  | 'idea'
-  | 'validation'
-  | 'mvp'
-  | 'growth'
-  | 'scale'
-  | 'all';
+  | "idea"
+  | "validation"
+  | "mvp"
+  | "growth"
+  | "scale"
+  | "all";
 
 /**
  * Resource Aggregate Root

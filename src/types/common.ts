@@ -4,7 +4,7 @@ import type {
   KeyboardEvent,
   MouseEvent,
   ReactNode,
-} from 'react';
+} from "react";
 
 /**
  * Common type definitions used across the application
@@ -58,7 +58,7 @@ export interface PaginationParams {
   limit: number;
   offset?: number;
   sort?: string;
-  order?: 'asc' | 'desc';
+  order?: "asc" | "desc";
 }
 
 /** API Error type */
@@ -121,13 +121,13 @@ export interface ModalProps extends WithChildren {
   isOpen: boolean;
   onClose: () => void;
   title?: string;
-  size?: 'sm' | 'md' | 'lg' | 'xl';
+  size?: "sm" | "md" | "lg" | "xl";
 }
 
 /** Toast notification */
 export interface ToastNotification {
   id: string;
-  type: 'success' | 'error' | 'warning' | 'info';
+  type: "success" | "error" | "warning" | "info";
   message: string;
   duration?: number;
 }
@@ -159,7 +159,7 @@ export interface NavigationItem {
 
 /** Theme configuration */
 export interface ThemeConfig {
-  mode: 'light' | 'dark';
+  mode: "light" | "dark";
   primaryColor: string;
   fontFamily?: string;
   borderRadius?: string;

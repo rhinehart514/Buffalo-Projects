@@ -119,7 +119,7 @@ export function SignInScreen() {
                 required
                 autoComplete="email"
                 disabled={loading}
-                className="h-12 rounded-lg border-border bg-background text-sm placeholder:text-muted-foreground/40 focus-visible:border-primary/50 focus-visible:ring-0"
+                className="h-14 rounded-lg border-border bg-background text-base placeholder:text-muted-foreground/40 focus-visible:border-primary/50 focus-visible:ring-0"
               />
             </div>
 
@@ -148,7 +148,7 @@ export function SignInScreen() {
                 required
                 autoComplete="current-password"
                 disabled={loading}
-                className="h-12 rounded-lg border-border bg-background text-sm placeholder:text-muted-foreground/40 focus-visible:border-primary/50 focus-visible:ring-0"
+                className="h-14 rounded-lg border-border bg-background text-base placeholder:text-muted-foreground/40 focus-visible:border-primary/50 focus-visible:ring-0"
               />
             </div>
           </CardContent>
@@ -157,7 +157,7 @@ export function SignInScreen() {
           <CardFooter className="flex flex-col gap-4">
             <Button
               type="submit"
-              className="h-10 w-full rounded-lg text-sm font-semibold"
+              className="h-12 w-full rounded-lg text-base font-semibold"
               disabled={loading}
             >
               {loading ? "Signing in…" : "Sign in"}
@@ -173,12 +173,6 @@ export function SignInScreen() {
                   Create an account
                 </Link>
               </p>
-              <Link
-                href="/local"
-                className="text-xs text-muted-foreground/60 transition-colors hover:text-muted-foreground"
-              >
-                Continue without an account
-              </Link>
             </div>
           </CardFooter>
         </form>

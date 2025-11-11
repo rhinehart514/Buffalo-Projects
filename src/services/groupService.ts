@@ -9,13 +9,13 @@ import {
   setDoc,
   updateDoc,
   where,
-} from 'firebase/firestore';
+} from "firebase/firestore";
 
-import { auth, db, isFirebaseConfigured } from './firebase';
-import { localGroupService } from './localGroupService';
+import { auth, db, isFirebaseConfigured } from "./firebase";
+import { localGroupService } from "./localGroupService";
 
-import type { Assignment, Group, GroupMember } from '@/types';
-import { logger } from '@/utils/logger';
+import type { Assignment, Group, GroupMember } from "@/types";
+import { logger } from "@/utils/logger";
 
 type FirestoreTimestamp = {
   toDate: () => Date;
@@ -31,9 +31,9 @@ type FirestoreGroup = Partial<Group> & {
 const resolveTimestamp = (value: unknown, fallback: string): string => {
   if (
     value &&
-    typeof value === 'object' &&
-    'toDate' in value &&
-    typeof (value as FirestoreTimestamp).toDate === 'function'
+    typeof value === "object" &&
+    "toDate" in value &&
+    typeof (value as FirestoreTimestamp).toDate === "function"
   ) {
     return (value as FirestoreTimestamp).toDate().toISOString();
   }
@@ -46,17 +46,17 @@ const normalizeMembers = (value: unknown): GroupMember[] => {
   }
 
   return value.filter((member): member is GroupMember => {
-    if (!member || typeof member !== 'object') {
+    if (!member || typeof member !== "object") {
       return false;
     }
 
     const candidate = member as Partial<GroupMember>;
     return (
-      typeof candidate.workspaceCode === 'string' &&
-      typeof candidate.projectName === 'string' &&
-      typeof candidate.joinedAt === 'string' &&
-      typeof candidate.lastActivity === 'string' &&
-      typeof candidate.status === 'string'
+      typeof candidate.workspaceCode === "string" &&
+      typeof candidate.projectName === "string" &&
+      typeof candidate.joinedAt === "string" &&
+      typeof candidate.lastActivity === "string" &&
+      typeof candidate.status === "string"
     );
   });
 };
@@ -67,15 +67,15 @@ const normalizeAssignments = (value: unknown): Assignment[] => {
   }
 
   return value.filter((assignment): assignment is Assignment => {
-    if (!assignment || typeof assignment !== 'object') {
+    if (!assignment || typeof assignment !== "object") {
       return false;
     }
     const candidate = assignment as Partial<Assignment>;
     return (
-      typeof candidate.id === 'string' &&
-      typeof candidate.title === 'string' &&
-      typeof candidate.description === 'string' &&
-      typeof candidate.dueDate === 'string'
+      typeof candidate.id === "string" &&
+      typeof candidate.title === "string" &&
+      typeof candidate.description === "string" &&
+      typeof candidate.dueDate === "string"
     );
   });
 };
@@ -106,13 +106,13 @@ class GroupService {
 
     if (isFirebaseConfigured && db && ownerId) {
       try {
-        await setDoc(doc(db, 'groups', group.code), {
+        await setDoc(doc(db, "groups", group.code), {
           ...group,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         });
       } catch (error) {
-        logger.error('Failed to persist group to Firestore', error);
+        logger.error("Failed to persist group to Firestore", error);
       }
     }
 
@@ -128,8 +128,8 @@ class GroupService {
 
     try {
       const groupsQuery = query(
-        collection(db, 'groups'),
-        where('ownerId', '==', auth.currentUser.uid)
+        collection(db, "groups"),
+        where("ownerId", "==", auth.currentUser.uid),
       );
       const snapshot = await getDocs(groupsQuery);
 
@@ -143,7 +143,7 @@ class GroupService {
           return {
             id: data.id ?? document.id,
             code: data.code ?? document.id,
-            name: data.name ?? 'Untitled group',
+            name: data.name ?? "Untitled group",
             description: data.description,
             semester: data.semester,
             institution: data.institution,
@@ -157,7 +157,8 @@ class GroupService {
           } as Group;
         })
         .sort(
-          (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+          (a, b) =>
+            new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
         );
 
       remoteGroups.forEach((group) => {
@@ -166,20 +167,25 @@ class GroupService {
 
       return remoteGroups;
     } catch (error) {
-      logger.error('Failed to load groups from Firestore', error);
+      logger.error("Failed to load groups from Firestore", error);
       return localGroups;
     }
   }
 
-  async joinGroup(groupCode: string, member: GroupMember): Promise<Group | null> {
+  async joinGroup(
+    groupCode: string,
+    member: GroupMember,
+  ): Promise<Group | null> {
     const updatedGroup = localGroupService.addMember(groupCode, member);
 
     if (isFirebaseConfigured && db) {
       try {
-        const groupRef = doc(db, 'groups', groupCode);
+        const groupRef = doc(db, "groups", groupCode);
         const snapshot = await getDoc(groupRef);
         if (!snapshot.exists()) {
-          logger.warn('Group not found in Firestore when joining', { groupCode });
+          logger.warn("Group not found in Firestore when joining", {
+            groupCode,
+          });
         } else {
           await updateDoc(groupRef, {
             members: arrayUnion(member),
@@ -187,24 +193,30 @@ class GroupService {
           });
         }
       } catch (error) {
-        logger.error('Failed to join group in Firestore', error);
+        logger.error("Failed to join group in Firestore", error);
       }
     }
 
     return updatedGroup;
   }
 
-  async leaveGroup(groupCode: string, workspaceCode: string): Promise<Group | null> {
-    const updatedGroup = localGroupService.removeMember(groupCode, workspaceCode);
+  async leaveGroup(
+    groupCode: string,
+    workspaceCode: string,
+  ): Promise<Group | null> {
+    const updatedGroup = localGroupService.removeMember(
+      groupCode,
+      workspaceCode,
+    );
 
     if (isFirebaseConfigured && db) {
       try {
-        const groupRef = doc(db, 'groups', groupCode);
+        const groupRef = doc(db, "groups", groupCode);
         const snapshot = await getDoc(groupRef);
         if (snapshot.exists()) {
           const data = snapshot.data() as Group;
           const filteredMembers = (data.members ?? []).filter(
-            (entry) => entry.workspaceCode !== workspaceCode
+            (entry) => entry.workspaceCode !== workspaceCode,
           );
           await updateDoc(groupRef, {
             members: filteredMembers,
@@ -212,7 +224,7 @@ class GroupService {
           });
         }
       } catch (error) {
-        logger.error('Failed to leave group in Firestore', error);
+        logger.error("Failed to leave group in Firestore", error);
       }
     }
 

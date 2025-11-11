@@ -1,4 +1,4 @@
-import type { EmbedType, EmbedConfig } from '../types';
+import type { EmbedType, EmbedConfig } from "../types";
 
 /**
  * Detects the type of embed from a URL
@@ -6,23 +6,23 @@ import type { EmbedType, EmbedConfig } from '../types';
 export function detectEmbedType(url: string): EmbedType {
   const urlLower = url.toLowerCase();
 
-  if (urlLower.includes('framer.com') || urlLower.includes('framer.website')) {
-    return 'framer';
+  if (urlLower.includes("framer.com") || urlLower.includes("framer.website")) {
+    return "framer";
   }
-  if (urlLower.includes('figma.com')) {
-    return 'figma';
+  if (urlLower.includes("figma.com")) {
+    return "figma";
   }
-  if (urlLower.includes('codepen.io')) {
-    return 'codepen';
+  if (urlLower.includes("codepen.io")) {
+    return "codepen";
   }
-  if (urlLower.includes('youtube.com') || urlLower.includes('youtu.be')) {
-    return 'youtube';
+  if (urlLower.includes("youtube.com") || urlLower.includes("youtu.be")) {
+    return "youtube";
   }
-  if (urlLower.includes('github.com')) {
-    return 'github';
+  if (urlLower.includes("github.com")) {
+    return "github";
   }
 
-  return 'custom';
+  return "custom";
 }
 
 /**
@@ -33,53 +33,53 @@ export function getEmbedConfig(url: string): EmbedConfig {
 
   const configs: Record<EmbedType, Partial<EmbedConfig>> = {
     framer: {
-      sandbox: 'allow-scripts allow-same-origin allow-popups allow-forms',
+      sandbox: "allow-scripts allow-same-origin allow-popups allow-forms",
       allowFullscreen: true,
-      aspectRatio: 'auto',
+      aspectRatio: "auto",
       height: 600,
-      copyable: true
+      copyable: true,
     },
     figma: {
-      sandbox: 'allow-scripts allow-same-origin',
+      sandbox: "allow-scripts allow-same-origin",
       allowFullscreen: true,
-      aspectRatio: 'auto',
+      aspectRatio: "auto",
       height: 450,
-      copyable: true
+      copyable: true,
     },
     codepen: {
-      sandbox: 'allow-scripts allow-same-origin',
+      sandbox: "allow-scripts allow-same-origin",
       allowFullscreen: false,
-      aspectRatio: '16:9',
+      aspectRatio: "16:9",
       height: 400,
-      copyable: true
+      copyable: true,
     },
     youtube: {
-      sandbox: 'allow-scripts allow-same-origin',
+      sandbox: "allow-scripts allow-same-origin",
       allowFullscreen: true,
-      aspectRatio: '16:9',
+      aspectRatio: "16:9",
       height: 315,
-      copyable: false
+      copyable: false,
     },
     github: {
-      sandbox: 'allow-scripts allow-same-origin',
+      sandbox: "allow-scripts allow-same-origin",
       allowFullscreen: false,
-      aspectRatio: 'auto',
+      aspectRatio: "auto",
       height: 500,
-      copyable: false
+      copyable: false,
     },
     custom: {
-      sandbox: 'allow-scripts allow-same-origin',
+      sandbox: "allow-scripts allow-same-origin",
       allowFullscreen: false,
-      aspectRatio: 'auto',
+      aspectRatio: "auto",
       height: 400,
-      copyable: false
-    }
+      copyable: false,
+    },
   };
 
   return {
     type,
     url,
-    ...configs[type]
+    ...configs[type],
   };
 }
 
@@ -88,39 +88,39 @@ export function getEmbedConfig(url: string): EmbedConfig {
  */
 export function transformToEmbedUrl(url: string, type: EmbedType): string {
   switch (type) {
-    case 'youtube':
+    case "youtube":
       // Convert watch URLs to embed URLs
-      if (url.includes('watch?v=')) {
-        const parts = url.split('watch?v=');
+      if (url.includes("watch?v=")) {
+        const parts = url.split("watch?v=");
         const tail = parts[1];
         if (tail) {
-          const videoId = tail.split('&')[0];
+          const videoId = tail.split("&")[0];
           return `https://www.youtube.com/embed/${videoId}`;
         }
       }
-      if (url.includes('youtu.be/')) {
-        const parts = url.split('youtu.be/');
+      if (url.includes("youtu.be/")) {
+        const parts = url.split("youtu.be/");
         const tail = parts[1];
         if (tail) {
-          const videoId = tail.split('?')[0];
+          const videoId = tail.split("?")[0];
           return `https://www.youtube.com/embed/${videoId}`;
         }
       }
       return url;
 
-    case 'figma':
+    case "figma":
       // Ensure Figma URLs have embed param
-      if (!url.includes('embed')) {
-        return url.includes('?')
+      if (!url.includes("embed")) {
+        return url.includes("?")
           ? `${url}&embed-host=buffaloprojects`
           : `${url}?embed-host=buffaloprojects`;
       }
       return url;
 
-    case 'codepen':
+    case "codepen":
       // Transform CodePen URLs to embed format
-      if (url.includes('/pen/')) {
-        return url.replace('/pen/', '/embed/');
+      if (url.includes("/pen/")) {
+        return url.replace("/pen/", "/embed/");
       }
       return url;
 
@@ -132,21 +132,25 @@ export function transformToEmbedUrl(url: string, type: EmbedType): string {
 /**
  * Generates copy-pastable embed code for different platforms
  */
-export function generateEmbedCode(url: string, type: EmbedType, title?: string): string {
+export function generateEmbedCode(
+  url: string,
+  type: EmbedType,
+  title?: string,
+): string {
   const embedUrl = transformToEmbedUrl(url, type);
 
   switch (type) {
-    case 'framer':
+    case "framer":
       return `<iframe
   src="${embedUrl}"
   width="100%"
   height="600"
   frameborder="0"
-  title="${title || 'Framer Component'}"
+  title="${title || "Framer Component"}"
   style="border: 1px solid rgba(0, 0, 0, 0.1);">
 </iframe>`;
 
-    case 'figma':
+    case "figma":
       return `<iframe
   style="border: 1px solid rgba(0, 0, 0, 0.1);"
   width="800"
@@ -155,12 +159,12 @@ export function generateEmbedCode(url: string, type: EmbedType, title?: string):
   allowfullscreen>
 </iframe>`;
 
-    case 'codepen':
+    case "codepen":
       return `<iframe
   height="400"
   style="width: 100%;"
   scrolling="no"
-  title="${title || 'CodePen Embed'}"
+  title="${title || "CodePen Embed"}"
   src="${embedUrl}"
   frameborder="no"
   loading="lazy"
@@ -168,12 +172,12 @@ export function generateEmbedCode(url: string, type: EmbedType, title?: string):
   allowfullscreen="true">
 </iframe>`;
 
-    case 'youtube':
+    case "youtube":
       return `<iframe
   width="560"
   height="315"
   src="${embedUrl}"
-  title="${title || 'YouTube video'}"
+  title="${title || "YouTube video"}"
   frameborder="0"
   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
   allowfullscreen>
@@ -185,7 +189,7 @@ export function generateEmbedCode(url: string, type: EmbedType, title?: string):
   width="100%"
   height="400"
   frameborder="0"
-  title="${title || 'External Content'}">
+  title="${title || "External Content"}">
 </iframe>`;
   }
 }
@@ -199,28 +203,28 @@ export function isEmbedUrlSafe(url: string): boolean {
     const urlObj = new URL(url);
 
     // Only allow HTTPS
-    if (urlObj.protocol !== 'https:') {
+    if (urlObj.protocol !== "https:") {
       return false;
     }
 
     // Whitelist trusted domains
     const trustedDomains = [
-      'framer.com',
-      'framer.website',
-      'figma.com',
-      'codepen.io',
-      'youtube.com',
-      'youtu.be',
-      'github.com',
-      'vimeo.com',
-      'docs.google.com',
-      'typeform.com',
-      'calendly.com',
-      'airtable.com',
-      'notion.so'
+      "framer.com",
+      "framer.website",
+      "figma.com",
+      "codepen.io",
+      "youtube.com",
+      "youtu.be",
+      "github.com",
+      "vimeo.com",
+      "docs.google.com",
+      "typeform.com",
+      "calendly.com",
+      "airtable.com",
+      "notion.so",
     ];
 
-    return trustedDomains.some(domain => urlObj.hostname.includes(domain));
+    return trustedDomains.some((domain) => urlObj.hostname.includes(domain));
   } catch {
     return false;
   }

@@ -30,7 +30,12 @@ export function usePublicProjects(
   const [hasMore, setHasMore] = useState(false);
 
   const fetchPage = useCallback(
-    async (optionsOverride: { startAfter?: DocumentSnapshot | null; append?: boolean } = {}) => {
+    async (
+      optionsOverride: {
+        startAfter?: DocumentSnapshot | null;
+        append?: boolean;
+      } = {},
+    ) => {
       const { startAfter = null, append = false } = optionsOverride;
       const page = await firebaseDatabase.getPublicWorkspacesPage({
         limit,

@@ -20,10 +20,7 @@ export default function SupportPage() {
           mentor feedback and we’ll help unblock you.
         </p>
       </div>
-      <a
-        href="mailto:support@buffaloprojects.com"
-        className="inline-flex"
-      >
+      <a href="mailto:support@buffaloprojects.com" className="inline-flex">
         <Button className="rounded-full px-5" type="button">
           Email support
         </Button>

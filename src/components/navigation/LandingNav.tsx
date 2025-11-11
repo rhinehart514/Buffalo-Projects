@@ -35,6 +35,11 @@ export function LandingNav() {
     router.push("/");
   };
 
+  // Navigation items that appear for all users
+  const publicNavItems: Array<{ label: string; href: string }> = [
+    { label: "Gallery", href: "/gallery" },
+  ];
+
   // Navigation items that appear when authenticated
   const authenticatedNavItems: Array<{ label: string; href: string }> = [
     { label: "Profile", href: "/profile" },
@@ -105,6 +110,22 @@ export function LandingNav() {
               Home
             </Link>
           </m.div>
+
+          {/* Public nav items (Gallery, etc.) */}
+          {publicNavItems.map((item) => (
+            <m.div
+              key={item.href}
+              whileHover={shouldReduceMotion ? {} : { y: -1 }}
+              transition={{ type: "spring", stiffness: 400, damping: 25 }}
+            >
+              <Link
+                href={item.href}
+                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+              >
+                {item.label}
+              </Link>
+            </m.div>
+          ))}
 
           {/* '26 Navigation Item with Rainbow Badge */}
           <m.div
@@ -201,6 +222,18 @@ export function LandingNav() {
                 >
                   Home
                 </button>
+
+                {/* Public nav items (Gallery, etc.) */}
+                {publicNavItems.map((item) => (
+                  <button
+                    key={item.href}
+                    type="button"
+                    onClick={() => handleNavigation(item.href)}
+                    className="w-full rounded-lg px-4 py-3 text-left text-base font-medium text-muted-foreground hover:bg-white/5 hover:text-foreground transition-all"
+                  >
+                    {item.label}
+                  </button>
+                ))}
 
                 {/* Authenticated nav items */}
                 {user &&

@@ -24,13 +24,8 @@ interface NotificationDropdownProps {
 
 export function NotificationDropdown({ userId }: NotificationDropdownProps) {
   const router = useRouter();
-  const {
-    notifications,
-    unreadCount,
-    loading,
-    markAsRead,
-    markAllAsRead,
-  } = useNotifications(userId);
+  const { notifications, unreadCount, loading, markAsRead, markAllAsRead } =
+    useNotifications(userId);
 
   const handleNavigate = useCallback(
     async (notificationId: string, link?: string) => {
@@ -72,7 +67,10 @@ export function NotificationDropdown({ userId }: NotificationDropdownProps) {
         <DropdownMenuLabel className="flex items-center justify-between px-4 py-3 text-xs uppercase tracking-[0.24em] text-muted-foreground">
           Notifications
           {unreadCount > 0 ? (
-            <Badge variant="outline" className="rounded-full text-[10px] uppercase tracking-[0.24em]">
+            <Badge
+              variant="outline"
+              className="rounded-full text-[10px] uppercase tracking-[0.24em]"
+            >
               {unreadCount} unread
             </Badge>
           ) : null}

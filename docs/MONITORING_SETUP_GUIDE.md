@@ -47,6 +47,7 @@ Vercel Analytics provides real-time performance monitoring and Web Vitals tracki
    - Real User Monitoring (RUM)
 
 ### What You Get
+
 - ✅ Automatic Web Vitals tracking
 - ✅ Real-time performance data
 - ✅ Geographic distribution
@@ -55,9 +56,11 @@ Vercel Analytics provides real-time performance monitoring and Web Vitals tracki
 - ✅ No code changes required
 
 ### Monitoring Dashboard
+
 Access at: `https://vercel.com/[team]/[project]/analytics`
 
 **Key Metrics to Watch**:
+
 - **Real Experience Score**: Should be > 80
 - **LCP (Largest Contentful Paint)**: Target < 2.5s
 - **FID (First Input Delay)**: Target < 100ms
@@ -81,12 +84,14 @@ PostHog provides deep product analytics, feature flags, session recording, and u
 ### Setup PostHog
 
 #### Step 1: Create PostHog Account
+
 1. **Go to** https://posthog.com
 2. **Sign up** for free account (1M events/month free)
 3. **Create new project**: "Buffalo Projects Production"
 4. **Copy Project API Key**: Starts with `phc_...`
 
 #### Step 2: Add to Vercel Environment Variables
+
 ```bash
 NEXT_PUBLIC_POSTHOG_KEY=phc_your_key_here
 NEXT_PUBLIC_POSTHOG_HOST=https://app.posthog.com
@@ -96,6 +101,7 @@ NEXT_PUBLIC_ENABLE_ANALYTICS=true
 **Note**: Already integrated in `src/lib/posthog.ts` - no additional code needed!
 
 #### Step 3: Verify Integration
+
 1. **Deploy with new env vars**
 2. **Visit your production site**
 3. **Check PostHog dashboard** → Live Events
@@ -106,6 +112,7 @@ NEXT_PUBLIC_ENABLE_ANALYTICS=true
 #### Create Key Dashboards
 
 **1. Overview Dashboard**
+
 ```
 Metrics to track:
 - Daily/Weekly/Monthly Active Users (DAU/WAU/MAU)
@@ -115,6 +122,7 @@ Metrics to track:
 ```
 
 **2. Product Engagement Dashboard**
+
 ```
 Events to track:
 - project_created
@@ -125,6 +133,7 @@ Events to track:
 ```
 
 **3. Funnel Dashboard**
+
 ```
 Conversion funnel:
 1. Landing page visit
@@ -137,21 +146,22 @@ Conversion funnel:
 ### Custom Events (Already Implemented)
 
 The codebase already tracks these events:
+
 ```typescript
 // Sign up
-posthog.capture('user_signed_up', { method: 'email' })
+posthog.capture("user_signed_up", { method: "email" });
 
 // Project creation
-posthog.capture('project_created', { stage: 'idea' })
+posthog.capture("project_created", { stage: "idea" });
 
 // Publishing
-posthog.capture('project_published', { slug: 'project-slug' })
+posthog.capture("project_published", { slug: "project-slug" });
 
 // Comments
-posthog.capture('comment_posted', { project_id: 'xyz' })
+posthog.capture("comment_posted", { project_id: "xyz" });
 
 // Mentor activity
-posthog.capture('mentor_mode_enabled')
+posthog.capture("mentor_mode_enabled");
 ```
 
 ### Session Recording Setup
@@ -181,6 +191,7 @@ Sentry captures JavaScript errors, performance issues, and stack traces.
 ### Setup Sentry
 
 #### Step 1: Create Sentry Account
+
 1. **Go to** https://sentry.io
 2. **Sign up** for free account (5K events/month free)
 3. **Create new project**:
@@ -189,12 +200,14 @@ Sentry captures JavaScript errors, performance issues, and stack traces.
 4. **Copy DSN**: Looks like `https://abc123@o123.ingest.sentry.io/456`
 
 #### Step 2: Install Sentry SDK
+
 ```bash
 npm install @sentry/nextjs
 npx @sentry/wizard@latest -i nextjs
 ```
 
 The wizard will:
+
 - Create `sentry.client.config.ts`
 - Create `sentry.server.config.ts`
 - Create `sentry.edge.config.ts`
@@ -203,6 +216,7 @@ The wizard will:
 #### Step 3: Configure Sentry
 
 **Add to Vercel environment variables**:
+
 ```bash
 NEXT_PUBLIC_SENTRY_DSN=https://abc123@o123.ingest.sentry.io/456
 VITE_SENTRY_DSN=https://abc123@o123.ingest.sentry.io/456
@@ -216,6 +230,7 @@ VITE_SENTRY_REPLAY_ERROR_SAMPLE_RATE=1.0
 #### Step 4: Configure Sentry Client
 
 Edit `sentry.client.config.ts`:
+
 ```typescript
 import * as Sentry from "@sentry/nextjs";
 
@@ -228,7 +243,7 @@ Sentry.init({
 
   // Session Replay
   replaysOnErrorSampleRate: 1.0, // Capture 100% of sessions with errors
-  replaysSessionSampleRate: 0.0,  // Don't capture normal sessions
+  replaysSessionSampleRate: 0.0, // Don't capture normal sessions
 
   // Integrations
   integrations: [
@@ -278,6 +293,7 @@ Sentry.init({
 ### Verify Sentry Works
 
 **Trigger test error**:
+
 ```typescript
 // In any component, temporarily add:
 useEffect(() => {
@@ -290,6 +306,7 @@ useEffect(() => {
 **Remove test error** after verification
 
 ### Monitor These Metrics
+
 - **Error rate**: < 1% of all requests
 - **Unhandled errors**: 0 (all errors should be caught)
 - **P95 response time**: < 2s
@@ -304,6 +321,7 @@ UptimeRobot monitors your site 24/7 and alerts you if it goes down.
 ### Setup UptimeRobot
 
 #### Step 1: Create Account
+
 1. **Go to** https://uptimerobot.com
 2. **Sign up** for free account (50 monitors, 5-minute checks)
 3. **Confirm email**
@@ -362,12 +380,12 @@ Expected: 200 status
 
 ### What to Monitor
 
-| URL | Expected Status | Alert If |
-|-----|----------------|----------|
-| `https://buffaloprojects.com` | 200 | Down > 2 minutes |
-| `https://buffaloprojects.com/projects` | 200 | Down > 2 minutes |
-| `https://buffaloprojects.com/signin` | 200 | Down > 2 minutes |
-| `https://buffaloprojects.com/api/health` | 200 | Down > 1 minute |
+| URL                                      | Expected Status | Alert If         |
+| ---------------------------------------- | --------------- | ---------------- |
+| `https://buffaloprojects.com`            | 200             | Down > 2 minutes |
+| `https://buffaloprojects.com/projects`   | 200             | Down > 2 minutes |
+| `https://buffaloprojects.com/signin`     | 200             | Down > 2 minutes |
+| `https://buffaloprojects.com/api/health` | 200             | Down > 1 minute  |
 
 **Uptime target**: 99.9% (< 43 minutes downtime per month)
 
@@ -438,6 +456,7 @@ Monitor Vercel serverless function execution.
 ### Set Up Log Drains (Optional)
 
 For advanced logging:
+
 1. **Go to Settings** → Log Drains
 2. **Add drain** to export logs to:
    - Datadog
@@ -470,10 +489,12 @@ Monitor rate limiting and caching performance.
 ### Check Rate Limiting Effectiveness
 
 In Vercel logs, search for:
+
 - `429` status codes (rate limit triggered)
 - Rate limit bypasses (if any)
 
 **Adjust thresholds** in env vars if needed:
+
 ```bash
 RATE_LIMIT_MAX_REQUESTS=10  # Increase if too restrictive
 RATE_LIMIT_WINDOW=1 m       # Increase window for more lenient limits
@@ -486,6 +507,7 @@ RATE_LIMIT_WINDOW=1 m       # Increase window for more lenient limits
 ### Option A: Grafana (Free & Self-Hosted)
 
 **Create unified dashboard** pulling data from:
+
 - Vercel API (performance metrics)
 - PostHog API (product analytics)
 - Sentry API (error rates)
@@ -495,6 +517,7 @@ RATE_LIMIT_WINDOW=1 m       # Increase window for more lenient limits
 ### Option B: Custom Dashboard in Notion/Airtable
 
 Create simple spreadsheet tracking:
+
 ```
 | Metric | Target | Current | Status |
 |--------|--------|---------|--------|
@@ -509,12 +532,14 @@ Create simple spreadsheet tracking:
 ## Monitoring Checklist
 
 ### Daily Checks (Automated via email alerts)
+
 - [ ] Check UptimeRobot: Site is up
 - [ ] Check Sentry: No new critical errors
 - [ ] Check Vercel: Deployments succeeded
 - [ ] Check PostHog: Traffic is normal
 
 ### Weekly Checks (Manual review)
+
 - [ ] Review Sentry error trends: Any patterns?
 - [ ] Review PostHog analytics: Growth trends?
 - [ ] Review Vercel Web Vitals: Performance regressions?
@@ -522,6 +547,7 @@ Create simple spreadsheet tracking:
 - [ ] Review Upstash: Rate limits appropriate?
 
 ### Monthly Checks (Strategy review)
+
 - [ ] Lighthouse audits: All scores > 90?
 - [ ] User feedback review: Common complaints?
 - [ ] Cost review: Any unexpected charges?
@@ -533,6 +559,7 @@ Create simple spreadsheet tracking:
 ## Alert Severity Levels
 
 ### 🔴 P0 - Critical (Act Immediately)
+
 - Site is completely down (UptimeRobot)
 - Error rate > 10% (Sentry)
 - Database completely unavailable (Firebase)
@@ -541,6 +568,7 @@ Create simple spreadsheet tracking:
 **Action**: Drop everything, fix immediately, post mortem required
 
 ### 🟠 P1 - High (Act Within 1 Hour)
+
 - Error rate 5-10% (Sentry)
 - Performance degraded (P95 > 5s)
 - API route returning 500s
@@ -549,6 +577,7 @@ Create simple spreadsheet tracking:
 **Action**: Investigate and fix ASAP, notify team
 
 ### 🟡 P2 - Medium (Act Within 24 Hours)
+
 - Error rate 1-5% (Sentry)
 - Performance slightly degraded (P95 > 3s)
 - Non-critical feature broken
@@ -557,6 +586,7 @@ Create simple spreadsheet tracking:
 **Action**: Create ticket, fix in next sprint
 
 ### 🟢 P3 - Low (Act Within 1 Week)
+
 - Minor UI glitch
 - Performance slightly suboptimal
 - Analytics gaps
@@ -571,6 +601,7 @@ Create simple spreadsheet tracking:
 Create a simple dashboard tracking:
 
 ### Technical Health
+
 ```
 ✅ Uptime: 99.9%
 ✅ Error Rate: < 1%
@@ -580,6 +611,7 @@ Create a simple dashboard tracking:
 ```
 
 ### Product Metrics
+
 ```
 📈 MAU: 150 (+25% MoM)
 📈 Projects Created: 45 (+35% MoM)
@@ -588,6 +620,7 @@ Create a simple dashboard tracking:
 ```
 
 ### Business Metrics
+
 ```
 💰 Hosting Cost: $20/month (Vercel + Firebase)
 💰 Analytics Cost: $0/month (free tiers)
@@ -613,31 +646,38 @@ Create a simple dashboard tracking:
 
 ```markdown
 # Incident: [Brief Description]
+
 **Date**: [Date]
 **Duration**: [X minutes/hours]
 **Severity**: [P0/P1/P2/P3]
 
 ## Impact
+
 - [Users affected]
 - [Features broken]
 - [Data loss, if any]
 
 ## Root Cause
+
 [What caused the issue]
 
 ## Timeline
+
 - [Time]: Issue detected
 - [Time]: Team notified
 - [Time]: Fix deployed
 - [Time]: Issue resolved
 
 ## Resolution
+
 [What we did to fix it]
 
 ## Prevention
+
 [What we'll do to prevent this in future]
 
 ## Action Items
+
 - [ ] [Action 1]
 - [ ] [Action 2]
 ```
@@ -651,6 +691,7 @@ Create a simple dashboard tracking:
 **Downtime prevented**: Potentially thousands in lost user trust
 
 **Key benefits**:
+
 - ✅ Catch issues before users report them
 - ✅ Understand user behavior and optimize UX
 - ✅ Track product metrics and growth
