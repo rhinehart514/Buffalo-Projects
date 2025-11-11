@@ -1,10 +1,9 @@
 "use client";
 
-import { CheckCircle2, Circle, Sparkles } from "lucide-react";
+import { Circle, Sparkles } from "lucide-react";
 import { useMemo } from "react";
 
 import { Progress } from "@/components/unified";
-import { cn } from "@/lib/utils";
 import type { User } from "@/types";
 
 interface ProfileCompletionCardProps {
@@ -77,22 +76,21 @@ export function ProfileCompletionCard({ user }: ProfileCompletionCardProps) {
       </div>
 
       {/* Progress Bar */}
-      <Progress
-        value={completionPercentage}
-        className="h-1.5 bg-muted/50"
-      />
+      <Progress value={completionPercentage} className="h-1.5 bg-muted/50" />
 
       {/* Completion Items - Only show incomplete */}
       <div className="space-y-1.5">
-        {completionItems.filter(item => !item.completed).map((item) => (
-          <div
-            key={item.id}
-            className="flex items-center gap-2 text-xs text-muted-foreground"
-          >
-            <Circle className="h-3 w-3 shrink-0" />
-            <p>{item.label}</p>
-          </div>
-        ))}
+        {completionItems
+          .filter((item) => !item.completed)
+          .map((item) => (
+            <div
+              key={item.id}
+              className="flex items-center gap-2 text-xs text-muted-foreground"
+            >
+              <Circle className="h-3 w-3 shrink-0" />
+              <p>{item.label}</p>
+            </div>
+          ))}
       </div>
     </div>
   );

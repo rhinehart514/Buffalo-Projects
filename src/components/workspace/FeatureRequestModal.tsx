@@ -1,11 +1,17 @@
 "use client";
 
 import { m, AnimatePresence } from "framer-motion";
-import { Lightbulb, X } from "lucide-react";
+import { Lightbulb } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle, Button } from "@/components/unified";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  Button,
+} from "@/components/unified";
 import { Textarea } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -91,7 +97,12 @@ export function FeatureRequestModal({
           />
 
           <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={onClose} size="sm" disabled={isSubmitting}>
+            <Button
+              variant="outline"
+              onClick={onClose}
+              size="sm"
+              disabled={isSubmitting}
+            >
               Cancel
             </Button>
             <Button

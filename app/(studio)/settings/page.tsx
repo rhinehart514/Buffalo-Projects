@@ -7,19 +7,39 @@ import { useState } from "react";
 
 import { ProfileAccountDanger } from "../profile/components/ProfileAccountDanger";
 import { ProfilePreferences } from "../profile/components/ProfilePreferences";
-import { Button } from "@/components/unified";
 import { cn } from "@/lib/utils";
 
 type SettingsSection = "profile" | "account" | "notifications" | "privacy";
 
 export default function SettingsPage() {
-  const [activeSection, setActiveSection] = useState<SettingsSection>("profile");
+  const [activeSection, setActiveSection] =
+    useState<SettingsSection>("profile");
 
   const sections = [
-    { id: "profile" as const, label: "Profile", icon: User, description: "Manage your profile preferences" },
-    { id: "account" as const, label: "Account", icon: Shield, description: "Security and danger zone" },
-    { id: "notifications" as const, label: "Notifications", icon: Bell, description: "Coming soon" },
-    { id: "privacy" as const, label: "Privacy", icon: Lock, description: "Coming soon" },
+    {
+      id: "profile" as const,
+      label: "Profile",
+      icon: User,
+      description: "Manage your profile preferences",
+    },
+    {
+      id: "account" as const,
+      label: "Account",
+      icon: Shield,
+      description: "Security and danger zone",
+    },
+    {
+      id: "notifications" as const,
+      label: "Notifications",
+      icon: Bell,
+      description: "Coming soon",
+    },
+    {
+      id: "privacy" as const,
+      label: "Privacy",
+      icon: Lock,
+      description: "Coming soon",
+    },
   ];
 
   return (
@@ -39,7 +59,9 @@ export default function SettingsPage() {
             Back to Profile
           </Link>
           <div>
-            <h1 className="text-4xl sm:text-5xl font-bold text-foreground tracking-tight">Settings</h1>
+            <h1 className="text-4xl sm:text-5xl font-bold text-foreground tracking-tight">
+              Settings
+            </h1>
             <p className="mt-2 text-base text-muted-foreground">
               Manage your account settings and preferences
             </p>
@@ -58,7 +80,8 @@ export default function SettingsPage() {
             {sections.map((section) => {
               const Icon = section.icon;
               const isActive = activeSection === section.id;
-              const isDisabled = section.id === "notifications" || section.id === "privacy";
+              const isDisabled =
+                section.id === "notifications" || section.id === "privacy";
 
               return (
                 <button
@@ -67,15 +90,20 @@ export default function SettingsPage() {
                   disabled={isDisabled}
                   className={cn(
                     "w-full flex items-start gap-3 px-4 py-3 rounded-lg transition-all duration-200 text-left",
-                    isActive && "bg-primary/10 text-primary border border-primary/20",
-                    !isActive && !isDisabled && "hover:bg-muted text-muted-foreground hover:text-foreground",
+                    isActive &&
+                      "bg-primary/10 text-primary border border-primary/20",
+                    !isActive &&
+                      !isDisabled &&
+                      "hover:bg-muted text-muted-foreground hover:text-foreground",
                     isDisabled && "opacity-50 cursor-not-allowed",
                   )}
                 >
                   <Icon className="h-5 w-5 mt-0.5 shrink-0" />
                   <div className="flex-1 min-w-0">
                     <div className="font-medium">{section.label}</div>
-                    <div className="text-xs text-muted-foreground mt-0.5">{section.description}</div>
+                    <div className="text-xs text-muted-foreground mt-0.5">
+                      {section.description}
+                    </div>
                   </div>
                 </button>
               );
@@ -92,7 +120,9 @@ export default function SettingsPage() {
             {activeSection === "profile" && (
               <div className="space-y-6">
                 <div>
-                  <h2 className="text-2xl font-bold mb-2">Profile Preferences</h2>
+                  <h2 className="text-2xl font-bold mb-2">
+                    Profile Preferences
+                  </h2>
                   <p className="text-sm text-muted-foreground">
                     Customize how your profile appears to others
                   </p>
@@ -116,9 +146,12 @@ export default function SettingsPage() {
             {activeSection === "notifications" && (
               <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-12 text-center">
                 <Bell className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
-                <h3 className="text-xl font-bold mb-2">Notifications Coming Soon</h3>
+                <h3 className="text-xl font-bold mb-2">
+                  Notifications Coming Soon
+                </h3>
                 <p className="text-sm text-muted-foreground max-w-md mx-auto">
-                  Email preferences, in-app notifications, and alerts will be available here.
+                  Email preferences, in-app notifications, and alerts will be
+                  available here.
                 </p>
               </div>
             )}
@@ -126,9 +159,12 @@ export default function SettingsPage() {
             {activeSection === "privacy" && (
               <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-12 text-center">
                 <Lock className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
-                <h3 className="text-xl font-bold mb-2">Privacy Settings Coming Soon</h3>
+                <h3 className="text-xl font-bold mb-2">
+                  Privacy Settings Coming Soon
+                </h3>
                 <p className="text-sm text-muted-foreground max-w-md mx-auto">
-                  Data sharing, visibility controls, and privacy options will be available here.
+                  Data sharing, visibility controls, and privacy options will be
+                  available here.
                 </p>
               </div>
             )}
