@@ -8,11 +8,10 @@ import {
   Link2,
   AlertCircle,
   CheckCircle2,
-  Sparkles,
 } from "lucide-react";
 import { useState } from "react";
 
-import { ImportSuccessPreview } from "./ImportSuccessPreview";
+import { EditableImportPreview } from "./EditableImportPreview";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
@@ -24,7 +23,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Badge, Button, Input, Label, Progress } from "@/components/unified";
-import { type GitHubConnection } from "@/services/githubOAuthService";
 import {
   urlAnalyzerService,
   type UnifiedImportResult,
@@ -34,7 +32,6 @@ interface URLImportDialogProps {
   isOpen: boolean;
   onClose: () => void;
   onImport: (result: UnifiedImportResult) => void;
-  githubConnection?: GitHubConnection | null;
 }
 
 type ImportStatus =
@@ -49,12 +46,14 @@ export function URLImportDialog({
   isOpen,
   onClose,
   onImport,
-  githubConnection = null,
 }: URLImportDialogProps) {
   const [url, setUrl] = useState("");
   const [status, setStatus] = useState<ImportStatus>("idle");
   const [progress, setProgress] = useState(0);
   const [result, setResult] = useState<UnifiedImportResult | null>(null);
+  const [editedResult, setEditedResult] = useState<UnifiedImportResult | null>(
+    null,
+  );
   const [error, setError] = useState<string | null>(null);
 
   const urlType = url ? urlAnalyzerService.detectURLType(url) : null;
@@ -81,28 +80,17 @@ export function URLImportDialog({
       setStatus("fetching");
       setProgress(40);
 
-      // Pass GitHub access token if connected
-      const accessToken = githubConnection?.accessToken;
-      const importResult = await urlAnalyzerService.importFromURL(
-        url,
-        accessToken,
-      );
+      const importResult = await urlAnalyzerService.importFromURL(url);
 
       // Step 3: Extracting BMC
       setStatus("extracting");
       setProgress(70);
       await new Promise((resolve) => setTimeout(resolve, 500));
 
-      // Success!
+      // Success! Don't auto-close, let user review and edit
       setProgress(100);
       setStatus("success");
       setResult(importResult);
-
-      // Auto-close and import after brief delay
-      setTimeout(() => {
-        onImport(importResult);
-        handleClose();
-      }, 1500);
     } catch (err: unknown) {
       setStatus("error");
       const message =
@@ -202,22 +190,6 @@ export function URLImportDialog({
                     </span>
                   )}
                 </div>
-
-                {/* GitHub Connection Tip */}
-                {urlType === "github" && !githubConnection && (
-                  <m.div
-                    initial={{ opacity: 0, y: -5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="flex items-start gap-2 p-3 rounded-md bg-primary/5 border border-primary/20"
-                  >
-                    <Sparkles className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                    <p className="text-xs text-muted-foreground">
-                      <strong className="text-foreground">Tip:</strong> Connect
-                      GitHub for <strong>5,000 req/hr</strong> (vs 60), access
-                      to private repos, and enhanced data.
-                    </p>
-                  </m.div>
-                )}
               </div>
             )}
           </div>
@@ -246,7 +218,7 @@ export function URLImportDialog({
             </div>
           )}
 
-          {/* Success Preview */}
+          {/* Editable Preview */}
           <AnimatePresence mode="wait">
             {status === "success" && result && (
               <m.div
@@ -255,7 +227,14 @@ export function URLImportDialog({
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.2 }}
               >
-                <ImportSuccessPreview result={result} />
+                <EditableImportPreview
+                  result={editedResult || result}
+                  onUpdate={(updated) => setEditedResult(updated)}
+                  onConfirm={() => {
+                    onImport(editedResult || result);
+                    handleClose();
+                  }}
+                />
               </m.div>
             )}
           </AnimatePresence>
@@ -281,40 +260,35 @@ export function URLImportDialog({
           )}
         </div>
 
-        <DialogFooter>
-          <Button
-            variant="outline"
-            onClick={handleClose}
-            disabled={status === "fetching" || status === "extracting"}
-          >
-            Cancel
-          </Button>
-          <Button
-            onClick={() => {
-              void handleImport();
-            }}
-            disabled={
-              !isValidURL ||
-              status === "fetching" ||
-              status === "extracting" ||
-              status === "success"
-            }
-          >
-            {status === "idle" || status === "error" ? (
-              <>Import Project</>
-            ) : status === "success" ? (
-              <>
-                <CheckCircle2 className="mr-2 h-4 w-4" />
-                Imported!
-              </>
-            ) : (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Importing...
-              </>
-            )}
-          </Button>
-        </DialogFooter>
+        {/* Only show footer when not in success state (success has its own buttons) */}
+        {status !== "success" && (
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={handleClose}
+              disabled={status === "fetching" || status === "extracting"}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => {
+                void handleImport();
+              }}
+              disabled={
+                !isValidURL || status === "fetching" || status === "extracting"
+              }
+            >
+              {status === "idle" || status === "error" ? (
+                <>Extract with AI</>
+              ) : (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Extracting...
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        )}
       </DialogContent>
     </Dialog>
   );
