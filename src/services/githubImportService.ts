@@ -183,6 +183,22 @@ export async function fetchGitHubRepo(
     } catch (error: unknown) {
       lastError = error;
       const status = getErrorStatus(error);
+      const message = getErrorMessage(error);
+
+      // Log full error details for debugging
+      console.error(
+        `GitHub API error (attempt ${attempt + 1}/${maxRetries + 1}):`,
+        {
+          owner: parsed.owner,
+          repo: parsed.repo,
+          status,
+          message,
+          error:
+            error instanceof Error
+              ? { name: error.name, message: error.message, stack: error.stack }
+              : error,
+        },
+      );
 
       // Don't retry 404s or client errors (4xx)
       if (status === 404) {
@@ -192,15 +208,13 @@ export async function fetchGitHubRepo(
       }
 
       if (status && status >= 400 && status < 500) {
-        const message = getErrorMessage(error) ?? "Unknown error";
-        throw new Error(`Failed to fetch GitHub repo: ${message}`);
+        throw new Error(`Failed to fetch GitHub repo: ${message ?? "Unknown error"}`);
       }
 
       // Retry on server errors (5xx) or network errors
       if (attempt < maxRetries && (!status || status >= 500)) {
         console.warn(
-          `GitHub API error (attempt ${attempt + 1}/${maxRetries + 1}):`,
-          getErrorMessage(error),
+          `Retrying GitHub request in ${500 * Math.pow(2, attempt)}ms...`,
         );
         // Exponential backoff: 500ms, 1000ms
         await new Promise((resolve) =>
