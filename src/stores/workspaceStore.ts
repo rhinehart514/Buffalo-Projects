@@ -34,6 +34,10 @@ interface WorkspaceStore {
     stage?: Workspace["stage"];
     tags?: string[];
     location?: Workspace["location"];
+    buffaloAffiliated?: boolean;
+    projectType?: "showcase" | "workspace";
+    oneLiner?: string;
+    publicLink?: string;
   }) => Promise<Workspace>;
   updateWorkspace: (updates: Partial<Workspace>) => void;
   saveWorkspace: () => Promise<void>;
