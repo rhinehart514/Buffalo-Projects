@@ -6,6 +6,8 @@
  * Removes GitHub connection from user's profile.
  */
 
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument */
+
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 

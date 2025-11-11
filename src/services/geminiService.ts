@@ -272,9 +272,11 @@ export class GeminiService {
     projectType: string,
     projectContext?: ProjectContext,
   ): string {
+    const rawValueProp = projectContext?.bmcData?.["valuePropositions"];
     const valueProp =
-      projectContext?.bmcData?.["valuePropositions"] ??
-      "Unique value proposition not provided";
+      typeof rawValueProp === "string"
+        ? rawValueProp
+        : "Unique value proposition not provided";
 
     return [
       `MVP roadmap for a ${projectType}`,

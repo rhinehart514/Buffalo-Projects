@@ -7,6 +7,8 @@
  * State parameter is used for CSRF protection.
  */
 
+import { randomUUID } from "node:crypto";
+
 import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
@@ -27,7 +29,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Generate random state for CSRF protection
-    const state = crypto.randomUUID();
+    const state = randomUUID();
 
     // Store state in cookie for verification in callback
     const cookieStore = await cookies();

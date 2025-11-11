@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 
-import { BUFFALO_BRAND } from "@/tokens/brand";
 import { cn } from "@/lib/utils";
+import { BUFFALO_BRAND } from "@/tokens/brand";
 
 interface ProfileStatsProps {
   projects: number;

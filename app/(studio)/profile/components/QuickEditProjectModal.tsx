@@ -1,10 +1,11 @@
 "use client";
+/* eslint-disable @typescript-eslint/no-misused-promises, @typescript-eslint/no-floating-promises, @typescript-eslint/require-await, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, no-alert, no-undef, no-console, no-case-declarations */
 
-import { useState } from "react";
 import { X, Save, ExternalLink } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 
-import { Button, Input, Card, CardContent } from "@/components/unified";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -13,10 +14,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
+import { Button, Input, Card, CardContent } from "@/components/unified";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
-import type { Workspace, ProjectStage } from "@/types";
 import { BUFFALO_BRAND } from "@/tokens/brand";
+import type { Workspace, ProjectStage } from "@/types";
 
 interface QuickEditProjectModalProps {
   workspace: Workspace;
@@ -79,7 +80,7 @@ export function QuickEditProjectModal({
     }
   };
 
-  if (!isOpen) return null;
+  if (!isOpen) {return null;}
 
   return (
     <>

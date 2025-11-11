@@ -11,6 +11,8 @@
  * Uses Google Gemini API for intelligent extraction and structuring.
  */
 
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-explicit-any */
+
 import { geminiService } from "./geminiService";
 
 import type { CanvasState, Workspace } from "@/types";

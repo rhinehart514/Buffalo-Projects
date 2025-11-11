@@ -12,7 +12,6 @@ import { HelpCircle, Lightbulb, FileText, Zap } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
 import { toast } from "sonner";
 
-import type { BMCFieldConfig } from "@/constants/bmcFields";
 import {
   Dialog,
   DialogContent,
@@ -22,6 +21,7 @@ import {
   Button,
   WORKSPACE_SURFACE,
 } from "@/components/unified";
+import type { BMCFieldConfig } from "@/constants/bmcFields";
 import { cn } from "@/lib/utils";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { Workspace } from "@/types";
@@ -152,7 +152,7 @@ export function BMCFieldDialog({
         });
       }
     } catch (error) {
-      // eslint-disable-next-line no-console
+       
       console.error("AI request failed:", error);
 
       // Show fallback suggestions
