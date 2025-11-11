@@ -1,6 +1,6 @@
 import {
   Loader2,
-  Sparkles,
+  Zap,
   RefreshCcw,
   Link as LinkIcon,
   X,
@@ -90,9 +90,12 @@ export const CanvasField = memo(
       setLoading(true);
       setRequested(true);
       try {
+        // Use placeholder text if value is empty to avoid empty prompt error
+        const contentForAI = value.trim() || `Help me fill in the ${title} section`;
+
         const response = await GeminiService.getBMCSuggestions(
           title,
-          value,
+          contentForAI,
           otherSections,
           {
             ...(projectName ? { projectName } : {}),
@@ -132,19 +135,6 @@ export const CanvasField = memo(
       }
     };
 
-    const replaceWithSuggestion = (suggestion: string) => {
-      onChange(suggestion);
-      toast.success("Updated this section with AI suggestion.");
-    };
-
-    const appendSuggestion = (suggestion: string) => {
-      const trimmed = value.trim();
-      const nextValue =
-        trimmed.length > 0 ? `${trimmed}\n\n${suggestion}` : suggestion;
-      onChange(nextValue);
-      toast.success("Suggestion appended.");
-    };
-
     const resetSuggestions = () => {
       setSuggestions([]);
       setInsight(null);
@@ -178,7 +168,7 @@ export const CanvasField = memo(
               </>
             ) : (
               <>
-                <Sparkles className="mr-2 h-3 w-3" />
+                <Zap className="mr-2 h-3 w-3" />
                 Ask AI
               </>
             )}
@@ -241,43 +231,24 @@ export const CanvasField = memo(
         ) : null}
 
         {suggestions.length > 0 && (
-          <div className="space-y-3 rounded-2xl border border-primary/30 bg-primary/10 p-3 text-sm text-primary-foreground">
-            <p className="flex items-center gap-2 text-xs uppercase tracking-[0.24em]">
-              <Sparkles className="h-3 w-3" />
-              Suggested improvements
+          <div className="space-y-3 rounded-2xl border border-primary/30 bg-primary/10 p-4 text-sm text-primary-foreground">
+            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.24em] text-primary">
+              <Zap className="h-3 w-3" />
+              AI Suggestions
             </p>
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {suggestions.map((suggestion, index) => (
                 <div
                   key={`${blockId}-suggestion-${index}`}
-                  className="space-y-2 rounded-xl border border-white/10 bg-white/10 p-3"
+                  className="rounded-xl border border-white/10 bg-white/5 p-3"
                 >
-                  <p className="text-sm text-white/90">{suggestion}</p>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button
-                      type="button"
-                      size="sm"
-                      className="rounded-full px-3 text-xs"
-                      onClick={() => replaceWithSuggestion(suggestion)}
-                    >
-                      Replace
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="secondary"
-                      className="rounded-full px-3 text-xs"
-                      onClick={() => appendSuggestion(suggestion)}
-                    >
-                      Append
-                    </Button>
-                  </div>
+                  <p className="text-sm leading-relaxed text-white/90">{suggestion}</p>
                 </div>
               ))}
             </div>
             {insight && (
-              <div className="rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-xs">
-                <strong className="text-white">Key insight:</strong> {insight}
+              <div className="rounded-xl border border-white/20 bg-white/10 px-3 py-2.5 text-xs leading-relaxed">
+                <strong className="font-semibold text-white">Key insight:</strong> <span className="text-white/90">{insight}</span>
               </div>
             )}
           </div>

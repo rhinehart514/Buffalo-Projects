@@ -134,6 +134,7 @@ export interface ProjectContext {
 
 // New types for BuffaloProjects
 export interface Workspace {
+  id: string; // Firestore document ID
   code: string; // "BUF-X7K9"
   projectName: string;
   description: string;
@@ -141,6 +142,8 @@ export interface Workspace {
   createdAt: string;
   lastModified: string;
   isPublic: boolean;
+  publishedAt?: number; // Timestamp when published
+  isForTwentySix?: boolean; // Published for 26 under 26 program
   publicLink?: string | undefined;
   category?: string | undefined;
   ownerId?: string | undefined;
@@ -234,7 +237,6 @@ export interface Workspace {
   buffaloAffiliated?: boolean | undefined;
   views?: number | undefined;
   likes?: number | undefined;
-  publishedAt?: string | undefined;
   slug?: string;
   milestones?: Array<{
     date: string;
@@ -366,6 +368,8 @@ export interface ProjectDocument {
   previewUrl?: string | undefined; // Thumbnail or data URL
   storageFullPath?: string | undefined;
   linkedFields?: CanvasBlockId[] | undefined;
+  url?: string | undefined; // Public URL for document access
+  extractedText?: string | undefined; // Full extracted text from document (for AI analysis)
 
   // iframe-specific fields
   iframeEmbed?: IframeEmbed | undefined;
@@ -696,6 +700,8 @@ export interface User {
   buffaloConnection?: string;
   entrepreneurshipExperience?: "student" | "first_time" | "serial" | "educator";
   areasOfInterest?: string[];
+  skills?: string[]; // New: User skills and expertise
+  socialLinks?: SocialLink[]; // New: Social media and professional links
   theme?: "dark" | "light";
   notificationsEnabled?: boolean;
   isMentor?: boolean;
@@ -704,6 +710,11 @@ export interface User {
   subscriptionTier?: "free" | "student" | "professional" | "institutional";
   subscriptionStatus?: "active" | "past_due" | "canceled" | "trialing";
   trialEndsAt?: string;
+}
+
+export interface SocialLink {
+  platform: string; // e.g., "GitHub", "LinkedIn", "Twitter"
+  url: string;
 }
 
 export interface UserSession {

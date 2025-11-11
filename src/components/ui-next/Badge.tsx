@@ -5,7 +5,7 @@
 
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import type { ComponentPropsWithoutRef } from "react";
 
 import { ANIMATIONS } from "@/lib/animations";
@@ -72,7 +72,7 @@ export function Badge({
   children,
   ...props
 }: BadgeProps) {
-  const Component = animated ? motion.span : "span";
+  const Component = animated ? m.span : "span";
 
   const animationProps = animated
     ? {
@@ -124,7 +124,7 @@ export function Dot({
   };
 
   const resolvedVariant = resolveVariant(variant);
-  const Component = animated ? motion.span : "span";
+  const Component = animated ? m.span : "span";
 
   const animationProps = animated
     ? {

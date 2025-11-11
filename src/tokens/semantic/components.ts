@@ -7,9 +7,9 @@
  * Brand Identity: Consistent Buffalo blue (#0070f3) across all interactive elements
  */
 
-import { COLOR_PRIMITIVES } from '../primitives/colors';
-import { BORDER_RADIUS, BOX_SHADOW } from '../primitives/effects';
-import { SPACING_PRIMITIVES } from '../primitives/spacing';
+import { COLOR_PRIMITIVES } from "../primitives/colors";
+import { BORDER_RADIUS, BOX_SHADOW } from "../primitives/effects";
+import { SPACING_PRIMITIVES } from "../primitives/spacing";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // BUTTON TOKENS
@@ -19,16 +19,16 @@ export const BUTTON = {
   // Primary button (main CTAs - Buffalo branded)
   primary: {
     background: {
-      default: COLOR_PRIMITIVES.buffalo[500],    // Buffalo blue button
-      hover: COLOR_PRIMITIVES.buffalo[600],      // Buffalo blue hover
-      active: COLOR_PRIMITIVES.buffalo[700],     // Buffalo blue active
-      disabled: COLOR_PRIMITIVES.neutral[200],   // Disabled state
+      default: COLOR_PRIMITIVES.buffalo[500], // Buffalo blue button
+      hover: COLOR_PRIMITIVES.buffalo[600], // Buffalo blue hover
+      active: COLOR_PRIMITIVES.buffalo[700], // Buffalo blue active
+      disabled: COLOR_PRIMITIVES.neutral[200], // Disabled state
     },
     text: {
       default: COLOR_PRIMITIVES.neutral[1000],
       disabled: COLOR_PRIMITIVES.neutral[500],
     },
-    border: 'transparent',
+    border: "transparent",
     shadow: BOX_SHADOW.sm,
     radius: BORDER_RADIUS.md,
   },
@@ -53,17 +53,17 @@ export const BUTTON = {
   // Ghost button (subtle actions)
   ghost: {
     background: {
-      default: 'transparent',
-      hover: 'rgba(255, 255, 255, 0.05)',
-      active: 'rgba(255, 255, 255, 0.08)',
-      disabled: 'transparent',
+      default: "transparent",
+      hover: "rgba(255, 255, 255, 0.05)",
+      active: "rgba(255, 255, 255, 0.08)",
+      disabled: "transparent",
     },
     text: {
       default: COLOR_PRIMITIVES.neutral[600],
       hover: COLOR_PRIMITIVES.neutral[1000],
       disabled: COLOR_PRIMITIVES.neutral[400],
     },
-    border: 'transparent',
+    border: "transparent",
     shadow: BOX_SHADOW.none,
     radius: BORDER_RADIUS.md,
   },
@@ -71,10 +71,10 @@ export const BUTTON = {
   // Outline button
   outline: {
     background: {
-      default: 'transparent',
-      hover: 'rgba(255, 255, 255, 0.03)',
-      active: 'rgba(255, 255, 255, 0.05)',
-      disabled: 'transparent',
+      default: "transparent",
+      hover: "rgba(255, 255, 255, 0.03)",
+      active: "rgba(255, 255, 255, 0.05)",
+      disabled: "transparent",
     },
     text: {
       default: COLOR_PRIMITIVES.neutral[1000],
@@ -101,7 +101,7 @@ export const BUTTON = {
       default: COLOR_PRIMITIVES.neutral[1000],
       disabled: COLOR_PRIMITIVES.neutral[500],
     },
-    border: 'transparent',
+    border: "transparent",
     shadow: BOX_SHADOW.sm,
     radius: BORDER_RADIUS.md,
   },
@@ -110,28 +110,28 @@ export const BUTTON = {
   size: {
     xs: {
       padding: `${SPACING_PRIMITIVES.rem[1.5]} ${SPACING_PRIMITIVES.rem[3]}`,
-      fontSize: '0.75rem',
-      height: '1.75rem',
+      fontSize: "0.75rem",
+      height: "1.75rem",
     },
     sm: {
       padding: `${SPACING_PRIMITIVES.rem[2]} ${SPACING_PRIMITIVES.rem[3]}`,
-      fontSize: '0.875rem',
-      height: '2rem',
+      fontSize: "0.875rem",
+      height: "2rem",
     },
     md: {
       padding: `${SPACING_PRIMITIVES.rem[2.5]} ${SPACING_PRIMITIVES.rem[4]}`,
-      fontSize: '0.875rem',
-      height: '2.5rem',
+      fontSize: "0.875rem",
+      height: "2.5rem",
     },
     lg: {
       padding: `${SPACING_PRIMITIVES.rem[3]} ${SPACING_PRIMITIVES.rem[6]}`,
-      fontSize: '1rem',
-      height: '3rem',
+      fontSize: "1rem",
+      height: "3rem",
     },
     xl: {
       padding: `${SPACING_PRIMITIVES.rem[4]} ${SPACING_PRIMITIVES.rem[8]}`,
-      fontSize: '1rem',
-      height: '3.5rem',
+      fontSize: "1rem",
+      height: "3.5rem",
     },
   },
 } as const;
@@ -144,7 +144,7 @@ export const CARD = {
   // Default card
   default: {
     background: COLOR_PRIMITIVES.neutral[100],
-    border: 'rgba(255, 255, 255, 0.08)',
+    border: "rgba(255, 255, 255, 0.08)",
     shadow: BOX_SHADOW.none,
     radius: BORDER_RADIUS.xl,
     padding: SPACING_PRIMITIVES.rem[6],
@@ -153,7 +153,7 @@ export const CARD = {
   // Elevated card (more prominent)
   elevated: {
     background: COLOR_PRIMITIVES.neutral[100],
-    border: 'rgba(255, 255, 255, 0.1)',
+    border: "rgba(255, 255, 255, 0.1)",
     shadow: BOX_SHADOW.md,
     radius: BORDER_RADIUS.xl,
     padding: SPACING_PRIMITIVES.rem[6],
@@ -162,13 +162,13 @@ export const CARD = {
   // Interactive card (clickable)
   interactive: {
     background: {
-      default: 'rgba(255, 255, 255, 0.03)',
-      hover: 'rgba(255, 255, 255, 0.05)',
-      active: 'rgba(255, 255, 255, 0.08)',
+      default: "rgba(255, 255, 255, 0.03)",
+      hover: "rgba(255, 255, 255, 0.05)",
+      active: "rgba(255, 255, 255, 0.08)",
     },
     border: {
-      default: 'rgba(255, 255, 255, 0.08)',
-      hover: 'rgba(255, 255, 255, 0.12)',
+      default: "rgba(255, 255, 255, 0.08)",
+      hover: "rgba(255, 255, 255, 0.12)",
     },
     shadow: BOX_SHADOW.none,
     radius: BORDER_RADIUS.xl,
@@ -177,12 +177,12 @@ export const CARD = {
 
   // Glass card (backdrop blur effect)
   glass: {
-    background: 'rgba(0, 0, 0, 0.4)',
-    border: 'rgba(255, 255, 255, 0.1)',
+    background: "rgba(0, 0, 0, 0.4)",
+    border: "rgba(255, 255, 255, 0.1)",
     shadow: BOX_SHADOW.lg,
     radius: BORDER_RADIUS.xl,
     padding: SPACING_PRIMITIVES.rem[6],
-    backdropBlur: 'blur(16px)',
+    backdropBlur: "blur(16px)",
   },
 } as const;
 
@@ -201,7 +201,7 @@ export const INPUT = {
     border: {
       default: COLOR_PRIMITIVES.neutral[200],
       hover: COLOR_PRIMITIVES.neutral[300],
-      focus: COLOR_PRIMITIVES.buffalo[500],      // Buffalo blue focus ring
+      focus: COLOR_PRIMITIVES.buffalo[500], // Buffalo blue focus ring
       error: COLOR_PRIMITIVES.red[600],
       disabled: COLOR_PRIMITIVES.neutral[200],
     },
@@ -217,25 +217,25 @@ export const INPUT = {
     },
     radius: BORDER_RADIUS.lg,
     padding: `${SPACING_PRIMITIVES.rem[2.5]} ${SPACING_PRIMITIVES.rem[3]}`,
-    height: '2.5rem',
+    height: "2.5rem",
   },
 
   // Size variants
   size: {
     sm: {
       padding: `${SPACING_PRIMITIVES.rem[2]} ${SPACING_PRIMITIVES.rem[3]}`,
-      fontSize: '0.875rem',
-      height: '2rem',
+      fontSize: "0.875rem",
+      height: "2rem",
     },
     md: {
       padding: `${SPACING_PRIMITIVES.rem[2.5]} ${SPACING_PRIMITIVES.rem[3]}`,
-      fontSize: '0.875rem',
-      height: '2.5rem',
+      fontSize: "0.875rem",
+      height: "2.5rem",
     },
     lg: {
       padding: `${SPACING_PRIMITIVES.rem[3]} ${SPACING_PRIMITIVES.rem[4]}`,
-      fontSize: '1rem',
-      height: '3rem',
+      fontSize: "1rem",
+      height: "3rem",
     },
   },
 } as const;
@@ -248,31 +248,31 @@ export const BADGE = {
   default: {
     background: COLOR_PRIMITIVES.neutral[150],
     text: COLOR_PRIMITIVES.neutral[600],
-    border: 'transparent',
+    border: "transparent",
     radius: BORDER_RADIUS.md,
   },
   primary: {
-    background: 'rgba(0, 112, 243, 0.1)',      // Buffalo blue tint
-    text: COLOR_PRIMITIVES.buffalo[500],       // Buffalo blue text
-    border: 'transparent',
+    background: "rgba(0, 112, 243, 0.1)", // Buffalo blue tint
+    text: COLOR_PRIMITIVES.buffalo[500], // Buffalo blue text
+    border: "transparent",
     radius: BORDER_RADIUS.md,
   },
   success: {
-    background: 'rgba(34, 197, 94, 0.1)',
+    background: "rgba(34, 197, 94, 0.1)",
     text: COLOR_PRIMITIVES.green[400],
-    border: 'transparent',
+    border: "transparent",
     radius: BORDER_RADIUS.md,
   },
   warning: {
-    background: 'rgba(245, 158, 11, 0.1)',
+    background: "rgba(245, 158, 11, 0.1)",
     text: COLOR_PRIMITIVES.amber[400],
-    border: 'transparent',
+    border: "transparent",
     radius: BORDER_RADIUS.md,
   },
   error: {
-    background: 'rgba(239, 68, 68, 0.1)',
+    background: "rgba(239, 68, 68, 0.1)",
     text: COLOR_PRIMITIVES.red[400],
-    border: 'transparent',
+    border: "transparent",
     radius: BORDER_RADIUS.md,
   },
 } as const;
@@ -282,11 +282,11 @@ export const BADGE = {
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const DIALOG = {
-  overlay: 'rgba(0, 0, 0, 0.6)',
+  overlay: "rgba(0, 0, 0, 0.6)",
   content: {
     background: COLOR_PRIMITIVES.neutral[50],
-    border: 'rgba(255, 255, 255, 0.1)',
-    shadow: BOX_SHADOW['2xl'],
+    border: "rgba(255, 255, 255, 0.1)",
+    shadow: BOX_SHADOW["2xl"],
     radius: BORDER_RADIUS.xl,
     padding: SPACING_PRIMITIVES.rem[6],
   },
@@ -299,18 +299,134 @@ export const DIALOG = {
 export const TOOLTIP = {
   background: COLOR_PRIMITIVES.neutral[900],
   text: COLOR_PRIMITIVES.neutral[0],
-  border: 'transparent',
+  border: "transparent",
   shadow: BOX_SHADOW.lg,
   radius: BORDER_RADIUS.md,
   padding: `${SPACING_PRIMITIVES.rem[2]} ${SPACING_PRIMITIVES.rem[3]}`,
 } as const;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// WORKSPACE-SPECIFIC TOKENS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+/**
+ * Workspace Canvas Block Tokens
+ * Used for Business Model Canvas 9-block grid
+ */
+export const CANVAS_BLOCK = {
+  // Standard block - auto-height, compact spacing
+  standard: {
+    background: {
+      default: "rgba(255, 255, 255, 0.02)",
+      hover: "rgba(255, 255, 255, 0.05)",
+      active: "rgba(255, 255, 255, 0.08)",
+    },
+    border: {
+      default: "rgba(255, 255, 255, 0.1)",
+      hover: "rgba(0, 112, 243, 0.4)", // Buffalo blue hover
+      complete: "rgba(0, 112, 243, 0.3)", // Buffalo blue when complete
+    },
+    radius: BORDER_RADIUS.lg,
+    padding: SPACING_PRIMITIVES.rem[2], // Reduced from 3 to 2 (12px)
+    minHeight: "auto", // Auto-height based on content
+  },
+
+  // Core block (Value Propositions)
+  core: {
+    background: {
+      default: "rgba(0, 112, 243, 0.12)",
+      hover: "rgba(0, 112, 243, 0.15)",
+    },
+    border: {
+      default: "rgba(0, 112, 243, 0.4)",
+    },
+    radius: BORDER_RADIUS["2xl"],
+    padding: SPACING_PRIMITIVES.rem[3],
+  },
+} as const;
+
+/**
+ * Workspace Pivot Timeline Tokens
+ * Magnitude-based colors for pivot visualization
+ */
+export const PIVOT = {
+  minor: {
+    background: "rgba(0, 112, 243, 0.15)", // Buffalo blue
+    border: "rgba(0, 112, 243, 0.4)",
+    node: "rgba(0, 112, 243, 0.2)",
+    text: COLOR_PRIMITIVES.buffalo[400],
+  },
+  major: {
+    background: "rgba(59, 130, 246, 0.2)", // Blue-500
+    border: "rgba(59, 130, 246, 0.4)",
+    node: "rgba(59, 130, 246, 0.25)",
+    text: COLOR_PRIMITIVES.blue[400],
+  },
+  complete: {
+    background: "rgba(124, 58, 237, 0.2)", // Purple-600
+    border: "rgba(124, 58, 237, 0.4)",
+    node: "rgba(124, 58, 237, 0.25)",
+    text: COLOR_PRIMITIVES.purple[400],
+  },
+} as const;
+
+/**
+ * Workspace Surface Tokens
+ * Common workspace-specific backgrounds and borders
+ */
+export const WORKSPACE_SURFACE = {
+  // Subtle surfaces (dropzones, background cards)
+  subtle: {
+    background: "rgba(255, 255, 255, 0.02)",
+    border: "rgba(255, 255, 255, 0.1)",
+  },
+
+  // Muted surfaces (panels, sidebars)
+  muted: {
+    background: "rgba(255, 255, 255, 0.05)",
+    border: "rgba(255, 255, 255, 0.1)",
+  },
+
+  // Elevated surfaces (floating cards, modals)
+  elevated: {
+    background: "rgba(255, 255, 255, 0.08)",
+    border: "rgba(255, 255, 255, 0.1)",
+  },
+
+  // Primary accent surface (highlights, active states)
+  primaryAccent: {
+    background: "rgba(0, 112, 243, 0.1)",
+    border: "rgba(0, 112, 243, 0.3)",
+  },
+} as const;
+
+/**
+ * Workspace Stage Colors
+ * For project stage badges and indicators
+ */
+export const STAGE_COLORS = {
+  idea: COLOR_PRIMITIVES.blue[400],
+  research: COLOR_PRIMITIVES.purple[400],
+  planning: COLOR_PRIMITIVES.blue[600], // Using blue instead of indigo
+  building: COLOR_PRIMITIVES.teal[400], // Using teal instead of cyan
+  testing: COLOR_PRIMITIVES.amber[400],
+  launching: COLOR_PRIMITIVES.green[400],
+  scaling: COLOR_PRIMITIVES.green[600], // Using darker green instead of emerald
+} as const;
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // TYPE EXPORTS
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'outline' | 'destructive';
+export type ButtonVariant =
+  | "primary"
+  | "secondary"
+  | "ghost"
+  | "outline"
+  | "destructive";
 export type ButtonSize = keyof typeof BUTTON.size;
 export type CardVariant = keyof typeof CARD;
 export type InputSize = keyof typeof INPUT.size;
 export type BadgeVariant = keyof typeof BADGE;
+export type PivotMagnitude = keyof typeof PIVOT;
+export type ProjectStage = keyof typeof STAGE_COLORS;

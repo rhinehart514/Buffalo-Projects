@@ -1,11 +1,23 @@
 "use client";
 
-import { CheckCircle2, AlertCircle, Edit2, ChevronDown, ChevronRight } from "lucide-react";
+import {
+  CheckCircle2,
+  AlertCircle,
+  Edit2,
+  ChevronDown,
+  ChevronRight,
+} from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button, Input, Textarea } from "@/components/unified";
-import { BORDER, PADDING, RADIUS, SPACING, TYPOGRAPHY } from "@/components/unified";
+import {
+  BORDER,
+  PADDING,
+  RADIUS,
+  SPACING,
+  TYPOGRAPHY,
+} from "@/components/unified";
 import { cn } from "@/lib/utils";
 import type { ImportResult } from "@/services/importService";
 import type { CanvasBlockId } from "@/types";
@@ -37,7 +49,7 @@ export function ImportReviewStep({
 }: ImportReviewStepProps) {
   const [editedResult, setEditedResult] = useState<ImportResult>(result);
   const [expandedSections, setExpandedSections] = useState<Set<string>>(
-    new Set(result.extractedFields)
+    new Set(result.extractedFields),
   );
   const [editingField, setEditingField] = useState<string | null>(null);
 
@@ -79,16 +91,19 @@ export function ImportReviewStep({
       ? "text-green-500"
       : result.confidence >= 0.6
         ? "text-yellow-500"
-        : "text-orange-500";
+        : "text-amber-500";
 
   return (
     <div className={cn("flex flex-col", SPACING.lg)}>
       {/* Header with Confidence */}
       <div className="flex items-start justify-between">
         <div>
-          <h3 className={cn(TYPOGRAPHY.heading.lg, "mb-1")}>Review Imported Data</h3>
+          <h3 className={cn(TYPOGRAPHY.heading.lg, "mb-1")}>
+            Review Imported Data
+          </h3>
           <p className={cn(TYPOGRAPHY.muted.md)}>
-            Review and edit the extracted information before creating your workspace
+            Review and edit the extracted information before creating your
+            workspace
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -104,7 +119,7 @@ export function ImportReviewStep({
         <div
           className={cn(
             "rounded-lg border border-yellow-500/20 bg-yellow-500/10",
-            PADDING.md
+            PADDING.md,
           )}
         >
           <div className="flex items-start gap-2">
@@ -130,13 +145,15 @@ export function ImportReviewStep({
         <div
           className={cn(
             "rounded-lg border border-primary/20 bg-primary/10",
-            PADDING.md
+            PADDING.md,
           )}
         >
           <div className="flex items-start gap-2">
             <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
             <div className="flex-1">
-              <p className={cn(TYPOGRAPHY.heading.xs, "mb-2")}>AI Suggestions</p>
+              <p className={cn(TYPOGRAPHY.heading.xs, "mb-2")}>
+                AI Suggestions
+              </p>
               <ul className="space-y-1">
                 {result.suggestions.map((suggestion, i) => (
                   <li key={i} className={cn(TYPOGRAPHY.muted.sm)}>
@@ -171,9 +188,7 @@ export function ImportReviewStep({
             </label>
             <select
               value={editedResult.stage || "idea"}
-              onChange={(e) =>
-                updateField("stage", e.target.value)
-              }
+              onChange={(e) => updateField("stage", e.target.value)}
               className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             >
               <option value="idea">Idea</option>
@@ -217,7 +232,9 @@ export function ImportReviewStep({
                 {tag}
                 <button
                   onClick={() => {
-                    const newTags = editedResult.tags.filter((_, idx) => idx !== i);
+                    const newTags = editedResult.tags.filter(
+                      (_, idx) => idx !== i,
+                    );
                     setEditedResult((prev) => ({ ...prev, tags: newTags }));
                   }}
                   className="ml-2 hover:text-destructive"
@@ -268,7 +285,7 @@ export function ImportReviewStep({
               className={cn(
                 "rounded-lg border transition-colors",
                 wasExtracted ? BORDER.default : BORDER.subtle,
-                wasExtracted && isExpanded && "border-primary/30 bg-primary/5"
+                wasExtracted && isExpanded && "border-primary/30 bg-primary/5",
               )}
             >
               {/* Field Header */}
@@ -290,7 +307,9 @@ export function ImportReviewStep({
                   )}
                 </div>
                 {value && !isExpanded && (
-                  <span className={cn(TYPOGRAPHY.muted.sm, "max-w-md truncate")}>
+                  <span
+                    className={cn(TYPOGRAPHY.muted.sm, "max-w-md truncate")}
+                  >
                     {value}
                   </span>
                 )}
@@ -303,7 +322,9 @@ export function ImportReviewStep({
                     <div className="space-y-2">
                       <Textarea
                         value={value}
-                        onChange={(e) => updateBMCField(fieldId, e.target.value)}
+                        onChange={(e) =>
+                          updateBMCField(fieldId, e.target.value)
+                        }
                         rows={4}
                         autoFocus
                       />
@@ -319,7 +340,12 @@ export function ImportReviewStep({
                     </div>
                   ) : (
                     <div className="space-y-2">
-                      <p className={cn(TYPOGRAPHY.body.md, value ? "" : "text-muted-foreground italic")}>
+                      <p
+                        className={cn(
+                          TYPOGRAPHY.body.md,
+                          value ? "" : "text-muted-foreground italic",
+                        )}
+                      >
                         {value || "No data extracted for this field"}
                       </p>
                       <Button

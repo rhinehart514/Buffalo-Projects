@@ -1,11 +1,12 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import { Menu } from "lucide-react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useState } from "react";
 
+import { AnimatedLogo } from "@/components/common/AnimatedLogo";
 import { TwentySixLockBadge } from "@/components/common/TwentySixLockBadge";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui-next";
@@ -28,7 +29,7 @@ export function MinimalNav() {
   const isActive = (href: string) => pathname === href;
 
   return (
-    <motion.header
+    <m.header
       className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md"
       initial={shouldReduceMotion ? false : { opacity: 0, y: -8 }}
       {...(!shouldReduceMotion
@@ -52,15 +53,13 @@ export function MinimalNav() {
         {/* Logo */}
         <button
           type="button"
-          className="group flex items-center gap-2.5 rounded-md border border-transparent bg-transparent px-1.5 py-1 text-sm font-medium text-foreground transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="group flex items-center rounded-md border border-transparent bg-transparent px-1.5 py-1 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           onClick={() => {
             router.push("/");
           }}
           aria-label="Buffalo Projects home"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-foreground text-background font-semibold text-sm transition-all duration-200">
-            B
-          </span>
+          <AnimatedLogo size="md" />
         </button>
 
         {/* Desktop Navigation */}
@@ -146,6 +145,6 @@ export function MinimalNav() {
           </Sheet>
         </div>
       </div>
-    </motion.header>
+    </m.header>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Loader2, AlertCircle, Sparkles } from "lucide-react";
+import { CheckCircle2, Loader2, AlertCircle, Zap } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Progress } from "@/components/ui/progress";
@@ -54,7 +54,9 @@ export function ImportProcessingStep({
       case "error":
         return <AlertCircle className="h-5 w-5 text-destructive" />;
       default:
-        return <div className="h-5 w-5 rounded-full border-2 border-muted-foreground/30" />;
+        return (
+          <div className="h-5 w-5 rounded-full border-2 border-muted-foreground/30" />
+        );
     }
   };
 
@@ -63,14 +65,15 @@ export function ImportProcessingStep({
       {/* Header */}
       <div className="text-center">
         <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-          <Sparkles className="h-8 w-8 text-primary" />
+          <Zap className="h-8 w-8 text-primary" />
         </div>
         <h3 className={cn(TYPOGRAPHY.heading.lg, "mb-2")}>
           Analyzing Your Project
         </h3>
         {fileName && (
           <p className={cn(TYPOGRAPHY.muted.md)}>
-            Extracting data from <span className="font-medium text-foreground">{fileName}</span>
+            Extracting data from{" "}
+            <span className="font-medium text-foreground">{fileName}</span>
           </p>
         )}
       </div>
@@ -96,7 +99,7 @@ export function ImportProcessingStep({
                     ? "text-foreground"
                     : stage.status === "processing"
                       ? "text-foreground font-medium"
-                      : "text-muted-foreground"
+                      : "text-muted-foreground",
                 )}
               >
                 {stage.label}
@@ -106,7 +109,7 @@ export function ImportProcessingStep({
                   className={cn(
                     TYPOGRAPHY.muted.sm,
                     "mt-1",
-                    stage.status === "error" && "text-destructive"
+                    stage.status === "error" && "text-destructive",
                   )}
                 >
                   {stage.message}
@@ -120,9 +123,9 @@ export function ImportProcessingStep({
       {/* AI Note */}
       <div className="rounded-lg border border-primary/20 bg-primary/5 p-4">
         <p className={cn(TYPOGRAPHY.muted.sm, "text-center")}>
-          <Sparkles className="mr-1 inline-block h-4 w-4 text-primary" />
-          Our AI is analyzing your content to extract Business Model Canvas information.
-          This usually takes 10-20 seconds.
+          <Zap className="mr-1 inline-block h-4 w-4 text-primary" />
+          Our AI is analyzing your content to extract Business Model Canvas
+          information. This usually takes 10-20 seconds.
         </p>
       </div>
     </div>

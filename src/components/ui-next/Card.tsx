@@ -6,7 +6,7 @@
 
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import type { ComponentPropsWithoutRef } from "react";
 
 import { ANIMATIONS } from "@/lib/animations";
@@ -90,7 +90,7 @@ export function Card({
   children,
   ...props
 }: CardProps) {
-  const Component = animated ? motion.div : "div";
+  const Component = animated ? m.div : "div";
 
   const animationProps = animated
     ? {
@@ -134,7 +134,7 @@ export function CardHeader({
 }: ComponentPropsWithoutRef<"div">) {
   return (
     // @ts-expect-error - Framer Motion type conflict
-    <motion.div
+    <m.div
       className={cn("mb-4", className)}
       initial={{ opacity: 0, y: -4 }}
       animate={{ opacity: 1, y: 0 }}
@@ -142,7 +142,7 @@ export function CardHeader({
       {...props}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -186,7 +186,7 @@ export function CardContent({
 }: ComponentPropsWithoutRef<"div">) {
   return (
     // @ts-expect-error - Framer Motion type conflict
-    <motion.div
+    <m.div
       className={cn("space-y-4", className)}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -194,7 +194,7 @@ export function CardContent({
       {...props}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -205,7 +205,7 @@ export function CardFooter({
 }: ComponentPropsWithoutRef<"div">) {
   return (
     // @ts-expect-error - Framer Motion type conflict
-    <motion.div
+    <m.div
       className={cn("mt-6 flex items-center gap-2", className)}
       initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
@@ -213,6 +213,6 @@ export function CardFooter({
       {...props}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

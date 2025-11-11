@@ -93,7 +93,10 @@ export function VersionHistory({ onRestoreComplete }: VersionHistoryProps) {
       (field) => {
         const value = version.bmcData[field]?.trim() ?? "";
         return (
-          <div key={field} className="space-y-1 rounded-xl border border-white/10 bg-white/5 p-3">
+          <div
+            key={field}
+            className="space-y-1 rounded-xl border border-white/10 bg-white/5 p-3"
+          >
             <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
               {FIELD_LABELS[field]}
             </p>
@@ -118,13 +121,19 @@ export function VersionHistory({ onRestoreComplete }: VersionHistoryProps) {
             Snapshots
           </h3>
         </div>
-        <Badge variant="outline" className="rounded-full border-white/15 text-xs text-muted-foreground">
+        <Badge
+          variant="outline"
+          className="rounded-full border-white/15 text-xs text-muted-foreground"
+        >
           {versions.length}
         </Badge>
       </div>
 
       {versions.length === 0 ? (
-        <Card variant="light" className="pointer-events-auto border-dashed border-white/10 bg-white/5">
+        <Card
+          variant="light"
+          className="pointer-events-auto border-dashed border-white/10 bg-white/5"
+        >
           <CardContent className="py-10 text-center text-sm text-muted-foreground">
             Take your first snapshot to track how the canvas evolves over time.
           </CardContent>
@@ -138,7 +147,10 @@ export function VersionHistory({ onRestoreComplete }: VersionHistoryProps) {
               `Snapshot ${versions.length - index}`;
             const timestampLabel = (() => {
               try {
-                return format(new Date(version.timestamp), "MMM d, yyyy • h:mm a");
+                return format(
+                  new Date(version.timestamp),
+                  "MMM d, yyyy • h:mm a",
+                );
               } catch {
                 return version.timestamp;
               }
@@ -157,7 +169,10 @@ export function VersionHistory({ onRestoreComplete }: VersionHistoryProps) {
                       {displayTitle}
                     </CardTitle>
                     {isLatest ? (
-                      <Badge variant="outline" className="rounded-full border-white/20 text-xs text-muted-foreground">
+                      <Badge
+                        variant="outline"
+                        className="rounded-full border-white/20 text-xs text-muted-foreground"
+                      >
                         Latest
                       </Badge>
                     ) : null}
@@ -168,29 +183,33 @@ export function VersionHistory({ onRestoreComplete }: VersionHistoryProps) {
                 </CardHeader>
                 <CardContent className="space-y-3 p-4 pt-0">
                   {version.note ? (
-                    <p className="text-sm text-muted-foreground">{version.note}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {version.note}
+                    </p>
                   ) : null}
                   {!version.note && version.snapshot ? (
-                    <p className="text-sm text-muted-foreground">{version.snapshot}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {version.snapshot}
+                    </p>
                   ) : null}
                   <div className="flex items-center gap-2">
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="rounded-full px-3 text-xs uppercase tracking-[0.24em]"
+                      className="flex items-center gap-2 rounded-full px-3 text-xs uppercase tracking-[0.24em]"
                       onClick={() => openPreview(version)}
                     >
-                      <Eye className="mr-2 h-4 w-4" />
-                      Preview
+                      <Eye className="h-4 w-4 shrink-0" />
+                      <span className="whitespace-nowrap">Preview</span>
                     </Button>
                     <Button
                       variant="outline"
                       size="sm"
-                      className="rounded-full px-3 text-xs uppercase tracking-[0.24em]"
+                      className="flex items-center gap-2 rounded-full px-3 text-xs uppercase tracking-[0.24em]"
                       onClick={() => openRestoreConfirm(version)}
                     >
-                      <RotateCcw className="mr-2 h-4 w-4" />
-                      Restore
+                      <RotateCcw className="h-4 w-4 shrink-0" />
+                      <span className="whitespace-nowrap">Restore</span>
                     </Button>
                   </div>
                 </CardContent>
@@ -207,7 +226,8 @@ export function VersionHistory({ onRestoreComplete }: VersionHistoryProps) {
               Snapshot preview
             </DialogTitle>
             <DialogDescription className="text-sm text-muted-foreground">
-              Review this canvas snapshot without affecting your current workspace.
+              Review this canvas snapshot without affecting your current
+              workspace.
             </DialogDescription>
           </DialogHeader>
           <div className="max-h-[60vh] space-y-6 overflow-y-auto pr-1">
@@ -218,7 +238,10 @@ export function VersionHistory({ onRestoreComplete }: VersionHistoryProps) {
                     Captured
                   </p>
                   <p className="text-sm text-foreground">
-                    {format(new Date(previewVersion.timestamp), "MMM d, yyyy • h:mm a")}
+                    {format(
+                      new Date(previewVersion.timestamp),
+                      "MMM d, yyyy • h:mm a",
+                    )}
                   </p>
                 </section>
                 <section className="space-y-2">
@@ -260,8 +283,8 @@ export function VersionHistory({ onRestoreComplete }: VersionHistoryProps) {
               Restore snapshot?
             </DialogTitle>
             <DialogDescription className="text-sm text-muted-foreground">
-              Restoring replaces your current canvas with the selected snapshot. You
-              can always capture a new snapshot afterwards.
+              Restoring replaces your current canvas with the selected snapshot.
+              You can always capture a new snapshot afterwards.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2">
@@ -277,15 +300,15 @@ export function VersionHistory({ onRestoreComplete }: VersionHistoryProps) {
                 void handleRestore();
               }}
               disabled={restoring}
-              className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
+              className="flex items-center gap-2 rounded-full px-4 text-xs uppercase tracking-[0.24em]"
             >
               {restoring ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Restoring…
+                  <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
+                  <span className="whitespace-nowrap">Restoring…</span>
                 </>
               ) : (
-                "Restore snapshot"
+                <span className="whitespace-nowrap">Restore snapshot</span>
               )}
             </Button>
           </DialogFooter>

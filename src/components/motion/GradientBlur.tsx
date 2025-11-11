@@ -5,7 +5,7 @@
 
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { type CSSProperties } from "react";
 
 interface GradientBlurProps {
@@ -67,7 +67,7 @@ export function GradientBlur({
   const duration = speedMap[speed];
 
   return (
-    <motion.div
+    <m.div
       className={`pointer-events-none absolute h-[600px] w-[600px] rounded-full opacity-40 blur-3xl ${className}`}
       style={{
         ...positionMap[position],

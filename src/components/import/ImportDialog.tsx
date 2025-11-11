@@ -3,6 +3,10 @@
 import { useState, useCallback } from "react";
 import { toast } from "sonner";
 
+import { ImportProcessingStep } from "./ImportProcessingStep";
+import { ImportReviewStep } from "./ImportReviewStep";
+import { ImportUploadStep } from "./ImportUploadStep";
+
 import {
   Dialog,
   DialogContent,
@@ -10,10 +14,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ImportProcessingStep } from "./ImportProcessingStep";
-import { ImportReviewStep } from "./ImportReviewStep";
-import { ImportUploadStep } from "./ImportUploadStep";
-
 import type { ImportResult } from "@/services/importService";
 import { importFromFile, importFromText } from "@/services/importService";
 
@@ -40,7 +40,9 @@ export function ImportDialog({
   const [step, setStep] = useState<DialogStep>("upload");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [importResult, setImportResult] = useState<ImportResult | null>(null);
-  const [processingStages, setProcessingStages] = useState<ProcessingStage[]>([]);
+  const [processingStages, setProcessingStages] = useState<ProcessingStage[]>(
+    [],
+  );
   const [progress, setProgress] = useState(0);
 
   const resetDialog = useCallback(() => {
@@ -58,18 +60,14 @@ export function ImportDialog({
   }, [onOpenChange, resetDialog]);
 
   const updateStage = useCallback(
-    (
-      stageId: string,
-      status: ProcessingStage["status"],
-      message?: string
-    ) => {
+    (stageId: string, status: ProcessingStage["status"], message?: string) => {
       setProcessingStages((prev) =>
         prev.map((stage) =>
-          stage.id === stageId ? { ...stage, status, message } : stage
-        )
+          stage.id === stageId ? { ...stage, status, message } : stage,
+        ),
       );
     },
-    []
+    [],
   );
 
   const processImport = useCallback(
@@ -114,7 +112,7 @@ export function ImportDialog({
         updateStage(
           "analyze",
           "complete",
-          `Found ${result.extractedFields.length} BMC fields`
+          `Found ${result.extractedFields.length} BMC fields`,
         );
         setProgress(60);
 
@@ -128,7 +126,7 @@ export function ImportDialog({
         updateStage(
           "extract",
           "complete",
-          `Extracted ${result.extractedFields.length}/9 fields with ${Math.round(result.confidence * 100)}% confidence`
+          `Extracted ${result.extractedFields.length}/9 fields with ${Math.round(result.confidence * 100)}% confidence`,
         );
         setProgress(90);
 
@@ -143,7 +141,7 @@ export function ImportDialog({
           "complete",
           result.warnings.length > 0
             ? `${result.warnings.length} warnings to review`
-            : "All data validated successfully"
+            : "All data validated successfully",
         );
         setProgress(100);
 
@@ -158,14 +156,14 @@ export function ImportDialog({
           updateStage(
             stages[currentStage]!.id,
             "error",
-            error instanceof Error ? error.message : "Import failed"
+            error instanceof Error ? error.message : "Import failed",
           );
         }
 
         toast.error(
           error instanceof Error
             ? error.message
-            : "Failed to import project. Please try again."
+            : "Failed to import project. Please try again.",
         );
 
         // Go back to upload after showing error
@@ -174,7 +172,7 @@ export function ImportDialog({
         }, 2000);
       }
     },
-    [updateStage]
+    [updateStage],
   );
 
   const processTextImport = useCallback(
@@ -217,7 +215,7 @@ export function ImportDialog({
         updateStage(
           "analyze",
           "complete",
-          `Found ${result.extractedFields.length} BMC fields`
+          `Found ${result.extractedFields.length} BMC fields`,
         );
         setProgress(60);
 
@@ -229,7 +227,7 @@ export function ImportDialog({
         updateStage(
           "extract",
           "complete",
-          `Extracted ${result.extractedFields.length}/9 fields`
+          `Extracted ${result.extractedFields.length}/9 fields`,
         );
         setProgress(90);
 
@@ -250,14 +248,14 @@ export function ImportDialog({
           updateStage(
             stages[currentStage]!.id,
             "error",
-            error instanceof Error ? error.message : "Import failed"
+            error instanceof Error ? error.message : "Import failed",
           );
         }
 
         toast.error(
           error instanceof Error
             ? error.message
-            : "Failed to extract information from text. Please try again."
+            : "Failed to extract information from text. Please try again.",
         );
 
         setTimeout(() => {
@@ -265,7 +263,7 @@ export function ImportDialog({
         }, 2000);
       }
     },
-    [updateStage]
+    [updateStage],
   );
 
   const handleFileSelected = useCallback(
@@ -273,14 +271,14 @@ export function ImportDialog({
       setSelectedFile(file);
       void processImport(file);
     },
-    [processImport]
+    [processImport],
   );
 
   const handleTextPasted = useCallback(
     (text: string) => {
       void processTextImport(text);
     },
-    [processTextImport]
+    [processTextImport],
   );
 
   const handleConfirmImport = useCallback(
@@ -289,7 +287,7 @@ export function ImportDialog({
       handleClose();
       toast.success("Project imported successfully!");
     },
-    [onImportComplete, handleClose]
+    [onImportComplete, handleClose],
   );
 
   const handleBackToUpload = useCallback(() => {

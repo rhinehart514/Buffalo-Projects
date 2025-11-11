@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import { Menu } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
@@ -8,6 +8,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useMemo } from "react";
 import type React from "react";
 
+import { AnimatedLogo } from "@/components/common/AnimatedLogo";
 import { TwentySixLockBadge } from "@/components/common/TwentySixLockBadge";
 import { UserMenu } from "@/components/common/UserMenu";
 import { NotificationDropdown } from "@/components/notifications/NotificationDropdown";
@@ -70,7 +71,7 @@ function NavItems({
   pathname: string;
 }) {
   return (
-    <motion.ul
+    <m.ul
       className="flex flex-col gap-4 md:flex-row md:items-center md:gap-8"
       initial={shouldReduceMotion ? false : "hidden"}
       {...(!shouldReduceMotion ? { animate: "visible" as const } : {})}
@@ -83,9 +84,9 @@ function NavItems({
         const isTwentySix = item.label === "'26";
         if (isTwentySix) {
           return (
-            <motion.li key={item.label} variants={itemVariants}>
+            <m.li key={item.label} variants={itemVariants}>
               <TwentySixLockBadge />
-            </motion.li>
+            </m.li>
           );
         }
         const link = (
@@ -104,12 +105,12 @@ function NavItems({
         );
 
         return (
-          <motion.li key={item.label} variants={itemVariants}>
+          <m.li key={item.label} variants={itemVariants}>
             {closeOnSelect ? <SheetClose asChild>{link}</SheetClose> : link}
-          </motion.li>
+          </m.li>
         );
       })}
-    </motion.ul>
+    </m.ul>
   );
 }
 
@@ -138,7 +139,7 @@ export function PlatformNavNext() {
   // quick workspace handler removed (unused)
 
   return (
-    <motion.header
+    <m.header
       className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md"
       initial={shouldReduceMotion ? false : { opacity: 0, y: -8 }}
       {...(!shouldReduceMotion
@@ -161,15 +162,13 @@ export function PlatformNavNext() {
       <div className="mx-auto grid h-16 max-w-6xl grid-cols-[auto_1fr_auto] items-center gap-4 px-4 sm:px-6 lg:px-8">
         <button
           type="button"
-          className="group flex items-center gap-2.5 rounded-md border border-transparent bg-transparent px-1.5 py-1 text-sm font-medium text-foreground transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="group flex items-center rounded-md border border-transparent bg-transparent px-1.5 py-1 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           onClick={() => {
             router.push("/");
           }}
           aria-label="Buffalo Projects home"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-foreground text-background font-semibold text-sm transition-all duration-200">
-            B
-          </span>
+          <AnimatedLogo size="md" />
         </button>
 
         <nav className="hidden items-center justify-center gap-8 md:flex">
@@ -297,6 +296,6 @@ export function PlatformNavNext() {
           </Sheet>
         </div>
       </div>
-    </motion.header>
+    </m.header>
   );
 }

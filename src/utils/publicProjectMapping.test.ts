@@ -6,6 +6,7 @@ import type { Workspace } from "@/types";
 
 describe("toPublicProjectFields", () => {
   const baseWorkspace: Workspace = {
+    id: "test-project-id",
     code: "BUF-TEST",
     projectName: "Test Project",
     description: "Desc",

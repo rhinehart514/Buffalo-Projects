@@ -1,13 +1,21 @@
 # Buffalo Projects
 
-Buffalo Projects is the community platform for builders, mentors, and educators across Western New York. It pairs a collaborative startup workspace with a polished public directory so teams can gather feedback, share updates, and showcase traction—all backed by Firebase, real-time notifications, and offline support.
+Buffalo Projects is a workspace platform for builders documenting their startup journey. Plan with the Business Model Canvas, link evidence documents, track versions and pivots, and prepare your project for showcase when the community gallery launches.
 
-## Platform Highlights
-- **Public venture profiles** with polished storytelling, stage badges, evidence galleries, and outreach calls to action.
-- **Smart notifications** that alert builders when mentors comment, mention teammates, or nudge projects forward (in-app badge + transactional email).
-- **Mentor-and-builder workspace** offering Business Model Canvas tools, document evidence management, autosave versions, and pivot timelines.
-- **Discovery-first gallery** featuring stage filters, keyword search, Buffalo-only toggles, and tag chips optimized for pagination.
-- **Security-first foundation** including Firestore rules, CSRF protection, rate limiting, sanitized content, and hardened headers.
+## First Launch Features (January 2025)
+- **Workspace editor** with Business Model Canvas (9 blocks) and autosave
+- **Evidence management** - Upload documents and link them to specific canvas blocks
+- **Import tools** - Bring in existing work from GitHub repos, URLs, or pitch decks
+- **Profile dashboard** - Manage multiple projects with filtering and search
+- **TwentySix publishing** - Mark projects "public when available" for future showcase
+- **Offline-first** - Works without internet, syncs automatically when online
+
+## Coming in '26
+- **Public gallery** - Discover and showcase projects across Western New York
+- **Mentor feedback** - Get comments and guidance from ecosystem mentors
+- **Collaboration** - Groups and team workspaces
+- **Customer validation** - Interview logging and validation scoring
+- **Community features** - Notifications, mentions, and connections
 
 ## Tech Stack
 
@@ -33,7 +41,7 @@ Buffalo Projects is the community platform for builders, mentors, and educators 
    ```bash
    npm run dev
    ```
-4. Visit `http://localhost:3000` to explore the public gallery or sign in to access the studio.
+4. Visit `http://localhost:3000` and sign in to start documenting your project.
 
 ## Core Scripts
 

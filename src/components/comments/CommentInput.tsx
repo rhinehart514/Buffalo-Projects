@@ -292,14 +292,14 @@ export function CommentInput({
         </Button>
         <Button
           type="button"
-          className="rounded-full px-5 uppercase tracking-[0.24em]"
+          className="flex items-center gap-2 rounded-full px-5 uppercase tracking-[0.24em]"
           onClick={() => {
             void handleSubmit();
           }}
           disabled={isSubmitting || content.trim().length === 0 || remaining < 0}
         >
-          <Send className="mr-2 h-4 w-4" />
-          Post
+          <Send className="h-4 w-4 shrink-0" />
+          <span className="whitespace-nowrap">Post</span>
         </Button>
       </div>
     </div>

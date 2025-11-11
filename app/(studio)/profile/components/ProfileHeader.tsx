@@ -1,8 +1,9 @@
 "use client";
 
-import { Mail, MapPin, Calendar } from "lucide-react";
+import { Calendar, Edit3, Mail, MapPin, Briefcase } from "lucide-react";
 
 import { Button } from "@/components/unified";
+import { BUFFALO_BRAND } from "@/tokens/brand";
 
 interface ProfileHeaderProps {
   displayName: string;
@@ -10,6 +11,7 @@ interface ProfileHeaderProps {
   email?: string | null;
   photoURL?: string | null;
   buffaloConnection?: string;
+  entrepreneurshipExperience?: string;
   memberSince: string;
   bio?: string;
   isEditing: boolean;
@@ -22,74 +24,124 @@ export function ProfileHeader({
   email,
   photoURL,
   buffaloConnection,
+  entrepreneurshipExperience,
   memberSince,
   bio,
   isEditing,
   onEditClick,
 }: ProfileHeaderProps) {
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex gap-3 sm:gap-4">
-          {/* Avatar - Larger on desktop */}
-          <div className="relative shrink-0">
-            <div className="flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-lg border-2 border-border bg-black text-lg sm:text-xl font-bold text-white transition-transform hover:scale-105">
-              {photoURL ? (
-                <img
-                  src={photoURL}
-                  alt={displayName}
-                  className="h-full w-full rounded-lg object-cover"
-                />
-              ) : (
-                initials
-              )}
-            </div>
-          </div>
+  const formatExperience = (exp?: string) => {
+    if (!exp) return null;
+    const map: Record<string, string> = {
+      student: "Student",
+      first_time: "First-time Founder",
+      serial: "Serial Entrepreneur",
+      educator: "Educator / Mentor",
+    };
+    return map[exp] || exp;
+  };
 
-          {/* Name and info - Better wrapping on mobile */}
-          <div className="flex min-w-0 flex-1 flex-col justify-center space-y-1.5">
-            <h1 className="font-display text-xl sm:text-2xl font-bold leading-tight text-foreground truncate">
-              {displayName}
-            </h1>
-            <div className="flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:gap-3 text-xs text-muted-foreground">
-              {email && (
-                <div className="flex items-center gap-1 min-w-0">
-                  <Mail className="h-3 w-3 shrink-0" />
-                  <span className="truncate">{email}</span>
-                </div>
-              )}
-              {buffaloConnection && (
-                <div className="flex items-center gap-1">
-                  <MapPin className="h-3 w-3 shrink-0" />
-                  <span>{buffaloConnection}</span>
-                </div>
-              )}
-              <div className="flex items-center gap-1">
-                <Calendar className="h-3 w-3 shrink-0" />
-                <span>Member since {memberSince}</span>
-              </div>
-            </div>
+  const experienceLabel = formatExperience(entrepreneurshipExperience);
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center gap-3">
+        {/* Avatar - Compact */}
+        <div className="relative group shrink-0">
+          <div
+            className="flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-xl border text-lg sm:text-xl font-bold transition-all duration-200"
+            style={{
+              borderColor: `${BUFFALO_BRAND.blue.primary}30`,
+              background: photoURL
+                ? "transparent"
+                : `linear-gradient(135deg, ${BUFFALO_BRAND.blue.primary}08 0%, ${BUFFALO_BRAND.blue.primary}15 100%)`,
+            }}
+          >
+            {photoURL ? (
+              <img
+                src={photoURL}
+                alt={displayName}
+                className="h-full w-full rounded-xl object-cover"
+              />
+            ) : (
+              <span style={{ color: BUFFALO_BRAND.blue.primary }}>{initials}</span>
+            )}
           </div>
         </div>
 
-        {/* Edit Button - Better mobile placement */}
-        {!isEditing && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onEditClick}
-            className="w-full sm:w-auto sm:shrink-0"
-          >
-            Edit Profile
-          </Button>
-        )}
+        {/* Name and metadata - Single line on desktop */}
+        <div className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div className="min-w-0 space-y-0.5">
+            {/* Name - Compact */}
+            <h1 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight truncate">
+              {displayName}
+            </h1>
+            {/* Email - Compact */}
+            {email && (
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Mail className="h-3 w-3 shrink-0" />
+                <span className="truncate">{email}</span>
+              </div>
+            )}
+          </div>
+
+          {/* Edit Button - Inline */}
+          {!isEditing && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onEditClick}
+              leftIcon={<Edit3 className="h-3 w-3" />}
+              className="shrink-0"
+              style={{
+                borderColor: BUFFALO_BRAND.blue.primary + "30",
+              }}
+            >
+              Edit
+            </Button>
+          )}
+        </div>
       </div>
 
-      {/* Bio - Better line height and max width */}
+      {/* Metadata pills - Compact */}
+      <div className="flex flex-wrap items-center gap-1.5 pl-15 sm:pl-19">
+        {buffaloConnection && (
+          <div
+            className="flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium border"
+            style={{
+              backgroundColor: `${BUFFALO_BRAND.blue.primary}12`,
+              borderColor: `${BUFFALO_BRAND.blue.primary}25`,
+              color: BUFFALO_BRAND.blue.primary,
+            }}
+          >
+            <MapPin className="h-2.5 w-2.5" />
+            {buffaloConnection}
+          </div>
+        )}
+
+        {experienceLabel && (
+          <div className="flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-foreground/70 border border-border/50">
+            <Briefcase className="h-2.5 w-2.5" />
+            {experienceLabel}
+          </div>
+        )}
+
+        <div className="flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-foreground/70 border border-border/50">
+          <Calendar className="h-2.5 w-2.5" />
+          {memberSince}
+        </div>
+      </div>
+
+      {/* Bio - Collapsed with line clamp */}
       {!isEditing && bio && (
-        <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-          {bio}
-        </p>
+        <div className="pl-15 sm:pl-19">
+          <p
+            className="text-xs leading-relaxed text-foreground/70 line-clamp-2"
+            style={{ borderColor: `${BUFFALO_BRAND.blue.primary}40` }}
+          >
+            {bio}
+          </p>
+        </div>
       )}
     </div>
   );

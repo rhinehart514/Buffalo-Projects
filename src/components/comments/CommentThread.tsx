@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { MessageSquare } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -227,14 +227,14 @@ export function CommentThread({
 
       {comments.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-white/10 bg-white/5 px-6 py-12 text-center">
-          <motion.div
+          <m.div
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.4, ease: [0.34, 1.56, 0.64, 1] }}
             className="mx-auto mb-4"
           >
             <MessageSquare className="mx-auto h-10 w-10 text-primary/70" />
-          </motion.div>
+          </m.div>
           <p className="text-base font-medium text-foreground">
             Start the conversation
           </p>

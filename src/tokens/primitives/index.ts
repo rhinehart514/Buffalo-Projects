@@ -14,8 +14,8 @@
  * const goodButton = <button className={BUTTON_COLORS.primary}>Click</button>;
  */
 
-export * from './colors';
-export * from './spacing';
-export * from './typography';
-export * from './effects';
-export * from './motion';
+export * from "./colors";
+export * from "./spacing";
+export * from "./typography";
+export * from "./effects";
+export * from "./motion";

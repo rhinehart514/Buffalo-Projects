@@ -1,305 +1,180 @@
 "use client";
 
-import { Building2, Heart, Lightbulb, TrendingUp, Users } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import type { ElementType } from "react";
+import { Suspense } from "react";
 
 import { BuffaloHero } from "@/components/design-system/BuffaloHero";
-import { FadeIn, StaggerContainer, StaggerItem } from "@/components/motion";
-import { Skeleton } from "@/components/ui/Skeleton";
-import { Badge } from "@/components/unified";
+import { GridPattern, NoiseTexture } from "@/components/graphics";
+import { FeaturedProjects } from "@/components/landing/FeaturedProjects";
+import { ParallaxHero } from "@/components/landing/ParallaxHero";
+import { FeaturedProjectsSkeleton } from "@/components/landing/ProjectCardSkeleton";
+import { TwentySixTeaserSection } from "@/components/landing/TwentySixTeaserSection";
+import { ScrollReveal } from "@/components/motion";
 import { Button } from "@/components/unified";
-import { Card, CardDescription, CardTitle } from "@/components/unified";
 import { cn } from "@/lib/utils";
-import { firebaseDatabase } from "@/services/firebaseDatabase";
 import { headingStyles, bodyStyles } from "@/styles/typography";
-import type { Workspace } from "@/types";
 
 export function HomeScreen() {
   const router = useRouter();
-  const [stats, setStats] = useState({
-    projects: 0,
-    pivots: 0,
-    comments: 0,
-    loading: true,
-  });
-  const [featuredProjects, setFeaturedProjects] = useState<Workspace[]>([]);
-  const [loadingProjects, setLoadingProjects] = useState(true);
-
-  useEffect(() => {
-    async function loadData() {
-      try {
-        // Get public projects count and featured projects
-        const { projects } = await firebaseDatabase.getPublicProjects({
-          limit: 6,
-          orderBy: "publishedAt",
-          direction: "desc",
-        });
-
-        setFeaturedProjects(projects);
-        setStats((prev) => ({ ...prev, projects: projects.length }));
-        setLoadingProjects(false);
-
-        // Calculate total pivots
-        const totalPivots = projects.reduce(
-          (sum: number, p: Workspace) => sum + (p.pivots?.length || 0),
-          0,
-        );
-        setStats((prev) => ({
-          ...prev,
-          pivots: totalPivots,
-          loading: false,
-        }));
-      } catch (error) {
-        console.error("Failed to load homepage data:", error);
-        setStats((prev) => ({ ...prev, loading: false }));
-        setLoadingProjects(false);
-      }
-    }
-
-    void loadData();
-  }, []);
 
   return (
-    <div className="min-h-screen">
-      {/* Hero Section */}
-      <BuffaloHero
-        badge={{
-          icon: <Building2 className="w-4 h-4" />,
-          text: "Building in Buffalo",
-        }}
-        title="Build in public."
-        subtitle="Get the support you need."
-        description="Free workspace tools to develop your business model, document pivots, and share progress. Connect with Buffalo mentors who can help you win."
-        primaryCTA={{
-          text: "Start Building (Free)",
-          onClick: () => router.push("/local"),
-        }}
-        secondaryCTA={{
-          text: "Explore Projects",
-          onClick: () => router.push("/projects"),
-        }}
-      />
+    <div className="min-h-screen relative">
+      {/* Subtle grid pattern background */}
+      <GridPattern className="text-white" spacing={32} opacity={0.015} />
 
-      {/* Social Proof Stats */}
-      <section className="py-16 px-6 border-y border-white/10 bg-gradient-to-b from-transparent to-black/20">
-        <div className="max-w-7xl mx-auto">
-          <StaggerContainer>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              <StaggerItem>
-                <StatCard
-                  icon={Users}
-                  value={stats.loading ? "..." : stats.projects.toString()}
-                  label="Teams building in public"
-                  sublabel={
-                    stats.projects === 0
-                      ? "Be the first to share your journey"
-                      : "Join the community"
-                  }
-                />
-              </StaggerItem>
-              <StaggerItem>
-                <StatCard
-                  icon={TrendingUp}
-                  value={stats.loading ? "..." : stats.pivots.toString()}
-                  label="Documented course corrections"
-                  sublabel="Learn from real pivots"
-                />
-              </StaggerItem>
-              <StaggerItem>
-                <StatCard
-                  icon={Heart}
-                  value={stats.loading ? "..." : stats.comments.toString()}
-                  label="Signals of community support"
-                  sublabel="Get feedback from mentors"
-                />
-              </StaggerItem>
-            </div>
-          </StaggerContainer>
-        </div>
-      </section>
+      {/* Noise texture overlay */}
+      <NoiseTexture opacity={0.012} />
 
-      {/* Featured Projects */}
-      <section className="py-24 px-6">
-        <div className="max-w-7xl mx-auto">
-          <FadeIn>
-            <div className="text-center mb-16">
+      {/* Hero Section with Parallax */}
+      <ParallaxHero strength={0.1} fadeOnScroll={false}>
+        <BuffaloHero
+          title="We're building. Together."
+          description="We built the tools we needed. Canvas. Evidence. Pivot tracking. No permission required—just start building with us."
+          primaryCTA={{
+            text: "Get Building",
+            onClick: () => router.push("/local"),
+          }}
+          secondaryCTA={{
+            text: "See what we're building",
+            onClick: () => router.push("/projects"),
+          }}
+        />
+      </ParallaxHero>
+
+      {/* What's Available NOW */}
+      <section className="py-20 md:py-32 px-6 md:px-8 border-t border-white/5">
+        <div className="max-w-6xl mx-auto">
+          <ScrollReveal>
+            <div className="text-center mb-16 md:mb-20 max-w-3xl mx-auto">
               <h2
                 className={cn(
                   headingStyles({
                     level: "h2",
-                    weight: "bold",
+                    weight: "medium",
                     align: "center",
                   }),
-                  "mb-4",
+                  "text-neutral-200 mb-4",
                 )}
               >
-                Buffalo builders shipping in public
+                Build your project. Make it public.
               </h2>
-              <p className={bodyStyles({ variant: "lead", align: "center" })}>
-                Real projects, real progress, real feedback.{" "}
-                {featuredProjects.length > 0
-                  ? "Join them."
-                  : "Be the first to share your journey."}
+              <p className={cn(
+                bodyStyles({ variant: "lead", align: "center" }),
+                "text-neutral-400"
+              )}>
+                Document your work today. When the gallery launches, you&apos;ll be ready to share.
               </p>
             </div>
-          </FadeIn>
+          </ScrollReveal>
 
-          {loadingProjects ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <Card key={i} className="p-6">
-                  <Skeleton className="h-6 w-3/4 mb-3" />
-                  <Skeleton className="h-4 w-full mb-2" />
-                  <Skeleton className="h-4 w-5/6" />
-                </Card>
-              ))}
-            </div>
-          ) : featuredProjects.length > 0 ? (
-            <StaggerContainer>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-                {featuredProjects.map((project) => (
-                  <StaggerItem key={project.code}>
-                    <ProjectCard project={project} />
-                  </StaggerItem>
-                ))}
-              </div>
-            </StaggerContainer>
-          ) : (
-            <EmptyProjectsState />
-          )}
-
-          <div className="text-center">
-            <Button
-              variant="secondary"
-              size="lg"
-              onClick={() => router.push("/projects")}
-            >
-              {featuredProjects.length > 0
-                ? "View all projects"
-                : "Start the first project"}{" "}
-              →
-            </Button>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
+            <ScrollReveal delay={0}>
+              <PublishJourneyCard
+                title="Document your work"
+                description="Canvas. Evidence. Pivot history. Build your project story as you go."
+              />
+            </ScrollReveal>
+            <ScrollReveal delay={0.1}>
+              <PublishJourneyCard
+                title="Mark it public"
+                description="When you're ready, mark your project for the gallery. It stays private until launch."
+              />
+            </ScrollReveal>
+            <ScrollReveal delay={0.2}>
+              <PublishJourneyCard
+                title="Gallery coming soon"
+                description="Public projects will go live with the '26 program. Get your work ready now."
+              />
+            </ScrollReveal>
           </div>
         </div>
       </section>
 
-      {/* How It Works */}
-      <section className="py-24 px-6 bg-gradient-to-b from-black/20 to-transparent border-t border-white/10">
+      {/* '26 Mystery Teaser */}
+      <TwentySixTeaserSection />
+
+      {/* Featured Projects */}
+      <section className="py-20 md:py-32 px-6 md:px-8">
         <div className="max-w-7xl mx-auto">
-          <FadeIn>
-            <div className="text-center mb-16">
+          <ScrollReveal>
+            <div className="text-center mb-16 md:mb-20">
               <h2
                 className={cn(
                   headingStyles({
                     level: "h2",
-                    weight: "bold",
+                    weight: "medium",
                     align: "center",
                   }),
-                  "mb-4",
+                  "text-neutral-200",
                 )}
               >
-                Ship faster with the right support
+                What we&apos;re building
               </h2>
-              <p
-                className={cn(
-                  bodyStyles({ variant: "lead", align: "center" }),
-                  "max-w-3xl mx-auto",
-                )}
-              >
-                No more working in isolation. Build your business model,
-                document your journey, and get connected with Buffalo mentors
-                who actually want to help.
-              </p>
             </div>
-          </FadeIn>
+          </ScrollReveal>
 
-          <StaggerContainer>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-              <StaggerItem>
-                <FeatureCard
-                  step="1"
-                  title="Start building"
-                  description="Free workspace tools: Business Model Canvas, journal, pivot tracker. No credit card. No commitment. Just build."
-                  icon={Lightbulb}
-                />
-              </StaggerItem>
-              <StaggerItem>
-                <FeatureCard
-                  step="2"
-                  title="Share progress"
-                  description="Publish your project when ready. Show your pivots, learnings, and current asks. Build credibility through transparency."
-                  icon={TrendingUp}
-                />
-              </StaggerItem>
-              <StaggerItem>
-                <FeatureCard
-                  step="3"
-                  title="Get support"
-                  description="Buffalo mentors see your work and reach out. Get feedback, intros, and advice from people who've done it before."
-                  icon={Users}
-                />
-              </StaggerItem>
-            </div>
-          </StaggerContainer>
+          <Suspense fallback={<FeaturedProjectsSkeleton />}>
+            <FeaturedProjects />
+          </Suspense>
+        </div>
+      </section>
 
-          <div className="text-center mt-16">
-            <Button
-              variant="primary"
-              size="lg"
-              onClick={() => router.push("/local")}
-              className="min-w-[240px]"
-            >
-              Start for free →
-            </Button>
-            <p className="mt-4 text-sm text-neutral-400">
-              No sign-up required to try the workspace
-            </p>
+      {/* How It Works - Community Loop */}
+      <section className="py-20 md:py-32 px-6 md:px-8 border-t border-white/5">
+        <div className="max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-16">
+            <ScrollReveal delay={0}>
+              <FeatureCard
+                title="We build"
+                description="Canvas. Evidence. Pivot tracking. Start building without asking permission."
+              />
+            </ScrollReveal>
+            <ScrollReveal delay={0.1}>
+              <FeatureCard
+                title="We publish"
+                description="Share your projects when you're ready. Own your story, on your terms."
+              />
+            </ScrollReveal>
+            <ScrollReveal delay={0.2}>
+              <FeatureCard
+                title="We grow together"
+                description="Every project we build makes Buffalo's builder community stronger."
+              />
+            </ScrollReveal>
           </div>
         </div>
       </section>
 
       {/* Final CTA */}
-      <section className="py-24 px-6">
-        <div className="max-w-4xl mx-auto text-center">
-          <FadeIn>
+      <section className="py-32 md:py-40 px-6 md:px-8 border-t border-white/5">
+        <ScrollReveal>
+          <div className="max-w-3xl mx-auto text-center space-y-10 md:space-y-12">
             <h2
               className={cn(
-                headingStyles({ level: "h2", weight: "bold", align: "center" }),
-                "mb-6",
+                headingStyles({ level: "h2", weight: "medium", align: "center" }),
+                "text-neutral-200",
               )}
             >
-              Buffalo&apos;s entrepreneurial nerve center
+              Start building with us
             </h2>
-            <p
-              className={cn(
-                bodyStyles({ variant: "lead", align: "center" }),
-                "mb-12",
-              )}
-            >
-              Join students, professors, and founders documenting their startup
-              journey. Built in Buffalo, for Buffalo.
-            </p>
-            <div className="flex flex-col sm:flex-row justify-center items-center gap-4">
+            <div className="flex flex-col items-center gap-4">
               <Button
                 variant="primary"
                 size="lg"
                 onClick={() => router.push("/local")}
+                className="h-14 px-12 text-base"
               >
-                Start building →
+                Get Building
               </Button>
-              <Button
-                variant="ghost"
-                size="lg"
-                onClick={() => router.push("/about")}
-              >
-                Learn more
-              </Button>
+              <p className={cn(
+                bodyStyles({ variant: "caption", align: "center" }),
+                "text-neutral-500"
+              )}>
+                No sign-up needed to start
+              </p>
             </div>
-          </FadeIn>
-        </div>
+          </div>
+        </ScrollReveal>
       </section>
     </div>
   );
@@ -307,143 +182,66 @@ export function HomeScreen() {
 
 // Supporting Components
 
-function StatCard({
-  icon: Icon,
-  value,
-  label,
-  sublabel,
+function PublishJourneyCard({
+  title,
+  description,
 }: {
-  icon: ElementType;
-  value: string;
-  label: string;
-  sublabel: string;
+  title: string;
+  description: string;
 }) {
   return (
-    <div className="text-center">
-      <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-orange-500/20 to-red-500/20 border border-orange-500/30 mb-4">
-        <Icon className="w-6 h-6 text-orange-400" />
-      </div>
-      <div
-        className={cn(headingStyles({ level: "h1", weight: "bold" }), "mb-2")}
-      >
-        {value}
-      </div>
-      <div className={cn(bodyStyles({ variant: "base" }), "mb-1")}>{label}</div>
-      <div className="text-sm text-neutral-500">{sublabel}</div>
-    </div>
-  );
-}
-
-function ProjectCard({ project }: { project: Workspace }) {
-  const stageColors = {
-    idea: "bg-purple-500/20 text-purple-300 border-purple-500/30",
-    building: "bg-blue-500/20 text-blue-300 border-blue-500/30",
-    testing: "bg-orange-500/20 text-orange-300 border-orange-500/30",
-    launching: "bg-green-500/20 text-green-300 border-green-500/30",
-  };
-
-  const stage = project.stage || "idea";
-
-  return (
-    <Link href={`/p/${project.slug || project.code}`}>
-      <Card className="group h-full p-6 hover:border-orange-500/50 transition-all duration-300 hover:shadow-lg hover:shadow-orange-500/10 hover:scale-[1.02]">
-        <div className="flex items-start justify-between mb-3">
-          <Badge
-            className={cn(
-              "text-xs px-2 py-1",
-              stageColors[stage as keyof typeof stageColors],
-            )}
-          >
-            {stage.charAt(0).toUpperCase() + stage.slice(1)}
-          </Badge>
-          {project.buffaloAffiliated && (
-            <Badge className="text-xs px-2 py-1 bg-orange-500/20 text-orange-300 border-orange-500/30">
-              Buffalo
-            </Badge>
-          )}
-        </div>
-
-        <CardTitle className="mb-2 group-hover:text-orange-400 transition-colors">
-          {project.projectName || "Untitled Project"}
-        </CardTitle>
-
-        <CardDescription className="line-clamp-3 mb-4">
-          {project.oneLiner ||
-            project.description ||
-            "Building something new..."}
-        </CardDescription>
-
-        {project.tags && project.tags.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {project.tags.slice(0, 3).map((tag) => (
-              <span
-                key={tag}
-                className="text-xs px-2 py-1 rounded bg-neutral-800 text-neutral-400"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        )}
-      </Card>
-    </Link>
-  );
-}
-
-function EmptyProjectsState() {
-  const router = useRouter();
-
-  return (
-    <div className="text-center py-16">
-      <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-orange-500/20 to-red-500/20 border border-orange-500/30 mb-6">
-        <Users className="w-8 h-8 text-orange-400" />
-      </div>
-      <h3
-        className={cn(headingStyles({ level: "h3", align: "center" }), "mb-3")}
-      >
-        Be the first Buffalo builder
+    <div
+      className="relative rounded-3xl border border-white/[0.06]
+                 bg-gradient-to-b from-white/[0.02] to-transparent
+                 backdrop-blur-sm
+                 p-8 md:p-10
+                 shadow-[0_8px_32px_rgba(0,0,0,0.1)]
+                 transition-all duration-500
+                 hover:border-white/[0.12]
+                 hover:shadow-[0_8px_32px_rgba(0,0,0,0.2)]
+                 hover:scale-[1.02]
+                 cursor-default
+                 group"
+    >
+      {/* Title */}
+      <h3 className={cn(
+        headingStyles({ level: "h3" }),
+        "mb-4 text-neutral-200 transition-colors group-hover:text-white"
+      )}>
+        {title}
       </h3>
-      <p
-        className={cn(
-          bodyStyles({ variant: "base", align: "center" }),
-          "mb-8 max-w-lg mx-auto",
-        )}
-      >
-        Start your project today. Document your journey. Show other
-        entrepreneurs that building in public works.
+
+      {/* Description */}
+      <p className={cn(
+        bodyStyles({ variant: "base" }),
+        "text-neutral-400 leading-relaxed transition-colors group-hover:text-neutral-300"
+      )}>
+        {description}
       </p>
-      <Button variant="primary" size="lg" onClick={() => router.push("/local")}>
-        Share your project →
-      </Button>
     </div>
   );
 }
 
 function FeatureCard({
-  step,
   title,
   description,
-  icon: Icon,
 }: {
-  step: string;
   title: string;
   description: string;
-  icon: ElementType;
 }) {
   return (
-    <div className="text-center">
-      <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-orange-500/20 to-red-500/20 border border-orange-500/30 mb-6 relative">
-        <Icon className="w-8 h-8 text-orange-400" />
-        <div className="absolute -top-2 -right-2 w-8 h-8 rounded-full bg-orange-500 text-black text-sm font-bold flex items-center justify-center">
-          {step}
-        </div>
-      </div>
-      <h3
-        className={cn(headingStyles({ level: "h3", align: "center" }), "mb-3")}
-      >
+    <div className="text-center group cursor-default">
+      <h3 className={cn(
+        headingStyles({ level: "h3", align: "center" }),
+        "mb-3 text-neutral-200 transition-colors group-hover:text-white relative inline-block"
+      )}>
         {title}
+        <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-blue-500 transition-all duration-300 group-hover:w-full" />
       </h3>
-      <p className={bodyStyles({ variant: "base", align: "center" })}>
+      <p className={cn(
+        bodyStyles({ variant: "base", align: "center" }),
+        "text-neutral-500 transition-colors group-hover:text-neutral-400"
+      )}>
         {description}
       </p>
     </div>

@@ -1,8 +1,8 @@
 "use client";
 
 import { formatDistanceToNow } from "date-fns";
-import { motion } from "framer-motion";
-import { ArrowRight, PlusCircle, RefreshCcw, Sparkles } from "lucide-react";
+import { m } from "framer-motion";
+import { ArrowRight, PlusCircle, RefreshCcw, Folder } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -73,22 +73,22 @@ export function LocalWorkspaceScreen() {
           <Button
             variant="ghost"
             size="md"
-            className="rounded-full px-5"
+            className="flex items-center gap-2 rounded-full px-5"
             onClick={() => {
               loadWorkspaces();
               toast.info("Workspace list refreshed");
             }}
           >
-            <RefreshCcw className="mr-2 h-4 w-4" />
-            Refresh
+            <RefreshCcw className="h-4 w-4 shrink-0" />
+            <span className="whitespace-nowrap">Refresh</span>
           </Button>
           <Button
             size="md"
-            className="rounded-full px-6"
+            className="flex items-center gap-2 rounded-full px-6"
             onClick={handleCreateWorkspace}
           >
-            <PlusCircle className="mr-2 h-4 w-4" />
-            New project
+            <PlusCircle className="h-4 w-4 shrink-0" />
+            <span className="whitespace-nowrap">New project</span>
           </Button>
         </div>
       </header>
@@ -96,13 +96,13 @@ export function LocalWorkspaceScreen() {
       {workspaces.length === 0 ? (
         <Card className="border-dashed border-white/10 bg-white/[0.02] py-20 text-center">
           <CardContent className="space-y-8">
-            <motion.div
+            <m.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.3 }}
             >
-              <Sparkles className="mx-auto h-14 w-14 text-blue-400" />
-            </motion.div>
+              <Folder className="mx-auto h-14 w-14 text-blue-400" />
+            </m.div>
             <div className="space-y-3">
               <h3 className="text-2xl font-semibold text-foreground">
                 Your first project starts here
@@ -115,21 +115,21 @@ export function LocalWorkspaceScreen() {
             <div className="flex flex-wrap items-center justify-center gap-4">
               <Button
                 size="lg"
-                className="rounded-full px-8"
+                className="flex items-center gap-2 rounded-full px-8"
                 onClick={handleCreateWorkspace}
               >
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Start building
+                <PlusCircle className="h-4 w-4 shrink-0" />
+                <span className="whitespace-nowrap">Start building</span>
               </Button>
               <Button
                 variant="ghost"
                 size="lg"
                 className="rounded-full px-8"
                 onClick={() => {
-                  router.push("/signin?redirect=/workspace");
+                  router.push("/signin?redirect=/profile");
                 }}
               >
-                Sign in to sync
+                <span className="whitespace-nowrap">Sign in to sync</span>
               </Button>
             </div>
           </CardContent>

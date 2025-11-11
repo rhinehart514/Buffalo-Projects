@@ -5,7 +5,7 @@
 
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import type { ComponentPropsWithoutRef } from "react";
 import type React from "react";
 
@@ -51,7 +51,7 @@ export function OpenAICard({
   children,
   ...props
 }: OpenAICardProps) {
-  const Component = animated ? motion.div : "div";
+  const Component = animated ? m.div : "div";
 
   const animationProps = animated
     ? {
@@ -82,14 +82,14 @@ export function OpenAICard({
 
       {/* Animated border glow on hover */}
       {variant === "interactive" && (
-        <motion.div
+        <m.div
           className="pointer-events-none absolute inset-0 rounded-xl"
           initial={{ opacity: 0 }}
           whileHover={{ opacity: 1 }}
           transition={ANIMATIONS.transition.smooth}
         >
           <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-white/0 via-white/10 to-white/0" />
-        </motion.div>
+        </m.div>
       )}
     </Component>
   );
@@ -103,7 +103,7 @@ export function OpenAICardHeader({
 }: ComponentPropsWithoutRef<"div">) {
   return (
     // @ts-expect-error - Framer Motion type conflict
-    <motion.div
+    <m.div
       className={cn("mb-4", className)}
       initial={{ opacity: 0, y: -8 }}
       animate={{ opacity: 1, y: 0 }}
@@ -111,7 +111,7 @@ export function OpenAICardHeader({
       {...props}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -160,7 +160,7 @@ export function OpenAICardContent({
 }: ComponentPropsWithoutRef<"div">) {
   return (
     // @ts-expect-error - Framer Motion type conflict
-    <motion.div
+    <m.div
       className={cn("space-y-4", className)}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -168,7 +168,7 @@ export function OpenAICardContent({
       {...props}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -179,7 +179,7 @@ export function OpenAICardFooter({
 }: ComponentPropsWithoutRef<"div">) {
   return (
     // @ts-expect-error - Framer Motion type conflict
-    <motion.div
+    <m.div
       className={cn("mt-6 flex items-center gap-2", className)}
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
@@ -187,6 +187,6 @@ export function OpenAICardFooter({
       {...props}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

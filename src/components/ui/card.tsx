@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import type { MotionStyle } from "framer-motion";
 import React from "react";
 
@@ -92,7 +92,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
 
     if (animate) {
       return (
-        <motion.div
+        <m.div
           ref={ref}
           className={cardClassName}
           whileHover={hover ? { y: -4 } : {}}
@@ -113,7 +113,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
           tabIndex={props.tabIndex}
         >
           {children}
-        </motion.div>
+        </m.div>
       );
     }
 

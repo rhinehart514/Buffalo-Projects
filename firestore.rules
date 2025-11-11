@@ -259,6 +259,25 @@ service cloud.firestore {
       allow write: if false; // Created by cloud functions
     }
 
+    // Feature Requests - authenticated users can create, admin can read all
+    match /feature-requests/{requestId} {
+      // Anyone authenticated can read (to see if their request was already submitted)
+      allow read: if isAuthenticated();
+
+      // Create: authenticated users can submit feature requests
+      allow create: if isAuthenticated() &&
+                        request.resource.data.userId is string &&
+                        request.resource.data.category is string &&
+                        request.resource.data.request is string &&
+                        request.resource.data.request.size() > 0 &&
+                        request.resource.data.request.size() <= 2000 &&
+                        request.resource.data.status == 'new' &&
+                        request.resource.data.createdAt is timestamp;
+
+      // Update/Delete: only admins (disabled for now)
+      allow update, delete: if false;
+    }
+
     // Catch-all deny rule
     match /{document=**} {
       allow read, write: if false;

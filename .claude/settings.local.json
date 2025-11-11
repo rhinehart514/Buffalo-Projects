@@ -151,7 +151,22 @@
       "Bash(open https://console.firebase.google.com/project/buffalo-projects-4ca32/storage)",
       "Bash(open:*)",
       "Bash(./node_modules/.bin/next:*)",
-      "Bash(PORT=3002 npx playwright test:*)"
+      "Bash(PORT=3002 npx playwright test:*)",
+      "Bash(LEFTHOOK=0 git push:*)",
+      "Bash(git remote:*)",
+      "Bash(lefthook uninstall:*)",
+      "Bash(PORT=3000 npm run dev:*)",
+      "Bash(git diff:*)",
+      "WebFetch(domain:github.com)",
+      "Bash(npx:*)",
+      "Bash(SKIP_ENV_VALIDATION=1 npx next build:*)",
+      "Bash(/dev/null)",
+      "Bash(npm run cycles:*)",
+      "Bash(mcp__playwright__browser_navigate http://localhost:3000/26)",
+      "Bash(npm run knip:*)",
+      "Bash(npm run depcheck:*)",
+      "Bash(mcp__playwright__browser_navigate http://localhost:3000/profile)",
+      "Bash(npm update:*)"
     ],
     "deny": [],
     "ask": []

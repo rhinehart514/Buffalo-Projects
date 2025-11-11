@@ -3,7 +3,7 @@ import { injectAxe, checkA11y } from "axe-playwright";
 
 /**
  * UX Flow Test Template
- * 
+ *
  * Copy this template when creating new user flow tests.
  * Remove sections you don't need.
  */
@@ -21,7 +21,7 @@ test.describe("Feature Name - User Flow", () => {
 
     // 2. Verify initial state
     await expect(page.locator("h1")).toBeVisible();
-    
+
     // Optional: Screenshot for visual regression
     await page.screenshot({
       path: "tests/screenshots/feature-initial-state.png",
@@ -45,7 +45,7 @@ test.describe("Feature Name - User Flow", () => {
 
     // Verify error feedback
     await expect(page.locator('[role="alert"]')).toBeVisible();
-    await expect(page.locator('input:invalid')).toHaveCount(1);
+    await expect(page.locator("input:invalid")).toHaveCount(1);
   });
 
   test("Shows loading states during async operations", async ({ page }) => {
@@ -105,4 +105,3 @@ test.describe("Feature Name - User Flow", () => {
     });
   });
 });
-

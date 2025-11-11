@@ -5,7 +5,7 @@
 
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import type { ComponentPropsWithoutRef } from "react";
 import type React from "react";
 
@@ -67,7 +67,7 @@ export function OpenAIButton({
 
   return (
     // @ts-expect-error - Framer Motion types conflict with React HTMLAttributes for drag events
-    <motion.button
+    <m.button
       className={cn(
         // Base styles
         "group relative inline-flex items-center justify-center gap-2",
@@ -88,7 +88,7 @@ export function OpenAIButton({
     >
       {/* Loading spinner */}
       {isLoading && (
-        <motion.svg
+        <m.svg
           className="h-4 w-4"
           viewBox="0 0 24 24"
           {...ANIMATIONS.variants.spin}
@@ -107,18 +107,18 @@ export function OpenAIButton({
             fill="currentColor"
             d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
           />
-        </motion.svg>
+        </m.svg>
       )}
 
       {/* Left icon with scale animation */}
       {!isLoading && leftIcon && (
-        <motion.span
+        <m.span
           className="inline-flex"
           whileHover={{ scale: 1.1 }}
           transition={ANIMATIONS.transition.quick}
         >
           {leftIcon}
-        </motion.span>
+        </m.span>
       )}
 
       {/* Button text */}
@@ -126,18 +126,18 @@ export function OpenAIButton({
 
       {/* Right icon with scale animation */}
       {rightIcon && (
-        <motion.span
+        <m.span
           className="inline-flex"
           whileHover={{ scale: 1.1, x: 2 }}
           transition={ANIMATIONS.transition.quick}
         >
           {rightIcon}
-        </motion.span>
+        </m.span>
       )}
 
       {/* Shimmer effect on hover */}
       {variant === "primary" && (
-        <motion.div
+        <m.div
           className="pointer-events-none absolute inset-0 rounded-lg"
           initial={{ opacity: 0 }}
           whileHover={{
@@ -157,6 +157,6 @@ export function OpenAIButton({
           }}
         />
       )}
-    </motion.button>
+    </m.button>
   );
 }

@@ -1,8 +1,13 @@
+"use client";
+
 import { Component } from 'react';
 import type { ErrorInfo, ReactNode } from 'react';
 
+import { logger } from '@/utils/logger';
+
 interface Props {
   children: ReactNode;
+  fallback?: ReactNode;
 }
 
 interface State {
@@ -21,19 +26,32 @@ class ErrorBoundary extends Component<Props, State> {
   }
 
   public override componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error('Error caught by boundary:', error, errorInfo);
+    // Log to monitoring service instead of console
+    logger.error('Error caught by boundary:', {
+      error: error.message,
+      stack: error.stack,
+      componentStack: errorInfo.componentStack,
+    });
   }
 
   public override render() {
     if (this.state.hasError) {
+      // Use custom fallback if provided, otherwise use default
+      if (this.props.fallback) {
+        return this.props.fallback;
+      }
+
+      // Default fallback - don't expose error details in production
       return (
         <div className="min-h-screen bg-black text-white flex items-center justify-center p-4">
           <div className="text-center max-w-md">
-            <h1 className="text-4xl font-bold mb-4">Oops!</h1>
-            <p className="text-gray-400 mb-6">Something went wrong. Please refresh the page.</p>
+            <h1 className="text-4xl font-bold mb-4">Something went wrong</h1>
+            <p className="text-gray-400 mb-6">
+              We're sorry, but something unexpected happened. Please try refreshing the page.
+            </p>
             <button
               onClick={() => window.location.reload()}
-              className="px-6 py-3 bg-orange-500 hover:bg-orange-600 rounded-lg transition"
+              className="px-6 py-3 bg-blue-500 hover:bg-blue-600 rounded-lg transition-colors"
             >
               Refresh Page
             </button>

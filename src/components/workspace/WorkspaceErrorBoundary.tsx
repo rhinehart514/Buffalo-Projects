@@ -274,9 +274,9 @@ export class WorkspaceErrorBoundary extends Component<
           {/* Recovery Actions */}
           <div className="flex flex-col gap-3">
             {/* Primary action: Retry */}
-            <Button onClick={this.handleRetry} size="lg" className="w-full">
-              <RefreshCcw className="mr-2 h-4 w-4" />
-              Try Again
+            <Button onClick={this.handleRetry} size="lg" className="flex w-full items-center gap-2">
+              <RefreshCcw className="h-4 w-4 shrink-0" />
+              <span className="whitespace-nowrap">Try Again</span>
             </Button>
 
             {/* Secondary actions */}
@@ -289,9 +289,10 @@ export class WorkspaceErrorBoundary extends Component<
                   }}
                   variant="outline"
                   size="lg"
+                  className="flex items-center gap-2"
                 >
-                  <Save className="mr-2 h-4 w-4" />
-                  Save &amp; Exit
+                  <Save className="h-4 w-4 shrink-0" />
+                  <span className="whitespace-nowrap">Save &amp; Exit</span>
                 </Button>
               )}
 
@@ -300,9 +301,10 @@ export class WorkspaceErrorBoundary extends Component<
                 onClick={this.handleNavigateToSafety}
                 variant="outline"
                 size="lg"
+                className="flex items-center gap-2"
               >
-                <Home className="mr-2 h-4 w-4" />
-                Back to Workspace
+                <Home className="h-4 w-4 shrink-0" />
+                <span className="whitespace-nowrap">Back to Workspace</span>
               </Button>
             </div>
           </div>

@@ -13,8 +13,6 @@
  * </button>
  */
 
-import { COLOR_PRIMITIVES } from './primitives/colors';
-
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // BUFFALO PROJECTS BRAND COLORS
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -25,12 +23,12 @@ export const BUFFALO_BRAND = {
    * Use this for all primary brand touchpoints, CTAs, and interactive elements
    */
   blue: {
-    primary: '#0070f3',        // Main Buffalo blue
-    hover: '#0061d5',          // Hover state
-    active: '#004fb7',         // Active/pressed state
-    light: '#4096ff',          // Light variant for accents
-    dark: '#003d99',           // Dark variant for depth
-    subtle: 'rgba(0, 112, 243, 0.1)',  // Subtle background tint
+    primary: "#0070f3", // Main Buffalo blue
+    hover: "#0061d5", // Hover state
+    active: "#004fb7", // Active/pressed state
+    light: "#4096ff", // Light variant for accents
+    dark: "#003d99", // Dark variant for depth
+    subtle: "rgba(0, 112, 243, 0.1)", // Subtle background tint
   },
 
   /**
@@ -38,10 +36,10 @@ export const BUFFALO_BRAND = {
    * Professional dark theme for all Buffalo Projects interfaces
    */
   dark: {
-    canvas: '#000000',         // Pure black - page background
-    surface: '#0a0a0a',        // Elevated surfaces, cards
-    elevated: '#111111',       // Raised elements
-    hover: '#1a1a1a',          // Interactive hover states
+    canvas: "#000000", // Pure black - page background
+    surface: "#0a0a0a", // Elevated surfaces, cards
+    elevated: "#111111", // Raised elements
+    hover: "#1a1a1a", // Interactive hover states
   },
 
   /**
@@ -49,10 +47,10 @@ export const BUFFALO_BRAND = {
    * Hierarchy for all text content
    */
   text: {
-    primary: '#ffffff',        // Main headlines and content
-    secondary: '#a3a3a3',      // Supporting text
-    tertiary: '#737373',       // De-emphasized content
-    inverse: '#000000',        // Text on light backgrounds
+    primary: "#ffffff", // Main headlines and content
+    secondary: "#a3a3a3", // Supporting text
+    tertiary: "#737373", // De-emphasized content
+    inverse: "#000000", // Text on light backgrounds
   },
 
   /**
@@ -60,10 +58,10 @@ export const BUFFALO_BRAND = {
    * Subtle borders for professional aesthetic
    */
   border: {
-    default: 'rgba(255, 255, 255, 0.08)',  // Subtle separation
-    hover: 'rgba(255, 255, 255, 0.12)',    // Interactive hover
-    strong: 'rgba(255, 255, 255, 0.2)',    // Emphasized borders
-    blue: '#0070f3',           // Buffalo blue accent borders
+    default: "rgba(255, 255, 255, 0.08)", // Subtle separation
+    hover: "rgba(255, 255, 255, 0.12)", // Interactive hover
+    strong: "rgba(255, 255, 255, 0.2)", // Emphasized borders
+    blue: "#0070f3", // Buffalo blue accent borders
   },
 
   /**
@@ -71,10 +69,10 @@ export const BUFFALO_BRAND = {
    * Consistent messaging across the platform
    */
   status: {
-    success: '#22c55e',        // Success states
-    warning: '#f59e0b',        // Warning states
-    error: '#ef4444',          // Error states
-    info: '#3b82f6',           // Info states
+    success: "#22c55e", // Success states
+    warning: "#f59e0b", // Warning states
+    error: "#ef4444", // Error states
+    info: "#3b82f6", // Info states
   },
 } as const;
 
@@ -111,12 +109,12 @@ export const BUFFALO_BRAND = {
  * - Override focus states with non-brand colors
  */
 export const BRAND_GUIDELINES = {
-  name: 'Buffalo Projects',
+  name: "Buffalo Projects",
   primaryColor: BUFFALO_BRAND.blue.primary,
-  theme: 'dark',
-  typography: 'Geist Sans',
-  contrast: 'WCAG AA minimum (4.5:1)',
-  accessibility: 'WCAG 2.1 Level AA compliant',
+  theme: "dark",
+  typography: "Geist Sans",
+  contrast: "WCAG AA minimum (4.5:1)",
+  accessibility: "WCAG 2.1 Level AA compliant",
 } as const;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

@@ -14,6 +14,6 @@
  * <button style={{ backgroundColor: COLOR_PRIMITIVES.blue[600] }}>Click</button>
  */
 
-export * from './colors';
-export * from './typography';
-export * from './components';
+export * from "./colors";
+export * from "./typography";
+export * from "./components";

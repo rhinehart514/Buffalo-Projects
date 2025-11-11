@@ -8,7 +8,7 @@ import {
   Rocket,
   TrendingUp,
   Heart,
-  Sparkles,
+  Zap,
 } from "lucide-react";
 import { useEffect, useRef } from "react";
 
@@ -44,7 +44,7 @@ const TIMELINE_EVENTS: TimelineEvent[] = [
     title: "Build in Public",
     description:
       "What if Buffalo's startup ecosystem worked like open source? Document your journey. Share your pivots. Learn from each other's wins and losses.",
-    icon: Sparkles,
+    icon: Zap,
     color: "text-blue-400",
     glowColor: "rgba(96, 165, 250, 0.3)",
   },
@@ -85,8 +85,8 @@ const TIMELINE_EVENTS: TimelineEvent[] = [
     description:
       "Gallery launches January 1st, 2026. Real projects. Real pivots. Real progress. Buffalo's startup story, documented one build at a time.",
     icon: TrendingUp,
-    color: "text-orange-400",
-    glowColor: "rgba(251, 146, 60, 0.3)",
+    color: "text-blue-400",
+    glowColor: "rgba(96, 165, 250, 0.3)",
   },
 ];
 
@@ -181,7 +181,7 @@ export function BuffaloTimeline() {
       <div className="absolute left-1/2 top-0 h-full w-[2px] -translate-x-1/2 overflow-hidden bg-white/5">
         <div
           ref={lineRef}
-          className="h-full w-full origin-top bg-gradient-to-b from-blue-500 via-purple-500 to-orange-500"
+          className="h-full w-full origin-top bg-gradient-to-b from-blue-500 via-purple-500 to-blue-600"
         />
       </div>
 

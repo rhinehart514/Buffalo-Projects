@@ -241,6 +241,9 @@ export const PATTERNS = {
  */
 export type SpacingToken = keyof typeof SPACING;
 export type PaddingToken = keyof typeof PADDING;
-export type TypographyToken = keyof typeof TYPOGRAPHY.display | keyof typeof TYPOGRAPHY.heading | keyof typeof TYPOGRAPHY.body;
+export type TypographyToken =
+  | keyof typeof TYPOGRAPHY.display
+  | keyof typeof TYPOGRAPHY.heading
+  | keyof typeof TYPOGRAPHY.body;
 export type RadiusToken = keyof typeof RADIUS;
 export type ShadowToken = keyof typeof SHADOW;

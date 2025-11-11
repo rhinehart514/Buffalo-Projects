@@ -236,8 +236,7 @@ export function WorkspaceList({
             </div>
             {showCreateButton && (
               <Link href="/workspace/new" className="inline-flex">
-                <Button size="lg" className="rounded-full px-6">
-                  <PlusCircle className="mr-2 h-4 w-4" />
+                <Button size="lg" leftIcon={<PlusCircle />}>
                   Create your first project
                 </Button>
               </Link>

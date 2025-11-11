@@ -7,6 +7,7 @@ import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { Workspace } from "@/types";
 
 const baseWorkspace: Workspace = {
+  id: "test-share-workspace",
   code: "ws-share",
   projectName: "Shareable",
   description: "Long enough summary for one-liner.",

@@ -2,9 +2,18 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## First Launch Scope (January 2025)
+
+**What's Live:** Workspace editor (Business Model Canvas + Evidence Management), Profile, Import tools, TwentySix publish flow
+
+**Deferred to '26:** Public gallery, Mentor feedback, Groups/collaboration, Notifications, Interview logging, Validation scoring
+
+**See:** `FIRST_LAUNCH.md` for complete scope and launch strategy
+
 ## Commands
 
 ### Development
+
 ```bash
 npm run dev                # Start Next.js dev server on localhost:3000
 npm run build              # Production build (includes env verification)
@@ -13,6 +22,7 @@ npm start                  # Start production server
 ```
 
 ### Code Quality
+
 ```bash
 npm run typecheck          # TypeScript type checking
 npm run lint               # ESLint (max 0 warnings)
@@ -24,6 +34,7 @@ npm run check:deep         # Full quality gate (includes knip, cycles, depcheck,
 ```
 
 ### Testing
+
 ```bash
 npm test                   # Vitest unit tests (requires ≥70% lines/statements, ≥60% branches/functions)
 npm run test:e2e           # Playwright E2E tests (requires E2E_EMAIL and E2E_PASSWORD env vars)
@@ -32,12 +43,14 @@ npm run test:e2e:headed    # E2E tests in headed mode
 ```
 
 ### Firebase & Emulators
+
 ```bash
 npm run emulators          # Start Firebase emulators (firestore, storage, auth)
 npm run seed:emulator      # Seed emulator with test data
 ```
 
 ### Deployment
+
 ```bash
 npm run deploy             # Deploy to Vercel preview
 npm run deploy:prod        # Deploy to Vercel production
@@ -45,6 +58,7 @@ vercel                     # Vercel CLI (aliased as npm run vercel)
 ```
 
 ### Analysis & Utilities
+
 ```bash
 npm run analyze            # Next.js bundle analyzer (ANALYZE=true)
 npm run format             # Prettier formatting
@@ -58,58 +72,78 @@ npm run cycles             # Circular dependency detection
 ### App Router Structure (Next.js 15)
 
 **Route Groups:**
-- `app/(public)/` - Public pages (landing, projects gallery, resources)
-- `app/(studio)/` - Authenticated workspace (projects, mentor, groups, profile)
-- `app/(auth)/` - Authentication pages (signin, signup)
-- `app/26/` - Special "26 under 26" feature page
-- `app/api/` - API routes (ai, og image generation)
 
-**Key Routes:**
+- `app/(public)/` - Public pages (landing, coming soon placeholders)
+- `app/(studio)/` - Authenticated workspace (profile, workspace editor)
+- `app/(auth)/` - Authentication pages (signin, signup)
+- `app/26/` - TwentySix program countdown page
+- `app/api/` - API routes (ai, feature requests, og images)
+
+**Key Routes (First Launch):**
+
 - `/` → Public landing page
-- `/projects` → Public project gallery with filters
-- `/studio` → Authenticated studio/workspace
-- `/workspace/[code]` → Project workspace editor (Business Model Canvas, documents)
-- `/mentor` → Mentor dashboard with project reviews
-- `/groups/[id]` → Group collaboration pages
+- `/profile` → User dashboard with project list
+- `/workspace/new` → Create new workspace
+- `/workspace/[code]` → Workspace editor (Business Model Canvas, documents)
+- `/26` → TwentySix program information
+
+**Deferred Routes ('26 Launch):**
+
+- `/projects` → Public gallery (projects can be marked "public when available")
+- `/p/[slug]` → Public project pages
+- `/mentor` → Mentor dashboard
+- `/groups/[id]` → Group collaboration
 
 ### State Management
 
 **Zustand Stores (src/stores/):**
-- `authStore.ts` - Authentication state, user profile
-- `workspaceStore.ts` - Current workspace, canvas data, version management
-- `groupStore.ts` - Group membership, collaboration
 
-Stores use Zustand with persistence middleware (browser-only). Domain services (VersionService, PivotDetectionService) handle business logic separate from state.
+- `authStore.ts` - Authentication state, user profile
+- `workspaceStore.ts` - Current workspace, canvas data, version management, publish state
+- `groupStore.ts` - Group membership (deferred to '26)
+
+Stores use Zustand with persistence middleware (browser-only). Version snapshots and pivot detection handle project history.
 
 ### Data Layer Architecture
 
 **Firebase Services (src/services/):**
+
 - `firebase.ts` - Core Firebase initialization (supports emulator mode via `NEXT_PUBLIC_FIREBASE_EMULATOR=1`)
 - `firebaseAuth.ts` - Authentication service
 - `firebaseDatabase.ts` - Firestore operations with offline mirrors
 - `storageService.ts` - File uploads (images, documents, PDFs)
 
 **Offline-First:**
+
 - Local workspace service (`localWorkspaceService.ts`) provides browser-based persistence
 - Sync service (`syncService.ts`) handles Firebase ↔ LocalStorage synchronization
 - All workspace operations work offline and sync when online
 
 **Service Layer:**
-- `geminiService.ts` - Google Gemini AI integration
-- `emailService.ts` - Transactional emails (Resend)
+
+- `geminiService.ts` - Google Gemini AI integration for imports
+- `importService.ts` - Document import (PDF, DOCX)
+- `urlAnalyzerService.ts` - GitHub/URL import analysis
+- `githubImportService.ts` - GitHub repository analysis
+- `webScraperService.ts` - URL content extraction
+
+**Deferred Services ('26):**
+
+- `emailService.ts` - Transactional emails (infrastructure ready)
 - `notificationService.ts` - In-app notifications
 - `commentService.ts` - Mentor feedback system
 - `groupService.ts` - Group collaboration
-- `importService.ts` - Document import (PDF, DOCX)
 
 ### Design System
 
 **Buffalo Projects Design Tokens (src/tokens/):**
+
 - **Primary Brand Color:** Buffalo Blue (#0070f3)
 - **Two-tier system:** primitives → semantics
 - Import from `@/tokens` or `@/tokens/brand`
 
 **Component Libraries:**
+
 - `src/components/ui/` - shadcn/ui base components
 - `src/components/ui-next/` - Enhanced Buffalo-styled components
 - `src/components/buffalo/` - Custom Buffalo patterns (StatCard, EmptyState)
@@ -117,9 +151,10 @@ Stores use Zustand with persistence middleware (browser-only). Domain services (
 - `src/components/motion/` - Animation components (framer-motion, GSAP)
 
 **Usage:**
+
 ```typescript
-import { Button, Card, StatCard } from '@/components/unified';
-import { BUFFALO_BLUE, BUTTON, TEXT } from '@/tokens';
+import { Button, Card, StatCard } from "@/components/unified";
+import { BUFFALO_BLUE, BUTTON, TEXT } from "@/tokens";
 ```
 
 See `DESIGN_TOKENS.md` for complete design system documentation.
@@ -127,11 +162,14 @@ See `DESIGN_TOKENS.md` for complete design system documentation.
 ### Security & Middleware
 
 **Middleware (middleware.ts):**
-- Authentication guard for protected routes (`/workspace`, `/studio`, `/project`, `/mentor`, `/groups`)
+
+- Authentication guard for protected routes (`/workspace`, `/profile`)
 - Can enable "coming soon" mode by setting `COMING_SOON_MODE = true`
 - Cookie-based auth validation
+- Routes like `/mentor` and `/groups` are deferred to '26 launch
 
 **Security Features:**
+
 - Input sanitization via DOMPurify (`src/utils/sanitize.ts`)
 - Rate limiting with Upstash Redis (`src/middleware/rateLimit.ts`)
 - CSRF protection (configurable via `CSRF_PROTECTION_ENABLED`)
@@ -141,6 +179,7 @@ See `DESIGN_TOKENS.md` for complete design system documentation.
 ### Environment Variables
 
 **Required for development (.env.local):**
+
 - Firebase config (`NEXT_PUBLIC_FIREBASE_*`)
 - Gemini API key (`NEXT_PUBLIC_GEMINI_API_KEY`)
 - Email service (`EMAIL_PROVIDER`, `EMAIL_API_KEY`, `EMAIL_FROM_ADDRESS`)
@@ -153,16 +192,19 @@ See `.env.example` for complete list.
 ### Testing Strategy
 
 **Unit Tests (Vitest):**
+
 - Coverage requirements: ≥70% lines/statements, ≥60% branches/functions
 - Test files in `src/**/__tests__/` or `*.test.ts`
 - Services heavily tested (firebaseDatabase, geminiService, notificationService, emailService)
 
 **E2E Tests (Playwright):**
+
 - Requires test account credentials in env (`E2E_EMAIL`, `E2E_PASSWORD`)
 - Accessibility tests with axe-playwright
 - Tests cover: creation flows, publishing, mentor feedback, notifications, auth, offline mode
 
 **Quality Gates:**
+
 - Pre-commit hooks via lefthook (lint-staged)
 - `npm run check:deep` runs all quality checks
 - Build verification before deploy
@@ -170,24 +212,28 @@ See `.env.example` for complete list.
 ### Key Patterns
 
 **Business Model Canvas:**
+
 - 9 blocks stored in `workspace.canvas` object
 - Evidence documents linked via `workspace.evidenceLinks` (blockId → documentIds)
 - Version snapshots via VersionService
 - Pivot detection via PivotDetectionService
 
 **Document Evidence:**
+
 - Upload via storageService (PDFs, images, DOCX)
 - Import service extracts text/content
 - Link documents to specific canvas blocks
 - Supports image analysis via Gemini
 
 **Workspace Lifecycle:**
+
 1. Create → Generate unique code (BUF-XXXX)
 2. Edit → Autosave every 3s, version snapshots
 3. Publish → Make visible in public gallery
 4. Collaborate → Share with mentors/groups
 
 **Notification System:**
+
 - In-app badges + transactional emails
 - Triggers: comments, mentions, feedback, invites
 - Consent-gated analytics (PostHog, GA via ConsentBanner)

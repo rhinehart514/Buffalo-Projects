@@ -7,6 +7,7 @@ import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { Workspace } from "@/types";
 
 const makeWorkspace = (overrides: Partial<Workspace> = {}): Workspace => ({
+  id: "test-workspace-id",
   code: "ws-test",
   projectName: "Test WS",
   description: "",

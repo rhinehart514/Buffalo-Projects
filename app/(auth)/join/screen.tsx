@@ -23,7 +23,7 @@ type Experience = "student" | "first_time" | "serial" | "educator";
 export function SignUpScreen() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { signUp, loading, error, clearError } = useAuthStore();
+  const { user, signUp, loading, error, clearError } = useAuthStore();
 
   const [formData, setFormData] = useState({
     email: "",
@@ -36,6 +36,17 @@ export function SignUpScreen() {
   });
   const [passwordError, setPasswordError] = useState("");
   const [timeoutError, setTimeoutError] = useState<string | null>(null);
+
+  // Redirect already-authenticated users
+  useEffect(() => {
+    if (user && !loading) {
+      const redirect = searchParams.get("redirect");
+      const destination: Route = redirect && redirect.startsWith("/") && !redirect.startsWith("//")
+        ? (redirect as Route)
+        : "/profile";
+      router.replace(destination);
+    }
+  }, [user, loading, searchParams, router]);
 
   // Add timeout for loading state (5 seconds)
   useEffect(() => {
@@ -79,15 +90,15 @@ export function SignUpScreen() {
           : {}),
       });
 
-      // Redirect new users to onboarding
+      // Redirect new users to profile
       const raw =
-        searchParams.get("redirect") || "/workspace/new?onboarding=true";
-      const fallbackRoute: Route = "/workspace/new?onboarding=true" as Route;
+        searchParams.get("redirect") || "/profile";
+      const fallbackRoute: Route = "/profile";
       const safeRoute =
         raw.startsWith("/") && !raw.startsWith("//")
           ? (raw as Route)
           : fallbackRoute;
-      router.push(safeRoute);
+      router.replace(safeRoute);
     } catch {
       // handled by store
     }
@@ -244,7 +255,10 @@ export function SignUpScreen() {
               htmlFor="buffaloConnection"
               className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
             >
-              Buffalo connection
+              Buffalo connection{" "}
+              <span className="text-xs normal-case text-muted-foreground/60">
+                (Optional)
+              </span>
             </Label>
             <Input
               id="buffaloConnection"
@@ -267,7 +281,10 @@ export function SignUpScreen() {
               htmlFor="experience"
               className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
             >
-              Builder experience
+              Builder experience{" "}
+              <span className="text-xs normal-case text-muted-foreground/60">
+                (Optional)
+              </span>
             </Label>
             <Select
               value={formData.entrepreneurshipExperience}

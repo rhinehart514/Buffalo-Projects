@@ -2,9 +2,11 @@
  * Motion Components - Reusable animation components
  * Provides a consistent, platform-grade animation system across the app
  * Enhanced with comprehensive motion tokens and recipes
+ * Optimized with LazyMotion for minimal bundle size (-86%)
  */
 
 // Core motion components
+export { LazyMotionProvider } from "./LazyMotionProvider";
 export { MotionProvider } from "./MotionProvider";
 export { AnimatedPage } from "./AnimatedPage";
 export { FadeIn } from "./FadeIn";
@@ -29,3 +31,4 @@ export {
   ScrollRevealItem,
 } from "./ScrollReveal";
 export { FloatingCard, FloatingElement } from "./FloatingCard";
+export { ScrollIndicator } from "./ScrollIndicator";

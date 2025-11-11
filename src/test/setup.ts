@@ -65,3 +65,24 @@ global.IntersectionObserver = vi.fn().mockImplementation((): IntersectionObserve
   disconnect: vi.fn(),
   takeRecords: () => [],
 } as unknown as IntersectionObserver));
+
+// Mock ResizeObserver
+class MockResizeObserver {
+  observe = vi.fn();
+  unobserve = vi.fn();
+  disconnect = vi.fn();
+}
+
+const resizeObserver = MockResizeObserver;
+
+if (typeof global.ResizeObserver === 'undefined') {
+  // @ts-expect-error Allow assignment in test environment
+  global.ResizeObserver = resizeObserver as unknown as typeof ResizeObserver;
+}
+
+if (typeof window !== 'undefined' && typeof window.ResizeObserver === 'undefined') {
+  Object.defineProperty(window, 'ResizeObserver', {
+    value: resizeObserver,
+    configurable: true,
+  });
+}

@@ -61,8 +61,7 @@ export function ShareDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="sm" className="rounded-full px-4 text-xs uppercase tracking-[0.24em] text-muted-foreground hover:text-foreground">
-          <Share2 className="mr-2 h-4 w-4" />
+        <Button variant="ghost" size="sm" leftIcon={<Share2 />}>
           Share
         </Button>
       </DialogTrigger>
@@ -147,7 +146,6 @@ export function ShareDialog() {
                     variant="outline"
                     size="sm"
                     onClick={() => { void handleUpdateExternalLink(); }}
-                    className="shrink-0 rounded-full px-4 text-xs uppercase tracking-[0.24em]"
                   >
                     Save
                   </Button>
@@ -173,8 +171,8 @@ export function ShareDialog() {
             {isPublic && (
               <Button
                 variant="ghost"
+                size="sm"
                 onClick={() => window.open(projectUrl, '_blank')}
-                className="rounded-full px-4 text-xs uppercase tracking-[0.24em] text-muted-foreground hover:text-foreground"
               >
                 Preview public page
               </Button>
@@ -182,10 +180,10 @@ export function ShareDialog() {
           {isPublic && externalLink && (
             <Button
               variant="outline"
+              size="sm"
+              leftIcon={<ExternalLink />}
               onClick={() => window.open(externalLink, '_blank')}
-              className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
             >
-              <ExternalLink className="mr-2 h-4 w-4" />
               View External Link
             </Button>
           )}

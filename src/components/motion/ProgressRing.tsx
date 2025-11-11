@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { useEffect, useState } from "react";
 
 import { MOTION } from "@/config/motion";
@@ -105,7 +105,7 @@ export function ProgressRing({
           const { color, glow } = getProgressColor();
 
           return (
-            <motion.circle
+            <m.circle
               cx={size / 2}
               cy={size / 2}
               r={radius}
@@ -143,7 +143,7 @@ export function ProgressRing({
                   }
                 : {};
               return (
-                <motion.span
+                <m.span
                   className={cn(
                     "font-bold tabular-nums",
                     size > 80 ? "text-2xl" : "text-lg",
@@ -152,7 +152,7 @@ export function ProgressRing({
                   {...animProps}
                 >
                   {Math.round(value)}%
-                </motion.span>
+                </m.span>
               );
             })()}
           {label && (
@@ -177,14 +177,15 @@ export function ProgressRingMini({
   size = 24,
   strokeWidth = 3,
   className,
-}: Pick<ProgressRingProps, "value" | "size" | "className" | "strokeWidth">) {
+  animated = true,
+}: Pick<ProgressRingProps, "value" | "size" | "className" | "strokeWidth" | "animated">) {
   return (
     <ProgressRing
       value={value}
       size={size}
       strokeWidth={strokeWidth}
       showLabel={false}
-      animated={false}
+      animated={animated}
       {...(className ? { className } : {})}
     />
   );

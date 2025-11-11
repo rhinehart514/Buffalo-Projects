@@ -11,8 +11,9 @@
  * Uses Google Gemini API for intelligent extraction and structuring.
  */
 
-import type { CanvasState, Workspace } from "@/types";
 import { geminiService } from "./geminiService";
+
+import type { CanvasState, Workspace } from "@/types";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // TYPES
@@ -124,7 +125,12 @@ The text may be:
 Extract the business model information and structure it accordingly.`;
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
-const SUPPORTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/jpg", "image/webp"];
+const SUPPORTED_IMAGE_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/jpg",
+  "image/webp",
+];
 const SUPPORTED_TEXT_TYPES = ["text/plain", "text/markdown"];
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -163,18 +169,20 @@ function validateFile(file: File): { valid: boolean; error?: string } {
  * ProjectStage has 7 values: idea, research, planning, building, testing, launching, scaling
  * ImportResult stage has 4 values: idea, building, testing, launched
  */
-function mapStageToImportStage(stage: string | undefined): ImportResult["stage"] {
-  if (!stage) return undefined;
+function mapStageToImportStage(
+  stage: string | undefined,
+): ImportResult["stage"] {
+  if (!stage) {return undefined;}
 
   const stageMap: Record<string, ImportResult["stage"]> = {
-    "idea": "idea",
-    "research": "idea", // Research phase maps to idea
-    "planning": "building", // Planning phase maps to building
-    "building": "building",
-    "testing": "testing",
-    "launching": "launched", // Launching phase maps to launched
-    "launched": "launched",
-    "scaling": "launched", // Scaling phase maps to launched
+    idea: "idea",
+    research: "idea", // Research phase maps to idea
+    planning: "building", // Planning phase maps to building
+    building: "building",
+    testing: "testing",
+    launching: "launched", // Launching phase maps to launched
+    launched: "launched",
+    scaling: "launched", // Scaling phase maps to launched
   };
 
   return stageMap[stage.toLowerCase()];
@@ -225,12 +233,15 @@ async function extractFromImage(file: File): Promise<ImportResult> {
   } catch (error) {
     console.error("Image extraction failed:", error);
     throw new Error(
-      `Failed to extract information from image: ${error instanceof Error ? error.message : "Unknown error"}`
+      `Failed to extract information from image: ${error instanceof Error ? error.message : "Unknown error"}`,
     );
   }
 }
 
-async function extractFromText(content: string, file?: File): Promise<ImportResult> {
+async function extractFromText(
+  content: string,
+  file?: File,
+): Promise<ImportResult> {
   try {
     const response = await geminiService.generateStructuredContent({
       prompt: `${TEXT_EXTRACTION_PROMPT}\n\n--- CONTENT TO ANALYZE ---\n${content}`,
@@ -240,7 +251,7 @@ async function extractFromText(content: string, file?: File): Promise<ImportResu
   } catch (error) {
     console.error("Text extraction failed:", error);
     throw new Error(
-      `Failed to extract information from text: ${error instanceof Error ? error.message : "Unknown error"}`
+      `Failed to extract information from text: ${error instanceof Error ? error.message : "Unknown error"}`,
     );
   }
 }
@@ -263,7 +274,9 @@ async function extractFromJSON(file: File): Promise<ImportResult> {
         confidence: 1.0,
         extractedFields: Object.keys(data.bmcData || {}),
         warnings: [],
-        suggestions: ["This is a Buffalo Projects export. All data imported successfully."],
+        suggestions: [
+          "This is a Buffalo Projects export. All data imported successfully.",
+        ],
         originalFile: file,
       };
     }
@@ -287,21 +300,82 @@ async function extractFromJSON(file: File): Promise<ImportResult> {
       },
       confidence: 0.8,
       extractedFields: Object.keys(data.bmcData || {}),
-      warnings: ["JSON structure may not match expected format. Please review imported data."],
+      warnings: [
+        "JSON structure may not match expected format. Please review imported data.",
+      ],
       suggestions: [],
       originalFile: file,
     };
   } catch (error) {
-    throw new Error(`Invalid JSON file: ${error instanceof Error ? error.message : "Parse error"}`);
+    throw new Error(
+      `Invalid JSON file: ${error instanceof Error ? error.message : "Parse error"}`,
+    );
   }
 }
 
-async function extractFromPDF(_file: File): Promise<ImportResult> {
-  // For PDFs, we'll need to convert to images first or extract text
-  // This is a placeholder - in production, you'd use a library like pdf.js
-  throw new Error(
-    "PDF import is not yet implemented. Please convert your PDF to an image (JPG/PNG) or text file."
-  );
+async function extractFromPDF(file: File): Promise<ImportResult> {
+  try {
+    // Convert File to ArrayBuffer for pdf-parse
+    const arrayBuffer = await file.arrayBuffer();
+
+    // Dynamically import pdf-parse
+    const pdfParseModule = await import('pdf-parse') as any;
+    const pdfParse = pdfParseModule.default || pdfParseModule;
+
+    // Extract text from PDF
+    const data = await pdfParse(arrayBuffer);
+    const pdfText = data.text;
+
+    if (!pdfText || pdfText.trim().length < 50) {
+      throw new Error("Could not extract meaningful text from PDF. The PDF may be image-based or encrypted.");
+    }
+
+    // Use Gemini to extract structured data from PDF text
+    const prompt = `Analyze this pitch deck or business document and extract Business Model Canvas information.
+
+PDF Content:
+${pdfText.slice(0, 8000)} ${pdfText.length > 8000 ? '...(truncated)' : ''}
+
+Extract and structure the following information in JSON format:
+{
+  "projectName": "Name of the project/company",
+  "oneLiner": "One sentence description (max 100 chars)",
+  "description": "Detailed description (2-3 sentences)",
+  "stage": "idea|research|planning|building|testing|launching|scaling",
+  "tags": ["tag1", "tag2", "tag3"],
+  "bmcData": {
+    "keyPartners": "Who are the key partners?",
+    "keyActivities": "What key activities does the value proposition require?",
+    "keyResources": "What key resources does the value proposition require?",
+    "valuePropositions": "What value do we deliver to the customer?",
+    "customerRelationships": "What type of relationship does each customer segment expect?",
+    "channels": "Through which channels do customer segments want to be reached?",
+    "customerSegments": "For whom are we creating value? Who are our most important customers?",
+    "costStructure": "What are the most important costs? Which key resources/activities are most expensive?",
+    "revenueStreams": "For what value are customers willing to pay? How are they currently paying?"
+  }
+}
+
+Focus on extracting concrete information from the document. If a field is not mentioned, leave it empty.`;
+
+    const response = await geminiService.generateContent(prompt);
+    return parseGeminiResponse(response.text, file);
+  } catch (error) {
+    console.error("PDF extraction failed:", error);
+
+    // Provide helpful error messages
+    if (error instanceof Error) {
+      if (error.message.includes('pdf-parse')) {
+        throw new Error("Failed to parse PDF. The file may be corrupted or password-protected.");
+      } else if (error.message.includes('text')) {
+        throw new Error("Could not extract text from PDF. Try converting it to a text file first.");
+      }
+    }
+
+    throw new Error(
+      `Failed to extract information from PDF: ${error instanceof Error ? error.message : "Unknown error"}`
+    );
+  }
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -311,7 +385,7 @@ async function extractFromPDF(_file: File): Promise<ImportResult> {
 function parseGeminiResponse(
   response: string,
   file?: File,
-  originalText?: string
+  originalText?: string,
 ): ImportResult {
   try {
     // Extract JSON from markdown code blocks if present
@@ -380,7 +454,7 @@ function parseGeminiResponse(
     console.error("Response was:", response);
 
     throw new Error(
-      `Failed to parse AI response. The AI may have returned unexpected format. Please try again or use manual entry.`
+      `Failed to parse AI response. The AI may have returned unexpected format. Please try again or use manual entry.`,
     );
   }
 }
@@ -394,7 +468,7 @@ function parseGeminiResponse(
  */
 export async function importFromFile(
   file: File,
-  _options: Partial<ImportOptions> = {}
+  _options: Partial<ImportOptions> = {},
 ): Promise<ImportResult> {
   // Validate file
   const validation = validateFile(file);
@@ -428,7 +502,7 @@ export async function importFromFile(
  */
 export async function importFromText(
   text: string,
-  _options: Partial<ImportOptions> = {}
+  _options: Partial<ImportOptions> = {},
 ): Promise<ImportResult> {
   if (!text || text.trim().length === 0) {
     throw new Error("Text content is empty");
@@ -440,13 +514,17 @@ export async function importFromText(
 /**
  * Import a project from a URL
  */
-export async function importFromURL(
+export function importFromURL(
   _url: string,
-  _options: Partial<ImportOptions> = {}
+  _options: Partial<ImportOptions> = {},
 ): Promise<ImportResult> {
   // This would fetch the URL content and extract
   // For now, throw not implemented
-  throw new Error("URL import is not yet implemented. Please copy and paste the content instead.");
+  return Promise.reject(
+    new Error(
+      "URL import is not yet implemented. Please copy and paste the content instead.",
+    ),
+  );
 }
 
 /**
@@ -458,7 +536,12 @@ export function getSupportedFileTypes(): {
   description: string;
 } {
   return {
-    types: [...SUPPORTED_IMAGE_TYPES, ...SUPPORTED_TEXT_TYPES, "application/pdf", "application/json"],
+    types: [
+      ...SUPPORTED_IMAGE_TYPES,
+      ...SUPPORTED_TEXT_TYPES,
+      "application/pdf",
+      "application/json",
+    ],
     accept: "image/*,.pdf,.txt,.md,.json",
     description: "Images (JPG, PNG), PDF, Text, Markdown, or JSON",
   };

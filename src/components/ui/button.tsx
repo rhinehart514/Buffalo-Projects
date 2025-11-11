@@ -1,5 +1,5 @@
 import { Slot } from "@radix-ui/react-slot";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Loader2 } from "lucide-react";
 import * as React from "react";
 
@@ -21,6 +21,14 @@ type ButtonProps = React.ComponentProps<"button"> &
      * Show loading spinner and disable button
      */
     loading?: boolean;
+    /**
+     * Icon to display before button text
+     */
+    leftIcon?: React.ReactNode;
+    /**
+     * Icon to display after button text
+     */
+    rightIcon?: React.ReactNode;
   };
 
 function Button({
@@ -31,6 +39,8 @@ function Button({
   asChild = false,
   animated = true,
   loading = false,
+  leftIcon,
+  rightIcon,
   disabled,
   children,
   ...props
@@ -60,8 +70,10 @@ function Button({
 
   const content = (
     <>
-      {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-      {children}
+      {loading && <Loader2 className="shrink-0" />}
+      {!loading && leftIcon && <span className="inline-flex shrink-0">{leftIcon}</span>}
+      {children && <span className="inline-flex">{children}</span>}
+      {rightIcon && <span className="inline-flex shrink-0">{rightIcon}</span>}
     </>
   );
 
@@ -81,7 +93,7 @@ function Button({
 
   return (
     // @ts-expect-error - Framer Motion types conflict with React HTMLAttributes for drag events
-    <motion.button
+    <m.button
       data-slot="button"
       className={cn(buttonVariants({ variant, size, block, className }))}
       style={{ willChange: "transform, opacity" }}
@@ -90,7 +102,7 @@ function Button({
       {...(props as React.ButtonHTMLAttributes<HTMLButtonElement>)}
     >
       {content}
-    </motion.button>
+    </m.button>
   );
 }
 
