@@ -5,10 +5,22 @@
  * Extracts text from PDF files and returns it for AI analysis.
  */
 
-import { NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 
-// Use dynamic import for pdf-parse (CommonJS module)
-const pdfParse = require("pdf-parse");
+// pdf-parse is a CommonJS module without TypeScript types
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const pdfParse = require("pdf-parse") as (
+  buffer: Buffer,
+) => Promise<PDFParseResult>;
+
+// Type definition for pdf-parse result
+interface PDFParseResult {
+  text: string;
+  numpages: number;
+  info: Record<string, unknown>;
+  version: string;
+}
 
 const MAX_PDF_SIZE = 10 * 1024 * 1024; // 10MB
 

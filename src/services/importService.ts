@@ -11,8 +11,6 @@
  * Uses Google Gemini API for intelligent extraction and structuring.
  */
 
-/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-explicit-any */
-
 import { geminiService } from "./geminiService";
 
 import type { CanvasState, Workspace } from "@/types";
@@ -329,11 +327,11 @@ async function extractFromPDF(file: File): Promise<ImportResult> {
     });
 
     if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error || "Failed to parse PDF");
+      const error = (await response.json()) as { error?: string };
+      throw new Error(error.error ?? "Failed to parse PDF");
     }
 
-    const { text: pdfText } = await response.json();
+    const { text: pdfText } = (await response.json()) as { text: string };
 
     if (!pdfText || pdfText.trim().length < 50) {
       throw new Error(
