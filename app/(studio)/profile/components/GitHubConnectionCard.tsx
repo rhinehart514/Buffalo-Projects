@@ -1,9 +1,16 @@
 "use client";
 
-import { Github, Check, X, Star, GitFork } from "lucide-react";
+import { Github, Check } from "lucide-react";
 import { useState, useEffect } from "react";
 
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/unified";
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/unified";
 import { cn } from "@/lib/utils";
 import type { GitHubConnection } from "@/services/githubOAuthService";
 
@@ -55,10 +62,12 @@ export function GitHubConnectionCard({
 
   const handleDisconnect = async () => {
     const confirmed = confirm(
-      "Disconnect GitHub? You'll need to reconnect to import private repositories."
+      "Disconnect GitHub? You'll need to reconnect to import private repositories.",
     );
 
-    if (!confirmed) {return;}
+    if (!confirmed) {
+      return;
+    }
 
     try {
       setIsLoading(true);
@@ -78,13 +87,18 @@ export function GitHubConnectionCard({
         "transition-all duration-200",
         isConnected
           ? "border-primary/30 bg-card/50"
-          : "border-border/50 bg-card/50"
+          : "border-border/50 bg-card/50",
       )}
     >
       <CardHeader className="p-4 pb-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <Github className={cn("h-4 w-4", isConnected ? "text-primary" : "text-muted-foreground")} />
+            <Github
+              className={cn(
+                "h-4 w-4",
+                isConnected ? "text-primary" : "text-muted-foreground",
+              )}
+            />
             <div>
               <CardTitle className="text-sm font-semibold">
                 {isConnected ? `@${connection?.githubUsername}` : "GitHub"}
@@ -124,7 +138,8 @@ export function GitHubConnectionCard({
               <div className="flex items-center justify-between text-xs">
                 <span className="text-muted-foreground">API Requests</span>
                 <span className="font-mono tabular-nums">
-                  {rateLimit.remaining.toLocaleString()} / {rateLimit.limit.toLocaleString()}
+                  {rateLimit.remaining.toLocaleString()} /{" "}
+                  {rateLimit.limit.toLocaleString()}
                 </span>
               </div>
             )}
