@@ -29,9 +29,7 @@ export function SettingsScreen() {
     try {
       setEmailNotifications(value);
       toast.success(
-        value
-          ? "Email notifications enabled"
-          : "Email notifications disabled",
+        value ? "Email notifications enabled" : "Email notifications disabled",
       );
     } catch (error) {
       toast.error("Failed to update email preferences");
