@@ -24,6 +24,7 @@ import {
 import { Badge, Button, Input, Label, Textarea } from "@/components/unified";
 import { cn } from "@/lib/utils";
 import type { UnifiedImportResult } from "@/services/urlAnalyzerService";
+import { BUFFALO_BRAND } from "@/tokens/brand";
 import type { ProjectStage } from "@/types";
 
 interface EditableImportPreviewProps {
@@ -100,15 +101,21 @@ export function EditableImportPreview({
       {/* Header with AI badge */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/20">
-            <CheckCircle2 className="h-4 w-4 text-primary" />
+          <div
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+            style={{ backgroundColor: `${BUFFALO_BRAND.blue.primary}30` }}
+          >
+            <CheckCircle2
+              className="h-4 w-4"
+              style={{ color: BUFFALO_BRAND.blue.primary }}
+            />
           </div>
           <div>
             <h3 className="font-semibold text-foreground text-sm">
-              AI Extracted Data
+              Imported Project Data
             </h3>
             <p className="text-xs text-muted-foreground">
-              Review and edit before creating
+              Review this starting point - you&apos;ll complete more details after creating
             </p>
           </div>
         </div>
@@ -144,7 +151,13 @@ export function EditableImportPreview({
 
       {/* Editable Form or Read-Only Preview */}
       {isEditing ? (
-        <div className="space-y-4 p-4 rounded-lg border border-primary/20 bg-primary/5">
+        <div
+          className="space-y-4 p-4 rounded-lg border"
+          style={{
+            borderColor: `${BUFFALO_BRAND.blue.primary}30`,
+            backgroundColor: `${BUFFALO_BRAND.blue.primary}0D`,
+          }}
+        >
           {/* Project Name */}
           <div className="space-y-2">
             <Label htmlFor="edit-project-name" className="text-xs font-medium">
@@ -306,9 +319,18 @@ export function EditableImportPreview({
 
       {/* Warnings */}
       {hasWarnings && (
-        <div className="p-3 rounded-lg border border-amber-500/20 bg-amber-500/5">
+        <div
+          className="p-3 rounded-lg border"
+          style={{
+            borderColor: `${BUFFALO_BRAND.status.warning}30`,
+            backgroundColor: `${BUFFALO_BRAND.status.warning}0D`,
+          }}
+        >
           <div className="flex items-start gap-2">
-            <AlertCircle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
+            <AlertCircle
+              className="h-4 w-4 shrink-0 mt-0.5"
+              style={{ color: BUFFALO_BRAND.status.warning }}
+            />
             <div className="space-y-1">
               <p className="text-xs font-medium text-foreground">
                 Review These Points

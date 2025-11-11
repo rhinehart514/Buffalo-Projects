@@ -1,20 +1,10 @@
 "use client";
-/* eslint-disable no-console */
 
 import { m } from "framer-motion";
-import {
-  Plus,
-  Zap,
-  Github,
-  Globe,
-  FileText,
-  Linkedin,
-  ArrowRight,
-  Sparkles,
-  Upload,
-} from "lucide-react";
+import { ArrowRight, Github, Globe, FileText, Plus, Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import type React from "react";
 
 import {
   Dialog,
@@ -24,7 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/unified";
-import { cn } from "@/lib/utils";
+import { BUFFALO_BRAND } from "@/tokens/brand";
 
 interface ProjectCreationModalProps {
   isOpen: boolean;
@@ -34,7 +24,7 @@ interface ProjectCreationModalProps {
   onOpenFileImport?: () => void;
 }
 
-type ImportSource = "github" | "url" | "pdf" | "linkedin";
+type ImportSource = "manual" | "github" | "url" | "pdf";
 
 interface ImportOption {
   id: ImportSource;
@@ -42,7 +32,7 @@ interface ImportOption {
   label: string;
   description: string;
   action: () => void;
-  available: boolean;
+  badge?: string;
 }
 
 export function ProjectCreationModal({
@@ -53,64 +43,62 @@ export function ProjectCreationModal({
   onOpenFileImport,
 }: ProjectCreationModalProps) {
   const router = useRouter();
-  const [showQuickImportOptions, setShowQuickImportOptions] = useState(false);
+  const [showImportOptions, setShowImportOptions] = useState(false);
 
-  const handleCreateFromScratch = () => {
+  const handleWorkspaceCreate = () => {
     onClose();
-    router.push("/workspace/new");
+    router.push("/workspace/new?type=workspace");
   };
 
-  const handleQuickImportClick = () => {
-    setShowQuickImportOptions(true);
+  const handleShowcaseCreate = () => {
+    setShowImportOptions(true);
+  };
+
+  const handleManualCreate = () => {
+    onClose();
+    router.push("/showcase/new");
   };
 
   const importOptions: ImportOption[] = [
     {
+      id: "manual",
+      icon: Plus,
+      label: "Type it in yourself",
+      description: "Manually enter your project details from scratch",
+      badge: "Recommended",
+      action: handleManualCreate,
+    },
+    {
       id: "github",
       icon: Github,
       label: "GitHub Repository",
-      description: "Add your GitHub repo link for others to view and explore",
+      description: "Import from your repo with README and stats",
       action: () => {
         onClose();
         onOpenURLImport();
       },
-      available: true,
     },
     {
       id: "url",
       icon: Globe,
-      label: "Website or URL",
-      description: "Link to your live site or product page for discovery",
+      label: "Website or Live Product",
+      description: "Showcase your live site or deployed app",
       action: () => {
         onClose();
         onOpenURLImport();
       },
-      available: true,
     },
     {
       id: "pdf",
       icon: FileText,
-      label: "Pitch Deck / PDF",
-      description: "Upload docs for others to view (optional AI extraction)",
+      label: "Pitch Deck or Documentation",
+      description: "Upload your presentation or project docs",
       action: () => {
         onClose();
         if (onOpenFileImport) {
           onOpenFileImport();
         }
       },
-      available: !!onOpenFileImport,
-    },
-    {
-      id: "linkedin",
-      icon: Linkedin,
-      label: "LinkedIn Profile",
-      description: "Import your professional background and experience",
-      action: () => {
-        onClose();
-        // TODO: Implement LinkedIn import
-        console.log("LinkedIn import coming soon");
-      },
-      available: false, // Coming soon
     },
   ];
 
@@ -119,78 +107,105 @@ export function ProjectCreationModal({
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold">
-            How do you want to start?
+            What type of project do you want to create?
           </DialogTitle>
           <DialogDescription>
-            Choose to build your project from scratch or import from an existing
-            source
+            Choose based on how you want to share and work on your project
           </DialogDescription>
         </DialogHeader>
 
-        {!showQuickImportOptions ? (
-          // Main Choice Screen
+        {!showImportOptions ? (
+          // Main Two-Path Choice
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-6">
-            {/* Create from Scratch */}
+            {/* Showcase Path */}
             <m.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
             >
               <button
-                onClick={handleCreateFromScratch}
-                className="group relative w-full h-full min-h-[280px] rounded-xl border-2 border-border bg-gradient-to-br from-card to-muted/30 p-8 text-left transition-all duration-300 hover:border-primary/50 hover:shadow-xl hover:scale-[1.02] active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                onClick={handleShowcaseCreate}
+                className="group relative w-full h-full min-h-[320px] rounded-xl border-2 bg-card p-8 text-left transition-all duration-300 hover:shadow-xl hover:scale-[1.02] active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-offset-2"
+                style={{
+                  borderColor: 'hsl(var(--border))',
+                }}
+                onMouseEnter={(e) => e.currentTarget.style.borderColor = `${BUFFALO_BRAND.blue.primary}80`}
+                onMouseLeave={(e) => e.currentTarget.style.borderColor = 'hsl(var(--border))'}
               >
-                {/* Background decoration */}
-                <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-
-                {/* Glow effect */}
-                <div className="absolute inset-0 rounded-xl bg-primary/20 blur-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-30 -z-10" />
-
-                {/* Content */}
-                <div className="relative z-10 flex flex-col items-center text-center space-y-4">
-                  {/* Icon */}
-                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-primary/10 transition-all duration-300 group-hover:scale-110 group-hover:rotate-3">
-                    <Plus className="h-8 w-8 text-primary transition-transform duration-300 group-hover:rotate-90" />
+                <div className="relative z-10 flex flex-col h-full">
+                  {/* Badge */}
+                  <div
+                    className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full text-xs font-medium mb-4"
+                    style={{
+                      backgroundColor: `${BUFFALO_BRAND.status.info}15`,
+                      color: BUFFALO_BRAND.status.info,
+                    }}
+                  >
+                    Get visible quickly
                   </div>
 
                   {/* Title */}
-                  <h3 className="text-xl font-bold text-foreground">
-                    Create from Scratch
+                  <h3 className="text-2xl font-bold text-foreground mb-3">
+                    Showcase Project
                   </h3>
 
                   {/* Description */}
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    Build your project step-by-step with our guided Business
-                    Model Canvas. Perfect for new ideas or when you want full
-                    control.
+                  <p className="text-muted-foreground leading-relaxed mb-6">
+                    Already built something? Create a quick profile to show it off.
+                    Type in your details or import from GitHub, your website, or
+                    a pitch deck.
                   </p>
 
-                  {/* Features */}
-                  <div className="flex flex-col gap-2 w-full pt-2">
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <Sparkles className="h-3 w-3 text-primary" />
-                      <span>Guided BMC builder</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <Sparkles className="h-3 w-3 text-primary" />
-                      <span>Stage tracking & pivots</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <Sparkles className="h-3 w-3 text-primary" />
-                      <span>Version history</span>
+                  {/* Privacy badge */}
+                  <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-muted/50 border border-border mb-4">
+                    <Lock className="h-4 w-4 text-muted-foreground" />
+                    <span className="text-xs text-muted-foreground">
+                      Private until you publish
+                    </span>
+                  </div>
+
+                  {/* What you get */}
+                  <div className="space-y-3 flex-1">
+                    <p className="text-sm font-medium text-foreground mb-2">
+                      What you get:
+                    </p>
+                    <div className="space-y-2">
+                      <div className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <span className="text-primary mt-0.5">•</span>
+                        <span>Quick setup - type or import</span>
+                      </div>
+                      <div className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <span className="text-primary mt-0.5">•</span>
+                        <span>Public profile page when published</span>
+                      </div>
+                      <div className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <span className="text-primary mt-0.5">•</span>
+                        <span>Add workspace tools later if needed</span>
+                      </div>
                     </div>
                   </div>
 
                   {/* CTA */}
-                  <div className="flex items-center gap-2 text-sm font-medium text-primary transition-transform duration-300 group-hover:translate-x-1 pt-4">
-                    Start building
+                  <div
+                    className="flex items-center gap-2 text-sm font-medium transition-transform duration-300 group-hover:translate-x-1 pt-6 mt-auto"
+                    style={{ color: BUFFALO_BRAND.blue.primary }}
+                  >
+                    Create showcase project
                     <ArrowRight className="h-4 w-4" />
                   </div>
                 </div>
+
+                {/* Hover gradient */}
+                <div
+                  className="absolute inset-0 rounded-xl bg-gradient-to-br via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 pointer-events-none"
+                  style={{
+                    backgroundImage: `linear-gradient(to bottom right, ${BUFFALO_BRAND.blue.primary}0D, transparent, transparent)`,
+                  }}
+                />
               </button>
             </m.div>
 
-            {/* Quick Import */}
+            {/* Workspace Path */}
             <m.div
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -202,102 +217,137 @@ export function ProjectCreationModal({
               }}
             >
               <button
-                onClick={handleQuickImportClick}
-                className="group relative w-full h-full min-h-[280px] rounded-xl border-2 border-border bg-gradient-to-br from-card to-muted/30 p-8 text-left transition-all duration-300 hover:border-primary/50 hover:shadow-xl hover:scale-[1.02] active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                onClick={handleWorkspaceCreate}
+                className="group relative w-full h-full min-h-[320px] rounded-xl border-2 bg-card p-8 text-left transition-all duration-300 hover:shadow-xl hover:scale-[1.02] active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-offset-2"
+                style={{
+                  borderColor: 'hsl(var(--border))',
+                }}
+                onMouseEnter={(e) => e.currentTarget.style.borderColor = `${BUFFALO_BRAND.blue.primary}80`}
+                onMouseLeave={(e) => e.currentTarget.style.borderColor = 'hsl(var(--border))'}
               >
-                {/* Background decoration */}
-                <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-
-                {/* Glow effect */}
-                <div className="absolute inset-0 rounded-xl bg-primary/20 blur-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-30 -z-10" />
-
-                {/* Content */}
-                <div className="relative z-10 flex flex-col items-center text-center space-y-4">
-                  {/* Icon */}
-                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-primary/10 transition-all duration-300 group-hover:scale-110 group-hover:rotate-3">
-                    <Zap className="h-8 w-8 text-primary transition-transform duration-300 group-hover:scale-110" />
+                <div className="relative z-10 flex flex-col h-full">
+                  {/* Badge */}
+                  <div
+                    className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full text-xs font-medium mb-4"
+                    style={{
+                      backgroundColor: `${BUFFALO_BRAND.blue.primary}15`,
+                      color: BUFFALO_BRAND.blue.primary,
+                    }}
+                  >
+                    Full business model tools
                   </div>
 
                   {/* Title */}
-                  <h3 className="text-xl font-bold text-foreground">
-                    Quick Create
+                  <h3 className="text-2xl font-bold text-foreground mb-3">
+                    Workspace Project
                   </h3>
 
                   {/* Description */}
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    Get your project public fast. Add GitHub repo, website, or docs
-                    for others to view and discover.
+                  <p className="text-muted-foreground leading-relaxed mb-6">
+                    Working on your business model? Use our guided canvas tools
+                    to plan, iterate, and track your startup journey. Perfect
+                    for customer discovery and pivots.
                   </p>
 
-                  {/* Import sources preview */}
-                  <div className="flex items-center justify-center gap-3 pt-2">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted transition-transform duration-300 group-hover:scale-110">
-                      <Github className="h-4 w-4 text-muted-foreground" />
-                    </div>
-                    <div
-                      className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted transition-transform duration-300 group-hover:scale-110"
-                      style={{ transitionDelay: "50ms" }}
-                    >
-                      <Globe className="h-4 w-4 text-muted-foreground" />
-                    </div>
-                    <div
-                      className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted transition-transform duration-300 group-hover:scale-110"
-                      style={{ transitionDelay: "100ms" }}
-                    >
-                      <FileText className="h-4 w-4 text-muted-foreground" />
-                    </div>
-                    <div
-                      className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted/50 transition-transform duration-300 group-hover:scale-110"
-                      style={{ transitionDelay: "150ms" }}
-                    >
-                      <Linkedin className="h-4 w-4 text-muted-foreground/50" />
-                    </div>
+                  {/* Privacy badge */}
+                  <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-muted/50 border border-border mb-4">
+                    <Lock className="h-4 w-4 text-muted-foreground" />
+                    <span className="text-xs text-muted-foreground">
+                      Private by default · Publish when ready
+                    </span>
                   </div>
 
-                  {/* Features */}
-                  <div className="flex flex-col gap-2 w-full pt-2">
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <Upload className="h-3 w-3 text-primary" />
-                      <span>AI-powered extraction</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <Upload className="h-3 w-3 text-primary" />
-                      <span>Preview before creating</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <Upload className="h-3 w-3 text-primary" />
-                      <span>Batch import support</span>
+                  {/* What you get */}
+                  <div className="space-y-3 flex-1">
+                    <p className="text-sm font-medium text-foreground mb-2">
+                      What you get:
+                    </p>
+                    <div className="space-y-2">
+                      <div className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <span className="text-primary mt-0.5">•</span>
+                        <span>Business Model Canvas builder</span>
+                      </div>
+                      <div className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <span className="text-primary mt-0.5">•</span>
+                        <span>Evidence management and linking</span>
+                      </div>
+                      <div className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <span className="text-primary mt-0.5">•</span>
+                        <span>Version history and pivot tracking</span>
+                      </div>
+                      <div className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <span className="text-primary mt-0.5">•</span>
+                        <span>Publish to gallery when ready</span>
+                      </div>
                     </div>
                   </div>
 
                   {/* CTA */}
-                  <div className="flex items-center gap-2 text-sm font-medium text-primary transition-transform duration-300 group-hover:translate-x-1 pt-4">
-                    Choose import source
+                  <div
+                    className="flex items-center gap-2 text-sm font-medium transition-transform duration-300 group-hover:translate-x-1 pt-6 mt-auto"
+                    style={{ color: BUFFALO_BRAND.blue.primary }}
+                  >
+                    Start with blank canvas
                     <ArrowRight className="h-4 w-4" />
                   </div>
                 </div>
+
+                {/* Hover gradient */}
+                <div
+                  className="absolute inset-0 rounded-xl bg-gradient-to-br via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 pointer-events-none"
+                  style={{
+                    backgroundImage: `linear-gradient(to bottom right, ${BUFFALO_BRAND.blue.primary}0D, transparent, transparent)`,
+                  }}
+                />
               </button>
             </m.div>
           </div>
         ) : (
-          // Quick Import Options Screen
+          // Import Source Selection
           <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="py-6 space-y-4"
+            className="py-6 space-y-6"
           >
             {/* Back button */}
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setShowQuickImportOptions(false)}
-              className="mb-4"
+              onClick={() => setShowImportOptions(false)}
+              className="mb-2"
             >
-              ← Back to options
+              ← Back
             </Button>
 
+            {/* Heading */}
+            <div>
+              <h3 className="text-lg font-semibold text-foreground mb-2">
+                Where is your project?
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                Choose the source to import your project details from
+              </p>
+
+              {/* Privacy notice */}
+              <div className="mt-4 flex items-start gap-3 rounded-lg bg-muted/50 border border-border p-4">
+                <Lock
+                  className="h-5 w-5 shrink-0 mt-0.5"
+                  style={{ color: BUFFALO_BRAND.blue.primary }}
+                />
+                <div>
+                  <p className="text-sm font-medium text-foreground mb-1">
+                    Your data is protected
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    Your project stays <strong>completely private</strong> until you choose to publish it.
+                    You control who sees your work.
+                  </p>
+                </div>
+              </div>
+            </div>
+
             {/* Import options grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-3">
               {importOptions.map((option, index) => {
                 const Icon = option.icon;
                 return (
@@ -307,76 +357,72 @@ export function ProjectCreationModal({
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.05 }}
                     onClick={option.action}
-                    disabled={!option.available}
-                    className={cn(
-                      "group relative flex items-start gap-4 rounded-lg border-2 p-5 text-left transition-all duration-200",
-                      option.available
-                        ? "border-border bg-card hover:border-primary/50 hover:shadow-lg hover:scale-[1.02] active:scale-[0.99] cursor-pointer"
-                        : "border-border/50 bg-muted/30 opacity-60 cursor-not-allowed",
-                    )}
+                    className="group flex items-center gap-4 rounded-lg border-2 border-border bg-card p-5 text-left transition-all duration-200 hover:shadow-lg hover:scale-[1.01] active:scale-[0.99]"
+                    onMouseEnter={(e) => e.currentTarget.style.borderColor = `${BUFFALO_BRAND.blue.primary}80`}
+                    onMouseLeave={(e) => e.currentTarget.style.borderColor = 'hsl(var(--border))'}
                   >
                     {/* Icon */}
                     <div
-                      className={cn(
-                        "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-all duration-200",
-                        option.available
-                          ? "bg-primary/10 text-primary group-hover:scale-110 group-hover:bg-primary/20"
-                          : "bg-muted text-muted-foreground",
-                      )}
+                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg transition-all duration-200 group-hover:scale-110"
+                      style={{
+                        backgroundColor: `${BUFFALO_BRAND.blue.primary}15`,
+                        color: BUFFALO_BRAND.blue.primary,
+                      }}
+                      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = `${BUFFALO_BRAND.blue.primary}30`}
+                      onMouseLeave={(e) => e.currentTarget.style.backgroundColor = `${BUFFALO_BRAND.blue.primary}15`}
                     >
-                      <Icon className="h-5 w-5" />
+                      <Icon className="h-6 w-6" />
                     </div>
 
                     {/* Content */}
-                    <div className="flex-1 min-w-0 space-y-1">
-                      <h4 className="font-semibold text-foreground flex items-center gap-2">
-                        {option.label}
-                        {!option.available && (
-                          <span className="text-xs font-normal text-muted-foreground bg-muted px-2 py-0.5 rounded">
-                            Coming soon
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <h4 className="font-semibold text-foreground">
+                          {option.label}
+                        </h4>
+                        {option.badge && (
+                          <span
+                            className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border"
+                            style={{
+                              backgroundColor: `${BUFFALO_BRAND.blue.primary}15`,
+                              color: BUFFALO_BRAND.blue.primary,
+                              borderColor: `${BUFFALO_BRAND.blue.primary}30`,
+                            }}
+                          >
+                            {option.badge}
                           </span>
                         )}
-                      </h4>
-                      <p className="text-sm text-muted-foreground leading-tight">
+                      </div>
+                      <p className="text-sm text-muted-foreground">
                         {option.description}
                       </p>
                     </div>
 
-                    {/* Arrow indicator */}
-                    {option.available && (
-                      <ArrowRight className="h-5 w-5 shrink-0 text-muted-foreground opacity-0 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-1" />
-                    )}
-
-                    {/* Hover gradient */}
-                    {option.available && (
-                      <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-primary/5 to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100 pointer-events-none" />
-                    )}
+                    {/* Arrow */}
+                    <ArrowRight className="h-5 w-5 shrink-0 text-muted-foreground opacity-0 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-1" />
                   </m.button>
                 );
               })}
             </div>
 
             {/* Bulk import option */}
-            <div className="pt-4 border-t">
+            <div className="pt-4 border-t border-border">
               <button
                 onClick={() => {
                   onClose();
                   onOpenBatchImport();
                 }}
-                className="group w-full flex items-center justify-between rounded-lg border-2 border-dashed border-border bg-muted/20 p-4 transition-all duration-200 hover:border-primary/50 hover:bg-muted/40"
+                className="group w-full flex items-center justify-between rounded-lg border-2 border-dashed border-border bg-muted/20 p-4 transition-all duration-200 hover:bg-muted/40"
+                onMouseEnter={(e) => e.currentTarget.style.borderColor = `${BUFFALO_BRAND.blue.primary}80`}
+                onMouseLeave={(e) => e.currentTarget.style.borderColor = 'hsl(var(--border))'}
               >
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                    <Upload className="h-5 w-5 text-primary" />
-                  </div>
-                  <div className="text-left">
-                    <h4 className="font-semibold text-foreground">
-                      Bulk Import
-                    </h4>
-                    <p className="text-sm text-muted-foreground">
-                      Import multiple projects at once
-                    </p>
-                  </div>
+                <div className="text-left">
+                  <h4 className="font-semibold text-foreground mb-1">
+                    Import Multiple Projects
+                  </h4>
+                  <p className="text-sm text-muted-foreground">
+                    Batch import from a list of URLs
+                  </p>
                 </div>
                 <ArrowRight className="h-5 w-5 text-muted-foreground transition-transform duration-200 group-hover:translate-x-1" />
               </button>

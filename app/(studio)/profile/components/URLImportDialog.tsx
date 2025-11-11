@@ -27,6 +27,7 @@ import {
   urlAnalyzerService,
   type UnifiedImportResult,
 } from "@/services/urlAnalyzerService";
+import { BUFFALO_BRAND } from "@/tokens/brand";
 
 interface URLImportDialogProps {
   isOpen: boolean;
@@ -149,8 +150,8 @@ export function URLImportDialog({
         <DialogHeader>
           <DialogTitle>Import Project from URL</DialogTitle>
           <DialogDescription>
-            Paste a GitHub repository or website URL to automatically import
-            your project.
+            Paste a GitHub repository or website URL to import your project as a starting point.
+            You&apos;ll review and complete the details after import.
           </DialogDescription>
         </DialogHeader>
 
@@ -200,14 +201,23 @@ export function URLImportDialog({
               <div className="flex items-center gap-2 text-sm">
                 {status === "success" ? (
                   <>
-                    <CheckCircle2 className="h-4 w-4 text-green-600" />
-                    <span className="text-green-600 font-medium">
+                    <CheckCircle2
+                      className="h-4 w-4"
+                      style={{ color: BUFFALO_BRAND.status.success }}
+                    />
+                    <span
+                      className="font-medium"
+                      style={{ color: BUFFALO_BRAND.status.success }}
+                    >
                       {getStatusMessage()}
                     </span>
                   </>
                 ) : (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                    <Loader2
+                      className="h-4 w-4 animate-spin"
+                      style={{ color: BUFFALO_BRAND.blue.primary }}
+                    />
                     <span className="text-muted-foreground">
                       {getStatusMessage()}
                     </span>
@@ -279,11 +289,11 @@ export function URLImportDialog({
               }
             >
               {status === "idle" || status === "error" ? (
-                <>Extract with AI</>
+                <>Import Project</>
               ) : (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Extracting...
+                  Importing...
                 </>
               )}
             </Button>
