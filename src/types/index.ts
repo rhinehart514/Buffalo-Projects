@@ -485,7 +485,7 @@ export interface PublicProfile {
   };
 
   // Metadata
-  visibility: "public" | "unlisted" | "private";
+  visibility: "public" | "private";
   tags: string[];
   category:
     | "startup"
