@@ -224,9 +224,7 @@ export function WorkspaceOverview({
                     <Badge variant="secondary" className="px-3 py-1">
                       {workspace.location === "buffalo"
                         ? "Buffalo based"
-                        : workspace.location === "hybrid"
-                          ? "Hybrid team"
-                          : "Remote team"}
+                        : "Remote team"}
                     </Badge>
                   )}
                   {workspace.tags?.slice(0, 3).map((tag) => (
