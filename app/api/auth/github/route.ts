@@ -8,7 +8,7 @@
  */
 
 import { cookies } from "next/headers";
-import type { NextRequest} from "next/server";
+import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { githubOAuthService } from "@/services/githubOAuthService";
@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
     if (!userId) {
       return NextResponse.json(
         { error: "User ID is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
     console.error("GitHub OAuth initiation error:", error);
     return NextResponse.json(
       { error: "Failed to initiate GitHub OAuth" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

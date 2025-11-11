@@ -121,10 +121,7 @@ export function WorkspaceAssistPanel({
               ? `${evidenceCount} ${evidenceCount === 1 ? "document" : "documents"} uploaded`
               : "No documents yet"}
           </m.p>
-          <m.div
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-          >
+          <m.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
             <Button variant="ghost" size="sm" className="mt-2 gap-2">
               <m.div whileHover={{ y: -1 }} transition={{ duration: 0.2 }}>
                 <FileText className="h-3 w-3" />
@@ -225,8 +222,8 @@ export function WorkspaceAssistPanel({
           </h3>
           <p className={cn(TYPOGRAPHY.muted.sm)}>
             Major changes to your value proposition, target customer, or
-            business model. Small iterations don&rsquo;t count - pivots represent
-            strategic shifts.
+            business model. Small iterations don&rsquo;t count - pivots
+            represent strategic shifts.
           </p>
         </div>
       </div>
@@ -405,7 +402,10 @@ export function WorkspaceAssistPanel({
         >
           Assistant
         </m.h2>
-        <m.div whileHover={{ scale: 1.1, rotate: 90 }} whileTap={{ scale: 0.9 }}>
+        <m.div
+          whileHover={{ scale: 1.1, rotate: 90 }}
+          whileTap={{ scale: 0.9 }}
+        >
           <Button
             variant="ghost"
             size="icon"

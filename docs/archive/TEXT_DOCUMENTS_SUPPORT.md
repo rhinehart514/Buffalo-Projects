@@ -9,6 +9,7 @@ Successfully extended the Documents section to support text-based context docume
 ### New Document Types
 
 #### 1. **Plain Text (.txt)**
+
 - **MIME Types**: `text/plain`
 - **Max Size**: 2MB
 - **Icon**: FileText (📄)
@@ -17,6 +18,7 @@ Successfully extended the Documents section to support text-based context docume
 - **Use Cases**: Meeting notes, ideas, requirements, user feedback
 
 #### 2. **Markdown (.md)**
+
 - **MIME Types**: `text/markdown`, `text/x-markdown`
 - **Max Size**: 2MB
 - **Icon**: FileCode (📝)
@@ -25,6 +27,7 @@ Successfully extended the Documents section to support text-based context docume
 - **Use Cases**: Project documentation, technical specs, README files, product requirements
 
 #### 3. **Word Documents (.doc, .docx)**
+
 - **MIME Types**: `application/msword`, `application/vnd.openxmlformats-officedocument.wordprocessingml.document`
 - **Max Size**: 10MB
 - **Icon**: Book (📖)
@@ -39,6 +42,7 @@ Successfully extended the Documents section to support text-based context docume
 **DocumentManager.tsx Changes**:
 
 1. **Updated ACCEPTED_TYPES** to include text formats:
+
 ```typescript
 const ACCEPTED_TYPES: Record<
   "image" | "video" | "pdf" | "txt" | "md" | "doc",
@@ -67,6 +71,7 @@ const ACCEPTED_TYPES: Record<
 ```
 
 2. **Enhanced determineKind()** function:
+
 ```typescript
 // Now checks MIME types and falls back to extensions
 if (ACCEPTED_TYPES.txt.mime.includes(mime)) return "txt";
@@ -80,25 +85,26 @@ if (["doc", "docx"].includes(extension)) return "doc";
 ```
 
 3. **Added readFileAsText()** helper:
+
 ```typescript
 const readFileAsText = (file: File): Promise<string> =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result as string);
-    reader.onerror = () =>
-      reject(reader.error ?? new Error("File read error"));
+    reader.onerror = () => reject(reader.error ?? new Error("File read error"));
     reader.readAsText(file);
   });
 ```
 
 4. **Updated processFileUpload()** to read text files:
+
 ```typescript
 const isTextFile = validation.kind === "txt" || validation.kind === "md";
 
 if (isTextFile) {
   const textContent = await readFileAsText(file);
-  extractedText = textContent;  // Available for AI analysis
-  content = textContent;         // Stored for preview
+  extractedText = textContent; // Available for AI analysis
+  content = textContent; // Stored for preview
 } else {
   // Base64 for images/PDFs/videos
   const base64 = await readFileAsBase64(file);
@@ -111,27 +117,35 @@ if (isTextFile) {
 #### DocumentCard.tsx
 
 **Icon Selection**:
+
 ```typescript
 const Icon =
-  document.type === "video" ? Video
-  : document.type === "pdf" ? FileText
-  : document.type === "md" ? FileCode      // NEW
-  : document.type === "doc" ? Book         // NEW
-  : document.type === "txt" ? FileText     // NEW
-  : ImageIcon;
+  document.type === "video"
+    ? Video
+    : document.type === "pdf"
+      ? FileText
+      : document.type === "md"
+        ? FileCode // NEW
+        : document.type === "doc"
+          ? Book // NEW
+          : document.type === "txt"
+            ? FileText // NEW
+            : ImageIcon;
 ```
 
 **Gradient Color**:
+
 ```typescript
 const gradientClass =
   document.type === "txt" || document.type === "md" || document.type === "doc"
-    ? "from-blue-500/10 to-blue-600/5"  // Blue for text docs
-    : "from-primary/10 to-primary/5";    // Primary for media
+    ? "from-blue-500/10 to-blue-600/5" // Blue for text docs
+    : "from-primary/10 to-primary/5"; // Primary for media
 ```
 
 #### DocumentDetailDrawer.tsx
 
 **Text Content Preview**:
+
 ```typescript
 // Shows full content for TXT/MD files
 if ((document.type === "txt" || document.type === "md") && document.content) {
@@ -150,6 +164,7 @@ if ((document.type === "txt" || document.type === "md") && document.content) {
 #### EvidenceLinkingModal.tsx
 
 **Content Preview in Modal**:
+
 ```typescript
 // Shows first 500 characters of text content
 if ((document.type === "txt" || document.type === "md") && document.content) {
@@ -169,6 +184,7 @@ if ((document.type === "txt" || document.type === "md") && document.content) {
 ## User Experience
 
 ### Upload Flow
+
 1. User drags/uploads a `.txt` or `.md` file
 2. File is read as text (not base64)
 3. Content is stored in both `content` and `extractedText` fields
@@ -177,42 +193,53 @@ if ((document.type === "txt" || document.type === "md") && document.content) {
 6. Badge shows link status (emerald/amber)
 
 ### Preview Flow
+
 1. **Card View**: Hover → shows FileCode/FileText/Book icon with blue gradient
 2. **Detail Drawer**: Click 👁️ → full scrollable text content in monospace
 3. **Link Modal**: Click ⚡ → shows first 500 chars + block selector
 
 ### AI Integration
+
 Text documents now feed directly into Canvas AI:
+
 ```typescript
 // Canvas AI includes text content
-const evidenceContext = linkedDocuments.length > 0
-  ? `\n\nLinked Evidence (${linkedDocuments.length} documents):\n${linkedDocuments
-      .map((doc, idx) => `${idx + 1}. ${doc.name}${doc.extractedText ? `\n   Content: ${doc.extractedText.slice(0, 500)}...` : ''}`)
-      .join('\n')}`
-  : '';
+const evidenceContext =
+  linkedDocuments.length > 0
+    ? `\n\nLinked Evidence (${linkedDocuments.length} documents):\n${linkedDocuments
+        .map(
+          (doc, idx) =>
+            `${idx + 1}. ${doc.name}${doc.extractedText ? `\n   Content: ${doc.extractedText.slice(0, 500)}...` : ""}`,
+        )
+        .join("\n")}`
+    : "";
 ```
 
 ## Use Cases
 
 ### 1. **Project Context Files**
+
 - `README.md` - Project overview
 - `CONTEXT.txt` - Background information
 - `requirements.md` - Feature requirements
 - `notes.txt` - Meeting notes
 
 ### 2. **Research & Feedback**
+
 - `user-interviews.txt` - Interview transcripts
 - `survey-results.md` - Survey findings
 - `competitor-analysis.md` - Market research
 - `feedback.txt` - User feedback compilation
 
 ### 3. **Technical Documentation**
+
 - `architecture.md` - System architecture
 - `api-spec.md` - API documentation
 - `tech-stack.txt` - Technology decisions
 - `deployment.md` - Deployment guide
 
 ### 4. **Business Documents**
+
 - `pitch.docx` - Investor pitch deck
 - `business-plan.doc` - Formal business plan
 - `financials.txt` - Financial projections
@@ -221,6 +248,7 @@ const evidenceContext = linkedDocuments.length > 0
 ## Benefits
 
 ### For Users
+
 1. **Richer Context**: Text documents provide narrative context beyond visual evidence
 2. **Easy Upload**: Simple drag-and-drop for TXT/MD files
 3. **Instant Preview**: See full content without downloading
@@ -228,6 +256,7 @@ const evidenceContext = linkedDocuments.length > 0
 5. **Organized Evidence**: Link text docs to specific BMC blocks
 
 ### For Serial Entrepreneurs
+
 1. **Documentation Culture**: Encourages writing down ideas and learnings
 2. **Knowledge Base**: Build a library of project documentation
 3. **Iteration History**: Track how thinking evolved over time
@@ -241,12 +270,13 @@ const evidenceContext = linkedDocuments.length > 0
 
 **2. Icon Semantic Mapping**: FileCode icon for Markdown signals "developer documentation," while Book icon for Word docs signals "formal business document." This visual hierarchy helps users quickly identify document types at a glance.
 
-**3. Blue Gradient Distinction**: Using blue (vs primary) for text documents creates visual separation from media (images/videos). This cognitive grouping helps users understand that text docs provide *context*, while media provides *evidence*.
+**3. Blue Gradient Distinction**: Using blue (vs primary) for text documents creates visual separation from media (images/videos). This cognitive grouping helps users understand that text docs provide _context_, while media provides _evidence_.
 `─────────────────────────────────────────────────`
 
 ## Limitations & Future Work
 
 ### Current Limitations
+
 1. **Word Documents**: Content extraction not yet implemented
    - Currently shows icon fallback only
    - Placeholder message: "Word document - content extraction requires backend processing"
@@ -261,6 +291,7 @@ const evidenceContext = linkedDocuments.length > 0
    - Future: Auto-detect encoding
 
 ### Future Enhancements
+
 - [ ] Add `.rtf` (Rich Text Format) support
 - [ ] Markdown rendering with syntax highlighting
 - [ ] Word document content extraction (backend service)
@@ -309,6 +340,7 @@ const evidenceContext = linkedDocuments.length > 0
 ## Validation Error Messages
 
 Updated error message to include text document types:
+
 ```
 "Unsupported file type. Upload images, videos, PDFs, or text documents (TXT, MD, DOC)."
 ```
@@ -316,6 +348,7 @@ Updated error message to include text document types:
 ## Summary
 
 Text document support transforms the Evidence Library from a visual-only repository into a comprehensive knowledge base. Users can now upload:
+
 - **Meeting notes** as TXT
 - **Technical specs** as MD
 - **Business plans** as DOC

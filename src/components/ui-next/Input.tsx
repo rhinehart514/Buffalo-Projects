@@ -53,7 +53,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             <div
               className={cn(
                 "pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 transition-colors",
-                isFocused ? "text-foreground/80" : "text-muted-foreground"
+                isFocused ? "text-foreground/80" : "text-muted-foreground",
               )}
             >
               {leftIcon}
@@ -93,7 +93,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             <div
               className={cn(
                 "pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 transition-colors",
-                isFocused ? "text-foreground/80" : "text-muted-foreground"
+                isFocused ? "text-foreground/80" : "text-muted-foreground",
               )}
             >
               {rightIcon}

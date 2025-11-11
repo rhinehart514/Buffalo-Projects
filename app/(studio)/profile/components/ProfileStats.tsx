@@ -107,6 +107,9 @@ export function ProfileStats({
       value: pivots,
       label: "Pivots",
       sublabel: pivots === 1 ? "Major pivot" : "Major pivots",
+      onClick: () => {
+        // Non-clickable stat
+      },
       clickable: false,
     });
   }
@@ -117,6 +120,9 @@ export function ProfileStats({
       value: versions,
       label: "Versions",
       sublabel: "Saved snapshots",
+      onClick: () => {
+        // Non-clickable stat
+      },
       clickable: false,
     });
   }

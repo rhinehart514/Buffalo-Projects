@@ -51,8 +51,12 @@ export function ProjectCard({
   isForTwentySix = false,
 }: ProjectCardProps) {
   const router = useRouter();
-  const hasGitHub = Boolean(workspace.embeds?.github?.repoUrl || workspace.githubStats);
-  const hasLiveSite = Boolean(workspace.embeds?.website || workspace.embeds?.demo);
+  const hasGitHub = Boolean(
+    workspace.embeds?.github?.repoUrl || workspace.githubStats,
+  );
+  const hasLiveSite = Boolean(
+    workspace.embeds?.website || workspace.embeds?.demo,
+  );
   const isPublic = workspace.isPublic;
   const isArchived = workspace.stage === "launching" && workspace.githubStats;
 
@@ -65,7 +69,9 @@ export function ProjectCard({
     : null;
 
   // Get stage color from design tokens
-  const stageColor = workspace.stage ? STAGE_COLORS[workspace.stage] : STAGE_COLORS.idea;
+  const stageColor = workspace.stage
+    ? STAGE_COLORS[workspace.stage]
+    : STAGE_COLORS.idea;
 
   // Navigate to project workspace when card is clicked
   const handleCardClick = () => {
@@ -101,7 +107,9 @@ export function ProjectCard({
                 )}
               </div>
               <div className="flex items-center gap-1 flex-wrap">
-                <code className="text-[10px] text-muted-foreground font-mono">{workspace.code}</code>
+                <code className="text-[10px] text-muted-foreground font-mono">
+                  {workspace.code}
+                </code>
 
                 {/* Stage Badge - Compact */}
                 {workspace.stage && (
@@ -111,7 +119,7 @@ export function ProjectCard({
                     style={{
                       color: stageColor,
                       borderColor: `${stageColor}40`,
-                      backgroundColor: `${stageColor}15`
+                      backgroundColor: `${stageColor}15`,
                     }}
                   >
                     {workspace.stage}
@@ -126,7 +134,7 @@ export function ProjectCard({
                     style={{
                       color: BUFFALO_BRAND.status.warning,
                       borderColor: `${BUFFALO_BRAND.status.warning}60`,
-                      backgroundColor: `${BUFFALO_BRAND.status.warning}20`
+                      backgroundColor: `${BUFFALO_BRAND.status.warning}20`,
                     }}
                   >
                     ✨ '26
@@ -141,7 +149,7 @@ export function ProjectCard({
                     style={{
                       color: BUFFALO_BRAND.status.success,
                       borderColor: `${BUFFALO_BRAND.status.success}40`,
-                      backgroundColor: `${BUFFALO_BRAND.status.success}15`
+                      backgroundColor: `${BUFFALO_BRAND.status.success}15`,
                     }}
                   >
                     <Globe className="h-2.5 w-2.5 mr-0.5" />
@@ -152,159 +160,168 @@ export function ProjectCard({
                     Private
                   </Badge>
                 )}
+              </div>
             </div>
-          </div>
 
-          {/* Actions Menu - Compact */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-7 w-7 p-0 opacity-60 group-hover:opacity-100 transition-opacity duration-200"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <MoreVertical className="h-3.5 w-3.5" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {onEdit && (
-                <DropdownMenuItem
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onEdit(workspace);
-                  }}
+            {/* Actions Menu - Compact */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 w-7 p-0 opacity-60 group-hover:opacity-100 transition-opacity duration-200"
+                  onClick={(e) => e.stopPropagation()}
                 >
-                  <Pencil className="h-3.5 w-3.5 mr-2" />
-                  Quick edit
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem
-                onClick={(e) => {
-                  e.stopPropagation();
-                  router.push(`/project/${workspace.code}/edit`);
-                }}
-              >
-                <Edit className="h-3.5 w-3.5 mr-2" />
-                Edit Workspace
-              </DropdownMenuItem>
-              {onViewPublic && isPublic && (
-                <DropdownMenuItem
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onViewPublic(workspace);
-                  }}
-                >
-                  <Globe className="h-3.5 w-3.5 mr-2" />
-                  View public page
-                </DropdownMenuItem>
-              )}
-              {onDelete && (
-                <DropdownMenuItem
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onDelete(workspace);
-                  }}
-                  className="text-destructive"
-                >
-                  Delete project
-                </DropdownMenuItem>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-
-        {workspace.oneLiner && (
-          <CardDescription className="line-clamp-2 text-xs">{workspace.oneLiner}</CardDescription>
-        )}
-      </CardHeader>
-
-      <CardContent className="space-y-2 p-4 pt-0">
-        {/* Links - Compact */}
-        {(hasGitHub || hasLiveSite) && (
-          <div className="flex items-center gap-1.5 flex-wrap">
-            {hasGitHub && (
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-6 text-[10px] gap-1 px-2"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  window.open(workspace.embeds?.github?.repoUrl, "_blank");
-                }}
-              >
-                <Github className="h-2.5 w-2.5" />
-                GitHub
-                {workspace.githubStats && workspace.githubStats.stars > 0 && (
-                  <span className="flex items-center gap-0.5 text-muted-foreground">
-                    <Star className="h-2.5 w-2.5 fill-current" />
-                    {workspace.githubStats.stars}
-                  </span>
+                  <MoreVertical className="h-3.5 w-3.5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {onEdit && (
+                  <DropdownMenuItem
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEdit(workspace);
+                    }}
+                  >
+                    <Pencil className="h-3.5 w-3.5 mr-2" />
+                    Quick edit
+                  </DropdownMenuItem>
                 )}
-              </Button>
-            )}
-            {hasLiveSite && (
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-6 text-[10px] gap-1 px-2"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  window.open(workspace.embeds?.website || workspace.embeds?.demo, "_blank");
-                }}
-              >
-                <ExternalLink className="h-2.5 w-2.5" />
-                Live
-              </Button>
-            )}
+                <DropdownMenuItem
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    router.push(`/project/${workspace.code}/edit`);
+                  }}
+                >
+                  <Edit className="h-3.5 w-3.5 mr-2" />
+                  Edit Workspace
+                </DropdownMenuItem>
+                {onViewPublic && isPublic && (
+                  <DropdownMenuItem
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onViewPublic(workspace);
+                    }}
+                  >
+                    <Globe className="h-3.5 w-3.5 mr-2" />
+                    View public page
+                  </DropdownMenuItem>
+                )}
+                {onDelete && (
+                  <DropdownMenuItem
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onDelete(workspace);
+                    }}
+                    className="text-destructive"
+                  >
+                    Delete project
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
-        )}
 
-        {/* Tech Stack - Compact */}
-        {workspace.githubStats?.language && (
-          <div className="flex items-center gap-1">
-            <Badge variant="secondary" className="text-[10px] py-0 h-4">
-              {workspace.githubStats.language}
-            </Badge>
-            {workspace.githubStats.topics?.slice(0, 2).map((topic) => (
-              <Badge key={topic} variant="secondary" className="text-[10px] py-0 h-4">
-                {topic}
+          {workspace.oneLiner && (
+            <CardDescription className="line-clamp-2 text-xs">
+              {workspace.oneLiner}
+            </CardDescription>
+          )}
+        </CardHeader>
+
+        <CardContent className="space-y-2 p-4 pt-0">
+          {/* Links - Compact */}
+          {(hasGitHub || hasLiveSite) && (
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {hasGitHub && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-6 text-[10px] gap-1 px-2"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    window.open(workspace.embeds?.github?.repoUrl, "_blank");
+                  }}
+                >
+                  <Github className="h-2.5 w-2.5" />
+                  GitHub
+                  {workspace.githubStats && workspace.githubStats.stars > 0 && (
+                    <span className="flex items-center gap-0.5 text-muted-foreground">
+                      <Star className="h-2.5 w-2.5 fill-current" />
+                      {workspace.githubStats.stars}
+                    </span>
+                  )}
+                </Button>
+              )}
+              {hasLiveSite && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-6 text-[10px] gap-1 px-2"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    window.open(
+                      workspace.embeds?.website || workspace.embeds?.demo,
+                      "_blank",
+                    );
+                  }}
+                >
+                  <ExternalLink className="h-2.5 w-2.5" />
+                  Live
+                </Button>
+              )}
+            </div>
+          )}
+
+          {/* Tech Stack - Compact */}
+          {workspace.githubStats?.language && (
+            <div className="flex items-center gap-1">
+              <Badge variant="secondary" className="text-[10px] py-0 h-4">
+                {workspace.githubStats.language}
               </Badge>
-            ))}
-          </div>
-        )}
+              {workspace.githubStats.topics?.slice(0, 2).map((topic) => (
+                <Badge
+                  key={topic}
+                  variant="secondary"
+                  className="text-[10px] py-0 h-4"
+                >
+                  {topic}
+                </Badge>
+              ))}
+            </div>
+          )}
 
-        {/* Stats - Compact */}
-        <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
-          {workspace.versions && workspace.versions.length > 0 && (
-            <span className="flex items-center gap-0.5">
-              <GitBranch className="h-2.5 w-2.5" />
-              {workspace.versions.length}
-            </span>
-          )}
-          {workspace.pivots && workspace.pivots.length > 0 && (
-            <span className="flex items-center gap-0.5">
-              <FileText className="h-2.5 w-2.5" />
-              {workspace.pivots.length}
-            </span>
-          )}
-          {workspace.views && workspace.views > 0 && (
-            <span className="flex items-center gap-0.5">
-              <Eye className="h-2.5 w-2.5" />
-              {workspace.views}
-            </span>
-          )}
-        </div>
-
-        {/* Last Modified - Compact */}
-        {lastModified && (
-          <div className="flex items-center gap-1 text-[10px] text-muted-foreground pt-1.5 border-t">
-            <Calendar className="h-2.5 w-2.5" />
-            {lastModified}
+          {/* Stats - Compact */}
+          <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+            {workspace.versions && workspace.versions.length > 0 && (
+              <span className="flex items-center gap-0.5">
+                <GitBranch className="h-2.5 w-2.5" />
+                {workspace.versions.length}
+              </span>
+            )}
+            {workspace.pivots && workspace.pivots.length > 0 && (
+              <span className="flex items-center gap-0.5">
+                <FileText className="h-2.5 w-2.5" />
+                {workspace.pivots.length}
+              </span>
+            )}
+            {workspace.views && workspace.views > 0 && (
+              <span className="flex items-center gap-0.5">
+                <Eye className="h-2.5 w-2.5" />
+                {workspace.views}
+              </span>
+            )}
           </div>
-        )}
-      </CardContent>
-    </Card>
+
+          {/* Last Modified - Compact */}
+          {lastModified && (
+            <div className="flex items-center gap-1 text-[10px] text-muted-foreground pt-1.5 border-t">
+              <Calendar className="h-2.5 w-2.5" />
+              {lastModified}
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

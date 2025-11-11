@@ -2,14 +2,7 @@
 
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import {
-  Users,
-  Lightbulb,
-  Rocket,
-  TrendingUp,
-  Heart,
-  Zap,
-} from "lucide-react";
+import { Users, Lightbulb, Rocket, TrendingUp, Heart, Zap } from "lucide-react";
 import { useEffect, useRef } from "react";
 
 // Register GSAP plugins

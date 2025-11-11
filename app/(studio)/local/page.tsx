@@ -1,12 +1,7 @@
-import type { Metadata } from "next";
-
 import { LocalWorkspaceScreen } from "./LocalWorkspaceScreen";
 
-export const metadata: Metadata = {
-  title: "Local Workspace • Buffalo Projects",
-  description:
-    "Work on Buffalo Projects canvases locally without Firebase. Sync when you sign in.",
-};
+// Force dynamic rendering
+export const dynamic = "force-dynamic";
 
 export default function LocalWorkspacePage() {
   return <LocalWorkspaceScreen />;

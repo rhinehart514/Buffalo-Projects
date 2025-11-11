@@ -1,6 +1,5 @@
 "use client";
 
-import { m, AnimatePresence } from "framer-motion";
 import { Lightbulb } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";

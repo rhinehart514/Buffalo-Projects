@@ -209,9 +209,7 @@ export function StudioNewScreen() {
 
           <div className="space-y-4 py-6">
             <div className="rounded-lg border border-border bg-muted/30 p-5">
-              <h4 className="font-semibold text-foreground">
-                Build in Public
-              </h4>
+              <h4 className="font-semibold text-foreground">Build in Public</h4>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 Document your pivots and get real feedback from Buffalo mentors
               </p>

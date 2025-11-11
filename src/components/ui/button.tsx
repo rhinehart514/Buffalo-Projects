@@ -71,7 +71,9 @@ function Button({
   const content = (
     <>
       {loading && <Loader2 className="shrink-0" />}
-      {!loading && leftIcon && <span className="inline-flex shrink-0">{leftIcon}</span>}
+      {!loading && leftIcon && (
+        <span className="inline-flex shrink-0">{leftIcon}</span>
+      )}
       {children && <span className="inline-flex">{children}</span>}
       {rightIcon && <span className="inline-flex shrink-0">{rightIcon}</span>}
     </>

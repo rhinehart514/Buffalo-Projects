@@ -38,7 +38,7 @@ export function GalleryScreen() {
           <h1
             className={cn(
               headingStyles({ level: "hero", weight: "bold", align: "center" }),
-              "mb-6"
+              "mb-6",
             )}
           >
             Community Gallery
@@ -52,7 +52,7 @@ export function GalleryScreen() {
           <p
             className={cn(
               bodyStyles({ variant: "lead", align: "center" }),
-              "mb-4 max-w-2xl mx-auto"
+              "mb-4 max-w-2xl mx-auto",
             )}
           >
             The Buffalo Projects gallery will be active over the coming weeks.
@@ -61,12 +61,12 @@ export function GalleryScreen() {
           <p
             className={cn(
               bodyStyles({ variant: "base", align: "center" }),
-              "mb-12 text-muted-foreground max-w-xl mx-auto"
+              "mb-12 text-muted-foreground max-w-xl mx-auto",
             )}
           >
             Projects pushed to public will be made visible here when the gallery
-            fully opens. In the meantime, start building your project and publish
-            when you&rsquo;re ready.
+            fully opens. In the meantime, start building your project and
+            publish when you&rsquo;re ready.
           </p>
 
           {/* CTA Buttons */}
@@ -91,10 +91,15 @@ export function GalleryScreen() {
 
           {/* Info Box */}
           <div className="mt-16 p-6 rounded-lg border border-blue-500/20 bg-blue-500/5 backdrop-blur-sm">
-            <p className={cn(bodyStyles({ variant: "caption" }), "text-blue-200/80")}>
+            <p
+              className={cn(
+                bodyStyles({ variant: "caption" }),
+                "text-blue-200/80",
+              )}
+            >
               💡 <strong className="text-blue-100">Tip:</strong> You can create
-              projects now and publish them anytime. When the gallery opens,
-              all published projects will automatically appear here.
+              projects now and publish them anytime. When the gallery opens, all
+              published projects will automatically appear here.
             </p>
           </div>
         </div>

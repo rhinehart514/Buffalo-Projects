@@ -26,7 +26,10 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge, Button, Label, Progress, Textarea } from "@/components/unified";
 import { cn } from "@/lib/utils";
 import { type GitHubConnection } from "@/services/githubOAuthService";
-import { urlAnalyzerService, type UnifiedImportResult } from "@/services/urlAnalyzerService";
+import {
+  urlAnalyzerService,
+  type UnifiedImportResult,
+} from "@/services/urlAnalyzerService";
 
 interface BatchURLImportProps {
   isOpen: boolean;
@@ -44,7 +47,12 @@ interface URLStatus {
   error?: string;
 }
 
-export function BatchURLImport({ isOpen, onClose, onImport, githubConnection = null }: BatchURLImportProps) {
+export function BatchURLImport({
+  isOpen,
+  onClose,
+  onImport,
+  githubConnection = null,
+}: BatchURLImportProps) {
   const [urlText, setUrlText] = useState("");
   const [status, setStatus] = useState<ImportStatus>("idle");
   const [urlStatuses, setUrlStatuses] = useState<URLStatus[]>([]);
@@ -54,7 +62,9 @@ export function BatchURLImport({ isOpen, onClose, onImport, githubConnection = n
   const validURLCount = urls.length;
 
   const handleImport = async () => {
-    if (urls.length === 0) {return;}
+    if (urls.length === 0) {
+      return;
+    }
 
     setStatus("processing");
 
@@ -74,34 +84,36 @@ export function BatchURLImport({ isOpen, onClose, onImport, githubConnection = n
       // Update status to processing
       setUrlStatuses((prev) =>
         prev.map((item, idx) =>
-          idx === i ? { ...item, status: "processing" } : item
-        )
+          idx === i ? { ...item, status: "processing" } : item,
+        ),
       );
 
       try {
         // Pass GitHub access token if connected
         const accessToken = githubConnection?.accessToken;
-        const result = await urlAnalyzerService.importFromURL(urls[i]!, accessToken);
+        const result = await urlAnalyzerService.importFromURL(
+          urls[i]!,
+          accessToken,
+        );
 
         // Update status to success
         setUrlStatuses((prev) =>
           prev.map((item, idx) =>
-            idx === i
-              ? { ...item, status: "success", result }
-              : item
-          )
+            idx === i ? { ...item, status: "success", result } : item,
+          ),
         );
 
         successful.push(result);
       } catch (error: unknown) {
-        const errorMessage = error instanceof Error ? error.message : "Unknown error";
+        const errorMessage =
+          error instanceof Error ? error.message : "Unknown error";
         // Update status to error
         setUrlStatuses((prev) =>
           prev.map((item, idx) =>
             idx === i
               ? { ...item, status: "error", error: errorMessage }
-              : item
-          )
+              : item,
+          ),
         );
       }
 
@@ -130,14 +142,19 @@ export function BatchURLImport({ isOpen, onClose, onImport, githubConnection = n
     onClose();
   };
 
-  const successfulCount = urlStatuses.filter((s) => s.status === "success").length;
+  const successfulCount = urlStatuses.filter(
+    (s) => s.status === "success",
+  ).length;
   const failedCount = urlStatuses.filter((s) => s.status === "error").length;
-  const progressPercent = urls.length > 0 ? ((currentIndex + 1) / urls.length) * 100 : 0;
+  const progressPercent =
+    urls.length > 0 ? ((currentIndex + 1) / urls.length) * 100 : 0;
 
   const getStatusIcon = (itemStatus: URLStatus["status"]) => {
     switch (itemStatus) {
       case "pending":
-        return <div className="h-4 w-4 rounded-full border-2 border-gray-300" />;
+        return (
+          <div className="h-4 w-4 rounded-full border-2 border-gray-300" />
+        );
       case "processing":
         return <Loader2 className="h-4 w-4 animate-spin text-primary" />;
       case "success":
@@ -165,7 +182,8 @@ export function BatchURLImport({ isOpen, onClose, onImport, githubConnection = n
         <DialogHeader>
           <DialogTitle>Bulk Import from URLs</DialogTitle>
           <DialogDescription>
-            Paste multiple project URLs (one per line) to import them all at once.
+            Paste multiple project URLs (one per line) to import them all at
+            once.
           </DialogDescription>
         </DialogHeader>
 
@@ -195,7 +213,8 @@ https://github.com/username/project-3`}
                 >
                   <div className="flex items-center gap-2">
                     <Badge variant="secondary" className="text-xs">
-                      {validURLCount} valid URL{validURLCount !== 1 ? "s" : ""} detected
+                      {validURLCount} valid URL{validURLCount !== 1 ? "s" : ""}{" "}
+                      detected
                     </Badge>
                     <span className="text-xs text-muted-foreground">
                       Est. time: ~{Math.ceil(validURLCount * 3)} seconds
@@ -203,15 +222,20 @@ https://github.com/username/project-3`}
                   </div>
 
                   {/* GitHub Connection Tip */}
-                  {!githubConnection && urls.some(url => urlAnalyzerService.detectURLType(url) === "github") && (
-                    <div className="flex items-start gap-2 p-3 rounded-md bg-primary/5 border border-primary/20">
-                      <Sparkles className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                      <p className="text-xs text-muted-foreground">
-                        <strong className="text-foreground">Tip:</strong> Connect GitHub for{" "}
-                        <strong>5,000 req/hr</strong> (vs 60) and private repo access.
-                      </p>
-                    </div>
-                  )}
+                  {!githubConnection &&
+                    urls.some(
+                      (url) =>
+                        urlAnalyzerService.detectURLType(url) === "github",
+                    ) && (
+                      <div className="flex items-start gap-2 p-3 rounded-md bg-primary/5 border border-primary/20">
+                        <Sparkles className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                        <p className="text-xs text-muted-foreground">
+                          <strong className="text-foreground">Tip:</strong>{" "}
+                          Connect GitHub for <strong>5,000 req/hr</strong> (vs
+                          60) and private repo access.
+                        </p>
+                      </div>
+                    )}
                 </m.div>
               )}
             </div>
@@ -246,26 +270,38 @@ https://github.com/username/project-3`}
                       transition={{ delay: index * 0.05 }}
                       className={cn(
                         "flex items-start gap-3 p-3 rounded-lg border transition-all duration-200",
-                        item.status === "success" && "bg-green-50/50 dark:bg-green-950/20 border-green-200 dark:border-green-800",
-                        item.status === "error" && "bg-red-50/50 dark:bg-red-950/20 border-red-200 dark:border-red-800",
-                        item.status === "processing" && "bg-primary/5 border-primary/20",
-                        item.status === "pending" && "bg-background border-border"
+                        item.status === "success" &&
+                          "bg-green-50/50 dark:bg-green-950/20 border-green-200 dark:border-green-800",
+                        item.status === "error" &&
+                          "bg-red-50/50 dark:bg-red-950/20 border-red-200 dark:border-red-800",
+                        item.status === "processing" &&
+                          "bg-primary/5 border-primary/20",
+                        item.status === "pending" &&
+                          "bg-background border-border",
                       )}
                     >
                       <div className="mt-0.5">{getStatusIcon(item.status)}</div>
 
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <div className={cn(
-                            "flex items-center justify-center h-5 w-5 rounded-md",
-                            item.status === "success" && "bg-green-100 dark:bg-green-900/30 text-green-600",
-                            item.status === "error" && "bg-red-100 dark:bg-red-900/30 text-red-600",
-                            item.status === "processing" && "bg-primary/10 text-primary",
-                            item.status === "pending" && "bg-muted text-muted-foreground"
-                          )}>
+                          <div
+                            className={cn(
+                              "flex items-center justify-center h-5 w-5 rounded-md",
+                              item.status === "success" &&
+                                "bg-green-100 dark:bg-green-900/30 text-green-600",
+                              item.status === "error" &&
+                                "bg-red-100 dark:bg-red-900/30 text-red-600",
+                              item.status === "processing" &&
+                                "bg-primary/10 text-primary",
+                              item.status === "pending" &&
+                                "bg-muted text-muted-foreground",
+                            )}
+                          >
                             {getURLIcon(item.url)}
                           </div>
-                          <span className="text-sm font-mono truncate text-foreground">{item.url}</span>
+                          <span className="text-sm font-mono truncate text-foreground">
+                            {item.url}
+                          </span>
                         </div>
 
                         {item.status === "success" && item.result && (
@@ -283,12 +319,16 @@ https://github.com/username/project-3`}
                               </p>
                             )}
                             <div className="flex items-center gap-2 mt-1">
-                              <Badge variant="outline" className="text-xs capitalize">
+                              <Badge
+                                variant="outline"
+                                className="text-xs capitalize"
+                              >
                                 {item.result.stage}
                               </Badge>
                               {item.result.githubStats && (
                                 <span className="text-xs text-muted-foreground flex items-center gap-1">
-                                  ⭐ {item.result.githubStats.stars.toLocaleString()}
+                                  ⭐{" "}
+                                  {item.result.githubStats.stars.toLocaleString()}
                                 </span>
                               )}
                             </div>
@@ -302,7 +342,9 @@ https://github.com/username/project-3`}
                             className="mt-2 flex items-start gap-1.5"
                           >
                             <AlertCircle className="h-3 w-3 text-destructive shrink-0 mt-0.5" />
-                            <p className="text-xs text-destructive">{item.error}</p>
+                            <p className="text-xs text-destructive">
+                              {item.error}
+                            </p>
                           </m.div>
                         )}
 
@@ -325,12 +367,13 @@ https://github.com/username/project-3`}
               <CheckCircle2 className="h-4 w-4 text-green-600" />
               <AlertDescription>
                 <p className="font-medium text-green-900">
-                  Import complete! {successfulCount} project{successfulCount !== 1 ? "s" : ""}{" "}
-                  imported successfully.
+                  Import complete! {successfulCount} project
+                  {successfulCount !== 1 ? "s" : ""} imported successfully.
                 </p>
                 {failedCount > 0 && (
                   <p className="text-sm text-green-700 mt-1">
-                    {failedCount} URL{failedCount !== 1 ? "s" : ""} could not be imported.
+                    {failedCount} URL{failedCount !== 1 ? "s" : ""} could not be
+                    imported.
                   </p>
                 )}
               </AlertDescription>
@@ -363,7 +406,11 @@ https://github.com/username/project-3`}
             onClick={() => {
               void handleImport();
             }}
-            disabled={validURLCount === 0 || status === "processing" || status === "success"}
+            disabled={
+              validURLCount === 0 ||
+              status === "processing" ||
+              status === "success"
+            }
           >
             {status === "idle" ? (
               <>

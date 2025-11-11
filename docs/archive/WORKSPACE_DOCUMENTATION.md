@@ -69,6 +69,7 @@ WorkspaceEditor (Main Container)
 ### State Management
 
 **Zustand Store** (`src/stores/workspaceStore.ts`):
+
 ```typescript
 interface WorkspaceStore {
   workspace: Workspace | null;
@@ -97,6 +98,7 @@ interface WorkspaceStore {
 ### Grid System
 
 **Desktop Layout** (≥ md breakpoint):
+
 ```css
 gridTemplateColumns: '1.2fr 1fr 1.5fr 1fr 1.2fr'
 gridTemplateRows: 'minmax(150px, auto) minmax(150px, auto) minmax(110px, auto) minmax(110px, auto)'
@@ -104,6 +106,7 @@ gap: '6px' /* Minimal gaps for unified canvas feel */
 ```
 
 **Grid Areas**:
+
 ```
 ┌─────────┬────────────┬──────────────┬────────────┬──────────┐
 │ partners│ activities │    value     │relationships│ segments │
@@ -119,6 +122,7 @@ gap: '6px' /* Minimal gaps for unified canvas feel */
 ```
 
 **Mobile Layout** (< md breakpoint):
+
 - Single column stack
 - `gap-2` for vertical rhythm
 - Full-width blocks with `min-h-[140px]`
@@ -126,17 +130,20 @@ gap: '6px' /* Minimal gaps for unified canvas feel */
 ### Block Interaction Model
 
 #### Click to Edit
+
 1. Click any block → Full-screen dialog opens
 2. Textarea with placeholder: "Describe your {section name}..."
 3. Character count + completion indicator
 4. Action buttons: Ask AI, Attach Evidence, Close
 
 #### Status Indicators
+
 - **Completion dot**: Emerald circle when block has content
 - **Evidence badge**: Shows count (e.g., "📎 3") when documents linked
 - **Progress ring**: 140px diameter, top-right of hero section
 
 #### Content Overflow
+
 - **200+ characters**: Gradient mask applied
 - **Word count badge**: "142 words - Click to expand"
 - **Hover tooltip**: "Click to edit (⏎)"
@@ -144,6 +151,7 @@ gap: '6px' /* Minimal gaps for unified canvas feel */
 ### Hero Section
 
 **Layout**:
+
 ```tsx
 <div className="mb-4 rounded-2xl border bg-gradient-to-br from-white/[0.06] to-white/[0.01] p-6">
   {/* Progress Ring - 140px, top-right */}
@@ -154,6 +162,7 @@ gap: '6px' /* Minimal gaps for unified canvas feel */
 ```
 
 **Stat Cards**:
+
 1. **Completion**: "7 / 9 blocks" with emerald check icon
 2. **Evidence**: "12 documents" with folder icon
 3. **Snapshots**: "8 versions" with history icon
@@ -161,6 +170,7 @@ gap: '6px' /* Minimal gaps for unified canvas feel */
 **Action Buttons** (All functional):
 
 #### 1. Add Evidence
+
 ```typescript
 onClick={() => {
   const event = new CustomEvent("workspace:navigate", {
@@ -172,6 +182,7 @@ onClick={() => {
 ```
 
 #### 2. Export Canvas
+
 ```typescript
 onClick={async () => {
   const canvasText = BMC_FIELDS.map(field => {
@@ -192,6 +203,7 @@ onClick={async () => {
 ```
 
 #### 3. Create Snapshot
+
 ```typescript
 onClick={async () => {
   const pivotDetected = await saveAndCreateSnapshot("Manual snapshot from Canvas");
@@ -215,6 +227,7 @@ onClick={async () => {
 ### AI Integration
 
 **Ask AI Button** (in block dialog):
+
 1. Sends context to Gemini: project name, stage, existing content, linked evidence
 2. Builds evidence context from `extractedText` field of linked documents
 3. Returns suggestions as read-only cards (no auto-replace)
@@ -222,12 +235,13 @@ onClick={async () => {
 5. "Clear Suggestions" button resets AI panel
 
 **Evidence Context**:
+
 ```typescript
-const linkedDocs = documents.filter(doc =>
-  doc.linkedFields?.includes(field.id)
+const linkedDocs = documents.filter((doc) =>
+  doc.linkedFields?.includes(field.id),
 );
 const evidenceContext = linkedDocs
-  .map(doc => `[${doc.name}]: ${doc.extractedText?.slice(0, 500)}...`)
+  .map((doc) => `[${doc.name}]: ${doc.extractedText?.slice(0, 500)}...`)
   .join("\n\n");
 
 const prompt = `${existingContent}\n\nEVIDENCE:\n${evidenceContext}`;
@@ -236,29 +250,31 @@ const prompt = `${existingContent}\n\nEVIDENCE:\n${evidenceContext}`;
 ### Completion Tracking
 
 **Progress Calculation**:
+
 ```typescript
-const filledBlocks = BMC_FIELDS.filter(field =>
-  workspace.bmcData?.[field.id]?.trim()
+const filledBlocks = BMC_FIELDS.filter((field) =>
+  workspace.bmcData?.[field.id]?.trim(),
 ).length;
 
 const percentage = Math.round((filledBlocks / 9) * 100);
 ```
 
 **100% Completion CTA**:
+
 ```tsx
-{percentage === 100 && (
-  <motion.div
-    initial={{ opacity: 0, scale: 0.95 }}
-    animate={{ opacity: 1, scale: 1 }}
-    className="mt-4 rounded-xl border-2 border-emerald-500/40 bg-emerald-500/10 p-4"
-  >
-    <h3>🎉 Canvas Complete!</h3>
-    <p>Ready to publish your project?</p>
-    <Button onClick={() => publishProject()}>
-      Publish Project
-    </Button>
-  </motion.div>
-)}
+{
+  percentage === 100 && (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      className="mt-4 rounded-xl border-2 border-emerald-500/40 bg-emerald-500/10 p-4"
+    >
+      <h3>🎉 Canvas Complete!</h3>
+      <p>Ready to publish your project?</p>
+      <Button onClick={() => publishProject()}>Publish Project</Button>
+    </motion.div>
+  );
+}
 ```
 
 ---
@@ -272,6 +288,7 @@ Visual grid-based evidence library with inline linking, search, and full-feature
 ### Grid Layout
 
 **Responsive Columns**:
+
 - **Mobile** (< sm): 1 column
 - **Tablet** (sm): 2 columns
 - **Desktop** (md): 3 columns
@@ -282,6 +299,7 @@ Visual grid-based evidence library with inline linking, search, and full-feature
 ### DocumentCard Component
 
 **Structure**:
+
 ```tsx
 <motion.div layout whileHover={{ scale: 1.02 }} initial={{ opacity: 0, y: 20 }}>
   {/* Thumbnail (4:3 ratio) */}
@@ -300,9 +318,15 @@ Visual grid-based evidence library with inline linking, search, and full-feature
   {/* Hover Overlay */}
   <motion.div className="absolute inset-0" whileHover={{ opacity: 1 }}>
     {/* 3 Circular Action Buttons */}
-    <Button size="icon" onClick={onLink}>⚡ Link</Button>
-    <Button size="icon" onClick={onPreview}>👁️ Preview</Button>
-    <Button size="icon" onClick={onDelete}>🗑️ Delete</Button>
+    <Button size="icon" onClick={onLink}>
+      ⚡ Link
+    </Button>
+    <Button size="icon" onClick={onPreview}>
+      👁️ Preview
+    </Button>
+    <Button size="icon" onClick={onDelete}>
+      🗑️ Delete
+    </Button>
   </motion.div>
 
   {/* Bottom Indicator Bar */}
@@ -311,6 +335,7 @@ Visual grid-based evidence library with inline linking, search, and full-feature
 ```
 
 **Stagger Animation**:
+
 ```typescript
 const staggerDelay = index * 0.05; // 50ms between cards
 
@@ -326,12 +351,14 @@ const staggerDelay = index * 0.05; // 50ms between cards
 **Two-Panel Layout**:
 
 **Left Panel** (2/5 width):
+
 - Document thumbnail
 - Filename
 - File size & upload date
 - Current link count
 
 **Right Panel** (3/5 width):
+
 - Grid of 9 BMC blocks
 - Each block shows:
   - Icon
@@ -341,9 +368,10 @@ const staggerDelay = index * 0.05; // 50ms between cards
   - Primary border + background when selected
 
 **Actions**:
+
 ```typescript
 const handleSave = () => {
-  selectedBlocks.forEach(blockId => {
+  selectedBlocks.forEach((blockId) => {
     linkEvidence(document.id, blockId);
   });
 
@@ -357,6 +385,7 @@ const handleSave = () => {
 **Slide-Over Panel** (480px width, right edge):
 
 **Structure**:
+
 ```tsx
 <motion.div
   initial={{ x: "100%" }}
@@ -379,7 +408,7 @@ const handleSave = () => {
   {/* Linked Blocks Section */}
   <div>
     <h3>Linked to Canvas Blocks</h3>
-    {linkedBlocks.map(block => (
+    {linkedBlocks.map((block) => (
       <Chip onRemove={() => unlinkEvidence(docId, block.id)}>
         {block.title}
       </Chip>
@@ -397,13 +426,16 @@ const handleSave = () => {
 
   {/* Actions */}
   <Button onClick={downloadDocument}>Download</Button>
-  <Button variant="destructive" onClick={deleteDocument}>Delete</Button>
+  <Button variant="destructive" onClick={deleteDocument}>
+    Delete
+  </Button>
 </motion.div>
 ```
 
 ### Search & Filter
 
 **Controls Row**:
+
 ```tsx
 <div className="flex gap-3">
   {/* Search */}
@@ -436,11 +468,15 @@ const handleSave = () => {
 ```
 
 **Filter Logic**:
+
 ```typescript
 const filteredDocuments = documents
-  .filter(doc => {
+  .filter((doc) => {
     // Search filter
-    if (searchQuery && !doc.name.toLowerCase().includes(searchQuery.toLowerCase())) {
+    if (
+      searchQuery &&
+      !doc.name.toLowerCase().includes(searchQuery.toLowerCase())
+    ) {
       return false;
     }
 
@@ -452,11 +488,16 @@ const filteredDocuments = documents
   })
   .sort((a, b) => {
     switch (sortBy) {
-      case "newest": return b.uploadedAt - a.uploadedAt;
-      case "oldest": return a.uploadedAt - b.uploadedAt;
-      case "name": return a.name.localeCompare(b.name);
-      case "mostLinked": return (b.linkedFields?.length || 0) - (a.linkedFields?.length || 0);
-      case "type": return a.type.localeCompare(b.type);
+      case "newest":
+        return b.uploadedAt - a.uploadedAt;
+      case "oldest":
+        return a.uploadedAt - b.uploadedAt;
+      case "name":
+        return a.name.localeCompare(b.name);
+      case "mostLinked":
+        return (b.linkedFields?.length || 0) - (a.linkedFields?.length || 0);
+      case "type":
+        return a.type.localeCompare(b.type);
     }
   });
 ```
@@ -464,6 +505,7 @@ const filteredDocuments = documents
 ### Auto-Linking Algorithm
 
 **Keyword Mapping**:
+
 ```typescript
 const BMC_KEYWORD_MAP: Record<CanvasBlockId, string[]> = {
   keyPartners: ["partner", "supplier", "vendor", "alliance", "collaboration"],
@@ -474,11 +516,12 @@ const BMC_KEYWORD_MAP: Record<CanvasBlockId, string[]> = {
   channels: ["channel", "distribution", "sales", "marketing", "outreach"],
   customerSegments: ["customer", "segment", "market", "audience", "persona"],
   costStructure: ["cost", "expense", "budget", "pricing", "financial"],
-  revenueStreams: ["revenue", "income", "profit", "monetization", "pricing"]
+  revenueStreams: ["revenue", "income", "profit", "monetization", "pricing"],
 };
 ```
 
 **Suggestion Algorithm**:
+
 ```typescript
 function suggestLinkedBlocks(filename: string): CanvasBlockId[] {
   const normalized = filename
@@ -489,7 +532,7 @@ function suggestLinkedBlocks(filename: string): CanvasBlockId[] {
   const suggestions: CanvasBlockId[] = [];
 
   for (const [blockId, keywords] of Object.entries(BMC_KEYWORD_MAP)) {
-    if (keywords.some(keyword => normalized.includes(keyword))) {
+    if (keywords.some((keyword) => normalized.includes(keyword))) {
       suggestions.push(blockId as CanvasBlockId);
     }
   }
@@ -499,14 +542,17 @@ function suggestLinkedBlocks(filename: string): CanvasBlockId[] {
 ```
 
 **Usage**:
+
 ```typescript
 // On upload complete
 const suggestedBlocks = suggestLinkedBlocks(file.name);
-suggestedBlocks.forEach(blockId => {
+suggestedBlocks.forEach((blockId) => {
   linkEvidence(newDoc.id, blockId);
 });
 
-toast.success(`${file.name} added and auto-linked to ${suggestedBlocks.length} blocks`);
+toast.success(
+  `${file.name} added and auto-linked to ${suggestedBlocks.length} blocks`,
+);
 ```
 
 ---
@@ -516,6 +562,7 @@ toast.success(`${file.name} added and auto-linked to ${suggestedBlocks.length} b
 ### Right Sidebar
 
 **Positioning**:
+
 - **Canvas tab only**: Hidden on other tabs
 - **Collapsed**: 48px width (icon button visible)
 - **Expanded**: 320px width
@@ -523,6 +570,7 @@ toast.success(`${file.name} added and auto-linked to ${suggestedBlocks.length} b
 - **Full-screen**: Auto-collapses, hidden completely
 
 **Structure**:
+
 ```tsx
 <motion.div
   animate={{ width: versionHistoryOpen ? 320 : 48 }}
@@ -539,10 +587,7 @@ toast.success(`${file.name} added and auto-linked to ${suggestedBlocks.length} b
 
   {/* Timeline */}
   {versionHistoryOpen && (
-    <VersionHistory
-      snapshots={workspace.snapshots}
-      onRestore={handleRestore}
-    />
+    <VersionHistory snapshots={workspace.snapshots} onRestore={handleRestore} />
   )}
 </motion.div>
 ```
@@ -550,6 +595,7 @@ toast.success(`${file.name} added and auto-linked to ${suggestedBlocks.length} b
 ### Pivot Detection
 
 **Algorithm** (`pivotDetectionService.ts`):
+
 ```typescript
 interface PivotAnalysis {
   magnitude: "minor" | "major" | "complete";
@@ -561,7 +607,7 @@ function detectPivot(previous: BMCData, current: BMCData): PivotAnalysis {
   const changedFields: CanvasBlockId[] = [];
   let impactScore = 0;
 
-  BMC_FIELDS.forEach(field => {
+  BMC_FIELDS.forEach((field) => {
     const prev = previous[field.id] || "";
     const curr = current[field.id] || "";
 
@@ -569,8 +615,12 @@ function detectPivot(previous: BMCData, current: BMCData): PivotAnalysis {
       changedFields.push(field.id);
 
       // Weight impact by field importance
-      const weight = field.id === "valuePropositions" ? 3 :
-                     field.id === "customerSegments" ? 2 : 1;
+      const weight =
+        field.id === "valuePropositions"
+          ? 3
+          : field.id === "customerSegments"
+            ? 2
+            : 1;
 
       // Calculate change significance (word count delta)
       const prevWords = prev.split(/\s+/).length;
@@ -592,6 +642,7 @@ function detectPivot(previous: BMCData, current: BMCData): PivotAnalysis {
 ```
 
 **Snapshot Creation**:
+
 ```typescript
 async function createSnapshot(description: string): Promise<boolean> {
   const previousSnapshot = workspace.snapshots[workspace.snapshots.length - 1];
@@ -613,7 +664,10 @@ async function createSnapshot(description: string): Promise<boolean> {
 
   await workspaceStore.addSnapshot(snapshot);
 
-  return pivotAnalysis?.magnitude === "major" || pivotAnalysis?.magnitude === "complete";
+  return (
+    pivotAnalysis?.magnitude === "major" ||
+    pivotAnalysis?.magnitude === "complete"
+  );
 }
 ```
 
@@ -622,58 +676,62 @@ async function createSnapshot(description: string): Promise<boolean> {
 **Component**: `ProjectJourney.tsx` (formerly PivotTimeline)
 
 **Timeline Nodes**:
+
 ```tsx
-{snapshots.map((snapshot, index) => {
-  const pivotColors = snapshot.pivot
-    ? PIVOT[snapshot.pivot.magnitude]
-    : PIVOT.minor;
+{
+  snapshots.map((snapshot, index) => {
+    const pivotColors = snapshot.pivot
+      ? PIVOT[snapshot.pivot.magnitude]
+      : PIVOT.minor;
 
-  return (
-    <motion.div
-      key={snapshot.id}
-      className="relative flex items-center gap-4"
-      initial={{ opacity: 0, x: -20 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ delay: index * 0.1 }}
-    >
-      {/* Connecting Line */}
-      {index < snapshots.length - 1 && (
-        <div
-          className="absolute left-3 top-10 h-full w-0.5"
-          style={{ backgroundColor: pivotColors.border }}
-        />
-      )}
-
-      {/* Node */}
-      <div
-        className="relative z-10 h-6 w-6 rounded-full border-2"
-        style={{
-          borderColor: pivotColors.border,
-          backgroundColor: pivotColors.node,
-        }}
-      />
-
-      {/* Content */}
-      <div>
-        <p className="font-medium">{snapshot.description}</p>
-        <p className="text-xs text-muted-foreground">
-          {formatDate(snapshot.timestamp)}
-        </p>
-        {snapshot.pivot && (
-          <Badge
-            style={{
-              borderColor: pivotColors.border,
-              backgroundColor: pivotColors.background,
-              color: pivotColors.text,
-            }}
-          >
-            {snapshot.pivot.magnitude.toUpperCase()} - {snapshot.pivot.changedFields.length} fields
-          </Badge>
+    return (
+      <motion.div
+        key={snapshot.id}
+        className="relative flex items-center gap-4"
+        initial={{ opacity: 0, x: -20 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ delay: index * 0.1 }}
+      >
+        {/* Connecting Line */}
+        {index < snapshots.length - 1 && (
+          <div
+            className="absolute left-3 top-10 h-full w-0.5"
+            style={{ backgroundColor: pivotColors.border }}
+          />
         )}
-      </div>
-    </motion.div>
-  );
-})}
+
+        {/* Node */}
+        <div
+          className="relative z-10 h-6 w-6 rounded-full border-2"
+          style={{
+            borderColor: pivotColors.border,
+            backgroundColor: pivotColors.node,
+          }}
+        />
+
+        {/* Content */}
+        <div>
+          <p className="font-medium">{snapshot.description}</p>
+          <p className="text-xs text-muted-foreground">
+            {formatDate(snapshot.timestamp)}
+          </p>
+          {snapshot.pivot && (
+            <Badge
+              style={{
+                borderColor: pivotColors.border,
+                backgroundColor: pivotColors.background,
+                color: pivotColors.text,
+              }}
+            >
+              {snapshot.pivot.magnitude.toUpperCase()} -{" "}
+              {snapshot.pivot.changedFields.length} fields
+            </Badge>
+          )}
+        </div>
+      </motion.div>
+    );
+  });
+}
 ```
 
 ---
@@ -691,28 +749,28 @@ export const CANVAS_BLOCK = {
     background: {
       default: "rgba(255, 255, 255, 0.05)",
       hover: "rgba(255, 255, 255, 0.08)",
-      active: "rgba(255, 255, 255, 0.10)"
+      active: "rgba(255, 255, 255, 0.10)",
     },
     border: {
       default: "rgba(255, 255, 255, 0.10)",
       hover: "rgba(255, 255, 255, 0.15)",
-      complete: "rgba(16, 185, 129, 0.40)" // Emerald for completed
+      complete: "rgba(16, 185, 129, 0.40)", // Emerald for completed
     },
     radius: "16px",
     padding: "12px",
-    minHeight: "150px"
+    minHeight: "150px",
   },
   core: {
     // Value Propositions - Special emphasis
     background: {
       default: "rgba(0, 112, 243, 0.08)",
-      hover: "rgba(0, 112, 243, 0.12)"
+      hover: "rgba(0, 112, 243, 0.12)",
     },
     border: {
       default: "rgba(0, 112, 243, 0.20)",
-      hover: "rgba(0, 112, 243, 0.30)"
-    }
-  }
+      hover: "rgba(0, 112, 243, 0.30)",
+    },
+  },
 } as const;
 
 // Pivot Magnitude Colors
@@ -721,57 +779,58 @@ export const PIVOT = {
     background: "rgba(0, 112, 243, 0.15)",
     border: "rgba(0, 112, 243, 0.40)",
     node: "rgba(0, 112, 243, 0.20)",
-    text: "#0070f3"
+    text: "#0070f3",
   },
   major: {
     background: "rgba(59, 130, 246, 0.20)",
     border: "rgba(59, 130, 246, 0.60)",
     node: "rgba(59, 130, 246, 0.25)",
-    text: "#3b82f6"
+    text: "#3b82f6",
   },
   complete: {
     background: "rgba(147, 51, 234, 0.20)",
     border: "rgba(147, 51, 234, 0.60)",
     node: "rgba(147, 51, 234, 0.30)",
-    text: "#9333ea"
-  }
+    text: "#9333ea",
+  },
 } as const;
 
 // Common Workspace Surfaces
 export const WORKSPACE_SURFACE = {
   subtle: {
     background: "rgba(255, 255, 255, 0.02)",
-    border: "rgba(255, 255, 255, 0.08)"
+    border: "rgba(255, 255, 255, 0.08)",
   },
   muted: {
     background: "rgba(255, 255, 255, 0.05)",
-    border: "rgba(255, 255, 255, 0.10)"
+    border: "rgba(255, 255, 255, 0.10)",
   },
   elevated: {
     background: "rgba(255, 255, 255, 0.08)",
-    border: "rgba(255, 255, 255, 0.15)"
+    border: "rgba(255, 255, 255, 0.15)",
   },
   primaryAccent: {
     background: "rgba(0, 112, 243, 0.10)",
-    border: "rgba(0, 112, 243, 0.25)"
-  }
+    border: "rgba(0, 112, 243, 0.25)",
+  },
 } as const;
 
 // Project Stage Colors
 export const STAGE_COLORS = {
-  idea: "#60a5fa",       // blue-400
-  research: "#a78bfa",   // violet-400
-  planning: "#818cf8",   // indigo-400
-  building: "#fb923c",   // orange-400
-  testing: "#fbbf24",    // amber-400
-  launching: "#34d399",  // emerald-400
-  scaling: "#10b981"     // green-500
+  idea: "#60a5fa", // blue-400
+  research: "#a78bfa", // violet-400
+  planning: "#818cf8", // indigo-400
+  building: "#fb923c", // orange-400
+  testing: "#fbbf24", // amber-400
+  launching: "#34d399", // emerald-400
+  scaling: "#10b981", // green-500
 } as const;
 ```
 
 ### Component Import Pattern
 
 **Before** (Fragmented):
+
 ```typescript
 import { Button } from "@/components/ui-next";
 import { Dialog } from "@/components/ui/dialog";
@@ -779,6 +838,7 @@ import { Badge } from "@/components/ui-next";
 ```
 
 **After** (Unified):
+
 ```typescript
 import {
   Badge,
@@ -797,6 +857,7 @@ import {
 ### Layout Optimization
 
 **Space Utilization**:
+
 - **Canvas grid gaps**: 10px → 6px (40% reduction)
 - **Block header padding**: 16px → 13px (19% reduction)
 - **Block content padding**: 20px → 15px (25% reduction)
@@ -804,12 +865,13 @@ import {
 - **Overall increase**: ~15-20% more visible content
 
 **Grid Proportions**:
+
 ```css
 /* Desktop */
-gridTemplateColumns: '1.2fr 1fr 1.5fr 1fr 1.2fr';
+gridtemplatecolumns: "1.2fr 1fr 1.5fr 1fr 1.2fr";
 /* Value Propositions 50% wider */
 
-gridTemplateRows: 'minmax(150px, auto) minmax(150px, auto) minmax(110px, auto) minmax(110px, auto)';
+gridtemplaterows: "minmax(150px, auto) minmax(150px, auto) minmax(110px, auto) minmax(110px, auto)";
 /* Taller rows for primary blocks, shorter for financial */
 ```
 
@@ -819,31 +881,31 @@ gridTemplateRows: 'minmax(150px, auto) minmax(150px, auto) minmax(110px, auto) m
 
 ### Global Shortcuts
 
-| Shortcut | Action | Context |
-|----------|--------|---------|
-| `⌘B` | Toggle left sidebar | All tabs |
-| `⌘K` | Toggle version history | Canvas tab only |
-| `⌘S` | Manual save | All tabs |
-| `⌘⇧S` | Create snapshot | All tabs |
-| `F11` or `⌘⇧F` | Toggle full-screen | Canvas tab |
-| `ESC` | Close dialog / Exit full-screen | All tabs |
+| Shortcut       | Action                          | Context         |
+| -------------- | ------------------------------- | --------------- |
+| `⌘B`           | Toggle left sidebar             | All tabs        |
+| `⌘K`           | Toggle version history          | Canvas tab only |
+| `⌘S`           | Manual save                     | All tabs        |
+| `⌘⇧S`          | Create snapshot                 | All tabs        |
+| `F11` or `⌘⇧F` | Toggle full-screen              | Canvas tab      |
+| `ESC`          | Close dialog / Exit full-screen | All tabs        |
 
 ### Canvas-Specific
 
-| Shortcut | Action | Context |
-|----------|--------|---------|
-| `Tab` | Focus next block | Canvas grid |
+| Shortcut       | Action             | Context       |
+| -------------- | ------------------ | ------------- |
+| `Tab`          | Focus next block   | Canvas grid   |
 | `⏎` or `Space` | Open focused block | Block focused |
-| `ESC` | Close block dialog | Dialog open |
-| `⌘1` - `⌘9` | Jump to block 1-9 | Canvas grid |
+| `ESC`          | Close block dialog | Dialog open   |
+| `⌘1` - `⌘9`    | Jump to block 1-9  | Canvas grid   |
 
 ### Dialog Shortcuts
 
-| Shortcut | Action | Context |
-|----------|--------|---------|
-| `ESC` | Close dialog | Any dialog |
-| `⌘⏎` | Save and close | Edit dialogs |
-| `Tab` | Navigate form fields | Dialogs |
+| Shortcut | Action               | Context      |
+| -------- | -------------------- | ------------ |
+| `ESC`    | Close dialog         | Any dialog   |
+| `⌘⏎`     | Save and close       | Edit dialogs |
+| `Tab`    | Navigate form fields | Dialogs      |
 
 ---
 
@@ -854,6 +916,7 @@ gridTemplateRows: 'minmax(150px, auto) minmax(150px, auto) minmax(110px, auto) m
 **Goal**: Fill all 9 canvas blocks with validated evidence
 
 **Steps**:
+
 1. Navigate to `/local` or any workspace
 2. Click "Canvas" tab
 3. For each block:
@@ -872,6 +935,7 @@ gridTemplateRows: 'minmax(150px, auto) minmax(150px, auto) minmax(110px, auto) m
 **Goal**: Upload and organize project documents
 
 **Steps**:
+
 1. Click "Documents" tab
 2. Drag & drop files or click "Upload Files"
 3. Wait for upload queue to complete
@@ -883,6 +947,7 @@ gridTemplateRows: 'minmax(150px, auto) minmax(150px, auto) minmax(110px, auto) m
 6. Verify badges updated (amber → emerald)
 
 **Auto-Linking Examples**:
+
 - `customer_personas.pdf` → Auto-linked to Customer Segments
 - `cost_breakdown.xlsx` → Auto-linked to Cost Structure
 - `partnership_agreement.docx` → Auto-linked to Key Partners
@@ -892,6 +957,7 @@ gridTemplateRows: 'minmax(150px, auto) minmax(150px, auto) minmax(110px, auto) m
 **Goal**: Create version snapshots and track pivots
 
 **Steps**:
+
 1. Complete significant canvas edits
 2. Click "Snapshot" button in Canvas hero section
 3. System auto-detects pivot magnitude
@@ -901,6 +967,7 @@ gridTemplateRows: 'minmax(150px, auto) minmax(150px, auto) minmax(110px, auto) m
 7. Click any snapshot to restore previous version
 
 **Pivot Thresholds**:
+
 - **Minor**: 1-2 blocks changed, <20 impact score
 - **Major**: 3-5 blocks changed, 20-50 impact score
 - **Complete**: 6+ blocks changed, >50 impact score
@@ -910,6 +977,7 @@ gridTemplateRows: 'minmax(150px, auto) minmax(150px, auto) minmax(110px, auto) m
 **Goal**: Use AI to accelerate canvas completion
 
 **Steps**:
+
 1. Click any block (e.g., Value Propositions)
 2. Type initial draft (e.g., "Mobile app for students")
 3. Click "Ask AI" button
@@ -922,6 +990,7 @@ gridTemplateRows: 'minmax(150px, auto) minmax(150px, auto) minmax(110px, auto) m
 7. Attach evidence to validate claims
 
 **AI Context Sources**:
+
 - Project name, stage, description
 - Existing block content
 - Linked document `extractedText`
@@ -934,6 +1003,7 @@ gridTemplateRows: 'minmax(150px, auto) minmax(150px, auto) minmax(110px, auto) m
 ### Autosave System
 
 **Debounced Save** (`workspaceStore.ts`):
+
 ```typescript
 import debounce from "lodash/debounce";
 
@@ -950,8 +1020,8 @@ const debouncedSave = debounce(async (data: Partial<Workspace>) => {
 
 export const updateWorkspace = (data: Partial<Workspace>) => {
   // Update local state immediately
-  set(state => ({
-    workspace: { ...state.workspace, ...data }
+  set((state) => ({
+    workspace: { ...state.workspace, ...data },
   }));
 
   // Schedule autosave
@@ -960,6 +1030,7 @@ export const updateWorkspace = (data: Partial<Workspace>) => {
 ```
 
 **Mutex-Based Concurrency** (`syncService.ts`):
+
 ```typescript
 class SyncMutex {
   private locked = false;
@@ -971,7 +1042,7 @@ class SyncMutex {
       return;
     }
 
-    return new Promise(resolve => {
+    return new Promise((resolve) => {
       this.queue.push(() => {
         this.locked = true;
         resolve();
@@ -1004,14 +1075,15 @@ export async function syncWorkspace(data: Workspace) {
 ### Document Upload Pipeline
 
 **Flow**:
+
 ```typescript
 // 1. User drops files
 async function handleFileDrop(files: File[]) {
-  const uploadTasks = files.map(file => ({
+  const uploadTasks = files.map((file) => ({
     id: generateId(),
     file,
     progress: 0,
-    status: "pending" as const
+    status: "pending" as const,
   }));
 
   setUploadQueue(uploadTasks);
@@ -1024,7 +1096,7 @@ async function handleFileDrop(files: File[]) {
         `workspaces/${workspaceId}/documents`,
         (progress) => {
           updateTaskProgress(task.id, progress);
-        }
+        },
       );
 
       // 3. Extract text (if applicable)
@@ -1045,20 +1117,21 @@ async function handleFileDrop(files: File[]) {
         uploadedAt: Date.now(),
         url,
         extractedText,
-        linkedFields: suggestLinkedBlocks(file.name) // Auto-linking
+        linkedFields: suggestLinkedBlocks(file.name), // Auto-linking
       };
 
       // 5. Add to store
       workspaceStore.addDocument(document);
 
       // 6. Create evidence links
-      document.linkedFields?.forEach(blockId => {
+      document.linkedFields?.forEach((blockId) => {
         linkEvidence(document.id, blockId);
       });
 
       updateTaskStatus(task.id, "complete");
-      toast.success(`${file.name} added and auto-linked to ${document.linkedFields?.length || 0} blocks`);
-
+      toast.success(
+        `${file.name} added and auto-linked to ${document.linkedFields?.length || 0} blocks`,
+      );
     } catch (error) {
       updateTaskStatus(task.id, "failed");
       toast.error(`Failed to upload ${file.name}`);
@@ -1070,6 +1143,7 @@ async function handleFileDrop(files: File[]) {
 ### Evidence Linking System
 
 **Data Structure**:
+
 ```typescript
 // In Workspace
 interface Workspace {
@@ -1083,30 +1157,31 @@ interface ProjectDocument {
 ```
 
 **Link/Unlink Functions**:
+
 ```typescript
 export const linkEvidence = (docId: string, blockId: CanvasBlockId) => {
-  set(state => {
+  set((state) => {
     // Update workspace.evidenceLinks
     const currentLinks = state.workspace.evidenceLinks[blockId] || [];
     const updatedLinks = {
       ...state.workspace.evidenceLinks,
-      [blockId]: [...currentLinks, docId]
+      [blockId]: [...currentLinks, docId],
     };
 
     // Update document.linkedFields (reverse index)
-    const docIndex = state.documents.findIndex(d => d.id === docId);
+    const docIndex = state.documents.findIndex((d) => d.id === docId);
     const updatedDocuments = [...state.documents];
     updatedDocuments[docIndex] = {
       ...updatedDocuments[docIndex],
       linkedFields: [
         ...(updatedDocuments[docIndex].linkedFields || []),
-        blockId
-      ]
+        blockId,
+      ],
     };
 
     return {
       workspace: { ...state.workspace, evidenceLinks: updatedLinks },
-      documents: updatedDocuments
+      documents: updatedDocuments,
     };
   });
 
@@ -1115,25 +1190,27 @@ export const linkEvidence = (docId: string, blockId: CanvasBlockId) => {
 };
 
 export const unlinkEvidence = (docId: string, blockId: CanvasBlockId) => {
-  set(state => {
+  set((state) => {
     // Remove from workspace.evidenceLinks
     const currentLinks = state.workspace.evidenceLinks[blockId] || [];
     const updatedLinks = {
       ...state.workspace.evidenceLinks,
-      [blockId]: currentLinks.filter(id => id !== docId)
+      [blockId]: currentLinks.filter((id) => id !== docId),
     };
 
     // Remove from document.linkedFields
-    const docIndex = state.documents.findIndex(d => d.id === docId);
+    const docIndex = state.documents.findIndex((d) => d.id === docId);
     const updatedDocuments = [...state.documents];
     updatedDocuments[docIndex] = {
       ...updatedDocuments[docIndex],
-      linkedFields: updatedDocuments[docIndex].linkedFields?.filter(id => id !== blockId)
+      linkedFields: updatedDocuments[docIndex].linkedFields?.filter(
+        (id) => id !== blockId,
+      ),
     };
 
     return {
       workspace: { ...state.workspace, evidenceLinks: updatedLinks },
-      documents: updatedDocuments
+      documents: updatedDocuments,
     };
   });
 
@@ -1145,6 +1222,7 @@ export const unlinkEvidence = (docId: string, blockId: CanvasBlockId) => {
 ### Full-Screen Mode
 
 **State Management**:
+
 ```typescript
 const [isFullScreen, setIsFullScreen] = useState(false);
 
@@ -1168,24 +1246,30 @@ useEffect(() => {
   };
 
   document.addEventListener("fullscreenchange", handleFullScreenChange);
-  return () => document.removeEventListener("fullscreenchange", handleFullScreenChange);
+  return () =>
+    document.removeEventListener("fullscreenchange", handleFullScreenChange);
 }, []);
 ```
 
 **Layout Adjustments**:
-```tsx
-<div className={cn(
-  "workspace-container",
-  isFullScreen && "p-0", // Remove all padding
-  !isFullScreen && activeTab === "canvas" && "p-1.5 lg:p-2"
-)}>
-  {/* Canvas content */}
-</div>
 
-{/* Version History - Hidden in full-screen */}
-{activeTab === "canvas" && !isFullScreen && (
-  <VersionHistorySidebar />
-)}
+```tsx
+<div
+  className={cn(
+    "workspace-container",
+    isFullScreen && "p-0", // Remove all padding
+    !isFullScreen && activeTab === "canvas" && "p-1.5 lg:p-2",
+  )}
+>
+  {/* Canvas content */}
+</div>;
+
+{
+  /* Version History - Hidden in full-screen */
+}
+{
+  activeTab === "canvas" && !isFullScreen && <VersionHistorySidebar />;
+}
 ```
 
 ---
@@ -1195,6 +1279,7 @@ useEffect(() => {
 ### Manual Testing Checklist
 
 **Canvas Editing**:
+
 - [ ] Click each of 9 blocks → Dialog opens
 - [ ] Type content → Autosave triggers after 3s
 - [ ] Content persists after close/reopen
@@ -1203,6 +1288,7 @@ useEffect(() => {
 - [ ] 100% completion shows CTA card
 
 **Evidence Linking**:
+
 - [ ] Upload PDF → Auto-linked to relevant blocks
 - [ ] Hover card → Link button visible
 - [ ] Click Link → Modal opens with block grid
@@ -1211,6 +1297,7 @@ useEffect(() => {
 - [ ] Unlink from drawer → Badge updates
 
 **Version History**:
+
 - [ ] ⌘K toggles sidebar (Canvas tab only)
 - [ ] Create snapshot → Appears in timeline
 - [ ] Pivot detection works (minor/major/complete)
@@ -1218,6 +1305,7 @@ useEffect(() => {
 - [ ] Auto-navigates to Pivots tab after snapshot
 
 **AI Functionality**:
+
 - [ ] Ask AI on empty block → Sends fallback prompt
 - [ ] Ask AI with content → Receives context-aware suggestions
 - [ ] Ask AI with evidence → Includes `extractedText` in prompt
@@ -1225,6 +1313,7 @@ useEffect(() => {
 - [ ] No auto-replace buttons (removed)
 
 **Keyboard Navigation**:
+
 - [ ] Tab focuses blocks in sequence
 - [ ] Enter/Space opens focused block
 - [ ] ESC closes dialog
@@ -1246,11 +1335,13 @@ test.describe("Canvas Workflow", () => {
     // Fill all 9 blocks
     for (const field of BMC_FIELDS) {
       await page.click(`[data-block="${field.id}"]`);
-      await page.fill('textarea', `Test content for ${field.title}`);
+      await page.fill("textarea", `Test content for ${field.title}`);
       await page.keyboard.press("Escape");
 
       // Verify completion dot
-      await expect(page.locator(`[data-block="${field.id}"] .completion-dot`)).toBeVisible();
+      await expect(
+        page.locator(`[data-block="${field.id}"] .completion-dot`),
+      ).toBeVisible();
     }
 
     // Verify 100% progress
@@ -1263,7 +1354,10 @@ test.describe("Canvas Workflow", () => {
     await page.click('text="Documents"');
 
     // Upload file
-    await page.setInputFiles('input[type="file"]', "test/fixtures/customer_research.pdf");
+    await page.setInputFiles(
+      'input[type="file"]',
+      "test/fixtures/customer_research.pdf",
+    );
     await page.waitForSelector('text="✓ 1 block"'); // Auto-linked
 
     // Manually link to additional block
@@ -1280,18 +1374,19 @@ test.describe("Canvas Workflow", () => {
 
 ### Performance Benchmarks
 
-| Metric | Target | Actual |
-|--------|--------|--------|
-| Canvas render time | <200ms | ~150ms |
-| Autosave latency | <3s | 3s (debounced) |
-| Document upload (1MB) | <5s | 2-4s |
-| AI suggestion response | <3s | 1-2s (Gemini Flash) |
-| Grid layout shift (CLS) | <0.1 | 0.02 |
-| Full page load (LCP) | <2.5s | 1.8s |
+| Metric                  | Target | Actual              |
+| ----------------------- | ------ | ------------------- |
+| Canvas render time      | <200ms | ~150ms              |
+| Autosave latency        | <3s    | 3s (debounced)      |
+| Document upload (1MB)   | <5s    | 2-4s                |
+| AI suggestion response  | <3s    | 1-2s (Gemini Flash) |
+| Grid layout shift (CLS) | <0.1   | 0.02                |
+| Full page load (LCP)    | <2.5s  | 1.8s                |
 
 ### Accessibility Compliance
 
 **WCAG AA Standards**:
+
 - [x] Color contrast ratios ≥ 4.5:1 (text)
 - [x] Color contrast ratios ≥ 3:1 (UI components)
 - [x] Keyboard navigation for all interactions
@@ -1302,6 +1397,7 @@ test.describe("Canvas Workflow", () => {
 - [x] Semantic HTML structure
 
 **Axe-Core Results**:
+
 ```bash
 npm run test:e2e
 # ✅ 0 violations found
@@ -1327,13 +1423,13 @@ The Buffalo Projects Workspace is a polished, production-ready system featuring:
 
 ### File Statistics
 
-| Category | Count |
-|----------|-------|
-| Components created | 4 (DocumentCard, Grid, Drawer, Modal) |
-| Components redesigned | 5 (Canvas, Manager, Editor, Field, Journey) |
-| Design tokens added | 4 (CANVAS_BLOCK, PIVOT, WORKSPACE_SURFACE, STAGE_COLORS) |
-| Lines of code | ~3,000+ (new + refactored) |
-| Documentation | 2,500+ lines (this file) |
+| Category              | Count                                                    |
+| --------------------- | -------------------------------------------------------- |
+| Components created    | 4 (DocumentCard, Grid, Drawer, Modal)                    |
+| Components redesigned | 5 (Canvas, Manager, Editor, Field, Journey)              |
+| Design tokens added   | 4 (CANVAS_BLOCK, PIVOT, WORKSPACE_SURFACE, STAGE_COLORS) |
+| Lines of code         | ~3,000+ (new + refactored)                               |
+| Documentation         | 2,500+ lines (this file)                                 |
 
 ### Quality Metrics
 

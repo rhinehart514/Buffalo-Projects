@@ -17,15 +17,17 @@ test.describe("Workspace Layout Optimization", () => {
     await page.goto("/local");
 
     // Wait for workspace to load
-    await page.waitForSelector('[data-testid="workspace-editor"], .workspace-editor', {
-      state: "visible",
-      timeout: 10000,
-    }).catch(() => {
-      // Fallback: wait for any workspace content
-      return page.waitForSelector('text=/Business Model Canvas|Canvas/i', {
+    await page
+      .waitForSelector('[data-testid="workspace-editor"], .workspace-editor', {
+        state: "visible",
         timeout: 10000,
+      })
+      .catch(() => {
+        // Fallback: wait for any workspace content
+        return page.waitForSelector("text=/Business Model Canvas|Canvas/i", {
+          timeout: 10000,
+        });
       });
-    });
   });
 
   test("BMC grid has minimal 6px gaps", async ({ page }) => {
@@ -48,7 +50,9 @@ test.describe("Workspace Layout Optimization", () => {
 
       console.log("✓ BMC grid has 6px gaps");
     } else {
-      console.log("⚠ BMC grid not found - may need to create a workspace first");
+      console.log(
+        "⚠ BMC grid not found - may need to create a workspace first",
+      );
     }
   });
 
@@ -83,7 +87,9 @@ test.describe("Workspace Layout Optimization", () => {
     }
 
     // Look for BMC block headers (they should have specific titles)
-    const blockHeaders = page.locator('h3:has-text("Key Partners"), h3:has-text("Value Propositions")');
+    const blockHeaders = page.locator(
+      'h3:has-text("Key Partners"), h3:has-text("Value Propositions")',
+    );
     const headerCount = await blockHeaders.count();
 
     if (headerCount > 0) {
@@ -134,7 +140,7 @@ test.describe("Workspace Layout Optimization", () => {
     }
 
     // Look for the BMC header
-    const bmcHeader = page.locator('text=Business Model Canvas').first();
+    const bmcHeader = page.locator("text=Business Model Canvas").first();
 
     if (await bmcHeader.isVisible()) {
       const headerParent = bmcHeader.locator("..").first();
@@ -173,7 +179,9 @@ test.describe("Workspace Layout Optimization", () => {
     }
   });
 
-  test("Responsive: Mobile uses stacked layout with gap-2", async ({ page }) => {
+  test("Responsive: Mobile uses stacked layout with gap-2", async ({
+    page,
+  }) => {
     // Set mobile viewport
     await page.setViewportSize({ width: 375, height: 667 });
     await page.waitForTimeout(500);
@@ -185,7 +193,7 @@ test.describe("Workspace Layout Optimization", () => {
     }
 
     // Mobile layout should be single column with gap-2
-    const mobileGrid = page.locator('.grid-cols-1').first();
+    const mobileGrid = page.locator(".grid-cols-1").first();
 
     if (await mobileGrid.isVisible()) {
       const classes = await mobileGrid.getAttribute("class");
@@ -197,7 +205,9 @@ test.describe("Workspace Layout Optimization", () => {
     }
   });
 
-  test("Responsive: Desktop uses 5-column hierarchical grid", async ({ page }) => {
+  test("Responsive: Desktop uses 5-column hierarchical grid", async ({
+    page,
+  }) => {
     // Set desktop viewport
     await page.setViewportSize({ width: 1920, height: 1080 });
     await page.waitForTimeout(500);
@@ -209,7 +219,9 @@ test.describe("Workspace Layout Optimization", () => {
     }
 
     // Desktop should use the hierarchical grid
-    const desktopGrid = page.locator('div[style*="gridTemplateColumns"]').first();
+    const desktopGrid = page
+      .locator('div[style*="gridTemplateColumns"]')
+      .first();
 
     if (await desktopGrid.isVisible()) {
       const style = await desktopGrid.getAttribute("style");
@@ -230,7 +242,9 @@ test.describe("Workspace Layout Optimization", () => {
     }
 
     // Check inline padding style on block headers
-    const blockHeader = page.locator('[style*="padding"][style*="5px"]').first();
+    const blockHeader = page
+      .locator('[style*="padding"][style*="5px"]')
+      .first();
 
     if (await blockHeader.isVisible()) {
       const style = await blockHeader.getAttribute("style");
@@ -242,7 +256,9 @@ test.describe("Workspace Layout Optimization", () => {
     }
   });
 
-  test("Stack gap is dynamic: sm for canvas, lg for others", async ({ page }) => {
+  test("Stack gap is dynamic: sm for canvas, lg for others", async ({
+    page,
+  }) => {
     const canvasButton = page.locator('button:has-text("Canvas")').first();
     if (await canvasButton.isVisible()) {
       await canvasButton.click();
@@ -266,7 +282,9 @@ test.describe("Workspace Layout Optimization", () => {
     }
   });
 
-  test("Visual regression: Capture canvas layout screenshot", async ({ page }) => {
+  test("Visual regression: Capture canvas layout screenshot", async ({
+    page,
+  }) => {
     // Set standard desktop viewport
     await page.setViewportSize({ width: 1512, height: 982 });
 
@@ -293,14 +311,20 @@ test.describe("Workspace Layout Optimization", () => {
     }
 
     // Look for full-screen toggle button
-    const fullScreenButton = page.locator('button:has-text("Full-Screen"), button:has-text("Enter full-screen")').first();
+    const fullScreenButton = page
+      .locator(
+        'button:has-text("Full-Screen"), button:has-text("Enter full-screen")',
+      )
+      .first();
 
     if (await fullScreenButton.isVisible()) {
       await fullScreenButton.click();
       await page.waitForTimeout(500);
 
       // In full-screen, should have fixed positioning
-      const fullScreenContainer = page.locator('[class*="fixed"][class*="inset-0"]').first();
+      const fullScreenContainer = page
+        .locator('[class*="fixed"][class*="inset-0"]')
+        .first();
 
       if (await fullScreenContainer.isVisible()) {
         console.log("✓ Full-screen mode activated");
@@ -319,7 +343,9 @@ test.describe("Workspace Layout Optimization", () => {
 
   test("Sidebar collapse reduces margin offset", async ({ page }) => {
     // Look for collapse/expand button
-    const collapseButton = page.locator('button[aria-label*="sidebar"]').first();
+    const collapseButton = page
+      .locator('button[aria-label*="sidebar"]')
+      .first();
 
     if (await collapseButton.isVisible()) {
       // Get initial margin
@@ -376,9 +402,11 @@ test.describe("Workspace Layout Optimization", () => {
 test.describe("Typography and Content Density", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/local");
-    await page.waitForSelector('text=/Business Model Canvas|Canvas/i', {
-      timeout: 10000,
-    }).catch(() => console.log("Canvas not found, continuing..."));
+    await page
+      .waitForSelector("text=/Business Model Canvas|Canvas/i", {
+        timeout: 10000,
+      })
+      .catch(() => console.log("Canvas not found, continuing..."));
   });
 
   test("All block headers use consistent text-xs", async ({ page }) => {
@@ -402,7 +430,9 @@ test.describe("Typography and Content Density", () => {
       await page.waitForTimeout(500);
     }
 
-    const contentText = page.locator('p[class*="text-xs"][class*="line-clamp"]');
+    const contentText = page.locator(
+      'p[class*="text-xs"][class*="line-clamp"]',
+    );
     const count = await contentText.count();
 
     console.log(`✓ Found ${count} content blocks with text-xs density`);

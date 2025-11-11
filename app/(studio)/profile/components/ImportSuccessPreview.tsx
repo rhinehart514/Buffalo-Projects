@@ -13,7 +13,7 @@ import {
   Target,
   Lightbulb,
   TrendingUp,
-  AlertCircle
+  AlertCircle,
 } from "lucide-react";
 
 import { Badge } from "@/components/unified";
@@ -33,7 +33,10 @@ interface FieldMappingItem {
   category: "core" | "details" | "metrics";
 }
 
-export function ImportSuccessPreview({ result, className }: ImportSuccessPreviewProps) {
+export function ImportSuccessPreview({
+  result,
+  className,
+}: ImportSuccessPreviewProps) {
   // Build field mappings from import result
   const fieldMappings: FieldMappingItem[] = [
     // Core fields
@@ -117,7 +120,10 @@ export function ImportSuccessPreview({ result, className }: ImportSuccessPreview
       type: "confidence" as const,
       category: "details" as const,
     },
-  ].filter((item) => item.value !== undefined && item.value !== null && item.value !== "");
+  ].filter(
+    (item) =>
+      item.value !== undefined && item.value !== null && item.value !== "",
+  );
 
   // Categorize fields
   const coreFields = fieldMappings.filter((f) => f.category === "core");
@@ -125,11 +131,15 @@ export function ImportSuccessPreview({ result, className }: ImportSuccessPreview
   const metricFields = fieldMappings.filter((f) => f.category === "metrics");
 
   const bmcFieldsCount = Object.values(result.bmcData || {}).filter(
-    (v) => v && String(v).trim().length > 0
+    (v) => v && String(v).trim().length > 0,
   ).length;
 
   const confidenceLevel =
-    result.confidence > 0.7 ? "high" : result.confidence > 0.4 ? "medium" : "low";
+    result.confidence > 0.7
+      ? "high"
+      : result.confidence > 0.4
+        ? "medium"
+        : "low";
 
   const confidenceColor =
     confidenceLevel === "high"
@@ -150,7 +160,9 @@ export function ImportSuccessPreview({ result, className }: ImportSuccessPreview
           <CheckCircle2 className="h-5 w-5 text-primary" />
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-foreground">{result.projectName}</h3>
+          <h3 className="font-semibold text-foreground">
+            {result.projectName}
+          </h3>
           <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
             {result.oneLiner || result.description}
           </p>
@@ -159,8 +171,9 @@ export function ImportSuccessPreview({ result, className }: ImportSuccessPreview
               {result.stage}
             </Badge>
             <span className={cn("text-xs font-medium", confidenceColor)}>
-              {confidenceLevel.charAt(0).toUpperCase() + confidenceLevel.slice(1)} confidence (
-              {Math.round(result.confidence * 100)}%)
+              {confidenceLevel.charAt(0).toUpperCase() +
+                confidenceLevel.slice(1)}{" "}
+              confidence ({Math.round(result.confidence * 100)}%)
             </span>
           </div>
         </div>
@@ -168,7 +181,9 @@ export function ImportSuccessPreview({ result, className }: ImportSuccessPreview
 
       {/* Field Mappings */}
       <div className="space-y-3">
-        <h4 className="text-sm font-semibold text-foreground">Extracted Fields</h4>
+        <h4 className="text-sm font-semibold text-foreground">
+          Extracted Fields
+        </h4>
 
         {/* Core Fields */}
         {coreFields.length > 0 && (
@@ -191,7 +206,9 @@ export function ImportSuccessPreview({ result, className }: ImportSuccessPreview
         {/* Metric Fields (GitHub) */}
         {metricFields.length > 0 && (
           <div className="space-y-2 pt-2 border-t">
-            <p className="text-xs font-medium text-muted-foreground mb-2">GitHub Metrics</p>
+            <p className="text-xs font-medium text-muted-foreground mb-2">
+              GitHub Metrics
+            </p>
             <div className="grid grid-cols-2 gap-2">
               {metricFields.map((field, index) => (
                 <FieldRow key={`metric-${index}`} field={field} compact />
@@ -206,7 +223,8 @@ export function ImportSuccessPreview({ result, className }: ImportSuccessPreview
             <div className="flex items-center gap-2 p-3 rounded-md bg-muted/50">
               <Target className="h-4 w-4 text-primary" />
               <span className="text-sm text-foreground">
-                <strong>{bmcFieldsCount}</strong> Business Model Canvas fields extracted
+                <strong>{bmcFieldsCount}</strong> Business Model Canvas fields
+                extracted
               </span>
             </div>
           </div>
@@ -247,7 +265,9 @@ function FieldRow({ field, compact = false }: FieldRowProps) {
     switch (field.type) {
       case "text":
         return (
-          <span className={cn("text-foreground", compact ? "text-xs" : "text-sm")}>
+          <span
+            className={cn("text-foreground", compact ? "text-xs" : "text-sm")}
+          >
             {String(field.value)}
           </span>
         );
@@ -261,8 +281,15 @@ function FieldRow({ field, compact = false }: FieldRowProps) {
 
       case "number":
         return (
-          <span className={cn("font-medium text-foreground", compact ? "text-xs" : "text-sm")}>
-            {typeof field.value === "number" ? field.value.toLocaleString() : field.value}
+          <span
+            className={cn(
+              "font-medium text-foreground",
+              compact ? "text-xs" : "text-sm",
+            )}
+          >
+            {typeof field.value === "number"
+              ? field.value.toLocaleString()
+              : field.value}
           </span>
         );
 
@@ -285,7 +312,8 @@ function FieldRow({ field, compact = false }: FieldRowProps) {
 
       case "confidence":
         const confidence = Number(field.value);
-        const confidenceLevel = confidence > 0.7 ? "high" : confidence > 0.4 ? "medium" : "low";
+        const confidenceLevel =
+          confidence > 0.7 ? "high" : confidence > 0.4 ? "medium" : "low";
         const color =
           confidenceLevel === "high"
             ? "text-green-600 dark:text-green-500"
@@ -294,8 +322,8 @@ function FieldRow({ field, compact = false }: FieldRowProps) {
               : "text-orange-600 dark:text-orange-500";
         return (
           <span className={cn("text-xs font-medium", color)}>
-            {confidenceLevel.charAt(0).toUpperCase() + confidenceLevel.slice(1)} (
-            {Math.round(confidence * 100)}%)
+            {confidenceLevel.charAt(0).toUpperCase() + confidenceLevel.slice(1)}{" "}
+            ({Math.round(confidence * 100)}%)
           </span>
         );
 
@@ -308,13 +336,13 @@ function FieldRow({ field, compact = false }: FieldRowProps) {
     <div
       className={cn(
         "flex items-start gap-3 p-2 rounded-md transition-colors hover:bg-muted/50",
-        compact && "gap-2 p-1.5"
+        compact && "gap-2 p-1.5",
       )}
     >
       <div
         className={cn(
           "flex items-center justify-center shrink-0 rounded-md bg-primary/10 text-primary",
-          compact ? "h-6 w-6" : "h-8 w-8"
+          compact ? "h-6 w-6" : "h-8 w-8",
         )}
       >
         {field.icon}
@@ -323,7 +351,7 @@ function FieldRow({ field, compact = false }: FieldRowProps) {
         <p
           className={cn(
             "font-medium text-muted-foreground",
-            compact ? "text-xs" : "text-xs"
+            compact ? "text-xs" : "text-xs",
           )}
         >
           {field.label}

@@ -1,6 +1,13 @@
 "use client";
 
-import { Search, SlidersHorizontal, X, Grid3x3, List, LayoutGrid } from "lucide-react";
+import {
+  Search,
+  SlidersHorizontal,
+  X,
+  Grid3x3,
+  List,
+  LayoutGrid,
+} from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -10,11 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Button,
-  Input,
-  Badge,
-} from "@/components/unified";
+import { Button, Input, Badge } from "@/components/unified";
 
 export type ProjectSortOption =
   | "newest"
@@ -66,7 +69,8 @@ export function ProjectFilterBar({
 }: ProjectFilterBarProps) {
   const [showFilters, setShowFilters] = useState(false);
 
-  const hasActiveFilters = searchQuery || filter !== "all" || sortBy !== "newest";
+  const hasActiveFilters =
+    searchQuery || filter !== "all" || sortBy !== "newest";
 
   // Calculate number of active filters for mobile badge
   const activeFilterCount = [
@@ -114,7 +118,10 @@ export function ProjectFilterBar({
           <SlidersHorizontal className="h-4 w-4" />
           Filters
           {hasActiveFilters && (
-            <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-xs bg-primary/10 text-primary">
+            <Badge
+              variant="secondary"
+              className="ml-1 h-5 px-1.5 text-xs bg-primary/10 text-primary"
+            >
               {activeFilterCount}
             </Badge>
           )}
@@ -123,7 +130,10 @@ export function ProjectFilterBar({
         {/* Desktop Filters */}
         <div className="hidden sm:flex items-center gap-2">
           {/* Sort */}
-          <Select value={sortBy} onValueChange={(value) => onSortChange(value as ProjectSortOption)}>
+          <Select
+            value={sortBy}
+            onValueChange={(value) => onSortChange(value as ProjectSortOption)}
+          >
             <SelectTrigger className="w-[160px]">
               <SelectValue placeholder="Sort by..." />
             </SelectTrigger>
@@ -138,7 +148,12 @@ export function ProjectFilterBar({
           </Select>
 
           {/* Filter */}
-          <Select value={filter} onValueChange={(value) => onFilterChange(value as ProjectFilterOption)}>
+          <Select
+            value={filter}
+            onValueChange={(value) =>
+              onFilterChange(value as ProjectFilterOption)
+            }
+          >
             <SelectTrigger className="w-[140px]">
               <SelectValue placeholder="Filter..." />
             </SelectTrigger>
@@ -190,7 +205,10 @@ export function ProjectFilterBar({
       {/* Mobile Filters (Expandable) */}
       {showFilters && (
         <div className="sm:hidden space-y-2 pt-2 border-t">
-          <Select value={sortBy} onValueChange={(value) => onSortChange(value as ProjectSortOption)}>
+          <Select
+            value={sortBy}
+            onValueChange={(value) => onSortChange(value as ProjectSortOption)}
+          >
             <SelectTrigger className="w-full">
               <SelectValue placeholder="Sort by..." />
             </SelectTrigger>
@@ -204,7 +222,12 @@ export function ProjectFilterBar({
             </SelectContent>
           </Select>
 
-          <Select value={filter} onValueChange={(value) => onFilterChange(value as ProjectFilterOption)}>
+          <Select
+            value={filter}
+            onValueChange={(value) =>
+              onFilterChange(value as ProjectFilterOption)
+            }
+          >
             <SelectTrigger className="w-full">
               <SelectValue placeholder="Filter..." />
             </SelectTrigger>
@@ -262,7 +285,8 @@ export function ProjectFilterBar({
       <div className="flex items-center justify-between text-sm">
         <div className="flex items-center gap-2">
           <span className="text-muted-foreground">
-            Showing {filteredCount} {filteredCount === 1 ? "project" : "projects"}
+            Showing {filteredCount}{" "}
+            {filteredCount === 1 ? "project" : "projects"}
             {filteredCount !== totalCount && <span> of {totalCount}</span>}
           </span>
           {filteredCount === 0 && totalCount > 0 && (
@@ -273,7 +297,12 @@ export function ProjectFilterBar({
         </div>
 
         {hasActiveFilters && (
-          <Button variant="ghost" size="sm" onClick={clearAll} className="gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={clearAll}
+            className="gap-2"
+          >
             <X className="h-3 w-3" />
             Clear filters
           </Button>

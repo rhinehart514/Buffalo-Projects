@@ -1,4 +1,5 @@
 # Buffalo Projects - Comprehensive Codebase Audit Report
+
 **Date:** 2025-11-10
 **Auditor:** Claude Code AI Assistant
 **Codebase Version:** Latest (main branch)
@@ -12,6 +13,7 @@ Buffalo Projects is a well-architected Next.js 15 application with **287 TypeScr
 ### Overall Health Score: **B+ (85/100)**
 
 **Strengths:**
+
 - ✅ Excellent offline-first architecture
 - ✅ Strong domain-driven design patterns
 - ✅ Comprehensive testing foundation
@@ -19,6 +21,7 @@ Buffalo Projects is a well-architected Next.js 15 application with **287 TypeScr
 - ✅ Zero circular dependencies
 
 **Critical Issues:**
+
 - ⚠️ 3 components >700 lines (largest: 1,170 lines)
 - ⚠️ Service duplication (2 PivotDetectionServices)
 - ⚠️ 11 npm security vulnerabilities
@@ -32,6 +35,7 @@ Buffalo Projects is a well-architected Next.js 15 application with **287 TypeScr
 ### npm Vulnerabilities: 11 Total (5 Moderate, 6 High)
 
 #### High Severity (6)
+
 1. **path-to-regexp** - Backtracking RegEx (DoS risk)
    - CVSS: 7.5 (High)
    - Affected: `@vercel/node`, `@vercel/routing-utils`
@@ -43,10 +47,12 @@ Buffalo Projects is a well-architected Next.js 15 application with **287 TypeScr
    - Fix: Upgrade Vercel CLI
 
 #### Moderate Severity (5)
+
 - `@vercel/fun` - tar dependency issue
 - `@vercel/static-build` - transitive vulnerabilities
 
 **Remediation:**
+
 ```bash
 npm update vercel@latest
 ```
@@ -56,11 +62,13 @@ npm update vercel@latest
 ### Dangerous Code Patterns: 9 Instances
 
 **dangerouslySetInnerHTML Usage:**
+
 - `src/utils/sanitize.ts` - Used with DOMPurify (✓ Safe)
 - `src/components/workspace/CanvasField.tsx` - Sanitized markdown
 - `src/components/comments/CommentItem.tsx` - Sanitized user content
 
 **eval Usage:**
+
 - None found ✓
 
 **Recommendation:** All instances use proper sanitization. No immediate action required.
@@ -69,24 +77,27 @@ npm update vercel@latest
 
 **Current:** Cookie-based auth with basic existence check
 **Issues:**
+
 - Middleware only checks cookie existence, not validity (Line 62-74, `middleware.ts`)
 - No JWT verification in middleware
 - Multiple cookie names for backward compatibility
 
 **Mitigation:**
+
 - Firestore security rules provide actual authorization layer ✓
 - Rate limiting via Upstash Redis ✓
 - CSRF protection configured (optional) ✓
 
 **TODO Items (from codebase):**
+
 1. Implement JWT verification in middleware (#1)
 2. Standardize to single cookie name (#3)
 3. Move COMING_SOON_MODE to env variable (#9)
 
 ### Environment Variables
 
-**Client-Safe (NEXT_PUBLIC_):** ✓ Properly prefixed
-**Server Secrets:** ✓ No NEXT_PUBLIC_ prefix
+**Client-Safe (NEXT*PUBLIC*):** ✓ Properly prefixed
+**Server Secrets:** ✓ No NEXT*PUBLIC* prefix
 **.env.example:** ✓ Well-documented
 
 **Good Practice:** All Firebase config properly separated.
@@ -97,37 +108,41 @@ npm update vercel@latest
 
 ### Codebase Metrics
 
-| Metric | Count | Status |
-|--------|-------|--------|
-| Total TS/TSX files | 287 | ✓ |
-| Source files (non-test) | 342 | ✓ |
-| Test files | 41 | ✓ Good |
-| Test coverage | 70%+ | ✓ Excellent |
-| Circular dependencies | 0 | ✓ Perfect |
-| Largest component | 1,170 lines | ⚠️ Too large |
-| Components >500 lines | 8 | ⚠️ Refactor needed |
+| Metric                  | Count       | Status             |
+| ----------------------- | ----------- | ------------------ |
+| Total TS/TSX files      | 287         | ✓                  |
+| Source files (non-test) | 342         | ✓                  |
+| Test files              | 41          | ✓ Good             |
+| Test coverage           | 70%+        | ✓ Excellent        |
+| Circular dependencies   | 0           | ✓ Perfect          |
+| Largest component       | 1,170 lines | ⚠️ Too large       |
+| Components >500 lines   | 8           | ⚠️ Refactor needed |
 
 ### Architecture Patterns
 
 #### ✅ Strengths
 
 **1. Next.js 15 App Router**
+
 - Clean route groups: `(public)`, `(studio)`, `(auth)`
 - Proper loading/error boundaries
 - Good server/client separation
 
 **2. State Management (Zustand)**
+
 - 3 focused stores: `authStore`, `workspaceStore`, `groupStore`
 - SSR-safe with browser-only persistence
 - Clean separation from business logic
 
 **3. Domain-Driven Design**
+
 - Well-organized `/src/domain/` structure
 - Value objects: `ProjectCode`
 - Domain services: `VersionService`, `PivotDetectionService`
 - Repository pattern properly implemented
 
 **4. Offline-First Design**
+
 - `localWorkspaceService` with localStorage
 - `syncService` for Firebase synchronization
 - Memory fallback for SSR
@@ -137,6 +152,7 @@ npm update vercel@latest
 **CRITICAL: Service Duplication**
 
 Two implementations of pivot detection:
+
 1. `/src/services/pivotDetectionService.ts` (450 lines) - AI-powered
 2. `/src/domain/services/PivotDetectionService.ts` (84 lines) - Simple
 
@@ -147,6 +163,7 @@ Two implementations of pivot detection:
 **Component Organization**
 
 4 overlapping component libraries:
+
 - `/src/components/ui/` - shadcn/ui (18 files)
 - `/src/components/ui-next/` - Enhanced Buffalo (4 files)
 - `/src/components/buffalo/` - Custom patterns (2 files)
@@ -163,11 +180,13 @@ Two implementations of pivot detection:
 #### 🔴 Critical
 
 **1. BusinessModelCanvas.tsx - 1,170 lines**
+
 - Handles: rendering, state, AI, evidence linking, export
 - 7 `useMemo`/`useCallback` hooks
 - Difficult to test individual features
 
 **Extract into:**
+
 - `CanvasRenderer` - Grid layout
 - `FieldManager` - Individual field logic
 - `AIAssistant` - Suggestions panel
@@ -175,11 +194,13 @@ Two implementations of pivot detection:
 - `ExportManager` - PDF/image export
 
 **2. DocumentManager.tsx - 730 lines**
+
 - Handles: upload, processing, sorting, filtering, preview
 - 9 `useMemo`/`useCallback` hooks
 - Complex upload queue state
 
 **Extract into:**
+
 - `DocumentUploader`
 - `DocumentList` (with filters)
 - `DocumentPreview`
@@ -187,11 +208,13 @@ Two implementations of pivot detection:
 - `useDocumentManager` hook
 
 **3. WorkspaceEditor.tsx - 701 lines**
+
 - Handles: tabs, autosave, snapshots, fullscreen
 - 7 dynamic imports (good!)
 - Still too large overall
 
 **Extract into:**
+
 - `useWorkspaceAutosave` hook
 - `useWorkspaceSnapshot` hook
 - `WorkspaceLayout` component
@@ -210,26 +233,29 @@ Two implementations of pivot detection:
 ### Code Duplication
 
 **BMC Field Definitions:**
+
 - Hardcoded in multiple files
 - `BusinessModelCanvas.tsx` (lines 40-160)
 - Likely duplicated in validation, export, AI prompts
 
 **Recommendation:**
+
 ```typescript
 // src/constants/bmcFields.ts
 export const BMC_FIELDS = {
   valuePropositions: {
-    label: 'Value Propositions',
-    description: '...',
+    label: "Value Propositions",
+    description: "...",
     weight: 1.0,
   },
   // ...
-} as const
+} as const;
 ```
 
 ### Console Statements: 56 Instances
 
 Found in 28 files including:
+
 - `BusinessModelCanvas.tsx` (3x)
 - `WorkspaceEditor.tsx` (2x)
 - `importService.ts` (5x)
@@ -237,6 +263,7 @@ Found in 28 files including:
 **Current:** `logger` utility exists at `/src/utils/logger.ts`
 
 **Recommendation:**
+
 ```typescript
 // Use logger consistently
 import { logger } from '@/utils/logger'
@@ -253,14 +280,16 @@ logger.info('Operation completed', { context })
 ### Bundle Size: 338MB (.next folder)
 
 **Heavy Animation Dependencies:**
+
 - 150+ imports of framer-motion/GSAP
 - Both libraries used simultaneously (redundant?)
 - Most workspace components import framer-motion
 
 **Recommendation:**
+
 ```typescript
 // Use LazyMotion everywhere (~40% reduction)
-import { LazyMotion, domMax, m } from "framer-motion"
+import { LazyMotion, domMax, m } from "framer-motion";
 
 // Remove GSAP if framer-motion covers use cases
 // Consolidate to single animation library
@@ -269,19 +298,20 @@ import { LazyMotion, domMax, m } from "framer-motion"
 ### Missing Memoization
 
 **WorkspaceStore Selectors:**
+
 ```typescript
 // ❌ Current: Triggers re-render on any store change
-const currentWorkspace = useWorkspaceStore(state => state.currentWorkspace)
+const currentWorkspace = useWorkspaceStore((state) => state.currentWorkspace);
 
 // ✅ Better: Shallow equality check
-import { shallow } from 'zustand/shallow'
+import { shallow } from "zustand/shallow";
 const { currentWorkspace, loading } = useWorkspaceStore(
-  state => ({
+  (state) => ({
     currentWorkspace: state.currentWorkspace,
-    loading: state.loading
+    loading: state.loading,
   }),
-  shallow
-)
+  shallow,
+);
 ```
 
 ### Code-Splitting Opportunities
@@ -289,20 +319,23 @@ const { currentWorkspace, loading } = useWorkspaceStore(
 **Good:** `WorkspaceEditor` uses 7 dynamic imports
 
 **Missing:**
+
 - Profile components (11 new components) not lazy-loaded
 - Import dialogs not lazy-loaded
 - Motion components imported eagerly
 
 **Recommendation:**
+
 ```typescript
-const ProfileHeader = dynamic(() => import('./ProfileHeader'))
-const BatchImport = dynamic(() => import('./BatchURLImport'))
-const AnimatedCard = dynamic(() => import('@/components/motion/AnimatedCard'))
+const ProfileHeader = dynamic(() => import("./ProfileHeader"));
+const BatchImport = dynamic(() => import("./BatchURLImport"));
+const AnimatedCard = dynamic(() => import("@/components/motion/AnimatedCard"));
 ```
 
 ### Direct Firebase Access from Components
 
 **Found in:**
+
 - `DocumentManager.tsx` (line 28)
 - `FeaturedProjects.tsx`
 
@@ -323,17 +356,18 @@ const AnimatedCard = dynamic(() => import('@/components/motion/AnimatedCard'))
 3. Try-catch with logger + fallback
 
 **Recommendation:**
+
 ```typescript
 // Create useErrorHandler hook
-const { handleError } = useErrorHandler()
+const { handleError } = useErrorHandler();
 
 try {
-  await action()
+  await action();
 } catch (error) {
   handleError(error, {
     toast: true,
-    fallback: 'Operation failed'
-  })
+    fallback: "Operation failed",
+  });
 }
 ```
 
@@ -344,6 +378,7 @@ try {
 **Profile/Import/Gallery:** No error boundaries ❌
 
 **Recommendation:**
+
 ```typescript
 // app/layout.tsx
 <ErrorBoundary fallback={<ErrorPage />}>
@@ -354,24 +389,27 @@ try {
 ### Hard-coded Values
 
 Found across multiple files:
+
 - Autosave interval: `10_000` (WorkspaceEditor.tsx)
 - Rate limits: `10 req/min` (geminiService.ts)
 - File size limits: Duplicated in multiple places
 - Stage labels: Hardcoded in components
 
 **Recommendation:**
+
 ```typescript
 // src/constants/workspace.ts
 export const WORKSPACE_CONSTANTS = {
   AUTOSAVE_INTERVAL_MS: 10_000,
   MAX_VERSIONS: 50,
   MAX_UPLOAD_SIZE_MB: 10,
-} as const
+} as const;
 ```
 
 ### Deep Component Nesting
 
 **WorkspaceEditor Structure:**
+
 ```
 WorkspaceEditor (701 lines)
   └─ WorkspaceContextPanel (510 lines)
@@ -392,10 +430,12 @@ WorkspaceEditor (701 lines)
 ### TypeScript `any` Usage: 26 Instances
 
 **Common in:**
+
 - Error handling: `catch (error: any)`
 - Service responses
 
 **Recommendation:**
+
 ```typescript
 // Use unknown for error handling
 catch (error: unknown) {
@@ -410,22 +450,25 @@ catch (error: unknown) {
 **Example:** `WorkspaceEditor → CanvasField → EvidenceLinkingModal`
 
 Props passed through 3+ levels:
+
 - `workspaceCode`
 - `documents`
 - `onDocumentsChange`
 - `evidenceLinks`
 
 **Recommendation:**
+
 ```typescript
 // Use context or Zustand store directly
 const documents = useWorkspaceStore(
-  state => state.currentWorkspace?.documents
-)
+  (state) => state.currentWorkspace?.documents,
+);
 ```
 
 ### Mixed Concerns
 
 **WorkspaceSharePanel.tsx:**
+
 - Publishing logic
 - URL generation
 - Social sharing
@@ -433,6 +476,7 @@ const documents = useWorkspaceStore(
 - Analytics tracking
 
 **Recommendation:**
+
 - Extract `useWorkspacePublishing` hook
 - Extract `useSocialSharing` hook
 - Move analytics to dedicated service
@@ -467,6 +511,7 @@ const documents = useWorkspaceStore(
 Common pattern: Both named and default exports
 
 **Examples:**
+
 - `authService` and `default` in `firebaseAuth.ts`
 - `firebaseDatabase` and `default` in `firebaseDatabase.ts`
 
@@ -483,12 +528,14 @@ Common pattern: Both named and default exports
 **Status:** ✅ Meeting requirements
 
 **Well-tested:**
+
 - Domain services (100%)
 - Firebase database service
 - Stores (authStore, workspaceStore)
 - Firestore rules
 
 **Test Command Issue:**
+
 ```bash
 # ❌ Current (duplicate --coverage flag)
 npm test -- --coverage --reporter=verbose
@@ -659,20 +706,20 @@ npm test -- --coverage --reporter=verbose
 
 ## 11. Metrics Summary
 
-| Metric | Current | Target | Priority | Est. Impact |
-|--------|---------|--------|----------|-------------|
-| Largest component | 1,170 lines | <400 lines | P0 | High |
-| Bundle size | 338MB | <250MB | P1 | High |
-| Animation libs | 2 (framer+GSAP) | 1 | P1 | Medium |
-| Service duplication | 2 services | 1 | P0 | High |
-| Console statements | 56 | 0 | P2 | Low |
-| `any` usage | 26 | <5 | P3 | Low |
-| Unused files | 6 | 0 | P1 | Low |
-| npm vulnerabilities | 11 | 0 | P0 | Medium |
-| Components >500 lines | 8 | 0 | P2-P3 | Medium |
-| Error boundaries | 1 | 4+ | P0 | High |
-| Test coverage | 70%+ | Maintain | ✓ | - |
-| Circular deps | 0 | 0 | ✓ | - |
+| Metric                | Current         | Target     | Priority | Est. Impact |
+| --------------------- | --------------- | ---------- | -------- | ----------- |
+| Largest component     | 1,170 lines     | <400 lines | P0       | High        |
+| Bundle size           | 338MB           | <250MB     | P1       | High        |
+| Animation libs        | 2 (framer+GSAP) | 1          | P1       | Medium      |
+| Service duplication   | 2 services      | 1          | P0       | High        |
+| Console statements    | 56              | 0          | P2       | Low         |
+| `any` usage           | 26              | <5         | P3       | Low         |
+| Unused files          | 6               | 0          | P1       | Low         |
+| npm vulnerabilities   | 11              | 0          | P0       | Medium      |
+| Components >500 lines | 8               | 0          | P2-P3    | Medium      |
+| Error boundaries      | 1               | 4+         | P0       | High        |
+| Test coverage         | 70%+            | Maintain   | ✓        | -           |
+| Circular deps         | 0               | 0          | ✓        | -           |
 
 ---
 
@@ -734,6 +781,7 @@ Buffalo Projects has a **solid foundation** with excellent architectural pattern
 4. **Code organization** (component libraries, constants)
 
 Addressing P0 and P1 recommendations will:
+
 - ✅ Improve stability (error boundaries)
 - ✅ Enhance maintainability (smaller components)
 - ✅ Boost performance (~40% bundle reduction)

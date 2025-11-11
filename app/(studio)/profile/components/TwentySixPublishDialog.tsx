@@ -38,10 +38,14 @@ export function TwentySixPublishDialog({
   const [isPublishing, setIsPublishing] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
 
-  if (!workspace) {return null;}
+  if (!workspace) {
+    return null;
+  }
 
   const handlePublish = async () => {
-    if (!agreedToTerms) {return;}
+    if (!agreedToTerms) {
+      return;
+    }
 
     setIsPublishing(true);
     try {
@@ -76,7 +80,8 @@ export function TwentySixPublishDialog({
             </div>
             <div>
               <DialogTitle className="text-xl">
-                Publish for <span style={{ color: "#f59e0b" }}>26 under 26</span>
+                Publish for{" "}
+                <span style={{ color: "#f59e0b" }}>26 under 26</span>
               </DialogTitle>
               <DialogDescription>
                 Showcase your project to the Buffalo community
@@ -89,15 +94,21 @@ export function TwentySixPublishDialog({
           {/* Project Info */}
           <div className="rounded-lg border bg-muted/30 p-4">
             <h3 className="font-semibold mb-2">{workspace.projectName}</h3>
-            <code className="text-xs text-muted-foreground font-mono">{workspace.code}</code>
+            <code className="text-xs text-muted-foreground font-mono">
+              {workspace.code}
+            </code>
             {workspace.oneLiner && (
-              <p className="text-sm text-muted-foreground mt-2">{workspace.oneLiner}</p>
+              <p className="text-sm text-muted-foreground mt-2">
+                {workspace.oneLiner}
+              </p>
             )}
           </div>
 
           {/* What Publishing Means */}
           <div className="space-y-3">
-            <h4 className="font-medium text-sm">What happens when you publish:</h4>
+            <h4 className="font-medium text-sm">
+              What happens when you publish:
+            </h4>
 
             <div className="space-y-2">
               <div className="flex items-start gap-3 text-sm">
@@ -105,7 +116,8 @@ export function TwentySixPublishDialog({
                 <div>
                   <p className="font-medium">Your project becomes public</p>
                   <p className="text-muted-foreground text-xs">
-                    Visible at /p/{workspace.code?.toLowerCase()} and in the public gallery
+                    Visible at /p/{workspace.code?.toLowerCase()} and in the
+                    public gallery
                   </p>
                 </div>
               </div>
@@ -115,17 +127,22 @@ export function TwentySixPublishDialog({
                 <div>
                   <p className="font-medium">Your workspace stays private</p>
                   <p className="text-muted-foreground text-xs">
-                    Only you can edit. Business Model Canvas, documents, and versions remain private.
+                    Only you can edit. Business Model Canvas, documents, and
+                    versions remain private.
                   </p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3 text-sm">
-                <Sparkles className="h-4 w-4 mt-0.5" style={{ color: "#f59e0b" }} />
+                <Sparkles
+                  className="h-4 w-4 mt-0.5"
+                  style={{ color: "#f59e0b" }}
+                />
                 <div>
                   <p className="font-medium">Entry for 26 under 26</p>
                   <p className="text-muted-foreground text-xs">
-                    Your project will be considered for Buffalo's 26 under 26 showcase
+                    Your project will be considered for Buffalo's 26 under 26
+                    showcase
                   </p>
                 </div>
               </div>
@@ -173,7 +190,9 @@ export function TwentySixPublishDialog({
                   <li>Any content you choose to share in the public view</li>
                 </ul>
 
-                <p className="font-medium text-foreground mt-3">What Stays Private:</p>
+                <p className="font-medium text-foreground mt-3">
+                  What Stays Private:
+                </p>
                 <ul className="list-disc list-inside space-y-1 ml-2">
                   <li>Your entire workspace (Canvas, Documents, Versions)</li>
                   <li>All uploaded documents and evidence</li>
@@ -182,12 +201,16 @@ export function TwentySixPublishDialog({
                   <li>AI suggestions and internal notes</li>
                 </ul>
 
-                <p className="font-medium text-foreground mt-3">26 under 26 Program:</p>
+                <p className="font-medium text-foreground mt-3">
+                  26 under 26 Program:
+                </p>
                 <ul className="list-disc list-inside space-y-1 ml-2">
                   <li>Showcases top 26 student projects from Buffalo</li>
                   <li>Selection based on innovation, impact, and execution</li>
                   <li>Deadline: December 31st for January 1st announcement</li>
-                  <li>Publishing doesn't guarantee selection, but is required</li>
+                  <li>
+                    Publishing doesn't guarantee selection, but is required
+                  </li>
                 </ul>
               </div>
 
@@ -214,9 +237,9 @@ export function TwentySixPublishDialog({
             <label htmlFor="agree-terms" className="text-sm cursor-pointer">
               <span className="font-medium">I understand and agree</span>
               <p className="text-muted-foreground mt-1">
-                I agree to publish my project for the 26 under 26 program. I understand that my
-                project will be publicly visible, but my workspace remains private. I can unpublish at
-                any time.
+                I agree to publish my project for the 26 under 26 program. I
+                understand that my project will be publicly visible, but my
+                workspace remains private. I can unpublish at any time.
               </p>
             </label>
           </div>

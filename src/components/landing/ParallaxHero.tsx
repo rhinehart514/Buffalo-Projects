@@ -43,21 +43,17 @@ export function ParallaxHero({
   const y = useTransform(
     scrollYProgress,
     [0, 1],
-    ["0%", `${strength * 50}%`] // Max 50% movement at full strength
+    ["0%", `${strength * 50}%`], // Max 50% movement at full strength
   );
 
   // Optional fade effect
-  const opacityMotion = useTransform(
-    scrollYProgress,
-    [0, 0.5, 1],
-    [1, 0.8, 0]
-  );
+  const opacityMotion = useTransform(scrollYProgress, [0, 0.5, 1], [1, 0.8, 0]);
 
   // Scale effect for extra depth
   const scale = useTransform(
     scrollYProgress,
     [0, 1],
-    [1, 1 - strength * 0.1] // Subtle scale reduction
+    [1, 1 - strength * 0.1], // Subtle scale reduction
   );
 
   return (

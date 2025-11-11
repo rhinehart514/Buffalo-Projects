@@ -49,7 +49,9 @@ export function middleware(request: NextRequest) {
     }
 
     // Redirect everything else to coming-soon
-    return applySecurityHeaders(NextResponse.redirect(new URL("/coming-soon", request.url)));
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL("/coming-soon", request.url)),
+    );
   }
 
   // ============================================

@@ -70,7 +70,14 @@ export interface GitHubImportResult {
   projectName: string;
   oneLiner?: string;
   description: string;
-  stage: "idea" | "research" | "planning" | "building" | "testing" | "launching" | "scaling";
+  stage:
+    | "idea"
+    | "research"
+    | "planning"
+    | "building"
+    | "testing"
+    | "launching"
+    | "scaling";
   tags: string[];
   bmcData: Partial<CanvasState>;
   githubStats: {
@@ -104,7 +111,9 @@ function parseGitHubURL(url: string): { owner: string; repo: string } | null {
   const githubRegex = /(?:https?:\/\/github\.com\/)?([^/]+)\/([^/?#]+)/;
   const match = url.match(githubRegex);
 
-  if (!match) {return null;}
+  if (!match) {
+    return null;
+  }
 
   return {
     owner: match[1]!,
@@ -117,7 +126,10 @@ function parseGitHubURL(url: string): { owner: string; repo: string } | null {
  * @param urlOrPath - GitHub repository URL or owner/repo
  * @param accessToken - Optional GitHub access token for authenticated requests (5,000 req/hr vs 60)
  */
-export async function fetchGitHubRepo(urlOrPath: string, accessToken?: string): Promise<GitHubRepo | null> {
+export async function fetchGitHubRepo(
+  urlOrPath: string,
+  accessToken?: string,
+): Promise<GitHubRepo | null> {
   const parsed = parseGitHubURL(urlOrPath);
   if (!parsed) {
     throw new Error("Invalid GitHub URL format");
@@ -165,7 +177,9 @@ export async function fetchGitHubRepo(urlOrPath: string, accessToken?: string): 
     };
   } catch (error: unknown) {
     if (getErrorStatus(error) === 404) {
-      throw new Error("Repository not found. Make sure the URL is correct and the repo is public.");
+      throw new Error(
+        "Repository not found. Make sure the URL is correct and the repo is public.",
+      );
     }
     const message = getErrorMessage(error) ?? "Unknown error";
     throw new Error(`Failed to fetch GitHub repo: ${message}`);
@@ -175,7 +189,10 @@ export async function fetchGitHubRepo(urlOrPath: string, accessToken?: string): 
 /**
  * Extract BMC fields from README using AI
  */
-async function extractBMCFromREADME(readme: string, repoData: GitHubRepo): Promise<Partial<CanvasState>> {
+async function extractBMCFromREADME(
+  readme: string,
+  repoData: GitHubRepo,
+): Promise<Partial<CanvasState>> {
   const prompt = `Analyze this GitHub project README and extract Business Model Canvas information.
 
 Project: ${repoData.name}
@@ -237,16 +254,38 @@ If a field cannot be determined, use an empty string. Focus on what's explicitly
 /**
  * Determine project stage based on repo data
  */
-function determineStage(repo: GitHubRepo): "idea" | "research" | "planning" | "building" | "testing" | "launching" | "scaling" {
-  if (repo.archived) {return "launching";} // Archived = completed/launched
+function determineStage(
+  repo: GitHubRepo,
+):
+  | "idea"
+  | "research"
+  | "planning"
+  | "building"
+  | "testing"
+  | "launching"
+  | "scaling" {
+  if (repo.archived) {
+    return "launching";
+  } // Archived = completed/launched
 
-  const daysSinceUpdate = (Date.now() - new Date(repo.updatedAt).getTime()) / (1000 * 60 * 60 * 24);
+  const daysSinceUpdate =
+    (Date.now() - new Date(repo.updatedAt).getTime()) / (1000 * 60 * 60 * 24);
 
-  if (repo.stars > 100 || repo.forks > 20) {return "scaling";} // Popular project
-  if (repo.stars > 10 || repo.forks > 5) {return "launching";} // Some traction
-  if (repo.openIssues > 5) {return "testing";} // Active development
-  if (daysSinceUpdate < 30) {return "building";} // Recently updated
-  if (daysSinceUpdate < 90) {return "testing";} // Less active
+  if (repo.stars > 100 || repo.forks > 20) {
+    return "scaling";
+  } // Popular project
+  if (repo.stars > 10 || repo.forks > 5) {
+    return "launching";
+  } // Some traction
+  if (repo.openIssues > 5) {
+    return "testing";
+  } // Active development
+  if (daysSinceUpdate < 30) {
+    return "building";
+  } // Recently updated
+  if (daysSinceUpdate < 90) {
+    return "testing";
+  } // Less active
 
   return "building"; // Default
 }
@@ -256,7 +295,10 @@ function determineStage(repo: GitHubRepo): "idea" | "research" | "planning" | "b
  * @param urlOrPath - GitHub repository URL or owner/repo
  * @param accessToken - Optional GitHub access token for authenticated requests
  */
-export async function importFromGitHub(urlOrPath: string, accessToken?: string): Promise<GitHubImportResult> {
+export async function importFromGitHub(
+  urlOrPath: string,
+  accessToken?: string,
+): Promise<GitHubImportResult> {
   const repo = await fetchGitHubRepo(urlOrPath, accessToken);
 
   if (!repo) {
@@ -270,7 +312,9 @@ export async function importFromGitHub(urlOrPath: string, accessToken?: string):
   if (repo.readme && repo.readme.length > 100) {
     bmcData = await extractBMCFromREADME(repo.readme, repo);
     // Calculate confidence based on how many fields were filled
-    const filledFields = Object.values(bmcData).filter(v => v && v.trim().length > 0).length;
+    const filledFields = Object.values(bmcData).filter(
+      (v) => v && v.trim().length > 0,
+    ).length;
     confidence = Math.min(0.9, 0.3 + (filledFields / 9) * 0.6);
   }
 
@@ -286,10 +330,18 @@ export async function importFromGitHub(urlOrPath: string, accessToken?: string):
 
   // Build warnings
   const warnings: string[] = [];
-  if (!repo.description) {warnings.push("No repository description found");}
-  if (!repo.readme) {warnings.push("No README found - BMC extraction limited");}
-  if (repo.archived) {warnings.push("Repository is archived");}
-  if (Object.keys(bmcData).length === 0) {warnings.push("Could not extract BMC fields automatically");}
+  if (!repo.description) {
+    warnings.push("No repository description found");
+  }
+  if (!repo.readme) {
+    warnings.push("No README found - BMC extraction limited");
+  }
+  if (repo.archived) {
+    warnings.push("Repository is archived");
+  }
+  if (Object.keys(bmcData).length === 0) {
+    warnings.push("Could not extract BMC fields automatically");
+  }
 
   return {
     projectName: repo.name,
@@ -368,13 +420,15 @@ export async function fetchUserRepos(username: string): Promise<GitHubRepo[]> {
  */
 export async function importMultipleRepos(
   repoURLs: string[],
-  onProgress?: (current: number, total: number, repo: string) => void
+  onProgress?: (current: number, total: number, repo: string) => void,
 ): Promise<GitHubImportResult[]> {
   const results: GitHubImportResult[] = [];
 
   for (let i = 0; i < repoURLs.length; i++) {
     const url = repoURLs[i]!;
-    if (onProgress) {onProgress(i + 1, repoURLs.length, url);}
+    if (onProgress) {
+      onProgress(i + 1, repoURLs.length, url);
+    }
 
     try {
       const result = await importFromGitHub(url);

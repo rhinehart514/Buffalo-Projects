@@ -125,10 +125,12 @@ export function WorkspaceContextPanel({
         )}
       >
         {/* Workspace Icon or Custom Logo */}
-        <div className={cn(
-          "flex shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary/20 to-primary/10 border border-primary/20 overflow-hidden",
-          isCollapsed ? "h-10 w-10" : "h-12 w-12"
-        )}>
+        <div
+          className={cn(
+            "flex shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary/20 to-primary/10 border border-primary/20 overflow-hidden",
+            isCollapsed ? "h-10 w-10" : "h-12 w-12",
+          )}
+        >
           {workspace.assets?.logo ? (
             <Image
               src={workspace.assets.logo}
@@ -138,7 +140,12 @@ export function WorkspaceContextPanel({
               className="object-cover"
             />
           ) : (
-            <Layers3 className={cn("text-primary", isCollapsed ? "h-5 w-5" : "h-6 w-6")} />
+            <Layers3
+              className={cn(
+                "text-primary",
+                isCollapsed ? "h-5 w-5" : "h-6 w-6",
+              )}
+            />
           )}
         </div>
 
@@ -147,7 +154,9 @@ export function WorkspaceContextPanel({
             <h2 className={cn(TYPOGRAPHY.heading.sm, "truncate leading-tight")}>
               {workspace.projectName}
             </h2>
-            <p className={cn(TYPOGRAPHY.muted.sm, "leading-tight")}>{workspace.code}</p>
+            <p className={cn(TYPOGRAPHY.muted.sm, "leading-tight")}>
+              {workspace.code}
+            </p>
           </div>
         )}
 
@@ -330,10 +339,12 @@ export function WorkspaceContextPanel({
 
                   {!isCollapsed && (
                     <div className="flex min-w-0 flex-1 flex-col justify-center text-left">
-                      <div className={cn(
-                        "truncate font-medium leading-tight",
-                        isActive && "font-semibold"
-                      )}>
+                      <div
+                        className={cn(
+                          "truncate font-medium leading-tight",
+                          isActive && "font-semibold",
+                        )}
+                      >
                         {item.label}
                       </div>
                       <div className="truncate text-xs leading-tight text-muted-foreground">
@@ -403,7 +414,9 @@ export function WorkspaceContextPanel({
                 animate={isSaving ? { y: [0, -3, 0] } : {}}
                 transition={{ duration: 0.6, repeat: Infinity }}
               >
-                <Download className={cn("h-4 w-4", isSaving && "animate-pulse")} />
+                <Download
+                  className={cn("h-4 w-4", isSaving && "animate-pulse")}
+                />
               </m.div>
               {!isCollapsed && (
                 <span>{isSaving ? "Saving..." : "Save Now"}</span>

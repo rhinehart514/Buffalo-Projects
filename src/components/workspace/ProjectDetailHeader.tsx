@@ -53,7 +53,9 @@ export function ProjectDetailHeader({
       })
     : null;
 
-  const stageColor = workspace.stage ? STAGE_COLORS[workspace.stage] : STAGE_COLORS.idea;
+  const stageColor = workspace.stage
+    ? STAGE_COLORS[workspace.stage]
+    : STAGE_COLORS.idea;
 
   const stats = useMemo(() => {
     const items = [];
@@ -87,7 +89,11 @@ export function ProjectDetailHeader({
 
   const handleViewPublic = () => {
     if (workspace.code) {
-      window.open(`/p/${workspace.code.toLowerCase()}`, "_blank", "noopener,noreferrer");
+      window.open(
+        `/p/${workspace.code.toLowerCase()}`,
+        "_blank",
+        "noopener,noreferrer",
+      );
     }
   };
 
@@ -103,7 +109,9 @@ export function ProjectDetailHeader({
                 <h1 className="truncate text-lg font-bold text-foreground">
                   {workspace.projectName}
                 </h1>
-                <code className="text-xs text-muted-foreground">{workspace.code}</code>
+                <code className="text-xs text-muted-foreground">
+                  {workspace.code}
+                </code>
               </div>
 
               {/* Badges Row */}

@@ -1,7 +1,14 @@
 "use client";
 
 import { formatDistanceToNow } from "date-fns";
-import { Bookmark, BookmarkCheck, ExternalLink, MapPin, Star, Tag as TagIcon } from "lucide-react";
+import {
+  Bookmark,
+  BookmarkCheck,
+  ExternalLink,
+  MapPin,
+  Star,
+  Tag as TagIcon,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui-next";
 import { Button } from "@/components/ui-next";
@@ -40,7 +47,10 @@ export function MentorProjectCard({
     <div className="flex h-full flex-col justify-between rounded-3xl border border-white/10 bg-white/[0.05] p-6">
       <div className="space-y-4">
         <div className="flex items-center gap-2">
-          <Badge variant="outline" className="rounded-full border-white/20 text-xs uppercase tracking-[0.24em]">
+          <Badge
+            variant="outline"
+            className="rounded-full border-white/20 text-xs uppercase tracking-[0.24em]"
+          >
             {stageLabel}
           </Badge>
           {project.buffaloAffiliated ? (
@@ -49,7 +59,10 @@ export function MentorProjectCard({
             </Badge>
           ) : null}
           {locationLabel ? (
-            <Badge variant="outline" className="flex items-center gap-1 rounded-full border-white/20 text-xs">
+            <Badge
+              variant="outline"
+              className="flex items-center gap-1 rounded-full border-white/20 text-xs"
+            >
               <MapPin className="h-3 w-3" /> {locationLabel}
             </Badge>
           ) : null}
@@ -60,7 +73,9 @@ export function MentorProjectCard({
             {project.projectName || "Untitled project"}
           </h2>
           <p className="text-sm text-muted-foreground">
-            {project.description || project.projectDescription || "This builder hasn’t added a description yet."}
+            {project.description ||
+              project.projectDescription ||
+              "This builder hasn’t added a description yet."}
           </p>
         </div>
 

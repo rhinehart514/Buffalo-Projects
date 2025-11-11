@@ -8,7 +8,7 @@
  */
 
 import { cookies } from "next/headers";
-import type { NextRequest} from "next/server";
+import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { githubOAuthService } from "@/services/githubOAuthService";
@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
     if (error) {
       console.warn("GitHub OAuth denied:", error);
       return NextResponse.redirect(
-        new URL("/profile?github_error=access_denied", request.url)
+        new URL("/profile?github_error=access_denied", request.url),
       );
     }
 
@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
     if (!code || !state) {
       console.error("Missing code or state in callback");
       return NextResponse.redirect(
-        new URL("/profile?github_error=invalid_callback", request.url)
+        new URL("/profile?github_error=invalid_callback", request.url),
       );
     }
 
@@ -44,14 +44,14 @@ export async function GET(request: NextRequest) {
     if (!storedState || storedState !== state) {
       console.error("State mismatch - possible CSRF attack");
       return NextResponse.redirect(
-        new URL("/profile?github_error=invalid_state", request.url)
+        new URL("/profile?github_error=invalid_state", request.url),
       );
     }
 
     if (!userId) {
       console.error("User ID not found in cookie");
       return NextResponse.redirect(
-        new URL("/profile?github_error=missing_user", request.url)
+        new URL("/profile?github_error=missing_user", request.url),
       );
     }
 
@@ -59,7 +59,9 @@ export async function GET(request: NextRequest) {
     const tokens = await githubOAuthService.exchangeCodeForToken(code);
 
     // Fetch GitHub user information
-    const githubUser = await githubOAuthService.getGitHubUser(tokens.accessToken);
+    const githubUser = await githubOAuthService.getGitHubUser(
+      tokens.accessToken,
+    );
 
     // Store connection in user's profile
     await githubOAuthService.storeConnection(userId, tokens, githubUser);
@@ -70,7 +72,7 @@ export async function GET(request: NextRequest) {
 
     // Redirect back to profile with success message
     return NextResponse.redirect(
-      new URL("/profile?github_connected=true", request.url)
+      new URL("/profile?github_connected=true", request.url),
     );
   } catch (error) {
     console.error("GitHub OAuth callback error:", error);
@@ -81,7 +83,7 @@ export async function GET(request: NextRequest) {
     cookieStore.delete("github_oauth_user_id");
 
     return NextResponse.redirect(
-      new URL("/profile?github_error=connection_failed", request.url)
+      new URL("/profile?github_error=connection_failed", request.url),
     );
   }
 }

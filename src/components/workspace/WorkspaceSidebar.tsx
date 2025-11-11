@@ -227,10 +227,12 @@ export function WorkspaceSidebar({
 
                   {!isCollapsed && (
                     <div className="flex-1 overflow-hidden text-left">
-                      <div className={cn(
-                        "truncate font-medium",
-                        isActive && "font-semibold"
-                      )}>
+                      <div
+                        className={cn(
+                          "truncate font-medium",
+                          isActive && "font-semibold",
+                        )}
+                      >
                         {item.label}
                       </div>
                       <div className="truncate text-xs text-muted-foreground">
@@ -278,7 +280,9 @@ export function WorkspaceSidebar({
               title={isCollapsed ? "Save now" : undefined}
             >
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/5">
-                <Download className={cn("h-4 w-4", isSaving && "animate-pulse")} />
+                <Download
+                  className={cn("h-4 w-4", isSaving && "animate-pulse")}
+                />
               </div>
               {!isCollapsed && (
                 <span>{isSaving ? "Saving..." : "Save Now"}</span>
@@ -310,7 +314,9 @@ export function WorkspaceSidebar({
                   <div className="flex h-6 w-6 items-center justify-center rounded-md bg-primary/20">
                     <Share2 className="h-3.5 w-3.5 text-primary" />
                   </div>
-                  <span className="text-xs font-semibold text-foreground">Published</span>
+                  <span className="text-xs font-semibold text-foreground">
+                    Published
+                  </span>
                 </div>
               )}
 
@@ -321,7 +327,11 @@ export function WorkspaceSidebar({
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {workspace.tags.slice(0, 3).map((tag) => (
-                      <Badge key={tag} variant="secondary" className="text-xs font-medium">
+                      <Badge
+                        key={tag}
+                        variant="secondary"
+                        className="text-xs font-medium"
+                      >
                         {tag}
                       </Badge>
                     ))}

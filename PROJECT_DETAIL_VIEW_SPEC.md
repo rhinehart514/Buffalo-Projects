@@ -9,17 +9,20 @@
 ## Problem Statement
 
 **Current Gap:**
+
 - Users import GitHub repos or URLs → creates project data
 - Clicking imported project card → goes nowhere (no detail view)
 - Only option is workspace editor (too heavyweight for portfolio items)
 
 **User Confusion:**
+
 - "I imported 5 projects, now what?"
 - "How do I view my GitHub project details?"
 - "Can I share this without making a full workspace?"
 
 **Solution:**
 Create a dedicated Project Detail View that serves as:
+
 1. Landing page for imported projects (portfolio items)
 2. Overview page for workspace projects (quick preview)
 3. Decision point: "Upgrade to workspace" or "Keep as portfolio item"
@@ -30,6 +33,7 @@ Create a dedicated Project Detail View that serves as:
 ## User Flows
 
 ### Flow 1: View Imported GitHub Project
+
 ```
 Profile → Click GitHub project card →
 Project Detail View (read-only) →
@@ -37,6 +41,7 @@ Options: [Upgrade to Workspace] [Edit Metadata] [View on GitHub]
 ```
 
 ### Flow 2: View Workspace Project
+
 ```
 Profile → Click workspace project card →
 Project Detail View (overview) →
@@ -44,6 +49,7 @@ Options: [Open Workspace] [Mark Public] [Share Link]
 ```
 
 ### Flow 3: Upgrade Imported Project
+
 ```
 Project Detail View (imported) →
 Click "Upgrade to Workspace" →
@@ -53,6 +59,7 @@ Redirects to workspace editor
 ```
 
 ### Flow 4: Share Project (Pre-Gallery)
+
 ```
 Project Detail View →
 Click "Share Link" →
@@ -66,32 +73,38 @@ Recipient views (no auth required) →
 ## Route Structure
 
 ### Primary Route
+
 ```
 /profile/project/[id]
 ```
 
 **When to use:**
+
 - Owner viewing their own project (authenticated)
 - Determines project type (imported vs workspace) automatically
 - Shows appropriate actions based on type
 
 ### Unlisted Preview (Pre-Gallery)
+
 ```
 /profile/project/[id]?preview=true
 ```
 
 **When to use:**
+
 - Shareable link before gallery launches
 - No authentication required
 - Limited actions (can't edit, just view)
 - CTA to "Create your own project on Buffalo"
 
 ### Future Public Route (Post-'26)
+
 ```
 /p/[slug]
 ```
 
 **When gallery launches:**
+
 - Public, SEO-indexed project pages
 - Replaces unlisted preview links
 - Full community features (comments, likes, etc.)
@@ -103,6 +116,7 @@ Recipient views (no auth required) →
 ### Project Types
 
 **Type 1: Imported Project**
+
 ```typescript
 {
   id: string;
@@ -138,6 +152,7 @@ Recipient views (no auth required) →
 ```
 
 **Type 2: Workspace Project**
+
 ```typescript
 {
   id: string;
@@ -153,7 +168,7 @@ Recipient views (no auth required) →
     evidenceDocuments: number;
     versionsCount: number;
     lastEdited: string;
-  };
+  }
 
   publishStatus: "private" | "public-when-available" | "public";
 }
@@ -287,6 +302,7 @@ app/profile/project/[id]/
 ### 1. ProjectHeader Component
 
 **Props:**
+
 ```typescript
 interface ProjectHeaderProps {
   type: "imported" | "workspace";
@@ -300,6 +316,7 @@ interface ProjectHeaderProps {
 ```
 
 **Features:**
+
 - Icon badge (GitHub, Workspace, URL)
 - Project name with edit inline (if owner)
 - Source/status subtitle
@@ -309,6 +326,7 @@ interface ProjectHeaderProps {
 ### 2. SourceMetadata Component
 
 **For GitHub Projects:**
+
 ```typescript
 interface GitHubMetadataProps {
   stats: {
@@ -324,6 +342,7 @@ interface GitHubMetadataProps {
 ```
 
 **Features:**
+
 - Star/fork counts with icons
 - Last updated timestamp
 - Primary language badge
@@ -331,6 +350,7 @@ interface GitHubMetadataProps {
 - Links to GitHub and live site
 
 **For URL Projects:**
+
 ```typescript
 interface URLMetadataProps {
   sourceUrl: string;
@@ -343,6 +363,7 @@ interface URLMetadataProps {
 ### 3. UpgradePrompt Component
 
 **Props:**
+
 ```typescript
 interface UpgradePromptProps {
   projectId: string;
@@ -357,6 +378,7 @@ interface UpgradePromptProps {
 ```
 
 **Features:**
+
 - Benefit list (canvas, evidence, history, gallery)
 - Preview of what will be pre-filled
 - Primary CTA button
@@ -365,6 +387,7 @@ interface UpgradePromptProps {
 ### 4. CanvasPreview Component
 
 **Props:**
+
 ```typescript
 interface CanvasPreviewProps {
   canvas: BusinessModelCanvas;
@@ -374,6 +397,7 @@ interface CanvasPreviewProps {
 ```
 
 **Features:**
+
 - Read-only 3-block preview (Problem, Solution, Value Prop)
 - Truncated text with "..." if too long
 - "View Full Canvas" CTA
@@ -382,6 +406,7 @@ interface CanvasPreviewProps {
 ### 5. WorkspaceOverview Component
 
 **Props:**
+
 ```typescript
 interface WorkspaceOverviewProps {
   completion: {
@@ -397,6 +422,7 @@ interface WorkspaceOverviewProps {
 ```
 
 **Features:**
+
 - Progress bars for canvas completion
 - Evidence and version counts
 - Stage badge with icon
@@ -406,6 +432,7 @@ interface WorkspaceOverviewProps {
 ### 6. ProjectActions Component
 
 **For Imported Projects:**
+
 ```typescript
 <ProjectActions>
   <Button primary onClick={handleUpgrade}>
@@ -425,6 +452,7 @@ interface WorkspaceOverviewProps {
 ```
 
 **For Workspace Projects:**
+
 ```typescript
 <ProjectActions>
   <Button primary onClick={handleOpenWorkspace}>
@@ -491,6 +519,7 @@ type UpgradeState =
 **Auth:** Required (unless preview=true query param)
 
 **Response:**
+
 ```typescript
 {
   project: ImportedProject | WorkspaceProject;
@@ -507,6 +536,7 @@ type UpgradeState =
 **Auth:** Required (must be owner)
 
 **Request:**
+
 ```typescript
 {
   projectId: string;
@@ -518,6 +548,7 @@ type UpgradeState =
 ```
 
 **Response:**
+
 ```typescript
 {
   workspaceId: string;
@@ -527,6 +558,7 @@ type UpgradeState =
 ```
 
 **Logic:**
+
 1. Validate user owns project
 2. Create new workspace with generated code
 3. Pre-fill canvas blocks from imported data:
@@ -544,6 +576,7 @@ type UpgradeState =
 **Auth:** Required (must be owner)
 
 **Request:**
+
 ```typescript
 {
   projectId: string;
@@ -552,6 +585,7 @@ type UpgradeState =
 ```
 
 **Response:**
+
 ```typescript
 {
   shareUrl: string; // /profile/project/[id]?preview=TOKEN
@@ -566,6 +600,7 @@ type UpgradeState =
 ### Firestore Collection: `projects`
 
 **Document Structure:**
+
 ```typescript
 {
   id: string;
@@ -605,12 +640,13 @@ type UpgradeState =
 ```
 
 **Indexes:**
+
 ```typescript
 // Query user's projects
-userId + type + lastModified (DESC)
+userId + type + lastModified(DESC);
 
 // Query shareable projects
-shareToken + shareTokenExpiry
+shareToken + shareTokenExpiry;
 ```
 
 ---
@@ -620,6 +656,7 @@ shareToken + shareTokenExpiry
 ### Loading States
 
 **Initial Load:**
+
 ```
 [Skeleton Header]
 [Skeleton Content Blocks]
@@ -627,6 +664,7 @@ shareToken + shareTokenExpiry
 ```
 
 **Upgrade Progress:**
+
 ```
 ┌────────────────────────────────┐
 │ Upgrading to Workspace...      │
@@ -642,6 +680,7 @@ shareToken + shareTokenExpiry
 ### Empty States
 
 **No Evidence Documents (Workspace):**
+
 ```
 ┌─────────────────────────────────┐
 │ 📁 No evidence documents yet    │
@@ -654,6 +693,7 @@ shareToken + shareTokenExpiry
 ```
 
 **No Tech Stack (Imported):**
+
 ```
 ┌─────────────────────────────────┐
 │ 🔧 Tech stack not detected      │
@@ -665,6 +705,7 @@ shareToken + shareTokenExpiry
 ### Error States
 
 **Project Not Found:**
+
 ```
 ┌─────────────────────────────────┐
 │ ⚠️ Project not found             │
@@ -678,6 +719,7 @@ shareToken + shareTokenExpiry
 ```
 
 **Upgrade Failed:**
+
 ```
 ┌─────────────────────────────────┐
 │ ❌ Upgrade failed                │
@@ -698,16 +740,19 @@ shareToken + shareTokenExpiry
 ### Breakpoints
 
 **Desktop (>= 1024px):**
+
 - Two-column layout: metadata | preview
 - Full canvas preview (3-block grid)
 - All actions visible
 
 **Tablet (768px - 1023px):**
+
 - Single column, stacked sections
 - Condensed canvas preview (list view)
 - Actions in horizontal row
 
 **Mobile (<= 767px):**
+
 - Full-width single column
 - Minimal canvas preview (2 blocks max)
 - Actions in dropdown menu
@@ -716,16 +761,19 @@ shareToken + shareTokenExpiry
 ### Mobile Optimizations
 
 **Header:**
+
 - Collapsible metadata
 - Floating share button (bottom-right)
 - Back button (top-left)
 
 **Canvas Preview:**
+
 - Swipeable carousel for blocks
 - "View more" expands inline
 - No modal on mobile (inline expansion)
 
 **Actions:**
+
 - Sticky bottom bar: [Primary Action] [More]
 - Full-screen action sheet for secondary actions
 - Swipe-to-dismiss modals
@@ -770,8 +818,8 @@ shareToken + shareTokenExpiry
 
 ```html
 <div aria-live="polite" aria-atomic="true">
-  {upgradeStatus === "creating" && "Creating workspace..."}
-  {upgradeStatus === "success" && "Workspace created! Redirecting..."}
+  {upgradeStatus === "creating" && "Creating workspace..."} {upgradeStatus ===
+  "success" && "Workspace created! Redirecting..."}
 </div>
 ```
 
@@ -780,6 +828,7 @@ shareToken + shareTokenExpiry
 ## Analytics Events
 
 ### Page View
+
 ```typescript
 analytics.track("project_detail_viewed", {
   projectId: string;
@@ -791,6 +840,7 @@ analytics.track("project_detail_viewed", {
 ```
 
 ### Upgrade Initiated
+
 ```typescript
 analytics.track("project_upgrade_started", {
   projectId: string;
@@ -802,6 +852,7 @@ analytics.track("project_upgrade_started", {
 ```
 
 ### Upgrade Completed
+
 ```typescript
 analytics.track("project_upgrade_completed", {
   projectId: string;
@@ -813,6 +864,7 @@ analytics.track("project_upgrade_completed", {
 ```
 
 ### Share Link Generated
+
 ```typescript
 analytics.track("project_share_link_created", {
   projectId: string;
@@ -828,12 +880,14 @@ analytics.track("project_share_link_created", {
 ### Unit Tests
 
 **Component Tests:**
+
 - `ProjectHeader.test.tsx` - Badge rendering, actions
 - `UpgradePrompt.test.tsx` - CTA behavior, dismissal
 - `CanvasPreview.test.tsx` - Block truncation, layout
 - `WorkspaceOverview.test.tsx` - Progress calculations
 
 **Utility Tests:**
+
 - `projectTypeDetection.test.ts` - Type guards
 - `shareUrlGeneration.test.ts` - Token security
 - `canvasPrefill.test.ts` - Data mapping logic
@@ -841,6 +895,7 @@ analytics.track("project_share_link_created", {
 ### Integration Tests
 
 **User Flows:**
+
 ```typescript
 describe("Imported Project Detail Flow", () => {
   it("displays GitHub project with upgrade prompt", async () => {
@@ -915,14 +970,10 @@ test("Full upgrade flow from GitHub import to workspace", async ({ page }) => {
 
 ```typescript
 // SWR for project data
-const { data: project } = useSWR(
-  `/api/profile/project/${id}`,
-  fetcher,
-  {
-    revalidateOnFocus: false,
-    dedupingInterval: 30000, // 30 seconds
-  }
-);
+const { data: project } = useSWR(`/api/profile/project/${id}`, fetcher, {
+  revalidateOnFocus: false,
+  dedupingInterval: 30000, // 30 seconds
+});
 
 // Cache GitHub stats for 5 minutes
 const { data: githubStats } = useSWR(
@@ -931,7 +982,7 @@ const { data: githubStats } = useSWR(
   {
     revalidateOnMount: true,
     refreshInterval: 300000, // 5 minutes
-  }
+  },
 );
 ```
 
@@ -964,6 +1015,7 @@ const { data: githubStats } = useSWR(
 ## Implementation Checklist
 
 ### Phase 1: Core View (Week 1)
+
 - [ ] Create route: `app/profile/project/[id]/page.tsx`
 - [ ] Fetch project data (imported vs workspace)
 - [ ] Implement ProjectDetailScreen component
@@ -976,6 +1028,7 @@ const { data: githubStats } = useSWR(
 - [ ] Mobile responsive styles
 
 ### Phase 2: Upgrade Flow (Week 1)
+
 - [ ] Create API route: `/api/profile/project/[id]/upgrade`
 - [ ] Implement upgrade logic (workspace creation)
 - [ ] Build UpgradePrompt component
@@ -986,6 +1039,7 @@ const { data: githubStats } = useSWR(
 - [ ] Add success redirect to workspace
 
 ### Phase 3: Share Preview (Week 2)
+
 - [ ] Create API route: `/api/profile/project/[id]/share`
 - [ ] Generate share tokens (secure, expirable)
 - [ ] Add `?preview=true` query param handling
@@ -995,6 +1049,7 @@ const { data: githubStats } = useSWR(
 - [ ] Share link management in profile
 
 ### Phase 4: Polish & Testing (Week 2)
+
 - [ ] Canvas preview component (read-only)
 - [ ] Evidence gallery component
 - [ ] Loading states for all sections
@@ -1011,18 +1066,21 @@ const { data: githubStats } = useSWR(
 ## Future Enhancements (Post-Launch)
 
 ### Version 1.1 (Post-'26)
+
 - Public project pages at `/p/[slug]`
 - SEO optimization with dynamic OG images
 - Social sharing with rich previews
 - Project analytics (views, shares)
 
 ### Version 1.2
+
 - Inline editing on detail page (no modal)
 - Duplicate project (create template)
 - Export project as PDF/JSON
 - Project tags and filtering
 
 ### Version 1.3
+
 - Comparison view (compare 2 projects side-by-side)
 - Project history timeline
 - Embed widget for external sites
@@ -1052,16 +1110,19 @@ const { data: githubStats } = useSWR(
 ## Success Metrics
 
 ### Week 1 Post-Launch
+
 - 50% of imported projects viewed at least once
 - 20% upgrade rate (imported → workspace)
 - 5+ share links generated per day
 
 ### Month 1
+
 - 70% of users view project detail before opening workspace
 - 30% upgrade rate
 - Average 2 minutes time-on-page (high engagement)
 
 ### Month 3 (Pre-Gallery)
+
 - 100+ workspaces created from imported projects
 - 50+ active share preview links
 - Users cite "portfolio + workspace" as key value prop
@@ -1092,24 +1153,28 @@ The Project Detail View is the **missing bridge** between portfolio (breadth) an
 The existing `src/components/workspace/ProjectDetailView.tsx` has several showcase problems:
 
 ### ❌ Problem 1: Overwhelming Canvas Display
+
 - Shows **ALL 9 BMC blocks** in a grid, even empty ones
 - Takes up massive vertical space (~60% of page)
 - Feels like admin dashboard, not portfolio piece
 - Empty blocks say "Not yet filled" - not impressive
 
 ### ❌ Problem 2: Buried Value
+
 - GitHub stats (stars, forks) are hidden in small badges
 - Live demo link not prominent (no primary CTA)
 - Tech stack not showcased visually
 - Project description limited to `oneLiner` (1 sentence max)
 
 ### ❌ Problem 3: Missing Visual Impact
+
 - No cover image support
 - No screenshots gallery
 - No README preview for GitHub imports
 - Generic card-based layout (not hero-driven)
 
 ### ❌ Problem 4: Poor Information Hierarchy
+
 - Stats grid at top (admin-focused)
 - Business model canvas dominates
 - Social proof buried
@@ -1165,6 +1230,7 @@ The existing `src/components/workspace/ProjectDetailView.tsx` has several showca
 ### 1. Hero Section Component
 
 **Visual Structure:**
+
 ```tsx
 <Hero>
   <CoverImage src={workspace.assets?.coverImage} fallback={<GradientBg />} />
@@ -1205,7 +1271,11 @@ The existing `src/components/workspace/ProjectDetailView.tsx` has several showca
         <Stat icon={<Eye />} value={workspace.views} label="views" />
       )}
       {workspace.commentCount > 0 && (
-        <Stat icon={<MessageCircle />} value={workspace.commentCount} label="comments" />
+        <Stat
+          icon={<MessageCircle />}
+          value={workspace.commentCount}
+          label="comments"
+        />
       )}
     </SocialProofBar>
   </HeroContent>
@@ -1213,6 +1283,7 @@ The existing `src/components/workspace/ProjectDetailView.tsx` has several showca
 ```
 
 **Responsive Behavior:**
+
 - **Desktop**: Cover image full-width with overlay text
 - **Tablet**: Side-by-side image + content
 - **Mobile**: Stacked, image as banner
@@ -1278,7 +1349,7 @@ The existing `src/components/workspace/ProjectDetailView.tsx` has several showca
   {/* Technology Badges */}
   {githubStats?.topics && githubStats.topics.length > 0 && (
     <TechGrid>
-      {githubStats.topics.slice(0, 8).map(topic => (
+      {githubStats.topics.slice(0, 8).map((topic) => (
         <TechBadge key={topic}>{topic}</TechBadge>
       ))}
       {githubStats.topics.length > 8 && (
@@ -1288,9 +1359,7 @@ The existing `src/components/workspace/ProjectDetailView.tsx` has several showca
   )}
 
   {/* License */}
-  {githubStats?.license && (
-    <LicenseBadge>{githubStats.license}</LicenseBadge>
-  )}
+  {githubStats?.license && <LicenseBadge>{githubStats.license}</LicenseBadge>}
 </TechStackSection>
 ```
 
@@ -1301,23 +1370,22 @@ The existing `src/components/workspace/ProjectDetailView.tsx` has several showca
 **Current Problem**: Shows all 9 blocks, even empty ones
 
 **Solution A: Completed Blocks Only**
+
 ```tsx
 <BusinessModelSection>
   <SectionHeader>
     <SectionTitle>Business Model Highlights</SectionTitle>
-    <CompletionBadge>
-      {canvasCompletion.percentage}% Complete
-    </CompletionBadge>
+    <CompletionBadge>{canvasCompletion.percentage}% Complete</CompletionBadge>
   </SectionHeader>
 
   {canvasCompletion.completed > 0 ? (
     <>
       <BlocksGrid cols={3}>
         {/* Show ONLY completed blocks */}
-        {BMC_FIELDS.filter(field => {
+        {BMC_FIELDS.filter((field) => {
           const value = workspace.bmcData?.[field.id];
           return value && value.trim().length > 0;
-        }).map(field => (
+        }).map((field) => (
           <CompletedBlockCard key={field.id}>
             <BlockHeader>
               <BlockTitle>{field.title}</BlockTitle>
@@ -1356,25 +1424,28 @@ The existing `src/components/workspace/ProjectDetailView.tsx` has several showca
 ```
 
 **Solution B: Key Blocks Preview** (Alternative)
+
 ```tsx
-{/* Show top 3-4 most important blocks regardless of completion */}
+{
+  /* Show top 3-4 most important blocks regardless of completion */
+}
 const keyBlocks = [
-  'valuePropositions',  // Center of BMC
-  'customerSegments',   // Who we serve
-  'revenueStreams',     // How we make money
-  getFirstCompletedBlock() // One additional completed block
+  "valuePropositions", // Center of BMC
+  "customerSegments", // Who we serve
+  "revenueStreams", // How we make money
+  getFirstCompletedBlock(), // One additional completed block
 ];
 
 <KeyBlocksGrid>
-  {keyBlocks.map(blockId => (
+  {keyBlocks.map((blockId) => (
     <KeyBlockCard
       key={blockId}
-      block={BMC_FIELDS.find(f => f.id === blockId)}
+      block={BMC_FIELDS.find((f) => f.id === blockId)}
       value={workspace.bmcData?.[blockId]}
       isComplete={hasValue(blockId)}
     />
   ))}
-</KeyBlocksGrid>
+</KeyBlocksGrid>;
 ```
 
 ---
@@ -1410,7 +1481,7 @@ const keyBlocks = [
   {/* Document List */}
   {workspace.documents && workspace.documents.length > 0 && (
     <DocumentList>
-      {workspace.documents.slice(0, 6).map(doc => (
+      {workspace.documents.slice(0, 6).map((doc) => (
         <DocumentCard key={doc.id}>
           <FileIcon type={doc.fileType} />
           <DocumentInfo>
@@ -1421,11 +1492,15 @@ const keyBlocks = [
               </LinkedBlocks>
             )}
           </DocumentInfo>
-          <Button size="sm" variant="ghost">Preview</Button>
+          <Button size="sm" variant="ghost">
+            Preview
+          </Button>
         </DocumentCard>
       ))}
       {workspace.documents.length > 6 && (
-        <Button variant="link">View all {workspace.documents.length} documents →</Button>
+        <Button variant="link">
+          View all {workspace.documents.length} documents →
+        </Button>
       )}
     </DocumentList>
   )}
@@ -1538,15 +1613,18 @@ const keyBlocks = [
 ## Mobile Responsive Considerations
 
 ### Hero Section
+
 - **Desktop**: Full-width cover image with overlay content
 - **Mobile**: Stack cover image (50vh) above content
 
 ### BMC Blocks Display
+
 - **Desktop**: 3-column grid for completed blocks
 - **Tablet**: 2-column grid
 - **Mobile**: 1-column list
 
 ### Evidence Gallery
+
 - **Desktop**: 4-column grid for screenshots
 - **Mobile**: 2-column grid, swipeable carousel
 
@@ -1555,6 +1633,7 @@ const keyBlocks = [
 ## Before & After Comparison
 
 ### Before (Current Implementation)
+
 ```
 1. Header (name, code, badges)
 2. 4-column stats grid (canvas %, evidence, versions, engagement)
@@ -1565,12 +1644,14 @@ const keyBlocks = [
 ```
 
 **Problems:**
+
 - Admin-focused layout
 - Overwhelming canvas display
 - No visual impact
 - Buried CTAs
 
 ### After (Showcase-Focused)
+
 ```
 1. ✨ HERO: Cover image + Primary CTAs + Social proof
 2. Full description + README preview
@@ -1582,6 +1663,7 @@ const keyBlocks = [
 ```
 
 **Benefits:**
+
 - Portfolio-ready
 - Visual impact
 - Selective, not overwhelming
@@ -1593,15 +1675,18 @@ const keyBlocks = [
 ## Success Metrics
 
 ### Engagement
+
 - **Time on page**: Increase from 30s → 2 minutes (showcase value)
 - **Click-through to demo**: 40%+ of viewers try demo
 - **Click-through to code**: 30%+ of viewers view GitHub
 
 ### Sharing
+
 - **Share rate**: 15%+ of owners share their project
 - **Public conversion**: 25%+ of workspaces marked public
 
 ### Conversion (Imported → Workspace)
+
 - **Upgrade rate**: 30%+ of imported projects upgraded
 - **Canvas completion**: 70%+ of workspaces have 5+ blocks filled
 

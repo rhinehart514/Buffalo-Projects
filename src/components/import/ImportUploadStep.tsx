@@ -68,8 +68,12 @@ export function ImportUploadStep({
     (mode === "text" && pastedText.trim().length > 0);
 
   const getFileIcon = (file: File) => {
-    if (file.type.startsWith("image/")) {return Image;}
-    if (file.type === "application/json") {return FileJson;}
+    if (file.type.startsWith("image/")) {
+      return Image;
+    }
+    if (file.type === "application/json") {
+      return FileJson;
+    }
     return FileText;
   };
 

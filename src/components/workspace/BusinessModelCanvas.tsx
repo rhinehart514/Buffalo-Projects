@@ -44,13 +44,14 @@ function BMCBlock({ field, value, isComplete, onExpand }: BMCBlockProps) {
   const [isHovered, setIsHovered] = useState(false);
 
   // Get documents to calculate evidence count
-  const documents = useWorkspaceStore((state) => state.currentWorkspace?.documents ?? []);
+  const documents = useWorkspaceStore(
+    (state) => state.currentWorkspace?.documents ?? [],
+  );
 
   // Count documents linked to this block
   const evidenceCount = useMemo(() => {
-    return documents.filter((doc) =>
-      doc.linkedFields?.includes(field.id)
-    ).length;
+    return documents.filter((doc) => doc.linkedFields?.includes(field.id))
+      .length;
   }, [documents, field.id]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -87,22 +88,22 @@ function BMCBlock({ field, value, isComplete, onExpand }: BMCBlockProps) {
           "shadow-2xl shadow-primary/20",
         ],
         // Completed non-core blocks
-        isComplete && !field.isCore && [
-          "bg-gradient-to-br from-white/[0.08] to-white/[0.02]",
-          "border-emerald-400/30",
-          "shadow-lg shadow-emerald-400/5",
-        ],
+        isComplete &&
+          !field.isCore && [
+            "bg-gradient-to-br from-white/[0.08] to-white/[0.02]",
+            "border-emerald-400/30",
+            "shadow-lg shadow-emerald-400/5",
+          ],
         // In progress blocks
-        value && !isComplete && !field.isCore && [
-          "bg-gradient-to-br from-white/[0.06] to-white/[0.01]",
-          "border-amber-400/30",
-          "shadow-md",
-        ],
+        value &&
+          !isComplete &&
+          !field.isCore && [
+            "bg-gradient-to-br from-white/[0.06] to-white/[0.01]",
+            "border-amber-400/30",
+            "shadow-md",
+          ],
         // Empty blocks
-        !value && !field.isCore && [
-          "bg-white/[0.02]",
-          "border-white/20",
-        ],
+        !value && !field.isCore && ["bg-white/[0.02]", "border-white/20"],
         // Hover states
         "hover:border-primary/70 hover:shadow-2xl hover:shadow-primary/15",
       )}
@@ -110,7 +111,7 @@ function BMCBlock({ field, value, isComplete, onExpand }: BMCBlockProps) {
         gridArea: field.gridArea,
         minHeight: field.isCore ? "240px" : "160px",
       }}
-      aria-label={`${field.title}: ${value || "Not yet filled"}. Click to edit. ${evidenceCount > 0 ? `${evidenceCount} evidence ${evidenceCount === 1 ? 'file' : 'files'} attached` : ''}`}
+      aria-label={`${field.title}: ${value || "Not yet filled"}. Click to edit. ${evidenceCount > 0 ? `${evidenceCount} evidence ${evidenceCount === 1 ? "file" : "files"} attached` : ""}`}
     >
       {/* Ambient glow effect for core block */}
       {field.isCore && (
@@ -124,10 +125,14 @@ function BMCBlock({ field, value, isComplete, onExpand }: BMCBlockProps) {
       <div
         className={cn(
           "relative flex items-center justify-between gap-3 border-b backdrop-blur-sm",
-          field.isCore ? "bg-primary/10 px-5 py-4" : "bg-white/[0.03] px-4 py-3",
+          field.isCore
+            ? "bg-primary/10 px-5 py-4"
+            : "bg-white/[0.03] px-4 py-3",
         )}
         style={{
-          borderColor: field.isCore ? "rgba(0, 112, 243, 0.3)" : WORKSPACE_SURFACE.subtle.border,
+          borderColor: field.isCore
+            ? "rgba(0, 112, 243, 0.3)"
+            : WORKSPACE_SURFACE.subtle.border,
         }}
       >
         <div className="flex items-center gap-2 flex-1 min-w-0">
@@ -135,7 +140,9 @@ function BMCBlock({ field, value, isComplete, onExpand }: BMCBlockProps) {
             id={`${field.id}-title`}
             className={cn(
               "font-bold leading-tight tracking-tight truncate",
-              field.isCore ? "text-base text-primary" : "text-sm text-foreground",
+              field.isCore
+                ? "text-base text-primary"
+                : "text-sm text-foreground",
             )}
           >
             {field.title}
@@ -148,7 +155,7 @@ function BMCBlock({ field, value, isComplete, onExpand }: BMCBlockProps) {
             <Badge
               variant="secondary"
               className="rounded-full bg-primary/20 px-2 py-0.5 text-[10px] font-bold text-primary border-0 flex items-center gap-1"
-              aria-label={`${evidenceCount} evidence ${evidenceCount === 1 ? 'file' : 'files'}`}
+              aria-label={`${evidenceCount} evidence ${evidenceCount === 1 ? "file" : "files"}`}
             >
               <FileText className="h-2.5 w-2.5" />
               {evidenceCount}
@@ -163,21 +170,28 @@ function BMCBlock({ field, value, isComplete, onExpand }: BMCBlockProps) {
       </div>
 
       {/* Content Preview - With overflow handling */}
-      <div className={cn(
-        "relative flex-1 flex flex-col",
-        field.isCore ? "p-6" : "p-5"
-      )}>
+      <div
+        className={cn(
+          "relative flex-1 flex flex-col",
+          field.isCore ? "p-6" : "p-5",
+        )}
+      >
         {value ? (
           <>
-            <div className={cn(
-              "relative flex-1 overflow-hidden",
-              hasLongContent && "mask-gradient-bottom"
-            )}>
-              <p className={cn(
-                "leading-relaxed text-foreground/90 font-normal whitespace-pre-wrap",
-                field.isCore ? "text-base" : "text-sm",
-                !hasLongContent && (field.isCore ? "line-clamp-8" : "line-clamp-6")
-              )}>
+            <div
+              className={cn(
+                "relative flex-1 overflow-hidden",
+                hasLongContent && "mask-gradient-bottom",
+              )}
+            >
+              <p
+                className={cn(
+                  "leading-relaxed text-foreground/90 font-normal whitespace-pre-wrap",
+                  field.isCore ? "text-base" : "text-sm",
+                  !hasLongContent &&
+                    (field.isCore ? "line-clamp-8" : "line-clamp-6"),
+                )}
+              >
                 {value}
               </p>
             </div>
@@ -186,30 +200,40 @@ function BMCBlock({ field, value, isComplete, onExpand }: BMCBlockProps) {
             {hasLongContent && (
               <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground/60">
                 <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-                <span className="font-medium">{contentWordCount} words • Click to read more</span>
+                <span className="font-medium">
+                  {contentWordCount} words • Click to read more
+                </span>
                 <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
               </div>
             )}
           </>
         ) : (
           <div className="flex flex-col items-center justify-center h-full text-center space-y-3 opacity-60 group-hover:opacity-100 transition-opacity">
-            <div className={cn(
-              "rounded-full p-3 bg-white/5 border border-white/10",
-              field.isCore && "p-4"
-            )}>
-              <AlertCircle className={cn(
-                "text-muted-foreground/40",
-                field.isCore ? "h-6 w-6" : "h-5 w-5"
-              )} />
+            <div
+              className={cn(
+                "rounded-full p-3 bg-white/5 border border-white/10",
+                field.isCore && "p-4",
+              )}
+            >
+              <AlertCircle
+                className={cn(
+                  "text-muted-foreground/40",
+                  field.isCore ? "h-6 w-6" : "h-5 w-5",
+                )}
+              />
             </div>
             <div>
-              <p className={cn(
-                "font-medium text-muted-foreground mb-1",
-                field.isCore ? "text-sm" : "text-xs"
-              )}>
+              <p
+                className={cn(
+                  "font-medium text-muted-foreground mb-1",
+                  field.isCore ? "text-sm" : "text-xs",
+                )}
+              >
                 {field.hint}
               </p>
-              <p className="text-[10px] text-muted-foreground/50">Click to add content</p>
+              <p className="text-[10px] text-muted-foreground/50">
+                Click to add content
+              </p>
             </div>
           </div>
         )}
@@ -225,7 +249,9 @@ function BMCBlock({ field, value, isComplete, onExpand }: BMCBlockProps) {
             className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-lg bg-primary/90 px-3 py-1.5 text-xs font-semibold text-white shadow-lg backdrop-blur-sm"
           >
             <span>Click to edit</span>
-            <kbd className="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-mono">↵</kbd>
+            <kbd className="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-mono">
+              ↵
+            </kbd>
           </m.div>
         )}
       </AnimatePresence>
@@ -242,7 +268,9 @@ function BMCBlock({ field, value, isComplete, onExpand }: BMCBlockProps) {
 export function BusinessModelCanvasRefactored() {
   const workspace = useWorkspaceStore((state) => state.currentWorkspace);
   const updateWorkspace = useWorkspaceStore((state) => state.updateWorkspace);
-  const saveAndCreateSnapshot = useWorkspaceStore((state) => state.saveAndCreateSnapshot);
+  const saveAndCreateSnapshot = useWorkspaceStore(
+    (state) => state.saveAndCreateSnapshot,
+  );
 
   // Changed from Set to Record for better performance
   const [showExamples, setShowExamples] = useState<Record<string, boolean>>({});
@@ -272,7 +300,7 @@ export function BusinessModelCanvasRefactored() {
 
       // Check if this block has evidence
       const hasEvidence = documents.some((doc) =>
-        doc.linkedFields?.includes(field.id)
+        doc.linkedFields?.includes(field.id),
       );
       if (hasEvidence) {
         evidenceValidated++;
@@ -305,9 +333,9 @@ export function BusinessModelCanvasRefactored() {
   }, []);
 
   // Animate percentage number smoothly
-  const percentComplete = useMemo(() =>
-    Math.round((completion.completed / completion.total) * 100),
-    [completion.completed, completion.total]
+  const percentComplete = useMemo(
+    () => Math.round((completion.completed / completion.total) * 100),
+    [completion.completed, completion.total],
   );
 
   useEffect(() => {
@@ -328,7 +356,7 @@ export function BusinessModelCanvasRefactored() {
         setDisplayedPercent(percentComplete);
         clearInterval(timer);
       } else {
-        setDisplayedPercent(prev => Math.round(prev + increment));
+        setDisplayedPercent((prev) => Math.round(prev + increment));
       }
     }, stepDuration);
 
@@ -377,7 +405,8 @@ export function BusinessModelCanvasRefactored() {
                   </div>
                 </div>
                 <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground/80">
-                  Click any block to expand and edit. Add evidence to strengthen your business model.
+                  Click any block to expand and edit. Add evidence to strengthen
+                  your business model.
                 </p>
               </div>
 
@@ -450,7 +479,8 @@ export function BusinessModelCanvasRefactored() {
                       });
                       window.dispatchEvent(event);
                       toast.success("Opening documents tab", {
-                        description: "Upload files and link them to canvas blocks"
+                        description:
+                          "Upload files and link them to canvas blocks",
                       });
                     } catch {
                       toast.error("Failed to navigate to documents");
@@ -459,24 +489,30 @@ export function BusinessModelCanvasRefactored() {
                   className="group flex items-center gap-2.5 rounded-lg border border-white/20 bg-white/5 px-3.5 py-2 transition-all duration-200 hover:border-primary/40 hover:bg-primary/10 hover:shadow-md hover:shadow-primary/10"
                 >
                   <FileText className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-primary" />
-                  <span className="text-sm font-medium text-foreground">Add Evidence</span>
+                  <span className="text-sm font-medium text-foreground">
+                    Add Evidence
+                  </span>
                 </button>
 
                 <button
                   onClick={() => {
                     try {
                       // Create a text representation of the canvas
-                      const canvasText = BMC_FIELDS.map(field => {
-                        const value = workspace.bmcData?.[field.id] || "Not filled";
+                      const canvasText = BMC_FIELDS.map((field) => {
+                        const value =
+                          workspace.bmcData?.[field.id] || "Not filled";
                         return `${field.title}:\n${value}\n`;
                       }).join("\n");
 
-                      const blob = new Blob([
-                        `Business Model Canvas - ${workspace.projectName}\n`,
-                        `Generated: ${new Date().toLocaleDateString()}\n`,
-                        `\n${"=".repeat(60)}\n\n`,
-                        canvasText
-                      ], { type: "text/plain" });
+                      const blob = new Blob(
+                        [
+                          `Business Model Canvas - ${workspace.projectName}\n`,
+                          `Generated: ${new Date().toLocaleDateString()}\n`,
+                          `\n${"=".repeat(60)}\n\n`,
+                          canvasText,
+                        ],
+                        { type: "text/plain" },
+                      );
 
                       const url = URL.createObjectURL(blob);
                       const a = document.createElement("a");
@@ -488,7 +524,7 @@ export function BusinessModelCanvasRefactored() {
                       URL.revokeObjectURL(url);
 
                       toast.success("Canvas exported successfully", {
-                        description: `Saved as ${a.download}`
+                        description: `Saved as ${a.download}`,
                       });
                     } catch (error) {
                       console.error("Export failed:", error);
@@ -498,7 +534,9 @@ export function BusinessModelCanvasRefactored() {
                   className="group flex items-center gap-2.5 rounded-lg border border-white/20 bg-white/5 px-3.5 py-2 transition-all duration-200 hover:border-primary/40 hover:bg-primary/10 hover:shadow-md hover:shadow-primary/10"
                 >
                   <Download className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-primary" />
-                  <span className="text-sm font-medium text-foreground">Export</span>
+                  <span className="text-sm font-medium text-foreground">
+                    Export
+                  </span>
                 </button>
 
                 <button
@@ -506,15 +544,18 @@ export function BusinessModelCanvasRefactored() {
                     void (async () => {
                       try {
                         // Create a version snapshot
-                        const pivotDetected = await saveAndCreateSnapshot("Manual snapshot from Canvas");
+                        const pivotDetected = await saveAndCreateSnapshot(
+                          "Manual snapshot from Canvas",
+                        );
 
                         if (pivotDetected) {
                           toast.success("Snapshot created - Pivot detected!", {
-                            description: "Significant changes found. View in Pivots tab."
+                            description:
+                              "Significant changes found. View in Pivots tab.",
                           });
                         } else {
                           toast.success("Snapshot created successfully", {
-                            description: "Canvas version saved to history"
+                            description: "Canvas version saved to history",
                           });
                         }
 
@@ -534,7 +575,9 @@ export function BusinessModelCanvasRefactored() {
                   className="group flex items-center gap-2.5 rounded-lg border border-white/20 bg-white/5 px-3.5 py-2 transition-all duration-200 hover:border-primary/40 hover:bg-primary/10 hover:shadow-md hover:shadow-primary/10"
                 >
                   <Camera className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-primary" />
-                  <span className="text-sm font-medium text-foreground">Snapshot</span>
+                  <span className="text-sm font-medium text-foreground">
+                    Snapshot
+                  </span>
                 </button>
               </div>
             </div>
@@ -545,8 +588,12 @@ export function BusinessModelCanvasRefactored() {
         <div>
           <div className="mb-6 flex items-center justify-between">
             <div>
-              <h3 className="text-lg font-bold text-foreground">Your Business Model</h3>
-              <p className="text-sm text-muted-foreground">9 building blocks to map your value creation</p>
+              <h3 className="text-lg font-bold text-foreground">
+                Your Business Model
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                9 building blocks to map your value creation
+              </p>
             </div>
           </div>
 
@@ -576,10 +623,10 @@ export function BusinessModelCanvasRefactored() {
               <div
                 className="w-full"
                 style={{
-                  display: 'grid',
-                  gap: '12px',
-                  gridTemplateColumns: '1fr 1fr 2fr 1fr 1fr',
-                  gridTemplateRows: 'auto auto auto auto',
+                  display: "grid",
+                  gap: "12px",
+                  gridTemplateColumns: "1fr 1fr 2fr 1fr 1fr",
+                  gridTemplateRows: "auto auto auto auto",
                   gridTemplateAreas: `
                     "partners partners value value segments"
                     "activities resources value value relationships"
@@ -678,7 +725,10 @@ export function BusinessModelCanvasRefactored() {
                   Publish Project
                   <m.span
                     animate={{ x: [0, 4, 0] }}
-                    transition={{ duration: 1.5, repeat: Number.POSITIVE_INFINITY }}
+                    transition={{
+                      duration: 1.5,
+                      repeat: Number.POSITIVE_INFINITY,
+                    }}
                   >
                     →
                   </m.span>

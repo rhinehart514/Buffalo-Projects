@@ -82,11 +82,11 @@ export class GeminiService {
 
     if (typeof process !== "undefined") {
       const envUrl =
-        process.env.NEXT_PUBLIC_APP_URL ||
-        process.env.NEXT_PUBLIC_BASE_URL ||
-        process.env.NEXT_PUBLIC_VERCEL_URL ||
-        process.env.VITE_APP_URL ||
-        process.env.VITE_BASE_URL;
+        process.env["NEXT_PUBLIC_APP_URL"] ||
+        process.env["NEXT_PUBLIC_BASE_URL"] ||
+        process.env["NEXT_PUBLIC_VERCEL_URL"] ||
+        process.env["VITE_APP_URL"] ||
+        process.env["VITE_BASE_URL"];
 
       if (envUrl && envUrl.trim()) {
         return envUrl.startsWith("http")
@@ -97,7 +97,6 @@ export class GeminiService {
 
     return "http://localhost:3000";
   }
-
 
   /**
    * Call server-side AI API
@@ -235,9 +234,10 @@ export class GeminiService {
     otherSections: Record<string, string>,
     projectContext?: ProjectContext,
   ): string {
-    const otherSectionLines = Object.entries(otherSections)
-      .map(([key, value]) => `${key}: ${value || "—"}`)
-      .join("\n") || "No additional sections provided";
+    const otherSectionLines =
+      Object.entries(otherSections)
+        .map(([key, value]) => `${key}: ${value || "—"}`)
+        .join("\n") || "No additional sections provided";
 
     const projectNameLine = projectContext?.projectName
       ? `Project: ${projectContext.projectName}`
@@ -273,7 +273,8 @@ export class GeminiService {
     projectContext?: ProjectContext,
   ): string {
     const valueProp =
-      projectContext?.bmcData?.valuePropositions ?? "Unique value proposition not provided";
+      projectContext?.bmcData?.["valuePropositions"] ??
+      "Unique value proposition not provided";
 
     return [
       `MVP roadmap for a ${projectType}`,
@@ -602,7 +603,10 @@ export class GeminiService {
       if (!response.ok) {
         const errorBody: unknown = await response.json();
         throw new Error(
-          extractErrorMessage(errorBody, "Structured content generation failed"),
+          extractErrorMessage(
+            errorBody,
+            "Structured content generation failed",
+          ),
         );
       }
 

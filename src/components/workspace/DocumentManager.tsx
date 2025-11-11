@@ -1,11 +1,5 @@
 import { m } from "framer-motion";
-import {
-  Upload,
-  ArrowUpDown,
-  Filter,
-  Search,
-  X,
-} from "lucide-react";
+import { Upload, ArrowUpDown, Filter, Search, X } from "lucide-react";
 import { nanoid } from "nanoid";
 import type { ChangeEvent, DragEvent } from "react";
 import { useCallback, useMemo, useRef, useState } from "react";
@@ -26,7 +20,11 @@ import { cn } from "@/lib/utils";
 import { isFirebaseConfigured } from "@/services/firebase";
 import { authService } from "@/services/firebaseAuth";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
-import type { CanvasBlockId, ProjectDocument, ProjectDocumentKind } from "@/types";
+import type {
+  CanvasBlockId,
+  ProjectDocument,
+  ProjectDocumentKind,
+} from "@/types";
 
 interface DocumentManagerProps {
   documents: ProjectDocument[];
@@ -109,40 +107,122 @@ type FilterMode = "all" | "linked" | "unlinked";
  */
 const BMC_KEYWORD_MAP: Record<CanvasBlockId, string[]> = {
   valuePropositions: [
-    "value", "proposition", "pitch", "solution", "problem", "benefit",
-    "unique", "differentiation", "advantage", "value_prop", "vp"
+    "value",
+    "proposition",
+    "pitch",
+    "solution",
+    "problem",
+    "benefit",
+    "unique",
+    "differentiation",
+    "advantage",
+    "value_prop",
+    "vp",
   ],
   customerSegments: [
-    "customer", "segment", "persona", "target", "audience", "user",
-    "market", "demographic", "interview", "research", "survey", "icp"
+    "customer",
+    "segment",
+    "persona",
+    "target",
+    "audience",
+    "user",
+    "market",
+    "demographic",
+    "interview",
+    "research",
+    "survey",
+    "icp",
   ],
   channels: [
-    "channel", "distribution", "sales", "marketing", "acquisition",
-    "reach", "funnel", "traffic", "conversion", "campaign", "gtm"
+    "channel",
+    "distribution",
+    "sales",
+    "marketing",
+    "acquisition",
+    "reach",
+    "funnel",
+    "traffic",
+    "conversion",
+    "campaign",
+    "gtm",
   ],
   customerRelationships: [
-    "relationship", "retention", "engagement", "support", "service",
-    "crm", "loyalty", "onboarding", "lifecycle", "churn", "nps"
+    "relationship",
+    "retention",
+    "engagement",
+    "support",
+    "service",
+    "crm",
+    "loyalty",
+    "onboarding",
+    "lifecycle",
+    "churn",
+    "nps",
   ],
   revenueStreams: [
-    "revenue", "pricing", "monetization", "income", "subscription",
-    "payment", "billing", "pricing_model", "sales", "forecast", "arr", "mrr"
+    "revenue",
+    "pricing",
+    "monetization",
+    "income",
+    "subscription",
+    "payment",
+    "billing",
+    "pricing_model",
+    "sales",
+    "forecast",
+    "arr",
+    "mrr",
   ],
   keyResources: [
-    "resource", "asset", "infrastructure", "technology", "platform",
-    "intellectual", "property", "ip", "team", "talent", "tech_stack"
+    "resource",
+    "asset",
+    "infrastructure",
+    "technology",
+    "platform",
+    "intellectual",
+    "property",
+    "ip",
+    "team",
+    "talent",
+    "tech_stack",
   ],
   keyActivities: [
-    "activity", "process", "operation", "workflow", "development",
-    "production", "delivery", "execution", "roadmap", "sprint"
+    "activity",
+    "process",
+    "operation",
+    "workflow",
+    "development",
+    "production",
+    "delivery",
+    "execution",
+    "roadmap",
+    "sprint",
   ],
   keyPartners: [
-    "partner", "supplier", "vendor", "alliance", "collaboration",
-    "integration", "outsource", "contract", "agreement", "api"
+    "partner",
+    "supplier",
+    "vendor",
+    "alliance",
+    "collaboration",
+    "integration",
+    "outsource",
+    "contract",
+    "agreement",
+    "api",
   ],
   costStructure: [
-    "cost", "expense", "budget", "burn", "spend", "overhead",
-    "capex", "opex", "financial", "projection", "cac", "ltv"
+    "cost",
+    "expense",
+    "budget",
+    "burn",
+    "spend",
+    "overhead",
+    "capex",
+    "opex",
+    "financial",
+    "projection",
+    "cac",
+    "ltv",
   ],
 };
 
@@ -155,9 +235,7 @@ function suggestLinkedBlocks(filename: string): CanvasBlockId[] {
   const suggestions: CanvasBlockId[] = [];
 
   for (const [blockId, keywords] of Object.entries(BMC_KEYWORD_MAP)) {
-    const hasMatch = keywords.some((keyword) =>
-      normalized.includes(keyword)
-    );
+    const hasMatch = keywords.some((keyword) => normalized.includes(keyword));
 
     if (hasMatch) {
       suggestions.push(blockId as CanvasBlockId);
@@ -178,8 +256,10 @@ export function DocumentManager({
   const [sortMode, setSortMode] = useState<SortMode>("date-desc");
   const [filterMode, setFilterMode] = useState<FilterMode>("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedDocument, setSelectedDocument] = useState<ProjectDocument | null>(null);
-  const [linkingDocument, setLinkingDocument] = useState<ProjectDocument | null>(null);
+  const [selectedDocument, setSelectedDocument] =
+    useState<ProjectDocument | null>(null);
+  const [linkingDocument, setLinkingDocument] =
+    useState<ProjectDocument | null>(null);
   const [isDetailDrawerOpen, setIsDetailDrawerOpen] = useState(false);
   const [isLinkingModalOpen, setIsLinkingModalOpen] = useState(false);
 
@@ -270,9 +350,7 @@ export function DocumentManager({
     // Apply search
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
-      result = result.filter((doc) =>
-        doc.name.toLowerCase().includes(query),
-      );
+      result = result.filter((doc) => doc.name.toLowerCase().includes(query));
     }
 
     // Apply filter
@@ -389,7 +467,8 @@ export function DocumentManager({
           updateQueue(uploadId, { status: "processing", progress: 100 });
         } else {
           // For text files, read as text; for others, read as base64
-          const isTextFile = validation.kind === "txt" || validation.kind === "md";
+          const isTextFile =
+            validation.kind === "txt" || validation.kind === "md";
 
           let extractedText: string | undefined;
           let content: string | undefined;
@@ -408,7 +487,8 @@ export function DocumentManager({
             } else if (validation.kind === "doc") {
               content = base64;
               // Note: For Word docs, we'd need a proper parser in production
-              extractedText = "Word document - content extraction requires backend processing";
+              extractedText =
+                "Word document - content extraction requires backend processing";
             }
           }
 
@@ -436,7 +516,7 @@ export function DocumentManager({
         // Show success toast with auto-link info
         if (suggestedBlocks.length > 0) {
           toast.success(
-            `${file.name} added and auto-linked to ${suggestedBlocks.length} block${suggestedBlocks.length === 1 ? "" : "s"}.`
+            `${file.name} added and auto-linked to ${suggestedBlocks.length} block${suggestedBlocks.length === 1 ? "" : "s"}.`,
           );
         } else {
           toast.success(`${file.name} added to workspace.`);
@@ -540,11 +620,7 @@ export function DocumentManager({
                 Store validation docs, research, metrics
               </p>
             </div>
-            <Button
-              onClick={triggerFileDialog}
-              size="lg"
-              leftIcon={<Upload />}
-            >
+            <Button onClick={triggerFileDialog} size="lg" leftIcon={<Upload />}>
               Upload Files
             </Button>
             <input

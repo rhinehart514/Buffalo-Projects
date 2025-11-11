@@ -29,7 +29,10 @@ interface ProfileAccountDangerProps {
   userEmail: string;
 }
 
-export function ProfileAccountDanger({ userId, userEmail }: ProfileAccountDangerProps) {
+export function ProfileAccountDanger({
+  userId,
+  userEmail,
+}: ProfileAccountDangerProps) {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
@@ -93,7 +96,9 @@ export function ProfileAccountDanger({ userId, userEmail }: ProfileAccountDanger
 
       if (error instanceof Error) {
         if (error.message.includes("requires-recent-login")) {
-          toast.error("Please sign out and sign in again before deleting your account");
+          toast.error(
+            "Please sign out and sign in again before deleting your account",
+          );
         } else {
           toast.error("Failed to delete account: " + error.message);
         }
@@ -117,7 +122,9 @@ export function ProfileAccountDanger({ userId, userEmail }: ProfileAccountDanger
             </div>
             <CardTitle>Account Management</CardTitle>
           </div>
-          <CardDescription>Manage your account security and data</CardDescription>
+          <CardDescription>
+            Manage your account security and data
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {/* Password Reset */}
@@ -151,7 +158,9 @@ export function ProfileAccountDanger({ userId, userEmail }: ProfileAccountDanger
                 <Trash2 className="h-5 w-5 text-destructive" />
               </div>
               <div className="space-y-1">
-                <div className="text-sm font-semibold text-destructive">Danger Zone</div>
+                <div className="text-sm font-semibold text-destructive">
+                  Danger Zone
+                </div>
                 <p className="text-xs text-muted-foreground leading-tight">
                   Permanently delete your account and all data
                 </p>
@@ -179,14 +188,18 @@ export function ProfileAccountDanger({ userId, userEmail }: ProfileAccountDanger
               </div>
               <div>
                 <DialogTitle>Delete Account</DialogTitle>
-                <DialogDescription>This action cannot be undone</DialogDescription>
+                <DialogDescription>
+                  This action cannot be undone
+                </DialogDescription>
               </div>
             </div>
           </DialogHeader>
 
           <div className="space-y-4 py-4">
             <div className="rounded-lg border-2 border-red-500/30 bg-red-950/10 p-4">
-              <h4 className="font-medium text-red-500 mb-2">This will permanently:</h4>
+              <h4 className="font-medium text-red-500 mb-2">
+                This will permanently:
+              </h4>
               <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
                 <li>Delete all your projects and workspaces</li>
                 <li>Remove all your uploaded documents and evidence</li>
@@ -197,8 +210,12 @@ export function ProfileAccountDanger({ userId, userEmail }: ProfileAccountDanger
             </div>
 
             <div className="space-y-2">
-              <label htmlFor="delete-confirmation" className="text-sm font-medium">
-                Type <span className="font-mono text-red-500">DELETE</span> to confirm:
+              <label
+                htmlFor="delete-confirmation"
+                className="text-sm font-medium"
+              >
+                Type <span className="font-mono text-red-500">DELETE</span> to
+                confirm:
               </label>
               <Input
                 id="delete-confirmation"

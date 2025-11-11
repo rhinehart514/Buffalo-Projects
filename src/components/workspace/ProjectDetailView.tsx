@@ -32,7 +32,10 @@ interface ProjectDetailViewProps {
  * Portfolio-style project showcase
  * Visual-first design for presenting projects like a portfolio case study
  */
-export function ProjectDetailView({ workspace, onShare }: ProjectDetailViewProps) {
+export function ProjectDetailView({
+  workspace,
+  onShare,
+}: ProjectDetailViewProps) {
   const router = useRouter();
   const [showFullCanvas, setShowFullCanvas] = useState(false);
   const isPublic = workspace.isPublic;
@@ -70,30 +73,52 @@ export function ProjectDetailView({ workspace, onShare }: ProjectDetailViewProps
   // Get all visual content
   const imageDocuments = useMemo(() => {
     return (workspace.documents ?? []).filter(
-      (doc) => doc.type === "image" || doc.url?.match(/\.(jpg|jpeg|png|gif|webp)$/i)
+      (doc) =>
+        doc.type === "image" || doc.url?.match(/\.(jpg|jpeg|png|gif|webp)$/i),
     );
   }, [workspace.documents]);
 
   // Collect all visual assets (cover, screenshots, embeds)
   const allVisuals = useMemo(() => {
-    const visuals: Array<{ type: string; url: string; title: string; id?: string }> = [];
+    const visuals: Array<{
+      type: string;
+      url: string;
+      title: string;
+      id?: string;
+    }> = [];
 
     // Cover image
     if (workspace.assets?.coverImage) {
-      visuals.push({ type: 'cover', url: workspace.assets.coverImage, title: 'Cover Image' });
+      visuals.push({
+        type: "cover",
+        url: workspace.assets.coverImage,
+        title: "Cover Image",
+      });
     }
 
     // Screenshots from assets
-    if (workspace.assets?.screenshots && workspace.assets.screenshots.length > 0) {
+    if (
+      workspace.assets?.screenshots &&
+      workspace.assets.screenshots.length > 0
+    ) {
       workspace.assets.screenshots.forEach((url, idx) => {
-        visuals.push({ type: 'screenshot', url, title: `Screenshot ${idx + 1}` });
+        visuals.push({
+          type: "screenshot",
+          url,
+          title: `Screenshot ${idx + 1}`,
+        });
       });
     }
 
     // Image documents
     imageDocuments.forEach((doc) => {
       if (doc.url) {
-        visuals.push({ type: 'document', url: doc.url, title: doc.name, id: doc.id });
+        visuals.push({
+          type: "document",
+          url: doc.url,
+          title: doc.name,
+          id: doc.id,
+        });
       }
     });
 
@@ -106,27 +131,30 @@ export function ProjectDetailView({ workspace, onShare }: ProjectDetailViewProps
 
     if (workspace.embeds?.website) {
       previews.push({
-        type: 'website',
+        type: "website",
         url: workspace.embeds.website,
-        title: 'Live Website',
+        title: "Live Website",
         icon: <Globe className="h-5 w-5" />,
       });
     }
 
-    if (workspace.embeds?.demo && workspace.embeds.demo !== workspace.embeds.website) {
+    if (
+      workspace.embeds?.demo &&
+      workspace.embeds.demo !== workspace.embeds.website
+    ) {
       previews.push({
-        type: 'demo',
+        type: "demo",
         url: workspace.embeds.demo,
-        title: 'Demo',
+        title: "Demo",
         icon: <ExternalLink className="h-5 w-5" />,
       });
     }
 
     if (workspace.embeds?.github?.repoUrl) {
       previews.push({
-        type: 'github',
+        type: "github",
         url: workspace.embeds.github.repoUrl,
-        title: 'Source Code',
+        title: "Source Code",
         icon: <Github className="h-5 w-5" />,
       });
     }
@@ -136,7 +164,11 @@ export function ProjectDetailView({ workspace, onShare }: ProjectDetailViewProps
 
   const handleViewPublic = () => {
     if (workspace.code) {
-      window.open(`/p/${workspace.code.toLowerCase()}`, "_blank", "noopener,noreferrer");
+      window.open(
+        `/p/${workspace.code.toLowerCase()}`,
+        "_blank",
+        "noopener,noreferrer",
+      );
     }
   };
 
@@ -228,7 +260,9 @@ export function ProjectDetailView({ workspace, onShare }: ProjectDetailViewProps
               <Button
                 size="lg"
                 className="text-sm sm:text-base px-6 sm:px-8 py-3 sm:py-4 rounded-lg shadow-md hover:shadow-lg transition-all duration-200"
-                onClick={() => window.open(demoUrl, "_blank", "noopener,noreferrer")}
+                onClick={() =>
+                  window.open(demoUrl, "_blank", "noopener,noreferrer")
+                }
               >
                 <ExternalLink className="h-4 w-4 mr-2" />
                 View Live Demo
@@ -239,7 +273,9 @@ export function ProjectDetailView({ workspace, onShare }: ProjectDetailViewProps
                 size="lg"
                 variant="outline"
                 className="text-sm sm:text-base px-6 sm:px-8 py-3 sm:py-4 rounded-lg border-2 hover:border-primary/50 transition-all duration-200"
-                onClick={() => window.open(githubUrl, "_blank", "noopener,noreferrer")}
+                onClick={() =>
+                  window.open(githubUrl, "_blank", "noopener,noreferrer")
+                }
               >
                 <Github className="h-4 w-4 mr-2" />
                 View Source
@@ -275,21 +311,27 @@ export function ProjectDetailView({ workspace, onShare }: ProjectDetailViewProps
             {githubStats && githubStats.stars > 0 && (
               <div className="flex items-center gap-2">
                 <Star className="h-4 w-4 sm:h-5 sm:w-5 fill-yellow-400 text-yellow-400" />
-                <span className="font-bold text-foreground text-lg sm:text-xl">{githubStats.stars.toLocaleString()}</span>
+                <span className="font-bold text-foreground text-lg sm:text-xl">
+                  {githubStats.stars.toLocaleString()}
+                </span>
                 <span>stars</span>
               </div>
             )}
             {githubStats && githubStats.forks > 0 && (
               <div className="flex items-center gap-2">
                 <GitBranch className="h-4 w-4 sm:h-5 sm:w-5" />
-                <span className="font-bold text-foreground text-lg sm:text-xl">{githubStats.forks.toLocaleString()}</span>
+                <span className="font-bold text-foreground text-lg sm:text-xl">
+                  {githubStats.forks.toLocaleString()}
+                </span>
                 <span>forks</span>
               </div>
             )}
             {workspace.views && workspace.views > 0 && (
               <div className="flex items-center gap-2">
                 <Eye className="h-4 w-4 sm:h-5 sm:w-5" />
-                <span className="font-bold text-foreground text-lg sm:text-xl">{workspace.views.toLocaleString()}</span>
+                <span className="font-bold text-foreground text-lg sm:text-xl">
+                  {workspace.views.toLocaleString()}
+                </span>
                 <span>{workspace.views === 1 ? "view" : "views"}</span>
               </div>
             )}
@@ -309,7 +351,9 @@ export function ProjectDetailView({ workspace, onShare }: ProjectDetailViewProps
               {embedPreviews.map((preview) => (
                 <button
                   key={preview.url}
-                  onClick={() => window.open(preview.url, "_blank", "noopener,noreferrer")}
+                  onClick={() =>
+                    window.open(preview.url, "_blank", "noopener,noreferrer")
+                  }
                   className="group relative aspect-[2/1] rounded-lg sm:rounded-xl overflow-hidden border border-border hover:border-primary/40 transition-all duration-300 hover:shadow-md bg-gradient-to-br from-muted/30 to-muted/20 hover:scale-[1.01]"
                 >
                   {/* Background pattern */}
@@ -351,7 +395,8 @@ export function ProjectDetailView({ workspace, onShare }: ProjectDetailViewProps
                 Gallery
               </h2>
               <Badge variant="secondary" className="text-xs">
-                {allVisuals.length} {allVisuals.length === 1 ? "image" : "images"}
+                {allVisuals.length}{" "}
+                {allVisuals.length === 1 ? "image" : "images"}
               </Badge>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
@@ -368,14 +413,18 @@ export function ProjectDetailView({ workspace, onShare }: ProjectDetailViewProps
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                     <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-4">
-                      <p className="text-white text-xs sm:text-sm font-medium truncate">{visual.title}</p>
-                      {visual.type === 'cover' && (
-                        <p className="text-white/70 text-xs mt-0.5 sm:mt-1">Cover Image</p>
+                      <p className="text-white text-xs sm:text-sm font-medium truncate">
+                        {visual.title}
+                      </p>
+                      {visual.type === "cover" && (
+                        <p className="text-white/70 text-xs mt-0.5 sm:mt-1">
+                          Cover Image
+                        </p>
                       )}
                     </div>
                   </div>
                   {/* Type indicator badge */}
-                  {visual.type === 'cover' && (
+                  {visual.type === "cover" && (
                     <div className="absolute top-2 left-2 bg-primary/95 backdrop-blur-sm text-primary-foreground text-xs px-2 py-0.5 rounded-full font-medium shadow-sm">
                       Cover
                     </div>
@@ -388,29 +437,30 @@ export function ProjectDetailView({ workspace, onShare }: ProjectDetailViewProps
 
         {/* ===== OPTIONAL WORKSPACE UPGRADE - Only if truly empty ===== */}
         {allVisuals.length === 0 &&
-         embedPreviews.length === 0 &&
-         !workspace.projectDescription &&
-         !workspace.description &&
-         completedBlocks.length === 0 && (
-          <section>
-            <div className="text-center py-12 px-6 rounded-xl border border-border/50 bg-muted/10">
-              <h3 className="text-lg font-semibold text-foreground mb-2">
-                Want to dive deeper?
-              </h3>
-              <p className="text-muted-foreground mb-6 max-w-md mx-auto text-sm">
-                Use the workspace editor to add business model thinking, evidence documents, and track your project journey.
-              </p>
-              <Button
-                variant="outline"
-                onClick={() => router.push(`/project/${workspace.code}/edit`)}
-                className="gap-2"
-              >
-                <Pencil className="h-4 w-4" />
-                Explore Workspace Features
-              </Button>
-            </div>
-          </section>
-        )}
+          embedPreviews.length === 0 &&
+          !workspace.projectDescription &&
+          !workspace.description &&
+          completedBlocks.length === 0 && (
+            <section>
+              <div className="text-center py-12 px-6 rounded-xl border border-border/50 bg-muted/10">
+                <h3 className="text-lg font-semibold text-foreground mb-2">
+                  Want to dive deeper?
+                </h3>
+                <p className="text-muted-foreground mb-6 max-w-md mx-auto text-sm">
+                  Use the workspace editor to add business model thinking,
+                  evidence documents, and track your project journey.
+                </p>
+                <Button
+                  variant="outline"
+                  onClick={() => router.push(`/project/${workspace.code}/edit`)}
+                  className="gap-2"
+                >
+                  <Pencil className="h-4 w-4" />
+                  Explore Workspace Features
+                </Button>
+              </div>
+            </section>
+          )}
 
         {/* ===== ABOUT - Flowing prose ===== */}
         {(workspace.projectDescription || workspace.description) && (
@@ -434,14 +484,21 @@ export function ProjectDetailView({ workspace, onShare }: ProjectDetailViewProps
             </h2>
             <div className="flex flex-wrap gap-2">
               {githubStats.topics.map((topic) => (
-                <Badge key={topic} variant="secondary" className="text-sm sm:text-base py-1.5 sm:py-2 px-3 sm:px-4 rounded-full hover:scale-105 transition-transform duration-200">
+                <Badge
+                  key={topic}
+                  variant="secondary"
+                  className="text-sm sm:text-base py-1.5 sm:py-2 px-3 sm:px-4 rounded-full hover:scale-105 transition-transform duration-200"
+                >
                   {topic}
                 </Badge>
               ))}
             </div>
             {githubStats.license && (
               <p className="mt-4 sm:mt-6 text-sm text-muted-foreground">
-                Licensed under <span className="font-medium text-foreground">{githubStats.license}</span>
+                Licensed under{" "}
+                <span className="font-medium text-foreground">
+                  {githubStats.license}
+                </span>
               </p>
             )}
           </section>
@@ -474,10 +531,19 @@ export function ProjectDetailView({ workspace, onShare }: ProjectDetailViewProps
                 {completedBlocks.map((field) => {
                   const value = workspace.bmcData?.[field.id];
                   return (
-                    <div key={field.id} className="space-y-2 p-4 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors duration-200">
-                      <h3 className="text-sm sm:text-base font-semibold text-foreground">{field.title}</h3>
-                      <p className="text-xs sm:text-sm text-muted-foreground italic">{field.hint}</p>
-                      <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">{value}</p>
+                    <div
+                      key={field.id}
+                      className="space-y-2 p-4 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors duration-200"
+                    >
+                      <h3 className="text-sm sm:text-base font-semibold text-foreground">
+                        {field.title}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-muted-foreground italic">
+                        {field.hint}
+                      </p>
+                      <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
+                        {value}
+                      </p>
                     </div>
                   );
                 })}
@@ -494,7 +560,11 @@ export function ProjectDetailView({ workspace, onShare }: ProjectDetailViewProps
             </h2>
             <div className="space-y-2 sm:space-y-3">
               {workspace.documents
-                .filter((doc) => doc.type !== "image" && !doc.url?.match(/\.(jpg|jpeg|png|gif|webp)$/i))
+                .filter(
+                  (doc) =>
+                    doc.type !== "image" &&
+                    !doc.url?.match(/\.(jpg|jpeg|png|gif|webp)$/i),
+                )
                 .slice(0, 8)
                 .map((doc) => (
                   <div
@@ -503,10 +573,13 @@ export function ProjectDetailView({ workspace, onShare }: ProjectDetailViewProps
                   >
                     <FileText className="h-4 w-4 sm:h-5 sm:w-5 text-primary flex-shrink-0" />
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm sm:text-base font-medium text-foreground truncate">{doc.name}</p>
+                      <p className="text-sm sm:text-base font-medium text-foreground truncate">
+                        {doc.name}
+                      </p>
                       {doc.linkedFields && doc.linkedFields.length > 0 && (
                         <p className="text-xs sm:text-sm text-muted-foreground">
-                          Linked to {doc.linkedFields.length} canvas block{doc.linkedFields.length !== 1 ? "s" : ""}
+                          Linked to {doc.linkedFields.length} canvas block
+                          {doc.linkedFields.length !== 1 ? "s" : ""}
                         </p>
                       )}
                     </div>
@@ -547,7 +620,9 @@ export function ProjectDetailView({ workspace, onShare }: ProjectDetailViewProps
                 </div>
               )}
             </div>
-            <code className="text-xs font-mono text-muted-foreground/60 bg-muted/50 px-2 py-1 rounded">{workspace.code}</code>
+            <code className="text-xs font-mono text-muted-foreground/60 bg-muted/50 px-2 py-1 rounded">
+              {workspace.code}
+            </code>
           </div>
         </div>
       </div>

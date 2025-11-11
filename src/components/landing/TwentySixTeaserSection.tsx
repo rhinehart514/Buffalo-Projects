@@ -25,7 +25,7 @@ export function TwentySixTeaserSection({
     <section
       className={cn(
         "relative py-20 md:py-32 px-6 md:px-8 border-y border-white/5 overflow-hidden",
-        className
+        className,
       )}
     >
       {/* Subtle Animated Gradient Orbs - Mystery Effect */}
@@ -83,15 +83,17 @@ export function TwentySixTeaserSection({
                   weight: "medium",
                   align: "center",
                 }),
-                "text-neutral-200"
+                "text-neutral-200",
               )}
             >
               What we&apos;re building for &apos;26
             </h2>
-            <p className={cn(
-              bodyStyles({ variant: "lead", align: "center" }),
-              "text-neutral-400 max-w-2xl mx-auto"
-            )}>
+            <p
+              className={cn(
+                bodyStyles({ variant: "lead", align: "center" }),
+                "text-neutral-400 max-w-2xl mx-auto",
+              )}
+            >
               Gallery. Community. Collaboration. The next chapter unfolds.
             </p>
           </div>

@@ -99,7 +99,8 @@ const config = {
           "radial-gradient(circle at top, rgba(31,95,255,0.35), transparent 60%), radial-gradient(circle at center, rgba(31,95,255,0.15), transparent 55%)",
         frost:
           "linear-gradient(135deg, rgba(20,28,40,0.9), rgba(13,16,23,0.7))",
-        "gradient-radial": "radial-gradient(ellipse at center, var(--tw-gradient-stops))",
+        "gradient-radial":
+          "radial-gradient(ellipse at center, var(--tw-gradient-stops))",
       },
       keyframes: {
         "accordion-down": {

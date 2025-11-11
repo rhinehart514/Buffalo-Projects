@@ -1,10 +1,4 @@
-import {
-  Loader2,
-  Zap,
-  RefreshCcw,
-  Link as LinkIcon,
-  X,
-} from "lucide-react";
+import { Loader2, Zap, RefreshCcw, Link as LinkIcon, X } from "lucide-react";
 import { useMemo, useState, memo } from "react";
 import { toast } from "sonner";
 
@@ -91,7 +85,8 @@ export const CanvasField = memo(
       setRequested(true);
       try {
         // Use placeholder text if value is empty to avoid empty prompt error
-        const contentForAI = value.trim() || `Help me fill in the ${title} section`;
+        const contentForAI =
+          value.trim() || `Help me fill in the ${title} section`;
 
         const response = await GeminiService.getBMCSuggestions(
           title,
@@ -242,13 +237,18 @@ export const CanvasField = memo(
                   key={`${blockId}-suggestion-${index}`}
                   className="rounded-xl border border-white/10 bg-white/5 p-3"
                 >
-                  <p className="text-sm leading-relaxed text-white/90">{suggestion}</p>
+                  <p className="text-sm leading-relaxed text-white/90">
+                    {suggestion}
+                  </p>
                 </div>
               ))}
             </div>
             {insight && (
               <div className="rounded-xl border border-white/20 bg-white/10 px-3 py-2.5 text-xs leading-relaxed">
-                <strong className="font-semibold text-white">Key insight:</strong> <span className="text-white/90">{insight}</span>
+                <strong className="font-semibold text-white">
+                  Key insight:
+                </strong>{" "}
+                <span className="text-white/90">{insight}</span>
               </div>
             )}
           </div>

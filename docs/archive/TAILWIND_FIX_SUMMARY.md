@@ -52,11 +52,13 @@ export default config;
 **File**: `tailwind.config.ts`
 
 **BEFORE**:
+
 ```typescript
 content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
 ```
 
 **AFTER**:
+
 ```typescript
 content: [
   "./app/**/*.{js,ts,jsx,tsx,mdx}",
@@ -66,6 +68,7 @@ content: [
 ```
 
 **Key Changes**:
+
 - ✅ Added `./app/**/*` (Next.js App Router pages)
 - ✅ Added `.mdx` extension support
 - ✅ Added `./components/**/*` for any top-level components
@@ -82,6 +85,7 @@ content: [
 ## Verification
 
 After fix, all pages now render correctly with:
+
 - ✅ White/light text on dark backgrounds (proper foreground colors)
 - ✅ Buffalo Blue gradients rendering (`bg-gradient-to-r from-blue-400 via-blue-500 to-purple-500`)
 - ✅ All design token colors applying (`text-foreground`, `text-muted-foreground`, etc.)
@@ -91,10 +95,12 @@ After fix, all pages now render correctly with:
 ## Impact
 
 **Files Changed**: 2
+
 - `postcss.config.mjs` (created)
 - `tailwind.config.ts` (modified)
 
 **Pages Fixed**: ALL App Router pages including:
+
 - Landing page (`app/(public)/home/HomeScreen.tsx`)
 - Authentication pages (`app/(auth)/signin`, `app/(auth)/join`)
 - Studio pages (`app/(studio)/studio`, `app/(studio)/profile`)

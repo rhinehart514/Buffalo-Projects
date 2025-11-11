@@ -13,7 +13,8 @@ import { fadeIn, fadeInUp, fadeInDown } from "@/lib/motion";
 
 type Direction = "up" | "down" | "none";
 
-interface FadeInProps extends Omit<HTMLMotionProps<"div">, "initial" | "animate"> {
+interface FadeInProps
+  extends Omit<HTMLMotionProps<"div">, "initial" | "animate"> {
   direction?: Direction;
   delay?: number;
   duration?: number;

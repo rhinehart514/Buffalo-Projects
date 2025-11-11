@@ -14,7 +14,8 @@ export default function StudioLayout({ children }: { children: ReactNode }) {
           <div className="text-center max-w-md">
             <h1 className="text-2xl font-bold mb-4">Studio Error</h1>
             <p className="text-muted-foreground mb-6">
-              Something went wrong in the studio. Your work is safe. Please refresh to continue.
+              Something went wrong in the studio. Your work is safe. Please
+              refresh to continue.
             </p>
             <button
               onClick={() => window.location.reload()}

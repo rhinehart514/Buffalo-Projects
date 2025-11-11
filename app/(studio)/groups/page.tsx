@@ -1,13 +1,8 @@
-import type { Metadata } from "next";
-
 import { PagePlaceholder } from "@/components/common/PagePlaceholder";
 import { Button } from "@/components/unified";
 
-export const metadata: Metadata = {
-  title: "Groups • Buffalo Projects",
-  description:
-    "Discover cohorts, labs, and clubs you belong to inside Buffalo Projects.",
-};
+// Force dynamic rendering
+export const dynamic = "force-dynamic";
 
 export default function GroupsPage() {
   return (

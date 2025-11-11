@@ -15,10 +15,16 @@ interface NoiseTextureProps {
   opacity?: number;
 }
 
-export function NoiseTexture({ className, opacity = 0.015 }: NoiseTextureProps) {
+export function NoiseTexture({
+  className,
+  opacity = 0.015,
+}: NoiseTextureProps) {
   return (
     <div
-      className={cn("pointer-events-none absolute inset-0 overflow-hidden", className)}
+      className={cn(
+        "pointer-events-none absolute inset-0 overflow-hidden",
+        className,
+      )}
       style={{ opacity }}
       aria-hidden="true"
     >

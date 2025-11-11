@@ -1,9 +1,9 @@
 "use client";
 
-import { Component } from 'react';
-import type { ErrorInfo, ReactNode } from 'react';
+import { Component } from "react";
+import type { ErrorInfo, ReactNode } from "react";
 
-import { logger } from '@/utils/logger';
+import { logger } from "@/utils/logger";
 
 interface Props {
   children: ReactNode;
@@ -18,7 +18,7 @@ interface State {
 class ErrorBoundary extends Component<Props, State> {
   public override state: State = {
     hasError: false,
-    error: null
+    error: null,
   };
 
   public static getDerivedStateFromError(error: Error): State {
@@ -27,7 +27,7 @@ class ErrorBoundary extends Component<Props, State> {
 
   public override componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     // Log to monitoring service instead of console
-    logger.error('Error caught by boundary:', {
+    logger.error("Error caught by boundary:", {
       error: error.message,
       stack: error.stack,
       componentStack: errorInfo.componentStack,
@@ -47,7 +47,8 @@ class ErrorBoundary extends Component<Props, State> {
           <div className="text-center max-w-md">
             <h1 className="text-4xl font-bold mb-4">Something went wrong</h1>
             <p className="text-gray-400 mb-6">
-              We're sorry, but something unexpected happened. Please try refreshing the page.
+              We're sorry, but something unexpected happened. Please try
+              refreshing the page.
             </p>
             <button
               onClick={() => window.location.reload()}

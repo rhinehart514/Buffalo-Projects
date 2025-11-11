@@ -33,7 +33,10 @@ const TYPING_SPEED = 60; // Smoother: 60ms per character
  * - Cycles through inspirational builder slogans
  * - Blinking cursor effect
  */
-export function AnimatedLogo({ size = "md", className = "" }: AnimatedLogoProps) {
+export function AnimatedLogo({
+  size = "md",
+  className = "",
+}: AnimatedLogoProps) {
   const [textIndex, setTextIndex] = useState(0);
   const [displayedText, setDisplayedText] = useState("");
   const [isTyping, setIsTyping] = useState(true);
@@ -49,7 +52,10 @@ export function AnimatedLogo({ size = "md", className = "" }: AnimatedLogoProps)
 
   // Parse text into segments with styling
   const textSegments = useMemo(() => {
-    const segments: Array<{ text: string; style: "buffalo" | "rainbow" | "normal" }> = [];
+    const segments: Array<{
+      text: string;
+      style: "buffalo" | "rainbow" | "normal";
+    }> = [];
     const text = displayedText;
 
     // Check for "Buffalo" (case-insensitive)
@@ -67,11 +73,17 @@ export function AnimatedLogo({ size = "md", className = "" }: AnimatedLogoProps)
       if (rainbowMatch && afterBuffalo.includes("'26")) {
         const rainbowIndex = afterBuffalo.indexOf("'26");
         if (rainbowIndex > 0) {
-          segments.push({ text: afterBuffalo.slice(0, rainbowIndex), style: "normal" });
+          segments.push({
+            text: afterBuffalo.slice(0, rainbowIndex),
+            style: "normal",
+          });
         }
         segments.push({ text: "'26", style: "rainbow" });
         if (rainbowIndex + 3 < afterBuffalo.length) {
-          segments.push({ text: afterBuffalo.slice(rainbowIndex + 3), style: "normal" });
+          segments.push({
+            text: afterBuffalo.slice(rainbowIndex + 3),
+            style: "normal",
+          });
         }
       } else if (afterBuffalo) {
         segments.push({ text: afterBuffalo, style: "normal" });
@@ -94,7 +106,9 @@ export function AnimatedLogo({ size = "md", className = "" }: AnimatedLogoProps)
 
   // Smooth typing effect
   useEffect(() => {
-    if (!currentText) {return;}
+    if (!currentText) {
+      return;
+    }
 
     if (shouldReduceMotion) {
       setDisplayedText(currentText);
@@ -114,7 +128,9 @@ export function AnimatedLogo({ size = "md", className = "" }: AnimatedLogoProps)
 
   // Rotation timer - switch text every 30 seconds
   useEffect(() => {
-    if (shouldReduceMotion) {return;}
+    if (shouldReduceMotion) {
+      return;
+    }
 
     const rotationTimer = setTimeout(() => {
       setDisplayedText("");
@@ -149,7 +165,8 @@ export function AnimatedLogo({ size = "md", className = "" }: AnimatedLogoProps)
                   key={`segment-${segmentIdx}`}
                   className="bg-gradient-to-r from-[#FF6B6B] via-[#4ECDC4] to-[#FFE66D] bg-clip-text text-transparent"
                   style={{
-                    backgroundImage: "linear-gradient(135deg, #FF6B6B 0%, #4ECDC4 50%, #FFE66D 100%)",
+                    backgroundImage:
+                      "linear-gradient(135deg, #FF6B6B 0%, #4ECDC4 50%, #FFE66D 100%)",
                   }}
                 >
                   {segment.text}

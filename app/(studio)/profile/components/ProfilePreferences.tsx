@@ -35,7 +35,11 @@ export function ProfilePreferences({
   const [isExpanded, setIsExpanded] = useState(false);
 
   return (
-    <Card variant="default" padding="md" className="transition-all duration-200 hover:shadow-md">
+    <Card
+      variant="default"
+      padding="md"
+      className="transition-all duration-200 hover:shadow-md"
+    >
       <CardHeader
         className="cursor-pointer select-none rounded-t-lg transition-all duration-200 hover:bg-muted/30"
         onClick={() => setIsExpanded(!isExpanded)}
@@ -79,10 +83,7 @@ export function ProfilePreferences({
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.2 }}
           >
-            <CardContent
-              id="preferences-content"
-              className="space-y-4 pt-4"
-            >
+            <CardContent id="preferences-content" className="space-y-4 pt-4">
               {/* Mentor Mode */}
               <div className="group flex flex-col gap-3 rounded-lg border-2 border-border bg-card p-4 transition-all duration-200 hover:border-primary/30 hover:bg-muted/20 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex gap-3">
@@ -97,7 +98,8 @@ export function ProfilePreferences({
                       Mentor Mode
                     </Label>
                     <p className="text-xs text-muted-foreground leading-tight">
-                      Access mentor dashboard and provide feedback to Buffalo builders
+                      Access mentor dashboard and provide feedback to Buffalo
+                      builders
                     </p>
                   </div>
                 </div>
@@ -126,7 +128,8 @@ export function ProfilePreferences({
                       Email Notifications
                     </Label>
                     <p className="text-xs text-muted-foreground leading-tight">
-                      Receive emails for comments, mentions, and project activity
+                      Receive emails for comments, mentions, and project
+                      activity
                     </p>
                   </div>
                 </div>

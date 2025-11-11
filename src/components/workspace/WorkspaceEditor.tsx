@@ -1,6 +1,14 @@
 "use client";
 import { formatDistanceToNow } from "date-fns";
-import { AlertCircle, Check, Loader2, ChevronRight, History, Maximize2, Minimize2 } from "lucide-react";
+import {
+  AlertCircle,
+  Check,
+  Loader2,
+  ChevronRight,
+  History,
+  Maximize2,
+  Minimize2,
+} from "lucide-react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -129,7 +137,8 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
   const [snapshotNote, setSnapshotNote] = useState("");
   const [isSnapshotSaving, setIsSnapshotSaving] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-  const [isVersionHistoryCollapsed, setIsVersionHistoryCollapsed] = useState(true);
+  const [isVersionHistoryCollapsed, setIsVersionHistoryCollapsed] =
+    useState(true);
   const [isFullScreen, setIsFullScreen] = useState(false);
 
   const saveStatusTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
@@ -262,43 +271,46 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Cmd/Ctrl + B: Toggle sidebar
-      if ((e.metaKey || e.ctrlKey) && e.key === 'b') {
+      if ((e.metaKey || e.ctrlKey) && e.key === "b") {
         e.preventDefault();
-        setIsSidebarCollapsed(prev => !prev);
+        setIsSidebarCollapsed((prev) => !prev);
       }
       // Cmd/Ctrl + S: Manual save
-      if ((e.metaKey || e.ctrlKey) && e.key === 's') {
+      if ((e.metaKey || e.ctrlKey) && e.key === "s") {
         e.preventDefault();
         void handleManualSave();
       }
       // Cmd/Ctrl + Shift + S: Create snapshot
-      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key === 's') {
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key === "s") {
         e.preventDefault();
         setSnapshotDialogOpen(true);
       }
       // Cmd/Ctrl + K: Toggle version history
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k' && activeTab === 'canvas') {
+      if ((e.metaKey || e.ctrlKey) && e.key === "k" && activeTab === "canvas") {
         e.preventDefault();
-        setIsVersionHistoryCollapsed(prev => !prev);
+        setIsVersionHistoryCollapsed((prev) => !prev);
       }
       // F11 or Cmd/Ctrl + Shift + F: Toggle full-screen mode
-      if (e.key === 'F11' || ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key === 'f')) {
+      if (
+        e.key === "F11" ||
+        ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key === "f")
+      ) {
         e.preventDefault();
-        setIsFullScreen(prev => !prev);
+        setIsFullScreen((prev) => !prev);
         // Also auto-collapse sidebar in full-screen
         if (!isFullScreen) {
           setIsSidebarCollapsed(true);
         }
       }
       // Escape: Exit full-screen mode
-      if (e.key === 'Escape' && isFullScreen) {
+      if (e.key === "Escape" && isFullScreen) {
         e.preventDefault();
         setIsFullScreen(false);
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [activeTab, handleManualSave, isFullScreen]);
 
   const handleSnapshotSave = async () => {
@@ -321,7 +333,9 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
         setSaveStatus("idle");
       }, 2000);
       if (pivotDetected) {
-        toast.success("Snapshot & journal entry saved. Pivot detected! Check the Pivots tab.");
+        toast.success(
+          "Snapshot & journal entry saved. Pivot detected! Check the Pivots tab.",
+        );
       } else {
         toast.success("Snapshot & journal entry saved.");
       }
@@ -450,10 +464,12 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
   }
 
   return (
-    <div className={cn(
-      "flex min-h-screen",
-      isFullScreen && "fixed inset-0 z-50 bg-[#0a0a0a]"
-    )}>
+    <div
+      className={cn(
+        "flex min-h-screen",
+        isFullScreen && "fixed inset-0 z-50 bg-[#0a0a0a]",
+      )}
+    >
       {/* Context Panel (Left Sidebar) - Hidden in full-screen */}
       {currentWorkspace && !showLoadingState && !isFullScreen && (
         <WorkspaceContextPanel
@@ -476,224 +492,251 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
           // Minimal padding for canvas to maximize space
           activeTab === "canvas" ? "p-1.5 lg:p-2" : "p-4 lg:p-6",
           isFullScreen && "p-3 overflow-auto",
-          !isFullScreen && currentWorkspace && !showLoadingState && "pt-16"
+          !isFullScreen && currentWorkspace && !showLoadingState && "pt-16",
         )}
         style={{
-          marginLeft: isFullScreen ? "0" : (currentWorkspace && !showLoadingState
-            ? (isSidebarCollapsed ? "4rem" : "18rem")
-            : "0"),
+          marginLeft: isFullScreen
+            ? "0"
+            : currentWorkspace && !showLoadingState
+              ? isSidebarCollapsed
+                ? "4rem"
+                : "18rem"
+              : "0",
           maxWidth: activeTab === "canvas" || isFullScreen ? "none" : "1600px",
           width: activeTab === "canvas" ? "100%" : "auto",
         }}
       >
-        <Stack gap={activeTab === "canvas" ? "sm" : "lg"} className={cn(activeTab === "canvas" && "w-full max-w-none")}>
-            {/* Compact Status Bar with Controls */}
-            {!showLoadingState && (
-              <>
-                <div className="flex items-center justify-between rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 backdrop-blur">
-                  <div className="flex items-center gap-2">
-                    {activeTab === "canvas" && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setIsFullScreen(!isFullScreen)}
-                        className="flex h-6 items-center gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
-                        title={isFullScreen ? "Exit full-screen (F11)" : "Enter full-screen (F11)"}
-                      >
-                        {isFullScreen ? (
-                          <><Minimize2 className="h-3 w-3 shrink-0" /> <span className="whitespace-nowrap">Exit Full-Screen</span></>
-                        ) : (
-                          <><Maximize2 className="h-3 w-3 shrink-0" /> <span className="whitespace-nowrap">Full-Screen</span></>
-                        )}
-                      </Button>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    {(isSaving || isAutosaving) && (
-                      <Loader2 className="h-3 w-3 animate-spin" />
-                    )}
-                    {!isSaving && !isAutosaving && saveStatus === "saved" && (
-                      <Check className="h-3 w-3 text-green-500" />
-                    )}
-                    <span className="text-xs">{statusLabel}</span>
-                  </div>
+        <Stack
+          gap={activeTab === "canvas" ? "sm" : "lg"}
+          className={cn(activeTab === "canvas" && "w-full max-w-none")}
+        >
+          {/* Compact Status Bar with Controls */}
+          {!showLoadingState && (
+            <>
+              <div className="flex items-center justify-between rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 backdrop-blur">
+                <div className="flex items-center gap-2">
+                  {activeTab === "canvas" && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setIsFullScreen(!isFullScreen)}
+                      className="flex h-6 items-center gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
+                      title={
+                        isFullScreen
+                          ? "Exit full-screen (F11)"
+                          : "Enter full-screen (F11)"
+                      }
+                    >
+                      {isFullScreen ? (
+                        <>
+                          <Minimize2 className="h-3 w-3 shrink-0" />{" "}
+                          <span className="whitespace-nowrap">
+                            Exit Full-Screen
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <Maximize2 className="h-3 w-3 shrink-0" />{" "}
+                          <span className="whitespace-nowrap">Full-Screen</span>
+                        </>
+                      )}
+                    </Button>
+                  )}
                 </div>
-                {/* Screen reader live region for save status */}
-                <div
-                  role="status"
-                  aria-live="polite"
-                  aria-atomic="true"
-                  className="sr-only"
-                >
-                  {statusLabel}
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  {(isSaving || isAutosaving) && (
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                  )}
+                  {!isSaving && !isAutosaving && saveStatus === "saved" && (
+                    <Check className="h-3 w-3 text-green-500" />
+                  )}
+                  <span className="text-xs">{statusLabel}</span>
                 </div>
-              </>
-            )}
-
-            {error && !showLoadingState && !hasNotFoundError ? (
-              <Alert variant="destructive">
-                <AlertCircle className="h-4 w-4" />
-                <AlertTitle>Something went wrong</AlertTitle>
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            ) : null}
-
-            {showLoadingState ? (
-              <Stack gap="sm">
-                <Skeleton className="h-6 w-56 rounded-full" />
-                <div className="grid gap-4 md:grid-cols-3">
-                  {Array.from({ length: 6 }).map((_, index) => (
-                    <Skeleton
-                      key={`loading-block-${index}`}
-                      className="h-48 rounded-3xl"
-                    />
-                  ))}
-                </div>
-              </Stack>
-            ) : (
-              <WorkspaceErrorBoundary
-                workspaceId={workspaceId}
-                onSaveAttempt={async () => {
-                  await saveWorkspace();
-                }}
-                onReset={() => {
-                  clearError();
-                  void loadWorkspace(workspaceId);
-                }}
+              </div>
+              {/* Screen reader live region for save status */}
+              <div
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+                className="sr-only"
               >
-                <section className={cn(activeTab === "canvas" && "w-full")}>
-                  {activeTab === "overview" && currentWorkspace ? (
-                    <WorkspaceOverview
-                      workspace={currentWorkspace}
-                      onNavigateToTab={setActiveTab}
-                    />
-                  ) : null}
-                  {activeTab === "canvas" ? (
-                    <BusinessModelCanvas />
-                  ) : null}
-                  {activeTab === "journey" ? <ProjectJourney /> : null}
-                  {activeTab === "documents" && currentWorkspace ? (
-                    <DocumentManager
-                      documents={currentWorkspace.documents ?? []}
-                      onDocumentsChange={handleDocumentsChange}
-                      workspaceCode={currentWorkspace.code}
-                    />
-                  ) : null}
-                  {activeTab === "share" ? (
-                    <WorkspaceSharePanel
-                      onNavigateToCanvas={() => setActiveTab("canvas")}
-                      onSaved={() => {
-                        // Mark workspace as saved after publish
-                        setSaveStatus("saved");
-                        if (saveStatusTimeoutRef.current) {
-                          clearTimeout(saveStatusTimeoutRef.current);
-                        }
-                        saveStatusTimeoutRef.current = setTimeout(() => {
-                          setSaveStatus("idle");
-                        }, 2000);
-                      }}
-                    />
-                  ) : null}
-                </section>
-              </WorkspaceErrorBoundary>
-            )}
-            <Dialog
-              open={isSnapshotDialogOpen}
-              onOpenChange={setSnapshotDialogOpen}
+                {statusLabel}
+              </div>
+            </>
+          )}
+
+          {error && !showLoadingState && !hasNotFoundError ? (
+            <Alert variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>Something went wrong</AlertTitle>
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          ) : null}
+
+          {showLoadingState ? (
+            <Stack gap="sm">
+              <Skeleton className="h-6 w-56 rounded-full" />
+              <div className="grid gap-4 md:grid-cols-3">
+                {Array.from({ length: 6 }).map((_, index) => (
+                  <Skeleton
+                    key={`loading-block-${index}`}
+                    className="h-48 rounded-3xl"
+                  />
+                ))}
+              </div>
+            </Stack>
+          ) : (
+            <WorkspaceErrorBoundary
+              workspaceId={workspaceId}
+              onSaveAttempt={async () => {
+                await saveWorkspace();
+              }}
+              onReset={() => {
+                clearError();
+                void loadWorkspace(workspaceId);
+              }}
             >
-              <DialogContent className="max-w-md border-white/10 bg-[#0b0d0f]/90">
-                <DialogHeader>
-                  <DialogTitle className="font-display text-xl text-foreground">
-                    Save snapshot & journal entry
-                  </DialogTitle>
-                  <DialogDescription className="text-sm text-muted-foreground">
-                    Capture this moment in your project&apos;s history. Your note will be saved to both the version snapshot and your journal.
-                  </DialogDescription>
-                </DialogHeader>
-                <Textarea
-                  value={snapshotNote}
-                  onChange={(event) => setSnapshotNote(event.target.value)}
-                  placeholder="Example: Added evidence from customer interviews and updated revenue streams. Realized our target audience is actually small businesses, not consumers."
-                  rows={5}
-                />
-                <DialogFooter className="gap-2">
-                  <Button
-                    variant="ghost"
-                    onClick={() => setSnapshotDialogOpen(false)}
-                    className="rounded-full px-4 text-xs uppercase tracking-[0.24em] text-muted-foreground hover:text-foreground"
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    onClick={() => {
-                      void handleSnapshotSave();
+              <section className={cn(activeTab === "canvas" && "w-full")}>
+                {activeTab === "overview" && currentWorkspace ? (
+                  <WorkspaceOverview
+                    workspace={currentWorkspace}
+                    onNavigateToTab={setActiveTab}
+                  />
+                ) : null}
+                {activeTab === "canvas" ? <BusinessModelCanvas /> : null}
+                {activeTab === "journey" ? <ProjectJourney /> : null}
+                {activeTab === "documents" && currentWorkspace ? (
+                  <DocumentManager
+                    documents={currentWorkspace.documents ?? []}
+                    onDocumentsChange={handleDocumentsChange}
+                    workspaceCode={currentWorkspace.code}
+                  />
+                ) : null}
+                {activeTab === "share" ? (
+                  <WorkspaceSharePanel
+                    onNavigateToCanvas={() => setActiveTab("canvas")}
+                    onSaved={() => {
+                      // Mark workspace as saved after publish
+                      setSaveStatus("saved");
+                      if (saveStatusTimeoutRef.current) {
+                        clearTimeout(saveStatusTimeoutRef.current);
+                      }
+                      saveStatusTimeoutRef.current = setTimeout(() => {
+                        setSaveStatus("idle");
+                      }, 2000);
                     }}
-                    disabled={isSnapshotSaving}
-                    className="flex items-center gap-2 rounded-full px-4 text-xs uppercase tracking-[0.24em]"
-                  >
-                    {isSnapshotSaving ? (
-                      <>
-                        <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
-                        <span className="whitespace-nowrap">Saving…</span>
-                      </>
-                    ) : (
-                      <span className="whitespace-nowrap">Save snapshot</span>
-                    )}
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
+                  />
+                ) : null}
+              </section>
+            </WorkspaceErrorBoundary>
+          )}
+          <Dialog
+            open={isSnapshotDialogOpen}
+            onOpenChange={setSnapshotDialogOpen}
+          >
+            <DialogContent className="max-w-md border-white/10 bg-[#0b0d0f]/90">
+              <DialogHeader>
+                <DialogTitle className="font-display text-xl text-foreground">
+                  Save snapshot & journal entry
+                </DialogTitle>
+                <DialogDescription className="text-sm text-muted-foreground">
+                  Capture this moment in your project&apos;s history. Your note
+                  will be saved to both the version snapshot and your journal.
+                </DialogDescription>
+              </DialogHeader>
+              <Textarea
+                value={snapshotNote}
+                onChange={(event) => setSnapshotNote(event.target.value)}
+                placeholder="Example: Added evidence from customer interviews and updated revenue streams. Realized our target audience is actually small businesses, not consumers."
+                rows={5}
+              />
+              <DialogFooter className="gap-2">
+                <Button
+                  variant="ghost"
+                  onClick={() => setSnapshotDialogOpen(false)}
+                  className="rounded-full px-4 text-xs uppercase tracking-[0.24em] text-muted-foreground hover:text-foreground"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={() => {
+                    void handleSnapshotSave();
+                  }}
+                  disabled={isSnapshotSaving}
+                  className="flex items-center gap-2 rounded-full px-4 text-xs uppercase tracking-[0.24em]"
+                >
+                  {isSnapshotSaving ? (
+                    <>
+                      <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
+                      <span className="whitespace-nowrap">Saving…</span>
+                    </>
+                  ) : (
+                    <span className="whitespace-nowrap">Save snapshot</span>
+                  )}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </Stack>
       </div>
 
       {/* Version History Panel (Right Sidebar) - Shows only on Canvas tab */}
-      {currentWorkspace && !showLoadingState && activeTab === "canvas" && !isFullScreen && (
-        <div
-          className={cn(
-            "flex-shrink-0 border-l border-white/10 bg-gradient-to-b from-white/[0.02] to-transparent transition-all duration-300",
-            isVersionHistoryCollapsed ? "w-12" : "w-80"
-          )}
-        >
-          <div className="sticky top-0 h-screen overflow-hidden flex flex-col">
-            {/* Header with toggle */}
-            <button
-              onClick={() => setIsVersionHistoryCollapsed(!isVersionHistoryCollapsed)}
-              className="flex items-center justify-between gap-2 border-b border-white/10 p-4 text-left transition-colors hover:bg-white/[0.03]"
-              title={isVersionHistoryCollapsed ? "Show version history (⌘K)" : "Hide version history (⌘K)"}
-            >
-              {!isVersionHistoryCollapsed ? (
-                <>
-                  <h3 className="flex items-center gap-2 font-display text-sm font-semibold text-foreground">
-                    <History className="h-4 w-4" />
-                    Version History
-                  </h3>
-                  <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform duration-200 rotate-180" />
-                </>
-              ) : (
-                <History className="h-4 w-4 mx-auto text-muted-foreground" />
-              )}
-            </button>
-
-            {/* Version history content */}
-            {!isVersionHistoryCollapsed && (
-              <div className="flex-1 overflow-y-auto p-4">
-                <VersionHistory
-                  onRestoreComplete={() => {
-                    // Mark workspace as saved after restore
-                    setSaveStatus("saved");
-                    if (saveStatusTimeoutRef.current) {
-                      clearTimeout(saveStatusTimeoutRef.current);
-                    }
-                    saveStatusTimeoutRef.current = setTimeout(() => {
-                      setSaveStatus("idle");
-                    }, 2000);
-                  }}
-                />
-              </div>
+      {currentWorkspace &&
+        !showLoadingState &&
+        activeTab === "canvas" &&
+        !isFullScreen && (
+          <div
+            className={cn(
+              "flex-shrink-0 border-l border-white/10 bg-gradient-to-b from-white/[0.02] to-transparent transition-all duration-300",
+              isVersionHistoryCollapsed ? "w-12" : "w-80",
             )}
+          >
+            <div className="sticky top-0 h-screen overflow-hidden flex flex-col">
+              {/* Header with toggle */}
+              <button
+                onClick={() =>
+                  setIsVersionHistoryCollapsed(!isVersionHistoryCollapsed)
+                }
+                className="flex items-center justify-between gap-2 border-b border-white/10 p-4 text-left transition-colors hover:bg-white/[0.03]"
+                title={
+                  isVersionHistoryCollapsed
+                    ? "Show version history (⌘K)"
+                    : "Hide version history (⌘K)"
+                }
+              >
+                {!isVersionHistoryCollapsed ? (
+                  <>
+                    <h3 className="flex items-center gap-2 font-display text-sm font-semibold text-foreground">
+                      <History className="h-4 w-4" />
+                      Version History
+                    </h3>
+                    <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform duration-200 rotate-180" />
+                  </>
+                ) : (
+                  <History className="h-4 w-4 mx-auto text-muted-foreground" />
+                )}
+              </button>
+
+              {/* Version history content */}
+              {!isVersionHistoryCollapsed && (
+                <div className="flex-1 overflow-y-auto p-4">
+                  <VersionHistory
+                    onRestoreComplete={() => {
+                      // Mark workspace as saved after restore
+                      setSaveStatus("saved");
+                      if (saveStatusTimeoutRef.current) {
+                        clearTimeout(saveStatusTimeoutRef.current);
+                      }
+                      saveStatusTimeoutRef.current = setTimeout(() => {
+                        setSaveStatus("idle");
+                      }, 2000);
+                    }}
+                  />
+                </div>
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
     </div>
   );
 }

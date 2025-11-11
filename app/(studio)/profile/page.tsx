@@ -23,7 +23,10 @@ import {
   type ProjectSortOption,
   type ViewMode,
 } from "./components/ProjectFilterBar";
-import { TwentySixPublishDialog, type PublishOptions } from "./components/TwentySixPublishDialog";
+import {
+  TwentySixPublishDialog,
+  type PublishOptions,
+} from "./components/TwentySixPublishDialog";
 import { URLImportDialog } from "./components/URLImportDialog";
 import { useProfileStats } from "./hooks/useProfileStats";
 
@@ -31,7 +34,10 @@ import { Button, Card, CardContent } from "@/components/unified";
 import { cn } from "@/lib/utils";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
 import databaseService from "@/services/firebaseDatabase";
-import { githubOAuthService, type GitHubConnection } from "@/services/githubOAuthService";
+import {
+  githubOAuthService,
+  type GitHubConnection,
+} from "@/services/githubOAuthService";
 import type { UnifiedImportResult } from "@/services/urlAnalyzerService";
 import { useAuthStore } from "@/stores/authStore";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
@@ -57,11 +63,14 @@ export default function ProfilePage() {
   const [showFileImport, setShowFileImport] = useState(false);
 
   // Quick edit state
-  const [selectedWorkspace, setSelectedWorkspace] = useState<Workspace | null>(null);
+  const [selectedWorkspace, setSelectedWorkspace] = useState<Workspace | null>(
+    null,
+  );
   const [showQuickEdit, setShowQuickEdit] = useState(false);
 
   // GitHub connection state
-  const [githubConnection, setGithubConnection] = useState<GitHubConnection | null>(null);
+  const [githubConnection, setGithubConnection] =
+    useState<GitHubConnection | null>(null);
 
   // Publish dialog state
   const [twentySixDialogOpen, setTwentySixDialogOpen] = useState(false);
@@ -74,17 +83,25 @@ export default function ProfilePage() {
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
 
   const displayName = useMemo(() => {
-    if (!user) {return "";}
-    if (user.displayName) {return user.displayName;}
+    if (!user) {
+      return "";
+    }
+    if (user.displayName) {
+      return user.displayName;
+    }
     if (user.firstName || user.lastName) {
       return [user.firstName, user.lastName].filter(Boolean).join(" ");
     }
-    if (user.email) {return user.email.split("@")[0] || "";}
+    if (user.email) {
+      return user.email.split("@")[0] || "";
+    }
     return "Anonymous User";
   }, [user]);
 
   const initials = useMemo(() => {
-    if (!user) {return "?";}
+    if (!user) {
+      return "?";
+    }
     if (user.firstName && user.lastName) {
       return `${user.firstName[0]}${user.lastName[0]}`.toUpperCase();
     }
@@ -94,17 +111,29 @@ export default function ProfilePage() {
         ? `${parts[0]![0]}${parts[parts.length - 1]![0]}`.toUpperCase()
         : parts[0]!.substring(0, 2).toUpperCase();
     }
-    if (user.email) {return user.email[0]!.toUpperCase();}
+    if (user.email) {
+      return user.email[0]!.toUpperCase();
+    }
     return "?";
   }, [user]);
 
   const memberSince = useMemo(() => {
-    if (!user?.createdAt) {return "Recently";}
+    if (!user?.createdAt) {
+      return "Recently";
+    }
     try {
       const createdAt = user.createdAt as unknown;
-      const date = createdAt instanceof Date ? createdAt : new Date(createdAt as string | number);
-      if (isNaN(date.getTime())) {return "Recently";}
-      return date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+      const date =
+        createdAt instanceof Date
+          ? createdAt
+          : new Date(createdAt as string | number);
+      if (isNaN(date.getTime())) {
+        return "Recently";
+      }
+      return date.toLocaleDateString("en-US", {
+        month: "long",
+        year: "numeric",
+      });
     } catch {
       return "Recently";
     }
@@ -116,34 +145,47 @@ export default function ProfilePage() {
   // Load GitHub connection on mount
   useMemo(() => {
     if (user?.uid) {
-      githubOAuthService.getConnection(user.uid).then(setGithubConnection).catch(console.error);
+      githubOAuthService
+        .getConnection(user.uid)
+        .then(setGithubConnection)
+        .catch(console.error);
     }
   }, [user?.uid]);
 
   // Check for GitHub OAuth callback success/error
   useMemo(() => {
-    if (typeof window === 'undefined') {return;}
+    if (typeof window === "undefined") {
+      return;
+    }
 
     const params = new URLSearchParams(window.location.search);
-    if (params.get('github_connected') === 'true') {
-      toast.success('GitHub connected successfully! You can now import private repositories.');
+    if (params.get("github_connected") === "true") {
+      toast.success(
+        "GitHub connected successfully! You can now import private repositories.",
+      );
       // Remove query param
-      window.history.replaceState({}, '', window.location.pathname);
+      window.history.replaceState({}, "", window.location.pathname);
       // Reload connection
       if (user?.uid) {
-        githubOAuthService.getConnection(user.uid).then(setGithubConnection).catch(console.error);
+        githubOAuthService
+          .getConnection(user.uid)
+          .then(setGithubConnection)
+          .catch(console.error);
       }
-    } else if (params.get('github_error')) {
-      const error = params.get('github_error');
+    } else if (params.get("github_error")) {
+      const error = params.get("github_error");
       toast.error(`GitHub connection failed: ${error}`);
-      window.history.replaceState({}, '', window.location.pathname);
+      window.history.replaceState({}, "", window.location.pathname);
     }
   }, [user?.uid]);
 
   // Filter workspaces for current user
   const userWorkspaces = useMemo(
-    () => workspaces.filter((w) => w.ownerId === user?.uid || w.userId === user?.uid),
-    [workspaces, user?.uid]
+    () =>
+      workspaces.filter(
+        (w) => w.ownerId === user?.uid || w.userId === user?.uid,
+      ),
+    [workspaces, user?.uid],
   );
 
   // Apply filters and sorting
@@ -151,14 +193,23 @@ export default function ProfilePage() {
     return userWorkspaces
       .filter((w) => {
         // Search filter
-        if (searchQuery && !w.projectName.toLowerCase().includes(searchQuery.toLowerCase())) {
+        if (
+          searchQuery &&
+          !w.projectName.toLowerCase().includes(searchQuery.toLowerCase())
+        ) {
           return false;
         }
 
         // Visibility filter
-        if (filter === "public" && !w.isPublic) {return false;}
-        if (filter === "private" && w.isPublic) {return false;}
-        if (filter === "twentysix" && !w.isForTwentySix) {return false;}
+        if (filter === "public" && !w.isPublic) {
+          return false;
+        }
+        if (filter === "private" && w.isPublic) {
+          return false;
+        }
+        if (filter === "twentysix" && !w.isForTwentySix) {
+          return false;
+        }
 
         // Stage filter
         if (
@@ -167,7 +218,9 @@ export default function ProfilePage() {
           filter !== "private" &&
           filter !== "twentysix"
         ) {
-          if (w.stage !== filter) {return false;}
+          if (w.stage !== filter) {
+            return false;
+          }
         }
 
         return true;
@@ -175,9 +228,15 @@ export default function ProfilePage() {
       .sort((a, b) => {
         switch (sortBy) {
           case "newest":
-            return new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime();
+            return (
+              new Date(b.lastModified).getTime() -
+              new Date(a.lastModified).getTime()
+            );
           case "oldest":
-            return new Date(a.lastModified).getTime() - new Date(b.lastModified).getTime();
+            return (
+              new Date(a.lastModified).getTime() -
+              new Date(b.lastModified).getTime()
+            );
           case "name-asc":
             return a.projectName.localeCompare(b.projectName);
           case "name-desc":
@@ -194,8 +253,12 @@ export default function ProfilePage() {
 
   // Removed featured project - redundant with project grid
 
-  const handleSaveProfile = async (updates: Parameters<typeof updateProfile>[0]) => {
-    if (!user) {return;}
+  const handleSaveProfile = async (
+    updates: Parameters<typeof updateProfile>[0],
+  ) => {
+    if (!user) {
+      return;
+    }
 
     try {
       setSaving(true);
@@ -203,7 +266,8 @@ export default function ProfilePage() {
       toast.success("Profile updated successfully");
       setIsEditing(false);
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Failed to update profile";
+      const message =
+        error instanceof Error ? error.message : "Failed to update profile";
       toast.error(message);
     } finally {
       setSaving(false);
@@ -240,7 +304,9 @@ export default function ProfilePage() {
     } catch (error: unknown) {
       console.error("Import error:", error);
       const message =
-        error instanceof Error ? error.message : "Failed to create workspace from import";
+        error instanceof Error
+          ? error.message
+          : "Failed to create workspace from import";
       toast.error(message);
     }
   };
@@ -281,7 +347,7 @@ export default function ProfilePage() {
 
       if (successCount > 0) {
         toast.success(
-          `Successfully imported ${successCount} of ${results.length} project${results.length !== 1 ? "s" : ""}!`
+          `Successfully imported ${successCount} of ${results.length} project${results.length !== 1 ? "s" : ""}!`,
         );
         router.push("/profile");
       } else {
@@ -306,10 +372,12 @@ export default function ProfilePage() {
     }
 
     const confirmed = confirm(
-      `Are you sure you want to delete "${workspace.projectName}"? This action cannot be undone.`
+      `Are you sure you want to delete "${workspace.projectName}"? This action cannot be undone.`,
     );
 
-    if (!confirmed) {return;}
+    if (!confirmed) {
+      return;
+    }
 
     try {
       // Use database service directly since deleteWorkspace isn't in store
@@ -323,11 +391,18 @@ export default function ProfilePage() {
 
   const handleViewPublicWorkspace = (workspace: Workspace) => {
     if (workspace.code) {
-      window.open(`/p/${workspace.code.toLowerCase()}`, "_blank", "noopener,noreferrer");
+      window.open(
+        `/p/${workspace.code.toLowerCase()}`,
+        "_blank",
+        "noopener,noreferrer",
+      );
     }
   };
 
-  const handlePublishForTwentySix = async (workspaceId: string, options: PublishOptions) => {
+  const handlePublishForTwentySix = async (
+    workspaceId: string,
+    options: PublishOptions,
+  ) => {
     try {
       await firebaseDatabase.updateWorkspace(workspaceId, {
         isPublic: true,
@@ -351,28 +426,34 @@ export default function ProfilePage() {
 
   // GitHub connection handlers
   const handleConnectGitHub = () => {
-    if (!user?.uid) {return;}
+    if (!user?.uid) {
+      return;
+    }
     // Redirect to OAuth flow
     window.location.href = `/api/auth/github?userId=${user.uid}`;
   };
 
   const handleDisconnectGitHub = async () => {
-    if (!user?.uid) {return;}
+    if (!user?.uid) {
+      return;
+    }
 
     try {
-      const response = await fetch('/api/auth/github/disconnect', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/auth/github/disconnect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userId: user.uid }),
       });
 
-      if (!response.ok) {throw new Error('Failed to disconnect');}
+      if (!response.ok) {
+        throw new Error("Failed to disconnect");
+      }
 
       setGithubConnection(null);
-      toast.success('GitHub disconnected successfully');
+      toast.success("GitHub disconnected successfully");
     } catch (error) {
-      console.error('Disconnect error:', error);
-      toast.error('Failed to disconnect GitHub');
+      console.error("Disconnect error:", error);
+      toast.error("Failed to disconnect GitHub");
     }
   };
 
@@ -380,13 +461,17 @@ export default function ProfilePage() {
   if (!user && !loading) {
     return (
       <div className="mx-auto flex h-full max-w-xl flex-col items-center justify-center gap-4 px-4 py-24 text-center">
-        <h1 className="font-display text-3xl text-foreground">Sign in to view your profile</h1>
+        <h1 className="font-display text-3xl text-foreground">
+          Sign in to view your profile
+        </h1>
         <p className="max-w-md text-sm text-muted-foreground">
-          Your profile shows your Buffalo Projects activity, preferences, and connections. Sign in
-          to get started.
+          Your profile shows your Buffalo Projects activity, preferences, and
+          connections. Sign in to get started.
         </p>
         <div className="flex flex-wrap justify-center gap-3">
-          <Button onClick={() => router.push("/signin?redirect=/profile")}>Sign in</Button>
+          <Button onClick={() => router.push("/signin?redirect=/profile")}>
+            Sign in
+          </Button>
           <Button variant="secondary" onClick={() => router.push("/join")}>
             Create account
           </Button>
@@ -497,7 +582,9 @@ export default function ProfilePage() {
             {/* Projects Section */}
             <div className="space-y-3" id="profile-projects">
               <div>
-                <h2 className="text-xl font-bold text-foreground">Your Projects</h2>
+                <h2 className="text-xl font-bold text-foreground">
+                  Your Projects
+                </h2>
                 <p className="mt-1 text-xs text-muted-foreground">
                   Manage and track all your entrepreneurial ventures
                 </p>
@@ -515,101 +602,106 @@ export default function ProfilePage() {
                 onViewModeChange={setViewMode}
               />
 
-            {/* Enhanced Empty State */}
-            {userWorkspaces.length === 0 && (
-              <m.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                className="relative flex flex-col items-center justify-center gap-6 rounded-2xl border-2 border-dashed border-border/50 bg-gradient-to-br from-muted/30 to-transparent py-20 text-center overflow-hidden"
-              >
-                {/* Decorative background elements */}
-                <div className="absolute inset-0 opacity-50">
-                  <div className="absolute top-10 left-10 h-32 w-32 rounded-full bg-primary/5 blur-3xl" />
-                  <div className="absolute bottom-10 right-10 h-32 w-32 rounded-full bg-primary/5 blur-3xl" />
+              {/* Enhanced Empty State */}
+              {userWorkspaces.length === 0 && (
+                <m.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                  className="relative flex flex-col items-center justify-center gap-6 rounded-2xl border-2 border-dashed border-border/50 bg-gradient-to-br from-muted/30 to-transparent py-20 text-center overflow-hidden"
+                >
+                  {/* Decorative background elements */}
+                  <div className="absolute inset-0 opacity-50">
+                    <div className="absolute top-10 left-10 h-32 w-32 rounded-full bg-primary/5 blur-3xl" />
+                    <div className="absolute bottom-10 right-10 h-32 w-32 rounded-full bg-primary/5 blur-3xl" />
+                  </div>
+
+                  {/* Icon with animation */}
+                  <m.div
+                    initial={{ scale: 0.8, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+                    className="relative"
+                  >
+                    <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 shadow-lg relative z-10">
+                      <Plus className="h-10 w-10 text-primary" />
+                    </div>
+                    <div className="absolute inset-0 rounded-2xl bg-primary/20 blur-xl" />
+                  </m.div>
+
+                  {/* Content */}
+                  <m.div
+                    initial={{ y: 10, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ delay: 0.3 }}
+                    className="relative z-10 space-y-3 max-w-md"
+                  >
+                    <h3 className="text-2xl font-bold text-foreground">
+                      Start Your Journey
+                    </h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      Create your first project to start documenting your
+                      entrepreneurial journey. Build your business model, track
+                      pivots, and share your progress.
+                    </p>
+                  </m.div>
+
+                  {/* Actions */}
+                  <m.div
+                    initial={{ y: 10, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ delay: 0.4 }}
+                    className="relative z-10 space-y-3"
+                  >
+                    <div className="flex flex-col sm:flex-row gap-3">
+                      <Button
+                        onClick={() => setShowCreationModal(true)}
+                        size="lg"
+                        leftIcon={<Plus className="h-5 w-5" />}
+                        className="shadow-lg hover:shadow-xl transition-all duration-200"
+                      >
+                        Create New Project
+                      </Button>
+                      <Button
+                        onClick={() => setShowURLImport(true)}
+                        variant="outline"
+                        size="lg"
+                        leftIcon={<Github className="h-5 w-5" />}
+                      >
+                        Import from GitHub
+                      </Button>
+                    </div>
+                    <p className="text-sm text-muted-foreground text-center">
+                      Start from scratch or import from an existing GitHub
+                      repository
+                    </p>
+                  </m.div>
+                </m.div>
+              )}
+
+              {/* Projects Grid */}
+              {filteredWorkspaces.length > 0 && (
+                <div
+                  className={cn(
+                    "grid gap-3",
+                    viewMode === "grid" && "grid-cols-1 md:grid-cols-2",
+                    viewMode === "list" && "grid-cols-1",
+                    viewMode === "compact" &&
+                      "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
+                  )}
+                >
+                  {filteredWorkspaces.map((workspace) => (
+                    <ProjectCard
+                      key={workspace.id || workspace.code}
+                      workspace={workspace}
+                      isForTwentySix={workspace.isForTwentySix}
+                      onEdit={handleEditWorkspace}
+                      onDelete={handleDeleteWorkspace}
+                      onViewPublic={handleViewPublicWorkspace}
+                    />
+                  ))}
                 </div>
-
-                {/* Icon with animation */}
-                <m.div
-                  initial={{ scale: 0.8, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-                  className="relative"
-                >
-                  <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 shadow-lg relative z-10">
-                    <Plus className="h-10 w-10 text-primary" />
-                  </div>
-                  <div className="absolute inset-0 rounded-2xl bg-primary/20 blur-xl" />
-                </m.div>
-
-                {/* Content */}
-                <m.div
-                  initial={{ y: 10, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ delay: 0.3 }}
-                  className="relative z-10 space-y-3 max-w-md"
-                >
-                  <h3 className="text-2xl font-bold text-foreground">Start Your Journey</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    Create your first project to start documenting your entrepreneurial journey.
-                    Build your business model, track pivots, and share your progress.
-                  </p>
-                </m.div>
-
-                {/* Actions */}
-                <m.div
-                  initial={{ y: 10, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ delay: 0.4 }}
-                  className="relative z-10 space-y-3"
-                >
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <Button
-                      onClick={() => setShowCreationModal(true)}
-                      size="lg"
-                      leftIcon={<Plus className="h-5 w-5" />}
-                      className="shadow-lg hover:shadow-xl transition-all duration-200"
-                    >
-                      Create New Project
-                    </Button>
-                    <Button
-                      onClick={() => setShowURLImport(true)}
-                      variant="outline"
-                      size="lg"
-                      leftIcon={<Github className="h-5 w-5" />}
-                    >
-                      Import from GitHub
-                    </Button>
-                  </div>
-                  <p className="text-sm text-muted-foreground text-center">
-                    Start from scratch or import from an existing GitHub repository
-                  </p>
-                </m.div>
-              </m.div>
-            )}
-
-            {/* Projects Grid */}
-            {filteredWorkspaces.length > 0 && (
-              <div
-                className={cn(
-                  "grid gap-3",
-                  viewMode === "grid" && "grid-cols-1 md:grid-cols-2",
-                  viewMode === "list" && "grid-cols-1",
-                  viewMode === "compact" && "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-                )}
-              >
-                {filteredWorkspaces.map((workspace) => (
-                  <ProjectCard
-                    key={workspace.id || workspace.code}
-                    workspace={workspace}
-                    isForTwentySix={workspace.isForTwentySix}
-                    onEdit={handleEditWorkspace}
-                    onDelete={handleDeleteWorkspace}
-                    onViewPublic={handleViewPublicWorkspace}
-                  />
-                ))}
-              </div>
-            )}
+              )}
 
               {/* Enhanced No Results State */}
               {filteredWorkspaces.length === 0 && userWorkspaces.length > 0 && (
@@ -622,9 +714,12 @@ export default function ProfilePage() {
                     <FileText className="h-8 w-8 text-muted-foreground" />
                   </div>
                   <div className="space-y-2">
-                    <h3 className="text-lg font-semibold text-foreground">No matching projects</h3>
+                    <h3 className="text-lg font-semibold text-foreground">
+                      No matching projects
+                    </h3>
                     <p className="text-sm text-muted-foreground max-w-sm">
-                      No projects match your current filters. Try adjusting your search or filters.
+                      No projects match your current filters. Try adjusting your
+                      search or filters.
                     </p>
                   </div>
                   <Button
@@ -652,7 +747,9 @@ export default function ProfilePage() {
               className="rounded-lg border border-border/50 bg-card/50 shadow-sm"
             >
               <CardContent className="p-4">
-                <h2 className="text-sm font-bold mb-4 text-foreground">Overview</h2>
+                <h2 className="text-sm font-bold mb-4 text-foreground">
+                  Overview
+                </h2>
                 <ProfileStats
                   projects={stats.projects}
                   pivots={stats.pivots}
@@ -672,13 +769,11 @@ export default function ProfilePage() {
             />
 
             {/* Profile Completion - Only if incomplete */}
-            {((user.displayName || user.firstName || user.lastName) ? 0 : 25) +
+            {(user.displayName || user.firstName || user.lastName ? 0 : 25) +
               (user.bio && user.bio.length > 10 ? 0 : 25) +
               (user.buffaloConnection ? 0 : 25) +
               (user.photoURL ? 0 : 25) >
-              0 && (
-              <ProfileCompletionCard user={user} />
-            )}
+              0 && <ProfileCompletionCard user={user} />}
 
             {/* Skills - Only if user has any */}
             {((user.skills && user.skills.length > 0) ||

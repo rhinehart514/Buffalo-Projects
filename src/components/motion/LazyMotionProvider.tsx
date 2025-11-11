@@ -14,5 +14,9 @@ interface LazyMotionProviderProps {
 }
 
 export function LazyMotionProvider({ children }: LazyMotionProviderProps) {
-  return <LazyMotion features={domAnimation} strict>{children}</LazyMotion>;
+  return (
+    <LazyMotion features={domAnimation} strict>
+      {children}
+    </LazyMotion>
+  );
 }
