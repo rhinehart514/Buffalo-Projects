@@ -1,6 +1,9 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-misused-promises, @typescript-eslint/no-floating-promises, @typescript-eslint/require-await, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, no-alert, no-undef, no-console, no-case-declarations */
 
+// Force dynamic rendering - this page must not be statically generated
+export const dynamic = "force-dynamic";
+
 import { m } from "framer-motion";
 import { ArrowLeft, User, Shield, Bell, Lock } from "lucide-react";
 import Link from "next/link";
