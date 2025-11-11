@@ -122,7 +122,7 @@ function parseGitHubURL(url: string): { owner: string; repo: string } | null {
 }
 
 /**
- * Fetch repository data from GitHub API
+ * Fetch repository data from GitHub API with retry logic
  * @param urlOrPath - GitHub repository URL or owner/repo
  * @param accessToken - Optional GitHub access token for authenticated requests (5,000 req/hr vs 60)
  */
@@ -138,52 +138,87 @@ export async function fetchGitHubRepo(
   // Use authenticated client if token provided
   const client = accessToken ? getAuthenticatedOctokit(accessToken) : octokit;
 
-  try {
-    // Fetch repo metadata using appropriate client
-    const { data: repo } = await client.repos.get({
-      owner: parsed.owner,
-      repo: parsed.repo,
-    });
+  // Retry logic for transient errors
+  const maxRetries = 2;
+  let lastError: unknown = null;
 
-    // Fetch README using appropriate client
-    let readme: string | null = null;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
-      const { data: readmeData } = await client.repos.getReadme({
+      // Fetch repo metadata using appropriate client
+      const { data: repo } = await client.repos.get({
         owner: parsed.owner,
         repo: parsed.repo,
-        mediaType: { format: "raw" },
       });
-      readme = readmeData as unknown as string; // Raw format returns string
-    } catch {
-      console.warn("README not found for repo:", parsed.repo);
-    }
 
-    return {
-      name: repo.name,
-      fullName: repo.full_name,
-      description: repo.description,
-      url: repo.html_url,
-      homepage: repo.homepage,
-      stars: repo.stargazers_count,
-      forks: repo.forks_count,
-      language: repo.language,
-      topics: repo.topics || [],
-      license: repo.license?.name || null,
-      createdAt: repo.created_at,
-      updatedAt: repo.updated_at,
-      archived: repo.archived,
-      readme,
-      openIssues: repo.open_issues_count,
-    };
-  } catch (error: unknown) {
-    if (getErrorStatus(error) === 404) {
-      throw new Error(
-        "Repository not found. Make sure the URL is correct and the repo is public.",
-      );
+      // Fetch README using appropriate client
+      let readme: string | null = null;
+      try {
+        const { data: readmeData } = await client.repos.getReadme({
+          owner: parsed.owner,
+          repo: parsed.repo,
+          mediaType: { format: "raw" },
+        });
+        readme = readmeData as unknown as string; // Raw format returns string
+      } catch {
+        console.warn("README not found for repo:", parsed.repo);
+      }
+
+      return {
+        name: repo.name,
+        fullName: repo.full_name,
+        description: repo.description,
+        url: repo.html_url,
+        homepage: repo.homepage,
+        stars: repo.stargazers_count,
+        forks: repo.forks_count,
+        language: repo.language,
+        topics: repo.topics || [],
+        license: repo.license?.name || null,
+        createdAt: repo.created_at,
+        updatedAt: repo.updated_at,
+        archived: repo.archived,
+        readme,
+        openIssues: repo.open_issues_count,
+      };
+    } catch (error: unknown) {
+      lastError = error;
+      const status = getErrorStatus(error);
+
+      // Don't retry 404s or client errors (4xx)
+      if (status === 404) {
+        throw new Error(
+          "Repository not found. Make sure the URL is correct and the repo is public.",
+        );
+      }
+
+      if (status && status >= 400 && status < 500) {
+        const message = getErrorMessage(error) ?? "Unknown error";
+        throw new Error(`Failed to fetch GitHub repo: ${message}`);
+      }
+
+      // Retry on server errors (5xx) or network errors
+      if (attempt < maxRetries && (!status || status >= 500)) {
+        console.warn(
+          `GitHub API error (attempt ${attempt + 1}/${maxRetries + 1}):`,
+          getErrorMessage(error),
+        );
+        // Exponential backoff: 500ms, 1000ms
+        await new Promise((resolve) =>
+          setTimeout(resolve, 500 * Math.pow(2, attempt)),
+        );
+        continue;
+      }
+
+      // Final attempt failed
+      break;
     }
-    const message = getErrorMessage(error) ?? "Unknown error";
-    throw new Error(`Failed to fetch GitHub repo: ${message}`);
   }
+
+  // All retries exhausted
+  const message = getErrorMessage(lastError) ?? "Unknown error";
+  throw new Error(
+    `GitHub API temporarily unavailable. Please try again in a moment. (${message})`,
+  );
 }
 
 /**
