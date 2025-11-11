@@ -2,7 +2,7 @@
 
 import type { DocumentSnapshot } from "firebase/firestore";
 import { m } from "framer-motion";
-import { Calendar, Loader2, MapPin, Search, X } from "@/icons";
+import { Briefcase, Calendar, Lightbulb, Loader2, MapPin, Search, X } from "@/icons";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -39,6 +39,7 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStage, setSelectedStage] = useState<string | null>(null);
   const [selectedLocation, setSelectedLocation] = useState<string | null>(null);
+  const [selectedProjectType, setSelectedProjectType] = useState<"all" | "showcase" | "workspace">("all");
   const [cursor, setCursor] = useState<DocumentSnapshot | null>(null);
   const [hasMore, setHasMore] = useState(true);
   const observerTarget = useRef<HTMLDivElement>(null);
@@ -141,6 +142,13 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
         return false;
       }
       if (selectedLocation === "remote" && project.location === "buffalo") {
+        return false;
+      }
+    }
+
+    // Project type filter
+    if (selectedProjectType !== "all") {
+      if (project.projectType !== selectedProjectType) {
         return false;
       }
     }
@@ -264,6 +272,41 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
           </Button>
         </div>
 
+        {/* Project Type Filter */}
+        <div className="flex flex-wrap gap-2 justify-center">
+          <Button
+            variant={selectedProjectType === "all" ? "default" : "ghost"}
+            size="sm"
+            onClick={() => setSelectedProjectType("all")}
+          >
+            All Projects
+          </Button>
+          <Button
+            variant={selectedProjectType === "showcase" ? "default" : "ghost"}
+            size="sm"
+            onClick={() =>
+              setSelectedProjectType(
+                selectedProjectType === "showcase" ? "all" : "showcase",
+              )
+            }
+          >
+            <Lightbulb className="mr-1 h-3 w-3" />
+            Showcases
+          </Button>
+          <Button
+            variant={selectedProjectType === "workspace" ? "default" : "ghost"}
+            size="sm"
+            onClick={() =>
+              setSelectedProjectType(
+                selectedProjectType === "workspace" ? "all" : "workspace",
+              )
+            }
+          >
+            <Briefcase className="mr-1 h-3 w-3" />
+            Workspaces
+          </Button>
+        </div>
+
         <div className="flex flex-wrap gap-2 justify-center">
           <Button
             variant={selectedStage === null ? "default" : "ghost"}
@@ -290,7 +333,7 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
       </div>
 
       {/* Results Count */}
-      {(searchQuery || selectedStage || selectedLocation) && (
+      {(searchQuery || selectedStage || selectedLocation || selectedProjectType !== "all") && (
         <div className="mb-6 text-center">
           <p className="text-sm text-muted-foreground">
             {filteredProjects.length === 0
