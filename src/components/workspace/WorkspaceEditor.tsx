@@ -8,7 +8,7 @@ import {
   History,
   Maximize2,
   Minimize2,
-} from "lucide-react";
+} from "@/icons";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";

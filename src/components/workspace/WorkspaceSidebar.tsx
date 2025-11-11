@@ -14,7 +14,7 @@ import {
   Upload,
   History,
   ArrowLeft,
-} from "lucide-react";
+} from "@/icons";
 import Link from "next/link";
 import { useState } from "react";
 

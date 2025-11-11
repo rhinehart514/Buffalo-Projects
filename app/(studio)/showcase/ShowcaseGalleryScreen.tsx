@@ -30,7 +30,9 @@ export function ShowcaseGalleryScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [stageFilter, setStageFilter] = useState<ProjectStage | "all">("all");
-  const [locationFilter, setLocationFilter] = useState<"all" | "buffalo" | "remote" | "hybrid">("all");
+  const [locationFilter, setLocationFilter] = useState<
+    "all" | "buffalo" | "remote" | "hybrid"
+  >("all");
 
   // Load showcase projects
   useEffect(() => {
@@ -41,7 +43,7 @@ export function ShowcaseGalleryScreen() {
         const allWorkspaces = await firebaseDatabase.getUserWorkspaces();
         // Filter for showcase-type projects
         const showcaseProjects = allWorkspaces.filter(
-          (w) => w.projectType === "showcase"
+          (w) => w.projectType === "showcase",
         );
         setProjects(showcaseProjects);
         setFilteredProjects(showcaseProjects);
@@ -69,7 +71,7 @@ export function ShowcaseGalleryScreen() {
           p.projectName.toLowerCase().includes(query) ||
           p.description?.toLowerCase().includes(query) ||
           p.oneLiner?.toLowerCase().includes(query) ||
-          p.tags?.some((tag) => tag.toLowerCase().includes(query))
+          p.tags?.some((tag) => tag.toLowerCase().includes(query)),
       );
     }
 
@@ -98,7 +100,8 @@ export function ShowcaseGalleryScreen() {
                 Showcase Gallery
               </h1>
               <p className="text-lg text-muted-foreground">
-                Discover innovative projects from the Buffalo entrepreneurship community
+                Discover innovative projects from the Buffalo entrepreneurship
+                community
               </p>
             </div>
             <Link href="/showcase/new">
@@ -113,7 +116,9 @@ export function ShowcaseGalleryScreen() {
           <div className="grid grid-cols-3 gap-4 mt-8">
             <Card className="p-4">
               <div className="text-2xl font-bold">{projects.length}</div>
-              <div className="text-sm text-muted-foreground">Total Projects</div>
+              <div className="text-sm text-muted-foreground">
+                Total Projects
+              </div>
             </Card>
             <Card className="p-4">
               <div className="text-2xl font-bold">
@@ -148,7 +153,9 @@ export function ShowcaseGalleryScreen() {
             <div className="flex-1">
               <Select
                 value={stageFilter}
-                onValueChange={(value) => setStageFilter(value as ProjectStage | "all")}
+                onValueChange={(value) =>
+                  setStageFilter(value as ProjectStage | "all")
+                }
               >
                 <SelectTrigger>
                   <div className="flex items-center gap-2">
@@ -169,7 +176,9 @@ export function ShowcaseGalleryScreen() {
             <div className="flex-1">
               <Select
                 value={locationFilter}
-                onValueChange={(value) => setLocationFilter(value as typeof locationFilter)}
+                onValueChange={(value) =>
+                  setLocationFilter(value as typeof locationFilter)
+                }
               >
                 <SelectTrigger>
                   <div className="flex items-center gap-2">
@@ -188,7 +197,9 @@ export function ShowcaseGalleryScreen() {
           </div>
 
           {/* Active filters indicator */}
-          {(searchQuery || stageFilter !== "all" || locationFilter !== "all") && (
+          {(searchQuery ||
+            stageFilter !== "all" ||
+            locationFilter !== "all") && (
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <span>
                 Showing {filteredProjects.length} of {projects.length} projects
@@ -286,7 +297,10 @@ export function ShowcaseGalleryScreen() {
                         </Badge>
                       ))}
                       {project.tags.length > 3 && (
-                        <Badge variant="outline" className="text-xs bg-muted/50">
+                        <Badge
+                          variant="outline"
+                          className="text-xs bg-muted/50"
+                        >
                           +{project.tags.length - 3}
                         </Badge>
                       )}

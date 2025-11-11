@@ -1,12 +1,12 @@
 "use client";
 
+import { FileText, GitBranch, Layers, Sparkles } from "@/icons";
 import React from "react";
 
 import { ScrollReveal } from "@/components/motion";
 import { cn } from "@/lib/utils";
 import { headingStyles, bodyStyles } from "@/styles/typography";
 
-import { FileText, GitBranch, Layers, Sparkles } from "lucide-react";
 
 export function WorkspaceFeatureSection() {
   return (

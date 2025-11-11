@@ -1,8 +1,9 @@
 "use client";
 
-import { cn } from "@/lib/utils";
-import { Check, X } from "lucide-react";
+import { Check, X } from "@/icons";
 import { useMemo } from "react";
+
+import { cn } from "@/lib/utils";
 
 interface PasswordStrengthIndicatorProps {
   password: string;

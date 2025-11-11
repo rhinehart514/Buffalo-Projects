@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, RotateCcw } from "lucide-react";
+import { AlertTriangle, RotateCcw } from "@/icons";
 import { useEffect } from "react";
 
 import { Button } from "@/components/ui-next";

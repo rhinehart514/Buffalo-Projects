@@ -9,7 +9,7 @@ import {
   AlertCircle,
   Eye,
   ExternalLink,
-} from "lucide-react";
+} from "@/icons";
 import { useState } from "react";
 
 import { ImportSuccessPreview } from "./ImportSuccessPreview";

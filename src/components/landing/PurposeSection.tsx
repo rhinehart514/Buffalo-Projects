@@ -1,12 +1,12 @@
 "use client";
 
+import { Eye, Share2, Wrench } from "@/icons";
 import React from "react";
 
 import { ScrollReveal } from "@/components/motion";
 import { cn } from "@/lib/utils";
 import { headingStyles, bodyStyles } from "@/styles/typography";
 
-import { Eye, Share2, Wrench } from "lucide-react";
 
 export function PurposeSection() {
   return (

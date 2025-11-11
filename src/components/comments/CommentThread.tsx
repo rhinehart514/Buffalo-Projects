@@ -1,7 +1,7 @@
 "use client";
 
 import { m } from "framer-motion";
-import { MessageSquare } from "lucide-react";
+import { MessageSquare } from "@/icons";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 

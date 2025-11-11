@@ -31,8 +31,13 @@ function ProjectCard({ project }: ProjectCardProps) {
 
   const stage = project.stage || "idea";
 
+  // Only render if project has a slug (all published projects should)
+  if (!project.slug) {
+    return null;
+  }
+
   return (
-    <Link href={`/p/${project.slug || project.code}`}>
+    <Link href={`/p/${project.slug}`}>
       <Card className="group h-full p-6 hover:border-blue-500/50 transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/10 hover:scale-[1.02]">
         <div className="flex items-start justify-between mb-3">
           <Badge

@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle, Circle } from "lucide-react";
+import { CheckCircle, Circle } from "@/icons";
 import { useMemo } from "react";
 
 import { cn } from "@/lib/utils";

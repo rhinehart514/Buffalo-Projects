@@ -1,6 +1,6 @@
 "use client";
 
-import { User, LogOut } from "lucide-react";
+import { User, LogOut } from "@/icons";
 import { useRouter } from "next/navigation";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";

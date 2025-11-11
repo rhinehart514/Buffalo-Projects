@@ -64,3 +64,4 @@ VERCEL_ENV_VARS.txt
 
 *storybook.log
 storybook-static
+.playwright-mcp/

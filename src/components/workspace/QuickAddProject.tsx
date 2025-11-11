@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, Loader2, Plus, Sparkles } from "lucide-react";
+import { ExternalLink, Loader2, Plus, Sparkles } from "@/icons";
 import { useRouter } from "next/navigation";
 import { useState, useEffect, type FormEvent } from "react";
 import { toast } from "sonner";

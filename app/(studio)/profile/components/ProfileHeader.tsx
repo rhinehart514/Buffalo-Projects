@@ -1,6 +1,6 @@
 "use client";
 
-import { Calendar, Edit3, Mail, MapPin, Briefcase } from "lucide-react";
+import { Calendar, Edit3, Mail, MapPin, Briefcase } from "@/icons";
 
 import { Button } from "@/components/unified";
 import { BUFFALO_BRAND } from "@/tokens/brand";

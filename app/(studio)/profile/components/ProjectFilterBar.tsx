@@ -7,7 +7,7 @@ import {
   Grid3x3,
   List,
   LayoutGrid,
-} from "lucide-react";
+} from "@/icons";
 import { useState } from "react";
 
 import {

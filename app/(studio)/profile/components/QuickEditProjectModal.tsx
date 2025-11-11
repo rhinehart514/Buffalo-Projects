@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-misused-promises */
 
-import { X, Save, ExternalLink } from "lucide-react";
+import { X, Save, ExternalLink } from "@/icons";
 import { useState } from "react";
 import { toast } from "sonner";
 

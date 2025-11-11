@@ -1,4 +1,4 @@
-import { FolderOpen } from "lucide-react";
+import { FolderOpen } from "@/icons";
 
 import { DocumentCard } from "@/components/workspace/DocumentCard";
 import type { ProjectDocument } from "@/types";

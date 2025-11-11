@@ -1,4 +1,4 @@
-import { Share2, Copy, Check, ExternalLink } from "lucide-react";
+import { Share2, Copy, Check, ExternalLink } from "@/icons";
 import { useMemo, useState } from "react";
 
 import {
@@ -37,8 +37,10 @@ export function ShareDialog() {
   }
   const isPublic = currentWorkspace.isPublic || false;
   const isBuffaloAffiliated = currentWorkspace.buffaloAffiliated ?? false;
-  const projectSlug = currentWorkspace.slug || currentWorkspace.code;
-  const projectUrl = `${siteUrl}/p/${projectSlug}`;
+  const projectSlug = currentWorkspace.slug;
+  const projectUrl = projectSlug
+    ? `${siteUrl}/p/${projectSlug}`
+    : `${siteUrl}/workspace/${currentWorkspace.code}`;
 
   const handleTogglePublic = async (checked: boolean) => {
     updateWorkspace({ isPublic: checked });

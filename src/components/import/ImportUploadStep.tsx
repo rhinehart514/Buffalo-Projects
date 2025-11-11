@@ -1,6 +1,6 @@
 "use client";
 
-import { Upload, FileText, Image, FileJson, X } from "lucide-react";
+import { Upload, FileText, Image, FileJson, X } from "@/icons";
 import { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
 

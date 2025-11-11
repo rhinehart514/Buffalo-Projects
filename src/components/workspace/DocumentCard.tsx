@@ -10,7 +10,7 @@ import {
   AlertCircle,
   FileCode,
   Book,
-} from "lucide-react";
+} from "@/icons";
 import NextImage from "next/image";
 import { useState } from "react";
 

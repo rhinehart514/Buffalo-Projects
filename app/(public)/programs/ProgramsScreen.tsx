@@ -1,6 +1,6 @@
 "use client";
 
-import { Calendar, Clock, Mail, Trophy } from "lucide-react";
+import { Calendar, Clock, Mail, Trophy } from "@/icons";
 
 import {
   Badge,

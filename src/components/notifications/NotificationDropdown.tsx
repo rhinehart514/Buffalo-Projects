@@ -1,7 +1,7 @@
 "use client";
 
 import { formatDistanceToNow } from "date-fns";
-import { Bell, Loader2 } from "lucide-react";
+import { Bell, Loader2 } from "@/icons";
 import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 

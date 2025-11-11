@@ -1,7 +1,7 @@
 "use client";
 
 import { m, AnimatePresence } from "framer-motion";
-import { ChevronDown, Settings, Bell, UserCheck } from "lucide-react";
+import { ChevronDown, Settings, Bell, UserCheck } from "@/icons";
 import { useState } from "react";
 
 import {

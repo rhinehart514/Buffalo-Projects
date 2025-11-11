@@ -1,6 +1,6 @@
 "use client";
 
-import { Github, Globe, Linkedin } from "lucide-react";
+import { Github, Globe, Linkedin } from "@/icons";
 import Link from "next/link";
 
 import {

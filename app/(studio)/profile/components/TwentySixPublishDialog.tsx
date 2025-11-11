@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-misused-promises */
 
 import { m } from "framer-motion";
-import { Info, Sparkles, Lock, Globe, Calendar } from "lucide-react";
+import { Info, Sparkles, Lock, Globe, Calendar } from "@/icons";
 import { useState } from "react";
 
 import {

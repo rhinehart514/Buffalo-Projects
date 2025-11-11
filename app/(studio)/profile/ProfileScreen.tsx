@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-misused-promises, @typescript-eslint/no-unsafe-assignment, no-alert, no-undef */
 
 import { m } from "framer-motion";
-import { Plus, FileText, Github } from "lucide-react";
+import { Plus, FileText, Github } from "@/icons";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";

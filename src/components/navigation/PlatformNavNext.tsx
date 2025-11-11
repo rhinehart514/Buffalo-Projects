@@ -1,7 +1,7 @@
 "use client";
 
 import { m, useReducedMotion } from "framer-motion";
-import { Menu } from "lucide-react";
+import { Menu } from "@/icons";
 import type { Route } from "next";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -185,7 +185,7 @@ export function PlatformNavNext() {
                 size="sm"
                 className="hidden md:inline-flex"
                 onClick={() => {
-                  router.push("/workspace/new");
+                  router.push("/profile");
                 }}
               >
                 New Project
@@ -255,7 +255,7 @@ export function PlatformNavNext() {
                       <SheetClose asChild>
                         <Button
                           onClick={() => {
-                            router.push("/workspace/new");
+                            router.push("/profile");
                           }}
                           block
                         >

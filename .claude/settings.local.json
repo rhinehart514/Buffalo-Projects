@@ -174,7 +174,13 @@
       "Bash(npm run check:*)",
       "Bash(npm run format:*)",
       "Bash(PORT=3001 npx playwright test:*)",
-      "Bash(sips:*)"
+      "Bash(sips:*)",
+      "Bash(LEFTHOOK=0 git commit:*)",
+      "Bash(npm run test:e2e:next:*)",
+      "Bash(npm run check:deep:*)",
+      "Bash(fi)",
+      "Bash(for icon in AtSign Globe2 Linkedin FileJson ClipboardList Megaphone Trophy MoreHorizontal FolderGit2 Layers)",
+      "Bash(do grep -q \"export.*$icon\" /Users/laneyfraass/Buffalo-Projects/src/icons/index.ts)"
     ],
     "deny": [],
     "ask": []

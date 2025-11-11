@@ -78,9 +78,10 @@ export function ProjectCard({
 
   // Navigate to appropriate page based on project type
   const handleCardClick = () => {
-    const projectUrl = workspace.projectType === "showcase"
-      ? `/showcase/${workspace.code}`
-      : `/project/${workspace.code}`;
+    const projectUrl =
+      workspace.projectType === "showcase"
+        ? `/showcase/${workspace.code}`
+        : `/project/${workspace.code}`;
     router.push(projectUrl);
   };
 
@@ -226,14 +227,18 @@ export function ProjectCard({
                 <DropdownMenuItem
                   onClick={(e) => {
                     e.stopPropagation();
-                    const editUrl = workspace.projectType === "showcase"
-                      ? `/showcase/${workspace.code}`
-                      : `/project/${workspace.code}`;
+                    const editUrl =
+                      workspace.projectType === "showcase"
+                        ? `/showcase/${workspace.code}`
+                        : `/project/${workspace.code}`;
                     router.push(editUrl);
                   }}
                 >
                   <Edit className="h-3.5 w-3.5 mr-2" />
-                  Edit {workspace.projectType === "showcase" ? "Showcase" : "Workspace"}
+                  Edit{" "}
+                  {workspace.projectType === "showcase"
+                    ? "Showcase"
+                    : "Workspace"}
                 </DropdownMenuItem>
                 {onViewPublic && isPublic && (
                   <DropdownMenuItem

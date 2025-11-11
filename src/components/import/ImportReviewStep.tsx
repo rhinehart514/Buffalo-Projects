@@ -6,7 +6,7 @@ import {
   Edit2,
   ChevronDown,
   ChevronRight,
-} from "lucide-react";
+} from "@/icons";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";

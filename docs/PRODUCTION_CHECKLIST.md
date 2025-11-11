@@ -508,9 +508,9 @@ TTL: 3600
 
 ---
 
-**Deployment completed by**: ******\_\_\_\_******
-**Deployment date**: ******\_\_\_\_******
+**Deployment completed by**: **\*\***\_\_\_\_**\*\***
+**Deployment date**: **\*\***\_\_\_\_**\*\***
 **Deployment URL**: https://buffaloprojects.com
-**Vercel deployment ID**: ******\_\_\_\_******
+**Vercel deployment ID**: **\*\***\_\_\_\_**\*\***
 
 🎉 **Congratulations on launching Buffalo Projects!** 🦬🚀

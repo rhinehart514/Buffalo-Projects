@@ -12,7 +12,7 @@ import {
   Zap,
   Flag,
   ArrowRight,
-} from "lucide-react";
+} from "@/icons";
 import { nanoid } from "nanoid";
 import { useState, useMemo } from "react";
 

@@ -8,7 +8,7 @@ import {
   MapPin,
   Star,
   Tag as TagIcon,
-} from "lucide-react";
+} from "@/icons";
 
 import { Badge } from "@/components/ui-next";
 import { Button } from "@/components/ui-next";

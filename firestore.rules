@@ -37,13 +37,6 @@ service cloud.firestore {
              isCollaborator(workspace.collaborators);
     }
 
-    function hasGalleryAccess(projectData) {
-      // Gallery access: Authenticated users only
-      // Project owners can always see their own published projects
-      return isAuthenticated() ||
-             (projectData.ownerId is string && isOwner(projectData.ownerId));
-    }
-
     function isTeacher(teacherCode) {
       return isAuthenticated() &&
              exists(/databases/$(database)/documents/teachers/$(request.auth.uid)) &&
@@ -226,22 +219,6 @@ service cloud.firestore {
     match /analytics/{document=**} {
       allow read: if isAuthenticated();
       allow write: if false; // Only server-side functions can write analytics
-    }
-
-    // Public project directory - auth-gated access
-    match /public_projects/{projectId} {
-      allow read: if hasGalleryAccess(resource.data); // Authenticated users only
-      allow create: if isAuthenticated() &&
-                        request.resource.data.workspaceCode is string &&
-                        isProjectOwner(request.resource.data.workspaceCode);
-      allow update: if isAuthenticated() &&
-                        resource.data.workspaceCode is string &&
-                        request.resource.data.workspaceCode is string &&
-                        request.resource.data.workspaceCode == resource.data.workspaceCode &&
-                        isProjectOwner(resource.data.workspaceCode);
-      allow delete: if isAuthenticated() &&
-                        resource.data.workspaceCode is string &&
-                        isProjectOwner(resource.data.workspaceCode);
     }
 
     // User activity logs - users can only read their own

@@ -1,4 +1,4 @@
-import { Loader2, Zap, RefreshCcw, Link as LinkIcon, X } from "lucide-react";
+import { Loader2, Zap, RefreshCcw, Link as LinkIcon, X } from "@/icons";
 import { useMemo, useState, memo } from "react";
 import { toast } from "sonner";
 

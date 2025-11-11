@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-misused-promises, @typescript-eslint/no-floating-promises */
 
-import { Plus, X, Briefcase } from "lucide-react";
+import { Plus, X, Briefcase } from "@/icons";
 import { useState } from "react";
 
 import {

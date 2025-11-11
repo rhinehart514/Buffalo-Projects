@@ -1,5 +1,5 @@
 import { m } from "framer-motion";
-import { Upload, ArrowUpDown, Filter, Search, X } from "lucide-react";
+import { Upload, ArrowUpDown, Filter, Search, X } from "@/icons";
 import { nanoid } from "nanoid";
 import type { ChangeEvent, DragEvent } from "react";
 import { useCallback, useMemo, useRef, useState } from "react";
@@ -559,46 +559,55 @@ export function DocumentManager({
     [processFileUpload],
   );
 
-  const handleFileSelection = (event: ChangeEvent<HTMLInputElement>) => {
-    const files = event.target.files;
-    if (!files) {
-      return;
-    }
-    void handleFiles(files);
-    event.target.value = "";
-  };
+  const handleFileSelection = useCallback(
+    (event: ChangeEvent<HTMLInputElement>) => {
+      const files = event.target.files;
+      if (!files) {
+        return;
+      }
+      void handleFiles(files);
+      event.target.value = "";
+    },
+    [handleFiles],
+  );
 
-  const handleDrop = (event: DragEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    setDragActive(false);
-    if (event.dataTransfer.files && event.dataTransfer.files.length > 0) {
-      void handleFiles(event.dataTransfer.files);
-      event.dataTransfer.clearData();
-    }
-  };
+  const handleDrop = useCallback(
+    (event: DragEvent<HTMLDivElement>) => {
+      event.preventDefault();
+      setDragActive(false);
+      if (event.dataTransfer.files && event.dataTransfer.files.length > 0) {
+        void handleFiles(event.dataTransfer.files);
+        event.dataTransfer.clearData();
+      }
+    },
+    [handleFiles],
+  );
 
-  const handlePreview = (document: ProjectDocument) => {
+  const handlePreview = useCallback((document: ProjectDocument) => {
     setSelectedDocument(document);
     setIsDetailDrawerOpen(true);
-  };
+  }, []);
 
-  const handleLink = (document: ProjectDocument) => {
+  const handleLink = useCallback((document: ProjectDocument) => {
     setLinkingDocument(document);
     setIsLinkingModalOpen(true);
-  };
+  }, []);
 
-  const handleDelete = async (document: ProjectDocument) => {
-    try {
-      onDocumentsChange(documents.filter((doc) => doc.id !== document.id));
-      if (isFirebaseConfigured && authService.isAuthenticated()) {
-        await firebaseDatabase.deleteDocument(workspaceCode, document);
+  const handleDelete = useCallback(
+    async (document: ProjectDocument) => {
+      try {
+        onDocumentsChange(documents.filter((doc) => doc.id !== document.id));
+        if (isFirebaseConfigured && authService.isAuthenticated()) {
+          await firebaseDatabase.deleteDocument(workspaceCode, document);
+        }
+        toast.success(`${document.name} removed.`);
+      } catch (error) {
+        console.error("Failed to delete document", error);
+        toast.error("Could not delete document right now.");
       }
-      toast.success(`${document.name} removed.`);
-    } catch (error) {
-      console.error("Failed to delete document", error);
-      toast.error("Could not delete document right now.");
-    }
-  };
+    },
+    [documents, onDocumentsChange, workspaceCode],
+  );
 
   const dropzoneHint = useMemo(() => {
     return Object.values(ACCEPTED_TYPES)

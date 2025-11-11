@@ -319,16 +319,21 @@ async function extractFromJSON(file: File): Promise<ImportResult> {
 
 async function extractFromPDF(file: File): Promise<ImportResult> {
   try {
-    // Convert File to ArrayBuffer for pdf-parse
-    const arrayBuffer = await file.arrayBuffer();
+    // Call server-side PDF parsing API to avoid loading 80MB pdf-parse on client
+    const formData = new FormData();
+    formData.append("file", file);
 
-    // Dynamically import pdf-parse
-    const pdfParseModule = (await import("pdf-parse")) as any;
-    const pdfParse = pdfParseModule.default || pdfParseModule;
+    const response = await fetch("/api/import/pdf", {
+      method: "POST",
+      body: formData,
+    });
 
-    // Extract text from PDF
-    const data = await pdfParse(arrayBuffer);
-    const pdfText = data.text;
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || "Failed to parse PDF");
+    }
+
+    const { text: pdfText } = await response.json();
 
     if (!pdfText || pdfText.trim().length < 50) {
       throw new Error(
@@ -364,8 +369,8 @@ Extract and structure the following information in JSON format:
 
 Focus on extracting concrete information from the document. If a field is not mentioned, leave it empty.`;
 
-    const response = await geminiService.generateContent(prompt);
-    return parseGeminiResponse(response.text, file);
+    const geminiResponse = await geminiService.generateContent(prompt);
+    return parseGeminiResponse(geminiResponse.text, file);
   } catch (error) {
     console.error("PDF extraction failed:", error);
 

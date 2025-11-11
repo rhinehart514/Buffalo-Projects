@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Loader2, AlertCircle, Zap } from "lucide-react";
+import { CheckCircle2, Loader2, AlertCircle, Zap } from "@/icons";
 import { useEffect, useState } from "react";
 
 import { Progress } from "@/components/ui/progress";

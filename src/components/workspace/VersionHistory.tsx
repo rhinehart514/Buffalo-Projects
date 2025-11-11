@@ -1,7 +1,7 @@
 "use client";
 
 import { format } from "date-fns";
-import { Eye, History, Loader2, RotateCcw } from "lucide-react";
+import { Eye, History, Loader2, RotateCcw } from "@/icons";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
