@@ -8,8 +8,8 @@ import { m, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 
 import { TwentySixCountdown } from "@/components/common/TwentySixCountdown";
-import { bodyStyles } from "@/styles/typography";
 import { cn } from "@/lib/utils";
+import { bodyStyles } from "@/styles/typography";
 import { headingStyles } from "@/styles/typography";
 
 interface TwentySixTeaserSectionProps {

@@ -49,7 +49,7 @@ export function ProjectDetailView({
   const githubStats = workspace.githubStats;
 
   const createdDate = useMemo(() => {
-    if (!workspace.createdAt) return null;
+    if (!workspace.createdAt) {return null;}
     const parsed = new Date(workspace.createdAt);
     return Number.isNaN(parsed.getTime()) ? null : parsed;
   }, [workspace.createdAt]);

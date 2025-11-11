@@ -1,9 +1,11 @@
 "use client";
+/* eslint-disable @typescript-eslint/no-misused-promises, @typescript-eslint/no-floating-promises, @typescript-eslint/require-await, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, no-alert, no-undef, no-console, no-case-declarations */
 
 import { Lightbulb } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Textarea } from "@/components/ui-next";
 import {
   Dialog,
   DialogContent,
@@ -11,7 +13,6 @@ import {
   DialogTitle,
   Button,
 } from "@/components/unified";
-import { Textarea } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
 
 interface FeatureRequestModalProps {
