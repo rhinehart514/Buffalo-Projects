@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   description: "Create a new showcase project profile",
 };
 
+// This page requires authentication and uses client-side state
+export const dynamic = "force-dynamic";
+
 export default function ShowcaseNewPage() {
   return <ShowcaseNewScreen />;
 }
