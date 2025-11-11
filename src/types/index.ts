@@ -132,10 +132,14 @@ export interface ProjectContext {
   successMetrics?: string;
 }
 
+// Project Type - determines how the project is displayed and used
+export type ProjectType = "showcase" | "workspace";
+
 // New types for BuffaloProjects
 export interface Workspace {
   id: string; // Firestore document ID
   code: string; // "BUF-X7K9"
+  projectType?: ProjectType; // "showcase" = public profile with external links, "workspace" = full BMC workspace
   projectName: string;
   description: string;
   oneLiner?: string; // Short pitch line for cards
