@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   description: "Edit your showcase project profile",
 };
 
+// This page requires authentication and uses client-side state
+export const dynamic = "force-dynamic";
+
 interface ShowcaseEditorPageProps {
   params: Promise<{ code: string }>;
 }
