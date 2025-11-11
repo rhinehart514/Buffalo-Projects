@@ -201,7 +201,8 @@ export function HomeScreen() {
                 Share your progress
               </h2>
               <p className="text-lg text-neutral-500">
-                Side project, work in progress, or weekend hack. Buffalo wants to see it.
+                Side project, work in progress, or weekend hack. Buffalo wants
+                to see it.
               </p>
             </div>
           </ScrollReveal>

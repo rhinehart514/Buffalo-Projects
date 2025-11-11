@@ -127,10 +127,14 @@ export function ProjectCreationModal({
                 onClick={handleShowcaseCreate}
                 className="group relative w-full h-full min-h-[320px] rounded-xl border-2 bg-card p-8 text-left transition-all duration-300 hover:shadow-xl hover:scale-[1.02] active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-offset-2"
                 style={{
-                  borderColor: 'hsl(var(--border))',
+                  borderColor: "hsl(var(--border))",
                 }}
-                onMouseEnter={(e) => e.currentTarget.style.borderColor = `${BUFFALO_BRAND.blue.primary}80`}
-                onMouseLeave={(e) => e.currentTarget.style.borderColor = 'hsl(var(--border))'}
+                onMouseEnter={(e) =>
+                  (e.currentTarget.style.borderColor = `${BUFFALO_BRAND.blue.primary}80`)
+                }
+                onMouseLeave={(e) =>
+                  (e.currentTarget.style.borderColor = "hsl(var(--border))")
+                }
               >
                 <div className="relative z-10 flex flex-col h-full">
                   {/* Badge */}
@@ -151,9 +155,9 @@ export function ProjectCreationModal({
 
                   {/* Description */}
                   <p className="text-muted-foreground leading-relaxed mb-6">
-                    Already built something? Create a quick profile to show it off.
-                    Type in your details or import from GitHub, your website, or
-                    a pitch deck.
+                    Already built something? Create a quick profile to show it
+                    off. Type in your details or import from GitHub, your
+                    website, or a pitch deck.
                   </p>
 
                   {/* Privacy badge */}
@@ -220,10 +224,14 @@ export function ProjectCreationModal({
                 onClick={handleWorkspaceCreate}
                 className="group relative w-full h-full min-h-[320px] rounded-xl border-2 bg-card p-8 text-left transition-all duration-300 hover:shadow-xl hover:scale-[1.02] active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-offset-2"
                 style={{
-                  borderColor: 'hsl(var(--border))',
+                  borderColor: "hsl(var(--border))",
                 }}
-                onMouseEnter={(e) => e.currentTarget.style.borderColor = `${BUFFALO_BRAND.blue.primary}80`}
-                onMouseLeave={(e) => e.currentTarget.style.borderColor = 'hsl(var(--border))'}
+                onMouseEnter={(e) =>
+                  (e.currentTarget.style.borderColor = `${BUFFALO_BRAND.blue.primary}80`)
+                }
+                onMouseLeave={(e) =>
+                  (e.currentTarget.style.borderColor = "hsl(var(--border))")
+                }
               >
                 <div className="relative z-10 flex flex-col h-full">
                   {/* Badge */}
@@ -339,8 +347,8 @@ export function ProjectCreationModal({
                     Your data is protected
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    Your project stays <strong>completely private</strong> until you choose to publish it.
-                    You control who sees your work.
+                    Your project stays <strong>completely private</strong> until
+                    you choose to publish it. You control who sees your work.
                   </p>
                 </div>
               </div>
@@ -358,8 +366,12 @@ export function ProjectCreationModal({
                     transition={{ delay: index * 0.05 }}
                     onClick={option.action}
                     className="group flex items-center gap-4 rounded-lg border-2 border-border bg-card p-5 text-left transition-all duration-200 hover:shadow-lg hover:scale-[1.01] active:scale-[0.99]"
-                    onMouseEnter={(e) => e.currentTarget.style.borderColor = `${BUFFALO_BRAND.blue.primary}80`}
-                    onMouseLeave={(e) => e.currentTarget.style.borderColor = 'hsl(var(--border))'}
+                    onMouseEnter={(e) =>
+                      (e.currentTarget.style.borderColor = `${BUFFALO_BRAND.blue.primary}80`)
+                    }
+                    onMouseLeave={(e) =>
+                      (e.currentTarget.style.borderColor = "hsl(var(--border))")
+                    }
                   >
                     {/* Icon */}
                     <div
@@ -368,8 +380,12 @@ export function ProjectCreationModal({
                         backgroundColor: `${BUFFALO_BRAND.blue.primary}15`,
                         color: BUFFALO_BRAND.blue.primary,
                       }}
-                      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = `${BUFFALO_BRAND.blue.primary}30`}
-                      onMouseLeave={(e) => e.currentTarget.style.backgroundColor = `${BUFFALO_BRAND.blue.primary}15`}
+                      onMouseEnter={(e) =>
+                        (e.currentTarget.style.backgroundColor = `${BUFFALO_BRAND.blue.primary}30`)
+                      }
+                      onMouseLeave={(e) =>
+                        (e.currentTarget.style.backgroundColor = `${BUFFALO_BRAND.blue.primary}15`)
+                      }
                     >
                       <Icon className="h-6 w-6" />
                     </div>
@@ -413,8 +429,12 @@ export function ProjectCreationModal({
                   onOpenBatchImport();
                 }}
                 className="group w-full flex items-center justify-between rounded-lg border-2 border-dashed border-border bg-muted/20 p-4 transition-all duration-200 hover:bg-muted/40"
-                onMouseEnter={(e) => e.currentTarget.style.borderColor = `${BUFFALO_BRAND.blue.primary}80`}
-                onMouseLeave={(e) => e.currentTarget.style.borderColor = 'hsl(var(--border))'}
+                onMouseEnter={(e) =>
+                  (e.currentTarget.style.borderColor = `${BUFFALO_BRAND.blue.primary}80`)
+                }
+                onMouseLeave={(e) =>
+                  (e.currentTarget.style.borderColor = "hsl(var(--border))")
+                }
               >
                 <div className="text-left">
                   <h4 className="font-semibold text-foreground mb-1">

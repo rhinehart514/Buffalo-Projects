@@ -314,67 +314,67 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
                   transition={{ delay: index * 0.05, duration: 0.4 }}
                 >
                   <Link href={`/p/${project.slug}`}>
-                  <Card className="group h-full p-6 hover:border-blue-500/50 transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/10 hover:scale-[1.02]">
-                    <div className="flex items-start justify-between mb-3 gap-2">
-                      {project.stage && (
-                        <Badge
-                          className={cn(
-                            "text-xs px-2 py-1",
-                            STAGE_COLORS[
-                              project.stage as keyof typeof STAGE_COLORS
-                            ] || STAGE_COLORS.idea,
-                          )}
-                        >
-                          {project.stage.charAt(0).toUpperCase() +
-                            project.stage.slice(1)}
-                        </Badge>
-                      )}
-                      {project.location === "buffalo" && (
-                        <Badge className="text-xs px-2 py-1 bg-blue-500/20 text-blue-300 border-blue-500/30">
-                          <MapPin className="h-3 w-3 mr-1" />
-                          Buffalo
-                        </Badge>
-                      )}
-                    </div>
-
-                    <CardTitle className="mb-2 group-hover:text-blue-400 transition-colors line-clamp-2">
-                      {project.projectName || "Untitled Project"}
-                    </CardTitle>
-
-                    <CardDescription className="line-clamp-3 mb-4">
-                      {project.oneLiner ||
-                        project.description ||
-                        "Building something new..."}
-                    </CardDescription>
-
-                    {project.tags && project.tags.length > 0 && (
-                      <div className="flex flex-wrap gap-2 mb-4">
-                        {project.tags.slice(0, 3).map((tag) => (
-                          <span
-                            key={tag}
-                            className="text-xs px-2 py-1 rounded bg-neutral-800 text-neutral-400"
+                    <Card className="group h-full p-6 hover:border-blue-500/50 transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/10 hover:scale-[1.02]">
+                      <div className="flex items-start justify-between mb-3 gap-2">
+                        {project.stage && (
+                          <Badge
+                            className={cn(
+                              "text-xs px-2 py-1",
+                              STAGE_COLORS[
+                                project.stage as keyof typeof STAGE_COLORS
+                              ] || STAGE_COLORS.idea,
+                            )}
                           >
-                            {tag}
-                          </span>
-                        ))}
-                        {project.tags.length > 3 && (
-                          <span className="text-xs px-2 py-1 rounded bg-neutral-800 text-neutral-400">
-                            +{project.tags.length - 3}
-                          </span>
+                            {project.stage.charAt(0).toUpperCase() +
+                              project.stage.slice(1)}
+                          </Badge>
+                        )}
+                        {project.location === "buffalo" && (
+                          <Badge className="text-xs px-2 py-1 bg-blue-500/20 text-blue-300 border-blue-500/30">
+                            <MapPin className="h-3 w-3 mr-1" />
+                            Buffalo
+                          </Badge>
                         )}
                       </div>
-                    )}
 
-                    {project.publishedAt && (
-                      <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                        <Calendar className="h-3 w-3" />
-                        {new Date(project.publishedAt).toLocaleDateString()}
-                      </div>
-                    )}
-                  </Card>
-                </Link>
-              </m.div>
-            ))}
+                      <CardTitle className="mb-2 group-hover:text-blue-400 transition-colors line-clamp-2">
+                        {project.projectName || "Untitled Project"}
+                      </CardTitle>
+
+                      <CardDescription className="line-clamp-3 mb-4">
+                        {project.oneLiner ||
+                          project.description ||
+                          "Building something new..."}
+                      </CardDescription>
+
+                      {project.tags && project.tags.length > 0 && (
+                        <div className="flex flex-wrap gap-2 mb-4">
+                          {project.tags.slice(0, 3).map((tag) => (
+                            <span
+                              key={tag}
+                              className="text-xs px-2 py-1 rounded bg-neutral-800 text-neutral-400"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                          {project.tags.length > 3 && (
+                            <span className="text-xs px-2 py-1 rounded bg-neutral-800 text-neutral-400">
+                              +{project.tags.length - 3}
+                            </span>
+                          )}
+                        </div>
+                      )}
+
+                      {project.publishedAt && (
+                        <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                          <Calendar className="h-3 w-3" />
+                          {new Date(project.publishedAt).toLocaleDateString()}
+                        </div>
+                      )}
+                    </Card>
+                  </Link>
+                </m.div>
+              ))}
           </div>
 
           {/* Infinite scroll trigger and loading indicator */}
