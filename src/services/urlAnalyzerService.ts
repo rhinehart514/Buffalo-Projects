@@ -159,11 +159,40 @@ function convertWebsiteResult(
 
 /**
  * Import project from any URL
- * Routes to appropriate service based on URL type
+ * Routes to server-side API to prevent browser-side Octokit issues
  * @param url - URL to import from
  * @param githubAccessToken - Optional GitHub access token for authenticated requests (5K req/hr vs 60)
  */
 export async function importFromURL(
+  url: string,
+  githubAccessToken?: string,
+): Promise<UnifiedImportResult> {
+  // Call server-side API instead of running Octokit in the browser
+  const response = await fetch("/api/import/url", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      url,
+      githubAccessToken,
+    }),
+  });
+
+  if (!response.ok) {
+    const errorData = (await response.json()) as { error?: string };
+    throw new Error(errorData.error || "Failed to import from URL");
+  }
+
+  return (await response.json()) as UnifiedImportResult;
+}
+
+/**
+ * DEPRECATED: Direct import (kept for server-side use only)
+ * Import project from any URL using direct service calls
+ * @deprecated Use importFromURL instead (calls server-side API)
+ */
+export async function importFromURLDirect(
   url: string,
   githubAccessToken?: string,
 ): Promise<UnifiedImportResult> {

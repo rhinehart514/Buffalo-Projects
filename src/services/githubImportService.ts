@@ -208,7 +208,9 @@ export async function fetchGitHubRepo(
       }
 
       if (status && status >= 400 && status < 500) {
-        throw new Error(`Failed to fetch GitHub repo: ${message ?? "Unknown error"}`);
+        throw new Error(
+          `Failed to fetch GitHub repo: ${message ?? "Unknown error"}`,
+        );
       }
 
       // Retry on server errors (5xx) or network errors
