@@ -54,7 +54,7 @@ function getRateLimiter(): Ratelimit | null {
 // Initialize Gemini AI (server-side only)
 const apiKey = process.env["GEMINI_API_KEY"];
 const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
-const model = genAI?.getGenerativeModel({ model: "gemini-pro" });
+const model = genAI?.getGenerativeModel({ model: "gemini-2.5-flash" });
 
 interface RequestBody {
   prompt: string;
@@ -413,7 +413,7 @@ export function GET() {
     status: "ok",
     configured: isConfigured,
     rateLimitEnabled: redisConfigured,
-    model: "gemini-pro",
+    model: "gemini-2.5-flash",
     rateLimit: redisConfigured
       ? "10 requests per minute per user"
       : "unlimited (dev mode)",
