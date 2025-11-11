@@ -226,9 +226,7 @@ export function PublicProjectDetailScreen({
       ? "Buffalo, NY"
       : workspace.location === "remote"
         ? "Remote"
-        : workspace.location === "hybrid"
-          ? "Hybrid"
-          : null;
+        : null;
 
   const hasAnyCanvasContent = canvasSections.some(
     (section) => section.content.length > 0,

@@ -495,7 +495,7 @@ export interface PublicProfile {
     | "research"
     | "tool";
   stage: ProjectStage;
-  location?: "buffalo" | "remote" | "hybrid";
+  location?: "buffalo" | "remote";
 
   // Engagement
   views: number;
