@@ -8,7 +8,7 @@ import {
   MoreVertical,
   Pencil,
   Trash2,
-} from "lucide-react";
+} from "@/icons";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -75,25 +75,51 @@ export function WorkspaceCard({
     Date.now() - new Date(workspace.lastModified).getTime() >
       6 * 30 * 24 * 60 * 60 * 1000; // 6 months
 
-  const editorUrl = `/project/${workspace.code}`;
+  // Route to appropriate page based on project type
+  const projectUrl = workspace.projectType === "showcase"
+    ? `/showcase/${workspace.code}`
+    : `/project/${workspace.code}`;
+
   const publicUrl = workspace.slug ? `/p/${workspace.slug}` : null;
+
+  // Determine project type display
+  const isShowcase = workspace.projectType === "showcase";
 
   return (
     <Card
       className={cn(
-        "group relative overflow-hidden rounded-2xl border-white/10 bg-white/[0.02] transition-all hover:border-white/20 hover:bg-white/[0.04]",
+        "group relative overflow-hidden rounded-2xl border-white/10 bg-white/[0.02] transition-all hover:border-white/20 hover:bg-white/[0.04] cursor-pointer",
         className,
       )}
     >
-      <Link href={editorUrl} className="block">
+      <Link href={projectUrl} className="block">
         <CardContent className="space-y-4 p-6">
           {/* Header: Title + Actions */}
           <div className="flex items-start justify-between gap-4">
             <div className="flex-1 space-y-2">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <CardTitle className="text-lg text-foreground transition-colors group-hover:text-primary">
                   {workspace.projectName || "Untitled Project"}
                 </CardTitle>
+
+                {/* Project Type Badge */}
+                {isShowcase ? (
+                  <Badge
+                    variant="outline"
+                    className="rounded-full border-purple-500/30 bg-purple-500/10 text-purple-400"
+                  >
+                    Showcase
+                  </Badge>
+                ) : (
+                  <Badge
+                    variant="outline"
+                    className="rounded-full border-blue-500/30 bg-blue-500/10 text-blue-400"
+                  >
+                    Workspace
+                  </Badge>
+                )}
+
+                {/* Visibility Badge */}
                 {workspace.isPublic ? (
                   <Badge
                     variant="outline"
@@ -111,6 +137,7 @@ export function WorkspaceCard({
                     Private
                   </Badge>
                 )}
+
                 {isPaused && (
                   <Badge
                     variant="outline"

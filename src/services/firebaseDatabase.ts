@@ -39,7 +39,6 @@ import type {
 } from "../types";
 import { isOfflineFirebaseError } from "../utils/firebaseErrors";
 import { logger } from "../utils/logger";
-import { toPublicProjectFields } from "../utils/publicProjectMapping";
 import { createSlug, withRandomSuffix } from "../utils/slugGenerator";
 
 import { failureNotificationService } from "./failureNotificationService";
@@ -66,13 +65,6 @@ export interface WorkspaceQuery {
   tagsAny?: string[];
 }
 
-type PublicProjectDocumentPayload = ReturnType<typeof toPublicProjectFields> & {
-  slug: string;
-  workspaceCode: string;
-  publishedAt: string;
-  updatedAt: FieldValue;
-};
-
 export interface CreateProjectInput {
   projectName: string;
   description?: string;
@@ -82,6 +74,9 @@ export interface CreateProjectInput {
   category?: string;
   classCode?: string;
   buffaloAffiliated?: boolean;
+  projectType?: "showcase" | "workspace";
+  oneLiner?: string;
+  publicLink?: string;
 }
 
 class FirebaseDatabaseService {
@@ -177,6 +172,9 @@ class FirebaseDatabaseService {
         ...(projectData.location ? { location: projectData.location } : {}),
         ...(projectData.category ? { category: projectData.category } : {}),
         ...(projectData.classCode ? { classCode: projectData.classCode } : {}),
+        ...(projectData.projectType ? { projectType: projectData.projectType } : {}),
+        ...(projectData.oneLiner ? { oneLiner: projectData.oneLiner } : {}),
+        ...(projectData.publicLink ? { publicLink: projectData.publicLink } : {}),
         buffaloAffiliated: projectData.buffaloAffiliated ?? false,
         createdAt: now,
         lastModified: now,
@@ -230,6 +228,9 @@ class FirebaseDatabaseService {
     tags?: string[];
     location?: Workspace["location"];
     buffaloAffiliated?: boolean;
+    projectType?: "showcase" | "workspace";
+    oneLiner?: string;
+    publicLink?: string;
   }): Promise<Workspace> {
     return this.createProject({
       projectName: workspaceData.projectName,
@@ -245,6 +246,13 @@ class FirebaseDatabaseService {
       ...(workspaceData.location ? { location: workspaceData.location } : {}),
       ...(workspaceData.buffaloAffiliated !== undefined
         ? { buffaloAffiliated: workspaceData.buffaloAffiliated }
+        : {}),
+      ...(workspaceData.projectType
+        ? { projectType: workspaceData.projectType }
+        : {}),
+      ...(workspaceData.oneLiner ? { oneLiner: workspaceData.oneLiner } : {}),
+      ...(workspaceData.publicLink
+        ? { publicLink: workspaceData.publicLink }
         : {}),
     });
   }
@@ -484,7 +492,7 @@ class FirebaseDatabaseService {
     }
 
     try {
-      // Use transaction to ensure atomic updates across workspaces and public_projects
+      // Use transaction to ensure atomic updates
       const result = await runTransaction(firestore, async (transaction) => {
         const workspaceRef = doc(firestore, "workspaces", code);
         const workspaceDoc = await transaction.get(workspaceRef);
@@ -501,7 +509,7 @@ class FirebaseDatabaseService {
           throw new Error("Access denied - you do not own this workspace");
         }
 
-        // Generate slug before transaction (read-only operation)
+        // Generate slug - guaranteed to have a slug for all published projects
         const previousSlug = data.slug ?? null;
         const slug = await this.generateUniqueSlugFromName(
           data.projectName,
@@ -509,43 +517,13 @@ class FirebaseDatabaseService {
           previousSlug ?? undefined,
         );
 
-        // Atomic update: workspace document
+        // Atomic update: workspace document with isPublic flag
         transaction.update(workspaceRef, {
           isPublic: true,
           slug,
           publishedAt: serverTimestamp(),
           lastModified: serverTimestamp(),
         });
-
-        // Atomic update: public_projects document
-        const publicProjectRef = doc(firestore, "public_projects", slug);
-        const publishTimestamp = Date.now();
-        const publicProjectPayload: PublicProjectDocumentPayload = {
-          ...toPublicProjectFields({
-            ...this.convertFirebaseWorkspace(data),
-            isPublic: true,
-            slug,
-            publishedAt: publishTimestamp,
-          }),
-          slug,
-          workspaceCode: code,
-          publishedAt: new Date().toISOString(),
-          updatedAt: serverTimestamp(),
-        };
-
-        transaction.set(publicProjectRef, publicProjectPayload, {
-          merge: true,
-        });
-
-        // Clean up old slug if it changed
-        if (previousSlug && previousSlug !== slug) {
-          const oldPublicProjectRef = doc(
-            firestore,
-            "public_projects",
-            previousSlug,
-          );
-          transaction.delete(oldPublicProjectRef);
-        }
 
         return { slug, previousSlug };
       });
@@ -593,7 +571,7 @@ class FirebaseDatabaseService {
     }
 
     try {
-      // Use transaction to ensure atomic updates across workspaces and public_projects
+      // Use transaction to ensure atomic updates
       const result = await runTransaction(firestore, async (transaction) => {
         const workspaceRef = doc(firestore, "workspaces", code);
         const workspaceDoc = await transaction.get(workspaceRef);
@@ -611,18 +589,12 @@ class FirebaseDatabaseService {
 
         const slug = data.slug;
 
-        // Atomic update: workspace document
+        // Atomic update: workspace document - set isPublic to false
         transaction.update(workspaceRef, {
           isPublic: false,
           publishedAt: null,
           lastModified: serverTimestamp(),
         });
-
-        // Atomic delete: public_projects document
-        if (slug) {
-          const publicProjectRef = doc(firestore, "public_projects", slug);
-          transaction.delete(publicProjectRef);
-        }
 
         return { slug };
       });
@@ -1475,6 +1447,7 @@ class FirebaseDatabaseService {
 
     const { excludeWorkspaceCode } = options;
 
+    // Check if slug exists in workspaces collection
     const workspaceQuery = query(
       collection(firestore, "workspaces"),
       where("slug", "==", slug),
@@ -1486,27 +1459,6 @@ class FirebaseDatabaseService {
       if (!excludeWorkspaceCode || docSnapshot.id !== excludeWorkspaceCode) {
         return true;
       }
-    }
-
-    try {
-      const publicDoc = await getDoc(doc(firestore, "public_projects", slug));
-      if (publicDoc.exists()) {
-        if (!excludeWorkspaceCode) {
-          return true;
-        }
-        const data = publicDoc.data() as Record<string, unknown> | undefined;
-        const linkedWorkspaceCode =
-          (data?.["workspaceCode"] as string | undefined) ??
-          (data?.["code"] as string | undefined);
-        if (
-          !linkedWorkspaceCode ||
-          linkedWorkspaceCode !== excludeWorkspaceCode
-        ) {
-          return true;
-        }
-      }
-    } catch (error) {
-      logger.warn("Unable to verify public project slug", error);
     }
 
     return false;

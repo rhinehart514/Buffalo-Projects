@@ -9,14 +9,8 @@ interface AnimatedLogoProps {
 }
 
 const TEXTS = [
-  "Built in Buffalo",
   "Buffalo Projects",
-  "Zero to One",
-  "Ship Fast",
-  "Build the Future",
-  "Ship Today",
-  "Ship Now, Talk Later",
-  "Make it Real",
+  "Built in Buffalo",
   "See you in '26",
 ];
 

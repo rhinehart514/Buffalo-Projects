@@ -16,7 +16,7 @@ import {
   Pencil,
   Star,
   Target,
-} from "lucide-react";
+} from "@/icons";
 import { useRouter } from "next/navigation";
 
 import {
@@ -76,9 +76,12 @@ export function ProjectCard({
     ? STAGE_COLORS[workspace.stage]
     : STAGE_COLORS.idea;
 
-  // Navigate to project workspace when card is clicked
+  // Navigate to appropriate page based on project type
   const handleCardClick = () => {
-    router.push(`/project/${workspace.code}`);
+    const projectUrl = workspace.projectType === "showcase"
+      ? `/showcase/${workspace.code}`
+      : `/project/${workspace.code}`;
+    router.push(projectUrl);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -223,11 +226,14 @@ export function ProjectCard({
                 <DropdownMenuItem
                   onClick={(e) => {
                     e.stopPropagation();
-                    router.push(`/project/${workspace.code}/edit`);
+                    const editUrl = workspace.projectType === "showcase"
+                      ? `/showcase/${workspace.code}`
+                      : `/project/${workspace.code}`;
+                    router.push(editUrl);
                   }}
                 >
                   <Edit className="h-3.5 w-3.5 mr-2" />
-                  Edit Workspace
+                  Edit {workspace.projectType === "showcase" ? "Showcase" : "Workspace"}
                 </DropdownMenuItem>
                 {onViewPublic && isPublic && (
                   <DropdownMenuItem
