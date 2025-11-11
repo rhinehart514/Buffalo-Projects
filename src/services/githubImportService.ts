@@ -244,28 +244,34 @@ async function extractBMCFromREADME(
   readme: string,
   repoData: GitHubRepo,
 ): Promise<Partial<CanvasState>> {
-  const prompt = `Analyze this GitHub project README and extract Business Model Canvas information.
+  // Truncate description and README to ensure total prompt stays under 5000 chars
+  const truncatedDescription = repoData.description
+    ? repoData.description.substring(0, 300)
+    : "";
+  const truncatedReadme = readme.substring(0, 1500);
+
+  const prompt = `Extract Business Model Canvas from GitHub project. Adapt BMC for technical projects.
 
 Project: ${repoData.name}
-Description: ${repoData.description || "No description"}
-Tech Stack: ${repoData.language || "Unknown"}
+Description: ${truncatedDescription}
+Language: ${repoData.language || ""}
+Stars: ${repoData.stars || 0}
 
-README:
-${readme}
+README (excerpt):
+${truncatedReadme}
 
-Extract the following BMC fields if information is available:
+For each BMC field, provide specific insights (not generic):
+1. **valuePropositions**: Core problem solved, unique benefits vs alternatives
+2. **customerSegments**: Target users (developers/companies/enterprises)
+3. **channels**: Discovery methods (GitHub, package managers, docs, communities)
+4. **customerRelationships**: User engagement (Issues, Discord, support, releases)
+5. **revenueStreams**: Monetization or sustainability (open-source, sponsors, paid tiers)
+6. **keyResources**: Technologies, dependencies, infrastructure
+7. **keyActivities**: Core functionality, development focus
+8. **keyPartners**: Integrations, sponsors, ecosystem partners
+9. **costStructure**: Infrastructure and operational costs
 
-1. **Value Propositions**: What problem does this solve? What value does it provide?
-2. **Customer Segments**: Who uses this? Target audience?
-3. **Channels**: How do users discover/access this? (GitHub, website, package managers?)
-4. **Customer Relationships**: How does the project engage with users? (Issues, Discord, email?)
-5. **Revenue Streams**: Is this monetized? (Open source, donations, paid tiers?)
-6. **Key Resources**: What technologies/tools are used? Dependencies?
-7. **Key Activities**: What does this project do? Core functionality?
-8. **Key Partners**: Any integrations, third-party services, or collaborators?
-9. **Cost Structure**: Infrastructure costs? (Hosting, APIs, cloud services?)
-
-Return JSON only, no markdown:
+Return ONLY valid JSON (no markdown fences):
 {
   "valuePropositions": "...",
   "customerSegments": "...",
@@ -278,13 +284,18 @@ Return JSON only, no markdown:
   "costStructure": "..."
 }
 
-If a field cannot be determined, use an empty string. Focus on what's explicitly mentioned.`;
+Be specific. Infer what's not explicit. Each field needs real content, not placeholders.`;
 
   try {
     const geminiResponse = await GeminiService.generateContent(prompt);
 
-    // Parse JSON from response
-    const jsonMatch = geminiResponse.text.match(/\{[\s\S]*\}/);
+    // Parse JSON from response (handle potential markdown code fences)
+    let jsonText = geminiResponse.text.trim();
+
+    // Remove markdown code fences if present
+    jsonText = jsonText.replace(/^```json?\s*/i, "").replace(/\s*```$/i, "");
+
+    const jsonMatch = jsonText.match(/\{[\s\S]*\}/);
     if (!jsonMatch) {
       console.warn("Could not parse BMC JSON from Gemini response");
       return {};
@@ -358,16 +369,47 @@ export async function importFromGitHub(
 
   // Extract BMC from README if available
   let bmcData: Partial<CanvasState> = {};
-  let confidence = 0.3; // Default low confidence
+  let confidence = 0.5; // Default baseline confidence
 
   if (repo.readme && repo.readme.length > 100) {
     bmcData = await extractBMCFromREADME(repo.readme, repo);
-    // Calculate confidence based on how many fields were filled
-    const filledFields = Object.values(bmcData).filter(
-      (v) => v && v.trim().length > 0,
-    ).length;
-    confidence = Math.min(0.9, 0.3 + (filledFields / 9) * 0.6);
   }
+
+  // Calculate confidence based on multiple factors
+  let confidenceScore = 0.5; // Base confidence
+
+  // Factor 1: Basic data quality (30% weight)
+  if (repo.description && repo.description.length > 20) {
+    confidenceScore += 0.15;
+  }
+  if (repo.readme && repo.readme.length > 500) {
+    confidenceScore += 0.15;
+  }
+
+  // Factor 2: BMC extraction quality (40% weight)
+  const filledBMCFields = Object.values(bmcData).filter(
+    (v) => v && String(v).trim().length > 10,
+  ).length;
+  confidenceScore += (filledBMCFields / 9) * 0.4;
+
+  // Factor 3: Project maturity (10% weight)
+  if (repo.stars > 50 || repo.forks > 10) {
+    confidenceScore += 0.1;
+  }
+
+  // Factor 4: Recent activity (10% weight)
+  const daysSinceUpdate =
+    (Date.now() - new Date(repo.updatedAt).getTime()) / (1000 * 60 * 60 * 24);
+  if (daysSinceUpdate < 90) {
+    confidenceScore += 0.1;
+  }
+
+  // Factor 5: Homepage/documentation (10% weight)
+  if (repo.homepage) {
+    confidenceScore += 0.1;
+  }
+
+  confidence = Math.min(0.95, Math.max(0.3, confidenceScore));
 
   // Build tags from language, topics, and inferred categories
   const tags = [

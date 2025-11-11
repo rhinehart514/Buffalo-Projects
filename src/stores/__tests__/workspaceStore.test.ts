@@ -136,7 +136,7 @@ describe("workspaceStore - publish/unpublish offline", () => {
     expect(published.isPublic).toBe(true);
     expect(typeof published.slug).toBe("string");
     expect(published.slug && published.slug.length).toBeGreaterThan(0);
-    expect(typeof published.publishedAt).toBe("string");
+    expect(typeof published.publishedAt).toBe("number");
 
     const persistedPub = localWorkspaceService.getWorkspace(ws.code)!;
     expect(persistedPub.isPublic).toBe(true);

@@ -1,5 +1,5 @@
 "use client";
-/* eslint-disable @typescript-eslint/no-misused-promises, @typescript-eslint/no-floating-promises, @typescript-eslint/require-await, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, no-alert, no-undef, no-console, no-case-declarations */
+/* eslint-disable @typescript-eslint/no-misused-promises, @typescript-eslint/no-unsafe-assignment, no-alert, no-undef */
 
 import { m } from "framer-motion";
 import { Plus, FileText, Github } from "lucide-react";
@@ -9,7 +9,6 @@ import { toast } from "sonner";
 
 import { BatchURLImport } from "./components/BatchURLImport";
 import { FileImportDialog } from "./components/FileImportDialog";
-import { GitHubConnectionCard } from "./components/GitHubConnectionCard";
 import { ProfileCompletionCard } from "./components/ProfileCompletionCard";
 import { ProfileEditDialog } from "./components/ProfileEditDialog";
 import { ProfileHeader } from "./components/ProfileHeader";
@@ -69,10 +68,6 @@ export function ProfileScreen() {
   );
   const [showQuickEdit, setShowQuickEdit] = useState(false);
 
-  // GitHub connection state
-  const [githubConnection, setGithubConnection] =
-    useState<GitHubConnection | null>(null);
-
   // Publish dialog state
   const [twentySixDialogOpen, setTwentySixDialogOpen] = useState(false);
   const [selectedWorkspaceForPublish] = useState<Workspace | null>(null);
@@ -82,6 +77,10 @@ export function ProfileScreen() {
   const [sortBy, setSortBy] = useState<ProjectSortOption>("newest");
   const [filter, setFilter] = useState<ProjectFilterOption>("all");
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
+
+  // GitHub connection state
+  const [githubConnection, setGithubConnection] =
+    useState<GitHubConnection | null>(null);
 
   const displayName = useMemo(() => {
     if (!user) {
@@ -425,39 +424,6 @@ export function ProfileScreen() {
     await updateProfile({ areasOfInterest: interests });
   };
 
-  // GitHub connection handlers
-  const handleConnectGitHub = () => {
-    if (!user?.uid) {
-      return;
-    }
-    // Redirect to OAuth flow
-    window.location.href = `/api/auth/github?userId=${user.uid}`;
-  };
-
-  const handleDisconnectGitHub = async () => {
-    if (!user?.uid) {
-      return;
-    }
-
-    try {
-      const response = await fetch("/api/auth/github/disconnect", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: user.uid }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to disconnect");
-      }
-
-      setGithubConnection(null);
-      toast.success("GitHub disconnected successfully");
-    } catch (error) {
-      console.error("Disconnect error:", error);
-      toast.error("Failed to disconnect GitHub");
-    }
-  };
-
   // Auth guard
   if (!user && !loading) {
     return (
@@ -761,14 +727,6 @@ export function ProfileScreen() {
               </CardContent>
             </Card>
 
-            {/* GitHub Connection */}
-            <GitHubConnectionCard
-              userId={user.uid}
-              connection={githubConnection}
-              onConnect={handleConnectGitHub}
-              onDisconnect={handleDisconnectGitHub}
-            />
-
             {/* Profile Completion - Only if incomplete */}
             {(user.displayName || user.firstName || user.lastName ? 0 : 25) +
               (user.bio && user.bio.length > 10 ? 0 : 25) +
@@ -819,7 +777,6 @@ export function ProfileScreen() {
         isOpen={showURLImport}
         onClose={() => setShowURLImport(false)}
         onImport={(result) => void handleSingleImport(result)}
-        githubConnection={githubConnection}
       />
 
       <BatchURLImport
