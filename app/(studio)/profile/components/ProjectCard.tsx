@@ -11,9 +11,11 @@ import {
   GitBranch,
   Github,
   Globe,
+  Lightbulb,
   MoreVertical,
   Pencil,
   Star,
+  Target,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
@@ -112,6 +114,36 @@ export function ProjectCard({
                   {workspace.code}
                 </code>
 
+                {/* Project Type Badge - Compact */}
+                {workspace.projectType === "showcase" && (
+                  <Badge
+                    variant="outline"
+                    className="text-[10px] py-0 h-4"
+                    style={{
+                      color: BUFFALO_BRAND.status.info,
+                      borderColor: `${BUFFALO_BRAND.status.info}40`,
+                      backgroundColor: `${BUFFALO_BRAND.status.info}15`,
+                    }}
+                  >
+                    <Lightbulb className="h-2.5 w-2.5 mr-0.5" />
+                    Showcase
+                  </Badge>
+                )}
+                {workspace.projectType === "workspace" && (
+                  <Badge
+                    variant="outline"
+                    className="text-[10px] py-0 h-4"
+                    style={{
+                      color: BUFFALO_BRAND.blue.primary,
+                      borderColor: `${BUFFALO_BRAND.blue.primary}40`,
+                      backgroundColor: `${BUFFALO_BRAND.blue.primary}15`,
+                    }}
+                  >
+                    <Target className="h-2.5 w-2.5 mr-0.5" />
+                    Workspace
+                  </Badge>
+                )}
+
                 {/* Stage Badge - Compact */}
                 {workspace.stage && (
                   <Badge
@@ -138,7 +170,7 @@ export function ProjectCard({
                       backgroundColor: `${BUFFALO_BRAND.status.warning}20`,
                     }}
                   >
-                    ✨ '26
+                    ✨ &apos;26
                   </Badge>
                 )}
 

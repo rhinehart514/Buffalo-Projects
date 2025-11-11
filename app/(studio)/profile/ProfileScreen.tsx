@@ -4,7 +4,7 @@
 import { m } from "framer-motion";
 import { Plus, FileText, Github } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { BatchURLImport } from "./components/BatchURLImport";
@@ -47,7 +47,7 @@ export function ProfileScreen() {
   const user = useAuthStore((state) => state.user);
   const loading = useAuthStore((state) => state.loading);
   const updateProfile = useAuthStore((state) => state.updateProfile);
-  const { workspaces, createWorkspace } = useWorkspaceStore();
+  const { workspaces, createWorkspace, publishWorkspace } = useWorkspaceStore();
 
   // Profile editing state
   const [isEditing, setIsEditing] = useState(false);
@@ -142,7 +142,7 @@ export function ProfileScreen() {
   const stats = useProfileStats(workspaces, user?.uid);
 
   // Load GitHub connection on mount
-  useMemo(() => {
+  useEffect(() => {
     if (user?.uid) {
       githubOAuthService
         .getConnection(user.uid)
@@ -152,7 +152,7 @@ export function ProfileScreen() {
   }, [user?.uid]);
 
   // Check for GitHub OAuth callback success/error
-  useMemo(() => {
+  useEffect(() => {
     if (typeof window === "undefined") {
       return;
     }
@@ -210,12 +210,22 @@ export function ProfileScreen() {
           return false;
         }
 
+        // Project type filter
+        if (filter === "showcase" && w.projectType !== "showcase") {
+          return false;
+        }
+        if (filter === "workspace" && w.projectType !== "workspace") {
+          return false;
+        }
+
         // Stage filter
         if (
           filter !== "all" &&
           filter !== "public" &&
           filter !== "private" &&
-          filter !== "twentysix"
+          filter !== "twentysix" &&
+          filter !== "showcase" &&
+          filter !== "workspace"
         ) {
           if (w.stage !== filter) {
             return false;
@@ -276,15 +286,18 @@ export function ProfileScreen() {
   // Import handlers
   const handleSingleImport = async (result: UnifiedImportResult) => {
     try {
+      // Imports create showcase-type projects (simple profiles)
       const workspace = await createWorkspace({
         projectName: result.projectName,
         description: result.description || result.oneLiner,
         stage: result.stage,
         tags: result.tags,
+        projectType: "showcase",
+        oneLiner: result.oneLiner,
+        publicLink: result.sourceURL,
       });
 
       const updates: Partial<Workspace> = {
-        oneLiner: result.oneLiner,
         embeds: result.embeds,
         githubStats: result.githubStats,
       };
@@ -299,7 +312,8 @@ export function ProfileScreen() {
 
       await firebaseDatabase.updateWorkspace(workspace.code, updates);
       toast.success(`Imported: ${result.projectName}`);
-      router.push(`/workspace/${workspace.code}`);
+      // Route to showcase editor (will create in next step)
+      router.push(`/showcase/${workspace.code}`);
     } catch (error: unknown) {
       console.error("Import error:", error);
       const message =
@@ -316,15 +330,18 @@ export function ProfileScreen() {
 
       for (const result of results) {
         try {
+          // Batch imports also create showcase-type projects
           const workspace = await createWorkspace({
             projectName: result.projectName,
             description: result.description || result.oneLiner,
             stage: result.stage,
             tags: result.tags,
+            projectType: "showcase",
+            oneLiner: result.oneLiner,
+            publicLink: result.sourceURL,
           });
 
           const updates: Partial<Workspace> = {
-            oneLiner: result.oneLiner,
             embeds: result.embeds,
             githubStats: result.githubStats,
           };
@@ -389,12 +406,10 @@ export function ProfileScreen() {
   };
 
   const handleViewPublicWorkspace = (workspace: Workspace) => {
-    if (workspace.code) {
-      window.open(
-        `/p/${workspace.code.toLowerCase()}`,
-        "_blank",
-        "noopener,noreferrer",
-      );
+    if (workspace.slug) {
+      window.open(`/p/${workspace.slug}`, "_blank", "noopener,noreferrer");
+    } else {
+      toast.error("This project doesn't have a public URL yet");
     }
   };
 
@@ -403,11 +418,16 @@ export function ProfileScreen() {
     options: PublishOptions,
   ) => {
     try {
-      await firebaseDatabase.updateWorkspace(workspaceId, {
-        isPublic: true,
-        isForTwentySix: options.isForTwentySix,
-        publishedAt: Date.now(),
-      });
+      // Use proper publish flow which handles slug generation and atomic updates
+      await publishWorkspace(workspaceId);
+
+      // Update 26 under 26 flag separately if needed
+      if (options.isForTwentySix) {
+        await firebaseDatabase.updateWorkspace(workspaceId, {
+          isForTwentySix: true,
+        });
+      }
+
       toast.success("Published for 26 under 26! ✨");
     } catch (error) {
       console.error("Publish error:", error);
