@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-misused-promises */
 
 import { deleteUser } from "firebase/auth";
-import { AlertTriangle, Key, Trash2 } from "lucide-react";
+import { AlertTriangle, Key, Trash2 } from "@/icons";
 import { useState } from "react";
 import { toast } from "sonner";
 

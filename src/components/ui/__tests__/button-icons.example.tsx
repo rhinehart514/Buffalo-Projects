@@ -5,7 +5,7 @@
  * with proper icon alignment and sizing.
  */
 
-import { ArrowRight, Download, Plus, Send, Upload } from "lucide-react";
+import { ArrowRight, Download, Plus, Send, Upload } from "@/icons";
 
 import { Button } from "../button";
 

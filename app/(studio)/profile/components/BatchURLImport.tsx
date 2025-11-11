@@ -10,7 +10,7 @@ import {
   Link2,
   AlertCircle,
   Sparkles,
-} from "lucide-react";
+} from "@/icons";
 import { useState } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";

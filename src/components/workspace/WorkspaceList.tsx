@@ -1,6 +1,6 @@
 "use client";
 
-import { PlusCircle, Search } from "lucide-react";
+import { PlusCircle, Search } from "@/icons";
 import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 
@@ -235,7 +235,7 @@ export function WorkspaceList({
               </p>
             </div>
             {showCreateButton && (
-              <Link href="/workspace/new" className="inline-flex">
+              <Link href="/profile" className="inline-flex">
                 <Button size="lg" leftIcon={<PlusCircle />}>
                   Create your first project
                 </Button>

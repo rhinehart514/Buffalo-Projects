@@ -13,7 +13,7 @@ import {
   Clock,
   Target,
   Zap,
-} from "lucide-react";
+} from "@/icons";
 
 import { Stack } from "@/components/layout";
 import { Badge, STAGE_COLORS, WORKSPACE_SURFACE } from "@/components/unified";

@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Home, RefreshCcw, Save } from "lucide-react";
+import { AlertTriangle, Home, RefreshCcw, Save } from "@/icons";
 import { Component, type ReactNode } from "react";
 import type React from "react";
 import { toast } from "sonner";

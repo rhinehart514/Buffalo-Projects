@@ -1,14 +1,7 @@
 "use client";
 
 import { formatDistanceToNow } from "date-fns";
-import {
-  ExternalLink,
-  Eye,
-  Lock,
-  MoreVertical,
-  Pencil,
-  Trash2,
-} from "@/icons";
+import { ExternalLink, Eye, Lock, MoreVertical, Pencil, Trash2 } from "@/icons";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -76,9 +69,10 @@ export function WorkspaceCard({
       6 * 30 * 24 * 60 * 60 * 1000; // 6 months
 
   // Route to appropriate page based on project type
-  const projectUrl = workspace.projectType === "showcase"
-    ? `/showcase/${workspace.code}`
-    : `/project/${workspace.code}`;
+  const projectUrl =
+    workspace.projectType === "showcase"
+      ? `/showcase/${workspace.code}`
+      : `/project/${workspace.code}`;
 
   const publicUrl = workspace.slug ? `/p/${workspace.slug}` : null;
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { m } from "framer-motion";
-import { ArrowRight, Github, Globe, FileText, Plus, Lock } from "lucide-react";
+import { ArrowRight, Github, Globe, FileText, Plus, Lock } from "@/icons";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type React from "react";

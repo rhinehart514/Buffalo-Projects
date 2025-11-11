@@ -13,7 +13,7 @@ import {
   Pencil,
   Share2,
   Star,
-} from "lucide-react";
+} from "@/icons";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 

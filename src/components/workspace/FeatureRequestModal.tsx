@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-misused-promises */
 
-import { Lightbulb } from "lucide-react";
+import { Lightbulb } from "@/icons";
 import { useState } from "react";
 import { toast } from "sonner";
 

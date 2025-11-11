@@ -10,7 +10,7 @@ import {
   Lock,
   Link as LinkIcon,
   AlertCircle,
-} from "lucide-react";
+} from "@/icons";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 

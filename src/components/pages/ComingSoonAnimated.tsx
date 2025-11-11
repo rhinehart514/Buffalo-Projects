@@ -1,7 +1,7 @@
 "use client";
 
 import { gsap } from "gsap";
-import { Megaphone, Wrench, Globe2 } from "lucide-react";
+import { Megaphone, Wrench, Globe2 } from "@/icons";
 import { useEffect, useRef } from "react";
 
 import { WaitlistForm } from "@/components/waitlist/WaitlistForm";

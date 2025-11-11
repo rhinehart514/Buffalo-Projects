@@ -12,7 +12,7 @@ import {
   CheckCircle2,
   FileCode,
   Book,
-} from "lucide-react";
+} from "@/icons";
 import NextImage from "next/image";
 import { useState } from "react";
 import { toast } from "sonner";

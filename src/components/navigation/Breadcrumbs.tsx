@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/icons";
 import { Link } from "react-router-dom";
 
 import { cn } from "@/lib/utils";

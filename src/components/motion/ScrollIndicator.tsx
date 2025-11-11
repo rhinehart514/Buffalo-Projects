@@ -1,7 +1,7 @@
 "use client";
 
 import { m } from "framer-motion";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/icons";
 
 export interface ScrollIndicatorProps {
   onClick?: () => void;

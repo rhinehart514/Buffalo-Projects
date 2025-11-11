@@ -8,7 +8,7 @@ import {
   Camera,
   Layers3,
   AlertCircle,
-} from "lucide-react";
+} from "@/icons";
 import { useState, useMemo, useCallback, useEffect } from "react";
 import type React from "react";
 import { toast } from "sonner";
@@ -631,7 +631,7 @@ export function BusinessModelCanvasRefactored() {
                     "partners partners value value segments"
                     "activities resources value value relationships"
                     "activities resources value value channels"
-                    "cost cost cost revenue revenue"
+                    "costs costs costs revenue revenue"
                   `,
                 }}
               >

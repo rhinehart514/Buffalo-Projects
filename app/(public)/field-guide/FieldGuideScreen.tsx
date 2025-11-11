@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Download, Lightbulb, Target } from "lucide-react";
+import { BookOpen, Download, Lightbulb, Target } from "@/icons";
 import Link from "next/link";
 
 import {

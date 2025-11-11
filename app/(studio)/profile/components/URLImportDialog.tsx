@@ -8,7 +8,7 @@ import {
   Link2,
   AlertCircle,
   CheckCircle2,
-} from "lucide-react";
+} from "@/icons";
 import { useState } from "react";
 
 import { EditableImportPreview } from "./EditableImportPreview";

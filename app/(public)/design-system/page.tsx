@@ -1,6 +1,6 @@
 "use client";
 
-import { Mail, Search, User, TrendingUp, Folder } from "lucide-react";
+import { Mail, Search, User, TrendingUp, Folder } from "@/icons";
 import { notFound } from "next/navigation";
 import { toast } from "sonner";
 

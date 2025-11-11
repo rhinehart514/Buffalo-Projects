@@ -8,7 +8,7 @@
 "use client";
 
 import { m, AnimatePresence } from "framer-motion";
-import { HelpCircle, Lightbulb, FileText, Zap } from "lucide-react";
+import { HelpCircle, Lightbulb, FileText, Zap } from "@/icons";
 import { useState, useMemo, useEffect } from "react";
 import { toast } from "sonner";
 

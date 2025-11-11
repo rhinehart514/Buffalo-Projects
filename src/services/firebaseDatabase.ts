@@ -172,9 +172,13 @@ class FirebaseDatabaseService {
         ...(projectData.location ? { location: projectData.location } : {}),
         ...(projectData.category ? { category: projectData.category } : {}),
         ...(projectData.classCode ? { classCode: projectData.classCode } : {}),
-        ...(projectData.projectType ? { projectType: projectData.projectType } : {}),
+        ...(projectData.projectType
+          ? { projectType: projectData.projectType }
+          : {}),
         ...(projectData.oneLiner ? { oneLiner: projectData.oneLiner } : {}),
-        ...(projectData.publicLink ? { publicLink: projectData.publicLink } : {}),
+        ...(projectData.publicLink
+          ? { publicLink: projectData.publicLink }
+          : {}),
         buffaloAffiliated: projectData.buffaloAffiliated ?? false,
         createdAt: now,
         lastModified: now,

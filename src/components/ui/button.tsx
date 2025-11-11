@@ -1,6 +1,6 @@
 import { Slot } from "@radix-ui/react-slot";
 import { m } from "framer-motion";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/icons";
 import * as React from "react";
 
 import { cn } from "@/lib/utils";

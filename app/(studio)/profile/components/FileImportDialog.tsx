@@ -10,7 +10,7 @@ import {
   Loader2,
   X,
   Sparkles,
-} from "lucide-react";
+} from "@/icons";
 import React, { useState, useRef, useCallback } from "react";
 import { toast } from "sonner";
 

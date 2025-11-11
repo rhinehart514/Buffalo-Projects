@@ -1,6 +1,6 @@
 "use client";
 
-import { Rocket } from "lucide-react";
+import { Rocket } from "@/icons";
 import type { ReactNode } from "react";
 
 interface PagePlaceholderProps {

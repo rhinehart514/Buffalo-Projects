@@ -1,12 +1,12 @@
 "use client";
 
+import { Building2, Users, Zap } from "@/icons";
 import React from "react";
 
 import { ScrollReveal } from "@/components/motion";
 import { cn } from "@/lib/utils";
 import { headingStyles, bodyStyles } from "@/styles/typography";
 
-import { Building2, Users, Zap } from "lucide-react";
 
 interface TestimonialProps {
   quote: string;

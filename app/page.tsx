@@ -15,7 +15,7 @@ const jsonLd = {
       url: SITE_URL,
       name: SITE_NAME,
       description:
-        "Build in public workspace for Buffalo entrepreneurs. Free tools to develop your business model, document pivots, and connect with mentors.",
+        "Get your project public in 2 minutes. GitHub to gallery, instantly. Build in public with Buffalo Projects.",
       potentialAction: {
         "@type": "SearchAction",
         target: {
@@ -40,13 +40,13 @@ const jsonLd = {
         // "https://github.com/buffaloProjects",
       ],
       description:
-        "The entrepreneurial nerve center for Buffalo builders. Free workspace tools, mentor connections, and a community shipping in public.",
+        "The fastest way to publish your project online. Import from GitHub, URL, or form and go public in minutes.",
     },
     {
       "@type": "WebPage",
       "@id": `${SITE_URL}/#webpage`,
       url: SITE_URL,
-      name: "Buffalo Projects — Build in Public, Together",
+      name: "Buffalo Projects — Your Project. Public in 2 Minutes.",
       isPartOf: {
         "@id": `${SITE_URL}/#website`,
       },
@@ -54,19 +54,19 @@ const jsonLd = {
         "@id": `${SITE_URL}/#organization`,
       },
       description:
-        "See what Buffalo is building, add your project in seconds, and join a community shipping in public.",
+        "Import from GitHub, URL, or form and publish your project page instantly. No website required.",
     },
   ],
 };
 
 export const metadata: Metadata = {
-  title: "Buffalo Projects — Build in Public, Together",
+  title: "Buffalo Projects — Your Project. Public in 2 Minutes.",
   description:
-    "See what Buffalo is building, add your project in seconds, and join a community shipping in public.",
+    "Import from GitHub, URL, or form and publish your project page instantly. The fastest way to build in public.",
   openGraph: {
-    title: "Buffalo Projects — Build in Public, Together",
+    title: "Buffalo Projects — Your Project. Public in 2 Minutes.",
     description:
-      "Document your project, discover other builders, and publish in under two minutes.",
+      "GitHub, URL, or manual entry. Get discovered in Buffalo's ecosystem.",
     url: SITE_URL,
     siteName: SITE_NAME,
     images: [
@@ -74,7 +74,7 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/og.png`,
         width: 1200,
         height: 630,
-        alt: "Buffalo Projects",
+        alt: "Buffalo Projects - Get your project public in 2 minutes",
       },
     ],
     type: "website",
@@ -82,9 +82,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buffalo Projects — Build in Public, Together",
+    title: "Buffalo Projects — Your Project. Public in 2 Minutes.",
     description:
-      "See what Buffalo is building, add your project in seconds, and join the community.",
+      "Import from GitHub, URL, or form and publish instantly. Build in public.",
     images: [`${SITE_URL}/og.png`],
   },
   alternates: {

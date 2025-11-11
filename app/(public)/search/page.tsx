@@ -1,4 +1,4 @@
-import { Search } from "lucide-react";
+import { Search } from "@/icons";
 
 import { PagePlaceholder } from "@/components/common/PagePlaceholder";
 import { Input } from "@/components/unified";

@@ -1,5 +1,5 @@
-import type { LucideIcon } from "lucide-react";
-import { ClipboardList, FileText, History } from "lucide-react";
+import type { LucideIcon } from "@/icons";
+import { ClipboardList, FileText, History } from "@/icons";
 
 import {
   Select,

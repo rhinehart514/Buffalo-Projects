@@ -38,11 +38,9 @@ test.describe("Focused UX Audit - Buffalo Projects", () => {
     // Button consistency audit
     const buttons = page.locator('button, .btn, [role="button"]');
     if ((await buttons.count()) > 0) {
-      await buttons
-        .first()
-        .screenshot({
-          path: ".playwright-mcp/ruthless-audit-primary-button.png",
-        });
+      await buttons.first().screenshot({
+        path: ".playwright-mcp/ruthless-audit-primary-button.png",
+      });
     }
   });
 

@@ -159,7 +159,8 @@ export function ShowcaseNewScreen() {
             Showcase Your Project
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Create a beautiful profile for your project. Start private, publish when ready.
+            Create a beautiful profile for your project. Start private, publish
+            when ready.
           </p>
         </div>
 
@@ -181,8 +182,12 @@ export function ShowcaseNewScreen() {
             {/* Section: Basic Info */}
             <div className="space-y-6">
               <div>
-                <h2 className="text-xl font-semibold text-foreground mb-1">Project Basics</h2>
-                <p className="text-sm text-muted-foreground">The essential details about your project</p>
+                <h2 className="text-xl font-semibold text-foreground mb-1">
+                  Project Basics
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  The essential details about your project
+                </p>
               </div>
 
               {/* Project Name */}
@@ -242,8 +247,12 @@ export function ShowcaseNewScreen() {
             {/* Section: Project Details */}
             <div className="space-y-6 pb-6 border-b">
               <div>
-                <h2 className="text-xl font-semibold text-foreground mb-1">Project Details</h2>
-                <p className="text-sm text-muted-foreground">Help others discover and connect with your work</p>
+                <h2 className="text-xl font-semibold text-foreground mb-1">
+                  Project Details
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  Help others discover and connect with your work
+                </p>
               </div>
 
               {/* Stage */}
@@ -251,7 +260,10 @@ export function ShowcaseNewScreen() {
                 <Label htmlFor="stage" className="text-base font-medium">
                   Project Stage
                 </Label>
-                <Select value={stage} onValueChange={(value) => setStage(value as ProjectStage)}>
+                <Select
+                  value={stage}
+                  onValueChange={(value) => setStage(value as ProjectStage)}
+                >
                   <SelectTrigger id="stage" className="h-12">
                     <SelectValue />
                   </SelectTrigger>
@@ -277,10 +289,16 @@ export function ShowcaseNewScreen() {
                 </Label>
                 <div className="flex flex-wrap gap-2 min-h-[40px] p-3 rounded-lg border bg-muted/20">
                   {tags.length === 0 ? (
-                    <span className="text-sm text-muted-foreground">No tags yet - add some to help others find your project</span>
+                    <span className="text-sm text-muted-foreground">
+                      No tags yet - add some to help others find your project
+                    </span>
                   ) : (
                     tags.map((tag) => (
-                      <Badge key={tag} variant="secondary" className="pl-3 pr-2 h-8 text-sm">
+                      <Badge
+                        key={tag}
+                        variant="secondary"
+                        className="pl-3 pr-2 h-8 text-sm"
+                      >
                         {tag}
                         <button
                           type="button"
@@ -314,9 +332,12 @@ export function ShowcaseNewScreen() {
                     Add
                   </Button>
                 </div>
-                {TAG_SUGGESTIONS.filter((s) => !tags.includes(s)).slice(0, 8).length > 0 && (
+                {TAG_SUGGESTIONS.filter((s) => !tags.includes(s)).slice(0, 8)
+                  .length > 0 && (
                   <div className="space-y-2">
-                    <p className="text-xs text-muted-foreground">Suggestions:</p>
+                    <p className="text-xs text-muted-foreground">
+                      Suggestions:
+                    </p>
                     <div className="flex flex-wrap gap-2">
                       {TAG_SUGGESTIONS.filter((s) => !tags.includes(s))
                         .slice(0, 8)
@@ -361,8 +382,12 @@ export function ShowcaseNewScreen() {
             {/* Section: Location & Community */}
             <div className="space-y-6">
               <div>
-                <h2 className="text-xl font-semibold text-foreground mb-1">Location & Community</h2>
-                <p className="text-sm text-muted-foreground">Connect with the Buffalo entrepreneurship ecosystem</p>
+                <h2 className="text-xl font-semibold text-foreground mb-1">
+                  Location & Community
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  Connect with the Buffalo entrepreneurship ecosystem
+                </p>
               </div>
 
               {/* Location */}
@@ -370,7 +395,12 @@ export function ShowcaseNewScreen() {
                 <Label htmlFor="location" className="text-base font-medium">
                   Location
                 </Label>
-                <Select value={location} onValueChange={(value) => setLocation(value as "buffalo" | "remote")}>
+                <Select
+                  value={location}
+                  onValueChange={(value) =>
+                    setLocation(value as "buffalo" | "remote")
+                  }
+                >
                   <SelectTrigger id="location" className="h-12">
                     <SelectValue />
                   </SelectTrigger>
@@ -394,7 +424,10 @@ export function ShowcaseNewScreen() {
               {/* Buffalo Affiliated */}
               <div className="flex items-center justify-between rounded-xl border-2 p-5 bg-gradient-to-r from-muted/30 to-muted/10">
                 <div className="space-y-1 flex-1 pr-4">
-                  <Label htmlFor="buffalo-affiliated" className="text-base font-medium cursor-pointer">
+                  <Label
+                    htmlFor="buffalo-affiliated"
+                    className="text-base font-medium cursor-pointer"
+                  >
                     Buffalo-affiliated Project
                   </Label>
                   <p className="text-sm text-muted-foreground">
@@ -446,7 +479,8 @@ export function ShowcaseNewScreen() {
 
         {/* Helper Text */}
         <p className="text-center text-sm text-muted-foreground mt-8">
-          Your project will be <strong>private</strong> until you choose to publish it to the gallery
+          Your project will be <strong>private</strong> until you choose to
+          publish it to the gallery
         </p>
       </div>
     </div>

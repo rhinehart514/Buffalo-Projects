@@ -14,7 +14,7 @@ import {
   Lightbulb,
   TrendingUp,
   AlertCircle,
-} from "lucide-react";
+} from "@/icons";
 import React from "react";
 
 import { Badge } from "@/components/unified";

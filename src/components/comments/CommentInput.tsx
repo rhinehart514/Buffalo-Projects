@@ -1,6 +1,6 @@
 "use client";
 
-import { AtSign, Eye, EyeOff, Send } from "lucide-react";
+import { AtSign, Eye, EyeOff, Send } from "@/icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, KeyboardEvent } from "react";
 

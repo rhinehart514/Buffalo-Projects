@@ -1,7 +1,7 @@
 "use client";
 
 import { m } from "framer-motion";
-import { ArrowRight, CheckCircle2, Github, Globe, PenTool } from "lucide-react";
+import { ArrowRight, CheckCircle2, FolderGit2, Globe, PenTool } from "@/icons";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import type { ReactNode } from "react";
@@ -14,9 +14,9 @@ import { BUFFALO_BRAND } from "@/tokens/brand";
 
 // Phrases for typewriter effect
 const TYPEWRITER_PHRASES = [
-  "Showcase your project.",
-  "From idea to launch.",
-  "Built in Buffalo.",
+  "What are you building this week?",
+  "Buffalo wants to know.",
+  "Show your work.",
 ];
 
 function TypewriterHeadline() {
@@ -132,10 +132,10 @@ export function HomeScreen() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.3 }}
           >
-            Give your project a home.
+            Stop building in private.
             <span className="text-white font-semibold">
               {" "}
-              From first commit to full launch.
+              Share what you're working on with Buffalo.
             </span>
           </m.p>
 
@@ -149,10 +149,10 @@ export function HomeScreen() {
               variant="primary"
               size="lg"
               onClick={() => router.push(user ? "/profile" : "/signup")}
-              className="h-14 px-10 text-lg group"
+              className="h-14 px-10 text-lg group flex items-center justify-center gap-2"
             >
               Get Started
-              <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </Button>
           </m.div>
 
@@ -166,15 +166,15 @@ export function HomeScreen() {
             {[
               {
                 icon: <CheckCircle2 className="w-5 h-5" />,
-                text: "Track your progress",
+                text: "Built in Buffalo",
               },
               {
                 icon: <CheckCircle2 className="w-5 h-5" />,
-                text: "Share your journey",
+                text: "For Buffalo",
               },
               {
                 icon: <CheckCircle2 className="w-5 h-5" />,
-                text: "Launch with confidence",
+                text: "Show your work",
               },
             ].map((item, i) => (
               <m.div
@@ -198,11 +198,10 @@ export function HomeScreen() {
           <ScrollReveal>
             <div className="text-center mb-20">
               <h2 className="text-4xl md:text-5xl font-semibold text-white mb-4">
-                Start with what you have
+                Share your progress
               </h2>
               <p className="text-lg text-neutral-500">
-                GitHub repo, live URL, or just an idea. We'll help you showcase
-                it.
+                Side project, work in progress, or weekend hack. Buffalo wants to see it.
               </p>
             </div>
           </ScrollReveal>
@@ -210,25 +209,25 @@ export function HomeScreen() {
           <div className="grid md:grid-cols-3 gap-8 md:gap-12">
             <ScrollReveal delay={0.1}>
               <ImportMethodCard
-                icon={<Github className="w-8 h-8" />}
-                title="Connect your repo"
-                description="Already coding? Link your GitHub repo and we'll create a showcase page that grows with your project."
+                icon={<FolderGit2 className="w-8 h-8" />}
+                title="Link your repo"
+                description="Working on something? Share your GitHub repo. Let Buffalo see what you're building."
               />
             </ScrollReveal>
 
             <ScrollReveal delay={0.2}>
               <ImportMethodCard
                 icon={<Globe className="w-8 h-8" />}
-                title="Share your site"
-                description="Have a live demo or landing page? Drop the URL and we'll build a project showcase around it."
+                title="Drop a link"
+                description="Got something live? Share the URL. Show Buffalo what you've deployed."
               />
             </ScrollReveal>
 
             <ScrollReveal delay={0.3}>
               <ImportMethodCard
                 icon={<PenTool className="w-8 h-8" />}
-                title="Start from an idea"
-                description="Just getting started? Describe your vision and document your journey from concept to reality."
+                title="Just write it down"
+                description="Early stages? No problem. Describe what you're working on this week."
               />
             </ScrollReveal>
           </div>

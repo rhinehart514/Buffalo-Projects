@@ -1,13 +1,13 @@
 "use client";
 
-import type { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "@/icons";
 import {
   FileArchive,
   Layers3,
   Share2,
   MapIcon,
   LayoutDashboard,
-} from "lucide-react";
+} from "@/icons";
 
 import { Stack, Inline } from "@/components/layout";
 import {

@@ -17,7 +17,7 @@ import {
   Users,
   Video as VideoIcon,
   CheckCircle2,
-} from "lucide-react";
+} from "@/icons";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useRouter } from "next/navigation";

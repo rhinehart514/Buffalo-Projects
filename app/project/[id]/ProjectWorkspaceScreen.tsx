@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { ProjectDetailView } from "@/components/workspace/ProjectDetailView";
@@ -13,11 +14,13 @@ interface ProjectWorkspaceScreenProps {
 
 /**
  * Project detail page - shows comprehensive project information
- * Workspace editor is on a separate route: /project/[id]/edit
+ * Smart routing: Redirects showcase projects to /showcase/[code]
+ * Workspace projects stay here for full BMC editor
  */
 export function ProjectWorkspaceScreen({
   workspaceId,
 }: ProjectWorkspaceScreenProps) {
+  const router = useRouter();
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const currentWorkspace = useWorkspaceStore((state) => state.currentWorkspace);
   const loadWorkspace = useWorkspaceStore((state) => state.loadWorkspace);
@@ -33,6 +36,13 @@ export function ProjectWorkspaceScreen({
       setWorkspace(currentWorkspace);
     }
   }, [currentWorkspace, workspaceId]);
+
+  // Smart routing: Redirect showcase projects to showcase editor
+  useEffect(() => {
+    if (workspace?.projectType === "showcase") {
+      router.replace(`/showcase/${workspaceId}`);
+    }
+  }, [workspace, workspaceId, router]);
 
   // Show loading state while workspace loads
   if (!workspace) {

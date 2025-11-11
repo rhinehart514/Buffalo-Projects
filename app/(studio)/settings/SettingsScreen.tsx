@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/require-await */
 
 import { m } from "framer-motion";
-import { ArrowLeft, User, Shield, Bell, Lock } from "lucide-react";
+import { ArrowLeft, User, Shield, Bell, Lock } from "@/icons";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
