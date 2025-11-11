@@ -61,12 +61,11 @@ export function QuickAddProject({
 
   // AI extraction state
   const [isExtracting, setIsExtracting] = useState(false);
-  const [extractedData, setExtractedData] = useState<UnifiedImportResult | null>(
-    null,
-  );
-  const [urlDebounceTimeout, setUrlDebounceTimeout] = useState<
-    ReturnType<typeof setTimeout> | null
-  >(null);
+  const [extractedData, setExtractedData] =
+    useState<UnifiedImportResult | null>(null);
+  const [urlDebounceTimeout, setUrlDebounceTimeout] = useState<ReturnType<
+    typeof setTimeout
+  > | null>(null);
 
   const canSubmit =
     projectName.trim().length >= 3 && description.trim().length >= 20;
@@ -179,7 +178,10 @@ export function QuickAddProject({
             updates["oneLiner"] = extractedData.oneLiner;
           }
           if (extractedData.bmcData) {
-            updates["bmcData"] = { ...workspace.bmcData, ...extractedData.bmcData };
+            updates["bmcData"] = {
+              ...workspace.bmcData,
+              ...extractedData.bmcData,
+            };
           }
           if (extractedData.embeds) {
             updates["embeds"] = extractedData.embeds;
@@ -233,7 +235,9 @@ export function QuickAddProject({
           className="text-sm font-medium text-foreground flex items-center gap-2"
         >
           Website or Demo{" "}
-          <span className="text-muted-foreground">(start here for AI magic!)</span>
+          <span className="text-muted-foreground">
+            (start here for AI magic!)
+          </span>
           {urlAnalyzerService.isValidURL(externalLink) && !isExtracting && (
             <span className="inline-flex items-center gap-1 text-xs font-normal text-primary">
               <Sparkles className="h-3 w-3" />
@@ -285,8 +289,8 @@ export function QuickAddProject({
         <p className="text-xs text-muted-foreground">
           {!externalLink ? (
             <>
-              <Sparkles className="inline h-3 w-3 text-primary" /> Paste a GitHub
-              or website URL and AI will auto-fill your project details
+              <Sparkles className="inline h-3 w-3 text-primary" /> Paste a
+              GitHub or website URL and AI will auto-fill your project details
             </>
           ) : urlAnalyzerService.isValidURL(externalLink) ? (
             <>
@@ -307,8 +311,8 @@ export function QuickAddProject({
               AI extracted project details
             </p>
             <p className="text-muted-foreground mt-1">
-              Review the auto-filled fields below and make any adjustments before
-              creating.
+              Review the auto-filled fields below and make any adjustments
+              before creating.
             </p>
           </div>
         )}
