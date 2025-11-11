@@ -12,7 +12,9 @@ export interface UseNotificationsResult {
   markAllAsRead: () => Promise<void>;
 }
 
-export function useNotifications(userId?: string | null): UseNotificationsResult {
+export function useNotifications(
+  userId?: string | null,
+): UseNotificationsResult {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -42,12 +44,9 @@ export function useNotifications(userId?: string | null): UseNotificationsResult
     [notifications],
   );
 
-  const markAsRead = useCallback(
-    async (notificationId: string) => {
-      await notificationService.markAsRead(notificationId);
-    },
-    [],
-  );
+  const markAsRead = useCallback(async (notificationId: string) => {
+    await notificationService.markAsRead(notificationId);
+  }, []);
 
   const markAllAsRead = useCallback(async () => {
     if (!userId) {

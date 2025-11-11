@@ -4,9 +4,9 @@
  */
 
 // Shared Value Objects
-export { ProjectCode } from './shared/value-objects/ProjectCode';
+export { ProjectCode } from "./shared/value-objects/ProjectCode";
 
 // Workspace Bounded Context
-export { Workspace } from './workspace/entities/Workspace';
-export { WorkspaceService } from './workspace/services/WorkspaceService';
-export type { IWorkspaceRepository } from './workspace/repositories/IWorkspaceRepository';
+export { Workspace } from "./workspace/entities/Workspace";
+export { WorkspaceService } from "./workspace/services/WorkspaceService";
+export type { IWorkspaceRepository } from "./workspace/repositories/IWorkspaceRepository";

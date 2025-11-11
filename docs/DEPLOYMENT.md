@@ -25,32 +25,32 @@ This guide walks through deploying Buffalo Projects to Vercel production with Fi
 
 Add the following variables (Production, Preview, Development) in **Project Settings → Environment Variables**. Replace values with production secrets.
 
-| Key | Description |
-| --- | ----------- |
-| `NEXT_PUBLIC_FIREBASE_API_KEY` | Firebase web API key |
-| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | `project-id.firebaseapp.com` |
-| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | Firebase project ID |
-| `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` | Storage bucket |
-| `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | Messaging sender ID |
-| `NEXT_PUBLIC_FIREBASE_APP_ID` | Firebase App ID |
-| `NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID` | Analytics measurement ID (optional) |
-| `NEXT_PUBLIC_GEMINI_API_KEY` | Google Gemini API key |
-| `UPSTASH_REDIS_REST_URL` | Upstash Redis REST URL |
-| `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis REST token |
-| `RATE_LIMIT_MAX_REQUESTS` | e.g. `10` |
-| `RATE_LIMIT_WINDOW` | e.g. `1 m` |
-| `RATE_LIMIT_PREFIX` | Namespace for rate limit keys |
-| `AUTH_MIDDLEWARE_ENABLED` | `true` |
-| `CSRF_PROTECTION_ENABLED` | `true` |
-| `EMAIL_PROVIDER` | `resend` |
-| `EMAIL_API_KEY` | Resend API key |
-| `EMAIL_FROM_ADDRESS` | e.g. `notifications@buffaloprojects.com` |
-| `EMAIL_FROM_NAME` | e.g. `Buffalo Projects` |
-| `NEXT_PUBLIC_ENABLE_ANALYTICS` | `true` (if analytics enabled) |
-| `NEXT_PUBLIC_ANALYTICS_ID` | GA Measurement ID |
-| `NEXT_PUBLIC_POSTHOG_KEY` | PostHog API key |
-| `NEXT_PUBLIC_POSTHOG_HOST` | PostHog host (`https://app.posthog.com`) |
-| `NEXT_PUBLIC_SITE_URL` | `https://buffaloprojects.com` |
+| Key                                        | Description                              |
+| ------------------------------------------ | ---------------------------------------- |
+| `NEXT_PUBLIC_FIREBASE_API_KEY`             | Firebase web API key                     |
+| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`         | `project-id.firebaseapp.com`             |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID`          | Firebase project ID                      |
+| `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`      | Storage bucket                           |
+| `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | Messaging sender ID                      |
+| `NEXT_PUBLIC_FIREBASE_APP_ID`              | Firebase App ID                          |
+| `NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID`      | Analytics measurement ID (optional)      |
+| `NEXT_PUBLIC_GEMINI_API_KEY`               | Google Gemini API key                    |
+| `UPSTASH_REDIS_REST_URL`                   | Upstash Redis REST URL                   |
+| `UPSTASH_REDIS_REST_TOKEN`                 | Upstash Redis REST token                 |
+| `RATE_LIMIT_MAX_REQUESTS`                  | e.g. `10`                                |
+| `RATE_LIMIT_WINDOW`                        | e.g. `1 m`                               |
+| `RATE_LIMIT_PREFIX`                        | Namespace for rate limit keys            |
+| `AUTH_MIDDLEWARE_ENABLED`                  | `true`                                   |
+| `CSRF_PROTECTION_ENABLED`                  | `true`                                   |
+| `EMAIL_PROVIDER`                           | `resend`                                 |
+| `EMAIL_API_KEY`                            | Resend API key                           |
+| `EMAIL_FROM_ADDRESS`                       | e.g. `notifications@buffaloprojects.com` |
+| `EMAIL_FROM_NAME`                          | e.g. `Buffalo Projects`                  |
+| `NEXT_PUBLIC_ENABLE_ANALYTICS`             | `true` (if analytics enabled)            |
+| `NEXT_PUBLIC_ANALYTICS_ID`                 | GA Measurement ID                        |
+| `NEXT_PUBLIC_POSTHOG_KEY`                  | PostHog API key                          |
+| `NEXT_PUBLIC_POSTHOG_HOST`                 | PostHog host (`https://app.posthog.com`) |
+| `NEXT_PUBLIC_SITE_URL`                     | `https://buffaloprojects.com`            |
 
 > Tip: keep secrets in Vercel only; `.env.local` should remain git-ignored for local testing.
 
@@ -123,14 +123,14 @@ Add the following variables (Production, Preview, Development) in **Project Sett
 
 ## 10. Post-Deployment Checklist
 
-| Step | Notes |
-| ---- | ----- |
+| Step                                                                                   | Notes |
+| -------------------------------------------------------------------------------------- | ----- |
 | ✅ Run Lighthouse (Desktop + Mobile) on `/`, `/projects`, `/p/<slug>`, `/project/<id>` |
 | ✅ Execute manual CSRF + rate-limit verification (see `docs/SECURITY_VERIFICATION.md`) |
-| ✅ Confirm notification emails deliver to real inbox |
-| ✅ Verify Firestore security rules using emulator tests if possible |
-| ✅ Check analytics events after first real traffic |
-| ✅ Capture final screenshots for launch docs |
+| ✅ Confirm notification emails deliver to real inbox                                   |
+| ✅ Verify Firestore security rules using emulator tests if possible                    |
+| ✅ Check analytics events after first real traffic                                     |
+| ✅ Capture final screenshots for launch docs                                           |
 
 ## 11. Rollback
 
@@ -139,4 +139,3 @@ Add the following variables (Production, Preview, Development) in **Project Sett
 - If Upstash issues arise, temporarily set `RATE_LIMIT_MAX_REQUESTS` higher or bypass by setting `UPSTASH_REDIS_REST_URL=` (blank) and redeploy.
 
 Maintain this runbook alongside `PRODUCTION_CHECKLIST.md` to ensure consistent launches.
-

@@ -190,8 +190,7 @@ export default function MentorPageClient() {
       })
       .sort((a, b) => {
         if (sortMode === "signals") {
-          const diff =
-            getSignalScore(b) - getSignalScore(a);
+          const diff = getSignalScore(b) - getSignalScore(a);
           if (diff !== 0) {
             return diff;
           }

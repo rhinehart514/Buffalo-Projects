@@ -47,7 +47,10 @@ export function FilterPanel({
   onBuffaloChange,
   onResetFilters,
 }: FilterPanelProps) {
-  const sortedTags = useMemo(() => tags.sort((a, b) => a.localeCompare(b)), [tags]);
+  const sortedTags = useMemo(
+    () => tags.sort((a, b) => a.localeCompare(b)),
+    [tags],
+  );
 
   return (
     <div className="space-y-6">
@@ -116,7 +119,9 @@ export function FilterPanel({
         </div>
         <div className="flex flex-wrap gap-2">
           {sortedTags.length === 0 ? (
-            <p className="text-xs text-muted-foreground">No tags indexed yet.</p>
+            <p className="text-xs text-muted-foreground">
+              No tags indexed yet.
+            </p>
           ) : (
             sortedTags.map((tag) => {
               const active = selectedTags.includes(tag);
@@ -125,7 +130,9 @@ export function FilterPanel({
                   key={tag}
                   type="button"
                   className={`rounded-full px-3 py-1 text-xs transition ${
-                    active ? "bg-primary text-primary-foreground" : "bg-white/[0.08] text-muted-foreground hover:bg-white/[0.12]"
+                    active
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-white/[0.08] text-muted-foreground hover:bg-white/[0.12]"
                   }`}
                   onClick={() => {
                     onToggleTag(tag);
@@ -143,7 +150,9 @@ export function FilterPanel({
         <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-3">
           <div className="space-y-1">
             <Label className="text-sm text-foreground">Has asks</Label>
-            <p className="text-xs text-muted-foreground">Only show projects with active mentor asks.</p>
+            <p className="text-xs text-muted-foreground">
+              Only show projects with active mentor asks.
+            </p>
           </div>
           <Switch checked={hasAsksOnly} onCheckedChange={onHasAsksChange} />
         </div>
@@ -151,15 +160,21 @@ export function FilterPanel({
         <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-3">
           <div className="space-y-1">
             <Label className="text-sm text-foreground">Recently updated</Label>
-            <p className="text-xs text-muted-foreground">Only projects updated in the last 7 days.</p>
+            <p className="text-xs text-muted-foreground">
+              Only projects updated in the last 7 days.
+            </p>
           </div>
           <Switch checked={recentOnly} onCheckedChange={onRecentChange} />
         </div>
 
         <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-3">
           <div className="space-y-1">
-            <Label className="text-sm text-foreground">Buffalo affiliated</Label>
-            <p className="text-xs text-muted-foreground">Highlight teams building from Buffalo or representing the region.</p>
+            <Label className="text-sm text-foreground">
+              Buffalo affiliated
+            </Label>
+            <p className="text-xs text-muted-foreground">
+              Highlight teams building from Buffalo or representing the region.
+            </p>
           </div>
           <Switch checked={buffaloOnly} onCheckedChange={onBuffaloChange} />
         </div>

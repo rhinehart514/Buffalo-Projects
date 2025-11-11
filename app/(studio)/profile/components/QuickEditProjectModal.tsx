@@ -1,5 +1,5 @@
 "use client";
-/* eslint-disable @typescript-eslint/no-misused-promises, @typescript-eslint/no-floating-promises, @typescript-eslint/require-await, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, no-alert, no-undef, no-console, no-case-declarations */
+/* eslint-disable @typescript-eslint/no-misused-promises */
 
 import { X, Save, ExternalLink } from "lucide-react";
 import { useState } from "react";
@@ -80,7 +80,9 @@ export function QuickEditProjectModal({
     }
   };
 
-  if (!isOpen) {return null;}
+  if (!isOpen) {
+    return null;
+  }
 
   return (
     <>

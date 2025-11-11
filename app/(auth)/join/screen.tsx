@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, type FormEvent } from "react";
 
+import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Label } from "@/components/ui/label";
 import {
@@ -74,8 +75,20 @@ export function SignUpScreen() {
       return;
     }
 
-    if (formData.password.length < 6) {
-      setPasswordError("Password must be at least 6 characters long");
+    if (formData.password.length < 8) {
+      setPasswordError("Password must be at least 8 characters long");
+      return;
+    }
+
+    // Check for stronger password requirements
+    const hasUpperCase = /[A-Z]/.test(formData.password);
+    const hasLowerCase = /[a-z]/.test(formData.password);
+    const hasNumber = /\d/.test(formData.password);
+
+    if (!hasUpperCase || !hasLowerCase || !hasNumber) {
+      setPasswordError(
+        "Password must contain uppercase, lowercase, and numbers",
+      );
       return;
     }
 
@@ -201,52 +214,60 @@ export function SignUpScreen() {
           </div>
 
           {/* Password Fields */}
-          <div className="grid gap-6 sm:grid-cols-2">
-            <div className="space-y-3">
-              <Label
-                htmlFor="password"
-                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-              >
-                Password
-              </Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="••••••"
-                value={formData.password}
-                onChange={(e) =>
-                  setFormData({ ...formData, password: e.target.value })
-                }
-                required
-                autoComplete="new-password"
-                disabled={loading}
-                className="h-14 text-base"
-              />
+          <div className="space-y-4">
+            <div className="grid gap-6 sm:grid-cols-2">
+              <div className="space-y-3">
+                <Label
+                  htmlFor="password"
+                  className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                >
+                  Password
+                </Label>
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="••••••"
+                  value={formData.password}
+                  onChange={(e) =>
+                    setFormData({ ...formData, password: e.target.value })
+                  }
+                  required
+                  autoComplete="new-password"
+                  disabled={loading}
+                  className="h-14 text-base"
+                />
+              </div>
+              <div className="space-y-3">
+                <Label
+                  htmlFor="confirmPassword"
+                  className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                >
+                  Confirm password
+                </Label>
+                <Input
+                  id="confirmPassword"
+                  type="password"
+                  placeholder="••••••"
+                  value={formData.confirmPassword}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      confirmPassword: e.target.value,
+                    })
+                  }
+                  required
+                  autoComplete="new-password"
+                  disabled={loading}
+                  className="h-14 text-base"
+                />
+              </div>
             </div>
-            <div className="space-y-3">
-              <Label
-                htmlFor="confirmPassword"
-                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-              >
-                Confirm password
-              </Label>
-              <Input
-                id="confirmPassword"
-                type="password"
-                placeholder="••••••"
-                value={formData.confirmPassword}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    confirmPassword: e.target.value,
-                  })
-                }
-                required
-                autoComplete="new-password"
-                disabled={loading}
-                className="h-14 text-base"
-              />
-            </div>
+
+            {/* Password Strength Indicator */}
+            <PasswordStrengthIndicator
+              password={formData.password}
+              showRequirements={true}
+            />
           </div>
 
           {/* Buffalo Connection */}

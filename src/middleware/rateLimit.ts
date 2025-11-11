@@ -42,7 +42,9 @@ const getClientIdentifier = (request: Request): string => {
 const rateLimitConfig = getRateLimitConfig();
 
 const limiter =
-  rateLimitConfig.enabled && rateLimitConfig.redisUrl && rateLimitConfig.redisToken
+  rateLimitConfig.enabled &&
+  rateLimitConfig.redisUrl &&
+  rateLimitConfig.redisToken
     ? new Ratelimit({
         redis: new Redis({
           url: rateLimitConfig.redisUrl,

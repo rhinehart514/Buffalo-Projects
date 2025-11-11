@@ -1,5 +1,5 @@
 "use client";
-/* eslint-disable @typescript-eslint/no-misused-promises, @typescript-eslint/no-floating-promises, @typescript-eslint/require-await, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, no-alert, no-undef, no-console, no-case-declarations */
+/* eslint-disable no-console */
 
 import { m } from "framer-motion";
 import {
@@ -69,7 +69,7 @@ export function ProjectCreationModal({
       id: "github",
       icon: Github,
       label: "GitHub Repository",
-      description: "Import from a GitHub repo with stats and README",
+      description: "Add your GitHub repo link for others to view and explore",
       action: () => {
         onClose();
         onOpenURLImport();
@@ -80,7 +80,7 @@ export function ProjectCreationModal({
       id: "url",
       icon: Globe,
       label: "Website or URL",
-      description: "Import from any live website or product page",
+      description: "Link to your live site or product page for discovery",
       action: () => {
         onClose();
         onOpenURLImport();
@@ -91,7 +91,7 @@ export function ProjectCreationModal({
       id: "pdf",
       icon: FileText,
       label: "Pitch Deck / PDF",
-      description: "Upload a PDF to extract your business model",
+      description: "Upload docs for others to view (optional AI extraction)",
       action: () => {
         onClose();
         if (onOpenFileImport) {
@@ -220,13 +220,13 @@ export function ProjectCreationModal({
 
                   {/* Title */}
                   <h3 className="text-xl font-bold text-foreground">
-                    Quick Import
+                    Quick Create
                   </h3>
 
                   {/* Description */}
                   <p className="text-sm text-muted-foreground leading-relaxed">
-                    Import from GitHub, websites, PDFs, or LinkedIn. AI extracts
-                    your business model automatically.
+                    Get your project public fast. Add GitHub repo, website, or docs
+                    for others to view and discover.
                   </p>
 
                   {/* Import sources preview */}

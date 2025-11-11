@@ -1,5 +1,5 @@
 import { useTheme } from "next-themes";
-import type { ComponentProps } from 'react';
+import type { ComponentProps } from "react";
 import { Toaster as Sonner } from "sonner";
 
 type ToasterProps = ComponentProps<typeof Sonner>;
@@ -7,9 +7,11 @@ type ToasterProps = ComponentProps<typeof Sonner>;
 const Toaster = ({ ...props }: ToasterProps) => {
   const themeState = useTheme();
   const theme: ToasterProps["theme"] =
-    themeState.theme === 'dark' || themeState.theme === 'light' || themeState.theme === 'system'
+    themeState.theme === "dark" ||
+    themeState.theme === "light" ||
+    themeState.theme === "system"
       ? themeState.theme
-      : 'system';
+      : "system";
 
   return (
     <Sonner
@@ -28,7 +30,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
         },
       }}
     />
-  )
-}
+  );
+};
 
-export { Toaster }
+export { Toaster };

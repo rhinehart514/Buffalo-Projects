@@ -152,7 +152,6 @@ export function BMCFieldDialog({
         });
       }
     } catch (error) {
-       
       console.error("AI request failed:", error);
 
       // Show fallback suggestions

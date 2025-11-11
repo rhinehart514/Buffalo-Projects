@@ -35,7 +35,11 @@ class EnvironmentValidator {
     const errors: string[] = [];
 
     // Gemini API key is optional - AI features will be disabled without it
-    if (!geminiKey || geminiKey === "your_api_key_here" || geminiKey === "dev_disabled") {
+    if (
+      !geminiKey ||
+      geminiKey === "your_api_key_here" ||
+      geminiKey === "dev_disabled"
+    ) {
       if (isProd) {
         console.warn(
           "[Config] Warning: NEXT_PUBLIC_GEMINI_API_KEY is not configured. AI features will be disabled in production.",

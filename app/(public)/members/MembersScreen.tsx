@@ -3,7 +3,14 @@
 import { Github, Globe, Linkedin } from "lucide-react";
 import Link from "next/link";
 
-import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/unified";
+import {
+  Badge,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/unified";
 import { headingStyles, bodyStyles } from "@/styles/typography";
 
 const FEATURED_MEMBERS = [
@@ -12,7 +19,11 @@ const FEATURED_MEMBERS = [
     role: "Founder, Buffalo Projects",
     focus: "Community-first infrastructure, ruthless design systems",
     links: [
-      { label: "LinkedIn", href: "https://www.linkedin.com/company/buffaloprojects", icon: Linkedin },
+      {
+        label: "LinkedIn",
+        href: "https://www.linkedin.com/company/buffaloprojects",
+        icon: Linkedin,
+      },
       { label: "GitHub", href: "https://github.com/laneyfraass", icon: Github },
     ],
   },
@@ -20,13 +31,21 @@ const FEATURED_MEMBERS = [
     name: "Avery Chen",
     role: "Product Lead, YC/SF Satellite",
     focus: "Workspace tooling + automated mentor routing",
-    links: [{ label: "Portfolio", href: "https://example.com/avery", icon: Globe }],
+    links: [
+      { label: "Portfolio", href: "https://example.com/avery", icon: Globe },
+    ],
   },
   {
     name: "Marcus Patel",
     role: "Hardware Operator, West Side Labs",
     focus: "Climate hardware proof-of-concept and deployment",
-    links: [{ label: "LinkedIn", href: "https://linkedin.com/in/marcuspatel", icon: Linkedin }],
+    links: [
+      {
+        label: "LinkedIn",
+        href: "https://linkedin.com/in/marcuspatel",
+        icon: Linkedin,
+      },
+    ],
   },
 ] as const;
 
@@ -56,7 +75,10 @@ export function MembersScreen() {
       <section className="px-4 py-20 sm:px-6 lg:px-8">
         <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-3">
           {FEATURED_MEMBERS.map((member) => (
-            <Card key={member.name} className="border-white/10 bg-white/[0.02] p-6">
+            <Card
+              key={member.name}
+              className="border-white/10 bg-white/[0.02] p-6"
+            >
               <CardHeader className="space-y-2">
                 <CardTitle className="text-2xl">{member.name}</CardTitle>
                 <CardDescription className="text-sm text-muted-foreground">

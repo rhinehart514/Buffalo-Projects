@@ -76,5 +76,6 @@ See `.env.example` for required keys. Minimum recommended for production:
 ## Roadmap
 
 Near-term execution plan lives in:
+
 - `docs/IA_PRODUCTION_PLAN.md` (IA + product design to production)
 - `docs/ROADMAP_Q4_2025.md` (delivery timeline)

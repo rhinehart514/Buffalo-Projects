@@ -24,15 +24,18 @@ const applyInlineFormatting = (value: string): string => {
   html = html.replace(ITALIC_PATTERN, "<em>$1</em>");
   html = html.replace(UNDERSCORE_PATTERN, "<em>$1</em>");
 
-  html = html.replace(LINK_PATTERN, (_match: string, text: string, url: string) => {
-    const safeUrl = sanitizeURLInput(url.trim());
-    if (!safeUrl) {
-      return escapeHtml(text);
-    }
+  html = html.replace(
+    LINK_PATTERN,
+    (_match: string, text: string, url: string) => {
+      const safeUrl = sanitizeURLInput(url.trim());
+      if (!safeUrl) {
+        return escapeHtml(text);
+      }
 
-    const label = escapeHtml(text.trim());
-    return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${label}</a>`;
-  });
+      const label = escapeHtml(text.trim());
+      return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+    },
+  );
 
   return html;
 };

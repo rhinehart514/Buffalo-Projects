@@ -68,9 +68,7 @@ const buildOgImage = (
 
   const safeTitle = title.slice(0, 80);
   const safeDescription =
-    description.length > 160
-      ? `${description.slice(0, 157)}…`
-      : description;
+    description.length > 160 ? `${description.slice(0, 157)}…` : description;
   const displayTags = tags.slice(0, 3);
 
   const markup = (

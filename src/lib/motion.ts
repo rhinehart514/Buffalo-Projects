@@ -11,12 +11,12 @@ export const easings = {
   easeOut: [0.16, 1, 0.3, 1],
   easeIn: [0.6, 0, 0.84, 0],
   easeInOut: [0.45, 0, 0.55, 1],
-  
+
   // Premium easings
   smooth: [0.43, 0.13, 0.23, 0.96],
   snappy: [0.68, -0.6, 0.32, 1.6],
   elastic: [0.68, -0.55, 0.265, 1.55],
-  
+
   // Spring configurations
   springGentle: { type: "spring", stiffness: 100, damping: 15 },
   springMedium: { type: "spring", stiffness: 300, damping: 20 },
@@ -79,13 +79,13 @@ export const staggerContainer = {
 };
 
 export const staggerItem = {
-  hidden: { 
-    opacity: 0, 
+  hidden: {
+    opacity: 0,
     y: 20,
     scale: 0.95,
   },
-  show: { 
-    opacity: 1, 
+  show: {
+    opacity: 1,
     y: 0,
     scale: 1,
     transition: {
@@ -126,11 +126,11 @@ export const cardVariants = {
 // ============================================
 export const buttonVariants = {
   rest: { scale: 1 },
-  hover: { 
+  hover: {
     scale: 1.05,
     transition: easings.springMedium,
   },
-  tap: { 
+  tap: {
     scale: 0.95,
     transition: {
       duration: durations.instant,
@@ -152,7 +152,7 @@ export const magneticButton = {
 // ============================================
 export const fadeIn = {
   initial: { opacity: 0 },
-  animate: { 
+  animate: {
     opacity: 1,
     transition: {
       duration: durations.smooth,
@@ -162,12 +162,12 @@ export const fadeIn = {
 };
 
 export const fadeInUp = {
-  initial: { 
-    opacity: 0, 
+  initial: {
+    opacity: 0,
     y: 20,
   },
-  animate: { 
-    opacity: 1, 
+  animate: {
+    opacity: 1,
     y: 0,
     transition: {
       duration: durations.smooth,
@@ -177,12 +177,12 @@ export const fadeInUp = {
 };
 
 export const fadeInDown = {
-  initial: { 
-    opacity: 0, 
+  initial: {
+    opacity: 0,
     y: -20,
   },
-  animate: { 
-    opacity: 1, 
+  animate: {
+    opacity: 1,
     y: 0,
     transition: {
       duration: durations.smooth,
@@ -195,12 +195,12 @@ export const fadeInDown = {
 // SCALE ANIMATIONS
 // ============================================
 export const scaleIn = {
-  initial: { 
-    scale: 0.9, 
+  initial: {
+    scale: 0.9,
     opacity: 0,
   },
-  animate: { 
-    scale: 1, 
+  animate: {
+    scale: 1,
     opacity: 1,
     transition: {
       duration: durations.smooth,
@@ -210,12 +210,12 @@ export const scaleIn = {
 };
 
 export const popIn = {
-  initial: { 
-    scale: 0, 
+  initial: {
+    scale: 0,
     opacity: 0,
   },
-  animate: { 
-    scale: 1, 
+  animate: {
+    scale: 1,
     opacity: 1,
     transition: easings.springBouncy,
   },
@@ -226,8 +226,8 @@ export const popIn = {
 // ============================================
 export const slideInLeft = {
   initial: { x: -100, opacity: 0 },
-  animate: { 
-    x: 0, 
+  animate: {
+    x: 0,
     opacity: 1,
     transition: {
       duration: durations.smooth,
@@ -238,8 +238,8 @@ export const slideInLeft = {
 
 export const slideInRight = {
   initial: { x: 100, opacity: 0 },
-  animate: { 
-    x: 0, 
+  animate: {
+    x: 0,
     opacity: 1,
     transition: {
       duration: durations.smooth,
@@ -252,7 +252,7 @@ export const slideInRight = {
 // REVEAL ANIMATIONS
 // ============================================
 export const revealVariants = {
-  hidden: { 
+  hidden: {
     opacity: 0,
     y: 50,
     scale: 0.95,
@@ -273,7 +273,7 @@ export const revealVariants = {
 // ============================================
 export const overlayVariants = {
   hidden: { opacity: 0 },
-  visible: { 
+  visible: {
     opacity: 1,
     transition: {
       duration: durations.quick,
@@ -282,12 +282,12 @@ export const overlayVariants = {
 };
 
 export const modalVariants = {
-  hidden: { 
+  hidden: {
     opacity: 0,
     scale: 0.95,
     y: 20,
   },
-  visible: { 
+  visible: {
     opacity: 1,
     scale: 1,
     y: 0,
@@ -365,7 +365,7 @@ export const typewriter = {
 export const createTransition = (
   duration = durations.normal,
   ease = easings.easeOut,
-  delay = 0
+  delay = 0,
 ) => ({
   duration,
   ease,
@@ -375,10 +375,7 @@ export const createTransition = (
 /**
  * Create stagger children animation
  */
-export const createStagger = (
-  staggerChildren = 0.05,
-  delayChildren = 0
-) => ({
+export const createStagger = (staggerChildren = 0.05, delayChildren = 0) => ({
   staggerChildren,
   delayChildren,
 });

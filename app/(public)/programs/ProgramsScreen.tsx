@@ -2,7 +2,15 @@
 
 import { Calendar, Clock, Mail, Trophy } from "lucide-react";
 
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/unified";
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/unified";
 import { headingStyles, bodyStyles } from "@/styles/typography";
 
 const SEASONS = [
@@ -86,10 +94,16 @@ export function ProgramsScreen() {
       <section className="px-4 py-20 sm:px-6 lg:px-8">
         <div className="mx-auto flex max-w-6xl flex-col gap-10">
           {SEASONS.map((season) => (
-            <Card key={season.title} className="border-white/10 bg-white/[0.02] p-6">
+            <Card
+              key={season.title}
+              className="border-white/10 bg-white/[0.02] p-6"
+            >
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <Badge variant="outline" className="rounded-full border-white/20">
+                  <Badge
+                    variant="outline"
+                    className="rounded-full border-white/20"
+                  >
                     <Clock className="mr-1 h-3.5 w-3.5" />
                     {season.timeframe}
                   </Badge>
@@ -132,7 +146,9 @@ export function ProgramsScreen() {
                     <Calendar className="h-3.5 w-3.5" />
                     {ritual.name}
                   </div>
-                  <p className="text-sm text-muted-foreground">{ritual.detail}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {ritual.detail}
+                  </p>
                 </div>
               ))}
             </CardContent>

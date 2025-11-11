@@ -124,6 +124,7 @@ export function PlatformNavNext() {
     // Dynamic navigation based on auth state
     const baseItems: NavItem[] = [
       { label: "Home", href: "/" },
+      { label: "Gallery", href: "/gallery" },
       ...(user
         ? [{ label: "Profile", href: "/profile", requiresAuth: true }]
         : []),

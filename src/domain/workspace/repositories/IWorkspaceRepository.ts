@@ -1,5 +1,5 @@
-import type { ProjectCode } from '../../shared/value-objects/ProjectCode';
-import type { Workspace } from '../entities/Workspace';
+import type { ProjectCode } from "../../shared/value-objects/ProjectCode";
+import type { Workspace } from "../entities/Workspace";
 
 /**
  * Workspace Repository Interface

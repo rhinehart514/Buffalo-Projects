@@ -1,5 +1,5 @@
 "use client";
-/* eslint-disable @typescript-eslint/no-misused-promises, @typescript-eslint/no-floating-promises, @typescript-eslint/require-await, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, no-alert, no-undef, no-console, no-case-declarations */
+/* eslint-disable @typescript-eslint/require-await */
 
 import { m } from "framer-motion";
 import { ArrowLeft, User, Shield, Bell, Lock } from "lucide-react";
@@ -31,7 +31,7 @@ export function SettingsScreen() {
       toast.success(
         value ? "Email notifications enabled" : "Email notifications disabled",
       );
-    } catch (error) {
+    } catch {
       toast.error("Failed to update email preferences");
     } finally {
       setSaving(false);
@@ -43,7 +43,7 @@ export function SettingsScreen() {
     try {
       setMentorMode(value);
       toast.success(value ? "Mentor mode enabled" : "Mentor mode disabled");
-    } catch (error) {
+    } catch {
       toast.error("Failed to update mentor mode");
     } finally {
       setMentorSaving(false);

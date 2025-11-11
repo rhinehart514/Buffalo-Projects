@@ -17,4 +17,3 @@ export default function GroupsError({ error, reset }: GroupsErrorProps) {
     />
   );
 }
-

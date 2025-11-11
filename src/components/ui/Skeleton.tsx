@@ -1,48 +1,50 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from "react";
 
-import { cn } from '../../lib/utils';
+import { cn } from "../../lib/utils";
 
 interface SkeletonProps {
   className?: string;
-  variant?: 'text' | 'circular' | 'rectangular';
+  variant?: "text" | "circular" | "rectangular";
   width?: string | number;
   height?: string | number;
-  animation?: 'pulse' | 'wave' | 'none';
+  animation?: "pulse" | "wave" | "none";
 }
 
 export const Skeleton = ({
   className,
-  variant = 'rectangular',
+  variant = "rectangular",
   width,
   height,
-  animation = 'pulse',
+  animation = "pulse",
 }: SkeletonProps) => {
-  const baseStyles = 'bg-zinc-800';
-  
+  const baseStyles = "bg-zinc-800";
+
   const animationStyles = {
-    pulse: 'animate-pulse',
-    wave: 'animate-shimmer',
-    none: '',
+    pulse: "animate-pulse",
+    wave: "animate-shimmer",
+    none: "",
   };
-  
+
   const variantStyles = {
-    text: 'h-4 rounded',
-    circular: 'rounded-full',
-    rectangular: 'rounded-lg',
+    text: "h-4 rounded",
+    circular: "rounded-full",
+    rectangular: "rounded-lg",
   };
-  
+
   const style = {
-    width: width || (variant === 'circular' ? '40px' : '100%'),
-    height: height || (variant === 'circular' ? '40px' : variant === 'text' ? '16px' : '20px'),
+    width: width || (variant === "circular" ? "40px" : "100%"),
+    height:
+      height ||
+      (variant === "circular" ? "40px" : variant === "text" ? "16px" : "20px"),
   };
-  
+
   return (
     <div
       className={cn(
         baseStyles,
         animationStyles[animation],
         variantStyles[variant],
-        className
+        className,
       )}
       style={style}
     />
@@ -153,13 +155,13 @@ export const DashboardSkeleton = () => (
       <CardSkeleton />
       <CardSkeleton />
     </div>
-    
+
     {/* Recent projects */}
     <div className="bg-zinc-900 rounded-lg p-6">
       <Skeleton variant="text" width={200} height={24} className="mb-4" />
       <TableSkeleton rows={3} />
     </div>
-    
+
     {/* Activity feed */}
     <div className="bg-zinc-900 rounded-lg p-6">
       <Skeleton variant="text" width={150} height={24} className="mb-4" />

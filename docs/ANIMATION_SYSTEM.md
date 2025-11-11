@@ -27,9 +27,7 @@ Wraps the entire app and provides global motion configuration. Automatically det
 
 ```tsx
 // Already configured in app/providers.tsx
-<MotionProvider>
-  {children}
-</MotionProvider>
+<MotionProvider>{children}</MotionProvider>
 ```
 
 ### FadeIn
@@ -56,6 +54,7 @@ import { FadeIn } from "@/components/motion";
 ```
 
 **Props:**
+
 - `direction?: "up" | "down" | "none"` - Animation direction (default: "up")
 - `delay?: number` - Delay in seconds (default: 0)
 - `duration?: number` - Duration in seconds (overrides default)
@@ -82,6 +81,7 @@ import { StaggerContainer, StaggerItem } from "@/components/motion";
 ```
 
 **Props:**
+
 - `staggerDelay?: number` - Delay between children (default: 0.05)
 - `delayChildren?: number` - Delay before starting (default: 0.1)
 
@@ -103,6 +103,7 @@ import { AnimatedCard } from "@/components/motion";
 ```
 
 **Props:**
+
 - `enableHover?: boolean` - Enable hover animation (default: true)
 - `enableTap?: boolean` - Enable tap animation (default: true)
 
@@ -125,6 +126,7 @@ import { ScaleIn } from "@/components/motion";
 ```
 
 **Props:**
+
 - `type?: "smooth" | "pop"` - Animation type (default: "smooth")
 - `delay?: number` - Delay in seconds (default: 0)
 
@@ -145,6 +147,7 @@ import { SlideIn } from "@/components/motion";
 ```
 
 **Props:**
+
 - `direction?: "left" | "right"` - Slide direction (default: "left")
 - `delay?: number` - Delay in seconds (default: 0)
 
@@ -179,42 +182,51 @@ import { fadeInUp, easings, durations } from "@/lib/motion";
   viewport={{ once: true }}
 >
   Custom animation
-</motion.div>
+</motion.div>;
 ```
 
 ### Available Variants
 
 **Page Transitions:**
+
 - `pageVariants` - Standard page enter/exit
 
 **Stagger Patterns:**
+
 - `staggerContainer` - Container for staggered children
 - `staggerItem` - Individual stagger item
 
 **Card Animations:**
+
 - `cardVariants` - Hover and tap states for cards
 
 **Button Animations:**
+
 - `buttonVariants` - Hover and tap states for buttons
 - `magneticButton` - Magnetic hover effect
 
 **Fade Animations:**
+
 - `fadeIn` - Simple opacity fade
 - `fadeInUp` - Fade up from below
 - `fadeInDown` - Fade down from above
 
 **Scale Animations:**
+
 - `scaleIn` - Smooth scale in
 - `popIn` - Bouncy scale in
 
 **Slide Animations:**
+
 - `slideInLeft` - Slide from left
 - `slideInRight` - Slide from right
 
 **Reveal Animations:**
+
 - `revealVariants` - Combined opacity, y, and scale
 
 **Modal/Overlay:**
+
 - `overlayVariants` - Backdrop fade
 - `modalVariants` - Modal scale and fade
 
@@ -224,28 +236,28 @@ import { fadeInUp, easings, durations } from "@/lib/motion";
 import { easings, durations } from "@/lib/motion";
 
 // Easings
-easings.easeOut      // [0.16, 1, 0.3, 1] - Default, smooth deceleration
-easings.easeIn       // [0.6, 0, 0.84, 0] - Acceleration
-easings.easeInOut    // [0.45, 0, 0.55, 1] - Smooth both ends
-easings.smooth       // [0.43, 0.13, 0.23, 0.96] - Premium feel
-easings.snappy       // [0.68, -0.6, 0.32, 1.6] - Overshoot
-easings.elastic      // [0.68, -0.55, 0.265, 1.55] - Bouncy
+easings.easeOut; // [0.16, 1, 0.3, 1] - Default, smooth deceleration
+easings.easeIn; // [0.6, 0, 0.84, 0] - Acceleration
+easings.easeInOut; // [0.45, 0, 0.55, 1] - Smooth both ends
+easings.smooth; // [0.43, 0.13, 0.23, 0.96] - Premium feel
+easings.snappy; // [0.68, -0.6, 0.32, 1.6] - Overshoot
+easings.elastic; // [0.68, -0.55, 0.265, 1.55] - Bouncy
 
 // Spring configs
-easings.springGentle // Gentle spring
-easings.springMedium // Medium spring (default for interactions)
-easings.springSnappy // Fast, snappy spring
-easings.springBouncy // Bouncy spring
+easings.springGentle; // Gentle spring
+easings.springMedium; // Medium spring (default for interactions)
+easings.springSnappy; // Fast, snappy spring
+easings.springBouncy; // Bouncy spring
 
 // Durations (seconds)
-durations.instant    // 0.1
-durations.fast       // 0.15
-durations.quick      // 0.2
-durations.normal     // 0.3 (default)
-durations.smooth     // 0.4
-durations.slow       // 0.5
-durations.deliberate // 0.6
-durations.dramatic   // 0.8
+durations.instant; // 0.1
+durations.fast; // 0.15
+durations.quick; // 0.2
+durations.normal; // 0.3 (default)
+durations.smooth; // 0.4
+durations.slow; // 0.5
+durations.deliberate; // 0.6
+durations.dramatic; // 0.8
 ```
 
 ### Utility Functions
@@ -257,13 +269,13 @@ import { createTransition, createStagger } from "@/lib/motion";
 const customTransition = createTransition(
   durations.smooth,
   easings.easeOut,
-  0.2 // delay
+  0.2, // delay
 );
 
 // Custom stagger
 const customStagger = createStagger(
   0.08, // stagger delay
-  0.1   // initial delay
+  0.1, // initial delay
 );
 ```
 
@@ -298,10 +310,10 @@ Stick to GPU-accelerated properties:
 
 ```tsx
 // ✅ Good - GPU accelerated
-opacity, transform, scale, rotate, translateX/Y
+(opacity, transform, scale, rotate, translateX / Y);
 
 // ❌ Avoid - Causes reflow
-width, height, top, left, margin, padding
+(width, height, top, left, margin, padding);
 ```
 
 ### 4. Use whileInView for Scroll Animations
@@ -309,7 +321,9 @@ width, height, top, left, margin, padding
 For elements below the fold, use viewport detection:
 
 ```tsx
-<FadeIn> {/* Already uses whileInView */}
+<FadeIn>
+  {" "}
+  {/* Already uses whileInView */}
   <Content />
 </FadeIn>
 ```
@@ -320,7 +334,7 @@ Use StaggerContainer for better visual hierarchy:
 
 ```tsx
 <StaggerContainer>
-  {items.map(item => (
+  {items.map((item) => (
     <StaggerItem key={item.id}>
       <Card>{item.content}</Card>
     </StaggerItem>
@@ -378,7 +392,7 @@ Delays >0.5s feel sluggish. Use 0.1-0.3s for sequenced animations.
 
 ```tsx
 <StaggerContainer className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-  {projects.map(project => (
+  {projects.map((project) => (
     <StaggerItem key={project.id}>
       <Card>
         <CardTitle>{project.name}</CardTitle>
@@ -410,7 +424,7 @@ import { modalVariants, overlayVariants } from "@/lib/motion";
   >
     <h2>Modal Title</h2>
   </motion.div>
-</motion.div>
+</motion.div>;
 ```
 
 ## Accessibility
@@ -418,11 +432,13 @@ import { modalVariants, overlayVariants } from "@/lib/motion";
 ### Reduced Motion
 
 The system automatically detects `prefers-reduced-motion: reduce` and:
+
 - Disables all animations
 - Instant transitions (0s duration)
 - Maintains layout shifts for accessibility
 
 Users can enable this in:
+
 - **macOS**: System Preferences → Accessibility → Display → Reduce Motion
 - **Windows**: Settings → Ease of Access → Display → Show animations
 - **iOS**: Settings → Accessibility → Motion → Reduce Motion
@@ -435,7 +451,7 @@ Animations don't interfere with keyboard navigation or screen readers. Focus sta
 
 ```javascript
 // In browser console
-matchMedia('(prefers-reduced-motion: reduce)').matches
+matchMedia("(prefers-reduced-motion: reduce)").matches;
 ```
 
 ## Performance
@@ -461,7 +477,7 @@ useEffect(() => {
     }
   });
 
-  observer.observe({ entryTypes: ['measure'] });
+  observer.observe({ entryTypes: ["measure"] });
 
   return () => observer.disconnect();
 }, []);

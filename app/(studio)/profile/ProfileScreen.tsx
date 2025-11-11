@@ -9,7 +9,6 @@ import { toast } from "sonner";
 
 import { BatchURLImport } from "./components/BatchURLImport";
 import { FileImportDialog } from "./components/FileImportDialog";
-import { ProfileCompletionCard } from "./components/ProfileCompletionCard";
 import { ProfileEditDialog } from "./components/ProfileEditDialog";
 import { ProfileHeader } from "./components/ProfileHeader";
 import { ProfileSkills } from "./components/ProfileSkills";
@@ -727,12 +726,7 @@ export function ProfileScreen() {
               </CardContent>
             </Card>
 
-            {/* Profile Completion - Only if incomplete */}
-            {(user.displayName || user.firstName || user.lastName ? 0 : 25) +
-              (user.bio && user.bio.length > 10 ? 0 : 25) +
-              (user.buffaloConnection ? 0 : 25) +
-              (user.photoURL ? 0 : 25) >
-              0 && <ProfileCompletionCard user={user} />}
+            {/* Profile Completion - Removed */}
 
             {/* Skills - Only if user has any */}
             {((user.skills && user.skills.length > 0) ||

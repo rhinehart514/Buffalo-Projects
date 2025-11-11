@@ -23,11 +23,9 @@ describe("workspaceStore snapshot trimming", () => {
     for (let i = 0; i < 55; i++) {
       // Update a field to ensure lastModified changes
       const ws = useWorkspaceStore.getState().currentWorkspace!;
-      useWorkspaceStore
-        .getState()
-        .updateWorkspace({
-          bmcData: { ...ws.bmcData, valuePropositions: `v${i}` },
-        });
+      useWorkspaceStore.getState().updateWorkspace({
+        bmcData: { ...ws.bmcData, valuePropositions: `v${i}` },
+      });
       // Create snapshot
       await useWorkspaceStore.getState().saveAndCreateSnapshot(`snapshot ${i}`);
     }

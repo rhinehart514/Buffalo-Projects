@@ -1,9 +1,9 @@
-import { nanoid } from 'nanoid';
+import { nanoid } from "nanoid";
 
-import { StorageService } from './storageService';
+import { StorageService } from "./storageService";
 
-import type { Group, GroupMember } from '@/types';
-import { logger } from '@/utils/logger';
+import type { Group, GroupMember } from "@/types";
+import { logger } from "@/utils/logger";
 
 interface CreateGroupInput {
   name: string;
@@ -13,8 +13,8 @@ interface CreateGroupInput {
   ownerId?: string;
 }
 
-const GROUP_KEY_PREFIX = 'group_';
-const GROUP_INDEX_KEY = 'group_index';
+const GROUP_KEY_PREFIX = "group_";
+const GROUP_INDEX_KEY = "group_index";
 
 class LocalGroupService {
   private static instance: LocalGroupService;
@@ -64,7 +64,8 @@ class LocalGroupService {
       .filter((group): group is Group => Boolean(group));
 
     return results.sort(
-      (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+      (a, b) =>
+        new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
     );
   }
 
@@ -80,7 +81,7 @@ class LocalGroupService {
     }
 
     const existingIndex = group.members.findIndex(
-      (entry) => entry.workspaceCode === member.workspaceCode
+      (entry) => entry.workspaceCode === member.workspaceCode,
     );
 
     const updatedMembers =
@@ -88,7 +89,7 @@ class LocalGroupService {
         ? group.members.map((entry, index) =>
             index === existingIndex
               ? { ...entry, ...member, lastActivity: member.lastActivity }
-              : entry
+              : entry,
           )
         : [...group.members, member];
 
@@ -111,7 +112,7 @@ class LocalGroupService {
     const updatedGroup: Group = {
       ...group,
       members: group.members.filter(
-        (member) => member.workspaceCode !== workspaceCode
+        (member) => member.workspaceCode !== workspaceCode,
       ),
       updatedAt: new Date().toISOString(),
     };
@@ -134,13 +135,13 @@ class LocalGroupService {
   }
 
   private generateGroupCode(): string {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-    let code = 'BUF-GRP-';
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    let code = "BUF-GRP-";
 
     for (let attempt = 0; attempt < 20; attempt++) {
       const suffix = Array.from({ length: 4 })
         .map(() => chars.charAt(Math.floor(Math.random() * chars.length)))
-        .join('');
+        .join("");
       code = `BUF-GRP-${suffix}`;
       if (!this.getGroup(code)) {
         return code;
@@ -148,7 +149,7 @@ class LocalGroupService {
     }
 
     const fallback = `BUF-GRP-${nanoid(5).toUpperCase()}`;
-    logger.warn('Generated fallback group code', { code: fallback });
+    logger.warn("Generated fallback group code", { code: fallback });
     return fallback;
   }
 
@@ -179,7 +180,9 @@ class LocalGroupService {
     if (!this.isStorageAvailable()) {
       return this.memoryStore.get(code);
     }
-    return StorageService.getItem<Group>(`${GROUP_KEY_PREFIX}${code}`) ?? undefined;
+    return (
+      StorageService.getItem<Group>(`${GROUP_KEY_PREFIX}${code}`) ?? undefined
+    );
   }
 
   private setInStorage(code: string, group: Group): void {
@@ -191,7 +194,7 @@ class LocalGroupService {
 
     const success = StorageService.setItem(`${GROUP_KEY_PREFIX}${code}`, group);
     if (!success) {
-      logger.error('Failed to save group locally', { code });
+      logger.error("Failed to save group locally", { code });
     }
   }
 
@@ -211,7 +214,10 @@ class LocalGroupService {
   }
 
   private isStorageAvailable(): boolean {
-    return typeof window !== 'undefined' && typeof window.localStorage !== 'undefined';
+    return (
+      typeof window !== "undefined" &&
+      typeof window.localStorage !== "undefined"
+    );
   }
 }
 

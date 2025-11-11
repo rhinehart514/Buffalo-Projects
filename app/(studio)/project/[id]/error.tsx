@@ -7,10 +7,7 @@ interface WorkspaceErrorProps {
   reset: () => void;
 }
 
-export default function WorkspaceError({
-  error,
-  reset,
-}: WorkspaceErrorProps) {
+export default function WorkspaceError({ error, reset }: WorkspaceErrorProps) {
   return (
     <ErrorState
       error={error}
@@ -20,4 +17,3 @@ export default function WorkspaceError({
     />
   );
 }
-

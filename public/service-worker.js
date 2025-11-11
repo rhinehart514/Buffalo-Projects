@@ -1,28 +1,26 @@
 // Service Worker for Buffalo Projects PWA
 // Version 1.0.0 - Student-First Edition
 
-const CACHE_NAME = 'buffalo-projects-v1';
-const DYNAMIC_CACHE = 'buffalo-projects-dynamic-v1';
+const CACHE_NAME = "buffalo-projects-v1";
+const DYNAMIC_CACHE = "buffalo-projects-dynamic-v1";
 
 // Core files to cache for offline use - only real files
-const STATIC_ASSETS = [
-  '/',
-  '/manifest.json'
-];
+const STATIC_ASSETS = ["/", "/manifest.json"];
 
 // Install event - cache static assets
-self.addEventListener('install', (event) => {
-  console.log('[Service Worker] Installing...');
+self.addEventListener("install", (event) => {
+  console.log("[Service Worker] Installing...");
 
   event.waitUntil(
-    caches.open(CACHE_NAME)
+    caches
+      .open(CACHE_NAME)
       .then((cache) => {
-        console.log('[Service Worker] Caching static assets');
+        console.log("[Service Worker] Caching static assets");
         return cache.addAll(STATIC_ASSETS);
       })
       .catch((error) => {
-        console.error('[Service Worker] Failed to cache static assets:', error);
-      })
+        console.error("[Service Worker] Failed to cache static assets:", error);
+      }),
   );
 
   // Force the new service worker to activate
@@ -30,23 +28,22 @@ self.addEventListener('install', (event) => {
 });
 
 // Activate event - clean up old caches
-self.addEventListener('activate', (event) => {
-  console.log('[Service Worker] Activating...');
+self.addEventListener("activate", (event) => {
+  console.log("[Service Worker] Activating...");
 
   event.waitUntil(
-    caches.keys()
-      .then((cacheNames) => {
-        return Promise.all(
-          cacheNames
-            .filter((cacheName) => {
-              return cacheName !== CACHE_NAME && cacheName !== DYNAMIC_CACHE;
-            })
-            .map((cacheName) => {
-              console.log('[Service Worker] Removing old cache:', cacheName);
-              return caches.delete(cacheName);
-            })
-        );
-      })
+    caches.keys().then((cacheNames) => {
+      return Promise.all(
+        cacheNames
+          .filter((cacheName) => {
+            return cacheName !== CACHE_NAME && cacheName !== DYNAMIC_CACHE;
+          })
+          .map((cacheName) => {
+            console.log("[Service Worker] Removing old cache:", cacheName);
+            return caches.delete(cacheName);
+          }),
+      );
+    }),
   );
 
   // Take control of all clients immediately
@@ -54,12 +51,12 @@ self.addEventListener('activate', (event) => {
 });
 
 // Fetch event - serve from cache, fallback to network
-self.addEventListener('fetch', (event) => {
+self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
   // Skip non-GET requests
-  if (request.method !== 'GET') {
+  if (request.method !== "GET") {
     return;
   }
 
@@ -69,7 +66,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Handle API calls differently (network first)
-  if (url.pathname.startsWith('/api/')) {
+  if (url.pathname.startsWith("/api/")) {
     event.respondWith(networkFirst(request));
     return;
   }
@@ -100,22 +97,22 @@ async function cacheFirst(request) {
 
     return response;
   } catch (error) {
-    console.error('[Service Worker] Cache first failed:', error);
+    console.error("[Service Worker] Cache first failed:", error);
 
     // Return offline page if available
     const cache = await caches.open(CACHE_NAME);
-    const offline = await cache.match('/offline.html');
+    const offline = await cache.match("/offline.html");
     if (offline) {
       return offline;
     }
 
     // Return a basic offline response
-    return new Response('Offline - Please check your connection', {
+    return new Response("Offline - Please check your connection", {
       status: 503,
-      statusText: 'Service Unavailable',
+      statusText: "Service Unavailable",
       headers: new Headers({
-        'Content-Type': 'text/plain'
-      })
+        "Content-Type": "text/plain",
+      }),
     });
   }
 }
@@ -143,21 +140,24 @@ async function networkFirst(request) {
     }
 
     // Return error response
-    return new Response(JSON.stringify({
-      error: 'Offline - Data may be outdated',
-      cached: false
-    }), {
-      status: 503,
-      headers: new Headers({
-        'Content-Type': 'application/json'
-      })
-    });
+    return new Response(
+      JSON.stringify({
+        error: "Offline - Data may be outdated",
+        cached: false,
+      }),
+      {
+        status: 503,
+        headers: new Headers({
+          "Content-Type": "application/json",
+        }),
+      },
+    );
   }
 }
 
 // Handle background sync for offline form submissions
-self.addEventListener('sync', (event) => {
-  if (event.tag === 'sync-workspace') {
+self.addEventListener("sync", (event) => {
+  if (event.tag === "sync-workspace") {
     event.waitUntil(syncWorkspaceData());
   }
 });
@@ -166,38 +166,36 @@ async function syncWorkspaceData() {
   try {
     // Get any pending workspace updates from IndexedDB
     // This would sync with your backend when it's available
-    console.log('[Service Worker] Syncing workspace data...');
+    console.log("[Service Worker] Syncing workspace data...");
     // Implementation depends on your backend
   } catch (error) {
-    console.error('[Service Worker] Sync failed:', error);
+    console.error("[Service Worker] Sync failed:", error);
   }
 }
 
 // Handle push notifications (for future use)
-self.addEventListener('push', (event) => {
+self.addEventListener("push", (event) => {
   const options = {
-    body: event.data ? event.data.text() : 'New update from Buffalo Projects',
-    icon: '/icon-192x192.png',
-    badge: '/icon-72x72.png',
+    body: event.data ? event.data.text() : "New update from Buffalo Projects",
+    icon: "/icon-192x192.png",
+    badge: "/icon-72x72.png",
     vibrate: [100, 50, 100],
     data: {
       dateOfArrival: Date.now(),
-      primaryKey: 1
-    }
+      primaryKey: 1,
+    },
   };
 
   event.waitUntil(
-    self.registration.showNotification('Buffalo Projects', options)
+    self.registration.showNotification("Buffalo Projects", options),
   );
 });
 
 // Handle notification clicks
-self.addEventListener('notificationclick', (event) => {
+self.addEventListener("notificationclick", (event) => {
   event.notification.close();
 
-  event.waitUntil(
-    clients.openWindow('/')
-  );
+  event.waitUntil(clients.openWindow("/"));
 });
 
-console.log('[Service Worker] Loaded successfully');
+console.log("[Service Worker] Loaded successfully");
