@@ -29,9 +29,75 @@ interface ProjectContext {
   [key: string]: unknown;
 }
 
+function extractErrorMessage(body: unknown, fallback: string): string {
+  if (typeof body === "object" && body !== null) {
+    const record = body as Record<string, unknown>;
+    if (typeof record["error"] === "string" && record["error"].trim()) {
+      return record["error"];
+    }
+  }
+
+  return fallback;
+}
+
+function extractTextResponse(body: unknown): string {
+  if (typeof body !== "object" || body === null) {
+    return "";
+  }
+
+  const record = body as Record<string, unknown>;
+  if (typeof record["text"] === "string") {
+    return record["text"];
+  }
+  if (typeof record["response"] === "string") {
+    return record["response"];
+  }
+
+  return "";
+}
+
 export class GeminiService {
   private static cache = new Map<string, GeminiResponse>();
   private static apiEndpoint = "/api/ai/suggest";
+
+  private static resolveEndpoint(path: string): string {
+    const trimmedPath = path.trim();
+
+    try {
+      return new URL(trimmedPath).toString();
+    } catch {
+      const baseUrl = this.getApiBaseUrl();
+      return new URL(trimmedPath, baseUrl).toString();
+    }
+  }
+
+  private static getApiBaseUrl(): string {
+    if (
+      typeof window !== "undefined" &&
+      typeof window.location?.origin === "string" &&
+      window.location.origin
+    ) {
+      return window.location.origin;
+    }
+
+    if (typeof process !== "undefined") {
+      const envUrl =
+        process.env.NEXT_PUBLIC_APP_URL ||
+        process.env.NEXT_PUBLIC_BASE_URL ||
+        process.env.NEXT_PUBLIC_VERCEL_URL ||
+        process.env.VITE_APP_URL ||
+        process.env.VITE_BASE_URL;
+
+      if (envUrl && envUrl.trim()) {
+        return envUrl.startsWith("http")
+          ? envUrl
+          : `https://${envUrl.replace(/^https?:\/\//, "")}`;
+      }
+    }
+
+    return "http://localhost:3000";
+  }
+
 
   /**
    * Call server-side AI API
@@ -42,7 +108,8 @@ export class GeminiService {
     context?: Record<string, unknown>,
   ): Promise<GeminiResponse> {
     try {
-      const response = await fetch(this.apiEndpoint, {
+      const endpoint = this.resolveEndpoint(this.apiEndpoint);
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -132,6 +199,8 @@ export class GeminiService {
   static async generateContent(
     prompt: string,
     useCache = true,
+    type: "general" | "bmc" | "interview" | "mvp" | "advice" = "general",
+    context?: Record<string, unknown>,
   ): Promise<GeminiResponse> {
     // Check cache first
     if (useCache && this.cache.has(prompt)) {
@@ -139,10 +208,10 @@ export class GeminiService {
     }
 
     try {
-      const response = await this.callAI(prompt, "general");
+      const response = await this.callAI(prompt, type, context);
 
       // Cache successful responses
-      if (!response.error) {
+      if (useCache && !response.error) {
         this.cache.set(prompt, response);
       }
 
@@ -150,7 +219,9 @@ export class GeminiService {
     } catch (error) {
       logger.error("Gemini API error:", error);
       const fallback = this.getIntelligentFallback(prompt);
-      this.cache.set(prompt, fallback);
+      if (useCache) {
+        this.cache.set(prompt, fallback);
+      }
       return fallback;
     }
   }
@@ -158,6 +229,60 @@ export class GeminiService {
   /**
    * Business Model Canvas specific prompts
    */
+  private static buildBmcPrompt(
+    section: string,
+    currentContent: string,
+    otherSections: Record<string, string>,
+    projectContext?: ProjectContext,
+  ): string {
+    const otherSectionLines = Object.entries(otherSections)
+      .map(([key, value]) => `${key}: ${value || "—"}`)
+      .join("\n") || "No additional sections provided";
+
+    const projectNameLine = projectContext?.projectName
+      ? `Project: ${projectContext.projectName}`
+      : "Project: (unspecified)";
+    const descriptionLine = projectContext?.description
+      ? `Description: ${projectContext.description}`
+      : "Description: (none provided)";
+
+    return [
+      `Business Model Canvas insight for ${section}`,
+      `Current content: ${currentContent || "None"}`,
+      "Key insight:",
+      `Additional sections:\n${otherSectionLines}`,
+      projectNameLine,
+      descriptionLine,
+    ].join("\n");
+  }
+
+  private static buildInterviewPrompt(
+    customerSegment: string,
+    projectContext?: ProjectContext,
+  ): string {
+    return [
+      `Customer interviews for ${customerSegment}`,
+      `Project: ${projectContext?.projectName ?? "Unspecified project"}`,
+      `Description: ${projectContext?.description ?? "No description provided"}`,
+      "Focus on past behavior, motivations, and current challenges.",
+    ].join("\n");
+  }
+
+  private static buildMvpPrompt(
+    projectType: string,
+    projectContext?: ProjectContext,
+  ): string {
+    const valueProp =
+      projectContext?.bmcData?.valuePropositions ?? "Unique value proposition not provided";
+
+    return [
+      `MVP roadmap for a ${projectType}`,
+      `Project: ${projectContext?.projectName ?? "Unspecified project"}`,
+      `Description: ${projectContext?.description ?? "No description provided"}`,
+      `Value proposition: ${valueProp}`,
+    ].join("\n");
+  }
+
   static async getBMCSuggestions(
     section: string,
     currentContent: string,
@@ -170,8 +295,15 @@ export class GeminiService {
       return this.cache.get(cacheKey)!;
     }
 
+    const prompt = this.buildBmcPrompt(
+      section,
+      currentContent,
+      otherSections,
+      projectContext,
+    );
+
     try {
-      const response = await this.callAI(currentContent, "bmc", {
+      const response = await this.generateContent(prompt, false, "bmc", {
         section,
         projectName: projectContext?.projectName,
         description: projectContext?.description,
@@ -207,8 +339,10 @@ export class GeminiService {
       return this.cache.get(cacheKey)!;
     }
 
+    const prompt = this.buildInterviewPrompt(customerSegment, projectContext);
+
     try {
-      const response = await this.callAI(customerSegment, "interview", {
+      const response = await this.generateContent(prompt, false, "interview", {
         customerSegment,
         projectName: projectContext?.projectName,
         description: projectContext?.description,
@@ -240,8 +374,10 @@ export class GeminiService {
       return this.cache.get(cacheKey)!;
     }
 
+    const prompt = this.buildMvpPrompt(projectType, projectContext);
+
     try {
-      const response = await this.callAI(projectType, "mvp", {
+      const response = await this.generateContent(prompt, false, "mvp", {
         projectType,
         projectName: projectContext?.projectName,
         description: projectContext?.description,
@@ -418,7 +554,8 @@ export class GeminiService {
     prompt: string;
   }): Promise<string> {
     try {
-      const response = await fetch("/api/ai/analyze-image", {
+      const endpoint = this.resolveEndpoint("/api/ai/analyze-image");
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -427,12 +564,14 @@ export class GeminiService {
       });
 
       if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || "Image analysis failed");
+        const errorBody: unknown = await response.json();
+        throw new Error(
+          extractErrorMessage(errorBody, "Image analysis failed"),
+        );
       }
 
-      const data = await response.json();
-      return data.text || data.response || "";
+      const data: unknown = await response.json();
+      return extractTextResponse(data);
     } catch (error) {
       logger.error("Image analysis error:", error);
       throw error;
@@ -447,7 +586,8 @@ export class GeminiService {
     prompt: string;
   }): Promise<string> {
     try {
-      const response = await fetch("/api/ai/suggest", {
+      const endpoint = this.resolveEndpoint("/api/ai/suggest");
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -460,12 +600,14 @@ export class GeminiService {
       });
 
       if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || "Structured content generation failed");
+        const errorBody: unknown = await response.json();
+        throw new Error(
+          extractErrorMessage(errorBody, "Structured content generation failed"),
+        );
       }
 
-      const data = await response.json();
-      return data.text || "";
+      const data: unknown = await response.json();
+      return extractTextResponse(data);
     } catch (error) {
       logger.error("Structured content generation error:", error);
       throw error;
@@ -477,7 +619,8 @@ export class GeminiService {
    */
   static async isAvailable(): Promise<boolean> {
     try {
-      const response = await fetch(this.apiEndpoint, { method: "GET" });
+      const endpoint = this.resolveEndpoint(this.apiEndpoint);
+      const response = await fetch(endpoint, { method: "GET" });
       if (!response.ok) {
         return false;
       }

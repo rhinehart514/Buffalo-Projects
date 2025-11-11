@@ -5,7 +5,7 @@
 
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import type { ComponentPropsWithoutRef } from "react";
 import type React from "react";
 import { forwardRef, useState } from "react";
@@ -34,7 +34,7 @@ export const OpenAIInput = forwardRef<HTMLInputElement, OpenAIInputProps>(
       <div className="w-full">
         {/* Label with smooth animation */}
         {label && (
-          <motion.label
+          <m.label
             htmlFor={inputId}
             className="mb-2 block text-[0.875rem] font-medium text-white/90"
             initial={{ opacity: 0, x: -4 }}
@@ -42,18 +42,18 @@ export const OpenAIInput = forwardRef<HTMLInputElement, OpenAIInputProps>(
             transition={ANIMATIONS.transition.butter}
           >
             {label}
-          </motion.label>
+          </m.label>
         )}
 
         {/* Input container with glass effect */}
-        <motion.div
+        <m.div
           className="relative"
           whileHover={{ scale: 1.005 }}
           transition={ANIMATIONS.transition.quick}
         >
           {/* Left icon */}
           {leftIcon && (
-            <motion.div
+            <m.div
               className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
               animate={{
                 color: isFocused
@@ -63,7 +63,7 @@ export const OpenAIInput = forwardRef<HTMLInputElement, OpenAIInputProps>(
               transition={ANIMATIONS.transition.smooth}
             >
               {leftIcon}
-            </motion.div>
+            </m.div>
           )}
 
           {/* Input field */}
@@ -96,7 +96,7 @@ export const OpenAIInput = forwardRef<HTMLInputElement, OpenAIInputProps>(
 
           {/* Right icon */}
           {rightIcon && (
-            <motion.div
+            <m.div
               className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
               animate={{
                 color: isFocused
@@ -106,13 +106,13 @@ export const OpenAIInput = forwardRef<HTMLInputElement, OpenAIInputProps>(
               transition={ANIMATIONS.transition.smooth}
             >
               {rightIcon}
-            </motion.div>
+            </m.div>
           )}
 
           {/* Animated focus ring */}
           <AnimatePresence>
             {isFocused && !hasError && (
-              <motion.div
+              <m.div
                 className="pointer-events-none absolute inset-0 rounded-lg"
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -120,18 +120,18 @@ export const OpenAIInput = forwardRef<HTMLInputElement, OpenAIInputProps>(
                 transition={ANIMATIONS.transition.butter}
               >
                 <div className="absolute inset-0 rounded-lg ring-2 ring-white/20 ring-offset-2 ring-offset-black/50" />
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
 
           {/* Glass reflection effect */}
           <div className="pointer-events-none absolute inset-0 rounded-lg bg-gradient-to-br from-white/5 to-transparent" />
-        </motion.div>
+        </m.div>
 
         {/* Helper text or error */}
         <AnimatePresence mode="wait">
           {(helperText || error) && (
-            <motion.p
+            <m.p
               key={error ? "error" : "helper"}
               className={cn(
                 "mt-1.5 text-xs",
@@ -143,7 +143,7 @@ export const OpenAIInput = forwardRef<HTMLInputElement, OpenAIInputProps>(
               transition={ANIMATIONS.transition.butter}
             >
               {error || helperText}
-            </motion.p>
+            </m.p>
           )}
         </AnimatePresence>
       </div>
@@ -172,7 +172,7 @@ export const OpenAITextarea = forwardRef<
   return (
     <div className="w-full">
       {label && (
-        <motion.label
+        <m.label
           htmlFor={textareaId}
           className="mb-2 block text-[0.875rem] font-medium text-white/90"
           initial={{ opacity: 0, x: -4 }}
@@ -180,10 +180,10 @@ export const OpenAITextarea = forwardRef<
           transition={ANIMATIONS.transition.butter}
         >
           {label}
-        </motion.label>
+        </m.label>
       )}
 
-      <motion.div
+      <m.div
         className="relative"
         whileHover={{ scale: 1.005 }}
         transition={ANIMATIONS.transition.quick}
@@ -211,7 +211,7 @@ export const OpenAITextarea = forwardRef<
 
         <AnimatePresence>
           {isFocused && !hasError && (
-            <motion.div
+            <m.div
               className="pointer-events-none absolute inset-0 rounded-lg"
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -219,16 +219,16 @@ export const OpenAITextarea = forwardRef<
               transition={ANIMATIONS.transition.butter}
             >
               <div className="absolute inset-0 rounded-lg ring-2 ring-white/20 ring-offset-2 ring-offset-black/50" />
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
 
         <div className="pointer-events-none absolute inset-0 rounded-lg bg-gradient-to-br from-white/5 to-transparent" />
-      </motion.div>
+      </m.div>
 
       <AnimatePresence mode="wait">
         {(helperText || error) && (
-          <motion.p
+          <m.p
             key={error ? "error" : "helper"}
             className={cn(
               "mt-1.5 text-xs",
@@ -240,7 +240,7 @@ export const OpenAITextarea = forwardRef<
             transition={ANIMATIONS.transition.butter}
           >
             {error || helperText}
-          </motion.p>
+          </m.p>
         )}
       </AnimatePresence>
     </div>

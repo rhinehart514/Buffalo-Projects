@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, Loader2, Plus, Tag as TagIcon, X } from "lucide-react";
+import { AlertCircle, Loader2, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 
@@ -23,9 +23,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui-next";
-import { Input } from "@/components/unified";
-import { Button } from "@/components/unified";
-import { Badge } from "@/components/unified";
+import { Badge, Button, Input } from "@/components/unified";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { ProjectStage } from "@/types";
 
@@ -197,53 +195,45 @@ export function StudioNewScreen() {
     <>
       {/* Welcome Modal for New Users */}
       <Dialog open={showWelcomeModal} onOpenChange={setShowWelcomeModal}>
-        <DialogContent className="sm:max-w-[500px]">
+        <DialogContent className="sm:max-w-[520px]">
           <DialogHeader>
-            <DialogTitle className="text-2xl">
-              Welcome to Buffalo Projects! 🦬
+            <DialogTitle className="text-center text-2xl font-bold leading-tight">
+              Welcome to Buffalo Projects
             </DialogTitle>
-            <DialogDescription className="text-base">
+            <DialogDescription className="text-center text-base leading-relaxed">
               Let&apos;s create your first project. You can develop your
               business idea over time, get feedback from mentors, and publish
               when ready.
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4 py-4">
-            <div className="flex items-start gap-3">
-              <div className="text-2xl">💡</div>
-              <div>
-                <h4 className="font-medium text-foreground">Build in Public</h4>
-                <p className="text-sm text-muted-foreground">
-                  Document your pivots and get real feedback from Buffalo
-                  mentors
-                </p>
-              </div>
+          <div className="space-y-4 py-6">
+            <div className="rounded-lg border border-border bg-muted/30 p-5">
+              <h4 className="font-semibold text-foreground">
+                Build in Public
+              </h4>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Document your pivots and get real feedback from Buffalo mentors
+              </p>
             </div>
 
-            <div className="flex items-start gap-3">
-              <div className="text-2xl">💾</div>
-              <div>
-                <h4 className="font-medium text-foreground">
-                  Auto-Save Everything
-                </h4>
-                <p className="text-sm text-muted-foreground">
-                  Your work syncs automatically. Come back anytime, from any
-                  device
-                </p>
-              </div>
+            <div className="rounded-lg border border-border bg-muted/30 p-5">
+              <h4 className="font-semibold text-foreground">
+                Auto-Save Everything
+              </h4>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Your work syncs automatically. Come back anytime, from any
+                device
+              </p>
             </div>
 
-            <div className="flex items-start gap-3">
-              <div className="text-2xl">🚀</div>
-              <div>
-                <h4 className="font-medium text-foreground">
-                  Publish When Ready
-                </h4>
-                <p className="text-sm text-muted-foreground">
-                  Share your project with the Buffalo community and beyond
-                </p>
-              </div>
+            <div className="rounded-lg border border-border bg-muted/30 p-5">
+              <h4 className="font-semibold text-foreground">
+                Publish When Ready
+              </h4>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Share your project with the Buffalo community and beyond
+              </p>
             </div>
           </div>
 
@@ -253,261 +243,373 @@ export function StudioNewScreen() {
               className="w-full"
               size="lg"
             >
-              Let&apos;s get started
+              Get started
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 py-16 sm:px-6 lg:px-8">
-        <header>
-          <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground/70">
-            New project
-          </p>
-          <h1 className="mt-2 font-display text-3xl text-foreground sm:text-4xl">
+      <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        {/* Header */}
+        <div className="mb-16 text-center">
+          <h1 className="font-display text-5xl font-bold tracking-tight text-foreground sm:text-6xl">
             Add your project
           </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
+          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">
             Just a name and description to get started. You can publish it right
             away or use workspace tools to develop your idea over time.
           </p>
-        </header>
+        </div>
+
         {combinedError ? (
-          <Alert variant="destructive">
-            <AlertCircle className="size-5" />
-            <AlertTitle>We couldn&apos;t create your project</AlertTitle>
-            <AlertDescription>{combinedError}</AlertDescription>
-          </Alert>
+          <div className="mx-auto mb-8 max-w-3xl">
+            <Alert variant="destructive">
+              <AlertCircle className="size-5" />
+              <AlertTitle>We couldn&apos;t create your project</AlertTitle>
+              <AlertDescription>{combinedError}</AlertDescription>
+            </Alert>
+          </div>
         ) : null}
 
         <form
           onSubmit={(event) => {
             void handleSubmit(event);
           }}
-          className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_280px]"
+          className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[1fr_360px]"
           noValidate
         >
-          <section className="space-y-6">
-            <div className="space-y-2">
-              <Label
-                htmlFor="project-name"
-                className="text-xs uppercase tracking-[0.24em] text-muted-foreground/70"
-              >
-                Project name
-              </Label>
-              <Input
-                id="project-name"
-                value={projectName}
-                onChange={(event) => setProjectName(event.target.value)}
-                placeholder="Buffalo Micro Mobility"
-                autoFocus
-              />
-              {projectNameError ? (
-                <p className="text-xs text-destructive">{projectNameError}</p>
-              ) : (
-                <p className="text-xs text-muted-foreground">
-                  Use something teammates and mentors will recognize.
+          {/* Main Form */}
+          <div className="space-y-8">
+            {/* Basic Info Card */}
+            <div className="overflow-hidden rounded-xl border border-border bg-card">
+              <div className="border-b border-border px-8 py-5">
+                <h2 className="text-xl font-bold text-foreground">
+                  Project Basics
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Give your project a name and vision
                 </p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label
-                htmlFor="project-description"
-                className="text-xs uppercase tracking-[0.24em] text-muted-foreground/70"
-              >
-                Description
-              </Label>
-              <Textarea
-                id="project-description"
-                value={description}
-                onChange={(event) => setDescription(event.target.value)}
-                placeholder="What problem are you tackling and how are you approaching it?"
-                rows={4}
-              />
-              <p className="text-xs text-muted-foreground">
-                This seeds your business model canvas; keep it high-level for
-                now.
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <Label className="text-xs uppercase tracking-[0.24em] text-muted-foreground/70">
-                Stage
-              </Label>
-              <Select
-                value={stage}
-                onValueChange={(value) => setStage(value as ProjectStage)}
-              >
-                <SelectTrigger aria-label="Project stage">
-                  <SelectValue placeholder="Select your stage" />
-                </SelectTrigger>
-                <SelectContent>
-                  {STAGE_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {selectedStage ? (
-                <p className="text-xs text-muted-foreground">
-                  {selectedStage.helper}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="space-y-3">
-              <Label
-                htmlFor="project-tags"
-                className="text-xs uppercase tracking-[0.24em] text-muted-foreground/70"
-              >
-                Tags
-              </Label>
-              <div className="flex flex-wrap gap-2">
-                <div className="flex min-w-0 flex-1 items-center gap-2">
-                  <TagIcon className="size-4 shrink-0 text-muted-foreground" />
+              </div>
+              <div className="space-y-6 p-8">
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="project-name"
+                    className="text-sm font-medium text-foreground"
+                  >
+                    Project name
+                  </Label>
                   <Input
-                    id="project-tags"
-                    value={tagInput}
-                    onChange={(event) => setTagInput(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter") {
-                        event.preventDefault();
-                        handleAddTag(tagInput);
-                      } else if (event.key === "Tab" && tagInput.trim()) {
-                        handleAddTag(tagInput);
-                      }
-                    }}
-                    placeholder="Search or add a tag"
+                    id="project-name"
+                    value={projectName}
+                    onChange={(event) => setProjectName(event.target.value)}
+                    placeholder="Buffalo Micro Mobility"
+                    autoFocus
+                    className="text-base"
+                  />
+                  {projectNameError ? (
+                    <p className="flex items-center gap-1.5 text-sm text-destructive">
+                      <AlertCircle className="size-3.5" />
+                      {projectNameError}
+                    </p>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      Use something teammates and mentors will recognize.
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="project-description"
+                    className="text-sm font-medium text-foreground"
+                  >
+                    Description
+                  </Label>
+                  <Textarea
+                    id="project-description"
+                    value={description}
+                    onChange={(event) => setDescription(event.target.value)}
+                    placeholder="What problem are you tackling and how are you approaching it?"
+                    rows={5}
+                    className="resize-none text-base"
+                  />
+                  <p className="text-sm text-muted-foreground">
+                    This seeds your business model canvas; keep it high-level
+                    for now.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Stage & Tags Card */}
+            <div className="overflow-hidden rounded-xl border border-border bg-card">
+              <div className="border-b border-border px-8 py-5">
+                <h2 className="text-xl font-bold text-foreground">
+                  Stage & Categories
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Help us match you with the right mentors
+                </p>
+              </div>
+              <div className="space-y-6 p-8">
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium text-foreground">
+                    Stage
+                  </Label>
+                  <Select
+                    value={stage}
+                    onValueChange={(value) => setStage(value as ProjectStage)}
+                  >
+                    <SelectTrigger aria-label="Project stage" className="h-12">
+                      <SelectValue placeholder="Select your stage" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {STAGE_OPTIONS.map((option) => (
+                        <SelectItem
+                          key={option.value}
+                          value={option.value}
+                          className="py-3"
+                        >
+                          <div>
+                            <div className="font-medium">{option.label}</div>
+                            <div className="text-xs text-muted-foreground">
+                              {option.helper}
+                            </div>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {selectedStage ? (
+                    <p className="rounded-lg bg-muted/50 p-3 text-sm text-muted-foreground">
+                      {selectedStage.helper}
+                    </p>
+                  ) : null}
+                </div>
+
+                <div className="space-y-3">
+                  <Label
+                    htmlFor="project-tags"
+                    className="text-sm font-medium text-foreground"
+                  >
+                    Tags
+                  </Label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="project-tags"
+                      value={tagInput}
+                      onChange={(event) => setTagInput(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") {
+                          event.preventDefault();
+                          handleAddTag(tagInput);
+                        } else if (event.key === "Tab" && tagInput.trim()) {
+                          handleAddTag(tagInput);
+                        }
+                      }}
+                      placeholder="Type to add tags"
+                      className="flex-1"
+                    />
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => handleAddTag(tagInput)}
+                      disabled={!tagInput.trim()}
+                      className="shrink-0"
+                    >
+                      Add
+                    </Button>
+                  </div>
+
+                  {tags.length > 0 ? (
+                    <div className="flex flex-wrap gap-2 rounded-lg border border-border bg-muted/30 p-3">
+                      {tags.map((tag) => (
+                        <Badge
+                          key={tag}
+                          variant="secondary"
+                          className="gap-1.5 py-1.5 pl-3 pr-2 text-sm"
+                        >
+                          {tag}
+                          <button
+                            type="button"
+                            className="rounded-full p-0.5 hover:bg-background/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                            onClick={() => handleRemoveTag(tag)}
+                            aria-label={`Remove ${tag} tag`}
+                          >
+                            <X className="size-3" />
+                          </button>
+                        </Badge>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      Add tags so mentors and students can discover your
+                      project.
+                    </p>
+                  )}
+
+                  {filteredSuggestions.length > 0 ? (
+                    <div className="space-y-2">
+                      <p className="text-xs font-medium text-muted-foreground">
+                        Suggested tags
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {filteredSuggestions.map((suggestion) => (
+                          <button
+                            type="button"
+                            key={suggestion}
+                            className="rounded-lg border border-border bg-muted/50 px-3 py-1.5 text-sm text-foreground transition-colors hover:border-primary/50 hover:bg-primary/5 hover:text-primary"
+                            onClick={() => handleAddTag(suggestion)}
+                          >
+                            {suggestion}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+
+            {/* Location Card */}
+            <div className="overflow-hidden rounded-xl border border-border bg-card">
+              <div className="border-b border-border px-8 py-5">
+                <h2 className="text-xl font-bold text-foreground">Location</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Connect with local mentors in Buffalo
+                </p>
+              </div>
+              <div className="p-8">
+                <div className="flex items-start justify-between gap-6">
+                  <div className="flex-1 space-y-1">
+                    <div className="font-medium text-foreground">
+                      Buffalo Affiliation
+                    </div>
+                    <p className="text-sm leading-relaxed text-muted-foreground">
+                      Toggle on if your team lives, studies, or builds in
+                      Western New York. We prioritize these projects for local
+                      mentor pairing.
+                    </p>
+                  </div>
+                  <Switch
+                    checked={isBuffaloAffiliated}
+                    onCheckedChange={setIsBuffaloAffiliated}
+                    aria-label="Buffalo affiliation"
+                    className="shrink-0"
                   />
                 </div>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => handleAddTag(tagInput)}
-                  disabled={!tagInput.trim()}
-                >
-                  <Plus className="size-4" />
-                  Add
-                </Button>
               </div>
-              {tags.length > 0 ? (
-                <div className="flex flex-wrap gap-2">
-                  {tags.map((tag) => (
-                    <Badge
-                      key={tag}
-                      variant="secondary"
-                      className="flex items-center gap-1"
-                    >
-                      {tag}
-                      <button
-                        type="button"
-                        className="rounded-full p-0.5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                        onClick={() => handleRemoveTag(tag)}
-                        aria-label={`Remove ${tag} tag`}
-                      >
-                        <X className="size-3" />
-                      </button>
-                    </Badge>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-xs text-muted-foreground">
-                  Add tags so mentors and students can discover relevant
-                  projects.
-                </p>
-              )}
-              {filteredSuggestions.length > 0 ? (
-                <div className="flex flex-wrap gap-2">
-                  {filteredSuggestions.map((suggestion) => (
-                    <button
-                      type="button"
-                      key={suggestion}
-                      className="rounded-full border border-white/10 px-3 py-1 text-xs text-muted-foreground transition hover:border-white/25 hover:text-foreground"
-                      onClick={() => handleAddTag(suggestion)}
-                    >
-                      {suggestion}
-                    </button>
-                  ))}
-                </div>
-              ) : null}
             </div>
 
-            <div className="flex items-start justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-              <div>
-                <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground/70">
-                  Buffalo affiliation
-                </p>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Toggle on if the founding team lives, studies, or builds in
-                  Western New York. We prioritize these projects when pairing
-                  with local mentors.
-                </p>
-              </div>
-              <Switch
-                checked={isBuffaloAffiliated}
-                onCheckedChange={setIsBuffaloAffiliated}
-                aria-label="Buffalo affiliation"
-              />
-            </div>
-
-            <div className="flex justify-end">
-              <Button type="submit" disabled={disableSubmit}>
+            {/* Submit Button */}
+            <div className="pt-4">
+              <Button
+                type="submit"
+                disabled={disableSubmit}
+                size="lg"
+                className="w-full"
+              >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="size-4 animate-spin" />
-                    Creating…
+                    <Loader2 className="mr-2 size-4 animate-spin" />
+                    Creating project…
                   </>
                 ) : (
                   "Create project"
                 )}
               </Button>
-            </div>
-          </section>
-
-          <aside className="space-y-6 rounded-2xl border border-white/5 bg-white/[0.03] p-6 text-sm text-muted-foreground">
-            <section className="space-y-2">
-              <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground/70">
-                Preview
+              <p className="mt-3 text-center text-sm text-muted-foreground">
+                You can always edit these details later
               </p>
-              <div className="space-y-3 rounded-xl border border-white/10 bg-[#0b0d0f]/60 p-4">
-                <h2 className="text-base font-semibold text-foreground">
-                  {projectName.trim() || "Untitled project"}
-                </h2>
-                <p className="text-xs leading-5 text-muted-foreground">
-                  {description.trim() ||
-                    "Tell us what you are building to kickstart your business model canvas."}
-                </p>
-                <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
-                  {selectedStage ? (
-                    <Badge variant="secondary">{selectedStage.label}</Badge>
-                  ) : null}
-                  <Badge variant="secondary">
-                    {isBuffaloAffiliated ? "Buffalo based" : "Remote"}
-                  </Badge>
-                  {tags.length > 0
-                    ? tags.map((tag) => (
-                        <Badge key={`preview-${tag}`} variant="secondary">
+            </div>
+          </div>
+
+          {/* Sidebar - Preview & Guide */}
+          <aside className="space-y-8">
+            {/* Live Preview Card */}
+            <div className="sticky top-6 overflow-hidden rounded-xl border border-border bg-card">
+              <div className="border-b border-border px-6 py-4">
+                <h3 className="font-semibold text-foreground">Preview</h3>
+              </div>
+              <div className="p-6">
+                <div className="space-y-4 rounded-lg border border-border bg-muted/30 p-5">
+                  <div>
+                    <h2 className="text-lg font-bold text-foreground">
+                      {projectName.trim() || (
+                        <span className="text-muted-foreground">
+                          Untitled project
+                        </span>
+                      )}
+                    </h2>
+                    {selectedStage && (
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {selectedStage.label}
+                      </p>
+                    )}
+                  </div>
+
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    {description.trim() || (
+                      <span className="italic">
+                        Add a description to see how it will appear...
+                      </span>
+                    )}
+                  </p>
+
+                  {(tags.length > 0 || isBuffaloAffiliated) && (
+                    <div className="flex flex-wrap gap-1.5 border-t border-border pt-4">
+                      {isBuffaloAffiliated && (
+                        <Badge variant="secondary" className="text-xs">
+                          Buffalo
+                        </Badge>
+                      )}
+                      {tags.map((tag) => (
+                        <Badge
+                          key={`preview-${tag}`}
+                          variant="secondary"
+                          className="text-xs"
+                        >
                           {tag}
                         </Badge>
-                      ))
-                    : null}
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
-            </section>
+            </div>
 
-            <section className="space-y-3">
-              <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground/70">
+            {/* What Happens Next */}
+            <div className="rounded-xl border border-border bg-card p-6">
+              <h3 className="mb-4 font-semibold text-foreground">
                 What happens next
-              </p>
-              <ul className="list-disc space-y-2 pl-5 text-xs leading-5 text-muted-foreground">
-                <li>We create your workspace with a business model canvas.</li>
-                <li>Autosave kicks in as soon as you start editing.</li>
-                <li>Publish once the canvas and evidence look solid.</li>
-              </ul>
-            </section>
+              </h3>
+              <div className="space-y-4">
+                <div className="flex gap-3">
+                  <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-foreground">
+                    1
+                  </div>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    We create your workspace with a business model canvas
+                  </p>
+                </div>
+                <div className="flex gap-3">
+                  <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-foreground">
+                    2
+                  </div>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    Autosave kicks in as soon as you start editing
+                  </p>
+                </div>
+                <div className="flex gap-3">
+                  <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-foreground">
+                    3
+                  </div>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    Publish when your canvas and evidence look solid
+                  </p>
+                </div>
+              </div>
+            </div>
           </aside>
         </form>
       </div>

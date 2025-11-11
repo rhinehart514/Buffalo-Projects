@@ -6,7 +6,7 @@
 "use client";
 
 import {
-  motion,
+  m,
   useMotionValue,
   useSpring,
   type HTMLMotionProps,
@@ -78,7 +78,7 @@ export function MagneticButton({
   }
 
   return (
-    <motion.button
+    <m.button
       ref={ref}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
@@ -103,6 +103,6 @@ export function MagneticButton({
       {...props}
     >
       {children}
-    </motion.button>
+    </m.button>
   );
 }

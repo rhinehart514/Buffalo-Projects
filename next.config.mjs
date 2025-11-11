@@ -52,10 +52,8 @@ const nextConfig = {
   reactStrictMode: true,
   // Note: Turbopack is the default in Next.js 16, but production builds use Webpack
   output: "standalone",
-  experimental: {
-    // Skip static optimization to avoid Html import errors during build
-    isrMemoryCacheSize: 0,
-  },
+  // Use cacheMaxMemorySize instead of deprecated isrMemoryCacheSize (removed in Next.js 14.1+)
+  cacheMaxMemorySize: 0,
   images: {
     remotePatterns: [
       {

@@ -59,6 +59,7 @@ class LocalWorkspaceService {
     const now = new Date().toISOString();
 
     const workspace: Workspace = {
+      id: code, // Use code as ID for local workspaces
       code,
       projectName: input.projectName || "Untitled Project",
       description: input.description ?? "",

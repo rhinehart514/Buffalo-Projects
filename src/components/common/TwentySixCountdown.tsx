@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 
 import { getTimeUntilTwentySix } from "@/config/featureFlags";
@@ -134,7 +134,7 @@ export function TwentySixCountdown({
       return (
         <div className={minimal ? "text-center" : "text-center space-y-4"}>
           <div
-            className={`font-mono tracking-tight tabular-nums ${getSizeClass(size)} ${rainbow ? "bg-gradient-to-r from-purple-400 via-pink-400 to-orange-400 bg-clip-text text-transparent animate-rainbow-shift" : ""}`}
+            className={`font-mono tracking-tight tabular-nums ${getSizeClass(size)} ${rainbow ? "bg-gradient-to-r from-purple-400 via-pink-400 to-blue-400 bg-clip-text text-transparent animate-rainbow-shift" : ""}`}
             style={rainbow ? { backgroundSize: "200% 100%" } : undefined}
           >
             00 {" : "} 00 {" : "} 00
@@ -184,7 +184,7 @@ export function TwentySixCountdown({
         aria-label={`Time until '26 launch: ${timeLeft.days} days, ${timeLeft.hours} hours, ${timeLeft.minutes} minutes${showSeconds ? `, ${timeLeft.seconds} seconds` : ""}`}
       >
         <div
-          className={`font-mono tracking-tight tabular-nums ${getSizeClass(size)} ${rainbow ? "bg-gradient-to-r from-purple-400 via-pink-400 to-orange-400 bg-clip-text text-transparent animate-rainbow-shift" : ""}`}
+          className={`font-mono tracking-tight tabular-nums ${getSizeClass(size)} ${rainbow ? "bg-gradient-to-r from-purple-400 via-pink-400 to-blue-400 bg-clip-text text-transparent animate-rainbow-shift" : ""}`}
           style={rainbow ? { backgroundSize: "200% 100%" } : undefined}
         >
           {String(timeLeft.days).padStart(2, "0")} {" : "}
@@ -210,7 +210,7 @@ export function TwentySixCountdown({
       aria-label={`Time until '26 launch: ${timeLeft.days} days, ${timeLeft.hours} hours, ${timeLeft.minutes} minutes${showSeconds ? `, ${timeLeft.seconds} seconds` : ""}`}
     >
       {timeUnits.map((unit, index) => (
-        <motion.div
+        <m.div
           key={unit.label}
           className="relative"
           initial={shouldReduceMotion ? {} : { opacity: 0, y: 15 }}
@@ -228,7 +228,7 @@ export function TwentySixCountdown({
             {/* Number */}
             <div
               className={`relative font-mono text-3xl md:text-4xl lg:text-5xl font-bold tabular-nums
-                            ${rainbow ? "bg-gradient-to-r from-purple-400 via-pink-400 to-orange-400 bg-clip-text text-transparent animate-rainbow-shift" : "text-foreground/95"}`}
+                            ${rainbow ? "bg-gradient-to-r from-purple-400 via-pink-400 to-blue-400 bg-clip-text text-transparent animate-rainbow-shift" : "text-foreground/95"}`}
               style={rainbow ? { backgroundSize: "200% 100%" } : undefined}
             >
               {String(unit.value).padStart(2, "0")}
@@ -244,7 +244,7 @@ export function TwentySixCountdown({
               </div>
             )}
           </div>
-        </motion.div>
+        </m.div>
       ))}
     </div>
   );

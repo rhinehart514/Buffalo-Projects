@@ -77,7 +77,7 @@ export {
   type BuffaloText,
   type BuffaloBorder,
   type BuffaloStatus,
-} from './brand';
+} from "./brand";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // SEMANTIC TOKENS (USE THESE)
@@ -122,7 +122,7 @@ export {
   type CardVariant,
   type InputSize,
   type BadgeVariant,
-} from './semantic';
+} from "./semantic";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // PRIMITIVES (Advanced use only)
@@ -159,11 +159,15 @@ export {
   TRANSITION,
   DELAY,
   KEYFRAMES,
-} from './primitives';
+} from "./primitives";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // UTILITY FUNCTIONS
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 
 /**
  * Get a token value by path
@@ -172,11 +176,18 @@ export {
  * @example
  * getToken(BACKGROUND, 'surface.base') // Returns '#0a0a0a'
  */
-export function getToken<T extends Record<string, any>>(
-  tokenObject: T,
-  path: string
-): any {
-  return path.split('.').reduce((obj, key) => obj?.[key], tokenObject);
+export function getToken<TResult = unknown>(
+  tokenObject: Record<string, unknown>,
+  path: string,
+): TResult | undefined {
+  return path
+    .split(".")
+    .reduce<unknown>((obj, key) => {
+      if (!isRecord(obj)) {
+        return undefined;
+      }
+      return obj[key];
+    }, tokenObject) as TResult | undefined;
 }
 
 /**
@@ -187,19 +198,19 @@ export function getToken<T extends Record<string, any>>(
  * toCSSVariables(BACKGROUND, 'bg') // Returns { '--bg-canvas': '#000000', ... }
  */
 export function toCSSVariables(
-  tokenObject: Record<string, any>,
-  prefix: string = ''
+  tokenObject: Record<string, unknown>,
+  prefix: string = "",
 ): Record<string, string> {
   const result: Record<string, string> = {};
 
-  function traverse(obj: any, path: string[] = []) {
+  function traverse(obj: Record<string, unknown>, path: string[] = []) {
     for (const [key, value] of Object.entries(obj)) {
       const currentPath = [...path, key];
 
-      if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+      if (isRecord(value)) {
         traverse(value, currentPath);
       } else {
-        const varName = `--${prefix}${prefix ? '-' : ''}${currentPath.join('-')}`;
+        const varName = `--${prefix}${prefix ? "-" : ""}${currentPath.join("-")}`;
         result[varName] = String(value);
       }
     }

@@ -7,17 +7,23 @@
  * @see primitives/typography.ts for raw typography values
  */
 
-import { FONT_FAMILIES, FONT_SIZES, FONT_WEIGHTS, LINE_HEIGHTS, LETTER_SPACING } from '../primitives/typography';
+import {
+  FONT_FAMILIES,
+  FONT_SIZES,
+  FONT_WEIGHTS,
+  LINE_HEIGHTS,
+  LETTER_SPACING,
+} from "../primitives/typography";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // FONT FAMILY SEMANTIC MAPPING
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const FONT_FAMILY = {
-  body: FONT_FAMILIES.sans.join(', '),
-  heading: FONT_FAMILIES.display.join(', '),
-  code: FONT_FAMILIES.mono.join(', '),
-  ui: FONT_FAMILIES.sans.join(', '),
+  body: FONT_FAMILIES.sans.join(", "),
+  heading: FONT_FAMILIES.display.join(", "),
+  code: FONT_FAMILIES.mono.join(", "),
+  ui: FONT_FAMILIES.sans.join(", "),
 } as const;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -25,32 +31,32 @@ export const FONT_FAMILY = {
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const DISPLAY = {
-  '2xl': {
-    fontSize: FONT_SIZES['6xl'],
+  "2xl": {
+    fontSize: FONT_SIZES["6xl"],
     lineHeight: LINE_HEIGHTS.none,
     fontWeight: FONT_WEIGHTS.bold,
     letterSpacing: LETTER_SPACING.tighter,
   },
   xl: {
-    fontSize: FONT_SIZES['5xl'],
+    fontSize: FONT_SIZES["5xl"],
     lineHeight: LINE_HEIGHTS.none,
     fontWeight: FONT_WEIGHTS.bold,
     letterSpacing: LETTER_SPACING.tighter,
   },
   lg: {
-    fontSize: FONT_SIZES['4xl'],
+    fontSize: FONT_SIZES["4xl"],
     lineHeight: LINE_HEIGHTS.tight,
     fontWeight: FONT_WEIGHTS.bold,
     letterSpacing: LETTER_SPACING.tight,
   },
   md: {
-    fontSize: FONT_SIZES['3xl'],
+    fontSize: FONT_SIZES["3xl"],
     lineHeight: LINE_HEIGHTS.tight,
     fontWeight: FONT_WEIGHTS.semibold,
     letterSpacing: LETTER_SPACING.tight,
   },
   sm: {
-    fontSize: FONT_SIZES['2xl'],
+    fontSize: FONT_SIZES["2xl"],
     lineHeight: LINE_HEIGHTS.snug,
     fontWeight: FONT_WEIGHTS.semibold,
     letterSpacing: LETTER_SPACING.tight,
@@ -62,8 +68,8 @@ export const DISPLAY = {
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const HEADING = {
-  '2xl': {
-    fontSize: FONT_SIZES['2xl'],
+  "2xl": {
+    fontSize: FONT_SIZES["2xl"],
     lineHeight: LINE_HEIGHTS[8],
     fontWeight: FONT_WEIGHTS.semibold,
     letterSpacing: LETTER_SPACING.tight,
@@ -165,7 +171,7 @@ export const LABEL = {
     lineHeight: LINE_HEIGHTS[4],
     fontWeight: FONT_WEIGHTS.medium,
     letterSpacing: LETTER_SPACING.label,
-    textTransform: 'uppercase' as const,
+    textTransform: "uppercase" as const,
   },
 } as const;
 
@@ -201,7 +207,7 @@ export const CODE = {
 export const UTILITY = {
   // Numbers (for metrics, counts)
   number: {
-    fontSize: FONT_SIZES['4xl'],
+    fontSize: FONT_SIZES["4xl"],
     lineHeight: LINE_HEIGHTS.none,
     fontWeight: FONT_WEIGHTS.bold,
     letterSpacing: LETTER_SPACING.tight,
@@ -221,7 +227,7 @@ export const UTILITY = {
     lineHeight: LINE_HEIGHTS[4],
     fontWeight: FONT_WEIGHTS.semibold,
     letterSpacing: LETTER_SPACING.wider,
-    textTransform: 'uppercase' as const,
+    textTransform: "uppercase" as const,
   },
 } as const;
 

@@ -9,7 +9,7 @@
  * @see primitives/colors.ts for raw color values
  */
 
-import { COLOR_PRIMITIVES } from '../primitives/colors';
+import { COLOR_PRIMITIVES } from "../primitives/colors";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // BACKGROUND COLORS
@@ -28,41 +28,41 @@ export const BACKGROUND = {
 
   // Interactive backgrounds
   interactive: {
-    default: 'rgba(255, 255, 255, 0.03)',
-    hover: 'rgba(255, 255, 255, 0.05)',
-    active: 'rgba(255, 255, 255, 0.08)',
+    default: "rgba(255, 255, 255, 0.03)",
+    hover: "rgba(255, 255, 255, 0.05)",
+    active: "rgba(255, 255, 255, 0.08)",
   },
 
   // Semantic backgrounds (Buffalo branded)
   primary: {
-    default: COLOR_PRIMITIVES.buffalo[500],    // Buffalo Projects blue
-    hover: COLOR_PRIMITIVES.buffalo[600],      // Buffalo blue hover
-    active: COLOR_PRIMITIVES.buffalo[700],     // Buffalo blue active
-    subtle: 'rgba(0, 112, 243, 0.1)',         // Subtle Buffalo blue
+    default: COLOR_PRIMITIVES.buffalo[500], // Buffalo Projects blue
+    hover: COLOR_PRIMITIVES.buffalo[600], // Buffalo blue hover
+    active: COLOR_PRIMITIVES.buffalo[700], // Buffalo blue active
+    subtle: "rgba(0, 112, 243, 0.1)", // Subtle Buffalo blue
   },
 
   success: {
     default: COLOR_PRIMITIVES.green[600],
     hover: COLOR_PRIMITIVES.green[700],
-    subtle: 'rgba(34, 197, 94, 0.1)',
+    subtle: "rgba(34, 197, 94, 0.1)",
   },
 
   warning: {
     default: COLOR_PRIMITIVES.amber[500],
     hover: COLOR_PRIMITIVES.amber[600],
-    subtle: 'rgba(245, 158, 11, 0.1)',
+    subtle: "rgba(245, 158, 11, 0.1)",
   },
 
   error: {
     default: COLOR_PRIMITIVES.red[600],
     hover: COLOR_PRIMITIVES.red[700],
-    subtle: 'rgba(239, 68, 68, 0.1)',
+    subtle: "rgba(239, 68, 68, 0.1)",
   },
 
   info: {
     default: COLOR_PRIMITIVES.blue[600],
     hover: COLOR_PRIMITIVES.blue[700],
-    subtle: 'rgba(37, 99, 235, 0.1)',
+    subtle: "rgba(37, 99, 235, 0.1)",
   },
 } as const;
 
@@ -89,10 +89,10 @@ export const TEXT = {
 
   // Interactive text (Buffalo branded)
   link: {
-    default: COLOR_PRIMITIVES.buffalo[500],    // Buffalo blue links
-    hover: COLOR_PRIMITIVES.buffalo[600],      // Buffalo blue hover
-    active: COLOR_PRIMITIVES.buffalo[700],     // Buffalo blue active
-    visited: COLOR_PRIMITIVES.purple[600],     // Visited links
+    default: COLOR_PRIMITIVES.buffalo[500], // Buffalo blue links
+    hover: COLOR_PRIMITIVES.buffalo[600], // Buffalo blue hover
+    active: COLOR_PRIMITIVES.buffalo[700], // Buffalo blue active
+    visited: COLOR_PRIMITIVES.purple[600], // Visited links
   },
 
   // On colored backgrounds
@@ -109,19 +109,19 @@ export const TEXT = {
 export const BORDER = {
   // Default borders
   default: COLOR_PRIMITIVES.neutral[200],
-  subtle: 'rgba(255, 255, 255, 0.08)',
+  subtle: "rgba(255, 255, 255, 0.08)",
   strong: COLOR_PRIMITIVES.neutral[300],
 
   // Interactive borders
   interactive: {
     default: COLOR_PRIMITIVES.neutral[200],
     hover: COLOR_PRIMITIVES.neutral[300],
-    focus: COLOR_PRIMITIVES.buffalo[500],      // Buffalo blue focus
-    active: COLOR_PRIMITIVES.buffalo[600],     // Buffalo blue active
+    focus: COLOR_PRIMITIVES.buffalo[500], // Buffalo blue focus
+    active: COLOR_PRIMITIVES.buffalo[600], // Buffalo blue active
   },
 
   // Semantic borders (Buffalo branded)
-  primary: COLOR_PRIMITIVES.buffalo[500],      // Buffalo blue borders
+  primary: COLOR_PRIMITIVES.buffalo[500], // Buffalo blue borders
   success: COLOR_PRIMITIVES.green[600],
   warning: COLOR_PRIMITIVES.amber[500],
   error: COLOR_PRIMITIVES.red[600],
@@ -151,10 +151,10 @@ export const ICON = {
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const OVERLAY = {
-  backdrop: 'rgba(0, 0, 0, 0.6)',
-  light: 'rgba(0, 0, 0, 0.4)',
-  medium: 'rgba(0, 0, 0, 0.6)',
-  heavy: 'rgba(0, 0, 0, 0.8)',
+  backdrop: "rgba(0, 0, 0, 0.6)",
+  light: "rgba(0, 0, 0, 0.4)",
+  medium: "rgba(0, 0, 0, 0.6)",
+  heavy: "rgba(0, 0, 0, 0.8)",
 } as const;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

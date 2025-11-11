@@ -519,12 +519,13 @@ class FirebaseDatabaseService {
 
         // Atomic update: public_projects document
         const publicProjectRef = doc(firestore, "public_projects", slug);
+        const publishTimestamp = Date.now();
         const publicProjectPayload: PublicProjectDocumentPayload = {
           ...toPublicProjectFields({
             ...this.convertFirebaseWorkspace(data),
             isPublic: true,
             slug,
-            publishedAt: new Date().toISOString(),
+            publishedAt: publishTimestamp,
           }),
           slug,
           workspaceCode: code,
@@ -1406,13 +1407,15 @@ class FirebaseDatabaseService {
 
     const publishedAtValue = (
       firebaseWorkspace as unknown as {
-        publishedAt?: Timestamp | string | null;
+        publishedAt?: Timestamp | number | string | null;
       }
     ).publishedAt;
     if (publishedAtValue instanceof Timestamp) {
-      cloned.publishedAt = publishedAtValue.toDate().toISOString();
-    } else if (typeof publishedAtValue === "string") {
+      cloned.publishedAt = publishedAtValue.toMillis();
+    } else if (typeof publishedAtValue === "number") {
       cloned.publishedAt = publishedAtValue;
+    } else if (typeof publishedAtValue === "string") {
+      cloned.publishedAt = new Date(publishedAtValue).getTime();
     } else {
       delete (cloned as Partial<Workspace>).publishedAt;
     }

@@ -5,7 +5,13 @@ import { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
 
 import { Button } from "@/components/unified";
-import { BORDER, PADDING, RADIUS, SPACING, TYPOGRAPHY } from "@/components/unified";
+import {
+  BORDER,
+  PADDING,
+  RADIUS,
+  SPACING,
+  TYPOGRAPHY,
+} from "@/components/unified";
 import { cn } from "@/lib/utils";
 import { getSupportedFileTypes } from "@/services/importService";
 
@@ -26,17 +32,14 @@ export function ImportUploadStep({
 
   const supportedTypes = getSupportedFileTypes();
 
-  const onDrop = useCallback(
-    (acceptedFiles: File[]) => {
-      if (acceptedFiles.length > 0) {
-        const file = acceptedFiles[0];
-        if (file) {
-          setSelectedFile(file);
-        }
+  const onDrop = useCallback((acceptedFiles: File[]) => {
+    if (acceptedFiles.length > 0) {
+      const file = acceptedFiles[0];
+      if (file) {
+        setSelectedFile(file);
       }
-    },
-    []
-  );
+    }
+  }, []);
 
   const { getRootProps, getInputProps, isDragActive, isDragReject } =
     useDropzone({
@@ -61,11 +64,12 @@ export function ImportUploadStep({
   };
 
   const canProceed =
-    (mode === "file" && selectedFile) || (mode === "text" && pastedText.trim().length > 0);
+    (mode === "file" && selectedFile) ||
+    (mode === "text" && pastedText.trim().length > 0);
 
   const getFileIcon = (file: File) => {
-    if (file.type.startsWith("image/")) return Image;
-    if (file.type === "application/json") return FileJson;
+    if (file.type.startsWith("image/")) {return Image;}
+    if (file.type === "application/json") {return FileJson;}
     return FileText;
   };
 
@@ -77,19 +81,19 @@ export function ImportUploadStep({
           variant={mode === "file" ? "default" : "outline"}
           size="sm"
           onClick={() => setMode("file")}
-          className="flex-1"
+          className="flex flex-1 items-center gap-2"
         >
-          <Upload className="mr-2 h-4 w-4" />
-          Upload File
+          <Upload className="h-4 w-4 shrink-0" />
+          <span className="whitespace-nowrap">Upload File</span>
         </Button>
         <Button
           variant={mode === "text" ? "default" : "outline"}
           size="sm"
           onClick={() => setMode("text")}
-          className="flex-1"
+          className="flex flex-1 items-center gap-2"
         >
-          <FileText className="mr-2 h-4 w-4" />
-          Paste Text
+          <FileText className="h-4 w-4 shrink-0" />
+          <span className="whitespace-nowrap">Paste Text</span>
         </Button>
       </div>
 
@@ -109,7 +113,7 @@ export function ImportUploadStep({
                   ? "border-destructive bg-destructive/10"
                   : selectedFile
                     ? "border-primary/40 bg-primary/5"
-                    : "border-white/20 bg-white/5 hover:border-white/30 hover:bg-white/10"
+                    : "border-white/20 bg-white/5 hover:border-white/30 hover:bg-white/10",
             )}
           >
             <input {...getInputProps()} />
@@ -119,7 +123,7 @@ export function ImportUploadStep({
                 <Upload
                   className={cn(
                     "mb-4 h-12 w-12",
-                    isDragActive ? "text-primary" : "text-muted-foreground"
+                    isDragActive ? "text-primary" : "text-muted-foreground",
                   )}
                 />
                 <p className={cn(TYPOGRAPHY.heading.sm, "mb-2 text-center")}>
@@ -168,7 +172,9 @@ export function ImportUploadStep({
 
           {/* File Type Examples */}
           <div className={cn("rounded-lg border", BORDER.subtle, PADDING.md)}>
-            <p className={cn(TYPOGRAPHY.label.default, "mb-2")}>What You Can Import</p>
+            <p className={cn(TYPOGRAPHY.label.default, "mb-2")}>
+              What You Can Import
+            </p>
             <ul className={cn("space-y-1", TYPOGRAPHY.muted.sm)}>
               <li>📸 Business Model Canvas images (JPG, PNG)</li>
               <li>📄 Pitch deck slides or business plans (PDF)</li>
@@ -195,11 +201,12 @@ Target Customers: Small contractors, property owners, local developers
 Revenue: Monthly subscription ($49/mo) + enterprise plans for larger firms"
             className={cn(
               "min-h-[300px] w-full resize-y rounded-lg border bg-white/5 px-4 py-3 font-mono text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20",
-              BORDER.default
+              BORDER.default,
             )}
           />
           <p className={cn(TYPOGRAPHY.muted.sm)}>
-            Our AI will extract Business Model Canvas information from your text.
+            Our AI will extract Business Model Canvas information from your
+            text.
           </p>
         </div>
       )}

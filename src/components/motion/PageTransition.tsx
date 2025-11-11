@@ -5,7 +5,7 @@
 
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { type ReactNode } from "react";
 
@@ -24,7 +24,7 @@ export function PageTransition({ children }: PageTransitionProps) {
 
   return (
     <AnimatePresence mode="wait" initial={false}>
-      <motion.div
+      <m.div
         key={pathname}
         initial={{
           opacity: 0,
@@ -47,7 +47,7 @@ export function PageTransition({ children }: PageTransitionProps) {
         }}
       >
         {children}
-      </motion.div>
+      </m.div>
     </AnimatePresence>
   );
 }
@@ -57,7 +57,7 @@ export function PageTransition({ children }: PageTransitionProps) {
  */
 export function SubPageTransition({ children }: PageTransitionProps) {
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -66,6 +66,6 @@ export function SubPageTransition({ children }: PageTransitionProps) {
       }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

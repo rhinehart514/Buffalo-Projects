@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { Providers } from "./providers";
 
 import "@/styles/globals.css";
+import ErrorBoundary from "@/components/ErrorBoundary";
 import { LandingNav } from "@/components/navigation/LandingNav";
 
 export const metadata: Metadata = {
@@ -20,12 +21,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body
         className={`${GeistSans.variable} ${GeistMono.variable} font-sans antialiased`}
       >
-        <Providers>
-          <LandingNav />
-          <main id="main-content" className="min-h-screen">
-            {children}
-          </main>
-        </Providers>
+        <ErrorBoundary>
+          <Providers>
+            <LandingNav />
+            <main id="main-content" className="min-h-screen">
+              {children}
+            </main>
+          </Providers>
+        </ErrorBoundary>
       </body>
     </html>
   );

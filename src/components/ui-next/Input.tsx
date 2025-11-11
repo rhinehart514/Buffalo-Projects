@@ -6,7 +6,7 @@
 
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import type { ComponentPropsWithoutRef } from "react";
 import type React from "react";
 import { forwardRef, useState } from "react";
@@ -35,7 +35,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       <div className="w-full">
         {/* Label */}
         {label && (
-          <motion.label
+          <m.label
             htmlFor={inputId}
             className="mb-2 block text-sm font-medium text-foreground"
             initial={{ opacity: 0, x: -2 }}
@@ -43,7 +43,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             transition={ANIMATIONS.transition.butter}
           >
             {label}
-          </motion.label>
+          </m.label>
         )}
 
         {/* Input container */}
@@ -103,7 +103,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           {/* Animated focus ring */}
           <AnimatePresence>
             {isFocused && !hasError && (
-              <motion.div
+              <m.div
                 className="pointer-events-none absolute inset-0 rounded-md"
                 initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -111,7 +111,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
                 transition={ANIMATIONS.transition.butter}
               >
                 <div className="absolute inset-0 rounded-md ring-2 ring-primary/20 ring-offset-2 ring-offset-background" />
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
         </div>
@@ -119,7 +119,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         {/* Helper text or error */}
         <AnimatePresence mode="wait">
           {(helperText || error) && (
-            <motion.p
+            <m.p
               key={error ? "error" : "helper"}
               className={cn(
                 "mt-1.5 text-xs",
@@ -131,7 +131,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
               transition={ANIMATIONS.transition.butter}
             >
               {error || helperText}
-            </motion.p>
+            </m.p>
           )}
         </AnimatePresence>
       </div>
@@ -158,7 +158,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     return (
       <div className="w-full">
         {label && (
-          <motion.label
+          <m.label
             htmlFor={textareaId}
             className="mb-2 block text-sm font-medium text-foreground"
             initial={{ opacity: 0, x: -2 }}
@@ -166,7 +166,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
             transition={ANIMATIONS.transition.butter}
           >
             {label}
-          </motion.label>
+          </m.label>
         )}
 
         <div className="relative">
@@ -193,7 +193,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
 
           <AnimatePresence>
             {isFocused && !hasError && (
-              <motion.div
+              <m.div
                 className="pointer-events-none absolute inset-0 rounded-md"
                 initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -201,14 +201,14 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
                 transition={ANIMATIONS.transition.butter}
               >
                 <div className="absolute inset-0 rounded-md ring-2 ring-primary/20 ring-offset-2 ring-offset-background" />
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
         </div>
 
         <AnimatePresence mode="wait">
           {(helperText || error) && (
-            <motion.p
+            <m.p
               key={error ? "error" : "helper"}
               className={cn(
                 "mt-1.5 text-xs",
@@ -220,7 +220,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
               transition={ANIMATIONS.transition.butter}
             >
               {error || helperText}
-            </motion.p>
+            </m.p>
           )}
         </AnimatePresence>
       </div>

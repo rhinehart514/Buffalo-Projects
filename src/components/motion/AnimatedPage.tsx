@@ -5,7 +5,7 @@
 
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import type { ReactNode } from "react";
 
 import { pageVariants } from "@/lib/motion";
@@ -17,7 +17,7 @@ interface AnimatedPageProps {
 
 export function AnimatedPage({ children, className }: AnimatedPageProps) {
   return (
-    <motion.div
+    <m.div
       initial="initial"
       animate="enter"
       exit="exit"
@@ -25,6 +25,6 @@ export function AnimatedPage({ children, className }: AnimatedPageProps) {
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

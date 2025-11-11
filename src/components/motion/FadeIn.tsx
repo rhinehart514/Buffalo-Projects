@@ -1,11 +1,12 @@
 /**
  * FadeIn - Simple fade-in animation component
  * Supports different directions and delays
+ * Optimized with LazyMotion for minimal bundle size
  */
 
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import type { HTMLMotionProps } from "framer-motion";
 
 import { fadeIn, fadeInUp, fadeInDown } from "@/lib/motion";
@@ -46,7 +47,7 @@ export function FadeIn({
   };
 
   return (
-    <motion.div
+    <m.div
       initial="initial"
       whileInView="animate"
       viewport={{ once: true, margin: "-100px" }}
@@ -54,6 +55,6 @@ export function FadeIn({
       {...props}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

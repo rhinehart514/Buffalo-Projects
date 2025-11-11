@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { WorkspaceEditor } from "@/components/workspace/WorkspaceEditor";
+import { ProjectWorkspaceScreen } from "./ProjectWorkspaceScreen";
 
 interface ProjectWorkspacePageProps {
   params: Promise<{ id: string }>;
@@ -21,9 +21,5 @@ export default async function ProjectWorkspacePage({
   params,
 }: ProjectWorkspacePageProps) {
   const { id } = await params;
-  return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-      <WorkspaceEditor workspaceId={id} />
-    </div>
-  );
+  return <ProjectWorkspaceScreen workspaceId={id} />;
 }

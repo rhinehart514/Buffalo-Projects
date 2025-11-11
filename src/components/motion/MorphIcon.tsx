@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import type { ReactNode } from "react";
 
 import { MOTION } from "@/config/motion";
@@ -19,7 +19,7 @@ export function MorphIcon({ icon, isVisible, className }: MorphIconProps) {
   return (
     <AnimatePresence mode="wait">
       {isVisible && (
-        <motion.div
+        <m.div
           // key removed to avoid stringifying ReactNode
           initial={{ scale: 0, rotate: -90, opacity: 0 }}
           animate={{ scale: 1, rotate: 0, opacity: 1 }}
@@ -31,7 +31,7 @@ export function MorphIcon({ icon, isVisible, className }: MorphIconProps) {
           className={className}
         >
           {icon}
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   );
@@ -58,7 +58,7 @@ export function IconTransition({
     <div className="relative inline-flex items-center justify-center">
       <AnimatePresence mode="wait">
         {showA ? (
-          <motion.div
+          <m.div
             key="iconA"
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
@@ -69,9 +69,9 @@ export function IconTransition({
             className={className}
           >
             {iconA}
-          </motion.div>
+          </m.div>
         ) : (
-          <motion.div
+          <m.div
             key="iconB"
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
@@ -82,7 +82,7 @@ export function IconTransition({
             className={className}
           >
             {iconB}
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>
@@ -113,7 +113,7 @@ export function CheckmarkMorph({
       className={className}
     >
       {/* Circle */}
-      <motion.circle
+      <m.circle
         cx="12"
         cy="12"
         r="10"
@@ -131,7 +131,7 @@ export function CheckmarkMorph({
       />
 
       {/* Checkmark */}
-      <motion.path
+      <m.path
         d="M6 12l4 4l8-8"
         stroke="currentColor"
         strokeWidth="2"
@@ -150,7 +150,7 @@ export function CheckmarkMorph({
       />
 
       {/* Filled circle background (success state) */}
-      <motion.circle
+      <m.circle
         cx="12"
         cy="12"
         r="10"

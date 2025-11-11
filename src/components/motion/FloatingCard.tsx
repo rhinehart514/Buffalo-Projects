@@ -5,7 +5,7 @@
 
 "use client";
 
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { m, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { type ReactNode, type MouseEvent, useRef } from "react";
 
 import { MOTION } from "@/config/motion";
@@ -92,7 +92,7 @@ export function FloatingCard({
   }
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
@@ -127,7 +127,7 @@ export function FloatingCard({
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -144,7 +144,7 @@ export function FloatingElement({
   className?: string;
 }) {
   return (
-    <motion.div
+    <m.div
       animate={{
         y: [0, -12, 0],
       }}
@@ -157,6 +157,6 @@ export function FloatingElement({
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

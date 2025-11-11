@@ -3,10 +3,9 @@
 import type { LucideIcon } from "lucide-react";
 import {
   FileArchive,
-  FileText,
   Layers3,
   Share2,
-  StickyNote,
+  MapIcon,
   LayoutDashboard,
 } from "lucide-react";
 
@@ -24,8 +23,7 @@ import { cn } from "@/lib/utils";
 export type WorkspaceTabId =
   | "overview"
   | "canvas"
-  | "journal"
-  | "pivots"
+  | "journey"
   | "documents"
   | "share";
 
@@ -53,16 +51,10 @@ const TAB_CONFIG: Array<{
     icon: Layers3,
   },
   {
-    id: "journal",
-    label: "Journal",
-    description: "Document learnings and interviews",
-    icon: StickyNote,
-  },
-  {
-    id: "pivots",
-    label: "Pivots",
-    description: "Track major shifts and decisions",
-    icon: FileText,
+    id: "journey",
+    label: "Journey",
+    description: "Timeline of learnings and pivots",
+    icon: MapIcon,
   },
   {
     id: "documents",
@@ -102,7 +94,7 @@ export function WorkspaceTabs({ activeTab, onTabChange }: WorkspaceTabsProps) {
 
       {/* Desktop Tabs */}
       <nav className="hidden md:block" aria-label="Workspace tabs">
-        <div className="grid gap-2 rounded-2xl border border-white/10 bg-white/5 p-2 md:grid-cols-6">
+        <div className="grid gap-2 rounded-2xl border border-white/10 bg-white/5 p-2 md:grid-cols-5">
           {TAB_CONFIG.map((tab) => {
             const Icon = tab.icon;
             const isActive = tab.id === activeTab;

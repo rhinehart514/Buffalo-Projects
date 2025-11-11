@@ -1,15 +1,18 @@
 /**
  * BuffaloHero - Hero section component for landing pages
+ * Clean and minimal design with subtle animations
  */
-import type { ReactNode } from 'react';
+"use client";
 
+
+import { FloatingShapes } from '@/components/graphics';
+import { FadeIn } from '@/components/motion';
 import { Button } from '@/components/ui-next';
 import { cn } from '@/lib/utils';
 import { bodyStyles, headingStyles } from '@/styles/typography';
 
 interface BuffaloHeroProps {
   title: string;
-  subtitle?: string;
   description: string;
   primaryCTA?: {
     text: string;
@@ -19,99 +22,88 @@ interface BuffaloHeroProps {
     text: string;
     onClick: () => void;
   };
-  badge?: {
-    icon?: ReactNode;
-    text: string;
-  };
   className?: string;
 }
 
 export const BuffaloHero = ({
   title,
-  subtitle,
   description,
   primaryCTA,
   secondaryCTA,
-  badge,
   className,
 }: BuffaloHeroProps) => {
   return (
     <section
       className={cn(
-        'relative pt-32 md:pt-40 pb-32 md:pb-40 px-6 overflow-hidden min-h-[85vh] flex items-center',
+        'relative pt-32 md:pt-40 pb-24 md:pb-32 px-6 overflow-hidden min-h-[85vh] flex items-center',
         className
       )}
     >
-      {/* Background Elements */}
-      <div className="absolute inset-0">
-        <div className="absolute top-32 left-20 w-64 h-64 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 rounded-full blur-3xl animate-pulse" />
-        <div className="absolute bottom-32 right-20 w-80 h-80 bg-gradient-to-br from-orange-500/20 to-red-500/20 rounded-full blur-3xl animate-pulse" />
+      {/* Minimal background - single subtle gradient */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[800px] opacity-20"
+          style={{
+            background: 'radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, transparent 70%)',
+            filter: 'blur(120px)',
+          }}
+        />
+
+        {/* Floating geometric shapes */}
+        <FloatingShapes />
       </div>
 
-      <div className="max-w-7xl mx-auto relative z-10">
-        <div className="text-center max-w-5xl mx-auto">
-          {/* Badge */}
-          {badge && (
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-orange-500/20 to-red-500/20 rounded-full border border-orange-500/50 mb-8 backdrop-blur-sm">
-              {badge.icon}
-              <span className="text-sm font-semibold text-orange-200 tracking-wide">
-                {badge.text}
-              </span>
-            </div>
-          )}
-
-          {/* Headline */}
-          <h1
-            className={cn(
-              headingStyles({ level: 'display', weight: 'bold', align: 'center' }),
-              'mb-8'
-            )}
-          >
-            {title}
-            {subtitle && (
-              <>
-                <br />
-                <span className="bg-gradient-to-r from-orange-400 via-red-500 to-purple-500 bg-clip-text text-transparent inline-block">
-                  {subtitle}
-                </span>
-              </>
-            )}
-          </h1>
+      <div className="max-w-6xl mx-auto relative z-10">
+        <div className="text-center max-w-4xl mx-auto space-y-6">
+          {/* Headline with fade-in */}
+          <FadeIn delay={0.1}>
+            <h1
+              className={cn(
+                headingStyles({ level: 'display', weight: 'bold', align: 'center' }),
+              )}
+            >
+              {title}
+            </h1>
+          </FadeIn>
 
           {/* Description */}
-          <p
-            className={cn(
-              bodyStyles({ variant: 'lead', align: 'center' }),
-              'max-w-4xl mx-auto mb-12'
-            )}
-          >
-            {description}
-          </p>
+          <FadeIn delay={0.3}>
+            <p
+              className={cn(
+                bodyStyles({ variant: 'lead', align: 'center' }),
+                'max-w-3xl mx-auto text-neutral-400'
+              )}
+            >
+              {description}
+            </p>
+          </FadeIn>
 
-          {/* CTAs */}
+          {/* CTAs with fade-in */}
           {(primaryCTA || secondaryCTA) && (
-            <div className="flex flex-col sm:flex-row justify-center items-center gap-4 max-w-lg mx-auto">
-              {primaryCTA && (
-                <Button
-                  variant="primary"
-                  size="lg"
-                  onClick={() => { void primaryCTA.onClick(); }}
-                  className="w-full sm:w-auto"
-                >
-                  {primaryCTA.text} →
-                </Button>
-              )}
-              {secondaryCTA && (
-                <Button
-                  variant="secondary"
-                  size="lg"
-                  onClick={() => { void secondaryCTA.onClick(); }}
-                  className="w-full sm:w-auto"
-                >
-                  {secondaryCTA.text}
-                </Button>
-              )}
-            </div>
+            <FadeIn delay={0.5}>
+              <div className="flex flex-col sm:flex-row justify-center items-center gap-3 pt-2">
+                {primaryCTA && (
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    onClick={() => { void primaryCTA.onClick(); }}
+                    className="w-full sm:w-auto transition-transform hover:scale-105"
+                  >
+                    {primaryCTA.text}
+                  </Button>
+                )}
+                {secondaryCTA && (
+                  <Button
+                    variant="ghost"
+                    size="lg"
+                    onClick={() => { void secondaryCTA.onClick(); }}
+                    className="w-full sm:w-auto"
+                  >
+                    {secondaryCTA.text}
+                  </Button>
+                )}
+              </div>
+            </FadeIn>
           )}
         </div>
       </div>

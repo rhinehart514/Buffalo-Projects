@@ -6,7 +6,7 @@
 
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import type { HTMLMotionProps, Transition } from "framer-motion";
 import type { ReactNode } from "react";
 
@@ -52,7 +52,7 @@ export function SlideIn({
       };
 
   return (
-    <motion.div
+    <m.div
       initial={{ ...directions[direction], opacity: 0 }}
       animate={{ x: 0, y: 0, opacity: 1 }}
       exit={{ ...directions[direction], opacity: 0 }}
@@ -60,6 +60,6 @@ export function SlideIn({
       {...props}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

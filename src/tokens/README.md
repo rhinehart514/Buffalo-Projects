@@ -35,11 +35,13 @@ import { BUTTON, TEXT, BACKGROUND } from '@/tokens';
 ## 📚 Documentation
 
 ### Essential Guides
+
 - **[Buffalo Brand Guide](./BUFFALO_BRAND_GUIDE.md)** - Brand identity and usage guidelines
 - **[Quick Reference](./QUICK_REFERENCE.md)** - Fast token lookup
 - **[Complete Token Guide](../../DESIGN_TOKENS.md)** - Full documentation
 
 ### Token Categories
+
 - **[Primitives](./primitives/)** - Raw values (colors, spacing, typography)
 - **[Semantics](./semantic/)** - Context-aware mappings (USE THESE!)
 - **[Brand](./brand.ts)** - Buffalo Projects brand identity tokens
@@ -49,12 +51,15 @@ import { BUTTON, TEXT, BACKGROUND } from '@/tokens';
 ## 🎨 Buffalo Brand at a Glance
 
 ### Primary Brand Color
+
 ```typescript
 Buffalo Blue: #0070f3
 ```
+
 Use for all CTAs, links, focus states, and interactive elements.
 
 ### Dark Theme
+
 ```typescript
 Canvas:   #000000  // Pure black
 Surface:  #0a0a0a  // Cards, containers
@@ -62,6 +67,7 @@ Elevated: #111111  // Raised elements
 ```
 
 ### Typography
+
 ```typescript
 Primary:   #ffffff  // Main text
 Secondary: #a3a3a3  // Supporting text
@@ -100,46 +106,55 @@ src/tokens/
 ## 💡 Usage Examples
 
 ### Buffalo Branded Button
-```tsx
-import { BUFFALO_BRAND } from '@/tokens/brand';
 
-<button style={{
-  backgroundColor: BUFFALO_BRAND.blue.primary,
-  color: BUFFALO_BRAND.text.primary,
-  padding: '0.625rem 1rem',
-  borderRadius: '0.375rem',
-}}>
+```tsx
+import { BUFFALO_BRAND } from "@/tokens/brand";
+
+<button
+  style={{
+    backgroundColor: BUFFALO_BRAND.blue.primary,
+    color: BUFFALO_BRAND.text.primary,
+    padding: "0.625rem 1rem",
+    borderRadius: "0.375rem",
+  }}
+>
   Buffalo CTA
-</button>
+</button>;
 ```
 
 ### Using Component Tokens (Recommended)
-```tsx
-import { BUTTON } from '@/tokens';
 
-<button style={{
-  backgroundColor: BUTTON.primary.background.default,
-  color: BUTTON.primary.text.default,
-  padding: BUTTON.size.md.padding,
-  height: BUTTON.size.md.height,
-}}>
+```tsx
+import { BUTTON } from "@/tokens";
+
+<button
+  style={{
+    backgroundColor: BUTTON.primary.background.default,
+    color: BUTTON.primary.text.default,
+    padding: BUTTON.size.md.padding,
+    height: BUTTON.size.md.height,
+  }}
+>
   Component Button
-</button>
+</button>;
 ```
 
 ### Card with Buffalo Theme
-```tsx
-import { CARD, TEXT } from '@/tokens';
 
-<div style={{
-  backgroundColor: CARD.default.background,
-  border: `1px solid ${CARD.default.border}`,
-  borderRadius: CARD.default.radius,
-  padding: CARD.default.padding,
-}}>
+```tsx
+import { CARD, TEXT } from "@/tokens";
+
+<div
+  style={{
+    backgroundColor: CARD.default.background,
+    border: `1px solid ${CARD.default.border}`,
+    borderRadius: CARD.default.radius,
+    padding: CARD.default.padding,
+  }}
+>
   <h3 style={{ color: TEXT.primary }}>Title</h3>
   <p style={{ color: TEXT.secondary }}>Description</p>
-</div>
+</div>;
 ```
 
 ---
@@ -147,6 +162,7 @@ import { CARD, TEXT } from '@/tokens';
 ## ✅ Best Practices
 
 ### DO
+
 - ✅ Use Buffalo blue (#0070f3) for all primary CTAs
 - ✅ Use semantic tokens from `@/tokens`
 - ✅ Maintain pure black background (#000000)
@@ -155,6 +171,7 @@ import { CARD, TEXT } from '@/tokens';
 - ✅ Test accessibility (4.5:1 minimum contrast)
 
 ### DON'T
+
 - ❌ Use primitives directly in components
 - ❌ Mix Buffalo blue with other blues
 - ❌ Use light backgrounds (maintain dark theme)
@@ -166,21 +183,27 @@ import { CARD, TEXT } from '@/tokens';
 ## 🎯 Token Categories
 
 ### 1. Brand Tokens (`brand.ts`)
+
 Buffalo Projects specific brand identity
+
 ```typescript
-import { BUFFALO_BLUE, BUFFALO_DARK } from '@/tokens/brand';
+import { BUFFALO_BLUE, BUFFALO_DARK } from "@/tokens/brand";
 ```
 
 ### 2. Semantic Tokens (`semantic/`)
+
 Context-aware tokens for components
+
 ```typescript
-import { BUTTON, CARD, INPUT } from '@/tokens';
+import { BUTTON, CARD, INPUT } from "@/tokens";
 ```
 
 ### 3. Primitive Tokens (`primitives/`)
+
 Raw values (advanced use only)
+
 ```typescript
-import { COLOR_PRIMITIVES, SPACING_PRIMITIVES } from '@/tokens/primitives';
+import { COLOR_PRIMITIVES, SPACING_PRIMITIVES } from "@/tokens/primitives";
 ```
 
 ---
@@ -190,11 +213,11 @@ import { COLOR_PRIMITIVES, SPACING_PRIMITIVES } from '@/tokens/primitives';
 All tokens are fully typed:
 
 ```typescript
-import { ButtonVariant, ButtonSize } from '@/tokens';
+import { ButtonVariant, ButtonSize } from "@/tokens";
 
 interface MyButtonProps {
-  variant: ButtonVariant;  // 'primary' | 'secondary' | ...
-  size: ButtonSize;        // 'sm' | 'md' | 'lg'
+  variant: ButtonVariant; // 'primary' | 'secondary' | ...
+  size: ButtonSize; // 'sm' | 'md' | 'lg'
 }
 ```
 

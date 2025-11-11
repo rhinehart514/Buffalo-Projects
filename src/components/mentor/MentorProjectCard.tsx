@@ -1,7 +1,7 @@
 "use client";
 
 import { formatDistanceToNow } from "date-fns";
-import { Bookmark, BookmarkCheck, ExternalLink, MapPin, Sparkles, Tag as TagIcon } from "lucide-react";
+import { Bookmark, BookmarkCheck, ExternalLink, MapPin, Star, Tag as TagIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui-next";
 import { Button } from "@/components/ui-next";
@@ -45,7 +45,7 @@ export function MentorProjectCard({
           </Badge>
           {project.buffaloAffiliated ? (
             <Badge className="rounded-full bg-primary/90 text-xs text-primary-foreground">
-              <Sparkles className="mr-1 h-3 w-3" /> Buffalo Mentor
+              <Star className="mr-1 h-3 w-3" /> Buffalo Mentor
             </Badge>
           ) : null}
           {locationLabel ? (

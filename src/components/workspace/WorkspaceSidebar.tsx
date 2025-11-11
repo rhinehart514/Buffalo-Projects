@@ -133,49 +133,66 @@ export function WorkspaceSidebar({
         <div className="space-y-1 p-2">
           {/* Progress Section */}
           {!isCollapsed && (
-            <div className="mb-4 rounded-lg border border-white/10 bg-white/5 p-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
+            <div className="mb-4 rounded-xl border border-white/10 bg-gradient-to-br from-white/[0.08] to-white/[0.03] p-4 shadow-lg backdrop-blur-sm">
+              <div className="flex items-center gap-3">
+                <div className="flex-shrink-0">
                   <ProgressRingMini
                     value={completion.overall}
-                    size={32}
-                    strokeWidth={3}
+                    size={48}
+                    strokeWidth={4}
                   />
-                  <div>
-                    <p className="text-xs font-medium text-foreground">
-                      {completion.overall}% Complete
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {workspace.stage || "No stage set"}
-                    </p>
-                  </div>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-foreground">
+                    {completion.overall}% Complete
+                  </p>
+                  <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                    {workspace.stage || "Building"}
+                  </p>
                 </div>
               </div>
 
-              {/* Mini Stats */}
-              <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-                <div className="flex items-center gap-1 text-muted-foreground">
-                  <StickyNote className="h-3 w-3" />
-                  <span>{stats.journalEntries}</span>
+              {/* Mini Stats with improved spacing and labels */}
+              <div className="mt-4 space-y-2 border-t border-white/5 pt-3">
+                <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <div className="flex h-6 w-6 items-center justify-center rounded-md bg-white/5">
+                      <StickyNote className="h-3.5 w-3.5 text-primary" />
+                    </div>
+                    <span className="font-medium">Journal</span>
+                  </div>
+                  <span className="font-semibold tabular-nums text-foreground">
+                    {stats.journalEntries}
+                  </span>
                 </div>
-                <div className="flex items-center gap-1 text-muted-foreground">
-                  <TrendingUp className="h-3 w-3" />
-                  <span>{stats.pivots}</span>
+                <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <div className="flex h-6 w-6 items-center justify-center rounded-md bg-white/5">
+                      <TrendingUp className="h-3.5 w-3.5 text-primary" />
+                    </div>
+                    <span className="font-medium">Pivots</span>
+                  </div>
+                  <span className="font-semibold tabular-nums text-foreground">
+                    {stats.pivots}
+                  </span>
                 </div>
-                <div className="flex items-center gap-1 text-muted-foreground">
-                  <FileArchive className="h-3 w-3" />
-                  <span>{stats.documents}</span>
-                </div>
-                <div className="flex items-center gap-1 text-muted-foreground">
-                  <History className="h-3 w-3" />
-                  <span>{stats.versions}</span>
+                <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <div className="flex h-6 w-6 items-center justify-center rounded-md bg-white/5">
+                      <FileArchive className="h-3.5 w-3.5 text-primary" />
+                    </div>
+                    <span className="font-medium">Docs</span>
+                  </div>
+                  <span className="font-semibold tabular-nums text-foreground">
+                    {stats.documents}
+                  </span>
                 </div>
               </div>
             </div>
           )}
 
           {/* Navigation Items */}
-          <div className="space-y-0.5">
+          <div className="space-y-1">
             {TAB_ITEMS.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
@@ -185,31 +202,47 @@ export function WorkspaceSidebar({
                   key={item.id}
                   onClick={() => onTabChange(item.id)}
                   className={cn(
-                    "group flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
+                    "group relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-200",
                     isActive
-                      ? "bg-primary/15 text-foreground"
-                      : "text-muted-foreground hover:bg-white/5 hover:text-foreground",
+                      ? "bg-gradient-to-r from-primary/20 to-primary/10 text-foreground shadow-lg shadow-primary/5"
+                      : "text-muted-foreground hover:bg-white/[0.06] hover:text-foreground",
                   )}
                   title={isCollapsed ? item.label : undefined}
                 >
-                  <Icon
+                  {/* Active indicator bar */}
+                  {isActive && !isCollapsed && (
+                    <div className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-primary" />
+                  )}
+
+                  <div
                     className={cn(
-                      "h-4 w-4 shrink-0",
+                      "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors",
                       isActive
-                        ? "text-primary"
-                        : "text-muted-foreground group-hover:text-foreground",
+                        ? "bg-primary/20 text-primary"
+                        : "bg-white/5 text-muted-foreground group-hover:bg-white/10 group-hover:text-foreground",
                     )}
-                  />
+                  >
+                    <Icon className="h-4 w-4" />
+                  </div>
+
                   {!isCollapsed && (
                     <div className="flex-1 overflow-hidden text-left">
-                      <div className="truncate font-medium">{item.label}</div>
+                      <div className={cn(
+                        "truncate font-medium",
+                        isActive && "font-semibold"
+                      )}>
+                        {item.label}
+                      </div>
                       <div className="truncate text-xs text-muted-foreground">
                         {item.description}
                       </div>
                     </div>
                   )}
+
                   {!isCollapsed && isActive && (
-                    <div className="h-1.5 w-1.5 rounded-full bg-primary" />
+                    <div className="flex h-2 w-2 shrink-0 items-center justify-center">
+                      <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+                    </div>
                   )}
                 </button>
               );
@@ -220,29 +253,33 @@ export function WorkspaceSidebar({
           <Separator className="my-4" />
 
           {/* Quick Actions */}
-          <div className="space-y-0.5">
+          <div className="space-y-1">
             {!isCollapsed && (
-              <p className="mb-2 px-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground/80">
                 Quick Actions
               </p>
             )}
 
             <button
               onClick={onSnapshotClick}
-              className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-all hover:bg-white/[0.06] hover:text-foreground"
               title={isCollapsed ? "Create snapshot" : undefined}
             >
-              <History className="h-4 w-4 shrink-0" />
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/5">
+                <History className="h-4 w-4" />
+              </div>
               {!isCollapsed && <span>Create Snapshot</span>}
             </button>
 
             <button
               onClick={onSaveClick}
               disabled={isSaving}
-              className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground disabled:opacity-50"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-all hover:bg-white/[0.06] hover:text-foreground disabled:opacity-50 disabled:cursor-not-allowed"
               title={isCollapsed ? "Save now" : undefined}
             >
-              <Download className="h-4 w-4 shrink-0" />
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/5">
+                <Download className={cn("h-4 w-4", isSaving && "animate-pulse")} />
+              </div>
               {!isCollapsed && (
                 <span>{isSaving ? "Saving..." : "Save Now"}</span>
               )}
@@ -251,10 +288,12 @@ export function WorkspaceSidebar({
             {workspace.isPublic && workspace.slug && (
               <Link
                 href={`/p/${workspace.slug}`}
-                className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground"
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-all hover:bg-white/[0.06] hover:text-foreground"
                 title={isCollapsed ? "View public page" : undefined}
               >
-                <Upload className="h-4 w-4 shrink-0" />
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/5">
+                  <Upload className="h-4 w-4" />
+                </div>
                 {!isCollapsed && <span>View Public Page</span>}
               </Link>
             )}
@@ -265,30 +304,30 @@ export function WorkspaceSidebar({
 
           {/* Workspace Info */}
           {!isCollapsed && (
-            <div className="space-y-3 rounded-lg border border-white/10 bg-white/5 p-3">
+            <div className="space-y-3 rounded-xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-3 shadow-sm">
               {workspace.isPublic && (
-                <div>
-                  <Badge variant="default" className="text-xs">
-                    <Share2 className="mr-1 h-3 w-3" />
-                    Published
-                  </Badge>
+                <div className="flex items-center gap-2">
+                  <div className="flex h-6 w-6 items-center justify-center rounded-md bg-primary/20">
+                    <Share2 className="h-3.5 w-3.5 text-primary" />
+                  </div>
+                  <span className="text-xs font-semibold text-foreground">Published</span>
                 </div>
               )}
 
               {workspace.tags && workspace.tags.length > 0 && (
                 <div>
-                  <p className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground/80">
                     Tags
                   </p>
-                  <div className="flex flex-wrap gap-1">
+                  <div className="flex flex-wrap gap-1.5">
                     {workspace.tags.slice(0, 3).map((tag) => (
-                      <Badge key={tag} variant="secondary" className="text-xs">
+                      <Badge key={tag} variant="secondary" className="text-xs font-medium">
                         {tag}
                       </Badge>
                     ))}
                     {workspace.tags.length > 3 && (
-                      <Badge variant="outline" className="text-xs">
-                        +{workspace.tags.length - 3}
+                      <Badge variant="outline" className="text-xs font-medium">
+                        +{workspace.tags.length - 3} more
                       </Badge>
                     )}
                   </div>

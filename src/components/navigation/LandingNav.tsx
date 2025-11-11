@@ -1,14 +1,13 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import { Menu, X } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { AnimatedLogo } from "@/components/common/AnimatedLogo";
 import { TwentySixLockBadge } from "@/components/common/TwentySixLockBadge";
-import { UserMenu } from "@/components/common/UserMenu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
@@ -18,21 +17,26 @@ import { useAuthStore } from "@/stores/authStore";
  *
  * Features:
  * - PNG logo in top-left corner
- * - Auth-aware navigation items (different when signed in)
+ * - Auth-aware navigation items (Profile tab when signed in)
  * - '26 countdown badge with hover effect
  * - Sign In button (hidden when authenticated)
- * - UserMenu (shown when authenticated)
+ * - Sign Out button (shown when authenticated)
  * - Mobile responsive with hamburger menu
  * - Framer Motion animations with reduced-motion support
  */
 export function LandingNav() {
   const router = useRouter();
-  const { user } = useAuthStore();
+  const { user, signOut } = useAuthStore();
   const shouldReduceMotion = useReducedMotion();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const handleSignOut = async () => {
+    await signOut();
+    router.push("/");
+  };
+
   // Navigation items that appear when authenticated
-  const authenticatedNavItems = [
+  const authenticatedNavItems: Array<{ label: string; href: string }> = [
     { label: "Profile", href: "/profile" },
   ];
 
@@ -42,7 +46,7 @@ export function LandingNav() {
   };
 
   return (
-    <motion.header
+    <m.header
       className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md"
       initial={shouldReduceMotion ? false : { opacity: 0, y: -8 }}
       {...(!shouldReduceMotion
@@ -64,40 +68,33 @@ export function LandingNav() {
         Skip to main content
       </a>
 
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Left: Logo */}
-        <motion.div
+      {/* Full width container with grid layout */}
+      <div className="relative mx-auto flex h-16 w-full items-center px-6 lg:px-8">
+        {/* Left: Logo - pushed to far left */}
+        <m.div
+          className="flex-shrink-0 min-w-[240px]"
           initial={shouldReduceMotion ? false : { opacity: 0, x: -12 }}
           animate={shouldReduceMotion ? {} : { opacity: 1, x: 0 }}
           transition={{ duration: 0.3, delay: 0.1 }}
         >
           <Link
             href="/"
-            className="group flex items-center gap-3 rounded-md border border-transparent bg-transparent px-1.5 py-1 text-sm font-medium text-foreground transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="group flex items-center rounded-md border border-transparent bg-transparent px-1.5 py-1 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             aria-label="Buffalo Projects home"
           >
-            <div className="relative h-12 w-12 overflow-hidden rounded-lg transition-transform duration-200 group-hover:scale-105">
-              <Image
-                src="/logo.png"
-                alt="Buffalo Projects Logo"
-                width={48}
-                height={48}
-                className="object-contain"
-                priority
-              />
-            </div>
+            <AnimatedLogo size="lg" />
           </Link>
-        </motion.div>
+        </m.div>
 
-        {/* Center: Navigation Links */}
-        <motion.nav
-          className="hidden md:flex md:items-center md:gap-6 absolute left-1/2 -translate-x-1/2"
+        {/* Center: Navigation Links - flex centered */}
+        <m.nav
+          className="hidden md:flex md:items-center md:gap-8 flex-1 justify-center"
           initial={shouldReduceMotion ? false : { opacity: 0, y: -8 }}
           animate={shouldReduceMotion ? {} : { opacity: 1, y: 0 }}
           transition={{ duration: 0.3, delay: 0.2 }}
         >
           {/* Home link */}
-          <motion.div
+          <m.div
             whileHover={shouldReduceMotion ? {} : { y: -1 }}
             transition={{ type: "spring", stiffness: 400, damping: 25 }}
           >
@@ -107,20 +104,20 @@ export function LandingNav() {
             >
               Home
             </Link>
-          </motion.div>
+          </m.div>
 
           {/* '26 Navigation Item with Rainbow Badge */}
-          <motion.div
+          <m.div
             whileHover={shouldReduceMotion ? {} : { y: -1 }}
             transition={{ type: "spring", stiffness: 400, damping: 25 }}
           >
             <TwentySixLockBadge size="md" />
-          </motion.div>
+          </m.div>
 
           {/* Authenticated nav items */}
           {user &&
             authenticatedNavItems.map((item, index) => (
-              <motion.div
+              <m.div
                 key={item.href}
                 initial={
                   shouldReduceMotion ? false : { opacity: 0, scale: 0.9 }
@@ -135,13 +132,13 @@ export function LandingNav() {
                 >
                   {item.label}
                 </Link>
-              </motion.div>
+              </m.div>
             ))}
-        </motion.nav>
+        </m.nav>
 
-        {/* Right: Auth Actions */}
-        <motion.div
-          className="hidden md:flex md:items-center md:gap-3"
+        {/* Right: Auth Actions - pushed to far right with fixed width */}
+        <m.div
+          className="hidden md:flex md:items-center md:gap-3 justify-end flex-shrink-0 w-[200px]"
           initial={shouldReduceMotion ? false : { opacity: 0, x: 12 }}
           animate={shouldReduceMotion ? {} : { opacity: 1, x: 0 }}
           transition={{ duration: 0.3, delay: 0.25 }}
@@ -157,9 +154,19 @@ export function LandingNav() {
             </Button>
           )}
 
-          {/* User Menu (shown when authenticated) */}
-          {user && <UserMenu />}
-        </motion.div>
+          {/* Sign Out Button (shown when authenticated) */}
+          {user && (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                void handleSignOut();
+              }}
+            >
+              Sign Out
+            </Button>
+          )}
+        </m.div>
 
         {/* Mobile: Hamburger Menu */}
         <div className="flex items-center gap-3 md:hidden">
@@ -223,29 +230,24 @@ export function LandingNav() {
                   </Button>
                 )}
 
-                {/* User info section (shown when authenticated) */}
+                {/* Sign Out Button (shown when authenticated) */}
                 {user && (
-                  <div className="flex flex-col gap-3 px-4">
-                    <div className="flex items-center gap-3">
-                      <UserMenu />
-                      <div className="flex flex-col">
-                        <p className="text-sm font-semibold text-foreground">
-                          {user.displayName ||
-                            user.email?.split("@")[0] ||
-                            "User"}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {user.email}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    onClick={() => {
+                      void handleSignOut();
+                    }}
+                    className="w-full"
+                  >
+                    Sign Out
+                  </Button>
                 )}
               </nav>
             </SheetContent>
           </Sheet>
         </div>
       </div>
-    </motion.header>
+    </m.header>
   );
 }

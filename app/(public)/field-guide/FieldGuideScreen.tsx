@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Download, Sparkles, Target } from "lucide-react";
+import { BookOpen, Download, Lightbulb, Target } from "lucide-react";
 import Link from "next/link";
 
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/unified";
@@ -44,7 +44,7 @@ const GUIDE_SECTIONS = [
   {
     title: "Funding Pathways",
     description: "Keep Buffalo founders close to capital without fluff.",
-    icon: Sparkles,
+    icon: Lightbulb,
     resources: [
       {
         title: "Grant + Program Tracker",

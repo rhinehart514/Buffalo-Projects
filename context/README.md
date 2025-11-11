@@ -9,4 +9,3 @@ Essential documentation for AI assistants working on Buffalo Projects.
 - `conventions/` - Coding standards and naming conventions
 - `examples/` - Code examples and templates
 - `instructions/` - AI-specific instructions and guidelines
-

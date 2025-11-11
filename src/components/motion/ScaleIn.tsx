@@ -5,7 +5,7 @@
 
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import type { HTMLMotionProps } from "framer-motion";
 
 import { scaleIn, popIn } from "@/lib/motion";
@@ -42,7 +42,7 @@ export function ScaleIn({
   };
 
   return (
-    <motion.div
+    <m.div
       initial="initial"
       whileInView="animate"
       viewport={{ once: true }}
@@ -50,6 +50,6 @@ export function ScaleIn({
       {...props}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

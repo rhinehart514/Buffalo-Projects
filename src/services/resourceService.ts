@@ -313,7 +313,7 @@ class ResourceService {
         name: 'Co-Working Spaces',
         description: 'Physical spaces to work and collaborate',
         icon: 'Building2',
-        color: 'text-orange-600',
+        color: 'text-blue-600',
       },
       networking: {
         name: 'Networking & Events',

@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -78,7 +78,7 @@ export function TwentySixLockBadge({
         filter: "drop-shadow(0 0 8px rgba(232, 121, 249, 0.3))",
       }}
     >
-      <motion.div
+      <m.div
         className={`font-semibold tabular-nums ${textSizeClasses[size]} whitespace-nowrap`}
         animate={{
           scale: isHovered ? 1.08 : 1,
@@ -93,7 +93,7 @@ export function TwentySixLockBadge({
       >
         <AnimatePresence mode="wait">
           {isHovered ? (
-            <motion.span
+            <m.span
               key="countdown"
               initial={{ opacity: 0, y: -4, filter: "blur(4px)" }}
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
@@ -105,7 +105,7 @@ export function TwentySixLockBadge({
               className="inline-flex items-center gap-1"
               style={rainbowStyle}
             >
-              <motion.span
+              <m.span
                 initial={{ scale: 0.85, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{
@@ -116,9 +116,9 @@ export function TwentySixLockBadge({
                 }}
               >
                 {timeLeft.days}d
-              </motion.span>
+              </m.span>
               <span className="opacity-40">:</span>
-              <motion.span
+              <m.span
                 initial={{ scale: 0.85, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{
@@ -129,9 +129,9 @@ export function TwentySixLockBadge({
                 }}
               >
                 {String(timeLeft.hours).padStart(2, "0")}h
-              </motion.span>
+              </m.span>
               <span className="opacity-40">:</span>
-              <motion.span
+              <m.span
                 initial={{ scale: 0.85, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{
@@ -142,10 +142,10 @@ export function TwentySixLockBadge({
                 }}
               >
                 {String(timeLeft.minutes).padStart(2, "0")}m
-              </motion.span>
-            </motion.span>
+              </m.span>
+            </m.span>
           ) : (
-            <motion.span
+            <m.span
               key="default"
               initial={{ opacity: 0, y: -4, filter: "blur(4px)" }}
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
@@ -157,10 +157,10 @@ export function TwentySixLockBadge({
               style={rainbowStyle}
             >
               &apos;26
-            </motion.span>
+            </m.span>
           )}
         </AnimatePresence>
-      </motion.div>
+      </m.div>
     </Link>
   );
 }

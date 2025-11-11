@@ -22,10 +22,21 @@ import { useAuthStore } from "@/stores/authStore";
 export function SignInScreen() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { signIn, loading, error, clearError } = useAuthStore();
+  const { user, signIn, loading, error, clearError } = useAuthStore();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [timeoutError, setTimeoutError] = useState<string | null>(null);
+
+  // Redirect already-authenticated users
+  useEffect(() => {
+    if (user && !loading) {
+      const redirect = searchParams.get("redirect");
+      const destination: Route = redirect && redirect.startsWith("/") && !redirect.startsWith("//")
+        ? (redirect as Route)
+        : "/profile";
+      router.replace(destination);
+    }
+  }, [user, loading, searchParams, router]);
 
   // Add timeout for loading state (5 seconds)
   useEffect(() => {
@@ -48,13 +59,13 @@ export function SignInScreen() {
 
     try {
       await signIn(email, password);
-      const raw = searchParams.get("redirect") || "/workspace";
-      const fallbackRoute: Route = "/workspace";
+      const raw = searchParams.get("redirect") || "/profile";
+      const fallbackRoute: Route = "/profile";
       const safeRoute =
         raw.startsWith("/") && !raw.startsWith("//")
           ? (raw as Route)
           : fallbackRoute;
-      router.push(safeRoute);
+      router.replace(safeRoute);
     } catch {
       // handled by store
     }
@@ -62,7 +73,7 @@ export function SignInScreen() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <Card className="w-full max-w-md rounded-lg border border-border bg-card">
+      <Card className="w-full max-w-lg rounded-lg border border-border bg-card">
         <CardHeader className="space-y-1">
           <CardTitle className="font-display text-4xl font-bold tracking-tight text-foreground">
             Sign in
@@ -94,7 +105,7 @@ export function SignInScreen() {
             <div className="space-y-1.5">
               <Label
                 htmlFor="email"
-                className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground"
+                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
               >
                 Email
               </Label>
@@ -107,7 +118,7 @@ export function SignInScreen() {
                 required
                 autoComplete="email"
                 disabled={loading}
-                className="h-9 rounded-lg border-border bg-background text-sm placeholder:text-muted-foreground/40 focus-visible:border-primary/50 focus-visible:ring-0"
+                className="h-12 rounded-lg border-border bg-background text-sm placeholder:text-muted-foreground/40 focus-visible:border-primary/50 focus-visible:ring-0"
               />
             </div>
 
@@ -116,7 +127,7 @@ export function SignInScreen() {
               <div className="flex items-center justify-between">
                 <Label
                   htmlFor="password"
-                  className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground"
+                  className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
                 >
                   Password
                 </Label>
@@ -136,7 +147,7 @@ export function SignInScreen() {
                 required
                 autoComplete="current-password"
                 disabled={loading}
-                className="h-9 rounded-lg border-border bg-background text-sm placeholder:text-muted-foreground/40 focus-visible:border-primary/50 focus-visible:ring-0"
+                className="h-12 rounded-lg border-border bg-background text-sm placeholder:text-muted-foreground/40 focus-visible:border-primary/50 focus-visible:ring-0"
               />
             </div>
           </CardContent>

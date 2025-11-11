@@ -86,22 +86,24 @@ src/tokens/
 Tokens are already integrated into the project. Simply import and use:
 
 ```typescript
-import { BACKGROUND, TEXT, BUTTON, HEADING } from '@/tokens';
+import { BACKGROUND, TEXT, BUTTON, HEADING } from "@/tokens";
 ```
 
 ### Basic Usage
 
 ```tsx
-import { BACKGROUND, TEXT, BUTTON } from '@/tokens';
+import { BACKGROUND, TEXT, BUTTON } from "@/tokens";
 
 function MyComponent() {
   return (
     <div style={{ backgroundColor: BACKGROUND.surface.base }}>
       <h1 style={{ color: TEXT.primary }}>Hello World</h1>
-      <button style={{
-        backgroundColor: BUTTON.primary.background.default,
-        color: BUTTON.primary.text.default
-      }}>
+      <button
+        style={{
+          backgroundColor: BUTTON.primary.background.default,
+          color: BUTTON.primary.text.default,
+        }}
+      >
         Click Me
       </button>
     </div>
@@ -118,9 +120,7 @@ function MyComponent() {
   return (
     <div className="bg-background">
       <h1 className="text-foreground">Hello World</h1>
-      <button className="bg-primary text-primary-foreground">
-        Click Me
-      </button>
+      <button className="bg-primary text-primary-foreground">Click Me</button>
     </div>
   );
 }
@@ -139,71 +139,71 @@ function MyComponent() {
 All primary interactive elements (buttons, links, focus states) use Buffalo blue for brand consistency.
 
 ```typescript
-import { COLOR_PRIMITIVES } from '@/tokens/primitives';
+import { COLOR_PRIMITIVES } from "@/tokens/primitives";
 
 // Buffalo Projects primary brand color
-COLOR_PRIMITIVES.buffalo[500]   // #0070f3 - Main Buffalo blue
-COLOR_PRIMITIVES.buffalo[600]   // #0061d5 - Buffalo blue hover
-COLOR_PRIMITIVES.buffalo[700]   // #004fb7 - Buffalo blue active
+COLOR_PRIMITIVES.buffalo[500]; // #0070f3 - Main Buffalo blue
+COLOR_PRIMITIVES.buffalo[600]; // #0061d5 - Buffalo blue hover
+COLOR_PRIMITIVES.buffalo[700]; // #004fb7 - Buffalo blue active
 ```
 
 #### Background Colors
 
 ```typescript
-import { BACKGROUND } from '@/tokens';
+import { BACKGROUND } from "@/tokens";
 
-BACKGROUND.canvas              // App background (#000000)
-BACKGROUND.surface.base        // Base surface (#0a0a0a)
-BACKGROUND.surface.elevated    // Elevated surface (#111111)
-BACKGROUND.interactive.hover   // Interactive hover state
-BACKGROUND.primary.default     // Buffalo blue (#0070f3)
+BACKGROUND.canvas; // App background (#000000)
+BACKGROUND.surface.base; // Base surface (#0a0a0a)
+BACKGROUND.surface.elevated; // Elevated surface (#111111)
+BACKGROUND.interactive.hover; // Interactive hover state
+BACKGROUND.primary.default; // Buffalo blue (#0070f3)
 ```
 
 #### Text Colors
 
 ```typescript
-import { TEXT } from '@/tokens';
+import { TEXT } from "@/tokens";
 
-TEXT.primary        // Primary text (#ffffff)
-TEXT.secondary      // Secondary text (#a3a3a3)
-TEXT.tertiary       // Tertiary text (#737373)
-TEXT.disabled       // Disabled text
-TEXT.link.default   // Buffalo blue (#0070f3) - brand color
+TEXT.primary; // Primary text (#ffffff)
+TEXT.secondary; // Secondary text (#a3a3a3)
+TEXT.tertiary; // Tertiary text (#737373)
+TEXT.disabled; // Disabled text
+TEXT.link.default; // Buffalo blue (#0070f3) - brand color
 ```
 
 #### Border Colors
 
 ```typescript
-import { BORDER } from '@/tokens';
+import { BORDER } from "@/tokens";
 
-BORDER.default                // Default border
-BORDER.interactive.focus      // Buffalo blue (#0070f3) focus ring
-BORDER.primary                // Buffalo blue (#0070f3) borders
-BORDER.error                  // Error border
+BORDER.default; // Default border
+BORDER.interactive.focus; // Buffalo blue (#0070f3) focus ring
+BORDER.primary; // Buffalo blue (#0070f3) borders
+BORDER.error; // Error border
 ```
 
 ### 2. Typography
 
 ```typescript
-import { DISPLAY, HEADING, BODY, LABEL, CODE } from '@/tokens';
+import { DISPLAY, HEADING, BODY, LABEL, CODE } from "@/tokens";
 
 // Display text (hero sections)
-DISPLAY.xl   // { fontSize: '3rem', lineHeight: '1', fontWeight: '700', ... }
-DISPLAY.lg   // { fontSize: '2.25rem', ... }
+DISPLAY.xl; // { fontSize: '3rem', lineHeight: '1', fontWeight: '700', ... }
+DISPLAY.lg; // { fontSize: '2.25rem', ... }
 
 // Headings
-HEADING.xl   // { fontSize: '1.25rem', lineHeight: '1.75rem', ... }
-HEADING.lg   // { fontSize: '1.125rem', ... }
+HEADING.xl; // { fontSize: '1.25rem', lineHeight: '1.75rem', ... }
+HEADING.lg; // { fontSize: '1.125rem', ... }
 
 // Body text
-BODY.lg      // { fontSize: '1rem', lineHeight: '1.75rem', ... }
-BODY.md      // { fontSize: '1rem', lineHeight: '1.5rem', ... }
+BODY.lg; // { fontSize: '1rem', lineHeight: '1.75rem', ... }
+BODY.md; // { fontSize: '1rem', lineHeight: '1.5rem', ... }
 
 // Labels
-LABEL.uppercase  // { fontSize: '0.75rem', letterSpacing: '0.24em', ... }
+LABEL.uppercase; // { fontSize: '0.75rem', letterSpacing: '0.24em', ... }
 
 // Code
-CODE.md      // { fontSize: '0.875rem', fontFamily: 'monospace', ... }
+CODE.md; // { fontSize: '0.875rem', fontFamily: 'monospace', ... }
 ```
 
 ### 3. Components
@@ -213,29 +213,29 @@ CODE.md      // { fontSize: '0.875rem', fontFamily: 'monospace', ... }
 **Buffalo branded buttons** feature Buffalo blue (#0070f3) for all primary CTAs:
 
 ```typescript
-import { BUTTON } from '@/tokens';
+import { BUTTON } from "@/tokens";
 
 // Primary button (Buffalo blue)
-BUTTON.primary.background.default  // Buffalo blue (#0070f3)
-BUTTON.primary.background.hover    // Buffalo blue hover (#0061d5)
-BUTTON.primary.background.active   // Buffalo blue active (#004fb7)
-BUTTON.primary.text.default        // White text on Buffalo blue
+BUTTON.primary.background.default; // Buffalo blue (#0070f3)
+BUTTON.primary.background.hover; // Buffalo blue hover (#0061d5)
+BUTTON.primary.background.active; // Buffalo blue active (#004fb7)
+BUTTON.primary.text.default; // White text on Buffalo blue
 
 // Size variants
-BUTTON.size.sm   // { padding: '0.5rem 0.75rem', height: '2rem', ... }
-BUTTON.size.md   // { padding: '0.625rem 1rem', height: '2.5rem', ... }
+BUTTON.size.sm; // { padding: '0.5rem 0.75rem', height: '2rem', ... }
+BUTTON.size.md; // { padding: '0.625rem 1rem', height: '2.5rem', ... }
 ```
 
 #### Cards
 
 ```typescript
-import { CARD } from '@/tokens';
+import { CARD } from "@/tokens";
 
-CARD.default.background     // Card background
-CARD.default.border         // Card border
-CARD.default.shadow         // Card shadow
-CARD.elevated.shadow        // Elevated card shadow
-CARD.interactive.background.hover  // Interactive hover
+CARD.default.background; // Card background
+CARD.default.border; // Card border
+CARD.default.shadow; // Card shadow
+CARD.elevated.shadow; // Elevated card shadow
+CARD.interactive.background.hover; // Interactive hover
 ```
 
 #### Inputs
@@ -243,43 +243,43 @@ CARD.interactive.background.hover  // Interactive hover
 All inputs use **Buffalo blue focus states** for brand consistency:
 
 ```typescript
-import { INPUT } from '@/tokens';
+import { INPUT } from "@/tokens";
 
-INPUT.default.background.default
-INPUT.default.border.focus        // Buffalo blue (#0070f3) focus ring
-INPUT.default.shadow.focus        // Buffalo blue glow on focus
-INPUT.default.shadow.error
-INPUT.size.md  // Size variant
+INPUT.default.background.default;
+INPUT.default.border.focus; // Buffalo blue (#0070f3) focus ring
+INPUT.default.shadow.focus; // Buffalo blue glow on focus
+INPUT.default.shadow.error;
+INPUT.size.md; // Size variant
 ```
 
 ### 4. Effects
 
 ```typescript
-import { BORDER_RADIUS, BOX_SHADOW, Z_INDEX } from '@/tokens';
+import { BORDER_RADIUS, BOX_SHADOW, Z_INDEX } from "@/tokens";
 
-BORDER_RADIUS.lg       // 0.5rem (8px)
-BORDER_RADIUS.xl       // 0.75rem (12px)
+BORDER_RADIUS.lg; // 0.5rem (8px)
+BORDER_RADIUS.xl; // 0.75rem (12px)
 
-BOX_SHADOW.md          // Medium shadow
-BOX_SHADOW['glow-blue']  // Blue glow effect
+BOX_SHADOW.md; // Medium shadow
+BOX_SHADOW["glow-blue"]; // Blue glow effect
 
-Z_INDEX.modal          // 1050
-Z_INDEX.tooltip        // 1070
+Z_INDEX.modal; // 1050
+Z_INDEX.tooltip; // 1070
 ```
 
 ### 5. Motion
 
 ```typescript
-import { DURATION, EASING, TRANSITION } from '@/tokens';
+import { DURATION, EASING, TRANSITION } from "@/tokens";
 
-DURATION.fast          // 150ms
-DURATION.DEFAULT       // 200ms
+DURATION.fast; // 150ms
+DURATION.DEFAULT; // 200ms
 
-EASING.out             // cubic-bezier(0, 0, 0.2, 1)
-EASING.vercel          // Vercel-style easing
+EASING.out; // cubic-bezier(0, 0, 0.2, 1)
+EASING.vercel; // Vercel-style easing
 
-TRANSITION.colors.DEFAULT  // Complete color transition
-TRANSITION.transform.bounce  // Bounce transform
+TRANSITION.colors.DEFAULT; // Complete color transition
+TRANSITION.transform.bounce; // Bounce transform
 ```
 
 ---
@@ -289,15 +289,15 @@ TRANSITION.transform.bounce  // Bounce transform
 ### Example 1: Custom Button Component
 
 ```tsx
-import { BUTTON } from '@/tokens';
+import { BUTTON } from "@/tokens";
 
 interface ButtonProps {
-  variant?: 'primary' | 'secondary' | 'ghost';
-  size?: 'sm' | 'md' | 'lg';
+  variant?: "primary" | "secondary" | "ghost";
+  size?: "sm" | "md" | "lg";
   children: React.ReactNode;
 }
 
-function Button({ variant = 'primary', size = 'md', children }: ButtonProps) {
+function Button({ variant = "primary", size = "md", children }: ButtonProps) {
   const styles = {
     backgroundColor: BUTTON[variant].background.default,
     color: BUTTON[variant].text.default,
@@ -314,27 +314,39 @@ function Button({ variant = 'primary', size = 'md', children }: ButtonProps) {
 ### Example 2: Card Component
 
 ```tsx
-import { CARD, TEXT, HEADING } from '@/tokens';
+import { CARD, TEXT, HEADING } from "@/tokens";
 
-function ProjectCard({ title, description }: { title: string; description: string }) {
+function ProjectCard({
+  title,
+  description,
+}: {
+  title: string;
+  description: string;
+}) {
   return (
-    <div style={{
-      backgroundColor: CARD.interactive.background.default,
-      border: `1px solid ${CARD.interactive.border.default}`,
-      borderRadius: CARD.interactive.radius,
-      padding: CARD.interactive.padding,
-      transition: 'all 0.2s ease',
-    }}>
-      <h3 style={{
-        ...HEADING.lg,
-        color: TEXT.primary,
-      }}>
+    <div
+      style={{
+        backgroundColor: CARD.interactive.background.default,
+        border: `1px solid ${CARD.interactive.border.default}`,
+        borderRadius: CARD.interactive.radius,
+        padding: CARD.interactive.padding,
+        transition: "all 0.2s ease",
+      }}
+    >
+      <h3
+        style={{
+          ...HEADING.lg,
+          color: TEXT.primary,
+        }}
+      >
         {title}
       </h3>
-      <p style={{
-        ...BODY.md,
-        color: TEXT.secondary,
-      }}>
+      <p
+        style={{
+          ...BODY.md,
+          color: TEXT.secondary,
+        }}
+      >
         {description}
       </p>
     </div>
@@ -345,8 +357,8 @@ function ProjectCard({ title, description }: { title: string; description: strin
 ### Example 3: Form Input
 
 ```tsx
-import { INPUT, TEXT } from '@/tokens';
-import { useState } from 'react';
+import { INPUT, TEXT } from "@/tokens";
+import { useState } from "react";
 
 function TextInput({ placeholder }: { placeholder: string }) {
   const [focused, setFocused] = useState(false);
@@ -363,8 +375,8 @@ function TextInput({ placeholder }: { placeholder: string }) {
         padding: INPUT.default.padding,
         height: INPUT.default.height,
         color: TEXT.primary,
-        outline: 'none',
-        boxShadow: focused ? INPUT.default.shadow.focus : 'none',
+        outline: "none",
+        boxShadow: focused ? INPUT.default.shadow.focus : "none",
       }}
     />
   );
@@ -409,6 +421,7 @@ import { BUTTON } from '@/tokens';
 ### Migration Steps
 
 1. **Identify hardcoded values**
+
    ```bash
    # Find hardcoded colors
    grep -r "#[0-9a-f]\{6\}" src/
@@ -421,12 +434,13 @@ import { BUTTON } from '@/tokens';
    - Cards → `CARD.*`
 
 3. **Update imports**
+
    ```typescript
    // Old
-   import { theme } from '@/styles/theme';
+   import { theme } from "@/styles/theme";
 
    // New
-   import { TEXT, BACKGROUND, BUTTON } from '@/tokens';
+   import { TEXT, BACKGROUND, BUTTON } from "@/tokens";
    ```
 
 4. **Test thoroughly**
@@ -461,20 +475,21 @@ const cardShadow = CARD.elevated.shadow;
 
 ```typescript
 // ❌ Don't use primitives directly
-import { COLOR_PRIMITIVES } from '@/tokens/primitives';
+import { COLOR_PRIMITIVES } from "@/tokens/primitives";
 const bad = COLOR_PRIMITIVES.blue[600];
 
 // ❌ Don't hardcode values
-const bad = '#0070f3';
-const alsoBad = '16px';
+const bad = "#0070f3";
+const alsoBad = "16px";
 
 // ❌ Don't bypass the token system
-const bad = 'rgba(0, 112, 243, 0.5)';
+const bad = "rgba(0, 112, 243, 0.5)";
 ```
 
 ### When to Use Primitives
 
 Only use primitives when:
+
 1. Creating **new semantic tokens**
 2. Building **theme variants**
 3. **System-level utilities** (rare)
@@ -486,17 +501,17 @@ Only use primitives when:
 All tokens are fully typed:
 
 ```typescript
-import { ButtonVariant, ButtonSize, TextColor } from '@/tokens';
+import { ButtonVariant, ButtonSize, TextColor } from "@/tokens";
 
 // Type-safe component props
 interface ButtonProps {
-  variant: ButtonVariant;  // 'primary' | 'secondary' | 'ghost' | ...
-  size: ButtonSize;        // 'sm' | 'md' | 'lg' | ...
+  variant: ButtonVariant; // 'primary' | 'secondary' | 'ghost' | ...
+  size: ButtonSize; // 'sm' | 'md' | 'lg' | ...
 }
 
 // Autocomplete for token paths
-import { TEXT } from '@/tokens';
-const color = TEXT.primary;  // Full autocomplete support
+import { TEXT } from "@/tokens";
+const color = TEXT.primary; // Full autocomplete support
 ```
 
 ---

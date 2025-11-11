@@ -1,11 +1,12 @@
 /**
  * ScrollReveal - Scroll-triggered reveal animations
  * Content appears as user scrolls, creating engaging flow
+ * Optimized with LazyMotion for minimal bundle size
  */
 
 "use client";
 
-import { motion, useInView } from "framer-motion";
+import { m, useInView } from "framer-motion";
 import { useRef, type ReactNode } from "react";
 
 import { MOTION } from "@/config/motion";
@@ -103,7 +104,7 @@ export function ScrollReveal({
   }
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       initial="hidden"
       animate={isInView ? "visible" : "hidden"}
@@ -119,7 +120,7 @@ export function ScrollReveal({
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -139,7 +140,7 @@ export function ScrollRevealList({
   const isInView = useInView(ref, { once: true, margin: "-50px" });
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       initial="hidden"
       animate={isInView ? "visible" : "hidden"}
@@ -154,7 +155,7 @@ export function ScrollRevealList({
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -169,7 +170,7 @@ export function ScrollRevealItem({
   className?: string;
 }) {
   return (
-    <motion.div
+    <m.div
       variants={{
         hidden: { opacity: 0, y: 20 },
         visible: {
@@ -184,6 +185,6 @@ export function ScrollRevealItem({
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

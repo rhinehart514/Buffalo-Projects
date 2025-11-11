@@ -1,6 +1,6 @@
 "use client";
 
-import { User, LogOut, FolderOpen } from "lucide-react";
+import { User, LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -98,18 +98,11 @@ export function UserMenu() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          onClick={() => router.push("/workspace")}
-          className="rounded-xl text-sm text-muted-foreground hover:text-foreground cursor-pointer"
-        >
-          <FolderOpen className="mr-2 h-4 w-4 text-primary" />
-          My projects
-        </DropdownMenuItem>
-        <DropdownMenuItem
           onClick={() => router.push("/profile")}
           className="rounded-xl text-sm text-muted-foreground hover:text-foreground cursor-pointer"
         >
           <User className="mr-2 h-4 w-4 text-primary" />
-          Profile settings
+          Profile & Projects
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem

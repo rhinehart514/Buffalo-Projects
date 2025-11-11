@@ -224,23 +224,23 @@ export function QuickAddProject({
         <Button
           type="submit"
           disabled={!canSubmit || creating}
-          className="flex-1 rounded-full"
+          className="flex flex-1 items-center gap-2 rounded-full"
           size="lg"
         >
           {creating ? (
             <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Creating...
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
+              <span className="whitespace-nowrap">Creating...</span>
             </>
           ) : autoPublish ? (
             <>
-              <Plus className="mr-2 h-4 w-4" />
-              Publish to Directory
+              <Plus className="h-4 w-4 shrink-0" />
+              <span className="whitespace-nowrap">Publish to Directory</span>
             </>
           ) : (
             <>
-              <Plus className="mr-2 h-4 w-4" />
-              Create Project
+              <Plus className="h-4 w-4 shrink-0" />
+              <span className="whitespace-nowrap">Create Project</span>
             </>
           )}
         </Button>
@@ -253,10 +253,10 @@ export function QuickAddProject({
               window.open(externalLink, "_blank", "noopener,noreferrer")
             }
             size="lg"
-            className="rounded-full"
+            className="flex items-center gap-2 rounded-full"
           >
-            <ExternalLink className="mr-2 h-4 w-4" />
-            Preview
+            <ExternalLink className="h-4 w-4 shrink-0" />
+            <span className="whitespace-nowrap">Preview</span>
           </Button>
         )}
       </div>

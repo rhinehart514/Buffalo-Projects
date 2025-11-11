@@ -5,7 +5,7 @@
 
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import type { HTMLMotionProps } from "framer-motion";
 
 import { cardVariants } from "@/lib/motion";
@@ -25,7 +25,7 @@ export function AnimatedCard({
   const tapProps = enableTap ? { whileTap: "tap" as const } : {};
 
   return (
-    <motion.div
+    <m.div
       initial="rest"
       {...hoverProps}
       {...tapProps}
@@ -33,6 +33,6 @@ export function AnimatedCard({
       {...props}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

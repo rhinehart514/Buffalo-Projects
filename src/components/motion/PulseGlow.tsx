@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
@@ -42,7 +42,7 @@ export function PulseGlow({
   }
 
   return (
-    <motion.div
+    <m.div
       className={cn("relative", className)}
       animate={{
         boxShadow: [
@@ -58,7 +58,7 @@ export function PulseGlow({
       }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -86,7 +86,7 @@ export function PulseBorder({
   }
 
   return (
-    <motion.div
+    <m.div
       className={cn("relative border-2 rounded-lg", color, className)}
       animate={{
         opacity: [0.7, 1, 0.7],
@@ -98,7 +98,7 @@ export function PulseBorder({
       }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -126,7 +126,7 @@ export function PulseScale({
   }
 
   return (
-    <motion.div
+    <m.div
       className={className}
       animate={{
         scale: [scale[0], scale[1], scale[0]],
@@ -138,7 +138,7 @@ export function PulseScale({
       }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -166,7 +166,7 @@ export function PulseOpacity({
   }
 
   return (
-    <motion.div
+    <m.div
       className={className}
       animate={{
         opacity: [opacity[0], opacity[1], opacity[0]],
@@ -178,6 +178,6 @@ export function PulseOpacity({
       }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

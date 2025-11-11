@@ -26,6 +26,20 @@ export { FeatureCard } from "../ui/card";
 export { Progress } from "../ui/progress";
 export { Switch } from "../ui/switch";
 
+// Dialog exports
+export {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "../ui/dialog";
+
+// Skeleton and other utilities
+export { Skeleton } from "../ui/Skeleton";
+
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // BUFFALO COMPONENTS - Custom pattern components
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -66,6 +80,14 @@ export {
   LAYOUT,
   PATTERNS,
 } from "../../lib/tokens";
+
+// Workspace-specific tokens
+export {
+  CANVAS_BLOCK,
+  PIVOT,
+  WORKSPACE_SURFACE,
+  STAGE_COLORS,
+} from "../../tokens/semantic/components";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // LEGACY SUPPORT - Keep for gradual migration

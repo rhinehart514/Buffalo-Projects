@@ -5,16 +5,17 @@ import {
   CheckCircle,
   Copy,
   ExternalLink,
-  Loader2,
   ShieldCheck,
+  Globe,
+  Lock,
+  Link as LinkIcon,
+  AlertCircle,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui-next";
 import { Button } from "@/components/ui-next";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui-next";
 import { Input } from "@/components/ui-next";
 import { cn } from "@/lib/utils";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
@@ -102,7 +103,10 @@ export function WorkspaceSharePanel({ onSaved }: WorkspaceSharePanelProps) {
     setPublishing(true);
     try {
       const updated = await publishWorkspace(currentWorkspace.code);
-      onSaved?.(updated.publishedAt ?? updated.lastModified ?? null);
+      const timestamp = updated.publishedAt
+        ? new Date(updated.publishedAt).toISOString()
+        : updated.lastModified ?? null;
+      onSaved?.(timestamp);
       toast.success(
         "🎉 Project published! It's now live in Buffalo's project directory.",
       );
@@ -170,253 +174,277 @@ export function WorkspaceSharePanel({ onSaved }: WorkspaceSharePanelProps) {
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-      <Card variant="light" className="border-white/10 bg-white/5">
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-lg text-foreground">
-              Share your project
-            </CardTitle>
-            {readyToPublish ? (
-              <Badge
-                variant="outline"
-                className="rounded-full border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
-              >
-                <CheckCircle className="mr-1 h-3 w-3" />
-                Ready
-              </Badge>
-            ) : (
-              <Badge
-                variant="outline"
-                className="rounded-full border-white/20 text-xs text-muted-foreground"
-              >
+    <div className="w-full space-y-8">
+      {/* Status Header */}
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="font-display text-3xl font-bold text-foreground">
+            Share & Publish
+          </h2>
+          <p className="mt-2 text-base text-muted-foreground">
+            Make your project visible to the Buffalo community
+          </p>
+        </div>
+        <Badge
+          className={cn(
+            "px-3 py-1.5 text-sm",
+            isPublic
+              ? "bg-emerald-500/10 text-emerald-400"
+              : "bg-white/5 text-muted-foreground",
+          )}
+        >
+          {isPublic ? (
+            <>
+              <Globe className="mr-1.5 h-3.5 w-3.5" />
+              Published
+            </>
+          ) : (
+            <>
+              <Lock className="mr-1.5 h-3.5 w-3.5" />
+              Private
+            </>
+          )}
+        </Badge>
+      </div>
+
+      {/* Main Content Grid */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        {/* Left Column - Publish Gate */}
+        <div className="space-y-6">
+          {/* Publish Requirements Card */}
+          <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-6">
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="text-lg font-bold text-foreground">
+                Publishing Checklist
+              </h3>
+              <Badge variant="outline">
                 {completedRequirements}/{requirements.length}
               </Badge>
-            )}
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-5">
-          <p className="text-sm text-muted-foreground">
-            Make your project visible in Buffalo&apos;s project directory. Anyone can
-            view it and leave feedback.
-          </p>
+            </div>
 
-          <div className="space-y-3">
-            {requirements.map((item) => (
-              <div
-                key={item.id}
-                className={cn(
-                  "flex items-start gap-3 rounded-2xl border px-4 py-3 transition-all",
-                  item.met
-                    ? "border-emerald-500/30 bg-emerald-500/5"
-                    : "border-white/10 bg-white/5",
-                )}
-              >
-                {item.met ? (
-                  <CheckCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-emerald-400" />
-                ) : (
-                  <div className="mt-0.5 h-5 w-5 flex-shrink-0 rounded-full border-2 border-white/30" />
-                )}
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-foreground">
-                    {item.label}
-                  </p>
-                  {!item.met && (
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {item.helper}
-                    </p>
+            <div className="space-y-3">
+              {requirements.map((item) => (
+                <div
+                  key={item.id}
+                  className={cn(
+                    "flex items-start gap-3 rounded-xl border p-4 transition-all",
+                    item.met
+                      ? "border-emerald-500/30 bg-emerald-500/5"
+                      : "border-white/10 bg-white/[0.02]",
                   )}
+                >
+                  <div className="mt-0.5 flex-shrink-0">
+                    {item.met ? (
+                      <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500/20">
+                        <CheckCircle className="h-4 w-4 text-emerald-400" />
+                      </div>
+                    ) : (
+                      <div className="h-5 w-5 rounded-full border-2 border-white/30" />
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-foreground">
+                      {item.label}
+                    </p>
+                    {!item.met && (
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {item.helper}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Ready Banner */}
+            {readyToPublish && !isPublic && (
+              <div className="mt-4 flex items-start gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4">
+                <ShieldCheck className="mt-0.5 h-5 w-5 flex-shrink-0 text-emerald-400" />
+                <div className="flex-1">
+                  <p className="text-sm font-medium text-emerald-100">
+                    Ready to publish!
+                  </p>
+                  <p className="mt-1 text-xs text-emerald-200/80">
+                    Your project meets all requirements to go live
+                  </p>
                 </div>
               </div>
-            ))}
-          </div>
+            )}
 
-          {readyToPublish && (
-            <div className="flex items-center gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-emerald-100">
-              <ShieldCheck className="h-5 w-5 flex-shrink-0" />
-              <p className="text-sm">
-                You&apos;re all set! Click below to make your project public.
-              </p>
-            </div>
-          )}
-
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Button
-              onClick={() => {
-                void handlePublish();
-              }}
-              disabled={!readyToPublish || publishing}
-              className="flex-1 rounded-full px-4 text-xs uppercase tracking-[0.24em]"
-            >
-              {publishing ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Publishing…
-                </>
+            {/* Publish Actions */}
+            <div className="mt-6 flex flex-col gap-3">
+              {!isPublic ? (
+                <Button
+                  onClick={() => {
+                    void handlePublish();
+                  }}
+                  disabled={!readyToPublish || publishing}
+                  isLoading={publishing}
+                  size="lg"
+                  block
+                >
+                  {publishing ? "Publishing…" : "Publish Project"}
+                </Button>
               ) : (
-                "Publish project"
+                <>
+                  <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 text-center">
+                    <p className="text-sm font-medium text-emerald-100">
+                      Project is live
+                    </p>
+                    {publishedAtLabel && (
+                      <p className="mt-1 text-xs text-emerald-200/80">
+                        Published {publishedAtLabel}
+                      </p>
+                    )}
+                  </div>
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      void handleUnpublish();
+                    }}
+                    disabled={unpublishing}
+                    isLoading={unpublishing}
+                    size="md"
+                    block
+                  >
+                    {unpublishing ? "Unpublishing…" : "Unpublish Project"}
+                  </Button>
+                </>
               )}
-            </Button>
-            {isPublic ? (
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  void handleUnpublish();
-                }}
-                disabled={unpublishing}
-                className="rounded-full px-4 text-xs uppercase tracking-[0.24em] text-muted-foreground hover:text-foreground"
-              >
-                {unpublishing ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Unpublishing…
-                  </>
-                ) : (
-                  "Unpublish"
-                )}
-              </Button>
-            ) : null}
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card variant="light" className="border-white/10 bg-white/5">
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-lg text-foreground">
-              Share links
-            </CardTitle>
-            <Badge
-              variant="outline"
-              className="rounded-full border-white/20 text-xs text-muted-foreground"
-            >
-              {isPublic ? "Published" : "Draft"}
-            </Badge>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-5">
-          {publishedAtLabel ? (
-            <p className="text-xs text-muted-foreground">
-              Published {publishedAtLabel}
-            </p>
-          ) : (
-            <p className="text-xs text-muted-foreground">
-              Publish when you&rsquo;re ready. Only you can see this project
-              right now.
-            </p>
-          )}
-
-          <div className="space-y-2">
-            <Label className="text-xs uppercase tracking-[0.24em] text-muted-foreground/70">
-              Public URL
-            </Label>
-            <div className="flex gap-2">
-              <Input
-                value={publicUrl || "Publish to generate a public link"}
-                readOnly
-                className="flex-1 cursor-text bg-white/5 text-sm text-muted-foreground"
-              />
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={!publicUrl}
-                onClick={handleCopyPublicUrl}
-                className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
-              >
-                {copiedPublic ? (
-                  <CheckCircle className="h-4 w-4" />
-                ) : (
-                  <Copy className="h-4 w-4" />
-                )}
-              </Button>
             </div>
-            <p className="text-xs text-muted-foreground">
-              This is the link students and mentors will visit once the project
-              is public.
-            </p>
-            {publicUrl ? (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  window.open(publicUrl, "_blank", "noopener,noreferrer");
-                }}
-                className="w-full rounded-full px-4 text-xs uppercase tracking-[0.24em]"
-              >
-                <ExternalLink className="mr-2 h-4 w-4" />
-                View public page
-              </Button>
-            ) : null}
+          </div>
+        </div>
+
+        {/* Right Column - Share Links */}
+        <div className="space-y-6">
+          {/* Public Link */}
+          <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-6">
+            <div className="mb-4 flex items-center gap-2">
+              <Globe className="h-5 w-5 text-primary" />
+              <h3 className="text-lg font-bold text-foreground">Public URL</h3>
+            </div>
+
+            {isPublic && publicUrl ? (
+              <>
+                <div className="flex gap-2">
+                  <Input
+                    value={publicUrl}
+                    readOnly
+                    className="flex-1 cursor-text bg-white/5 text-sm font-mono text-muted-foreground"
+                  />
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleCopyPublicUrl}
+                    leftIcon={copiedPublic ? <CheckCircle /> : <Copy />}
+                  />
+                </div>
+                <p className="mt-3 text-xs text-muted-foreground">
+                  Share this link with mentors and the Buffalo community
+                </p>
+                <Button
+                  variant="outline"
+                  size="md"
+                  block
+                  leftIcon={<ExternalLink />}
+                  onClick={() => {
+                    window.open(publicUrl, "_blank", "noopener,noreferrer");
+                  }}
+                  className="mt-4"
+                >
+                  View Public Page
+                </Button>
+              </>
+            ) : (
+              <div className="flex flex-col items-center justify-center rounded-xl border border-white/10 bg-white/[0.02] p-8 text-center">
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white/5">
+                  <Lock className="h-6 w-6 text-muted-foreground" />
+                </div>
+                <p className="text-sm font-medium text-foreground">
+                  Not published yet
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Publish your project to generate a public link
+                </p>
+              </div>
+            )}
           </div>
 
-          <div className="space-y-2">
-            <Label className="text-xs uppercase tracking-[0.24em] text-muted-foreground/70">
-              Workspace URL
-            </Label>
+          {/* Workspace Link */}
+          <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-6">
+            <div className="mb-4 flex items-center gap-2">
+              <LinkIcon className="h-5 w-5 text-primary" />
+              <h3 className="text-lg font-bold text-foreground">
+                Workspace URL
+              </h3>
+            </div>
+
             <div className="flex gap-2">
               <Input
                 value={editorUrl}
                 readOnly
-                className="flex-1 cursor-text bg-white/5 text-sm text-muted-foreground"
+                className="flex-1 cursor-text bg-white/5 text-sm font-mono text-muted-foreground"
               />
               <Button
                 variant="outline"
                 size="sm"
                 onClick={handleCopyEditorUrl}
-                className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
-              >
-                {copiedEditor ? (
-                  <CheckCircle className="h-4 w-4" />
-                ) : (
-                  <Copy className="h-4 w-4" />
-                )}
-              </Button>
+                leftIcon={copiedEditor ? <CheckCircle /> : <Copy />}
+              />
             </div>
-            <p className="text-xs text-muted-foreground">
-              Private editor link for you and collaborators.
+            <p className="mt-3 text-xs text-muted-foreground">
+              Private editor link for you and collaborators
             </p>
           </div>
 
-          <div className="space-y-2">
-            <Label
-              htmlFor="external-link"
-              className="text-xs uppercase tracking-[0.24em] text-muted-foreground/70"
-            >
-              External link (optional)
-            </Label>
+          {/* External Link */}
+          <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-6">
+            <div className="mb-4 flex items-center gap-2">
+              <ExternalLink className="h-5 w-5 text-primary" />
+              <h3 className="text-lg font-bold text-foreground">
+                External Link
+              </h3>
+              <Badge variant="outline" className="ml-auto text-xs">
+                Optional
+              </Badge>
+            </div>
+
             <Input
-              id="external-link"
               value={externalLink}
               onChange={(event) => setExternalLink(event.target.value)}
               placeholder="https://your-demo.com"
+              className="bg-white/5"
             />
-            <p className="text-xs text-muted-foreground">
-              Point interested mentors to a demo, GitHub repo, pitch deck, or
-              landing page.
+            <p className="mt-3 text-xs text-muted-foreground">
+              Link to your demo, GitHub repo, or landing page
             </p>
-            <div className="flex justify-end">
+            <div className="mt-4 flex justify-end">
               <Button
                 variant="ghost"
                 size="sm"
-                className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
                 disabled={linkSaving}
+                isLoading={linkSaving}
                 onClick={() => {
                   void handleExternalLinkSave();
                 }}
               >
-                {linkSaving ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Saving…
-                  </>
-                ) : (
-                  "Save link"
-                )}
+                {linkSaving ? "Saving…" : "Save Link"}
               </Button>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
+
+      {/* Privacy Notice */}
+      <div className="flex items-start gap-3 rounded-xl border border-blue-500/20 bg-blue-500/5 p-4">
+        <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-blue-400" />
+        <div className="flex-1">
+          <p className="text-sm text-blue-100">
+            <strong>Privacy:</strong> Published projects are visible to anyone
+            with the link. Your workspace editor remains private.
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

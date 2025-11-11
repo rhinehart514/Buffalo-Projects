@@ -12,10 +12,11 @@ import {
   MessageCircle,
   Share2,
   ExternalLink,
-  Sparkles,
+  Circle,
   Tag as TagIcon,
   Users,
   Video as VideoIcon,
+  CheckCircle2,
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -359,8 +360,10 @@ export function PublicProjectDetailScreen({
         <span className="flex items-center gap-3">
           {document.type === "pdf" ? (
             <FileText className="h-4 w-4" />
+          ) : document.type === "image" ? (
+            <ImageIcon className="h-4 w-4" />
           ) : (
-            <Sparkles className="h-4 w-4 text-primary" />
+            <Circle className="h-4 w-4 text-primary" />
           )}
           <span className="truncate">{document.name}</span>
         </span>
@@ -482,7 +485,7 @@ export function PublicProjectDetailScreen({
                 </Badge>
                 {stageLabel ? (
                   <Badge className="gap-1 rounded-full bg-primary/90 text-xs text-primary-foreground">
-                    <Sparkles className="h-3 w-3" />
+                    <Circle className="h-3 w-3 fill-current" />
                     {stageLabel}
                   </Badge>
                 ) : null}
@@ -570,7 +573,7 @@ export function PublicProjectDetailScreen({
                   variant="secondary"
                   className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
                 >
-                  <Sparkles className="mr-2 h-4 w-4" />
+                  <MessageCircle className="mr-2 h-4 w-4" />
                   Request intro
                 </Button>
                 {externalLinks.length > 0 && (
@@ -820,15 +823,15 @@ export function PublicProjectDetailScreen({
                 </CardHeader>
                 <CardContent className="space-y-3 text-sm text-muted-foreground">
                   <div className="flex items-center gap-2">
-                    <Sparkles className="h-4 w-4 text-primary" />
+                    <CheckCircle2 className="h-4 w-4 text-primary" />
                     <span>One-liner complete</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Sparkles className="h-4 w-4 text-primary" />
+                    <CheckCircle2 className="h-4 w-4 text-primary" />
                     <span>Featured evidence published</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Sparkles className="h-4 w-4 text-primary" />
+                    <CheckCircle2 className="h-4 w-4 text-primary" />
                     <span>Ask ready for mentors</span>
                   </div>
                 </CardContent>

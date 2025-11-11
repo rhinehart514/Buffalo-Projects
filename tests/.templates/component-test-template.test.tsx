@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 
 /**
  * Component Test Template
- * 
+ *
  * Copy this template when creating new component tests.
  * Remove sections you don't need.
  */
@@ -22,7 +22,7 @@ describe("YourComponent", () => {
     const user = userEvent.setup();
 
     render(<YourComponent onClick={handleClick} />);
-    
+
     await user.click(screen.getByRole("button"));
     expect(handleClick).toHaveBeenCalledOnce();
   });
@@ -51,4 +51,3 @@ describe("YourComponent", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Something went wrong");
   });
 });
-

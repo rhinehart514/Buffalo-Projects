@@ -1,11 +1,12 @@
 /**
  * StaggerContainer - Container for staggered child animations
  * Children will animate in sequence with configurable delay
+ * Optimized with LazyMotion for minimal bundle size
  */
 
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import type { HTMLMotionProps } from "framer-motion";
 import type { ReactNode } from "react";
 
@@ -34,7 +35,7 @@ export function StaggerContainer({
   };
 
   return (
-    <motion.div
+    <m.div
       initial="hidden"
       whileInView="show"
       viewport={{ once: true, margin: "-50px" }}
@@ -42,7 +43,7 @@ export function StaggerContainer({
       {...props}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -52,8 +53,8 @@ interface StaggerItemProps extends Omit<HTMLMotionProps<"div">, "variants"> {
 
 export function StaggerItem({ children, ...props }: StaggerItemProps) {
   return (
-    <motion.div variants={staggerItem} {...props}>
+    <m.div variants={staggerItem} {...props}>
       {children}
-    </motion.div>
+    </m.div>
   );
 }

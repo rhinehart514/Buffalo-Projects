@@ -269,10 +269,20 @@ const createWorkspaceStore = () => {
             const updatedVersions = [...versions, newVersion];
             const trimmedVersions = updatedVersions.slice(-50);
 
+            // Create journal entry automatically when snapshot is saved
+            const journal = currentWorkspace.journal || [];
+            const journalEntry = {
+              id: `journal-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+              timestamp: new Date().toISOString(),
+              content: snapshotNote || `Snapshot ${newVersion.snapshot} saved`,
+              linkedVersion: newVersion.id
+            };
+
             updatedWorkspace = {
               ...currentWorkspace,
               versions: trimmedVersions,
               pivots,
+              journal: [...journal, journalEntry],
               lastModified: new Date().toISOString()
             } as Workspace;
 
@@ -326,7 +336,7 @@ const createWorkspaceStore = () => {
                 ...target,
                 slug,
                 isPublic: true,
-                publishedAt: now,
+                publishedAt: new Date().toISOString(),
                 lastModified: now
               };
               localWorkspaceService.saveWorkspace(updatedWorkspace);

@@ -1,26 +1,32 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import {
-  Image as ImageIcon,
-  Trash2,
   Upload,
-  Video,
-  FileText,
-  ExternalLink,
-  FolderOpen,
+  ArrowUpDown,
+  Filter,
+  Search,
+  X,
 } from "lucide-react";
 import { nanoid } from "nanoid";
-import NextImage from "next/image";
 import type { ChangeEvent, DragEvent } from "react";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { Badge } from "@/components/ui-next";
-import { Button } from "@/components/ui-next";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui-next";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Badge, Button, Input } from "@/components/unified";
+import { DocumentDetailDrawer } from "@/components/workspace/DocumentDetailDrawer";
+import { DocumentGrid } from "@/components/workspace/DocumentGrid";
+import { EvidenceLinkingModal } from "@/components/workspace/EvidenceLinkingModal";
+import { cn } from "@/lib/utils";
 import { isFirebaseConfigured } from "@/services/firebase";
 import { authService } from "@/services/firebaseAuth";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
-import type { ProjectDocument, ProjectDocumentKind } from "@/types";
+import type { CanvasBlockId, ProjectDocument, ProjectDocumentKind } from "@/types";
 
 interface DocumentManagerProps {
   documents: ProjectDocument[];
@@ -29,7 +35,7 @@ interface DocumentManagerProps {
 }
 
 const ACCEPTED_TYPES: Record<
-  "image" | "video" | "pdf",
+  "image" | "video" | "pdf" | "txt" | "md" | "doc",
   { mime: string[]; maxBytes: number; label: string }
 > = {
   image: {
@@ -46,6 +52,24 @@ const ACCEPTED_TYPES: Record<
     mime: ["application/pdf"],
     maxBytes: 5 * 1024 * 1024,
     label: "PDF documents ≤ 5MB",
+  },
+  txt: {
+    mime: ["text/plain"],
+    maxBytes: 2 * 1024 * 1024,
+    label: "Text files (TXT) ≤ 2MB",
+  },
+  md: {
+    mime: ["text/markdown", "text/x-markdown"],
+    maxBytes: 2 * 1024 * 1024,
+    label: "Markdown (MD) ≤ 2MB",
+  },
+  doc: {
+    mime: [
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ],
+    maxBytes: 10 * 1024 * 1024,
+    label: "Word docs (DOC, DOCX) ≤ 10MB",
   },
 };
 
@@ -72,6 +96,77 @@ type UploadQueueItem = {
   error?: string;
 };
 
+type SortMode = "date-desc" | "date-asc" | "name" | "linked" | "type";
+type FilterMode = "all" | "linked" | "unlinked";
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// AUTO-LINKING LOGIC
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+/**
+ * Keyword mapping for auto-linking documents to BMC blocks
+ * Based on common document names and content themes serial entrepreneurs use
+ */
+const BMC_KEYWORD_MAP: Record<CanvasBlockId, string[]> = {
+  valuePropositions: [
+    "value", "proposition", "pitch", "solution", "problem", "benefit",
+    "unique", "differentiation", "advantage", "value_prop", "vp"
+  ],
+  customerSegments: [
+    "customer", "segment", "persona", "target", "audience", "user",
+    "market", "demographic", "interview", "research", "survey", "icp"
+  ],
+  channels: [
+    "channel", "distribution", "sales", "marketing", "acquisition",
+    "reach", "funnel", "traffic", "conversion", "campaign", "gtm"
+  ],
+  customerRelationships: [
+    "relationship", "retention", "engagement", "support", "service",
+    "crm", "loyalty", "onboarding", "lifecycle", "churn", "nps"
+  ],
+  revenueStreams: [
+    "revenue", "pricing", "monetization", "income", "subscription",
+    "payment", "billing", "pricing_model", "sales", "forecast", "arr", "mrr"
+  ],
+  keyResources: [
+    "resource", "asset", "infrastructure", "technology", "platform",
+    "intellectual", "property", "ip", "team", "talent", "tech_stack"
+  ],
+  keyActivities: [
+    "activity", "process", "operation", "workflow", "development",
+    "production", "delivery", "execution", "roadmap", "sprint"
+  ],
+  keyPartners: [
+    "partner", "supplier", "vendor", "alliance", "collaboration",
+    "integration", "outsource", "contract", "agreement", "api"
+  ],
+  costStructure: [
+    "cost", "expense", "budget", "burn", "spend", "overhead",
+    "capex", "opex", "financial", "projection", "cac", "ltv"
+  ],
+};
+
+/**
+ * Suggests BMC blocks based on document filename
+ * Uses keyword matching to intelligently link documents for serial entrepreneurs
+ */
+function suggestLinkedBlocks(filename: string): CanvasBlockId[] {
+  const normalized = filename.toLowerCase().replace(/[_-]/g, " ");
+  const suggestions: CanvasBlockId[] = [];
+
+  for (const [blockId, keywords] of Object.entries(BMC_KEYWORD_MAP)) {
+    const hasMatch = keywords.some((keyword) =>
+      normalized.includes(keyword)
+    );
+
+    if (hasMatch) {
+      suggestions.push(blockId as CanvasBlockId);
+    }
+  }
+
+  return suggestions;
+}
+
 export function DocumentManager({
   documents,
   onDocumentsChange,
@@ -80,6 +175,13 @@ export function DocumentManager({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const [queue, setQueue] = useState<Record<string, UploadQueueItem>>({});
+  const [sortMode, setSortMode] = useState<SortMode>("date-desc");
+  const [filterMode, setFilterMode] = useState<FilterMode>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedDocument, setSelectedDocument] = useState<ProjectDocument | null>(null);
+  const [linkingDocument, setLinkingDocument] = useState<ProjectDocument | null>(null);
+  const [isDetailDrawerOpen, setIsDetailDrawerOpen] = useState(false);
+  const [isLinkingModalOpen, setIsLinkingModalOpen] = useState(false);
 
   const triggerFileDialog = () => {
     fileInputRef.current?.click();
@@ -123,6 +225,17 @@ export function DocumentManager({
       if (ACCEPTED_TYPES.pdf.mime.includes(mime)) {
         return "pdf";
       }
+      if (ACCEPTED_TYPES.txt.mime.includes(mime)) {
+        return "txt";
+      }
+      if (ACCEPTED_TYPES.md.mime.includes(mime)) {
+        return "md";
+      }
+      if (ACCEPTED_TYPES.doc.mime.includes(mime)) {
+        return "doc";
+      }
+
+      // Fallback to extension-based detection
       const extension = file.name.split(".").pop()?.toLowerCase();
       if (!extension) {
         return "unsupported";
@@ -136,10 +249,70 @@ export function DocumentManager({
       if (extension === "pdf") {
         return "pdf";
       }
+      if (extension === "txt") {
+        return "txt";
+      }
+      if (["md", "markdown"].includes(extension)) {
+        return "md";
+      }
+      if (["doc", "docx"].includes(extension)) {
+        return "doc";
+      }
       return "unsupported";
     },
     [],
   );
+
+  // Sort, filter, and search documents based on user preferences
+  const sortedAndFilteredDocuments = useMemo(() => {
+    let result = [...documents];
+
+    // Apply search
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase();
+      result = result.filter((doc) =>
+        doc.name.toLowerCase().includes(query),
+      );
+    }
+
+    // Apply filter
+    if (filterMode === "linked") {
+      result = result.filter(
+        (doc) => doc.linkedFields && doc.linkedFields.length > 0,
+      );
+    } else if (filterMode === "unlinked") {
+      result = result.filter(
+        (doc) => !doc.linkedFields || doc.linkedFields.length === 0,
+      );
+    }
+
+    // Apply sort
+    result.sort((a, b) => {
+      switch (sortMode) {
+        case "date-desc":
+          return (
+            new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime()
+          );
+        case "date-asc":
+          return (
+            new Date(a.uploadedAt).getTime() - new Date(b.uploadedAt).getTime()
+          );
+        case "name":
+          return a.name.localeCompare(b.name, "en", { sensitivity: "base" });
+        case "linked": {
+          const aLinked = a.linkedFields?.length ?? 0;
+          const bLinked = b.linkedFields?.length ?? 0;
+          return bLinked - aLinked;
+        }
+        case "type":
+          return a.type.localeCompare(b.type);
+        default:
+          return 0;
+      }
+    });
+
+    return result;
+  }, [documents, sortMode, filterMode, searchQuery]);
 
   const validateFile = useCallback(
     (file: File) => {
@@ -148,16 +321,11 @@ export function DocumentManager({
         return {
           valid: false,
           message:
-            "Unsupported file type. Upload images, videos, or PDFs only.",
+            "Unsupported file type. Upload images, videos, PDFs, or text documents (TXT, MD, DOC).",
         };
       }
 
-      const rules =
-        kind === "image"
-          ? ACCEPTED_TYPES.image
-          : kind === "video"
-            ? ACCEPTED_TYPES.video
-            : ACCEPTED_TYPES.pdf;
+      const rules = ACCEPTED_TYPES[kind as keyof typeof ACCEPTED_TYPES];
 
       if (file.size > rules.maxBytes) {
         return {
@@ -178,6 +346,15 @@ export function DocumentManager({
       reader.onerror = () =>
         reject(reader.error ?? new Error("File read error"));
       reader.readAsDataURL(file);
+    });
+
+  const readFileAsText = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = () =>
+        reject(reader.error ?? new Error("File read error"));
+      reader.readAsText(file);
     });
 
   const processFileUpload = useCallback(
@@ -211,21 +388,60 @@ export function DocumentManager({
           );
           updateQueue(uploadId, { status: "processing", progress: 100 });
         } else {
-          const base64 = await readFileAsBase64(file);
+          // For text files, read as text; for others, read as base64
+          const isTextFile = validation.kind === "txt" || validation.kind === "md";
+
+          let extractedText: string | undefined;
+          let content: string | undefined;
+          let previewUrl: string | undefined;
+
+          if (isTextFile) {
+            const textContent = await readFileAsText(file);
+            extractedText = textContent;
+            content = textContent;
+          } else {
+            const base64 = await readFileAsBase64(file);
+            if (validation.kind === "pdf") {
+              content = base64;
+            } else if (validation.kind === "image") {
+              previewUrl = base64;
+            } else if (validation.kind === "doc") {
+              content = base64;
+              // Note: For Word docs, we'd need a proper parser in production
+              extractedText = "Word document - content extraction requires backend processing";
+            }
+          }
+
           document = {
             id: nanoid(),
             name: file.name,
             type: validation.kind,
             size: file.size,
             uploadedAt: new Date().toISOString(),
-            content: validation.kind === "pdf" ? base64 : undefined,
-            previewUrl: validation.kind === "image" ? base64 : undefined,
+            content,
+            previewUrl,
+            extractedText,
           } as ProjectDocument;
           updateQueue(uploadId, { status: "completed", progress: 100 });
         }
 
+        // Auto-link document to relevant BMC blocks based on filename
+        const suggestedBlocks = suggestLinkedBlocks(file.name);
+        if (suggestedBlocks.length > 0) {
+          document.linkedFields = suggestedBlocks;
+        }
+
         onDocumentsChange([...documents, document]);
-        toast.success(`${file.name} added to workspace.`);
+
+        // Show success toast with auto-link info
+        if (suggestedBlocks.length > 0) {
+          toast.success(
+            `${file.name} added and auto-linked to ${suggestedBlocks.length} block${suggestedBlocks.length === 1 ? "" : "s"}.`
+          );
+        } else {
+          toast.success(`${file.name} added to workspace.`);
+        }
+
         removeFromQueue(uploadId);
       } catch (error) {
         console.error("Upload failed", error);
@@ -282,99 +498,13 @@ export function DocumentManager({
   };
 
   const handlePreview = (document: ProjectDocument) => {
-    if (document.storagePath) {
-      window.open(document.storagePath, "_blank");
-      return;
-    }
+    setSelectedDocument(document);
+    setIsDetailDrawerOpen(true);
+  };
 
-    if (document.previewUrl || document.content) {
-      const source = document.previewUrl || document.content;
-      if (!source) {
-        toast.info("Preview unavailable. Sync to cloud to generate previews.");
-        return;
-      }
-
-      // Create HTML content based on document type
-      let htmlContent = "";
-      if (document.type === "video") {
-        htmlContent = `
-          <!DOCTYPE html>
-          <html>
-            <head>
-              <meta charset="utf-8">
-              <title>${document.name}</title>
-              <style>
-                body { margin: 0; padding: 0; background: #000; }
-                video { width: 100vw; height: 100vh; object-fit: contain; }
-              </style>
-            </head>
-            <body>
-              <video src="${source}" controls autoplay></video>
-            </body>
-          </html>
-        `;
-      } else if (document.type === "image") {
-        htmlContent = `
-          <!DOCTYPE html>
-          <html>
-            <head>
-              <meta charset="utf-8">
-              <title>${document.name}</title>
-              <style>
-                body { margin: 0; padding: 0; background: #000; display: flex; align-items: center; justify-content: center; }
-                img { max-width: 100vw; max-height: 100vh; object-fit: contain; }
-              </style>
-            </head>
-            <body>
-              <img src="${source}" alt="${document.name}" />
-            </body>
-          </html>
-        `;
-      } else {
-        htmlContent = `
-          <!DOCTYPE html>
-          <html>
-            <head>
-              <meta charset="utf-8">
-              <title>${document.name}</title>
-              <style>
-                body { margin: 0; padding: 0; }
-                iframe { width: 100vw; height: 100vh; border: none; }
-              </style>
-            </head>
-            <body>
-              <iframe src="${source}" title="${document.name}"></iframe>
-            </body>
-          </html>
-        `;
-      }
-
-      // Use Blob URL instead of deprecated document.write()
-      const blob = new Blob([htmlContent], { type: "text/html" });
-      const blobUrl = URL.createObjectURL(blob);
-      const newTab = window.open(blobUrl, "_blank");
-
-      // Clean up blob URL after tab loads or timeout
-      if (newTab) {
-        const handleLoad = () => {
-          URL.revokeObjectURL(blobUrl);
-          newTab.removeEventListener("load", handleLoad);
-        };
-
-        newTab.addEventListener("load", handleLoad);
-
-        // Fallback: clean up after 5 seconds if load event doesn't fire
-        setTimeout(() => {
-          URL.revokeObjectURL(blobUrl);
-          newTab.removeEventListener("load", handleLoad);
-        }, 5000);
-      } else {
-        // Tab failed to open, clean up immediately
-        URL.revokeObjectURL(blobUrl);
-      }
-    } else {
-      toast.info("Upload complete. Sync to cloud to generate previews.");
-    }
+  const handleLink = (document: ProjectDocument) => {
+    setLinkingDocument(document);
+    setIsLinkingModalOpen(true);
   };
 
   const handleDelete = async (document: ProjectDocument) => {
@@ -390,19 +520,6 @@ export function DocumentManager({
     }
   };
 
-  const renderDocumentIcon = (doc: ProjectDocument) => {
-    if (doc.type === "image") {
-      return <ImageIcon className="h-5 w-5 text-primary" />;
-    }
-    if (doc.type === "video") {
-      return <Video className="h-5 w-5 text-primary" />;
-    }
-    if (doc.type === "pdf") {
-      return <FileText className="h-5 w-5 text-primary" />;
-    }
-    return <FileText className="h-5 w-5 text-primary" />;
-  };
-
   const dropzoneHint = useMemo(() => {
     return Object.values(ACCEPTED_TYPES)
       .map((item) => item.label)
@@ -410,37 +527,110 @@ export function DocumentManager({
   }, []);
 
   return (
-    <Card variant="light" className="border-white/10 bg-white/5">
-      <CardHeader className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <CardTitle className="text-lg text-foreground">
-          Evidence uploads
-        </CardTitle>
-        <div className="flex items-center gap-2">
-          <Badge
-            variant="outline"
-            className="rounded-full border-white/20 text-xs text-muted-foreground"
-          >
-            {documents.length} file{documents.length === 1 ? "" : "s"}
-          </Badge>
-          <Button
-            size="sm"
-            onClick={triggerFileDialog}
-            className="rounded-full px-4 text-xs uppercase tracking-[0.24em]"
-          >
-            <Upload className="mr-2 h-4 w-4" />
-            Upload
-          </Button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            hidden
-            multiple
-            onChange={handleFileSelection}
-            accept={ACCEPT_ATTR}
-          />
+    <>
+      <div className="space-y-6">
+        {/* Hero Section */}
+        <div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.03] to-transparent p-6">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <h2 className="font-display text-xl font-bold text-foreground">
+                📁 Evidence Library
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Store validation docs, research, metrics
+              </p>
+            </div>
+            <Button
+              onClick={triggerFileDialog}
+              size="lg"
+              leftIcon={<Upload />}
+            >
+              Upload Files
+            </Button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              hidden
+              multiple
+              onChange={handleFileSelection}
+              accept={ACCEPT_ATTR}
+            />
+          </div>
+
+          {/* Controls Row */}
+          {documents.length > 0 && (
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:flex-wrap">
+              {/* Search */}
+              <div className="relative flex-1 min-w-[200px]">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  type="text"
+                  placeholder="Search files..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="h-9 rounded-full border-white/10 bg-white/5 pl-9 pr-9 text-sm"
+                />
+                {searchQuery && (
+                  <button
+                    onClick={() => setSearchQuery("")}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+
+              {/* Sort */}
+              <div className="flex items-center gap-2">
+                <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
+                <Select
+                  value={sortMode}
+                  onValueChange={(value: SortMode) => setSortMode(value)}
+                >
+                  <SelectTrigger className="h-9 w-[160px] rounded-full border-white/10 bg-white/5 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="date-desc">Newest first</SelectItem>
+                    <SelectItem value="date-asc">Oldest first</SelectItem>
+                    <SelectItem value="name">Name (A-Z)</SelectItem>
+                    <SelectItem value="linked">Most linked</SelectItem>
+                    <SelectItem value="type">File type</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Filter */}
+              <div className="flex items-center gap-2">
+                <Filter className="h-4 w-4 text-muted-foreground" />
+                <Select
+                  value={filterMode}
+                  onValueChange={(value: FilterMode) => setFilterMode(value)}
+                >
+                  <SelectTrigger className="h-9 w-[140px] rounded-full border-white/10 bg-white/5 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All files</SelectItem>
+                    <SelectItem value="linked">Linked</SelectItem>
+                    <SelectItem value="unlinked">Unlinked</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Results count */}
+              <Badge
+                variant="outline"
+                className="rounded-full border-white/20 text-xs text-muted-foreground"
+              >
+                {sortedAndFilteredDocuments.length} of {documents.length} file
+                {documents.length === 1 ? "" : "s"}
+              </Badge>
+            </div>
+          )}
         </div>
-      </CardHeader>
-      <CardContent className="space-y-4">
+
+        {/* Drag & Drop Zone */}
         <div
           onDragEnter={(event) => {
             event.preventDefault();
@@ -455,130 +645,85 @@ export function DocumentManager({
             setDragActive(false);
           }}
           onDrop={handleDrop}
-          className={`rounded-2xl border border-dashed border-white/10 p-6 text-center transition ${
-            dragActive ? "border-primary/60 bg-primary/10" : "bg-white/5"
-          }`}
+          className={cn(
+            "rounded-2xl border-2 border-dashed p-8 text-center transition-all",
+            dragActive
+              ? "border-primary/60 bg-primary/10 scale-[1.02]"
+              : "border-white/10 bg-white/[0.02]",
+          )}
         >
-          <p className="font-medium text-foreground">
+          <p className="font-semibold text-foreground">
             Drag and drop files here
           </p>
           <p className="mt-2 text-xs text-muted-foreground">{dropzoneHint}</p>
         </div>
 
-        {Object.values(queue).length > 0 ? (
+        {/* Upload Queue */}
+        {Object.values(queue).length > 0 && (
           <div className="space-y-2">
             {Object.values(queue).map((item) => (
-              <div
+              <m.div
                 key={item.id}
-                className="rounded-2xl border border-white/10 bg-white/5 p-3"
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="rounded-xl border border-white/10 bg-white/5 p-4"
               >
                 <div className="flex items-center justify-between text-sm text-foreground">
-                  <span>{item.name}</span>
-                  <span>
+                  <span className="truncate font-medium">{item.name}</span>
+                  <span className="text-xs text-muted-foreground">
                     {item.status === "error" ? "Error" : `${item.progress}%`}
                   </span>
                 </div>
-                <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/10">
-                  <div
-                    className={`h-full transition-all ${item.status === "error" ? "bg-red-500/70" : "bg-primary"}`}
-                    style={{ width: `${Math.max(item.progress, 5)}%` }}
+                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                  <m.div
+                    className={cn(
+                      "h-full transition-all",
+                      item.status === "error" ? "bg-red-500" : "bg-primary",
+                    )}
+                    initial={{ width: 0 }}
+                    animate={{ width: `${Math.max(item.progress, 5)}%` }}
                   />
                 </div>
-                {item.error ? (
-                  <p className="mt-2 text-xs text-red-300">{item.error}</p>
-                ) : null}
-              </div>
-            ))}
-          </div>
-        ) : null}
-
-        {documents.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-white/10 px-4 py-12 text-center">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.4, ease: [0.34, 1.56, 0.64, 1] }}
-              className="mb-4"
-            >
-              <FolderOpen className="mx-auto h-10 w-10 text-primary/70" />
-            </motion.div>
-            <p className="text-base font-medium text-foreground">
-              Build your evidence library
-            </p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Add screenshots, customer interviews, metrics, or pilot results to
-              validate your ideas
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {documents.map((document) => (
-              <div
-                key={document.id}
-                className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div className="flex flex-1 items-start gap-3">
-                  <span className="mt-1 flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-primary/10">
-                    {document.type === "image" && document.previewUrl ? (
-                      <NextImage
-                        src={document.previewUrl}
-                        alt={document.name}
-                        width={40}
-                        height={40}
-                        className="h-full w-full rounded-full object-cover"
-                        sizes="40px"
-                      />
-                    ) : document.type === "video" ? (
-                      <Video className="h-5 w-5 text-primary" />
-                    ) : (
-                      renderDocumentIcon(document)
-                    )}
-                  </span>
-                  <div className="min-w-0 pr-2">
-                    <p className="truncate font-medium text-foreground">
-                      {document.name}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {readableSize(document.size)} · Uploaded{" "}
-                      {new Date(document.uploadedAt).toLocaleDateString()}
-                    </p>
-                    {document.linkedFields &&
-                    document.linkedFields.length > 0 ? (
-                      <p className="mt-1 text-xs text-primary">
-                        Linked to {document.linkedFields.length} canvas block
-                        {document.linkedFields.length === 1 ? "" : "s"}
-                      </p>
-                    ) : null}
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="rounded-full px-3 text-xs"
-                    onClick={() => handlePreview(document)}
-                  >
-                    <ExternalLink className="mr-2 h-4 w-4" />
-                    Preview
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="rounded-full px-3 text-xs text-red-400 hover:text-red-300"
-                    onClick={() => {
-                      void handleDelete(document);
-                    }}
-                  >
-                    <Trash2 className="mr-2 h-4 w-4" />
-                    Remove
-                  </Button>
-                </div>
-              </div>
+                {item.error && (
+                  <p className="mt-2 text-xs text-red-400">{item.error}</p>
+                )}
+              </m.div>
             ))}
           </div>
         )}
-      </CardContent>
-    </Card>
+
+        {/* Document Grid */}
+        <DocumentGrid
+          documents={sortedAndFilteredDocuments}
+          onPreview={handlePreview}
+          onDelete={(doc) => void handleDelete(doc)}
+          onLink={handleLink}
+        />
+      </div>
+
+      {/* Detail Drawer */}
+      <DocumentDetailDrawer
+        document={selectedDocument}
+        isOpen={isDetailDrawerOpen}
+        onClose={() => {
+          setIsDetailDrawerOpen(false);
+          setSelectedDocument(null);
+        }}
+        onDelete={(doc) => void handleDelete(doc)}
+        onLink={handleLink}
+      />
+
+      {/* Linking Modal */}
+      <EvidenceLinkingModal
+        document={linkingDocument}
+        isOpen={isLinkingModalOpen}
+        onClose={() => {
+          setIsLinkingModalOpen(false);
+          setLinkingDocument(null);
+        }}
+      />
+    </>
   );
 }
 

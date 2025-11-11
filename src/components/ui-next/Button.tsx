@@ -6,7 +6,7 @@
 
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import type { ComponentPropsWithoutRef } from "react";
 import type React from "react";
 
@@ -73,15 +73,15 @@ const VARIANT_STYLES = {
 } as const satisfies Record<CoreButtonVariant, string>;
 
 const SIZE_STYLES: Record<ButtonSize, string> = {
-  xs: "h-7 px-2.5 text-xs",
-  sm: "h-8 px-3 text-xs",
-  md: "h-9 px-4 text-sm",
-  lg: "h-10 px-5 text-[0.9375rem]",
-  xl: "h-12 px-6 text-base",
-  default: "h-9 px-4 text-sm",
-  icon: "h-9 w-9 px-0 rounded-full",
-  "icon-sm": "h-8 w-8 px-0 rounded-full",
-  "icon-lg": "h-10 w-10 px-0 rounded-full",
+  xs: "h-7 px-2.5 text-xs gap-1.5 [&_svg]:size-3.5",
+  sm: "h-8 px-3 text-xs gap-1.5 [&_svg]:size-4",
+  md: "h-9 px-4 text-sm gap-2 [&_svg]:size-4",
+  lg: "h-10 px-5 text-[0.9375rem] gap-2 [&_svg]:size-5",
+  xl: "h-12 px-6 text-base gap-2.5 [&_svg]:size-5",
+  default: "h-9 px-4 text-sm gap-2 [&_svg]:size-4",
+  icon: "h-9 w-9 px-0 rounded-full [&_svg]:size-4",
+  "icon-sm": "h-8 w-8 px-0 rounded-full [&_svg]:size-4",
+  "icon-lg": "h-10 w-10 px-0 rounded-full [&_svg]:size-5",
 };
 
 const BUTTON_VARIANT_MAP: Record<ButtonVariant, CoreButtonVariant> = {
@@ -111,7 +111,7 @@ export function Button({
   const isDisabled = disabled || isLoading;
   const resolvedVariant = BUTTON_VARIANT_MAP[variant];
   const isLinkVariant = resolvedVariant === "link";
-  const sizeClasses = isLinkVariant ? "h-auto p-0 text-sm" : SIZE_STYLES[size];
+  const sizeClasses = isLinkVariant ? "h-auto p-0 text-sm gap-1.5" : SIZE_STYLES[size];
 
   const motionProps = isDisabled || isLinkVariant
     ? {}
@@ -123,14 +123,19 @@ export function Button({
 
   return (
     // @ts-expect-error - Framer Motion types conflict with React HTMLAttributes for drag events
-    <motion.button
+    <m.button
       className={cn(
         // Base styles - YC/SF minimalism
-        "group relative inline-flex items-center justify-center gap-2",
+        "group relative inline-flex items-center justify-center whitespace-nowrap",
         "rounded-md font-medium",
         "transition-all duration-150",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-black",
         "disabled:cursor-not-allowed disabled:opacity-50",
+        // SVG handling - ensures icons stay inline
+        "[&_svg]:shrink-0",
+        "[&_svg]:inline-flex",
+        "[&_svg]:items-center",
+        "[&_svg]:justify-center",
         // Variant styles
         VARIANT_STYLES[resolvedVariant],
         // Size styles
@@ -145,8 +150,8 @@ export function Button({
     >
       {/* Loading spinner */}
       {isLoading && (
-        <motion.svg
-          className="h-4 w-4"
+        <m.svg
+          className="shrink-0"
           viewBox="0 0 24 24"
           {...ANIMATIONS.variants.spin}
         >
@@ -164,42 +169,42 @@ export function Button({
             fill="currentColor"
             d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
           />
-        </motion.svg>
+        </m.svg>
       )}
 
       {/* Left icon */}
       {!isLoading && leftIcon && (
-        <motion.span
-          className="inline-flex"
+        <m.span
+          className="inline-flex shrink-0"
           whileHover={{ scale: 1.1 }}
           transition={ANIMATIONS.transition.quick}
         >
           {leftIcon}
-        </motion.span>
+        </m.span>
       )}
 
       {/* Button text */}
-      <span className="relative">{children}</span>
+      {children && <span className="inline-flex relative">{children}</span>}
 
       {/* Right icon */}
       {rightIcon && (
-        <motion.span
-          className="inline-flex"
+        <m.span
+          className="inline-flex shrink-0"
           whileHover={{ scale: 1.1, x: 2 }}
           transition={ANIMATIONS.transition.quick}
         >
           {rightIcon}
-        </motion.span>
+        </m.span>
       )}
 
       {/* Shimmer on primary hover */}
       {resolvedVariant === "primary" && !isDisabled && (
-        <motion.div
+        <m.div
           className="pointer-events-none absolute inset-0 overflow-hidden rounded-md"
           initial={{ opacity: 0 }}
           whileHover={{ opacity: 1 }}
         >
-          <motion.div
+          <m.div
             className="h-full w-full"
             style={{
               background:
@@ -214,8 +219,8 @@ export function Button({
               ease: "linear",
             }}
           />
-        </motion.div>
+        </m.div>
       )}
-    </motion.button>
+    </m.button>
   );
 }

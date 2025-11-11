@@ -1,9 +1,10 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import { Menu } from "lucide-react";
 import { useMemo, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
+import { AnimatedLogo } from "@/components/common/AnimatedLogo";
 import { UserMenu } from "@/components/common/UserMenu";
 import {
   Sheet,
@@ -57,14 +58,14 @@ function NavItems({
   shouldReduceMotion: boolean;
 }) {
   return (
-    <motion.ul
+    <m.ul
       className="flex flex-col gap-4 md:flex-row md:items-center md:gap-8"
       initial={shouldReduceMotion ? false : "hidden"}
       {...(!shouldReduceMotion ? { animate: "visible" as const } : {})}
       variants={listVariants}
     >
       {items.map((item) => (
-        <motion.li key={item.label} variants={itemVariants}>
+        <m.li key={item.label} variants={itemVariants}>
           {closeOnSelect ? (
             <SheetClose asChild>
               <NavLink
@@ -96,9 +97,9 @@ function NavItems({
               {item.label}
             </NavLink>
           )}
-        </motion.li>
+        </m.li>
       ))}
-    </motion.ul>
+    </m.ul>
   );
 }
 
@@ -159,7 +160,7 @@ export function PlatformNav() {
   };
 
   return (
-    <motion.header
+    <m.header
       className="sticky top-0 z-50 border-b border-white/10 bg-[#0b0d0f]/80 backdrop-blur-xl"
       initial={shouldReduceMotion ? false : { opacity: 0, y: -16 }}
       {...(!shouldReduceMotion
@@ -182,17 +183,13 @@ export function PlatformNav() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <button
           type="button"
-          className="group flex items-center gap-3 rounded-full border border-transparent bg-transparent px-2 py-1 text-base font-semibold text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="group flex items-center rounded-md border border-transparent bg-transparent px-2 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           onClick={() => {
             void navigate("/");
           }}
+          aria-label="Buffalo Projects home"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-glow transition-transform duration-200 group-hover:scale-105">
-            B
-          </span>
-          <span className="hidden font-display text-sm font-semibold uppercase tracking-[0.32em] text-muted-foreground transition-colors duration-200 group-hover:text-foreground sm:inline">
-            Buffalo Projects
-          </span>
+          <AnimatedLogo size="md" />
         </button>
 
         {/* Desktop navigation */}
@@ -334,7 +331,7 @@ export function PlatformNav() {
           </Sheet>
         </div>
       </div>
-    </motion.header>
+    </m.header>
   );
 }
 

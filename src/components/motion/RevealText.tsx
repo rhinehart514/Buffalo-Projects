@@ -5,7 +5,7 @@
 
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { type ReactNode } from "react";
 
 import { MOTION } from "@/config/motion";
@@ -38,7 +38,7 @@ export function RevealText({
   // For simple fade, don't split text
   if (type === "fade") {
     return (
-      <motion.div
+      <m.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-50px" }}
@@ -50,7 +50,7 @@ export function RevealText({
         className={className}
       >
         {children}
-      </motion.div>
+      </m.div>
     );
   }
 
@@ -59,7 +59,7 @@ export function RevealText({
   const words = text.split(" ");
 
   return (
-    <motion.div
+    <m.div
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, margin: "-50px" }}
@@ -71,7 +71,7 @@ export function RevealText({
       style={{ display: "inline" }}
     >
       {words.map((word, i) => (
-        <motion.span
+        <m.span
           key={i}
           variants={{
             hidden: {
@@ -90,9 +90,9 @@ export function RevealText({
           style={{ display: "inline-block", marginRight: "0.25em" }}
         >
           {word}
-        </motion.span>
+        </m.span>
       ))}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -109,7 +109,7 @@ export function RevealHeading({
   className?: string;
 }) {
   return (
-    <motion.h2
+    <m.h2
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-100px" }}
@@ -121,6 +121,6 @@ export function RevealHeading({
       className={className}
     >
       {children}
-    </motion.h2>
+    </m.h2>
   );
 }

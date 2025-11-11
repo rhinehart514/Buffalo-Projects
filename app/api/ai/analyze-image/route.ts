@@ -64,10 +64,23 @@ interface RequestBody {
   prompt: string;
 }
 
+function isRequestBody(value: unknown): value is RequestBody {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+
+  const body = value as Record<string, unknown>;
+  return (
+    typeof body["imageData"] === "string" &&
+    typeof body["mimeType"] === "string" &&
+    typeof body["prompt"] === "string"
+  );
+}
+
 /**
  * GET - Health check
  */
-export async function GET() {
+export function GET() {
   return NextResponse.json({
     status: "ok",
     configured: !!genAI && !!visionModel,
@@ -87,19 +100,26 @@ export async function POST(request: NextRequest) {
           error: "AI service not configured",
           fallback: true,
         },
-        { status: 503 }
+        { status: 503 },
       );
     }
 
     // Parse request body
-    const body: RequestBody = await request.json();
-    const { imageData, mimeType, prompt } = body;
+    const rawBody = (await request.json()) as unknown;
+    if (!isRequestBody(rawBody)) {
+      return NextResponse.json(
+        { error: "Invalid request body. Provide imageData, mimeType, and prompt." },
+        { status: 400 },
+      );
+    }
+
+    const { imageData, mimeType, prompt } = rawBody;
 
     // Validate input
     if (!imageData || !mimeType || !prompt) {
       return NextResponse.json(
         { error: "Missing required fields: imageData, mimeType, prompt" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -109,7 +129,7 @@ export async function POST(request: NextRequest) {
     if (imageSizeBytes > maxSizeBytes) {
       return NextResponse.json(
         { error: "Image too large. Maximum size is 4MB." },
-        { status: 413 }
+        { status: 413 },
       );
     }
 
@@ -126,7 +146,7 @@ export async function POST(request: NextRequest) {
         {
           error: `Unsupported image type: ${mimeType}. Allowed: ${allowedTypes.join(", ")}`,
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -145,7 +165,7 @@ export async function POST(request: NextRequest) {
             remaining,
             retryAfter,
           },
-          { status: 429, headers: { "Retry-After": String(retryAfter) } }
+          { status: 429, headers: { "Retry-After": String(retryAfter) } },
         );
       }
     }
@@ -179,7 +199,7 @@ export async function POST(request: NextRequest) {
             error: "AI service quota exceeded. Please try again later.",
             fallback: true,
           },
-          { status: 429 }
+          { status: 429 },
         );
       }
 
@@ -189,7 +209,7 @@ export async function POST(request: NextRequest) {
             error:
               "Image content was flagged by safety filters. Please try a different image.",
           },
-          { status: 400 }
+          { status: 400 },
         );
       }
     }
@@ -199,7 +219,7 @@ export async function POST(request: NextRequest) {
         error: "Failed to analyze image",
         details: error instanceof Error ? error.message : "Unknown error",
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

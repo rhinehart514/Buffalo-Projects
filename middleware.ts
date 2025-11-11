@@ -2,10 +2,35 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 // ============================================
+// SECURITY HEADERS
+// ============================================
+const SECURITY_HEADERS = {
+  // Prevent clickjacking attacks
+  "X-Frame-Options": "DENY",
+  // Prevent MIME type sniffing
+  "X-Content-Type-Options": "nosniff",
+  // Enable XSS protection (legacy browsers)
+  "X-XSS-Protection": "1; mode=block",
+  // Referrer policy for privacy
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  // Permissions policy
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+} as const;
+
+// ============================================
 // COMING SOON MODE - REDIRECT ALL TRAFFIC
 // ============================================
-// Set to true to enable coming soon page for all routes
-const COMING_SOON_MODE = false;
+const COMING_SOON_MODE = process.env.COMING_SOON_MODE === "true";
+
+/**
+ * Apply security headers to response
+ */
+function applySecurityHeaders(response: NextResponse): NextResponse {
+  Object.entries(SECURITY_HEADERS).forEach(([key, value]) => {
+    response.headers.set(key, value);
+  });
+  return response;
+}
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -20,11 +45,11 @@ export function middleware(request: NextRequest) {
       pathname.startsWith("/favicon") ||
       pathname.match(/\.(png|jpg|jpeg|gif|svg|ico|webp|css|js)$/)
     ) {
-      return NextResponse.next();
+      return applySecurityHeaders(NextResponse.next());
     }
 
     // Redirect everything else to coming-soon
-    return NextResponse.redirect(new URL("/coming-soon", request.url));
+    return applySecurityHeaders(NextResponse.redirect(new URL("/coming-soon", request.url)));
   }
 
   // ============================================
@@ -38,14 +63,10 @@ export function middleware(request: NextRequest) {
     "/groups",
   ] as const;
 
-  const AUTH_COOKIE_CANDIDATES = [
-    process.env.AUTH_COOKIE_NAME,
-    "__session",
-    "buffalo-auth",
-    "buffalo-auth-token",
-  ].filter((value): value is string =>
-    Boolean(value && value.trim().length > 0),
-  );
+  // Standard Firebase auth cookie (preferred)
+  const PRIMARY_AUTH_COOKIE = "__session";
+  // Legacy cookies for backward compatibility (to be phased out)
+  const LEGACY_AUTH_COOKIES = ["buffalo-auth", "buffalo-auth-token"];
 
   const guardEnabled = process.env.AUTH_MIDDLEWARE_ENABLED === "true";
 
@@ -53,25 +74,47 @@ export function middleware(request: NextRequest) {
     return PROTECTED_PATHS.some((prefix) => pathname.startsWith(prefix));
   };
 
+  /**
+   * Check for valid authentication cookie
+   *
+   * SECURITY NOTE: This only checks cookie existence and basic format.
+   * Full JWT verification is handled by Firebase Admin SDK in API routes.
+   * Firestore security rules provide the actual authorization layer.
+   *
+   * This middleware serves as:
+   * 1. User experience improvement (redirect to signin)
+   * 2. First line of defense (prevents trivial bypasses)
+   * 3. Not a security boundary (Firestore rules are)
+   */
   const hasAuthCookie = (request: NextRequest): boolean => {
-    for (const name of AUTH_COOKIE_CANDIDATES) {
-      if (request.cookies.get(name)?.value) {
+    // Check primary auth cookie first
+    const primaryCookie = request.cookies.get(PRIMARY_AUTH_COOKIE)?.value;
+    if (primaryCookie && primaryCookie.length > 20) {
+      // Basic length check to filter out invalid tokens
+      return true;
+    }
+
+    // Fall back to legacy cookies for backward compatibility
+    for (const name of LEGACY_AUTH_COOKIES) {
+      const value = request.cookies.get(name)?.value;
+      if (value && value.length > 20) {
         return true;
       }
     }
+
     return false;
   };
 
   if (!guardEnabled) {
-    return NextResponse.next();
+    return applySecurityHeaders(NextResponse.next());
   }
 
   if (!isProtectedPath(pathname)) {
-    return NextResponse.next();
+    return applySecurityHeaders(NextResponse.next());
   }
 
   if (hasAuthCookie(request)) {
-    return NextResponse.next();
+    return applySecurityHeaders(NextResponse.next());
   }
 
   // Allow access to locally created projects when present in cookie
@@ -81,28 +124,31 @@ export function middleware(request: NextRequest) {
     if (pathname.startsWith("/project/")) {
       const parts = pathname.split("/");
       const code = parts[2] || "";
-      if (code && /^(BUF-[A-Z0-9]{4,})$/.test(code)) {
+      // Validate project code format to prevent injection attacks
+      if (code && /^(BUF-[A-Z0-9]{4,8})$/.test(code)) {
         const cookieValue =
           request.cookies.get("bp_local_projects")?.value || "";
+        // Sanitize cookie value to prevent injection
         const codes = cookieValue
           .split("|")
           .map((s) => s.trim())
-          .filter(Boolean);
+          .filter((s) => /^BUF-[A-Z0-9]{4,8}$/.test(s)); // Validate each code
         if (codes.includes(code)) {
-          return NextResponse.next();
+          return applySecurityHeaders(NextResponse.next());
         }
       }
     }
   } catch {
-    // fallthrough to redirect
+    // fallthrough to redirect on any error
   }
 
+  // Redirect to signin with original path for post-auth redirect
   const redirectUrl = new URL("/signin", request.url);
   const originalPath = `${pathname}${request.nextUrl.search}`;
   redirectUrl.searchParams.set("redirect", originalPath);
-  redirectUrl.searchParams.set("source", "edge-guard");
+  redirectUrl.searchParams.set("source", "middleware");
 
-  return NextResponse.redirect(redirectUrl);
+  return applySecurityHeaders(NextResponse.redirect(redirectUrl));
 }
 
 export const config = {

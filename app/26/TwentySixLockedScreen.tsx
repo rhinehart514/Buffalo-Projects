@@ -1,9 +1,12 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion, useInView } from "framer-motion";
 import { useRouter } from "next/navigation";
+import { useRef } from "react";
 
 import { TwentySixCountdown } from "@/components/common/TwentySixCountdown";
+import { ScrollIndicator } from "@/components/motion";
+import { TextHoverEffect } from "@/components/ui/text-hover-effect";
 import { Button } from "@/components/ui-next";
 
 /**
@@ -20,6 +23,21 @@ import { Button } from "@/components/ui-next";
 export function TwentySixLockedScreen() {
   const router = useRouter();
   const shouldReduceMotion = useReducedMotion();
+  const countdownRef = useRef<HTMLDivElement>(null);
+  const isCountdownInView = useInView(countdownRef, {
+    once: true,
+    margin: "-100px",
+  });
+
+  // Generate deterministic star positions to avoid hydration mismatch
+  const starPositions = Array.from({ length: 18 }, (_, i) => {
+    // Use index-based distribution for deterministic positions
+    const angle = (i * 137.5) % 360; // Golden angle distribution
+    const radius = 30 + (i * 7) % 40; // Spread between 30-70%
+    const x = 50 + radius * Math.cos((angle * Math.PI) / 180);
+    const y = 50 + radius * Math.sin((angle * Math.PI) / 180);
+    return { x: `${x}%`, y: `${y}%`, delay: (i * 0.5) % 5 };
+  });
 
   return (
     <div className="relative min-h-screen bg-black text-foreground overflow-hidden">
@@ -27,7 +45,7 @@ export function TwentySixLockedScreen() {
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         {/* Softer purple orb top-left */}
         {!shouldReduceMotion && (
-          <motion.div
+          <m.div
             className="absolute -top-[10%] -left-[10%] w-[600px] h-[600px] rounded-full blur-[80px]"
             style={{
               background:
@@ -48,7 +66,7 @@ export function TwentySixLockedScreen() {
 
         {/* Softer pink orb bottom-right */}
         {!shouldReduceMotion && (
-          <motion.div
+          <m.div
             className="absolute -bottom-[10%] -right-[10%] w-[600px] h-[600px] rounded-full blur-[80px]"
             style={{
               background:
@@ -69,7 +87,7 @@ export function TwentySixLockedScreen() {
 
         {/* Gentle center orb with slower pulsing animation */}
         {!shouldReduceMotion && (
-          <motion.div
+          <m.div
             className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[1000px] rounded-full blur-[100px]"
             style={{
               background:
@@ -89,36 +107,36 @@ export function TwentySixLockedScreen() {
 
         {/* Fewer, calmer particles (twinkling stars) */}
         {!shouldReduceMotion &&
-          Array.from({ length: 18 }).map((_, i) => (
-            <motion.div
+          starPositions.map((pos, i) => (
+            <m.div
               key={i}
               className="absolute w-[1.5px] h-[1.5px] rounded-full bg-white/40"
               style={{
-                top: `${Math.random() * 100}%`,
-                left: `${Math.random() * 100}%`,
+                top: pos.y,
+                left: pos.x,
               }}
               animate={{
                 opacity: [0.1, 0.5, 0.1],
               }}
               transition={{
-                duration: Math.random() * 4 + 3,
+                duration: 3 + (i % 4),
                 repeat: Infinity,
-                delay: Math.random() * 5,
+                delay: pos.delay,
                 ease: "easeInOut",
               }}
             />
           ))}
       </div>
 
-      {/* Single Hero Section */}
-      <section className="relative z-10 flex min-h-screen items-center justify-center px-6 py-24">
-        <div className="w-full max-w-5xl text-center">
+      {/* Hero Section - '26 Text */}
+      <section className="relative z-10 flex min-h-screen items-center justify-center px-8 py-32 md:py-40">
+        <div className="w-full max-w-6xl text-center flex flex-col items-center gap-20 md:gap-28">
           {/* Massive '26 Hero with Soft Glow + Float */}
-          <div className="relative mb-12 md:mb-16 lg:mb-20">
+          <div className="relative mb-16 md:mb-24 lg:mb-32">
             {/* Gentle radial spotlight behind '26 */}
             {!shouldReduceMotion && (
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <motion.div
+                <m.div
                   className="w-[400px] h-[400px] md:w-[600px] md:h-[600px] rounded-full"
                   style={{
                     background:
@@ -138,8 +156,9 @@ export function TwentySixLockedScreen() {
               </div>
             )}
 
-            {/* Floating '26 typography with fluid sizing */}
-            <motion.div
+            {/* Floating '26 typography with animated gradient + hover effect */}
+            <m.div
+              className="relative z-50"
               animate={
                 shouldReduceMotion
                   ? {}
@@ -153,41 +172,77 @@ export function TwentySixLockedScreen() {
                 ease: "easeInOut",
               }}
             >
-              <motion.h1
-                className="relative font-display font-black leading-none bg-gradient-to-r from-purple-300 via-pink-300 to-orange-300 bg-clip-text text-transparent"
-                style={{
-                  fontSize: "clamp(7rem, 22vw, 16rem)",
-                  letterSpacing: "-0.05em",
-                  backgroundSize: "200% 100%",
-                  filter:
-                    "drop-shadow(0 0 40px rgba(216, 180, 254, 0.3)) drop-shadow(0 0 80px rgba(244, 114, 182, 0.2))",
-                }}
-                initial={shouldReduceMotion ? {} : { scale: 0.9, opacity: 0 }}
-                animate={shouldReduceMotion ? {} : { scale: 1, opacity: 1 }}
+              <m.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+                style={{
+                  height: "clamp(10rem, 30vw, 20rem)",
+                }}
               >
-                &apos;26
-              </motion.h1>
-            </motion.div>
+                <TextHoverEffect text="'26" duration={0.3} />
+              </m.div>
+            </m.div>
           </div>
 
+          {/* Scroll Indicator */}
+          {!shouldReduceMotion && (
+            <ScrollIndicator
+              onClick={() => {
+                countdownRef.current?.scrollIntoView({
+                  behavior: "smooth",
+                  block: "center",
+                });
+              }}
+            />
+          )}
+        </div>
+      </section>
+
+      {/* Countdown Section */}
+      <section
+        ref={countdownRef}
+        className="relative z-10 flex min-h-screen items-center justify-center px-8 py-32 md:py-40"
+      >
+        <div className="w-full max-w-6xl text-center">
           {/* Grouped Content Container: Countdown + Tagline + CTA */}
-          <motion.div
+          <m.div
             className="relative max-w-4xl mx-auto"
-            initial={shouldReduceMotion ? {} : { opacity: 0, y: 20 }}
-            animate={shouldReduceMotion ? {} : { opacity: 1, y: 0 }}
-            transition={{ delay: 0.4, duration: 0.8 }}
+            initial={shouldReduceMotion ? {} : { opacity: 0, y: 40 }}
+            animate={
+              shouldReduceMotion
+                ? {}
+                : isCountdownInView
+                  ? { opacity: 1, y: 0 }
+                  : { opacity: 0, y: 40 }
+            }
+            transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
           >
             {/* Subtle frosted glass container */}
             <div
               className="relative rounded-3xl border border-white/[0.06]
                             bg-gradient-to-b from-white/[0.02] to-transparent
                             backdrop-blur-sm
-                            px-6 md:px-12 py-12 md:py-16
+                            px-8 md:px-16 py-16 md:py-24
                             shadow-[0_8px_32px_rgba(0,0,0,0.2)]"
             >
               {/* Countdown Timer */}
-              <div className="mb-12 md:mb-16">
+              <m.div
+                className="mb-16 md:mb-24"
+                initial={shouldReduceMotion ? {} : { opacity: 0, scale: 0.95 }}
+                animate={
+                  shouldReduceMotion
+                    ? {}
+                    : isCountdownInView
+                      ? { opacity: 1, scale: 1 }
+                      : { opacity: 0, scale: 0.95 }
+                }
+                transition={{
+                  duration: 0.8,
+                  delay: 0.2,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+              >
                 <TwentySixCountdown
                   size="lg"
                   showSeconds
@@ -195,19 +250,34 @@ export function TwentySixLockedScreen() {
                   rainbow={false}
                   onExpire="hide"
                 />
-              </div>
+              </m.div>
 
               {/* Mysterious Tagline */}
-              <div className="relative max-w-2xl mx-auto mb-10 md:mb-12">
-                <p className="text-lg md:text-xl text-foreground/80 text-center leading-relaxed">
+              <m.div
+                className="relative max-w-2xl mx-auto mb-14 md:mb-20"
+                initial={shouldReduceMotion ? {} : { opacity: 0, y: 20 }}
+                animate={
+                  shouldReduceMotion
+                    ? {}
+                    : isCountdownInView
+                      ? { opacity: 1, y: 0 }
+                      : { opacity: 0, y: 20 }
+                }
+                transition={{
+                  duration: 0.8,
+                  delay: 0.4,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+              >
+                <p className="text-lg md:text-2xl text-foreground/80 text-center leading-relaxed">
                   Something extraordinary is coming to Buffalo&apos;s builder
                   community
                 </p>
 
                 {/* Subtle gradient underline */}
-                {!shouldReduceMotion && (
-                  <motion.div
-                    className="mx-auto mt-6 h-[1px] bg-gradient-to-r from-transparent via-purple-300/30 to-transparent"
+                {!shouldReduceMotion && isCountdownInView && (
+                  <m.div
+                    className="mx-auto mt-8 h-[1px] bg-gradient-to-r from-transparent via-purple-300/30 to-transparent"
                     initial={{ width: 0, opacity: 0 }}
                     animate={{ width: "60%", opacity: 1 }}
                     transition={{
@@ -217,13 +287,28 @@ export function TwentySixLockedScreen() {
                     }}
                   />
                 )}
-              </div>
+              </m.div>
 
               {/* Primary CTA with Subtle Glow */}
-              <div className="relative inline-block">
+              <m.div
+                className="relative inline-block"
+                initial={shouldReduceMotion ? {} : { opacity: 0, y: 20 }}
+                animate={
+                  shouldReduceMotion
+                    ? {}
+                    : isCountdownInView
+                      ? { opacity: 1, y: 0 }
+                      : { opacity: 0, y: 20 }
+                }
+                transition={{
+                  duration: 0.8,
+                  delay: 0.6,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+              >
                 {/* Gentle pulsing glow */}
                 {!shouldReduceMotion && (
-                  <motion.div
+                  <m.div
                     className="absolute -inset-3 rounded-full blur-xl"
                     style={{
                       background:
@@ -242,7 +327,7 @@ export function TwentySixLockedScreen() {
                 )}
 
                 {/* Button with refined hover */}
-                <motion.div
+                <m.div
                   whileHover={
                     shouldReduceMotion
                       ? {}
@@ -256,8 +341,8 @@ export function TwentySixLockedScreen() {
                   <Button
                     size="lg"
                     className="relative h-12 md:h-14 rounded-full px-10 md:px-12 text-sm md:text-base font-semibold
-                               bg-gradient-to-r from-purple-500/90 via-pink-500/90 to-orange-400/90
-                               hover:from-purple-500 hover:via-pink-500 hover:to-orange-400
+                               bg-gradient-to-r from-purple-500/90 via-pink-500/90 to-blue-500/90
+                               hover:from-purple-500 hover:via-pink-500 hover:to-blue-500
                                border border-white/[0.15] hover:border-white/[0.25]
                                transition-all duration-500
                                shadow-lg hover:shadow-xl"
@@ -265,10 +350,10 @@ export function TwentySixLockedScreen() {
                   >
                     <span className="relative z-10">Get Building</span>
                   </Button>
-                </motion.div>
-              </div>
+                </m.div>
+              </m.div>
             </div>
-          </motion.div>
+          </m.div>
         </div>
       </section>
     </div>
