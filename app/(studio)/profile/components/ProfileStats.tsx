@@ -1,6 +1,5 @@
 "use client";
 
-import { FileText } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { BUFFALO_BRAND } from "@/tokens/brand";
@@ -36,11 +35,12 @@ function StatCard({
       type="button"
       className={cn(
         "group relative rounded-lg border transition-all duration-200 text-left w-full",
-        clickable && !isEmpty && [
-          "cursor-pointer",
-          "hover:border-primary/30 hover:bg-primary/5",
-          "active:scale-[0.98]",
-        ],
+        clickable &&
+          !isEmpty && [
+            "cursor-pointer",
+            "hover:border-primary/30 hover:bg-primary/5",
+            "active:scale-[0.98]",
+          ],
         !clickable && "cursor-default",
         isEmpty && "opacity-50",
         "border-border/50 bg-card/50",
@@ -61,15 +61,11 @@ function StatCard({
         </div>
 
         {/* Label */}
-        <div className="text-sm font-medium text-foreground">
-          {label}
-        </div>
+        <div className="text-sm font-medium text-foreground">{label}</div>
 
         {/* Sublabel */}
         {sublabel && (
-          <div className="text-xs text-muted-foreground mt-0.5">
-            {sublabel}
-          </div>
+          <div className="text-xs text-muted-foreground mt-0.5">{sublabel}</div>
         )}
       </div>
     </button>
@@ -90,7 +86,9 @@ export function ProfileStats({
       label: "Projects",
       sublabel: projects === 1 ? "Total project" : "Total projects",
       onClick: () => {
-        document.getElementById("profile-projects")?.scrollIntoView({ behavior: "smooth" });
+        document
+          .getElementById("profile-projects")
+          ?.scrollIntoView({ behavior: "smooth" });
       },
       clickable: true,
     },
