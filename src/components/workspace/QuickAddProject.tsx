@@ -1,8 +1,8 @@
 "use client";
 
-import { ExternalLink, Loader2, Plus } from "lucide-react";
+import { ExternalLink, Loader2, Plus, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Label } from "@/components/ui/label";
@@ -16,6 +16,10 @@ import {
 import { Button } from "@/components/ui-next";
 import { Input } from "@/components/ui-next";
 import { Textarea } from "@/components/ui-next";
+import {
+  urlAnalyzerService,
+  type UnifiedImportResult,
+} from "@/services/urlAnalyzerService";
 import type { ProjectStage } from "@/types";
 
 interface QuickAddProjectProps {
@@ -55,8 +59,82 @@ export function QuickAddProject({
   const [stage, setStage] = useState<ProjectStage>("building");
   const [externalLink, setExternalLink] = useState("");
 
+  // AI extraction state
+  const [isExtracting, setIsExtracting] = useState(false);
+  const [extractedData, setExtractedData] = useState<UnifiedImportResult | null>(
+    null,
+  );
+  const [urlDebounceTimeout, setUrlDebounceTimeout] = useState<
+    ReturnType<typeof setTimeout> | null
+  >(null);
+
   const canSubmit =
     projectName.trim().length >= 3 && description.trim().length >= 20;
+
+  // Auto-extract from URL when pasted
+  useEffect(() => {
+    // Clear existing timeout
+    if (urlDebounceTimeout) {
+      clearTimeout(urlDebounceTimeout);
+    }
+
+    // Don't extract if form is already filled or URL is empty
+    if (!externalLink || projectName || description) {
+      return;
+    }
+
+    // Validate URL
+    if (!urlAnalyzerService.isValidURL(externalLink)) {
+      return;
+    }
+
+    // Debounce extraction (wait 800ms after user stops typing)
+    const timeout = setTimeout(() => {
+      void handleAutoExtract();
+    }, 800);
+
+    setUrlDebounceTimeout(timeout);
+
+    // Cleanup
+    return () => {
+      if (timeout) {
+        clearTimeout(timeout);
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [externalLink]);
+
+  const handleAutoExtract = async () => {
+    if (!externalLink || isExtracting) {
+      return;
+    }
+
+    setIsExtracting(true);
+
+    try {
+      const result = await urlAnalyzerService.importFromURL(externalLink);
+
+      // Auto-fill form fields
+      setProjectName(result.projectName);
+      setDescription(result.description);
+      if (result.stage) {
+        setStage(result.stage);
+      }
+      setExtractedData(result);
+
+      toast.success("Project details extracted! Review and create.", {
+        description: `Extracted from ${urlAnalyzerService.getURLTypeLabel(result.sourceType)}`,
+      });
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Failed to extract from URL. You can still create manually.";
+      toast.error(message);
+    } finally {
+      setIsExtracting(false);
+    }
+  };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -79,15 +157,42 @@ export function QuickAddProject({
         projectName: projectName.trim(),
         description: description.trim(),
         stage,
-        tags: [],
+        tags: extractedData?.tags || [],
         location: "remote", // Default to remote for quick adds
       });
 
-      // Set external link if provided
-      if (externalLink.trim()) {
+      // Merge AI-extracted data if available
+      if (extractedData || externalLink.trim()) {
         const updateWorkspace = useWorkspaceStore.getState().updateWorkspace;
         const saveWorkspace = useWorkspaceStore.getState().saveWorkspace;
-        updateWorkspace({ publicLink: externalLink.trim() });
+
+        const updates: Record<string, unknown> = {};
+
+        // Add external link
+        if (externalLink.trim()) {
+          updates["publicLink"] = externalLink.trim();
+        }
+
+        // Add AI-extracted data
+        if (extractedData) {
+          if (extractedData.oneLiner) {
+            updates["oneLiner"] = extractedData.oneLiner;
+          }
+          if (extractedData.bmcData) {
+            updates["bmcData"] = { ...workspace.bmcData, ...extractedData.bmcData };
+          }
+          if (extractedData.embeds) {
+            updates["embeds"] = extractedData.embeds;
+          }
+          if (extractedData.githubStats) {
+            updates["githubStats"] = extractedData.githubStats;
+          }
+          if (extractedData.screenshot) {
+            updates["assets"] = { coverImage: extractedData.screenshot };
+          }
+        }
+
+        updateWorkspace(updates);
         await saveWorkspace();
       }
 
@@ -120,6 +225,95 @@ export function QuickAddProject({
       }}
       className="space-y-6"
     >
+      {/* Start with URL - AI will auto-extract! */}
+      {/* External Link (Optional) - Now with AI Auto-Extract */}
+      <div className="space-y-2">
+        <Label
+          htmlFor="external-link"
+          className="text-sm font-medium text-foreground flex items-center gap-2"
+        >
+          Website or Demo{" "}
+          <span className="text-muted-foreground">(start here for AI magic!)</span>
+          {urlAnalyzerService.isValidURL(externalLink) && !isExtracting && (
+            <span className="inline-flex items-center gap-1 text-xs font-normal text-primary">
+              <Sparkles className="h-3 w-3" />
+              AI will auto-fill
+            </span>
+          )}
+          {isExtracting && (
+            <span className="inline-flex items-center gap-1 text-xs font-normal text-primary">
+              <Loader2 className="h-3 w-3 animate-spin" />
+              Extracting...
+            </span>
+          )}
+        </Label>
+        <div className="flex gap-2">
+          <div className="relative flex-1">
+            <Input
+              id="external-link"
+              type="url"
+              value={externalLink}
+              onChange={(e) => setExternalLink(e.target.value)}
+              placeholder="https://example.com or https://github.com/user/repo"
+              className="text-base pr-10"
+              disabled={isExtracting}
+              autoFocus
+            />
+            {isExtracting && (
+              <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                <Loader2 className="h-4 w-4 animate-spin text-primary" />
+              </div>
+            )}
+          </div>
+          {urlAnalyzerService.isValidURL(externalLink) &&
+            !isExtracting &&
+            !extractedData && (
+              <Button
+                type="button"
+                variant="outline"
+                size="default"
+                onClick={() => {
+                  void handleAutoExtract();
+                }}
+                className="shrink-0"
+              >
+                <Sparkles className="h-4 w-4 mr-2" />
+                Extract
+              </Button>
+            )}
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {!externalLink ? (
+            <>
+              <Sparkles className="inline h-3 w-3 text-primary" /> Paste a GitHub
+              or website URL and AI will auto-fill your project details
+            </>
+          ) : urlAnalyzerService.isValidURL(externalLink) ? (
+            <>
+              <Sparkles className="inline h-3 w-3 text-primary" /> Will extract
+              from{" "}
+              {urlAnalyzerService.getURLTypeLabel(
+                urlAnalyzerService.detectURLType(externalLink),
+              )}
+            </>
+          ) : (
+            <>Enter a valid URL (must start with https://)</>
+          )}
+        </p>
+        {extractedData && (
+          <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 text-xs">
+            <p className="font-medium text-foreground flex items-center gap-1.5">
+              <Sparkles className="h-3 w-3 text-primary" />
+              AI extracted project details
+            </p>
+            <p className="text-muted-foreground mt-1">
+              Review the auto-filled fields below and make any adjustments before
+              creating.
+            </p>
+          </div>
+        )}
+      </div>
+
       {/* Project Name */}
       <div className="space-y-2">
         <Label
@@ -134,7 +328,6 @@ export function QuickAddProject({
           onChange={(e) => setProjectName(e.target.value)}
           placeholder="My Awesome Project"
           className="text-base"
-          autoFocus
           required
           minLength={3}
         />
@@ -195,28 +388,6 @@ export function QuickAddProject({
             </SelectItem>
           </SelectContent>
         </Select>
-      </div>
-
-      {/* External Link (Optional) */}
-      <div className="space-y-2">
-        <Label
-          htmlFor="external-link"
-          className="text-sm font-medium text-foreground"
-        >
-          Website or Demo{" "}
-          <span className="text-muted-foreground">(optional)</span>
-        </Label>
-        <Input
-          id="external-link"
-          type="url"
-          value={externalLink}
-          onChange={(e) => setExternalLink(e.target.value)}
-          placeholder="https://example.com"
-          className="text-base"
-        />
-        <p className="text-xs text-muted-foreground">
-          Link to your live project, demo, or GitHub repo
-        </p>
       </div>
 
       {/* Submit Buttons */}
