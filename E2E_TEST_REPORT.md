@@ -1,4 +1,5 @@
 # Buffalo Projects - Comprehensive E2E Test Report
+
 **Date:** November 12, 2025
 **Test Environment:** Local development (http://localhost:3000)
 **Test Credentials:** rhinehart514@gmail.com / REDACTED_TEST_PASSWORD
@@ -10,6 +11,7 @@
 Conducted comprehensive E2E testing of Buffalo Projects application focusing on both project types: **Showcase** (Quick Profile) and **Workspace** (Business Model Canvas). Testing successfully identified critical blocking issues preventing new project creation.
 
 ### Key Findings
+
 - ✅ **Authentication Flow**: Working correctly
 - ✅ **Dashboard & Navigation**: Fully functional
 - ✅ **Project Type Selection Modal**: Displays both options correctly
@@ -23,6 +25,7 @@ Conducted comprehensive E2E testing of Buffalo Projects application focusing on 
 ### Two Project Types Identified
 
 #### 1. Showcase Project (Quick Profile)
+
 - **Purpose**: Portfolio-style public profile with external links
 - **Target Users**: Users with finished projects wanting quick visibility
 - **Features**:
@@ -37,6 +40,7 @@ Conducted comprehensive E2E testing of Buffalo Projects application focusing on 
   4. Navigate to `/edit/new?type=showcase`
 
 #### 2. Workspace Project (Business Model Canvas)
+
 - **Purpose**: Full business model development with guided canvas tools
 - **Target Users**: Entrepreneurs working on business model validation
 - **Features**:
@@ -58,6 +62,7 @@ Conducted comprehensive E2E testing of Buffalo Projects application focusing on 
 **Location**: `/edit/new?type=showcase` and `/edit/new?type=workspace`
 
 **Error Message**:
+
 ```
 Error getting workspace: FirebaseError: Missing or insufficient permissions.
 ```
@@ -67,6 +72,7 @@ Error getting workspace: FirebaseError: Missing or insufficient permissions.
 The application attempts to fetch a workspace document with code "new" from Firestore before the document exists. This triggers a Firebase security rules violation.
 
 **Firestore Rules (Line 57-59)**:
+
 ```javascript
 match /workspaces/{workspaceCode} {
   // Read access: owner, collaborators, or public workspaces
@@ -74,12 +80,14 @@ match /workspaces/{workspaceCode} {
 ```
 
 **Problem**:
+
 - When navigating to `/edit/new`, the code tries to `getWorkspace("new")`
 - Document doesn't exist yet, so `resource.data` is `null`
 - `hasWorkspaceAccess(null)` fails permission check
 - Error thrown: "Missing or insufficient permissions"
 
 **Impact**:
+
 - **CRITICAL** - Blocks all new project creation
 - Affects both Showcase and Workspace project types
 - Users cannot create new projects through the UI
@@ -87,9 +95,10 @@ match /workspaces/{workspaceCode} {
 **Recommended Fixes**:
 
 1. **Frontend Fix (Recommended)**:
+
    ```typescript
    // Check if code is "new" before fetching from Firestore
-   if (workspaceCode === 'new') {
+   if (workspaceCode === "new") {
      // Initialize empty workspace locally
      return createEmptyWorkspace(projectType);
    } else {
@@ -111,14 +120,17 @@ match /workspaces/{workspaceCode} {
 ## Testing Session Log
 
 ### Test 1: Authentication & Dashboard Access ✅
+
 **Status**: PASSED
 
 **Steps**:
+
 1. Navigated to http://localhost:3000
 2. Already authenticated as Test User (test@buffaloprojects.com)
 3. Accessed dashboard at /dashboard
 
 **Results**:
+
 - User profile loaded correctly
 - Dashboard shows 5 existing projects:
   1. **E2E Test Showcase Project** (Building, Public)
@@ -131,13 +143,16 @@ match /workspaces/{workspaceCode} {
 ---
 
 ### Test 2: Project Creation Modal ✅
+
 **Status**: PASSED
 
 **Steps**:
+
 1. Clicked "Create Project" button
 2. Modal appeared with project type selection
 
 **Results**:
+
 - Modal displays both project types clearly
 - **Quick Profile** card:
   - Badge: "Get visible quickly"
@@ -151,9 +166,11 @@ match /workspaces/{workspaceCode} {
 ---
 
 ### Test 3: Showcase Project Creation Flow ❌
+
 **Status**: FAILED - Blocked by Firebase permissions
 
 **Steps**:
+
 1. Selected "Quick Profile" from modal
 2. Modal transitioned to import source selection
 3. Saw options:
@@ -167,6 +184,7 @@ match /workspaces/{workspaceCode} {
 6. Page navigated to `/edit/new?type=showcase`
 
 **Results**:
+
 - ❌ Page appears blank/stuck loading
 - ❌ Console errors:
   ```
@@ -180,9 +198,11 @@ match /workspaces/{workspaceCode} {
 ---
 
 ### Test 4: Workspace Project Creation Flow ⏸️
+
 **Status**: NOT TESTED - Expected same issue as Showcase
 
 **Expected Steps**:
+
 1. Select "Business Model Project" from modal
 2. Navigate to `/edit/new?type=workspace`
 3. Load BMC editor
@@ -192,9 +212,11 @@ match /workspaces/{workspaceCode} {
 ---
 
 ### Test 5: Existing Project Access ⏸️
+
 **Status**: NEEDS VALIDATION
 
 **Available Test Projects**:
+
 1. **E2E Test Showcase Project** (`/edit/I8aGtZYGZJ2i1D6Bnes8`)
    - Type: Showcase
    - Stage: Building
@@ -208,6 +230,7 @@ match /workspaces/{workspaceCode} {
    - Description: "This is an automated E2E test project to verify workspace functionality..."
 
 **Requires Testing**:
+
 - Access existing showcase project editor
 - Verify showcase project editing capabilities
 - Access existing workspace project editor
@@ -220,6 +243,7 @@ match /workspaces/{workspaceCode} {
 ## Test Coverage Summary
 
 ### Completed ✅
+
 - [x] Authentication flow
 - [x] Dashboard navigation
 - [x] Project list display
@@ -230,6 +254,7 @@ match /workspaces/{workspaceCode} {
 - [x] Root cause identification for blocking bug
 
 ### Blocked ❌
+
 - [ ] New showcase project creation
 - [ ] New workspace project creation
 - [ ] Showcase project form validation
@@ -238,6 +263,7 @@ match /workspaces/{workspaceCode} {
 - [ ] Project publishing flow
 
 ### Pending Investigation ⏸️
+
 - [ ] Existing showcase project editing
 - [ ] Existing workspace project editing
 - [ ] Business Model Canvas functionality
@@ -252,6 +278,7 @@ match /workspaces/{workspaceCode} {
 ## Recommendations
 
 ### Immediate Priority (P0)
+
 1. **Fix Firebase permission error** for `/edit/new` routes
    - Implement check for "new" workspace code before Firestore fetch
    - Add proper error handling for non-existent documents
@@ -263,6 +290,7 @@ match /workspaces/{workspaceCode} {
    - Log errors to error tracking service
 
 ### High Priority (P1)
+
 3. **Test existing project editing flows**
    - Validate showcase project editor works correctly
    - Validate workspace BMC editor functions as expected
@@ -274,6 +302,7 @@ match /workspaces/{workspaceCode} {
    - Test offline/online sync behavior
 
 ### Medium Priority (P2)
+
 5. **Improve user feedback during project creation**
    - Add loading states with progress indicators
    - Show clear messaging during import/creation
@@ -289,6 +318,7 @@ match /workspaces/{workspaceCode} {
 ## Technical Details
 
 ### Environment Configuration
+
 - **Node Version**: ≥20.0.0
 - **Framework**: Next.js 15 (App Router)
 - **Database**: Firebase Firestore
@@ -296,6 +326,7 @@ match /workspaces/{workspaceCode} {
 - **Testing**: Playwright E2E
 
 ### E2E Test Credentials
+
 ```
 Email: rhinehart514@gmail.com
 Password: REDACTED_TEST_PASSWORD
@@ -303,6 +334,7 @@ Status: ✅ Configured in .env.local
 ```
 
 ### Dev Server
+
 ```
 URL: http://localhost:3000
 Status: ✅ Running
@@ -310,6 +342,7 @@ Command: npm run dev
 ```
 
 ### Existing Test Data
+
 - 5 workspaces in database
 - 1 public project (E2E Test Showcase Project)
 - 4 private projects
@@ -320,6 +353,7 @@ Command: npm run dev
 ## Playwright MCP Testing Notes
 
 ### Session Issues Encountered
+
 - Playwright MCP browser disconnection after cleanup operations
 - Workaround: Standard Playwright test runner recommended for full suite
 - Successfully tested via MCP:
@@ -330,6 +364,7 @@ Command: npm run dev
   - Route transitions
 
 ### Next Steps for MCP Testing
+
 1. Reconnect Playwright MCP server
 2. Continue testing after bug fix
 3. Validate both project types end-to-end
@@ -340,6 +375,7 @@ Command: npm run dev
 ## Appendix
 
 ### Console Errors Captured
+
 ```javascript
 [ERROR] Error getting workspace: FirebaseError: Missing or insufficient permissions.
         @ webpack-internal:///...
@@ -348,6 +384,7 @@ Command: npm run dev
 ```
 
 ### Firestore Rules - Workspace Read Permission
+
 ```javascript
 match /workspaces/{workspaceCode} {
   // Read access: owner, collaborators, or public workspaces
@@ -381,6 +418,7 @@ function hasWorkspaceAccess(workspace) {
 ---
 
 ## Test Report Generated
+
 **Tool**: Claude Code with Playwright MCP
 **Duration**: ~45 minutes
 **Findings**: 1 critical bug, multiple areas requiring further testing

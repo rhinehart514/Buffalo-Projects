@@ -13,6 +13,7 @@ Error getting workspace: FirebaseError: Missing or insufficient permissions.
 The application was attempting to fetch a Firestore document with code "new" before the document existed. The Firestore security rules require `resource.data` to exist for read access, but for non-existent documents, `resource.data` is `null`, causing the permission check to fail.
 
 **Code Flow**:
+
 1. User selects project type → routes to `/edit/new?type=showcase`
 2. `UnifiedProjectEditor` component loads with `workspaceCode="new"`
 3. Component calls `loadWorkspace("new")` from store
@@ -61,9 +62,10 @@ useEffect(() => {
   if (workspaceCode === "new" && !workspace && !loading && !isCreatingNew) {
     setIsCreatingNew(true);
 
-    const defaultProjectName = projectType === "showcase"
-      ? "New Showcase Project"
-      : "New Workspace Project";
+    const defaultProjectName =
+      projectType === "showcase"
+        ? "New Showcase Project"
+        : "New Workspace Project";
 
     // Create new workspace automatically
     createWorkspace({
@@ -83,16 +85,26 @@ useEffect(() => {
         router.push("/dashboard");
       });
   }
-}, [workspaceCode, workspace, loading, isCreatingNew, projectType, createWorkspace, router]);
+}, [
+  workspaceCode,
+  workspace,
+  loading,
+  isCreatingNew,
+  projectType,
+  createWorkspace,
+  router,
+]);
 ```
 
 **Impact**:
+
 - Automatically creates a new workspace when user navigates to `/edit/new`
 - Respects the `?type=` parameter to set correct projectType
 - Redirects to the actual workspace edit page after creation
 - Handles errors gracefully by redirecting to dashboard
 
 **New Imports Added**:
+
 ```typescript
 import { useRouter, useSearchParams } from "next/navigation";
 ```
@@ -185,22 +197,26 @@ match /workspaces/{workspaceCode} {
 ## Benefits
 
 ### ✅ Fixes Critical Bug
+
 - No more Firebase permission errors
 - No more stuck loading screens
 - Both project types can be created successfully
 
 ### ✅ Improved User Experience
+
 - Automatic workspace creation (no extra form step)
 - Immediate redirect to editor
 - Clean error handling with dashboard fallback
 - Loading state shows during creation
 
 ### ✅ Maintains Security
+
 - Firestore rules unchanged (still secure)
 - Authentication still required for workspace creation
 - Permissions properly enforced for existing workspaces
 
 ### ✅ Architectural Improvements
+
 - Clear separation of concerns
 - "new" handled at store level (data layer)
 - Auto-creation handled at component level (UI layer)
@@ -211,6 +227,7 @@ match /workspaces/{workspaceCode} {
 ## Testing Checklist
 
 ### Showcase Project Creation
+
 - [ ] Navigate to `/edit/new?type=showcase`
 - [ ] Verify no Firebase errors in console
 - [ ] Verify automatic workspace creation
@@ -221,6 +238,7 @@ match /workspaces/{workspaceCode} {
 - [ ] Verify can save changes
 
 ### Workspace Project Creation
+
 - [ ] Navigate to `/edit/new?type=workspace`
 - [ ] Verify no Firebase errors in console
 - [ ] Verify automatic workspace creation
@@ -231,12 +249,14 @@ match /workspaces/{workspaceCode} {
 - [ ] Verify can save changes
 
 ### Error Handling
+
 - [ ] Test with Firebase offline
 - [ ] Verify fallback to localStorage
 - [ ] Test with unauthenticated user
 - [ ] Verify proper error messages
 
 ### Existing Functionality
+
 - [ ] Verify existing projects still load correctly
 - [ ] Verify dashboard project list works
 - [ ] Verify public projects are accessible

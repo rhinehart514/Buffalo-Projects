@@ -141,24 +141,27 @@ export function HomeScreen() {
 
           {/* Single CTA with motion */}
           <m.div
+            className="flex justify-center"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.5 }}
           >
             <Button
               variant="primary"
-              size="lg"
+              size="xl"
               onClick={() => router.push(user ? "/dashboard" : "/signup")}
-              className="h-14 px-10 text-lg group flex items-center justify-center gap-2"
+              rightIcon={
+                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              }
+              className="group shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-blue-500/35 transition-all duration-300"
             >
               {user ? "Create Project" : "Share Your Work"}
-              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </Button>
           </m.div>
 
           {/* Quick proof points with stagger animation */}
           <m.div
-            className="flex flex-wrap items-center justify-center gap-8 mt-16"
+            className="flex flex-wrap items-center justify-center gap-6 mt-16"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.7 }}
@@ -179,13 +182,18 @@ export function HomeScreen() {
             ].map((item, i) => (
               <m.div
                 key={i}
-                className="flex items-center gap-2 text-sm text-neutral-500"
+                className="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white/[0.02] border border-white/[0.08] backdrop-blur-sm hover:bg-white/[0.04] hover:border-white/[0.12] transition-all duration-300"
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.4, delay: 0.8 + i * 0.1 }}
+                whileHover={{ scale: 1.05, y: -2 }}
               >
-                <div className="text-blue-500">{item.icon}</div>
-                <span>{item.text}</span>
+                <div className="text-blue-400 flex items-center justify-center">
+                  {item.icon}
+                </div>
+                <span className="text-sm font-medium text-neutral-300">
+                  {item.text}
+                </span>
               </m.div>
             ))}
           </m.div>
