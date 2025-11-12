@@ -28,7 +28,10 @@ export function UnifiedProjectEditor({
 }: UnifiedProjectEditorProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const projectType = searchParams.get("type") as "showcase" | "workspace" | null;
+  const projectType = searchParams.get("type") as
+    | "showcase"
+    | "workspace"
+    | null;
 
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [isCreatingNew, setIsCreatingNew] = useState(false);
@@ -54,9 +57,10 @@ export function UnifiedProjectEditor({
     if (workspaceCode === "new" && !workspace && !loading && !isCreatingNew) {
       setIsCreatingNew(true);
 
-      const defaultProjectName = projectType === "showcase"
-        ? "New Showcase Project"
-        : "New Workspace Project";
+      const defaultProjectName =
+        projectType === "showcase"
+          ? "New Showcase Project"
+          : "New Workspace Project";
 
       // Create new workspace automatically
       createWorkspace({
@@ -76,7 +80,15 @@ export function UnifiedProjectEditor({
           router.push("/dashboard");
         });
     }
-  }, [workspaceCode, workspace, loading, isCreatingNew, projectType, createWorkspace, router]);
+  }, [
+    workspaceCode,
+    workspace,
+    loading,
+    isCreatingNew,
+    projectType,
+    createWorkspace,
+    router,
+  ]);
 
   // Show loading state while workspace loads or is being created
   if (!workspace || isCreatingNew) {
