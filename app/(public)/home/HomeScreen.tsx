@@ -151,7 +151,7 @@ export function HomeScreen() {
               onClick={() => router.push(user ? "/dashboard" : "/signup")}
               className="h-14 px-10 text-lg group flex items-center justify-center gap-2"
             >
-              Get Started
+              {user ? "Create Project" : "Share Your Work"}
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </Button>
           </m.div>
