@@ -2,17 +2,17 @@ import { Share2, Copy, Check, ExternalLink } from "@/icons";
 import { useMemo, useState } from "react";
 
 import {
+  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { Input } from "@/components/ui-next";
-import { Button } from "@/components/ui-next";
+  Input,
+  Label,
+  Switch,
+} from "@/components/unified";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import { getSiteUrl } from "@/utils/env";
 

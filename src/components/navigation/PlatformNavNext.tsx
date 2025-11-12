@@ -13,6 +13,7 @@ import { TwentySixLockBadge } from "@/components/common/TwentySixLockBadge";
 import { UserMenu } from "@/components/common/UserMenu";
 import { NotificationDropdown } from "@/components/notifications/NotificationDropdown";
 import {
+  Button,
   Sheet,
   SheetClose,
   SheetContent,
@@ -20,9 +21,7 @@ import {
   SheetDescription,
   SheetTitle,
   SheetTrigger,
-} from "@/components/ui/sheet";
-import { Button } from "@/components/ui-next";
-import { Button as UnifiedButton } from "@/components/ui-next";
+} from "@/components/unified";
 import { TWENTY_SIX_UNLOCKED } from "@/config/featureFlags";
 import { easings } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -181,7 +180,7 @@ export function PlatformNavNext() {
         <div className="flex items-center justify-end gap-2">
           {user ? (
             <>
-              <UnifiedButton
+              <Button
                 size="sm"
                 className="hidden md:inline-flex"
                 onClick={() => {
@@ -189,11 +188,11 @@ export function PlatformNavNext() {
                 }}
               >
                 New Project
-              </UnifiedButton>
+              </Button>
               <NotificationDropdown userId={user.uid} />
               {/* Mentor mode hidden for launch - feature deferred to '26
               {user?.isMentor ? (
-                <UnifiedButton
+                <Button
                   size="sm"
                   variant="ghost"
                   onClick={() => {
@@ -201,13 +200,13 @@ export function PlatformNavNext() {
                   }}
                 >
                   Mentor
-                </UnifiedButton>
+                </Button>
               ) : null}
               */}
               <UserMenu />
             </>
           ) : (
-            <UnifiedButton
+            <Button
               size="sm"
               variant="ghost"
               onClick={() => {
@@ -215,7 +214,7 @@ export function PlatformNavNext() {
               }}
             >
               Sign In
-            </UnifiedButton>
+            </Button>
           )}
 
           <Sheet>

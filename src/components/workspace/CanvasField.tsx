@@ -3,15 +3,15 @@ import { useMemo, useState, memo } from "react";
 import { toast } from "sonner";
 
 import {
+  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui-next";
-import { Textarea } from "@/components/ui-next";
+  Textarea,
+} from "@/components/unified";
 import GeminiService from "@/services/geminiService";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { CanvasBlockId, ProjectDocument, Workspace } from "@/types";

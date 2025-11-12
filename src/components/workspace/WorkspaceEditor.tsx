@@ -15,18 +15,20 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Stack } from "@/components/layout";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Skeleton } from "@/components/ui/Skeleton";
-import { Button } from "@/components/ui-next";
-import { Textarea } from "@/components/ui-next";
+  Skeleton,
+  Textarea,
+} from "@/components/unified";
 import { WorkspaceErrorBoundary } from "@/components/workspace/WorkspaceErrorBoundary";
 import type { WorkspaceTabId } from "@/components/workspace/WorkspaceTabs";
 import { useAutosave } from "@/hooks/useAutosave";

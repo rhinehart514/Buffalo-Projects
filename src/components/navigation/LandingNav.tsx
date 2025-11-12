@@ -8,8 +8,12 @@ import { useState } from "react";
 
 import { AnimatedLogo } from "@/components/common/AnimatedLogo";
 import { TwentySixLockBadge } from "@/components/common/TwentySixLockBadge";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Button } from "@/components/ui-next";
+import {
+  Button,
+  Sheet,
+  SheetContent,
+  SheetTrigger,
+} from "@/components/unified";
 import { useAuthStore } from "@/stores/authStore";
 
 /**

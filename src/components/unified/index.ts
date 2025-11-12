@@ -37,6 +37,72 @@ export {
   DialogTrigger,
 } from "../ui/dialog";
 
+// Alert exports
+export { Alert, AlertDescription, AlertTitle } from "../ui/alert";
+
+// Select exports
+export {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectScrollDownButton,
+  SelectScrollUpButton,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
+
+// DropdownMenu exports
+export {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuPortal,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "../ui/dropdown-menu";
+
+// Avatar exports
+export { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+
+// Tabs exports
+export { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
+
+// Sheet exports
+export {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "../ui/sheet";
+
+// ScrollArea exports
+export { ScrollArea, ScrollBar } from "../ui/scroll-area";
+
+// Separator export
+export { Separator } from "../ui/separator";
+
+// Toaster export (Sonner)
+export { Toaster } from "../ui/sonner";
+
+// TextHoverEffect export
+export { TextHoverEffect } from "../ui/text-hover-effect";
+
 // Skeleton and other utilities
 export { Skeleton } from "../ui/Skeleton";
 
