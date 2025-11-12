@@ -23,6 +23,7 @@ import {
   Upload,
   History,
   ArrowLeft,
+  Plus,
 } from "@/icons";
 import { cn } from "@/lib/utils";
 import type { Workspace } from "@/types";
@@ -105,28 +106,48 @@ export function WorkspaceSidebar({
       )}
     >
       {/* Sidebar Header */}
-      <div className="flex items-center justify-between border-b border-white/10 p-4">
-        {!isCollapsed && (
-          <div className="flex-1 overflow-hidden">
-            <h2 className="truncate font-display text-sm font-semibold text-foreground">
-              {workspace.projectName}
-            </h2>
-            <p className="text-xs text-muted-foreground">{workspace.code}</p>
-          </div>
-        )}
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-8 w-8 shrink-0"
-          onClick={() => setIsCollapsed(!isCollapsed)}
-          aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-        >
-          {isCollapsed ? (
-            <ChevronRight className="h-4 w-4" />
-          ) : (
-            <ChevronLeft className="h-4 w-4" />
+      <div className="border-b border-white/10 p-4">
+        <div className="flex items-center gap-3 mb-3">
+          {/* Project Logo/Avatar */}
+          <button
+            type="button"
+            className="group relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 transition-all hover:bg-primary/20 hover:scale-105 border-2 border-dashed border-primary/30 hover:border-primary/50"
+            title="Upload project logo"
+          >
+            {workspace.assets?.logo ? (
+              <img
+                src={workspace.assets.logo}
+                alt={workspace.projectName}
+                className="h-full w-full rounded-xl object-cover"
+              />
+            ) : (
+              <Plus className="h-6 w-6 text-primary group-hover:scale-110 transition-transform" />
+            )}
+          </button>
+
+          {!isCollapsed && (
+            <div className="flex-1 min-w-0">
+              <h2 className="truncate font-display text-sm font-semibold text-foreground">
+                {workspace.projectName}
+              </h2>
+              <p className="text-xs text-muted-foreground">{workspace.code}</p>
+            </div>
           )}
-        </Button>
+
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 shrink-0"
+            onClick={() => setIsCollapsed(!isCollapsed)}
+            aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            {isCollapsed ? (
+              <ChevronRight className="h-4 w-4" />
+            ) : (
+              <ChevronLeft className="h-4 w-4" />
+            )}
+          </Button>
+        </div>
       </div>
 
       <ScrollArea className="flex-1">
