@@ -14,7 +14,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { FormEvent, KeyboardEvent } from "react";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -106,6 +106,9 @@ export function ShowcaseEditorScreen({
   const [isBuffaloAffiliated, setIsBuffaloAffiliated] = useState(true);
   const [location, setLocation] = useState<"buffalo" | "remote">("buffalo");
   const [externalLink, setExternalLink] = useState("");
+  const [coverImageUrl, setCoverImageUrl] = useState<string | null>(null);
+  const [isUploadingCover, setIsUploadingCover] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   // Load workspace data
   useEffect(() => {
@@ -135,6 +138,7 @@ export function ShowcaseEditorScreen({
       setIsBuffaloAffiliated(currentWorkspace.buffaloAffiliated ?? true);
       setLocation(currentWorkspace.location || "buffalo");
       setExternalLink(currentWorkspace.publicLink || "");
+      setCoverImageUrl(currentWorkspace.assets?.coverImage || null);
     }
   }, [currentWorkspace, workspaceCode]);
 
@@ -218,6 +222,72 @@ export function ShowcaseEditorScreen({
     }
   };
 
+  const handleCoverImageUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = event.target.files?.[0];
+    if (!file) {
+      return;
+    }
+
+    // Validate file type
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file");
+      return;
+    }
+
+    // Validate file size (max 5MB)
+    const MAX_SIZE = 5 * 1024 * 1024;
+    if (file.size > MAX_SIZE) {
+      toast.error("Image must be smaller than 5MB");
+      return;
+    }
+
+    setIsUploadingCover(true);
+    setUploadProgress(0);
+
+    try {
+      const downloadURL = await firebaseDatabase.uploadCoverImage(
+        workspaceCode,
+        file,
+        {
+          onProgress: (progress) => setUploadProgress(progress),
+        },
+      );
+
+      setCoverImageUrl(downloadURL);
+      await loadWorkspace(workspaceCode);
+      toast.success("Cover image uploaded successfully");
+    } catch (error) {
+      console.error("Error uploading cover image:", error);
+      toast.error("Failed to upload cover image");
+    } finally {
+      setIsUploadingCover(false);
+      setUploadProgress(0);
+      // Reset file input
+      event.target.value = "";
+    }
+  };
+
+  const handleRemoveCoverImage = async () => {
+    if (!coverImageUrl) {
+      return;
+    }
+
+    setIsUploadingCover(true);
+    try {
+      await firebaseDatabase.deleteCoverImage(workspaceCode);
+      setCoverImageUrl(null);
+      await loadWorkspace(workspaceCode);
+      toast.success("Cover image removed");
+    } catch (error) {
+      console.error("Error removing cover image:", error);
+      toast.error("Failed to remove cover image");
+    } finally {
+      setIsUploadingCover(false);
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
@@ -236,8 +306,8 @@ export function ShowcaseEditorScreen({
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Project Not Found</AlertTitle>
           <AlertDescription>
-            The project you're looking for doesn't exist or you don't have
-            access to it.
+            The project you&apos;re looking for doesn&apos;t exist or you
+            don&apos;t have access to it.
           </AlertDescription>
         </Alert>
         <Button
@@ -382,6 +452,84 @@ export function ShowcaseEditorScreen({
                 rows={4}
                 maxLength={1000}
               />
+            </div>
+
+            {/* Cover Image */}
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">
+                Cover Image{" "}
+                <span className="text-muted-foreground font-normal">
+                  (optional)
+                </span>
+              </Label>
+
+              {coverImageUrl ? (
+                <div className="space-y-3">
+                  <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-border bg-muted">
+                    <img
+                      src={coverImageUrl}
+                      alt="Cover"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void handleRemoveCoverImage()}
+                    disabled={isUploadingCover}
+                  >
+                    {isUploadingCover ? (
+                      <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                    ) : (
+                      <X className="h-4 w-4 mr-2" />
+                    )}
+                    Remove Cover Image
+                  </Button>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-center w-full">
+                    <label
+                      htmlFor="cover-upload"
+                      className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-lg cursor-pointer hover:bg-muted/50 transition-colors"
+                    >
+                      <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                        {isUploadingCover ? (
+                          <>
+                            <Loader2 className="h-8 w-8 mb-2 text-muted-foreground animate-spin" />
+                            <p className="text-sm text-muted-foreground">
+                              Uploading... {uploadProgress}%
+                            </p>
+                          </>
+                        ) : (
+                          <>
+                            <Plus className="h-8 w-8 mb-2 text-muted-foreground" />
+                            <p className="text-sm text-muted-foreground">
+                              Click to upload cover image
+                            </p>
+                            <p className="text-xs text-muted-foreground mt-1">
+                              PNG, JPG up to 5MB
+                            </p>
+                          </>
+                        )}
+                      </div>
+                      <input
+                        id="cover-upload"
+                        type="file"
+                        className="hidden"
+                        accept="image/*"
+                        onChange={(e) => void handleCoverImageUpload(e)}
+                        disabled={isUploadingCover}
+                      />
+                    </label>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    A hero image for your project profile (recommended
+                    1200x630px)
+                  </p>
+                </div>
+              )}
             </div>
 
             {/* Stage */}
