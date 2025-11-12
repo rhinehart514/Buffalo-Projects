@@ -14,15 +14,7 @@ export function ProjectAbout({ workspace, className }: ProjectAboutProps) {
   if (!description) {return null;}
 
   return (
-    <section
-      className={cn(
-        PROJECT_PAGE.section.maxWidth,
-        "mx-auto",
-        PROJECT_PAGE.section.padding.desktop,
-        `${PROJECT_PAGE.breakpoints.md}${PROJECT_PAGE.section.padding.mobile}`,
-        className,
-      )}
-    >
+    <div className={cn("space-y-6", className)}>
       <h2
         className={cn(
           PROJECT_PAGE.section.header.size,
@@ -30,24 +22,29 @@ export function ProjectAbout({ workspace, className }: ProjectAboutProps) {
           PROJECT_PAGE.section.header.transform,
           PROJECT_PAGE.section.header.weight,
           PROJECT_PAGE.section.header.color,
-          "mb-4",
         )}
       >
-        About
+        About this project
       </h2>
+      {workspace.creator && (
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <span>Created by</span>
+          <span className="font-medium text-foreground">{workspace.creator}</span>
+        </div>
+      )}
       <div
         className={cn(
-          "prose prose-lg dark:prose-invert max-w-4xl",
+          "prose prose-lg dark:prose-invert max-w-none",
           "whitespace-pre-wrap leading-relaxed text-foreground/90",
         )}
       >
         {description}
       </div>
       {workspace.oneLiner && workspace.oneLiner !== description && (
-        <p className="mt-4 text-lg font-light italic text-muted-foreground">
+        <p className="border-l-4 border-primary/30 pl-6 text-lg font-light italic text-muted-foreground/90">
           "{workspace.oneLiner}"
         </p>
       )}
-    </section>
+    </div>
   );
 }

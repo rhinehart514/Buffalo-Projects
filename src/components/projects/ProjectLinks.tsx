@@ -116,15 +116,7 @@ export function ProjectLinks({ workspace, className }: ProjectLinksProps) {
   if (links.length === 0) {return null;}
 
   return (
-    <section
-      className={cn(
-        PROJECT_PAGE.section.maxWidth,
-        "mx-auto",
-        PROJECT_PAGE.section.padding.desktop,
-        `${PROJECT_PAGE.breakpoints.md}${PROJECT_PAGE.section.padding.mobile}`,
-        className,
-      )}
-    >
+    <div className={cn("space-y-8", className)}>
       {/* Section Header */}
       <h2
         className={cn(
@@ -133,7 +125,6 @@ export function ProjectLinks({ workspace, className }: ProjectLinksProps) {
           PROJECT_PAGE.section.header.transform,
           PROJECT_PAGE.section.header.weight,
           PROJECT_PAGE.section.header.color,
-          `mb-${PROJECT_PAGE.section.header.marginBottom}`,
         )}
       >
         Links & Resources
@@ -242,7 +233,7 @@ export function ProjectLinks({ workspace, className }: ProjectLinksProps) {
           {links.length} external resources
         </p>
       )}
-    </section>
+    </div>
   );
 }
 

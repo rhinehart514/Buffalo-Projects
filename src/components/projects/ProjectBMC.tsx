@@ -42,34 +42,25 @@ export function ProjectBMC({ workspace, className }: ProjectBMCProps) {
   }).length;
 
   return (
-    <section className={cn(className)}>
-      <div
-        className={cn(
-          PROJECT_PAGE.section.maxWidth,
-          "mx-auto",
-          PROJECT_PAGE.section.padding.desktop,
-          `${PROJECT_PAGE.breakpoints.md}${PROJECT_PAGE.section.padding.mobile}`,
-        )}
-      >
-        {/* Header with Expand/Collapse */}
-        <div className="mb-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2
-                className={cn(
-                  PROJECT_PAGE.section.header.size,
-                  PROJECT_PAGE.section.header.tracking,
-                  PROJECT_PAGE.section.header.transform,
-                  PROJECT_PAGE.section.header.weight,
-                  PROJECT_PAGE.section.header.color,
-                )}
-              >
-                Business Model Canvas
-              </h2>
-              <p className="text-sm text-muted-foreground mt-2">
-                {filledBlocks} of {BMC_FIELDS.length} blocks completed
-              </p>
-            </div>
+    <div className={cn("space-y-8", className)}>
+      {/* Header with Expand/Collapse */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2
+            className={cn(
+              PROJECT_PAGE.section.header.size,
+              PROJECT_PAGE.section.header.tracking,
+              PROJECT_PAGE.section.header.transform,
+              PROJECT_PAGE.section.header.weight,
+              PROJECT_PAGE.section.header.color,
+            )}
+          >
+            Business Model Canvas
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {filledBlocks} of {BMC_FIELDS.length} blocks completed
+          </p>
+        </div>
             <Button
               variant="outline"
               size="sm"
@@ -88,12 +79,11 @@ export function ProjectBMC({ workspace, className }: ProjectBMCProps) {
                 </>
               )}
             </Button>
-          </div>
-        </div>
+      </div>
 
-        {/* Collapsible BMC Grid */}
-        {isExpanded && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-in slide-in-from-top-4 duration-300">
+      {/* Collapsible BMC Grid */}
+      {isExpanded && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-in slide-in-from-top-4 duration-300">
             {BMC_FIELDS.map((field) => {
               const content = workspace.bmcData[field.id];
               const hasContent = content && String(content).trim().length > 0;
@@ -132,22 +122,21 @@ export function ProjectBMC({ workspace, className }: ProjectBMCProps) {
                 </Card>
               );
             })}
-          </div>
-        )}
+        </div>
+      )}
 
-        {/* Collapsed Preview */}
-        {!isExpanded && (
-          <div className="relative overflow-hidden rounded-lg border border-border bg-muted/10 p-6">
-            <div className="flex items-center gap-4 text-sm text-muted-foreground">
-              <Briefcase className="h-5 w-5" />
-              <span>
-                This project includes a detailed business model canvas. Click
-                "View Canvas" to explore the strategy and planning behind it.
-              </span>
-            </div>
+      {/* Collapsed Preview */}
+      {!isExpanded && (
+        <div className="relative overflow-hidden rounded-lg border border-border bg-muted/10 p-6">
+          <div className="flex items-center gap-4 text-sm text-muted-foreground">
+            <Briefcase className="h-5 w-5" />
+            <span>
+              This project includes a detailed business model canvas. Click
+              "View Canvas" to explore the strategy and planning behind it.
+            </span>
           </div>
-        )}
-      </div>
-    </section>
+        </div>
+      )}
+    </div>
   );
 }

@@ -86,17 +86,9 @@ export function ProjectGallery({ workspace, className }: ProjectGalleryProps) {
   if (images.length === 0) {return null;}
 
   return (
-    <section
-      className={cn(
-        PROJECT_PAGE.section.maxWidth,
-        "mx-auto",
-        PROJECT_PAGE.section.padding.desktop,
-        `${PROJECT_PAGE.breakpoints.md}${PROJECT_PAGE.section.padding.mobile}`,
-        className,
-      )}
-    >
+    <div className={cn("space-y-8", className)}>
       {/* Section Header */}
-      <div className="mb-6 flex items-center justify-between">
+      <div className="flex items-center justify-between">
         <h2
           className={cn(
             PROJECT_PAGE.section.header.size,
@@ -106,9 +98,9 @@ export function ProjectGallery({ workspace, className }: ProjectGalleryProps) {
             PROJECT_PAGE.section.header.color,
           )}
         >
-          Gallery
+          Visual Gallery
         </h2>
-        <Badge variant="secondary" className="text-xs">
+        <Badge variant="secondary" className="text-xs font-medium">
           {images.length} {images.length === 1 ? "image" : "images"}
         </Badge>
       </div>
@@ -190,6 +182,6 @@ export function ProjectGallery({ workspace, className }: ProjectGalleryProps) {
           Showcasing {images.length} visuals from this project
         </p>
       )}
-    </section>
+    </div>
   );
 }
