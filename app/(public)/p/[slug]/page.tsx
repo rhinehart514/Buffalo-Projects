@@ -6,27 +6,45 @@ import { PublicProjectDetailScreen } from "./PublicProjectDetailScreen";
 
 import { firebaseDatabase } from "@/services/firebaseDatabase";
 import { getSiteUrl } from "@/utils/env";
+import type { Workspace } from "@/types";
 
 interface ProjectDetailPageProps {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 const fetchWorkspaceBySlug = cache(async (slug: string) => {
   return firebaseDatabase.getPublicWorkspaceBySlug(slug);
 });
 
+/**
+ * Serialize workspace data for client component
+ * Converts Firestore Timestamps to ISO strings to avoid Next.js serialization errors
+ */
+function serializeWorkspace(workspace: Workspace): Workspace {
+  return JSON.parse(
+    JSON.stringify(workspace, (key, value) => {
+      // Convert Firestore Timestamps to ISO strings
+      if (value && typeof value === "object" && "toDate" in value) {
+        return value.toDate().toISOString();
+      }
+      return value;
+    }),
+  );
+}
+
 export async function generateMetadata({
   params,
 }: ProjectDetailPageProps): Promise<Metadata> {
+  const { slug } = await params;
   const baseUrl = getSiteUrl();
-  const workspace = await fetchWorkspaceBySlug(params.slug);
+  const workspace = await fetchWorkspaceBySlug(slug);
 
   if (!workspace) {
     return {
       title: "Project not found • Buffalo Projects",
       description: "This public workspace could not be found.",
       alternates: {
-        canonical: `${baseUrl}/p/${params.slug}`,
+        canonical: `${baseUrl}/p/${slug}`,
       },
     };
   }
@@ -35,10 +53,10 @@ export async function generateMetadata({
   const description =
     workspace.description ||
     workspace.projectDescription ||
-    "Discover Buffalo’s builders in public. Publish your build log and connect with mentors.";
-  const slug = workspace.slug ?? params.slug;
-  const projectUrl = `${baseUrl}/p/${slug}`;
-  const ogImageUrl = `${baseUrl}/api/og/${slug}`;
+    "Discover Buffalo's builders in public. Publish your build log and connect with mentors.";
+  const projectSlug = workspace.slug ?? slug;
+  const projectUrl = `${baseUrl}/p/${projectSlug}`;
+  const ogImageUrl = `${baseUrl}/api/og/${projectSlug}`;
 
   return {
     title: `${projectTitle} • Buffalo Projects`,
@@ -73,11 +91,15 @@ export async function generateMetadata({
 export default async function ProjectDetailPage({
   params,
 }: ProjectDetailPageProps) {
-  const workspace = await fetchWorkspaceBySlug(params.slug);
+  const { slug } = await params;
+  const workspace = await fetchWorkspaceBySlug(slug);
 
   if (!workspace) {
     notFound();
   }
 
-  return <PublicProjectDetailScreen workspace={workspace} />;
+  // Serialize workspace to convert Firestore Timestamps to plain objects
+  const serializedWorkspace = serializeWorkspace(workspace);
+
+  return <PublicProjectDetailScreen workspace={serializedWorkspace} />;
 }
