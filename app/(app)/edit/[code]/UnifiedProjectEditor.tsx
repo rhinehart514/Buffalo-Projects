@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 import { ShowcaseEditorScreen } from "../../../(studio)/showcase/[code]/ShowcaseEditorScreen";
 
-import { ProjectDetailView } from "@/components/workspace/ProjectDetailView";
+import { WorkspaceEditor } from "@/components/workspace/WorkspaceEditor";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { Workspace } from "@/types";
 
@@ -96,5 +96,5 @@ export function UnifiedProjectEditor({
   }
 
   // Default to full BMC workspace editor
-  return <ProjectDetailView workspace={workspace} />;
+  return <WorkspaceEditor workspaceId={workspaceCode} />;
 }
