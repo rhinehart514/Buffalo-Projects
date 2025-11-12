@@ -1,18 +1,7 @@
 "use client";
 
-import {
-  AlertCircle,
-  ArrowLeft,
-  Eye,
-  Globe,
-  Loader2,
-  Lock,
-  Plus,
-  Save,
-  X,
-} from "@/icons";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import type { FormEvent, KeyboardEvent } from "react";
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -28,7 +17,29 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui-next";
-import { Badge, Button, Card, Input, STAGE_COLORS } from "@/components/unified";
+import {
+  Badge,
+  Button,
+  Card,
+  Input,
+  STAGE_COLORS,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/unified";
+import { WorkspaceEditor } from "@/components/workspace/WorkspaceEditor";
+import {
+  AlertCircle,
+  ArrowLeft,
+  Eye,
+  Globe,
+  Loader2,
+  Lock,
+  Plus,
+  Save,
+  X,
+} from "@/icons";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { ProjectStage } from "@/types";
@@ -85,11 +96,18 @@ export function ShowcaseEditorScreen({
   workspaceCode,
 }: ShowcaseEditorScreenProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const currentWorkspace = useWorkspaceStore((state) => state.currentWorkspace);
   const loadWorkspace = useWorkspaceStore((state) => state.loadWorkspace);
   const publishWorkspace = useWorkspaceStore((state) => state.publishWorkspace);
   const unpublishWorkspace = useWorkspaceStore(
     (state) => state.unpublishWorkspace,
+  );
+
+  // Tab state from URL
+  const tabFromUrl = searchParams.get("tab");
+  const [activeTab, setActiveTab] = useState<"profile" | "workspace">(
+    tabFromUrl === "workspace" ? "workspace" : "profile",
   );
 
   const [isLoading, setIsLoading] = useState(true);
@@ -288,6 +306,21 @@ export function ShowcaseEditorScreen({
     }
   };
 
+  const handleTabChange = (tab: string) => {
+    const newTab = tab as "profile" | "workspace";
+    setActiveTab(newTab);
+    // Update URL without page reload
+    const params = new URLSearchParams(searchParams.toString());
+    if (newTab === "workspace") {
+      params.set("tab", "workspace");
+    } else {
+      params.delete("tab");
+    }
+    router.push(`/showcase/${workspaceCode}?${params.toString()}`, {
+      scroll: false,
+    });
+  };
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
@@ -403,7 +436,26 @@ export function ShowcaseEditorScreen({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      {/* Tab Navigation */}
+      <Tabs value={activeTab} onValueChange={handleTabChange} className="mb-8">
+        <TabsList className="w-full justify-start border-b border-border rounded-none bg-transparent p-0">
+          <TabsTrigger
+            value="profile"
+            className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-6 py-3"
+          >
+            Profile
+          </TabsTrigger>
+          <TabsTrigger
+            value="workspace"
+            className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-6 py-3"
+          >
+            Workspace
+          </TabsTrigger>
+        </TabsList>
+
+        {/* Profile Tab */}
+        <TabsContent value="profile" className="mt-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Main Form - 2 columns */}
         <div className="lg:col-span-2">
           <form onSubmit={(e) => void handleSave(e)} className="space-y-6">
@@ -763,7 +815,14 @@ export function ShowcaseEditorScreen({
             </p>
           </div>
         </div>
-      </div>
+          </div>
+        </TabsContent>
+
+        {/* Workspace Tab */}
+        <TabsContent value="workspace" className="mt-6">
+          <WorkspaceEditor workspaceId={workspaceCode} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
