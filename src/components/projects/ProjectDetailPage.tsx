@@ -1,5 +1,6 @@
 "use client";
 
+import { m } from "framer-motion";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -10,9 +11,9 @@ import { ProjectGallery } from "./ProjectGallery";
 import { ProjectHero } from "./ProjectHero";
 import { ProjectLinks } from "./ProjectLinks";
 import { ProjectStats } from "./ProjectStats";
+import { ProjectSummary } from "./ProjectSummary";
 
-
-import { PROJECT_PAGE } from "@/tokens/semantic/project-page";
+import { PROJECT_ANIMATIONS, PROJECT_PAGE } from "@/tokens/semantic/project-page";
 import type { Workspace } from "@/types";
 
 // Lazy load comments for better performance
@@ -30,14 +31,16 @@ const CommentThread = dynamic(
  * Master container for project detail/showcase pages.
  * Implements progressive enhancement: sections only render if data exists.
  *
- * Visual Hierarchy:
+ * Visual Hierarchy (Action-Focused):
  * 1. Hero (always) - dramatic, visual-first
- * 2. Stats Bar (if stats exist)
- * 3. Links (if external links exist)
- * 4. Gallery (if images exist)
- * 5. About (if description exists)
- * 6. Comments (if public)
- * 7. Footer (always)
+ * 2. Summary + CTAs (if one-liner or links exist) - TLDR + action buttons
+ * 3. Stats Bar (if stats exist) - project activity metrics
+ * 4. About (if description exists) - project description
+ * 5. Business Model Canvas (if BMC data exists) - strategy framework
+ * 6. Gallery (if images exist) - visual showcase
+ * 7. Links & Resources (if external links exist) - additional resources
+ * 8. Comments (if public) - community feedback
+ * 9. Footer (always) - metadata
  *
  * More content = richer display (progressive enhancement tiers)
  */
@@ -116,31 +119,86 @@ export function ProjectDetailPage({
         metadata={metadata}
         showCoverImage={true}
         showStageProgress={Boolean(workspace.stage)}
-        showActions={true}
+        showActions={false}
       />
+
+      {/* Summary + CTAs - Action-focused TLDR with primary actions */}
+      <ProjectSummary workspace={workspace} />
 
       {/* Stats Bar - Shows if any stats exist */}
       {hasStats && (
         <ProjectStats workspace={workspace} commentCount={commentCount} />
       )}
 
-      {/* Main Content Container */}
-      <div className={PROJECT_PAGE.section.spacing}>
-        {/* Link Preview Cards - Shows if external links exist */}
-        {hasLinks && <ProjectLinks workspace={workspace} />}
-
-        {/* Visual Gallery - Shows if images exist */}
-        {hasGallery && (
-          <ProjectGallery workspace={workspace} className="mt-16" />
-        )}
-
-        {/* About Section - Shows if description exists */}
+      {/* Main Content Area - Structured sections with proper spacing and separators */}
+      <main className="relative">
+        {/* About Section - Narrower for readability */}
         {hasDescription && (
-          <ProjectAbout workspace={workspace} className="mt-16" />
+          <m.section
+            initial={PROJECT_ANIMATIONS.entrance.section.initial}
+            whileInView={PROJECT_ANIMATIONS.entrance.section.animate}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={PROJECT_ANIMATIONS.entrance.section.transition}
+            className="border-b border-border/40 bg-background py-20 md:py-24"
+          >
+            <div
+              className={`${PROJECT_PAGE.container.narrow} mx-auto ${PROJECT_PAGE.section.padding.desktop} md:${PROJECT_PAGE.section.padding.mobile}`}
+            >
+              <ProjectAbout workspace={workspace} />
+            </div>
+          </m.section>
         )}
 
-        {/* Business Model Canvas - Shows if BMC data exists */}
-        {hasBMC && <ProjectBMC workspace={workspace} className="mt-16" />}
+        {/* Business Model Canvas Section - Wide for grid layout */}
+        {hasBMC && (
+          <m.section
+            initial={PROJECT_ANIMATIONS.entrance.section.initial}
+            whileInView={PROJECT_ANIMATIONS.entrance.section.animate}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={PROJECT_ANIMATIONS.entrance.section.transition}
+            className="border-b border-border/40 bg-muted/5 py-20 md:py-24"
+          >
+            <div
+              className={`${PROJECT_PAGE.container.wide} mx-auto ${PROJECT_PAGE.section.padding.desktop} md:${PROJECT_PAGE.section.padding.mobile}`}
+            >
+              <ProjectBMC workspace={workspace} />
+            </div>
+          </m.section>
+        )}
+
+        {/* Gallery Section - Full bleed for visual impact */}
+        {hasGallery && (
+          <m.section
+            initial={PROJECT_ANIMATIONS.entrance.section.initial}
+            whileInView={PROJECT_ANIMATIONS.entrance.section.animate}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={PROJECT_ANIMATIONS.entrance.section.transition}
+            className="border-b border-border/40 bg-muted/5 py-20 md:py-24"
+          >
+            <div
+              className={`${PROJECT_PAGE.container.wide} mx-auto ${PROJECT_PAGE.section.padding.desktop} md:${PROJECT_PAGE.section.padding.mobile}`}
+            >
+              <ProjectGallery workspace={workspace} />
+            </div>
+          </m.section>
+        )}
+
+        {/* Links & Resources Section - Secondary resources */}
+        {hasLinks && (
+          <m.section
+            initial={PROJECT_ANIMATIONS.entrance.section.initial}
+            whileInView={PROJECT_ANIMATIONS.entrance.section.animate}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={PROJECT_ANIMATIONS.entrance.section.transition}
+            className="border-b border-border/40 bg-background py-20 md:py-24"
+          >
+            <div
+              className={`${PROJECT_PAGE.container.wide} mx-auto ${PROJECT_PAGE.section.padding.desktop} md:${PROJECT_PAGE.section.padding.mobile}`}
+            >
+              <ProjectLinks workspace={workspace} />
+            </div>
+          </m.section>
+        )}
 
         {/*
           TODO: Additional sections to add later:
@@ -148,16 +206,23 @@ export function ProjectDetailPage({
           - ProjectDocuments (supporting docs)
           - ProjectTeam (team members)
         */}
-      </div>
+      </main>
 
-      {/* Comments Section - Full width, shows if public */}
+      {/* Comments Section - Full width with distinct background */}
       {showComments && (
-        <section className="mt-24 border-t border-border bg-muted/5">
+        <m.section
+          id="comments"
+          initial={PROJECT_ANIMATIONS.entrance.section.initial}
+          whileInView={PROJECT_ANIMATIONS.entrance.section.animate}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={PROJECT_ANIMATIONS.entrance.section.transition}
+          className="border-y border-border bg-muted/10 backdrop-blur-sm"
+        >
           <div
-            className={`${PROJECT_PAGE.section.maxWidth} mx-auto py-16 ${PROJECT_PAGE.section.padding.desktop} ${PROJECT_PAGE.breakpoints.md}${PROJECT_PAGE.section.padding.mobile}`}
+            className={`${PROJECT_PAGE.container.standard} mx-auto py-20 md:py-24 ${PROJECT_PAGE.section.padding.desktop} md:${PROJECT_PAGE.section.padding.mobile}`}
           >
             <h2
-              className={`${PROJECT_PAGE.section.header.size} ${PROJECT_PAGE.section.header.tracking} ${PROJECT_PAGE.section.header.transform} ${PROJECT_PAGE.section.header.weight} ${PROJECT_PAGE.section.header.color} mb-8`}
+              className={`${PROJECT_PAGE.section.header.size} ${PROJECT_PAGE.section.header.tracking} ${PROJECT_PAGE.section.header.transform} ${PROJECT_PAGE.section.header.weight} ${PROJECT_PAGE.section.header.color} mb-12`}
             >
               Feedback & Discussion
             </h2>
@@ -167,30 +232,38 @@ export function ProjectDetailPage({
               onCountChange={setCommentCount}
             />
           </div>
-        </section>
+        </m.section>
       )}
 
       {/* Footer - Always visible, subtle metadata */}
-      <footer className="mt-24 border-t border-border bg-muted/5 backdrop-blur-sm">
+      <footer className="border-t border-border/50 bg-background/95 backdrop-blur-sm">
         <div
-          className={`${PROJECT_PAGE.section.maxWidth} mx-auto flex flex-wrap items-center justify-between gap-4 py-6 ${PROJECT_PAGE.section.padding.desktop} ${PROJECT_PAGE.breakpoints.md}${PROJECT_PAGE.section.padding.mobile} text-xs text-muted-foreground`}
+          className={`${PROJECT_PAGE.container.wide} mx-auto flex flex-wrap items-center justify-between gap-4 py-8 ${PROJECT_PAGE.section.padding.desktop} md:${PROJECT_PAGE.section.padding.mobile} text-xs text-muted-foreground/80`}
         >
           <div className="flex flex-wrap items-center gap-4">
             {workspace.createdAt && (
-              <span>
-                Created {new Date(workspace.createdAt).toLocaleDateString()}
+              <span className="flex items-center gap-1.5">
+                <span className="text-muted-foreground/50">Created</span>
+                <span className="font-medium text-foreground/70">
+                  {new Date(workspace.createdAt).toLocaleDateString()}
+                </span>
               </span>
             )}
             {workspace.lastModified && (
-              <span>
-                Modified {new Date(workspace.lastModified).toLocaleDateString()}
+              <span className="flex items-center gap-1.5">
+                <span className="text-muted-foreground/50">Modified</span>
+                <span className="font-medium text-foreground/70">
+                  {new Date(workspace.lastModified).toLocaleDateString()}
+                </span>
               </span>
             )}
             {workspace.versions && workspace.versions.length > 0 && (
-              <span>{workspace.versions.length} versions</span>
+              <span className="rounded-full bg-muted/40 px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider text-foreground/80">
+                {workspace.versions.length} {workspace.versions.length === 1 ? "version" : "versions"}
+              </span>
             )}
           </div>
-          <div className="font-mono text-muted-foreground/70">
+          <div className="rounded-md bg-muted/30 px-3 py-1.5 font-mono text-[10px] tracking-wider text-muted-foreground/70">
             {workspace.code}
           </div>
         </div>

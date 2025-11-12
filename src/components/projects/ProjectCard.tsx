@@ -30,7 +30,6 @@ import {
   Lightbulb,
   Target,
   MoreVertical,
-  Pencil,
   Edit,
   Trash2,
 } from "@/icons";
@@ -67,7 +66,6 @@ export interface ProjectCardProps {
   context?: "public" | "editor";
 
   /** Dashboard-specific action handlers */
-  onEdit?: (workspace: Workspace) => void;
   onDelete?: (workspace: Workspace) => void;
   onViewPublic?: (workspace: Workspace) => void;
 
@@ -82,7 +80,6 @@ export function ProjectCard({
   workspace,
   variant = "medium",
   context = "public",
-  onEdit,
   onDelete,
   onViewPublic,
   animationDelay = 0,
@@ -160,6 +157,10 @@ export function ProjectCard({
             "group h-full hover:border-primary/50 transition-all duration-300",
             "hover:shadow-lg hover:shadow-primary/10 hover:scale-[1.02]",
             variantStyles.card,
+            // Subtle border color for visibility status
+            workspace.isPublic
+              ? "border-l-4 border-l-green-500/30"
+              : "border-l-4 border-l-gray-400/20",
           )}
         >
           {/* Cover Image (if available) */}
@@ -247,28 +248,32 @@ export function ProjectCard({
                 </>
               )}
 
-              {/* Visibility Badge (compact variant only) */}
-              {variant === "compact" && (
-                <>
-                  {workspace.isPublic ? (
-                    <Badge
-                      variant="outline"
-                      className={variantStyles.badge}
-                      style={{
-                        color: BUFFALO_BRAND.status.success,
-                        borderColor: `${BUFFALO_BRAND.status.success}40`,
-                        backgroundColor: `${BUFFALO_BRAND.status.success}15`,
-                      }}
-                    >
-                      <Globe className={cn(variantStyles.iconSize, "mr-0.5")} />
-                      Public
-                    </Badge>
-                  ) : (
-                    <Badge variant="outline" className={variantStyles.badge}>
-                      Private
-                    </Badge>
-                  )}
-                </>
+              {/* Visibility Badge - Always show for clarity */}
+              {workspace.isPublic ? (
+                <Badge
+                  variant="outline"
+                  className={cn(variantStyles.badge, "font-medium")}
+                  style={{
+                    color: BUFFALO_BRAND.status.success,
+                    borderColor: `${BUFFALO_BRAND.status.success}50`,
+                    backgroundColor: `${BUFFALO_BRAND.status.success}15`,
+                  }}
+                >
+                  <Globe className={cn(variantStyles.iconSize, "mr-0.5")} />
+                  Public
+                </Badge>
+              ) : (
+                <Badge
+                  variant="outline"
+                  className={cn(variantStyles.badge, "font-medium")}
+                  style={{
+                    color: BUFFALO_BRAND.text.secondary,
+                    borderColor: BUFFALO_BRAND.border.default,
+                    backgroundColor: BUFFALO_BRAND.dark.surface,
+                  }}
+                >
+                  Private
+                </Badge>
               )}
 
               {/* 26 under 26 Badge */}
@@ -287,8 +292,7 @@ export function ProjectCard({
               )}
 
               {/* Actions Menu */}
-              {(onEdit || onDelete || onViewPublic) &&
-                variant === "compact" && (
+              {(onDelete || onViewPublic) && variant === "compact" && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <button
@@ -306,18 +310,6 @@ export function ProjectCard({
                       align="end"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      {onEdit && (
-                        <DropdownMenuItem
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            onEdit(workspace);
-                          }}
-                        >
-                          <Pencil className="h-3.5 w-3.5 mr-2" />
-                          Quick edit
-                        </DropdownMenuItem>
-                      )}
                       <DropdownMenuItem
                         onClick={(e) => {
                           e.preventDefault();
@@ -326,7 +318,7 @@ export function ProjectCard({
                         }}
                       >
                         <Edit className="h-3.5 w-3.5 mr-2" />
-                        Edit Project
+                        Edit workspace
                       </DropdownMenuItem>
                       {onViewPublic && workspace.isPublic && (
                         <DropdownMenuItem
