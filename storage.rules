@@ -42,6 +42,41 @@ service firebase.storage {
       allow delete: if isOwner(userId);
     }
 
+    // Cover images for showcase projects
+    match /covers/{userId}/{workspaceCode}/{fileName} {
+      // Public read access for published projects
+      allow read: if true;
+
+      // Write: workspace owner only
+      allow write: if isOwner(userId) &&
+                       exists(/databases/(default)/documents/workspaces/$(workspaceCode)) &&
+                       get(/databases/(default)/documents/workspaces/$(workspaceCode)).data.ownerId == request.auth.uid &&
+                       isValidFileSize(5) && // 5MB limit
+                       isValidFileType(['image/jpeg', 'image/png', 'image/webp']);
+
+      // Delete: workspace owner only
+      allow delete: if isOwner(userId) &&
+                        exists(/databases/(default)/documents/workspaces/$(workspaceCode)) &&
+                        get(/databases/(default)/documents/workspaces/$(workspaceCode)).data.ownerId == request.auth.uid;
+    }
+
+    // Evidence documents for workspaces
+    match /evidence/{userId}/{workspaceCode}/{fileName} {
+      // Read access: same as workspace access
+      allow read: if hasWorkspaceAccess(workspaceCode);
+
+      // Write access: workspace owner
+      allow write: if isOwner(userId) &&
+                       exists(/databases/(default)/documents/workspaces/$(workspaceCode)) &&
+                       get(/databases/(default)/documents/workspaces/$(workspaceCode)).data.ownerId == request.auth.uid &&
+                       isValidFileSize(100); // 100MB limit
+
+      // Delete: only workspace owner
+      allow delete: if isOwner(userId) &&
+                        exists(/databases/(default)/documents/workspaces/$(workspaceCode)) &&
+                        get(/databases/(default)/documents/workspaces/$(workspaceCode)).data.ownerId == request.auth.uid;
+    }
+
     // Workspace documents
     match /documents/{workspaceCode}/{fileName} {
       // Read access: same as workspace access
