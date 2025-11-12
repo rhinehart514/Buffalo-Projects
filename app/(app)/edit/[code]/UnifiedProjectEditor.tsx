@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { ShowcaseEditorScreen } from "../../../(studio)/showcase/[code]/ShowcaseEditorScreen";
@@ -25,9 +26,16 @@ interface UnifiedProjectEditorProps {
 export function UnifiedProjectEditor({
   workspaceCode,
 }: UnifiedProjectEditorProps) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const projectType = searchParams.get("type") as "showcase" | "workspace" | null;
+
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
+  const [isCreatingNew, setIsCreatingNew] = useState(false);
   const currentWorkspace = useWorkspaceStore((state) => state.currentWorkspace);
   const loadWorkspace = useWorkspaceStore((state) => state.loadWorkspace);
+  const createWorkspace = useWorkspaceStore((state) => state.createWorkspace);
+  const loading = useWorkspaceStore((state) => state.loading);
 
   // Load workspace on mount
   useEffect(() => {
@@ -41,8 +49,37 @@ export function UnifiedProjectEditor({
     }
   }, [currentWorkspace, workspaceCode]);
 
-  // Show loading state while workspace loads
-  if (!workspace) {
+  // Handle "new" workspace creation
+  useEffect(() => {
+    if (workspaceCode === "new" && !workspace && !loading && !isCreatingNew) {
+      setIsCreatingNew(true);
+
+      const defaultProjectName = projectType === "showcase"
+        ? "New Showcase Project"
+        : "New Workspace Project";
+
+      // Create new workspace automatically
+      createWorkspace({
+        projectName: defaultProjectName,
+        description: "",
+        projectType: projectType || "workspace",
+        stage: "idea",
+      })
+        .then((newWorkspace) => {
+          // Redirect to the new workspace's edit page
+          router.replace(`/edit/${newWorkspace.code}`);
+        })
+        .catch((error) => {
+          console.error("Failed to create workspace:", error);
+          setIsCreatingNew(false);
+          // Redirect back to dashboard on error
+          router.push("/dashboard");
+        });
+    }
+  }, [workspaceCode, workspace, loading, isCreatingNew, projectType, createWorkspace, router]);
+
+  // Show loading state while workspace loads or is being created
+  if (!workspace || isCreatingNew) {
     return (
       <div className="mx-auto max-w-7xl w-full px-4 sm:px-6 lg:px-8 py-8">
         <div className="animate-pulse space-y-6">
