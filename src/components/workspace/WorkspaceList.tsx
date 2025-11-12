@@ -5,14 +5,14 @@ import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 
 import {
+  Button,
+  Input,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Button } from "@/components/ui-next";
-import { Input } from "@/components/ui-next";
+} from "@/components/unified";
 import { WorkspaceCard } from "@/components/workspace/WorkspaceCard";
 import type { ProjectStage, Workspace } from "@/types";
 

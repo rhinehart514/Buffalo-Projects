@@ -456,365 +456,373 @@ export function ShowcaseEditorScreen({
         {/* Profile Tab */}
         <TabsContent value="profile" className="mt-6">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Main Form - 2 columns */}
-        <div className="lg:col-span-2">
-          <form onSubmit={(e) => void handleSave(e)} className="space-y-6">
-            {/* Project Name */}
-            <div className="space-y-2">
-              <Label htmlFor="projectName" className="text-sm font-medium">
-                Project Name <span className="text-destructive">*</span>
-              </Label>
-              <Input
-                id="projectName"
-                value={projectName}
-                onChange={(e) => setProjectName(e.target.value)}
-                placeholder="e.g., Buffalo Food Bank App"
-                required
-                maxLength={100}
-              />
-            </div>
-
-            {/* One-liner */}
-            <div className="space-y-2">
-              <Label htmlFor="oneLiner" className="text-sm font-medium">
-                One-line Pitch
-              </Label>
-              <Input
-                id="oneLiner"
-                value={oneLiner}
-                onChange={(e) => setOneLiner(e.target.value)}
-                placeholder="A quick tagline that describes what you're building..."
-                maxLength={120}
-              />
-              <p className="text-xs text-muted-foreground">
-                This will appear on your gallery card
-              </p>
-            </div>
-
-            {/* Description */}
-            <div className="space-y-2">
-              <Label htmlFor="description" className="text-sm font-medium">
-                Description
-              </Label>
-              <Textarea
-                id="description"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Tell us more about your project..."
-                rows={4}
-                maxLength={1000}
-              />
-            </div>
-
-            {/* Cover Image */}
-            <div className="space-y-2">
-              <Label className="text-sm font-medium">
-                Cover Image{" "}
-                <span className="text-muted-foreground font-normal">
-                  (optional)
-                </span>
-              </Label>
-
-              {coverImageUrl ? (
-                <div className="space-y-3">
-                  <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-border bg-muted">
-                    <img
-                      src={coverImageUrl}
-                      alt="Cover"
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => void handleRemoveCoverImage()}
-                    disabled={isUploadingCover}
-                  >
-                    {isUploadingCover ? (
-                      <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                    ) : (
-                      <X className="h-4 w-4 mr-2" />
-                    )}
-                    Remove Cover Image
-                  </Button>
-                </div>
-              ) : (
+            {/* Main Form - 2 columns */}
+            <div className="lg:col-span-2">
+              <form onSubmit={(e) => void handleSave(e)} className="space-y-6">
+                {/* Project Name */}
                 <div className="space-y-2">
-                  <div className="flex items-center justify-center w-full">
-                    <label
-                      htmlFor="cover-upload"
-                      className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-lg cursor-pointer hover:bg-muted/50 transition-colors"
-                    >
-                      <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                        {isUploadingCover ? (
-                          <>
-                            <Loader2 className="h-8 w-8 mb-2 text-muted-foreground animate-spin" />
-                            <p className="text-sm text-muted-foreground">
-                              Uploading... {uploadProgress}%
-                            </p>
-                          </>
-                        ) : (
-                          <>
-                            <Plus className="h-8 w-8 mb-2 text-muted-foreground" />
-                            <p className="text-sm text-muted-foreground">
-                              Click to upload cover image
-                            </p>
-                            <p className="text-xs text-muted-foreground mt-1">
-                              PNG, JPG up to 5MB
-                            </p>
-                          </>
-                        )}
-                      </div>
-                      <input
-                        id="cover-upload"
-                        type="file"
-                        className="hidden"
-                        accept="image/*"
-                        onChange={(e) => void handleCoverImageUpload(e)}
-                        disabled={isUploadingCover}
-                      />
-                    </label>
-                  </div>
+                  <Label htmlFor="projectName" className="text-sm font-medium">
+                    Project Name <span className="text-destructive">*</span>
+                  </Label>
+                  <Input
+                    id="projectName"
+                    value={projectName}
+                    onChange={(e) => setProjectName(e.target.value)}
+                    placeholder="e.g., Buffalo Food Bank App"
+                    required
+                    maxLength={100}
+                  />
+                </div>
+
+                {/* One-liner */}
+                <div className="space-y-2">
+                  <Label htmlFor="oneLiner" className="text-sm font-medium">
+                    One-line Pitch
+                  </Label>
+                  <Input
+                    id="oneLiner"
+                    value={oneLiner}
+                    onChange={(e) => setOneLiner(e.target.value)}
+                    placeholder="A quick tagline that describes what you're building..."
+                    maxLength={120}
+                  />
                   <p className="text-xs text-muted-foreground">
-                    A hero image for your project profile (recommended
-                    1200x630px)
+                    This will appear on your gallery card
                   </p>
                 </div>
-              )}
-            </div>
 
-            {/* Stage */}
-            <div className="space-y-2">
-              <Label htmlFor="stage" className="text-sm font-medium">
-                Project Stage
-              </Label>
-              <Select
-                value={stage}
-                onValueChange={(value) => setStage(value as ProjectStage)}
-              >
-                <SelectTrigger id="stage">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {STAGE_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      <div className="flex flex-col">
-                        <span className="font-medium">{option.label}</span>
-                        <span className="text-xs text-muted-foreground">
-                          {option.helper}
-                        </span>
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Tags */}
-            <div className="space-y-2">
-              <Label htmlFor="tags" className="text-sm font-medium">
-                Tags
-              </Label>
-              <div className="flex flex-wrap gap-2 mb-2">
-                {tags.map((tag) => (
-                  <Badge key={tag} variant="secondary" className="pl-2 pr-1">
-                    {tag}
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveTag(tag)}
-                      className="ml-1 hover:text-destructive"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </Badge>
-                ))}
-              </div>
-              <div className="flex gap-2">
-                <Input
-                  id="tags"
-                  value={tagInput}
-                  onChange={(e) => setTagInput(e.target.value)}
-                  onKeyDown={handleTagKeyDown}
-                  placeholder="Add a tag..."
-                  maxLength={20}
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={handleAddTag}
-                  disabled={!tagInput.trim() || tags.length >= 10}
-                >
-                  <Plus className="h-4 w-4 mr-1" />
-                  Add
-                </Button>
-              </div>
-              <div className="flex flex-wrap gap-2 mt-2">
-                {TAG_SUGGESTIONS.filter((s) => !tags.includes(s))
-                  .slice(0, 6)
-                  .map((suggestion) => (
-                    <button
-                      key={suggestion}
-                      type="button"
-                      onClick={() => {
-                        if (tags.length < 10) {
-                          setTags([...tags, suggestion]);
-                        }
-                      }}
-                      className="text-xs px-2 py-1 rounded bg-muted hover:bg-muted/80 text-muted-foreground transition-colors"
-                    >
-                      + {suggestion}
-                    </button>
-                  ))}
-              </div>
-            </div>
-
-            {/* External Link */}
-            <div className="space-y-2">
-              <Label htmlFor="externalLink" className="text-sm font-medium">
-                Website or GitHub Link
-              </Label>
-              <Input
-                id="externalLink"
-                type="url"
-                value={externalLink}
-                onChange={(e) => setExternalLink(e.target.value)}
-                placeholder="https://..."
-              />
-              <p className="text-xs text-muted-foreground">
-                Link to your live project, GitHub repo, or product page
-              </p>
-            </div>
-
-            {/* Location */}
-            <div className="space-y-2">
-              <Label htmlFor="location" className="text-sm font-medium">
-                Location
-              </Label>
-              <Select
-                value={location}
-                onValueChange={(value) =>
-                  setLocation(value as "buffalo" | "remote")
-                }
-              >
-                <SelectTrigger id="location">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="buffalo">Buffalo-based</SelectItem>
-                  <SelectItem value="remote">Remote</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Buffalo Affiliated */}
-            <div className="flex items-center justify-between rounded-lg border p-4">
-              <div className="space-y-0.5">
-                <Label
-                  htmlFor="buffalo-affiliated"
-                  className="text-sm font-medium"
-                >
-                  Buffalo-affiliated Project
-                </Label>
-                <p className="text-xs text-muted-foreground">
-                  Are you affiliated with UB, local schools, or Buffalo
-                  organizations?
-                </p>
-              </div>
-              <Switch
-                id="buffalo-affiliated"
-                checked={isBuffaloAffiliated}
-                onCheckedChange={setIsBuffaloAffiliated}
-              />
-            </div>
-
-            {/* Save Button */}
-            <div className="flex gap-3 pt-4 border-t">
-              <Button
-                type="submit"
-                disabled={!projectName.trim() || isSaving}
-                className="flex-1"
-              >
-                {isSaving ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Saving...
-                  </>
-                ) : (
-                  <>
-                    <Save className="mr-2 h-4 w-4" />
-                    Save Changes
-                  </>
-                )}
-              </Button>
-            </div>
-          </form>
-        </div>
-
-        {/* Preview Sidebar - 1 column */}
-        <div className="lg:col-span-1">
-          <div className="sticky top-8">
-            <h3 className="text-sm font-semibold text-foreground mb-3">
-              Gallery Preview
-            </h3>
-            <Card className="overflow-hidden">
-              <div className="aspect-video bg-gradient-to-br from-primary/10 via-primary/5 to-background relative">
-                {currentWorkspace.assets?.coverImage ? (
-                  <img
-                    src={currentWorkspace.assets.coverImage}
-                    alt={projectName}
-                    className="w-full h-full object-cover"
+                {/* Description */}
+                <div className="space-y-2">
+                  <Label htmlFor="description" className="text-sm font-medium">
+                    Description
+                  </Label>
+                  <Textarea
+                    id="description"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Tell us more about your project..."
+                    rows={4}
+                    maxLength={1000}
                   />
-                ) : (
-                  <div className="flex items-center justify-center h-full text-muted-foreground">
-                    No cover image
-                  </div>
-                )}
-              </div>
-              <div className="p-4">
-                <div className="flex items-start justify-between gap-2 mb-2">
-                  <h4 className="font-semibold text-base truncate">
-                    {projectName || "Project Name"}
-                  </h4>
-                  {stage && (
-                    <Badge
-                      variant="outline"
-                      className="text-xs shrink-0"
-                      style={{
-                        borderColor: STAGE_COLORS[stage],
-                        color: STAGE_COLORS[stage],
-                      }}
-                    >
-                      {stage}
-                    </Badge>
+                </div>
+
+                {/* Cover Image */}
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium">
+                    Cover Image{" "}
+                    <span className="text-muted-foreground font-normal">
+                      (optional)
+                    </span>
+                  </Label>
+
+                  {coverImageUrl ? (
+                    <div className="space-y-3">
+                      <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-border bg-muted">
+                        <img
+                          src={coverImageUrl}
+                          alt="Cover"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => void handleRemoveCoverImage()}
+                        disabled={isUploadingCover}
+                      >
+                        {isUploadingCover ? (
+                          <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                        ) : (
+                          <X className="h-4 w-4 mr-2" />
+                        )}
+                        Remove Cover Image
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-center w-full">
+                        <label
+                          htmlFor="cover-upload"
+                          className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-lg cursor-pointer hover:bg-muted/50 transition-colors"
+                        >
+                          <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                            {isUploadingCover ? (
+                              <>
+                                <Loader2 className="h-8 w-8 mb-2 text-muted-foreground animate-spin" />
+                                <p className="text-sm text-muted-foreground">
+                                  Uploading... {uploadProgress}%
+                                </p>
+                              </>
+                            ) : (
+                              <>
+                                <Plus className="h-8 w-8 mb-2 text-muted-foreground" />
+                                <p className="text-sm text-muted-foreground">
+                                  Click to upload cover image
+                                </p>
+                                <p className="text-xs text-muted-foreground mt-1">
+                                  PNG, JPG up to 5MB
+                                </p>
+                              </>
+                            )}
+                          </div>
+                          <input
+                            id="cover-upload"
+                            type="file"
+                            className="hidden"
+                            accept="image/*"
+                            onChange={(e) => void handleCoverImageUpload(e)}
+                            disabled={isUploadingCover}
+                          />
+                        </label>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        A hero image for your project profile (recommended
+                        1200x630px)
+                      </p>
+                    </div>
                   )}
                 </div>
-                {oneLiner && (
-                  <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
-                    {oneLiner}
-                  </p>
-                )}
-                {tags.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5">
-                    {tags.slice(0, 3).map((tag) => (
-                      <Badge key={tag} variant="secondary" className="text-xs">
+
+                {/* Stage */}
+                <div className="space-y-2">
+                  <Label htmlFor="stage" className="text-sm font-medium">
+                    Project Stage
+                  </Label>
+                  <Select
+                    value={stage}
+                    onValueChange={(value) => setStage(value as ProjectStage)}
+                  >
+                    <SelectTrigger id="stage">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {STAGE_OPTIONS.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          <div className="flex flex-col">
+                            <span className="font-medium">{option.label}</span>
+                            <span className="text-xs text-muted-foreground">
+                              {option.helper}
+                            </span>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Tags */}
+                <div className="space-y-2">
+                  <Label htmlFor="tags" className="text-sm font-medium">
+                    Tags
+                  </Label>
+                  <div className="flex flex-wrap gap-2 mb-2">
+                    {tags.map((tag) => (
+                      <Badge
+                        key={tag}
+                        variant="secondary"
+                        className="pl-2 pr-1"
+                      >
                         {tag}
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveTag(tag)}
+                          className="ml-1 hover:text-destructive"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
                       </Badge>
                     ))}
-                    {tags.length > 3 && (
-                      <Badge variant="secondary" className="text-xs">
-                        +{tags.length - 3}
-                      </Badge>
+                  </div>
+                  <div className="flex gap-2">
+                    <Input
+                      id="tags"
+                      value={tagInput}
+                      onChange={(e) => setTagInput(e.target.value)}
+                      onKeyDown={handleTagKeyDown}
+                      placeholder="Add a tag..."
+                      maxLength={20}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={handleAddTag}
+                      disabled={!tagInput.trim() || tags.length >= 10}
+                    >
+                      <Plus className="h-4 w-4 mr-1" />
+                      Add
+                    </Button>
+                  </div>
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {TAG_SUGGESTIONS.filter((s) => !tags.includes(s))
+                      .slice(0, 6)
+                      .map((suggestion) => (
+                        <button
+                          key={suggestion}
+                          type="button"
+                          onClick={() => {
+                            if (tags.length < 10) {
+                              setTags([...tags, suggestion]);
+                            }
+                          }}
+                          className="text-xs px-2 py-1 rounded bg-muted hover:bg-muted/80 text-muted-foreground transition-colors"
+                        >
+                          + {suggestion}
+                        </button>
+                      ))}
+                  </div>
+                </div>
+
+                {/* External Link */}
+                <div className="space-y-2">
+                  <Label htmlFor="externalLink" className="text-sm font-medium">
+                    Website or GitHub Link
+                  </Label>
+                  <Input
+                    id="externalLink"
+                    type="url"
+                    value={externalLink}
+                    onChange={(e) => setExternalLink(e.target.value)}
+                    placeholder="https://..."
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Link to your live project, GitHub repo, or product page
+                  </p>
+                </div>
+
+                {/* Location */}
+                <div className="space-y-2">
+                  <Label htmlFor="location" className="text-sm font-medium">
+                    Location
+                  </Label>
+                  <Select
+                    value={location}
+                    onValueChange={(value) =>
+                      setLocation(value as "buffalo" | "remote")
+                    }
+                  >
+                    <SelectTrigger id="location">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="buffalo">Buffalo-based</SelectItem>
+                      <SelectItem value="remote">Remote</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Buffalo Affiliated */}
+                <div className="flex items-center justify-between rounded-lg border p-4">
+                  <div className="space-y-0.5">
+                    <Label
+                      htmlFor="buffalo-affiliated"
+                      className="text-sm font-medium"
+                    >
+                      Buffalo-affiliated Project
+                    </Label>
+                    <p className="text-xs text-muted-foreground">
+                      Are you affiliated with UB, local schools, or Buffalo
+                      organizations?
+                    </p>
+                  </div>
+                  <Switch
+                    id="buffalo-affiliated"
+                    checked={isBuffaloAffiliated}
+                    onCheckedChange={setIsBuffaloAffiliated}
+                  />
+                </div>
+
+                {/* Save Button */}
+                <div className="flex gap-3 pt-4 border-t">
+                  <Button
+                    type="submit"
+                    disabled={!projectName.trim() || isSaving}
+                    className="flex-1"
+                  >
+                    {isSaving ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Saving...
+                      </>
+                    ) : (
+                      <>
+                        <Save className="mr-2 h-4 w-4" />
+                        Save Changes
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </form>
+            </div>
+
+            {/* Preview Sidebar - 1 column */}
+            <div className="lg:col-span-1">
+              <div className="sticky top-8">
+                <h3 className="text-sm font-semibold text-foreground mb-3">
+                  Gallery Preview
+                </h3>
+                <Card className="overflow-hidden">
+                  <div className="aspect-video bg-gradient-to-br from-primary/10 via-primary/5 to-background relative">
+                    {currentWorkspace.assets?.coverImage ? (
+                      <img
+                        src={currentWorkspace.assets.coverImage}
+                        alt={projectName}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex items-center justify-center h-full text-muted-foreground">
+                        No cover image
+                      </div>
                     )}
                   </div>
-                )}
+                  <div className="p-4">
+                    <div className="flex items-start justify-between gap-2 mb-2">
+                      <h4 className="font-semibold text-base truncate">
+                        {projectName || "Project Name"}
+                      </h4>
+                      {stage && (
+                        <Badge
+                          variant="outline"
+                          className="text-xs shrink-0"
+                          style={{
+                            borderColor: STAGE_COLORS[stage],
+                            color: STAGE_COLORS[stage],
+                          }}
+                        >
+                          {stage}
+                        </Badge>
+                      )}
+                    </div>
+                    {oneLiner && (
+                      <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
+                        {oneLiner}
+                      </p>
+                    )}
+                    {tags.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {tags.slice(0, 3).map((tag) => (
+                          <Badge
+                            key={tag}
+                            variant="secondary"
+                            className="text-xs"
+                          >
+                            {tag}
+                          </Badge>
+                        ))}
+                        {tags.length > 3 && (
+                          <Badge variant="secondary" className="text-xs">
+                            +{tags.length - 3}
+                          </Badge>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </Card>
+                <p className="text-xs text-muted-foreground mt-2">
+                  This is how your project will appear in the gallery
+                </p>
               </div>
-            </Card>
-            <p className="text-xs text-muted-foreground mt-2">
-              This is how your project will appear in the gallery
-            </p>
-          </div>
-        </div>
+            </div>
           </div>
         </TabsContent>
 

@@ -7,7 +7,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "@/components/unified";
 import { cn } from "@/lib/utils";
 
 type WorkspaceSection = "canvas" | "journal" | "timeline";
