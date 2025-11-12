@@ -1,25 +1,9 @@
 "use client";
 
-import type { Workspace } from "@/types";
-import { getPublicProjectUrl, getProjectEditorUrl } from "@/utils/projectUrls";
-import { getStageConfig } from "@/constants/stages";
 import { m } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  Calendar,
-  MapPin,
-  Eye,
-  Heart,
-  MessageCircle,
-  Globe,
-  Lightbulb,
-  Target,
-  MoreVertical,
-  Pencil,
-  Edit,
-  Trash2,
-} from "@/icons";
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -35,8 +19,25 @@ import {
   CardTitle,
   STAGE_COLORS,
 } from "@/components/unified";
+import { getStageConfig } from "@/constants/stages";
+import {
+  Calendar,
+  MapPin,
+  Eye,
+  Heart,
+  MessageCircle,
+  Globe,
+  Lightbulb,
+  Target,
+  MoreVertical,
+  Pencil,
+  Edit,
+  Trash2,
+} from "@/icons";
 import { cn } from "@/lib/utils";
 import { BUFFALO_BRAND } from "@/tokens/brand";
+import type { Workspace } from "@/types";
+import { getPublicProjectUrl, getProjectEditorUrl } from "@/utils/projectUrls";
 
 /**
  * ProjectCard Component
@@ -96,9 +97,7 @@ export function ProjectCard({
       : getProjectEditorUrl(workspace);
 
   // Get stage configuration
-  const stageConfig = workspace.stage
-    ? getStageConfig(workspace.stage)
-    : null;
+  const stageConfig = workspace.stage ? getStageConfig(workspace.stage) : null;
 
   // Format dates
   const publishedDate = workspace.publishedAt
@@ -239,7 +238,9 @@ export function ProjectCard({
                         backgroundColor: `${BUFFALO_BRAND.blue.primary}15`,
                       }}
                     >
-                      <Target className={cn(variantStyles.iconSize, "mr-0.5")} />
+                      <Target
+                        className={cn(variantStyles.iconSize, "mr-0.5")}
+                      />
                       Workspace
                     </Badge>
                   )}
@@ -286,71 +287,75 @@ export function ProjectCard({
               )}
 
               {/* Actions Menu */}
-              {(onEdit || onDelete || onViewPublic) && variant === "compact" && (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                      }}
-                      className="ml-auto p-1 hover:bg-muted rounded transition-colors opacity-60 group-hover:opacity-100"
-                      aria-label="Project actions"
+              {(onEdit || onDelete || onViewPublic) &&
+                variant === "compact" && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                        }}
+                        className="ml-auto p-1 hover:bg-muted rounded transition-colors opacity-60 group-hover:opacity-100"
+                        aria-label="Project actions"
+                      >
+                        <MoreVertical className={variantStyles.iconSize} />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                      align="end"
+                      onClick={(e) => e.stopPropagation()}
                     >
-                      <MoreVertical className={variantStyles.iconSize} />
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-                    {onEdit && (
+                      {onEdit && (
+                        <DropdownMenuItem
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            onEdit(workspace);
+                          }}
+                        >
+                          <Pencil className="h-3.5 w-3.5 mr-2" />
+                          Quick edit
+                        </DropdownMenuItem>
+                      )}
                       <DropdownMenuItem
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
-                          onEdit(workspace);
+                          router.push(getProjectEditorUrl(workspace));
                         }}
                       >
-                        <Pencil className="h-3.5 w-3.5 mr-2" />
-                        Quick edit
+                        <Edit className="h-3.5 w-3.5 mr-2" />
+                        Edit Project
                       </DropdownMenuItem>
-                    )}
-                    <DropdownMenuItem
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        router.push(getProjectEditorUrl(workspace));
-                      }}
-                    >
-                      <Edit className="h-3.5 w-3.5 mr-2" />
-                      Edit Project
-                    </DropdownMenuItem>
-                    {onViewPublic && workspace.isPublic && (
-                      <DropdownMenuItem
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          onViewPublic(workspace);
-                        }}
-                      >
-                        <Globe className="h-3.5 w-3.5 mr-2" />
-                        View public page
-                      </DropdownMenuItem>
-                    )}
-                    {onDelete && (
-                      <DropdownMenuItem
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          onDelete(workspace);
-                        }}
-                        className="text-destructive"
-                      >
-                        <Trash2 className="h-3.5 w-3.5 mr-2" />
-                        Delete project
-                      </DropdownMenuItem>
-                    )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              )}
+                      {onViewPublic && workspace.isPublic && (
+                        <DropdownMenuItem
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            onViewPublic(workspace);
+                          }}
+                        >
+                          <Globe className="h-3.5 w-3.5 mr-2" />
+                          View public page
+                        </DropdownMenuItem>
+                      )}
+                      {onDelete && (
+                        <DropdownMenuItem
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            onDelete(workspace);
+                          }}
+                          className="text-destructive"
+                        >
+                          <Trash2 className="h-3.5 w-3.5 mr-2" />
+                          Delete project
+                        </DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
             </div>
 
             {/* Project Title */}
@@ -380,14 +385,16 @@ export function ProjectCard({
               {/* Tags */}
               {workspace.tags && workspace.tags.length > 0 && (
                 <div className="flex flex-wrap gap-2">
-                  {workspace.tags.slice(0, variant === "full" ? 5 : 3).map((tag) => (
-                    <span
-                      key={tag}
-                      className="text-xs px-2 py-1 rounded bg-neutral-800 text-neutral-400"
-                    >
-                      {tag}
-                    </span>
-                  ))}
+                  {workspace.tags
+                    .slice(0, variant === "full" ? 5 : 3)
+                    .map((tag) => (
+                      <span
+                        key={tag}
+                        className="text-xs px-2 py-1 rounded bg-neutral-800 text-neutral-400"
+                      >
+                        {tag}
+                      </span>
+                    ))}
                   {workspace.tags.length > (variant === "full" ? 5 : 3) && (
                     <span className="text-xs px-2 py-1 rounded bg-neutral-800 text-neutral-400">
                       +{workspace.tags.length - (variant === "full" ? 5 : 3)}

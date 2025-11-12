@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/no-misused-promises */
 
 import { deleteUser } from "firebase/auth";
-import { AlertTriangle, Key, Trash2 } from "@/icons";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -21,6 +20,7 @@ import {
   DialogTitle,
   Input,
 } from "@/components/unified";
+import { AlertTriangle, Key, Trash2 } from "@/icons";
 import { auth } from "@/services/firebase";
 import { authService } from "@/services/firebaseAuth";
 import databaseService from "@/services/firebaseDatabase";

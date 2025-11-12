@@ -1,7 +1,6 @@
 "use client";
 
 import { m, useReducedMotion } from "framer-motion";
-import { Menu, X } from "@/icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -14,6 +13,7 @@ import {
   SheetContent,
   SheetTrigger,
 } from "@/components/unified";
+import { Menu, X } from "@/icons";
 import { useAuthStore } from "@/stores/authStore";
 
 /**

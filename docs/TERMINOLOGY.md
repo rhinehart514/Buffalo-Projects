@@ -15,10 +15,12 @@ This document defines the official terminology for Buffalo Projects to ensure co
 **Definition:** The primary user-facing term for what users create, edit, and publish on Buffalo Projects.
 
 **Usage:**
+
 - ✅ **Correct:** "Create a new project", "Your projects", "Edit project", "Project settings"
 - ❌ **Avoid:** "Create a new workspace", "Your workspaces", "Edit workspace"
 
 **Examples:**
+
 ```tsx
 // UI Copy
 <Button>Create Project</Button>
@@ -37,10 +39,12 @@ This document defines the official terminology for Buffalo Projects to ensure co
 **Definition:** The technical TypeScript type and database entity that represents a project.
 
 **Usage:**
+
 - ✅ **Correct:** `Workspace` type, `workspaceStore`, `loadWorkspace()`, Firestore collection
 - ❌ **Avoid:** Using "workspace" in user-facing copy, buttons, or UI text
 
 **Examples:**
+
 ```typescript
 // Types & Code
 interface Workspace { ... }
@@ -53,6 +57,7 @@ workspaces/BUF-XXXX
 ```
 
 **Why the separation?**
+
 - Internal: "Workspace" is technical and descriptive of the data structure
 - External: "Project" is friendly and familiar to users from other platforms
 
@@ -63,18 +68,21 @@ workspaces/BUF-XXXX
 **Two flavors of projects exist:**
 
 #### 1. Showcase Project
+
 - **Purpose:** Profile-style project page with links, images, description
 - **Editor:** Form-based editor at `/edit/[code]`
 - **Best for:** Showcasing completed projects, portfolios, public demos
 - **Database field:** `projectType: "showcase"`
 
 #### 2. Business Model Project
+
 - **Purpose:** Full Business Model Canvas with 9 blocks and evidence management
 - **Editor:** Canvas grid editor at `/edit/[code]`
 - **Best for:** Active projects in development, validation work, structured planning
 - **Database field:** `projectType: "workspace"` or `undefined` (legacy)
 
 **Terminology in UI:**
+
 - When differentiating types for users, use:
   - "Showcase Project" (not just "showcase")
   - "Business Model Project" (not "workspace project")
@@ -86,27 +94,28 @@ workspaces/BUF-XXXX
 
 ### Current (v2.0)
 
-| Path | Purpose | Auth Required |
-|------|---------|---------------|
-| `/` | Public landing page | No |
-| `/dashboard` | User's project hub (was `/profile`) | Yes |
-| `/dashboard/discover` | Browse community (was `/gallery`) | Yes |
-| `/dashboard/activity` | Notifications & updates | Yes |
-| `/dashboard/settings` | User settings | Yes |
-| `/edit/[code]` | Unified project editor (was `/workspace/[code]` and `/showcase/[code]`) | Yes |
-| `/p/[slug]` | Public project showcase page | No |
+| Path                  | Purpose                                                                 | Auth Required |
+| --------------------- | ----------------------------------------------------------------------- | ------------- |
+| `/`                   | Public landing page                                                     | No            |
+| `/dashboard`          | User's project hub (was `/profile`)                                     | Yes           |
+| `/dashboard/discover` | Browse community (was `/gallery`)                                       | Yes           |
+| `/dashboard/activity` | Notifications & updates                                                 | Yes           |
+| `/dashboard/settings` | User settings                                                           | Yes           |
+| `/edit/[code]`        | Unified project editor (was `/workspace/[code]` and `/showcase/[code]`) | Yes           |
+| `/p/[slug]`           | Public project showcase page                                            | No            |
 
 ### Legacy (Deprecated, redirects active)
 
-| Old Path | New Path | Redirect Status |
-|----------|----------|-----------------|
-| `/profile` | `/dashboard` | 301 Permanent |
-| `/gallery` | `/dashboard/discover` | 301 Permanent |
-| `/workspace/[code]` | `/edit/[code]` | 301 Permanent |
-| `/showcase/[code]` | `/edit/[code]` | 301 Permanent |
-| `/project/[id]` | `/edit/[id]` | Active (smart router) |
+| Old Path            | New Path              | Redirect Status       |
+| ------------------- | --------------------- | --------------------- |
+| `/profile`          | `/dashboard`          | 301 Permanent         |
+| `/gallery`          | `/dashboard/discover` | 301 Permanent         |
+| `/workspace/[code]` | `/edit/[code]`        | 301 Permanent         |
+| `/showcase/[code]`  | `/edit/[code]`        | 301 Permanent         |
+| `/project/[id]`     | `/edit/[id]`          | Active (smart router) |
 
 **When to use which:**
+
 - **Code:** Use `const url = getProjectEditUrl(code)` from `projectUrls.ts`
 - **Links:** Always link to `/edit/[code]` for editing, `/p/[slug]` for public view
 - **Never:** Hardcode `/workspace/` or `/showcase/` URLs
@@ -117,22 +126,23 @@ workspaces/BUF-XXXX
 
 ### Authenticated Users
 
-| Label | Destination | Notes |
-|-------|-------------|-------|
-| **Dashboard** | `/dashboard` | Primary hub (was "Profile") |
-| **Discover** | `/dashboard/discover` | Browse community (was "Gallery") |
-| **'26** | `/26` | TwentySix program |
+| Label         | Destination           | Notes                            |
+| ------------- | --------------------- | -------------------------------- |
+| **Dashboard** | `/dashboard`          | Primary hub (was "Profile")      |
+| **Discover**  | `/dashboard/discover` | Browse community (was "Gallery") |
+| **'26**       | `/26`                 | TwentySix program                |
 
 **Logo click behavior:**
+
 - Logged in → `/dashboard`
 - Logged out → `/`
 
 ### Public Users
 
-| Label | Destination | Notes |
-|-------|-------------|-------|
-| **Home** | `/` | Landing page |
-| **About** | `/about` | Platform info |
+| Label         | Destination  | Notes         |
+| ------------- | ------------ | ------------- |
+| **Home**      | `/`          | Landing page  |
+| **About**     | `/about`     | Platform info |
 | **Resources** | `/resources` | Guides & docs |
 
 ---
@@ -158,13 +168,13 @@ workspaces/BUF-XXXX
 
 ### Actions
 
-| Action | Correct Label | Avoid |
-|--------|---------------|-------|
-| Edit | "Edit Project" | "Edit Workspace" |
-| Delete | "Delete Project" | "Delete Workspace" |
-| Publish | "Publish Project" | "Publish Workspace" |
-| Share | "Share Project" | "Share Workspace" |
-| View Public | "View Public Page" | "View Showcase" |
+| Action      | Correct Label      | Avoid               |
+| ----------- | ------------------ | ------------------- |
+| Edit        | "Edit Project"     | "Edit Workspace"    |
+| Delete      | "Delete Project"   | "Delete Workspace"  |
+| Publish     | "Publish Project"  | "Publish Workspace" |
+| Share       | "Share Project"    | "Share Workspace"   |
+| View Public | "View Public Page" | "View Showcase"     |
 
 ---
 
@@ -174,15 +184,15 @@ workspaces/BUF-XXXX
 
 ```tsx
 // ✅ Correct
-DashboardScreen          // (was ProfileScreen)
-ProjectCard              // (not WorkspaceCard)
-ProjectDetailPage        // (not WorkspaceDetailPage)
-UnifiedProjectEditor     // (not WorkspaceEditor)
+DashboardScreen; // (was ProfileScreen)
+ProjectCard; // (not WorkspaceCard)
+ProjectDetailPage; // (not WorkspaceDetailPage)
+UnifiedProjectEditor; // (not WorkspaceEditor)
 
 // ❌ Avoid
-ProfileScreen            // Use DashboardScreen
-WorkspaceCard            // Use ProjectCard
-ShowcaseCard             // Use ProjectCard with type handling
+ProfileScreen; // Use DashboardScreen
+WorkspaceCard; // Use ProjectCard
+ShowcaseCard; // Use ProjectCard with type handling
 ```
 
 ### URLs & Routing
@@ -204,13 +214,13 @@ ShowcaseCard             // Use ProjectCard with type handling
 
 ```typescript
 // Keep existing names (internal consistency)
-useWorkspaceStore()      // ✅ OK - internal code
-workspaceStore.ts        // ✅ OK - internal code
-loadWorkspace(code)      // ✅ OK - internal function
+useWorkspaceStore(); // ✅ OK - internal code
+workspaceStore.ts; // ✅ OK - internal code
+loadWorkspace(code); // ✅ OK - internal function
 
 // But UI strings should say "project"
-toast.success("Project saved")           // ✅ Correct
-toast.error("Failed to load project")    // ✅ Correct
+toast.success("Project saved"); // ✅ Correct
+toast.error("Failed to load project"); // ✅ Correct
 ```
 
 ---
@@ -233,6 +243,7 @@ When adding new features or updating existing ones:
 ## Common Mistakes & Fixes
 
 ### ❌ Mistake 1: Mixing terminology
+
 ```tsx
 // Bad
 <h1>Your Workspaces</h1>
@@ -246,6 +257,7 @@ When adding new features or updating existing ones:
 ```
 
 ### ❌ Mistake 2: Hardcoded URLs
+
 ```tsx
 // Bad
 <Link href={`/workspace/${code}`}>Edit</Link>
@@ -254,10 +266,11 @@ When adding new features or updating existing ones:
 ```tsx
 // Good
 import { getProjectEditUrl } from "@/utils/projectUrls";
-<Link href={getProjectEditUrl(code)}>Edit</Link>
+<Link href={getProjectEditUrl(code)}>Edit</Link>;
 ```
 
 ### ❌ Mistake 3: Legacy route group references
+
 ```tsx
 // Bad
 import { ProfileScreen } from "@/app/(studio)/profile/ProfileScreen";
@@ -275,6 +288,7 @@ import { DashboardScreen } from "@/app/(app)/dashboard/DashboardScreen";
 ### When to use "Workspace"
 
 Only in these contexts:
+
 1. TypeScript types: `Workspace`, `WorkspaceStore`
 2. Database references: Firestore `workspaces` collection
 3. Internal function names: `loadWorkspace()`, `saveWorkspace()`
@@ -284,6 +298,7 @@ Only in these contexts:
 ### When to distinguish project types
 
 Only when users need to choose or understand the difference:
+
 1. **Creation modal:** "Choose project type: Showcase or Business Model"
 2. **Feature availability:** "BMC Canvas is only available for Business Model Projects"
 3. **Import flows:** "Imported projects are created as Showcase Projects"
@@ -295,12 +310,14 @@ Otherwise, just say "project" generically.
 ## Questions?
 
 **When in doubt:**
+
 - User sees it → "Project"
 - Code/internal → "Workspace" is OK
 - URLs → Use `/edit/` and `/dashboard/`
 - Navigation → "Dashboard" and "Discover"
 
 **For clarification or updates to this guide:**
+
 - File an issue or create a PR with the proposed change
 - Tag with `documentation` label
 

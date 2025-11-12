@@ -67,10 +67,16 @@ export function ProjectCardSkeleton({
           {/* Badges Row */}
           <div className="flex items-center gap-1.5 flex-wrap">
             <Skeleton
-              className={cn(variantStyles.badgeHeight, variantStyles.badgeWidth)}
+              className={cn(
+                variantStyles.badgeHeight,
+                variantStyles.badgeWidth,
+              )}
             />
             <Skeleton
-              className={cn(variantStyles.badgeHeight, variantStyles.badgeWidth)}
+              className={cn(
+                variantStyles.badgeHeight,
+                variantStyles.badgeWidth,
+              )}
             />
             {variant === "compact" && (
               <>
@@ -100,7 +106,9 @@ export function ProjectCardSkeleton({
 
           {/* Description Skeleton */}
           <div className="space-y-2">
-            <Skeleton className={cn("w-full", variantStyles.descriptionHeight)} />
+            <Skeleton
+              className={cn("w-full", variantStyles.descriptionHeight)}
+            />
             <Skeleton
               className={cn("w-5/6", variantStyles.descriptionHeight)}
             />

@@ -1,6 +1,5 @@
 "use client";
 
-import { Upload, FileText, Image, FileJson, X } from "@/icons";
 import { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
 
@@ -12,6 +11,7 @@ import {
   SPACING,
   TYPOGRAPHY,
 } from "@/components/unified";
+import { Upload, FileText, Image, FileJson, X } from "@/icons";
 import { cn } from "@/lib/utils";
 import { getSupportedFileTypes } from "@/services/importService";
 

@@ -1,7 +1,6 @@
 "use client";
 
 import { format } from "date-fns";
-import { Eye, History, Loader2, RotateCcw } from "@/icons";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -16,6 +15,7 @@ import {
 import { Badge } from "@/components/ui-next";
 import { Button } from "@/components/ui-next";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui-next";
+import { Eye, History, Loader2, RotateCcw } from "@/icons";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { CanvasState, Version } from "@/types";
 

@@ -1,7 +1,8 @@
 "use client";
 
-import { Rocket } from "@/icons";
 import type { ReactNode } from "react";
+
+import { Rocket } from "@/icons";
 
 interface PagePlaceholderProps {
   title: string;

@@ -1,11 +1,11 @@
 "use client";
 
-import { CheckCircle, Circle } from "@/icons";
 import { useMemo } from "react";
 
+import { STAGE_PROGRESSION } from "@/constants/stages";
+import { CheckCircle, Circle } from "@/icons";
 import { cn } from "@/lib/utils";
 import type { ProjectStage } from "@/types";
-import { STAGE_PROGRESSION } from "@/constants/stages";
 
 interface StageProgressBarProps {
   currentStage?: ProjectStage;

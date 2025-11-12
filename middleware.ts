@@ -60,19 +60,22 @@ export function middleware(request: NextRequest) {
   // Redirect old routes to new unified structure
   if (pathname === "/profile") {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/dashboard", request.url), 301)
+      NextResponse.redirect(new URL("/dashboard", request.url), 301),
     );
   }
   if (pathname === "/gallery" || pathname.startsWith("/gallery/")) {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/dashboard/discover", request.url), 301)
+      NextResponse.redirect(new URL("/dashboard/discover", request.url), 301),
     );
   }
-  if (pathname.startsWith("/workspace/") && !pathname.startsWith("/workspace/new")) {
+  if (
+    pathname.startsWith("/workspace/") &&
+    !pathname.startsWith("/workspace/new")
+  ) {
     const code = pathname.split("/")[2];
     if (code) {
       return applySecurityHeaders(
-        NextResponse.redirect(new URL(`/edit/${code}`, request.url), 301)
+        NextResponse.redirect(new URL(`/edit/${code}`, request.url), 301),
       );
     }
   }
@@ -80,7 +83,7 @@ export function middleware(request: NextRequest) {
     const code = pathname.split("/")[2];
     if (code) {
       return applySecurityHeaders(
-        NextResponse.redirect(new URL(`/edit/${code}`, request.url), 301)
+        NextResponse.redirect(new URL(`/edit/${code}`, request.url), 301),
       );
     }
   }

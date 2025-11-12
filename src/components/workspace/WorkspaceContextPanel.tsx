@@ -1,18 +1,6 @@
 "use client";
 
 import { m } from "framer-motion";
-import {
-  LayoutDashboard,
-  Layers3,
-  MapIcon,
-  FileArchive,
-  Share2,
-  ChevronLeft,
-  ChevronRight,
-  History,
-  Download,
-  Lightbulb,
-} from "@/icons";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -29,6 +17,18 @@ import {
 } from "@/components/unified";
 import { FeatureRequestModal } from "@/components/workspace/FeatureRequestModal";
 import type { WorkspaceTabId } from "@/components/workspace/WorkspaceTabs";
+import {
+  LayoutDashboard,
+  Layers3,
+  MapIcon,
+  FileArchive,
+  Share2,
+  ChevronLeft,
+  ChevronRight,
+  History,
+  Download,
+  Lightbulb,
+} from "@/icons";
 import { cn } from "@/lib/utils";
 import type { Workspace } from "@/types";
 import { calculateWorkspaceCompletion } from "@/utils/workspaceCompletion";

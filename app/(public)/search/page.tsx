@@ -1,7 +1,7 @@
-import { Search } from "@/icons";
 
 import { PagePlaceholder } from "@/components/common/PagePlaceholder";
 import { Input } from "@/components/unified";
+import { Search } from "@/icons";
 
 export const metadata = {
   title: "Search • Buffalo Projects",

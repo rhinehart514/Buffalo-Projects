@@ -1,13 +1,5 @@
 "use client";
 
-import {
-  Search,
-  SlidersHorizontal,
-  X,
-  Grid3x3,
-  List,
-  LayoutGrid,
-} from "@/icons";
 import { useState } from "react";
 
 import {
@@ -18,6 +10,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button, Input, Badge } from "@/components/unified";
+import {
+  Search,
+  SlidersHorizontal,
+  X,
+  Grid3x3,
+  List,
+  LayoutGrid,
+} from "@/icons";
 
 export type ProjectSortOption =
   | "newest"

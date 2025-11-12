@@ -1,7 +1,6 @@
 "use client";
 
 import { m } from "framer-motion";
-import { ArrowRight, Github, Globe, FileText, Plus, Lock } from "@/icons";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type React from "react";
@@ -14,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/unified";
+import { ArrowRight, Github, Globe, FileText, Plus, Lock } from "@/icons";
 import { BUFFALO_BRAND } from "@/tokens/brand";
 
 interface ProjectCreationModalProps {

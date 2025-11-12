@@ -1,7 +1,5 @@
 "use client";
 
-import { Calendar, Clock, Mail, Trophy } from "@/icons";
-
 import {
   Badge,
   Button,
@@ -11,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/unified";
+import { Calendar, Clock, Mail, Trophy } from "@/icons";
 import { headingStyles, bodyStyles } from "@/styles/typography";
 
 const SEASONS = [

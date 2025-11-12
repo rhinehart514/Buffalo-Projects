@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
+
 import { ProjectDetailPage } from "@/components/unified";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
 import { useAuthStore } from "@/stores/authStore";

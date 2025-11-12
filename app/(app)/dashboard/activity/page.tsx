@@ -1,7 +1,7 @@
 "use client";
 
-import { Bell } from "@/icons";
 import { Card, CardContent } from "@/components/unified";
+import { Bell } from "@/icons";
 import { useAuthStore } from "@/stores/authStore";
 
 export const dynamic = "force-dynamic";
@@ -50,7 +50,8 @@ export default function ActivityPage() {
                 <div className="mt-6">
                   {/* TODO: Create an inline notification list component */}
                   <p className="text-sm text-muted-foreground">
-                    Notification feed coming soon. Use the notification bell in the header to view your notifications.
+                    Notification feed coming soon. Use the notification bell in
+                    the header to view your notifications.
                   </p>
                 </div>
               </div>

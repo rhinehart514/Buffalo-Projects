@@ -1,6 +1,3 @@
-import type { LucideIcon } from "@/icons";
-import { ClipboardList, FileText, History } from "@/icons";
-
 import {
   Select,
   SelectContent,
@@ -8,6 +5,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/unified";
+import type { LucideIcon } from "@/icons";
+import { ClipboardList, FileText, History } from "@/icons";
 import { cn } from "@/lib/utils";
 
 type WorkspaceSection = "canvas" | "journal" | "timeline";

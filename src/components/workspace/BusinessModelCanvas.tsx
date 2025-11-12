@@ -1,14 +1,6 @@
 "use client";
 
 import { m, AnimatePresence } from "framer-motion";
-import {
-  CheckCircle2,
-  FileText,
-  Download,
-  Camera,
-  Layers3,
-  AlertCircle,
-} from "@/icons";
 import { useState, useMemo, useCallback, useEffect } from "react";
 import type React from "react";
 import { toast } from "sonner";
@@ -23,6 +15,14 @@ import {
 } from "@/components/unified";
 import { BMCFieldDialog } from "@/components/workspace/BMCFieldDialog";
 import { BMC_FIELDS, type BMCFieldConfig } from "@/constants/bmcFields";
+import {
+  CheckCircle2,
+  FileText,
+  Download,
+  Camera,
+  Layers3,
+  AlertCircle,
+} from "@/icons";
 import { cn } from "@/lib/utils";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { CanvasBlockId } from "@/types";

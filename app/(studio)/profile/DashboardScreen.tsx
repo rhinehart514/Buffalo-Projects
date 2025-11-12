@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/no-misused-promises, @typescript-eslint/no-unsafe-assignment, no-alert, no-undef */
 
 import { m } from "framer-motion";
-import { Plus, FileText, Github } from "@/icons";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -28,12 +27,8 @@ import {
 import { URLImportDialog } from "./components/URLImportDialog";
 import { useProfileStats } from "./hooks/useProfileStats";
 
-import {
-  Button,
-  Card,
-  CardContent,
-  ProjectCard,
-} from "@/components/unified";
+import { Button, Card, CardContent, ProjectCard } from "@/components/unified";
+import { Plus, FileText, Github } from "@/icons";
 import { cn } from "@/lib/utils";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
 import databaseService from "@/services/firebaseDatabase";
@@ -564,16 +559,16 @@ export function DashboardScreen() {
                       <h2 className="text-lg font-semibold text-foreground mb-1">
                         {(() => {
                           const hour = new Date().getHours();
-                          if (hour < 12) return "Good morning";
-                          if (hour < 18) return "Good afternoon";
+                          if (hour < 12) {return "Good morning";}
+                          if (hour < 18) {return "Good afternoon";}
                           return "Good evening";
                         })()}
                         , {displayName.split(" ")[0] || displayName}! 👋
                       </h2>
                       {userWorkspaces.length === 0 ? (
                         <p className="text-sm text-muted-foreground">
-                          Ready to start your entrepreneurial journey? Create your
-                          first project to get started.
+                          Ready to start your entrepreneurial journey? Create
+                          your first project to get started.
                         </p>
                       ) : (
                         <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
@@ -703,10 +698,10 @@ export function DashboardScreen() {
                       Ready to Build Something Great?
                     </h3>
                     <p className="text-sm text-muted-foreground leading-relaxed">
-                      Buffalo Projects helps you document, iterate, and share your
-                      entrepreneurial journey. Whether you're just starting or ready
-                      to launch, this is your space to track progress and connect
-                      with the Buffalo community.
+                      Buffalo Projects helps you document, iterate, and share
+                      your entrepreneurial journey. Whether you're just starting
+                      or ready to launch, this is your space to track progress
+                      and connect with the Buffalo community.
                     </p>
                     <div className="grid sm:grid-cols-3 gap-3 text-left pt-2">
                       <div className="space-y-1">

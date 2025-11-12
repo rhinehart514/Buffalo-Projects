@@ -1,5 +1,14 @@
 "use client";
 
+import Link from "next/link";
+import { useState } from "react";
+
+import { ProgressRingMini } from "@/components/motion";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui-next";
+import { Button } from "@/components/ui-next";
+import type { WorkspaceTabId } from "@/components/workspace/WorkspaceTabs";
 import {
   LayoutDashboard,
   Layers3,
@@ -15,15 +24,6 @@ import {
   History,
   ArrowLeft,
 } from "@/icons";
-import Link from "next/link";
-import { useState } from "react";
-
-import { ProgressRingMini } from "@/components/motion";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui-next";
-import { Button } from "@/components/ui-next";
-import type { WorkspaceTabId } from "@/components/workspace/WorkspaceTabs";
 import { cn } from "@/lib/utils";
 import type { Workspace } from "@/types";
 import { calculateWorkspaceCompletion } from "@/utils/workspaceCompletion";

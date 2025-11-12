@@ -1,8 +1,8 @@
 import { Slot } from "@radix-ui/react-slot";
 import { m } from "framer-motion";
-import { Loader2 } from "@/icons";
 import * as React from "react";
 
+import { Loader2 } from "@/icons";
 import { cn } from "@/lib/utils";
 import {
   buttonVariants,

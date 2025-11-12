@@ -1,4 +1,3 @@
-import { Share2, Copy, Check, ExternalLink } from "@/icons";
 import { useMemo, useState } from "react";
 
 import {
@@ -13,6 +12,7 @@ import {
   Label,
   Switch,
 } from "@/components/unified";
+import { Share2, Copy, Check, ExternalLink } from "@/icons";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import { getSiteUrl } from "@/utils/env";
 

@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 
-import { ProjectDetailView } from "@/components/workspace/ProjectDetailView";
 import { ShowcaseEditorScreen } from "../../../(studio)/showcase/[code]/ShowcaseEditorScreen";
+
+import { ProjectDetailView } from "@/components/workspace/ProjectDetailView";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { Workspace } from "@/types";
 

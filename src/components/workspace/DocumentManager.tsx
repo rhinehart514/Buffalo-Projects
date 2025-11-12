@@ -1,5 +1,4 @@
 import { m } from "framer-motion";
-import { Upload, ArrowUpDown, Filter, Search, X } from "@/icons";
 import { nanoid } from "nanoid";
 import type { ChangeEvent, DragEvent } from "react";
 import { useCallback, useMemo, useRef, useState } from "react";
@@ -16,6 +15,7 @@ import { Badge, Button, Input } from "@/components/unified";
 import { DocumentDetailDrawer } from "@/components/workspace/DocumentDetailDrawer";
 import { DocumentGrid } from "@/components/workspace/DocumentGrid";
 import { EvidenceLinkingModal } from "@/components/workspace/EvidenceLinkingModal";
+import { Upload, ArrowUpDown, Filter, Search, X } from "@/icons";
 import { cn } from "@/lib/utils";
 import { isFirebaseConfigured } from "@/services/firebase";
 import { authService } from "@/services/firebaseAuth";

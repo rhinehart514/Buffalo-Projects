@@ -1,5 +1,10 @@
 "use client";
 import { formatDistanceToNow } from "date-fns";
+
+
+import { Stack } from "@/components/layout";
+import { Badge, STAGE_COLORS, WORKSPACE_SURFACE } from "@/components/unified";
+import type { WorkspaceTabId } from "@/components/workspace/WorkspaceTabs";
 import {
   Lightbulb,
   TrendingUp,
@@ -14,10 +19,6 @@ import {
   Target,
   Zap,
 } from "@/icons";
-
-import { Stack } from "@/components/layout";
-import { Badge, STAGE_COLORS, WORKSPACE_SURFACE } from "@/components/unified";
-import type { WorkspaceTabId } from "@/components/workspace/WorkspaceTabs";
 import { cn } from "@/lib/utils";
 import { FONT_SIZES } from "@/tokens/primitives/typography";
 import type { Workspace } from "@/types";

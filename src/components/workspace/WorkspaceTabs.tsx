@@ -1,13 +1,5 @@
 "use client";
 
-import type { LucideIcon } from "@/icons";
-import {
-  FileArchive,
-  Layers3,
-  Share2,
-  MapIcon,
-  LayoutDashboard,
-} from "@/icons";
 
 import { Stack, Inline } from "@/components/layout";
 import {
@@ -18,6 +10,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui-next";
+import {
+  FileArchive,
+  Layers3,
+  Share2,
+  MapIcon,
+  LayoutDashboard,
+} from "@/icons";
+import type { LucideIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 
 export type WorkspaceTabId =

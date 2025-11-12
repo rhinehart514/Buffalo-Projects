@@ -1,18 +1,13 @@
 "use client";
 
 import type { DocumentSnapshot } from "firebase/firestore";
-import {
-  Loader2,
-  MapPin,
-  Search,
-  X,
-} from "@/icons";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { Button, Input } from "@/components/unified";
 import { ProjectCard } from "@/components/projects/ProjectCard";
 import { ProjectCardSkeletonGrid } from "@/components/projects/ProjectCardSkeleton";
+import { Button, Input } from "@/components/unified";
+import { Loader2, MapPin, Search, X } from "@/icons";
 import { cn } from "@/lib/utils";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
 import type { Workspace } from "@/types";

@@ -1,7 +1,6 @@
 "use client";
 
 import { m, AnimatePresence } from "framer-motion";
-import { ChevronDown, Settings } from "@/icons";
 import { useState } from "react";
 
 import {
@@ -11,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/unified";
+import { ChevronDown, Settings } from "@/icons";
 import { cn } from "@/lib/utils";
 
 interface ProfilePreferencesProps {

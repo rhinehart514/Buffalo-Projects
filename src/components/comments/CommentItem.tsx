@@ -1,7 +1,6 @@
 "use client";
 
 import { formatDistanceToNow } from "date-fns";
-import { Edit2, MoreHorizontal, Trash2 } from "@/icons";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -13,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui-next";
 import { Textarea } from "@/components/ui-next";
+import { Edit2, MoreHorizontal, Trash2 } from "@/icons";
 import type { Comment } from "@/types";
 import { markdownToHtml } from "@/utils/markdown";
 import {

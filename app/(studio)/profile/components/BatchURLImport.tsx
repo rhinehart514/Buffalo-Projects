@@ -1,16 +1,6 @@
 "use client";
 
 import { m, AnimatePresence } from "framer-motion";
-import {
-  Loader2,
-  Github,
-  Globe,
-  CheckCircle2,
-  XCircle,
-  Link2,
-  AlertCircle,
-  Sparkles,
-} from "@/icons";
 import { useState } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -24,6 +14,16 @@ import {
 } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge, Button, Label, Progress, Textarea } from "@/components/unified";
+import {
+  Loader2,
+  Github,
+  Globe,
+  CheckCircle2,
+  XCircle,
+  Link2,
+  AlertCircle,
+  Sparkles,
+} from "@/icons";
 import { cn } from "@/lib/utils";
 import { type GitHubConnection } from "@/services/githubOAuthService";
 import {

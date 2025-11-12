@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/require-await */
 
 import { m } from "framer-motion";
-import { ArrowLeft, User, Shield, Bell, Lock } from "@/icons";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -10,6 +9,7 @@ import { toast } from "sonner";
 import { ProfileAccountDanger } from "../profile/components/ProfileAccountDanger";
 import { ProfilePreferences } from "../profile/components/ProfilePreferences";
 
+import { ArrowLeft, User, Shield, Bell, Lock } from "@/icons";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 

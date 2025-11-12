@@ -149,7 +149,7 @@ export function isWorkspaceOwner(
   workspace: Workspace,
   userId: string | undefined,
 ): boolean {
-  if (!userId) return false;
+  if (!userId) {return false;}
   return workspace.userId === userId || workspace.ownerId === userId;
 }
 
@@ -163,7 +163,8 @@ export function isWorkspaceOwner(
  */
 export function getAbsoluteProjectUrl(
   workspace: Workspace,
-  baseUrl: string = process.env["NEXT_PUBLIC_SITE_URL"] || "https://buffaloprojects.com",
+  baseUrl: string = process.env["NEXT_PUBLIC_SITE_URL"] ||
+    "https://buffaloprojects.com",
 ): string {
   const path = getPublicProjectUrl(workspace);
   return `${baseUrl}${path}`;
