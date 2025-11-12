@@ -34,10 +34,8 @@ export function UnifiedProjectEditor({
     | null;
 
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
-  const [isCreatingNew, setIsCreatingNew] = useState(false);
   const currentWorkspace = useWorkspaceStore((state) => state.currentWorkspace);
   const loadWorkspace = useWorkspaceStore((state) => state.loadWorkspace);
-  const createWorkspace = useWorkspaceStore((state) => state.createWorkspace);
   const loading = useWorkspaceStore((state) => state.loading);
 
   // Load workspace on mount
@@ -52,46 +50,21 @@ export function UnifiedProjectEditor({
     }
   }, [currentWorkspace, workspaceCode]);
 
-  // Handle "new" workspace creation
+  // Handle "new" workspace - redirect to onboarding
   useEffect(() => {
-    if (workspaceCode === "new" && !workspace && !loading && !isCreatingNew) {
-      setIsCreatingNew(true);
-
-      const defaultProjectName =
-        projectType === "showcase"
-          ? "New Showcase Project"
-          : "New Workspace Project";
-
-      // Create new workspace automatically
-      createWorkspace({
-        projectName: defaultProjectName,
-        description: "",
-        projectType: projectType || "workspace",
-        stage: "idea",
-      })
-        .then((newWorkspace) => {
-          // Redirect to the new workspace's edit page
-          router.replace(`/edit/${newWorkspace.code}`);
-        })
-        .catch((error) => {
-          console.error("Failed to create workspace:", error);
-          setIsCreatingNew(false);
-          // Redirect back to dashboard on error
-          router.push("/dashboard");
-        });
+    if (workspaceCode === "new" && !loading) {
+      // Redirect to appropriate onboarding page based on project type
+      if (projectType === "showcase") {
+        router.replace("/showcase/new");
+      } else {
+        // Default to workspace onboarding for "workspace" type or undefined
+        router.replace("/workspace/new");
+      }
     }
-  }, [
-    workspaceCode,
-    workspace,
-    loading,
-    isCreatingNew,
-    projectType,
-    createWorkspace,
-    router,
-  ]);
+  }, [workspaceCode, loading, projectType, router]);
 
-  // Show loading state while workspace loads or is being created
-  if (!workspace || isCreatingNew) {
+  // Show loading state while workspace loads
+  if (!workspace) {
     return (
       <div className="mx-auto max-w-7xl w-full px-4 sm:px-6 lg:px-8 py-8">
         <div className="animate-pulse space-y-6">
