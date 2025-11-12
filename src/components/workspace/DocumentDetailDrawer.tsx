@@ -1,4 +1,9 @@
 import { m, AnimatePresence } from "framer-motion";
+import NextImage from "next/image";
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { Badge, Button } from "@/components/unified";
 import {
   X,
   Download,
@@ -13,11 +18,6 @@ import {
   FileCode,
   Book,
 } from "@/icons";
-import NextImage from "next/image";
-import { useState } from "react";
-import { toast } from "sonner";
-
-import { Badge, Button } from "@/components/unified";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { CanvasBlockId, ProjectDocument } from "@/types";
 

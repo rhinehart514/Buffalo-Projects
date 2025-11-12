@@ -1,18 +1,15 @@
 "use client";
 
-import type { Workspace } from "@/types";
 import { m } from "framer-motion";
-import {
-  Globe,
-  ExternalLink,
-  Github,
-  FileText,
-  Video,
-  Palette,
-} from "@/icons";
-import { cn } from "@/lib/utils";
-import { PROJECT_PAGE, PROJECT_ANIMATIONS } from "@/tokens/semantic/project-page";
 import type { LucideIcon } from "lucide-react";
+
+import { Globe, ExternalLink, Github, FileText, Video, Palette } from "@/icons";
+import { cn } from "@/lib/utils";
+import {
+  PROJECT_PAGE,
+  PROJECT_ANIMATIONS,
+} from "@/tokens/semantic/project-page";
+import type { Workspace } from "@/types";
 
 /**
  * ProjectLinks Component
@@ -116,7 +113,7 @@ export function ProjectLinks({ workspace, className }: ProjectLinksProps) {
   }
 
   // Don't render if no links
-  if (links.length === 0) return null;
+  if (links.length === 0) {return null;}
 
   return (
     <section

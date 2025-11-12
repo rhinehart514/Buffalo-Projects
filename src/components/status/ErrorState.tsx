@@ -1,9 +1,9 @@
 "use client";
 
-import { AlertTriangle, RotateCcw } from "@/icons";
 import { useEffect } from "react";
 
 import { Button } from "@/components/ui-next";
+import { AlertTriangle, RotateCcw } from "@/icons";
 import { logger } from "@/utils/logger";
 
 interface ErrorStateProps {

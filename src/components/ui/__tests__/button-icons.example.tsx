@@ -5,9 +5,10 @@
  * with proper icon alignment and sizing.
  */
 
+import { Button } from "../button";
+
 import { ArrowRight, Download, Plus, Send, Upload } from "@/icons";
 
-import { Button } from "../button";
 
 export function ButtonIconExamples() {
   return (

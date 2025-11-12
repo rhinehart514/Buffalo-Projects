@@ -1,6 +1,5 @@
 "use client";
 
-import { Sparkles, Search, Filter, Plus } from "@/icons";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -12,6 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge, Button, Card, Input, STAGE_COLORS } from "@/components/unified";
+import { Sparkles, Search, Filter, Plus } from "@/icons";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
 import type { Workspace, ProjectStage } from "@/types";
 

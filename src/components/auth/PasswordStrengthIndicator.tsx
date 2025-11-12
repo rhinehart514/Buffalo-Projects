@@ -1,8 +1,8 @@
 "use client";
 
-import { Check, X } from "@/icons";
 import { useMemo } from "react";
 
+import { Check, X } from "@/icons";
 import { cn } from "@/lib/utils";
 
 interface PasswordStrengthIndicatorProps {

@@ -1,6 +1,5 @@
 "use client";
 
-import { Mail, Search, User, TrendingUp, Folder } from "@/icons";
 import { notFound } from "next/navigation";
 import { toast } from "sonner";
 
@@ -17,6 +16,7 @@ import {
   StatCard,
   EmptyState,
 } from "@/components/unified";
+import { Mail, Search, User, TrendingUp, Folder } from "@/icons";
 import { allowDemoContent } from "@/utils/env";
 
 export default function DesignSystemPage() {

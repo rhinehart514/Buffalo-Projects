@@ -1,4 +1,8 @@
 import { m } from "framer-motion";
+import NextImage from "next/image";
+import { useState } from "react";
+
+import { Badge } from "@/components/ui-next";
 import {
   FileText,
   Image as ImageIcon,
@@ -11,10 +15,6 @@ import {
   FileCode,
   Book,
 } from "@/icons";
-import NextImage from "next/image";
-import { useState } from "react";
-
-import { Badge } from "@/components/ui-next";
 import { cn } from "@/lib/utils";
 import type { ProjectDocument } from "@/types";
 

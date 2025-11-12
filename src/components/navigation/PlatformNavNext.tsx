@@ -1,7 +1,6 @@
 "use client";
 
 import { m, useReducedMotion } from "framer-motion";
-import { Menu } from "@/icons";
 import type { Route } from "next";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -23,6 +22,7 @@ import {
   SheetTrigger,
 } from "@/components/unified";
 import { TWENTY_SIX_UNLOCKED } from "@/config/featureFlags";
+import { Menu } from "@/icons";
 import { easings } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";

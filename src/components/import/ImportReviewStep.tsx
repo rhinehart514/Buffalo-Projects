@@ -1,12 +1,5 @@
 "use client";
 
-import {
-  CheckCircle2,
-  AlertCircle,
-  Edit2,
-  ChevronDown,
-  ChevronRight,
-} from "@/icons";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -18,6 +11,13 @@ import {
   SPACING,
   TYPOGRAPHY,
 } from "@/components/unified";
+import {
+  CheckCircle2,
+  AlertCircle,
+  Edit2,
+  ChevronDown,
+  ChevronRight,
+} from "@/icons";
 import { cn } from "@/lib/utils";
 import type { ImportResult } from "@/services/importService";
 import type { CanvasBlockId } from "@/types";

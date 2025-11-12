@@ -1,7 +1,6 @@
 "use client";
 
 import { m } from "framer-motion";
-import { Lightbulb, History, Link2, FileText, Info, X } from "@/icons";
 import { useState } from "react";
 
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -14,6 +13,7 @@ import {
   TYPOGRAPHY,
 } from "@/components/unified";
 import type { WorkspaceTabId } from "@/components/workspace/WorkspaceTabs";
+import { Lightbulb, History, Link2, FileText, Info, X } from "@/icons";
 import { cn } from "@/lib/utils";
 import type { Workspace } from "@/types";
 

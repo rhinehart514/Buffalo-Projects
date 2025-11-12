@@ -1,10 +1,10 @@
 "use client";
 
 import { gsap } from "gsap";
-import { Megaphone, Wrench, Globe2 } from "@/icons";
 import { useEffect, useRef } from "react";
 
 import { WaitlistForm } from "@/components/waitlist/WaitlistForm";
+import { Megaphone, Wrench, Globe2 } from "@/icons";
 
 /**
  * Resend-inspired Coming Soon Page with GSAP animations

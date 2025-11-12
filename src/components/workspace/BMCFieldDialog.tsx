@@ -8,7 +8,6 @@
 "use client";
 
 import { m, AnimatePresence } from "framer-motion";
-import { HelpCircle, Lightbulb, FileText, Zap } from "@/icons";
 import { useState, useMemo, useEffect } from "react";
 import { toast } from "sonner";
 
@@ -22,6 +21,7 @@ import {
   WORKSPACE_SURFACE,
 } from "@/components/unified";
 import type { BMCFieldConfig } from "@/constants/bmcFields";
+import { HelpCircle, Lightbulb, FileText, Zap } from "@/icons";
 import { cn } from "@/lib/utils";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { Workspace } from "@/types";

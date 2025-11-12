@@ -1,11 +1,15 @@
 "use client";
 
-import type { Workspace } from "@/types";
 import { m } from "framer-motion";
 import Image from "next/image";
-import { cn } from "@/lib/utils";
-import { PROJECT_PAGE, PROJECT_ANIMATIONS } from "@/tokens/semantic/project-page";
+
 import { Badge } from "@/components/unified";
+import { cn } from "@/lib/utils";
+import {
+  PROJECT_PAGE,
+  PROJECT_ANIMATIONS,
+} from "@/tokens/semantic/project-page";
+import type { Workspace } from "@/types";
 
 /**
  * ProjectGallery Component
@@ -79,7 +83,7 @@ export function ProjectGallery({ workspace, className }: ProjectGalleryProps) {
   }
 
   // Don't render if no images
-  if (images.length === 0) return null;
+  if (images.length === 0) {return null;}
 
   return (
     <section

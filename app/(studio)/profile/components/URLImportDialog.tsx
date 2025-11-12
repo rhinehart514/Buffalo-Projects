@@ -1,14 +1,6 @@
 "use client";
 
 import { m, AnimatePresence } from "framer-motion";
-import {
-  Loader2,
-  Github,
-  Globe,
-  Link2,
-  AlertCircle,
-  CheckCircle2,
-} from "@/icons";
 import { useState } from "react";
 
 import { EditableImportPreview } from "./EditableImportPreview";
@@ -23,6 +15,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Badge, Button, Input, Label, Progress } from "@/components/unified";
+import {
+  Loader2,
+  Github,
+  Globe,
+  Link2,
+  AlertCircle,
+  CheckCircle2,
+} from "@/icons";
 import {
   urlAnalyzerService,
   type UnifiedImportResult,

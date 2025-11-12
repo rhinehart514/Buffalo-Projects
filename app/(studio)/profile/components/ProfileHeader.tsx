@@ -1,8 +1,7 @@
 "use client";
 
-import { Calendar, Edit3, Mail, MapPin, Briefcase } from "@/icons";
-
 import { Button } from "@/components/unified";
+import { Calendar, Edit3, Mail, MapPin, Briefcase } from "@/icons";
 import { BUFFALO_BRAND } from "@/tokens/brand";
 
 interface ProfileHeaderProps {

@@ -1,7 +1,6 @@
 "use client";
 
 import { m } from "framer-motion";
-import { ArrowRight, CheckCircle2, FolderGit2, Globe, PenTool } from "@/icons";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import type { ReactNode } from "react";
@@ -9,6 +8,7 @@ import type { ReactNode } from "react";
 import { GridPattern } from "@/components/graphics";
 import { ScrollReveal } from "@/components/motion";
 import { Button } from "@/components/unified";
+import { ArrowRight, CheckCircle2, FolderGit2, Globe, PenTool } from "@/icons";
 import { useAuthStore } from "@/stores/authStore";
 import { BUFFALO_BRAND } from "@/tokens/brand";
 

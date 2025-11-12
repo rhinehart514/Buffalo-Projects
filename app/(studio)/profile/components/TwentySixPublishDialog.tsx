@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/no-misused-promises */
 
 import { m } from "framer-motion";
-import { Info, Sparkles, Lock, Globe, Calendar } from "@/icons";
 import { useState } from "react";
 
 import {
@@ -14,6 +13,7 @@ import {
   DialogTitle,
   Button,
 } from "@/components/unified";
+import { Info, Sparkles, Lock, Globe, Calendar } from "@/icons";
 import type { Workspace } from "@/types";
 
 interface TwentySixPublishDialogProps {

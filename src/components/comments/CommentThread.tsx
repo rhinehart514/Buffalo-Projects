@@ -1,12 +1,12 @@
 "use client";
 
 import { m } from "framer-motion";
-import { MessageSquare } from "@/icons";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { CommentInput } from "@/components/comments/CommentInput";
 import { CommentItem } from "@/components/comments/CommentItem";
+import { MessageSquare } from "@/icons";
 import { commentService } from "@/services/commentService";
 import type { Comment } from "@/types";
 import { type MentionSuggestion, toMentionHandle } from "@/utils/mentionParser";

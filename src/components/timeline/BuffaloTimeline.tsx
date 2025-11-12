@@ -2,8 +2,9 @@
 
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Users, Lightbulb, Rocket, TrendingUp, Heart, Zap } from "@/icons";
 import { useEffect, useRef } from "react";
+
+import { Users, Lightbulb, Rocket, TrendingUp, Heart, Zap } from "@/icons";
 
 // Register GSAP plugins
 if (typeof window !== "undefined") {

@@ -1,7 +1,6 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-misused-promises, @typescript-eslint/no-floating-promises */
 
-import { Plus, X, Briefcase } from "@/icons";
 import { useState } from "react";
 
 import {
@@ -13,6 +12,7 @@ import {
   Button,
   Input,
 } from "@/components/unified";
+import { Plus, X, Briefcase } from "@/icons";
 import type { User } from "@/types";
 
 interface ProfileSkillsProps {

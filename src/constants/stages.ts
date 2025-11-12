@@ -1,6 +1,5 @@
-import type { ProjectStage } from "@/types";
-import { STAGE_COLORS } from "@/tokens/semantic/components";
 import type { LucideIcon } from "lucide-react";
+
 import {
   Lightbulb,
   Search,
@@ -10,6 +9,8 @@ import {
   Rocket,
   TrendingUp,
 } from "@/icons";
+import { STAGE_COLORS } from "@/tokens/semantic/components";
+import type { ProjectStage } from "@/types";
 
 /**
  * Stage Configuration
@@ -124,7 +125,9 @@ export function getStageIndex(stage: ProjectStage): number {
  * @param currentStage - The current stage
  * @returns Next stage, or undefined if at the end
  */
-export function getNextStage(currentStage: ProjectStage): ProjectStage | undefined {
+export function getNextStage(
+  currentStage: ProjectStage,
+): ProjectStage | undefined {
   const currentIndex = getStageIndex(currentStage);
   if (currentIndex === -1 || currentIndex === STAGE_PROGRESSION.length - 1) {
     return undefined;
@@ -153,7 +156,10 @@ export function getPreviousStage(
  * @param stage2 - Second stage
  * @returns True if stage1 comes before stage2
  */
-export function isStageBefore(stage1: ProjectStage, stage2: ProjectStage): boolean {
+export function isStageBefore(
+  stage1: ProjectStage,
+  stage2: ProjectStage,
+): boolean {
   return getStageIndex(stage1) < getStageIndex(stage2);
 }
 
@@ -163,7 +169,10 @@ export function isStageBefore(stage1: ProjectStage, stage2: ProjectStage): boole
  * @param stage2 - Second stage
  * @returns True if stage1 comes after stage2
  */
-export function isStageAfter(stage1: ProjectStage, stage2: ProjectStage): boolean {
+export function isStageAfter(
+  stage1: ProjectStage,
+  stage2: ProjectStage,
+): boolean {
   return getStageIndex(stage1) > getStageIndex(stage2);
 }
 
@@ -172,7 +181,9 @@ export function isStageAfter(stage1: ProjectStage, stage2: ProjectStage): boolea
  * @param stage - The stage to compare against
  * @returns Array of previous stages
  */
-export function getCompletedStages(stage: ProjectStage): readonly StageConfig[] {
+export function getCompletedStages(
+  stage: ProjectStage,
+): readonly StageConfig[] {
   const index = getStageIndex(stage);
   return STAGE_PROGRESSION.slice(0, index);
 }
@@ -182,7 +193,9 @@ export function getCompletedStages(stage: ProjectStage): readonly StageConfig[] 
  * @param stage - The stage to compare against
  * @returns Array of remaining stages
  */
-export function getRemainingStages(stage: ProjectStage): readonly StageConfig[] {
+export function getRemainingStages(
+  stage: ProjectStage,
+): readonly StageConfig[] {
   const index = getStageIndex(stage);
   return STAGE_PROGRESSION.slice(index + 1);
 }
@@ -194,7 +207,7 @@ export function getRemainingStages(stage: ProjectStage): readonly StageConfig[] 
  */
 export function getStageProgress(stage: ProjectStage): number {
   const index = getStageIndex(stage);
-  if (index === -1) return 0;
+  if (index === -1) {return 0;}
   return Math.round(((index + 1) / STAGE_PROGRESSION.length) * 100);
 }
 

@@ -1,10 +1,10 @@
 "use client";
 
 import { gsap } from "gsap";
-import { Megaphone, Wrench, Globe2 } from "@/icons";
 import { useEffect, useRef, useState } from "react";
 
 import { WaitlistForm } from "@/components/waitlist/WaitlistForm";
+import { Megaphone, Wrench, Globe2 } from "@/icons";
 
 /**
  * Premium Coming Soon Page - 2025 Tech Startup Standards

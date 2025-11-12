@@ -1,6 +1,5 @@
 "use client";
 
-import { User, LogOut } from "@/icons";
 import { useRouter } from "next/navigation";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -12,6 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { User, LogOut } from "@/icons";
 import { useAuthStore } from "@/stores/authStore";
 
 export function UserMenu() {

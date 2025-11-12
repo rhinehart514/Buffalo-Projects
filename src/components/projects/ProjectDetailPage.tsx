@@ -1,21 +1,27 @@
 "use client";
 
-import type { Workspace } from "@/types";
-import { useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { ProjectHero } from "./ProjectHero";
-import { ProjectStats } from "./ProjectStats";
-import { ProjectLinks } from "./ProjectLinks";
-import { ProjectGallery } from "./ProjectGallery";
+import { useState } from "react";
+
 import { ProjectAbout } from "./ProjectAbout";
 import { ProjectBMC } from "./ProjectBMC";
-import dynamic from "next/dynamic";
+import { ProjectGallery } from "./ProjectGallery";
+import { ProjectHero } from "./ProjectHero";
+import { ProjectLinks } from "./ProjectLinks";
+import { ProjectStats } from "./ProjectStats";
+
+
 import { PROJECT_PAGE } from "@/tokens/semantic/project-page";
+import type { Workspace } from "@/types";
 
 // Lazy load comments for better performance
 const CommentThread = dynamic(
-  () => import("@/components/comments/CommentThread").then((m) => ({ default: m.CommentThread })),
-  { ssr: false }
+  () =>
+    import("@/components/comments/CommentThread").then((m) => ({
+      default: m.CommentThread,
+    })),
+  { ssr: false },
 );
 
 /**
@@ -53,35 +59,41 @@ export function ProjectDetailPage({
   // Progressive enhancement checks
   const hasLinks = Boolean(
     workspace.embeds?.website ||
-    workspace.embeds?.demo ||
-    workspace.embeds?.github?.repoUrl ||
-    workspace.embeds?.pitch ||
-    workspace.embeds?.figma?.url ||
-    workspace.embeds?.youtube?.url
+      workspace.embeds?.demo ||
+      workspace.embeds?.github?.repoUrl ||
+      workspace.embeds?.pitch ||
+      workspace.embeds?.figma?.url ||
+      workspace.embeds?.youtube?.url,
   );
 
   const hasGallery = Boolean(
     workspace.assets?.coverImage ||
-    (workspace.assets?.screenshots && workspace.assets.screenshots.length > 0) ||
-    (workspace.documents && workspace.documents.some(doc => doc.type === "image"))
+      (workspace.assets?.screenshots &&
+        workspace.assets.screenshots.length > 0) ||
+      (workspace.documents &&
+        workspace.documents.some((doc) => doc.type === "image")),
   );
 
   const hasStats = Boolean(
     (workspace.views && workspace.views > 0) ||
-    (workspace.appreciations && workspace.appreciations > 0) ||
-    (commentCount && commentCount > 0) ||
-    (workspace.pivots && workspace.pivots.length > 0) ||
-    workspace.createdAt ||
-    (workspace.githubStats?.stars && workspace.githubStats.stars > 0)
+      (workspace.appreciations && workspace.appreciations > 0) ||
+      (commentCount && commentCount > 0) ||
+      (workspace.pivots && workspace.pivots.length > 0) ||
+      workspace.createdAt ||
+      (workspace.githubStats?.stars && workspace.githubStats.stars > 0),
   );
 
-  const hasDescription = Boolean(workspace.description || workspace.projectDescription);
+  const hasDescription = Boolean(
+    workspace.description || workspace.projectDescription,
+  );
 
   const hasBMC = Boolean(
-    workspace.bmcData && Object.keys(workspace.bmcData).some((key) => {
-      const content = workspace.bmcData[key as keyof typeof workspace.bmcData];
-      return content && String(content).trim().length > 0;
-    })
+    workspace.bmcData &&
+      Object.keys(workspace.bmcData).some((key) => {
+        const content =
+          workspace.bmcData[key as keyof typeof workspace.bmcData];
+        return content && String(content).trim().length > 0;
+      }),
   );
 
   const showComments = workspace.isPublic && !showMinimal;
@@ -109,10 +121,7 @@ export function ProjectDetailPage({
 
       {/* Stats Bar - Shows if any stats exist */}
       {hasStats && (
-        <ProjectStats
-          workspace={workspace}
-          commentCount={commentCount}
-        />
+        <ProjectStats workspace={workspace} commentCount={commentCount} />
       )}
 
       {/* Main Content Container */}
@@ -121,10 +130,14 @@ export function ProjectDetailPage({
         {hasLinks && <ProjectLinks workspace={workspace} />}
 
         {/* Visual Gallery - Shows if images exist */}
-        {hasGallery && <ProjectGallery workspace={workspace} className="mt-16" />}
+        {hasGallery && (
+          <ProjectGallery workspace={workspace} className="mt-16" />
+        )}
 
         {/* About Section - Shows if description exists */}
-        {hasDescription && <ProjectAbout workspace={workspace} className="mt-16" />}
+        {hasDescription && (
+          <ProjectAbout workspace={workspace} className="mt-16" />
+        )}
 
         {/* Business Model Canvas - Shows if BMC data exists */}
         {hasBMC && <ProjectBMC workspace={workspace} className="mt-16" />}
@@ -140,8 +153,12 @@ export function ProjectDetailPage({
       {/* Comments Section - Full width, shows if public */}
       {showComments && (
         <section className="mt-24 border-t border-border bg-muted/5">
-          <div className={`${PROJECT_PAGE.section.maxWidth} mx-auto py-16 ${PROJECT_PAGE.section.padding.desktop} ${PROJECT_PAGE.breakpoints.md}${PROJECT_PAGE.section.padding.mobile}`}>
-            <h2 className={`${PROJECT_PAGE.section.header.size} ${PROJECT_PAGE.section.header.tracking} ${PROJECT_PAGE.section.header.transform} ${PROJECT_PAGE.section.header.weight} ${PROJECT_PAGE.section.header.color} mb-8`}>
+          <div
+            className={`${PROJECT_PAGE.section.maxWidth} mx-auto py-16 ${PROJECT_PAGE.section.padding.desktop} ${PROJECT_PAGE.breakpoints.md}${PROJECT_PAGE.section.padding.mobile}`}
+          >
+            <h2
+              className={`${PROJECT_PAGE.section.header.size} ${PROJECT_PAGE.section.header.tracking} ${PROJECT_PAGE.section.header.transform} ${PROJECT_PAGE.section.header.weight} ${PROJECT_PAGE.section.header.color} mb-8`}
+            >
               Feedback & Discussion
             </h2>
             <CommentThread
@@ -155,13 +172,19 @@ export function ProjectDetailPage({
 
       {/* Footer - Always visible, subtle metadata */}
       <footer className="mt-24 border-t border-border bg-muted/5 backdrop-blur-sm">
-        <div className={`${PROJECT_PAGE.section.maxWidth} mx-auto flex flex-wrap items-center justify-between gap-4 py-6 ${PROJECT_PAGE.section.padding.desktop} ${PROJECT_PAGE.breakpoints.md}${PROJECT_PAGE.section.padding.mobile} text-xs text-muted-foreground`}>
+        <div
+          className={`${PROJECT_PAGE.section.maxWidth} mx-auto flex flex-wrap items-center justify-between gap-4 py-6 ${PROJECT_PAGE.section.padding.desktop} ${PROJECT_PAGE.breakpoints.md}${PROJECT_PAGE.section.padding.mobile} text-xs text-muted-foreground`}
+        >
           <div className="flex flex-wrap items-center gap-4">
             {workspace.createdAt && (
-              <span>Created {new Date(workspace.createdAt).toLocaleDateString()}</span>
+              <span>
+                Created {new Date(workspace.createdAt).toLocaleDateString()}
+              </span>
             )}
             {workspace.lastModified && (
-              <span>Modified {new Date(workspace.lastModified).toLocaleDateString()}</span>
+              <span>
+                Modified {new Date(workspace.lastModified).toLocaleDateString()}
+              </span>
             )}
             {workspace.versions && workspace.versions.length > 0 && (
               <span>{workspace.versions.length} versions</span>

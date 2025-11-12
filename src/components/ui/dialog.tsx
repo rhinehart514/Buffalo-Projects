@@ -1,7 +1,7 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { X } from "@/icons";
 import * as React from "react";
 
+import { X } from "@/icons";
 import { cn } from "@/lib/utils";
 
 const Dialog = DialogPrimitive.Root;

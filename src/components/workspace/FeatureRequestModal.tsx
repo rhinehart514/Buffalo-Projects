@@ -1,7 +1,6 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-misused-promises */
 
-import { Lightbulb } from "@/icons";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -13,6 +12,7 @@ import {
   DialogTitle,
   Button,
 } from "@/components/unified";
+import { Lightbulb } from "@/icons";
 import { useAuthStore } from "@/stores/authStore";
 
 interface FeatureRequestModalProps {

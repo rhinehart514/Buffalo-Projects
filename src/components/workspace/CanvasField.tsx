@@ -1,4 +1,3 @@
-import { Loader2, Zap, RefreshCcw, Link as LinkIcon, X } from "@/icons";
 import { useMemo, useState, memo } from "react";
 import { toast } from "sonner";
 
@@ -12,6 +11,7 @@ import {
   DialogTitle,
   Textarea,
 } from "@/components/unified";
+import { Loader2, Zap, RefreshCcw, Link as LinkIcon, X } from "@/icons";
 import GeminiService from "@/services/geminiService";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { CanvasBlockId, ProjectDocument, Workspace } from "@/types";

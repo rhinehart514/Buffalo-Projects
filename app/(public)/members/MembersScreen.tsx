@@ -1,6 +1,5 @@
 "use client";
 
-import { Github, Globe, Linkedin } from "@/icons";
 import Link from "next/link";
 
 import {
@@ -11,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/unified";
+import { Github, Globe, Linkedin } from "@/icons";
 import { headingStyles, bodyStyles } from "@/styles/typography";
 
 const FEATURED_MEMBERS = [

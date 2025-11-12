@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ChevronUp, Briefcase } from "@/icons";
+
 import { Button, Card, CardContent } from "@/components/unified";
 import { BMC_FIELDS } from "@/constants/bmcFields";
-import { PROJECT_PAGE } from "@/tokens/semantic/project-page";
+import { ChevronDown, ChevronUp, Briefcase } from "@/icons";
 import { cn } from "@/lib/utils";
+import { PROJECT_PAGE } from "@/tokens/semantic/project-page";
 import type { Workspace } from "@/types";
 
 interface ProjectBMCProps {
@@ -23,10 +24,12 @@ export function ProjectBMC({ workspace, className }: ProjectBMCProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
   // Check if workspace has any BMC data
-  const hasBMCData = workspace.bmcData && BMC_FIELDS.some((field) => {
-    const content = workspace.bmcData[field.id];
-    return content && String(content).trim().length > 0;
-  });
+  const hasBMCData =
+    workspace.bmcData &&
+    BMC_FIELDS.some((field) => {
+      const content = workspace.bmcData[field.id];
+      return content && String(content).trim().length > 0;
+    });
 
   if (!hasBMCData) {
     return null;
@@ -40,12 +43,27 @@ export function ProjectBMC({ workspace, className }: ProjectBMCProps) {
 
   return (
     <section className={cn(className)}>
-      <div className={cn(PROJECT_PAGE.section.maxWidth, "mx-auto", PROJECT_PAGE.section.padding.desktop, `${PROJECT_PAGE.breakpoints.md}${PROJECT_PAGE.section.padding.mobile}`)}>
+      <div
+        className={cn(
+          PROJECT_PAGE.section.maxWidth,
+          "mx-auto",
+          PROJECT_PAGE.section.padding.desktop,
+          `${PROJECT_PAGE.breakpoints.md}${PROJECT_PAGE.section.padding.mobile}`,
+        )}
+      >
         {/* Header with Expand/Collapse */}
         <div className="mb-6">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className={cn(PROJECT_PAGE.section.header.size, PROJECT_PAGE.section.header.tracking, PROJECT_PAGE.section.header.transform, PROJECT_PAGE.section.header.weight, PROJECT_PAGE.section.header.color)}>
+              <h2
+                className={cn(
+                  PROJECT_PAGE.section.header.size,
+                  PROJECT_PAGE.section.header.tracking,
+                  PROJECT_PAGE.section.header.transform,
+                  PROJECT_PAGE.section.header.weight,
+                  PROJECT_PAGE.section.header.color,
+                )}
+              >
                 Business Model Canvas
               </h2>
               <p className="text-sm text-muted-foreground mt-2">
@@ -85,7 +103,9 @@ export function ProjectBMC({ workspace, className }: ProjectBMCProps) {
                   key={field.id}
                   className={cn(
                     "transition-all duration-200",
-                    hasContent ? "border-primary/20 bg-card" : "border-dashed opacity-60"
+                    hasContent
+                      ? "border-primary/20 bg-card"
+                      : "border-dashed opacity-60",
                   )}
                 >
                   <CardContent className="p-4">
@@ -121,7 +141,8 @@ export function ProjectBMC({ workspace, className }: ProjectBMCProps) {
             <div className="flex items-center gap-4 text-sm text-muted-foreground">
               <Briefcase className="h-5 w-5" />
               <span>
-                This project includes a detailed business model canvas. Click "View Canvas" to explore the strategy and planning behind it.
+                This project includes a detailed business model canvas. Click
+                "View Canvas" to explore the strategy and planning behind it.
               </span>
             </div>
           </div>

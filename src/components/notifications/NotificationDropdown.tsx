@@ -1,7 +1,6 @@
 "use client";
 
 import { formatDistanceToNow } from "date-fns";
-import { Bell, Loader2 } from "@/icons";
 import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 
@@ -16,6 +15,7 @@ import {
 import { Badge } from "@/components/ui-next";
 import { Button } from "@/components/ui-next";
 import { useNotifications } from "@/hooks/useNotifications";
+import { Bell, Loader2 } from "@/icons";
 import { cn } from "@/lib/utils";
 
 interface NotificationDropdownProps {

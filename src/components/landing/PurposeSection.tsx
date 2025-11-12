@@ -1,9 +1,9 @@
 "use client";
 
-import { Eye, Share2, Wrench } from "@/icons";
 import React from "react";
 
 import { ScrollReveal } from "@/components/motion";
+import { Eye, Share2, Wrench } from "@/icons";
 import { cn } from "@/lib/utils";
 import { headingStyles, bodyStyles } from "@/styles/typography";
 

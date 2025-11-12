@@ -7,10 +7,11 @@
 
 import { Timestamp } from "firebase/firestore";
 
+import type { FirebaseWorkspace } from "./WorkspaceTypes";
+
 import { auth } from "@/services/firebase";
 import type { Workspace, ProjectDocumentKind } from "@/types";
 
-import type { FirebaseWorkspace } from "./WorkspaceTypes";
 
 /**
  * Check if current user has access to a workspace

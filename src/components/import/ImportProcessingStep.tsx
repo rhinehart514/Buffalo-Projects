@@ -1,10 +1,10 @@
 "use client";
 
-import { CheckCircle2, Loader2, AlertCircle, Zap } from "@/icons";
 import { useEffect, useState } from "react";
 
 import { Progress } from "@/components/ui/progress";
 import { SPACING, TYPOGRAPHY } from "@/components/unified";
+import { CheckCircle2, Loader2, AlertCircle, Zap } from "@/icons";
 import { cn } from "@/lib/utils";
 
 interface ProcessingStage {

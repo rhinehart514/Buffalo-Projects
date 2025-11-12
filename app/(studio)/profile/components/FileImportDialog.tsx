@@ -1,16 +1,6 @@
 "use client";
 
 import { m, AnimatePresence } from "framer-motion";
-import {
-  Upload,
-  FileText,
-  File,
-  CheckCircle2,
-  AlertCircle,
-  Loader2,
-  X,
-  Sparkles,
-} from "@/icons";
 import React, { useState, useRef, useCallback } from "react";
 import { toast } from "sonner";
 
@@ -26,6 +16,16 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Badge, Button, Progress } from "@/components/unified";
+import {
+  Upload,
+  FileText,
+  File,
+  CheckCircle2,
+  AlertCircle,
+  Loader2,
+  X,
+  Sparkles,
+} from "@/icons";
 import { cn } from "@/lib/utils";
 import { importService } from "@/services/importService";
 import type { UnifiedImportResult } from "@/services/urlAnalyzerService";

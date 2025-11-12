@@ -1,14 +1,5 @@
 "use client";
 import { formatDistanceToNow } from "date-fns";
-import {
-  AlertCircle,
-  Check,
-  Loader2,
-  ChevronRight,
-  History,
-  Maximize2,
-  Minimize2,
-} from "@/icons";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -32,6 +23,15 @@ import {
 import { WorkspaceErrorBoundary } from "@/components/workspace/WorkspaceErrorBoundary";
 import type { WorkspaceTabId } from "@/components/workspace/WorkspaceTabs";
 import { useAutosave } from "@/hooks/useAutosave";
+import {
+  AlertCircle,
+  Check,
+  Loader2,
+  ChevronRight,
+  History,
+  Maximize2,
+  Minimize2,
+} from "@/icons";
 import { cn } from "@/lib/utils";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { Workspace, CanvasBlockId, ProjectDocument } from "@/types";

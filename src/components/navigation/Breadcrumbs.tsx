@@ -1,6 +1,6 @@
-import { ChevronRight } from "@/icons";
 import { Link } from "react-router-dom";
 
+import { ChevronRight } from "@/icons";
 import { cn } from "@/lib/utils";
 
 export interface BreadcrumbItem {

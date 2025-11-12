@@ -1,9 +1,9 @@
 "use client";
 
-import { Eye, Share2, Sparkles, Upload } from "@/icons";
 import React from "react";
 
 import { ScrollReveal } from "@/components/motion";
+import { Eye, Share2, Sparkles, Upload } from "@/icons";
 import { cn } from "@/lib/utils";
 import { headingStyles } from "@/styles/typography";
 

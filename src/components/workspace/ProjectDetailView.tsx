@@ -1,5 +1,10 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+
+import { Badge, Button } from "@/components/unified";
+import { BMC_FIELDS } from "@/constants/bmcFields";
 import {
   Calendar,
   ChevronDown,
@@ -14,11 +19,6 @@ import {
   Share2,
   Star,
 } from "@/icons";
-import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
-
-import { Badge, Button } from "@/components/unified";
-import { BMC_FIELDS } from "@/constants/bmcFields";
 import { BUFFALO_BLUE } from "@/tokens";
 import { BUFFALO_BRAND } from "@/tokens/brand";
 import type { Workspace } from "@/types";

@@ -5,8 +5,8 @@
  * Provides consistent styling for visual-first project displays.
  */
 
-import { SPACING_PRIMITIVES } from "../primitives/spacing";
 import { BOX_SHADOW } from "../primitives/effects";
+import { SPACING_PRIMITIVES } from "../primitives/spacing";
 
 export const PROJECT_PAGE = {
   /**

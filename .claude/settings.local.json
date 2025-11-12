@@ -183,18 +183,23 @@
       "Bash(do grep -q \"export.*$icon\" /Users/laneyfraass/Buffalo-Projects/src/icons/index.ts)",
       "Bash(.gitignore)",
       "Bash(git reset:*)",
-      "Bash(firebase firestore:get:*)"
+      "Bash(firebase firestore:get:*)",
+      "Bash(Buffalo Projects\"\n- Add 301 redirects in middleware for backward compatibility\n\n### Component Unification\n- Create unified ProjectCard with action menu support\n- Delete duplicate profile/components/ProjectCard.tsx\n- Migrate dashboard to use variant=\"compact\" with context=\"editor\"\n- Add proper action handlers (edit, delete, view public)\n\n### User-Facing Terminology\n- ProjectCreationModal: \"Showcase Project\" → \"Quick Profile\"\n- ProjectCreationModal: \"Workspace Project\" → \"Business Model Project\"\n- Gallery header: \"Community Gallery\" → \"Discover Projects\"\n- All buttons: \"Back to Profile\" → \"Back to Dashboard\"\n- Remove \"Showcases\" and \"Workspaces\" filters from public gallery\n\n### Routing Cleanup\n- Creation modal: unified /edit/new?type=X pattern\n- Navigation: all \"New Project\" buttons → /dashboard\n- Settings links updated\n- Middleware 301 redirects for /profile, /gallery, /workspace, /showcase\n\n### Authentication Flow\n- Sign-in redirects: /profile → /dashboard (4 locations)\n- Join flow updated\n- GitHub OAuth callback updated\n- Auth guard parameters fixed\n\n## Phase 2: UX Polish & Consistency (P1)\n\n### Dashboard Welcome Section\n- Add time-of-day personalized greeting\n- Context-aware messaging (new vs existing users)\n- Quick stats summary (projects, published, pivots)\n- Progressive UI with inline CTA for new users\n\n### Enhanced Empty State\n- Better value proposition messaging\n- 3-column benefit grid (Track/Build/Share)\n- Dual CTAs: Create + Import from GitHub\n- Clear next steps for new users\n\n### Editor Improvements\n- Rename tabs: \"Profile\" → \"Details\", \"Workspace\" → \"Business Model\"\n- Update ShowcaseEditorScreen title: \"Edit Project\"\n- Unify visual language between editors\n\n### Component Renames\n- WorkspaceOverview → ProjectOverview\n- Update all dynamic imports\n- Fix ProjectOverviewProps interface\n\n### Navigation\n- Add active state for /edit/* routes (highlight Dashboard)\n- Visual feedback for current location\n- Consistent active state across desktop + mobile\n\n## Phase 3: Feature Additions (P2)\n\n### Collapsible BMC Viewer\n- Create ProjectBMC component for public project pages\n- Progressive enhancement: only shows if BMC data exists\n- Expand/collapse interaction\n- Shows completion progress (X of 9 blocks)\n- Grid display with empty state handling\n\n### ProjectHero Improvements\n- Show all action buttons (removed 2-button limit)\n- Better visual hierarchy for external links\n\n### Creation Modal\n- Remove upgrade promise (no upgrade path exists)\n- Replace with accurate benefit: \"Perfect for showcasing finished work\"\n\n## New Files\n\n### Route Structure\n- app/(app)/dashboard/page.tsx - Main authenticated landing\n- app/(app)/dashboard/discover/page.tsx - Community projects\n- app/(app)/dashboard/activity/page.tsx - Notifications feed\n- app/(app)/dashboard/settings/page.tsx - Account settings\n- app/(app)/edit/[code]/page.tsx - Unified editor route\n- app/(app)/edit/[code]/UnifiedProjectEditor.tsx - Smart routing\n\n### Components\n- src/components/projects/* - Complete project display system\n  - ProjectCard.tsx - Unified card with variants\n  - ProjectDetailPage.tsx - Progressive enhancement container\n  - ProjectHero.tsx - Dramatic visual-first hero\n  - ProjectLinks.tsx - External link preview cards\n  - ProjectGallery.tsx - Image showcase grid\n  - ProjectStats.tsx - Stats bar\n  - ProjectAbout.tsx - Description prose\n  - ProjectBMC.tsx - Collapsible canvas viewer\n  - ProjectCardSkeleton.tsx - Loading states\n\n### Utilities & Tokens\n- src/utils/projectUrls.ts - Centralized URL generation\n- src/tokens/semantic/project-page.ts - Project page design tokens\n- src/constants/stages.ts - Stage configuration\n- docs/TERMINOLOGY.md - Official vocabulary guide\n\n## Breaking Changes\nNone - all old URLs redirect via middleware (301)\n\n## Testing\n✅ All TypeScript type checks passing\n✅ Zero runtime errors\n✅ Backward compatibility maintained\n\n🤖 Generated with Claude Code\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\")"
     ],
     "deny": [],
     "ask": []
   },
   "enableAllProjectMcpServers": true,
-  "enabledMcpjsonServers": ["playwright"],
+  "enabledMcpjsonServers": [
+    "playwright"
+  ],
   "outputStyle": "Explanatory",
   "mcpServers": {
     "playwright": {
       "command": "npx",
-      "args": ["@playwright/mcp@latest"]
+      "args": [
+        "@playwright/mcp@latest"
+      ]
     }
   }
 }

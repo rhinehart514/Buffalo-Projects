@@ -1,6 +1,5 @@
 "use client";
 
-import { BookOpen, Download, Lightbulb, Target } from "@/icons";
 import Link from "next/link";
 
 import {
@@ -12,6 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/unified";
+import { BookOpen, Download, Lightbulb, Target } from "@/icons";
 import { headingStyles, bodyStyles } from "@/styles/typography";
 
 const GUIDE_SECTIONS = [

@@ -1,15 +1,6 @@
 "use client";
 
 import { m } from "framer-motion";
-import {
-  CheckCircle2,
-  Edit2,
-  Save,
-  X,
-  AlertCircle,
-  Eye,
-  ExternalLink,
-} from "@/icons";
 import { useState } from "react";
 
 import { ImportSuccessPreview } from "./ImportSuccessPreview";
@@ -22,6 +13,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge, Button, Input, Label, Textarea } from "@/components/unified";
+import {
+  CheckCircle2,
+  Edit2,
+  Save,
+  X,
+  AlertCircle,
+  Eye,
+  ExternalLink,
+} from "@/icons";
 import { cn } from "@/lib/utils";
 import type { UnifiedImportResult } from "@/services/urlAnalyzerService";
 import { BUFFALO_BRAND } from "@/tokens/brand";

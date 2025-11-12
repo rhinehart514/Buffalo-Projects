@@ -1,7 +1,6 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-misused-promises */
 
-import { X, Save, ExternalLink } from "@/icons";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -15,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Button, Input, Card, CardContent } from "@/components/unified";
+import { X, Save, ExternalLink } from "@/icons";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
 import { BUFFALO_BRAND } from "@/tokens/brand";
 import type { Workspace, ProjectStage } from "@/types";

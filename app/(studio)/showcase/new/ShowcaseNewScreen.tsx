@@ -1,6 +1,5 @@
 "use client";
 
-import { AlertCircle, Loader2, Plus, X } from "@/icons";
 import { useRouter } from "next/navigation";
 import type { FormEvent, KeyboardEvent } from "react";
 import { useState } from "react";
@@ -17,6 +16,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui-next";
 import { Badge, Button, Input } from "@/components/unified";
+import { AlertCircle, Loader2, Plus, X } from "@/icons";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { ProjectStage } from "@/types";
 

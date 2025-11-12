@@ -2,6 +2,9 @@
 /* eslint-disable no-case-declarations */
 
 import { m } from "framer-motion";
+import React from "react";
+
+import { Badge } from "@/components/unified";
 import {
   CheckCircle2,
   FileText,
@@ -15,9 +18,6 @@ import {
   TrendingUp,
   AlertCircle,
 } from "@/icons";
-import React from "react";
-
-import { Badge } from "@/components/unified";
 import { cn } from "@/lib/utils";
 import type { UnifiedImportResult } from "@/services/urlAnalyzerService";
 

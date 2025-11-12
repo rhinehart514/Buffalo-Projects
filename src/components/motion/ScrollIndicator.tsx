@@ -1,6 +1,7 @@
 "use client";
 
 import { m } from "framer-motion";
+
 import { ChevronDown } from "@/icons";
 
 export interface ScrollIndicatorProps {

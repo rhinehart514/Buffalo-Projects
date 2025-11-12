@@ -1,12 +1,4 @@
 import { m } from "framer-motion";
-import {
-  CheckCircle2,
-  FileText,
-  Image as ImageIcon,
-  Video,
-  FileCode,
-  Book,
-} from "@/icons";
 import NextImage from "next/image";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -20,6 +12,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/unified";
+import {
+  CheckCircle2,
+  FileText,
+  Image as ImageIcon,
+  Video,
+  FileCode,
+  Book,
+} from "@/icons";
 import { cn } from "@/lib/utils";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { CanvasBlockId, ProjectDocument } from "@/types";
