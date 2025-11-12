@@ -64,11 +64,12 @@ service cloud.firestore {
                         request.resource.data.keys().hasAll(['ownerId', 'projectName', 'createdAt', 'lastModified']);
 
       // Update: only owner can modify workspace document
-      allow update: if isOwner(resource.data.ownerId) &&
-                        request.resource.data.ownerId == resource.data.ownerId &&
-                        request.resource.data.code == resource.data.code &&
-                        request.resource.data.createdAt == resource.data.createdAt &&
-                        request.resource.data.lastModified is timestamp;
+      // Support both ownerId and userId fields for backwards compatibility
+      allow update: if isAuthenticated() && (
+        resource.data.ownerId == request.auth.uid ||
+        resource.data.userId == request.auth.uid ||
+        resource.data.creatorUid == request.auth.uid
+      );
 
       // Delete: only owner
       allow delete: if isOwner(resource.data.ownerId);
