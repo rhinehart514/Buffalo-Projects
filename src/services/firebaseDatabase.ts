@@ -208,6 +208,37 @@ class FirebaseDatabaseService {
         commentCount: 0,
       };
 
+      // Enrich with creator name from user profile
+      try {
+        const userDocRef = doc(
+          firestore,
+          "users",
+          authInstance.currentUser.uid,
+        );
+        const userDoc = await getDoc(userDocRef);
+        if (userDoc.exists()) {
+          const userData = userDoc.data() as {
+            displayName?: string;
+            firstName?: string;
+            lastName?: string;
+          };
+          const creatorName =
+            userData.displayName ||
+            (userData.firstName && userData.lastName
+              ? `${userData.firstName} ${userData.lastName}`
+              : null);
+          if (creatorName) {
+            firebaseWorkspace.creator = creatorName;
+          }
+        }
+      } catch (error) {
+        // Don't fail workspace creation if user profile fetch fails
+        logger.warn(
+          "Could not fetch user profile for creator attribution:",
+          error,
+        );
+      }
+
       await setDoc(projectRef, firebaseWorkspace);
 
       // Return the workspace with converted timestamps
@@ -1166,8 +1197,17 @@ class FirebaseDatabaseService {
     }
 
     try {
-      // Verify workspace ownership
-      const workspace = await this.getWorkspace(workspaceCode);
+      // Verify workspace ownership with timeout
+      const workspace = await Promise.race([
+        this.getWorkspace(workspaceCode),
+        new Promise<null>((_, reject) =>
+          setTimeout(
+            () => reject(new Error("Workspace verification timeout")),
+            10000,
+          ),
+        ),
+      ]);
+
       if (!workspace) {
         throw new Error("Workspace not found");
       }
@@ -1181,23 +1221,36 @@ class FirebaseDatabaseService {
 
       const uploadTask = uploadBytesResumable(storageRef, file);
 
-      const snapshot = await new Promise<
-        ReturnType<typeof uploadBytesResumable>["snapshot"]
-      >((resolve, reject) => {
-        uploadTask.on(
-          "state_changed",
-          (taskSnapshot) => {
-            if (options.onProgress && taskSnapshot.totalBytes > 0) {
-              const progress = Math.round(
-                (taskSnapshot.bytesTransferred / taskSnapshot.totalBytes) * 100,
-              );
-              options.onProgress(progress);
-            }
+      // Add timeout to upload operation (60 seconds)
+      const snapshot = await Promise.race([
+        new Promise<ReturnType<typeof uploadBytesResumable>["snapshot"]>(
+          (resolve, reject) => {
+            uploadTask.on(
+              "state_changed",
+              (taskSnapshot) => {
+                if (options.onProgress && taskSnapshot.totalBytes > 0) {
+                  const progress = Math.round(
+                    (taskSnapshot.bytesTransferred / taskSnapshot.totalBytes) *
+                      100,
+                  );
+                  options.onProgress(progress);
+                }
+              },
+              (error) => reject(error),
+              () => resolve(uploadTask.snapshot),
+            );
           },
-          (error) => reject(error),
-          () => resolve(uploadTask.snapshot),
-        );
-      });
+        ),
+        new Promise<never>((_, reject) =>
+          setTimeout(
+            () =>
+              reject(
+                new Error("Upload timeout - please check your connection"),
+              ),
+            60000,
+          ),
+        ),
+      ]);
 
       const downloadURL = await getDownloadURL(snapshot.ref);
 
