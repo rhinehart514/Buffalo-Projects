@@ -13,20 +13,11 @@ import {
   CardDescription,
   CardTitle,
   Input,
+  STAGE_COLORS,
 } from "@/components/unified";
 import { cn } from "@/lib/utils";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
 import type { Workspace } from "@/types";
-
-const STAGE_COLORS = {
-  idea: "bg-purple-500/20 text-purple-300 border-purple-500/30",
-  research: "bg-indigo-500/20 text-indigo-300 border-indigo-500/30",
-  planning: "bg-blue-500/20 text-blue-300 border-blue-500/30",
-  building: "bg-cyan-500/20 text-cyan-300 border-cyan-500/30",
-  testing: "bg-teal-500/20 text-teal-300 border-teal-500/30",
-  launching: "bg-green-500/20 text-green-300 border-green-500/30",
-  scaling: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
-} as const;
 
 interface GalleryGridProps {
   initialProjects?: Workspace[];
@@ -220,18 +211,18 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
       <div className="mb-8 space-y-4">
         {/* Search */}
         <div className="relative max-w-md mx-auto">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none z-10" />
           <Input
             type="text"
             placeholder="Search projects..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 pr-10"
+            className="pl-10 pr-10 transition-shadow duration-300 focus:shadow-lg focus:shadow-blue-500/20"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-blue-400 transition-colors z-10"
             >
               <X className="h-4 w-4" />
             </button>
@@ -244,6 +235,11 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
             variant={selectedLocation === null ? "default" : "ghost"}
             size="sm"
             onClick={() => setSelectedLocation(null)}
+            className={cn(
+              "transition-all duration-300",
+              selectedLocation === null && "shadow-lg shadow-blue-500/20",
+              selectedLocation !== null && "hover:border-blue-500/30",
+            )}
           >
             All Locations
           </Button>
@@ -255,6 +251,11 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
                 selectedLocation === "buffalo" ? null : "buffalo",
               )
             }
+            className={cn(
+              "transition-all duration-300",
+              selectedLocation === "buffalo" && "shadow-lg shadow-blue-500/20",
+              selectedLocation !== "buffalo" && "hover:border-blue-500/30",
+            )}
           >
             <MapPin className="mr-1 h-3 w-3" />
             Buffalo
@@ -267,6 +268,11 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
                 selectedLocation === "remote" ? null : "remote",
               )
             }
+            className={cn(
+              "transition-all duration-300",
+              selectedLocation === "remote" && "shadow-lg shadow-blue-500/20",
+              selectedLocation !== "remote" && "hover:border-blue-500/30",
+            )}
           >
             Remote
           </Button>
@@ -278,6 +284,11 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
             variant={selectedProjectType === "all" ? "default" : "ghost"}
             size="sm"
             onClick={() => setSelectedProjectType("all")}
+            className={cn(
+              "transition-all duration-300",
+              selectedProjectType === "all" && "shadow-lg shadow-blue-500/20",
+              selectedProjectType !== "all" && "hover:border-blue-500/30",
+            )}
           >
             All Projects
           </Button>
@@ -289,6 +300,11 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
                 selectedProjectType === "showcase" ? "all" : "showcase",
               )
             }
+            className={cn(
+              "transition-all duration-300",
+              selectedProjectType === "showcase" && "shadow-lg shadow-blue-500/20",
+              selectedProjectType !== "showcase" && "hover:border-blue-500/30",
+            )}
           >
             <Lightbulb className="mr-1 h-3 w-3" />
             Showcases
@@ -301,6 +317,11 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
                 selectedProjectType === "workspace" ? "all" : "workspace",
               )
             }
+            className={cn(
+              "transition-all duration-300",
+              selectedProjectType === "workspace" && "shadow-lg shadow-blue-500/20",
+              selectedProjectType !== "workspace" && "hover:border-blue-500/30",
+            )}
           >
             <Briefcase className="mr-1 h-3 w-3" />
             Workspaces
@@ -312,6 +333,11 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
             variant={selectedStage === null ? "default" : "ghost"}
             size="sm"
             onClick={() => setSelectedStage(null)}
+            className={cn(
+              "transition-all duration-300",
+              selectedStage === null && "shadow-lg shadow-blue-500/20",
+              selectedStage !== null && "hover:border-blue-500/30",
+            )}
           >
             All Stages
           </Button>
@@ -325,6 +351,11 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
                   selectedStage === option.value ? null : option.value,
                 )
               }
+              className={cn(
+                "transition-all duration-300",
+                selectedStage === option.value && "shadow-lg shadow-blue-500/20",
+                selectedStage !== option.value && "hover:border-blue-500/30",
+              )}
             >
               {option.label}
             </Button>
@@ -362,10 +393,10 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
                         {project.stage && (
                           <Badge
                             className={cn(
-                              "text-xs px-2 py-1",
+                              "text-xs px-2 py-1 border",
                               STAGE_COLORS[
                                 project.stage as keyof typeof STAGE_COLORS
-                              ] || STAGE_COLORS.idea,
+                              ]?.className || STAGE_COLORS.idea.className,
                             )}
                           >
                             {project.stage.charAt(0).toUpperCase() +
@@ -373,7 +404,7 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
                           </Badge>
                         )}
                         {project.location === "buffalo" && (
-                          <Badge className="text-xs px-2 py-1 bg-blue-500/20 text-blue-300 border-blue-500/30">
+                          <Badge className={cn("text-xs px-2 py-1 border", STAGE_COLORS.idea.className)}>
                             <MapPin className="h-3 w-3 mr-1" />
                             Buffalo
                           </Badge>
