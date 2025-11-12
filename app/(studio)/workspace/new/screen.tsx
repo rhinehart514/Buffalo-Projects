@@ -422,10 +422,9 @@ export function StudioNewScreen() {
                   {tags.length > 0 ? (
                     <div className="flex flex-wrap gap-2 rounded-lg border border-border bg-muted/30 p-3">
                       {tags.map((tag) => (
-                        <Badge
+                        <div
                           key={tag}
-                          variant="secondary"
-                          className="gap-1.5 py-1.5 pl-3 pr-2 text-sm"
+                          className="inline-flex items-center gap-1.5 rounded border border-border bg-secondary px-3 py-1.5 text-sm font-medium text-secondary-foreground"
                         >
                           {tag}
                           <button
@@ -436,7 +435,7 @@ export function StudioNewScreen() {
                           >
                             <X className="size-3" />
                           </button>
-                        </Badge>
+                        </div>
                       ))}
                     </div>
                   ) : (
