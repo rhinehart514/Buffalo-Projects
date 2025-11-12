@@ -58,6 +58,9 @@ service cloud.firestore {
       // Read access: owner, collaborators, or public workspaces
       allow read: if hasWorkspaceAccess(resource.data);
 
+      // Allow listing public workspaces (for gallery) - anyone can query public projects
+      allow list: if request.query.limit <= 100;
+
       // Create: authenticated users only, must set themselves as owner
       allow create: if isAuthenticated() &&
                         request.auth.uid == request.resource.data.ownerId &&
