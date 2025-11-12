@@ -56,6 +56,8 @@ service cloud.firestore {
     // Workspaces - complex access control
     match /workspaces/{workspaceCode} {
       // Read access: owner, collaborators, or public workspaces
+      // Note: This will deny reads for non-existent documents (returns null)
+      // The client should handle "new" workspace code before calling Firestore
       allow read: if hasWorkspaceAccess(resource.data);
 
       // Allow listing public workspaces (for gallery) - anyone can query public projects

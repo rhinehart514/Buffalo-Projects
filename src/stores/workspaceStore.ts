@@ -99,6 +99,14 @@ const createWorkspaceStore = () => {
         try {
           let workspace: Workspace | null = null;
 
+          // Special handling for "new" workspace - don't fetch from Firestore
+          if (code === "new") {
+            // Return null to trigger "workspace not found" and let the editor
+            // handle showing creation UI
+            set({ currentWorkspace: null, loading: false, error: null });
+            return;
+          }
+
           if (isFirebaseConfigured) {
             workspace = await firebaseDatabase.getWorkspace(code);
             if (workspace) {
