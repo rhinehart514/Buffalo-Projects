@@ -179,7 +179,7 @@ export function WorkspaceOverview({
                           color:
                             STAGE_COLORS[
                               workspace.stage as keyof typeof STAGE_COLORS
-                            ],
+                            ]?.text || STAGE_COLORS.idea.text,
                         }}
                         aria-hidden="true"
                       >

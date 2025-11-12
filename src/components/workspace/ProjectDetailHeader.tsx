@@ -122,9 +122,9 @@ export function ProjectDetailHeader({
                     variant="outline"
                     className="text-[10px] py-0 h-5"
                     style={{
-                      color: stageColor,
-                      borderColor: `${stageColor}40`,
-                      backgroundColor: `${stageColor}15`,
+                      color: stageColor.text,
+                      borderColor: stageColor.border,
+                      backgroundColor: stageColor.background,
                     }}
                   >
                     {workspace.stage}

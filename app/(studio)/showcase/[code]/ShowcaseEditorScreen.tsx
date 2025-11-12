@@ -785,8 +785,8 @@ export function ShowcaseEditorScreen({
                           variant="outline"
                           className="text-xs shrink-0"
                           style={{
-                            borderColor: STAGE_COLORS[stage],
-                            color: STAGE_COLORS[stage],
+                            borderColor: STAGE_COLORS[stage]?.border || STAGE_COLORS.idea.border,
+                            color: STAGE_COLORS[stage]?.text || STAGE_COLORS.idea.text,
                           }}
                         >
                           {stage}

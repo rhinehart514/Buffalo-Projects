@@ -403,15 +403,51 @@ export const WORKSPACE_SURFACE = {
 /**
  * Workspace Stage Colors
  * For project stage badges and indicators
+ * Uses Buffalo blue as the primary color with variants for different stages
  */
 export const STAGE_COLORS = {
-  idea: COLOR_PRIMITIVES.blue[400],
-  research: COLOR_PRIMITIVES.purple[400],
-  planning: COLOR_PRIMITIVES.blue[600], // Using blue instead of indigo
-  building: COLOR_PRIMITIVES.teal[400], // Using teal instead of cyan
-  testing: COLOR_PRIMITIVES.amber[400],
-  launching: COLOR_PRIMITIVES.green[400],
-  scaling: COLOR_PRIMITIVES.green[600], // Using darker green instead of emerald
+  idea: {
+    background: "rgba(0, 112, 243, 0.15)", // Buffalo blue for ideas
+    text: COLOR_PRIMITIVES.buffalo[400],
+    border: "rgba(0, 112, 243, 0.3)",
+    className: "bg-blue-500/15 text-blue-400 border-blue-500/30",
+  },
+  research: {
+    background: "rgba(124, 58, 237, 0.15)", // Purple for research
+    text: COLOR_PRIMITIVES.purple[400],
+    border: "rgba(124, 58, 237, 0.3)",
+    className: "bg-purple-500/15 text-purple-400 border-purple-500/30",
+  },
+  planning: {
+    background: "rgba(59, 130, 246, 0.15)", // Lighter blue for planning
+    text: COLOR_PRIMITIVES.blue[400],
+    border: "rgba(59, 130, 246, 0.3)",
+    className: "bg-blue-400/15 text-blue-300 border-blue-400/30",
+  },
+  building: {
+    background: "rgba(20, 184, 166, 0.15)", // Teal for building
+    text: COLOR_PRIMITIVES.teal[400],
+    border: "rgba(20, 184, 166, 0.3)",
+    className: "bg-teal-500/15 text-teal-400 border-teal-500/30",
+  },
+  testing: {
+    background: "rgba(245, 158, 11, 0.15)", // Amber for testing
+    text: COLOR_PRIMITIVES.amber[400],
+    border: "rgba(245, 158, 11, 0.3)",
+    className: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+  },
+  launching: {
+    background: "rgba(34, 197, 94, 0.15)", // Green for launching
+    text: COLOR_PRIMITIVES.green[400],
+    border: "rgba(34, 197, 94, 0.3)",
+    className: "bg-green-500/15 text-green-400 border-green-500/30",
+  },
+  scaling: {
+    background: "rgba(16, 185, 129, 0.15)", // Emerald for scaling
+    text: COLOR_PRIMITIVES.green[500],
+    border: "rgba(16, 185, 129, 0.3)",
+    className: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+  },
 } as const;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
