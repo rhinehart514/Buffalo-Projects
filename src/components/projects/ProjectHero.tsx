@@ -97,11 +97,11 @@ export function ProjectHero({
       navigator
         .share({ title: workspace.projectName, url: window.location.href })
         .catch(() => {
-          navigator.clipboard.writeText(window.location.href);
+          void navigator.clipboard.writeText(window.location.href);
           toast.success("Link copied");
         });
     } else {
-      navigator.clipboard.writeText(window.location.href);
+      void navigator.clipboard.writeText(window.location.href);
       toast.success("Link copied");
     }
   };
