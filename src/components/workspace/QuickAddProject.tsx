@@ -209,7 +209,7 @@ export function QuickAddProject({
       } else {
         toast.success("Project created! You can publish it from your profile.");
         onProjectCreated?.(workspace.code);
-        router.push(`/project/${workspace.code}`);
+        router.push(`/edit/${workspace.code}`);
       }
     } catch (error) {
       const message =

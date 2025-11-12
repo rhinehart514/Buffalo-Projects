@@ -125,8 +125,8 @@ export function ShowcaseNewScreen() {
       });
 
       if (newWorkspace?.code) {
-        // Route to showcase profile editor
-        router.push(`/showcase/${newWorkspace.code}`);
+        // Route to unified editor (which will render showcase editor for showcase projects)
+        router.push(`/edit/${newWorkspace.code}`);
       }
     } catch (error) {
       console.error("Error creating showcase:", error);
