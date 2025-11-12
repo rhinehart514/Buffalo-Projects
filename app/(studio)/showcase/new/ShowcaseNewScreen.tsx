@@ -140,21 +140,16 @@ export function ShowcaseNewScreen() {
       <div className="mx-auto max-w-4xl px-4 py-12">
         {/* Header with visual flair */}
         <div className="mb-12 text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-6">
-            <svg
-              className="w-8 h-8 text-primary"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-              />
-            </svg>
-          </div>
+          <button
+            type="button"
+            className="group relative inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-primary/10 mb-6 transition-all hover:bg-primary/20 hover:scale-105 border-2 border-dashed border-primary/30 hover:border-primary/50"
+            title="Upload project logo"
+          >
+            <Plus className="w-10 h-10 text-primary group-hover:scale-110 transition-transform" />
+            <span className="absolute -bottom-6 text-xs text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">
+              Add logo
+            </span>
+          </button>
           <h1 className="font-display text-5xl font-bold tracking-tight text-foreground mb-4 bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/70">
             Showcase Your Project
           </h1>
