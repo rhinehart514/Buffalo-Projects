@@ -4,6 +4,7 @@ import { cache } from "react";
 
 import { PublicProjectDetailScreen } from "./PublicProjectDetailScreen";
 
+import { ProjectErrorBoundary } from "@/components/projects/ProjectErrorBoundary";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
 import { getSiteUrl } from "@/utils/env";
 import type { Workspace } from "@/types";
@@ -22,7 +23,7 @@ const fetchWorkspaceBySlug = cache(async (slug: string) => {
  */
 function serializeWorkspace(workspace: Workspace): Workspace {
   return JSON.parse(
-    JSON.stringify(workspace, (key, value) => {
+    JSON.stringify(workspace, (_key, value) => {
       // Convert Firestore Timestamps to ISO strings
       if (value && typeof value === "object" && "toDate" in value) {
         return value.toDate().toISOString();
@@ -101,5 +102,12 @@ export default async function ProjectDetailPage({
   // Serialize workspace to convert Firestore Timestamps to plain objects
   const serializedWorkspace = serializeWorkspace(workspace);
 
-  return <PublicProjectDetailScreen workspace={serializedWorkspace} />;
+  return (
+    <ProjectErrorBoundary
+      fallbackTitle="Project temporarily unavailable"
+      fallbackDescription="This project page is temporarily unavailable. Please try again in a moment or contact support if the issue persists."
+    >
+      <PublicProjectDetailScreen workspace={serializedWorkspace} />
+    </ProjectErrorBoundary>
+  );
 }

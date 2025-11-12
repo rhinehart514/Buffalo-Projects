@@ -172,7 +172,7 @@ export function StudioNewScreen() {
         location: isBuffaloAffiliated ? "buffalo" : "remote",
       });
 
-      router.push(`/project/${workspace.code}`);
+      router.push(`/edit/${workspace.code}`);
     } catch (error) {
       setFormError(
         error instanceof Error

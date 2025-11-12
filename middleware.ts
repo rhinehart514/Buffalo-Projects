@@ -87,6 +87,17 @@ export function middleware(request: NextRequest) {
       );
     }
   }
+  // Redirect legacy /project/[id] routes to unified /edit/[id]
+  if (pathname.startsWith("/project/") && !pathname.startsWith("/project/new")) {
+    const parts = pathname.split("/");
+    const code = parts[2];
+    if (code) {
+      // Remove any sub-paths like /edit or /review - all editing happens at /edit/[code]
+      return applySecurityHeaders(
+        NextResponse.redirect(new URL(`/edit/${code}`, request.url), 301),
+      );
+    }
+  }
 
   // ============================================
   // NORMAL AUTH MIDDLEWARE (disabled when COMING_SOON_MODE = true)
