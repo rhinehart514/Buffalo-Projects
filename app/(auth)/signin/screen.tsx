@@ -60,8 +60,8 @@ export function SignInScreen() {
 
     try {
       await signIn(email, password);
-      const raw = searchParams.get("redirect") || "/profile";
-      const fallbackRoute: Route = "/profile";
+      const raw = searchParams.get("redirect") || "/dashboard";
+      const fallbackRoute: Route = "/dashboard";
       const safeRoute =
         raw.startsWith("/") && !raw.startsWith("//")
           ? (raw as Route)

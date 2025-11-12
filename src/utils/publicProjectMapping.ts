@@ -16,8 +16,8 @@ export function toPublicProjectFields(
   safe["createdAt"] = workspace.createdAt;
   safe["lastModified"] = workspace.lastModified;
   safe["isPublic"] = true;
-  safe["viewCount"] = workspace.viewCount ?? 0;
-  safe["likeCount"] = workspace.likeCount ?? 0;
+  safe["views"] = workspace.views ?? 0;
+  safe["appreciations"] = workspace.appreciations ?? 0;
   safe["commentCount"] = workspace.commentCount ?? 0;
   safe["workspaceCode"] = workspace.code;
 

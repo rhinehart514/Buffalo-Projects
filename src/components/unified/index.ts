@@ -114,6 +114,25 @@ export { StatCard } from "../buffalo/stat-card";
 export { EmptyState } from "../buffalo/empty-state";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// PROJECT COMPONENTS - Project/workspace display components
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+export { ProjectCard } from "../projects/ProjectCard";
+export {
+  ProjectCardSkeleton,
+  ProjectCardSkeletonGrid,
+} from "../projects/ProjectCardSkeleton";
+
+// Project Detail Page Components - Visual-first showcase
+export { ProjectDetailPage } from "../projects/ProjectDetailPage";
+export { ProjectHero } from "../projects/ProjectHero";
+export { ProjectLinks } from "../projects/ProjectLinks";
+export { ProjectGallery } from "../projects/ProjectGallery";
+export { ProjectStats } from "../projects/ProjectStats";
+export { ProjectAbout } from "../projects/ProjectAbout";
+export { ProjectBMC } from "../projects/ProjectBMC";
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // MOTION - Animation components
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 

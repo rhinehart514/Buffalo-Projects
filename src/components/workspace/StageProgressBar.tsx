@@ -5,6 +5,7 @@ import { useMemo } from "react";
 
 import { cn } from "@/lib/utils";
 import type { ProjectStage } from "@/types";
+import { STAGE_PROGRESSION } from "@/constants/stages";
 
 interface StageProgressBarProps {
   currentStage?: ProjectStage;
@@ -12,24 +13,6 @@ interface StageProgressBarProps {
   size?: "sm" | "md" | "lg";
   showLabels?: boolean;
 }
-
-const STAGE_PROGRESSION: Array<{
-  value: ProjectStage;
-  label: string;
-  description: string;
-}> = [
-  { value: "idea", label: "Idea", description: "Initial concept" },
-  {
-    value: "research",
-    label: "Research",
-    description: "Validating assumptions",
-  },
-  { value: "planning", label: "Planning", description: "Defining scope" },
-  { value: "building", label: "Building", description: "Active development" },
-  { value: "testing", label: "Testing", description: "User feedback" },
-  { value: "launching", label: "Launching", description: "Going live" },
-  { value: "scaling", label: "Scaling", description: "Growth phase" },
-];
 
 /**
  * StageProgressBar Component

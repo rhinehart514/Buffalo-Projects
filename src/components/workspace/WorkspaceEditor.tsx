@@ -49,10 +49,10 @@ const WorkspaceContextPanel = dynamic(
   },
 );
 
-const WorkspaceOverview = dynamic(
+const ProjectOverview = dynamic(
   () =>
-    import("@/components/workspace/WorkspaceOverview").then((mod) => ({
-      default: mod.WorkspaceOverview,
+    import("@/components/workspace/ProjectOverview").then((mod) => ({
+      default: mod.ProjectOverview,
     })),
   {
     loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
@@ -600,7 +600,7 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
             >
               <section className={cn(activeTab === "canvas" && "w-full")}>
                 {activeTab === "overview" && currentWorkspace ? (
-                  <WorkspaceOverview
+                  <ProjectOverview
                     workspace={currentWorkspace}
                     onNavigateToTab={setActiveTab}
                   />

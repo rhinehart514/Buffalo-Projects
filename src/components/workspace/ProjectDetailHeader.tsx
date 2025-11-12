@@ -200,14 +200,14 @@ export function ProjectDetailHeader({
 
           {/* Right: Actions */}
           <div className="flex items-center gap-2">
-            {/* Back to Profile */}
+            {/* Back to Dashboard */}
             <Button
               variant="outline"
               size="sm"
-              onClick={() => router.push("/profile")}
+              onClick={() => router.push("/dashboard")}
               className="hidden sm:flex"
             >
-              Back to Profile
+              Back to Dashboard
             </Button>
 
             {/* Share Button */}
@@ -246,8 +246,8 @@ export function ProjectDetailHeader({
                   </>
                 )}
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => router.push("/profile")}>
-                  Back to Profile
+                <DropdownMenuItem onClick={() => router.push("/dashboard")}>
+                  Back to Dashboard
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

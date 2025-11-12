@@ -352,14 +352,14 @@ export function WorkspaceSidebar({
       <div className="border-t border-white/10 p-2">
         {!isCollapsed ? (
           <div className="space-y-1">
-            <Link href="/profile" className="inline-flex w-full">
+            <Link href="/dashboard" className="inline-flex w-full">
               <Button
                 variant="ghost"
                 size="sm"
                 className="w-full justify-start gap-2 text-xs text-muted-foreground hover:text-foreground"
               >
                 <ArrowLeft className="h-4 w-4" />
-                Back to Profile
+                Back to Dashboard
               </Button>
             </Link>
             <Button
@@ -368,7 +368,7 @@ export function WorkspaceSidebar({
               className="w-full justify-start gap-2 text-xs text-muted-foreground hover:text-foreground"
             >
               <Settings className="h-4 w-4" />
-              Workspace Settings
+              Project Settings
             </Button>
           </div>
         ) : (
@@ -376,7 +376,7 @@ export function WorkspaceSidebar({
             variant="ghost"
             size="icon"
             className="h-8 w-8"
-            title="Workspace settings"
+            title="Project settings"
           >
             <Settings className="h-4 w-4" />
           </Button>

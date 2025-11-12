@@ -1,20 +1,18 @@
 "use client";
 
 import type { DocumentSnapshot } from "firebase/firestore";
-import { m } from "framer-motion";
-import { Briefcase, Calendar, Lightbulb, Loader2, MapPin, Search, X } from "@/icons";
+import {
+  Loader2,
+  MapPin,
+  Search,
+  X,
+} from "@/icons";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import {
-  Badge,
-  Button,
-  Card,
-  CardDescription,
-  CardTitle,
-  Input,
-  STAGE_COLORS,
-} from "@/components/unified";
+import { Button, Input } from "@/components/unified";
+import { ProjectCard } from "@/components/projects/ProjectCard";
+import { ProjectCardSkeletonGrid } from "@/components/projects/ProjectCardSkeleton";
 import { cn } from "@/lib/utils";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
 import type { Workspace } from "@/types";
@@ -30,7 +28,6 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStage, setSelectedStage] = useState<string | null>(null);
   const [selectedLocation, setSelectedLocation] = useState<string | null>(null);
-  const [selectedProjectType, setSelectedProjectType] = useState<"all" | "showcase" | "workspace">("all");
   const [cursor, setCursor] = useState<DocumentSnapshot | null>(null);
   const [hasMore, setHasMore] = useState(true);
   const observerTarget = useRef<HTMLDivElement>(null);
@@ -137,13 +134,6 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
       }
     }
 
-    // Project type filter
-    if (selectedProjectType !== "all") {
-      if (project.projectType !== selectedProjectType) {
-        return false;
-      }
-    }
-
     return true;
   });
 
@@ -199,10 +189,10 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
       {/* Header */}
       <div className="mb-12 text-center">
         <h1 className="font-display text-4xl font-bold tracking-tight text-foreground sm:text-5xl mb-4">
-          Community Gallery
+          Discover Projects
         </h1>
         <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-          Discover what Buffalo builders are creating. {projects.length}{" "}
+          Explore what Buffalo builders are creating. {projects.length}{" "}
           {projects.length === 1 ? "project" : "projects"} published.
         </p>
       </div>
@@ -278,56 +268,7 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
           </Button>
         </div>
 
-        {/* Project Type Filter */}
-        <div className="flex flex-wrap gap-2 justify-center">
-          <Button
-            variant={selectedProjectType === "all" ? "default" : "ghost"}
-            size="sm"
-            onClick={() => setSelectedProjectType("all")}
-            className={cn(
-              "transition-all duration-300",
-              selectedProjectType === "all" && "shadow-lg shadow-blue-500/20",
-              selectedProjectType !== "all" && "hover:border-blue-500/30",
-            )}
-          >
-            All Projects
-          </Button>
-          <Button
-            variant={selectedProjectType === "showcase" ? "default" : "ghost"}
-            size="sm"
-            onClick={() =>
-              setSelectedProjectType(
-                selectedProjectType === "showcase" ? "all" : "showcase",
-              )
-            }
-            className={cn(
-              "transition-all duration-300",
-              selectedProjectType === "showcase" && "shadow-lg shadow-blue-500/20",
-              selectedProjectType !== "showcase" && "hover:border-blue-500/30",
-            )}
-          >
-            <Lightbulb className="mr-1 h-3 w-3" />
-            Showcases
-          </Button>
-          <Button
-            variant={selectedProjectType === "workspace" ? "default" : "ghost"}
-            size="sm"
-            onClick={() =>
-              setSelectedProjectType(
-                selectedProjectType === "workspace" ? "all" : "workspace",
-              )
-            }
-            className={cn(
-              "transition-all duration-300",
-              selectedProjectType === "workspace" && "shadow-lg shadow-blue-500/20",
-              selectedProjectType !== "workspace" && "hover:border-blue-500/30",
-            )}
-          >
-            <Briefcase className="mr-1 h-3 w-3" />
-            Workspaces
-          </Button>
-        </div>
-
+        {/* Stage Filter */}
         <div className="flex flex-wrap gap-2 justify-center">
           <Button
             variant={selectedStage === null ? "default" : "ghost"}
@@ -353,7 +294,8 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
               }
               className={cn(
                 "transition-all duration-300",
-                selectedStage === option.value && "shadow-lg shadow-blue-500/20",
+                selectedStage === option.value &&
+                  "shadow-lg shadow-blue-500/20",
                 selectedStage !== option.value && "hover:border-blue-500/30",
               )}
             >
@@ -364,7 +306,7 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
       </div>
 
       {/* Results Count */}
-      {(searchQuery || selectedStage || selectedLocation || selectedProjectType !== "all") && (
+      {(searchQuery || selectedStage || selectedLocation) && (
         <div className="mb-6 text-center">
           <p className="text-sm text-muted-foreground">
             {filteredProjects.length === 0
@@ -375,79 +317,25 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
       )}
 
       {/* Project Grid */}
-      {filteredProjects.length > 0 ? (
+      {loading ? (
+        <ProjectCardSkeletonGrid
+          count={6}
+          variant="medium"
+          columns={{ sm: 1, md: 2, lg: 3 }}
+        />
+      ) : filteredProjects.length > 0 ? (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredProjects
               .filter((project) => project.slug) // Only show projects with slugs
               .map((project, index) => (
-                <m.div
+                <ProjectCard
                   key={project.code}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.05, duration: 0.4 }}
-                >
-                  <Link href={`/p/${project.slug}`}>
-                    <Card className="group h-full p-6 hover:border-blue-500/50 transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/10 hover:scale-[1.02]">
-                      <div className="flex items-start justify-between mb-3 gap-2">
-                        {project.stage && (
-                          <Badge
-                            className={cn(
-                              "text-xs px-2 py-1 border",
-                              STAGE_COLORS[
-                                project.stage as keyof typeof STAGE_COLORS
-                              ]?.className || STAGE_COLORS.idea.className,
-                            )}
-                          >
-                            {project.stage.charAt(0).toUpperCase() +
-                              project.stage.slice(1)}
-                          </Badge>
-                        )}
-                        {project.location === "buffalo" && (
-                          <Badge className={cn("text-xs px-2 py-1 border", STAGE_COLORS.idea.className)}>
-                            <MapPin className="h-3 w-3 mr-1" />
-                            Buffalo
-                          </Badge>
-                        )}
-                      </div>
-
-                      <CardTitle className="mb-2 group-hover:text-blue-400 transition-colors line-clamp-2">
-                        {project.projectName || "Untitled Project"}
-                      </CardTitle>
-
-                      <CardDescription className="line-clamp-3 mb-4">
-                        {project.oneLiner ||
-                          project.description ||
-                          "Building something new..."}
-                      </CardDescription>
-
-                      {project.tags && project.tags.length > 0 && (
-                        <div className="flex flex-wrap gap-2 mb-4">
-                          {project.tags.slice(0, 3).map((tag) => (
-                            <span
-                              key={tag}
-                              className="text-xs px-2 py-1 rounded bg-neutral-800 text-neutral-400"
-                            >
-                              {tag}
-                            </span>
-                          ))}
-                          {project.tags.length > 3 && (
-                            <span className="text-xs px-2 py-1 rounded bg-neutral-800 text-neutral-400">
-                              +{project.tags.length - 3}
-                            </span>
-                          )}
-                        </div>
-                      )}
-
-                      {project.publishedAt && (
-                        <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                          <Calendar className="h-3 w-3" />
-                          {new Date(project.publishedAt).toLocaleDateString()}
-                        </div>
-                      )}
-                    </Card>
-                  </Link>
-                </m.div>
+                  workspace={project}
+                  variant="medium"
+                  context="public"
+                  animationDelay={index * 0.05}
+                />
               ))}
           </div>
 

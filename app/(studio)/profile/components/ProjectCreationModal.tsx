@@ -45,18 +45,18 @@ export function ProjectCreationModal({
   const router = useRouter();
   const [showImportOptions, setShowImportOptions] = useState(false);
 
-  const handleWorkspaceCreate = () => {
+  const handleBusinessModelCreate = () => {
     onClose();
-    router.push("/workspace/new?type=workspace");
+    router.push("/edit/new?type=workspace");
   };
 
-  const handleShowcaseCreate = () => {
+  const handleQuickProfileCreate = () => {
     setShowImportOptions(true);
   };
 
   const handleManualCreate = () => {
     onClose();
-    router.push("/showcase/new");
+    router.push("/edit/new?type=showcase");
   };
 
   const importOptions: ImportOption[] = [
@@ -117,14 +117,14 @@ export function ProjectCreationModal({
         {!showImportOptions ? (
           // Main Two-Path Choice
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-6">
-            {/* Showcase Path */}
+            {/* Quick Profile Path */}
             <m.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
             >
               <button
-                onClick={handleShowcaseCreate}
+                onClick={handleQuickProfileCreate}
                 className="group relative w-full h-full min-h-[320px] rounded-xl border-2 bg-card p-8 text-left transition-all duration-300 hover:shadow-xl hover:scale-[1.02] active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-offset-2"
                 style={{
                   borderColor: "hsl(var(--border))",
@@ -150,7 +150,7 @@ export function ProjectCreationModal({
 
                   {/* Title */}
                   <h3 className="text-2xl font-bold text-foreground mb-3">
-                    Showcase Project
+                    Quick Profile
                   </h3>
 
                   {/* Description */}
@@ -184,7 +184,7 @@ export function ProjectCreationModal({
                       </div>
                       <div className="flex items-start gap-2 text-sm text-muted-foreground">
                         <span className="text-primary mt-0.5">•</span>
-                        <span>Add workspace tools later if needed</span>
+                        <span>Perfect for showcasing finished work</span>
                       </div>
                     </div>
                   </div>
@@ -194,7 +194,7 @@ export function ProjectCreationModal({
                     className="flex items-center gap-2 text-sm font-medium transition-transform duration-300 group-hover:translate-x-1 pt-6 mt-auto"
                     style={{ color: BUFFALO_BRAND.blue.primary }}
                   >
-                    Create showcase project
+                    Create quick profile
                     <ArrowRight className="h-4 w-4" />
                   </div>
                 </div>
@@ -209,7 +209,7 @@ export function ProjectCreationModal({
               </button>
             </m.div>
 
-            {/* Workspace Path */}
+            {/* Business Model Path */}
             <m.div
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -221,7 +221,7 @@ export function ProjectCreationModal({
               }}
             >
               <button
-                onClick={handleWorkspaceCreate}
+                onClick={handleBusinessModelCreate}
                 className="group relative w-full h-full min-h-[320px] rounded-xl border-2 bg-card p-8 text-left transition-all duration-300 hover:shadow-xl hover:scale-[1.02] active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-offset-2"
                 style={{
                   borderColor: "hsl(var(--border))",
@@ -247,7 +247,7 @@ export function ProjectCreationModal({
 
                   {/* Title */}
                   <h3 className="text-2xl font-bold text-foreground mb-3">
-                    Workspace Project
+                    Business Model Project
                   </h3>
 
                   {/* Description */}
@@ -285,7 +285,7 @@ export function ProjectCreationModal({
                       </div>
                       <div className="flex items-start gap-2 text-sm text-muted-foreground">
                         <span className="text-primary mt-0.5">•</span>
-                        <span>Publish to gallery when ready</span>
+                        <span>Publish when ready to share</span>
                       </div>
                     </div>
                   </div>

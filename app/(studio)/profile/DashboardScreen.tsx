@@ -13,7 +13,6 @@ import { ProfileEditDialog } from "./components/ProfileEditDialog";
 import { ProfileHeader } from "./components/ProfileHeader";
 import { ProfileSkills } from "./components/ProfileSkills";
 import { ProfileStats } from "./components/ProfileStats";
-import { ProjectCard } from "./components/ProjectCard";
 import { ProjectCreationModal } from "./components/ProjectCreationModal";
 import {
   ProjectFilterBar,
@@ -29,7 +28,12 @@ import {
 import { URLImportDialog } from "./components/URLImportDialog";
 import { useProfileStats } from "./hooks/useProfileStats";
 
-import { Button, Card, CardContent } from "@/components/unified";
+import {
+  Button,
+  Card,
+  CardContent,
+  ProjectCard,
+} from "@/components/unified";
 import { cn } from "@/lib/utils";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
 import databaseService from "@/services/firebaseDatabase";
@@ -42,7 +46,7 @@ import { useAuthStore } from "@/stores/authStore";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { Workspace } from "@/types";
 
-export function ProfileScreen() {
+export function DashboardScreen() {
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const loading = useAuthStore((state) => state.loading);
@@ -312,8 +316,8 @@ export function ProfileScreen() {
 
       await firebaseDatabase.updateWorkspace(workspace.code, updates);
       toast.success(`Imported: ${result.projectName}`);
-      // Route to showcase editor (will create in next step)
-      router.push(`/showcase/${workspace.code}`);
+      // Route to unified editor
+      router.push(`/edit/${workspace.code}`);
     } catch (error: unknown) {
       console.error("Import error:", error);
       const message =
@@ -365,7 +369,7 @@ export function ProfileScreen() {
         toast.success(
           `Successfully imported ${successCount} of ${results.length} project${results.length !== 1 ? "s" : ""}!`,
         );
-        router.push("/profile");
+        router.push("/dashboard");
       } else {
         toast.error("Failed to import any projects");
       }
@@ -455,7 +459,7 @@ export function ProfileScreen() {
           connections. Sign in to get started.
         </p>
         <div className="flex flex-wrap justify-center gap-3">
-          <Button onClick={() => router.push("/signin?redirect=/profile")}>
+          <Button onClick={() => router.push("/signin?redirect=/dashboard")}>
             Sign in
           </Button>
           <Button variant="secondary" onClick={() => router.push("/join")}>
@@ -547,23 +551,96 @@ export function ProfileScreen() {
               />
             </m.div>
 
+            {/* Welcome Section */}
+            <m.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, delay: 0.1 }}
+            >
+              <Card className="bg-gradient-to-br from-primary/5 via-card to-card border-primary/10">
+                <CardContent className="p-4">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex-1 min-w-0">
+                      <h2 className="text-lg font-semibold text-foreground mb-1">
+                        {(() => {
+                          const hour = new Date().getHours();
+                          if (hour < 12) return "Good morning";
+                          if (hour < 18) return "Good afternoon";
+                          return "Good evening";
+                        })()}
+                        , {displayName.split(" ")[0] || displayName}! 👋
+                      </h2>
+                      {userWorkspaces.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">
+                          Ready to start your entrepreneurial journey? Create your
+                          first project to get started.
+                        </p>
+                      ) : (
+                        <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+                          <span>
+                            <strong className="text-foreground">
+                              {stats.projects}
+                            </strong>{" "}
+                            {stats.projects === 1 ? "project" : "projects"}
+                          </span>
+                          {stats.publicProjects > 0 && (
+                            <>
+                              <span className="text-border">•</span>
+                              <span>
+                                <strong className="text-foreground">
+                                  {stats.publicProjects}
+                                </strong>{" "}
+                                published
+                              </span>
+                            </>
+                          )}
+                          {stats.pivots > 0 && (
+                            <>
+                              <span className="text-border">•</span>
+                              <span>
+                                <strong className="text-foreground">
+                                  {stats.pivots}
+                                </strong>{" "}
+                                {stats.pivots === 1 ? "pivot" : "pivots"}
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                    {userWorkspaces.length === 0 && (
+                      <Button
+                        onClick={() => setShowCreationModal(true)}
+                        leftIcon={<Plus className="h-4 w-4" />}
+                        size="sm"
+                      >
+                        Create Project
+                      </Button>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            </m.div>
+
             {/* Quick Actions */}
-            <div className="flex flex-wrap gap-2">
-              <Button
-                onClick={() => setShowCreationModal(true)}
-                leftIcon={<Plus className="h-4 w-4" />}
-                size="sm"
-              >
-                Create Project
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => router.push("/settings")}
-              >
-                Settings
-              </Button>
-            </div>
+            {userWorkspaces.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  onClick={() => setShowCreationModal(true)}
+                  leftIcon={<Plus className="h-4 w-4" />}
+                  size="sm"
+                >
+                  Create Project
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => router.push("/settings")}
+                >
+                  Settings
+                </Button>
+              </div>
+            )}
 
             {/* Projects Section */}
             <div className="space-y-3" id="profile-projects">
@@ -620,16 +697,46 @@ export function ProfileScreen() {
                     initial={{ y: 10, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
                     transition={{ delay: 0.3 }}
-                    className="relative z-10 space-y-3 max-w-md"
+                    className="relative z-10 space-y-4 max-w-lg"
                   >
                     <h3 className="text-2xl font-bold text-foreground">
-                      Start Your Journey
+                      Ready to Build Something Great?
                     </h3>
                     <p className="text-sm text-muted-foreground leading-relaxed">
-                      Create your first project to start documenting your
-                      entrepreneurial journey. Build your business model, track
-                      pivots, and share your progress.
+                      Buffalo Projects helps you document, iterate, and share your
+                      entrepreneurial journey. Whether you're just starting or ready
+                      to launch, this is your space to track progress and connect
+                      with the Buffalo community.
                     </p>
+                    <div className="grid sm:grid-cols-3 gap-3 text-left pt-2">
+                      <div className="space-y-1">
+                        <div className="text-primary text-lg font-bold">📊</div>
+                        <div className="text-xs font-medium text-foreground">
+                          Track Progress
+                        </div>
+                        <div className="text-xs text-muted-foreground">
+                          Document pivots and milestones
+                        </div>
+                      </div>
+                      <div className="space-y-1">
+                        <div className="text-primary text-lg font-bold">🎨</div>
+                        <div className="text-xs font-medium text-foreground">
+                          Build Your Model
+                        </div>
+                        <div className="text-xs text-muted-foreground">
+                          Use our canvas tools
+                        </div>
+                      </div>
+                      <div className="space-y-1">
+                        <div className="text-primary text-lg font-bold">🌟</div>
+                        <div className="text-xs font-medium text-foreground">
+                          Share Publicly
+                        </div>
+                        <div className="text-xs text-muted-foreground">
+                          Show Buffalo what you're building
+                        </div>
+                      </div>
+                    </div>
                   </m.div>
 
                   {/* Actions */}
@@ -680,7 +787,8 @@ export function ProfileScreen() {
                     <ProjectCard
                       key={workspace.id || workspace.code}
                       workspace={workspace}
-                      isForTwentySix={workspace.isForTwentySix}
+                      variant="compact"
+                      context="editor"
                       onEdit={handleEditWorkspace}
                       onDelete={handleDeleteWorkspace}
                       onViewPublic={handleViewPublicWorkspace}

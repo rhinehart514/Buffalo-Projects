@@ -35,8 +35,8 @@ const makeWorkspace = (overrides: Partial<Workspace> = {}): Workspace => ({
   evidenceLinks: {},
   contextNotes: [],
   iframeEmbeds: [],
-  viewCount: 0,
-  likeCount: 0,
+  views: 0,
+  appreciations: 0,
   commentCount: 0,
   ...overrides,
 });

@@ -345,11 +345,11 @@ export function ShowcaseEditorScreen({
         </Alert>
         <Button
           variant="outline"
-          onClick={() => router.push("/profile")}
+          onClick={() => router.push("/dashboard")}
           className="mt-4"
         >
           <ArrowLeft className="h-4 w-4 mr-2" />
-          Back to Profile
+          Back to Dashboard
         </Button>
       </div>
     );
@@ -367,18 +367,18 @@ export function ShowcaseEditorScreen({
         <div className="flex items-start justify-between mb-4">
           <div className="flex-1">
             <div className="flex items-center gap-3 mb-2">
-              <Link href="/profile">
+              <Link href="/dashboard">
                 <Button variant="ghost" size="sm">
                   <ArrowLeft className="h-4 w-4 mr-2" />
-                  Back to Profile
+                  Back to Dashboard
                 </Button>
               </Link>
             </div>
             <h1 className="font-display text-3xl font-bold tracking-tight text-foreground mb-2">
-              Edit Showcase Project
+              Edit Project
             </h1>
             <p className="text-muted-foreground">
-              Update your project profile and manage visibility
+              Update your project details and manage visibility
             </p>
           </div>
 
@@ -443,17 +443,17 @@ export function ShowcaseEditorScreen({
             value="profile"
             className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-6 py-3"
           >
-            Profile
+            Details
           </TabsTrigger>
           <TabsTrigger
             value="workspace"
             className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-6 py-3"
           >
-            Workspace
+            Business Model
           </TabsTrigger>
         </TabsList>
 
-        {/* Profile Tab */}
+        {/* Details Tab */}
         <TabsContent value="profile" className="mt-6">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Main Form - 2 columns */}
@@ -785,8 +785,12 @@ export function ShowcaseEditorScreen({
                           variant="outline"
                           className="text-xs shrink-0"
                           style={{
-                            borderColor: STAGE_COLORS[stage]?.border || STAGE_COLORS.idea.border,
-                            color: STAGE_COLORS[stage]?.text || STAGE_COLORS.idea.text,
+                            borderColor:
+                              STAGE_COLORS[stage]?.border ||
+                              STAGE_COLORS.idea.border,
+                            color:
+                              STAGE_COLORS[stage]?.text ||
+                              STAGE_COLORS.idea.text,
                           }}
                         >
                           {stage}
@@ -826,7 +830,7 @@ export function ShowcaseEditorScreen({
           </div>
         </TabsContent>
 
-        {/* Workspace Tab */}
+        {/* Business Model Tab */}
         <TabsContent value="workspace" className="mt-6">
           <WorkspaceEditor workspaceId={workspaceCode} />
         </TabsContent>

@@ -26,7 +26,7 @@ import {
   getCompletionLabel,
 } from "@/utils/workspaceCompletion";
 
-interface WorkspaceOverviewProps {
+interface ProjectOverviewProps {
   workspace: Workspace;
   onNavigateToTab: (tab: WorkspaceTabId) => void;
 }
@@ -71,10 +71,10 @@ function getCompletionColor(percentage: number): {
   };
 }
 
-export function WorkspaceOverview({
+export function ProjectOverview({
   workspace,
   onNavigateToTab,
-}: WorkspaceOverviewProps) {
+}: ProjectOverviewProps) {
   const completion = calculateWorkspaceCompletion(workspace);
   const stageConfig = workspace.stage ? STAGE_CONFIG[workspace.stage] : null;
   const StageIcon = stageConfig?.icon || Lightbulb;

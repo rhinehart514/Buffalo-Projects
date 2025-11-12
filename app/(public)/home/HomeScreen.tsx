@@ -148,7 +148,7 @@ export function HomeScreen() {
             <Button
               variant="primary"
               size="lg"
-              onClick={() => router.push(user ? "/profile" : "/signup")}
+              onClick={() => router.push(user ? "/dashboard" : "/signup")}
               className="h-14 px-10 text-lg group flex items-center justify-center gap-2"
             >
               Get Started

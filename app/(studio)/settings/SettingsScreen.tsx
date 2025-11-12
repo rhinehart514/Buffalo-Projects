@@ -87,11 +87,11 @@ export function SettingsScreen() {
           className="mb-8 space-y-4"
         >
           <Link
-            href="/profile"
+            href="/dashboard"
             className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to Profile
+            Back to Dashboard
           </Link>
           <div>
             <h1 className="text-4xl sm:text-5xl font-bold text-foreground tracking-tight">

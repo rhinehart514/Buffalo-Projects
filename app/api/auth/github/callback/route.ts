@@ -70,9 +70,9 @@ export async function GET(request: NextRequest) {
     cookieStore.delete("github_oauth_state");
     cookieStore.delete("github_oauth_user_id");
 
-    // Redirect back to profile with success message
+    // Redirect back to dashboard with success message
     return NextResponse.redirect(
-      new URL("/profile?github_connected=true", request.url),
+      new URL("/dashboard?github_connected=true", request.url),
     );
   } catch (error) {
     console.error("GitHub OAuth callback error:", error);
