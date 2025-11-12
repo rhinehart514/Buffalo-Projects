@@ -182,7 +182,8 @@
       "Bash(for icon in AtSign Globe2 Linkedin FileJson ClipboardList Megaphone Trophy MoreHorizontal FolderGit2 Layers)",
       "Bash(do grep -q \"export.*$icon\" /Users/laneyfraass/Buffalo-Projects/src/icons/index.ts)",
       "Bash(.gitignore)",
-      "Bash(git reset:*)"
+      "Bash(git reset:*)",
+      "Bash(firebase firestore:get:*)"
     ],
     "deny": [],
     "ask": []

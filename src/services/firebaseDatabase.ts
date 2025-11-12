@@ -496,41 +496,38 @@ class FirebaseDatabaseService {
     }
 
     try {
-      // Use transaction to ensure atomic updates
-      const result = await runTransaction(firestore, async (transaction) => {
-        const workspaceRef = doc(firestore, "workspaces", code);
-        const workspaceDoc = await transaction.get(workspaceRef);
+      // First, get the workspace and generate slug outside transaction
+      const workspaceRef = doc(firestore, "workspaces", code);
+      const workspaceSnap = await getDoc(workspaceRef);
 
-        if (!workspaceDoc.exists()) {
-          throw new Error("Workspace not found");
-        }
+      if (!workspaceSnap.exists()) {
+        throw new Error("Workspace not found");
+      }
 
-        const data = workspaceDoc.data() as FirebaseWorkspace & {
-          publishedAt?: Timestamp | null;
-          slug?: string;
-        };
-        if (data.ownerId !== authInstance.currentUser!.uid) {
-          throw new Error("Access denied - you do not own this workspace");
-        }
+      const data = workspaceSnap.data() as FirebaseWorkspace & {
+        publishedAt?: Timestamp | null;
+        slug?: string;
+      };
 
-        // Generate slug - guaranteed to have a slug for all published projects
-        const previousSlug = data.slug ?? null;
-        const slug = await this.generateUniqueSlugFromName(
-          data.projectName,
-          code,
-          previousSlug ?? undefined,
-        );
+      if (data.ownerId !== authInstance.currentUser.uid) {
+        throw new Error("Access denied - you do not own this workspace");
+      }
 
-        // Atomic update: workspace document with isPublic flag
-        transaction.update(workspaceRef, {
-          isPublic: true,
-          slug,
-          publishedAt: serverTimestamp(),
-          lastModified: serverTimestamp(),
-        });
+      // Generate slug - if one exists, keep it; otherwise create new one with random suffix
+      const previousSlug = data.slug ?? null;
+      const slug =
+        previousSlug ||
+        withRandomSuffix(createSlug(data.projectName) || "project");
 
-        return { slug, previousSlug };
+      // Now update in a simple write operation (not transaction)
+      await updateDoc(workspaceRef, {
+        isPublic: true,
+        slug,
+        publishedAt: serverTimestamp(),
+        lastModified: serverTimestamp(),
       });
+
+      const result = { slug, previousSlug };
 
       // Fetch updated workspace after transaction
       const updatedWorkspace = await this.getWorkspace(code);
