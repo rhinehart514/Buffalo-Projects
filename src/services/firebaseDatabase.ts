@@ -1130,6 +1130,167 @@ class FirebaseDatabaseService {
     }
   }
 
+  // Upload cover image for showcase project
+  async uploadCoverImage(
+    workspaceCode: string,
+    file: File,
+    options: {
+      onProgress?: (progress: number) => void;
+    } = {},
+  ): Promise<string> {
+    const authInstance = auth;
+    const firestore = db;
+    const storageInstance = storage;
+
+    if (!authInstance || !authInstance.currentUser) {
+      throw new Error("User must be authenticated");
+    }
+
+    if (!firestore) {
+      throw new Error("Firebase Firestore is not initialized");
+    }
+
+    if (!storageInstance) {
+      throw new Error("Firebase Storage is not initialized");
+    }
+
+    // Validate file is an image
+    if (!file.type.startsWith("image/")) {
+      throw new Error("File must be an image");
+    }
+
+    // Validate file size (max 5MB)
+    const MAX_SIZE = 5 * 1024 * 1024;
+    if (file.size > MAX_SIZE) {
+      throw new Error("Image must be smaller than 5MB");
+    }
+
+    try {
+      // Verify workspace ownership
+      const workspace = await this.getWorkspace(workspaceCode);
+      if (!workspace) {
+        throw new Error("Workspace not found");
+      }
+
+      const imageId = nanoid();
+      const fileName = `cover_${imageId}_${file.name}`;
+      const storageRef = ref(
+        storageInstance,
+        `covers/${authInstance.currentUser.uid}/${workspaceCode}/${fileName}`,
+      );
+
+      const uploadTask = uploadBytesResumable(storageRef, file);
+
+      const snapshot = await new Promise<
+        ReturnType<typeof uploadBytesResumable>["snapshot"]
+      >((resolve, reject) => {
+        uploadTask.on(
+          "state_changed",
+          (taskSnapshot) => {
+            if (options.onProgress && taskSnapshot.totalBytes > 0) {
+              const progress = Math.round(
+                (taskSnapshot.bytesTransferred / taskSnapshot.totalBytes) * 100,
+              );
+              options.onProgress(progress);
+            }
+          },
+          (error) => reject(error),
+          () => resolve(uploadTask.snapshot),
+        );
+      });
+
+      const downloadURL = await getDownloadURL(snapshot.ref);
+
+      // Update workspace with cover image URL
+      await updateDoc(doc(firestore, "workspaces", workspaceCode), {
+        "assets.coverImage": downloadURL,
+        lastModified: serverTimestamp(),
+      });
+
+      logger.info("Cover image uploaded successfully", {
+        workspaceCode,
+        fileName,
+      });
+
+      return downloadURL;
+    } catch (error) {
+      logger.error("Error uploading cover image:", error);
+
+      failureNotificationService.reportFailure(error, {
+        operation: "Upload cover image",
+        category: "upload",
+        message: "Failed to upload cover image",
+        isTransient: false,
+        recovery: "retry",
+        metadata: { workspaceCode, fileName: file.name, fileSize: file.size },
+      });
+
+      throw error;
+    }
+  }
+
+  // Delete cover image
+  async deleteCoverImage(workspaceCode: string): Promise<void> {
+    const authInstance = auth;
+    const firestore = db;
+    const storageInstance = storage;
+
+    if (!authInstance || !authInstance.currentUser) {
+      throw new Error("User must be authenticated");
+    }
+
+    if (!firestore) {
+      throw new Error("Firebase Firestore is not initialized");
+    }
+
+    try {
+      const workspace = await this.getWorkspace(workspaceCode);
+      if (!workspace?.assets?.coverImage) {
+        return; // No cover image to delete
+      }
+
+      // Try to delete from storage if possible
+      if (storageInstance) {
+        try {
+          // Extract storage path from download URL
+          const url = new URL(workspace.assets.coverImage);
+          const pathMatch = url.pathname.match(/\/o\/(.+?)\?/);
+          if (pathMatch) {
+            const storagePath = decodeURIComponent(pathMatch[1] ?? "");
+            const storageRef = ref(storageInstance, storagePath);
+            await deleteObject(storageRef);
+          }
+        } catch (storageError) {
+          logger.warn(
+            "Failed to remove cover image from storage",
+            storageError,
+          );
+        }
+      }
+
+      // Remove from Firestore
+      await updateDoc(doc(firestore, "workspaces", workspaceCode), {
+        "assets.coverImage": null,
+        lastModified: serverTimestamp(),
+      });
+
+      logger.info("Cover image deleted successfully", { workspaceCode });
+    } catch (error) {
+      logger.error("Error deleting cover image:", error);
+
+      failureNotificationService.reportFailure(error, {
+        operation: "Delete cover image",
+        category: "delete",
+        message: "Failed to delete cover image",
+        isTransient: false,
+        recovery: "retry",
+        metadata: { workspaceCode },
+      });
+
+      throw error;
+    }
+  }
+
   // Add journal entry
   async addJournalEntry(
     workspaceCode: string,
