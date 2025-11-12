@@ -66,6 +66,7 @@ export interface ProjectCardProps {
   context?: "public" | "editor";
 
   /** Dashboard-specific action handlers */
+  onEdit?: (workspace: Workspace) => void;
   onDelete?: (workspace: Workspace) => void;
   onViewPublic?: (workspace: Workspace) => void;
 
@@ -80,6 +81,7 @@ export function ProjectCard({
   workspace,
   variant = "medium",
   context = "public",
+  onEdit,
   onDelete,
   onViewPublic,
   animationDelay = 0,
@@ -292,62 +294,64 @@ export function ProjectCard({
               )}
 
               {/* Actions Menu */}
-              {(onDelete || onViewPublic) && variant === "compact" && (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <button
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                        }}
-                        className="ml-auto p-1 hover:bg-muted rounded transition-colors opacity-60 group-hover:opacity-100"
-                        aria-label="Project actions"
-                      >
-                        <MoreVertical className={variantStyles.iconSize} />
-                      </button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent
-                      align="end"
-                      onClick={(e) => e.stopPropagation()}
+              {(onEdit || onDelete || onViewPublic) && variant === "compact" && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                      }}
+                      className="ml-auto p-1 hover:bg-muted rounded transition-colors opacity-60 group-hover:opacity-100"
+                      aria-label="Project actions"
                     >
+                      <MoreVertical className={variantStyles.iconSize} />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    align="end"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {onEdit && (
                       <DropdownMenuItem
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
-                          router.push(getProjectEditorUrl(workspace));
+                          onEdit(workspace);
                         }}
                       >
                         <Edit className="h-3.5 w-3.5 mr-2" />
                         Edit workspace
                       </DropdownMenuItem>
-                      {onViewPublic && workspace.isPublic && (
-                        <DropdownMenuItem
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            onViewPublic(workspace);
-                          }}
-                        >
-                          <Globe className="h-3.5 w-3.5 mr-2" />
-                          View public page
-                        </DropdownMenuItem>
-                      )}
-                      {onDelete && (
-                        <DropdownMenuItem
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            onDelete(workspace);
-                          }}
-                          className="text-destructive"
-                        >
-                          <Trash2 className="h-3.5 w-3.5 mr-2" />
-                          Delete project
-                        </DropdownMenuItem>
-                      )}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                )}
+                    )}
+                    {onViewPublic && workspace.isPublic && (
+                      <DropdownMenuItem
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          onViewPublic(workspace);
+                        }}
+                      >
+                        <Globe className="h-3.5 w-3.5 mr-2" />
+                        View public page
+                      </DropdownMenuItem>
+                    )}
+                    {onDelete && (
+                      <DropdownMenuItem
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          onDelete(workspace);
+                        }}
+                        className="text-destructive"
+                      >
+                        <Trash2 className="h-3.5 w-3.5 mr-2" />
+                        Delete project
+                      </DropdownMenuItem>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
             </div>
 
             {/* Project Title */}
