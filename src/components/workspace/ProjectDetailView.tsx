@@ -194,10 +194,10 @@ export function ProjectDetailView({
         <div className="relative mx-auto max-w-6xl px-6 pt-16 pb-12 md:pt-24 md:pb-16">
           {/* Back Link */}
           <button
-            onClick={() => router.push("/profile")}
+            onClick={() => router.push("/dashboard")}
             className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8"
           >
-            ← Back to Profile
+            ← Back to Dashboard
           </button>
 
           {/* Status Badges */}

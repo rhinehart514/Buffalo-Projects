@@ -55,15 +55,48 @@ export function middleware(request: NextRequest) {
   }
 
   // ============================================
+  // URL REDIRECTS - Old structure → New unified IA
+  // ============================================
+  // Redirect old routes to new unified structure
+  if (pathname === "/profile") {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL("/dashboard", request.url), 301)
+    );
+  }
+  if (pathname === "/gallery" || pathname.startsWith("/gallery/")) {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL("/dashboard/discover", request.url), 301)
+    );
+  }
+  if (pathname.startsWith("/workspace/") && !pathname.startsWith("/workspace/new")) {
+    const code = pathname.split("/")[2];
+    if (code) {
+      return applySecurityHeaders(
+        NextResponse.redirect(new URL(`/edit/${code}`, request.url), 301)
+      );
+    }
+  }
+  if (pathname.startsWith("/showcase/")) {
+    const code = pathname.split("/")[2];
+    if (code) {
+      return applySecurityHeaders(
+        NextResponse.redirect(new URL(`/edit/${code}`, request.url), 301)
+      );
+    }
+  }
+
+  // ============================================
   // NORMAL AUTH MIDDLEWARE (disabled when COMING_SOON_MODE = true)
   // ============================================
   const PROTECTED_PATHS = [
+    "/dashboard", // New unified dashboard
+    "/edit", // New unified editor
     "/workspace",
     "/studio", // Legacy redirect path
     "/project",
     "/mentor",
     "/groups",
-    // Note: /gallery is public, /showcase is protected via (studio) route group
+    "/showcase", // Legacy, redirects to /edit
   ] as const;
 
   // Standard Firebase auth cookie (preferred)

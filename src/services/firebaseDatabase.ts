@@ -203,8 +203,8 @@ class FirebaseDatabaseService {
         contextNotes: [],
 
         // Analytics
-        viewCount: 0,
-        likeCount: 0,
+        views: 0,
+        appreciations: 0,
         commentCount: 0,
       };
 
@@ -1410,7 +1410,7 @@ class FirebaseDatabaseService {
       }
 
       await updateDoc(doc(firestore, "workspaces", code), {
-        viewCount: increment(1),
+        views: increment(1),
         lastViewedAt: serverTimestamp(),
       });
     } catch (error) {

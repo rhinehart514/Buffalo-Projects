@@ -77,9 +77,13 @@ function NavItems({
       variants={listVariants}
     >
       {items.map((item) => {
+        // Special case: treat /edit/* routes as part of Dashboard
+        const isDashboard = item.href === "/dashboard";
+        const isEditRoute = pathname.startsWith("/edit/");
         const isActive =
           pathname === item.href ||
-          (item.href !== "/" && pathname.startsWith(`${item.href}/`));
+          (item.href !== "/" && pathname.startsWith(`${item.href}/`)) ||
+          (isDashboard && isEditRoute);
         const isTwentySix = item.label === "'26";
         if (isTwentySix) {
           return (
@@ -121,20 +125,24 @@ export function PlatformNavNext() {
 
   const navItems = useMemo<NavItem[]>(() => {
     // Dynamic navigation based on auth state
-    const baseItems: NavItem[] = [
-      { label: "Home", href: "/" },
-      { label: "Gallery", href: "/gallery" },
-      ...(user
-        ? [{ label: "Profile", href: "/profile", requiresAuth: true }]
-        : []),
+    if (!user) {
+      // Public navigation for logged-out users
+      return [
+        { label: "Home", href: "/" },
+        { label: "About", href: "/about" },
+        { label: "Resources", href: "/resources" },
+      ];
+    }
+
+    // Authenticated navigation
+    return [
+      { label: "Dashboard", href: "/dashboard", requiresAuth: true },
+      { label: "Discover", href: "/dashboard/discover", requiresAuth: true },
       TWENTY_SIX_UNLOCKED
         ? { label: "Programs", href: "/programs" }
         : { label: "'26", href: "/26" },
     ];
-    return baseItems;
   }, [user]);
-
-  // quick workspace handler removed (unused)
 
   return (
     <m.header
@@ -162,9 +170,10 @@ export function PlatformNavNext() {
           type="button"
           className="group flex items-center rounded-md border border-transparent bg-transparent px-1.5 py-1 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           onClick={() => {
-            router.push("/");
+            // Smart routing: logged in → dashboard, logged out → home
+            router.push(user ? "/dashboard" : "/");
           }}
-          aria-label="Buffalo Projects home"
+          aria-label={user ? "Go to dashboard" : "Buffalo Projects home"}
         >
           <AnimatedLogo size="md" />
         </button>
@@ -184,7 +193,7 @@ export function PlatformNavNext() {
                 size="sm"
                 className="hidden md:inline-flex"
                 onClick={() => {
-                  router.push("/profile");
+                  router.push("/dashboard");
                 }}
               >
                 New Project
@@ -256,7 +265,7 @@ export function PlatformNavNext() {
                       <SheetClose asChild>
                         <Button
                           onClick={() => {
-                            router.push("/profile");
+                            router.push("/dashboard");
                           }}
                           block
                         >

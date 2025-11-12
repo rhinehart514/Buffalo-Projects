@@ -132,14 +132,32 @@ export interface ProjectContext {
   successMetrics?: string;
 }
 
-// Project Type - determines how the project is displayed and used
+/**
+ * Project Type - determines how the project is displayed and used
+ * @type "showcase" - Portfolio-style public profile with external links and media
+ * @type "workspace" - Full Business Model Canvas workspace with evidence management
+ */
 export type ProjectType = "showcase" | "workspace";
 
 // New types for BuffaloProjects
 export interface Workspace {
-  id: string; // Firestore document ID
-  code: string; // "BUF-X7K9"
-  projectType?: ProjectType; // "showcase" = public profile with external links, "workspace" = full BMC workspace
+  /**
+   * Firestore document ID - internal database identifier
+   */
+  id: string;
+
+  /**
+   * Human-readable project code (e.g., "BUF-X7K9")
+   * Used in editor URLs: /workspace/[code]
+   */
+  code: string;
+
+  /**
+   * Project type determines feature set and display mode
+   * - "showcase": Portfolio-style with external links
+   * - "workspace": Full BMC editor with evidence management
+   */
+  projectType?: ProjectType;
   projectName: string;
   description: string;
   oneLiner?: string; // Short pitch line for cards
@@ -196,11 +214,6 @@ export interface Workspace {
   // Iframe Embeds (for mobile compatibility)
   iframeEmbeds?: IframeEmbed[];
 
-  // Analytics (for Firebase)
-  viewCount?: number;
-  likeCount?: number;
-  commentCount?: number;
-
   // Public Profile Fields
   creator?: string;
   embeds?: {
@@ -236,12 +249,48 @@ export interface Workspace {
     coverImage?: string;
   };
   tags?: string[] | undefined;
+
+  /**
+   * Current project stage in development lifecycle
+   * Used for progress tracking and filtering
+   */
   stage?: ProjectStage | undefined;
+
+  /**
+   * Project location/affiliation
+   */
   location?: "buffalo" | "remote" | undefined;
+
+  /**
+   * Whether project is affiliated with Buffalo ecosystem
+   */
   buffaloAffiliated?: boolean | undefined;
-  views?: number | undefined;
-  likes?: number | undefined;
+
+  /**
+   * URL-friendly slug for public project pages
+   * Used in public URLs: /p/[slug]
+   * Auto-generated from projectName if not provided
+   */
   slug?: string;
+
+  /**
+   * Number of times project has been viewed
+   * Tracked for analytics and public display
+   */
+  views?: number;
+
+  /**
+   * Number of appreciations/likes received
+   * User engagement metric
+   */
+  appreciations?: number;
+
+  /**
+   * Number of comments on project
+   * Engagement metric for discussion activity
+   */
+  commentCount?: number;
+
   milestones?: Array<{
     date: string;
     title: string;
@@ -499,7 +548,8 @@ export interface PublicProfile {
 
   // Engagement
   views: number;
-  likes: number;
+  appreciations: number;
+  commentCount?: number;
 
   // Timestamps
   createdAt: string;

@@ -96,7 +96,7 @@ export function ProfileStats({
       value: publicProjects,
       label: "Published",
       sublabel: publicProjects === 1 ? "Public project" : "Public projects",
-      onClick: () => router.push("/gallery"),
+      onClick: () => router.push("/dashboard/discover"),
       clickable: publicProjects > 0,
     },
   ];

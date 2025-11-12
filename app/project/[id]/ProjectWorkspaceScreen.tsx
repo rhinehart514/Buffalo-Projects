@@ -37,10 +37,10 @@ export function ProjectWorkspaceScreen({
     }
   }, [currentWorkspace, workspaceId]);
 
-  // Smart routing: Redirect showcase projects to showcase editor
+  // Smart routing: Redirect showcase projects to unified editor
   useEffect(() => {
     if (workspace?.projectType === "showcase") {
-      router.replace(`/showcase/${workspaceId}`);
+      router.replace(`/edit/${workspaceId}`);
     }
   }, [workspace, workspaceId, router]);
 

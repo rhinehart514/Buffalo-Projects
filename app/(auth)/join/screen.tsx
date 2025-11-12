@@ -104,9 +104,9 @@ export function SignUpScreen() {
           : {}),
       });
 
-      // Redirect new users to profile
-      const raw = searchParams.get("redirect") || "/profile";
-      const fallbackRoute: Route = "/profile";
+      // Redirect new users to dashboard
+      const raw = searchParams.get("redirect") || "/dashboard";
+      const fallbackRoute: Route = "/dashboard";
       const safeRoute =
         raw.startsWith("/") && !raw.startsWith("//")
           ? (raw as Route)
