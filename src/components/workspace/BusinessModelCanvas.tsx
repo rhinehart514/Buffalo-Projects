@@ -208,40 +208,43 @@ function BMCBlock({ field, value, isComplete, onExpand }: BMCBlockProps) {
             )}
           </>
         ) : (
-          <div className="flex flex-col items-center justify-center h-full text-center space-y-3 opacity-60 group-hover:opacity-100 transition-opacity">
+          <div className="flex flex-col items-center justify-center h-full text-center space-y-4 opacity-70 group-hover:opacity-100 transition-all duration-300">
             <div
               className={cn(
-                "rounded-full p-3 bg-white/5 border border-white/10",
+                "rounded-full p-3 bg-white/5 border border-white/10 group-hover:border-primary/30 group-hover:bg-primary/5 transition-all duration-300",
                 field.isCore && "p-4",
               )}
             >
               <AlertCircle
                 className={cn(
-                  "text-muted-foreground/40",
+                  "text-muted-foreground/40 group-hover:text-primary/60 transition-colors duration-300",
                   field.isCore ? "h-6 w-6" : "h-5 w-5",
                 )}
               />
             </div>
-            <div>
+            <div className="space-y-2">
               <p
                 className={cn(
-                  "font-medium text-muted-foreground mb-1",
+                  "font-medium text-muted-foreground group-hover:text-foreground transition-colors",
                   field.isCore ? "text-sm" : "text-xs",
                 )}
               >
                 {field.hint}
               </p>
-              <p className="text-[10px] text-muted-foreground/50">
-                Click to add content
-              </p>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 group-hover:bg-primary/20 border border-primary/20 group-hover:border-primary/30 transition-all">
+                <span className="text-xs font-semibold text-primary">
+                  Click to add
+                </span>
+                <kbd className="text-[10px] font-mono text-primary/60">Enter</kbd>
+              </div>
             </div>
           </div>
         )}
       </div>
 
-      {/* Hover edit indicator */}
+      {/* Hover edit indicator - only show for filled blocks */}
       <AnimatePresence>
-        {isHovered && (
+        {isHovered && value && (
           <m.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
