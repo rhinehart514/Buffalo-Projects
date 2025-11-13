@@ -88,6 +88,10 @@ export function QuickPublishPanel({
 }: QuickPublishPanelProps) {
   const updateWorkspace = useWorkspaceStore((state) => state.updateWorkspace);
   const saveWorkspace = useWorkspaceStore((state) => state.saveWorkspace);
+  const publishWorkspace = useWorkspaceStore((state) => state.publishWorkspace);
+  const unpublishWorkspace = useWorkspaceStore(
+    (state) => state.unpublishWorkspace,
+  );
   const [saving, setSaving] = useState(false);
 
   // Local state for editing
@@ -246,7 +250,9 @@ export function QuickPublishPanel({
   // Handle cover image upload
   const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) {return;}
+    if (!file) {
+      return;
+    }
 
     // Validate file type
     if (!file.type.startsWith("image/")) {
@@ -299,7 +305,9 @@ export function QuickPublishPanel({
   // Handle project image upload
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) {return;}
+    if (!file) {
+      return;
+    }
 
     // Validate file type
     if (!file.type.startsWith("image/")) {
@@ -400,10 +408,10 @@ export function QuickPublishPanel({
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-lg font-semibold text-foreground">
-              Getting Public
+              Get Your Project Public
             </h2>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Essential fields to showcase your project
+              Share your work with the Buffalo community
             </p>
           </div>
           <Button
@@ -1338,21 +1346,36 @@ export function QuickPublishPanel({
                     <div className="space-y-3 rounded-lg border border-primary/20 bg-primary/5 p-4">
                       <div>
                         <h3 className="text-sm font-semibold text-foreground">
-                          Ready to go live?
+                          Ready to get public?
                         </h3>
                         <p className="mt-1 text-xs text-muted-foreground">
-                          Publish to share with the Buffalo community and get
+                          Share your project with the Buffalo community and get
                           feedback.
                         </p>
                       </div>
                       <Button
                         onClick={() => {
                           void (async () => {
-                            setIsPublic(true);
-                            // Save with explicit publish = true and wait for completion
-                            await handleSave(true);
-                            // Redirect to gallery after save completes
-                            window.location.href = "/gallery";
+                            setSaving(true);
+                            try {
+                              // First save all changes
+                              await handleSave(false);
+                              // Then properly publish using the store method
+                              await publishWorkspace(workspace.code);
+                              toast.success("Project is now public!", {
+                                description:
+                                  "Your project is visible in the community gallery",
+                              });
+                              // Redirect to gallery after publish completes
+                              window.location.href = "/gallery";
+                            } catch (error) {
+                              console.error("Failed to publish:", error);
+                              toast.error("Failed to publish project", {
+                                description: "Please try again",
+                              });
+                            } finally {
+                              setSaving(false);
+                            }
                           })();
                         }}
                         className="w-full bg-primary hover:bg-primary/90 h-12"
@@ -1360,7 +1383,7 @@ export function QuickPublishPanel({
                         disabled={saving}
                       >
                         <Share2 className="mr-2 h-4 w-4" />
-                        {saving ? "Publishing..." : "Publish & View in Gallery"}
+                        {saving ? "Getting public..." : "Get Public & View in Gallery"}
                       </Button>
                     </div>
 
@@ -1405,7 +1428,7 @@ export function QuickPublishPanel({
                         </div>
                         <div className="flex-1">
                           <h3 className="text-sm font-semibold text-foreground">
-                            Project is Live
+                            Project is Public
                           </h3>
                           <p className="mt-1 text-xs text-muted-foreground">
                             Your project is visible in the community gallery
@@ -1481,14 +1504,24 @@ export function QuickPublishPanel({
                           variant="outline"
                           size="sm"
                           onClick={() => {
-                            // Unpublish confirmation via toast
-                            setIsPublic(false);
-                            toast.info("Project is now private");
+                            void (async () => {
+                              try {
+                                await unpublishWorkspace(workspace.code);
+                                setIsPublic(false);
+                                toast.success("Project is now private", {
+                                  description:
+                                    "Your project has been removed from the gallery",
+                                });
+                              } catch (error) {
+                                console.error("Failed to unpublish:", error);
+                                toast.error("Failed to make project private");
+                              }
+                            })();
                           }}
                           className="w-full text-xs"
                         >
                           <X className="mr-2 h-3 w-3" />
-                          Unpublish Project
+                          Make Private
                         </Button>
                       </div>
                     </details>
@@ -1533,7 +1566,7 @@ export function QuickPublishPanel({
               {saving
                 ? "Saving..."
                 : isPublic
-                  ? "Save & Publish"
+                  ? "Save & Stay Public"
                   : "Save Changes"}
             </Button>
           </div>

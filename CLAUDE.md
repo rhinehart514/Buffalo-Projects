@@ -100,8 +100,9 @@ npm run cycles             # Circular dependency detection
 
 **Route Groups:**
 
-- `app/(public)/` - Public pages (landing, coming soon placeholders)
-- `app/(studio)/` - Authenticated workspace (profile, workspace editor)
+- `app/(public)/` - Public pages (landing, public project pages)
+- `app/(app)/` - Authenticated routes (dashboard, editor)
+- `app/(studio)/` - Legacy authenticated routes (being phased out)
 - `app/(auth)/` - Authentication pages (signin, signup)
 - `app/26/` - TwentySix program countdown page
 - `app/api/` - API routes
@@ -113,22 +114,37 @@ npm run cycles             # Circular dependency detection
 
 **Key Routes (First Launch):**
 
-- `/` → Public landing page (value prop, featured project previews)
-- `/dashboard` → User dashboard (profile + all projects)
-- `/dashboard/discover` → Community gallery (auth-required, browse/search/filter)
-- `/p/[slug]` → Public project detail page (canvas, evidence, comments)
-- `/workspace/new` → Create new private workspace
-- `/edit/[code]` → Unified project editor (Business Model Canvas, documents, evidence linking)
-- `/members` → Creator directory (auth-required)
-- `/search` → Project search + filtering (auth-required)
-- `/roadmap` → Feature voting and community governance
-- `/governance` → Community decision-making transparency
+**Public Routes (No auth required):**
+- `/` → Landing page (value prop, call to action)
+- `/p/[slug]` → Public project detail page (sharable, SEO-friendly)
+- `/about`, `/support`, `/coc` → Marketing and community pages
+
+**Authenticated Routes (Login required):**
+- `/dashboard` → User's main hub (projects overview, activity)
+- `/dashboard/discover` → **Auth-only community gallery** (browse, search, filter)
+- `/dashboard/activity` → Activity feed
+- `/dashboard/settings` → User preferences
+- `/edit/[code]` → **Unified project editor** (canvas, documents, evidence, journey)
+- `/workspace/new` → Create new workspace project
+- `/showcase/new` → Create new showcase project
+- `/members` → Creator directory (community members)
+- `/roadmap` → Feature voting and governance
 
 **Deferred Routes ('26 Launch):**
 
 - `/mentor` → Mentor dashboard
 - `/groups/[id]` → Group collaboration
 - `/notifications` → Notification center
+
+**Legacy Routes (Auto-redirected):**
+
+These routes permanently redirect to the unified IA:
+- `/profile` → `/dashboard` (301)
+- `/gallery` → `/dashboard/discover` (301)
+- `/projects` → `/dashboard/discover` (301)
+- `/workspace/[code]` → `/edit/[code]` (301)
+- `/showcase/[code]` → `/edit/[code]` (301)
+- `/project/[code]` → `/edit/[code]` (301)
 
 ### Gallery Architecture
 
@@ -305,12 +321,12 @@ See `.env.example` for complete list.
 - Link documents to specific canvas blocks
 - Supports image analysis via Gemini
 
-**Workspace Lifecycle:**
+**Project Lifecycle:**
 
 1. Create → Generate unique code (BUF-XXXX)
-2. Edit → Autosave every 3s, version snapshots
-3. Publish → Make visible in public gallery
-4. Collaborate → Share with mentors/groups
+2. Edit → Autosave every 3s, version snapshots in unified editor (`/edit/[code]`)
+3. Publish → Make visible in auth-only community gallery (`/dashboard/discover`)
+4. Share → Public project pages (`/p/[slug]`) for external sharing
 
 **Notification System:**
 
@@ -325,6 +341,8 @@ See `.env.example` for complete list.
 - **Turbopack** is default in dev, Webpack for production builds
 - **Standalone output** configured for Vercel deployment
 - **Dashboard-first positioning** - Users join community, access dashboard, then discover projects (gallery is auth-gated)
+- **Auth-only discovery** - Community gallery is members-only (`/dashboard/discover`), creating exclusive community feel
+- **Unified project types** - `projectType` field deprecated; all projects use same editor (`/edit/[code]`)
 - **Community-owned platform** - All decisions influenced by community governance (see `GOVERNANCE.md`)
 - **Privacy-first architecture** - Workspaces private by default; publish is explicit user action (see `PRIVACY_CHARTER.md`)
 - **Firebase emulators** available for local testing without production data (set `NEXT_PUBLIC_FIREBASE_EMULATOR=1`)
@@ -335,21 +353,22 @@ See `.env.example` for complete list.
 - **Auth middleware** checks cookie existence only—actual security is enforced by Firestore rules
 - **Comments & feedback** are peer-driven (no formal mentor system at launch) - simple comment threads on public projects
 - **No algorithm or recommendations** - Gallery discovery is human-curated, not ML-driven
+- **Legacy route redirects** - Middleware handles permanent redirects (301) from old routes to unified IA
 
 ## Project Structure Reference
 
 ```
 app/                    # Next.js App Router pages
   (auth)/              # Auth pages (signin, signup)
-  (public)/            # Public pages (landing, gallery, resources)
-  (studio)/            # Authenticated workspace
+  (public)/            # Public pages (landing, public project pages)
+  (app)/               # Authenticated routes (dashboard, editor)
+  (studio)/            # Legacy authenticated routes (being phased out)
   api/                 # API routes
     ai/                # Gemini AI endpoints
     auth/              # Authentication
     feature-request/   # User feedback
     import/            # Server-side imports
     og/                # Open Graph images
-  project/             # Legacy workspace routes (redirects to /workspace)
 src/
   components/          # UI components
     ui/                # shadcn/ui base components

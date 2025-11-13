@@ -1293,6 +1293,11 @@ class FirebaseDatabaseService {
 
       const uploadTask = uploadBytesResumable(storageRef, file);
 
+      // Report initial progress
+      if (options.onProgress) {
+        options.onProgress(0);
+      }
+
       // Add timeout to upload operation (60 seconds)
       const snapshot = await Promise.race([
         new Promise<ReturnType<typeof uploadBytesResumable>["snapshot"]>(
@@ -1481,6 +1486,11 @@ class FirebaseDatabaseService {
       );
 
       const uploadTask = uploadBytesResumable(storageRef, file);
+
+      // Report initial progress
+      if (options.onProgress) {
+        options.onProgress(0);
+      }
 
       // Add timeout to upload operation (60 seconds)
       const snapshot = await Promise.race([

@@ -1,4 +1,4 @@
-import { GalleryScreen } from "../../../(public)/gallery/GalleryScreen";
+import { GalleryScreen } from "./GalleryScreen";
 
 // Force dynamic rendering
 export const dynamic = "force-dynamic";
