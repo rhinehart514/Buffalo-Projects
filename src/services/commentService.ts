@@ -208,24 +208,37 @@ class CommentService {
   }
 
   async getCommentsByProject(projectId: string): Promise<Comment[]> {
-    const firestore = this.firestore;
-    const snapshot = await getDocs(
-      query(
-        collection(firestore, COMMENTS_COLLECTION),
-        where("projectId", "==", projectId),
-        orderBy("createdAt", "desc"),
-        limit(MAX_COMMENTS),
-      ),
-    );
+    try {
+      const firestore = this.firestore;
+      const snapshot = await getDocs(
+        query(
+          collection(firestore, COMMENTS_COLLECTION),
+          where("projectId", "==", projectId),
+          orderBy("createdAt", "desc"),
+          limit(MAX_COMMENTS),
+        ),
+      );
 
-    return snapshot.docs.map((docSnapshot) =>
-      mapComment(docSnapshot.id, docSnapshot.data() as FirestoreComment),
-    );
+      return snapshot.docs.map((docSnapshot) =>
+        mapComment(docSnapshot.id, docSnapshot.data() as FirestoreComment),
+      );
+    } catch (error) {
+      logger.error("Failed to fetch comments", error);
+      // Sanitize error message - never expose raw Firebase errors to users
+      const message = error instanceof Error ? error.message : String(error);
+      if (message.includes("index")) {
+        throw new Error(
+          "Comments are currently being set up. Please try again in a moment.",
+        );
+      }
+      throw new Error("Unable to load comments at this time. Please try again later.");
+    }
   }
 
   subscribeToProjectComments(
     projectId: string,
     listener: CommentListener,
+    onError?: (error: string) => void,
   ): () => void {
     const firestore = this.firestore;
     const q = query(
@@ -245,6 +258,21 @@ class CommentService {
       },
       (error) => {
         logger.error("Failed to subscribe to comments", error);
+        // Sanitize error message - never expose raw Firebase errors to users
+        const message = error instanceof Error ? error.message : String(error);
+        let userFriendlyMessage = "Unable to load comments at this time. Please try again later.";
+
+        if (message.includes("index")) {
+          userFriendlyMessage = "Comments are currently being set up. Please try again in a moment.";
+        } else if (message.includes("permission")) {
+          userFriendlyMessage = "You don't have permission to view these comments.";
+        } else if (message.includes("network")) {
+          userFriendlyMessage = "Network error. Please check your connection and try again.";
+        }
+
+        if (onError) {
+          onError(userFriendlyMessage);
+        }
       },
     );
   }

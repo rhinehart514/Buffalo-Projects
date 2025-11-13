@@ -184,6 +184,7 @@ export interface Workspace {
     topics?: string[];
     license?: string;
     lastCommit?: string;
+    totalCommits?: number; // Shows sustained effort
   };
 
   // Class association

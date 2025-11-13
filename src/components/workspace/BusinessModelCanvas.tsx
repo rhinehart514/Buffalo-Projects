@@ -235,7 +235,9 @@ function BMCBlock({ field, value, isComplete, onExpand }: BMCBlockProps) {
                 <span className="text-xs font-semibold text-primary">
                   Click to add
                 </span>
-                <kbd className="text-[10px] font-mono text-primary/60">Enter</kbd>
+                <kbd className="text-[10px] font-mono text-primary/60">
+                  Enter
+                </kbd>
               </div>
             </div>
           </div>
