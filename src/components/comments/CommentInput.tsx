@@ -263,7 +263,9 @@ export function CommentInput({
                       onMouseDown={(event) => event.preventDefault()}
                       onClick={() => handleSuggestionClick(suggestion.handle)}
                     >
-                      <span className="font-medium">{suggestion.displayName}</span>
+                      <span className="font-medium">
+                        {suggestion.displayName}
+                      </span>
                       <span className="text-xs text-neutral-500">
                         @{suggestion.handle}
                       </span>

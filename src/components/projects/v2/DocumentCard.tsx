@@ -2,7 +2,15 @@
 
 import { m } from "framer-motion";
 
-import { FileText, Video, Link as LinkIcon, File, Download, ExternalLink, Play } from "@/icons";
+import {
+  FileText,
+  Video,
+  Link as LinkIcon,
+  File,
+  Download,
+  ExternalLink,
+  Play,
+} from "@/icons";
 import { cn } from "@/lib/utils";
 import type { ProjectDocument } from "@/types";
 
@@ -19,8 +27,14 @@ export interface DocumentCardProps {
  * Types: PDF, Video, Link, Other
  * Actions: Download (PDFs/docs), Watch (videos), Visit (links)
  */
-export function DocumentCard({ document, index = 0, className }: DocumentCardProps) {
-  const { icon, color, actionText, actionIcon } = getDocumentConfig(document.type);
+export function DocumentCard({
+  document,
+  index = 0,
+  className,
+}: DocumentCardProps) {
+  const { icon, color, actionText, actionIcon } = getDocumentConfig(
+    document.type,
+  );
 
   const handleAction = () => {
     if (document.storagePath) {
@@ -59,9 +73,7 @@ export function DocumentCard({ document, index = 0, className }: DocumentCardPro
       )}
     >
       {/* Icon */}
-      <div className={cn("mb-4 inline-flex rounded-lg p-3", color)}>
-        {icon}
-      </div>
+      <div className={cn("mb-4 inline-flex rounded-lg p-3", color)}>{icon}</div>
 
       {/* Document Name */}
       <h3 className="mb-2 line-clamp-2 text-lg font-semibold text-foreground">
@@ -142,7 +154,9 @@ function getDocumentConfig(type: ProjectDocument["type"]) {
 }
 
 function formatFileSize(bytes: number): string {
-  if (bytes === 0) {return "0 Bytes";}
+  if (bytes === 0) {
+    return "0 Bytes";
+  }
   const k = 1024;
   const sizes = ["Bytes", "KB", "MB", "GB"];
   const i = Math.floor(Math.log(bytes) / Math.log(k));
@@ -162,6 +176,8 @@ function formatDate(dateString: string): string {
 }
 
 function isExternalLink(path?: string): boolean {
-  if (!path) {return false;}
+  if (!path) {
+    return false;
+  }
   return path.startsWith("http://") || path.startsWith("https://");
 }

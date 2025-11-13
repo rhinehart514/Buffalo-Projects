@@ -296,7 +296,6 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
         </div>
       </div>
 
-
       {/* Project Grid */}
       {loading ? (
         <ProjectCardSkeletonGrid

@@ -22,7 +22,11 @@ export interface GitHubStatsProps {
  * Content: Stars, forks, contributors, language, topics, license
  * Visual: Only renders if GitHub stats exist
  */
-export function GitHubStats({ workspace, isOwner = false, className }: GitHubStatsProps) {
+export function GitHubStats({
+  workspace,
+  isOwner = false,
+  className,
+}: GitHubStatsProps) {
   const { githubStats, embeds } = workspace;
 
   const hasGitHubStats = !!githubStats;
@@ -79,8 +83,15 @@ export function GitHubStats({ workspace, isOwner = false, className }: GitHubSta
         {hasGitHubStats ? (
           <>
             {(() => {
-              const { stars, forks, contributors, issues, language, topics, license } =
-                githubStats;
+              const {
+                stars,
+                forks,
+                contributors,
+                issues,
+                language,
+                topics,
+                license,
+              } = githubStats;
 
               const mainStats = [
                 stars !== undefined
@@ -136,7 +147,9 @@ export function GitHubStats({ workspace, isOwner = false, className }: GitHubSta
                           className="group relative overflow-hidden rounded-xl border border-white/[0.08] bg-gradient-to-br from-white/[0.03] to-white/[0.01] p-6 backdrop-blur-sm transition-all hover:border-white/[0.12]"
                         >
                           {/* Icon */}
-                          <stat.icon className={cn("mb-3 h-5 w-5", stat.color)} />
+                          <stat.icon
+                            className={cn("mb-3 h-5 w-5", stat.color)}
+                          />
 
                           {/* Value */}
                           <div className="mb-1 text-3xl font-bold tracking-tight text-foreground">

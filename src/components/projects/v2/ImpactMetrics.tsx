@@ -22,7 +22,11 @@ export interface ImpactMetricsProps {
  * Content: Users, revenue, waitlist count
  * Visual: Shows empty state if no metrics exist
  */
-export function ImpactMetrics({ workspace, isOwner = false, className }: ImpactMetricsProps) {
+export function ImpactMetrics({
+  workspace,
+  isOwner = false,
+  className,
+}: ImpactMetricsProps) {
   const { users, revenue, waitlistCount } = workspace;
 
   const hasMetrics = users || revenue || waitlistCount;
@@ -81,42 +85,42 @@ export function ImpactMetrics({ workspace, isOwner = false, className }: ImpactM
         {hasMetrics ? (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {metrics.map((metric, index) => (
-            <m.div
-              key={metric.label}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{
-                duration: 0.3,
-                delay: index * 0.1,
-                ease: [0.25, 0.1, 0.25, 1],
-              }}
-              className="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-br from-white/[0.03] to-white/[0.01] p-8 backdrop-blur-sm transition-all hover:border-white/[0.12] hover:shadow-lg"
-            >
-              {/* Icon */}
-              <div
-                className={cn(
-                  "mb-6 inline-flex rounded-xl p-3",
-                  metric.bgColor,
-                )}
+              <m.div
+                key={metric.label}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{
+                  duration: 0.3,
+                  delay: index * 0.1,
+                  ease: [0.25, 0.1, 0.25, 1],
+                }}
+                className="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-br from-white/[0.03] to-white/[0.01] p-8 backdrop-blur-sm transition-all hover:border-white/[0.12] hover:shadow-lg"
               >
-                <metric.icon className={cn("h-6 w-6", metric.color)} />
-              </div>
+                {/* Icon */}
+                <div
+                  className={cn(
+                    "mb-6 inline-flex rounded-xl p-3",
+                    metric.bgColor,
+                  )}
+                >
+                  <metric.icon className={cn("h-6 w-6", metric.color)} />
+                </div>
 
-              {/* Value */}
-              <div className="mb-2 text-4xl font-bold tracking-tight text-foreground">
-                {metric.value}
-              </div>
+                {/* Value */}
+                <div className="mb-2 text-4xl font-bold tracking-tight text-foreground">
+                  {metric.value}
+                </div>
 
-              {/* Label */}
-              <div className="text-sm font-medium text-muted-foreground">
-                {metric.label}
-              </div>
+                {/* Label */}
+                <div className="text-sm font-medium text-muted-foreground">
+                  {metric.label}
+                </div>
 
-              {/* Hover Effect */}
-              <div className="absolute inset-0 -z-10 bg-gradient-to-br from-primary/5 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
-            </m.div>
-          ))}
+                {/* Hover Effect */}
+                <div className="absolute inset-0 -z-10 bg-gradient-to-br from-primary/5 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+              </m.div>
+            ))}
           </div>
         ) : (
           <EmptyState
