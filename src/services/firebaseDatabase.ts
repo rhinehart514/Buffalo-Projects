@@ -36,6 +36,7 @@ import type {
   ContextNote,
   ProjectDocument,
   ProjectDocumentKind,
+  User,
 } from "../types";
 import { isOfflineFirebaseError } from "../utils/firebaseErrors";
 import { logger } from "../utils/logger";
@@ -74,6 +75,10 @@ export interface CreateProjectInput {
   category?: string;
   classCode?: string;
   buffaloAffiliated?: boolean;
+  /**
+   * @deprecated projectType is no longer used. All projects are unified.
+   * This parameter is kept for backwards compatibility and will be ignored.
+   */
   projectType?: "showcase" | "workspace";
   oneLiner?: string;
   publicLink?: string;
@@ -999,6 +1004,73 @@ class FirebaseDatabaseService {
     }, {});
   }
 
+  // Get users who have published at least one public project
+  async getPublicCreators(
+    options: {
+      limit?: number;
+      buffaloConnection?: string;
+    } = {},
+  ): Promise<User[]> {
+    const firestore = db;
+    if (!firestore) {
+      logger.warn("Firestore not initialized; returning empty creators list");
+      return [];
+    }
+
+    try {
+      // First, get all public workspaces to find unique owner IDs
+      const publicWorkspaces = await this.getPublicWorkspaces({
+        limit: 1000, // Get more to find unique owners
+        orderBy: "publishedAt",
+        orderDirection: "desc",
+      });
+
+      // Get unique owner IDs
+      const ownerIds = Array.from(
+        new Set(publicWorkspaces.map((w) => w.ownerId).filter(Boolean)),
+      );
+
+      if (ownerIds.length === 0) {
+        return [];
+      }
+
+      // Fetch user documents for these owner IDs
+      // Note: Firestore "in" queries support max 30 values, so batch if needed
+      const users: User[] = [];
+      const batchSize = 30;
+
+      for (let i = 0; i < ownerIds.length; i += batchSize) {
+        const batch = ownerIds.slice(i, i + batchSize);
+        const usersQuery = query(
+          collection(firestore, "users"),
+          where("__name__", "in", batch),
+        );
+
+        const snapshot = await getDocs(usersQuery);
+        snapshot.forEach((doc) => {
+          const userData = doc.data() as User;
+          // Filter by buffaloConnection if specified
+          if (
+            !options.buffaloConnection ||
+            userData.buffaloConnection === options.buffaloConnection
+          ) {
+            users.push({ ...userData, uid: doc.id });
+          }
+        });
+      }
+
+      // Limit results
+      const limitedUsers = options.limit
+        ? users.slice(0, options.limit)
+        : users;
+
+      return limitedUsers;
+    } catch (error) {
+      logger.error("Error fetching public creators", { error });
+      return [];
+    }
+  }
+
   // Upload document
   async uploadDocument(
     workspaceCode: string,
@@ -1338,6 +1410,204 @@ class FirebaseDatabaseService {
         isTransient: false,
         recovery: "retry",
         metadata: { workspaceCode },
+      });
+
+      throw error;
+    }
+  }
+
+  // Upload project image
+  async uploadProjectImage(
+    workspaceCode: string,
+    file: File,
+    options: {
+      onProgress?: (progress: number) => void;
+    } = {},
+  ): Promise<string> {
+    const authInstance = auth;
+    const firestore = db;
+    const storageInstance = storage;
+
+    if (!authInstance || !authInstance.currentUser) {
+      throw new Error("User must be authenticated");
+    }
+
+    if (!firestore) {
+      throw new Error("Firebase Firestore is not initialized");
+    }
+
+    if (!storageInstance) {
+      throw new Error("Firebase Storage is not initialized");
+    }
+
+    // Validate file is an image
+    if (!file.type.startsWith("image/")) {
+      throw new Error("File must be an image");
+    }
+
+    // Validate file size (max 5MB)
+    const MAX_SIZE = 5 * 1024 * 1024;
+    if (file.size > MAX_SIZE) {
+      throw new Error("Image must be smaller than 5MB");
+    }
+
+    try {
+      // Verify workspace ownership with timeout
+      const workspace = await Promise.race([
+        this.getWorkspace(workspaceCode),
+        new Promise<null>((_, reject) =>
+          setTimeout(
+            () => reject(new Error("Workspace verification timeout")),
+            10000,
+          ),
+        ),
+      ]);
+
+      if (!workspace) {
+        throw new Error("Workspace not found");
+      }
+
+      // Check image limit (max 10 images)
+      const currentImages = workspace.assets?.screenshots || [];
+      if (currentImages.length >= 10) {
+        throw new Error("Maximum 10 images allowed");
+      }
+
+      const imageId = nanoid();
+      const fileName = `image_${imageId}_${file.name}`;
+      const storageRef = ref(
+        storageInstance,
+        `project-images/${authInstance.currentUser.uid}/${workspaceCode}/${fileName}`,
+      );
+
+      const uploadTask = uploadBytesResumable(storageRef, file);
+
+      // Add timeout to upload operation (60 seconds)
+      const snapshot = await Promise.race([
+        new Promise<ReturnType<typeof uploadBytesResumable>["snapshot"]>(
+          (resolve, reject) => {
+            uploadTask.on(
+              "state_changed",
+              (taskSnapshot) => {
+                if (options.onProgress && taskSnapshot.totalBytes > 0) {
+                  const progress = Math.round(
+                    (taskSnapshot.bytesTransferred / taskSnapshot.totalBytes) *
+                      100,
+                  );
+                  options.onProgress(progress);
+                }
+              },
+              (error) => reject(error),
+              () => resolve(uploadTask.snapshot),
+            );
+          },
+        ),
+        new Promise<never>((_, reject) =>
+          setTimeout(
+            () =>
+              reject(
+                new Error("Upload timeout - please check your connection"),
+              ),
+            60000,
+          ),
+        ),
+      ]);
+
+      const downloadURL = await getDownloadURL(snapshot.ref);
+
+      // Update workspace with new image URL (still using screenshots field for backward compatibility)
+      await updateDoc(doc(firestore, "workspaces", workspaceCode), {
+        "assets.screenshots": [...currentImages, downloadURL],
+        lastModified: serverTimestamp(),
+      });
+
+      logger.info("Project image uploaded successfully", {
+        workspaceCode,
+        fileName,
+      });
+
+      return downloadURL;
+    } catch (error) {
+      logger.error("Error uploading project image:", error);
+
+      failureNotificationService.reportFailure(error, {
+        operation: "Upload project image",
+        category: "upload",
+        message: "Failed to upload project image",
+        isTransient: false,
+        recovery: "retry",
+        metadata: { workspaceCode, fileName: file.name, fileSize: file.size },
+      });
+
+      throw error;
+    }
+  }
+
+  // Delete project image
+  async deleteProjectImage(
+    workspaceCode: string,
+    imageUrl: string,
+  ): Promise<void> {
+    const authInstance = auth;
+    const firestore = db;
+    const storageInstance = storage;
+
+    if (!authInstance || !authInstance.currentUser) {
+      throw new Error("User must be authenticated");
+    }
+
+    if (!firestore) {
+      throw new Error("Firebase Firestore is not initialized");
+    }
+
+    try {
+      const workspace = await this.getWorkspace(workspaceCode);
+      if (!workspace?.assets?.screenshots) {
+        return; // No images to delete
+      }
+
+      // Try to delete from storage if possible
+      if (storageInstance) {
+        try {
+          // Extract storage path from download URL
+          const url = new URL(imageUrl);
+          const pathMatch = url.pathname.match(/\/o\/(.+?)\?/);
+          if (pathMatch) {
+            const storagePath = decodeURIComponent(pathMatch[1] ?? "");
+            const storageRef = ref(storageInstance, storagePath);
+            await deleteObject(storageRef);
+          }
+        } catch (storageError) {
+          logger.warn(
+            "Failed to remove project image from storage",
+            storageError,
+          );
+        }
+      }
+
+      // Remove from Firestore
+      const updatedImages = workspace.assets.screenshots.filter(
+        (url) => url !== imageUrl,
+      );
+      await updateDoc(doc(firestore, "workspaces", workspaceCode), {
+        "assets.screenshots": updatedImages,
+        lastModified: serverTimestamp(),
+      });
+
+      logger.info("Project image deleted successfully", {
+        workspaceCode,
+        imageUrl,
+      });
+    } catch (error) {
+      logger.error("Error deleting project image:", error);
+
+      failureNotificationService.reportFailure(error, {
+        operation: "Delete project image",
+        category: "delete",
+        message: "Failed to delete project image",
+        isTransient: false,
+        recovery: "retry",
+        metadata: { workspaceCode, imageUrl },
       });
 
       throw error;

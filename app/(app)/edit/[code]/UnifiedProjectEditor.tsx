@@ -1,9 +1,7 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-
-import { ShowcaseEditorScreen } from "../../../(studio)/showcase/[code]/ShowcaseEditorScreen";
 
 import { WorkspaceEditor } from "@/components/workspace/WorkspaceEditor";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
@@ -16,22 +14,18 @@ interface UnifiedProjectEditorProps {
 /**
  * UnifiedProjectEditor Component
  *
- * Smart editor that renders the appropriate interface based on project type:
- * - "showcase" → Showcase profile editor (form-based)
- * - "workspace" or undefined → Full Business Model Canvas editor
+ * Unified editor for all projects. All projects have access to the same features:
+ * - Basic project details and links
+ * - Business Model Canvas (marked as Beta)
+ * - Evidence management and document upload
+ * - Version history and pivot tracking
  *
- * This replaces the old smart routing logic that redirected between URLs.
- * Now all editing happens at /edit/[code] with the UI adapting to the project type.
+ * No more distinction between "showcase" and "workspace" project types.
  */
 export function UnifiedProjectEditor({
   workspaceCode,
 }: UnifiedProjectEditorProps) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const projectType = searchParams.get("type") as
-    | "showcase"
-    | "workspace"
-    | null;
 
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const currentWorkspace = useWorkspaceStore((state) => state.currentWorkspace);
@@ -50,18 +44,12 @@ export function UnifiedProjectEditor({
     }
   }, [currentWorkspace, workspaceCode]);
 
-  // Handle "new" workspace - redirect to onboarding
+  // Handle "new" workspace - redirect to unified creation
   useEffect(() => {
     if (workspaceCode === "new" && !loading) {
-      // Redirect to appropriate onboarding page based on project type
-      if (projectType === "showcase") {
-        router.replace("/showcase/new");
-      } else {
-        // Default to workspace onboarding for "workspace" type or undefined
-        router.replace("/workspace/new");
-      }
+      router.replace("/workspace/new");
     }
-  }, [workspaceCode, loading, projectType, router]);
+  }, [workspaceCode, loading, router]);
 
   // Show loading state while workspace loads
   if (!workspace) {
@@ -90,11 +78,6 @@ export function UnifiedProjectEditor({
     );
   }
 
-  // Render appropriate editor based on project type
-  if (workspace.projectType === "showcase") {
-    return <ShowcaseEditorScreen workspaceCode={workspaceCode} />;
-  }
-
-  // Default to full BMC workspace editor
+  // Render unified editor for all projects
   return <WorkspaceEditor workspaceId={workspaceCode} />;
 }

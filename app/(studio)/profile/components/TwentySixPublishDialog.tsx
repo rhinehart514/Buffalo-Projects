@@ -13,7 +13,7 @@ import {
   DialogTitle,
   Button,
 } from "@/components/unified";
-import { Info, Sparkles, Lock, Globe, Calendar } from "@/icons";
+import { Info, Lock, Globe, Calendar } from "@/icons";
 import type { Workspace } from "@/types";
 
 interface TwentySixPublishDialogProps {
@@ -77,7 +77,7 @@ export function TwentySixPublishDialog({
                 border: "2px solid #f59e0b40",
               }}
             >
-              <Sparkles className="h-6 w-6" style={{ color: "#f59e0b" }} />
+              <Calendar className="h-6 w-6" style={{ color: "#f59e0b" }} />
             </div>
             <div>
               <DialogTitle className="text-xl">
@@ -135,7 +135,7 @@ export function TwentySixPublishDialog({
               </div>
 
               <div className="flex items-start gap-3 text-sm">
-                <Sparkles
+                <Calendar
                   className="h-4 w-4 mt-0.5"
                   style={{ color: "#f59e0b" }}
                 />
@@ -149,7 +149,7 @@ export function TwentySixPublishDialog({
               </div>
 
               <div className="flex items-start gap-3 text-sm">
-                <Calendar className="h-4 w-4 mt-0.5 text-purple-500 flex-shrink-0" />
+                <Lock className="h-4 w-4 mt-0.5 text-purple-500 flex-shrink-0" />
                 <div>
                   <p className="font-medium">You can privatize anytime</p>
                   <p className="text-muted-foreground text-xs">
@@ -271,7 +271,7 @@ export function TwentySixPublishDialog({
               <>Publishing...</>
             ) : (
               <>
-                <Sparkles className="h-4 w-4" />
+                <Calendar className="h-4 w-4" />
                 Publish for '26
               </>
             )}

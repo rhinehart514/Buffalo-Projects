@@ -1,6 +1,5 @@
 "use client";
 
-
 import { Stack, Inline } from "@/components/layout";
 import {
   Select,
@@ -9,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Button } from "@/components/ui-next";
+import { Badge, Button } from "@/components/ui-next";
 import {
   FileArchive,
   Layers3,
@@ -25,7 +24,14 @@ export type WorkspaceTabId =
   | "canvas"
   | "journey"
   | "documents"
-  | "share";
+  | "share"
+  // Getting Public mode sections
+  | "basics"
+  | "media"
+  | "links"
+  | "community"
+  | "team"
+  | "publish";
 
 interface WorkspaceTabsProps {
   activeTab: WorkspaceTabId;
@@ -37,6 +43,7 @@ const TAB_CONFIG: Array<{
   label: string;
   description: string;
   icon: LucideIcon;
+  beta?: boolean;
 }> = [
   {
     id: "overview",
@@ -49,12 +56,14 @@ const TAB_CONFIG: Array<{
     label: "Canvas",
     description: "Map value, audience, and delivery",
     icon: Layers3,
+    beta: true,
   },
   {
     id: "journey",
     label: "Journey",
     description: "Timeline of learnings and pivots",
     icon: MapIcon,
+    beta: true,
   },
   {
     id: "documents",
@@ -85,7 +94,14 @@ export function WorkspaceTabs({ activeTab, onTabChange }: WorkspaceTabsProps) {
           <SelectContent>
             {TAB_CONFIG.map((tab) => (
               <SelectItem key={tab.id} value={tab.id}>
-                {tab.label}
+                <div className="flex items-center gap-2">
+                  {tab.label}
+                  {tab.beta && (
+                    <Badge variant="secondary" className="text-xs">
+                      Beta
+                    </Badge>
+                  )}
+                </div>
               </SelectItem>
             ))}
           </SelectContent>
@@ -116,6 +132,11 @@ export function WorkspaceTabs({ activeTab, onTabChange }: WorkspaceTabsProps) {
                 <Inline gap="xs" align="center">
                   <Icon className="h-4 w-4" aria-hidden="true" />
                   <span className="text-sm font-medium">{tab.label}</span>
+                  {tab.beta && (
+                    <Badge variant="secondary" className="text-xs px-1.5 py-0">
+                      Beta
+                    </Badge>
+                  )}
                 </Inline>
                 <span className="text-xs text-muted-foreground">
                   {tab.description}

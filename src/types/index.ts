@@ -346,6 +346,28 @@ export interface Workspace {
     role: string;
     linkedin?: string;
   }>;
+
+  /**
+   * What the creator can offer to the community
+   * Examples: "product strategy", "frontend dev", "design feedback", "user research"
+   * Displayed on public page for peer exchange/collaboration
+   */
+  gives?: string[];
+
+  /**
+   * Credits, thanks, and acknowledgments
+   * Free-form text to thank supporters, advisors, inspirations
+   */
+  acknowledgments?: string;
+
+  /**
+   * Project-level social media links
+   * Distinct from user profile social links
+   */
+  socialLinks?: {
+    twitter?: string;
+    linkedin?: string;
+  };
 }
 
 export interface Comment {
@@ -796,7 +818,6 @@ export interface User {
   lastName?: string;
   bio?: string;
   buffaloConnection?: string;
-  entrepreneurshipExperience?: "student" | "first_time" | "serial" | "educator";
   areasOfInterest?: string[];
   skills?: string[]; // New: User skills and expertise
   socialLinks?: SocialLink[]; // New: Social media and professional links

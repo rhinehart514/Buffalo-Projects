@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 const inputVariants = cva(
   [
     "flex w-full border bg-white/[0.02] text-[15px] text-foreground transition-all duration-200",
-    "placeholder:text-muted-foreground/50 placeholder:transition-opacity placeholder:duration-200",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-0 focus-visible:placeholder:opacity-70",
+    "placeholder:text-muted-foreground/70 placeholder:transition-opacity placeholder:duration-200",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-0 focus-visible:placeholder:opacity-80",
     "disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-white/[0.01]",
   ].join(" "),
   {

@@ -1,6 +1,7 @@
 "use client";
 
 import { m } from "framer-motion";
+
 import { Award, Star, TrendingUp, Users } from "@/icons";
 import { cn } from "@/lib/utils";
 import type { Workspace } from "@/types";

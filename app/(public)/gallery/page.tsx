@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { GalleryScreen } from "./GalleryScreen";
 
 export const metadata: Metadata = {
-  title: "Gallery • Buffalo Projects",
+  title: "Explore • Buffalo Projects",
   description:
-    "Browse every public Buffalo project, filter by stage or tag, and leave thoughtful feedback.",
+    "See what's building in Buffalo. Browse public projects, filter by stage or location, and support local builders.",
 };
 
 export default function GalleryPage() {

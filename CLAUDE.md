@@ -2,13 +2,36 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## First Launch Scope (January 2025)
+## Product Vision (Updated November 2025)
 
-**What's Live:** Workspace editor (Business Model Canvas + Evidence Management), Profile, Import tools, TwentySix publish flow
+**Buffalo Projects is a community-owned peer validation platform.** Builders document projects privately, publish to a curated community gallery, and get authentic feedback from fellow builders.
 
-**Deferred to '26:** Public gallery, Mentor feedback, Groups/collaboration, Notifications, Interview logging, Validation scoring
+**Core Loop:** Private Canvas (iterate safely) → Community Gallery (curated showcase) → Peer Comments (validate) → Iterate
 
-**See:** `FIRST_LAUNCH.md` for complete scope and launch strategy
+**Dashboard-First Positioning:** Users join the community, access their dashboard, then discover and share projects within the authenticated community space.
+
+**Not Just Startups:** Anyone building to differentiate—designers, researchers, makers, creators, open-source maintainers—can showcase work here.
+
+**Community-Owned:** Open governance, transparent decisions, no company extracting value.
+
+**See:** `MISSION.md`, `PRIVACY_CHARTER.md`, `GOVERNANCE.md` for full philosophy.
+
+## First Launch Scope (December 2025)
+
+**What's Live:**
+
+- Workspace editor (Business Model Canvas + Evidence Management)
+- Community Gallery (auth-gated discovery within dashboard)
+- Profile + Project Showcase
+- Peer Comments (simple, no formal mentorship)
+- Import Tools (GitHub, URLs, PDFs)
+- Give and Asks (peer exchange mechanism - NEW)
+- Community Governance (voting, transparency)
+- Privacy-first data handling
+
+**Deferred:** Formal mentor system, Groups/collaboration, Advanced notifications, Interview logging, Validation scoring, self-hosted option
+
+**See:** `FIRST_LAUNCH.md` for complete scope, launch goals, and community seeding strategy
 
 ## Commands
 
@@ -90,18 +113,65 @@ npm run cycles             # Circular dependency detection
 
 **Key Routes (First Launch):**
 
-- `/` → Public landing page
-- `/profile` → User dashboard with project list
-- `/workspace/new` → Create new workspace
-- `/workspace/[code]` → Workspace editor (Business Model Canvas, documents)
-- `/26` → TwentySix program information
+- `/` → Public landing page (value prop, featured project previews)
+- `/dashboard` → User dashboard (profile + all projects)
+- `/dashboard/discover` → Community gallery (auth-required, browse/search/filter)
+- `/p/[slug]` → Public project detail page (canvas, evidence, comments)
+- `/workspace/new` → Create new private workspace
+- `/edit/[code]` → Unified project editor (Business Model Canvas, documents, evidence linking)
+- `/members` → Creator directory (auth-required)
+- `/search` → Project search + filtering (auth-required)
+- `/roadmap` → Feature voting and community governance
+- `/governance` → Community decision-making transparency
 
 **Deferred Routes ('26 Launch):**
 
-- `/projects` → Public gallery (projects can be marked "public when available")
-- `/p/[slug]` → Public project pages
 - `/mentor` → Mentor dashboard
 - `/groups/[id]` → Group collaboration
+- `/notifications` → Notification center
+
+### Gallery Architecture
+
+**Community Gallery (Auth-Required):**
+
+- **Project listing** - Browse all published projects within authenticated community space
+  - Filter by: category (startup, design, indie, research, etc.)
+  - Filter by: stage (idea, validation, shipped)
+  - Filter by: tags (user-created)
+  - Filter by: Give/Asks (find builders offering/needing specific help)
+  - Sort by: recently published, most comments, trending
+  - Search by: project name, creator, description
+
+- **Project detail page** (`/p/[slug]`)
+  - Full canvas view (9 blocks visible)
+  - Evidence documents linked to blocks
+  - Creator profile and all their projects
+  - Give and Asks visible (what they offer, what they need)
+  - Comment thread with notifications
+  - Share button (copy link, social media)
+
+- **Creator profiles** (`/members`, auth-required)
+  - Creator bio, skills, location, Buffalo affiliation
+  - All published projects
+  - Give and Asks across all projects
+  - Activity (last updated, comments made)
+  - Follow option (deferred to '26)
+
+- **Discovery & Search** (auth-required)
+  - Full-text search (project names, descriptions, creators)
+  - Advanced filters (category, stage, date range, Give/Asks)
+  - Featured section (manually curated, no algorithm)
+  - Recent projects feed
+  - "Matches" - your asks matched with others' gives
+
+**Data Model:**
+
+- Projects have visibility: `private` | `unlisted` | `public`
+- Only `public` projects appear in community gallery
+- Creators control publish/unpublish
+- Projects include `gives: string[]` and `asks: string[]` for peer exchange
+- Comments linked to projects (not workspaces)
+- Creator profiles separate from workspaces (denormalized for discovery)
 
 ### State Management
 
@@ -109,6 +179,7 @@ npm run cycles             # Circular dependency detection
 
 - `authStore.ts` - Authentication state, user profile
 - `workspaceStore.ts` - Current workspace, canvas data, version management, publish state
+- `galleryStore.ts` - Gallery filters, search, featured projects (NEW)
 - `groupStore.ts` - Group membership (deferred to '26)
 
 Stores use Zustand with persistence middleware (browser-only). Version snapshots and pivot detection handle project history.
@@ -253,12 +324,17 @@ See `.env.example` for complete list.
 - **Next.js 15 + React 18** with App Router
 - **Turbopack** is default in dev, Webpack for production builds
 - **Standalone output** configured for Vercel deployment
+- **Dashboard-first positioning** - Users join community, access dashboard, then discover projects (gallery is auth-gated)
+- **Community-owned platform** - All decisions influenced by community governance (see `GOVERNANCE.md`)
+- **Privacy-first architecture** - Workspaces private by default; publish is explicit user action (see `PRIVACY_CHARTER.md`)
 - **Firebase emulators** available for local testing without production data (set `NEXT_PUBLIC_FIREBASE_EMULATOR=1`)
 - **Coming Soon mode** can redirect all traffic to `/coming-soon` page (set `COMING_SOON_MODE=true` in middleware.ts)
 - **Buffalo blue (#0070f3)** is the primary brand color—use design tokens from `@/tokens`, not hardcoded values
 - **Offline-first** - all workspace operations work without network, sync automatically
 - **GitHub imports** must use server-side API routes (`/api/import/github`) to avoid browser CORS/authentication issues
 - **Auth middleware** checks cookie existence only—actual security is enforced by Firestore rules
+- **Comments & feedback** are peer-driven (no formal mentor system at launch) - simple comment threads on public projects
+- **No algorithm or recommendations** - Gallery discovery is human-curated, not ML-driven
 
 ## Project Structure Reference
 

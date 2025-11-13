@@ -193,12 +193,15 @@ TTL: 3600
 
 ```
 ✅ Visit homepage: https://buffaloprojects.com
+✅ Browse public gallery (/gallery)
+✅ View a public project (/p/[slug])
 ✅ Sign up with test account
-✅ Create project
-✅ Publish project
-✅ Leave comment
-✅ Check notification received
-✅ Check email notification
+✅ Create private workspace
+✅ Fill canvas blocks & upload evidence
+✅ Publish to gallery
+✅ View published project in gallery
+✅ Leave peer comment on another project
+✅ Verify comment notifications work
 ```
 
 ### Performance Test
@@ -288,11 +291,12 @@ Response time (P95): < 2s
 ### Product Metrics (First Month)
 
 ```
-Sign ups: 50+
-Projects created: 20+
-Projects published: 10+
-Active mentors: 5+
-Comments: 50+
+Sign ups: 500+
+Projects created: 100+
+Projects published: 100+
+Comments: 300+ (3+ per project)
+7-day retention: 40%+
+Monthly active creators: 40%+
 ```
 
 ---

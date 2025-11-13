@@ -1,16 +1,14 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { toast } from "sonner";
-import dynamic from "next/dynamic";
 
-import { ProjectHeader } from "./ProjectHeader";
-import { ProjectQuickInfo } from "./ProjectQuickInfo";
-import { ProjectActivity } from "./ProjectActivity";
 import { ProjectAbout } from "./ProjectAbout";
-import { ProjectStrategy } from "./ProjectStrategy";
+import { ProjectCommunity } from "./ProjectCommunity";
+import { ProjectHeader } from "./ProjectHeader";
 import { ProjectShowcase } from "./ProjectShowcase";
-import { ProjectCredibility } from "./ProjectCredibility";
+// Removed: ProjectQuickInfo (too metrics-focused), ProjectActivity (too LinkedIn), ProjectCredibility (too resume-like), ProjectStrategy (too workspace-focused)
 
 import type { Workspace } from "@/types";
 
@@ -30,20 +28,19 @@ export interface ProjectDetailPageV2Props {
 }
 
 /**
- * ProjectDetailPage v2 - Complete Rebuild
+ * ProjectDetailPage v2 - Portfolio Showcase
  *
- * Design: LinkedIn-inspired professional project portfolio
- * Architecture: Component-based with progressive enhancement
- * Layout: Header → QuickInfo → About → Activity → Strategy → Showcase → Credibility → Comments
+ * Design: "Check out what I built!" - authentic, portfolio-first, story-driven
+ * Philosophy: Show the project, not the resume. Connect builders, not impress recruiters.
+ * Layout: Header (with prominent CTAs) → About (Story) → Showcase (Visuals) → Community → Comments
  *
- * Key Changes from v1:
- * - Compact header (40vh not 60vh)
- * - At-a-glance summary card
- * - Prominent activity timeline
- * - Expanded BMC by default
- * - Merged gallery + demos
- * - Social proof section
- * - No redundant content
+ * Key Principles:
+ * - STORY FIRST: Problem → Solution → Why it matters (position #2)
+ * - VISUAL SHOWCASE: Screenshots/demo/links after story (position #3)
+ * - COMMUNITY FOCUSED: "Try this / Join me" not "Hire me"
+ * - AUTHENTIC: Challenges, learnings, human tone
+ * - ACTION ORIENTED: Clear CTAs for contribution/collaboration
+ * - PORTFOLIO STYLE: No workspace artifacts (BMC hidden)
  */
 export function ProjectDetailPageV2({
   workspace,
@@ -72,32 +69,18 @@ export function ProjectDetailPageV2({
     }
   };
 
-  // Progressive enhancement checks
-  const hasActivity =
-    (workspace.updates && workspace.updates.length > 0) ||
-    (workspace.milestones && workspace.milestones.length > 0) ||
-    (workspace.pivots && workspace.pivots.length > 0);
-
+  // Progressive enhancement - only show sections with content
   const hasDescription = Boolean(
     workspace.description ||
       workspace.projectDescription ||
       workspace.problemStatement,
   );
 
-  const hasBMC = Boolean(
-    workspace.bmcData &&
-      Object.keys(workspace.bmcData).some((key) => {
-        const content =
-          workspace.bmcData[key as keyof typeof workspace.bmcData];
-        return content && String(content).trim().length > 0;
-      }),
-  );
-
   const showComments = workspace.isPublic && !showMinimal;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      {/* Header - LinkedIn-style banner */}
+      {/* Header - Project name + one-liner */}
       <ProjectHeader
         workspace={workspace}
         onShare={() => {
@@ -105,34 +88,25 @@ export function ProjectDetailPageV2({
         }}
       />
 
-      {/* Quick Info - At-a-glance summary */}
-      <ProjectQuickInfo workspace={workspace} />
-
-      {/* Main Content - Structured sections */}
+      {/* Main Content - Portfolio showcase: Story → Visuals → Community */}
       <main className="relative">
-        {/* About Section - Project description */}
+        {/* Story FIRST - Problem → Solution → Why it matters */}
         {hasDescription && <ProjectAbout workspace={workspace} />}
 
-        {/* Activity Timeline - Show progress/evolution */}
-        {hasActivity && <ProjectActivity workspace={workspace} />}
-
-        {/* Strategy - Business Model Canvas */}
-        {hasBMC && <ProjectStrategy workspace={workspace} />}
-
-        {/* Showcase - Visuals + Demos */}
+        {/* Visual Showcase - Screenshots, demo video, links */}
         <ProjectShowcase workspace={workspace} />
 
-        {/* Credibility - Social proof */}
-        <ProjectCredibility workspace={workspace} />
+        {/* Community - Asks, gives, team, acknowledgments */}
+        <ProjectCommunity workspace={workspace} />
 
         {/* Comments - Community feedback (when enabled) */}
         {showComments && (
           <section
             id="comments"
-            className="border-b border-border/40 bg-muted/5 py-12 md:py-16"
+            className="border-b border-white/[0.06] bg-white/[0.01] py-16 md:py-20"
           >
             <div className="mx-auto max-w-4xl px-6">
-              <h2 className="mb-8 text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+              <h2 className="mb-12 text-3xl font-bold tracking-tight text-foreground md:text-4xl lg:text-5xl">
                 Feedback & Discussion
               </h2>
               <CommentThread
@@ -146,10 +120,10 @@ export function ProjectDetailPageV2({
       </main>
 
       {/* Footer - Minimal metadata */}
-      <footer className="border-t border-border/40 bg-card py-8">
+      <footer className="border-t border-white/[0.05] bg-black py-12">
         <div className="mx-auto max-w-4xl px-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 text-sm text-muted-foreground">
-            <div className="flex flex-wrap gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-6 text-sm text-muted-foreground font-light">
+            <div className="flex flex-wrap gap-6">
               {workspace.createdAt && (
                 <span>
                   Created{" "}
@@ -172,10 +146,13 @@ export function ProjectDetailPageV2({
                 </span>
               )}
             </div>
-            <div className="font-mono text-xs">{workspace.code}</div>
+            <div className="font-mono text-xs opacity-50">{workspace.code}</div>
           </div>
-          <div className="mt-4 text-center text-xs text-muted-foreground">
-            <a href="/" className="hover:text-foreground transition-colors">
+          <div className="mt-6 text-center text-xs text-muted-foreground">
+            <a
+              href="/"
+              className="hover:text-foreground transition-colors duration-200"
+            >
               Built with Buffalo Projects
             </a>
           </div>

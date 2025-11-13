@@ -1,9 +1,9 @@
 "use client";
 
 import { m } from "framer-motion";
-import { ExternalLink, Github, MessageSquare, Play } from "@/icons";
 
 import { Badge, Button } from "@/components/unified";
+import { ExternalLink, Github, MessageSquare, Play } from "@/icons";
 import { cn } from "@/lib/utils";
 import { PROJECT_PAGE } from "@/tokens/semantic/project-page";
 import type { Workspace } from "@/types";

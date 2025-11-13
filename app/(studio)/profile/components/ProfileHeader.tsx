@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/unified";
-import { Calendar, Edit3, Mail, MapPin, Briefcase } from "@/icons";
+import { Calendar, Edit3, Mail, MapPin } from "@/icons";
 import { BUFFALO_BRAND } from "@/tokens/brand";
 
 interface ProfileHeaderProps {
@@ -10,7 +10,6 @@ interface ProfileHeaderProps {
   email?: string | null;
   photoURL?: string | null;
   buffaloConnection?: string;
-  entrepreneurshipExperience?: string;
   memberSince: string;
   bio?: string;
   isEditing: boolean;
@@ -23,27 +22,11 @@ export function ProfileHeader({
   email,
   photoURL,
   buffaloConnection,
-  entrepreneurshipExperience,
   memberSince,
   bio,
   isEditing,
   onEditClick,
 }: ProfileHeaderProps) {
-  const formatExperience = (exp?: string) => {
-    if (!exp) {
-      return null;
-    }
-    const map: Record<string, string> = {
-      student: "Student",
-      first_time: "First-time Founder",
-      serial: "Serial Entrepreneur",
-      educator: "Educator / Mentor",
-    };
-    return map[exp] || exp;
-  };
-
-  const experienceLabel = formatExperience(entrepreneurshipExperience);
-
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-3">
@@ -100,7 +83,7 @@ export function ProfileHeader({
                 borderColor: BUFFALO_BRAND.blue.primary + "30",
               }}
             >
-              Edit
+              Edit Public Profile
             </Button>
           )}
         </div>
@@ -119,13 +102,6 @@ export function ProfileHeader({
           >
             <MapPin className="h-2.5 w-2.5" />
             {buffaloConnection}
-          </div>
-        )}
-
-        {experienceLabel && (
-          <div className="flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-foreground/70 border border-border/50">
-            <Briefcase className="h-2.5 w-2.5" />
-            {experienceLabel}
           </div>
         )}
 

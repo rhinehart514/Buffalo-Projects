@@ -1,8 +1,9 @@
 "use client";
 
 import { m } from "framer-motion";
-import { Calendar, TrendingUp, Flag, Zap } from "@/icons";
+
 import { Badge } from "@/components/unified";
+import { Calendar, TrendingUp, Flag, Zap } from "@/icons";
 import { cn } from "@/lib/utils";
 import type { Workspace } from "@/types";
 
