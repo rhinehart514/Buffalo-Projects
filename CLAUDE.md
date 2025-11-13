@@ -115,11 +115,13 @@ npm run cycles             # Circular dependency detection
 **Key Routes (First Launch):**
 
 **Public Routes (No auth required):**
+
 - `/` → Landing page (value prop, call to action)
 - `/p/[slug]` → Public project detail page (sharable, SEO-friendly)
 - `/about`, `/support`, `/coc` → Marketing and community pages
 
 **Authenticated Routes (Login required):**
+
 - `/dashboard` → User's main hub (projects overview, activity)
 - `/dashboard/discover` → **Auth-only community gallery** (browse, search, filter)
 - `/dashboard/activity` → Activity feed
@@ -139,6 +141,7 @@ npm run cycles             # Circular dependency detection
 **Legacy Routes (Auto-redirected):**
 
 These routes permanently redirect to the unified IA:
+
 - `/profile` → `/dashboard` (301)
 - `/gallery` → `/dashboard/discover` (301)
 - `/projects` → `/dashboard/discover` (301)

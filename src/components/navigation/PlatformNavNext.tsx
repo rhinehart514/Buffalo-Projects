@@ -87,7 +87,11 @@ function NavItems({
         const isTwentySix = item.label === "'26";
         if (isTwentySix) {
           return (
-            <m.li key={item.label} variants={itemVariants} className="md:ml-4 lg:ml-6">
+            <m.li
+              key={item.label}
+              variants={itemVariants}
+              className="md:ml-4 lg:ml-6"
+            >
               <TwentySixLockBadge />
             </m.li>
           );
