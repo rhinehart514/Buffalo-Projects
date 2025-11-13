@@ -113,7 +113,9 @@ export function ProjectLinks({ workspace, className }: ProjectLinksProps) {
   }
 
   // Don't render if no links
-  if (links.length === 0) {return null;}
+  if (links.length === 0) {
+    return null;
+  }
 
   return (
     <div className={cn("space-y-8", className)}>

@@ -29,11 +29,47 @@ export function ProjectQuickInfo({
       })
     : null;
 
-  // Calculate meaningful stats only
+  // Only show IMPRESSIVE stats - this is a showcase, not a tracker
   const hasStats =
-    (workspace.views && workspace.views > 50) ||
-    (workspace.pivots && workspace.pivots.length > 0) ||
-    (workspace.githubStats?.stars && workspace.githubStats.stars > 10);
+    (workspace.views && workspace.views > 1000) || // 1000+ views shows traction
+    (workspace.githubStats?.stars && workspace.githubStats.stars > 50) || // 50+ stars is notable
+    (workspace.users && workspace.users > 10) || // Real users matter
+    (workspace.revenue && workspace.revenue > 0); // Any revenue is impressive
+
+  // Find the MOST impressive metric to highlight as a hero stat
+  const getImpactHighlight = () => {
+    if (workspace.revenue && workspace.revenue > 0) {
+      return {
+        value: `$${(workspace.revenue / 1000).toFixed(0)}K`,
+        label: "in revenue",
+        color: "text-green-600",
+      };
+    }
+    if (workspace.users && workspace.users > 100) {
+      return {
+        value: workspace.users.toLocaleString(),
+        label: "active users",
+        color: "text-primary",
+      };
+    }
+    if (workspace.githubStats?.stars && workspace.githubStats.stars > 100) {
+      return {
+        value: workspace.githubStats.stars.toLocaleString(),
+        label: "GitHub stars",
+        color: "text-foreground",
+      };
+    }
+    if (workspace.views && workspace.views > 5000) {
+      return {
+        value: `${(workspace.views / 1000).toFixed(1)}K`,
+        label: "profile views",
+        color: "text-foreground",
+      };
+    }
+    return null;
+  };
+
+  const impactHighlight = getImpactHighlight();
 
   return (
     <m.section
@@ -47,6 +83,18 @@ export function ProjectQuickInfo({
       )}
     >
       <div className="mx-auto max-w-4xl px-6">
+        {/* Hero Impact Stat - The ONE number that matters */}
+        {impactHighlight && (
+          <div className="mb-8 rounded-xl border-2 border-primary/30 bg-gradient-to-br from-primary/5 via-transparent to-primary/10 p-8 text-center">
+            <div className={`mb-2 text-5xl font-black tracking-tight md:text-6xl ${impactHighlight.color}`}>
+              {impactHighlight.value}
+            </div>
+            <div className="text-lg font-medium text-muted-foreground">
+              {impactHighlight.label}
+            </div>
+          </div>
+        )}
+
         {/* Creator & Basic Info */}
         <div className="mb-6 flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
           {workspace.creator && (
