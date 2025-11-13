@@ -11,7 +11,7 @@ import { isFirebaseConfigured } from "../services/firebase";
 import { authService } from "../services/firebaseAuth";
 import { firebaseDatabase } from "../services/firebaseDatabase";
 import { localWorkspaceService } from "../services/localWorkspaceService";
-import type { Workspace, CanvasBlockId } from "../types";
+import type { Workspace, CanvasBlockId, ProjectCategory } from "../types";
 import { logger } from "../utils/logger";
 import { createSlug, withRandomSuffix } from "../utils/slugGenerator";
 
@@ -29,7 +29,7 @@ interface WorkspaceStore {
   createWorkspace: (data: {
     projectName: string;
     description?: string;
-    category?: string;
+    category?: ProjectCategory;
     classCode?: string;
     stage?: Workspace["stage"];
     tags?: string[];

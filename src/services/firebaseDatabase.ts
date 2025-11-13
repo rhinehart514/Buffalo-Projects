@@ -37,6 +37,7 @@ import type {
   ProjectDocument,
   ProjectDocumentKind,
   User,
+  ProjectCategory,
 } from "../types";
 import { isOfflineFirebaseError } from "../utils/firebaseErrors";
 import { logger } from "../utils/logger";
@@ -57,7 +58,7 @@ export interface WorkspaceQuery {
   limit?: number;
   orderBy?: "createdAt" | "lastModified" | "projectName" | "publishedAt";
   orderDirection?: "asc" | "desc";
-  category?: string;
+  category?: ProjectCategory;
   stage?: string;
   isPublic?: boolean;
   ownerId?: string;
@@ -72,7 +73,7 @@ export interface CreateProjectInput {
   stage?: Workspace["stage"];
   tags?: string[];
   location?: Workspace["location"];
-  category?: string;
+  category?: ProjectCategory;
   classCode?: string;
   buffaloAffiliated?: boolean;
   /**
@@ -262,7 +263,7 @@ class FirebaseDatabaseService {
   async createWorkspace(workspaceData: {
     projectName: string;
     description?: string;
-    category?: string;
+    category?: ProjectCategory;
     classCode?: string;
     stage?: Workspace["stage"];
     tags?: string[];
