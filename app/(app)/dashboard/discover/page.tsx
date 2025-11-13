@@ -1,4 +1,4 @@
-import { GalleryScreen } from "./GalleryScreen";
+import { GalleryScreen } from "./components/GalleryScreen";
 
 // Force dynamic rendering
 export const dynamic = "force-dynamic";
@@ -9,18 +9,10 @@ export const metadata = {
 };
 
 /**
- * Discover Page
+ * Discover Page - Community project gallery
  *
- * Browse public projects from the community.
- * Moved from /gallery to /dashboard/discover to create a unified authenticated hub.
- *
- * Auth is enforced by:
- * - Client-side: Firebase auth checks in GalleryScreen component
- * - Firestore rules: Prevent unauthorized data access
- * - Middleware: Route group protection (when enabled)
- *
- * Note: Firebase Client SDK uses IndexedDB/localStorage for tokens, not session cookies.
- * Server-side cookie checks would cause redirect loops with client-side Firebase auth.
+ * Portfolio-first showcase with personalized matches,
+ * advanced filtering, and infinite scroll.
  */
 export default function DiscoverPage() {
   return <GalleryScreen />;

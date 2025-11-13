@@ -40,7 +40,17 @@ import {
   Share2,
 } from "@/icons";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
-import type { Workspace, ProjectStage } from "@/types";
+import type { Workspace, ProjectStage, ProjectCategory } from "@/types";
+
+const CATEGORY_OPTIONS: Array<{ value: ProjectCategory; label: string }> = [
+  { value: "startup", label: "Startup" },
+  { value: "design", label: "Design" },
+  { value: "research", label: "Research" },
+  { value: "indie", label: "Indie" },
+  { value: "open-source", label: "Open Source" },
+  { value: "creative", label: "Creative" },
+  { value: "other", label: "Other" },
+];
 
 const TAG_SUGGESTIONS = [
   "AI",
@@ -101,6 +111,9 @@ export function QuickPublishPanel({
   const [oneLiner, setOneLiner] = useState(workspace.oneLiner || "");
   const [description, setDescription] = useState(
     workspace.projectDescription || "",
+  );
+  const [category, setCategory] = useState<ProjectCategory>(
+    workspace.category || "other",
   );
   const [stage, setStage] = useState(workspace.stage || "idea");
   const [tags, setTags] = useState<string[]>(workspace.tags || []);
@@ -168,6 +181,7 @@ export function QuickPublishPanel({
         projectName: projectName.trim(),
         oneLiner: oneLiner.trim(),
         projectDescription: description.trim(),
+        category,
         stage,
         tags: tags.filter((t) => t.trim()),
         isPublic: shouldPublish,
@@ -469,6 +483,30 @@ export function QuickPublishPanel({
                 <p className="text-[11px] text-muted-foreground">
                   {oneLiner.length}/120 • Appears on your project card
                 </p>
+              </div>
+
+              {/* Category */}
+              <div className="space-y-1.5">
+                <Label htmlFor="category" className="text-sm font-medium">
+                  Category
+                </Label>
+                <Select
+                  value={category}
+                  onValueChange={(value) =>
+                    setCategory(value as ProjectCategory)
+                  }
+                >
+                  <SelectTrigger className="h-11">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CATEGORY_OPTIONS.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
               {/* Description */}
@@ -1550,6 +1588,7 @@ export function QuickPublishPanel({
                 setProjectName(workspace.projectName || "Untitled");
                 setOneLiner(workspace.oneLiner || "");
                 setDescription(workspace.projectDescription || "");
+                setCategory(workspace.category || "other");
                 setStage(workspace.stage || "idea");
                 setTags(workspace.tags || []);
                 setIsPublic(workspace.isPublic || false);
