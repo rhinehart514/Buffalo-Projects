@@ -11,7 +11,9 @@ export interface ProjectAboutProps {
 
 export function ProjectAbout({ workspace, className }: ProjectAboutProps) {
   const description = workspace.description || workspace.projectDescription;
-  if (!description) {return null;}
+  if (!description) {
+    return null;
+  }
 
   return (
     <div className={cn("space-y-6", className)}>
@@ -29,7 +31,9 @@ export function ProjectAbout({ workspace, className }: ProjectAboutProps) {
       {workspace.creator && (
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <span>Created by</span>
-          <span className="font-medium text-foreground">{workspace.creator}</span>
+          <span className="font-medium text-foreground">
+            {workspace.creator}
+          </span>
         </div>
       )}
       <div

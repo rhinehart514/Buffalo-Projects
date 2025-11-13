@@ -13,7 +13,10 @@ import { ProjectLinks } from "./ProjectLinks";
 import { ProjectStats } from "./ProjectStats";
 import { ProjectSummary } from "./ProjectSummary";
 
-import { PROJECT_ANIMATIONS, PROJECT_PAGE } from "@/tokens/semantic/project-page";
+import {
+  PROJECT_ANIMATIONS,
+  PROJECT_PAGE,
+} from "@/tokens/semantic/project-page";
 import type { Workspace } from "@/types";
 
 // Lazy load comments for better performance
@@ -259,7 +262,8 @@ export function ProjectDetailPage({
             )}
             {workspace.versions && workspace.versions.length > 0 && (
               <span className="rounded-full bg-muted/40 px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider text-foreground/80">
-                {workspace.versions.length} {workspace.versions.length === 1 ? "version" : "versions"}
+                {workspace.versions.length}{" "}
+                {workspace.versions.length === 1 ? "version" : "versions"}
               </span>
             )}
           </div>

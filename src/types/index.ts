@@ -216,6 +216,26 @@ export interface Workspace {
 
   // Public Profile Fields
   creator?: string;
+
+  /**
+   * Problem statement - What problem is this project solving?
+   * Used for public project page narrative (1-2 sentences)
+   */
+  problemStatement?: string;
+
+  /**
+   * What the project is looking for
+   * Examples: "feedback", "collaborators", "funding", "mentors", "beta-users"
+   * Displayed as badges on public page
+   */
+  lookingFor?: string[];
+
+  /**
+   * Technologies and tools used in the project
+   * Displayed as chips on public page
+   */
+  techStack?: string[];
+
   embeds?: {
     framer?: {
       url: string;
@@ -290,6 +310,29 @@ export interface Workspace {
    * Engagement metric for discussion activity
    */
   commentCount?: number;
+
+  /**
+   * Impact Metrics - Showcase success, not just activity
+   * These are the numbers that impress employers, investors, and users
+   */
+
+  /**
+   * Number of active users
+   * The most important metric for product traction
+   */
+  users?: number;
+
+  /**
+   * Revenue generated (in dollars)
+   * Proves business viability and market validation
+   */
+  revenue?: number;
+
+  /**
+   * Number of people on waitlist
+   * Shows demand before launch
+   */
+  waitlistCount?: number;
 
   milestones?: Array<{
     date: string;

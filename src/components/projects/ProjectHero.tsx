@@ -5,7 +5,6 @@ import Link from "next/link";
 import { toast } from "sonner";
 
 import { Badge, Button, LegacyButton } from "@/components/unified";
-import { StageProgressBar } from "@/components/workspace/StageProgressBar";
 import { getStageConfig } from "@/constants/stages";
 import {
   ArrowLeft,
@@ -20,9 +19,11 @@ import {
   User,
 } from "@/icons";
 import { cn } from "@/lib/utils";
-import { PROJECT_ANIMATIONS, PROJECT_PAGE } from "@/tokens/semantic/project-page";
+import {
+  PROJECT_ANIMATIONS,
+  PROJECT_PAGE,
+} from "@/tokens/semantic/project-page";
 import type { Workspace } from "@/types";
-
 
 /**
  * ProjectHero Component
@@ -53,7 +54,7 @@ export function ProjectHero({
   onBack,
   metadata: _metadata,
   showCoverImage = true,
-  showStageProgress = true,
+  showStageProgress: _showStageProgress = true, // Deprecated - showcase, not track
   showActions = true,
   className,
 }: ProjectHeroProps) {
@@ -316,22 +317,7 @@ export function ProjectHero({
             </m.div>
           )}
 
-          {/* Stage Progress with animation */}
-          {showStageProgress && workspace.stage && (
-            <m.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.7 }}
-              className="mt-8 md:mt-12"
-            >
-              <StageProgressBar
-                currentStage={workspace.stage}
-                size="lg"
-                showLabels={true}
-                className="max-w-4xl"
-              />
-            </m.div>
-          )}
+          {/* Stage Progress removed - showcase, not track */}
         </div>
       </div>
     </section>

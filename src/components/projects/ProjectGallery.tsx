@@ -83,7 +83,9 @@ export function ProjectGallery({ workspace, className }: ProjectGalleryProps) {
   }
 
   // Don't render if no images
-  if (images.length === 0) {return null;}
+  if (images.length === 0) {
+    return null;
+  }
 
   return (
     <div className={cn("space-y-8", className)}>
