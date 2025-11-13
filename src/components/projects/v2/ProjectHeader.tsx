@@ -7,7 +7,15 @@ import { toast } from "sonner";
 
 import { Badge, Button } from "@/components/unified";
 import { getStageConfig } from "@/constants/stages";
-import { Share2, ExternalLink, Github, Play, X, Linkedin, Heart } from "@/icons";
+import {
+  Share2,
+  ExternalLink,
+  Github,
+  Play,
+  X,
+  Linkedin,
+  Heart,
+} from "@/icons";
 import { cn } from "@/lib/utils";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
 import { useAuthStore } from "@/stores/authStore";
