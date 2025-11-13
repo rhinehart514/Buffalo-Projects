@@ -21,7 +21,11 @@ export interface TechStackProps {
  * Content: Tech stack array from workspace
  * Visual: Only renders if tech stack exists
  */
-export function TechStack({ workspace, isOwner = false, className }: TechStackProps) {
+export function TechStack({
+  workspace,
+  isOwner = false,
+  className,
+}: TechStackProps) {
   const { techStack } = workspace;
 
   const hasTechStack = techStack && techStack.length > 0;

@@ -231,7 +231,9 @@ export function CommentThread({
         />
       ) : (
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-8 text-center">
-          <p className="text-base font-semibold text-white">Sign in to leave feedback</p>
+          <p className="text-base font-semibold text-white">
+            Sign in to leave feedback
+          </p>
           <p className="max-w-md text-xs font-medium uppercase tracking-wider text-neutral-500">
             Authentic feedback builds trust. Join the Buffalo community to share
             notes and resources.
