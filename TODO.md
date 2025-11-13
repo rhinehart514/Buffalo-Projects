@@ -1,18 +1,31 @@
 # Buffalo Projects - Comprehensive TODO
 
-**Last Updated**: 2025-01-11
-**Status**: Pre-Launch Preparation
-**Next Milestone**: January 2025 First Launch
+**Last Updated**: 2025-11-12
+**Status**: Pre-Launch Preparation & Architectural Refinement
+**Next Milestone**: December 2025 First Launch (Gallery-First)
+
+---
+
+## 🎯 Recent Completions (November 2025)
+
+- ✅ **Unified routing architecture** - Consolidated `/workspace/[code]` and `/showcase/[code]` to `/edit/[code]`
+- ✅ **Project showcase redesign** - Portfolio showcase vs progress tracker
+- ✅ **Business Model Canvas UX improvements** - Click-to-edit interactions
+- ✅ **Project logo upload** - Replaced default icon with custom upload button
+- ✅ **Firebase permission fixes** - Resolved errors blocking project creation
+- ✅ **Documentation overhaul** - Updated CLAUDE.md, README.md to reflect community-owned gallery-first vision
+- ✅ **Routing infrastructure migration** - Completed transition to unified `/edit/[code]` pattern
+- ✅ **Auth redirect improvements** - Fixed redirect loop and improved UX
 
 ---
 
 ## 📊 Quick Stats
 
-- **Total Tasks**: 94
-- **Critical (Pre-Launch)**: 23
-- **High Priority (Month 1-2)**: 31
-- **Strategic (Month 3+)**: 28
-- **Continuous Improvement**: 12
+- **Total Tasks**: 98 (updated)
+- **Critical (Pre-Launch)**: 19 (reduced - some completed)
+- **High Priority (Month 1-2)**: 33
+- **Strategic (Month 3+)**: 32
+- **Continuous Improvement**: 14
 
 ---
 
@@ -36,45 +49,54 @@
 
 #### Launch-Blocking Features
 
-- [ ] **Add Quick Start Template System**
-  - ⏱️ Large (4-6 hours)
-  - 🎯 Reduce blank canvas anxiety - 80% of users struggle with empty BMC
-  - 🔧 Create 5-7 industry templates (SaaS, Retail, Food Service, Healthcare, Education, Arts, Local Business)
-  - 📝 Each template should have:
-    - Pre-filled BMC with realistic examples
-    - 2-3 sample documents/links
-    - One-click "Start from Template" button
-  - 📁 Create `/src/data/templates.ts` and integrate into workspace creation flow
+- [ ] **Complete Gallery Infrastructure**
+  - ⏱️ Large (8-12 hours)
+  - 🎯 Gallery is THE primary entry point - must be compelling
+  - 🔧 Implement:
+    - Public project listing with filters (category, stage, tags)
+    - Search functionality (project names, descriptions, creators)
+    - Featured/trending section (manually curated)
+    - Sort by: recent, most comments, trending
+  - 📁 Routes: `/gallery`, `/p/[slug]`, `/search`
+  - **Status**: Partially complete, needs polish and testing
+
+- [ ] **Peer Comment System**
+  - ⏱️ Medium (4-6 hours)
+  - 🎯 Community validation is core value prop
+  - 🔧 Simple comment threads on public projects:
+    - Comment creation, editing, deletion
+    - Basic moderation (creator can delete)
+    - No formal mentorship structure (just peer feedback)
+  - 📁 Create `commentService.ts` and integrate into `/p/[slug]`
+
+- [ ] **Pre-seed 15-20 Example Projects**
+  - ⏱️ Large (6-8 hours)
+  - 🎯 Gallery needs critical mass to demonstrate value
+  - 🔧 Create diverse showcase projects:
+    - 3-4 startups (ACV Auctions, Bak USA, 43North winners)
+    - 2-3 design projects (portfolio, case studies)
+    - 2-3 research projects (UB, Canisius research)
+    - 2-3 indie/maker projects (open source, side projects)
+    - 2-3 creative projects (art, music, writing)
+  - 📝 Diversity matters - "not just startups"
+  - 📁 Seed via script: `scripts/seed-gallery.ts`
 
 - [ ] **Implement Social Proof on Landing Page**
   - ⏱️ Medium (3-4 hours)
-  - 🎯 "127 Buffalo projects documented" increases conversion by 40%+
+  - 🎯 "127 projects in the gallery" increases conversion by 40%+
   - 🔧 Add real-time counters:
-    - Total projects count
-    - Projects created this week
-    - Featured creators (UB, Canisius, 43North alumni)
-    - Recent activity feed
-  - 📁 Create `/src/components/landing/SocialProofSection.tsx`
+    - Total public projects count
+    - Recently published projects
+    - Featured creators from community
+    - Categories represented
+  - 📁 Update landing page to feature gallery prominently
 
-- [ ] **Add "Review Request" Feature (Manual MVP)**
-  - ⏱️ Quick (1-2 hours)
-  - 🎯 Engagement loop - give users a reason to complete their BMC
-  - 🔧 When user fills 6/9 blocks:
-    - Show prompt: "Looking good! Want feedback from a Buffalo mentor?"
-    - Button sends Slack notification to you (manual review for now)
-    - Track in Firestore: `reviewRequested: boolean`, `reviewRequestedAt: timestamp`
-  - 📁 Add to `WorkspaceEditor.tsx` completion check
-
-- [ ] **Pre-seed 10 Example Projects**
-  - ⏱️ Medium (3-4 hours)
-  - 🎯 Show value before signup - people need to see what "good" looks like
-  - 🔧 Create showcase projects from:
-    - ACV Auctions (local success story)
-    - Bak USA (Buffalo manufacturing)
-    - 3-4 recent 43North winners
-    - 2-3 UB/Canisius student projects
-    - Your own project as founder
-  - 📁 Seed via script: `scripts/seed-examples.ts`
+- [ ] **Add Quick Start Template System**
+  - ⏱️ Large (4-6 hours)
+  - 🎯 Reduce blank canvas anxiety - 80% of users struggle with empty BMC
+  - 🔧 Create 5-7 templates (Startup, Design, Research, Indie, Creative, Nonprofit)
+  - 📝 Each template: pre-filled BMC, sample documents, one-click start
+  - 📁 Create `/src/data/templates.ts` and integrate into creation flow
 
 ### Code Quality & Technical Debt
 

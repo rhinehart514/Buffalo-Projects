@@ -1,146 +1,181 @@
 # Buffalo Projects
 
-Buffalo Projects is a workspace platform for builders documenting their startup journey. Plan with the Business Model Canvas, link evidence documents, track versions and pivots, and prepare your project for showcase when the community gallery launches.
+Buffalo Projects is a **community-owned platform for builders to showcase their differentiation**—whether that's a startup idea, indie product, design system, research hypothesis, or any project you're building to stand out.
 
-## First Launch Features (January 2025)
+Document your work privately. Get feedback from the community. Publish when you're ready. **No gatekeepers.**
 
-- **Workspace editor** with Business Model Canvas (9 blocks) and autosave
-- **Evidence management** - Upload documents and link them to specific canvas blocks
-- **Import tools** - Bring in existing work from GitHub repos, URLs, or pitch decks
-- **Profile dashboard** - Manage multiple projects with filtering and search
-- **TwentySix publishing** - Mark projects "public when available" for future showcase
-- **Offline-first** - Works without internet, syncs automatically when online
+## What Buffalo Does
 
-## Coming in '26
+**Private Canvas** → Plan and build your project with a structured Business Model Canvas and evidence management.
 
-- **Public gallery** - Discover and showcase projects across Western New York
-- **Mentor feedback** - Get comments and guidance from ecosystem mentors
-- **Collaboration** - Groups and team workspaces
-- **Customer validation** - Interview logging and validation scoring
-- **Community features** - Notifications, mentions, and connections
+**Public Gallery** → Share your work, get community validation, and discover what others are building.
+
+**Peer Feedback** → Open comments from builders and mentors who care about your success.
+
+**Community-Owned** → No company owns your data. Decisions are made transparently with community input.
+
+## First Launch Features
+
+- **Workspace editor** with Business Model Canvas + autosave
+- **Evidence management** - Upload and link documents to specific canvas blocks
+- **Import tools** - Bring work from GitHub, URLs, PDFs, and pitch decks
+- **Profile + Discovery** - Showcase your projects and find others
+- **Public Gallery** - Browse projects, filter by stage/category, discover what's building
+- **Peer Feedback** - Comments and community validation (no formal mentorship required)
+- **Offline-first** - Works without internet, syncs automatically
+- **Open Data** - Export or delete your projects anytime
+
+## What We're _Not_ Building
+
+- Hosting or infrastructure
+- Closed gatekeeping or approval workflows
+- Founder-only exclusivity (anyone can build here)
+- Monetization or B2B licensing (this is for the community)
+
+---
+
+## How It Works
+
+```
+1. Sign up (free, forever)
+   ↓
+2. Create private workspace (BUF-XXXX code)
+   ↓
+3. Build your project + upload evidence
+   ↓
+4. Publish to public gallery (when ready)
+   ↓
+5. Get feedback + connect with others
+   ↓
+6. Iterate + showcase your journey
+```
+
+---
 
 ## Tech Stack
 
-| Area       | Tools                                                             |
-| ---------- | ----------------------------------------------------------------- |
-| Framework  | Next.js 16 (App Router) + React 19                                |
-| Language   | TypeScript, Zod for validation                                    |
-| Styling    | Tailwind CSS, custom design system, motion primitives             |
-| Data       | Firebase Auth, Firestore, Storage with offline mirrors            |
-| State      | Zustand stores, TanStack Query (select flows), custom hooks       |
-| AI & Email | Google Gemini, Resend-compatible email service                    |
-| Testing    | Vitest (unit), Playwright (E2E), axe-playwright for accessibility |
+| Area       | Tools                                                  |
+| ---------- | ------------------------------------------------------ |
+| Framework  | Next.js 15 (App Router) + React 18                     |
+| Language   | TypeScript, Zod for validation                         |
+| Styling    | Tailwind CSS, custom design tokens, motion primitives  |
+| Data       | Firebase Auth, Firestore, Storage with offline support |
+| State      | Zustand stores with browser persistence                |
+| AI & Email | Google Gemini, Resend-compatible email                 |
+| Testing    | Vitest (unit), Playwright (E2E), axe-playwright (a11y) |
+
+---
 
 ## Getting Started
 
-1. **Install dependencies**
-   ```bash
-   npm install
-   ```
-2. **Copy environment template**  
-   Duplicate `.env.example` → `.env.local`, then populate Firebase, Gemini, email, and rate-limit settings. (See [Environment Variables](#environment-variables).)
-3. **Run the dev server**
-   ```bash
-   npm run dev
-   ```
-4. Visit `http://localhost:3000` and sign in to start documenting your project.
+### 1. Install dependencies
 
-## Core Scripts
-
-| Purpose                 | Command                                                        |
-| ----------------------- | -------------------------------------------------------------- |
-| Local development       | `npm run dev`                                                  |
-| Production build        | `npm run build`                                                |
-| Start production server | `npm run start`                                                |
-| Bundle analysis         | `npm run analyze` (opens Next.js analyzer with `ANALYZE=true`) |
-| Type checking           | `npm run typecheck`                                            |
-| ESLint                  | `npm run lint`                                                 |
-| Vitest unit tests       | `npm test`                                                     |
-| Playwright E2E          | `npm run test:e2e` (requires seeded test account in env)       |
-| Format with Prettier    | `npm run format`                                               |
-| Full quality gate       | `npm run check:deep`                                           |
-
-## Environment Variables
-
-All variables support both `NEXT_PUBLIC_` and `VITE_` prefixes for compatibility with tooling. Populate `.env.local` (development) and configure the same values in Vercel for Preview/Production.
-
-**Firebase**
-
-```
-NEXT_PUBLIC_FIREBASE_API_KEY=
-NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=
-NEXT_PUBLIC_FIREBASE_PROJECT_ID=
-NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=
-NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
-NEXT_PUBLIC_FIREBASE_APP_ID=
-NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID=
+```bash
+npm install
 ```
 
-**AI & Analytics**
+### 2. Set up environment
 
-```
-NEXT_PUBLIC_GEMINI_API_KEY=
-NEXT_PUBLIC_ENABLE_ANALYTICS=false
-NEXT_PUBLIC_ANALYTICS_ID=
-NEXT_PUBLIC_POSTHOG_KEY=
-NEXT_PUBLIC_POSTHOG_HOST=https://app.posthog.com
-```
+Copy `.env.example` → `.env.local` and populate Firebase, Gemini, and email settings.
 
-**Email + Notifications**
+See [docs/DEVELOPMENT_GUIDE.md](./docs/DEVELOPMENT_GUIDE.md) for full details.
 
-```
-EMAIL_PROVIDER=resend
-EMAIL_API_KEY=
-EMAIL_FROM_ADDRESS=
-EMAIL_FROM_NAME=Buffalo Projects
+### 3. Run the dev server
+
+```bash
+npm run dev
 ```
 
-**Security & Rate Limiting**
+Visit `http://localhost:3000` and sign up to create your first workspace.
 
+---
+
+## Commands
+
+### Development
+
+```bash
+npm run dev                # Start dev server (localhost:3000)
+npm run build              # Production build
+npm run preview            # Serve built app
 ```
-UPSTASH_REDIS_REST_URL=
-UPSTASH_REDIS_REST_TOKEN=
-RATE_LIMIT_MAX_REQUESTS=10
-RATE_LIMIT_WINDOW=1 m
-RATE_LIMIT_PREFIX=bp::rl
-AUTH_MIDDLEWARE_ENABLED=true
-CSRF_PROTECTION_ENABLED=true
+
+### Quality
+
+```bash
+npm run typecheck          # TypeScript checking
+npm run lint               # ESLint
+npm run format             # Prettier
+npm run test               # Vitest unit tests
+npm run test:e2e           # Playwright E2E tests
+npm run check:deep         # Full quality gate
 ```
 
-See `.env.example` for the full annotated list.
+### Deployment
 
-## Quality Gates & Testing
+```bash
+npm run deploy             # Deploy to preview
+npm run deploy:prod        # Deploy to production
+```
 
-- `npm run typecheck` – verifies TypeScript and strict store typings.
-- `npm run lint` – enforces ESLint (imports, hooks rules, accessibility).
-- `npm test` – executes Vitest with coverage (≥70% lines/statements, ≥60% branches/functions).
-- `npm run test:e2e` – Playwright coverage for creation, publishing, mentor feedback, notifications, auth, and offline flows (credentials pulled from `E2E_EMAIL` / `E2E_PASSWORD`).
-- `npm run build` – validates production bundle, ensures Next.js errors are surfaced.
-- `npm run analyze` – optional bundle analyzer to track regressions and ensure initial payload <500KB.
+---
 
-Refer to `docs/END_TO_END_TEST_GUIDE.md` and `docs/SECURITY_VERIFICATION.md` for extended walkthroughs.
+## Community & Governance
+
+This is a **community project**, not a company product. Here's what that means:
+
+✅ **Your data is yours** - Download or delete anytime. See [PRIVACY_CHARTER.md](./PRIVACY_CHARTER.md).
+
+✅ **Transparent decisions** - Community input shapes the roadmap. See [GOVERNANCE.md](./GOVERNANCE.md).
+
+✅ **Open source** - Code is public. Anyone can audit, fork, or run their own instance.
+
+✅ **No monetization** - We're funded by community members who believe in this.
+
+For contribution guidelines, see [CONTRIBUTING.md](./CONTRIBUTING.md).
+
+---
+
+## Security & Privacy
+
+- Input sanitized with DOMPurify
+- Offline-first architecture means your canvas works without internet
+- Firestore rules enforce data privacy (only you see private workspaces)
+- All exports are available; deletion is permanent
+- See [docs/SECURITY_VERIFICATION.md](./docs/SECURITY_VERIFICATION.md) for audit details
+
+---
 
 ## Deployment
 
-1. Follow the detailed runbook in [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md) (Vercel project setup, environment variables, Firebase configuration, DNS).
-2. Run `npm run build` locally before pushing.
-3. Push to `main` to trigger Vercel build, or deploy manually with `vercel --prod`.
-4. Execute the post-deploy checklist in `PRODUCTION_CHECKLIST.md` (Lighthouse, analytics, monitoring).
+For production deployment, see [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md).
 
-## Security & Compliance
+TL;DR:
 
-- Input sanitized with DOMPurify wrappers (`src/utils/sanitize.ts`).
-- Middleware enforces authentication, CSRF tokens, and rate limits (`middleware.ts`, `src/middleware/rateLimit.ts`).
-- Firestore and Storage rules hardened (`firestore.rules`, `storage.rules`).
-- Verification steps documented in [`docs/SECURITY_VERIFICATION.md`](./docs/SECURITY_VERIFICATION.md) including cURL scripts for rate-limit and CSRF testing.
+1. Push to `main` to trigger Vercel build
+2. Run `npm run build` locally first
+3. Verify with `PRODUCTION_CHECKLIST.md`
 
-## Monitoring & Observability
+---
 
-- PostHog & GA gated behind consent banner (`src/components/common/ConsentBanner.tsx`).
-- Sentry client initialized with safe defaults (disabled until DSN present).
-- Vercel Analytics + uptime monitoring recommended; see `docs/DEPLOYMENT.md` for configuration.
+## License & Attribution
 
-## License
+Buffalo Projects is a **community-owned initiative**.
 
-Copyright © Buffalo Projects.  
-All rights reserved — contact the Buffalo Projects team for partnership or licensing inquiries.
+- Code: Open for audit and self-hosting
+- Data: Owned by creators, managed by community governance
+- Governance: Transparent, community-driven decisions
+
+Contact the Buffalo Projects team for partnership inquiries.
+
+---
+
+## Questions?
+
+- **Feature requests?** Use the in-app feedback tool
+- **Found a bug?** Open an issue
+- **Want to contribute?** See [CONTRIBUTING.md](./CONTRIBUTING.md)
+- **Privacy concerns?** Read [PRIVACY_CHARTER.md](./PRIVACY_CHARTER.md)
+- **How decisions get made?** See [GOVERNANCE.md](./GOVERNANCE.md)
+
+We're building this with the community, not for it.

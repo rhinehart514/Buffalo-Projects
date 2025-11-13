@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import type { ReactNode } from "react";
 
-import { GridPattern } from "@/components/graphics";
+import { GradientMesh, GridPattern } from "@/components/graphics";
 import { ScrollReveal } from "@/components/motion";
 import { Button } from "@/components/unified";
 import { ArrowRight, CheckCircle2, FolderGit2, Globe, PenTool } from "@/icons";
@@ -59,18 +59,20 @@ function TypewriterHeadline() {
 
   return (
     <m.div
-      className="min-h-[120px] md:min-h-[140px] flex items-center justify-center"
+      className="min-h-[140px] md:min-h-[160px] flex items-center justify-center"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6 }}
+      transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
     >
-      <h1 className="text-5xl md:text-6xl lg:text-7xl font-semibold tracking-tight text-white">
+      <h1 className="text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight text-white">
         {displayText}
         <span
-          className="inline-block w-1 h-12 md:h-14 lg:h-16 ml-2 rounded-sm"
+          className="inline-block w-1.5 h-14 md:h-16 lg:h-20 ml-3 rounded-sm"
           style={{
-            backgroundColor: BUFFALO_BRAND.blue.primary,
+            background: `linear-gradient(135deg, ${BUFFALO_BRAND.blue.primary}, rgba(139, 92, 246, 0.8))`,
             animation: "pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+            boxShadow: `0 0 20px ${BUFFALO_BRAND.blue.primary}40`,
+            willChange: "opacity",
           }}
         />
       </h1>
@@ -90,20 +92,29 @@ function ImportMethodCard({
   return (
     <m.div
       className="relative group"
-      whileHover={{ y: -4 }}
-      transition={{ duration: 0.3 }}
+      whileHover={{ y: -6, scale: 1.02 }}
+      transition={{ duration: 0.25, ease: [0.25, 0.1, 0.25, 1] }}
+      style={{ willChange: "transform" }}
     >
-      <div className="relative h-full p-8 rounded-2xl bg-white/[0.03] border border-white/[0.08] hover:border-white/[0.15] transition-all duration-300">
-        {/* Icon with glow */}
-        <div className="relative inline-flex mb-6">
-          <div className="absolute inset-0 rounded-xl bg-blue-500/20 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-          <div className="relative p-3 rounded-xl bg-white/[0.05] text-blue-400 border border-white/[0.08]">
+      {/* Glassmorphism card - minimal blur for performance */}
+      <div className="relative h-full p-8 rounded-3xl bg-white/[0.02] backdrop-blur-sm border border-white/[0.1] hover:border-white/[0.2] hover:bg-white/[0.04] transition-all duration-300 shadow-lg shadow-black/20 group-hover:shadow-xl group-hover:shadow-blue-500/10">
+        {/* Subtle gradient overlay on hover */}
+        <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-blue-500/[0.03] via-transparent to-purple-500/[0.03] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
+        {/* Icon with subtle glow - no blur */}
+        <div className="relative inline-flex mb-7">
+          <div className="absolute inset-0 rounded-2xl bg-blue-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          <div className="relative p-4 rounded-2xl bg-white/[0.06] text-blue-400 border border-white/[0.1] group-hover:border-blue-400/30 transition-all duration-300">
             {icon}
           </div>
         </div>
 
-        <h3 className="text-xl font-semibold text-white mb-3">{title}</h3>
-        <p className="text-neutral-400 leading-relaxed">{description}</p>
+        <h3 className="relative text-xl font-semibold text-white mb-3 tracking-tight">
+          {title}
+        </h3>
+        <p className="relative text-neutral-400 leading-relaxed">
+          {description}
+        </p>
       </div>
     </m.div>
   );
@@ -117,54 +128,64 @@ export function HomeScreen() {
     <div className="relative bg-black overflow-hidden">
       {/* Hero Section */}
       <div className="min-h-screen relative flex items-center justify-center px-6">
-        {/* Animated grid pattern */}
-        <GridPattern className="text-white" spacing={32} opacity={0.02} />
+        {/* Gradient mesh background */}
+        <GradientMesh />
+
+        {/* Subtle grid pattern overlay */}
+        <GridPattern className="text-white" spacing={32} opacity={0.015} />
 
         {/* Hero Content */}
-        <div className="max-w-4xl mx-auto text-center py-20 relative z-10">
+        <div className="max-w-4xl mx-auto text-center py-24 relative z-10">
           {/* Typewriter Headline */}
           <TypewriterHeadline />
 
           {/* Subheadline with motion */}
           <m.p
-            className="text-xl md:text-2xl text-neutral-400 mt-6 mb-12 max-w-2xl mx-auto leading-relaxed"
+            className="text-xl md:text-2xl text-neutral-400 mt-8 mb-14 max-w-2xl mx-auto leading-relaxed font-light"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
+            transition={{
+              duration: 0.5,
+              delay: 0.15,
+              ease: [0.25, 0.1, 0.25, 1],
+            }}
           >
-            See who's building in Buffalo.
-            <span className="text-white font-semibold">
-              {" "}
+            See who's building in Buffalo.{" "}
+            <span className="text-white font-medium">
               Share what you're working on.
             </span>
           </m.p>
 
-          {/* Single CTA with motion */}
+          {/* Single CTA - optimized for performance */}
           <m.div
             className="flex justify-center"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.5 }}
+            transition={{
+              duration: 0.5,
+              delay: 0.25,
+              ease: [0.25, 0.1, 0.25, 1],
+            }}
           >
             <Button
               variant="primary"
               size="xl"
               onClick={() => router.push(user ? "/dashboard" : "/signup")}
               rightIcon={
-                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-200" />
               }
-              className="group shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-blue-500/35 transition-all duration-300"
+              className="group relative shadow-2xl shadow-blue-500/30 hover:shadow-blue-500/50 transition-all duration-300 border border-white/10 hover:border-white/20"
             >
               {user ? "Create Project" : "Share Your Work"}
             </Button>
           </m.div>
 
-          {/* Quick proof points with stagger animation */}
+          {/* Quick proof points - optimized */}
           <m.div
-            className="flex flex-wrap items-center justify-center gap-6 mt-16"
+            className="flex flex-wrap items-center justify-center gap-4 mt-20"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.7 }}
+            transition={{ duration: 0.5, delay: 0.35 }}
           >
             {[
               {
@@ -182,16 +203,21 @@ export function HomeScreen() {
             ].map((item, i) => (
               <m.div
                 key={i}
-                className="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white/[0.02] border border-white/[0.08] backdrop-blur-sm hover:bg-white/[0.04] hover:border-white/[0.12] transition-all duration-300"
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.4, delay: 0.8 + i * 0.1 }}
-                whileHover={{ scale: 1.05, y: -2 }}
+                className="flex items-center gap-3 px-5 py-3 rounded-full bg-white/[0.03] border border-white/[0.1] backdrop-blur-sm hover:bg-white/[0.06] hover:border-white/[0.15] transition-all duration-200 shadow-lg shadow-black/10"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.4,
+                  delay: 0.4 + i * 0.08,
+                  ease: [0.25, 0.1, 0.25, 1],
+                }}
+                whileHover={{ scale: 1.05, y: -3 }}
+                style={{ willChange: "transform" }}
               >
                 <div className="text-blue-400 flex items-center justify-center">
                   {item.icon}
                 </div>
-                <span className="text-sm font-medium text-neutral-300">
+                <span className="text-sm font-medium text-neutral-200">
                   {item.text}
                 </span>
               </m.div>
@@ -201,21 +227,21 @@ export function HomeScreen() {
       </div>
 
       {/* How it Works Section */}
-      <section className="py-20 md:py-32 px-6 border-t border-white/[0.08] relative">
-        <div className="max-w-5xl mx-auto">
+      <section className="py-24 md:py-40 px-6 border-t border-white/[0.06] relative">
+        <div className="max-w-6xl mx-auto">
           <ScrollReveal>
-            <div className="text-center mb-20">
-              <h2 className="text-4xl md:text-5xl font-semibold text-white mb-4">
+            <div className="text-center mb-24">
+              <h2 className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 tracking-tight">
                 Share your progress
               </h2>
-              <p className="text-lg text-neutral-500">
+              <p className="text-xl md:text-2xl text-neutral-400 font-light max-w-2xl mx-auto">
                 Side project, work in progress, or weekend hack. Buffalo wants
                 to see it.
               </p>
             </div>
           </ScrollReveal>
 
-          <div className="grid md:grid-cols-3 gap-8 md:gap-12">
+          <div className="grid md:grid-cols-3 gap-6 md:gap-8 lg:gap-10">
             <ScrollReveal delay={0.1}>
               <ImportMethodCard
                 icon={<FolderGit2 className="w-8 h-8" />}
@@ -243,20 +269,22 @@ export function HomeScreen() {
         </div>
       </section>
 
-      {/* Footer - Minimal */}
-      <footer className="border-t border-white/[0.06] px-6 py-8">
-        <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="text-sm text-neutral-600">© Buffalo Projects</div>
-          <div className="flex items-center gap-6">
+      {/* Footer - Ultra Minimal */}
+      <footer className="border-t border-white/[0.05] px-6 py-12">
+        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="text-sm text-neutral-600 font-light">
+            © Buffalo Projects
+          </div>
+          <div className="flex items-center gap-8">
             <button
               onClick={() => router.push("/about")}
-              className="text-sm text-neutral-500 hover:text-white transition-colors"
+              className="text-sm text-neutral-500 hover:text-white transition-colors duration-300 font-light"
             >
               About
             </button>
             <button
               onClick={() => router.push("/support")}
-              className="text-sm text-neutral-500 hover:text-white transition-colors"
+              className="text-sm text-neutral-500 hover:text-white transition-colors duration-300 font-light"
             >
               Support
             </button>

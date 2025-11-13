@@ -22,7 +22,6 @@ import {
   XCircle,
   Link2,
   AlertCircle,
-  Sparkles,
 } from "@/icons";
 import { cn } from "@/lib/utils";
 import { type GitHubConnection } from "@/services/githubOAuthService";
@@ -228,7 +227,6 @@ https://github.com/username/project-3`}
                         urlAnalyzerService.detectURLType(url) === "github",
                     ) && (
                       <div className="flex items-start gap-2 p-3 rounded-md bg-primary/5 border border-primary/20">
-                        <Sparkles className="h-4 w-4 text-primary shrink-0 mt-0.5" />
                         <p className="text-xs text-muted-foreground">
                           <strong className="text-foreground">Tip:</strong>{" "}
                           Connect GitHub for <strong>5,000 req/hr</strong> (vs

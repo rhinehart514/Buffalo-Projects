@@ -26,8 +26,6 @@ import {
   Heart,
   MessageCircle,
   Globe,
-  Lightbulb,
-  Target,
   MoreVertical,
   Edit,
   Trash2,
@@ -209,43 +207,7 @@ export function ProjectCard({
                 </Badge>
               )}
 
-              {/* Project Type Badge (compact variant only) */}
-              {variant === "compact" && (
-                <>
-                  {workspace.projectType === "showcase" && (
-                    <Badge
-                      variant="outline"
-                      className={variantStyles.badge}
-                      style={{
-                        color: BUFFALO_BRAND.status.info,
-                        borderColor: `${BUFFALO_BRAND.status.info}40`,
-                        backgroundColor: `${BUFFALO_BRAND.status.info}15`,
-                      }}
-                    >
-                      <Lightbulb
-                        className={cn(variantStyles.iconSize, "mr-0.5")}
-                      />
-                      Showcase
-                    </Badge>
-                  )}
-                  {workspace.projectType === "workspace" && (
-                    <Badge
-                      variant="outline"
-                      className={variantStyles.badge}
-                      style={{
-                        color: BUFFALO_BRAND.blue.primary,
-                        borderColor: `${BUFFALO_BRAND.blue.primary}40`,
-                        backgroundColor: `${BUFFALO_BRAND.blue.primary}15`,
-                      }}
-                    >
-                      <Target
-                        className={cn(variantStyles.iconSize, "mr-0.5")}
-                      />
-                      Workspace
-                    </Badge>
-                  )}
-                </>
-              )}
+              {/* Project Type Badge removed - all projects are unified now */}
 
               {/* Visibility Badge - Always show for clarity */}
               {workspace.isPublic ? (

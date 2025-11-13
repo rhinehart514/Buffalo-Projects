@@ -68,6 +68,7 @@ export function middleware(request: NextRequest) {
       NextResponse.redirect(new URL("/dashboard/discover", request.url), 301),
     );
   }
+  // Note: /workspace/new is not redirected - it's a valid creation flow
   if (
     pathname.startsWith("/workspace/") &&
     !pathname.startsWith("/workspace/new")
@@ -79,7 +80,11 @@ export function middleware(request: NextRequest) {
       );
     }
   }
-  if (pathname.startsWith("/showcase/")) {
+  // Note: /showcase/new is not redirected - it's a valid creation flow
+  if (
+    pathname.startsWith("/showcase/") &&
+    !pathname.startsWith("/showcase/new")
+  ) {
     const code = pathname.split("/")[2];
     if (code) {
       return applySecurityHeaders(
@@ -88,7 +93,10 @@ export function middleware(request: NextRequest) {
     }
   }
   // Redirect legacy /project/[id] routes to unified /edit/[id]
-  if (pathname.startsWith("/project/") && !pathname.startsWith("/project/new")) {
+  if (
+    pathname.startsWith("/project/") &&
+    !pathname.startsWith("/project/new")
+  ) {
     const parts = pathname.split("/");
     const code = parts[2];
     if (code) {

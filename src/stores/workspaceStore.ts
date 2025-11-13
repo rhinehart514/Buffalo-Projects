@@ -35,6 +35,10 @@ interface WorkspaceStore {
     tags?: string[];
     location?: Workspace["location"];
     buffaloAffiliated?: boolean;
+    /**
+     * @deprecated projectType is no longer used. All projects are unified.
+     * This parameter is kept for backwards compatibility and will be ignored.
+     */
     projectType?: "showcase" | "workspace";
     oneLiner?: string;
     publicLink?: string;
@@ -42,6 +46,7 @@ interface WorkspaceStore {
   updateWorkspace: (updates: Partial<Workspace>) => void;
   saveWorkspace: () => Promise<void>;
   saveAndCreateSnapshot: (note?: string) => Promise<boolean>;
+  deleteWorkspace: (workspaceCode: string) => Promise<void>;
   publishWorkspace: (workspaceCode: string) => Promise<Workspace>;
   unpublishWorkspace: (workspaceCode: string) => Promise<Workspace>;
   setWorkspace: (workspace: Workspace | null) => void;
@@ -338,6 +343,37 @@ const createWorkspaceStore = () => {
             loading: false,
           });
           return false;
+        }
+      },
+
+      deleteWorkspace: async (workspaceCode) => {
+        set({ loading: true, error: null });
+        try {
+          const canUseFirebase =
+            isFirebaseConfigured && authService.isAuthenticated();
+
+          if (canUseFirebase) {
+            await firebaseDatabase.deleteWorkspace(workspaceCode);
+          }
+
+          // Always remove from local storage
+          localWorkspaceService.deleteWorkspace(workspaceCode);
+
+          // Remove from state
+          set((state) => ({
+            currentWorkspace:
+              state.currentWorkspace?.code === workspaceCode
+                ? null
+                : state.currentWorkspace,
+            workspaces: state.workspaces.filter(
+              (workspace) => workspace.code !== workspaceCode,
+            ),
+            loading: false,
+          }));
+        } catch (error) {
+          logger.error("Failed to delete workspace", error);
+          set({ loading: false, error: "Failed to delete workspace" });
+          throw error;
         }
       },
 

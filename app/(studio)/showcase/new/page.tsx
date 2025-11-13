@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
-
-import { ShowcaseNewScreen } from "./ShowcaseNewScreen";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
-  title: "Create Showcase Project | Buffalo Projects",
-  description: "Create a new showcase project profile",
+  title: "Create Project | Buffalo Projects",
+  description: "Create a new project",
 };
 
-// This page requires authentication and uses client-side state
+// Force dynamic rendering to prevent static generation of redirect
 export const dynamic = "force-dynamic";
 
+// Redirect to unified creation page
 export default function ShowcaseNewPage() {
-  return <ShowcaseNewScreen />;
+  redirect("/workspace/new");
 }

@@ -19,7 +19,6 @@ import {
   type ProjectSortOption,
   type ViewMode,
 } from "./components/ProjectFilterBar";
-import { QuickEditProjectModal } from "./components/QuickEditProjectModal";
 import {
   TwentySixPublishDialog,
   type PublishOptions,
@@ -31,7 +30,6 @@ import { Button, Card, CardContent, ProjectCard } from "@/components/unified";
 import { Plus, FileText, Github } from "@/icons";
 import { cn } from "@/lib/utils";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
-import databaseService from "@/services/firebaseDatabase";
 import {
   githubOAuthService,
   type GitHubConnection,
@@ -39,14 +37,15 @@ import {
 import type { UnifiedImportResult } from "@/services/urlAnalyzerService";
 import { useAuthStore } from "@/stores/authStore";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
-import type { Workspace } from "@/types";
+import type { Workspace, SocialLink } from "@/types";
 
 export function DashboardScreen() {
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const loading = useAuthStore((state) => state.loading);
   const updateProfile = useAuthStore((state) => state.updateProfile);
-  const { workspaces, createWorkspace, publishWorkspace } = useWorkspaceStore();
+  const { workspaces, createWorkspace, deleteWorkspace, publishWorkspace } =
+    useWorkspaceStore();
 
   // Profile editing state
   const [isEditing, setIsEditing] = useState(false);
@@ -59,12 +58,6 @@ export function DashboardScreen() {
   const [showURLImport, setShowURLImport] = useState(false);
   const [showBatchImport, setShowBatchImport] = useState(false);
   const [showFileImport, setShowFileImport] = useState(false);
-
-  // Quick edit state
-  const [selectedWorkspace, setSelectedWorkspace] = useState<Workspace | null>(
-    null,
-  );
-  const [showQuickEdit, setShowQuickEdit] = useState(false);
 
   // Publish dialog state
   const [twentySixDialogOpen, setTwentySixDialogOpen] = useState(false);
@@ -209,22 +202,12 @@ export function DashboardScreen() {
           return false;
         }
 
-        // Project type filter
-        if (filter === "showcase" && w.projectType !== "showcase") {
-          return false;
-        }
-        if (filter === "workspace" && w.projectType !== "workspace") {
-          return false;
-        }
-
         // Stage filter
         if (
           filter !== "all" &&
           filter !== "public" &&
           filter !== "private" &&
-          filter !== "twentysix" &&
-          filter !== "showcase" &&
-          filter !== "workspace"
+          filter !== "twentysix"
         ) {
           if (w.stage !== filter) {
             return false;
@@ -261,9 +244,16 @@ export function DashboardScreen() {
 
   // Removed featured project - redundant with project grid
 
-  const handleSaveProfile = async (
-    updates: Parameters<typeof updateProfile>[0],
-  ) => {
+  const handleSaveProfile = async (updates: {
+    firstName?: string;
+    lastName?: string;
+    bio?: string;
+    buffaloConnection?: string;
+    displayName?: string;
+    socialLinks?: SocialLink[];
+    skills?: string[];
+    areasOfInterest?: string[];
+  }) => {
     if (!user) {
       return;
     }
@@ -375,17 +365,7 @@ export function DashboardScreen() {
   };
 
   // Workspace action handlers
-  const handleEditWorkspace = (workspace: Workspace) => {
-    setSelectedWorkspace(workspace);
-    setShowQuickEdit(true);
-  };
-
   const handleDeleteWorkspace = async (workspace: Workspace) => {
-    if (!workspace.id) {
-      toast.error("Cannot delete workspace: missing ID");
-      return;
-    }
-
     const confirmed = confirm(
       `Are you sure you want to delete "${workspace.projectName}"? This action cannot be undone.`,
     );
@@ -395,8 +375,7 @@ export function DashboardScreen() {
     }
 
     try {
-      // Use database service directly since deleteWorkspace isn't in store
-      await databaseService.deleteWorkspace(workspace.code);
+      await deleteWorkspace(workspace.code);
       toast.success(`Deleted ${workspace.projectName}`);
     } catch (error) {
       console.error("Delete error:", error);
@@ -538,7 +517,6 @@ export function DashboardScreen() {
                 email={user.email}
                 photoURL={user.photoURL}
                 buffaloConnection={user.buffaloConnection}
-                entrepreneurshipExperience={user.entrepreneurshipExperience}
                 memberSince={memberSince}
                 bio={user.bio}
                 isEditing={isEditing}
@@ -559,8 +537,12 @@ export function DashboardScreen() {
                       <h2 className="text-lg font-semibold text-foreground mb-1">
                         {(() => {
                           const hour = new Date().getHours();
-                          if (hour < 12) {return "Good morning";}
-                          if (hour < 18) {return "Good afternoon";}
+                          if (hour < 12) {
+                            return "Good morning";
+                          }
+                          if (hour < 18) {
+                            return "Good afternoon";
+                          }
                           return "Good evening";
                         })()}
                         , {displayName.split(" ")[0] || displayName}! 👋
@@ -644,7 +626,7 @@ export function DashboardScreen() {
                   Your Projects
                 </h2>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Manage and track all your entrepreneurial ventures
+                  Everything you're building
                 </p>
               </div>
               <ProjectFilterBar
@@ -784,7 +766,6 @@ export function DashboardScreen() {
                       workspace={workspace}
                       variant="compact"
                       context="editor"
-                      onEdit={handleEditWorkspace}
                       onDelete={handleDeleteWorkspace}
                       onViewPublic={handleViewPublicWorkspace}
                     />
@@ -916,21 +897,6 @@ export function DashboardScreen() {
         onSave={handleSaveProfile}
         saving={saving}
       />
-
-      {selectedWorkspace && (
-        <QuickEditProjectModal
-          workspace={selectedWorkspace}
-          isOpen={showQuickEdit}
-          onClose={() => {
-            setShowQuickEdit(false);
-            setSelectedWorkspace(null);
-          }}
-          onSave={() => {
-            // Refresh workspace data
-            window.location.reload();
-          }}
-        />
-      )}
     </>
   );
 }

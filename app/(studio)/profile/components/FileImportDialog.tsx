@@ -24,7 +24,6 @@ import {
   AlertCircle,
   Loader2,
   X,
-  Sparkles,
 } from "@/icons";
 import { cn } from "@/lib/utils";
 import { importService } from "@/services/importService";
@@ -359,7 +358,6 @@ export function FileImportDialog({
           {status === "idle" && !file && (
             <div className="space-y-3">
               <div className="flex items-start gap-2 p-3 rounded-md bg-primary/5 border border-primary/20">
-                <Sparkles className="h-4 w-4 text-primary shrink-0 mt-0.5" />
                 <div className="text-xs text-muted-foreground">
                   <p className="font-medium text-foreground mb-1">
                     AI-Powered Extraction

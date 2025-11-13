@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo } from "react";
 
-import { ProjectDetailPage } from "@/components/unified";
+import { ProjectDetailPageV2 } from "@/components/projects/v2/ProjectDetailPage";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
 import { useAuthStore } from "@/stores/authStore";
 import type { Workspace } from "@/types";
@@ -129,8 +129,8 @@ export function PublicProjectDetailScreen({
         dangerouslySetInnerHTML={{ __html: structuredData }}
       />
 
-      {/* Delegate all UI to the new visual-first ProjectDetailPage */}
-      <ProjectDetailPage
+      {/* Delegate all UI to the new v2 LinkedIn-inspired ProjectDetailPage */}
+      <ProjectDetailPageV2
         workspace={workspace}
         currentUserId={currentUserId}
         showMinimal={false}

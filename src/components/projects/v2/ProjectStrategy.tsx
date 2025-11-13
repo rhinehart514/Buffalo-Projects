@@ -1,8 +1,9 @@
 "use client";
 
 import { m } from "framer-motion";
-import { Briefcase, FileText, Link as LinkIcon } from "@/icons";
+
 import { Badge } from "@/components/unified";
+import { Briefcase, FileText, Link as LinkIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 import type { Workspace, CanvasBlockId } from "@/types";
 
@@ -101,29 +102,29 @@ export function ProjectStrategy({
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-100px" }}
-      transition={{ duration: 0.5 }}
+      transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
       className={cn(
-        "border-b border-border/40 bg-muted/5 py-12 md:py-16",
+        "border-b border-white/[0.06] bg-white/[0.01] py-16 md:py-20",
         className,
       )}
     >
       <div className="mx-auto max-w-7xl px-6">
         {/* Section Header */}
-        <div className="mb-10">
-          <div className="flex items-center gap-3 mb-2">
-            <Briefcase className="h-6 w-6 text-primary" />
-            <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+        <div className="mb-12">
+          <div className="flex items-center gap-4 mb-4">
+            <Briefcase className="h-7 w-7 text-primary" />
+            <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl lg:text-5xl">
               Business Model Canvas
             </h2>
           </div>
-          <p className="text-muted-foreground">
+          <p className="text-lg text-muted-foreground font-light">
             {filledBlocks} of 9 blocks completed • {documents?.length || 0}{" "}
             evidence documents
           </p>
         </div>
 
         {/* BMC Grid */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {(Object.keys(BLOCK_CONFIG) as CanvasBlockId[]).map(
             (blockId, index) => {
               const config = BLOCK_CONFIG[blockId];
@@ -137,12 +138,19 @@ export function ProjectStrategy({
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ duration: 0.4, delay: index * 0.05 }}
+                  transition={{
+                    duration: 0.3,
+                    delay: index * 0.04,
+                    ease: [0.25, 0.1, 0.25, 1],
+                  }}
                   className={cn(
-                    "rounded-lg border-2 p-5",
-                    hasContent ? config.color : "border-border/40 bg-muted/10",
-                    "transition-all hover:shadow-sm",
+                    "rounded-2xl border-2 p-6 backdrop-blur-sm",
+                    hasContent
+                      ? config.color
+                      : "border-white/[0.08] bg-white/[0.02]",
+                    "transition-all duration-200 hover:shadow-lg hover:scale-[1.02]",
                   )}
+                  style={{ willChange: "transform" }}
                 >
                   {/* Block Header */}
                   <div className="mb-3 flex items-start justify-between gap-2">
@@ -197,8 +205,8 @@ export function ProjectStrategy({
 
         {/* Help Text for Low Completion */}
         {filledBlocks < 5 && (
-          <div className="mt-8 rounded-lg border border-amber-500/20 bg-amber-500/5 p-4 text-center">
-            <p className="text-sm text-muted-foreground">
+          <div className="mt-10 rounded-2xl border border-amber-500/20 bg-amber-500/5 backdrop-blur-sm p-6 text-center">
+            <p className="text-base text-muted-foreground font-light">
               💡 Complete more blocks to show a comprehensive business strategy
             </p>
           </div>

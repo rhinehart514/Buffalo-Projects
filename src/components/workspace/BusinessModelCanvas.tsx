@@ -277,8 +277,6 @@ export function BusinessModelCanvasRefactored() {
     (state) => state.saveAndCreateSnapshot,
   );
 
-  // Changed from Set to Record for better performance
-  const [showExamples, setShowExamples] = useState<Record<string, boolean>>({});
   const [expandedField, setExpandedField] = useState<CanvasBlockId | null>(
     null,
   );
@@ -332,10 +330,6 @@ export function BusinessModelCanvasRefactored() {
     },
     [workspace, updateWorkspace],
   );
-
-  const toggleExamples = useCallback((fieldId: CanvasBlockId) => {
-    setShowExamples((prev) => ({ ...prev, [fieldId]: !prev[fieldId] }));
-  }, []);
 
   // Animate percentage number smoothly
   const percentComplete = useMemo(
@@ -673,8 +667,6 @@ export function BusinessModelCanvasRefactored() {
           onChange={(newValue) =>
             handleChange(expandedFieldConfig.id, newValue)
           }
-          showExamples={showExamples[expandedFieldConfig.id] || false}
-          onToggleExamples={() => toggleExamples(expandedFieldConfig.id)}
         />
       )}
 

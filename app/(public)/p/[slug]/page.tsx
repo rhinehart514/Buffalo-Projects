@@ -6,8 +6,8 @@ import { PublicProjectDetailScreen } from "./PublicProjectDetailScreen";
 
 import { ProjectErrorBoundary } from "@/components/projects/ProjectErrorBoundary";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
-import { getSiteUrl } from "@/utils/env";
 import type { Workspace } from "@/types";
+import { getSiteUrl } from "@/utils/env";
 
 interface ProjectDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -23,14 +23,20 @@ const fetchWorkspaceBySlug = cache(async (slug: string) => {
  */
 function serializeWorkspace(workspace: Workspace): Workspace {
   return JSON.parse(
-    JSON.stringify(workspace, (_key, value) => {
+    JSON.stringify(workspace, (_key, value: unknown) => {
       // Convert Firestore Timestamps to ISO strings
-      if (value && typeof value === "object" && "toDate" in value) {
-        return value.toDate().toISOString();
+      if (
+        value &&
+        typeof value === "object" &&
+        "toDate" in value &&
+        typeof (value as { toDate?: unknown }).toDate === "function"
+      ) {
+        const timestamp = value as { toDate: () => Date };
+        return timestamp.toDate().toISOString();
       }
       return value;
     }),
-  );
+  ) as Workspace;
 }
 
 export async function generateMetadata({

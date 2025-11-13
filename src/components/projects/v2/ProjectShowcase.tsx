@@ -2,6 +2,8 @@
 
 import { m } from "framer-motion";
 import Image from "next/image";
+
+import { Badge } from "@/components/unified";
 import {
   ExternalLink,
   Github,
@@ -9,7 +11,6 @@ import {
   FileText,
   Image as ImageIcon,
 } from "@/icons";
-import { Badge } from "@/components/unified";
 import { cn } from "@/lib/utils";
 import type { Workspace } from "@/types";
 
@@ -58,7 +59,11 @@ export function ProjectShowcase({
 
   // Check for demo/links
   const hasDemos =
-    embeds?.demo || embeds?.website || embeds?.github?.repoUrl || embeds?.pitch;
+    embeds?.demo ||
+    embeds?.website ||
+    embeds?.github?.repoUrl ||
+    embeds?.pitch ||
+    embeds?.youtube?.url;
 
   const hasVisuals = images.length > 0 || assets?.coverImage;
 
@@ -71,30 +76,32 @@ export function ProjectShowcase({
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-100px" }}
-      transition={{ duration: 0.5 }}
+      transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
       className={cn(
-        "border-b border-border/40 bg-background py-12 md:py-16",
+        "border-b border-white/[0.06] bg-background py-16 md:py-20",
         className,
       )}
     >
       <div className="mx-auto max-w-7xl px-6">
         {/* Section Header */}
-        <div className="mb-10">
-          <h2 className="mb-2 text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+        <div className="mb-12">
+          <h2 className="mb-3 text-3xl font-bold tracking-tight text-foreground md:text-4xl lg:text-5xl">
             Showcase
           </h2>
-          <p className="text-muted-foreground">Demos, visuals, and resources</p>
+          <p className="text-lg text-muted-foreground font-light">
+            Demos, visuals, and resources
+          </p>
         </div>
 
         {/* Featured Demos/Links */}
         {hasDemos && (
-          <div className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="mb-10 grid grid-cols-1 gap-6 md:grid-cols-2">
             {embeds?.demo && (
               <a
                 href={embeds.demo}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative overflow-hidden rounded-lg border border-border bg-gradient-to-br from-primary/10 to-primary/5 p-6 transition-all hover:border-primary/50 hover:shadow-lg"
+                className="group relative overflow-hidden rounded-2xl border border-white/[0.1] bg-gradient-to-br from-primary/10 to-primary/5 backdrop-blur-sm p-8 transition-all duration-300 hover:border-primary/50 hover:shadow-2xl hover:shadow-primary/20 hover:scale-[1.02]"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div>
@@ -119,7 +126,7 @@ export function ProjectShowcase({
                 href={embeds.github.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative overflow-hidden rounded-lg border border-border bg-gradient-to-br from-muted/50 to-muted/20 p-6 transition-all hover:border-muted-foreground/50 hover:shadow-lg"
+                className="group relative overflow-hidden rounded-2xl border border-white/[0.1] bg-gradient-to-br from-muted/50 to-muted/20 backdrop-blur-sm p-8 transition-all duration-300 hover:border-muted-foreground/50 hover:shadow-2xl hover:shadow-white/10 hover:scale-[1.02]"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div>
@@ -144,7 +151,7 @@ export function ProjectShowcase({
                 href={embeds.website}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative overflow-hidden rounded-lg border border-border bg-gradient-to-br from-blue-500/10 to-blue-500/5 p-6 transition-all hover:border-blue-500/50 hover:shadow-lg"
+                className="group relative overflow-hidden rounded-2xl border border-white/[0.1] bg-gradient-to-br from-blue-500/10 to-blue-500/5 backdrop-blur-sm p-8 transition-all duration-300 hover:border-blue-500/50 hover:shadow-2xl hover:shadow-blue-500/20 hover:scale-[1.02]"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div>
@@ -169,7 +176,7 @@ export function ProjectShowcase({
                 href={embeds.pitch}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative overflow-hidden rounded-lg border border-border bg-gradient-to-br from-purple-500/10 to-purple-500/5 p-6 transition-all hover:border-purple-500/50 hover:shadow-lg"
+                className="group relative overflow-hidden rounded-2xl border border-white/[0.1] bg-gradient-to-br from-purple-500/10 to-purple-500/5 backdrop-blur-sm p-8 transition-all duration-300 hover:border-purple-500/50 hover:shadow-2xl hover:shadow-purple-500/20 hover:scale-[1.02]"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div>
@@ -188,37 +195,67 @@ export function ProjectShowcase({
                 </div>
               </a>
             )}
+
+            {embeds?.youtube?.url && (
+              <a
+                href={embeds.youtube.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative overflow-hidden rounded-2xl border border-white/[0.1] bg-gradient-to-br from-red-500/10 to-red-500/5 backdrop-blur-sm p-8 transition-all duration-300 hover:border-red-500/50 hover:shadow-2xl hover:shadow-red-500/20 hover:scale-[1.02]"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <div className="mb-2 flex items-center gap-2">
+                      <Play className="h-5 w-5 text-red-500" />
+                      <Badge variant="destructive">Demo Video</Badge>
+                    </div>
+                    <h3 className="mb-1 text-lg font-semibold text-foreground">
+                      Watch Video
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                      Video demonstration
+                    </p>
+                  </div>
+                  <ExternalLink className="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:translate-y-[-4px]" />
+                </div>
+              </a>
+            )}
           </div>
         )}
 
         {/* Image Gallery */}
         {images.length > 0 && (
           <div>
-            <div className="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
-              <ImageIcon className="h-4 w-4" />
+            <div className="mb-6 flex items-center gap-2.5 text-base text-muted-foreground font-medium">
+              <ImageIcon className="h-5 w-5" />
               <span>
                 {images.length} {images.length === 1 ? "image" : "images"}
               </span>
             </div>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               {images.map((image, index) => (
                 <m.div
                   key={`${image.type}-${index}`}
                   initial={{ opacity: 0, scale: 0.95 }}
                   whileInView={{ opacity: 1, scale: 1 }}
                   viewport={{ once: true }}
-                  transition={{ duration: 0.4, delay: index * 0.05 }}
-                  className="group relative aspect-video overflow-hidden rounded-lg border border-border bg-muted"
+                  transition={{
+                    duration: 0.3,
+                    delay: index * 0.04,
+                    ease: [0.25, 0.1, 0.25, 1],
+                  }}
+                  className="group relative aspect-video overflow-hidden rounded-2xl border border-white/[0.1] bg-muted shadow-xl hover:shadow-2xl hover:border-white/[0.2] transition-all duration-300"
+                  style={{ willChange: "transform" }}
                 >
                   <Image
                     src={image.url}
                     alt={image.name}
                     fill
-                    className="object-cover transition-transform duration-300 group-hover:scale-105"
+                    className="object-cover transition-transform duration-500 group-hover:scale-110"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100">
-                    <div className="absolute bottom-0 left-0 right-0 p-3">
-                      <p className="text-sm font-medium text-white">
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                    <div className="absolute bottom-0 left-0 right-0 p-5">
+                      <p className="text-base font-semibold text-white drop-shadow-lg">
                         {image.name}
                       </p>
                     </div>

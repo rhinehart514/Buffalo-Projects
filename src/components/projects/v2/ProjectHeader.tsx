@@ -2,10 +2,11 @@
 
 import { m } from "framer-motion";
 import Image from "next/image";
-import { Share2, ExternalLink, Github, Play } from "@/icons";
+
 import { Badge, Button } from "@/components/unified";
-import { cn } from "@/lib/utils";
 import { getStageConfig } from "@/constants/stages";
+import { Share2, ExternalLink, Github, Play, X, Linkedin } from "@/icons";
+import { cn } from "@/lib/utils";
 import type { Workspace } from "@/types";
 
 export interface ProjectHeaderProps {
@@ -29,43 +30,48 @@ export function ProjectHeader({
   const stageConfig = workspace.stage ? getStageConfig(workspace.stage) : null;
   const coverImage = workspace.assets?.coverImage;
 
-  // Determine primary CTA
-  const primaryCTA = workspace.embeds?.demo
-    ? { label: "Try Demo", url: workspace.embeds.demo, icon: Play }
-    : workspace.embeds?.website
-      ? {
-          label: "Visit Website",
-          url: workspace.embeds.website,
-          icon: ExternalLink,
-        }
-      : workspace.embeds?.github?.repoUrl
-        ? {
-            label: "View Code",
-            url: workspace.embeds.github.repoUrl,
-            icon: Github,
-          }
-        : null;
-
   return (
     <header
       className={cn(
-        "relative bg-gradient-to-br from-muted/30 via-background to-muted/20",
-        "border-b border-border/50",
-        "overflow-hidden",
+        "relative bg-black overflow-hidden",
+        "border-b border-white/[0.06]",
         className,
       )}
     >
-      {/* Cover Image Background (subtle, not dominant) */}
+      {/* Gradient Mesh Background */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute inset-0 bg-gradient-to-b from-black via-black to-neutral-950" />
+        <div
+          className="absolute top-[20%] left-[10%] w-[600px] h-[600px] rounded-full opacity-15 animate-float-slow"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(59, 130, 246, 0.3) 0%, transparent 70%)",
+            filter: "blur(40px)",
+            willChange: "transform",
+          }}
+        />
+        <div
+          className="absolute top-[10%] right-[15%] w-[500px] h-[500px] rounded-full opacity-10 animate-float-medium"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(139, 92, 246, 0.25) 0%, transparent 70%)",
+            filter: "blur(40px)",
+            willChange: "transform",
+          }}
+        />
+      </div>
+
+      {/* Cover Image Background (prominent but harmonious) */}
       {coverImage && (
         <div className="absolute inset-0 z-0">
           <Image
             src={coverImage}
             alt=""
             fill
-            className="object-cover opacity-10"
+            className="object-cover opacity-25"
             priority
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-background/40" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/85 to-background/70" />
         </div>
       )}
 
@@ -74,7 +80,7 @@ export function ProjectHeader({
         <m.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
         >
           {/* Badges Row */}
           <div className="mb-6 flex flex-wrap gap-2">
@@ -94,42 +100,90 @@ export function ProjectHeader({
             {workspace.location && (
               <Badge variant="outline">{workspace.location}</Badge>
             )}
+            {/* Tags */}
+            {workspace.tags && workspace.tags.length > 0 && (
+              <>
+                {workspace.tags.map((tag, index) => (
+                  <Badge
+                    key={index}
+                    variant="outline"
+                    className="bg-white/[0.03] text-foreground border-white/[0.15]"
+                  >
+                    {tag}
+                  </Badge>
+                ))}
+              </>
+            )}
           </div>
 
           {/* Project Name */}
-          <h1 className="mb-4 text-4xl font-bold tracking-tight text-foreground md:text-5xl lg:text-6xl">
+          <h1 className="mb-6 text-5xl font-bold tracking-tight text-white md:text-6xl lg:text-7xl">
             {workspace.projectName}
           </h1>
 
           {/* One-liner */}
           {workspace.oneLiner && (
-            <p className="mb-8 max-w-3xl text-lg text-muted-foreground md:text-xl">
+            <p className="mb-10 max-w-3xl text-xl font-light text-neutral-300 md:text-2xl leading-relaxed">
               {workspace.oneLiner}
             </p>
           )}
 
-          {/* CTA Row */}
-          <div className="flex flex-wrap gap-3">
-            {primaryCTA && (
+          {/* CTA Row - Hero-sized "Try It Now" emphasis */}
+          <div className="flex flex-wrap gap-4">
+            {/* Primary Action Links - Demo, Website, GitHub */}
+            {workspace.embeds?.demo && (
               <a
-                href={primaryCTA.url}
+                href={workspace.embeds.demo}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={cn(
-                  "inline-flex h-11 items-center justify-center gap-2 rounded-md bg-primary px-8 text-sm font-medium text-primary-foreground shadow transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
-                )}
+                className="inline-flex h-14 items-center justify-center gap-3 rounded-xl bg-primary px-10 text-lg font-semibold text-primary-foreground shadow-2xl shadow-blue-500/40 transition-all duration-200 hover:bg-primary/90 hover:shadow-blue-500/60 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <primaryCTA.icon className="h-4 w-4" />
-                {primaryCTA.label}
+                <Play className="h-6 w-6" />
+                Try Live Demo
               </a>
             )}
 
+            {workspace.embeds?.website && (
+              <a
+                href={workspace.embeds.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(
+                  "inline-flex h-14 items-center justify-center gap-3 rounded-xl px-10 text-lg font-semibold transition-all duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  workspace.embeds?.demo
+                    ? "bg-white/[0.08] backdrop-blur-sm border border-white/[0.2] text-foreground hover:bg-white/[0.12] hover:border-white/[0.3]"
+                    : "bg-primary text-primary-foreground shadow-2xl shadow-blue-500/40 hover:bg-primary/90 hover:shadow-blue-500/60",
+                )}
+              >
+                <ExternalLink className="h-6 w-6" />
+                Visit Website
+              </a>
+            )}
+
+            {workspace.embeds?.github?.repoUrl && (
+              <a
+                href={workspace.embeds.github.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(
+                  "inline-flex h-14 items-center justify-center gap-3 rounded-xl px-10 text-lg font-semibold transition-all duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  workspace.embeds?.demo || workspace.embeds?.website
+                    ? "bg-white/[0.08] backdrop-blur-sm border border-white/[0.2] text-foreground hover:bg-white/[0.12] hover:border-white/[0.3]"
+                    : "bg-primary text-primary-foreground shadow-2xl shadow-blue-500/40 hover:bg-primary/90 hover:shadow-blue-500/60",
+                )}
+              >
+                <Github className="h-6 w-6" />
+                View Code
+              </a>
+            )}
+
+            {/* Secondary Actions */}
             {workspace.isPublic && onShare && (
               <Button
                 variant="outline"
                 size="lg"
                 onClick={onShare}
-                className="gap-2"
+                className="gap-2.5 h-12 bg-white/[0.03] backdrop-blur-sm border-white/[0.1] hover:bg-white/[0.06] hover:border-white/[0.15] transition-all duration-200"
               >
                 <Share2 className="h-4 w-4" />
                 Share
@@ -141,7 +195,7 @@ export function ProjectHeader({
               <Button
                 variant="outline"
                 size="lg"
-                className="gap-2"
+                className="gap-2.5 h-12 bg-white/[0.03] backdrop-blur-sm border-white/[0.1] hover:bg-white/[0.06] hover:border-white/[0.15] transition-all duration-200"
                 onClick={() => {
                   const commentsSection = document.getElementById("comments");
                   commentsSection?.scrollIntoView({ behavior: "smooth" });
@@ -149,6 +203,31 @@ export function ProjectHeader({
               >
                 Give Feedback
               </Button>
+            )}
+
+            {/* Social Links */}
+            {workspace.socialLinks?.twitter && (
+              <a
+                href={workspace.socialLinks.twitter}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-white/[0.03] backdrop-blur-sm border border-white/[0.1] hover:bg-white/[0.06] hover:border-white/[0.15] transition-all duration-200"
+                aria-label="Twitter"
+              >
+                <X className="h-5 w-5" />
+              </a>
+            )}
+
+            {workspace.socialLinks?.linkedin && (
+              <a
+                href={workspace.socialLinks.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-white/[0.03] backdrop-blur-sm border border-white/[0.1] hover:bg-white/[0.06] hover:border-white/[0.15] transition-all duration-200"
+                aria-label="LinkedIn"
+              >
+                <Linkedin className="h-5 w-5" />
+              </a>
             )}
           </div>
         </m.div>

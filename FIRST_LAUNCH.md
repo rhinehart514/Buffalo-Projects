@@ -1,295 +1,556 @@
-# Buffalo Projects - First Launch (January 2025)
+# Buffalo Projects - First Launch
 
-**Last Updated**: January 2025
-**Launch Target**: Pre-'26 Program
-**Status**: Production Ready
-
----
-
-## What Buffalo Projects Is
-
-Buffalo Projects is a **workspace for builders** to document their startup journey with structured planning tools and evidence management.
-
-### Core Value Proposition
-
-**"Get your project documented and ready for '26."**
-
-Builders can:
-
-- Plan their startup using the Business Model Canvas
-- Link evidence documents to specific canvas blocks
-- Track versions and pivots over time
-- Import existing work from GitHub, URLs, or PDFs
-- Prepare projects for public showcase (when gallery opens)
+**Last Updated:** November 2025  
+**Status:** Product Ready for Launch  
+**Mission:** Community-owned peer validation platform
 
 ---
 
-## First Launch Scope (What's Live Now)
+## What We're Launching
 
-### ✅ Core Features
+Buffalo Projects is a **decentralized gallery + workspace platform** where builders document their projects and get authentic peer feedback.
 
-**1. Workspace Management**
+### The Core Promise
 
-- Create unlimited private workspaces with unique BUF-XXXX codes
-- Business Model Canvas editor with 9 blocks
-- Autosave every 3 seconds with version snapshots
-- Offline-first: works without internet, syncs when online
+```
+Private Canvas (safe to iterate) + Community Gallery (curated discovery)
++ Peer Comments (authentic feedback) + Give and Asks (peer exchange) = No Gatekeepers
+```
 
-**2. Evidence & Documents**
+Anyone building anything can join the community, showcase their work, and get real feedback from fellow builders without asking permission or needing a track record.
 
-- Upload PDFs, images, and documents
+---
+
+## Launch Scope
+
+### ✅ Core Features (Shipping)
+
+**1. Workspace Editor**
+
+- Business Model Canvas with 9 blocks
+- Autosave every 3 seconds
+- Offline-first (works without internet)
+- Private by default (only you see it)
+- Unique workspace code (BUF-XXXX)
+
+**2. Evidence Management**
+
+- Upload PDFs, images, documents
 - Link evidence to specific canvas blocks
-- Document grid with preview and management
-- Import from GitHub repos, URLs, or pitch decks
+- Document grid with preview
+- Delete/manage files easily
+- Optional AI analysis (Gemini)
 
-**3. Profile & Projects**
+**3. Import Tools**
 
-- Personal profile with bio, location, and skills
-- Project list with filtering and search
-- GitHub integration for enhanced imports
-- Bulk URL import for multiple projects
-
-**4. Publishing System**
-
-- Mark projects as "public when available"
-- TwentySix publish dialog with amber branding
-- Projects ready to go live when gallery opens
-- Public/private toggle for future gallery
-
-**5. Import Accelerators**
-
-- GitHub repository analysis with README extraction
-- URL analyzer for websites and landing pages
+- GitHub repo analysis + README extraction
+- URL scraper for websites/landing pages
 - PDF/DOCX document parsing
+- Bulk import for multiple projects
 - AI-powered business model extraction
 
----
+**4. Community Gallery** (auth-required)
 
-## What's Coming: '26 Features (Deferred)
+- Browse all published projects within the authenticated community
+- Filter by: category (startup, design, indie, research, etc.), stage (idea, validation, shipped), tags, or Give/Asks
+- Creator profiles with all projects
+- Search functionality
+- Discovery by what you need (find builders offering specific help)
+- Curated community space (not open to anonymous browsing)
 
-These were planned but explicitly deferred until the '26 program:
+**5. Community Feedback**
 
-### 🔮 Customer Validation Tools
+- Comments on public projects
+- Creator notification of feedback
+- Delete your own comments anytime
+- No algorithm or recommendation engine (human discovery)
 
-- Interview logging and customer conversation tracking
-- Validation scoring (evidence-based project health)
-- Customer quote extraction and analysis
-- Pivot suggestions based on customer feedback
+**6. Profile & Showcase**
 
-### 🔮 Community & Collaboration
+- Personal profile (bio, skills, location)
+- All your projects listed
+- Public/private toggle per project
+- GitHub integration
+- Export profile data
 
-- Public project gallery with discovery
-- Groups and team collaboration
-- Mentor comments and feedback system
-- Notifications for mentions and interactions
+**7. Project Publishing**
 
-### 🔮 Advanced Features
+- One-click "publish to community gallery"
+- Visibility control (private → unlisted → public)
+- Add Give and Asks (what you offer, what you need)
+- Unpublish anytime (goes back to private)
+- Gallery shows: name, creator, stage, category, Give/Asks, key blocks from canvas
 
-- AI analysis of interview patterns
-- Mentor matching algorithms
-- Featured projects and showcases
-- Community leaderboards
+**8. Give and Asks** (NEW - Entrepreneurship Feel)
 
----
+- Add "Gives" to projects (what help you can offer others)
+- Add "Asks" to projects (what help you need)
+- Filter gallery by Gives/Asks to find builders offering specific help
+- Match system: "Your ask matches someone's give" discovery
+- Examples: "Marketing feedback", "Product design review", "Intro to VCs", "User testing participants"
 
-## First Launch Goals
+**9. Community Governance**
 
-### Hype Focus: **"Get your project documented"**
+- Feature request voting at `/roadmap`
+- Transparent decision-making at `/governance`
+- Community shapes the platform roadmap
+- No black-box decisions
 
-**Primary Metric**: Projects created and actively maintained
+### 🔮 Deliberately Deferred (Post-Launch)
 
-**Success Criteria**:
+These were considered for launch but **explicitly deferred** to keep focus and sustainability:
 
-- 100+ workspaces created in first month
-- 50+ projects marked "public when available"
-- 7-day retention ≥40% (users returning to edit)
-- Average ≥3 documents uploaded per project
+- **Formal mentor system** - Informal peer feedback works for MVP
+- **Groups/collaboration** - Need stronger community foundation first
+- **Notifications** - Email/in-app alerts (deferred, will add)
+- **Interview logging** - Customer validation tools (deferred)
+- **Validation scoring** - AI analysis of project health (deferred)
+- **Specialized dashboards** - Analytics, traction tracking (deferred)
+- **Blockchain/decentralization tech** - Governance-first, not tech-first
 
-### User Journey (First Launch)
-
-```
-Sign Up → Create Profile → New Workspace →
-Fill Canvas Blocks → Upload Evidence → Link Documents →
-Mark "Public When Available" → Continue Documenting
-```
-
-**Key Message**: "Be ready when the gallery opens. Get your project documented now."
-
----
-
-## Technical Foundation
-
-### Architecture (Production-Ready)
-
-- **Framework**: Next.js 15 App Router with React 18
-- **Database**: Firebase Firestore with offline mirrors
-- **Storage**: Firebase Storage for documents
-- **State**: Zustand with persistence
-- **AI**: Google Gemini for import analysis
-- **Styling**: Design tokens system with Buffalo branding
-
-### Routes (Live)
-
-```
-/                          → Landing page
-/signin, /signup           → Authentication
-/profile                   → User dashboard
-/workspace/new             → Create workspace
-/workspace/[code]          → Workspace editor (private)
-/26                        → TwentySix program info
-```
-
-### Routes (Coming in '26)
-
-```
-/projects                  → Public gallery (not yet live)
-/p/[slug]                  → Public project pages (not yet live)
-/mentor                    → Mentor dashboard (deferred)
-/groups                    → Collaboration (deferred)
-```
+**Why defer?** Focus on the core loop. Network effects (mentorship, collaboration) matter more after we have a thriving gallery.
 
 ---
 
-## What We're NOT Launching With
+## Launch Goals & Success Metrics
 
-### ❌ Removed/Deferred
+### Primary Metrics (First 3 Months)
 
-- **Public gallery**: Projects marked public will go live when gallery opens (might be '26)
-- **Interviews tab**: Customer validation tools deferred to '26
-- **Comments**: Mentor feedback system deferred to '26
-- **Groups**: Team collaboration deferred to '26
-- **Notifications**: In-app and email notifications deferred to '26
-- **Analytics dashboard**: User insights deferred to '26
+| Metric                   | Target          | Reasoning                                    |
+| ------------------------ | --------------- | -------------------------------------------- |
+| Signups                  | 500+            | Enough to seed gallery with diverse projects |
+| Published projects       | 100+            | Gallery is discoverable and alive            |
+| Avg projects per creator | 2+              | People trying, iterating, building           |
+| Comments per project     | 3+              | Feedback loop working                        |
+| 7-day retention          | 40%+            | Creators return to iterate                   |
+| Monthly active creators  | 40%+ of signups | Sustainable engagement                       |
 
-### Why These Deferrals Make Sense
+### Secondary Metrics
 
-**Focus on the core loop:**
+- **Creator satisfaction** - "I got useful feedback" (in-app survey: target ≥70%)
+- **Community health** - Zero moderation incidents (spam, harassment)
+- **Data trust** - Zero privacy issues or data leaks
+- **Feature adoption** - Imports used ≥30%, Gallery browsing ≥60%
 
-1. Create workspace
-2. Document your project
-3. Build up evidence
-4. Be ready for showcase
+### Not Measuring
 
-**'26 adds the network effects:**
-
-1. Gallery goes live
-2. Community discovers projects
-3. Mentors provide feedback
-4. Collaboration begins
-
----
-
-## Marketing Message
-
-### Pre-Launch (Now - Jan 2025)
-
-**"Get your project ready for '26."**
-
-- Buffalo's new platform for documenting your startup journey
-- Business Model Canvas + Evidence Management
-- Import from GitHub, URLs, pitch decks
-- Be first when the community launches
-
-### First Launch (Jan 2025)
-
-**"Document your project. Be ready for '26."**
-
-- Private workspace to plan and build
-- Mark projects public when ready
-- Gallery opens when we hit critical mass
-- Early adopters get featured placement
-
-### Post-'26 Launch
-
-**"Buffalo's startup community platform."**
-
-- Discover projects across WNY
-- Get mentor feedback and connections
-- Join groups and collaborate
-- Showcase your validation journey
+- Viral growth (not a goal)
+- Time-on-platform (deeper matters than longer)
+- Uninstalls (we want quality over quantity)
+- Revenue (this is not-for-profit)
 
 ---
 
-## Deployment Checklist
+## Seeding the Gallery
 
-### ✅ Production Ready
+**The biggest risk:** Launch to an empty gallery → crickets → no one joins.
 
-- [x] Firebase production environment configured
-- [x] Vercel deployment with environment variables
-- [x] Security headers and CSRF protection
-- [x] Rate limiting with Upstash Redis
-- [x] Error boundaries and logging
-- [x] Offline-first data persistence
-- [x] Mobile-responsive design
+**Solution: Bootstrap the gallery BEFORE public launch**
 
-### ✅ Content Ready
+### Phase 1: Founding Member Recruitment (Weeks 1-2 Pre-Launch)
 
-- [x] Landing page with clear value prop
-- [x] Onboarding flow for new users
-- [x] TwentySix program messaging
-- [x] Feature request tool for user feedback
+- **Target:** 30-50 founding members (diverse builders: founders, designers, makers, researchers, etc.)
+- **Recruitment:** Direct outreach + word-of-mouth through existing networks
+- **Incentive:** Early access, direct input on features, recognition
+- **Activity:** Each founding member publishes 1-2 projects
 
-### 🔜 Launch Day Tasks
+**Result:** Gallery launches with 40-80 "real" projects visible
 
-- [ ] Deploy to production domain
-- [ ] Send invite emails to Buffalo ecosystem
-- [ ] Post in startup communities (43North, StartFast, etc.)
-- [ ] University partnerships for student builders
-- [ ] Monitor signups and workspace creation
+### Phase 2: Public Launch (Week 3)
+
+- Announce to Buffalo ecosystem (43North, StartFast, universities, Slack communities)
+- Founding members evangelize to their networks
+- Gallery has visible, impressive projects
+- New signups see something worth exploring
+
+### Phase 3: Growth (Months 1-3)
+
+- Monitor signup patterns and dropoff
+- Iterate based on feedback
+- Highlight interesting projects (no algorithm, manual curation)
+- Host community calls showcasing projects
+- Celebrate creators publicly
+
+---
+
+## User Journey (First Launch)
+
+```
+Curious builder lands on homepage
+         ↓
+Sees value prop + featured project previews
+         ↓
+Thinks: "This looks like a community I want to join"
+         ↓
+Signs up / Creates account
+         ↓
+Dashboard loads (sees profile + projects)
+         ↓
+Browses community gallery (discover tab)
+         ↓
+Reads a few published projects + comments
+         ↓
+Thinks: "Oh, I want to share my work here"
+         ↓
+Creates new workspace (BUF-XXXX)
+         ↓
+Fills canvas (Business Model Canvas blocks)
+         ↓
+Uploads evidence (research, mockups, etc.)
+         ↓
+(Optional) Uses import tools to accelerate (GitHub/URL/PDF)
+         ↓
+Adds "Gives" and "Asks" (what they offer, what they need)
+         ↓
+Publishes to community gallery
+         ↓
+Gets first comment / feedback from peer
+         ↓
+Updates project based on feedback
+         ↓
+Finds a project with a matching "Give" to their "Ask"
+         ↓
+Connects with that builder, exchange value
+         ↓
+Tells a friend: "Check out Buffalo Projects"
+         ↓
+Engaged member of community
+```
+
+**Aha moments:**
+
+- First published project (validation)
+- First comment received (proof people care)
+- Updated project based on feedback (loop working)
+- Found a builder whose "Give" matches their "Ask" (peer exchange works)
+- Helped another builder with their "Ask" (giving back feels good)
+
+---
+
+## Content & Messaging
+
+### Homepage Copy
+
+**Hero:**
+
+```
+"Show the world what you're building.
+Get feedback from peers who get it.
+No gatekeepers. Just builders."
+```
+
+**Subheader:**
+
+```
+"Document your project. Share your journey. Get honest feedback from a community that's building too.
+
+Not just startups—any project you're building to stand out."
+```
+
+### Gallery Landing
+
+```
+"Discover what Buffalo is building
+
+Browse projects from founders, designers, makers, and researchers.
+See what's being validated, what's shipping, what's just starting.
+"
+```
+
+### Workspace Creation
+
+```
+"🔒 Your workspace is private
+Only you can see it until you publish.
+Document, iterate, then share when ready.
+```
+
+### First Comment UX
+
+```
+"You got feedback! 🎉
+
+[Name] commented on your project:
+'[comment preview]'
+
+Reply in the project or dismiss.
+We'll email you if there are more comments.
+```
+
+---
+
+## Onboarding Flow (Critical)
+
+### Step 1: Landing (0 seconds)
+
+- Value prop clear: "Community-owned peer validation platform for builders"
+- Preview of featured projects (3-6 cards, not full gallery)
+- CTA: "Join the Community" or "Sign Up"
+
+### Step 2: Sign Up (2 minutes)
+
+- Email + password (or social login)
+- Minimal profile (name, email, optional bio)
+- Straight to dashboard
+
+### Step 3: Dashboard First Experience (10 seconds)
+
+- See empty state: "Welcome to Buffalo Projects"
+- Prominent CTA: "Create Your First Project" and "Browse Community Gallery"
+- Quick tutorial tooltip: "Start by creating a project or discovering what others are building"
+
+### Step 4: Gallery Browse (30-60 seconds)
+
+- Click "Browse Community Gallery" (or Discover tab)
+- See 10-15 published projects with filters
+- Search, filter by stage/category/Give/Asks
+- Read full projects, see comments
+- **Aha moment:** "Oh, people are sharing real work here. I want to do this."
+
+### Step 5: Workspace Creation (10 seconds)
+
+- Click "Create New Project"
+- Get unique code (BUF-XXXX)
+- Choose project type (startup, design, indie, research, etc.)
+- See canvas editor immediately
+
+### Step 6: Canvas Onboarding (3-10 minutes)
+
+- Interactive tutorial: "This is your private canvas"
+- Guidance text on each block ("What goes here?")
+- Optional: Import from GitHub/URL/PDF to accelerate
+- Fill out 2-3 blocks minimum before publishing
+
+### Step 7: Add Give and Asks (2-3 minutes)
+
+- "What can you offer other builders?" → Gives (e.g., "Marketing feedback", "Product design review")
+- "What help do you need?" → Asks (e.g., "User testing participants", "Intro to VCs")
+- Examples shown for each
+
+### Step 8: First Publish (2 minutes)
+
+- Upload evidence (optional)
+- Review Give/Asks
+- Publish to community gallery
+- See published project immediately
+- Get share link
+
+**Total onboarding:** 20-30 minutes from signup to published
+
+### Dropoff Points (Watch Closely)
+
+- **Landing → Sign Up:** If <15% convert, value prop isn't compelling
+- **Sign Up → Dashboard:** If <90% proceed, signup is friction
+- **Dashboard → Gallery Browse OR Create Project:** If <70% engage, empty state is weak
+- **Gallery → Create Project:** If <30% convert after browsing, gallery isn't inspiring
+- **Workspace → First Canvas Block:** If <60% complete a block, UI is confusing
+- **Canvas → Publish:** If <40% publish, confidence issue or missing Give/Asks unclear
+
+**Mitigation:** Weekly review of dropoff patterns; adjust copy/UX as needed.
+
+---
+
+## Community Founding (Critical for Retention)
+
+**Problem:** Solo canvas editing gets boring. Solo creators churn.
+
+**Solution:** Community-building during first 3 months
+
+### Week 1: Welcome
+
+- Founding members get "Founder" badge
+- Intro email thanking them
+- Private Slack channel for early feedback
+
+### Week 2: Gallery Launch
+
+- Celebrate founding members' projects
+- Highlight 5 projects in weekly email
+- Run commentary: "What we're watching"
+
+### Week 3-4: First Community Call
+
+- Zoom call: "What are you building?"
+- 5-10 founding members share
+- Recorded + highlights shared in newsletter
+- Discussion: What features matter most?
+
+### Month 2: Patterns Emerge
+
+- Find clusters of similar projects (all SaaS, all design, etc.)
+- Facilitate informal group chats
+- Highlight cross-pollination ("Check out X's project, similar to Y")
+
+### Month 3: Community Rituals
+
+- Weekly "Fresh Projects" email
+- Monthly call (open to all)
+- Discord/Slack server for chat
+- Gallery features (manually curated, no algorithm)
+
+---
+
+## Technical Readiness
+
+### ✅ Infrastructure
+
+- [x] Firebase production environment
+- [x] Vercel deployment pipeline
+- [x] Security headers, rate limiting, CSRF
+- [x] SSL/TLS (HTTPS everywhere)
+- [x] Firestore rules tested and audited
+- [x] Offline-first sync working
+
+### ✅ Testing
+
+- [x] Unit tests (≥70% coverage)
+- [x] E2E tests (auth, creation, publishing, comments, offline)
+- [x] Accessibility (axe-playwright)
+- [x] Performance (Lighthouse >90)
+- [x] Mobile responsive
+
+### ✅ Monitoring
+
+- [x] Error tracking (Sentry configured)
+- [x] Analytics (PostHog, consent-gated)
+- [x] Uptime monitoring (Vercel + external)
+- [x] Database metrics (Firestore monitoring)
+
+### ✅ Security
+
+- [x] Auth secure (session cookies + Firestore rules)
+- [x] Data encrypted (HTTPS + Firebase encryption)
+- [x] Input sanitized (DOMPurify)
+- [x] Rate limits active
+- [x] No secrets in code
+
+### ✅ Privacy
+
+- [x] Privacy Charter written and transparent
+- [x] Data export working (JSON download)
+- [x] Permanent deletion working (no recovery)
+- [x] GDPR/CCPA compliant
+- [x] No third-party tracking by default
+
+---
+
+## Launch Checklist
+
+### Week Before Launch
+
+- [ ] Founding members recruited (30-50 people)
+- [ ] Gallery seeded with 40-80 projects
+- [ ] Messaging finalized (copy in all key UX flows)
+- [ ] Email templates tested (signup, welcome, feedback notification)
+- [ ] Support email monitored (hello@buffaloproject.io)
+- [ ] Security audit complete
+- [ ] Performance tested under load
+- [ ] Incident response plan documented
+
+### Launch Day
+
+- [ ] Flip DNS to production
+- [ ] Verify all routes working
+- [ ] Send founding member announcement
+- [ ] Post in startup communities (HN, Twitter, Reddit)
+- [ ] Notify universities + accelerators
+- [ ] Team on standby for urgent issues
+
+### Week 1 (Launch Week)
+
+- [ ] Monitor signup rate (target: 20-30/day)
+- [ ] Check for security issues (zero tolerance)
+- [ ] Respond to all support requests within 24h
+- [ ] Track onboarding dropoff points
+- [ ] Fix any critical bugs same-day
+- [ ] Daily team sync (morning, 15 min)
+
+### Month 1
+
+- [ ] Weekly metrics review
+- [ ] Community call (week 3)
+- [ ] Newsletter highlighting projects
+- [ ] Feature request analysis
+- [ ] Retention cohort tracking
+- [ ] Monthly transparency report
 
 ---
 
 ## Post-Launch Iteration
 
-### Week 1: Collect Feedback
+### If retention is low (<30% after 7 days):
 
-- Monitor feature request tool submissions
-- Track which import sources are most used
-- Identify canvas blocks causing confusion
-- Watch evidence linking patterns
+- **Problem:** Onboarding friction or unclear value
+- **Action:** Session recordings + user interviews
+- **Quick fix:** Simplify workspace setup, add better guidance
 
-### Month 1: Optimize Core Loop
+### If no one publishes:
 
-- Improve onboarding based on dropoff points
-- Enhance import accuracy for GitHub/URLs
-- Add requested categories or filters
-- Polish workspace autosave UX
+- **Problem:** Confidence issue or perceived risk
+- **Action:** Highlight privacy guarantees, share founder stories
+- **Quick fix:** Make publish button more prominent, easier process
 
-### Month 2-3: Build Toward '26
+### If comments are sparse:
 
-- Reach critical mass of documented projects
-- Begin building gallery infrastructure
-- Test public project pages with early adopters
-- Prepare community features for '26 launch
+- **Problem:** Community not engaging or comments not visible
+- **Action:** Show comment count prominently, email notifications
+- **Quick fix:** Seed comments (team + founding members) to show it's normal
+
+### If creators are making good projects but not using imports:
+
+- **Problem:** Import UX is confusing
+- **Action:** Simplify UI, add wizard, tutorial video
+- **Quick fix:** Direct messaging: "Try importing a GitHub repo"
 
 ---
 
 ## Success Looks Like
 
-**First Launch (Pre-'26):**
+**First Month:**
 
-- 100+ active workspaces
-- 50+ projects marked "public when available"
-- 300+ documents uploaded across platform
+- 500+ signups
+- 100+ published projects
 - 40% 7-day retention
-- Rich feature request data for '26 planning
+- 0 security or privacy issues
+- Community engaged in comments
 
-**'26 Launch:**
+**Three Months:**
 
-- Gallery goes live with 50+ showcase-ready projects
-- Community features activate network effects
-- Mentors discover and engage with projects
-- Platform becomes Buffalo's startup home base
+- 1,500+ signups
+- 300+ published projects
+- 50%+ monthly active rate
+- Organic word-of-mouth (new signups via referral)
+- Founding members are advocates
+- Some collaboration happening (people commenting, suggesting ideas)
+
+**Six Months:**
+
+- 3,000+ creators
+- 600+ projects in gallery
+- Sustainable community rituals (weekly email, monthly call)
+- Clear feature requests + roadmap shaped by community
+- Public projects driving discovery and serendipity
+- Early mentorship relationships forming organically
 
 ---
 
-## Questions or Concerns?
+## Decision Log (Record of Changes)
 
-Use the **Feature Request Tool** inside any workspace to:
+**Gallery-first positioning** (Nov 2025)
+Changed from "founder validation tool" to "peer feedback platform for anyone building differentiation"
 
-- Request missing functionality
-- Report bugs or issues
-- Suggest improvements
-- Share what you need to succeed
+**Community governance** (Nov 2025)
+Added MISSION, GOVERNANCE, PRIVACY_CHARTER to be explicit about decentralization
 
-We're building Buffalo Projects with the community, not just for it.
+**Deferred mentor system** (Nov 2025)
+Peer comments sufficient for MVP; formal mentorship adds complexity
+
+**Auth-gated gallery (dashboard-first positioning)** (Nov 2025)
+Decision to keep gallery auth-required, not open to anonymous browsing. Reasoning: curated community space with quality over scale, dashboard-first onboarding where users join community first then discover projects. Homepage shows featured project previews to provide social proof before signup.
+
+**Give and Asks feature added** (Nov 2025)
+Added entrepreneurship-focused peer exchange mechanism. Builders can explicitly state what help they offer (Gives) and what help they need (Asks). Gallery filterable by Give/Asks to enable peer-to-peer value exchange. This differentiates Buffalo from passive portfolio sites—active community helping each other.
+
+---
+
+Buffalo Projects: **Launch with community, not just to them.**

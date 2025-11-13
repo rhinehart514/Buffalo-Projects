@@ -103,6 +103,17 @@ const WorkspaceSharePanel = dynamic(
   },
 );
 
+const QuickPublishPanel = dynamic(
+  () =>
+    import("@/components/workspace/QuickPublishPanel").then((mod) => ({
+      default: mod.QuickPublishPanel,
+    })),
+  {
+    loading: () => <Skeleton className="h-full w-full rounded-3xl" />,
+    ssr: false,
+  },
+);
+
 interface WorkspaceEditorProps {
   workspaceId: string;
 }
@@ -133,7 +144,7 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
   const loading = useWorkspaceStore((state) => state.loading);
   const error = useWorkspaceStore((state) => state.error);
 
-  const [activeTab, setActiveTab] = useState<WorkspaceTabId>("overview");
+  const [activeTab, setActiveTab] = useState<WorkspaceTabId>("basics");
   const [saveStatus, setSaveStatus] = useState<"idle" | "saved">("idle");
   const [isSnapshotDialogOpen, setSnapshotDialogOpen] = useState(false);
   const [snapshotNote, setSnapshotNote] = useState("");
@@ -142,6 +153,11 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
   const [isVersionHistoryCollapsed, setIsVersionHistoryCollapsed] =
     useState(true);
   const [isFullScreen, setIsFullScreen] = useState(false);
+  const [isWorkspaceCollapsed, setIsWorkspaceCollapsed] = useState(true);
+  const [revealedSections, setRevealedSections] = useState<Set<WorkspaceTabId>>(
+    new Set(["basics"]),
+  );
+  const [hasLoadedRevealState, setHasLoadedRevealState] = useState(false);
 
   const saveStatusTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
@@ -182,6 +198,7 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
   useEffect(() => {
     clearError();
     lastAutosaveTokenRef.current = null;
+    setHasLoadedRevealState(false); // Reset reveal state flag for new workspace
     void loadWorkspace(workspaceId);
 
     return () => {
@@ -204,6 +221,79 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
       setSaveStatus("idle");
     }
   }, [currentWorkspace]);
+
+  // Getting Public is now the default mode for all projects
+  // Users can toggle to Workspace Beta when they need advanced tools
+
+  // Load revealed sections from localStorage on mount
+  useEffect(() => {
+    if (!currentWorkspace || loading) {
+      return;
+    }
+
+    const stored = localStorage.getItem(
+      `workspace-${currentWorkspace.code}-revealed-sections`,
+    );
+
+    if (stored) {
+      try {
+        const parsed = JSON.parse(stored) as string[];
+        setRevealedSections(new Set(parsed as WorkspaceTabId[]));
+      } catch (error) {
+        console.error("Failed to parse revealed sections:", error);
+      }
+    }
+
+    // Mark that we've loaded the state (even if nothing was stored)
+    setHasLoadedRevealState(true);
+  }, [currentWorkspace, loading]);
+
+  // Persist revealed sections to localStorage
+  useEffect(() => {
+    // Only persist after we've loaded initial state from localStorage
+    if (!currentWorkspace || !hasLoadedRevealState) {
+      return;
+    }
+
+    localStorage.setItem(
+      `workspace-${currentWorkspace.code}-revealed-sections`,
+      JSON.stringify(Array.from(revealedSections)),
+    );
+  }, [revealedSections, currentWorkspace, hasLoadedRevealState]);
+
+  // Function to reveal the next section in order
+  const handleRevealNextSection = (currentSection: WorkspaceTabId) => {
+    const sectionOrder: WorkspaceTabId[] = [
+      "basics",
+      "media",
+      "links",
+      "community",
+      "team",
+      "publish",
+    ];
+    const currentIndex = sectionOrder.indexOf(currentSection);
+    const nextSection = sectionOrder[currentIndex + 1];
+
+    if (nextSection) {
+      setRevealedSections((prev) => new Set([...prev, nextSection]));
+      setActiveTab(nextSection);
+    }
+  };
+
+  // Track when user explores Workspace Beta
+  useEffect(() => {
+    if (
+      currentWorkspace &&
+      !isWorkspaceCollapsed &&
+      typeof window !== "undefined"
+    ) {
+      // Mark that user has seen Workspace Beta for this project
+      localStorage.setItem(
+        `workspace-${currentWorkspace.code}-seen-beta`,
+        "true",
+      );
+    }
+  }, [currentWorkspace, isWorkspaceCollapsed]);
 
   useEffect(() => {
     if (!isSnapshotDialogOpen) {
@@ -484,6 +574,11 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
           }}
           isSaving={isSaving}
           onCollapseChange={setIsSidebarCollapsed}
+          isWorkspaceCollapsed={isWorkspaceCollapsed}
+          onToggleWorkspaceCollapsed={() =>
+            setIsWorkspaceCollapsed(!isWorkspaceCollapsed)
+          }
+          revealedSections={revealedSections}
         />
       )}
 
@@ -598,38 +693,55 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
                 void loadWorkspace(workspaceId);
               }}
             >
-              <section className={cn(activeTab === "canvas" && "w-full")}>
-                {activeTab === "overview" && currentWorkspace ? (
-                  <ProjectOverview
-                    workspace={currentWorkspace}
-                    onNavigateToTab={setActiveTab}
-                  />
-                ) : null}
-                {activeTab === "canvas" ? <BusinessModelCanvas /> : null}
-                {activeTab === "journey" ? <ProjectJourney /> : null}
-                {activeTab === "documents" && currentWorkspace ? (
-                  <DocumentManager
-                    documents={currentWorkspace.documents ?? []}
-                    onDocumentsChange={handleDocumentsChange}
-                    workspaceCode={currentWorkspace.code}
-                  />
-                ) : null}
-                {activeTab === "share" ? (
-                  <WorkspaceSharePanel
-                    onNavigateToCanvas={() => setActiveTab("canvas")}
-                    onSaved={() => {
-                      // Mark workspace as saved after publish
-                      setSaveStatus("saved");
-                      if (saveStatusTimeoutRef.current) {
-                        clearTimeout(saveStatusTimeoutRef.current);
-                      }
-                      saveStatusTimeoutRef.current = setTimeout(() => {
-                        setSaveStatus("idle");
-                      }, 2000);
-                    }}
-                  />
-                ) : null}
-              </section>
+              {isWorkspaceCollapsed && currentWorkspace ? (
+                <QuickPublishPanel
+                  workspace={currentWorkspace}
+                  onExpand={() => setIsWorkspaceCollapsed(false)}
+                  activeSection={
+                    activeTab as
+                      | "basics"
+                      | "media"
+                      | "links"
+                      | "community"
+                      | "team"
+                      | "publish"
+                  }
+                  onContinue={handleRevealNextSection}
+                />
+              ) : (
+                <section className={cn(activeTab === "canvas" && "w-full")}>
+                  {activeTab === "overview" && currentWorkspace ? (
+                    <ProjectOverview
+                      workspace={currentWorkspace}
+                      onNavigateToTab={setActiveTab}
+                    />
+                  ) : null}
+                  {activeTab === "canvas" ? <BusinessModelCanvas /> : null}
+                  {activeTab === "journey" ? <ProjectJourney /> : null}
+                  {activeTab === "documents" && currentWorkspace ? (
+                    <DocumentManager
+                      documents={currentWorkspace.documents ?? []}
+                      onDocumentsChange={handleDocumentsChange}
+                      workspaceCode={currentWorkspace.code}
+                    />
+                  ) : null}
+                  {activeTab === "share" ? (
+                    <WorkspaceSharePanel
+                      onNavigateToCanvas={() => setActiveTab("canvas")}
+                      onSaved={() => {
+                        // Mark workspace as saved after publish
+                        setSaveStatus("saved");
+                        if (saveStatusTimeoutRef.current) {
+                          clearTimeout(saveStatusTimeoutRef.current);
+                        }
+                        saveStatusTimeoutRef.current = setTimeout(() => {
+                          setSaveStatus("idle");
+                        }, 2000);
+                      }}
+                    />
+                  ) : null}
+                </section>
+              )}
             </WorkspaceErrorBoundary>
           )}
           <Dialog

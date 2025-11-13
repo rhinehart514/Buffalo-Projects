@@ -8,15 +8,15 @@ import AnalyticsService from "@/services/analyticsService";
 import { useAuthStore } from "@/stores/authStore";
 
 /**
- * Gallery screen - Auth-only via middleware
+ * Explore screen - Auth-only via middleware
  * Displays public projects with search, filters, and pagination
  */
 export function GalleryScreen() {
   const user = useAuthStore((state) => state.user);
 
   useEffect(() => {
-    // Track gallery access
-    AnalyticsService.track("gallery_view", {
+    // Track explore page access
+    AnalyticsService.track("explore_view", {
       isAuthenticated: !!user,
     });
   }, [user]);

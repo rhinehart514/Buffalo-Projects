@@ -1,8 +1,9 @@
 "use client";
 
 import { m } from "framer-motion";
-import { MapPin, Calendar, Users, Target, Code } from "@/icons";
+
 import { Badge } from "@/components/unified";
+import { MapPin, Calendar, Users, Target, Code } from "@/icons";
 import { cn } from "@/lib/utils";
 import type { Workspace } from "@/types";
 
@@ -59,7 +60,8 @@ export function ProjectQuickInfo({
     if (workspace.githubStats?.stars && workspace.githubStats.stars >= 5) {
       return {
         value: workspace.githubStats.stars.toLocaleString(),
-        label: workspace.githubStats.stars === 1 ? "GitHub star" : "GitHub stars",
+        label:
+          workspace.githubStats.stars === 1 ? "GitHub star" : "GitHub stars",
         color: "text-foreground",
       };
     }
@@ -209,18 +211,19 @@ export function ProjectQuickInfo({
             )}
 
             {/* GitHub Stars - Even 1 star shows someone cared! */}
-            {workspace.githubStats?.stars && workspace.githubStats.stars > 0 && (
-              <div>
-                <div className="text-2xl font-bold text-foreground">
-                  {workspace.githubStats.stars.toLocaleString()}
+            {workspace.githubStats?.stars &&
+              workspace.githubStats.stars > 0 && (
+                <div>
+                  <div className="text-2xl font-bold text-foreground">
+                    {workspace.githubStats.stars.toLocaleString()}
+                  </div>
+                  <div className="text-sm text-muted-foreground">
+                    {workspace.githubStats.stars === 1
+                      ? "GitHub Star"
+                      : "GitHub Stars"}
+                  </div>
                 </div>
-                <div className="text-sm text-muted-foreground">
-                  {workspace.githubStats.stars === 1
-                    ? "GitHub Star"
-                    : "GitHub Stars"}
-                </div>
-              </div>
-            )}
+              )}
 
             {/* Evidence docs - Shows thoroughness */}
             {workspace.documents && workspace.documents.length > 0 && (
@@ -241,9 +244,7 @@ export function ProjectQuickInfo({
                   {workspace.pivots.length}
                 </div>
                 <div className="text-sm text-muted-foreground">
-                  {workspace.pivots.length === 1
-                    ? "Pivot"
-                    : "Pivots"}
+                  {workspace.pivots.length === 1 ? "Pivot" : "Pivots"}
                 </div>
               </div>
             )}

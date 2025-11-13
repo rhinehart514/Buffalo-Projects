@@ -231,7 +231,9 @@ class CommentService {
           "Comments are currently being set up. Please try again in a moment.",
         );
       }
-      throw new Error("Unable to load comments at this time. Please try again later.");
+      throw new Error(
+        "Unable to load comments at this time. Please try again later.",
+      );
     }
   }
 
@@ -260,14 +262,18 @@ class CommentService {
         logger.error("Failed to subscribe to comments", error);
         // Sanitize error message - never expose raw Firebase errors to users
         const message = error instanceof Error ? error.message : String(error);
-        let userFriendlyMessage = "Unable to load comments at this time. Please try again later.";
+        let userFriendlyMessage =
+          "Unable to load comments at this time. Please try again later.";
 
         if (message.includes("index")) {
-          userFriendlyMessage = "Comments are currently being set up. Please try again in a moment.";
+          userFriendlyMessage =
+            "Comments are currently being set up. Please try again in a moment.";
         } else if (message.includes("permission")) {
-          userFriendlyMessage = "You don't have permission to view these comments.";
+          userFriendlyMessage =
+            "You don't have permission to view these comments.";
         } else if (message.includes("network")) {
-          userFriendlyMessage = "Network error. Please check your connection and try again.";
+          userFriendlyMessage =
+            "Network error. Please check your connection and try again.";
         }
 
         if (onError) {
