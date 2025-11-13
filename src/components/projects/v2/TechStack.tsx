@@ -82,7 +82,8 @@ export function TechStack({ workspace, className }: TechStackProps) {
 
         {/* Count Indicator */}
         <div className="mt-8 text-sm text-muted-foreground">
-          Built with {techStack.length} {techStack.length === 1 ? "technology" : "technologies"}
+          Built with {techStack.length}{" "}
+          {techStack.length === 1 ? "technology" : "technologies"}
         </div>
       </div>
     </m.section>

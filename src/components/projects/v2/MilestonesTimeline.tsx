@@ -107,7 +107,8 @@ export function MilestonesTimeline({
 
         {/* Milestone Count */}
         <div className="mt-10 text-center text-sm text-muted-foreground">
-          {milestones.length} {milestones.length === 1 ? "milestone" : "milestones"} achieved
+          {milestones.length}{" "}
+          {milestones.length === 1 ? "milestone" : "milestones"} achieved
         </div>
       </div>
     </m.section>
