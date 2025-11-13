@@ -2,11 +2,15 @@
 
 import { m } from "framer-motion";
 import Image from "next/image";
+import { useState } from "react";
+import { toast } from "sonner";
 
 import { Badge, Button } from "@/components/unified";
 import { getStageConfig } from "@/constants/stages";
-import { Share2, ExternalLink, Github, Play, X, Linkedin } from "@/icons";
+import { Share2, ExternalLink, Github, Play, X, Linkedin, Heart } from "@/icons";
 import { cn } from "@/lib/utils";
+import { firebaseDatabase } from "@/services/firebaseDatabase";
+import { useAuthStore } from "@/stores/authStore";
 import type { Workspace } from "@/types";
 
 export interface ProjectHeaderProps {
@@ -29,6 +33,40 @@ export function ProjectHeader({
 }: ProjectHeaderProps) {
   const stageConfig = workspace.stage ? getStageConfig(workspace.stage) : null;
   const coverImage = workspace.assets?.coverImage;
+  const { user } = useAuthStore();
+
+  const [appreciationCount, setAppreciationCount] = useState(
+    workspace.appreciations || 0,
+  );
+  const [isAppreciating, setIsAppreciating] = useState(false);
+  const [hasAppreciated, setHasAppreciated] = useState(false);
+
+  const handleAppreciate = async () => {
+    if (!user) {
+      toast.error("Please sign in to show appreciation");
+      return;
+    }
+
+    if (hasAppreciated) {
+      toast.info("You've already appreciated this project");
+      return;
+    }
+
+    setIsAppreciating(true);
+    try {
+      const newCount = await firebaseDatabase.incrementAppreciation(
+        workspace.code,
+      );
+      setAppreciationCount(newCount);
+      setHasAppreciated(true);
+      toast.success("Thanks for showing your appreciation!");
+    } catch (error) {
+      console.error("Error appreciating project:", error);
+      toast.error("Failed to appreciate. Please try again.");
+    } finally {
+      setIsAppreciating(false);
+    }
+  };
 
   return (
     <header
@@ -202,6 +240,35 @@ export function ProjectHeader({
                 }}
               >
                 Give Feedback
+              </Button>
+            )}
+
+            {/* Appreciation Button */}
+            {workspace.isPublic && (
+              <Button
+                variant="outline"
+                size="lg"
+                onClick={() => {
+                  void handleAppreciate();
+                }}
+                disabled={isAppreciating || hasAppreciated}
+                className={cn(
+                  "gap-2.5 h-12 bg-white/[0.03] backdrop-blur-sm border-white/[0.1] hover:bg-white/[0.06] hover:border-white/[0.15] transition-all duration-200",
+                  hasAppreciated && "border-red-500/30 bg-red-500/5",
+                )}
+              >
+                <Heart
+                  className={cn(
+                    "h-4 w-4 transition-all",
+                    hasAppreciated && "fill-red-500 text-red-500",
+                  )}
+                />
+                {appreciationCount > 0 && (
+                  <span className="text-sm font-medium">
+                    {appreciationCount}
+                  </span>
+                )}
+                {appreciationCount === 0 && "Appreciate"}
               </Button>
             )}
 
