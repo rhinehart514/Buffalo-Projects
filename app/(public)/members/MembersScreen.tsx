@@ -54,14 +54,10 @@ export function MembersScreen() {
             Array.isArray(p.asks) ? p.asks : [],
           );
           const uniqueGives = Array.from(
-            new Set(
-              allGives.filter((g): g is string => typeof g === "string"),
-            ),
+            new Set(allGives.filter((g): g is string => typeof g === "string")),
           );
           const uniqueAsks = Array.from(
-            new Set(
-              allAsks.filter((a): a is string => typeof a === "string"),
-            ),
+            new Set(allAsks.filter((a): a is string => typeof a === "string")),
           );
 
           creatorMap.set(creator.uid, {
@@ -96,7 +92,9 @@ export function MembersScreen() {
   };
 
   const getCreatorInitial = (name: string | null) => {
-    if (!name) {return "?";}
+    if (!name) {
+      return "?";
+    }
     return name.charAt(0).toUpperCase();
   };
 

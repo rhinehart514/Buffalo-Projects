@@ -97,7 +97,7 @@ export function ProfileStats({
       label: "Published",
       sublabel: publicProjects === 1 ? "Public project" : "Public projects",
       onClick: () => router.push("/dashboard/discover"),
-      clickable: publicProjects > 0,
+      clickable: false, // Temporarily disabled - Discover page under redesign
     },
   ];
 

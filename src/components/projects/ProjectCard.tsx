@@ -141,6 +141,20 @@ export function ProjectCard({
     },
   }[variant];
 
+  // Generate gradient based on project name
+  const getProjectGradient = (name: string) => {
+    const gradients = [
+      "from-blue-500/20 via-purple-500/20 to-pink-500/20",
+      "from-cyan-500/20 via-blue-500/20 to-purple-500/20",
+      "from-green-500/20 via-teal-500/20 to-blue-500/20",
+      "from-orange-500/20 via-red-500/20 to-pink-500/20",
+      "from-violet-500/20 via-purple-500/20 to-blue-500/20",
+      "from-emerald-500/20 via-green-500/20 to-cyan-500/20",
+    ];
+    const index = name.charCodeAt(0) % gradients.length;
+    return gradients[index];
+  };
+
   return (
     <m.div
       className={cn(variantStyles.container, className)}
@@ -151,24 +165,40 @@ export function ProjectCard({
       <Link href={projectUrl} className="block h-full">
         <Card
           className={cn(
-            "group h-full hover:border-primary/50 transition-all duration-300",
-            "hover:shadow-lg hover:shadow-primary/10 hover:scale-[1.02]",
+            "group h-full relative overflow-hidden",
+            "border border-white/[0.06] bg-white/[0.02]",
+            "hover:border-white/[0.12] hover:bg-white/[0.03]",
+            "hover:shadow-2xl hover:shadow-black/20",
+            "transition-all duration-300 ease-out",
             variantStyles.card,
-            // Subtle border color for visibility status
-            workspace.isPublic
-              ? "border-l-4 border-l-green-500/30"
-              : "border-l-4 border-l-gray-400/20",
           )}
         >
-          {/* Cover Image (if available) */}
-          {workspace.assets?.coverImage && variant !== "compact" && (
-            <div className="relative w-full h-48 -mt-8 -mx-8 mb-4 overflow-hidden rounded-t-xl">
-              <img
-                src={workspace.assets.coverImage}
-                alt={workspace.projectName}
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
+          {/* Cover Image or Gradient Placeholder */}
+          {variant !== "compact" && (
+            <div className="relative w-full h-48 -mt-6 -mx-6 mb-6 overflow-hidden">
+              {workspace.assets?.coverImage ? (
+                <>
+                  <img
+                    src={workspace.assets.coverImage}
+                    alt={workspace.projectName}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
+                </>
+              ) : (
+                <div
+                  className={cn(
+                    "w-full h-full bg-gradient-to-br",
+                    getProjectGradient(workspace.projectName),
+                    "relative flex items-center justify-center",
+                  )}
+                >
+                  <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-background/20" />
+                  <div className="relative text-6xl font-bold text-white/10">
+                    {workspace.projectName.charAt(0).toUpperCase()}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -317,8 +347,8 @@ export function ProjectCard({
             {/* Project Title */}
             <CardTitle
               className={cn(
-                "group-hover:text-primary transition-colors",
-                "line-clamp-2",
+                "group-hover:text-white transition-colors duration-200",
+                "line-clamp-2 font-semibold tracking-tight",
                 variantStyles.title,
               )}
             >
@@ -327,7 +357,12 @@ export function ProjectCard({
 
             {/* Project Description */}
             {(workspace.oneLiner || workspace.description) && (
-              <CardDescription className={variantStyles.description}>
+              <CardDescription
+                className={cn(
+                  variantStyles.description,
+                  "text-neutral-400 leading-relaxed",
+                )}
+              >
                 {workspace.oneLiner ||
                   workspace.description ||
                   "Building something new..."}
@@ -337,22 +372,46 @@ export function ProjectCard({
 
           {/* Card Content */}
           {variant !== "compact" && (
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-4">
+              {/* Gives Section */}
+              {workspace.gives && workspace.gives.length > 0 && (
+                <div className="space-y-1.5">
+                  <div className="text-[10px] font-semibold text-emerald-400 uppercase tracking-wider">
+                    GIVES
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {workspace.gives.slice(0, 2).map((give) => (
+                      <span
+                        key={give}
+                        className="text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium"
+                      >
+                        {give}
+                      </span>
+                    ))}
+                    {workspace.gives.length > 2 && (
+                      <span className="text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">
+                        +{workspace.gives.length - 2}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {/* Tags */}
               {workspace.tags && workspace.tags.length > 0 && (
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-1.5">
                   {workspace.tags
                     .slice(0, variant === "full" ? 5 : 3)
                     .map((tag) => (
                       <span
                         key={tag}
-                        className="text-xs px-2 py-1 rounded bg-neutral-800 text-neutral-400"
+                        className="text-xs px-2.5 py-1 rounded-full bg-white/[0.04] text-neutral-400 border border-white/[0.08] hover:border-white/[0.15] transition-colors"
                       >
                         {tag}
                       </span>
                     ))}
                   {workspace.tags.length > (variant === "full" ? 5 : 3) && (
-                    <span className="text-xs px-2 py-1 rounded bg-neutral-800 text-neutral-400">
+                    <span className="text-xs px-2.5 py-1 rounded-full bg-white/[0.04] text-neutral-400 border border-white/[0.08]">
                       +{workspace.tags.length - (variant === "full" ? 5 : 3)}
                     </span>
                   )}
@@ -360,38 +419,48 @@ export function ProjectCard({
               )}
 
               {/* Stats Row */}
-              <div className="flex items-center gap-4 text-xs text-muted-foreground">
+              <div className="flex items-center gap-4 pt-2 text-xs text-neutral-500 border-t border-white/[0.05]">
                 {/* Views */}
                 {workspace.views !== undefined && workspace.views > 0 && (
-                  <div className="flex items-center gap-1">
-                    <Eye className={variantStyles.iconSize} />
-                    <span>{workspace.views}</span>
+                  <div className="flex items-center gap-1.5 hover:text-neutral-300 transition-colors">
+                    <Eye className={cn(variantStyles.iconSize, "opacity-60")} />
+                    <span className="font-medium">{workspace.views}</span>
                   </div>
                 )}
 
                 {/* Appreciations */}
                 {workspace.appreciations !== undefined &&
                   workspace.appreciations > 0 && (
-                    <div className="flex items-center gap-1">
-                      <Heart className={variantStyles.iconSize} />
-                      <span>{workspace.appreciations}</span>
+                    <div className="flex items-center gap-1.5 hover:text-neutral-300 transition-colors">
+                      <Heart
+                        className={cn(variantStyles.iconSize, "opacity-60")}
+                      />
+                      <span className="font-medium">
+                        {workspace.appreciations}
+                      </span>
                     </div>
                   )}
 
                 {/* Comments */}
                 {workspace.commentCount !== undefined &&
                   workspace.commentCount > 0 && (
-                    <div className="flex items-center gap-1">
-                      <MessageCircle className={variantStyles.iconSize} />
-                      <span>{workspace.commentCount}</span>
+                    <div className="flex items-center gap-1.5 hover:text-neutral-300 transition-colors">
+                      <MessageCircle
+                        className={cn(variantStyles.iconSize, "opacity-60")}
+                      />
+                      <span className="font-medium">
+                        {workspace.commentCount}
+                      </span>
                     </div>
                   )}
 
                 {/* Published/Modified Date */}
                 {(publishedDate || lastModified) && (
-                  <div className="flex items-center gap-1 ml-auto">
-                    <Calendar className={variantStyles.iconSize} />
-                    <span>{publishedDate || lastModified}</span>
+                  <div className="flex items-center gap-1.5 ml-auto text-neutral-600">
+                    <Calendar className={cn(variantStyles.iconSize)} />
+                    <span className="text-[11px]">
+                      {publishedDate || lastModified}
+                    </span>
                   </div>
                 )}
               </div>

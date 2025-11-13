@@ -169,9 +169,34 @@ export function ProjectHeader({
 
           {/* One-liner */}
           {workspace.oneLiner && (
-            <p className="mb-10 max-w-3xl text-xl font-light text-neutral-300 md:text-2xl leading-relaxed">
+            <p className="mb-8 max-w-3xl text-xl font-light text-neutral-300 md:text-2xl leading-relaxed">
               {workspace.oneLiner}
             </p>
+          )}
+
+          {/* Creator Attribution */}
+          {workspace.creator && (
+            <div className="mb-10 flex items-center gap-3">
+              {/* Creator Avatar/Initial */}
+              <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-sm font-semibold text-primary">
+                {workspace.creator.charAt(0).toUpperCase()}
+              </div>
+
+              {/* Creator Info */}
+              <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                <span>Built by</span>
+                <span className="font-medium text-foreground">
+                  {workspace.creator}
+                </span>
+                {/* Optional: Add location/school if available */}
+                {workspace.location && (
+                  <>
+                    <span className="text-muted-foreground/50">•</span>
+                    <span className="capitalize">{workspace.location}</span>
+                  </>
+                )}
+              </div>
+            </div>
           )}
 
           {/* CTA Row - Hero-sized "Try It Now" emphasis */}

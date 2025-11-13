@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ProjectCard } from "@/components/projects/ProjectCard";
 import { ProjectCardSkeletonGrid } from "@/components/projects/ProjectCardSkeleton";
-import { Button, Input } from "@/components/unified";
+import { Button } from "@/components/unified";
 import { Loader2, MapPin, Search, X } from "@/icons";
 import { cn } from "@/lib/utils";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
@@ -178,34 +178,35 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
   }
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 py-12">
+    <div className="w-full max-w-7xl mx-auto px-6 py-16">
       {/* Header */}
-      <div className="mb-12 text-center">
-        <h1 className="font-display text-4xl font-bold tracking-tight text-foreground sm:text-5xl mb-4">
+      <div className="mb-16 text-center space-y-4">
+        <h1 className="font-display text-5xl sm:text-6xl font-bold tracking-tight bg-gradient-to-br from-white via-white to-neutral-400 bg-clip-text text-transparent">
           What's Building in Buffalo
         </h1>
-        <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-          See what Buffalo builders are creating. {projects.length}{" "}
-          {projects.length === 1 ? "project" : "projects"} published.
+        <p className="text-base sm:text-lg text-neutral-400 max-w-2xl mx-auto leading-relaxed">
+          Discover what Buffalo builders are creating.{" "}
+          <span className="text-white font-medium">{projects.length}</span>{" "}
+          {projects.length === 1 ? "project" : "projects"} live.
         </p>
       </div>
 
       {/* Filters */}
-      <div className="mb-10 space-y-6">
+      <div className="mb-14 space-y-6">
         {/* Search */}
-        <div className="relative max-w-xl mx-auto">
-          <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none z-10" />
-          <Input
+        <div className="relative max-w-2xl mx-auto">
+          <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-4 w-4 text-neutral-500 pointer-events-none z-10" />
+          <input
             type="text"
             placeholder="Search projects..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-11 pr-10 h-12 text-base transition-shadow duration-200 focus:shadow-lg focus:shadow-blue-500/10"
+            className="w-full pl-11 pr-10 h-13 text-base bg-white/[0.02] border border-white/[0.08] rounded-xl text-white placeholder:text-neutral-500 focus:outline-none focus:border-white/[0.20] focus:bg-white/[0.04] transition-all duration-200"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors z-10 p-1 rounded-md hover:bg-white/5"
+              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-neutral-500 hover:text-white transition-colors z-10 p-1.5 rounded-lg hover:bg-white/[0.08]"
               aria-label="Clear search"
             >
               <X className="h-4 w-4" />
@@ -214,10 +215,10 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
         </div>
 
         {/* Filter Pills */}
-        <div className="flex flex-col items-center gap-4">
+        <div className="flex flex-col items-center gap-5">
           {/* Location Filters */}
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider mr-1">
+          <div className="flex items-center gap-2.5">
+            <span className="text-[11px] font-semibold text-neutral-500 uppercase tracking-wider">
               Location
             </span>
             <button
@@ -227,10 +228,10 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
                 )
               }
               className={cn(
-                "px-4 py-2 rounded-full text-sm font-medium transition-all duration-200",
+                "px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200",
                 selectedLocation === "buffalo"
-                  ? "bg-primary text-primary-foreground shadow-lg shadow-blue-500/25"
-                  : "bg-white/[0.03] text-muted-foreground hover:bg-white/[0.06] hover:text-foreground border border-white/[0.08] hover:border-white/[0.15]",
+                  ? "bg-blue-500/10 text-blue-400 border border-blue-500/30 shadow-sm"
+                  : "bg-white/[0.02] text-neutral-400 hover:bg-white/[0.05] hover:text-white border border-white/[0.06] hover:border-white/[0.12]",
               )}
             >
               <MapPin className="inline-block w-3 h-3 mr-1.5 -mt-0.5" />
@@ -243,19 +244,19 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
                 )
               }
               className={cn(
-                "px-4 py-2 rounded-full text-sm font-medium transition-all duration-200",
+                "px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200",
                 selectedLocation === "other"
-                  ? "bg-primary text-primary-foreground shadow-lg shadow-blue-500/25"
-                  : "bg-white/[0.03] text-muted-foreground hover:bg-white/[0.06] hover:text-foreground border border-white/[0.08] hover:border-white/[0.15]",
+                  ? "bg-blue-500/10 text-blue-400 border border-blue-500/30 shadow-sm"
+                  : "bg-white/[0.02] text-neutral-400 hover:bg-white/[0.05] hover:text-white border border-white/[0.06] hover:border-white/[0.12]",
               )}
             >
-              Other
+              Remote
             </button>
           </div>
 
           {/* Stage Filters */}
-          <div className="flex items-center gap-2 flex-wrap justify-center">
-            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider mr-1">
+          <div className="flex items-center gap-2 flex-wrap justify-center max-w-3xl">
+            <span className="text-[11px] font-semibold text-neutral-500 uppercase tracking-wider">
               Stage
             </span>
             {stageOptions.map((option) => (
@@ -267,10 +268,10 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
                   )
                 }
                 className={cn(
-                  "px-4 py-2 rounded-full text-sm font-medium transition-all duration-200",
+                  "px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200",
                   selectedStage === option.value
-                    ? "bg-primary text-primary-foreground shadow-lg shadow-blue-500/25"
-                    : "bg-white/[0.03] text-muted-foreground hover:bg-white/[0.06] hover:text-foreground border border-white/[0.08] hover:border-white/[0.15]",
+                    ? "bg-blue-500/10 text-blue-400 border border-blue-500/30 shadow-sm"
+                    : "bg-white/[0.02] text-neutral-400 hover:bg-white/[0.05] hover:text-white border border-white/[0.06] hover:border-white/[0.12]",
                 )}
               >
                 {option.label}
@@ -286,25 +287,15 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
                 setSelectedStage(null);
                 setSelectedLocation(null);
               }}
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1.5 group"
+              className="text-xs text-neutral-500 hover:text-white transition-colors flex items-center gap-1.5 group mt-1"
             >
               <X className="h-3 w-3 group-hover:rotate-90 transition-transform duration-200" />
-              Clear all filters
+              Clear filters
             </button>
           )}
         </div>
       </div>
 
-      {/* Results Count */}
-      {(searchQuery || selectedStage || selectedLocation) && (
-        <div className="mb-6 text-center">
-          <p className="text-sm text-muted-foreground">
-            {filteredProjects.length === 0
-              ? "No projects match your filters"
-              : `Showing ${filteredProjects.length} ${filteredProjects.length === 1 ? "project" : "projects"}`}
-          </p>
-        </div>
-      )}
 
       {/* Project Grid */}
       {loading ? (
@@ -315,7 +306,7 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
         />
       ) : filteredProjects.length > 0 ? (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {filteredProjects
               .filter((project) => project.slug) // Only show projects with slugs
               .map((project, index) => (
@@ -330,17 +321,19 @@ export function GalleryGrid({ initialProjects = [] }: GalleryGridProps) {
           </div>
 
           {/* Infinite scroll trigger and loading indicator */}
-          <div ref={observerTarget} className="flex justify-center py-8">
+          <div ref={observerTarget} className="flex justify-center py-12">
             {loadingMore && (
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <div className="flex items-center gap-2.5 text-sm text-neutral-500">
                 <Loader2 className="w-4 h-4 animate-spin" />
                 <span>Loading more projects...</span>
               </div>
             )}
-            {!loadingMore && !hasMore && projects.length > 20 && (
-              <p className="text-sm text-muted-foreground">
-                You've reached the end! ✨
-              </p>
+            {!loadingMore && !hasMore && (
+              <div className="text-center py-4">
+                <p className="text-sm text-neutral-500 font-medium">
+                  You've seen them all ✨
+                </p>
+              </div>
             )}
           </div>
         </>
