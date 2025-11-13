@@ -3,6 +3,8 @@
 import { m } from "framer-motion";
 import Image from "next/image";
 
+import { EmptyState } from "./EmptyState";
+
 import { Badge } from "@/components/unified";
 import {
   ExternalLink,
@@ -16,6 +18,7 @@ import type { Workspace } from "@/types";
 
 export interface ProjectShowcaseProps {
   workspace: Workspace;
+  isOwner?: boolean;
   className?: string;
 }
 
@@ -28,6 +31,7 @@ export interface ProjectShowcaseProps {
  */
 export function ProjectShowcase({
   workspace,
+  isOwner = false,
   className,
 }: ProjectShowcaseProps) {
   const { assets, embeds, documents } = workspace;
@@ -66,10 +70,7 @@ export function ProjectShowcase({
     embeds?.youtube?.url;
 
   const hasVisuals = images.length > 0 || assets?.coverImage;
-
-  if (!hasVisuals && !hasDemos) {
-    return null;
-  }
+  const hasShowcaseContent = hasVisuals || hasDemos;
 
   return (
     <m.section
@@ -93,8 +94,10 @@ export function ProjectShowcase({
           </p>
         </div>
 
-        {/* Featured Demos/Links */}
-        {hasDemos && (
+        {hasShowcaseContent ? (
+          <>
+            {/* Featured Demos/Links */}
+            {hasDemos && (
           <div className="mb-10 grid grid-cols-1 gap-6 md:grid-cols-2">
             {embeds?.demo && (
               <a
@@ -264,6 +267,17 @@ export function ProjectShowcase({
               ))}
             </div>
           </div>
+        )}
+          </>
+        ) : (
+          <EmptyState
+            icon={ImageIcon}
+            title="No visuals or demos yet"
+            description="Add screenshots, demo links, or videos to showcase what you've built and bring your project to life."
+            ctaText={isOwner ? "Add in editor" : undefined}
+            ctaHref={isOwner ? `/edit/${workspace.code}` : undefined}
+            showCta={isOwner}
+          />
         )}
       </div>
     </m.section>

@@ -1,6 +1,5 @@
 "use client";
 
-import { m } from "framer-motion";
 import { useEffect, useState, useMemo } from "react";
 
 import { FilterBar } from "./FilterBar";
@@ -8,7 +7,7 @@ import { MatchesSection } from "./MatchesSection";
 
 import { ProjectCardGallery } from "@/components/projects/ProjectCardGallery";
 import { Button } from "@/components/unified";
-import { Sparkles, Loader2, TrendingUp, Users, Briefcase } from "@/icons";
+import { Loader2 } from "@/icons";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
 import { calculateMatches } from "@/services/matchingService";
 import { useAuthStore } from "@/stores/authStore";
@@ -34,13 +33,6 @@ export function GalleryScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Stats
-  const [stats, setStats] = useState({
-    totalProjects: 0,
-    activeBuilders: 0,
-    recentActivity: 0,
-  });
-
   // Fetch all public workspaces
   useEffect(() => {
     async function fetchData() {
@@ -54,26 +46,6 @@ export function GalleryScreen() {
         });
 
         setAllWorkspaces(result);
-
-        // Calculate stats
-        const uniqueCreators = new Set(
-          result.map((w: Workspace) => w.creator).filter(Boolean),
-        );
-        const recentCount = result.filter((w: Workspace) => {
-          if (!w.publishedAt) {
-            return false;
-          }
-          const publishedDate = new Date(w.publishedAt);
-          const thirtyDaysAgo = new Date();
-          thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-          return publishedDate > thirtyDaysAgo;
-        }).length;
-
-        setStats({
-          totalProjects: result.length,
-          activeBuilders: uniqueCreators.size,
-          recentActivity: recentCount,
-        });
 
         // Fetch user's asks from their workspaces
         if (user) {
@@ -226,11 +198,6 @@ export function GalleryScreen() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-6">
         <div className="max-w-md text-center">
-          <div className="mb-4 flex justify-center">
-            <div className="rounded-full bg-destructive/10 p-4">
-              <Sparkles className="h-8 w-8 text-destructive" />
-            </div>
-          </div>
           <h2 className="mb-2 text-xl font-bold text-foreground">
             Something went wrong
           </h2>
@@ -252,78 +219,13 @@ export function GalleryScreen() {
       {/* Hero Section */}
       <section className="border-b border-white/[0.06] bg-gradient-to-b from-primary/5 to-background py-16">
         <div className="mx-auto max-w-7xl px-6">
-          <div className="mb-8 flex items-center gap-3">
-            <div className="rounded-full bg-primary/10 p-3">
-              <Sparkles className="h-8 w-8 text-primary" />
-            </div>
-            <div>
-              <h1 className="text-4xl font-bold tracking-tight text-foreground md:text-5xl">
-                Discover Projects
-              </h1>
-              <p className="mt-2 text-lg text-muted-foreground">
-                Browse and connect with builders in the Buffalo community
-              </p>
-            </div>
-          </div>
-
-          {/* Stats Row */}
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <m.div
-              className="flex items-center gap-4 rounded-xl border border-white/[0.08] bg-white/[0.02] p-6 backdrop-blur-sm"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-            >
-              <div className="rounded-lg bg-primary/10 p-3">
-                <Briefcase className="h-6 w-6 text-primary" />
-              </div>
-              <div>
-                <div className="text-2xl font-bold text-foreground">
-                  {stats.totalProjects}
-                </div>
-                <div className="text-sm text-muted-foreground">
-                  Active Projects
-                </div>
-              </div>
-            </m.div>
-
-            <m.div
-              className="flex items-center gap-4 rounded-xl border border-white/[0.08] bg-white/[0.02] p-6 backdrop-blur-sm"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-            >
-              <div className="rounded-lg bg-green-500/10 p-3">
-                <Users className="h-6 w-6 text-green-400" />
-              </div>
-              <div>
-                <div className="text-2xl font-bold text-foreground">
-                  {stats.activeBuilders}
-                </div>
-                <div className="text-sm text-muted-foreground">
-                  Active Builders
-                </div>
-              </div>
-            </m.div>
-
-            <m.div
-              className="flex items-center gap-4 rounded-xl border border-white/[0.08] bg-white/[0.02] p-6 backdrop-blur-sm"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-            >
-              <div className="rounded-lg bg-blue-500/10 p-3">
-                <TrendingUp className="h-6 w-6 text-blue-400" />
-              </div>
-              <div>
-                <div className="text-2xl font-bold text-foreground">
-                  {stats.recentActivity}
-                </div>
-                <div className="text-sm text-muted-foreground">
-                  Published This Month
-                </div>
-              </div>
-            </m.div>
+          <div className="text-center">
+            <h1 className="text-4xl font-bold tracking-tight text-foreground md:text-5xl">
+              Discover Projects
+            </h1>
+            <p className="mt-2 text-lg text-muted-foreground">
+              Browse and connect with builders in the Buffalo community
+            </p>
           </div>
         </div>
       </section>
@@ -332,7 +234,7 @@ export function GalleryScreen() {
       {matches.length > 0 && <MatchesSection matches={matches} />}
 
       {/* Filter Bar */}
-      <FilterBar />
+      <FilterBar resultsCount={filteredWorkspaces.length} />
 
       {/* Gallery Grid */}
       <section className="py-12">
@@ -340,7 +242,6 @@ export function GalleryScreen() {
           {filteredWorkspaces.length === 0 ? (
             /* Empty State */
             <div className="flex flex-col items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.02] p-12 text-center">
-              <Sparkles className="mb-4 h-12 w-12 text-muted-foreground/40" />
               <h3 className="mb-2 text-lg font-semibold text-foreground">
                 No projects found
               </h3>

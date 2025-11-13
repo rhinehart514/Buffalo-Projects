@@ -2,6 +2,8 @@
 
 import { m } from "framer-motion";
 
+import { EmptyState } from "./EmptyState";
+
 import { Badge } from "@/components/unified";
 import { Users, Heart, MessageSquare, Linkedin } from "@/icons";
 import { cn } from "@/lib/utils";
@@ -9,6 +11,7 @@ import type { Workspace } from "@/types";
 
 export interface ProjectCommunityProps {
   workspace: Workspace;
+  isOwner?: boolean;
   className?: string;
 }
 
@@ -20,6 +23,7 @@ export interface ProjectCommunityProps {
  */
 export function ProjectCommunity({
   workspace,
+  isOwner = false,
   className,
 }: ProjectCommunityProps) {
   const { lookingFor, gives, teamMembers, acknowledgments } = workspace;
@@ -29,10 +33,7 @@ export function ProjectCommunity({
   const hasTeam = teamMembers && teamMembers.length > 0;
   const hasAcknowledgments = acknowledgments && acknowledgments.trim();
 
-  // Don't render if no community data
-  if (!hasAsks && !hasGives && !hasTeam && !hasAcknowledgments) {
-    return null;
-  }
+  const hasCommunityData = hasAsks || hasGives || hasTeam || hasAcknowledgments;
 
   return (
     <m.section
@@ -56,7 +57,8 @@ export function ProjectCommunity({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+        {hasCommunityData ? (
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
           {/* Asks & Gives Section */}
           {(hasAsks || hasGives) && (
             <div className="space-y-8">
@@ -167,7 +169,17 @@ export function ProjectCommunity({
               )}
             </div>
           )}
-        </div>
+          </div>
+        ) : (
+          <EmptyState
+            icon={Users}
+            title="No community information yet"
+            description="Add what you're asking for, what you can offer, team members, or acknowledgments to connect with the community."
+            ctaText={isOwner ? "Add in editor" : undefined}
+            ctaHref={isOwner ? `/edit/${workspace.code}` : undefined}
+            showCta={isOwner}
+          />
+        )}
       </div>
     </m.section>
   );

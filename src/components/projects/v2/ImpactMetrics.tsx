@@ -3,12 +3,15 @@
 import { m } from "framer-motion";
 import type { ComponentType } from "react";
 
+import { EmptyState } from "./EmptyState";
+
 import { TrendingUp, Users, DollarSign, UserPlus } from "@/icons";
 import { cn } from "@/lib/utils";
 import type { Workspace } from "@/types";
 
 export interface ImpactMetricsProps {
   workspace: Workspace;
+  isOwner?: boolean;
   className?: string;
 }
 
@@ -17,15 +20,12 @@ export interface ImpactMetricsProps {
  *
  * Design: Grid of stat cards with icons
  * Content: Users, revenue, waitlist count
- * Visual: Only renders if at least one metric exists
+ * Visual: Shows empty state if no metrics exist
  */
-export function ImpactMetrics({ workspace, className }: ImpactMetricsProps) {
+export function ImpactMetrics({ workspace, isOwner = false, className }: ImpactMetricsProps) {
   const { users, revenue, waitlistCount } = workspace;
 
-  // Only render if at least one metric exists
-  if (!users && !revenue && !waitlistCount) {
-    return null;
-  }
+  const hasMetrics = users || revenue || waitlistCount;
 
   const metrics = [
     users
@@ -77,9 +77,10 @@ export function ImpactMetrics({ workspace, className }: ImpactMetricsProps) {
           </h2>
         </div>
 
-        {/* Metrics Grid */}
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {metrics.map((metric, index) => (
+        {/* Metrics Grid or Empty State */}
+        {hasMetrics ? (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {metrics.map((metric, index) => (
             <m.div
               key={metric.label}
               initial={{ opacity: 0, y: 20 }}
@@ -116,7 +117,17 @@ export function ImpactMetrics({ workspace, className }: ImpactMetricsProps) {
               <div className="absolute inset-0 -z-10 bg-gradient-to-br from-primary/5 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
             </m.div>
           ))}
-        </div>
+          </div>
+        ) : (
+          <EmptyState
+            icon={TrendingUp}
+            title="No impact metrics tracked yet"
+            description="Add users, revenue, or waitlist count to showcase your project's traction and success."
+            ctaText={isOwner ? "Add in editor" : undefined}
+            ctaHref={isOwner ? `/edit/${workspace.code}` : undefined}
+            showCta={isOwner}
+          />
+        )}
       </div>
     </m.section>
   );

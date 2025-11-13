@@ -2,12 +2,15 @@
 
 import { m } from "framer-motion";
 
+import { EmptyState } from "./EmptyState";
+
 import { Calendar, CheckCircle2 } from "@/icons";
 import { cn } from "@/lib/utils";
 import type { Workspace } from "@/types";
 
 export interface MilestonesTimelineProps {
   workspace: Workspace;
+  isOwner?: boolean;
   className?: string;
 }
 
@@ -20,19 +23,12 @@ export interface MilestonesTimelineProps {
  */
 export function MilestonesTimeline({
   workspace,
+  isOwner = false,
   className,
 }: MilestonesTimelineProps) {
   const { milestones } = workspace;
 
-  // Only render if milestones exist
-  if (!milestones || milestones.length === 0) {
-    return null;
-  }
-
-  // Sort milestones by date (newest first)
-  const sortedMilestones = [...milestones].sort(
-    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-  );
+  const hasMilestones = milestones && milestones.length > 0;
 
   return (
     <m.section
@@ -54,62 +50,81 @@ export function MilestonesTimeline({
           </h2>
         </div>
 
-        {/* Timeline */}
-        <div className="relative">
-          {/* Timeline Line */}
-          <div className="absolute left-0 top-4 bottom-4 w-px bg-gradient-to-b from-primary/50 via-primary/30 to-transparent md:left-[2.75rem]" />
+        {/* Timeline or Empty State */}
+        {hasMilestones ? (
+          <>
+            {/* Timeline */}
+            <div className="relative">
+              {/* Timeline Line */}
+              <div className="absolute left-0 top-4 bottom-4 w-px bg-gradient-to-b from-primary/50 via-primary/30 to-transparent md:left-[2.75rem]" />
 
-          {/* Milestones */}
-          <div className="space-y-8">
-            {sortedMilestones.map((milestone, index) => (
-              <m.div
-                key={`${milestone.date}-${index}`}
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{
-                  duration: 0.4,
-                  delay: index * 0.1,
-                  ease: [0.25, 0.1, 0.25, 1],
-                }}
-                className="relative flex gap-6 md:gap-8"
-              >
-                {/* Timeline Dot */}
-                <div className="relative z-10 flex-shrink-0">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-primary/30 bg-background md:h-12 md:w-12">
-                    <CheckCircle2 className="h-5 w-5 text-primary md:h-6 md:w-6" />
-                  </div>
-                </div>
+              {/* Milestones */}
+              <div className="space-y-8">
+                {[...milestones]
+                  .sort(
+                    (a, b) =>
+                      new Date(b.date).getTime() - new Date(a.date).getTime(),
+                  )
+                  .map((milestone, index) => (
+                    <m.div
+                      key={`${milestone.date}-${index}`}
+                      initial={{ opacity: 0, x: -20 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true }}
+                      transition={{
+                        duration: 0.4,
+                        delay: index * 0.1,
+                        ease: [0.25, 0.1, 0.25, 1],
+                      }}
+                      className="relative flex gap-6 md:gap-8"
+                    >
+                      {/* Timeline Dot */}
+                      <div className="relative z-10 flex-shrink-0">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-primary/30 bg-background md:h-12 md:w-12">
+                          <CheckCircle2 className="h-5 w-5 text-primary md:h-6 md:w-6" />
+                        </div>
+                      </div>
 
-                {/* Content */}
-                <div className="flex-1 pb-8">
-                  {/* Date */}
-                  <time className="mb-2 block text-sm font-medium text-primary">
-                    {formatDate(milestone.date)}
-                  </time>
+                      {/* Content */}
+                      <div className="flex-1 pb-8">
+                        {/* Date */}
+                        <time className="mb-2 block text-sm font-medium text-primary">
+                          {formatDate(milestone.date)}
+                        </time>
 
-                  {/* Title */}
-                  <h3 className="mb-3 text-xl font-bold text-foreground md:text-2xl">
-                    {milestone.title}
-                  </h3>
+                        {/* Title */}
+                        <h3 className="mb-3 text-xl font-bold text-foreground md:text-2xl">
+                          {milestone.title}
+                        </h3>
 
-                  {/* Description */}
-                  {milestone.description && (
-                    <p className="whitespace-pre-wrap text-base leading-relaxed text-muted-foreground md:text-lg">
-                      {milestone.description}
-                    </p>
-                  )}
-                </div>
-              </m.div>
-            ))}
-          </div>
-        </div>
+                        {/* Description */}
+                        {milestone.description && (
+                          <p className="whitespace-pre-wrap text-base leading-relaxed text-muted-foreground md:text-lg">
+                            {milestone.description}
+                          </p>
+                        )}
+                      </div>
+                    </m.div>
+                  ))}
+              </div>
+            </div>
 
-        {/* Milestone Count */}
-        <div className="mt-10 text-center text-sm text-muted-foreground">
-          {milestones.length}{" "}
-          {milestones.length === 1 ? "milestone" : "milestones"} achieved
-        </div>
+            {/* Milestone Count */}
+            <div className="mt-10 text-center text-sm text-muted-foreground">
+              {milestones.length}{" "}
+              {milestones.length === 1 ? "milestone" : "milestones"} achieved
+            </div>
+          </>
+        ) : (
+          <EmptyState
+            icon={Calendar}
+            title="No milestones documented yet"
+            description="Track your journey by adding key milestones and achievements. Show how your project has evolved over time."
+            ctaText={isOwner ? "Add in editor" : undefined}
+            ctaHref={isOwner ? `/edit/${workspace.code}` : undefined}
+            showCta={isOwner}
+          />
+        )}
       </div>
     </m.section>
   );

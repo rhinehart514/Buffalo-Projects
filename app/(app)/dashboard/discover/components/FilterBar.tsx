@@ -42,7 +42,11 @@ const COMMON_GIVES_ASKS = [
   "Beta Users",
 ];
 
-export function FilterBar() {
+interface FilterBarProps {
+  resultsCount?: number;
+}
+
+export function FilterBar({ resultsCount }: FilterBarProps) {
   const {
     filters,
     sortBy,
@@ -96,19 +100,19 @@ export function FilterBar() {
     "All Categories";
 
   return (
-    <div className="sticky top-16 z-40 border-b border-white/[0.06] bg-background/95 backdrop-blur-md">
-      <div className="mx-auto max-w-7xl px-6 py-4">
+    <div className="sticky top-16 z-40 border-b border-white/[0.05] bg-background/98 backdrop-blur-xl">
+      <div className="mx-auto max-w-7xl px-6 py-5">
         {/* Main Filter Row */}
         <div className="flex flex-wrap items-center gap-3">
           {/* Search */}
-          <div className="relative flex-1 min-w-[200px] max-w-md">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <div className="relative flex-1 min-w-[200px] max-w-xl">
+            <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
             <input
               type="text"
               placeholder="Search projects..."
               value={filters.searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-10 w-full rounded-lg border border-white/[0.08] bg-white/[0.02] pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              className="h-11 w-full rounded-xl border border-white/[0.08] bg-white/[0.02] pl-11 pr-4 text-sm text-white placeholder:text-neutral-500 focus:border-white/[0.20] focus:bg-white/[0.04] focus:outline-none transition-all duration-200"
             />
           </div>
 
@@ -118,13 +122,13 @@ export function FilterBar() {
               variant="outline"
               size="sm"
               onClick={() => setCategoryDropdownOpen(!categoryDropdownOpen)}
-              className="gap-2"
+              className="gap-2 h-11 rounded-xl border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/[0.12] text-neutral-400 hover:text-white transition-all duration-200"
             >
               {selectedCategoryLabel}
               <ChevronDown className="h-4 w-4" />
             </Button>
             {categoryDropdownOpen && (
-              <div className="absolute top-full left-0 mt-2 w-48 rounded-lg border border-white/[0.08] bg-background shadow-lg z-50">
+              <div className="absolute top-full left-0 mt-2 w-52 rounded-xl border border-white/[0.08] bg-neutral-950/98 backdrop-blur-xl shadow-2xl z-50 overflow-hidden">
                 {CATEGORIES.map((cat) => (
                   <button
                     key={cat.value}
@@ -133,9 +137,10 @@ export function FilterBar() {
                       setCategoryDropdownOpen(false);
                     }}
                     className={cn(
-                      "w-full px-4 py-2 text-left text-sm hover:bg-white/[0.05] transition-colors",
-                      filters.category === cat.value &&
-                        "bg-primary/10 text-primary font-medium",
+                      "w-full px-4 py-2.5 text-left text-sm hover:bg-white/[0.06] transition-colors",
+                      filters.category === cat.value
+                        ? "bg-blue-500/10 text-blue-400 font-medium"
+                        : "text-neutral-400",
                     )}
                   >
                     {cat.label}
@@ -148,36 +153,36 @@ export function FilterBar() {
           {/* Location Filter */}
           <div className="flex gap-2">
             <Badge
-              variant={filters.location === "all" ? "default" : "outline"}
+              variant="outline"
               className={cn(
-                "cursor-pointer transition-colors",
+                "cursor-pointer transition-all duration-200 h-11 rounded-xl px-4 border-white/[0.08]",
                 filters.location === "all"
-                  ? "bg-primary text-primary-foreground"
-                  : "hover:bg-white/[0.05]",
+                  ? "bg-blue-500/10 text-blue-400 border-blue-500/30"
+                  : "bg-white/[0.02] text-neutral-400 hover:bg-white/[0.05] hover:text-white hover:border-white/[0.12]",
               )}
               onClick={() => setLocation("all")}
             >
               All
             </Badge>
             <Badge
-              variant={filters.location === "buffalo" ? "default" : "outline"}
+              variant="outline"
               className={cn(
-                "cursor-pointer transition-colors",
+                "cursor-pointer transition-all duration-200 h-11 rounded-xl px-4 border-white/[0.08]",
                 filters.location === "buffalo"
-                  ? "bg-primary text-primary-foreground"
-                  : "hover:bg-white/[0.05]",
+                  ? "bg-blue-500/10 text-blue-400 border-blue-500/30"
+                  : "bg-white/[0.02] text-neutral-400 hover:bg-white/[0.05] hover:text-white hover:border-white/[0.12]",
               )}
               onClick={() => setLocation("buffalo")}
             >
               🦬 Buffalo
             </Badge>
             <Badge
-              variant={filters.location === "remote" ? "default" : "outline"}
+              variant="outline"
               className={cn(
-                "cursor-pointer transition-colors",
+                "cursor-pointer transition-all duration-200 h-11 rounded-xl px-4 border-white/[0.08]",
                 filters.location === "remote"
-                  ? "bg-primary text-primary-foreground"
-                  : "hover:bg-white/[0.05]",
+                  ? "bg-blue-500/10 text-blue-400 border-blue-500/30"
+                  : "bg-white/[0.02] text-neutral-400 hover:bg-white/[0.05] hover:text-white hover:border-white/[0.12]",
               )}
               onClick={() => setLocation("remote")}
             >
@@ -190,7 +195,7 @@ export function FilterBar() {
             variant="outline"
             size="sm"
             onClick={() => setShowAdvanced(!showAdvanced)}
-            className="gap-2"
+            className="gap-2 h-11 rounded-xl border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/[0.12] text-neutral-400 hover:text-white transition-all duration-200"
           >
             <Filter className="h-4 w-4" />
             Advanced
@@ -202,36 +207,39 @@ export function FilterBar() {
               variant="ghost"
               size="sm"
               onClick={clearFilters}
-              className="gap-2 text-muted-foreground hover:text-foreground"
+              className="gap-2 h-11 rounded-xl text-neutral-500 hover:text-white hover:bg-white/[0.04] transition-all duration-200"
             >
               <X className="h-4 w-4" />
               Clear
             </Button>
           )}
+
+          {/* Results Count */}
+          {resultsCount !== undefined && (
+            <div className="ml-auto hidden sm:block text-sm text-neutral-500">
+              {resultsCount} {resultsCount === 1 ? "project" : "projects"}
+            </div>
+          )}
         </div>
 
         {/* Advanced Filters */}
         {showAdvanced && (
-          <div className="mt-4 space-y-4 border-t border-white/[0.06] pt-4">
+          <div className="mt-6 space-y-6 border-t border-white/[0.05] pt-6">
             {/* Stage Filter */}
             <div>
-              <label className="mb-2 block text-sm font-medium text-foreground">
+              <label className="mb-3 block text-xs font-semibold text-neutral-400 uppercase tracking-wider">
                 Project Stage
               </label>
               <div className="flex flex-wrap gap-2">
                 {STAGES.map((stage) => (
                   <Badge
                     key={stage.value}
-                    variant={
-                      filters.stages.includes(stage.value)
-                        ? "default"
-                        : "outline"
-                    }
+                    variant="outline"
                     className={cn(
-                      "cursor-pointer transition-colors",
+                      "cursor-pointer transition-all duration-200 rounded-full px-3 py-1.5 border-white/[0.08]",
                       filters.stages.includes(stage.value)
-                        ? "bg-primary text-primary-foreground"
-                        : "hover:bg-white/[0.05]",
+                        ? "bg-blue-500/10 text-blue-400 border-blue-500/30"
+                        : "bg-white/[0.02] text-neutral-400 hover:bg-white/[0.05] hover:text-white hover:border-white/[0.12]",
                     )}
                     onClick={() => handleStageToggle(stage.value)}
                   >
@@ -243,21 +251,19 @@ export function FilterBar() {
 
             {/* Gives Filter */}
             <div>
-              <label className="mb-2 block text-sm font-medium text-foreground">
+              <label className="mb-3 block text-xs font-semibold text-neutral-400 uppercase tracking-wider">
                 Offering (Gives)
               </label>
               <div className="flex flex-wrap gap-2">
                 {COMMON_GIVES_ASKS.map((give) => (
                   <Badge
                     key={give}
-                    variant={
-                      filters.gives.includes(give) ? "default" : "outline"
-                    }
+                    variant="outline"
                     className={cn(
-                      "cursor-pointer transition-colors",
+                      "cursor-pointer transition-all duration-200 rounded-full px-3 py-1.5 border-white/[0.08]",
                       filters.gives.includes(give)
-                        ? "bg-green-500 text-white"
-                        : "hover:bg-white/[0.05]",
+                        ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+                        : "bg-white/[0.02] text-neutral-400 hover:bg-white/[0.05] hover:text-white hover:border-white/[0.12]",
                     )}
                     onClick={() => handleGiveToggle(give)}
                   >
@@ -269,19 +275,19 @@ export function FilterBar() {
 
             {/* Asks Filter */}
             <div>
-              <label className="mb-2 block text-sm font-medium text-foreground">
+              <label className="mb-3 block text-xs font-semibold text-neutral-400 uppercase tracking-wider">
                 Looking For (Asks)
               </label>
               <div className="flex flex-wrap gap-2">
                 {COMMON_GIVES_ASKS.map((ask) => (
                   <Badge
                     key={ask}
-                    variant={filters.asks.includes(ask) ? "default" : "outline"}
+                    variant="outline"
                     className={cn(
-                      "cursor-pointer transition-colors",
+                      "cursor-pointer transition-all duration-200 rounded-full px-3 py-1.5 border-white/[0.08]",
                       filters.asks.includes(ask)
-                        ? "bg-blue-500 text-white"
-                        : "hover:bg-white/[0.05]",
+                        ? "bg-purple-500/10 text-purple-400 border-purple-500/30"
+                        : "bg-white/[0.02] text-neutral-400 hover:bg-white/[0.05] hover:text-white hover:border-white/[0.12]",
                     )}
                     onClick={() => handleAskToggle(ask)}
                   >
@@ -293,53 +299,53 @@ export function FilterBar() {
 
             {/* Sort By */}
             <div>
-              <label className="mb-2 block text-sm font-medium text-foreground">
+              <label className="mb-3 block text-xs font-semibold text-neutral-400 uppercase tracking-wider">
                 Sort By
               </label>
               <div className="flex flex-wrap gap-2">
                 <Badge
-                  variant={sortBy === "recent" ? "default" : "outline"}
+                  variant="outline"
                   className={cn(
-                    "cursor-pointer transition-colors",
+                    "cursor-pointer transition-all duration-200 rounded-full px-3 py-1.5 border-white/[0.08]",
                     sortBy === "recent"
-                      ? "bg-primary text-primary-foreground"
-                      : "hover:bg-white/[0.05]",
+                      ? "bg-blue-500/10 text-blue-400 border-blue-500/30"
+                      : "bg-white/[0.02] text-neutral-400 hover:bg-white/[0.05] hover:text-white hover:border-white/[0.12]",
                   )}
                   onClick={() => setSortBy("recent")}
                 >
                   Recently Published
                 </Badge>
                 <Badge
-                  variant={sortBy === "popular" ? "default" : "outline"}
+                  variant="outline"
                   className={cn(
-                    "cursor-pointer transition-colors",
+                    "cursor-pointer transition-all duration-200 rounded-full px-3 py-1.5 border-white/[0.08]",
                     sortBy === "popular"
-                      ? "bg-primary text-primary-foreground"
-                      : "hover:bg-white/[0.05]",
+                      ? "bg-blue-500/10 text-blue-400 border-blue-500/30"
+                      : "bg-white/[0.02] text-neutral-400 hover:bg-white/[0.05] hover:text-white hover:border-white/[0.12]",
                   )}
                   onClick={() => setSortBy("popular")}
                 >
                   Most Popular
                 </Badge>
                 <Badge
-                  variant={sortBy === "comments" ? "default" : "outline"}
+                  variant="outline"
                   className={cn(
-                    "cursor-pointer transition-colors",
+                    "cursor-pointer transition-all duration-200 rounded-full px-3 py-1.5 border-white/[0.08]",
                     sortBy === "comments"
-                      ? "bg-primary text-primary-foreground"
-                      : "hover:bg-white/[0.05]",
+                      ? "bg-blue-500/10 text-blue-400 border-blue-500/30"
+                      : "bg-white/[0.02] text-neutral-400 hover:bg-white/[0.05] hover:text-white hover:border-white/[0.12]",
                   )}
                   onClick={() => setSortBy("comments")}
                 >
                   Most Comments
                 </Badge>
                 <Badge
-                  variant={sortBy === "trending" ? "default" : "outline"}
+                  variant="outline"
                   className={cn(
-                    "cursor-pointer transition-colors",
+                    "cursor-pointer transition-all duration-200 rounded-full px-3 py-1.5 border-white/[0.08]",
                     sortBy === "trending"
-                      ? "bg-primary text-primary-foreground"
-                      : "hover:bg-white/[0.05]",
+                      ? "bg-blue-500/10 text-blue-400 border-blue-500/30"
+                      : "bg-white/[0.02] text-neutral-400 hover:bg-white/[0.05] hover:text-white hover:border-white/[0.12]",
                   )}
                   onClick={() => setSortBy("trending")}
                 >
@@ -352,48 +358,67 @@ export function FilterBar() {
 
         {/* Active Filter Pills */}
         {hasActiveFilters && (
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap gap-2">
             {filters.category !== "all" && (
-              <Badge variant="secondary" className="gap-1">
-                Category: {selectedCategoryLabel}
+              <Badge
+                variant="outline"
+                className="gap-1.5 rounded-full px-3 py-1.5 bg-blue-500/10 text-blue-400 border-blue-500/30 group"
+              >
+                {selectedCategoryLabel}
                 <X
-                  className="h-3 w-3 cursor-pointer"
-                  onClick={() => setCategory("all")}
+                  className="h-3 w-3 cursor-pointer group-hover:rotate-90 transition-transform duration-200"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setCategory("all");
+                  }}
                 />
               </Badge>
             )}
             {filters.stages.map((stage) => (
-              <Badge key={stage} variant="secondary" className="gap-1">
+              <Badge
+                key={stage}
+                variant="outline"
+                className="gap-1.5 rounded-full px-3 py-1.5 bg-blue-500/10 text-blue-400 border-blue-500/30 group"
+              >
                 {STAGES.find((s) => s.value === stage)?.label}
                 <X
-                  className="h-3 w-3 cursor-pointer"
-                  onClick={() => handleStageToggle(stage)}
+                  className="h-3 w-3 cursor-pointer group-hover:rotate-90 transition-transform duration-200"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleStageToggle(stage);
+                  }}
                 />
               </Badge>
             ))}
             {filters.gives.map((give) => (
               <Badge
                 key={give}
-                variant="secondary"
-                className="gap-1 bg-green-500/20"
+                variant="outline"
+                className="gap-1.5 rounded-full px-3 py-1.5 bg-emerald-500/10 text-emerald-400 border-emerald-500/30 group"
               >
-                Gives: {give}
+                {give}
                 <X
-                  className="h-3 w-3 cursor-pointer"
-                  onClick={() => handleGiveToggle(give)}
+                  className="h-3 w-3 cursor-pointer group-hover:rotate-90 transition-transform duration-200"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleGiveToggle(give);
+                  }}
                 />
               </Badge>
             ))}
             {filters.asks.map((ask) => (
               <Badge
                 key={ask}
-                variant="secondary"
-                className="gap-1 bg-blue-500/20"
+                variant="outline"
+                className="gap-1.5 rounded-full px-3 py-1.5 bg-purple-500/10 text-purple-400 border-purple-500/30 group"
               >
-                Asks: {ask}
+                {ask}
                 <X
-                  className="h-3 w-3 cursor-pointer"
-                  onClick={() => handleAskToggle(ask)}
+                  className="h-3 w-3 cursor-pointer group-hover:rotate-90 transition-transform duration-200"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleAskToggle(ask);
+                  }}
                 />
               </Badge>
             ))}

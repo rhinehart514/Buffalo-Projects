@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { EvidenceDocuments } from "./EvidenceDocuments";
 import { GitHubStats } from "./GitHubStats";
 import { ImpactMetrics } from "./ImpactMetrics";
 import { MilestonesTimeline } from "./MilestonesTimeline";
@@ -55,6 +56,9 @@ export function ProjectDetailPageV2({
     workspace.commentCount || 0,
   );
 
+  // Determine if current user is the owner
+  const isOwner = Boolean(currentUserId && workspace.userId === currentUserId);
+
   // Share handler
   const handleShare = async () => {
     const url = `${window.location.origin}/p/${workspace.slug}`;
@@ -92,28 +96,31 @@ export function ProjectDetailPageV2({
         }}
       />
 
-      {/* Main Content - Portfolio showcase: Story → Impact → Visuals → Tech → Milestones → Community */}
+      {/* Main Content - Portfolio showcase: Story → Evidence → Impact → Visuals → Tech → Milestones → Community */}
       <main className="relative">
         {/* Story FIRST - Problem → Solution → Why it matters */}
         {hasDescription && <ProjectAbout workspace={workspace} />}
 
+        {/* Evidence Documents - Supporting PDFs, videos, links (non-image documents) */}
+        <EvidenceDocuments workspace={workspace} isOwner={isOwner} />
+
         {/* Impact Metrics - Users, revenue, waitlist */}
-        <ImpactMetrics workspace={workspace} />
+        <ImpactMetrics workspace={workspace} isOwner={isOwner} />
 
         {/* Visual Showcase - Screenshots, demo video, links */}
-        <ProjectShowcase workspace={workspace} />
+        <ProjectShowcase workspace={workspace} isOwner={isOwner} />
 
         {/* Tech Stack - Technologies and tools used */}
-        <TechStack workspace={workspace} />
+        <TechStack workspace={workspace} isOwner={isOwner} />
 
         {/* GitHub Stats - Repository metrics if connected */}
-        <GitHubStats workspace={workspace} />
+        <GitHubStats workspace={workspace} isOwner={isOwner} />
 
         {/* Milestones Timeline - Project achievements */}
-        <MilestonesTimeline workspace={workspace} />
+        <MilestonesTimeline workspace={workspace} isOwner={isOwner} />
 
         {/* Community - Asks, gives, team, acknowledgments */}
-        <ProjectCommunity workspace={workspace} />
+        <ProjectCommunity workspace={workspace} isOwner={isOwner} />
 
         {/* Comments - Community feedback (when enabled) */}
         {showComments && (

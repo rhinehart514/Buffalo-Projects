@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, KeyboardEvent } from "react";
 
-import { Badge } from "@/components/ui-next";
 import { Button } from "@/components/ui-next";
 import { Textarea } from "@/components/ui-next";
 import { AtSign, Eye, EyeOff, Send } from "@/icons";
@@ -187,28 +186,27 @@ export function CommentInput({
   const previewHtml = useMemo(() => markdownToHtml(content), [content]);
 
   return (
-    <div className="space-y-3 rounded-3xl border border-white/10 bg-white/5 p-4 backdrop-blur">
+    <div className="space-y-4 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-6 backdrop-blur-sm">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-xs uppercase tracking-[0.24em] text-muted-foreground">
+        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
           <AtSign className="h-4 w-4" />
           Leave feedback
         </div>
-        <div className="flex items-center gap-2">
-          <Badge
-            variant="outline"
+        <div className="flex items-center gap-3">
+          <div
             className={cn(
-              "rounded-full border-white/10 bg-transparent text-[10px] uppercase tracking-[0.24em]",
-              remaining < 0 && "border-red-500 text-red-400",
+              "text-[11px] font-medium text-neutral-500",
+              remaining < 0 && "text-red-400",
             )}
           >
-            {remaining} chars left
-          </Badge>
+            {remaining.toLocaleString()} chars left
+          </div>
           <Button
             variant="ghost"
             size="icon"
             type="button"
             onClick={() => setIsPreviewMode((prev) => !prev)}
-            className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground"
+            className="h-8 w-8 rounded-lg text-neutral-500 hover:text-white hover:bg-white/[0.05] transition-colors"
             aria-pressed={isPreviewMode}
             aria-label={isPreviewMode ? "Exit preview mode" : "Preview comment"}
           >
@@ -222,14 +220,14 @@ export function CommentInput({
       </div>
 
       {isPreviewMode ? (
-        <div className="min-h-[160px] rounded-2xl border border-white/10 bg-black/20 p-4 text-sm leading-6 text-muted-foreground">
+        <div className="min-h-[160px] rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 text-sm leading-relaxed text-neutral-300">
           {previewHtml ? (
             <div
-              className="prose prose-invert max-w-none text-sm leading-6 [&_code]:rounded [&_code]:bg-white/10 [&_code]:px-1 [&_code]:py-0.5 [&_code]:text-xs"
+              className="prose prose-invert max-w-none text-sm leading-relaxed [&_code]:rounded [&_code]:bg-white/[0.08] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-xs"
               dangerouslySetInnerHTML={{ __html: previewHtml }}
             />
           ) : (
-            <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground/60">
+            <p className="text-xs font-medium uppercase tracking-wider text-neutral-500">
               Preview your comment in markdown
             </p>
           )}
@@ -242,31 +240,31 @@ export function CommentInput({
             onChange={handleChange}
             onKeyDown={handleKeyDown}
             placeholder={placeholder}
-            className="min-h-[160px] resize-none rounded-2xl border border-white/10 bg-black/20 text-sm text-muted-foreground focus-visible:ring-1 focus-visible:ring-primary"
+            className="min-h-[160px] resize-none rounded-xl border border-white/[0.06] bg-white/[0.02] text-sm text-neutral-300 placeholder:text-neutral-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/[0.12] focus-visible:border-white/[0.12] transition-all"
             maxLength={maxLength}
           />
 
           {suggestionsOpen && mentionSuggestions.length > 0 ? (
-            <div className="absolute bottom-2 left-2 z-10 w-56 rounded-xl border border-white/10 bg-black/90 p-2 shadow-lg">
-              <div className="text-[10px] uppercase tracking-[0.24em] text-muted-foreground/70">
+            <div className="absolute bottom-2 left-2 z-10 w-60 rounded-xl border border-white/[0.08] bg-neutral-950/98 backdrop-blur-xl p-2 shadow-2xl">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500 px-2 py-1">
                 Mention
               </div>
-              <ul className="mt-2 space-y-1">
+              <ul className="mt-1 space-y-0.5">
                 {mentionSuggestions.map((suggestion, index) => (
                   <li key={suggestion.id}>
                     <button
                       type="button"
                       className={cn(
-                        "flex w-full items-center justify-between rounded-lg px-2 py-2 text-left text-sm transition",
+                        "flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-all",
                         focusedSuggestion === index
-                          ? "bg-white/10 text-foreground"
-                          : "text-muted-foreground hover:bg-white/5",
+                          ? "bg-white/[0.08] text-white"
+                          : "text-neutral-400 hover:bg-white/[0.04] hover:text-neutral-300",
                       )}
                       onMouseDown={(event) => event.preventDefault()}
                       onClick={() => handleSuggestionClick(suggestion.handle)}
                     >
-                      <span>{suggestion.displayName}</span>
-                      <span className="text-xs text-muted-foreground/70">
+                      <span className="font-medium">{suggestion.displayName}</span>
+                      <span className="text-xs text-neutral-500">
                         @{suggestion.handle}
                       </span>
                     </button>
@@ -281,7 +279,7 @@ export function CommentInput({
       <div className="flex items-center justify-end gap-2">
         <Button
           type="button"
-          className="rounded-full px-5 uppercase tracking-[0.24em]"
+          className="rounded-xl px-5 text-[11px] font-semibold uppercase tracking-wider h-10"
           onClick={() => {
             setContent("");
             setIsPreviewMode(false);
@@ -293,7 +291,7 @@ export function CommentInput({
         </Button>
         <Button
           type="button"
-          className="flex items-center gap-2 rounded-full px-5 uppercase tracking-[0.24em]"
+          className="flex items-center gap-2 rounded-xl px-5 text-[11px] font-semibold uppercase tracking-wider h-10 bg-white/[0.08] hover:bg-white/[0.12] text-white border border-white/[0.08] hover:border-white/[0.12] transition-all"
           onClick={() => {
             void handleSubmit();
           }}
