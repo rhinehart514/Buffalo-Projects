@@ -200,12 +200,12 @@ export function WorkspaceSidebar({
                 <div className="flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <div className="flex h-6 w-6 items-center justify-center rounded-md bg-white/5">
-                      <FileArchive className="h-3.5 w-3.5 text-primary" />
+                      <History className="h-3.5 w-3.5 text-primary" />
                     </div>
-                    <span className="font-medium">Docs</span>
+                    <span className="font-medium">Versions</span>
                   </div>
                   <span className="font-semibold tabular-nums text-foreground">
-                    {stats.documents}
+                    {stats.versions}
                   </span>
                 </div>
               </div>

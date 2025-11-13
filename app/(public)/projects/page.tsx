@@ -1,11 +1,9 @@
 import { redirect } from "next/navigation";
 
 /**
- * Legacy route: /projects
- * Redirects to: /dashboard/discover
- *
- * This maintains backward compatibility for bookmarks and shared links.
+ * /projects route
+ * Redirects to /dashboard/discover (the authenticated community gallery)
  */
-export default function ProjectsRedirect() {
+export default function ProjectsPage() {
   redirect("/dashboard/discover");
 }

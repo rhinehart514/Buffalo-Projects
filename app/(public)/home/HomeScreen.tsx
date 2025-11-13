@@ -1,16 +1,22 @@
 "use client";
 
-import { m } from "framer-motion";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import { GradientMesh, GridPattern } from "@/components/graphics";
-import { ScrollReveal } from "@/components/motion";
 import { Button } from "@/components/unified";
 import { ArrowRight, CheckCircle2, FolderGit2, Globe, PenTool } from "@/icons";
+import { cleanupGSAP, prefersReducedMotion } from "@/lib/gsap-utils";
 import { useAuthStore } from "@/stores/authStore";
 import { BUFFALO_BRAND } from "@/tokens/brand";
+
+// Register GSAP plugins
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 // Phrases for typewriter effect
 const TYPEWRITER_PHRASES = [
@@ -21,7 +27,6 @@ const TYPEWRITER_PHRASES = [
 
 function TypewriterHeadline() {
   const phrases = TYPEWRITER_PHRASES;
-
   const [currentPhraseIndex, setCurrentPhraseIndex] = useState(0);
   const [displayText, setDisplayText] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
@@ -58,12 +63,7 @@ function TypewriterHeadline() {
   }, [displayText, isDeleting, currentPhraseIndex, phrases]);
 
   return (
-    <m.div
-      className="min-h-[140px] md:min-h-[160px] flex items-center justify-center"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
-    >
+    <div className="min-h-[140px] md:min-h-[160px] flex items-center justify-center">
       <h1 className="text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight text-white">
         {displayText}
         <span
@@ -76,7 +76,7 @@ function TypewriterHeadline() {
           }}
         />
       </h1>
-    </m.div>
+    </div>
   );
 }
 
@@ -89,19 +89,62 @@ function ImportMethodCard({
   title: string;
   description: string;
 }) {
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (prefersReducedMotion() || !cardRef.current) {
+      return;
+    }
+
+    const card = cardRef.current;
+    const handleMouseMove = (e: MouseEvent) => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+      const rotateX = ((y - centerY) / centerY) * -5;
+      const rotateY = ((x - centerX) / centerX) * 5;
+
+      gsap.to(card, {
+        rotationX: rotateX,
+        rotationY: rotateY,
+        duration: 0.5,
+        ease: "power2.out",
+        transformPerspective: 1000,
+      });
+    };
+
+    const handleMouseLeave = () => {
+      gsap.to(card, {
+        rotationX: 0,
+        rotationY: 0,
+        duration: 0.5,
+        ease: "power2.out",
+      });
+    };
+
+    card.addEventListener("mousemove", handleMouseMove);
+    card.addEventListener("mouseleave", handleMouseLeave);
+
+    return () => {
+      card.removeEventListener("mousemove", handleMouseMove);
+      card.removeEventListener("mouseleave", handleMouseLeave);
+    };
+  }, []);
+
   return (
-    <m.div
-      className="relative group"
-      whileHover={{ y: -6, scale: 1.02 }}
-      transition={{ duration: 0.25, ease: [0.25, 0.1, 0.25, 1] }}
-      style={{ willChange: "transform" }}
+    <div
+      ref={cardRef}
+      className="relative group h-full"
+      style={{ transformStyle: "preserve-3d" }}
     >
-      {/* Glassmorphism card - minimal blur for performance */}
+      {/* Glassmorphism card */}
       <div className="relative h-full p-8 rounded-3xl bg-white/[0.02] backdrop-blur-sm border border-white/[0.1] hover:border-white/[0.2] hover:bg-white/[0.04] transition-all duration-300 shadow-lg shadow-black/20 group-hover:shadow-xl group-hover:shadow-blue-500/10">
         {/* Subtle gradient overlay on hover */}
         <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-blue-500/[0.03] via-transparent to-purple-500/[0.03] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
-        {/* Icon with subtle glow - no blur */}
+        {/* Icon with subtle glow */}
         <div className="relative inline-flex mb-7">
           <div className="absolute inset-0 rounded-2xl bg-blue-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
           <div className="relative p-4 rounded-2xl bg-white/[0.06] text-blue-400 border border-white/[0.1] group-hover:border-blue-400/30 transition-all duration-300">
@@ -116,57 +159,114 @@ function ImportMethodCard({
           {description}
         </p>
       </div>
-    </m.div>
+    </div>
   );
 }
 
 export function HomeScreen() {
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
+  const heroRef = useRef<HTMLDivElement>(null);
+  const howItWorksRef = useRef<HTMLElement>(null);
+  const cardsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (prefersReducedMotion()) {
+      return;
+    }
+
+    const ctx = gsap.context(() => {
+      // Hero section fade in
+      if (heroRef.current) {
+        gsap.from(heroRef.current.children, {
+          opacity: 0,
+          y: 30,
+          duration: 1,
+          stagger: 0.15,
+          ease: "power2.out",
+        });
+      }
+
+      // How it works section title
+      if (howItWorksRef.current) {
+        gsap.from(howItWorksRef.current.querySelector(".section-title"), {
+          scrollTrigger: {
+            trigger: howItWorksRef.current,
+            start: "top 70%",
+            once: true,
+          },
+          opacity: 0,
+          y: 40,
+          duration: 0.8,
+          ease: "power2.out",
+        });
+      }
+
+      // Cards stagger reveal
+      if (cardsRef.current) {
+        gsap.from(cardsRef.current.children, {
+          scrollTrigger: {
+            trigger: cardsRef.current,
+            start: "top 75%",
+            once: true,
+          },
+          opacity: 0,
+          y: 60,
+          duration: 0.8,
+          stagger: 0.15,
+          ease: "power2.out",
+        });
+      }
+
+      // Parallax effect on gradient background
+      gsap.to(".gradient-mesh", {
+        scrollTrigger: {
+          trigger: "body",
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 1,
+        },
+        y: 200,
+        ease: "none",
+      });
+    });
+
+    return () => {
+      ctx.revert();
+      cleanupGSAP();
+    };
+  }, []);
 
   return (
     <div className="relative bg-black overflow-hidden">
       {/* Hero Section */}
       <div className="min-h-screen relative flex items-center justify-center px-6">
-        {/* Gradient mesh background */}
-        <GradientMesh />
+        {/* Gradient mesh background with parallax */}
+        <div className="gradient-mesh">
+          <GradientMesh />
+        </div>
 
         {/* Subtle grid pattern overlay */}
         <GridPattern className="text-white" spacing={32} opacity={0.015} />
 
         {/* Hero Content */}
-        <div className="max-w-4xl mx-auto text-center py-24 relative z-10">
+        <div
+          ref={heroRef}
+          className="max-w-4xl mx-auto text-center py-24 relative z-10"
+        >
           {/* Typewriter Headline */}
           <TypewriterHeadline />
 
-          {/* Subheadline with motion */}
-          <m.p
-            className="text-xl md:text-2xl text-neutral-400 mt-8 mb-14 max-w-2xl mx-auto leading-relaxed font-light"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.5,
-              delay: 0.15,
-              ease: [0.25, 0.1, 0.25, 1],
-            }}
-          >
+          {/* Subheadline */}
+          <p className="text-xl md:text-2xl text-neutral-400 mt-8 mb-14 max-w-2xl mx-auto leading-relaxed font-light">
             See who's building in Buffalo.{" "}
             <span className="text-white font-medium">
               Share what you're working on.
             </span>
-          </m.p>
+          </p>
 
-          {/* Single CTA - optimized for performance */}
-          <m.div
-            className="flex justify-center"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.5,
-              delay: 0.25,
-              ease: [0.25, 0.1, 0.25, 1],
-            }}
-          >
+          {/* Single CTA */}
+          <div className="flex justify-center">
             <Button
               variant="primary"
               size="xl"
@@ -178,15 +278,10 @@ export function HomeScreen() {
             >
               {user ? "Create Project" : "Share Your Work"}
             </Button>
-          </m.div>
+          </div>
 
-          {/* Quick proof points - optimized */}
-          <m.div
-            className="flex flex-wrap items-center justify-center gap-4 mt-20"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.35 }}
-          >
+          {/* Quick proof points */}
+          <div className="flex flex-wrap items-center justify-center gap-4 mt-20">
             {[
               {
                 icon: <CheckCircle2 className="w-5 h-5" />,
@@ -201,18 +296,9 @@ export function HomeScreen() {
                 text: "Show your work",
               },
             ].map((item, i) => (
-              <m.div
+              <div
                 key={i}
                 className="flex items-center gap-3 px-5 py-3 rounded-full bg-white/[0.03] border border-white/[0.1] backdrop-blur-sm hover:bg-white/[0.06] hover:border-white/[0.15] transition-all duration-200 shadow-lg shadow-black/10"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.4,
-                  delay: 0.4 + i * 0.08,
-                  ease: [0.25, 0.1, 0.25, 1],
-                }}
-                whileHover={{ scale: 1.05, y: -3 }}
-                style={{ willChange: "transform" }}
               >
                 <div className="text-blue-400 flex items-center justify-center">
                   {item.icon}
@@ -220,51 +306,49 @@ export function HomeScreen() {
                 <span className="text-sm font-medium text-neutral-200">
                   {item.text}
                 </span>
-              </m.div>
+              </div>
             ))}
-          </m.div>
+          </div>
         </div>
       </div>
 
       {/* How it Works Section */}
-      <section className="py-24 md:py-40 px-6 border-t border-white/[0.06] relative">
+      <section
+        ref={howItWorksRef}
+        className="py-24 md:py-40 px-6 border-t border-white/[0.06] relative"
+      >
         <div className="max-w-6xl mx-auto">
-          <ScrollReveal>
-            <div className="text-center mb-24">
-              <h2 className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 tracking-tight">
-                Share your progress
-              </h2>
-              <p className="text-xl md:text-2xl text-neutral-400 font-light max-w-2xl mx-auto">
-                Side project, work in progress, or weekend hack. Buffalo wants
-                to see it.
-              </p>
-            </div>
-          </ScrollReveal>
+          <div className="section-title text-center mb-24">
+            <h2 className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 tracking-tight">
+              Share your progress
+            </h2>
+            <p className="text-xl md:text-2xl text-neutral-400 font-light max-w-2xl mx-auto">
+              Side project, work in progress, or weekend hack. Buffalo wants to
+              see it.
+            </p>
+          </div>
 
-          <div className="grid md:grid-cols-3 gap-6 md:gap-8 lg:gap-10">
-            <ScrollReveal delay={0.1}>
-              <ImportMethodCard
-                icon={<FolderGit2 className="w-8 h-8" />}
-                title="Link your repo"
-                description="Working on something? Share your GitHub repo. Let Buffalo see what you're building."
-              />
-            </ScrollReveal>
+          <div
+            ref={cardsRef}
+            className="grid md:grid-cols-3 gap-6 md:gap-8 lg:gap-10"
+          >
+            <ImportMethodCard
+              icon={<FolderGit2 className="w-8 h-8" />}
+              title="Link your repo"
+              description="Working on something? Share your GitHub repo. Let Buffalo see what you're building."
+            />
 
-            <ScrollReveal delay={0.2}>
-              <ImportMethodCard
-                icon={<Globe className="w-8 h-8" />}
-                title="Drop a link"
-                description="Got something live? Share the URL. Show Buffalo what you've deployed."
-              />
-            </ScrollReveal>
+            <ImportMethodCard
+              icon={<Globe className="w-8 h-8" />}
+              title="Drop a link"
+              description="Got something live? Share the URL. Show Buffalo what you've deployed."
+            />
 
-            <ScrollReveal delay={0.3}>
-              <ImportMethodCard
-                icon={<PenTool className="w-8 h-8" />}
-                title="Just write it down"
-                description="Early stages? No problem. Describe what you're working on this week."
-              />
-            </ScrollReveal>
+            <ImportMethodCard
+              icon={<PenTool className="w-8 h-8" />}
+              title="Just write it down"
+              description="Early stages? No problem. Describe what you're working on this week."
+            />
           </div>
         </div>
       </section>

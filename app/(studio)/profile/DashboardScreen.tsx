@@ -275,13 +275,12 @@ export function DashboardScreen() {
   // Import handlers
   const handleSingleImport = async (result: UnifiedImportResult) => {
     try {
-      // Imports create showcase-type projects (simple profiles)
+      // Create project from import data
       const workspace = await createWorkspace({
         projectName: result.projectName,
         description: result.description || result.oneLiner,
         stage: result.stage,
         tags: result.tags,
-        projectType: "showcase",
         oneLiner: result.oneLiner,
         publicLink: result.sourceURL,
       });
@@ -319,13 +318,12 @@ export function DashboardScreen() {
 
       for (const result of results) {
         try {
-          // Batch imports also create showcase-type projects
+          // Create project from batch import data
           const workspace = await createWorkspace({
             projectName: result.projectName,
             description: result.description || result.oneLiner,
             stage: result.stage,
             tags: result.tags,
-            projectType: "showcase",
             oneLiner: result.oneLiner,
             publicLink: result.sourceURL,
           });

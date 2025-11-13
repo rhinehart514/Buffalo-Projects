@@ -186,11 +186,20 @@ export const CanvasField = memo(
             type="button"
             size="sm"
             variant="ghost"
-            onClick={() => setEvidenceDialogOpen(true)}
+            onClick={() => {
+              if (documents.length === 0) {
+                toast.info("Upload documents in the Documents tab first", {
+                  description:
+                    "Switch to the Documents tab to upload files, then return here to attach them as evidence.",
+                });
+              } else {
+                setEvidenceDialogOpen(true);
+              }
+            }}
             className="rounded-full px-3 text-xs"
           >
             <LinkIcon className="mr-2 h-3 w-3" />
-            Attach evidence
+            {documents.length === 0 ? "Add evidence" : "Attach evidence"}
           </Button>
         </div>
 

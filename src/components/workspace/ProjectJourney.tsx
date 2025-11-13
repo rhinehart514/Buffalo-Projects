@@ -17,6 +17,7 @@ import {
   Zap,
   Flag,
   ArrowRight,
+  Sparkles,
 } from "@/icons";
 import { cn } from "@/lib/utils";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
@@ -125,9 +126,12 @@ export function ProjectJourney() {
         {/* Header Section */}
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="font-display text-3xl font-bold text-foreground">
-              Project Journey
-            </h2>
+            <div className="flex items-center gap-3">
+              <h2 className="font-display text-3xl font-bold text-foreground">
+                Project Journey
+              </h2>
+              <Sparkles className="h-7 w-7 text-primary" />
+            </div>
             <p className="mt-2 text-base text-muted-foreground">
               Your complete story: journal entries, pivots, and key milestones
               in one timeline.

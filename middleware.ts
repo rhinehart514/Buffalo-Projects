@@ -55,20 +55,32 @@ export function middleware(request: NextRequest) {
   }
 
   // ============================================
-  // URL REDIRECTS - Old structure → New unified IA
+  // URL REDIRECTS - Legacy routes → Clean unified IA
   // ============================================
-  // Redirect old routes to new unified structure
+
+  // Legacy profile route → Dashboard
   if (pathname === "/profile") {
     return applySecurityHeaders(
       NextResponse.redirect(new URL("/dashboard", request.url), 301),
     );
   }
+
+  // Legacy public gallery → Auth-only discover
   if (pathname === "/gallery" || pathname.startsWith("/gallery/")) {
     return applySecurityHeaders(
       NextResponse.redirect(new URL("/dashboard/discover", request.url), 301),
     );
   }
-  // Note: /workspace/new is not redirected - it's a valid creation flow
+
+  // Legacy projects list → Discover
+  if (pathname === "/projects") {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL("/dashboard/discover", request.url), 301),
+    );
+  }
+
+  // Legacy /workspace/[code] → Unified editor (/edit/[code])
+  // Note: /workspace/new is preserved as a valid creation flow
   if (
     pathname.startsWith("/workspace/") &&
     !pathname.startsWith("/workspace/new")
@@ -80,7 +92,9 @@ export function middleware(request: NextRequest) {
       );
     }
   }
-  // Note: /showcase/new is not redirected - it's a valid creation flow
+
+  // Legacy /showcase/[code] → Unified editor (/edit/[code])
+  // Note: /showcase/new is preserved as a valid creation flow
   if (
     pathname.startsWith("/showcase/") &&
     !pathname.startsWith("/showcase/new")
@@ -92,7 +106,8 @@ export function middleware(request: NextRequest) {
       );
     }
   }
-  // Redirect legacy /project/[id] routes to unified /edit/[id]
+
+  // Legacy /project/[code] → Unified editor (/edit/[code])
   if (
     pathname.startsWith("/project/") &&
     !pathname.startsWith("/project/new")
@@ -100,7 +115,6 @@ export function middleware(request: NextRequest) {
     const parts = pathname.split("/");
     const code = parts[2];
     if (code) {
-      // Remove any sub-paths like /edit or /review - all editing happens at /edit/[code]
       return applySecurityHeaders(
         NextResponse.redirect(new URL(`/edit/${code}`, request.url), 301),
       );
@@ -111,14 +125,13 @@ export function middleware(request: NextRequest) {
   // NORMAL AUTH MIDDLEWARE (disabled when COMING_SOON_MODE = true)
   // ============================================
   const PROTECTED_PATHS = [
-    "/dashboard", // New unified dashboard
-    "/edit", // New unified editor
-    "/workspace",
-    "/studio", // Legacy redirect path
-    "/project",
-    "/mentor",
-    "/groups",
-    "/showcase", // Legacy, redirects to /edit
+    "/dashboard", // Unified authenticated hub
+    "/edit", // Unified project editor
+    "/workspace", // Creation flow + legacy redirects
+    "/showcase", // Creation flow + legacy redirects
+    "/project", // Legacy redirects only
+    "/mentor", // Deferred to '26
+    "/groups", // Deferred to '26
   ] as const;
 
   // Standard Firebase auth cookie (preferred)

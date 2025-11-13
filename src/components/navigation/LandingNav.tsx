@@ -41,7 +41,7 @@ export function LandingNav() {
 
   // Navigation items that appear for all users
   const publicNavItems: Array<{ label: string; href: string }> = [
-    { label: "Explore", href: "/gallery" },
+    { label: "Explore", href: "/projects" },
   ];
 
   // Navigation items that appear when authenticated
