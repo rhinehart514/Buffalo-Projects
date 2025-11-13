@@ -167,7 +167,7 @@ export interface Workspace {
   publishedAt?: number; // Timestamp when published
   isForTwentySix?: boolean; // Published for 26 under 26 program
   publicLink?: string | undefined;
-  category?: string | undefined;
+  category?: ProjectCategory | undefined;
   ownerId?: string | undefined;
   userId?: string | undefined;
 
@@ -353,6 +353,13 @@ export interface Workspace {
    * Displayed on public page for peer exchange/collaboration
    */
   gives?: string[];
+
+  /**
+   * What the creator is looking for from the community
+   * Examples: "feedback", "co-founder", "design help", "user testers", "funding"
+   * Used for peer-to-peer matching in discovery
+   */
+  asks?: string[];
 
   /**
    * Credits, thanks, and acknowledgments
@@ -804,6 +811,16 @@ export type ProjectStage =
   | "testing"
   | "launching"
   | "scaling";
+
+// Project Categories
+export type ProjectCategory =
+  | "startup"
+  | "design"
+  | "research"
+  | "indie"
+  | "open-source"
+  | "creative"
+  | "other";
 
 // User/Session Types
 export interface User {
