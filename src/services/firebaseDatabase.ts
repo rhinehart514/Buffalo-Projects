@@ -1752,6 +1752,35 @@ class FirebaseDatabaseService {
     }
   }
 
+  // Increment workspace appreciation count
+  async incrementAppreciation(code: string): Promise<number> {
+    try {
+      const firestore = db;
+      if (!firestore) {
+        logger.debug(
+          "Firestore not initialized; skipping appreciation increment",
+        );
+        return 0;
+      }
+
+      const workspaceRef = doc(firestore, "workspaces", code);
+
+      await updateDoc(workspaceRef, {
+        appreciations: increment(1),
+        lastModified: serverTimestamp(),
+      });
+
+      // Get updated count to return
+      const workspaceSnapshot = await getDoc(workspaceRef);
+      const workspaceData = workspaceSnapshot.data() as Workspace | undefined;
+
+      return workspaceData?.appreciations || 0;
+    } catch (error) {
+      logger.error("Error incrementing appreciation:", error);
+      throw error;
+    }
+  }
+
   async adjustCommentCount(code: string, delta: number): Promise<void> {
     try {
       const firestore = db;

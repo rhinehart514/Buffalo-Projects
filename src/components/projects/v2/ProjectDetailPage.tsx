@@ -4,10 +4,14 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { GitHubStats } from "./GitHubStats";
+import { ImpactMetrics } from "./ImpactMetrics";
+import { MilestonesTimeline } from "./MilestonesTimeline";
 import { ProjectAbout } from "./ProjectAbout";
 import { ProjectCommunity } from "./ProjectCommunity";
 import { ProjectHeader } from "./ProjectHeader";
 import { ProjectShowcase } from "./ProjectShowcase";
+import { TechStack } from "./TechStack";
 // Removed: ProjectQuickInfo (too metrics-focused), ProjectActivity (too LinkedIn), ProjectCredibility (too resume-like), ProjectStrategy (too workspace-focused)
 
 import type { Workspace } from "@/types";
@@ -88,13 +92,25 @@ export function ProjectDetailPageV2({
         }}
       />
 
-      {/* Main Content - Portfolio showcase: Story → Visuals → Community */}
+      {/* Main Content - Portfolio showcase: Story → Impact → Visuals → Tech → Milestones → Community */}
       <main className="relative">
         {/* Story FIRST - Problem → Solution → Why it matters */}
         {hasDescription && <ProjectAbout workspace={workspace} />}
 
+        {/* Impact Metrics - Users, revenue, waitlist */}
+        <ImpactMetrics workspace={workspace} />
+
         {/* Visual Showcase - Screenshots, demo video, links */}
         <ProjectShowcase workspace={workspace} />
+
+        {/* Tech Stack - Technologies and tools used */}
+        <TechStack workspace={workspace} />
+
+        {/* GitHub Stats - Repository metrics if connected */}
+        <GitHubStats workspace={workspace} />
+
+        {/* Milestones Timeline - Project achievements */}
+        <MilestonesTimeline workspace={workspace} />
 
         {/* Community - Asks, gives, team, acknowledgments */}
         <ProjectCommunity workspace={workspace} />
