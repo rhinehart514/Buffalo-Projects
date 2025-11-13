@@ -1383,7 +1383,9 @@ export function QuickPublishPanel({
                         disabled={saving}
                       >
                         <Share2 className="mr-2 h-4 w-4" />
-                        {saving ? "Getting public..." : "Get Public & View in Gallery"}
+                        {saving
+                          ? "Getting public..."
+                          : "Get Public & View in Gallery"}
                       </Button>
                     </div>
 
