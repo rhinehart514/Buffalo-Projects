@@ -1,5 +1,5 @@
 import { ProjectCode } from "../domain/shared/value-objects/ProjectCode";
-import type { Workspace } from "../types";
+import type { Workspace, ProjectCategory } from "../types";
 import { logger } from "../utils/logger";
 
 import { StorageService } from "./storageService";
@@ -7,7 +7,7 @@ import { StorageService } from "./storageService";
 interface WorkspaceInput {
   projectName: string;
   description?: string;
-  category?: string;
+  category?: ProjectCategory;
   classCode?: string;
   stage?: Workspace["stage"];
   tags?: string[];
@@ -80,11 +80,11 @@ class LocalWorkspaceService {
       views: 0,
       appreciations: 0,
       commentCount: 0,
-      ...(input.stage ? { stage: input.stage } : {}),
+      stage: input.stage,
       tags: input.tags ?? [],
-      ...(input.location ? { location: input.location } : {}),
-      ...(input.category ? { category: input.category } : {}),
-      ...(input.classCode ? { classCode: input.classCode } : {}),
+      location: input.location,
+      category: input.category,
+      classCode: input.classCode,
     };
 
     this.saveWorkspace(workspace, { markForSync: true });
