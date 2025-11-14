@@ -10,8 +10,9 @@ import {
   DialogHeader,
   DialogTitle,
   Textarea,
+  Badge,
 } from "@/components/unified";
-import { Loader2, Zap, RefreshCcw, Link as LinkIcon, X } from "@/icons";
+import { Loader2, Zap, RefreshCcw, Link as LinkIcon, X, Eye } from "@/icons";
 import { geminiService } from "@/services/geminiService";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { CanvasBlockId, ProjectDocument, Workspace } from "@/types";
@@ -58,6 +59,9 @@ export const CanvasField = memo(
 
     const documents = useWorkspaceStore(
       (state) => state.currentWorkspace?.documents ?? [],
+    );
+    const isPublic = useWorkspaceStore(
+      (state) => state.currentWorkspace?.isPublic ?? false,
     );
     const linkEvidence = useWorkspaceStore((state) => state.linkEvidence);
     const unlinkEvidence = useWorkspaceStore((state) => state.unlinkEvidence);
@@ -138,6 +142,15 @@ export const CanvasField = memo(
 
     return (
       <div className="space-y-3">
+        {isPublic && (
+          <Badge
+            variant="outline"
+            className="text-xs bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+          >
+            <Eye className="h-3 w-3 mr-1" />
+            Visible to community
+          </Badge>
+        )}
         <Textarea
           value={value}
           onChange={(event) => onChange(event.target.value)}

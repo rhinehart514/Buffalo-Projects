@@ -103,6 +103,17 @@ const WorkspaceSharePanel = dynamic(
   },
 );
 
+const WorkspacePrivacyPanel = dynamic(
+  () =>
+    import("@/components/workspace/WorkspacePrivacyPanel").then((mod) => ({
+      default: mod.WorkspacePrivacyPanel,
+    })),
+  {
+    loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
+    ssr: false,
+  },
+);
+
 const QuickPublishPanel = dynamic(
   () =>
     import("@/components/workspace/QuickPublishPanel").then((mod) => ({
@@ -739,6 +750,9 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
                         }, 2000);
                       }}
                     />
+                  ) : null}
+                  {activeTab === "privacy" && currentWorkspace ? (
+                    <WorkspacePrivacyPanel workspace={currentWorkspace} />
                   ) : null}
                 </section>
               )}

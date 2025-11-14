@@ -268,6 +268,35 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // TwentySix Resources - Volunteer sign-ups for '26 program
+    match /twentySixResources/{resourceId} {
+      // Read: Only admins can read all resources (privacy protection)
+      // Regular users cannot see who else has signed up
+      allow read: if false; // Will be updated when admin roles are implemented
+
+      // Create: Any authenticated user can volunteer as a resource
+      allow create: if isAuthenticated() &&
+                        // Required fields validation
+                        request.resource.data.name is string &&
+                        request.resource.data.name.size() > 0 &&
+                        request.resource.data.name.size() <= 100 &&
+                        request.resource.data.email is string &&
+                        request.resource.data.email.size() > 0 &&
+                        request.resource.data.email.size() <= 255 &&
+                        request.resource.data.email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$') &&
+                        request.resource.data.expertise is string &&
+                        request.resource.data.expertise.size() > 0 &&
+                        request.resource.data.expertise.size() <= 500 &&
+                        // Status must be 'pending' on creation
+                        request.resource.data.status == 'pending' &&
+                        // Timestamps must be set
+                        request.resource.data.createdAt is timestamp &&
+                        request.resource.data.createdAt == request.time;
+
+      // Update/Delete: Only admins (for managing resources, marking as contacted, etc.)
+      allow update, delete: if false; // Will be updated when admin roles are implemented
+    }
+
     // Catch-all deny rule
     match /{document=**} {
       allow read, write: if false;

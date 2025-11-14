@@ -15,6 +15,7 @@ import {
   Share2,
   MapIcon,
   LayoutDashboard,
+  ShieldCheck,
 } from "@/icons";
 import type { LucideIcon } from "@/icons";
 import { cn } from "@/lib/utils";
@@ -25,6 +26,7 @@ export type WorkspaceTabId =
   | "journey"
   | "documents"
   | "share"
+  | "privacy"
   // Getting Public mode sections
   | "basics"
   | "media"
@@ -76,6 +78,12 @@ const TAB_CONFIG: Array<{
     label: "Share",
     description: "Publish to mentors and peers",
     icon: Share2,
+  },
+  {
+    id: "privacy",
+    label: "Privacy",
+    description: "Export, delete, and control your data",
+    icon: ShieldCheck,
   },
 ];
 
