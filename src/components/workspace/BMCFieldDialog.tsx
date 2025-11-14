@@ -83,9 +83,7 @@ export function BMCFieldDialog({
   const handleAskAI = async () => {
     setAiLoading(true);
     try {
-      const { default: GeminiService } = await import(
-        "@/services/geminiService"
-      );
+      const { geminiService } = await import("@/services/geminiService");
 
       const contentForAI =
         value.trim() || `Help me fill in the ${field.title} section`;
@@ -109,7 +107,7 @@ export function BMCFieldDialog({
       // Enhanced prompt with evidence
       const enhancedContent = `${contentForAI}${evidenceContext}`;
 
-      const response = await GeminiService.getBMCSuggestions(
+      const response = await geminiService.getBMCSuggestions(
         field.title,
         enhancedContent,
         otherSections,

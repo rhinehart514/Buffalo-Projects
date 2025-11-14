@@ -12,7 +12,7 @@ import {
   Textarea,
 } from "@/components/unified";
 import { Loader2, Zap, RefreshCcw, Link as LinkIcon, X } from "@/icons";
-import GeminiService from "@/services/geminiService";
+import { geminiService } from "@/services/geminiService";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { CanvasBlockId, ProjectDocument, Workspace } from "@/types";
 
@@ -88,7 +88,7 @@ export const CanvasField = memo(
         const contentForAI =
           value.trim() || `Help me fill in the ${title} section`;
 
-        const response = await GeminiService.getBMCSuggestions(
+        const response = await geminiService.getBMCSuggestions(
           title,
           contentForAI,
           otherSections,

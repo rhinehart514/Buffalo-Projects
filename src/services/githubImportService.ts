@@ -7,7 +7,7 @@
 
 import { Octokit } from "@octokit/rest";
 
-import GeminiService from "./geminiService";
+import { geminiService } from "./geminiService";
 
 import type { CanvasState } from "@/types";
 
@@ -287,7 +287,7 @@ Return ONLY valid JSON (no markdown fences):
 Be specific. Infer what's not explicit. Each field needs real content, not placeholders.`;
 
   try {
-    const geminiResponse = await GeminiService.generateContent(prompt);
+    const geminiResponse = await geminiService.generateContent(prompt);
 
     // Parse JSON from response (handle potential markdown code fences)
     let jsonText = geminiResponse.text.trim();

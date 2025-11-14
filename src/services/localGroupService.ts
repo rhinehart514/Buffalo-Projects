@@ -222,4 +222,3 @@ class LocalGroupService {
 }
 
 export const localGroupService = LocalGroupService.getInstance();
-export default localGroupService;

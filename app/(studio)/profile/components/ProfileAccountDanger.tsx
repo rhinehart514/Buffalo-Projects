@@ -23,7 +23,7 @@ import {
 import { AlertTriangle, Key, Trash2 } from "@/icons";
 import { auth } from "@/services/firebase";
 import { authService } from "@/services/firebaseAuth";
-import databaseService from "@/services/firebaseDatabase";
+import { firebaseDatabase } from "@/services/firebaseDatabase";
 
 interface ProfileAccountDangerProps {
   userId: string;
@@ -67,18 +67,22 @@ export function ProfileAccountDanger({
       setIsDeleting(true);
 
       // 1. Delete all user workspaces
-      const userWorkspaces = await databaseService.getUserWorkspaces(userId);
+      const userWorkspaces = await firebaseDatabase.getUserWorkspaces(userId);
       for (const workspace of userWorkspaces) {
         try {
-          await databaseService.deleteWorkspace(workspace.code);
+          await firebaseDatabase.deleteWorkspace(workspace.code);
         } catch (error) {
           console.error(`Failed to delete workspace ${workspace.code}:`, error);
         }
       }
 
-      // 2. Delete user profile data
-      // TODO: Add deleteUserData method to firebaseDatabase service
-      // For now, the Firebase Auth deletion will handle cleanup
+      // 2. Delete user profile data from Firestore
+      try {
+        await firebaseDatabase.deleteUserData(userId);
+      } catch (error) {
+        console.error("Failed to delete user profile data:", error);
+        // Continue with account deletion even if profile deletion fails
+      }
 
       // 3. Delete Firebase Auth account
       const currentUser = auth?.currentUser;

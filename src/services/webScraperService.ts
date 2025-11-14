@@ -7,7 +7,7 @@
 
 import * as cheerio from "cheerio";
 
-import GeminiService from "./geminiService";
+import { geminiService } from "./geminiService";
 
 import type { CanvasState } from "@/types";
 
@@ -331,7 +331,7 @@ Return JSON only, no markdown:
 If a field cannot be determined, use an empty string. Focus on what's explicitly mentioned on the website.`;
 
   try {
-    const geminiResponse = await GeminiService.generateContent(prompt);
+    const geminiResponse = await geminiService.generateContent(prompt);
 
     // Parse JSON from response
     const jsonMatch = geminiResponse.text.match(/\{[\s\S]*\}/);
