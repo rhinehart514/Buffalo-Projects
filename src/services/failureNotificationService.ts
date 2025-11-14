@@ -390,4 +390,3 @@ class FailureNotificationService {
 // Export singleton instance
 export const failureNotificationService =
   FailureNotificationService.getInstance();
-export default failureNotificationService;

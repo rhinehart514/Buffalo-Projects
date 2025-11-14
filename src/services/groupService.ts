@@ -233,4 +233,3 @@ class GroupService {
 }
 
 export const groupService = GroupService.getInstance();
-export default groupService;

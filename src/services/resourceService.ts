@@ -367,4 +367,3 @@ class ResourceService {
 
 // Export singleton instance
 export const resourceService = ResourceService.getInstance();
-export default resourceService;

@@ -645,5 +645,4 @@ export class GeminiService {
   }
 }
 
-export default GeminiService;
 export const geminiService = GeminiService;

@@ -272,4 +272,3 @@ class LocalWorkspaceService {
 }
 
 export const localWorkspaceService = LocalWorkspaceService.getInstance();
-export default localWorkspaceService;

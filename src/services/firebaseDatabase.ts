@@ -2012,4 +2012,3 @@ class FirebaseDatabaseService {
 
 // Export singleton instance
 export const firebaseDatabase = FirebaseDatabaseService.getInstance();
-export default firebaseDatabase;

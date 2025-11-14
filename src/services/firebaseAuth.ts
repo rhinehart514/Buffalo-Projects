@@ -340,4 +340,3 @@ class FirebaseAuthService {
 
 // Export singleton instance
 export const authService = FirebaseAuthService.getInstance();
-export default authService;
