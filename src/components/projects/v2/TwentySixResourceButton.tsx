@@ -229,11 +229,13 @@ export function TwentySixResourceButton({
                   htmlFor="resource-expertise"
                   className="block text-sm font-medium mb-2.5 text-foreground/90"
                 >
-                  How would you want to help? <span className="text-purple-400">*</span>
+                  How would you want to help?{" "}
+                  <span className="text-purple-400">*</span>
                 </label>
                 <p className="text-xs text-muted-foreground/70 mb-3 leading-relaxed">
-                  Could be as simple as a 1-hour coffee chat, an intro to someone
-                  in your network, or sharing resources you've found helpful.
+                  Could be as simple as a 1-hour coffee chat, an intro to
+                  someone in your network, or sharing resources you've found
+                  helpful.
                 </p>
                 <input
                   id="resource-expertise"

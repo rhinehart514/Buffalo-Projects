@@ -19,7 +19,7 @@ interface PrivacyIndicatorProps {
 export function PrivacyIndicator({
   isPublic,
   className,
-  size = "md"
+  size = "md",
 }: PrivacyIndicatorProps) {
   const sizeClasses = {
     sm: "text-xs px-2 py-0.5 gap-1",

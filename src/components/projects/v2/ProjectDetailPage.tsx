@@ -96,11 +96,9 @@ export function ProjectDetailPageV2({
       workspace.embeds?.demo ||
       workspace.embeds?.website,
   );
-  const hasTechStack =
-    workspace.techStack && workspace.techStack.length > 0;
+  const hasTechStack = workspace.techStack && workspace.techStack.length > 0;
   const hasGitHub = Boolean(workspace.githubStats);
-  const hasMilestones =
-    workspace.milestones && workspace.milestones.length > 0;
+  const hasMilestones = workspace.milestones && workspace.milestones.length > 0;
 
   const showComments = workspace.isPublic && !showMinimal;
 

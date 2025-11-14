@@ -151,7 +151,3 @@ We listen. If it's aligned with our mission (peer validation, transparency, open
 ---
 
 Buffalo Projects: **For builders building for the community.**
-
-
-
-

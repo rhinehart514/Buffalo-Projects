@@ -56,7 +56,9 @@ export function PublishPreviewDialog({
   ).length;
   const documentCount = workspace.documents?.length || 0;
   const hasGithub = Boolean(workspace.embeds?.github?.repoUrl);
-  const hasWebsite = Boolean(workspace.embeds?.website || workspace.embeds?.demo);
+  const hasWebsite = Boolean(
+    workspace.embeds?.website || workspace.embeds?.demo,
+  );
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -80,7 +82,8 @@ export function PublishPreviewDialog({
                 Publishing makes this project visible to everyone
               </p>
               <p className="mt-1 text-amber-200/80">
-                Anyone with the link can view the public page. You can unpublish anytime.
+                Anyone with the link can view the public page. You can unpublish
+                anytime.
               </p>
             </div>
           </div>
@@ -158,12 +161,12 @@ export function PublishPreviewDialog({
             </div>
             <div className="space-y-2 rounded-lg border border-white/10 bg-white/[0.02] p-4 opacity-70">
               <DataItem label="Workspace editor (only you can edit)" private />
+              <DataItem label="Version history & pivot tracking" private />
+              <DataItem label="AI chat conversations" private />
               <DataItem
-                label="Version history & pivot tracking"
+                label="Evidence links to specific canvas blocks"
                 private
               />
-              <DataItem label="AI chat conversations" private />
-              <DataItem label="Evidence links to specific canvas blocks" private />
               <DataItem label="Context notes and internal comments" private />
             </div>
           </div>

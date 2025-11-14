@@ -137,7 +137,9 @@ export function ProjectHeader({
               </Badge>
             )}
             {workspace.buffaloAffiliated && (
-              <Badge variant="secondary" className="font-medium">🦬 Buffalo</Badge>
+              <Badge variant="secondary" className="font-medium">
+                🦬 Buffalo
+              </Badge>
             )}
             {workspace.isForTwentySix && (
               <Badge className="bg-amber-500/90 text-white font-medium">
@@ -295,7 +297,8 @@ export function ProjectHeader({
                 </Button>
 
                 {/* Social Links - Compact */}
-                {(workspace.socialLinks?.twitter || workspace.socialLinks?.linkedin) && (
+                {(workspace.socialLinks?.twitter ||
+                  workspace.socialLinks?.linkedin) && (
                   <div className="ml-2 flex gap-2">
                     {workspace.socialLinks?.twitter && (
                       <a

@@ -127,7 +127,8 @@ export function getExportSummary(workspace: Workspace): {
   // Estimate size (rough calculation)
   const jsonSize = JSON.stringify(exportWorkspaceData(workspace)).length;
   const sizeKB = Math.round(jsonSize / 1024);
-  const totalSize = sizeKB > 1024 ? `${(sizeKB / 1024).toFixed(1)} MB` : `${sizeKB} KB`;
+  const totalSize =
+    sizeKB > 1024 ? `${(sizeKB / 1024).toFixed(1)} MB` : `${sizeKB} KB`;
 
   return {
     canvasFields,

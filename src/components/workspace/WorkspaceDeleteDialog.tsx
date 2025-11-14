@@ -75,9 +75,7 @@ export function WorkspaceDeleteDialog({
             <Trash2 className="h-5 w-5 text-destructive" />
             Delete "{projectName}"?
           </DialogTitle>
-          <DialogDescription>
-            This action cannot be undone
-          </DialogDescription>
+          <DialogDescription>This action cannot be undone</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
@@ -123,7 +121,8 @@ export function WorkspaceDeleteDialog({
             <ul className="space-y-1 text-sm">
               <li className="flex items-center gap-2">
                 <span className="h-1 w-1 rounded-full bg-muted-foreground" />
-                Business Model Canvas ({Object.keys(workspace.bmcData || {}).length} blocks)
+                Business Model Canvas (
+                {Object.keys(workspace.bmcData || {}).length} blocks)
               </li>
               <li className="flex items-center gap-2">
                 <span className="h-1 w-1 rounded-full bg-muted-foreground" />

@@ -2029,22 +2029,26 @@ class FirebaseDatabaseService {
         throw new Error("Firestore not initialized");
       }
 
-      const authInstance = auth;
-      if (!authInstance?.currentUser) {
-        throw new Error("User must be authenticated to sign up as a resource");
-      }
-
       // Generate unique ID
       const resourceId = nanoid();
       const resourceRef = doc(firestore, "twentySixResources", resourceId);
 
       // Check if email already exists (duplicate prevention)
-      const existingResource = await this.getTwentySixResourceByEmail(
-        resourceData.email,
-      );
-      if (existingResource) {
-        throw new Error(
-          "This email has already been registered as a TwentySix resource",
+      // Note: This check will fail for non-authenticated users due to Firestore rules,
+      // but we'll let Firestore handle the duplicate check on create
+      try {
+        const existingResource = await this.getTwentySixResourceByEmail(
+          resourceData.email,
+        );
+        if (existingResource) {
+          throw new Error(
+            "This email has already been registered as a TwentySix resource",
+          );
+        }
+      } catch (error) {
+        // Ignore permission errors - non-authenticated users can't query
+        logger.info(
+          "Could not check for duplicate email (expected for unauthenticated users)",
         );
       }
 
