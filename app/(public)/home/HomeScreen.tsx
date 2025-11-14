@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRouter } from "next/navigation";
@@ -11,71 +12,67 @@ import { Button } from "@/components/unified";
 import { ArrowRight, CheckCircle2, FolderGit2, Globe, PenTool } from "@/icons";
 import { cleanupGSAP, prefersReducedMotion } from "@/lib/gsap-utils";
 import { useAuthStore } from "@/stores/authStore";
-import { BUFFALO_BRAND } from "@/tokens/brand";
 
 // Register GSAP plugins
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-// Phrases for typewriter effect
-const TYPEWRITER_PHRASES = [
+// Phrases for slide-replace animation
+const HEADLINE_PHRASES = [
   "What are you building this week?",
   "Buffalo wants to know.",
   "Show your work.",
 ];
 
-function TypewriterHeadline() {
-  const phrases = TYPEWRITER_PHRASES;
+function SlideReplaceHeadline() {
+  const phrases = HEADLINE_PHRASES;
   const [currentPhraseIndex, setCurrentPhraseIndex] = useState(0);
-  const [displayText, setDisplayText] = useState("");
-  const [isDeleting, setIsDeleting] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
 
+  // Cycle through phrases every 7 seconds
   useEffect(() => {
-    const currentPhrase = phrases[currentPhraseIndex];
-    if (!currentPhrase) {
-      return;
-    }
+    const interval = setInterval(() => {
+      setCurrentPhraseIndex((prev) => (prev + 1) % phrases.length);
+    }, 7000); // 7 seconds per phrase
 
-    const typingSpeed = isDeleting ? 25 : 60;
-    const pauseDuration =
-      currentPhraseIndex === phrases.length - 1 ? 2000 : 1800;
+    return () => clearInterval(interval);
+  }, [phrases.length]);
 
-    const timeout = setTimeout(
-      () => {
-        if (!isDeleting && displayText === currentPhrase) {
-          setTimeout(() => setIsDeleting(true), pauseDuration);
-        } else if (isDeleting && displayText === "") {
-          setIsDeleting(false);
-          setCurrentPhraseIndex((prev) => (prev + 1) % phrases.length);
-        } else if (isDeleting) {
-          setDisplayText(currentPhrase.substring(0, displayText.length - 1));
-        } else {
-          setDisplayText(currentPhrase.substring(0, displayText.length + 1));
-        }
-      },
-      displayText === currentPhrase && !isDeleting
-        ? pauseDuration
-        : typingSpeed,
-    );
-
-    return () => clearTimeout(timeout);
-  }, [displayText, isDeleting, currentPhraseIndex, phrases]);
+  // Animation variants for slide transitions
+  const slideVariants = {
+    enter: {
+      x: shouldReduceMotion ? 0 : 100,
+      opacity: 0,
+    },
+    center: {
+      x: 0,
+      opacity: 1,
+    },
+    exit: {
+      x: shouldReduceMotion ? 0 : -100,
+      opacity: 0,
+    },
+  };
 
   return (
-    <div className="min-h-[140px] md:min-h-[160px] flex items-center justify-center">
-      <h1 className="text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight text-white">
-        {displayText}
-        <span
-          className="inline-block w-1.5 h-14 md:h-16 lg:h-20 ml-3 rounded-sm"
-          style={{
-            background: `linear-gradient(135deg, ${BUFFALO_BRAND.blue.primary}, rgba(139, 92, 246, 0.8))`,
-            animation: "pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite",
-            boxShadow: `0 0 20px ${BUFFALO_BRAND.blue.primary}40`,
-            willChange: "opacity",
+    <div className="min-h-[140px] md:min-h-[160px] flex items-center justify-center overflow-hidden">
+      <AnimatePresence mode="wait">
+        <m.h1
+          key={currentPhraseIndex}
+          variants={slideVariants}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          transition={{
+            x: { type: "spring", stiffness: 300, damping: 30 },
+            opacity: { duration: 0.3 },
           }}
-        />
-      </h1>
+          className="text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight text-white"
+        >
+          {phrases[currentPhraseIndex]}
+        </m.h1>
+      </AnimatePresence>
     </div>
   );
 }
@@ -254,8 +251,8 @@ export function HomeScreen() {
           ref={heroRef}
           className="max-w-4xl mx-auto text-center py-24 relative z-10"
         >
-          {/* Typewriter Headline */}
-          <TypewriterHeadline />
+          {/* Slide-Replace Headline */}
+          <SlideReplaceHeadline />
 
           {/* Subheadline */}
           <p className="text-xl md:text-2xl text-neutral-400 mt-8 mb-14 max-w-2xl mx-auto leading-relaxed font-light">

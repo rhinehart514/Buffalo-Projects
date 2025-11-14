@@ -84,6 +84,24 @@ export function ProjectDetailPageV2({
       workspace.problemStatement,
   );
 
+  // Check if sections have actual content to display
+  const hasEvidence =
+    (workspace.documents || []).filter((doc) => doc.type !== "image").length >
+    0;
+  const hasImpact = Boolean(
+    workspace.users || workspace.revenue || workspace.waitlistCount,
+  );
+  const hasShowcase = Boolean(
+    (workspace.documents || []).some((doc) => doc.type === "image") ||
+      workspace.embeds?.demo ||
+      workspace.embeds?.website,
+  );
+  const hasTechStack =
+    workspace.techStack && workspace.techStack.length > 0;
+  const hasGitHub = Boolean(workspace.githubStats);
+  const hasMilestones =
+    workspace.milestones && workspace.milestones.length > 0;
+
   const showComments = workspace.isPublic && !showMinimal;
 
   return (
@@ -101,25 +119,31 @@ export function ProjectDetailPageV2({
         {/* Story FIRST - Problem → Solution → Why it matters */}
         {hasDescription && <ProjectAbout workspace={workspace} />}
 
-        {/* Evidence Documents - Supporting PDFs, videos, links (non-image documents) */}
-        <EvidenceDocuments workspace={workspace} isOwner={isOwner} />
+        {/* Evidence Documents - Only show if documents exist */}
+        {hasEvidence && (
+          <EvidenceDocuments workspace={workspace} isOwner={isOwner} />
+        )}
 
-        {/* Impact Metrics - Users, revenue, waitlist */}
-        <ImpactMetrics workspace={workspace} isOwner={isOwner} />
+        {/* Impact Metrics - Only show if metrics exist */}
+        {hasImpact && <ImpactMetrics workspace={workspace} isOwner={isOwner} />}
 
-        {/* Visual Showcase - Screenshots, demo video, links */}
-        <ProjectShowcase workspace={workspace} isOwner={isOwner} />
+        {/* Visual Showcase - Only show if images/demo/links exist */}
+        {hasShowcase && (
+          <ProjectShowcase workspace={workspace} isOwner={isOwner} />
+        )}
 
-        {/* Tech Stack - Technologies and tools used */}
-        <TechStack workspace={workspace} isOwner={isOwner} />
+        {/* Tech Stack - Only show if tech stack exists */}
+        {hasTechStack && <TechStack workspace={workspace} isOwner={isOwner} />}
 
-        {/* GitHub Stats - Repository metrics if connected */}
-        <GitHubStats workspace={workspace} isOwner={isOwner} />
+        {/* GitHub Stats - Only show if connected */}
+        {hasGitHub && <GitHubStats workspace={workspace} isOwner={isOwner} />}
 
-        {/* Milestones Timeline - Project achievements */}
-        <MilestonesTimeline workspace={workspace} isOwner={isOwner} />
+        {/* Milestones Timeline - Only show if milestones exist */}
+        {hasMilestones && (
+          <MilestonesTimeline workspace={workspace} isOwner={isOwner} />
+        )}
 
-        {/* Community - Asks, gives, team, acknowledgments */}
+        {/* Community - Always show (has Asks/Gives which are core to the platform) */}
         <ProjectCommunity workspace={workspace} isOwner={isOwner} />
 
         {/* Comments - Community feedback (when enabled) */}

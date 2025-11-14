@@ -866,3 +866,10 @@ export interface UserPreferences {
   notifications: boolean;
   emailNotifications?: boolean;
 }
+
+// TwentySix Program Types
+export type {
+  TwentySixResource,
+  CreateTwentySixResourceInput,
+  FirebaseTwentySixResource,
+} from "./twentySix";

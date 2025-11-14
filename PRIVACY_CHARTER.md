@@ -316,3 +316,7 @@ Yes. This isn't a disclaimer; it's a binding commitment. Violations are addresse
 - **Break this charter, and we've failed.**
 
 Buffalo Projects: **Privacy first, community always.**
+
+
+
+

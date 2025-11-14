@@ -2008,6 +2008,169 @@ class FirebaseDatabaseService {
         return "txt";
     }
   }
+
+  // ============================================================
+  // TwentySix Program Resource Management
+  // ============================================================
+
+  /**
+   * Create a new TwentySix resource volunteer sign-up
+   * @param resourceData - The resource volunteer data (name, email, expertise)
+   * @returns The created resource ID
+   */
+  async createTwentySixResource(resourceData: {
+    name: string;
+    email: string;
+    expertise: string;
+  }): Promise<string> {
+    try {
+      const firestore = db;
+      if (!firestore) {
+        throw new Error("Firestore not initialized");
+      }
+
+      const authInstance = auth;
+      if (!authInstance?.currentUser) {
+        throw new Error("User must be authenticated to sign up as a resource");
+      }
+
+      // Generate unique ID
+      const resourceId = nanoid();
+      const resourceRef = doc(firestore, "twentySixResources", resourceId);
+
+      // Check if email already exists (duplicate prevention)
+      const existingResource = await this.getTwentySixResourceByEmail(
+        resourceData.email,
+      );
+      if (existingResource) {
+        throw new Error(
+          "This email has already been registered as a TwentySix resource",
+        );
+      }
+
+      // Create Firestore document
+      const firebaseResource = {
+        id: resourceId,
+        name: resourceData.name.trim(),
+        email: resourceData.email.trim().toLowerCase(),
+        expertise: resourceData.expertise.trim(),
+        status: "pending" as const,
+        createdAt: serverTimestamp(),
+        helpedCount: 0,
+      };
+
+      await setDoc(resourceRef, firebaseResource);
+
+      logger.info("TwentySix resource created:", resourceId);
+      return resourceId;
+    } catch (error) {
+      logger.error("Error creating TwentySix resource:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get a TwentySix resource by email (for duplicate checking)
+   * @param email - The email to search for
+   * @returns The resource if found, null otherwise
+   */
+  async getTwentySixResourceByEmail(
+    email: string,
+  ): Promise<{ id: string; email: string } | null> {
+    try {
+      const firestore = db;
+      if (!firestore) {
+        logger.warn("Firestore not initialized");
+        return null;
+      }
+
+      // Note: This query will fail with Firestore rules since regular users
+      // cannot read twentySixResources. This is intentional for privacy.
+      // The API endpoint will handle this check server-side if needed.
+      const resourcesRef = collection(firestore, "twentySixResources");
+      const q = query(
+        resourcesRef,
+        where("email", "==", email.trim().toLowerCase()),
+        limit(1),
+      );
+
+      const snapshot = await getDocs(q);
+
+      if (snapshot.empty) {
+        return null;
+      }
+
+      const firstDoc = snapshot.docs[0];
+      if (!firstDoc) {
+        return null;
+      }
+
+      const data = firstDoc.data();
+      return {
+        id: firstDoc.id,
+        email: data["email"] as string,
+      };
+    } catch (error) {
+      // If permission denied (expected for non-admin users), return null
+      if (
+        error instanceof Error &&
+        error.message.includes("permission-denied")
+      ) {
+        logger.info(
+          "Permission denied checking for existing resource (expected for non-admin)",
+        );
+        return null;
+      }
+      logger.error("Error checking for existing TwentySix resource:", error);
+      return null;
+    }
+  }
+
+  /**
+   * Get all TwentySix resources (admin only)
+   * @returns Array of all resource volunteers
+   */
+  async getAllTwentySixResources(): Promise<
+    Array<{
+      id: string;
+      name: string;
+      email: string;
+      expertise: string;
+      status: string;
+      createdAt: string;
+    }>
+  > {
+    try {
+      const firestore = db;
+      if (!firestore) {
+        throw new Error("Firestore not initialized");
+      }
+
+      // Note: This will fail for non-admin users due to Firestore rules
+      const resourcesRef = collection(firestore, "twentySixResources");
+      const q = query(resourcesRef, orderBy("createdAt", "desc"));
+
+      const snapshot = await getDocs(q);
+
+      return snapshot.docs.map((doc) => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          name: data["name"] as string,
+          email: data["email"] as string,
+          expertise: data["expertise"] as string,
+          status: data["status"] as string,
+          createdAt:
+            data["createdAt"] instanceof Timestamp
+              ? data["createdAt"].toDate().toISOString()
+              : new Date().toISOString(),
+        };
+      });
+    } catch (error) {
+      logger.error("Error getting all TwentySix resources:", error);
+      throw error;
+    }
+  }
 }
 
 // Export singleton instance

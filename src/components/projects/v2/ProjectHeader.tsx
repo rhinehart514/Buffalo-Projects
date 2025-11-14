@@ -128,206 +128,201 @@ export function ProjectHeader({
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
         >
-          {/* Badges Row */}
-          <div className="mb-6 flex flex-wrap gap-2">
+          {/* Badges Row - Consolidated and cleaner */}
+          <div className="mb-8 flex flex-wrap items-center gap-2.5">
+            {/* Primary Badges - Stage, Buffalo, TwentySix */}
             {stageConfig && (
-              <Badge className="bg-primary/90 text-primary-foreground">
+              <Badge className="bg-primary/90 text-primary-foreground font-medium">
                 {stageConfig.label}
               </Badge>
             )}
             {workspace.buffaloAffiliated && (
-              <Badge variant="secondary">🦬 Buffalo</Badge>
+              <Badge variant="secondary" className="font-medium">🦬 Buffalo</Badge>
             )}
             {workspace.isForTwentySix && (
-              <Badge className="bg-amber-500/90 text-white">
+              <Badge className="bg-amber-500/90 text-white font-medium">
                 TwentySix '25
               </Badge>
             )}
-            {workspace.location && (
-              <Badge variant="outline">{workspace.location}</Badge>
-            )}
-            {/* Tags */}
+
+            {/* Tags - Limited to 4 max with overflow indicator */}
             {workspace.tags && workspace.tags.length > 0 && (
               <>
-                {workspace.tags.map((tag, index) => (
+                {workspace.tags.slice(0, 4).map((tag, index) => (
                   <Badge
                     key={index}
                     variant="outline"
-                    className="bg-white/[0.03] text-foreground border-white/[0.15]"
+                    className="bg-white/[0.03] text-foreground/90 border-white/[0.12] font-normal"
                   >
                     {tag}
                   </Badge>
                 ))}
+                {workspace.tags.length > 4 && (
+                  <Badge
+                    variant="outline"
+                    className="bg-white/[0.05] text-muted-foreground border-white/[0.12] font-normal"
+                  >
+                    +{workspace.tags.length - 4} more
+                  </Badge>
+                )}
               </>
             )}
           </div>
 
           {/* Project Name */}
-          <h1 className="mb-6 text-5xl font-bold tracking-tight text-white md:text-6xl lg:text-7xl">
+          <h1 className="mb-5 text-5xl font-bold tracking-tight text-white md:text-6xl lg:text-7xl">
             {workspace.projectName}
           </h1>
 
           {/* One-liner */}
           {workspace.oneLiner && (
-            <p className="mb-8 max-w-3xl text-xl font-light text-neutral-300 md:text-2xl leading-relaxed">
+            <p className="mb-6 max-w-3xl text-xl font-light text-neutral-300 md:text-2xl leading-relaxed">
               {workspace.oneLiner}
             </p>
           )}
 
           {/* Creator Attribution */}
           {workspace.creator && (
-            <div className="mb-10 flex items-center gap-3">
+            <div className="mb-8 flex items-center gap-3">
               {/* Creator Avatar/Initial */}
-              <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-sm font-semibold text-primary">
+              <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-sm font-semibold text-primary">
                 {workspace.creator.charAt(0).toUpperCase()}
               </div>
 
               {/* Creator Info */}
-              <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground font-light">
                 <span>Built by</span>
                 <span className="font-medium text-foreground">
                   {workspace.creator}
                 </span>
-                {/* Optional: Add location/school if available */}
-                {workspace.location && (
-                  <>
-                    <span className="text-muted-foreground/50">•</span>
-                    <span className="capitalize">{workspace.location}</span>
-                  </>
-                )}
+                {/* Location shown in badges now, removed from here to reduce redundancy */}
               </div>
             </div>
           )}
 
-          {/* CTA Row - Hero-sized "Try It Now" emphasis */}
-          <div className="flex flex-wrap gap-4">
-            {/* Primary Action Links - Demo, Website, GitHub */}
-            {workspace.embeds?.demo && (
-              <a
-                href={workspace.embeds.demo}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-14 items-center justify-center gap-3 rounded-xl bg-primary px-10 text-lg font-semibold text-primary-foreground shadow-2xl shadow-blue-500/40 transition-all duration-200 hover:bg-primary/90 hover:shadow-blue-500/60 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <Play className="h-6 w-6" />
-                Try Live Demo
-              </a>
-            )}
+          {/* CTA Section - Cleaner, better grouped */}
+          <div className="space-y-4">
+            {/* Primary Actions Row - Demo, Website, GitHub */}
+            <div className="flex flex-wrap gap-3">
+              {workspace.embeds?.demo && (
+                <a
+                  href={workspace.embeds.demo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-13 items-center justify-center gap-2.5 rounded-xl bg-primary px-8 text-base font-semibold text-primary-foreground shadow-xl shadow-blue-500/30 transition-all duration-200 hover:bg-primary/90 hover:shadow-blue-500/50 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Play className="h-5 w-5" />
+                  Try Live Demo
+                </a>
+              )}
 
-            {workspace.embeds?.website && (
-              <a
-                href={workspace.embeds.website}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={cn(
-                  "inline-flex h-14 items-center justify-center gap-3 rounded-xl px-10 text-lg font-semibold transition-all duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  workspace.embeds?.demo
-                    ? "bg-white/[0.08] backdrop-blur-sm border border-white/[0.2] text-foreground hover:bg-white/[0.12] hover:border-white/[0.3]"
-                    : "bg-primary text-primary-foreground shadow-2xl shadow-blue-500/40 hover:bg-primary/90 hover:shadow-blue-500/60",
-                )}
-              >
-                <ExternalLink className="h-6 w-6" />
-                Visit Website
-              </a>
-            )}
-
-            {workspace.embeds?.github?.repoUrl && (
-              <a
-                href={workspace.embeds.github.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={cn(
-                  "inline-flex h-14 items-center justify-center gap-3 rounded-xl px-10 text-lg font-semibold transition-all duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  workspace.embeds?.demo || workspace.embeds?.website
-                    ? "bg-white/[0.08] backdrop-blur-sm border border-white/[0.2] text-foreground hover:bg-white/[0.12] hover:border-white/[0.3]"
-                    : "bg-primary text-primary-foreground shadow-2xl shadow-blue-500/40 hover:bg-primary/90 hover:shadow-blue-500/60",
-                )}
-              >
-                <Github className="h-6 w-6" />
-                View Code
-              </a>
-            )}
-
-            {/* Secondary Actions */}
-            {workspace.isPublic && onShare && (
-              <Button
-                variant="outline"
-                size="lg"
-                onClick={onShare}
-                className="gap-2.5 h-12 bg-white/[0.03] backdrop-blur-sm border-white/[0.1] hover:bg-white/[0.06] hover:border-white/[0.15] transition-all duration-200"
-              >
-                <Share2 className="h-4 w-4" />
-                Share
-              </Button>
-            )}
-
-            {/* Give Feedback CTA */}
-            {workspace.isPublic && (
-              <Button
-                variant="outline"
-                size="lg"
-                className="gap-2.5 h-12 bg-white/[0.03] backdrop-blur-sm border-white/[0.1] hover:bg-white/[0.06] hover:border-white/[0.15] transition-all duration-200"
-                onClick={() => {
-                  const commentsSection = document.getElementById("comments");
-                  commentsSection?.scrollIntoView({ behavior: "smooth" });
-                }}
-              >
-                Give Feedback
-              </Button>
-            )}
-
-            {/* Appreciation Button */}
-            {workspace.isPublic && (
-              <Button
-                variant="outline"
-                size="lg"
-                onClick={() => {
-                  void handleAppreciate();
-                }}
-                disabled={isAppreciating || hasAppreciated}
-                className={cn(
-                  "gap-2.5 h-12 bg-white/[0.03] backdrop-blur-sm border-white/[0.1] hover:bg-white/[0.06] hover:border-white/[0.15] transition-all duration-200",
-                  hasAppreciated && "border-red-500/30 bg-red-500/5",
-                )}
-              >
-                <Heart
+              {workspace.embeds?.website && (
+                <a
+                  href={workspace.embeds.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className={cn(
-                    "h-4 w-4 transition-all",
-                    hasAppreciated && "fill-red-500 text-red-500",
+                    "inline-flex h-13 items-center justify-center gap-2.5 rounded-xl px-8 text-base font-semibold transition-all duration-200 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    workspace.embeds?.demo
+                      ? "bg-white/[0.08] backdrop-blur-sm border border-white/[0.18] text-foreground hover:bg-white/[0.12] hover:border-white/[0.25]"
+                      : "bg-primary text-primary-foreground shadow-xl shadow-blue-500/30 hover:bg-primary/90 hover:shadow-blue-500/50",
                   )}
-                />
-                {appreciationCount > 0 && (
-                  <span className="text-sm font-medium">
-                    {appreciationCount}
-                  </span>
+                >
+                  <ExternalLink className="h-5 w-5" />
+                  Visit Website
+                </a>
+              )}
+
+              {workspace.embeds?.github?.repoUrl && (
+                <a
+                  href={workspace.embeds.github.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-13 items-center justify-center gap-2.5 rounded-xl px-8 text-base font-semibold bg-white/[0.08] backdrop-blur-sm border border-white/[0.18] text-foreground hover:bg-white/[0.12] hover:border-white/[0.25] transition-all duration-200 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Github className="h-5 w-5" />
+                  View Code
+                </a>
+              )}
+            </div>
+
+            {/* Secondary Actions Row - Share, Feedback, Appreciation (only if public) */}
+            {workspace.isPublic && (
+              <div className="flex flex-wrap items-center gap-2.5">
+                {onShare && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={onShare}
+                    className="gap-2 h-10 bg-white/[0.04] hover:bg-white/[0.08] border-white/[0.08] transition-all duration-200"
+                  >
+                    <Share2 className="h-4 w-4" />
+                    Share
+                  </Button>
                 )}
-                {appreciationCount === 0 && "Appreciate"}
-              </Button>
-            )}
 
-            {/* Social Links */}
-            {workspace.socialLinks?.twitter && (
-              <a
-                href={workspace.socialLinks.twitter}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-white/[0.03] backdrop-blur-sm border border-white/[0.1] hover:bg-white/[0.06] hover:border-white/[0.15] transition-all duration-200"
-                aria-label="Twitter"
-              >
-                <X className="h-5 w-5" />
-              </a>
-            )}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="gap-2 h-10 bg-white/[0.04] hover:bg-white/[0.08] border-white/[0.08] transition-all duration-200"
+                  onClick={() => {
+                    const commentsSection = document.getElementById("comments");
+                    commentsSection?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                >
+                  Give Feedback
+                </Button>
 
-            {workspace.socialLinks?.linkedin && (
-              <a
-                href={workspace.socialLinks.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-white/[0.03] backdrop-blur-sm border border-white/[0.1] hover:bg-white/[0.06] hover:border-white/[0.15] transition-all duration-200"
-                aria-label="LinkedIn"
-              >
-                <Linkedin className="h-5 w-5" />
-              </a>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    void handleAppreciate();
+                  }}
+                  disabled={isAppreciating || hasAppreciated}
+                  className={cn(
+                    "gap-2 h-10 bg-white/[0.04] hover:bg-white/[0.08] border-white/[0.08] transition-all duration-200",
+                    hasAppreciated && "border-red-500/20 bg-red-500/5",
+                  )}
+                >
+                  <Heart
+                    className={cn(
+                      "h-4 w-4 transition-all",
+                      hasAppreciated && "fill-red-500 text-red-500",
+                    )}
+                  />
+                  {appreciationCount > 0 ? appreciationCount : null}
+                </Button>
+
+                {/* Social Links - Compact */}
+                {(workspace.socialLinks?.twitter || workspace.socialLinks?.linkedin) && (
+                  <div className="ml-2 flex gap-2">
+                    {workspace.socialLinks?.twitter && (
+                      <a
+                        href={workspace.socialLinks.twitter}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition-all duration-200"
+                        aria-label="Twitter"
+                      >
+                        <X className="h-4 w-4" />
+                      </a>
+                    )}
+
+                    {workspace.socialLinks?.linkedin && (
+                      <a
+                        href={workspace.socialLinks.linkedin}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition-all duration-200"
+                        aria-label="LinkedIn"
+                      >
+                        <Linkedin className="h-4 w-4" />
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
             )}
           </div>
         </m.div>

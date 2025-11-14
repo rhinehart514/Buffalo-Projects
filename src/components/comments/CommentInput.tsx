@@ -293,7 +293,7 @@ export function CommentInput({
         </Button>
         <Button
           type="button"
-          className="flex items-center gap-2 rounded-xl px-5 text-[11px] font-semibold uppercase tracking-wider h-10 bg-white/[0.08] hover:bg-white/[0.12] text-white border border-white/[0.08] hover:border-white/[0.12] transition-all"
+          className="flex items-center gap-3 rounded-xl px-5 text-[11px] font-semibold uppercase tracking-wider h-10 bg-white/[0.08] hover:bg-white/[0.12] text-white border border-white/[0.08] hover:border-white/[0.12] transition-all"
           onClick={() => {
             void handleSubmit();
           }}

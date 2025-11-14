@@ -6,8 +6,9 @@ import { useRef } from "react";
 
 import { TwentySixCountdown } from "@/components/common/TwentySixCountdown";
 import { ScrollIndicator } from "@/components/motion";
-import { TextHoverEffect } from "@/components/ui/text-hover-effect";
+import { TwentySixResourceButton } from "@/components/projects/v2/TwentySixResourceButton";
 import { Button } from "@/components/ui-next";
+import { TextHoverEffect } from "@/components/ui/text-hover-effect";
 
 /**
  * '26 Page - Minimal Mystery Teaser
@@ -289,69 +290,90 @@ export function TwentySixLockedScreen() {
                 )}
               </m.div>
 
-              {/* Primary CTA with Subtle Glow */}
-              <m.div
-                className="relative inline-block"
-                initial={shouldReduceMotion ? {} : { opacity: 0, y: 20 }}
-                animate={
-                  shouldReduceMotion
-                    ? {}
-                    : isCountdownInView
-                      ? { opacity: 1, y: 0 }
-                      : { opacity: 0, y: 20 }
-                }
-                transition={{
-                  duration: 0.8,
-                  delay: 0.6,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-              >
-                {/* Gentle pulsing glow */}
-                {!shouldReduceMotion && (
-                  <m.div
-                    className="absolute -inset-3 rounded-full blur-xl"
-                    style={{
-                      background:
-                        "radial-gradient(circle, rgba(139,92,246,0.2) 0%, transparent 70%)",
-                    }}
-                    animate={{
-                      scale: [1, 1.15, 1],
-                      opacity: [0.3, 0.5, 0.3],
-                    }}
-                    transition={{
-                      duration: 4,
-                      repeat: Infinity,
-                      ease: "easeInOut",
-                    }}
-                  />
-                )}
-
-                {/* Button with refined hover */}
+              {/* Primary CTAs with Subtle Glow */}
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
                 <m.div
-                  whileHover={
+                  className="relative inline-block"
+                  initial={shouldReduceMotion ? {} : { opacity: 0, y: 20 }}
+                  animate={
                     shouldReduceMotion
                       ? {}
-                      : {
-                          scale: 1.03,
-                        }
+                      : isCountdownInView
+                        ? { opacity: 1, y: 0 }
+                        : { opacity: 0, y: 20 }
                   }
-                  whileTap={{ scale: 0.98 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 20 }}
+                  transition={{
+                    duration: 0.8,
+                    delay: 0.6,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
                 >
-                  <Button
-                    size="lg"
-                    className="relative h-12 md:h-14 rounded-full px-10 md:px-12 text-sm md:text-base font-semibold
-                               bg-gradient-to-r from-purple-500/90 via-pink-500/90 to-blue-500/90
-                               hover:from-purple-500 hover:via-pink-500 hover:to-blue-500
-                               border border-white/[0.15] hover:border-white/[0.25]
-                               transition-all duration-500
-                               shadow-lg hover:shadow-xl"
-                    onClick={() => router.push("/join")}
+                  {/* Gentle pulsing glow */}
+                  {!shouldReduceMotion && (
+                    <m.div
+                      className="absolute -inset-3 rounded-full blur-xl"
+                      style={{
+                        background:
+                          "radial-gradient(circle, rgba(139,92,246,0.2) 0%, transparent 70%)",
+                      }}
+                      animate={{
+                        scale: [1, 1.15, 1],
+                        opacity: [0.3, 0.5, 0.3],
+                      }}
+                      transition={{
+                        duration: 4,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                      }}
+                    />
+                  )}
+
+                  {/* Button with refined hover */}
+                  <m.div
+                    whileHover={
+                      shouldReduceMotion
+                        ? {}
+                        : {
+                            scale: 1.03,
+                          }
+                    }
+                    whileTap={{ scale: 0.98 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 20 }}
                   >
-                    <span className="relative z-10">Get Building</span>
-                  </Button>
+                    <Button
+                      size="lg"
+                      className="relative h-12 md:h-14 rounded-full px-10 md:px-12 text-sm md:text-base font-semibold
+                                 bg-gradient-to-r from-purple-500/90 via-pink-500/90 to-blue-500/90
+                                 hover:from-purple-500 hover:via-pink-500 hover:to-blue-500
+                                 border border-white/[0.15] hover:border-white/[0.25]
+                                 transition-all duration-500
+                                 shadow-lg hover:shadow-xl"
+                      onClick={() => router.push("/join")}
+                    >
+                      <span className="relative z-10">Get Building</span>
+                    </Button>
+                  </m.div>
                 </m.div>
-              </m.div>
+
+                {/* Resource Button */}
+                <m.div
+                  initial={shouldReduceMotion ? {} : { opacity: 0, y: 20 }}
+                  animate={
+                    shouldReduceMotion
+                      ? {}
+                      : isCountdownInView
+                        ? { opacity: 1, y: 0 }
+                        : { opacity: 0, y: 20 }
+                  }
+                  transition={{
+                    duration: 0.8,
+                    delay: 0.7,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                >
+                  <TwentySixResourceButton />
+                </m.div>
+              </div>
             </div>
           </m.div>
         </div>
