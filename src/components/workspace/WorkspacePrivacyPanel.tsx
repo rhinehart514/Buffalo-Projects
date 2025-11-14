@@ -12,7 +12,10 @@ import { toast } from "sonner";
 
 import { Button, Card } from "@/components/unified";
 import { Download, Trash2, ShieldCheck } from "@/icons";
-import { downloadWorkspaceExport, getExportSummary } from "@/utils/workspaceExport";
+import {
+  downloadWorkspaceExport,
+  getExportSummary,
+} from "@/utils/workspaceExport";
 import type { Workspace } from "@/types";
 
 import { WorkspaceDeleteDialog } from "./WorkspaceDeleteDialog";
@@ -21,7 +24,9 @@ interface WorkspacePrivacyPanelProps {
   workspace: Workspace;
 }
 
-export function WorkspacePrivacyPanel({ workspace }: WorkspacePrivacyPanelProps) {
+export function WorkspacePrivacyPanel({
+  workspace,
+}: WorkspacePrivacyPanelProps) {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [exporting, setExporting] = useState(false);
 
@@ -65,7 +70,8 @@ export function WorkspacePrivacyPanel({ workspace }: WorkspacePrivacyPanelProps)
               </h3>
             </div>
             <p className="text-sm text-muted-foreground mb-4">
-              Download all your project data in open JSON format. No limits, no paywalls.
+              Download all your project data in open JSON format. No limits, no
+              paywalls.
             </p>
             <div className="space-y-1 text-xs text-muted-foreground">
               <p>• {exportSummary.canvasFields} canvas fields</p>
@@ -94,8 +100,8 @@ export function WorkspacePrivacyPanel({ workspace }: WorkspacePrivacyPanelProps)
               Encryption Active
             </h3>
             <p className="text-xs text-emerald-200/80 leading-relaxed">
-              Your data is encrypted in transit (HTTPS) and at rest (Firebase AES-256).
-              Only your account can decrypt and read this data.
+              Your data is encrypted in transit (HTTPS) and at rest (Firebase
+              AES-256). Only your account can decrypt and read this data.
             </p>
           </div>
         </div>
@@ -134,8 +140,8 @@ export function WorkspacePrivacyPanel({ workspace }: WorkspacePrivacyPanelProps)
       {/* Privacy Charter Link */}
       <div className="rounded-lg border border-white/10 bg-white/[0.02] p-4">
         <p className="text-xs text-muted-foreground">
-          <strong className="text-foreground">Your privacy rights:</strong>{" "}
-          View our complete{" "}
+          <strong className="text-foreground">Your privacy rights:</strong> View
+          our complete{" "}
           <a
             href="https://github.com/yourusername/buffalo-projects/blob/main/PRIVACY_CHARTER.md"
             target="_blank"
@@ -144,7 +150,8 @@ export function WorkspacePrivacyPanel({ workspace }: WorkspacePrivacyPanelProps)
           >
             Privacy Charter
           </a>{" "}
-          for detailed commitments on data ownership, access control, and transparency.
+          for detailed commitments on data ownership, access control, and
+          transparency.
         </p>
       </div>
 

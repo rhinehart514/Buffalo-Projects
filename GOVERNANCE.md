@@ -337,7 +337,3 @@ This isn't perfect. We'll mess up. But we'll do it in public and fix it with the
 - Want to nominate someone for advisory board? → nominations@buffaloproject.io
 
 Buffalo Projects: **Built with, not for, the community.**
-
-
-
-

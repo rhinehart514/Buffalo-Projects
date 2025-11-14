@@ -26,17 +26,11 @@ export async function POST(request: NextRequest) {
 
     // Validate required fields
     if (!name?.trim()) {
-      return NextResponse.json(
-        { error: "Name is required" },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: "Name is required" }, { status: 400 });
     }
 
     if (!email?.trim()) {
-      return NextResponse.json(
-        { error: "Email is required" },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: "Email is required" }, { status: 400 });
     }
 
     // Basic email validation
@@ -99,17 +93,6 @@ export async function POST(request: NextRequest) {
         return NextResponse.json(
           { error: "This email has already been registered" },
           { status: 409 }, // Conflict
-        );
-      }
-
-      // Handle authentication errors
-      if (
-        firestoreError instanceof Error &&
-        firestoreError.message.includes("authenticated")
-      ) {
-        return NextResponse.json(
-          { error: "You must be signed in to register as a resource" },
-          { status: 401 }, // Unauthorized
         );
       }
 

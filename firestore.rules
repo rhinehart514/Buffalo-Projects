@@ -274,9 +274,9 @@ service cloud.firestore {
       // Regular users cannot see who else has signed up
       allow read: if false; // Will be updated when admin roles are implemented
 
-      // Create: Any authenticated user can volunteer as a resource
-      allow create: if isAuthenticated() &&
-                        // Required fields validation
+      // Create: ANYONE can volunteer as a resource (no auth required)
+      // This allows people to sign up even if they don't have an account yet
+      allow create: if // Required fields validation
                         request.resource.data.name is string &&
                         request.resource.data.name.size() > 0 &&
                         request.resource.data.name.size() <= 100 &&
