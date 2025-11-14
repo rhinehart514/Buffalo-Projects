@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import type { DocumentSnapshot } from "firebase/firestore";
+import { useEffect, useState, useMemo, useRef, useCallback } from "react";
 
 import { FilterBar } from "./FilterBar";
 import { MatchesSection } from "./MatchesSection";
@@ -12,7 +13,7 @@ import { firebaseDatabase } from "@/services/firebaseDatabase";
 import { calculateMatches } from "@/services/matchingService";
 import { useAuthStore } from "@/stores/authStore";
 import { useGalleryStore } from "@/stores/galleryStore";
-import type { Workspace } from "@/types";
+import type { ProjectCategory, Workspace } from "@/types";
 
 /**
  * GalleryScreen - Community project discovery
@@ -27,56 +28,158 @@ export function GalleryScreen() {
   const { user } = useAuthStore();
   const { filters, sortBy } = useGalleryStore();
 
-  // Data state
+  // Pagination state
   const [allWorkspaces, setAllWorkspaces] = useState<Workspace[]>([]);
   const [userAsks, setUserAsks] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [cursor, setCursor] = useState<DocumentSnapshot | null>(null);
+  const [hasMore, setHasMore] = useState(true);
+  const observerTarget = useRef<HTMLDivElement>(null);
 
-  // Fetch all public workspaces
-  useEffect(() => {
-    async function fetchData() {
+  // Track previous filters to detect changes
+  const prevFiltersRef = useRef(filters);
+
+  // Fetch workspaces with pagination
+  const fetchWorkspaces = useCallback(
+    async (reset = false) => {
       try {
-        setLoading(true);
+        if (reset) {
+          setLoading(true);
+        } else {
+          setLoadingMore(true);
+        }
         setError(null);
 
-        // Fetch public workspaces
-        const result = await firebaseDatabase.getPublicWorkspaces({
-          limit: 100, // TODO: Implement proper pagination
-        });
+        // Map gallery filters to server-side filters
+        const serverFilters: {
+          limit: number;
+          orderBy: "publishedAt" | "lastModified";
+          orderDirection: "asc" | "desc";
+          category?: ProjectCategory;
+          location?: "buffalo" | "remote";
+          buffaloAffiliated?: boolean;
+          startAfter?: DocumentSnapshot;
+        } = {
+          limit: 20,
+          orderBy: sortBy === "recent" ? "publishedAt" : "lastModified",
+          orderDirection: "desc",
+        };
 
-        setAllWorkspaces(result);
+        // Server-side category filter
+        if (filters.category && filters.category !== "all") {
+          serverFilters.category = filters.category;
+        }
 
-        // Fetch user's asks from their workspaces
-        if (user) {
-          try {
-            const userWorkspaces = await firebaseDatabase.getUserWorkspaces(
-              user.uid,
-            );
-            const allAsks = userWorkspaces.flatMap((w: Workspace) =>
-              Array.isArray(w.asks) ? w.asks : [],
-            );
-            const uniqueAsks = Array.from(
-              new Set(
-                allAsks.filter((a): a is string => typeof a === "string"),
-              ),
-            );
-            setUserAsks(uniqueAsks);
-          } catch (userError: unknown) {
-            console.error("Failed to fetch user asks:", userError);
-            // Don't block main flow if user asks fail
+        // Server-side location filter
+        if (filters.location && filters.location !== "all") {
+          if (filters.location === "buffalo") {
+            serverFilters.buffaloAffiliated = true;
+          } else if (filters.location === "remote") {
+            serverFilters.location = "remote";
           }
         }
+
+        // Add cursor for pagination (not on reset)
+        if (!reset && cursor) {
+          serverFilters.startAfter = cursor;
+        }
+
+        const result =
+          await firebaseDatabase.getPublicWorkspacesPage(serverFilters);
+
+        if (reset) {
+          setAllWorkspaces(result.workspaces);
+        } else {
+          setAllWorkspaces((prev) => [...prev, ...result.workspaces]);
+        }
+
+        setHasMore(result.hasMore);
+        setCursor(result.cursor || null);
       } catch (err) {
         console.error("Failed to fetch public workspaces:", err);
         setError("Failed to load projects. Please try again.");
       } finally {
         setLoading(false);
+        setLoadingMore(false);
+      }
+    },
+    [cursor, filters.category, filters.location, sortBy],
+  );
+
+  // Fetch user's asks for matches
+  useEffect(() => {
+    async function fetchUserAsks() {
+      if (user) {
+        try {
+          const userWorkspaces = await firebaseDatabase.getUserWorkspaces(
+            user.uid,
+          );
+          const allAsks = userWorkspaces.flatMap((w: Workspace) =>
+            Array.isArray(w.asks) ? w.asks : [],
+          );
+          const uniqueAsks = Array.from(
+            new Set(allAsks.filter((a): a is string => typeof a === "string")),
+          );
+          setUserAsks(uniqueAsks);
+        } catch (userError: unknown) {
+          console.error("Failed to fetch user asks:", userError);
+        }
       }
     }
 
-    void fetchData();
+    void fetchUserAsks();
   }, [user]);
+
+  // Initial load
+  useEffect(() => {
+    void fetchWorkspaces(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Reset and refetch when server-side filters change
+  useEffect(() => {
+    const filtersChanged =
+      prevFiltersRef.current.category !== filters.category ||
+      prevFiltersRef.current.location !== filters.location;
+
+    if (filtersChanged) {
+      prevFiltersRef.current = filters;
+      setCursor(null);
+      void fetchWorkspaces(true);
+    }
+  }, [filters.category, filters.location, fetchWorkspaces]);
+
+  // Infinite scroll: load more when user scrolls near bottom
+  const loadMore = useCallback(() => {
+    if (!loadingMore && !loading && hasMore) {
+      void fetchWorkspaces(false);
+    }
+  }, [loadingMore, loading, hasMore, fetchWorkspaces]);
+
+  // IntersectionObserver for infinite scroll
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          loadMore();
+        }
+      },
+      { threshold: 0.1, rootMargin: "200px" },
+    );
+
+    const currentTarget = observerTarget.current;
+    if (currentTarget) {
+      observer.observe(currentTarget);
+    }
+
+    return () => {
+      if (currentTarget) {
+        observer.unobserve(currentTarget);
+      }
+    };
+  }, [loadMore]);
 
   // Client-side filtering and sorting
   const filteredWorkspaces = useMemo(() => {
@@ -257,25 +360,35 @@ export function GalleryScreen() {
               </Button>
             </div>
           ) : (
-            /* Project Grid */
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {filteredWorkspaces.map((workspace, index) => (
-                <ProjectCardGallery
-                  key={workspace.code}
-                  workspace={workspace}
-                  animationDelay={index * 0.05}
-                />
-              ))}
-            </div>
-          )}
+            <>
+              {/* Project Grid */}
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {filteredWorkspaces.map((workspace, index) => (
+                  <ProjectCardGallery
+                    key={workspace.code}
+                    workspace={workspace}
+                    animationDelay={index * 0.05}
+                  />
+                ))}
+              </div>
 
-          {/* Load More (TODO: Implement proper pagination) */}
-          {filteredWorkspaces.length > 0 && allWorkspaces.length >= 100 && (
-            <div className="mt-8 flex justify-center">
-              <Button variant="outline" size="lg" disabled>
-                Load More (Coming Soon)
-              </Button>
-            </div>
+              {/* Infinite Scroll Loading Indicator */}
+              <div ref={observerTarget} className="mt-12 flex justify-center">
+                {loadingMore && (
+                  <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Loading more projects...</span>
+                  </div>
+                )}
+                {!loadingMore && !hasMore && filteredWorkspaces.length > 0 && (
+                  <div className="text-center py-4">
+                    <p className="text-sm text-muted-foreground font-medium">
+                      You've seen all {filteredWorkspaces.length} projects ✨
+                    </p>
+                  </div>
+                )}
+              </div>
+            </>
           )}
         </div>
       </section>

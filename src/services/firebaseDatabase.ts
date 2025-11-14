@@ -65,6 +65,8 @@ export interface WorkspaceQuery {
   classCode?: string;
   startAfter?: DocumentSnapshot;
   tagsAny?: string[];
+  location?: "buffalo" | "remote";
+  buffaloAffiliated?: boolean;
 }
 
 export interface CreateProjectInput {
@@ -695,6 +697,8 @@ class FirebaseDatabaseService {
         classCode,
         startAfter: startAfterDoc,
         tagsAny,
+        location,
+        buffaloAffiliated,
       } = queryOptions;
 
       let q = query(collection(firestore, "workspaces"));
@@ -714,6 +718,12 @@ class FirebaseDatabaseService {
       }
       if (classCode) {
         q = query(q, where("classCode", "==", classCode));
+      }
+      if (location) {
+        q = query(q, where("location", "==", location));
+      }
+      if (buffaloAffiliated !== undefined) {
+        q = query(q, where("buffaloAffiliated", "==", buffaloAffiliated));
       }
       if (tagsAny && tagsAny.length > 0) {
         const uniqueTags = Array.from(new Set(tagsAny)).slice(0, 10);
@@ -935,6 +945,9 @@ class FirebaseDatabaseService {
       orderDirection?: WorkspaceQuery["orderDirection"];
       startAfter?: DocumentSnapshot;
       tags?: string[];
+      category?: ProjectCategory;
+      location?: "buffalo" | "remote";
+      buffaloAffiliated?: boolean;
     } = {},
   ): Promise<{
     workspaces: Workspace[];
@@ -949,6 +962,11 @@ class FirebaseDatabaseService {
         ? { orderDirection: options.orderDirection }
         : {}),
       ...(options.stage ? { stage: options.stage } : {}),
+      ...(options.category ? { category: options.category } : {}),
+      ...(options.location ? { location: options.location } : {}),
+      ...(options.buffaloAffiliated !== undefined
+        ? { buffaloAffiliated: options.buffaloAffiliated }
+        : {}),
       ...(options.startAfter ? { startAfter: options.startAfter } : {}),
       ...(Array.isArray(options.tags) && options.tags.length > 0
         ? { tagsAny: options.tags }
@@ -1836,6 +1854,35 @@ class FirebaseDatabaseService {
       }
     } catch (error) {
       logger.warn("Error adjusting comment count", error);
+    }
+  }
+
+  // Delete user data from Firestore
+  async deleteUserData(userId: string): Promise<void> {
+    const firestore = db;
+
+    if (!firestore) {
+      throw new Error("Firebase Firestore is not initialized");
+    }
+
+    try {
+      // Delete user profile document
+      await deleteDoc(doc(firestore, "users", userId));
+
+      logger.info("User data deleted successfully", { userId });
+    } catch (error) {
+      logger.error("Error deleting user data:", error);
+
+      failureNotificationService.reportFailure(error, {
+        operation: "Delete user data",
+        category: "delete",
+        message: "Failed to delete user profile data",
+        isTransient: false,
+        recovery: "manual",
+        metadata: { userId },
+      });
+
+      throw error;
     }
   }
 
