@@ -61,10 +61,11 @@ export function URLImportDialog({
   const isValidURL = url && urlAnalyzerService.isValidURL(url);
 
   const handleImport = async () => {
-    if (!isValidURL) {
-      setError(
-        "Please enter a valid URL (must start with http:// or https://)",
-      );
+    // Normalize URL by adding https:// if missing
+    const normalizedURL = urlAnalyzerService.normalizeURL(url);
+
+    if (!urlAnalyzerService.isValidURL(normalizedURL)) {
+      setError("Please enter a valid URL (e.g., github.com/user/repo or mysite.com)");
       return;
     }
 
@@ -81,7 +82,7 @@ export function URLImportDialog({
       setStatus("fetching");
       setProgress(40);
 
-      const importResult = await urlAnalyzerService.importFromURL(url);
+      const importResult = await urlAnalyzerService.importFromURL(normalizedURL);
 
       // Step 3: Extracting BMC
       setStatus("extracting");
@@ -146,8 +147,8 @@ export function URLImportDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[600px]">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[calc(100vh-80px)] flex-col gap-0 p-0 overflow-hidden sm:max-w-[600px]">
+        <DialogHeader className="px-6 py-4 shrink-0 border-b">
           <DialogTitle>Import Project from URL</DialogTitle>
           <DialogDescription>
             Paste a GitHub repository or website URL to import your project as a
@@ -156,7 +157,7 @@ export function URLImportDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 py-4">
+        <div className="space-y-4 px-6 py-4 overflow-auto flex-1 min-h-0">
           {/* URL Input */}
           <div className="space-y-2">
             <Label htmlFor="url">Project URL</Label>
@@ -273,7 +274,7 @@ export function URLImportDialog({
 
         {/* Only show footer when not in success state (success has its own buttons) */}
         {status !== "success" && (
-          <DialogFooter>
+          <DialogFooter className="px-6 py-4 shrink-0 border-t">
             <Button
               variant="outline"
               onClick={handleClose}

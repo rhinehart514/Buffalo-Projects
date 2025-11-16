@@ -42,8 +42,9 @@ export interface ImportResult {
   bmcData: Partial<CanvasState>;
 
   // Import metadata
-  confidence: number; // 0-1, how confident AI extraction was
+  confidence: number; // 0-1, overall extraction confidence
   extractedFields: string[]; // Which BMC fields were successfully extracted
+  fieldConfidences?: Record<string, number>; // Per-field confidence scores (0-1)
   warnings: string[]; // Any issues during extraction
   suggestions: string[]; // AI suggestions for improvement
 
@@ -52,22 +53,29 @@ export interface ImportResult {
   originalText?: string;
 }
 
+interface FieldWithConfidence {
+  value: string;
+  confidence: number; // 0-1, AI's confidence in this specific field
+}
+
 interface GeminiExtractionResponse {
   projectName?: string;
   description?: string;
   oneLiner?: string;
   stage?: string;
   tags?: string[];
-  valuePropositions?: string;
-  customerSegments?: string;
-  channels?: string;
-  customerRelationships?: string;
-  revenueStreams?: string;
-  keyResources?: string;
-  keyActivities?: string;
-  keyPartners?: string;
-  costStructure?: string;
-  confidence?: number;
+  // BMC fields can be either string (legacy) or {value, confidence} (new format)
+  valuePropositions?: string | FieldWithConfidence;
+  customerSegments?: string | FieldWithConfidence;
+  channels?: string | FieldWithConfidence;
+  customerRelationships?: string | FieldWithConfidence;
+  revenueStreams?: string | FieldWithConfidence;
+  keyResources?: string | FieldWithConfidence;
+  keyActivities?: string | FieldWithConfidence;
+  keyPartners?: string | FieldWithConfidence;
+  costStructure?: string | FieldWithConfidence;
+  confidence?: number; // Overall confidence
+  fieldConfidences?: Record<string, number>; // Per-field confidence map (alternative format)
   warnings?: string[];
   suggestions?: string[];
 }
@@ -76,31 +84,20 @@ interface GeminiExtractionResponse {
 // CONSTANTS
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-const BMC_EXTRACTION_PROMPT = `You are an expert business analyst helping entrepreneurs structure their ideas using the Business Model Canvas framework.
+const BMC_EXTRACTION_PROMPT = `Extract business information into Business Model Canvas JSON format.
 
-Extract and structure business information from the provided content into Business Model Canvas format.
+Fields: projectName, description (2-3 sentences: WHAT product does, WHO it serves - NOT website content/news), oneLiner, stage (idea|building|testing|launched), tags (max 5), valuePropositions, customerSegments, channels, customerRelationships, revenueStreams, keyResources, keyActivities, keyPartners, costStructure, confidence (0-1), fieldConfidences (per-field scores), warnings, suggestions.
 
-Return a JSON object with these fields:
-- projectName: string (the business/project name)
-- description: string (2-3 sentence overview)
-- oneLiner: string (single compelling sentence pitch)
-- stage: "idea" | "building" | "testing" | "launched" (current stage)
-- tags: string[] (relevant industry/category tags, max 5)
-- valuePropositions: string (what problem solved, unique value)
-- customerSegments: string (target customers, who you serve)
-- channels: string (how you reach/deliver to customers)
-- customerRelationships: string (how you interact with customers)
-- revenueStreams: string (how you make money)
-- keyResources: string (critical assets needed)
-- keyActivities: string (most important things you must do)
-- keyPartners: string (key partners and suppliers)
-- costStructure: string (major cost drivers)
-- confidence: number (0-1, your confidence in extraction quality)
-- warnings: string[] (any missing or unclear information)
-- suggestions: string[] (recommendations to improve the business model)
+RULES:
+1. Only extract EXPLICITLY stated info - no assumptions
+2. Leave undefined if not mentioned
+3. description = business model description, NOT news/content/scores
+4. Include fieldConfidences object with 0-1 scores per BMC field
+5. Be conservative with confidence (0.8+ only if very clear)
 
-If any field is not clearly mentioned, leave it undefined. Focus on extracting what's explicitly stated.
-Buffalo, NY context: If this is a Buffalo-based business, add "Buffalo" or "Western NY" to tags.`;
+EXAMPLE:
+Input: "TaskFlow - AI task manager for professionals 25-45. $9.99/month subscription."
+Output: {"projectName":"TaskFlow","description":"AI-powered task management app for working professionals aged 25-45. Uses machine learning to prioritize tasks based on deadlines and user behavior.","oneLiner":"TaskFlow helps busy professionals manage tasks by using AI to automatically prioritize work","stage":"building","tags":["productivity","SaaS","AI","mobile-app"],"valuePropositions":"AI task prioritization reducing decision fatigue","customerSegments":"Working professionals 25-45 struggling with task overload","revenueStreams":"$9.99/month subscription","confidence":0.75,"fieldConfidences":{"valuePropositions":0.9,"customerSegments":0.85,"revenueStreams":0.95},"warnings":["Channels unclear","Partners not mentioned"]}`;
 
 const IMAGE_EXTRACTION_PROMPT = `${BMC_EXTRACTION_PROMPT}
 
@@ -225,15 +222,29 @@ async function extractFromImage(file: File): Promise<ImportResult> {
   const base64Data = await fileToBase64(file);
 
   try {
-    const response = await geminiService.analyzeImage({
+    // Add timeout to prevent hanging (30 seconds)
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      setTimeout(() => reject(new Error("Image analysis timed out after 30 seconds")), 30000);
+    });
+
+    const analysisPromise = geminiService.analyzeImage({
       imageData: base64Data,
       mimeType: file.type,
       prompt: IMAGE_EXTRACTION_PROMPT,
     });
 
+    const response = await Promise.race([analysisPromise, timeoutPromise]);
+
     return parseGeminiResponse(response, file);
   } catch (error) {
     console.error("Image extraction failed:", error);
+
+    if (error instanceof Error && error.message.includes("timed out")) {
+      throw new Error(
+        "Image analysis is taking too long. Please try a smaller image or try again later.",
+      );
+    }
+
     throw new Error(
       `Failed to extract information from image: ${error instanceof Error ? error.message : "Unknown error"}`,
     );
@@ -409,42 +420,89 @@ function parseGeminiResponse(
 
     const bmcData: Partial<CanvasState> = {};
     const extractedFields: string[] = [];
+    const fieldConfidences: Record<string, number> = {};
+
+    // Helper to extract value and confidence from field (supports both string and {value, confidence} formats)
+    const extractField = (
+      fieldValue: string | FieldWithConfidence | undefined,
+      fieldName: string,
+    ): string | undefined => {
+      if (!fieldValue) return undefined;
+
+      if (typeof fieldValue === "string") {
+        // Legacy string format - use fieldConfidences map if available
+        if (data.fieldConfidences?.[fieldName]) {
+          fieldConfidences[fieldName] = data.fieldConfidences[fieldName]!;
+        }
+        return fieldValue;
+      } else {
+        // New {value, confidence} format
+        fieldConfidences[fieldName] = fieldValue.confidence;
+        return fieldValue.value;
+      }
+    };
 
     // Map extracted fields to BMC structure
-    if (data.valuePropositions) {
-      bmcData.valuePropositions = data.valuePropositions;
+    const valuePropositions = extractField(
+      data.valuePropositions,
+      "valuePropositions",
+    );
+    if (valuePropositions) {
+      bmcData.valuePropositions = valuePropositions;
       extractedFields.push("valuePropositions");
     }
-    if (data.customerSegments) {
-      bmcData.customerSegments = data.customerSegments;
+
+    const customerSegments = extractField(
+      data.customerSegments,
+      "customerSegments",
+    );
+    if (customerSegments) {
+      bmcData.customerSegments = customerSegments;
       extractedFields.push("customerSegments");
     }
-    if (data.channels) {
-      bmcData.channels = data.channels;
+
+    const channels = extractField(data.channels, "channels");
+    if (channels) {
+      bmcData.channels = channels;
       extractedFields.push("channels");
     }
-    if (data.customerRelationships) {
-      bmcData.customerRelationships = data.customerRelationships;
+
+    const customerRelationships = extractField(
+      data.customerRelationships,
+      "customerRelationships",
+    );
+    if (customerRelationships) {
+      bmcData.customerRelationships = customerRelationships;
       extractedFields.push("customerRelationships");
     }
-    if (data.revenueStreams) {
-      bmcData.revenueStreams = data.revenueStreams;
+
+    const revenueStreams = extractField(data.revenueStreams, "revenueStreams");
+    if (revenueStreams) {
+      bmcData.revenueStreams = revenueStreams;
       extractedFields.push("revenueStreams");
     }
-    if (data.keyResources) {
-      bmcData.keyResources = data.keyResources;
+
+    const keyResources = extractField(data.keyResources, "keyResources");
+    if (keyResources) {
+      bmcData.keyResources = keyResources;
       extractedFields.push("keyResources");
     }
-    if (data.keyActivities) {
-      bmcData.keyActivities = data.keyActivities;
+
+    const keyActivities = extractField(data.keyActivities, "keyActivities");
+    if (keyActivities) {
+      bmcData.keyActivities = keyActivities;
       extractedFields.push("keyActivities");
     }
-    if (data.keyPartners) {
-      bmcData.keyPartners = data.keyPartners;
+
+    const keyPartners = extractField(data.keyPartners, "keyPartners");
+    if (keyPartners) {
+      bmcData.keyPartners = keyPartners;
       extractedFields.push("keyPartners");
     }
-    if (data.costStructure) {
-      bmcData.costStructure = data.costStructure;
+
+    const costStructure = extractField(data.costStructure, "costStructure");
+    if (costStructure) {
+      bmcData.costStructure = costStructure;
       extractedFields.push("costStructure");
     }
 
@@ -457,6 +515,10 @@ function parseGeminiResponse(
       bmcData,
       confidence: data.confidence || 0.7,
       extractedFields,
+      fieldConfidences:
+        Object.keys(fieldConfidences).length > 0
+          ? fieldConfidences
+          : undefined,
       warnings: data.warnings || [],
       suggestions: data.suggestions || [],
       originalFile: file,
