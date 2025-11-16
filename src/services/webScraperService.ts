@@ -290,45 +290,35 @@ async function extractBMCFromWebsite(
   content: ScrapedContent,
   techStack: TechStackInfo,
 ): Promise<Partial<CanvasState>> {
-  const prompt = `Analyze this website and extract Business Model Canvas information.
+  const prompt = `Extract Business Model Canvas information for the BUSINESS, not the website content.
 
 Website: ${metadata.title}
 URL: ${metadata.url}
 Description: ${metadata.description || "No description"}
-
 Tech Stack: ${[...techStack.frameworks, ...techStack.platforms].join(", ")}
 
-Key Content:
-Headings: ${content.headings.slice(0, 5).join(", ")}
+Sample Content:
+${content.headings.slice(0, 3).join(", ")}
+${content.paragraphs.slice(0, 2).join(" ")}
 
-${content.paragraphs.slice(0, 3).join("\n\n")}
+CRITICAL - Extract BUSINESS MODEL, NOT CONTENT:
+- Describe what the BUSINESS/PRODUCT does, not current news/articles/posts
+- For media sites (ESPN, CNN): Extract "Sports media providing live coverage, streaming" NOT "Team X beats Team Y"
+- For blogs/news: Extract the business purpose, not individual articles
+- Focus on the service/product offered, not the content they publish
 
-Extract the following BMC fields if information is available:
+Extract BMC fields (use "" if unclear):
+1. valuePropositions: What problem solved, value provided
+2. customerSegments: Target audience
+3. channels: How accessed (web, apps, etc)
+4. customerRelationships: How they engage customers
+5. revenueStreams: How money is made
+6. keyResources: Technologies/infrastructure
+7. keyActivities: Core business activities
+8. keyPartners: Key integrations/partners
+9. costStructure: Main costs
 
-1. **Value Propositions**: What problem does this product/service solve? What value does it provide?
-2. **Customer Segments**: Who is the target audience? Who uses this?
-3. **Channels**: How do customers discover/access this? (Website, app stores, social media?)
-4. **Customer Relationships**: How does the business engage with customers? (Support, community, self-service?)
-5. **Revenue Streams**: How does this make money? (Subscriptions, one-time purchase, freemium, ads?)
-6. **Key Resources**: What technologies/tools are used? Infrastructure?
-7. **Key Activities**: What does this product/service do? Core functionality?
-8. **Key Partners**: Any integrations, third-party services, or partners mentioned?
-9. **Cost Structure**: What are the main costs? (Hosting, development, marketing?)
-
-Return JSON only, no markdown:
-{
-  "valuePropositions": "...",
-  "customerSegments": "...",
-  "channels": "...",
-  "customerRelationships": "...",
-  "revenueStreams": "...",
-  "keyResources": "...",
-  "keyActivities": "...",
-  "keyPartners": "...",
-  "costStructure": "..."
-}
-
-If a field cannot be determined, use an empty string. Focus on what's explicitly mentioned on the website.`;
+Return JSON only: {"valuePropositions":"...","customerSegments":"...","channels":"...","customerRelationships":"...","revenueStreams":"...","keyResources":"...","keyActivities":"...","keyPartners":"...","costStructure":"..."}`;
 
   try {
     const geminiResponse = await geminiService.generateContent(prompt);
@@ -409,13 +399,39 @@ export async function importFromWebsite(
     warnings.push("Could not extract BMC fields automatically");
   }
 
+  // Generate business description using AI (not website content)
+  let businessDescription = metadata.description || "";
+
+  // If we have AI-extracted BMC data, generate a proper business description
+  if (Object.keys(bmcData).length > 0) {
+    const descParts: string[] = [];
+
+    // Build description from extracted BMC fields
+    if (bmcData.valuePropositions) {
+      descParts.push(bmcData.valuePropositions);
+    }
+    if (bmcData.customerSegments) {
+      descParts.push(`Serves ${bmcData.customerSegments.toLowerCase()}.`);
+    }
+    if (bmcData.channels) {
+      descParts.push(`Available via ${bmcData.channels.toLowerCase()}.`);
+    }
+
+    if (descParts.length > 0) {
+      businessDescription = descParts.join(" ");
+    }
+  }
+
+  // Fallback: Use meta description or generic description (but NOT page content)
+  if (!businessDescription) {
+    businessDescription = metadata.description ||
+      `${metadata.title} is a web-based product or service available at ${parsedURL.hostname}. Visit the site to learn more about what they offer.`;
+  }
+
   return {
     projectName: metadata.title,
     oneLiner: metadata.description,
-    description:
-      content.paragraphs.slice(0, 3).join("\n\n") ||
-      metadata.description ||
-      `Web application at ${parsedURL.hostname}`,
+    description: businessDescription,
     tags,
     bmcData,
     metadata,

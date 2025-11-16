@@ -78,11 +78,28 @@ export interface UnifiedImportResult {
 }
 
 /**
+ * Normalize URL by adding https:// if missing
+ */
+export function normalizeURL(url: string): string {
+  const trimmed = url.trim();
+
+  // Already has protocol
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+    return trimmed;
+  }
+
+  // Add https:// prefix
+  return `https://${trimmed}`;
+}
+
+/**
  * Detect the type of URL
  */
 export function detectURLType(url: string): URLType {
   try {
-    const parsed = new URL(url);
+    // Normalize URL first (add https:// if missing)
+    const normalized = normalizeURL(url);
+    const parsed = new URL(normalized);
     const hostname = parsed.hostname.toLowerCase();
 
     // GitHub
@@ -365,6 +382,7 @@ export const urlAnalyzerService = {
   importFromURL,
   importMultipleURLs,
   parseURLList,
+  normalizeURL,
   isValidURL,
   getURLTypeLabel,
   getURLTypeIcon,

@@ -7,7 +7,6 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { BatchURLImport } from "./components/BatchURLImport";
-import { FileImportDialog } from "./components/FileImportDialog";
 import { ProfileEditDialog } from "./components/ProfileEditDialog";
 import { ProfileHeader } from "./components/ProfileHeader";
 import { ProfileSkills } from "./components/ProfileSkills";
@@ -27,8 +26,10 @@ import { URLImportDialog } from "./components/URLImportDialog";
 import { useProfileStats } from "./hooks/useProfileStats";
 
 import { Button, Card, CardContent, ProjectCard } from "@/components/unified";
+import { ImportDialogV2 } from "@/components/import";
 import { Plus, FileText, Github } from "@/icons";
 import { cn } from "@/lib/utils";
+import type { ImportResult } from "@/services/importService";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
 import {
   githubOAuthService,
@@ -273,6 +274,33 @@ export function DashboardScreen() {
   };
 
   // Import handlers
+  const handleFileImport = async (result: ImportResult) => {
+    // Convert ImportResult to UnifiedImportResult
+    const stageMap: Record<string, UnifiedImportResult["stage"]> = {
+      idea: "idea",
+      building: "building",
+      testing: "testing",
+      launched: "launching",
+    };
+
+    const unifiedResult: UnifiedImportResult = {
+      projectName: result.projectName,
+      oneLiner: result.oneLiner,
+      description: result.description || result.projectName,
+      stage: result.stage ? stageMap[result.stage] || "idea" : "idea",
+      tags: result.tags,
+      bmcData: result.bmcData,
+      confidence: result.confidence,
+      warnings: result.warnings,
+      sourceURL: result.originalFile
+        ? `file://${result.originalFile.name}`
+        : `import-${Date.now()}`,
+      sourceType: "file",
+    };
+
+    await handleSingleImport(unifiedResult);
+  };
+
   const handleSingleImport = async (result: UnifiedImportResult) => {
     try {
       // Create project from import data
@@ -882,10 +910,10 @@ export function DashboardScreen() {
         githubConnection={githubConnection}
       />
 
-      <FileImportDialog
-        isOpen={showFileImport}
-        onClose={() => setShowFileImport(false)}
-        onImport={(result) => void handleSingleImport(result)}
+      <ImportDialogV2
+        open={showFileImport}
+        onOpenChange={setShowFileImport}
+        onImportComplete={(result) => void handleFileImport(result)}
       />
 
       <ProfileEditDialog
