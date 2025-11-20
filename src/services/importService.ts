@@ -224,7 +224,10 @@ async function extractFromImage(file: File): Promise<ImportResult> {
   try {
     // Add timeout to prevent hanging (30 seconds)
     const timeoutPromise = new Promise<never>((_, reject) => {
-      setTimeout(() => reject(new Error("Image analysis timed out after 30 seconds")), 30000);
+      setTimeout(
+        () => reject(new Error("Image analysis timed out after 30 seconds")),
+        30000,
+      );
     });
 
     const analysisPromise = geminiService.analyzeImage({
@@ -427,7 +430,9 @@ function parseGeminiResponse(
       fieldValue: string | FieldWithConfidence | undefined,
       fieldName: string,
     ): string | undefined => {
-      if (!fieldValue) return undefined;
+      if (!fieldValue) {
+        return undefined;
+      }
 
       if (typeof fieldValue === "string") {
         // Legacy string format - use fieldConfidences map if available
@@ -516,9 +521,7 @@ function parseGeminiResponse(
       confidence: data.confidence || 0.7,
       extractedFields,
       fieldConfidences:
-        Object.keys(fieldConfidences).length > 0
-          ? fieldConfidences
-          : undefined,
+        Object.keys(fieldConfidences).length > 0 ? fieldConfidences : undefined,
       warnings: data.warnings || [],
       suggestions: data.suggestions || [],
       originalFile: file,

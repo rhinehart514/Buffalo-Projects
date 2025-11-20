@@ -54,7 +54,9 @@ export function LiveExtractionPanel({
       costStructure: "pending",
     };
 
-    if (!result) return statuses;
+    if (!result) {
+      return statuses;
+    }
 
     // Mark extracted fields
     Object.keys(BMC_FIELD_LABELS).forEach((fieldId) => {
@@ -89,7 +91,9 @@ export function LiveExtractionPanel({
       needsReview: fields.filter((f) => fieldStatuses[f] === "needs-review"),
       extracted: fields.filter((f) => fieldStatuses[f] === "extracted"),
       extracting: fields.filter((f) => fieldStatuses[f] === "extracting"),
-      empty: fields.filter((f) => fieldStatuses[f] === "empty" || fieldStatuses[f] === "pending"),
+      empty: fields.filter(
+        (f) => fieldStatuses[f] === "empty" || fieldStatuses[f] === "pending",
+      ),
     };
   }, [fieldStatuses]);
 
@@ -97,11 +101,11 @@ export function LiveExtractionPanel({
   const totalFields = Object.keys(BMC_FIELD_LABELS).length;
 
   return (
-    <div className={cn("flex flex-col", className)}>
+    <div className={cn("flex flex-col h-full", className)}>
       {/* Header with Progress */}
       <div
         className={cn(
-          "flex flex-col gap-3 border-b px-4 py-3 shrink-0",
+          "flex flex-col gap-2.5 border-b px-4 py-2.5 shrink-0",
           BORDER.subtle,
         )}
       >
@@ -127,7 +131,9 @@ export function LiveExtractionPanel({
             </div>
             <div className="flex items-center gap-2">
               <Zap className="h-3 w-3 animate-pulse text-primary" />
-              <p className={cn(TYPOGRAPHY.muted.sm, "text-primary font-medium")}>
+              <p
+                className={cn(TYPOGRAPHY.muted.sm, "text-primary font-medium")}
+              >
                 {statusMessage || "Analyzing content..."}
               </p>
             </div>
@@ -157,11 +163,15 @@ export function LiveExtractionPanel({
       {/* Warnings */}
       {result?.warnings && result.warnings.length > 0 && (
         <div className="mx-4 mt-4">
-          <Alert variant="default" className="border-yellow-500/30 bg-yellow-500/10">
+          <Alert
+            variant="default"
+            className="border-yellow-500/30 bg-yellow-500/10"
+          >
             <AlertCircle className="h-4 w-4 text-yellow-500" />
             <AlertDescription className="text-sm text-yellow-500">
               {result.warnings[0]}
-              {result.warnings.length > 1 && ` (+${result.warnings.length - 1} more)`}
+              {result.warnings.length > 1 &&
+                ` (+${result.warnings.length - 1} more)`}
             </AlertDescription>
           </Alert>
         </div>
@@ -174,19 +184,28 @@ export function LiveExtractionPanel({
             <CheckCircle2 className="h-4 w-4 text-primary" />
             <AlertDescription className="text-sm">
               {result.suggestions[0]}
-              {result.suggestions.length > 1 && ` (+${result.suggestions.length - 1} more)`}
+              {result.suggestions.length > 1 &&
+                ` (+${result.suggestions.length - 1} more)`}
             </AlertDescription>
           </Alert>
         </div>
       )}
 
-      {/* BMC Fields - Smart Grouped */}
-      <div className="px-4 py-4">
-        <div className="space-y-4">
+      {/* BMC Fields - Smart Grouped (Scrollable) */}
+      <div className="flex-1 overflow-y-auto px-4 py-3">
+        <div className="space-y-3">
           {/* Needs Review Section */}
           {groupedFields.needsReview.length > 0 && (
-            <div className="space-y-2 animate-fadeIn" style={{ animationDelay: "0.1s" }}>
-              <h4 className={cn(TYPOGRAPHY.heading.xs, "text-yellow-500 flex items-center gap-2")}>
+            <div
+              className="space-y-2 animate-fadeIn"
+              style={{ animationDelay: "0.1s" }}
+            >
+              <h4
+                className={cn(
+                  TYPOGRAPHY.heading.xs,
+                  "text-yellow-500 flex items-center gap-2",
+                )}
+              >
                 <AlertCircle className="h-4 w-4" />
                 Needs Review ({groupedFields.needsReview.length})
               </h4>
@@ -201,7 +220,11 @@ export function LiveExtractionPanel({
                       fieldId={fieldId}
                       label={BMC_FIELD_LABELS[fieldId]}
                       value={result?.bmcData?.[fieldId] || ""}
-                      confidence={result?.fieldConfidences?.[fieldId] || result?.confidence || 0}
+                      confidence={
+                        result?.fieldConfidences?.[fieldId] ||
+                        result?.confidence ||
+                        0
+                      }
                       status={fieldStatuses[fieldId]}
                       onChange={(value) => onFieldChange(fieldId, value)}
                       autoExpand
@@ -236,8 +259,16 @@ export function LiveExtractionPanel({
 
           {/* Extracted Section */}
           {groupedFields.extracted.length > 0 && (
-            <div className="space-y-2 animate-fadeIn" style={{ animationDelay: "0.3s" }}>
-              <h4 className={cn(TYPOGRAPHY.heading.xs, "text-green-500 flex items-center gap-2")}>
+            <div
+              className="space-y-2 animate-fadeIn"
+              style={{ animationDelay: "0.3s" }}
+            >
+              <h4
+                className={cn(
+                  TYPOGRAPHY.heading.xs,
+                  "text-green-500 flex items-center gap-2",
+                )}
+              >
                 <CheckCircle2 className="h-4 w-4" />
                 Extracted ({groupedFields.extracted.length})
               </h4>
@@ -252,7 +283,11 @@ export function LiveExtractionPanel({
                       fieldId={fieldId}
                       label={BMC_FIELD_LABELS[fieldId]}
                       value={result?.bmcData?.[fieldId] || ""}
-                      confidence={result?.fieldConfidences?.[fieldId] || result?.confidence || 0}
+                      confidence={
+                        result?.fieldConfidences?.[fieldId] ||
+                        result?.confidence ||
+                        0
+                      }
                       status={fieldStatuses[fieldId]}
                       onChange={(value) => onFieldChange(fieldId, value)}
                     />
@@ -265,7 +300,9 @@ export function LiveExtractionPanel({
           {/* Empty/Pending Section */}
           {groupedFields.empty.length > 0 && !isExtracting && (
             <div className="space-y-2">
-              <h4 className={cn(TYPOGRAPHY.heading.xs, "text-muted-foreground")}>
+              <h4
+                className={cn(TYPOGRAPHY.heading.xs, "text-muted-foreground")}
+              >
                 Not Found ({groupedFields.empty.length})
               </h4>
               <div className="space-y-2">

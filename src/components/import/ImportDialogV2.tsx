@@ -69,8 +69,8 @@ export function ImportDialogV2({
 
   const handleClose = useCallback(() => {
     if (isExtracting) {
-      // eslint-disable-next-line no-alert
       if (
+        // eslint-disable-next-line no-alert
         !window.confirm(
           "Extraction is in progress. Are you sure you want to cancel?",
         )
@@ -241,8 +241,8 @@ export function ImportDialogV2({
 
   const handleBack = useCallback(() => {
     if (isExtracting) {
-      // eslint-disable-next-line no-alert
       if (
+        // eslint-disable-next-line no-alert
         !window.confirm(
           "Extraction is in progress. Are you sure you want to go back?",
         )
@@ -276,8 +276,8 @@ export function ImportDialogV2({
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent
         className={cn(
-          "flex max-h-[calc(100vh-80px)] flex-col gap-0 p-0 overflow-hidden",
-          step === "upload" ? "max-w-2xl" : "max-w-6xl",
+          "flex max-h-[90vh] flex-col gap-0 p-0 overflow-hidden",
+          step === "upload" ? "max-w-2xl" : "max-w-4xl",
         )}
       >
         {/* Header */}
@@ -330,11 +330,11 @@ export function ImportDialogV2({
           )}
 
           {step === "review" && (
-            <div className="flex min-h-full flex-col lg:flex-row">
-              {/* Source Preview Panel - Desktop side-by-side, Mobile collapsible */}
+            <div className="grid h-full grid-cols-1 lg:grid-cols-5">
+              {/* Source Preview Panel - Desktop: 2 columns, Mobile: collapsible */}
               <div
                 className={cn(
-                  "hidden h-full lg:block lg:w-2/5",
+                  "hidden overflow-y-auto lg:col-span-2 lg:block",
                   BORDER.subtle,
                   "lg:border-r",
                 )}
@@ -354,14 +354,14 @@ export function ImportDialogV2({
                 <button
                   onClick={() => setShowSourcePreview(!showSourcePreview)}
                   className={cn(
-                    "w-full border-b px-4 py-2 text-left text-sm",
+                    "w-full border-b px-4 py-2.5 text-left text-sm font-medium hover:bg-white/5",
                     BORDER.subtle,
                   )}
                 >
                   {showSourcePreview ? "Hide" : "Show"} Source Preview
                 </button>
                 {showSourcePreview && (
-                  <div className="h-64">
+                  <div className="max-h-64 overflow-y-auto border-b">
                     <SourcePreviewPanel
                       sourceType={selectedFile ? "file" : "text"}
                       fileType={getFileType()}
@@ -374,25 +374,27 @@ export function ImportDialogV2({
                 )}
               </div>
 
-              {/* Extraction Panel */}
-              <div className="flex min-h-0 flex-1 flex-col overflow-auto">
-                {/* Project Metadata (Collapsible) */}
+              {/* Extraction Panel - Desktop: 3 columns */}
+              <div className="flex flex-col overflow-hidden lg:col-span-3">
+                {/* Project Metadata - Fixed at top */}
                 <div
-                  className={cn("border-b px-4 py-3 shrink-0", BORDER.subtle)}
+                  className={cn("border-b px-4 py-2.5 shrink-0", BORDER.subtle)}
                 >
-                  <details className="group">
-                    <summary className="flex cursor-pointer items-center justify-between">
-                      <span className={TYPOGRAPHY.heading.xs}>
+                  <details className="group" open>
+                    <summary className="flex cursor-pointer items-center justify-between py-1">
+                      <span
+                        className={cn(TYPOGRAPHY.heading.xs, "font-semibold")}
+                      >
                         Project Information
                       </span>
                       <ChevronLeft className="h-4 w-4 transition-transform group-open:rotate-[-90deg]" />
                     </summary>
-                    <div className="mt-4 space-y-3">
+                    <div className="mt-2.5 space-y-2.5">
                       <div>
                         <label
                           className={cn(
                             TYPOGRAPHY.label.default,
-                            "mb-1 block text-xs",
+                            "mb-1 block text-xs font-medium",
                           )}
                         >
                           Project Name *
@@ -404,15 +406,16 @@ export function ImportDialogV2({
                           }
                           placeholder="Enter project name"
                           disabled={isExtracting}
+                          className="h-9"
                         />
                       </div>
 
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-2 gap-2.5">
                         <div>
                           <label
                             className={cn(
                               TYPOGRAPHY.label.default,
-                              "mb-1 block text-xs",
+                              "mb-1 block text-xs font-medium",
                             )}
                           >
                             Stage
@@ -424,7 +427,7 @@ export function ImportDialogV2({
                             }
                             disabled={isExtracting}
                           >
-                            <SelectTrigger>
+                            <SelectTrigger className="h-9">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -439,7 +442,7 @@ export function ImportDialogV2({
                           <label
                             className={cn(
                               TYPOGRAPHY.label.default,
-                              "mb-1 block text-xs",
+                              "mb-1 block text-xs font-medium",
                             )}
                           >
                             One-liner
@@ -451,6 +454,7 @@ export function ImportDialogV2({
                             }
                             placeholder="Elevator pitch"
                             disabled={isExtracting}
+                            className="h-9"
                           />
                         </div>
                       </div>
@@ -458,15 +462,17 @@ export function ImportDialogV2({
                   </details>
                 </div>
 
-                {/* Live Extraction Panel */}
-                <LiveExtractionPanel
-                  isExtracting={isExtracting}
-                  progress={extractionProgress}
-                  statusMessage={statusMessage}
-                  result={importResult}
-                  onFieldChange={handleFieldChange}
-                  className="shrink-0"
-                />
+                {/* Live Extraction Panel - Scrollable */}
+                <div className="flex-1 overflow-y-auto">
+                  <LiveExtractionPanel
+                    isExtracting={isExtracting}
+                    progress={extractionProgress}
+                    statusMessage={statusMessage}
+                    result={importResult}
+                    onFieldChange={handleFieldChange}
+                    className="h-full"
+                  />
+                </div>
               </div>
             </div>
           )}

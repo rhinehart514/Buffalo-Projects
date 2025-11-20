@@ -41,16 +41,28 @@ export function SourcePreviewPanel({
   });
 
   const getSourceIcon = () => {
-    if (fileType === "pdf") return <FileText className="h-5 w-5" />;
-    if (fileType === "image") return <ImageIcon className="h-5 w-5" />;
-    if (sourceType === "url") return <LinkIcon className="h-5 w-5" />;
+    if (fileType === "pdf") {
+      return <FileText className="h-5 w-5" />;
+    }
+    if (fileType === "image") {
+      return <ImageIcon className="h-5 w-5" />;
+    }
+    if (sourceType === "url") {
+      return <LinkIcon className="h-5 w-5" />;
+    }
     return <FileText className="h-5 w-5" />;
   };
 
   const formatFileSize = (bytes?: number) => {
-    if (!bytes) return "";
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    if (!bytes) {
+      return "";
+    }
+    if (bytes < 1024) {
+      return `${bytes} B`;
+    }
+    if (bytes < 1024 * 1024) {
+      return `${(bytes / 1024).toFixed(1)} KB`;
+    }
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   };
 
