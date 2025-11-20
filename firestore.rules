@@ -39,11 +39,14 @@ service cloud.firestore {
     }
 
     // Check if user is the leader of the group this workspace belongs to
+    // This function must be defensive - invalid classCode values should not break access
     function isGroupLeader(groupCode) {
-      return groupCode != null &&
-             groupCode is string &&
-             groupCode.size() > 0 &&
-             exists(/databases/$(database)/documents/groups/$(groupCode)) &&
+      // Early return false for null/empty classCode - most workspaces won't have this
+      let hasValidCode = groupCode != null && groupCode is string && groupCode.size() > 0;
+      // Only check group if code is valid and document exists
+      let groupExists = hasValidCode && exists(/databases/$(database)/documents/groups/$(groupCode));
+      // Only access data if group exists to avoid errors
+      return groupExists &&
              get(/databases/$(database)/documents/groups/$(groupCode)).data.ownerId == request.auth.uid;
     }
 
