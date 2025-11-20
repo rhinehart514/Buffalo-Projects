@@ -15,7 +15,7 @@ import {
 import { Button } from "@/components/ui-next";
 import { Input } from "@/components/ui-next";
 import { Textarea } from "@/components/ui-next";
-import { ExternalLink, Loader2, Plus, Sparkles } from "@/icons";
+import { ExternalLink, Loader2, Plus } from "@/icons";
 import {
   urlAnalyzerService,
   type UnifiedImportResult,
@@ -235,17 +235,9 @@ export function QuickAddProject({
           className="text-sm font-medium text-foreground flex items-center gap-2"
         >
           Website or Demo{" "}
-          <span className="text-muted-foreground">
-            (start here for AI magic!)
-          </span>
-          {urlAnalyzerService.isValidURL(externalLink) && !isExtracting && (
-            <span className="inline-flex items-center gap-1 text-xs font-normal text-primary">
-              <Sparkles className="h-3 w-3" />
-              AI will auto-fill
-            </span>
-          )}
+          <span className="text-muted-foreground">(optional)</span>
           {isExtracting && (
-            <span className="inline-flex items-center gap-1 text-xs font-normal text-primary">
+            <span className="inline-flex items-center gap-1.5 text-xs font-normal text-primary">
               <Loader2 className="h-3 w-3 animate-spin" />
               Extracting...
             </span>
@@ -279,23 +271,18 @@ export function QuickAddProject({
                 onClick={() => {
                   void handleAutoExtract();
                 }}
-                className="shrink-0"
+                className="shrink-0 gap-2"
               >
-                <Sparkles className="h-4 w-4 mr-2" />
                 Extract
               </Button>
             )}
         </div>
         <p className="text-xs text-muted-foreground">
           {!externalLink ? (
-            <>
-              <Sparkles className="inline h-3 w-3 text-primary" /> Paste a
-              GitHub or website URL and AI will auto-fill your project details
-            </>
+            <>Paste a GitHub or website URL to auto-fill project details</>
           ) : urlAnalyzerService.isValidURL(externalLink) ? (
             <>
-              <Sparkles className="inline h-3 w-3 text-primary" /> Will extract
-              from{" "}
+              Will extract from{" "}
               {urlAnalyzerService.getURLTypeLabel(
                 urlAnalyzerService.detectURLType(externalLink),
               )}
@@ -306,9 +293,8 @@ export function QuickAddProject({
         </p>
         {extractedData && (
           <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 text-xs">
-            <p className="font-medium text-foreground flex items-center gap-1.5">
-              <Sparkles className="h-3 w-3 text-primary" />
-              AI extracted project details
+            <p className="font-medium text-foreground">
+              Project details extracted
             </p>
             <p className="text-muted-foreground mt-1">
               Review the auto-filled fields below and make any adjustments

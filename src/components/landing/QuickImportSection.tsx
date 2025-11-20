@@ -3,7 +3,7 @@
 import React from "react";
 
 import { ScrollReveal } from "@/components/motion";
-import { Eye, Share2, Sparkles, Upload } from "@/icons";
+import { Eye, Share2, Wrench, Upload } from "@/icons";
 import { cn } from "@/lib/utils";
 import { headingStyles } from "@/styles/typography";
 
@@ -45,7 +45,7 @@ export function QuickImportSection() {
           <ScrollReveal delay={0.1}>
             <ImportStepCard
               stepNumber={2}
-              icon={<Sparkles className="w-6 h-6" />}
+              icon={<Wrench className="w-6 h-6" />}
               title="Build"
             />
           </ScrollReveal>

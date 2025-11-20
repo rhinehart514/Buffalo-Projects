@@ -4,14 +4,7 @@ import { useState } from "react";
 
 import { Badge, Button, Textarea } from "@/components/unified";
 import { BORDER, TYPOGRAPHY } from "@/components/unified";
-import {
-  CheckCircle2,
-  AlertCircle,
-  Edit2,
-  Loader2,
-  Circle,
-  Sparkles,
-} from "@/icons";
+import { CheckCircle2, AlertCircle, Edit2, Loader2, Circle } from "@/icons";
 import { cn } from "@/lib/utils";
 import type { CanvasBlockId } from "@/types";
 
@@ -143,10 +136,10 @@ export function BMCFieldCard({
           <span
             className={cn(
               TYPOGRAPHY.muted.sm,
-              "flex items-center gap-1 text-primary",
+              "flex items-center gap-1.5 text-primary",
             )}
           >
-            <Sparkles className="h-3 w-3 animate-pulse" />
+            <Loader2 className="h-3 w-3 animate-spin" />
             Extracting...
           </span>
         )}

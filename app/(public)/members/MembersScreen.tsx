@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { Badge } from "@/components/unified";
-import { Github, Globe, Linkedin, Briefcase, Sparkles } from "@/icons";
+import { Github, Globe, Linkedin, Briefcase, Users } from "@/icons";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
 import { headingStyles, bodyStyles } from "@/styles/typography";
 import type { User, Workspace } from "@/types";
@@ -137,7 +137,7 @@ export function MembersScreen() {
           </div>
         ) : creatorsData.length === 0 ? (
           <div className="mx-auto max-w-6xl text-center">
-            <Sparkles className="mx-auto mb-4 h-12 w-12 text-muted-foreground/40" />
+            <Users className="mx-auto mb-4 h-12 w-12 text-muted-foreground/40" />
             <h3 className="mb-2 text-lg font-semibold text-foreground">
               No public creators yet
             </h3>

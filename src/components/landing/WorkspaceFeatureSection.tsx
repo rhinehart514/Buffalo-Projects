@@ -3,7 +3,7 @@
 import React from "react";
 
 import { ScrollReveal } from "@/components/motion";
-import { FileText, GitBranch, Layers, Sparkles } from "@/icons";
+import { FileText, GitBranch, Layers, Download } from "@/icons";
 import { cn } from "@/lib/utils";
 import { headingStyles, bodyStyles } from "@/styles/typography";
 
@@ -74,9 +74,9 @@ export function WorkspaceFeatureSection() {
 
           <ScrollReveal delay={0.3}>
             <WorkspaceFeatureCard
-              icon={<Sparkles className="w-5 h-5" />}
-              title="AI Import Analysis"
-              description="Import GitHub repos or URLs. AI extracts project details automatically."
+              icon={<Download className="w-5 h-5" />}
+              title="Smart Import"
+              description="Import GitHub repos or URLs. Project details extracted automatically."
             />
           </ScrollReveal>
         </div>

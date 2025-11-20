@@ -11,15 +11,7 @@ import { m, AnimatePresence } from "framer-motion";
 import { useState, type ElementType } from "react";
 
 import { Button } from "@/components/unified";
-import {
-  X,
-  Image,
-  Link,
-  Users,
-  Sparkles,
-  ArrowRight,
-  CheckCircle,
-} from "@/icons";
+import { X, Image, Link, Users, Heart, ArrowRight, CheckCircle } from "@/icons";
 import { cn } from "@/lib/utils";
 import type { Workspace } from "@/types";
 
@@ -54,7 +46,7 @@ const NUDGE_ITEMS: NudgeItem[] = [
   },
   {
     id: "gives",
-    icon: Sparkles,
+    icon: Heart,
     title: "Share your Gives",
     description: "What can you offer to other builders?",
     impact: "+35% more connections",
@@ -109,14 +101,13 @@ export function UpgradeNudge({
         transition={{ duration: 0.3 }}
         className={cn(
           "rounded-2xl border border-primary/20 bg-primary/5 p-6",
-          className
+          className,
         )}
       >
         {/* Header */}
         <div className="flex items-start justify-between mb-4">
           <div>
-            <h3 className="font-display text-lg text-foreground flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-primary" />
+            <h3 className="font-display text-lg text-foreground">
               Enhance your listing
             </h3>
             <p className="text-sm text-muted-foreground mt-1">
@@ -144,7 +135,7 @@ export function UpgradeNudge({
                 "w-full flex items-center gap-3 p-3 rounded-xl",
                 "bg-white/5 border border-white/10",
                 "hover:bg-white/10 hover:border-primary/30",
-                "transition-colors text-left"
+                "transition-colors text-left",
               )}
             >
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/20">

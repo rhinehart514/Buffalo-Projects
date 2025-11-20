@@ -2,7 +2,7 @@
 
 import { m } from "framer-motion";
 
-import { Clock, Sparkles, Zap } from "@/icons";
+import { Clock, Layout, Zap } from "@/icons";
 import { cn } from "@/lib/utils";
 
 interface TrackSelectorProps {
@@ -42,7 +42,7 @@ export function TrackSelector({
             onClick={() => onSelectTrack("quick")}
             className={cn(
               "relative overflow-hidden rounded-2xl border border-white/10 bg-white/5 p-6 text-left transition-colors hover:border-primary/50 hover:bg-white/10",
-              "focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+              "focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background",
             )}
           >
             <div className="space-y-4">
@@ -95,13 +95,13 @@ export function TrackSelector({
             onClick={() => onSelectTrack("full")}
             className={cn(
               "relative overflow-hidden rounded-2xl border border-white/10 bg-white/5 p-6 text-left transition-colors hover:border-primary/50 hover:bg-white/10",
-              "focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+              "focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background",
             )}
           >
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/20">
-                  <Sparkles className="h-5 w-5 text-amber-500" />
+                  <Layout className="h-5 w-5 text-amber-500" />
                 </div>
                 <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <Clock className="h-3.5 w-3.5" />

@@ -25,13 +25,7 @@ import {
   SelectValue,
 } from "@/components/unified";
 import { STAGE_PROGRESSION, type StageConfig } from "@/constants/stages";
-import {
-  ArrowRight,
-  Eye,
-  Rocket,
-  Sparkles,
-  Loader2,
-} from "@/icons";
+import { ArrowRight, Eye, Rocket, Loader2 } from "@/icons";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { Workspace, ProjectStage, ProjectCategory } from "@/types";
 
@@ -64,13 +58,13 @@ export function QuickSharePanel({
 
   // Essential fields only
   const [projectName, setProjectName] = useState(
-    workspace.projectName || "Untitled"
+    workspace.projectName || "Untitled",
   );
   const [description, setDescription] = useState(
-    workspace.projectDescription || ""
+    workspace.projectDescription || "",
   );
   const [category, setCategory] = useState<ProjectCategory>(
-    workspace.category || "other"
+    workspace.category || "other",
   );
   const [stage, setStage] = useState<ProjectStage>(workspace.stage || "idea");
 
@@ -176,7 +170,9 @@ export function QuickSharePanel({
                 value={projectName}
                 onChange={(e) => setProjectName(e.target.value)}
                 placeholder="My Awesome Project"
-                className={!isNameValid && projectName ? "border-red-400/50" : ""}
+                className={
+                  !isNameValid && projectName ? "border-red-400/50" : ""
+                }
               />
               {!isNameValid && projectName && (
                 <p className="text-xs text-red-400">
@@ -254,7 +250,10 @@ export function QuickSharePanel({
                   </SelectTrigger>
                   <SelectContent>
                     {STAGE_PROGRESSION.map((stageConfig: StageConfig) => (
-                      <SelectItem key={stageConfig.value} value={stageConfig.value}>
+                      <SelectItem
+                        key={stageConfig.value}
+                        value={stageConfig.value}
+                      >
                         <span className="flex items-center gap-2">
                           <span>{stageConfig.label}</span>
                         </span>
@@ -292,7 +291,6 @@ export function QuickSharePanel({
                 onClick={onSwitchToFull}
                 className="w-full flex items-center justify-center gap-2 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
               >
-                <Sparkles className="h-4 w-4" />
                 Switch to Full Showcase
                 <ArrowRight className="h-3 w-3" />
               </button>
