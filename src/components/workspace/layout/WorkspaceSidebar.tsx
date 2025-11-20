@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import type { WorkspaceTabId } from "./WorkspaceTabs";
+
 import { ProgressRingMini } from "@/components/motion";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui-next";
 import { Button } from "@/components/ui-next";
-import type { WorkspaceTabId } from "@/components/workspace/WorkspaceTabs";
 import {
   LayoutDashboard,
   Layers3,

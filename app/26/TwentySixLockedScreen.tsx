@@ -7,8 +7,8 @@ import { useRef } from "react";
 import { TwentySixCountdown } from "@/components/common/TwentySixCountdown";
 import { ScrollIndicator } from "@/components/motion";
 import { TwentySixResourceButton } from "@/components/projects/v2/TwentySixResourceButton";
-import { Button } from "@/components/ui-next";
 import { TextHoverEffect } from "@/components/ui/text-hover-effect";
+import { Button } from "@/components/ui-next";
 
 /**
  * '26 Page - Minimal Mystery Teaser

@@ -5,6 +5,14 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { JoinGroupDialog } from "../common/JoinGroupDialog";
+import { WorkspaceErrorBoundary } from "../common/WorkspaceErrorBoundary";
+import { useEditorShortcuts } from "../hooks/useEditorShortcuts";
+
+import { EditorStatusBar } from "./EditorStatusBar";
+import { VersionHistoryPanel } from "./VersionHistoryPanel";
+import type { WorkspaceTabId } from "./WorkspaceTabs";
+
 import { Stack } from "@/components/layout";
 import {
   Alert,
@@ -20,19 +28,15 @@ import {
   Skeleton,
   Textarea,
 } from "@/components/unified";
-import { WorkspaceErrorBoundary } from "@/components/workspace/WorkspaceErrorBoundary";
-import type { WorkspaceTabId } from "@/components/workspace/WorkspaceTabs";
 import { useAutosave } from "@/hooks/useAutosave";
 import {
   AlertCircle,
-  Check,
   Loader2,
-  ChevronRight,
-  History,
-  Maximize2,
-  Minimize2,
+  Download,
+  Globe,
 } from "@/icons";
 import { cn } from "@/lib/utils";
+import { urlAnalyzerService } from "@/services/urlAnalyzerService";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { Workspace, CanvasBlockId, ProjectDocument } from "@/types";
 // import { calculateWorkspaceCompletion } from "@/utils/workspaceCompletion";
@@ -40,7 +44,7 @@ import type { Workspace, CanvasBlockId, ProjectDocument } from "@/types";
 // Code-split workspace components - only load active tab
 const WorkspaceContextPanel = dynamic(
   () =>
-    import("@/components/workspace/WorkspaceContextPanel").then((mod) => ({
+    import("./WorkspaceContextPanel").then((mod) => ({
       default: mod.WorkspaceContextPanel,
     })),
   {
@@ -51,7 +55,7 @@ const WorkspaceContextPanel = dynamic(
 
 const ProjectOverview = dynamic(
   () =>
-    import("@/components/workspace/ProjectOverview").then((mod) => ({
+    import("../project/ProjectOverview").then((mod) => ({
       default: mod.ProjectOverview,
     })),
   {
@@ -61,7 +65,7 @@ const ProjectOverview = dynamic(
 );
 
 const BusinessModelCanvas = dynamic(
-  () => import("@/components/workspace/BusinessModelCanvas"),
+  () => import("../canvas/BusinessModelCanvas"),
   {
     loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
     ssr: false, // Workspace is always client-side
@@ -70,7 +74,7 @@ const BusinessModelCanvas = dynamic(
 
 const ProjectJourney = dynamic(
   () =>
-    import("@/components/workspace/ProjectJourney").then((mod) => ({
+    import("../project/ProjectJourney").then((mod) => ({
       default: mod.ProjectJourney,
     })),
   {
@@ -80,23 +84,17 @@ const ProjectJourney = dynamic(
 );
 
 const DocumentManager = dynamic(
-  () => import("@/components/workspace/DocumentManager"),
+  () => import("../documents/DocumentManager"),
   {
     loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
     ssr: false,
   },
 );
 
-const VersionHistory = dynamic(
-  () => import("@/components/workspace/VersionHistory"),
-  {
-    loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
-    ssr: false,
-  },
-);
+// VersionHistory is now inside VersionHistoryPanel component
 
 const WorkspaceSharePanel = dynamic(
-  () => import("@/components/workspace/WorkspaceSharePanel"),
+  () => import("../publishing/WorkspaceSharePanel"),
   {
     loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
     ssr: false,
@@ -105,7 +103,7 @@ const WorkspaceSharePanel = dynamic(
 
 const WorkspacePrivacyPanel = dynamic(
   () =>
-    import("@/components/workspace/WorkspacePrivacyPanel").then((mod) => ({
+    import("../publishing/WorkspacePrivacyPanel").then((mod) => ({
       default: mod.WorkspacePrivacyPanel,
     })),
   {
@@ -116,11 +114,33 @@ const WorkspacePrivacyPanel = dynamic(
 
 const QuickPublishPanel = dynamic(
   () =>
-    import("@/components/workspace/QuickPublishPanel").then((mod) => ({
+    import("../publishing/QuickPublishPanel").then((mod) => ({
       default: mod.QuickPublishPanel,
     })),
   {
     loading: () => <Skeleton className="h-full w-full rounded-3xl" />,
+    ssr: false,
+  },
+);
+
+const TrackSelector = dynamic(
+  () =>
+    import("../publishing/TrackSelector").then((mod) => ({
+      default: mod.TrackSelector,
+    })),
+  {
+    loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
+    ssr: false,
+  },
+);
+
+const QuickSharePanel = dynamic(
+  () =>
+    import("../publishing/QuickSharePanel").then((mod) => ({
+      default: mod.QuickSharePanel,
+    })),
+  {
+    loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
     ssr: false,
   },
 );
@@ -169,6 +189,10 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
     new Set(["basics"]),
   );
   const [hasLoadedRevealState, setHasLoadedRevealState] = useState(false);
+  const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
+  const [importUrl, setImportUrl] = useState("");
+  const [isImporting, setIsImporting] = useState(false);
+  const [isJoinGroupDialogOpen, setIsJoinGroupDialogOpen] = useState(false);
 
   const saveStatusTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
@@ -370,51 +394,24 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
     });
   }, [currentWorkspace, saveWorkspace, saveImmediately]);
 
-  // Keyboard shortcuts
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Cmd/Ctrl + B: Toggle sidebar
-      if ((e.metaKey || e.ctrlKey) && e.key === "b") {
-        e.preventDefault();
-        setIsSidebarCollapsed((prev) => !prev);
-      }
-      // Cmd/Ctrl + S: Manual save
-      if ((e.metaKey || e.ctrlKey) && e.key === "s") {
-        e.preventDefault();
-        void handleManualSave();
-      }
-      // Cmd/Ctrl + Shift + S: Create snapshot
-      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key === "s") {
-        e.preventDefault();
-        setSnapshotDialogOpen(true);
-      }
-      // Cmd/Ctrl + K: Toggle version history
-      if ((e.metaKey || e.ctrlKey) && e.key === "k" && activeTab === "canvas") {
-        e.preventDefault();
-        setIsVersionHistoryCollapsed((prev) => !prev);
-      }
-      // F11 or Cmd/Ctrl + Shift + F: Toggle full-screen mode
-      if (
-        e.key === "F11" ||
-        ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key === "f")
-      ) {
-        e.preventDefault();
+  // Keyboard shortcuts via extracted hook
+  useEditorShortcuts({
+    activeTab,
+    isFullScreen,
+    actions: {
+      onToggleSidebar: () => setIsSidebarCollapsed((prev) => !prev),
+      onManualSave: () => void handleManualSave(),
+      onOpenSnapshot: () => setSnapshotDialogOpen(true),
+      onToggleVersionHistory: () => setIsVersionHistoryCollapsed((prev) => !prev),
+      onToggleFullScreen: () => {
         setIsFullScreen((prev) => !prev);
-        // Also auto-collapse sidebar in full-screen
         if (!isFullScreen) {
           setIsSidebarCollapsed(true);
         }
-      }
-      // Escape: Exit full-screen mode
-      if (e.key === "Escape" && isFullScreen) {
-        e.preventDefault();
-        setIsFullScreen(false);
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeTab, handleManualSave, isFullScreen]);
+      },
+      onExitFullScreen: () => setIsFullScreen(false),
+    },
+  });
 
   const handleSnapshotSave = async () => {
     if (!currentWorkspace) {
@@ -492,6 +489,98 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
       evidenceLinks: filteredLinks,
     });
   };
+
+  // Handle URL import and merge into current workspace
+  const handleUrlImport = useCallback(async () => {
+    if (!currentWorkspace || !importUrl.trim()) {
+      return;
+    }
+
+    const normalizedUrl = urlAnalyzerService.normalizeURL(importUrl.trim());
+    if (!urlAnalyzerService.isValidURL(normalizedUrl)) {
+      toast.error("Please enter a valid URL");
+      return;
+    }
+
+    setIsImporting(true);
+    try {
+      const importResult = await urlAnalyzerService.importFromURL(normalizedUrl);
+
+      // Merge imported data with current workspace
+      const updates: Partial<Workspace> = {};
+
+      // Only update empty fields
+      if (importResult.projectName && !currentWorkspace.projectName) {
+        updates.projectName = importResult.projectName;
+      }
+      if (importResult.description && !currentWorkspace.description) {
+        updates.description = importResult.description;
+      }
+      if (importResult.oneLiner && !currentWorkspace.oneLiner) {
+        updates.oneLiner = importResult.oneLiner;
+      }
+      if (importResult.tags && importResult.tags.length > 0) {
+        const existingTags = currentWorkspace.tags ?? [];
+        const newTags = [...new Set([...existingTags, ...importResult.tags])];
+        updates.tags = newTags;
+      }
+
+      // Handle embeds
+      const currentEmbeds = currentWorkspace.embeds ?? {};
+      const newEmbeds = { ...currentEmbeds };
+      let embedsUpdated = false;
+
+      if (importResult.embeds?.github?.repoUrl && !currentEmbeds.github?.repoUrl) {
+        newEmbeds.github = {
+          repoUrl: importResult.embeds.github.repoUrl,
+          readmeUrl: importResult.embeds.github.readmeUrl,
+        };
+        embedsUpdated = true;
+      }
+      if (importResult.embeds?.website && !currentEmbeds.website) {
+        newEmbeds.website = importResult.embeds.website;
+        embedsUpdated = true;
+      }
+      if (importResult.embeds?.demo && !currentEmbeds.demo) {
+        newEmbeds.demo = importResult.embeds.demo;
+        embedsUpdated = true;
+      }
+      if (embedsUpdated) {
+        updates.embeds = newEmbeds;
+      }
+
+      // Handle BMC data
+      if (importResult.bmcData && Object.keys(importResult.bmcData).length > 0) {
+        const currentBmc: Partial<Record<CanvasBlockId, string>> =
+          currentWorkspace.bmcData ?? {};
+        const mergedBmc: Partial<Record<CanvasBlockId, string>> = { ...currentBmc };
+        for (const [key, value] of Object.entries(importResult.bmcData)) {
+          const bmcKey = key as CanvasBlockId;
+          if (typeof value === "string" && value && !currentBmc[bmcKey]) {
+            mergedBmc[bmcKey] = value;
+          }
+        }
+        if (Object.keys(mergedBmc).length > Object.keys(currentBmc).length) {
+          updates.bmcData = mergedBmc as Record<CanvasBlockId, string>;
+        }
+      }
+
+      if (Object.keys(updates).length > 0) {
+        updateWorkspace(updates);
+        toast.success("Data imported and merged into project");
+      } else {
+        toast.info("No new data to import - all fields already filled");
+      }
+
+      setIsImportDialogOpen(false);
+      setImportUrl("");
+    } catch (err) {
+      console.error("Import failed:", err);
+      toast.error("Failed to import from URL");
+    } finally {
+      setIsImporting(false);
+    }
+  }, [currentWorkspace, importUrl, updateWorkspace]);
 
   const resolvedLastSavedTimestamp =
     autosaveState.lastSaved ?? currentWorkspace?.lastModified ?? null;
@@ -583,6 +672,7 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
           onSaveClick={() => {
             void handleManualSave();
           }}
+          onJoinGroupClick={() => setIsJoinGroupDialogOpen(true)}
           isSaving={isSaving}
           onCollapseChange={setIsSidebarCollapsed}
           isWorkspaceCollapsed={isWorkspaceCollapsed}
@@ -620,57 +710,15 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
         >
           {/* Compact Status Bar with Controls */}
           {!showLoadingState && (
-            <>
-              <div className="flex items-center justify-between rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 backdrop-blur">
-                <div className="flex items-center gap-2">
-                  {activeTab === "canvas" && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setIsFullScreen(!isFullScreen)}
-                      className="flex h-6 items-center gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
-                      title={
-                        isFullScreen
-                          ? "Exit full-screen (F11)"
-                          : "Enter full-screen (F11)"
-                      }
-                    >
-                      {isFullScreen ? (
-                        <>
-                          <Minimize2 className="h-3 w-3 shrink-0" />{" "}
-                          <span className="whitespace-nowrap">
-                            Exit Full-Screen
-                          </span>
-                        </>
-                      ) : (
-                        <>
-                          <Maximize2 className="h-3 w-3 shrink-0" />{" "}
-                          <span className="whitespace-nowrap">Full-Screen</span>
-                        </>
-                      )}
-                    </Button>
-                  )}
-                </div>
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  {(isSaving || isAutosaving) && (
-                    <Loader2 className="h-3 w-3 animate-spin" />
-                  )}
-                  {!isSaving && !isAutosaving && saveStatus === "saved" && (
-                    <Check className="h-3 w-3 text-green-500" />
-                  )}
-                  <span className="text-xs">{statusLabel}</span>
-                </div>
-              </div>
-              {/* Screen reader live region for save status */}
-              <div
-                role="status"
-                aria-live="polite"
-                aria-atomic="true"
-                className="sr-only"
-              >
-                {statusLabel}
-              </div>
-            </>
+            <EditorStatusBar
+              activeTab={activeTab}
+              isFullScreen={isFullScreen}
+              isSaving={isSaving}
+              isAutosaving={isAutosaving}
+              saveStatus={saveStatus}
+              statusLabel={statusLabel}
+              onToggleFullScreen={() => setIsFullScreen(!isFullScreen)}
+            />
           )}
 
           {error && !showLoadingState && !hasNotFoundError ? (
@@ -704,10 +752,39 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
                 void loadWorkspace(workspaceId);
               }}
             >
-              {isWorkspaceCollapsed && currentWorkspace ? (
+              {/* Two-Track Publishing System */}
+              {currentWorkspace && !currentWorkspace.publishTrack ? (
+                // Show TrackSelector when user hasn't chosen a track yet
+                <TrackSelector
+                  projectName={currentWorkspace.projectName}
+                  onSelectTrack={(track) => {
+                    updateWorkspace({ publishTrack: track });
+                    // For quick track, stay in collapsed mode
+                    // For full track, expand to show all sections
+                    if (track === "full") {
+                      setIsWorkspaceCollapsed(false);
+                    }
+                  }}
+                />
+              ) : currentWorkspace?.publishTrack === "quick" && isWorkspaceCollapsed ? (
+                // Quick Share track - minimal fields
+                <QuickSharePanel
+                  workspace={currentWorkspace}
+                  onSwitchToFull={() => {
+                    updateWorkspace({ publishTrack: "full" });
+                    setIsWorkspaceCollapsed(false);
+                  }}
+                  onPublished={() => {
+                    // Redirect to gallery after publish
+                    router.push("/dashboard/discover");
+                  }}
+                />
+              ) : isWorkspaceCollapsed && currentWorkspace ? (
+                // Full Showcase track - existing 6-section flow
                 <QuickPublishPanel
                   workspace={currentWorkspace}
                   onExpand={() => setIsWorkspaceCollapsed(false)}
+                  onImport={() => setIsImportDialogOpen(true)}
                   activeSection={
                     activeTab as
                       | "basics"
@@ -805,6 +882,84 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
               </DialogFooter>
             </DialogContent>
           </Dialog>
+
+          {/* Import Dialog */}
+          <Dialog
+            open={isImportDialogOpen}
+            onOpenChange={setIsImportDialogOpen}
+          >
+            <DialogContent className="max-w-md border-white/10 bg-[#0b0d0f]/90">
+              <DialogHeader>
+                <DialogTitle className="font-display text-xl text-foreground flex items-center gap-2">
+                  <Download className="h-5 w-5" />
+                  Import to fill project
+                </DialogTitle>
+                <DialogDescription className="text-sm text-muted-foreground">
+                  Import data from a URL or file to fill in your project fields.
+                  Existing data won&apos;t be overwritten.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4 py-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-foreground">
+                    URL
+                  </label>
+                  <div className="relative">
+                    <Globe className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <input
+                      type="url"
+                      value={importUrl}
+                      onChange={(e) => setImportUrl(e.target.value)}
+                      placeholder="https://github.com/user/repo or any URL"
+                      className="w-full rounded-lg border border-white/10 bg-white/5 py-2.5 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                      disabled={isImporting}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && !isImporting) {
+                          void handleUrlImport();
+                        }
+                      }}
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Supports GitHub repos, websites, and other URLs
+                  </p>
+                </div>
+              </div>
+              <DialogFooter className="gap-2">
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    setIsImportDialogOpen(false);
+                    setImportUrl("");
+                  }}
+                  disabled={isImporting}
+                  className="rounded-full px-4 text-xs uppercase tracking-[0.24em] text-muted-foreground hover:text-foreground"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={() => void handleUrlImport()}
+                  disabled={isImporting || !importUrl.trim()}
+                  className="flex items-center gap-2 rounded-full px-4 text-xs uppercase tracking-[0.24em]"
+                >
+                  {isImporting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
+                      <span className="whitespace-nowrap">Importing…</span>
+                    </>
+                  ) : (
+                    <span className="whitespace-nowrap">Import</span>
+                  )}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
+          {/* Join Group Dialog */}
+          <JoinGroupDialog
+            isOpen={isJoinGroupDialogOpen}
+            onClose={() => setIsJoinGroupDialogOpen(false)}
+          />
         </Stack>
       </div>
 
@@ -813,57 +968,21 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
         !showLoadingState &&
         activeTab === "canvas" &&
         !isFullScreen && (
-          <div
-            className={cn(
-              "flex-shrink-0 border-l border-white/10 bg-gradient-to-b from-white/[0.02] to-transparent transition-all duration-300",
-              isVersionHistoryCollapsed ? "w-12" : "w-80",
-            )}
-          >
-            <div className="sticky top-0 h-screen overflow-hidden flex flex-col">
-              {/* Header with toggle */}
-              <button
-                onClick={() =>
-                  setIsVersionHistoryCollapsed(!isVersionHistoryCollapsed)
-                }
-                className="flex items-center justify-between gap-2 border-b border-white/10 p-4 text-left transition-colors hover:bg-white/[0.03]"
-                title={
-                  isVersionHistoryCollapsed
-                    ? "Show version history (⌘K)"
-                    : "Hide version history (⌘K)"
-                }
-              >
-                {!isVersionHistoryCollapsed ? (
-                  <>
-                    <h3 className="flex items-center gap-2 font-display text-sm font-semibold text-foreground">
-                      <History className="h-4 w-4" />
-                      Version History
-                    </h3>
-                    <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform duration-200 rotate-180" />
-                  </>
-                ) : (
-                  <History className="h-4 w-4 mx-auto text-muted-foreground" />
-                )}
-              </button>
-
-              {/* Version history content */}
-              {!isVersionHistoryCollapsed && (
-                <div className="flex-1 overflow-y-auto p-4">
-                  <VersionHistory
-                    onRestoreComplete={() => {
-                      // Mark workspace as saved after restore
-                      setSaveStatus("saved");
-                      if (saveStatusTimeoutRef.current) {
-                        clearTimeout(saveStatusTimeoutRef.current);
-                      }
-                      saveStatusTimeoutRef.current = setTimeout(() => {
-                        setSaveStatus("idle");
-                      }, 2000);
-                    }}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
+          <VersionHistoryPanel
+            isCollapsed={isVersionHistoryCollapsed}
+            onToggleCollapsed={() =>
+              setIsVersionHistoryCollapsed(!isVersionHistoryCollapsed)
+            }
+            onRestoreComplete={() => {
+              setSaveStatus("saved");
+              if (saveStatusTimeoutRef.current) {
+                clearTimeout(saveStatusTimeoutRef.current);
+              }
+              saveStatusTimeoutRef.current = setTimeout(() => {
+                setSaveStatus("idle");
+              }, 2000);
+            }}
+          />
         )}
     </div>
   );

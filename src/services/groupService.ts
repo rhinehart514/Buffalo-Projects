@@ -14,7 +14,7 @@ import {
 import { auth, db, isFirebaseConfigured } from "./firebase";
 import { localGroupService } from "./localGroupService";
 
-import type { Assignment, Group, GroupMember } from "@/types";
+import type { Assignment, Group, GroupMember, Workspace } from "@/types";
 import { logger } from "@/utils/logger";
 
 type FirestoreTimestamp = {
@@ -108,6 +108,7 @@ class GroupService {
       try {
         await setDoc(doc(db, "groups", group.code), {
           ...group,
+          memberIds: [], // Initialize empty for Firestore rules
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         });
@@ -178,7 +179,7 @@ class GroupService {
   ): Promise<Group | null> {
     const updatedGroup = localGroupService.addMember(groupCode, member);
 
-    if (isFirebaseConfigured && db) {
+    if (isFirebaseConfigured && db && auth?.currentUser?.uid) {
       try {
         const groupRef = doc(db, "groups", groupCode);
         const snapshot = await getDoc(groupRef);
@@ -189,6 +190,7 @@ class GroupService {
         } else {
           await updateDoc(groupRef, {
             members: arrayUnion(member),
+            memberIds: arrayUnion(auth.currentUser.uid),
             updatedAt: serverTimestamp(),
           });
         }
@@ -229,6 +231,89 @@ class GroupService {
     }
 
     return updatedGroup;
+  }
+
+  async getGroup(groupCode: string): Promise<Group | null> {
+    // Check local first
+    const localGroup = localGroupService.getGroup(groupCode);
+
+    if (!isFirebaseConfigured || !db) {
+      return localGroup;
+    }
+
+    try {
+      const groupRef = doc(db, "groups", groupCode);
+      const snapshot = await getDoc(groupRef);
+
+      if (!snapshot.exists()) {
+        return null;
+      }
+
+      const data = snapshot.data() as FirestoreGroup;
+      const fallbackTimestamp = new Date().toISOString();
+      const createdAt = resolveTimestamp(data.createdAt, fallbackTimestamp);
+      const updatedAt = resolveTimestamp(data.updatedAt, createdAt);
+
+      const group: Group = {
+        id: data.id ?? snapshot.id,
+        code: data.code ?? snapshot.id,
+        name: data.name ?? "Untitled group",
+        description: data.description,
+        semester: data.semester,
+        institution: data.institution,
+        ownerId: data.ownerId,
+        members: normalizeMembers(data.members),
+        assignments: normalizeAssignments(data.assignments),
+        allowPublicProjects: data.allowPublicProjects ?? true,
+        requireProjectSubmission: data.requireProjectSubmission ?? false,
+        createdAt,
+        updatedAt,
+      };
+
+      // Cache locally
+      localGroupService.saveGroup(group);
+
+      return group;
+    } catch (error) {
+      logger.error("Failed to get group from Firestore", error);
+      return localGroup;
+    }
+  }
+
+  async getGroupProjects(groupCode: string): Promise<Workspace[]> {
+    if (!isFirebaseConfigured || !db || !auth?.currentUser?.uid) {
+      logger.warn("Cannot fetch group projects - Firebase not configured or not authenticated");
+      return [];
+    }
+
+    try {
+      // Query all workspaces with this classCode
+      const workspacesQuery = query(
+        collection(db, "workspaces"),
+        where("classCode", "==", groupCode),
+      );
+      const snapshot = await getDocs(workspacesQuery);
+
+      const workspaces: Workspace[] = snapshot.docs.map((document) => {
+        const data = document.data();
+        return {
+          ...data,
+          code: document.id,
+        } as Workspace;
+      });
+
+      // Sort by lastModified descending
+      workspaces.sort((a, b) => {
+        const aTime = new Date(a.lastModified || a.createdAt).getTime();
+        const bTime = new Date(b.lastModified || b.createdAt).getTime();
+        return bTime - aTime;
+      });
+
+      return workspaces;
+    } catch (error) {
+      logger.error("Failed to get group projects from Firestore", error);
+      return [];
+    }
   }
 }
 

@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
 
 import { GradientMesh, GridPattern } from "@/components/graphics";
 import { Button } from "@/components/unified";
-import { ArrowRight, CheckCircle2, FolderGit2, Globe, PenTool } from "@/icons";
+import { ArrowRight, CheckCircle2, Download, Shield, Users } from "@/icons";
 import { cleanupGSAP, prefersReducedMotion } from "@/lib/gsap-utils";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -77,14 +77,16 @@ function SlideReplaceHeadline() {
   );
 }
 
-function ImportMethodCard({
+function FeatureCard({
   icon,
   title,
   description,
+  index,
 }: {
   icon: ReactNode;
   title: string;
   description: string;
+  index: number;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -131,32 +133,43 @@ function ImportMethodCard({
   }, []);
 
   return (
-    <div
-      ref={cardRef}
-      className="relative group h-full"
-      style={{ transformStyle: "preserve-3d" }}
+    <m.div
+      initial={{ opacity: 0, y: 40 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-50px" }}
+      transition={{
+        duration: 0.6,
+        delay: index * 0.15,
+        ease: [0.22, 1, 0.36, 1]
+      }}
     >
-      {/* Glassmorphism card */}
-      <div className="relative h-full p-8 rounded-3xl bg-white/[0.02] backdrop-blur-sm border border-white/[0.1] hover:border-white/[0.2] hover:bg-white/[0.04] transition-all duration-300 shadow-lg shadow-black/20 group-hover:shadow-xl group-hover:shadow-blue-500/10">
-        {/* Subtle gradient overlay on hover */}
-        <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-blue-500/[0.03] via-transparent to-purple-500/[0.03] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+      <div
+        ref={cardRef}
+        className="relative group h-full"
+        style={{ transformStyle: "preserve-3d" }}
+      >
+        {/* Glassmorphism card - on brand */}
+        <div className="relative h-full p-8 rounded-3xl bg-white/[0.02] backdrop-blur-sm border border-white/[0.1] hover:border-blue-500/30 hover:bg-white/[0.04] transition-all duration-300 shadow-lg shadow-black/20 group-hover:shadow-xl group-hover:shadow-blue-500/10">
+          {/* Subtle gradient overlay on hover */}
+          <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-blue-500/[0.05] via-transparent to-blue-500/[0.02] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
-        {/* Icon with subtle glow */}
-        <div className="relative inline-flex mb-7">
-          <div className="absolute inset-0 rounded-2xl bg-blue-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-          <div className="relative p-4 rounded-2xl bg-white/[0.06] text-blue-400 border border-white/[0.1] group-hover:border-blue-400/30 transition-all duration-300">
-            {icon}
+          {/* Icon with subtle glow */}
+          <div className="relative inline-flex mb-7">
+            <div className="absolute inset-0 rounded-2xl bg-blue-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            <div className="relative p-4 rounded-2xl bg-white/[0.06] text-blue-400 border border-white/[0.1] group-hover:border-blue-400/30 transition-all duration-300">
+              {icon}
+            </div>
           </div>
-        </div>
 
-        <h3 className="relative text-xl font-semibold text-white mb-3 tracking-tight">
-          {title}
-        </h3>
-        <p className="relative text-neutral-400 leading-relaxed">
-          {description}
-        </p>
+          <h3 className="relative text-xl font-semibold text-white mb-3 tracking-tight">
+            {title}
+          </h3>
+          <p className="relative text-neutral-400 leading-relaxed">
+            {description}
+          </p>
+        </div>
       </div>
-    </div>
+    </m.div>
   );
 }
 
@@ -199,21 +212,8 @@ export function HomeScreen() {
         });
       }
 
-      // Cards stagger reveal
-      if (cardsRef.current) {
-        gsap.from(cardsRef.current.children, {
-          scrollTrigger: {
-            trigger: cardsRef.current,
-            start: "top 75%",
-            once: true,
-          },
-          opacity: 0,
-          y: 60,
-          duration: 0.8,
-          stagger: 0.15,
-          ease: "power2.out",
-        });
-      }
+      // Cards container ref kept for potential future use
+      // Individual card animations handled by Motion whileInView
 
       // Parallax effect on gradient background
       gsap.to(".gradient-mesh", {
@@ -309,42 +309,60 @@ export function HomeScreen() {
         </div>
       </div>
 
-      {/* How it Works Section */}
+      {/* Features Section */}
       <section
         ref={howItWorksRef}
-        className="py-24 md:py-40 px-6 border-t border-white/[0.06] relative"
+        className="py-24 md:py-40 px-6 border-t border-neutral-900 relative"
       >
-        <div className="max-w-6xl mx-auto">
-          <div className="section-title text-center mb-24">
+        {/* Subtle background pattern for depth */}
+        <div
+          className="absolute inset-0 opacity-[0.02]"
+          style={{
+            backgroundImage: `radial-gradient(circle at 1px 1px, white 1px, transparent 1px)`,
+            backgroundSize: '32px 32px'
+          }}
+        />
+
+        <div className="max-w-6xl mx-auto relative">
+          <m.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="section-title text-center mb-20"
+          >
             <h2 className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 tracking-tight">
-              Share your progress
+              Build with confidence
             </h2>
             <p className="text-xl md:text-2xl text-neutral-400 font-light max-w-2xl mx-auto">
-              Side project, work in progress, or weekend hack. Buffalo wants to
-              see it.
+              Private workspace. Powerful imports.{" "}
+              <span className="text-white">Team visibility when you need it.</span>
             </p>
-          </div>
+          </m.div>
 
           <div
             ref={cardsRef}
-            className="grid md:grid-cols-3 gap-6 md:gap-8 lg:gap-10"
+            className="grid md:grid-cols-3 gap-6 md:gap-8"
           >
-            <ImportMethodCard
-              icon={<FolderGit2 className="w-8 h-8" />}
-              title="Link your repo"
-              description="Working on something? Share your GitHub repo. Let Buffalo see what you're building."
+            <FeatureCard
+              icon={<Shield className="w-8 h-8" />}
+              title="Encrypted until you publish"
+              description="Your canvas, documents, and evidence stay end-to-end encrypted. Nobody sees your work—not even us—until you hit publish."
+              index={0}
             />
 
-            <ImportMethodCard
-              icon={<Globe className="w-8 h-8" />}
-              title="Drop a link"
-              description="Got something live? Share the URL. Show Buffalo what you've deployed."
+            <FeatureCard
+              icon={<Download className="w-8 h-8" />}
+              title="Import from anywhere"
+              description="Pull in your GitHub repo, website, or PDF. We extract the details so you can focus on building, not filling out forms."
+              index={1}
             />
 
-            <ImportMethodCard
-              icon={<PenTool className="w-8 h-8" />}
-              title="Just write it down"
-              description="Early stages? No problem. Describe what you're working on this week."
+            <FeatureCard
+              icon={<Users className="w-8 h-8" />}
+              title="Organize your team"
+              description="Create a group, invite collaborators, and track everyone's projects in one place. Perfect for accelerators, classes, or squads."
+              index={2}
             />
           </div>
         </div>

@@ -5,6 +5,8 @@ import { useState, useMemo, useCallback, useEffect } from "react";
 import type React from "react";
 import { toast } from "sonner";
 
+import { BMCFieldDialog } from "./BMCFieldDialog";
+
 import { Stack } from "@/components/layout";
 import { ProgressRingMini } from "@/components/motion";
 import {
@@ -13,7 +15,6 @@ import {
   Skeleton,
   WORKSPACE_SURFACE,
 } from "@/components/unified";
-import { BMCFieldDialog } from "@/components/workspace/BMCFieldDialog";
 import { BMC_FIELDS, type BMCFieldConfig } from "@/constants/bmcFields";
 import {
   CheckCircle2,
@@ -664,7 +665,7 @@ export function BusinessModelCanvasRefactored() {
           bmcData={workspace.bmcData || {}}
           isOpen={expandedField === expandedFieldConfig.id}
           onClose={() => setExpandedField(null)}
-          onChange={(newValue) =>
+          onChange={(newValue: string) =>
             handleChange(expandedFieldConfig.id, newValue)
           }
         />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+
 import { ErrorState } from "@/components/status/ErrorState";
 
 interface GlobalErrorProps {

@@ -4,6 +4,8 @@ import { formatDistanceToNow } from "date-fns";
 import Link from "next/link";
 import { useState } from "react";
 
+import { StageProgressBar } from "./StageProgressBar";
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,7 +21,6 @@ import {
   CardDescription,
   CardTitle,
 } from "@/components/ui-next";
-import { StageProgressBar } from "@/components/workspace/StageProgressBar";
 import { ExternalLink, Eye, Lock, MoreVertical, Pencil, Trash2 } from "@/icons";
 import { cn } from "@/lib/utils";
 import type { Workspace } from "@/types";

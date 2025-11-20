@@ -69,18 +69,27 @@
       "Bash(npm run knip:*)",
       "Bash(npm run depcheck:*)",
       "Bash(npm run cycles:*)",
-      "Bash(vercel ls:*)"
+      "Bash(vercel ls:*)",
+      "Skill(frontend-design:frontend-design)",
+      "mcp__context7__resolve-library-id",
+      "mcp__context7__get-library-docs",
+      "Bash(npm test:*)",
+      "Bash(npm outdated:*)"
     ],
     "deny": [],
     "ask": []
   },
   "enableAllProjectMcpServers": true,
-  "enabledMcpjsonServers": ["playwright"],
+  "enabledMcpjsonServers": [
+    "playwright"
+  ],
   "outputStyle": "Explanatory",
   "mcpServers": {
     "playwright": {
       "command": "npx",
-      "args": ["@playwright/mcp@latest"]
+      "args": [
+        "@playwright/mcp@latest"
+      ]
     }
   }
 }

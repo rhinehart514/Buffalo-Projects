@@ -25,16 +25,16 @@ import {
 import { URLImportDialog } from "./components/URLImportDialog";
 import { useProfileStats } from "./hooks/useProfileStats";
 
-import { Button, Card, CardContent, ProjectCard } from "@/components/unified";
 import { ImportDialogV2 } from "@/components/import";
-import { Plus, FileText, Github } from "@/icons";
+import { Button, Card, CardContent, ProjectCard } from "@/components/unified";
+import { Plus, FileText, Github, Download, Upload, Users } from "@/icons";
 import { cn } from "@/lib/utils";
-import type { ImportResult } from "@/services/importService";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
 import {
   githubOAuthService,
   type GitHubConnection,
 } from "@/services/githubOAuthService";
+import type { ImportResult } from "@/services/importService";
 import type { UnifiedImportResult } from "@/services/urlAnalyzerService";
 import { useAuthStore } from "@/stores/authStore";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
@@ -636,7 +636,23 @@ export function DashboardScreen() {
                   Create Project
                 </Button>
                 <Button
+                  onClick={() => setShowURLImport(true)}
                   variant="outline"
+                  leftIcon={<Download className="h-4 w-4" />}
+                  size="sm"
+                >
+                  Import
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => router.push("/dashboard/groups")}
+                  leftIcon={<Users className="h-4 w-4" />}
+                >
+                  Groups
+                </Button>
+                <Button
+                  variant="ghost"
                   size="sm"
                   onClick={() => router.push("/settings")}
                 >
@@ -747,29 +763,36 @@ export function DashboardScreen() {
                     initial={{ y: 10, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
                     transition={{ delay: 0.4 }}
-                    className="relative z-10 space-y-3"
+                    className="relative z-10 space-y-4"
                   >
-                    <div className="flex flex-col sm:flex-row gap-3">
-                      <Button
-                        onClick={() => setShowCreationModal(true)}
-                        size="lg"
-                        leftIcon={<Plus className="h-5 w-5" />}
-                        className="shadow-lg hover:shadow-xl transition-all duration-200"
-                      >
-                        Create New Project
-                      </Button>
+                    <Button
+                      onClick={() => setShowCreationModal(true)}
+                      size="lg"
+                      leftIcon={<Plus className="h-5 w-5" />}
+                      className="shadow-lg hover:shadow-xl transition-all duration-200"
+                    >
+                      Create New Project
+                    </Button>
+                    <div className="flex flex-col sm:flex-row gap-2 justify-center">
                       <Button
                         onClick={() => setShowURLImport(true)}
                         variant="outline"
-                        size="lg"
-                        leftIcon={<Github className="h-5 w-5" />}
+                        size="sm"
+                        leftIcon={<Github className="h-4 w-4" />}
                       >
                         Import from GitHub
                       </Button>
+                      <Button
+                        onClick={() => setShowFileImport(true)}
+                        variant="outline"
+                        size="sm"
+                        leftIcon={<Upload className="h-4 w-4" />}
+                      >
+                        Import from File
+                      </Button>
                     </div>
-                    <p className="text-sm text-muted-foreground text-center">
-                      Start from scratch or import from an existing GitHub
-                      repository
+                    <p className="text-xs text-muted-foreground text-center">
+                      Start fresh or import from GitHub, website, or pitch deck
                     </p>
                   </m.div>
                 </m.div>

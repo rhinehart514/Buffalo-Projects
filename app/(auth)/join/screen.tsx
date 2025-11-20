@@ -38,6 +38,12 @@ export function SignUpScreen() {
   const [passwordError, setPasswordError] = useState("");
   const [timeoutError, setTimeoutError] = useState<string | null>(null);
 
+  // Prefetch likely next destinations for instant navigation
+  useEffect(() => {
+    router.prefetch("/dashboard");
+    router.prefetch("/dashboard/discover");
+  }, [router]);
+
   // Redirect already-authenticated users
   useEffect(() => {
     if (user && !loading) {
@@ -61,6 +67,7 @@ export function SignUpScreen() {
       return () => clearTimeout(timeout);
     } else {
       setTimeoutError(null);
+      return undefined;
     }
   }, [loading]);
 

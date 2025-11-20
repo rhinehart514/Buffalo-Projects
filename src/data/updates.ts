@@ -37,6 +37,15 @@ export interface PlatformUpdate {
  */
 export const PLATFORM_UPDATES: PlatformUpdate[] = [
   {
+    id: "update-2025-11-20-1",
+    version: "1.2.0",
+    type: "feature",
+    title: "Group Sharing",
+    description:
+      "Share your projects with course instructors via a group code. Built for UB School of Management classes and programs. Instructors get a dashboard to track progress across all student projects. Your work stays private - only you and your instructor can view it.",
+    date: "2025-11-20T00:00:00Z",
+  },
+  {
     id: "update-2025-11-18-1",
     version: "1.1.0",
     type: "feature",

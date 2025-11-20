@@ -1,4 +1,5 @@
-import { DocumentCard } from "@/components/workspace/DocumentCard";
+import { DocumentCard } from "./DocumentCard";
+
 import { FolderOpen } from "@/icons";
 import type { ProjectDocument } from "@/types";
 

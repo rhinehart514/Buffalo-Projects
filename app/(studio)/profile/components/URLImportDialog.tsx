@@ -65,7 +65,9 @@ export function URLImportDialog({
     const normalizedURL = urlAnalyzerService.normalizeURL(url);
 
     if (!urlAnalyzerService.isValidURL(normalizedURL)) {
-      setError("Please enter a valid URL (e.g., github.com/user/repo or mysite.com)");
+      setError(
+        "Please enter a valid URL (e.g., github.com/user/repo or mysite.com)",
+      );
       return;
     }
 
@@ -82,7 +84,8 @@ export function URLImportDialog({
       setStatus("fetching");
       setProgress(40);
 
-      const importResult = await urlAnalyzerService.importFromURL(normalizedURL);
+      const importResult =
+        await urlAnalyzerService.importFromURL(normalizedURL);
 
       // Step 3: Extracting BMC
       setStatus("extracting");

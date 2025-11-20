@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { WorkspaceEditor } from "@/components/workspace/WorkspaceEditor";
+import { WorkspaceEditor } from "@/components/workspace/layout";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { Workspace } from "@/types";
 

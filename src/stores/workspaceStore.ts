@@ -7,9 +7,17 @@ import { persist } from "zustand/middleware";
 
 import { PivotDetectionService } from "../domain/services/PivotDetectionService";
 import { VersionService } from "../domain/services/VersionService";
+import {
+  encryptWorkspace,
+  decryptWorkspace,
+  isEncryptedWorkspace,
+  generateKeyHint,
+  type EncryptedWorkspace,
+} from "../services/encryptionService";
 import { isFirebaseConfigured } from "../services/firebase";
 import { authService } from "../services/firebaseAuth";
 import { firebaseDatabase } from "../services/firebaseDatabase";
+import { groupService } from "../services/groupService";
 import { localWorkspaceService } from "../services/localWorkspaceService";
 import type { Workspace, CanvasBlockId, ProjectCategory } from "../types";
 import { logger } from "../utils/logger";
@@ -22,6 +30,11 @@ interface WorkspaceStore {
   workspaces: Workspace[];
   loading: boolean;
   error: string | null;
+
+  // Encryption state (held in memory only, never persisted)
+  encryptionKey: string | null;
+  encryptionEnabled: boolean;
+  encryptionKeyHint: string | null;
 
   // Actions
   loadWorkspace: (code: string) => Promise<void>;
@@ -53,9 +66,17 @@ interface WorkspaceStore {
   clearWorkspace: () => void;
   clearError: () => void;
   assignClassCode: (workspaceCode: string, classCode?: string | null) => void;
+  joinGroupCode: (groupCode: string) => Promise<void>;
+  leaveGroupCode: () => Promise<void>;
   restoreVersion: (versionId: string) => Promise<void>;
   linkEvidence: (documentId: string, blockId: CanvasBlockId) => void;
   unlinkEvidence: (documentId: string, blockId: CanvasBlockId) => void;
+
+  // Encryption actions
+  setEncryptionKey: (key: string | null) => void;
+  enableEncryption: (password: string) => Promise<void>;
+  disableEncryption: () => Promise<void>;
+  decryptCurrentWorkspace: (password: string) => Promise<boolean>;
 }
 
 // Initialize domain services
@@ -98,6 +119,11 @@ const createWorkspaceStore = () => {
       workspaces: [],
       loading: false,
       error: null,
+
+      // Encryption state (never persisted)
+      encryptionKey: null,
+      encryptionEnabled: false,
+      encryptionKeyHint: null,
 
       loadWorkspace: async (code: string) => {
         set({ loading: true, error: null });
@@ -603,6 +629,150 @@ const createWorkspaceStore = () => {
         get().updateWorkspace({ documents, evidenceLinks: nextLinks });
       },
 
+      // Encryption actions
+      setEncryptionKey: (key) => {
+        if (key) {
+          set({
+            encryptionKey: key,
+            encryptionEnabled: true,
+            encryptionKeyHint: generateKeyHint(key),
+          });
+        } else {
+          set({
+            encryptionKey: null,
+            encryptionEnabled: false,
+            encryptionKeyHint: null,
+          });
+        }
+      },
+
+      enableEncryption: async (password) => {
+        const { currentWorkspace } = get();
+        if (!currentWorkspace) {
+          throw new Error("No workspace to encrypt");
+        }
+
+        set({ loading: true, error: null });
+        try {
+          // Set encryption key
+          get().setEncryptionKey(password);
+
+          // Mark workspace as encrypted and save
+          const encryptedWorkspace = {
+            ...currentWorkspace,
+            isEncrypted: true,
+            encryptionKeyHint: generateKeyHint(password),
+            lastModified: new Date().toISOString(),
+          };
+
+          // Encrypt and save to Firebase
+          const canUseFirebase =
+            isFirebaseConfigured && authService.isAuthenticated();
+
+          if (canUseFirebase) {
+            const encrypted = encryptWorkspace(
+              encryptedWorkspace,
+              password,
+            ) as unknown as Workspace;
+            await firebaseDatabase.saveWorkspace(encrypted);
+          }
+
+          // Save unencrypted to local for offline access
+          localWorkspaceService.saveWorkspace(encryptedWorkspace);
+
+          set({
+            currentWorkspace: encryptedWorkspace,
+            loading: false,
+          });
+
+          logger.info("Workspace encryption enabled", {
+            code: currentWorkspace.code,
+          });
+        } catch (error) {
+          logger.error("Failed to enable encryption", error);
+          get().setEncryptionKey(null);
+          set({
+            error: "Failed to enable encryption",
+            loading: false,
+          });
+          throw error;
+        }
+      },
+
+      disableEncryption: async () => {
+        const { currentWorkspace } = get();
+        if (!currentWorkspace) {
+          throw new Error("No workspace to decrypt");
+        }
+
+        set({ loading: true, error: null });
+        try {
+          // Remove encryption markers
+          const decryptedWorkspace = {
+            ...currentWorkspace,
+            isEncrypted: false,
+            encryptionKeyHint: undefined,
+            lastModified: new Date().toISOString(),
+          };
+
+          // Save unencrypted to Firebase
+          const canUseFirebase =
+            isFirebaseConfigured && authService.isAuthenticated();
+
+          if (canUseFirebase) {
+            await firebaseDatabase.saveWorkspace(decryptedWorkspace);
+          }
+
+          localWorkspaceService.saveWorkspace(decryptedWorkspace);
+
+          // Clear encryption key
+          get().setEncryptionKey(null);
+
+          set({
+            currentWorkspace: decryptedWorkspace,
+            loading: false,
+          });
+
+          logger.info("Workspace encryption disabled", {
+            code: currentWorkspace.code,
+          });
+        } catch (error) {
+          logger.error("Failed to disable encryption", error);
+          set({
+            error: "Failed to disable encryption",
+            loading: false,
+          });
+          throw error;
+        }
+      },
+
+      decryptCurrentWorkspace: async (password) => {
+        const { currentWorkspace } = get();
+        if (!currentWorkspace) {
+          return Promise.resolve(false);
+        }
+
+        // Check if workspace needs decryption
+        if (isEncryptedWorkspace(currentWorkspace)) {
+          try {
+            const decrypted = decryptWorkspace(
+              currentWorkspace as unknown as EncryptedWorkspace,
+              password,
+            );
+            get().setEncryptionKey(password);
+            set({ currentWorkspace: decrypted });
+            return true;
+          } catch (error) {
+            logger.error("Failed to decrypt workspace", error);
+            return false;
+          }
+        }
+
+        // Not encrypted, just set the key for future saves
+        get().setEncryptionKey(password);
+        return true;
+      },
+
       setWorkspace: (workspace) => set({ currentWorkspace: workspace }),
       clearWorkspace: () => set({ currentWorkspace: null, error: null }),
       clearError: () => set({ error: null }),
@@ -647,6 +817,127 @@ const createWorkspaceStore = () => {
           workspaces: updatedWorkspaces,
         });
       },
+
+      joinGroupCode: async (groupCode: string) => {
+        const { currentWorkspace } = get();
+        if (!currentWorkspace) {
+          throw new Error("No workspace to join group");
+        }
+
+        set({ loading: true, error: null });
+        try {
+          const timestamp = new Date().toISOString();
+
+          // When joining a group, disable encryption so leader can view
+          // Keep project private - only visible to owner and group leader
+          const updatedWorkspace: Workspace = {
+            ...currentWorkspace,
+            classCode: groupCode,
+            isPublic: false, // Group projects stay private
+            isEncrypted: false,
+            encryptionKeyHint: undefined,
+            lastModified: timestamp,
+          };
+
+          const canUseFirebase =
+            isFirebaseConfigured && authService.isAuthenticated();
+
+          if (canUseFirebase) {
+            await firebaseDatabase.saveWorkspace(updatedWorkspace);
+            localWorkspaceService.saveWorkspace(updatedWorkspace, {
+              markForSync: false,
+            });
+          } else {
+            localWorkspaceService.saveWorkspace(updatedWorkspace);
+          }
+
+          // Clear encryption key since we disabled encryption
+          get().setEncryptionKey(null);
+
+          // Add user to group's memberIds for Firestore rules
+          const currentUser = authService.getCurrentUser();
+          if (currentUser?.uid) {
+            await groupService.joinGroup(groupCode, {
+              workspaceCode: currentWorkspace.code,
+              projectName: currentWorkspace.projectName,
+              joinedAt: timestamp,
+              lastActivity: timestamp,
+              status: "active",
+            });
+          }
+
+          set((state) => ({
+            currentWorkspace: updatedWorkspace,
+            workspaces: state.workspaces.map((ws) =>
+              ws.code === currentWorkspace.code ? updatedWorkspace : ws
+            ),
+            loading: false,
+          }));
+
+          logger.info("Workspace joined group", {
+            workspaceCode: currentWorkspace.code,
+            groupCode,
+          });
+        } catch (error) {
+          logger.error("Failed to join group", error);
+          set({ error: "Failed to join group", loading: false });
+          throw error;
+        }
+      },
+
+      leaveGroupCode: async () => {
+        const { currentWorkspace } = get();
+        if (!currentWorkspace) {
+          throw new Error("No workspace to leave group");
+        }
+
+        const groupCode = currentWorkspace.classCode;
+        if (!groupCode) {
+          return; // Not in a group
+        }
+
+        set({ loading: true, error: null });
+        try {
+          const timestamp = new Date().toISOString();
+
+          const updatedWorkspace: Workspace = {
+            ...currentWorkspace,
+            classCode: undefined,
+            lastModified: timestamp,
+          };
+
+          const canUseFirebase =
+            isFirebaseConfigured && authService.isAuthenticated();
+
+          if (canUseFirebase) {
+            await firebaseDatabase.saveWorkspace(updatedWorkspace);
+            localWorkspaceService.saveWorkspace(updatedWorkspace, {
+              markForSync: false,
+            });
+          } else {
+            localWorkspaceService.saveWorkspace(updatedWorkspace);
+          }
+
+          // Remove from group's members
+          await groupService.leaveGroup(groupCode, currentWorkspace.code);
+
+          set((state) => ({
+            currentWorkspace: updatedWorkspace,
+            workspaces: state.workspaces.map((ws) =>
+              ws.code === currentWorkspace.code ? updatedWorkspace : ws
+            ),
+            loading: false,
+          }));
+
+          logger.info("Workspace left group", {
+            workspaceCode: currentWorkspace.code,
+          });
+        } catch (error) {
+          logger.error("Failed to leave group", error);
+          set({ error: "Failed to leave group", loading: false });
+          throw error;
+        }
+      },
     };
   };
 
@@ -658,10 +949,12 @@ const createWorkspaceStore = () => {
   return create<WorkspaceStore>()(
     persist(baseStore, {
       name: "buffalo-workspace",
-      version: 2, // Increment when schema changes
+      version: 3, // Increment when schema changes
       partialize: (state) => ({
         currentWorkspace: state.currentWorkspace,
         workspaces: state.workspaces,
+        // Note: encryptionKey, encryptionEnabled, encryptionKeyHint are
+        // intentionally NOT persisted for security reasons
       }),
       migrate: (persistedState: unknown, version: number) => {
         // Handle schema migrations for backward compatibility
@@ -705,6 +998,29 @@ const createWorkspaceStore = () => {
             migratedState["workspaces"] = workspaces.map((ws) => {
               const { projectType: _projectType, ...rest } = ws;
               return rest;
+            });
+          }
+          return migratedState as unknown as WorkspaceStore;
+        }
+        if (version === 2) {
+          // v2 -> v3: Migrate lookingFor to asks
+          const migratedState = { ...state };
+          const currentWorkspace = migratedState["currentWorkspace"] as Record<
+            string,
+            unknown
+          > | null;
+          if (currentWorkspace && currentWorkspace["lookingFor"] && !currentWorkspace["asks"]) {
+            currentWorkspace["asks"] = currentWorkspace["lookingFor"];
+          }
+          const workspaces = migratedState["workspaces"] as
+            | Array<Record<string, unknown>>
+            | undefined;
+          if (workspaces) {
+            migratedState["workspaces"] = workspaces.map((ws) => {
+              if (ws["lookingFor"] && !ws["asks"]) {
+                return { ...ws, asks: ws["lookingFor"] };
+              }
+              return ws;
             });
           }
           return migratedState as unknown as WorkspaceStore;

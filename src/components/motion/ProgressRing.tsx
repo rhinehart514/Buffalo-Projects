@@ -45,6 +45,7 @@ export function ProgressRing({
       return () => clearTimeout(timer);
     } else {
       setValue(targetValue);
+      return undefined;
     }
   }, [targetValue, animated]);
 

@@ -8,7 +8,7 @@
 "use client";
 
 import { AnimatePresence, m } from "framer-motion";
-import { Bell, X } from "lucide-react";
+import { Rocket, X } from "lucide-react";
 import { useEffect } from "react";
 
 import { Button } from "@/components/ui-next/Button";
@@ -48,17 +48,17 @@ export function UpdatesWidget() {
         transition={{ ...ANIMATIONS.transition.smooth, delay: 0.5 }}
       >
         <Button
-          variant="primary"
+          variant="secondary"
           size="icon-lg"
           onClick={togglePanel}
-          className="relative shadow-lg"
+          className="relative shadow-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/50"
           aria-label={
             unreadCount > 0
               ? `${unreadCount} new updates`
               : "View platform updates"
           }
         >
-          <Bell className="h-5 w-5" />
+          <Rocket className="h-5 w-5 text-zinc-400" />
 
           {/* Unread badge */}
           {unreadCount > 0 && (

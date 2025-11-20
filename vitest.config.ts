@@ -32,7 +32,25 @@ export default defineConfig(({ mode }) => {
       globals: true,
       env,
       coverage: {
-        reporter: ["text", "json-summary", "html"],
+        provider: "v8", // Faster coverage collection than istanbul
+        reporter: ["text", "json-summary", "html", "lcov"],
+        exclude: [
+          "**/*.test.ts",
+          "**/*.test.tsx",
+          "**/test/**",
+          "**/*.config.*",
+          "**/types/**",
+          "**/*.d.ts",
+          "**/*.stories.tsx",
+          "**/*.stories.ts",
+          "**/src/stories/**",
+        ],
+        thresholds: {
+          lines: 70,
+          functions: 60,
+          branches: 60,
+          statements: 70,
+        },
       },
     },
   };

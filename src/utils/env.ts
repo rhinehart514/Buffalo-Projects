@@ -3,7 +3,37 @@
  * Handles the differences between import.meta.env (Vite) and process.env (Next.js)
  */
 
+import { z } from "zod";
+
 type EnvPrimitive = string | boolean | undefined;
+
+// Zod schemas for runtime validation
+const firebaseConfigSchema = z.object({
+  apiKey: z.string().min(1, "Firebase API key is required"),
+  authDomain: z.string().min(1, "Firebase auth domain is required"),
+  projectId: z.string().min(1, "Firebase project ID is required"),
+  storageBucket: z.string().min(1, "Firebase storage bucket is required"),
+  messagingSenderId: z.string().min(1, "Firebase messaging sender ID is required"),
+  appId: z.string().min(1, "Firebase app ID is required"),
+  measurementId: z.string().optional(),
+});
+
+const emailConfigSchema = z.object({
+  provider: z.string().min(1),
+  apiKey: z.string().min(1),
+  fromEmail: z.string().email(),
+  fromName: z.string().min(1),
+});
+
+const rateLimitConfigSchema = z.object({
+  enabled: z.boolean(),
+  redisUrl: z.string().optional(),
+  redisToken: z.string().optional(),
+  prefix: z.string(),
+  window: z.string(),
+  windowMs: z.number().positive(),
+  limit: z.number().positive(),
+});
 
 const getProcessEnvValue = (key: string): EnvPrimitive => {
   if (
@@ -373,4 +403,75 @@ export function getRateLimitConfig() {
     windowMs,
     limit,
   };
+}
+
+/**
+ * Validate Firebase configuration with Zod
+ * Returns validation result without throwing errors
+ */
+export function validateFirebaseConfig() {
+  const config = getFirebaseConfig();
+  return firebaseConfigSchema.safeParse(config);
+}
+
+/**
+ * Validate email configuration with Zod
+ * Returns validation result without throwing errors
+ */
+export function validateEmailConfig() {
+  const config = getEmailConfig();
+  return emailConfigSchema.safeParse(config);
+}
+
+/**
+ * Validate rate limit configuration with Zod
+ * Returns validation result without throwing errors
+ */
+export function validateRateLimitConfig() {
+  const config = getRateLimitConfig();
+  return rateLimitConfigSchema.safeParse(config);
+}
+
+/**
+ * Validate all critical environment configurations
+ * Returns array of validation errors, empty array if all valid
+ */
+export function validateEnvironment(): { section: string; errors: string[] }[] {
+  const issues: { section: string; errors: string[] }[] = [];
+
+  // Only validate Firebase in production or when explicitly configured
+  const shouldValidateFirebase =
+    isProduction() || getEnvVar("NEXT_PUBLIC_FIREBASE_API_KEY");
+
+  if (shouldValidateFirebase) {
+    const firebaseResult = validateFirebaseConfig();
+    if (!firebaseResult.success) {
+      issues.push({
+        section: "Firebase",
+        errors: firebaseResult.error.issues.map((e) => `${e.path.join(".")}: ${e.message}`),
+      });
+    }
+  }
+
+  // Only validate email if EMAIL_PROVIDER is set
+  if (getEnvVar("EMAIL_PROVIDER")) {
+    const emailResult = validateEmailConfig();
+    if (!emailResult.success) {
+      issues.push({
+        section: "Email",
+        errors: emailResult.error.issues.map((e) => `${e.path.join(".")}: ${e.message}`),
+      });
+    }
+  }
+
+  // Rate limiting is optional
+  const rateLimitResult = validateRateLimitConfig();
+  if (!rateLimitResult.success) {
+    // Only warn, don't fail on rate limit config issues
+    if (isDevelopment()) {
+      console.warn("Rate limit configuration issues:", rateLimitResult.error.issues);
+    }
+  }
+
+  return issues;
 }
