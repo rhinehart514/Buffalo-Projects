@@ -669,47 +669,47 @@ const createWorkspaceStore = () => {
         if (version === 0) {
           // v0 -> v1: Add evidenceLinks if missing
           const migratedState = { ...state };
-          const currentWorkspace = migratedState['currentWorkspace'] as Record<
+          const currentWorkspace = migratedState["currentWorkspace"] as Record<
             string,
             unknown
           > | null;
-          if (currentWorkspace && !currentWorkspace['evidenceLinks']) {
-            currentWorkspace['evidenceLinks'] = {};
+          if (currentWorkspace && !currentWorkspace["evidenceLinks"]) {
+            currentWorkspace["evidenceLinks"] = {};
           }
-          const workspaces = migratedState['workspaces'] as
+          const workspaces = migratedState["workspaces"] as
             | Array<Record<string, unknown>>
             | undefined;
           if (workspaces) {
-            migratedState['workspaces'] = workspaces.map((ws) => ({
+            migratedState["workspaces"] = workspaces.map((ws) => ({
               ...ws,
-              evidenceLinks: ws['evidenceLinks'] || {},
+              evidenceLinks: ws["evidenceLinks"] || {},
             }));
           }
-          return migratedState as WorkspaceStore;
+          return migratedState as unknown as WorkspaceStore;
         }
         if (version === 1) {
           // v1 -> v2: Remove deprecated projectType field
           const migratedState = { ...state };
-          const currentWorkspace = migratedState['currentWorkspace'] as Record<
+          const currentWorkspace = migratedState["currentWorkspace"] as Record<
             string,
             unknown
           > | null;
           if (currentWorkspace) {
             const { projectType: _projectType, ...rest } = currentWorkspace;
-            migratedState['currentWorkspace'] = rest;
+            migratedState["currentWorkspace"] = rest;
           }
-          const workspaces = migratedState['workspaces'] as
+          const workspaces = migratedState["workspaces"] as
             | Array<Record<string, unknown>>
             | undefined;
           if (workspaces) {
-            migratedState['workspaces'] = workspaces.map((ws) => {
+            migratedState["workspaces"] = workspaces.map((ws) => {
               const { projectType: _projectType, ...rest } = ws;
               return rest;
             });
           }
-          return migratedState as WorkspaceStore;
+          return migratedState as unknown as WorkspaceStore;
         }
-        return state as WorkspaceStore;
+        return state as unknown as WorkspaceStore;
       },
       onRehydrateStorage: () => {
         logger.info("Workspace store hydration started");
