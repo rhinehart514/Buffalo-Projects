@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import { ProjectCardGallery } from "@/components/projects/ProjectCardGallery";
 import { Button } from "@/components/unified";
-import { Sparkles, ChevronRight } from "@/icons";
+import { Target, ChevronRight, CheckCircle } from "@/icons";
 import { cn } from "@/lib/utils";
 import type { Match } from "@/services/matchingService";
 import { getMatchDescription } from "@/services/matchingService";
@@ -46,7 +46,7 @@ export function MatchesSection({
         <div className="mb-8 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="rounded-full bg-primary/10 p-2">
-              <Sparkles className="h-6 w-6 text-primary" />
+              <Target className="h-6 w-6 text-primary" />
             </div>
             <div>
               <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
@@ -96,7 +96,7 @@ export function MatchesSection({
                         "bg-purple-500/20 text-purple-400 border border-purple-500/30",
                     )}
                   >
-                    <Sparkles className="h-3 w-3" />
+                    <CheckCircle className="h-3 w-3" />
                     {match.matchType === "perfect" && "Perfect Match"}
                     {match.matchType === "good" && "Good Match"}
                     {match.matchType === "potential" && "Potential Match"}
@@ -125,7 +125,7 @@ export function MatchesSection({
         {/* CTA for no asks */}
         {matches.length === 0 && (
           <div className="flex flex-col items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.02] p-12 text-center">
-            <Sparkles className="mb-4 h-12 w-12 text-muted-foreground/40" />
+            <Target className="mb-4 h-12 w-12 text-muted-foreground/40" />
             <h3 className="mb-2 text-lg font-semibold text-foreground">
               Get Personalized Matches
             </h3>

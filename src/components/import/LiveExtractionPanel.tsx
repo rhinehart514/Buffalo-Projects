@@ -6,7 +6,7 @@ import { BMCFieldCard, type FieldExtractionStatus } from "./BMCFieldCard";
 
 import { Progress, Alert, AlertDescription } from "@/components/unified";
 import { BORDER, TYPOGRAPHY } from "@/components/unified";
-import { Zap, AlertCircle, CheckCircle2, Sparkles } from "@/icons";
+import { Zap, AlertCircle, CheckCircle2 } from "@/icons";
 import { cn } from "@/lib/utils";
 import type { ImportResult } from "@/services/importService";
 import type { CanvasBlockId } from "@/types";
@@ -110,10 +110,7 @@ export function LiveExtractionPanel({
         )}
       >
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-primary" />
-            <span className={cn(TYPOGRAPHY.heading.xs)}>AI Extraction</span>
-          </div>
+          <span className={cn(TYPOGRAPHY.heading.xs)}>Extraction Progress</span>
           <span className={cn(TYPOGRAPHY.muted.sm)}>
             {extractedCount}/{totalFields} fields
           </span>
