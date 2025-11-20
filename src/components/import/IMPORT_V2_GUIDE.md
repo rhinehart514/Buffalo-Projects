@@ -48,27 +48,33 @@ ImportDialogV2
 ### New Components
 
 #### 1. **ImportDialogV2**
+
 Main orchestrator with 2-step flow and responsive layout.
 
 **Key Features:**
+
 - Adaptive modal sizing (max-w-2xl → max-w-6xl on review step)
 - Side-by-side desktop layout (40% source, 60% extraction)
 - Stacked mobile layout with collapsible source preview
 - Project metadata in collapsible `<details>` element
 
 #### 2. **SourcePreviewPanel**
+
 Displays the source material being analyzed.
 
 **Supports:**
+
 - PDF files (placeholder with metadata)
 - Images (full preview with object-fit)
 - Text content (scrollable with mono font)
 - URL content (formatted text)
 
 #### 3. **LiveExtractionPanel**
+
 Real-time extraction display with smart field grouping.
 
 **Features:**
+
 - Animated progress bar with glow effect
 - Field status tracking (pending → extracting → extracted → needs-review)
 - Smart grouping: Needs Review first, then Extracted, then Empty
@@ -76,9 +82,11 @@ Real-time extraction display with smart field grouping.
 - Inline warnings and suggestions
 
 #### 4. **BMCFieldCard**
+
 Individual field with confidence indicators and inline editing.
 
 **States:**
+
 - `pending` - Gray circle icon
 - `extracting` - Animated spinner + shimmer background
 - `extracted` - Green checkmark + gradient background (high confidence)
@@ -86,6 +94,7 @@ Individual field with confidence indicators and inline editing.
 - `empty` - Gray circle icon
 
 **Visual Features:**
+
 - Hover scale effect (1.01)
 - Confidence percentage badge
 - Gradient backgrounds based on quality
@@ -112,9 +121,7 @@ function MyComponent() {
 
   return (
     <>
-      <button onClick={() => setIsOpen(true)}>
-        Import Project
-      </button>
+      <button onClick={() => setIsOpen(true)}>Import Project</button>
 
       <ImportDialogV2
         open={isOpen}
@@ -148,7 +155,7 @@ eventSource.onmessage = (event) => {
 
   if (data.type === "field_extracted") {
     // Update specific field
-    setImportResult(prev => ({
+    setImportResult((prev) => ({
       ...prev,
       bmcData: {
         ...prev.bmcData,
@@ -168,8 +175,12 @@ eventSource.onmessage = (event) => {
 ```css
 /* Shimmer - flowing gradient during extraction */
 @keyframes shimmer {
-  0% { background-position: -200% center; }
-  100% { background-position: 200% center; }
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
 }
 
 /* Fade In - staggered field reveals */
@@ -186,7 +197,8 @@ eventSource.onmessage = (event) => {
 
 /* Pulse Glow - progress bar glow effect */
 @keyframes pulseGlow {
-  0%, 100% {
+  0%,
+  100% {
     box-shadow: 0 0 0 0 rgba(0, 112, 243, 0.4);
   }
   50% {
@@ -203,7 +215,8 @@ eventSource.onmessage = (event) => {
   className={cn(
     "rounded-lg border transition-all duration-300",
     "transform hover:scale-[1.01] hover:shadow-lg",
-    status === "extracting" && "animate-shimmer bg-gradient-to-r from-primary/10 via-primary/20 to-primary/10 bg-[length:200%_100%]",
+    status === "extracting" &&
+      "animate-shimmer bg-gradient-to-r from-primary/10 via-primary/20 to-primary/10 bg-[length:200%_100%]",
     status === "extracted" && "animate-fadeIn",
   )}
   style={{
@@ -218,21 +231,25 @@ eventSource.onmessage = (event) => {
 
 ### Breakpoints
 
-| Screen Size | Layout | Behavior |
-|-------------|--------|----------|
-| < 768px (mobile) | Stacked | Source preview collapsible, extraction panel full-width |
-| 768px - 1024px (tablet) | Stacked | Similar to mobile but larger touch targets |
-| > 1024px (desktop) | Side-by-side | Source preview 40%, extraction panel 60% |
+| Screen Size             | Layout       | Behavior                                                |
+| ----------------------- | ------------ | ------------------------------------------------------- |
+| < 768px (mobile)        | Stacked      | Source preview collapsible, extraction panel full-width |
+| 768px - 1024px (tablet) | Stacked      | Similar to mobile but larger touch targets              |
+| > 1024px (desktop)      | Side-by-side | Source preview 40%, extraction panel 60%                |
 
 ### Mobile Optimizations
 
 ```tsx
-{/* Desktop: Side-by-side */}
+{
+  /* Desktop: Side-by-side */
+}
 <div className="hidden h-full lg:block lg:w-2/5">
   <SourcePreviewPanel {...props} />
-</div>
+</div>;
 
-{/* Mobile: Collapsible */}
+{
+  /* Mobile: Collapsible */
+}
 <div className="lg:hidden">
   <button onClick={() => setShowSourcePreview(!showSourcePreview)}>
     {showSourcePreview ? "Hide" : "Show"} Source Preview
@@ -242,7 +259,7 @@ eventSource.onmessage = (event) => {
       <SourcePreviewPanel {...props} />
     </div>
   )}
-</div>
+</div>;
 ```
 
 ---
@@ -420,6 +437,7 @@ import "@/styles/globals.css";
 **Issue:** Image/PDF preview shows placeholder instead of content.
 
 **Solution:**
+
 - Images: Check file size < 4MB
 - PDFs: Server-side extraction required (placeholder is intentional)
 

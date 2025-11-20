@@ -1,30 +1,37 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call */
-
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
-import { NextResponse } from "next/server";
+import { z } from "zod";
+
+import { validateRequest, errorResponse, successResponse } from "../_lib/validation";
 
 import { db } from "@/services/firebase";
 
+// Zod schema for feature request validation
+const featureRequestSchema = z.object({
+  userId: z.string().optional(),
+  userEmail: z.string().email("Invalid email format").optional(),
+  workspaceId: z.string().optional(),
+  workspaceName: z.string().optional(),
+  category: z.enum(["feature", "bug", "improvement", "other"], {
+    message: "Category is required",
+  }),
+  request: z
+    .string()
+    .min(10, "Request must be at least 10 characters")
+    .max(2000, "Request is too long (max 2000 characters)")
+    .transform((val) => val.trim()),
+});
+
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    // Validate request body with Zod
+    const validation = await validateRequest(request, featureRequestSchema);
 
-    const {
-      userId,
-      userEmail,
-      workspaceId,
-      workspaceName,
-      category,
-      request: requestText,
-    } = body;
-
-    // Validate required fields
-    if (!category || !requestText?.trim()) {
-      return NextResponse.json(
-        { error: "Category and request text are required" },
-        { status: 400 },
-      );
+    if (!validation.success) {
+      return validation.error;
     }
+
+    const { userId, userEmail, workspaceId, workspaceName, category, request: requestText } =
+      validation.data;
 
     // Store in Firestore
     if (db) {
@@ -46,15 +53,12 @@ export async function POST(request: Request) {
     // Optional: Send notification to team (Slack webhook, email, etc.)
     // await notifyTeam({ category, request: requestText, userEmail });
 
-    return NextResponse.json({
+    return successResponse({
       success: true,
       message: "Feature request submitted successfully",
     });
   } catch (error) {
     console.error("Feature request API error:", error);
-    return NextResponse.json(
-      { error: "Failed to submit feature request" },
-      { status: 500 },
-    );
+    return errorResponse("Failed to submit feature request", 500);
   }
 }

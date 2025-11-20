@@ -5,10 +5,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
+import { FeatureRequestModal } from "../common/FeatureRequestModal";
+
+import type { WorkspaceTabId } from "./WorkspaceTabs";
+
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge, Button, LAYOUT, TYPOGRAPHY } from "@/components/unified";
-import { FeatureRequestModal } from "@/components/workspace/FeatureRequestModal";
-import type { WorkspaceTabId } from "@/components/workspace/WorkspaceTabs";
 import {
   LayoutDashboard,
   Layers3,
@@ -34,6 +36,7 @@ interface WorkspaceContextPanelProps {
   onTabChange: (tab: WorkspaceTabId) => void;
   onSnapshotClick: () => void;
   onSaveClick: () => void;
+  onJoinGroupClick?: () => void;
   isSaving?: boolean;
   className?: string;
   onCollapseChange?: (collapsed: boolean) => void;
@@ -125,6 +128,7 @@ export function WorkspaceContextPanel({
   onTabChange,
   onSnapshotClick,
   onSaveClick,
+  onJoinGroupClick,
   isSaving = false,
   className,
   onCollapseChange,
@@ -470,6 +474,39 @@ export function WorkspaceContextPanel({
               </m.div>
               {!isCollapsed && <span>Request a Tool</span>}
             </m.button>
+
+            {onJoinGroupClick && (
+              <m.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={onJoinGroupClick}
+                className={cn(
+                  "group flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all hover:bg-white/[0.06] hover:text-foreground",
+                  workspace.classCode
+                    ? "text-primary"
+                    : "text-muted-foreground"
+                )}
+                title={isCollapsed ? (workspace.classCode ? `Group: ${workspace.classCode}` : "Join a group") : undefined}
+              >
+                <m.div
+                  className={cn(
+                    "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors",
+                    workspace.classCode
+                      ? "bg-primary/20 text-primary"
+                      : "bg-white/5 group-hover:bg-white/10"
+                  )}
+                  whileHover={{ scale: 1.1 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <Users className="h-4 w-4" />
+                </m.div>
+                {!isCollapsed && (
+                  <span>
+                    {workspace.classCode ? `Group: ${workspace.classCode}` : "Join a Group"}
+                  </span>
+                )}
+              </m.button>
+            )}
 
             {workspace.isPublic && workspace.slug && (
               <m.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>

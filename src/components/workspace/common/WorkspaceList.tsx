@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 
+import { WorkspaceCard } from "./WorkspaceCard";
+
 import {
   Button,
   Input,
@@ -12,7 +14,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/unified";
-import { WorkspaceCard } from "@/components/workspace/WorkspaceCard";
 import { PlusCircle, Search } from "@/icons";
 import type { ProjectStage, Workspace } from "@/types";
 

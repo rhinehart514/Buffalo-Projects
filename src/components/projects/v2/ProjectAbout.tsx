@@ -1,8 +1,5 @@
 "use client";
 
-import { m } from "framer-motion";
-
-import { FileText } from "@/icons";
 import { cn } from "@/lib/utils";
 import type { Workspace } from "@/types";
 
@@ -12,57 +9,31 @@ export interface ProjectAboutProps {
 }
 
 /**
- * ProjectAbout v2 - Structured project description
- *
- * Design: Clean prose layout with structured sections
- * Content: Full description, problem statement context
- * Visual: Narrow container for readability
+ * ProjectAbout - Minimal description
+ * Just the text, no chrome
  */
 export function ProjectAbout({ workspace, className }: ProjectAboutProps) {
   const description = workspace.description || workspace.projectDescription;
 
-  if (!description && !workspace.problemStatement) {
+  if (!description) {
     return null;
   }
 
   return (
-    <m.section
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-100px" }}
-      transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
+    <section
       className={cn(
-        "border-b border-white/[0.06] bg-background py-16 md:py-20",
+        "border-t border-border py-6 md:py-8",
         className,
       )}
     >
-      <div className="mx-auto max-w-4xl px-6">
-        {/* Section Header */}
-        <div className="mb-12 flex items-center gap-4">
-          <FileText className="h-7 w-7 text-primary" />
-          <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl lg:text-5xl">
-            About
-          </h2>
-        </div>
-
-        {/* Description */}
-        {description && (
-          <div className="prose prose-lg prose-slate dark:prose-invert max-w-none">
-            <p className="whitespace-pre-wrap leading-relaxed text-lg md:text-xl text-foreground/90 font-light">
-              {description}
-            </p>
-          </div>
-        )}
-
-        {/* One-liner (if different from description and exists) */}
-        {workspace.oneLiner &&
-          workspace.oneLiner !== description &&
-          workspace.oneLiner.length > 20 && (
-            <blockquote className="mt-10 border-l-4 border-primary/40 bg-white/[0.02] backdrop-blur-sm rounded-r-xl pl-8 py-6 italic text-xl text-muted-foreground font-light">
-              "{workspace.oneLiner}"
-            </blockquote>
-          )}
+      <div className="mx-auto max-w-5xl px-6">
+        <h2 className="mb-3 text-sm font-medium text-muted-foreground">
+          About
+        </h2>
+        <p className="whitespace-pre-wrap text-sm text-foreground leading-relaxed">
+          {description}
+        </p>
       </div>
-    </m.section>
+    </section>
   );
 }

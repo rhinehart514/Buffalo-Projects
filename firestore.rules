@@ -34,7 +34,17 @@ service cloud.firestore {
     function hasWorkspaceAccess(workspace) {
       return isOwner(workspace.ownerId) ||
              workspace.isPublic == true ||
-             isCollaborator(workspace.collaborators);
+             isCollaborator(workspace.collaborators) ||
+             isGroupLeader(workspace.classCode);
+    }
+
+    // Check if user is the leader of the group this workspace belongs to
+    function isGroupLeader(groupCode) {
+      return groupCode != null &&
+             groupCode is string &&
+             groupCode.size() > 0 &&
+             exists(/databases/$(database)/documents/groups/$(groupCode)) &&
+             get(/databases/$(database)/documents/groups/$(groupCode)).data.ownerId == request.auth.uid;
     }
 
     function isTeacher(teacherCode) {
@@ -78,6 +88,29 @@ service cloud.firestore {
 
       // Delete: only owner
       allow delete: if isOwner(resource.data.ownerId);
+    }
+
+    // Groups - leader can manage, members can read
+    match /groups/{groupCode} {
+      // Read: owner (leader) or members with workspace in the group
+      allow read: if isAuthenticated() && (
+        resource.data.ownerId == request.auth.uid ||
+        // Members can read group info
+        request.auth.uid in resource.data.memberIds
+      );
+
+      // Create: any authenticated user can create a group
+      allow create: if isAuthenticated() &&
+                        request.auth.uid == request.resource.data.ownerId &&
+                        request.resource.data.keys().hasAll(['ownerId', 'name', 'code', 'createdAt']);
+
+      // Update: only the owner (leader)
+      allow update: if isAuthenticated() &&
+                        resource.data.ownerId == request.auth.uid;
+
+      // Delete: only the owner
+      allow delete: if isAuthenticated() &&
+                        resource.data.ownerId == request.auth.uid;
     }
 
     // Classes - teacher management

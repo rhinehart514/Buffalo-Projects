@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Product Vision (Updated November 2025)
+## Product Vision
 
 **Buffalo Projects is a community-owned peer validation platform.** Builders document projects privately, publish to a curated community gallery, and get authentic feedback from fellow builders.
 
@@ -16,7 +16,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **See:** `MISSION.md`, `PRIVACY_CHARTER.md`, `GOVERNANCE.md` for full philosophy.
 
-## First Launch Scope (December 2025)
+## Current Platform (Launched)
 
 **What's Live:**
 
@@ -29,9 +29,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Community Governance (voting, transparency)
 - Privacy-first data handling
 
-**Deferred:** Formal mentor system, Groups/collaboration, Advanced notifications, Interview logging, Validation scoring, self-hosted option
+**Deferred to '26:** Formal mentor system, Groups/collaboration, Advanced notifications, Interview logging, Validation scoring, self-hosted option
 
-**See:** `FIRST_LAUNCH.md` for complete scope, launch goals, and community seeding strategy
+**See:** `FIRST_LAUNCH.md` for launch documentation and community seeding strategy
 
 ## Commands
 
@@ -112,7 +112,7 @@ npm run cycles             # Circular dependency detection
   - `app/api/import/` - Server-side import operations (GitHub, URL analysis)
   - `app/api/og/` - Open Graph image generation
 
-**Key Routes (First Launch):**
+**Key Routes:**
 
 **Public Routes (No auth required):**
 
@@ -354,7 +354,7 @@ See `.env.example` for complete list.
 - **Offline-first** - all workspace operations work without network, sync automatically
 - **GitHub imports** must use server-side API routes (`/api/import/github`) to avoid browser CORS/authentication issues
 - **Auth middleware** checks cookie existence only—actual security is enforced by Firestore rules
-- **Comments & feedback** are peer-driven (no formal mentor system at launch) - simple comment threads on public projects
+- **Comments & feedback** are peer-driven (no formal mentor system) - simple comment threads on public projects
 - **No algorithm or recommendations** - Gallery discovery is human-curated, not ML-driven
 - **Legacy route redirects** - Middleware handles permanent redirects (301) from old routes to unified IA
 

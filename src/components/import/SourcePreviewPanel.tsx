@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import { ScrollArea, Badge } from "@/components/unified";
 import { BORDER, TYPOGRAPHY } from "@/components/unified";
@@ -32,13 +32,14 @@ export function SourcePreviewPanel({
   const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
 
   // Generate image preview URL
-  useState(() => {
+  useEffect(() => {
     if (file && fileType === "image") {
       const url = URL.createObjectURL(file);
       setImagePreviewUrl(url);
       return () => URL.revokeObjectURL(url);
     }
-  });
+    return undefined;
+  }, [file, fileType]);
 
   const getSourceIcon = () => {
     if (fileType === "pdf") {

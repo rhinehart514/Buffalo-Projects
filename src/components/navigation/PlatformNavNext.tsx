@@ -3,29 +3,20 @@
 import { m, useReducedMotion } from "framer-motion";
 import type { Route } from "next";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useMemo } from "react";
 import type React from "react";
 
-import { AnimatedLogo } from "@/components/common/AnimatedLogo";
+import { NavBrand } from "./NavBrand";
+import { NavMobileMenu } from "./NavMobileMenu";
+import { NavUserSection } from "./NavUserSection";
+
 import { TwentySixLockBadge } from "@/components/common/TwentySixLockBadge";
-import { UserMenu } from "@/components/common/UserMenu";
-import { NotificationDropdown } from "@/components/notifications/NotificationDropdown";
-import {
-  Button,
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetHeader,
-  SheetDescription,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/unified";
 import { TWENTY_SIX_UNLOCKED } from "@/config/featureFlags";
-import { Menu } from "@/icons";
 import { easings } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
+
 
 interface NavItem {
   label: string;
@@ -58,26 +49,26 @@ const itemVariants = {
   },
 };
 
+/**
+ * Desktop navigation items list
+ */
 function NavItems({
   items,
-  closeOnSelect = false,
   shouldReduceMotion,
   pathname,
 }: {
   items: NavItem[];
-  closeOnSelect?: boolean;
   shouldReduceMotion: boolean;
   pathname: string;
 }) {
   return (
     <m.ul
-      className="flex flex-col gap-4 md:flex-row md:items-center md:gap-8"
+      className="flex flex-row items-center gap-8"
       initial={shouldReduceMotion ? false : "hidden"}
       {...(!shouldReduceMotion ? { animate: "visible" as const } : {})}
       variants={listVariants}
     >
       {items.map((item) => {
-        // Special case: treat /edit/* routes as part of Dashboard
         const isDashboard = item.href === "/dashboard";
         const isEditRoute = pathname.startsWith("/edit/");
         const isActive =
@@ -85,35 +76,33 @@ function NavItems({
           (item.href !== "/" && pathname.startsWith(`${item.href}/`)) ||
           (isDashboard && isEditRoute);
         const isTwentySix = item.label === "'26";
+
         if (isTwentySix) {
           return (
             <m.li
               key={item.label}
               variants={itemVariants}
-              className="md:ml-4 lg:ml-6"
+              className="ml-4 lg:ml-6"
             >
               <TwentySixLockBadge />
             </m.li>
           );
         }
-        const link = (
-          <Link
-            href={item.href as Route}
-            className={cn(
-              "relative flex items-center gap-2 text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md px-3 py-1.5",
-              isActive
-                ? "text-foreground"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted",
-            )}
-          >
-            <span>{item.label}</span>
-            {item.badge}
-          </Link>
-        );
 
         return (
           <m.li key={item.label} variants={itemVariants}>
-            {closeOnSelect ? <SheetClose asChild>{link}</SheetClose> : link}
+            <Link
+              href={item.href as Route}
+              className={cn(
+                "relative flex items-center gap-2 text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md px-3 py-1.5",
+                isActive
+                  ? "text-foreground"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted",
+              )}
+            >
+              <span>{item.label}</span>
+              {item.badge}
+            </Link>
           </m.li>
         );
       })}
@@ -123,14 +112,11 @@ function NavItems({
 
 export function PlatformNavNext() {
   const { user } = useAuthStore();
-  const router = useRouter();
   const pathname = usePathname();
   const shouldReduceMotion = useReducedMotion();
 
   const navItems = useMemo<NavItem[]>(() => {
-    // Dynamic navigation based on auth state
     if (!user) {
-      // Public navigation for logged-out users
       return [
         { label: "Home", href: "/" },
         { label: "About", href: "/about" },
@@ -138,7 +124,6 @@ export function PlatformNavNext() {
       ];
     }
 
-    // Authenticated navigation
     return [
       { label: "Dashboard", href: "/dashboard", requiresAuth: true },
       { label: "Discover", href: "/dashboard/discover", requiresAuth: true },
@@ -170,18 +155,10 @@ export function PlatformNavNext() {
         Skip to main content
       </a>
       <div className="mx-auto grid h-16 max-w-6xl grid-cols-[auto_1fr_auto] items-center gap-4 px-4 sm:px-6 lg:px-8">
-        <button
-          type="button"
-          className="group flex items-center rounded-md border border-transparent bg-transparent px-1.5 py-1 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          onClick={() => {
-            // Smart routing: logged in → dashboard, logged out → home
-            router.push(user ? "/dashboard" : "/");
-          }}
-          aria-label={user ? "Go to dashboard" : "Buffalo Projects home"}
-        >
-          <AnimatedLogo size="md" />
-        </button>
+        {/* Logo/Brand */}
+        <NavBrand />
 
+        {/* Desktop Navigation */}
         <nav className="hidden items-center justify-center gap-8 md:flex">
           <NavItems
             items={navItems}
@@ -190,125 +167,15 @@ export function PlatformNavNext() {
           />
         </nav>
 
+        {/* User Section + Mobile Menu */}
         <div className="flex items-center justify-end gap-2">
-          {user ? (
-            <>
-              <Button
-                size="sm"
-                className="hidden md:inline-flex"
-                onClick={() => {
-                  router.push("/dashboard");
-                }}
-              >
-                New Project
-              </Button>
-              <NotificationDropdown userId={user.uid} />
-              {/* Mentor mode hidden for launch - feature deferred to '26
-              {user?.isMentor ? (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => {
-                    router.push("/mentor");
-                  }}
-                >
-                  Mentor
-                </Button>
-              ) : null}
-              */}
-              <UserMenu />
-            </>
-          ) : (
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => {
-                router.push("/signin");
-              }}
-            >
-              Sign In
-            </Button>
-          )}
-
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                className="md:hidden"
-                aria-label="Open navigation menu"
-              >
-                <Menu className="h-5 w-5" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent
-              side="left"
-              className="w-[280px] border-border bg-background/95"
-            >
-              <SheetHeader className="text-left">
-                <SheetTitle className="font-display text-lg text-foreground">
-                  Navigate
-                </SheetTitle>
-                {/* Provide an accessible description for the sheet/dialog */}
-                <SheetDescription className="sr-only">
-                  Site navigation menu with links to Explore, My Projects,
-                  Resources, and About. Close the menu with the escape key or by
-                  tapping outside.
-                </SheetDescription>
-              </SheetHeader>
-              <div className="mt-6 flex flex-col gap-6">
-                <NavItems
-                  items={navItems}
-                  shouldReduceMotion={Boolean(shouldReduceMotion)}
-                  closeOnSelect
-                  pathname={pathname}
-                />
-                <div className="flex flex-col gap-2">
-                  {user ? (
-                    <>
-                      <SheetClose asChild>
-                        <Button
-                          onClick={() => {
-                            router.push("/dashboard");
-                          }}
-                          block
-                        >
-                          New Project
-                        </Button>
-                      </SheetClose>
-                      {/* Mentor mode hidden for launch - feature deferred to '26
-                      {user?.isMentor ? (
-                        <SheetClose asChild>
-                          <Button
-                            variant="ghost"
-                            onClick={() => {
-                              router.push("/mentor");
-                            }}
-                            block
-                          >
-                            Mentor Mode
-                          </Button>
-                        </SheetClose>
-                      ) : null}
-                      */}
-                    </>
-                  ) : (
-                    <SheetClose asChild>
-                      <Button
-                        variant="ghost"
-                        onClick={() => {
-                          router.push("/signin");
-                        }}
-                        block
-                      >
-                        Sign In
-                      </Button>
-                    </SheetClose>
-                  )}
-                </div>
-              </div>
-            </SheetContent>
-          </Sheet>
+          <NavUserSection user={user} />
+          <NavMobileMenu
+            navItems={navItems}
+            pathname={pathname}
+            shouldReduceMotion={Boolean(shouldReduceMotion)}
+            user={user}
+          />
         </div>
       </div>
     </m.header>

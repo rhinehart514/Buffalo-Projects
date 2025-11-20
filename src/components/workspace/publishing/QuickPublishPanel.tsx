@@ -38,6 +38,7 @@ import {
   Globe,
   Linkedin,
   Share2,
+  Download,
 } from "@/icons";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { Workspace, ProjectStage, ProjectCategory } from "@/types";
@@ -72,6 +73,7 @@ const TAG_SUGGESTIONS = [
 interface QuickPublishPanelProps {
   workspace: Workspace;
   onExpand: () => void;
+  onImport?: () => void;
   activeSection?:
     | "basics"
     | "media"
@@ -93,6 +95,7 @@ interface QuickPublishPanelProps {
 export function QuickPublishPanel({
   workspace,
   onExpand,
+  onImport,
   activeSection = "basics",
   onContinue,
 }: QuickPublishPanelProps) {
@@ -145,8 +148,8 @@ export function QuickPublishPanel({
     workspace.socialLinks?.linkedin || "",
   );
 
-  // Community section state
-  const [asks, setAsks] = useState<string[]>(workspace.lookingFor || []);
+  // Community section state - support both asks (new) and lookingFor (deprecated)
+  const [asks, setAsks] = useState<string[]>(workspace.asks || workspace.lookingFor || []);
   const [gives, setGives] = useState<string[]>(workspace.gives || []);
   const [newAsk, setNewAsk] = useState("");
   const [newGive, setNewGive] = useState("");
@@ -210,8 +213,8 @@ export function QuickPublishPanel({
           ...(linkedinUrl ? { linkedin: linkedinUrl } : {}),
         },
 
-        // Community section
-        lookingFor: asks.filter((a) => a.trim()),
+        // Community section - save to 'asks' (lookingFor is deprecated)
+        asks: asks.filter((a) => a.trim()),
         gives: gives.filter((g) => g.trim()),
 
         // Team section
@@ -428,22 +431,35 @@ export function QuickPublishPanel({
               Share your work with the Buffalo community
             </p>
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onExpand}
-            className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-white/5"
-          >
-            <Layers3 className="h-3.5 w-3.5" />
-            <span>Workspace</span>
-            <Badge
-              variant="secondary"
-              className="text-[9px] px-1 py-0 leading-none"
+          <div className="flex items-center gap-2">
+            {onImport && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onImport}
+                className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-white/5"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Import</span>
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onExpand}
+              className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-white/5"
             >
-              Beta
-            </Badge>
-            <ChevronRight className="h-3.5 w-3.5" />
-          </Button>
+              <Layers3 className="h-3.5 w-3.5" />
+              <span>Workspace</span>
+              <Badge
+                variant="secondary"
+                className="text-[9px] px-1 py-0 leading-none"
+              >
+                Beta
+              </Badge>
+              <ChevronRight className="h-3.5 w-3.5" />
+            </Button>
+          </div>
         </div>
       </div>
 

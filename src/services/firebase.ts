@@ -6,7 +6,13 @@ import { initializeApp } from "firebase/app";
 import type { Auth } from "firebase/auth";
 import { getAuth, connectAuthEmulator } from "firebase/auth";
 import type { Firestore } from "firebase/firestore";
-import { getFirestore, connectFirestoreEmulator } from "firebase/firestore";
+import {
+  initializeFirestore,
+  getFirestore,
+  connectFirestoreEmulator,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+} from "firebase/firestore";
 import type { FirebaseStorage } from "firebase/storage";
 import { getStorage, connectStorageEmulator } from "firebase/storage";
 
@@ -124,7 +130,26 @@ if (shouldInitializeFirebase) {
 
   // Initialize Firebase services
   auth = getAuth(initializedApp);
-  db = getFirestore(initializedApp);
+
+  // Use modern persistent local cache API (browser-only)
+  // Falls back to getFirestore for Node.js/SSR environments
+  if (typeof window !== "undefined" && !useEmulator) {
+    try {
+      db = initializeFirestore(initializedApp, {
+        localCache: persistentLocalCache({
+          tabManager: persistentMultipleTabManager(),
+        }),
+      });
+    } catch (error) {
+      // Fallback to standard Firestore if initialization fails
+      logger.warn("Failed to initialize persistent cache, using standard Firestore:", error);
+      db = getFirestore(initializedApp);
+    }
+  } else {
+    // Use standard Firestore for Node.js, SSR, or emulator mode
+    db = getFirestore(initializedApp);
+  }
+
   storage = getStorage(initializedApp);
 
   // Connect to emulators when requested

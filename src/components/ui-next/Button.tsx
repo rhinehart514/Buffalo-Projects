@@ -6,6 +6,7 @@
 
 "use client";
 
+import { Slot } from "@radix-ui/react-slot";
 import { m } from "framer-motion";
 import type { ComponentPropsWithoutRef } from "react";
 import type React from "react";
@@ -37,6 +38,15 @@ interface ButtonProps
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
   block?: boolean;
+  /**
+   * Render the button as a child element (e.g., <a>, <Link>)
+   * Enables semantic HTML while maintaining button styles
+   * @example
+   * <Button asChild>
+   *   <Link href="/dashboard">Dashboard</Link>
+   * </Button>
+   */
+  asChild?: boolean;
 }
 
 const VARIANT_STYLES = {
@@ -98,6 +108,7 @@ export function Button({
   leftIcon,
   rightIcon,
   block,
+  asChild = false,
   children,
   className,
   disabled,
@@ -119,29 +130,40 @@ export function Button({
           transition: ANIMATIONS.transition.quick,
         };
 
+  const baseClassName = cn(
+    // Base styles - YC/SF minimalism
+    "group relative inline-flex items-center justify-center whitespace-nowrap",
+    "rounded-md font-medium",
+    "transition-all duration-150",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-black",
+    "disabled:cursor-not-allowed disabled:opacity-50",
+    // SVG handling - ensures icons stay inline
+    "[&_svg]:shrink-0",
+    "[&_svg]:inline-flex",
+    "[&_svg]:items-center",
+    "[&_svg]:justify-center",
+    // Variant styles
+    VARIANT_STYLES[resolvedVariant],
+    // Size styles
+    sizeClasses,
+    // Block styles
+    block && "w-full",
+    className,
+  );
+
+  // When asChild is true, render children with Slot (polymorphic rendering)
+  if (asChild) {
+    return (
+      <Slot className={baseClassName} {...props}>
+        {children}
+      </Slot>
+    );
+  }
+
   return (
     // @ts-expect-error - Framer Motion types conflict with React HTMLAttributes for drag events
     <m.button
-      className={cn(
-        // Base styles - YC/SF minimalism
-        "group relative inline-flex items-center justify-center whitespace-nowrap",
-        "rounded-md font-medium",
-        "transition-all duration-150",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-black",
-        "disabled:cursor-not-allowed disabled:opacity-50",
-        // SVG handling - ensures icons stay inline
-        "[&_svg]:shrink-0",
-        "[&_svg]:inline-flex",
-        "[&_svg]:items-center",
-        "[&_svg]:justify-center",
-        // Variant styles
-        VARIANT_STYLES[resolvedVariant],
-        // Size styles
-        sizeClasses,
-        // Block styles
-        block && "w-full",
-        className,
-      )}
+      className={baseClassName}
       disabled={isDisabled}
       {...motionProps}
       {...props}

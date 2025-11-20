@@ -424,7 +424,8 @@ export async function importFromWebsite(
 
   // Fallback: Use meta description or generic description (but NOT page content)
   if (!businessDescription) {
-    businessDescription = metadata.description ||
+    businessDescription =
+      metadata.description ||
       `${metadata.title} is a web-based product or service available at ${parsedURL.hostname}. Visit the site to learn more about what they offer.`;
   }
 

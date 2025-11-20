@@ -43,6 +43,7 @@ export function ImportProcessingStep({
       const timer = setTimeout(onComplete, 500);
       return () => clearTimeout(timer);
     }
+    return undefined;
   }, [progress, onComplete]);
 
   const getStatusIcon = (status: ProcessingStage["status"]) => {

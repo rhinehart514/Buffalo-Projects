@@ -49,7 +49,7 @@ describe("PlatformNavNext quick create", () => {
         <PlatformNavNext />
       </MemoryRouter>,
     );
-    await user.click(screen.getByRole("button", { name: /create/i }));
+    await user.click(screen.getByRole("button", { name: /new project/i }));
     expect(mocks.push).toHaveBeenCalledWith("/workspace/new");
   });
 });

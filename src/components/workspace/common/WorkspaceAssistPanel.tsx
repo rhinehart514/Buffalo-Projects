@@ -3,6 +3,8 @@
 import { m } from "framer-motion";
 import { useState } from "react";
 
+import type { WorkspaceTabId } from "../layout/WorkspaceTabs";
+
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Badge,
@@ -12,7 +14,6 @@ import {
   SPACING,
   TYPOGRAPHY,
 } from "@/components/unified";
-import type { WorkspaceTabId } from "@/components/workspace/WorkspaceTabs";
 import { Lightbulb, History, Link2, FileText, Info, X } from "@/icons";
 import { cn } from "@/lib/utils";
 import type { Workspace } from "@/types";

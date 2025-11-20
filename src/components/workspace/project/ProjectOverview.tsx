@@ -2,9 +2,10 @@
 import { formatDistanceToNow } from "date-fns";
 
 
+import type { WorkspaceTabId } from "../layout/WorkspaceTabs";
+
 import { Stack } from "@/components/layout";
 import { Badge, STAGE_COLORS, WORKSPACE_SURFACE } from "@/components/unified";
-import type { WorkspaceTabId } from "@/components/workspace/WorkspaceTabs";
 import {
   Lightbulb,
   TrendingUp,

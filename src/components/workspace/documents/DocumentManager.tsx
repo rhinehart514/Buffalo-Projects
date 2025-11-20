@@ -4,6 +4,11 @@ import type { ChangeEvent, DragEvent } from "react";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { EvidenceLinkingModal } from "../canvas/EvidenceLinkingModal";
+
+import { DocumentDetailDrawer } from "./DocumentDetailDrawer";
+import { DocumentGrid } from "./DocumentGrid";
+
 import {
   Select,
   SelectContent,
@@ -12,9 +17,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge, Button, Input } from "@/components/unified";
-import { DocumentDetailDrawer } from "@/components/workspace/DocumentDetailDrawer";
-import { DocumentGrid } from "@/components/workspace/DocumentGrid";
-import { EvidenceLinkingModal } from "@/components/workspace/EvidenceLinkingModal";
 import { Upload, ArrowUpDown, Filter, Search, X } from "@/icons";
 import { cn } from "@/lib/utils";
 import { isFirebaseConfigured } from "@/services/firebase";
@@ -782,7 +784,7 @@ export function DocumentManager({
         <DocumentGrid
           documents={sortedAndFilteredDocuments}
           onPreview={handlePreview}
-          onDelete={(doc) => void handleDelete(doc)}
+          onDelete={(doc: ProjectDocument) => void handleDelete(doc)}
           onLink={handleLink}
         />
       </div>
@@ -795,7 +797,7 @@ export function DocumentManager({
           setIsDetailDrawerOpen(false);
           setSelectedDocument(null);
         }}
-        onDelete={(doc) => void handleDelete(doc)}
+        onDelete={(doc: ProjectDocument) => void handleDelete(doc)}
         onLink={handleLink}
       />
 

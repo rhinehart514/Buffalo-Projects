@@ -225,9 +225,9 @@ export interface Workspace {
   problemStatement?: string;
 
   /**
+   * @deprecated Use `asks` instead. This field will be removed in a future version.
    * What the project is looking for
    * Examples: "feedback", "collaborators", "funding", "mentors", "beta-users"
-   * Displayed as badges on public page
    */
   lookingFor?: string[];
 
@@ -286,6 +286,16 @@ export interface Workspace {
    * Whether project is affiliated with Buffalo ecosystem
    */
   buffaloAffiliated?: boolean | undefined;
+
+  /**
+   * Whether workspace data is encrypted end-to-end
+   */
+  isEncrypted?: boolean;
+
+  /**
+   * Partial hash hint to verify encryption password
+   */
+  encryptionKeyHint?: string;
 
   /**
    * URL-friendly slug for public project pages
@@ -375,6 +385,14 @@ export interface Workspace {
     twitter?: string;
     linkedin?: string;
   };
+
+  /**
+   * Publishing track chosen by user
+   * - "quick": Minimal fields for fast sharing (name, description, category, stage)
+   * - "full": Complete showcase with all 6 sections
+   * - null/undefined: User hasn't chosen yet (show TrackSelector)
+   */
+  publishTrack?: "quick" | "full" | null;
 }
 
 export interface Comment {
@@ -797,6 +815,7 @@ export interface Group {
   createdAt: string;
   updatedAt: string;
   members: GroupMember[];
+  memberIds?: string[]; // User UIDs for Firestore security rules
   assignments?: Assignment[];
   allowPublicProjects?: boolean;
   requireProjectSubmission?: boolean;

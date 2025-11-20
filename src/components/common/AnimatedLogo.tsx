@@ -97,13 +97,13 @@ export function AnimatedLogo({
   // Smooth typing effect
   useEffect(() => {
     if (!currentText) {
-      return;
+      return undefined;
     }
 
     if (shouldReduceMotion) {
       setDisplayedText(currentText);
       setIsTyping(false);
-      return;
+      return undefined;
     }
 
     if (isTyping && displayedText.length < currentText.length) {
@@ -114,6 +114,7 @@ export function AnimatedLogo({
     } else if (isTyping && displayedText.length === currentText.length) {
       setIsTyping(false);
     }
+    return undefined;
   }, [displayedText, currentText, isTyping, shouldReduceMotion]);
 
   // Rotation timer - switch text every 30 seconds
