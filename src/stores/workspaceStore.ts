@@ -658,10 +658,76 @@ const createWorkspaceStore = () => {
   return create<WorkspaceStore>()(
     persist(baseStore, {
       name: "buffalo-workspace",
+      version: 2, // Increment when schema changes
       partialize: (state) => ({
         currentWorkspace: state.currentWorkspace,
         workspaces: state.workspaces,
       }),
+      migrate: (persistedState: unknown, version: number) => {
+        // Handle schema migrations for backward compatibility
+        const state = persistedState as Record<string, unknown>;
+        if (version === 0) {
+          // v0 -> v1: Add evidenceLinks if missing
+          const migratedState = { ...state };
+          const currentWorkspace = migratedState.currentWorkspace as Record<
+            string,
+            unknown
+          > | null;
+          if (currentWorkspace && !currentWorkspace.evidenceLinks) {
+            currentWorkspace.evidenceLinks = {};
+          }
+          const workspaces = migratedState.workspaces as
+            | Array<Record<string, unknown>>
+            | undefined;
+          if (workspaces) {
+            migratedState.workspaces = workspaces.map((ws) => ({
+              ...ws,
+              evidenceLinks: ws.evidenceLinks || {},
+            }));
+          }
+          return migratedState as WorkspaceStore;
+        }
+        if (version === 1) {
+          // v1 -> v2: Remove deprecated projectType field
+          const migratedState = { ...state };
+          const currentWorkspace = migratedState.currentWorkspace as Record<
+            string,
+            unknown
+          > | null;
+          if (currentWorkspace) {
+            const { projectType: _projectType, ...rest } = currentWorkspace;
+            migratedState.currentWorkspace = rest;
+          }
+          const workspaces = migratedState.workspaces as
+            | Array<Record<string, unknown>>
+            | undefined;
+          if (workspaces) {
+            migratedState.workspaces = workspaces.map((ws) => {
+              const { projectType: _projectType, ...rest } = ws;
+              return rest;
+            });
+          }
+          return migratedState as WorkspaceStore;
+        }
+        return state as WorkspaceStore;
+      },
+      onRehydrateStorage: () => {
+        logger.info("Workspace store hydration started");
+        return (state, error) => {
+          if (error) {
+            logger.error("Workspace store hydration failed:", error);
+            // Don't clear storage automatically - let user recover data
+            logger.warn(
+              "Corrupted workspace data detected. Please contact support if issues persist.",
+            );
+          } else if (state) {
+            logger.info("Workspace store hydrated successfully", {
+              workspaceCount: state.workspaces?.length || 0,
+              hasCurrentWorkspace: !!state.currentWorkspace,
+            });
+          }
+        };
+      },
     }),
   );
 };

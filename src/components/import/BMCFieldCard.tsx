@@ -64,7 +64,9 @@ export function BMCFieldCard({
   };
 
   const getConfidenceBadge = () => {
-    if (status !== "extracted" && status !== "needs-review") return null;
+    if (status !== "extracted" && status !== "needs-review") {
+      return null;
+    }
 
     const confidencePercent = Math.round(confidence * 100);
     const variant =
@@ -92,7 +94,10 @@ export function BMCFieldCard({
     if (status === "extracted" && confidence >= 0.8) {
       return "border-green-500/30 bg-gradient-to-br from-green-500/10 via-green-500/5 to-transparent";
     }
-    if (status === "needs-review" || (status === "extracted" && confidence < 0.6)) {
+    if (
+      status === "needs-review" ||
+      (status === "extracted" && confidence < 0.6)
+    ) {
       return "border-yellow-500/30 bg-gradient-to-br from-yellow-500/10 via-yellow-500/5 to-transparent";
     }
     if (status === "extracting") {
@@ -135,7 +140,12 @@ export function BMCFieldCard({
 
         {/* Status message when extracting */}
         {!isExpanded && status === "extracting" && (
-          <span className={cn(TYPOGRAPHY.muted.sm, "flex items-center gap-1 text-primary")}>
+          <span
+            className={cn(
+              TYPOGRAPHY.muted.sm,
+              "flex items-center gap-1 text-primary",
+            )}
+          >
             <Sparkles className="h-3 w-3 animate-pulse" />
             Extracting...
           </span>
