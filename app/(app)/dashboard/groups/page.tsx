@@ -102,7 +102,7 @@ export default function GroupsPage() {
           </p>
         </div>
         {!showCreateForm && (
-          <Button onClick={() => setShowCreateForm(true)}>
+          <Button variant="default" size="sm" onClick={() => setShowCreateForm(true)}>
             <Plus className="mr-2 h-4 w-4" />
             Create Group
           </Button>

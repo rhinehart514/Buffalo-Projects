@@ -25,9 +25,11 @@ import {
   FileText,
   Layers3,
   Download,
-  Sparkles,
+  Zap,
   Loader2,
   MessageSquare,
+  ChevronDown,
+  ChevronUp,
 } from "@/icons";
 import { groupService } from "@/services/groupService";
 import { useAuthStore } from "@/stores/authStore";
@@ -311,6 +313,19 @@ export default function GroupDashboardPage({ params }: GroupDashboardPageProps) 
   const [summaries, setSummaries] = useState<Record<string, string>>({});
   const [loadingSummary, setLoadingSummary] = useState<string | null>(null);
   const [comments, setComments] = useState<Record<string, string>>({});
+  const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
+
+  const toggleRowExpanded = (code: string) => {
+    setExpandedRows((prev) => {
+      const next = new Set(prev);
+      if (next.has(code)) {
+        next.delete(code);
+      } else {
+        next.add(code);
+      }
+      return next;
+    });
+  };
 
   const handleGenerateSummary = async (project: Workspace) => {
     setLoadingSummary(project.code);
@@ -598,136 +613,136 @@ export default function GroupDashboardPage({ params }: GroupDashboardPageProps) 
                   {projects.map((project) => {
                     const completion = calculateCanvasCompletion(project);
                     const isLoadingSummary = loadingSummary === project.code;
+                    const isExpanded = expandedRows.has(project.code);
+                    const hasSummary = summaries[project.code];
                     return (
-                      <tr
-                        key={project.code}
-                        className="border-b border-white/5 hover:bg-white/[0.02] transition-colors"
-                      >
-                        <td className="py-3 px-4">
-                          <div>
-                            <p className="font-medium">{project.projectName}</p>
-                            <p className="text-xs text-muted-foreground">
-                              {project.code}
-                            </p>
-                          </div>
-                        </td>
-                        <td className="py-3 px-4">
-                          <Badge
-                            variant="secondary"
-                            className={
-                              STAGE_COLORS[project.stage || "idea"] || ""
-                            }
-                          >
-                            {project.stage || "idea"}
-                          </Badge>
-                        </td>
-                        <td className="py-3 px-4">
-                          <div className="flex items-center gap-2">
-                            <div className="w-16 h-2 bg-white/10 rounded-full overflow-hidden">
-                              <div
-                                className="h-full bg-primary rounded-full"
-                                style={{ width: `${completion}%` }}
-                              />
+                      <>
+                        <tr
+                          key={project.code}
+                          className="border-b border-white/5 hover:bg-white/[0.02] transition-colors"
+                        >
+                          <td className="py-3 px-4">
+                            <div>
+                              <p className="font-medium">{project.projectName}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {project.code}
+                              </p>
                             </div>
-                            <span className="text-xs text-muted-foreground">
-                              {completion}%
-                            </span>
-                          </div>
-                        </td>
-                        <td className="py-3 px-4 text-sm">
-                          {project.documents?.length || 0}
-                        </td>
-                        <td className="py-3 px-4 text-sm text-muted-foreground">
-                          {formatDistanceToNow(
-                            new Date(project.lastModified || project.createdAt),
-                            { addSuffix: true }
-                          )}
-                        </td>
-                        <td className="py-3 px-4 text-right">
-                          <div className="flex items-center justify-end gap-1">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => void handleGenerateSummary(project)}
-                              disabled={isLoadingSummary}
-                              title="Generate AI summary"
-                            >
-                              {isLoadingSummary ? (
-                                <Loader2 className="h-3 w-3 animate-spin" />
-                              ) : (
-                                <Sparkles className="h-3 w-3" />
-                              )}
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() =>
-                                router.push(`/edit/${project.code}`)
+                          </td>
+                          <td className="py-3 px-4">
+                            <Badge
+                              variant="secondary"
+                              className={
+                                STAGE_COLORS[project.stage || "idea"] || ""
                               }
                             >
-                              View
-                              <ExternalLink className="ml-2 h-3 w-3" />
-                            </Button>
-                          </div>
-                        </td>
-                      </tr>
+                              {project.stage || "idea"}
+                            </Badge>
+                          </td>
+                          <td className="py-3 px-4">
+                            <div className="flex items-center gap-2">
+                              <div className="w-16 h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div
+                                  className="h-full bg-primary rounded-full"
+                                  style={{ width: `${completion}%` }}
+                                />
+                              </div>
+                              <span className="text-xs text-muted-foreground">
+                                {completion}%
+                              </span>
+                            </div>
+                          </td>
+                          <td className="py-3 px-4 text-sm">
+                            {project.documents?.length || 0}
+                          </td>
+                          <td className="py-3 px-4 text-sm text-muted-foreground">
+                            {formatDistanceToNow(
+                              new Date(project.lastModified || project.createdAt),
+                              { addSuffix: true }
+                            )}
+                          </td>
+                          <td className="py-3 px-4 text-right">
+                            <div className="flex items-center justify-end gap-1">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  if (!hasSummary) {
+                                    void handleGenerateSummary(project);
+                                  }
+                                  toggleRowExpanded(project.code);
+                                }}
+                                disabled={isLoadingSummary}
+                                title={hasSummary ? "Toggle AI summary" : "Generate AI summary"}
+                              >
+                                {isLoadingSummary ? (
+                                  <Loader2 className="h-3 w-3 animate-spin" />
+                                ) : (
+                                  <>
+                                    <Zap className="h-3 w-3" />
+                                    {hasSummary && (
+                                      isExpanded ? (
+                                        <ChevronUp className="h-3 w-3 ml-1" />
+                                      ) : (
+                                        <ChevronDown className="h-3 w-3 ml-1" />
+                                      )
+                                    )}
+                                  </>
+                                )}
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() =>
+                                  router.push(`/edit/${project.code}`)
+                                }
+                              >
+                                View
+                                <ExternalLink className="ml-2 h-3 w-3" />
+                              </Button>
+                            </div>
+                          </td>
+                        </tr>
+                        {/* Expanded row for AI summary */}
+                        {isExpanded && hasSummary && (
+                          <tr key={`${project.code}-expanded`} className="bg-white/[0.02]">
+                            <td colSpan={6} className="px-4 py-3">
+                              <div className="rounded-lg border border-white/10 bg-black/20 p-4">
+                                <div className="flex items-start gap-3">
+                                  <Zap className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+                                  <div className="flex-1">
+                                    <p className="text-sm text-white/80 leading-relaxed">
+                                      {summaries[project.code]}
+                                    </p>
+                                    {/* Comment section */}
+                                    <div className="mt-3 pt-3 border-t border-white/5">
+                                      <div className="flex items-center gap-2">
+                                        <MessageSquare className="h-3 w-3 text-muted-foreground" />
+                                        <input
+                                          type="text"
+                                          placeholder="Add a note..."
+                                          className="flex-1 bg-transparent text-xs placeholder:text-muted-foreground/50 focus:outline-none"
+                                          value={comments[project.code] || ""}
+                                          onChange={(e) =>
+                                            setComments((prev) => ({
+                                              ...prev,
+                                              [project.code]: e.target.value,
+                                            }))
+                                          }
+                                        />
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </>
                     );
                   })}
                 </tbody>
 
-                {/* AI Summaries & Comments Section */}
-                {Object.keys(summaries).length > 0 && (
-                  <tfoot>
-                    <tr>
-                      <td colSpan={6} className="pt-6">
-                        <div className="space-y-4">
-                          <h4 className="text-sm font-medium flex items-center gap-2">
-                            <Sparkles className="h-4 w-4 text-primary" />
-                            AI Summaries
-                          </h4>
-                          {projects.map((project) => {
-                            const summary = summaries[project.code];
-                            if (!summary) {return null;}
-                            return (
-                              <div
-                                key={project.code}
-                                className="rounded-lg border border-white/10 bg-white/[0.02] p-4"
-                              >
-                                <div className="flex items-start justify-between mb-2">
-                                  <p className="font-medium text-sm">{project.projectName}</p>
-                                  <Badge variant="secondary" className="text-xs">
-                                    {project.stage || "idea"}
-                                  </Badge>
-                                </div>
-                                <p className="text-sm text-muted-foreground leading-relaxed">
-                                  {summary}
-                                </p>
-                                {/* Comment section */}
-                                <div className="mt-3 pt-3 border-t border-white/5">
-                                  <div className="flex items-center gap-2">
-                                    <MessageSquare className="h-3 w-3 text-muted-foreground" />
-                                    <input
-                                      type="text"
-                                      placeholder="Add a note..."
-                                      className="flex-1 bg-transparent text-xs placeholder:text-muted-foreground/50 focus:outline-none"
-                                      value={comments[project.code] || ""}
-                                      onChange={(e) =>
-                                        setComments((prev) => ({
-                                          ...prev,
-                                          [project.code]: e.target.value,
-                                        }))
-                                      }
-                                    />
-                                  </div>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </td>
-                    </tr>
-                  </tfoot>
-                )}
               </table>
             </div>
           )}
