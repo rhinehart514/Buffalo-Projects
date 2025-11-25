@@ -3,8 +3,6 @@
 import { m } from "framer-motion";
 import { useState } from "react";
 
-import { ImportSuccessPreview } from "./ImportSuccessPreview";
-
 import {
   Select,
   SelectContent,
@@ -13,15 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge, Button, Input, Label, Textarea } from "@/components/unified";
-import {
-  CheckCircle2,
-  Edit2,
-  Save,
-  X,
-  AlertCircle,
-  Eye,
-  ExternalLink,
-} from "@/icons";
+import { AlertCircle, ExternalLink, X } from "@/icons";
 import { cn } from "@/lib/utils";
 import type { UnifiedImportResult } from "@/services/urlAnalyzerService";
 import { BUFFALO_BRAND } from "@/tokens/brand";
@@ -50,33 +40,25 @@ export function EditableImportPreview({
   onConfirm,
   className,
 }: EditableImportPreviewProps) {
-  const [isEditing, setIsEditing] = useState(false);
   const [editedResult, setEditedResult] = useState(result);
   const [newTag, setNewTag] = useState("");
 
-  const handleSave = () => {
-    onUpdate(editedResult);
-    setIsEditing(false);
-  };
-
-  const handleCancel = () => {
-    setEditedResult(result); // Reset to original
-    setIsEditing(false);
+  // Update parent whenever we change
+  const updateField = (updates: Partial<UnifiedImportResult>) => {
+    const updated = { ...editedResult, ...updates };
+    setEditedResult(updated);
+    onUpdate(updated);
   };
 
   const handleAddTag = () => {
     if (newTag.trim() && !editedResult.tags?.includes(newTag.trim())) {
-      setEditedResult({
-        ...editedResult,
-        tags: [...(editedResult.tags || []), newTag.trim()],
-      });
+      updateField({ tags: [...(editedResult.tags || []), newTag.trim()] });
       setNewTag("");
     }
   };
 
   const handleRemoveTag = (tagToRemove: string) => {
-    setEditedResult({
-      ...editedResult,
+    updateField({
       tags: editedResult.tags?.filter((tag) => tag !== tagToRemove),
     });
   };
@@ -98,233 +80,149 @@ export function EditableImportPreview({
       animate={{ opacity: 1, y: 0 }}
       className={cn("space-y-4", className)}
     >
-      {/* Header with AI badge */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <div
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
-            style={{ backgroundColor: `${BUFFALO_BRAND.blue.primary}30` }}
-          >
-            <CheckCircle2
-              className="h-4 w-4"
-              style={{ color: BUFFALO_BRAND.blue.primary }}
-            />
-          </div>
-          <div>
-            <h3 className="font-semibold text-foreground text-sm">
-              Imported Project Data
-            </h3>
-            <p className="text-xs text-muted-foreground">
-              Review this starting point - you&apos;ll complete more details
-              after creating
-            </p>
-          </div>
-        </div>
-        <div className="flex gap-2">
-          {result.sourceURL && (
-            <Button variant="ghost" size="sm" onClick={openPreview}>
-              <Eye className="h-4 w-4 mr-1" />
-              Preview
-            </Button>
-          )}
-          {!isEditing ? (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setIsEditing(true)}
-            >
-              <Edit2 className="h-4 w-4 mr-1" />
-              Edit
-            </Button>
-          ) : (
-            <>
-              <Button variant="ghost" size="sm" onClick={handleCancel}>
-                <X className="h-4 w-4" />
-              </Button>
-              <Button variant="default" size="sm" onClick={handleSave}>
-                <Save className="h-4 w-4 mr-1" />
-                Save
-              </Button>
-            </>
-          )}
-        </div>
+      {/* Clean header - matches workspace editor styling */}
+      <div className="border-b pb-3">
+        <h3 className="font-semibold text-foreground">Review Your Import</h3>
+        <p className="text-sm text-muted-foreground mt-1">
+          We extracted this from your URL. Edit anything before creating.
+        </p>
       </div>
 
-      {/* Editable Form or Read-Only Preview */}
-      {isEditing ? (
-        <div
-          className="space-y-4 p-4 rounded-lg border"
-          style={{
-            borderColor: `${BUFFALO_BRAND.blue.primary}30`,
-            backgroundColor: `${BUFFALO_BRAND.blue.primary}0D`,
-          }}
-        >
-          {/* Project Name */}
-          <div className="space-y-2">
-            <Label htmlFor="edit-project-name" className="text-xs font-medium">
-              Project Name
-            </Label>
-            <Input
-              id="edit-project-name"
-              value={editedResult.projectName}
-              onChange={(e) =>
-                setEditedResult({
-                  ...editedResult,
-                  projectName: e.target.value,
-                })
-              }
-              className="text-sm"
-            />
-          </div>
+      {/* Always-editable form - workspace style */}
+      <div className="space-y-4">
+        {/* Project Name - Primary field */}
+        <div className="space-y-2">
+          <Label htmlFor="edit-project-name" className="text-sm font-medium">
+            Project Name
+          </Label>
+          <Input
+            id="edit-project-name"
+            value={editedResult.projectName}
+            onChange={(e) => updateField({ projectName: e.target.value })}
+            className="text-base font-medium"
+            placeholder="My Project"
+          />
+        </div>
 
-          {/* One-liner */}
-          <div className="space-y-2">
-            <Label htmlFor="edit-one-liner" className="text-xs font-medium">
-              One-liner
-            </Label>
-            <Input
-              id="edit-one-liner"
-              value={editedResult.oneLiner || ""}
-              onChange={(e) =>
-                setEditedResult({
-                  ...editedResult,
-                  oneLiner: e.target.value,
-                })
-              }
-              placeholder="A brief tagline for your project"
-              className="text-sm"
-            />
-          </div>
+        {/* One-liner */}
+        <div className="space-y-2">
+          <Label htmlFor="edit-one-liner" className="text-sm font-medium">
+            Tagline
+          </Label>
+          <Input
+            id="edit-one-liner"
+            value={editedResult.oneLiner || ""}
+            onChange={(e) => updateField({ oneLiner: e.target.value })}
+            placeholder="A brief description of what you're building"
+          />
+        </div>
 
-          {/* Description */}
-          <div className="space-y-2">
-            <Label htmlFor="edit-description" className="text-xs font-medium">
-              Description
-            </Label>
-            <Textarea
-              id="edit-description"
-              value={editedResult.description}
-              onChange={(e) =>
-                setEditedResult({
-                  ...editedResult,
-                  description: e.target.value,
-                })
-              }
-              rows={4}
-              className="text-sm resize-none"
-            />
-          </div>
+        {/* Description */}
+        <div className="space-y-2">
+          <Label htmlFor="edit-description" className="text-sm font-medium">
+            Description
+          </Label>
+          <Textarea
+            id="edit-description"
+            value={editedResult.description}
+            onChange={(e) => updateField({ description: e.target.value })}
+            rows={3}
+            className="resize-none"
+            placeholder="Tell people about your project..."
+          />
+        </div>
 
-          {/* Stage */}
-          <div className="space-y-2">
-            <Label htmlFor="edit-stage" className="text-xs font-medium">
-              Project Stage
-            </Label>
-            <Select
-              value={editedResult.stage || "building"}
-              onValueChange={(value) =>
-                setEditedResult({
-                  ...editedResult,
-                  stage: value as ProjectStage,
-                })
-              }
-            >
-              <SelectTrigger id="edit-stage" className="text-sm">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {STAGE_OPTIONS.map((option) => (
-                  <SelectItem
-                    key={option.value}
-                    value={option.value}
-                    className="text-sm"
-                  >
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+        {/* Stage */}
+        <div className="space-y-2">
+          <Label htmlFor="edit-stage" className="text-sm font-medium">
+            Stage
+          </Label>
+          <Select
+            value={editedResult.stage || "building"}
+            onValueChange={(value) =>
+              updateField({ stage: value as ProjectStage })
+            }
+          >
+            <SelectTrigger id="edit-stage">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {STAGE_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
 
-          {/* Tags */}
+        {/* Tags */}
+        {(editedResult.tags?.length || 0) > 0 && (
           <div className="space-y-2">
-            <Label htmlFor="edit-tags" className="text-xs font-medium">
-              Tags
-            </Label>
-            <div className="flex flex-wrap gap-2 mb-2">
+            <Label className="text-sm font-medium">Tags</Label>
+            <div className="flex flex-wrap gap-2">
               {editedResult.tags?.map((tag, index) => (
                 <Badge
                   key={`${tag}-${index}`}
                   variant="secondary"
-                  className="text-xs pr-1"
+                  className="pr-1"
                 >
                   {tag}
                   <button
                     onClick={() => handleRemoveTag(tag)}
                     className="ml-1 hover:text-destructive"
+                    aria-label={`Remove ${tag}`}
                   >
                     <X className="h-3 w-3" />
                   </button>
                 </Badge>
               ))}
             </div>
-            <div className="flex gap-2">
-              <Input
-                id="edit-tags"
-                value={newTag}
-                onChange={(e) => setNewTag(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    handleAddTag();
-                  }
-                }}
-                placeholder="Add a tag"
-                className="text-sm flex-1"
-              />
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleAddTag}
-                disabled={!newTag.trim()}
-              >
-                Add
-              </Button>
-            </div>
           </div>
-        </div>
-      ) : (
-        <ImportSuccessPreview result={editedResult} />
-      )}
+        )}
 
-      {/* Extraction Stats */}
-      <div className="grid grid-cols-2 gap-3">
-        <div className="p-3 rounded-lg border bg-muted/30">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-            <CheckCircle2 className="h-3 w-3" />
-            Confidence
-          </div>
-          <div className="text-lg font-semibold">
-            {Math.round((editedResult.confidence || 0) * 100)}%
-          </div>
-        </div>
-        <div className="p-3 rounded-lg border bg-muted/30">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-            <CheckCircle2 className="h-3 w-3" />
-            BMC Fields
-          </div>
-          <div className="text-lg font-semibold">{bmcFieldsCount}/9</div>
+        {/* Add tag inline */}
+        <div className="flex gap-2">
+          <Input
+            value={newTag}
+            onChange={(e) => setNewTag(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                handleAddTag();
+              }
+            }}
+            placeholder="Add a tag..."
+            className="flex-1"
+          />
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleAddTag}
+            disabled={!newTag.trim()}
+          >
+            Add
+          </Button>
         </div>
       </div>
 
-      {/* Warnings */}
+      {/* Extraction summary - subtle, not flashy */}
+      <div className="text-xs text-muted-foreground pt-2 border-t">
+        <span>
+          AI extracted {bmcFieldsCount}/9 canvas fields
+          {editedResult.confidence && editedResult.confidence > 0.7 && (
+            <span className="text-green-600"> • High confidence</span>
+          )}
+        </span>
+      </div>
+
+      {/* Warnings - only if present */}
       {hasWarnings && (
         <div
-          className="p-3 rounded-lg border"
+          className="p-3 rounded-lg text-sm"
           style={{
-            borderColor: `${BUFFALO_BRAND.status.warning}30`,
-            backgroundColor: `${BUFFALO_BRAND.status.warning}0D`,
+            backgroundColor: `${BUFFALO_BRAND.status.warning}10`,
           }}
         >
           <div className="flex items-start gap-2">
@@ -333,14 +231,10 @@ export function EditableImportPreview({
               style={{ color: BUFFALO_BRAND.status.warning }}
             />
             <div className="space-y-1">
-              <p className="text-xs font-medium text-foreground">
-                Review These Points
-              </p>
-              <ul className="space-y-0.5">
+              <p className="font-medium text-foreground">Review needed</p>
+              <ul className="space-y-0.5 text-muted-foreground">
                 {result.warnings?.map((warning, index) => (
-                  <li key={index} className="text-xs text-muted-foreground">
-                    • {warning}
-                  </li>
+                  <li key={index}>• {warning}</li>
                 ))}
               </ul>
             </div>
@@ -348,14 +242,18 @@ export function EditableImportPreview({
         </div>
       )}
 
-      {/* Action Buttons */}
+      {/* Action Buttons - clean and clear */}
       <div className="flex gap-2 pt-2">
         <Button onClick={onConfirm} className="flex-1" size="lg">
-          <CheckCircle2 className="mr-2 h-4 w-4" />
-          {isEditing ? "Save & Create Project" : "Looks Good - Create Project"}
+          Create Project
         </Button>
         {result.sourceURL && (
-          <Button variant="outline" size="lg" onClick={openPreview}>
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={openPreview}
+            title="View source"
+          >
             <ExternalLink className="h-4 w-4" />
           </Button>
         )}

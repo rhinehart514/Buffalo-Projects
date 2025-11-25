@@ -2,7 +2,7 @@
 
 import { m } from "framer-motion";
 import { useRouter } from "next/navigation";
-import type React from "react";
+import { useState } from "react";
 
 import {
   Dialog,
@@ -11,9 +11,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Badge } from "@/components/unified";
-import { ArrowRight, Github, Globe, FileText, Plus } from "@/icons";
-import { BUFFALO_BRAND } from "@/tokens/brand";
+import { Button, Input, Label } from "@/components/unified";
+import { Loader2 } from "@/icons";
+import { useWorkspaceStore } from "@/stores/workspaceStore";
 
 interface ProjectCreationModalProps {
   isOpen: boolean;
@@ -21,17 +21,6 @@ interface ProjectCreationModalProps {
   onOpenURLImport: () => void;
   onOpenBatchImport: () => void;
   onOpenFileImport?: () => void;
-}
-
-type ImportSource = "manual" | "github" | "url" | "pdf";
-
-interface ImportOption {
-  id: ImportSource;
-  icon: typeof Github;
-  label: string;
-  description: string;
-  action: () => void;
-  badge?: string;
 }
 
 export function ProjectCreationModal({
@@ -42,137 +31,99 @@ export function ProjectCreationModal({
   onOpenFileImport,
 }: ProjectCreationModalProps) {
   const router = useRouter();
+  const createWorkspace = useWorkspaceStore((state) => state.createWorkspace);
+  const [projectName, setProjectName] = useState("");
+  const [isCreating, setIsCreating] = useState(false);
 
-  const handleCreateProject = () => {
-    onClose();
-    router.push("/workspace/new");
+  const handleCreateProject = async () => {
+    if (isCreating) {
+      return;
+    }
+
+    setIsCreating(true);
+    try {
+      const name =
+        projectName.trim() ||
+        `Project ${new Date().toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+        })}`;
+
+      const workspace = await createWorkspace({
+        projectName: name,
+        stage: "idea",
+        buffaloAffiliated: true,
+      });
+
+      onClose();
+      router.push(`/edit/${workspace.code}`);
+    } catch (error) {
+      console.error("Failed to create project:", error);
+      setIsCreating(false);
+    }
   };
 
-  const importOptions: ImportOption[] = [
-    {
-      id: "github",
-      icon: Github,
-      label: "GitHub Repository",
-      description: "Import from your repo with README and stats",
-      badge: "Auto-fill",
-      action: () => {
-        onClose();
-        onOpenURLImport();
-      },
-    },
-    {
-      id: "url",
-      icon: Globe,
-      label: "Website or Live Product",
-      description: "Showcase your live site or deployed app",
-      action: () => {
-        onClose();
-        onOpenURLImport();
-      },
-    },
-    {
-      id: "pdf",
-      icon: FileText,
-      label: "Pitch Deck or Documentation",
-      description: "Upload your presentation or project docs",
-      action: () => {
-        onClose();
-        if (onOpenFileImport) {
-          onOpenFileImport();
-        }
-      },
-    },
-  ];
+  const handleClose = () => {
+    setProjectName("");
+    setIsCreating(false);
+    onClose();
+  };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+    <Dialog open={isOpen} onOpenChange={handleClose}>
+      <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold">
-            Add your project
-          </DialogTitle>
+          <DialogTitle className="text-xl font-bold">New Project</DialogTitle>
           <DialogDescription>
-            Start from scratch or import from an existing source
+            Your project stays private until you choose to share it.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="py-6 space-y-6">
-          {/* Primary CTA - Create New */}
+        <div className="py-4 space-y-6">
+          {/* Quick Start - Name and Create */}
           <m.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+            className="space-y-4"
           >
-            <button
-              onClick={handleCreateProject}
-              className="group relative w-full rounded-xl border-2 bg-card p-8 text-left transition-all duration-300 hover:shadow-xl hover:scale-[1.01] active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-offset-2"
-              style={{
-                borderColor: "hsl(var(--border))",
-              }}
-              onMouseEnter={(e) =>
-                (e.currentTarget.style.borderColor = `${BUFFALO_BRAND.blue.primary}80`)
-              }
-              onMouseLeave={(e) =>
-                (e.currentTarget.style.borderColor = "hsl(var(--border))")
-              }
-            >
-              <div className="relative z-10 flex items-start justify-between gap-6">
-                <div className="flex-1">
-                  {/* Icon */}
-                  <div
-                    className="inline-flex h-12 w-12 items-center justify-center rounded-lg mb-4 transition-all duration-200 group-hover:scale-110"
-                    style={{
-                      backgroundColor: `${BUFFALO_BRAND.blue.primary}15`,
-                      color: BUFFALO_BRAND.blue.primary,
-                    }}
-                  >
-                    <Plus className="h-6 w-6" />
-                  </div>
-
-                  {/* Title */}
-                  <h3 className="text-xl font-bold text-foreground mb-2">
-                    Create New Project
-                  </h3>
-
-                  {/* Description */}
-                  <p className="text-muted-foreground leading-relaxed mb-4">
-                    Start with a blank slate. Add your project details, links,
-                    and optionally use our{" "}
-                    <span className="font-medium text-primary">
-                      Beta Business Model Canvas
-                    </span>{" "}
-                    tools to develop your idea.
-                  </p>
-
-                  {/* Features */}
-                  <div className="flex flex-wrap gap-2">
-                    <Badge variant="secondary" className="text-xs">
-                      Private by default
-                    </Badge>
-                    <Badge variant="secondary" className="text-xs">
-                      Publish when ready
-                    </Badge>
-                    <Badge variant="secondary" className="text-xs">
-                      Beta Canvas tools
-                    </Badge>
-                  </div>
-                </div>
-
-                {/* Arrow */}
-                <ArrowRight
-                  className="h-6 w-6 shrink-0 mt-12 transition-transform duration-300 group-hover:translate-x-1"
-                  style={{ color: BUFFALO_BRAND.blue.primary }}
-                />
-              </div>
-
-              {/* Hover gradient */}
-              <div
-                className="absolute inset-0 rounded-xl bg-gradient-to-br via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 pointer-events-none"
-                style={{
-                  backgroundImage: `linear-gradient(to bottom right, ${BUFFALO_BRAND.blue.primary}0D, transparent, transparent)`,
+            <div className="space-y-2">
+              <Label htmlFor="project-name" className="text-sm font-medium">
+                Project Name
+              </Label>
+              <Input
+                id="project-name"
+                placeholder="My Project"
+                value={projectName}
+                onChange={(e) => setProjectName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !isCreating) {
+                    void handleCreateProject();
+                  }
                 }}
+                autoFocus
+                className="text-base"
               />
-            </button>
+            </div>
+
+            <Button
+              onClick={() => void handleCreateProject()}
+              className="w-full"
+              size="lg"
+              disabled={isCreating}
+            >
+              {isCreating ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Creating...
+                </>
+              ) : (
+                "Create Project"
+              )}
+            </Button>
+
+            <p className="text-xs text-muted-foreground text-center">
+              You can add details, links, and canvas data in the editor.
+            </p>
           </m.div>
 
           {/* Divider */}
@@ -180,113 +131,60 @@ export function ProjectCreationModal({
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-border" />
             </div>
-            <div className="relative flex justify-center text-sm">
-              <span className="bg-card px-4 text-muted-foreground">
-                Or import from
+            <div className="relative flex justify-center text-xs">
+              <span className="bg-background px-3 text-muted-foreground">
+                Or import existing work
               </span>
             </div>
           </div>
 
-          {/* Import Options */}
+          {/* Import Options - Simple text links */}
           <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.1 }}
-            className="space-y-3"
+            className="space-y-2"
           >
-            {/* Import options grid */}
-            <div className="grid grid-cols-1 gap-3">
-              {importOptions.map((option, index) => {
-                const Icon = option.icon;
-                return (
-                  <m.button
-                    key={option.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.05 }}
-                    onClick={option.action}
-                    className="group flex items-center gap-4 rounded-lg border-2 border-border bg-card p-5 text-left transition-all duration-200 hover:shadow-lg hover:scale-[1.01] active:scale-[0.99]"
-                    onMouseEnter={(e) =>
-                      (e.currentTarget.style.borderColor = `${BUFFALO_BRAND.blue.primary}80`)
-                    }
-                    onMouseLeave={(e) =>
-                      (e.currentTarget.style.borderColor = "hsl(var(--border))")
-                    }
-                  >
-                    {/* Icon */}
-                    <div
-                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg transition-all duration-200 group-hover:scale-110"
-                      style={{
-                        backgroundColor: `${BUFFALO_BRAND.blue.primary}15`,
-                        color: BUFFALO_BRAND.blue.primary,
-                      }}
-                      onMouseEnter={(e) =>
-                        (e.currentTarget.style.backgroundColor = `${BUFFALO_BRAND.blue.primary}30`)
-                      }
-                      onMouseLeave={(e) =>
-                        (e.currentTarget.style.backgroundColor = `${BUFFALO_BRAND.blue.primary}15`)
-                      }
-                    >
-                      <Icon className="h-6 w-6" />
-                    </div>
+            <button
+              onClick={() => {
+                handleClose();
+                onOpenURLImport();
+              }}
+              className="w-full text-left px-3 py-2 rounded-md hover:bg-muted transition-colors text-sm"
+            >
+              <span className="font-medium">Import from URL</span>
+              <span className="text-muted-foreground ml-2">
+                GitHub, website, or any link
+              </span>
+            </button>
 
-                    {/* Content */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h4 className="font-semibold text-foreground">
-                          {option.label}
-                        </h4>
-                        {option.badge && (
-                          <span
-                            className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border"
-                            style={{
-                              backgroundColor: `${BUFFALO_BRAND.blue.primary}15`,
-                              color: BUFFALO_BRAND.blue.primary,
-                              borderColor: `${BUFFALO_BRAND.blue.primary}30`,
-                            }}
-                          >
-                            {option.badge}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-sm text-muted-foreground">
-                        {option.description}
-                      </p>
-                    </div>
-
-                    {/* Arrow */}
-                    <ArrowRight className="h-5 w-5 shrink-0 text-muted-foreground opacity-0 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-1" />
-                  </m.button>
-                );
-              })}
-            </div>
-
-            {/* Bulk import option */}
-            <div className="pt-4 border-t border-border">
+            {onOpenFileImport && (
               <button
                 onClick={() => {
-                  onClose();
-                  onOpenBatchImport();
+                  handleClose();
+                  onOpenFileImport();
                 }}
-                className="group w-full flex items-center justify-between rounded-lg border-2 border-dashed border-border bg-muted/20 p-4 transition-all duration-200 hover:bg-muted/40"
-                onMouseEnter={(e) =>
-                  (e.currentTarget.style.borderColor = `${BUFFALO_BRAND.blue.primary}80`)
-                }
-                onMouseLeave={(e) =>
-                  (e.currentTarget.style.borderColor = "hsl(var(--border))")
-                }
+                className="w-full text-left px-3 py-2 rounded-md hover:bg-muted transition-colors text-sm"
               >
-                <div className="text-left">
-                  <h4 className="font-semibold text-foreground mb-1">
-                    Import Multiple Projects
-                  </h4>
-                  <p className="text-sm text-muted-foreground">
-                    Batch import from a list of URLs
-                  </p>
-                </div>
-                <ArrowRight className="h-5 w-5 text-muted-foreground transition-transform duration-200 group-hover:translate-x-1" />
+                <span className="font-medium">Upload file</span>
+                <span className="text-muted-foreground ml-2">
+                  PDF, pitch deck, or docs
+                </span>
               </button>
-            </div>
+            )}
+
+            <button
+              onClick={() => {
+                handleClose();
+                onOpenBatchImport();
+              }}
+              className="w-full text-left px-3 py-2 rounded-md hover:bg-muted transition-colors text-sm"
+            >
+              <span className="font-medium">Batch import</span>
+              <span className="text-muted-foreground ml-2">
+                Multiple URLs at once
+              </span>
+            </button>
           </m.div>
         </div>
       </DialogContent>
