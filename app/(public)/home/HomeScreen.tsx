@@ -18,11 +18,11 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-// Phrases for slide-replace animation
+// Phrases for slide-replace animation - Focus on portfolio value, not community
 const HEADLINE_PHRASES = [
-  "What are you building this week?",
-  "Buffalo wants to know.",
-  "Show your work.",
+  "Your project deserves a home.",
+  "Build your portfolio.",
+  "Share with one link.",
 ];
 
 function SlideReplaceHeadline() {
@@ -254,11 +254,11 @@ export function HomeScreen() {
           {/* Slide-Replace Headline */}
           <SlideReplaceHeadline />
 
-          {/* Subheadline */}
+          {/* Subheadline - Focus on tangible outcome */}
           <p className="text-xl md:text-2xl text-neutral-400 mt-8 mb-14 max-w-2xl mx-auto leading-relaxed font-light">
-            See who's building in Buffalo.{" "}
+            Create a professional project page in minutes.{" "}
             <span className="text-white font-medium">
-              Share what you're working on.
+              One link to share everywhere.
             </span>
           </p>
 
@@ -277,20 +277,20 @@ export function HomeScreen() {
             </Button>
           </div>
 
-          {/* Quick proof points */}
+          {/* Quick proof points - Focus on concrete deliverables */}
           <div className="flex flex-wrap items-center justify-center gap-4 mt-20">
             {[
               {
                 icon: <CheckCircle2 className="w-5 h-5" />,
-                text: "Built in Buffalo",
+                text: "Free forever",
               },
               {
                 icon: <CheckCircle2 className="w-5 h-5" />,
-                text: "For Buffalo",
+                text: "Shareable URL",
               },
               {
                 icon: <CheckCircle2 className="w-5 h-5" />,
-                text: "Show your work",
+                text: "No login to view",
               },
             ].map((item, i) => (
               <div
@@ -332,11 +332,11 @@ export function HomeScreen() {
             className="section-title text-center mb-20"
           >
             <h2 className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 tracking-tight">
-              Build with confidence
+              Your project page, done right
             </h2>
             <p className="text-xl md:text-2xl text-neutral-400 font-light max-w-2xl mx-auto">
-              Private workspace. Powerful imports.{" "}
-              <span className="text-white">Team visibility when you need it.</span>
+              Import from anywhere. Polish in minutes.{" "}
+              <span className="text-white">Share a professional link.</span>
             </p>
           </m.div>
 
@@ -346,22 +346,22 @@ export function HomeScreen() {
           >
             <FeatureCard
               icon={<Shield className="w-8 h-8" />}
-              title="Encrypted until you publish"
-              description="Your canvas, documents, and evidence stay end-to-end encrypted. Nobody sees your work—not even us—until you hit publish."
+              title="Private until you're ready"
+              description="Work on your project privately. When you're happy with it, publish and get a shareable link anyone can view—no login required."
               index={0}
             />
 
             <FeatureCard
               icon={<Download className="w-8 h-8" />}
-              title="Import from anywhere"
-              description="Pull in your GitHub repo, website, or PDF. We extract the details so you can focus on building, not filling out forms."
+              title="Import in seconds"
+              description="Paste your GitHub repo, website, or PDF. We auto-extract the details so you get a polished page without starting from scratch."
               index={1}
             />
 
             <FeatureCard
               icon={<Users className="w-8 h-8" />}
-              title="Organize your team"
-              description="Create a group, invite collaborators, and track everyone's projects in one place. Perfect for accelerators, classes, or squads."
+              title="Perfect for teams"
+              description="Running an accelerator or class? Create a group and see everyone's projects in one dashboard. Great for cohorts and portfolios."
               index={2}
             />
           </div>

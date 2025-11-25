@@ -425,10 +425,10 @@ export function QuickPublishPanel({
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-lg font-semibold text-foreground">
-              Get Your Project Public
+              Get Your Shareable Link
             </h2>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Share your work with the Buffalo community
+              Create a professional page anyone can view
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -1395,17 +1395,33 @@ export function QuickPublishPanel({
               {/* Publish Controls - Smart */}
               <div className="space-y-4">
                 {!isPublic ? (
-                  /* Not Published - Show Publish & Keep Private Options */
+                  /* Not Published - Value-first framing */
                   <>
-                    <div className="space-y-3 rounded-lg border border-primary/20 bg-primary/5 p-4">
+                    <div className="space-y-4 rounded-lg border border-primary/20 bg-primary/5 p-4">
                       <div>
                         <h3 className="text-sm font-semibold text-foreground">
-                          Ready to get public?
+                          Get your shareable link
                         </h3>
                         <p className="mt-1 text-xs text-muted-foreground">
-                          Share your project with the Buffalo community and get
-                          feedback.
+                          Your page will be live at a URL you can share
+                          anywhere—LinkedIn, email, pitch decks. No login
+                          required to view.
                         </p>
+                      </div>
+                      {/* Preview URL */}
+                      <div className="rounded-md bg-black/20 border border-primary/20 p-2.5">
+                        <p className="text-[11px] font-medium text-primary mb-1">
+                          Your URL will be
+                        </p>
+                        <code className="block rounded bg-black/30 px-2 py-1.5 text-[10px] text-foreground/70 break-all">
+                          {typeof window !== "undefined" &&
+                            window.location.origin}
+                          /p/
+                          {projectName
+                            .toLowerCase()
+                            .replace(/[^a-z0-9]+/g, "-")
+                            .replace(/(^-|-$)/g, "") || `project-${workspace.code}`}
+                        </code>
                       </div>
                       <Button
                         onClick={() => {
@@ -1416,12 +1432,19 @@ export function QuickPublishPanel({
                               await handleSave(false);
                               // Then properly publish using the store method
                               await publishWorkspace(workspace.code);
-                              toast.success("Project is now public!", {
+                              toast.success("Your page is live!", {
                                 description:
-                                  "Your project is visible in the community gallery",
+                                  "Copy your link and share it anywhere",
                               });
-                              // Redirect to gallery after publish completes
-                              window.location.href = "/gallery";
+                              // Redirect to the public page so they see their work
+                              const slug =
+                                workspace.slug ||
+                                projectName
+                                  .toLowerCase()
+                                  .replace(/[^a-z0-9]+/g, "-")
+                                  .replace(/(^-|-$)/g, "") ||
+                                `project-${workspace.code}`;
+                              window.location.href = `/p/${slug}`;
                             } catch (error) {
                               console.error("Failed to publish:", error);
                               toast.error("Failed to publish project", {
@@ -1437,20 +1460,18 @@ export function QuickPublishPanel({
                         disabled={saving}
                       >
                         <Share2 className="mr-2 h-4 w-4" />
-                        {saving
-                          ? "Getting public..."
-                          : "Get Public & View in Gallery"}
+                        {saving ? "Publishing..." : "Publish & Get My Link"}
                       </Button>
                     </div>
 
                     <div className="space-y-3 rounded-lg border border-white/10 bg-white/[0.02] p-4">
                       <div>
                         <h3 className="text-sm font-semibold text-foreground">
-                          Not ready yet?
+                          Keep editing
                         </h3>
                         <p className="mt-1 text-xs text-muted-foreground">
-                          Keep working privately and publish when you&apos;re
-                          ready.
+                          Save your progress and continue working. You can
+                          publish anytime.
                         </p>
                       </div>
                       <Button
@@ -1468,14 +1489,12 @@ export function QuickPublishPanel({
                         size="lg"
                         disabled={saving}
                       >
-                        {saving
-                          ? "Saving..."
-                          : "Keep Private & Go to Workspace"}
+                        {saving ? "Saving..." : "Save & Continue Editing"}
                       </Button>
                     </div>
                   </>
                 ) : (
-                  /* Published - Show Status and Unpublish Option */
+                  /* Published - Celebrate the shareable link */
                   <div className="space-y-3">
                     <div className="rounded-lg border border-primary/40 bg-primary/10 p-4">
                       <div className="flex items-start gap-3">
@@ -1484,10 +1503,10 @@ export function QuickPublishPanel({
                         </div>
                         <div className="flex-1">
                           <h3 className="text-sm font-semibold text-foreground">
-                            Project is Public
+                            Your page is live!
                           </h3>
                           <p className="mt-1 text-xs text-muted-foreground">
-                            Your project is visible in the community gallery
+                            Anyone with the link can view—no login required
                           </p>
                         </div>
                       </div>
@@ -1523,7 +1542,7 @@ export function QuickPublishPanel({
                                 `project-${workspace.code}`
                               }`;
                               void navigator.clipboard.writeText(url);
-                              toast.success("URL copied to clipboard");
+                              toast.success("Link copied! Share it anywhere.");
                             }}
                           >
                             Copy Link
@@ -1532,10 +1551,17 @@ export function QuickPublishPanel({
                             size="sm"
                             className="flex-1 h-8 text-xs bg-primary hover:bg-primary/90"
                             onClick={() => {
-                              window.location.href = "/gallery";
+                              const slug =
+                                workspace.slug ||
+                                projectName
+                                  .toLowerCase()
+                                  .replace(/[^a-z0-9]+/g, "-")
+                                  .replace(/(^-|-$)/g, "") ||
+                                `project-${workspace.code}`;
+                              window.location.href = `/p/${slug}`;
                             }}
                           >
-                            View in Gallery
+                            View My Page
                           </Button>
                         </div>
                       </div>

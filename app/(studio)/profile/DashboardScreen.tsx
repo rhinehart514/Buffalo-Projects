@@ -575,8 +575,8 @@ export function DashboardScreen() {
                       </h2>
                       {userWorkspaces.length === 0 ? (
                         <p className="text-sm text-muted-foreground">
-                          Ready to start your entrepreneurial journey? Create
-                          your first project to get started.
+                          Create a shareable project page in minutes. Import
+                          from GitHub or start from scratch.
                         </p>
                       ) : (
                         <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
@@ -719,40 +719,39 @@ export function DashboardScreen() {
                     className="relative z-10 space-y-4 max-w-lg"
                   >
                     <h3 className="text-2xl font-bold text-foreground">
-                      Ready to Build Something Great?
+                      Create your project page
                     </h3>
                     <p className="text-sm text-muted-foreground leading-relaxed">
-                      Buffalo Projects helps you document, iterate, and share
-                      your entrepreneurial journey. Whether you're just starting
-                      or ready to launch, this is your space to track progress
-                      and connect with the Buffalo community.
+                      Get a professional, shareable page for your project in
+                      minutes. Import from GitHub, add details, and share a
+                      single link with anyone—no login required to view.
                     </p>
                     <div className="grid sm:grid-cols-3 gap-3 text-left pt-2">
                       <div className="space-y-1">
-                        <div className="text-primary text-lg font-bold">📊</div>
+                        <div className="text-primary text-lg font-bold">1</div>
                         <div className="text-xs font-medium text-foreground">
-                          Track Progress
+                          Import or Create
                         </div>
                         <div className="text-xs text-muted-foreground">
-                          Document pivots and milestones
+                          GitHub, URL, or start fresh
                         </div>
                       </div>
                       <div className="space-y-1">
-                        <div className="text-primary text-lg font-bold">🎨</div>
+                        <div className="text-primary text-lg font-bold">2</div>
                         <div className="text-xs font-medium text-foreground">
-                          Build Your Model
+                          Add Details
                         </div>
                         <div className="text-xs text-muted-foreground">
-                          Use our canvas tools
+                          Description, images, links
                         </div>
                       </div>
                       <div className="space-y-1">
-                        <div className="text-primary text-lg font-bold">🌟</div>
+                        <div className="text-primary text-lg font-bold">3</div>
                         <div className="text-xs font-medium text-foreground">
-                          Share Publicly
+                          Get Your Link
                         </div>
                         <div className="text-xs text-muted-foreground">
-                          Show Buffalo what you're building
+                          Share anywhere, no login needed
                         </div>
                       </div>
                     </div>
@@ -792,7 +791,7 @@ export function DashboardScreen() {
                       </Button>
                     </div>
                     <p className="text-xs text-muted-foreground text-center">
-                      Start fresh or import from GitHub, website, or pitch deck
+                      Most projects go from import to shareable link in under 2 minutes
                     </p>
                   </m.div>
                 </m.div>
