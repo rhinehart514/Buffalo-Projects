@@ -75,22 +75,20 @@
       "mcp__context7__get-library-docs",
       "Bash(npm test:*)",
       "Bash(npm outdated:*)",
-      "Bash(npm run deploy:prod:*)"
+      "Bash(npm run deploy:prod:*)",
+      "mcp__playwright__browser_fill_form",
+      "mcp__playwright__browser_run_code"
     ],
     "deny": [],
     "ask": []
   },
   "enableAllProjectMcpServers": true,
-  "enabledMcpjsonServers": [
-    "playwright"
-  ],
+  "enabledMcpjsonServers": ["playwright"],
   "outputStyle": "Explanatory",
   "mcpServers": {
     "playwright": {
       "command": "npx",
-      "args": [
-        "@playwright/mcp@latest"
-      ]
+      "args": ["@playwright/mcp@latest"]
     }
   }
 }
