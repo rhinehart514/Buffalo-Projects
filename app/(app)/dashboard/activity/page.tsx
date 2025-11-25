@@ -14,13 +14,7 @@ import {
   Skeleton,
 } from "@/components/unified";
 import { useNotifications } from "@/hooks/useNotifications";
-import {
-  AtSign,
-  Bell,
-  CheckCircle2,
-  MessageCircle,
-  Users,
-} from "@/icons";
+import { AtSign, Bell, CheckCircle2, MessageCircle, Users } from "@/icons";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 import type { Notification, NotificationType } from "@/types";
@@ -53,7 +47,8 @@ interface NotificationItemProps {
 
 function NotificationItem({ notification, onNavigate }: NotificationItemProps) {
   const Icon = NOTIFICATION_ICONS[notification.type] || Bell;
-  const colorClass = NOTIFICATION_COLORS[notification.type] || "text-muted-foreground bg-muted";
+  const colorClass =
+    NOTIFICATION_COLORS[notification.type] || "text-muted-foreground bg-muted";
 
   const timestamp = notification.createdAt
     ? formatDistanceToNow(new Date(notification.createdAt), { addSuffix: true })
@@ -65,7 +60,7 @@ function NotificationItem({ notification, onNavigate }: NotificationItemProps) {
       className={cn(
         "w-full text-left p-4 rounded-lg transition-colors",
         "hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-primary/20",
-        !notification.read && "bg-primary/5 border-l-2 border-l-primary"
+        !notification.read && "bg-primary/5 border-l-2 border-l-primary",
       )}
     >
       <div className="flex gap-3">
@@ -74,10 +69,14 @@ function NotificationItem({ notification, onNavigate }: NotificationItemProps) {
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
-            <p className={cn(
-              "text-sm",
-              !notification.read ? "font-medium text-foreground" : "text-muted-foreground"
-            )}>
+            <p
+              className={cn(
+                "text-sm",
+                !notification.read
+                  ? "font-medium text-foreground"
+                  : "text-muted-foreground",
+              )}
+            >
               <span className="font-semibold">{notification.actorName}</span>{" "}
               {notification.message}
             </p>
@@ -128,7 +127,7 @@ export default function ActivityPage() {
         router.push(link);
       }
     },
-    [markAsRead, router]
+    [markAsRead, router],
   );
 
   if (!user) {
@@ -165,7 +164,10 @@ export default function ActivityPage() {
         {hasNotifications && (
           <div className="mb-6 flex items-center gap-4 text-sm text-muted-foreground">
             <span>
-              <strong className="text-foreground">{notifications.length}</strong> notifications
+              <strong className="text-foreground">
+                {notifications.length}
+              </strong>{" "}
+              notifications
             </span>
             {unreadCount > 0 && (
               <span className="text-primary">
@@ -212,8 +214,8 @@ export default function ActivityPage() {
                   All caught up
                 </h3>
                 <p className="mt-1 text-sm text-muted-foreground max-w-sm mx-auto">
-                  When someone comments on your projects or mentions you,
-                  it will show up here.
+                  When someone comments on your projects or mentions you, it
+                  will show up here.
                 </p>
               </div>
             )}
