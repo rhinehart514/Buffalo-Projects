@@ -140,7 +140,7 @@ function FeatureCard({
       transition={{
         duration: 0.6,
         delay: index * 0.15,
-        ease: [0.22, 1, 0.36, 1]
+        ease: [0.22, 1, 0.36, 1],
       }}
     >
       <div
@@ -319,7 +319,7 @@ export function HomeScreen() {
           className="absolute inset-0 opacity-[0.02]"
           style={{
             backgroundImage: `radial-gradient(circle at 1px 1px, white 1px, transparent 1px)`,
-            backgroundSize: '32px 32px'
+            backgroundSize: "32px 32px",
           }}
         />
 
@@ -340,10 +340,7 @@ export function HomeScreen() {
             </p>
           </m.div>
 
-          <div
-            ref={cardsRef}
-            className="grid md:grid-cols-3 gap-6 md:gap-8"
-          >
+          <div ref={cardsRef} className="grid md:grid-cols-3 gap-6 md:gap-8">
             <FeatureCard
               icon={<Shield className="w-8 h-8" />}
               title="Private until you're ready"
