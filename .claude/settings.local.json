@@ -77,18 +77,24 @@
       "Bash(npm outdated:*)",
       "Bash(npm run deploy:prod:*)",
       "mcp__playwright__browser_fill_form",
-      "mcp__playwright__browser_run_code"
+      "mcp__playwright__browser_run_code",
+      "Bash(E2E_EMAIL=rhinehart514@gmail.com E2E_PASSWORD=Flynn123 npm run test:e2e:*)",
+      "mcp__playwright__browser_tabs"
     ],
     "deny": [],
     "ask": []
   },
   "enableAllProjectMcpServers": true,
-  "enabledMcpjsonServers": ["playwright"],
+  "enabledMcpjsonServers": [
+    "playwright"
+  ],
   "outputStyle": "Explanatory",
   "mcpServers": {
     "playwright": {
       "command": "npx",
-      "args": ["@playwright/mcp@latest"]
+      "args": [
+        "@playwright/mcp@latest"
+      ]
     }
   }
 }

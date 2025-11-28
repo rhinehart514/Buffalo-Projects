@@ -791,7 +791,8 @@ export function DashboardScreen() {
                       </Button>
                     </div>
                     <p className="text-xs text-muted-foreground text-center">
-                      Most projects go from import to shareable link in under 2 minutes
+                      Most projects go from import to shareable link in under 2
+                      minutes
                     </p>
                   </m.div>
                 </m.div>

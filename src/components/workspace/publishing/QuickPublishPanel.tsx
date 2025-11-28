@@ -149,7 +149,9 @@ export function QuickPublishPanel({
   );
 
   // Community section state - support both asks (new) and lookingFor (deprecated)
-  const [asks, setAsks] = useState<string[]>(workspace.asks || workspace.lookingFor || []);
+  const [asks, setAsks] = useState<string[]>(
+    workspace.asks || workspace.lookingFor || [],
+  );
   const [gives, setGives] = useState<string[]>(workspace.gives || []);
   const [newAsk, setNewAsk] = useState("");
   const [newGive, setNewGive] = useState("");
@@ -288,7 +290,7 @@ export function QuickPublishPanel({
 
     try {
       const { firebaseDatabase } = await import("@/services/firebaseDatabase");
-      const downloadURL = await firebaseDatabase.uploadCoverImage(
+      await firebaseDatabase.uploadCoverImage(
         workspace.code,
         file,
         {
@@ -296,13 +298,10 @@ export function QuickPublishPanel({
         },
       );
 
-      // Update local workspace state
-      updateWorkspace({
-        assets: {
-          ...workspace.assets,
-          coverImage: downloadURL,
-        },
-      });
+      // The upload function already updated Firestore directly.
+      // Reload workspace from Firestore to ensure local state is in sync.
+      // This prevents stale data issues where local state overwrites Firestore on save.
+      await useWorkspaceStore.getState().loadWorkspace(workspace.code);
 
       toast.success("Cover image uploaded successfully!");
     } catch (error) {
@@ -343,7 +342,7 @@ export function QuickPublishPanel({
 
     try {
       const { firebaseDatabase } = await import("@/services/firebaseDatabase");
-      const downloadURL = await firebaseDatabase.uploadProjectImage(
+      await firebaseDatabase.uploadProjectImage(
         workspace.code,
         file,
         {
@@ -351,14 +350,10 @@ export function QuickPublishPanel({
         },
       );
 
-      // Update local workspace state
-      const currentImages = workspace.assets?.screenshots || [];
-      updateWorkspace({
-        assets: {
-          ...workspace.assets,
-          screenshots: [...currentImages, downloadURL],
-        },
-      });
+      // The upload function already updated Firestore directly.
+      // Reload workspace from Firestore to ensure local state is in sync.
+      // This prevents stale data issues where local state overwrites Firestore on save.
+      await useWorkspaceStore.getState().loadWorkspace(workspace.code);
 
       toast.success("Image uploaded successfully!");
     } catch (error) {
@@ -381,12 +376,8 @@ export function QuickPublishPanel({
       const { firebaseDatabase } = await import("@/services/firebaseDatabase");
       await firebaseDatabase.deleteCoverImage(workspace.code);
 
-      updateWorkspace({
-        assets: {
-          ...workspace.assets,
-          coverImage: undefined,
-        },
-      });
+      // Reload workspace from Firestore to ensure local state is in sync
+      await useWorkspaceStore.getState().loadWorkspace(workspace.code);
 
       toast.success("Cover image removed");
     } catch (error) {
@@ -401,15 +392,8 @@ export function QuickPublishPanel({
       const { firebaseDatabase } = await import("@/services/firebaseDatabase");
       await firebaseDatabase.deleteProjectImage(workspace.code, imageUrl);
 
-      const updatedImages = (workspace.assets?.screenshots || []).filter(
-        (url) => url !== imageUrl,
-      );
-      updateWorkspace({
-        assets: {
-          ...workspace.assets,
-          screenshots: updatedImages,
-        },
-      });
+      // Reload workspace from Firestore to ensure local state is in sync
+      await useWorkspaceStore.getState().loadWorkspace(workspace.code);
 
       toast.success("Image removed");
     } catch (error) {
@@ -1420,7 +1404,8 @@ export function QuickPublishPanel({
                           {projectName
                             .toLowerCase()
                             .replace(/[^a-z0-9]+/g, "-")
-                            .replace(/(^-|-$)/g, "") || `project-${workspace.code}`}
+                            .replace(/(^-|-$)/g, "") ||
+                            `project-${workspace.code}`}
                         </code>
                       </div>
                       <Button

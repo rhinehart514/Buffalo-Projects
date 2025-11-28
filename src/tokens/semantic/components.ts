@@ -466,3 +466,66 @@ export type InputSize = keyof typeof INPUT.size;
 export type BadgeVariant = keyof typeof BADGE;
 export type PivotMagnitude = keyof typeof PIVOT;
 export type ProjectStage = keyof typeof STAGE_COLORS;
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// WEDGE COMPONENT TOKENS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+/**
+ * Wedge UI Tokens
+ * Used for validation, reflection, peer intelligence, and narrative components.
+ * These differentiate Buffalo Projects from generic canvas tools.
+ */
+export const WEDGE = {
+  /** Reflection prompts - uses Buffalo blue */
+  reflection: {
+    background: "rgba(0, 112, 243, 0.08)",
+    border: "rgba(0, 112, 243, 0.2)",
+    borderHigh: "rgba(0, 112, 243, 0.4)",
+    accent: COLOR_PRIMITIVES.buffalo[500],
+    iconBg: "rgba(0, 112, 243, 0.2)",
+  },
+
+  /** Evidence gap indicators - amber warning colors */
+  evidence: {
+    empty: {
+      background: "rgba(255, 255, 255, 0.02)",
+      border: "rgba(255, 255, 255, 0.08)",
+      text: COLOR_PRIMITIVES.neutral[500],
+    },
+    claimed: {
+      background: "rgba(245, 158, 11, 0.1)",
+      border: "rgba(245, 158, 11, 0.3)",
+      text: COLOR_PRIMITIVES.amber[400],
+    },
+    partial: {
+      background: "rgba(0, 112, 243, 0.1)",
+      border: "rgba(0, 112, 243, 0.3)",
+      text: COLOR_PRIMITIVES.buffalo[400],
+    },
+    supported: {
+      background: "rgba(34, 197, 94, 0.1)",
+      border: "rgba(34, 197, 94, 0.3)",
+      text: COLOR_PRIMITIVES.green[400],
+    },
+  },
+
+  /** Peer intelligence - purple for community */
+  peer: {
+    background: "rgba(124, 58, 237, 0.08)",
+    border: "rgba(124, 58, 237, 0.2)",
+    accent: COLOR_PRIMITIVES.purple[400],
+    iconBg: "rgba(124, 58, 237, 0.2)",
+  },
+
+  /** Narrative export - teal for storytelling */
+  narrative: {
+    background: "rgba(20, 184, 166, 0.08)",
+    border: "rgba(20, 184, 166, 0.2)",
+    accent: COLOR_PRIMITIVES.teal[400],
+    iconBg: "rgba(20, 184, 166, 0.2)",
+  },
+} as const;
+
+export type WedgeTheme = keyof typeof WEDGE;
+export type EvidenceStatus = keyof typeof WEDGE.evidence;
