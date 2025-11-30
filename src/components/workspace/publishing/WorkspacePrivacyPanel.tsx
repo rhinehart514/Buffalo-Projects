@@ -61,7 +61,7 @@ export function WorkspacePrivacyPanel({
       setShowEncryptionForm(false);
       setEncryptionPassword("");
       setConfirmPassword("");
-    } catch (error) {
+    } catch {
       toast.error("Failed to enable encryption");
     } finally {
       setEncryptionLoading(false);
@@ -75,7 +75,7 @@ export function WorkspacePrivacyPanel({
       toast.success("Encryption disabled", {
         description: "Your workspace data is no longer encrypted",
       });
-    } catch (error) {
+    } catch {
       toast.error("Failed to disable encryption");
     } finally {
       setEncryptionLoading(false);

@@ -9,10 +9,11 @@
 import { m } from "framer-motion";
 import { X } from "lucide-react";
 
+import { wedgeTransitionFast } from "./WedgeMotion";
+
 import { Button } from "@/components/unified";
 import { cn } from "@/lib/utils";
 
-import { wedgeTransitionFast } from "./WedgeMotion";
 
 interface DismissButtonProps {
   /** Callback when button clicked */
