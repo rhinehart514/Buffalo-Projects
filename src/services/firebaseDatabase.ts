@@ -2045,7 +2045,7 @@ class FirebaseDatabaseService {
             "This email has already been registered as a TwentySix resource",
           );
         }
-      } catch (error) {
+      } catch {
         // Ignore permission errors - non-authenticated users can't query
         logger.info(
           "Could not check for duplicate email (expected for unauthenticated users)",

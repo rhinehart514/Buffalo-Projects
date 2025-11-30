@@ -13,6 +13,7 @@ import { logger } from "@/utils/logger";
 export class WorkspaceCodeRepository {
   private static instance: WorkspaceCodeRepository;
 
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
   private constructor() {}
 
   static getInstance(): WorkspaceCodeRepository {
