@@ -41,15 +41,15 @@ export function EmptyState({
       )}
     >
       {/* Icon */}
-      <Icon className="mb-6 h-12 w-12 text-muted-foreground/40 md:h-16 md:w-16" />
+      <Icon className="mb-6 h-12 w-12 text-neutral-500 md:h-16 md:w-16" />
 
       {/* Title */}
-      <h3 className="mb-3 text-center text-lg font-medium text-muted-foreground">
+      <h3 className="mb-3 text-center text-lg font-medium text-neutral-400">
         {title}
       </h3>
 
       {/* Description */}
-      <p className="mb-6 max-w-md text-center text-sm leading-relaxed text-muted-foreground/70">
+      <p className="mb-6 max-w-md text-center text-sm leading-relaxed text-neutral-500">
         {description}
       </p>
 
@@ -57,7 +57,7 @@ export function EmptyState({
       {showCta && ctaText && ctaHref && (
         <a
           href={ctaHref}
-          className="inline-flex items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.02] px-4 py-2 text-sm font-medium text-foreground transition-all hover:border-white/[0.15] hover:bg-white/[0.05]"
+          className="inline-flex items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.02] px-4 py-2 text-sm font-medium text-white transition-all hover:border-white/[0.15] hover:bg-white/[0.05]"
         >
           {ctaText}
           <svg

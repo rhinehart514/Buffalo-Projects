@@ -45,8 +45,14 @@ export function ProjectJourney() {
   const [newEntry, setNewEntry] = useState("");
   const [isAdding, setIsAdding] = useState(false);
 
-  const journal = currentWorkspace?.journal || [];
-  const pivots = currentWorkspace?.pivots || [];
+  const journal = useMemo(
+    () => currentWorkspace?.journal ?? [],
+    [currentWorkspace?.journal],
+  );
+  const pivots = useMemo(
+    () => currentWorkspace?.pivots ?? [],
+    [currentWorkspace?.pivots],
+  );
   const versions = currentWorkspace?.versions || [];
   const latestVersion = versions[versions.length - 1];
 
@@ -229,7 +235,7 @@ export function ProjectJourney() {
                       New Journal Entry
                     </h3>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      Capture this moment in your project's journey
+                      Capture this moment in your project&apos;s journey
                     </p>
                   </div>
                   <button

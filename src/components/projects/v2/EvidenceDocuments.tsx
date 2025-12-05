@@ -41,15 +41,15 @@ export function EvidenceDocuments({
       viewport={{ once: true, margin: "-100px" }}
       transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
       className={cn(
-        "border-b border-white/[0.06] bg-background py-16 md:py-20",
+        "border-b border-white/[0.06] bg-transparent py-16 md:py-20",
         className,
       )}
     >
       <div className="mx-auto max-w-7xl px-6">
         {/* Section Header */}
         <div className="mb-12 flex items-center gap-4">
-          <Folder className="h-7 w-7 text-primary" />
-          <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl lg:text-5xl">
+          <Folder className="h-7 w-7 text-blue-500" />
+          <h2 className="text-3xl font-bold tracking-tight text-white md:text-4xl lg:text-5xl">
             Evidence & Resources
           </h2>
         </div>
@@ -69,7 +69,7 @@ export function EvidenceDocuments({
             </div>
 
             {/* Count */}
-            <div className="mt-8 text-center text-sm text-muted-foreground">
+            <div className="mt-8 text-center text-sm text-neutral-400">
               {evidenceDocuments.length}{" "}
               {evidenceDocuments.length === 1 ? "document" : "documents"}{" "}
               uploaded

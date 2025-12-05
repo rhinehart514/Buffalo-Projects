@@ -8,82 +8,66 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Badge, Button } from "@/components/ui-next";
+import { Button } from "@/components/ui-next";
 import {
   FileArchive,
   Layers3,
   Share2,
-  MapIcon,
   LayoutDashboard,
-  ShieldCheck,
+  BookOpen,
 } from "@/icons";
 import type { LucideIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 
+// Unified tab system - 5 tabs
 export type WorkspaceTabId =
-  | "overview"
-  | "canvas"
-  | "journey"
-  | "documents"
-  | "share"
-  | "privacy"
-  // Getting Public mode sections
-  | "basics"
-  | "media"
-  | "links"
-  | "community"
-  | "team"
-  | "publish";
+  | "overview"  // Project tab
+  | "canvas"    // Canvas tab
+  | "journey"   // Journey tab (learnings, interviews, decisions)
+  | "documents" // Documents tab
+  | "share";    // Publish tab
 
 interface WorkspaceTabsProps {
   activeTab: WorkspaceTabId;
   onTabChange: (tab: WorkspaceTabId) => void;
 }
 
+// 5-tab configuration matching WorkspaceContextPanel
 const TAB_CONFIG: Array<{
   id: WorkspaceTabId;
   label: string;
   description: string;
   icon: LucideIcon;
-  beta?: boolean;
 }> = [
   {
     id: "overview",
-    label: "Overview",
-    description: "Project dashboard and next steps",
+    label: "Project",
+    description: "Overview & details",
     icon: LayoutDashboard,
   },
   {
     id: "canvas",
     label: "Canvas",
-    description: "Map value, audience, and delivery",
+    description: "Business model",
     icon: Layers3,
-    beta: true,
   },
   {
     id: "journey",
     label: "Journey",
-    description: "Timeline of learnings and pivots",
-    icon: MapIcon,
-    beta: true,
+    description: "Learnings & decisions",
+    icon: BookOpen,
   },
   {
     id: "documents",
     label: "Documents",
-    description: "Store decks, research, and media",
+    description: "Files & evidence",
     icon: FileArchive,
   },
   {
     id: "share",
-    label: "Share",
-    description: "Publish to mentors and peers",
+    label: "Publish",
+    description: "Share publicly",
     icon: Share2,
-  },
-  {
-    id: "privacy",
-    label: "Privacy",
-    description: "Export, delete, and control your data",
-    icon: ShieldCheck,
   },
 ];
 
@@ -102,21 +86,14 @@ export function WorkspaceTabs({ activeTab, onTabChange }: WorkspaceTabsProps) {
           <SelectContent>
             {TAB_CONFIG.map((tab) => (
               <SelectItem key={tab.id} value={tab.id}>
-                <div className="flex items-center gap-2">
-                  {tab.label}
-                  {tab.beta && (
-                    <Badge variant="secondary" className="text-xs">
-                      Beta
-                    </Badge>
-                  )}
-                </div>
+                {tab.label}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
       </div>
 
-      {/* Desktop Tabs */}
+      {/* Desktop Tabs - 5 unified tabs */}
       <nav className="hidden md:block" aria-label="Workspace tabs">
         <div className="grid gap-2 rounded-2xl border border-white/10 bg-white/5 p-2 md:grid-cols-5">
           {TAB_CONFIG.map((tab) => {
@@ -140,11 +117,6 @@ export function WorkspaceTabs({ activeTab, onTabChange }: WorkspaceTabsProps) {
                 <Inline gap="xs" align="center">
                   <Icon className="h-4 w-4" aria-hidden="true" />
                   <span className="text-sm font-medium">{tab.label}</span>
-                  {tab.beta && (
-                    <Badge variant="secondary" className="text-xs px-1.5 py-0">
-                      Beta
-                    </Badge>
-                  )}
                 </Inline>
                 <span className="text-xs text-muted-foreground">
                   {tab.description}

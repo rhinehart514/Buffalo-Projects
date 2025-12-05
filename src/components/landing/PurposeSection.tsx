@@ -24,7 +24,7 @@ export function PurposeSection() {
                 "text-neutral-100 mb-6",
               )}
             >
-              Your work. Buffalo's gallery.
+              Your work. Buffalo&apos;s gallery.
             </h2>
             <p
               className={cn(
@@ -32,7 +32,7 @@ export function PurposeSection() {
                 "text-neutral-300 mb-4",
               )}
             >
-              You're building something. We built a place to share it.
+              You&apos;re building something. We built a place to share it.
             </p>
             <p
               className={cn(
@@ -41,7 +41,7 @@ export function PurposeSection() {
               )}
             >
               Import from GitHub. Add screenshots. Write your story. Your
-              project gets a page in Buffalo's startup gallery—discoverable by
+              project gets a page in Buffalo&apos;s startup gallery—discoverable by
               43North, StartFast, mentors, and investors.
             </p>
             <p
@@ -70,7 +70,7 @@ export function PurposeSection() {
             <PillarCard
               icon={<Eye className="w-6 h-6" />}
               title="Discover"
-              description="Join Buffalo's startup gallery. 43North, StartFast, mentors—they're looking for projects like yours."
+              description="Join Buffalo&apos;s startup gallery. 43North, StartFast, mentors—they&apos;re looking for projects like yours."
             />
           </ScrollReveal>
 

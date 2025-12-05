@@ -5,11 +5,17 @@ import Link from "next/link";
 import { useEffect, useState, useMemo, useRef, useCallback } from "react";
 
 import { FilterBar } from "./FilterBar";
+import { MatchesSection } from "./MatchesSection";
 
 import { ProjectCardGallery } from "@/components/projects/ProjectCardGallery";
 import { Badge, Button } from "@/components/unified";
 import { Loader2, Plus, Rocket } from "@/icons";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
+import {
+  calculateMatches,
+  type Match,
+} from "@/services/matchingService";
+import { useAuthStore } from "@/stores/authStore";
 import { useGalleryStore } from "@/stores/galleryStore";
 import type { ProjectCategory, Workspace } from "@/types";
 
@@ -24,6 +30,7 @@ import type { ProjectCategory, Workspace } from "@/types";
  */
 export function GalleryScreen() {
   const { filters, sortBy } = useGalleryStore();
+  const { user } = useAuthStore();
 
   // Pagination state
   const [allWorkspaces, setAllWorkspaces] = useState<Workspace[]>([]);
@@ -34,7 +41,14 @@ export function GalleryScreen() {
   const [hasMore, setHasMore] = useState(true);
   const observerTarget = useRef<HTMLDivElement>(null);
 
-  const prevFiltersRef = useRef(filters);
+  // Matching state
+  const [userAsks, setUserAsks] = useState<string[]>([]);
+  const [matches, setMatches] = useState<Match[]>([]);
+
+  const prevFiltersRef = useRef({
+    category: filters.category,
+    location: filters.location,
+  });
 
   // Fetch workspaces with pagination
   const fetchWorkspaces = useCallback(
@@ -104,6 +118,43 @@ export function GalleryScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Fetch user's asks from their workspaces for matching
+  useEffect(() => {
+    async function fetchUserAsks() {
+      if (!user?.uid) {
+        setUserAsks([]);
+        return;
+      }
+
+      try {
+        const userWorkspaces = await firebaseDatabase.getUserWorkspaces(user.uid);
+        // Aggregate all unique asks from user's projects
+        const allAsks = userWorkspaces
+          .flatMap((w) => w.asks || [])
+          .filter((ask, index, self) => self.indexOf(ask) === index);
+        setUserAsks(allAsks);
+      } catch (err) {
+        console.error("Failed to fetch user asks:", err);
+      }
+    }
+
+    void fetchUserAsks();
+  }, [user?.uid]);
+
+  // Calculate matches when userAsks or allWorkspaces change
+  useEffect(() => {
+    if (userAsks.length > 0 && allWorkspaces.length > 0) {
+      // Filter out user's own projects from matches
+      const otherProjects = allWorkspaces.filter(
+        (w) => w.ownerId !== user?.uid
+      );
+      const calculatedMatches = calculateMatches(userAsks, otherProjects);
+      setMatches(calculatedMatches);
+    } else {
+      setMatches([]);
+    }
+  }, [userAsks, allWorkspaces, user?.uid]);
+
   // Reset when filters change
   useEffect(() => {
     const filtersChanged =
@@ -111,7 +162,10 @@ export function GalleryScreen() {
       prevFiltersRef.current.location !== filters.location;
 
     if (filtersChanged) {
-      prevFiltersRef.current = filters;
+      prevFiltersRef.current = {
+        category: filters.category,
+        location: filters.location,
+      };
       setCursor(null);
       void fetchWorkspaces(true);
     }
@@ -241,14 +295,29 @@ export function GalleryScreen() {
         </div>
       </section>
 
-      {/* Coming Soon features */}
-      <section className="border-b border-border py-3 bg-muted/30">
-        <div className="mx-auto max-w-5xl px-6">
-          <p className="text-xs text-muted-foreground">
-            Coming soon: Matching • Comments • Collaboration
-          </p>
-        </div>
-      </section>
+      {/* Matches Section - Personalized project matches */}
+      {matches.length > 0 && (
+        <MatchesSection
+          matches={matches}
+          onSeeAll={() => {
+            // TODO: Navigate to filtered view or modal showing all matches
+            console.warn("See all matches clicked");
+          }}
+        />
+      )}
+
+      {/* Coming Soon features - show only if no matches */}
+      {matches.length === 0 && (
+        <section className="border-b border-border py-3 bg-muted/30">
+          <div className="mx-auto max-w-5xl px-6">
+            <p className="text-xs text-muted-foreground">
+              {userAsks.length > 0
+                ? "No matches found yet. Try adding gives to your projects!"
+                : "Add asks to your projects to see personalized matches here."}
+            </p>
+          </div>
+        </section>
+      )}
 
       {/* Filter Bar - Simplified */}
       <FilterBar resultsCount={filteredWorkspaces.length} />
@@ -299,7 +368,7 @@ export function GalleryScreen() {
                 {!loadingMore && !hasMore && filteredWorkspaces.length > 0 && (
                   <div className="text-center">
                     <p className="text-xs text-muted-foreground mb-3">
-                      That's all {filteredWorkspaces.length} project{filteredWorkspaces.length === 1 ? "" : "s"}
+                      That&apos;s all {filteredWorkspaces.length} project{filteredWorkspaces.length === 1 ? "" : "s"}
                     </p>
                     <Link href="/workspace/new">
                       <Button variant="outline" size="sm" className="gap-1.5 text-xs">

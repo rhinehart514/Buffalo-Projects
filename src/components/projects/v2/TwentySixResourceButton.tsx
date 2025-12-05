@@ -140,7 +140,7 @@ export function TwentySixResourceButton({
             }}
             onClick={() => setShowDialog(true)}
           >
-            <span className="relative z-10">Be a '26 Resource</span>
+            <span className="relative z-10">Be a &apos;26 Resource</span>
           </Button>
         </m.div>
       </m.div>
@@ -159,7 +159,7 @@ export function TwentySixResourceButton({
                     animation: "rainbow-shift 8s ease-in-out infinite",
                   }}
                 >
-                  '26
+                  &apos;26
                 </span>{" "}
                 Resource
               </DialogTitle>
@@ -172,10 +172,10 @@ export function TwentySixResourceButton({
           <div className="space-y-6 py-6">
             {/* Simplified Info */}
             <div className="rounded-2xl border border-white/[0.08] bg-gradient-to-b from-white/[0.03] to-white/[0.01] backdrop-blur-sm p-6">
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                We'll occasionally reach out when builders need help in your
-                area of expertise. No commitment required—help when you can,
-                pass when you can't.
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  We&apos;ll occasionally reach out when builders need help in your
+                  area of expertise. No commitment required—help when you can,
+                  pass when you can&apos;t.
               </p>
             </div>
 
@@ -234,7 +234,7 @@ export function TwentySixResourceButton({
                 </label>
                 <p className="text-xs text-muted-foreground/70 mb-3 leading-relaxed">
                   Could be as simple as a 1-hour coffee chat, an intro to
-                  someone in your network, or sharing resources you've found
+                  someone in your network, or sharing resources you&apos;ve found
                   helpful.
                 </p>
                 <input
@@ -255,7 +255,7 @@ export function TwentySixResourceButton({
 
             {/* Privacy Note */}
             <div className="text-xs text-muted-foreground/70 rounded-2xl bg-white/[0.02] border border-white/[0.05] p-4 text-center">
-              We'll reach out when builders need your help. No spam, ever.
+              We&apos;ll reach out when builders need your help. No spam, ever.
             </div>
           </div>
 

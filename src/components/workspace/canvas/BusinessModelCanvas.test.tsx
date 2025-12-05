@@ -50,16 +50,22 @@ describe("BusinessModelCanvas", () => {
     render(<BusinessModelCanvas />);
     const user = userEvent.setup();
 
-    // Find the Value propositions textarea via heading context
-    const sectionHeading = await screen.findByRole("heading", {
-      name: /value propositions/i,
-    });
-    const textarea =
-      sectionHeading.parentElement?.parentElement?.querySelector("textarea");
+    // Find the Value Propositions block via its unique ID-based heading
+    // The h3 has id="valuePropositions-title"
+    const sectionHeading = document.getElementById("valuePropositions-title");
+    expect(sectionHeading).toBeTruthy();
+
+    // Click the block to open the dialog
+    const block = sectionHeading!.closest("[role='button']");
+    expect(block).toBeTruthy();
+    await user.click(block as HTMLElement);
+
+    // Wait for dialog to open and find the textarea
+    const textarea = await screen.findByRole("textbox");
     expect(textarea).toBeTruthy();
 
-    await user.clear(textarea as HTMLTextAreaElement);
-    await user.type(textarea as HTMLTextAreaElement, "Clear value promise");
+    await user.clear(textarea);
+    await user.type(textarea, "Clear value promise");
 
     const updated = useWorkspaceStore.getState().currentWorkspace!;
     expect(updated.bmcData.valuePropositions).toBe("Clear value promise");

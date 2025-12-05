@@ -76,19 +76,19 @@ export function DocumentCard({
       <div className={cn("mb-4 inline-flex rounded-lg p-3", color)}>{icon}</div>
 
       {/* Document Name */}
-      <h3 className="mb-2 line-clamp-2 text-lg font-semibold text-foreground">
+      <h3 className="mb-2 line-clamp-2 text-lg font-semibold text-white">
         {document.name}
       </h3>
 
       {/* Metadata */}
-      <div className="mb-4 flex items-center gap-2 text-xs text-muted-foreground">
+      <div className="mb-4 flex items-center gap-2 text-xs text-neutral-400">
         {document.size > 0 && !isExternalLink(document.storagePath) && (
           <span>{formatFileSize(document.size)}</span>
         )}
         {document.uploadedAt && (
           <>
             {document.size > 0 && !isExternalLink(document.storagePath) && (
-              <span className="text-muted-foreground/50">•</span>
+              <span className="text-neutral-500">•</span>
             )}
             <span>{formatDate(document.uploadedAt)}</span>
           </>
@@ -102,7 +102,7 @@ export function DocumentCard({
           className={cn(
             "inline-flex items-center gap-2 rounded-lg px-4 py-2",
             "border border-white/[0.08] bg-white/[0.02]",
-            "text-sm font-medium text-foreground transition-all",
+            "text-sm font-medium text-white transition-all",
             "hover:border-white/[0.15] hover:bg-white/[0.05]",
           )}
         >

@@ -514,41 +514,6 @@ export function ProjectOverview({
             </button>
 
             <button
-              onClick={() => onNavigateToTab("journey")}
-              className="group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.04] to-transparent p-6 text-left transition-all duration-300 hover:border-primary/30 hover:bg-white/[0.06] hover:shadow-lg"
-            >
-              <div className="relative space-y-4">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-primary/10 shadow-md transition-transform duration-300 group-hover:scale-110">
-                  <StickyNote className="h-7 w-7 text-primary" />
-                </div>
-
-                <div>
-                  <h3 className="mb-1 text-lg font-bold text-foreground">
-                    Project Journey
-                  </h3>
-                  <p className="text-sm leading-relaxed text-muted-foreground/80">
-                    Document learnings and decisions
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2 pt-2">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                    <span className="text-lg font-bold tabular-nums text-primary">
-                      {stats.journalEntries}
-                    </span>
-                  </div>
-                  <span className="text-sm font-medium text-muted-foreground">
-                    {stats.journalEntries === 0
-                      ? "No entries yet"
-                      : stats.journalEntries === 1
-                        ? "entry"
-                        : "entries"}
-                  </span>
-                </div>
-              </div>
-            </button>
-
-            <button
               onClick={() => onNavigateToTab("documents")}
               className="group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.04] to-transparent p-6 text-left transition-all duration-300 hover:border-primary/30 hover:bg-white/[0.06] hover:shadow-lg"
             >

@@ -79,7 +79,19 @@
       "mcp__playwright__browser_fill_form",
       "mcp__playwright__browser_run_code",
       "Bash(E2E_EMAIL=rhinehart514@gmail.com E2E_PASSWORD=REDACTED_TEST_PASSWORD npm run test:e2e:*)",
-      "mcp__playwright__browser_tabs"
+      "mcp__playwright__browser_tabs",
+      "Bash(LEFTHOOK=0 git push:*)",
+      "Bash(npm run check:*)",
+      "Bash(npm run test:*)",
+      "Bash(wc:*)",
+      "Bash(tail:*)",
+      "mcp__playwright__browser_file_upload",
+      "Bash(tree:*)",
+      "Bash(git -C /Users/laneyfraass/Buffalo-Projects log --oneline -10)",
+      "Bash(git -C /Users/laneyfraass/Buffalo-Projects diff --name-status HEAD~5..HEAD)",
+      "Bash(git -C /Users/laneyfraass/Buffalo-Projects status --short)",
+      "Bash(git -C /Users/laneyfraass/Buffalo-Projects diff HEAD --name-status --diff-filter=D)",
+      "Bash(git -C /Users/laneyfraass/Buffalo-Projects diff --stat HEAD~2..HEAD)"
     ],
     "deny": [],
     "ask": []

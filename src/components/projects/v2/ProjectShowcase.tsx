@@ -51,19 +51,19 @@ export function ProjectShowcase({
   return (
     <section
       className={cn(
-        "border-t border-border py-6 md:py-8",
+        "border-t border-white/10 py-6 md:py-8",
         className,
       )}
     >
       <div className="mx-auto max-w-5xl px-6">
-        <h2 className="mb-3 text-sm font-medium text-muted-foreground">
+        <h2 className="mb-3 text-sm font-medium text-neutral-400">
           Screenshots
         </h2>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
           {images.map((image, index) => (
             <div
               key={index}
-              className="relative aspect-video overflow-hidden rounded-lg border border-border bg-muted"
+              className="relative aspect-video overflow-hidden rounded-lg border border-white/10 bg-white/5"
             >
               <Image
                 src={image.url}

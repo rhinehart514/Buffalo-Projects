@@ -28,6 +28,7 @@ export default defineConfig(({ mode }) => {
         "tests/**",
         "playwright-report/**",
         ".next/**",
+        "context/**",
       ],
       globals: true,
       env,

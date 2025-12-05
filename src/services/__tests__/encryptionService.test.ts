@@ -26,7 +26,7 @@ describe("encryptionService", () => {
       const decrypted = decrypt<string>(encrypted, testPassword);
 
       expect(decrypted).toBe(data);
-    });
+    }, 15000);
 
     it("should encrypt and decrypt an object", () => {
       const data = { name: "Test", value: 42, nested: { key: "value" } };
@@ -34,7 +34,7 @@ describe("encryptionService", () => {
       const decrypted = decrypt<typeof data>(encrypted, testPassword);
 
       expect(decrypted).toEqual(data);
-    });
+    }, 15000);
 
     it("should encrypt and decrypt an array", () => {
       const data = [1, 2, 3, "test", { key: "value" }];

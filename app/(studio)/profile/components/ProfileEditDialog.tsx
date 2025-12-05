@@ -155,7 +155,7 @@ export function ProfileEditDialog({
             <div>
               <CardTitle className="text-2xl">Edit Public Profile</CardTitle>
               <CardDescription className="mt-1.5">
-                Share what you're building with the Buffalo community
+                Share what you&apos;re building with the Buffalo community
               </CardDescription>
             </div>
             <Button variant="ghost" size="icon" onClick={onClose}>
@@ -203,7 +203,7 @@ export function ProfileEditDialog({
                   id="bio"
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
-                  placeholder="Tell us about yourself and what you're building..."
+                  placeholder="Tell us about yourself and what you&apos;re building..."
                   rows={4}
                   className="resize-none text-sm"
                 />
@@ -227,7 +227,7 @@ export function ProfileEditDialog({
                   className="h-9"
                 />
                 <p className="text-xs text-muted-foreground">
-                  How you're connected to Buffalo
+                  How you&apos;re connected to Buffalo
                 </p>
               </div>
             </div>

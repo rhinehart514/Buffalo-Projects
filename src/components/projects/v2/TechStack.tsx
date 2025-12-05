@@ -37,15 +37,15 @@ export function TechStack({
       viewport={{ once: true, margin: "-100px" }}
       transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
       className={cn(
-        "border-b border-white/[0.06] bg-background py-16 md:py-20",
+        "border-b border-white/[0.06] bg-transparent py-16 md:py-20",
         className,
       )}
     >
       <div className="mx-auto max-w-7xl px-6">
         {/* Section Header */}
         <div className="mb-12 flex items-center gap-4">
-          <Code className="h-7 w-7 text-primary" />
-          <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl lg:text-5xl">
+          <Code className="h-7 w-7 text-purple-500" />
+          <h2 className="text-3xl font-bold tracking-tight text-white md:text-4xl lg:text-5xl">
             Tech Stack
           </h2>
         </div>
@@ -76,19 +76,19 @@ export function TechStack({
                     )}
                   >
                     {/* Tech Name */}
-                    <span className="text-sm font-medium text-foreground">
+                    <span className="text-sm font-medium text-white">
                       {tech}
                     </span>
 
                     {/* Hover Glow Effect */}
-                    <div className="absolute inset-0 -z-10 rounded-full bg-gradient-to-br from-primary/10 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+                    <div className="absolute inset-0 -z-10 rounded-full bg-gradient-to-br from-purple-500/10 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
                   </div>
                 </m.div>
               ))}
             </div>
 
             {/* Count Indicator */}
-            <div className="mt-8 text-sm text-muted-foreground">
+            <div className="mt-8 text-sm text-neutral-400">
               Built with {techStack.length}{" "}
               {techStack.length === 1 ? "technology" : "technologies"}
             </div>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { HomeScreen } from "./(public)/home/HomeScreen";
+import { HomeScreen } from "./home/HomeScreen";
 
 const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
