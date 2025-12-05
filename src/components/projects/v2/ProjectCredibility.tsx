@@ -71,7 +71,8 @@ export function ProjectCredibility({
                   TwentySix 2025 Participant
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Selected for Buffalo&apos;s premier startup accelerator program
+                  Selected for Buffalo&apos;s premier startup accelerator
+                  program
                 </p>
               </div>
             </m.div>

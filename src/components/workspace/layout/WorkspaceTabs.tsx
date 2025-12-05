@@ -21,11 +21,11 @@ import { cn } from "@/lib/utils";
 
 // Unified tab system - 5 tabs
 export type WorkspaceTabId =
-  | "overview"  // Project tab
-  | "canvas"    // Canvas tab
-  | "journey"   // Journey tab (learnings, interviews, decisions)
+  | "overview" // Project tab
+  | "canvas" // Canvas tab
+  | "journey" // Journey tab (learnings, interviews, decisions)
   | "documents" // Documents tab
-  | "share";    // Publish tab
+  | "share"; // Publish tab
 
 interface WorkspaceTabsProps {
   activeTab: WorkspaceTabId;

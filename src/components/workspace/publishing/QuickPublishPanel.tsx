@@ -260,13 +260,9 @@ export function QuickPublishPanel({
 
     try {
       const { firebaseDatabase } = await import("@/services/firebaseDatabase");
-      await firebaseDatabase.uploadCoverImage(
-        workspace.code,
-        file,
-        {
-          onProgress: (progress) => setUploadProgress(progress),
-        },
-      );
+      await firebaseDatabase.uploadCoverImage(workspace.code, file, {
+        onProgress: (progress) => setUploadProgress(progress),
+      });
 
       // The upload function already updated Firestore directly.
       // Reload workspace from Firestore to ensure local state is in sync.
@@ -312,13 +308,9 @@ export function QuickPublishPanel({
 
     try {
       const { firebaseDatabase } = await import("@/services/firebaseDatabase");
-      await firebaseDatabase.uploadProjectImage(
-        workspace.code,
-        file,
-        {
-          onProgress: (progress) => setUploadProgress(progress),
-        },
-      );
+      await firebaseDatabase.uploadProjectImage(workspace.code, file, {
+        onProgress: (progress) => setUploadProgress(progress),
+      });
 
       // The upload function already updated Firestore directly.
       // Reload workspace from Firestore to ensure local state is in sync.
@@ -422,193 +414,188 @@ export function QuickPublishPanel({
         <div className="max-w-4xl mx-auto p-6 space-y-8">
           {/* BASICS SECTION - Always visible, primary */}
           <section className="space-y-5">
-              {/* Project Name */}
-              <div className="space-y-1.5">
-                <Label htmlFor="projectName" className="text-sm font-medium">
-                  Project Name *
-                </Label>
-                <Input
-                  id="projectName"
-                  value={projectName}
-                  onChange={(e) => setProjectName(e.target.value)}
-                  placeholder="Enter project name"
-                  className="h-9"
-                />
-              </div>
+            {/* Project Name */}
+            <div className="space-y-1.5">
+              <Label htmlFor="projectName" className="text-sm font-medium">
+                Project Name *
+              </Label>
+              <Input
+                id="projectName"
+                value={projectName}
+                onChange={(e) => setProjectName(e.target.value)}
+                placeholder="Enter project name"
+                className="h-9"
+              />
+            </div>
 
-              {/* One-Liner */}
-              <div className="space-y-1.5">
-                <Label htmlFor="oneLiner" className="text-sm font-medium">
-                  One-Line Pitch
-                </Label>
-                <Input
-                  id="oneLiner"
-                  value={oneLiner}
-                  onChange={(e) => setOneLiner(e.target.value.slice(0, 120))}
-                  placeholder="A brief tagline for your project"
-                  className="h-9"
-                  maxLength={120}
-                />
-                <p className="text-[11px] text-muted-foreground">
-                  {oneLiner.length}/120 • Appears on your project card
-                </p>
-              </div>
+            {/* One-Liner */}
+            <div className="space-y-1.5">
+              <Label htmlFor="oneLiner" className="text-sm font-medium">
+                One-Line Pitch
+              </Label>
+              <Input
+                id="oneLiner"
+                value={oneLiner}
+                onChange={(e) => setOneLiner(e.target.value.slice(0, 120))}
+                placeholder="A brief tagline for your project"
+                className="h-9"
+                maxLength={120}
+              />
+              <p className="text-[11px] text-muted-foreground">
+                {oneLiner.length}/120 • Appears on your project card
+              </p>
+            </div>
 
-              {/* Category */}
-              <div className="space-y-1.5">
-                <Label htmlFor="category" className="text-sm font-medium">
-                  Category
-                </Label>
-                <Select
-                  value={category}
-                  onValueChange={(value) =>
-                    setCategory(value as ProjectCategory)
-                  }
-                >
-                  <SelectTrigger className="h-11">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {CATEGORY_OPTIONS.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+            {/* Category */}
+            <div className="space-y-1.5">
+              <Label htmlFor="category" className="text-sm font-medium">
+                Category
+              </Label>
+              <Select
+                value={category}
+                onValueChange={(value) => setCategory(value as ProjectCategory)}
+              >
+                <SelectTrigger className="h-11">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {CATEGORY_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-              {/* Description */}
-              <div className="space-y-1.5">
-                <Label htmlFor="description" className="text-sm font-medium">
-                  Description
-                </Label>
-                <Textarea
-                  id="description"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Tell the community what you're building..."
-                  rows={5}
-                  className="resize-none text-sm"
-                />
-              </div>
+            {/* Description */}
+            <div className="space-y-1.5">
+              <Label htmlFor="description" className="text-sm font-medium">
+                Description
+              </Label>
+              <Textarea
+                id="description"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Tell the community what you're building..."
+                rows={5}
+                className="resize-none text-sm"
+              />
+            </div>
 
-              {/* Stage */}
-              <div className="space-y-1.5">
-                <Label htmlFor="stage" className="text-sm font-medium">
-                  Project Stage
-                </Label>
-                <Select
-                  value={stage}
-                  onValueChange={(value) => setStage(value as ProjectStage)}
-                >
-                  <SelectTrigger className="h-11">
-                    <SelectValue>
-                      {(() => {
-                        const currentStage = STAGE_PROGRESSION.find(
-                          (s) => s.value === stage,
-                        );
-                        const Icon = currentStage?.icon;
-                        return (
-                          <div className="flex items-center gap-2.5">
-                            {Icon && (
-                              <Icon className="h-4 w-4 text-muted-foreground" />
-                            )}
-                            <span>{currentStage?.label}</span>
-                          </div>
-                        );
-                      })()}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {STAGE_PROGRESSION.map((option: StageConfig) => {
-                      const Icon = option.icon;
-                      return (
-                        <SelectItem key={option.value} value={option.value}>
-                          <div className="flex items-center gap-3 py-0.5">
-                            <Icon className="h-4 w-4 text-muted-foreground" />
-                            <div className="flex flex-col">
-                              <span className="font-medium">
-                                {option.label}
-                              </span>
-                              <span className="text-xs text-muted-foreground">
-                                {option.description}
-                              </span>
-                            </div>
-                          </div>
-                        </SelectItem>
+            {/* Stage */}
+            <div className="space-y-1.5">
+              <Label htmlFor="stage" className="text-sm font-medium">
+                Project Stage
+              </Label>
+              <Select
+                value={stage}
+                onValueChange={(value) => setStage(value as ProjectStage)}
+              >
+                <SelectTrigger className="h-11">
+                  <SelectValue>
+                    {(() => {
+                      const currentStage = STAGE_PROGRESSION.find(
+                        (s) => s.value === stage,
                       );
-                    })}
-                  </SelectContent>
-                </Select>
+                      const Icon = currentStage?.icon;
+                      return (
+                        <div className="flex items-center gap-2.5">
+                          {Icon && (
+                            <Icon className="h-4 w-4 text-muted-foreground" />
+                          )}
+                          <span>{currentStage?.label}</span>
+                        </div>
+                      );
+                    })()}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {STAGE_PROGRESSION.map((option: StageConfig) => {
+                    const Icon = option.icon;
+                    return (
+                      <SelectItem key={option.value} value={option.value}>
+                        <div className="flex items-center gap-3 py-0.5">
+                          <Icon className="h-4 w-4 text-muted-foreground" />
+                          <div className="flex flex-col">
+                            <span className="font-medium">{option.label}</span>
+                            <span className="text-xs text-muted-foreground">
+                              {option.description}
+                            </span>
+                          </div>
+                        </div>
+                      </SelectItem>
+                    );
+                  })}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Tags */}
+            <div className="space-y-1.5">
+              <Label className="text-sm font-medium">Tags</Label>
+
+              {/* Selected Tags */}
+              {tags.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {tags.map((tag) => (
+                    <Badge
+                      key={tag}
+                      variant="default"
+                      className="cursor-pointer text-xs hover:opacity-80"
+                      onClick={() => removeTag(tag)}
+                    >
+                      {tag}
+                      <span className="ml-1">×</span>
+                    </Badge>
+                  ))}
+                </div>
+              )}
+
+              {/* Tag Input */}
+              <div className="flex gap-2">
+                <Input
+                  value={newTag}
+                  onChange={(e) => setNewTag(e.target.value)}
+                  onKeyPress={handleKeyPress}
+                  placeholder="Add a tag..."
+                  className="h-9 flex-1 text-sm"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => addTag(newTag)}
+                  disabled={!newTag.trim()}
+                  className="h-9 px-3"
+                >
+                  Add
+                </Button>
               </div>
 
-              {/* Tags */}
-              <div className="space-y-1.5">
-                <Label className="text-sm font-medium">Tags</Label>
-
-                {/* Selected Tags */}
-                {tags.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5">
-                    {tags.map((tag) => (
+              {/* Compact Tag Suggestions */}
+              <details className="group">
+                <summary className="text-xs text-muted-foreground cursor-pointer hover:text-foreground select-none list-none flex items-center gap-1">
+                  <ChevronRight className="h-3 w-3 transition-transform group-open:rotate-90" />
+                  Suggested tags (
+                  {TAG_SUGGESTIONS.filter((t) => !tags.includes(t)).length})
+                </summary>
+                <div className="flex flex-wrap gap-1 mt-2">
+                  {TAG_SUGGESTIONS.filter((t) => !tags.includes(t)).map(
+                    (tag) => (
                       <Badge
                         key={tag}
-                        variant="default"
-                        className="cursor-pointer text-xs hover:opacity-80"
-                        onClick={() => removeTag(tag)}
+                        variant="secondary"
+                        className="cursor-pointer text-[11px] hover:bg-primary/20 transition-colors"
+                        onClick={() => addTag(tag)}
                       >
-                        {tag}
-                        <span className="ml-1">×</span>
+                        + {tag}
                       </Badge>
-                    ))}
-                  </div>
-                )}
-
-                {/* Tag Input */}
-                <div className="flex gap-2">
-                  <Input
-                    value={newTag}
-                    onChange={(e) => setNewTag(e.target.value)}
-                    onKeyPress={handleKeyPress}
-                    placeholder="Add a tag..."
-                    className="h-9 flex-1 text-sm"
-                  />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => addTag(newTag)}
-                    disabled={!newTag.trim()}
-                    className="h-9 px-3"
-                  >
-                    Add
-                  </Button>
+                    ),
+                  )}
                 </div>
-
-                {/* Compact Tag Suggestions */}
-                <details className="group">
-                  <summary className="text-xs text-muted-foreground cursor-pointer hover:text-foreground select-none list-none flex items-center gap-1">
-                    <ChevronRight className="h-3 w-3 transition-transform group-open:rotate-90" />
-                    Suggested tags (
-                    {TAG_SUGGESTIONS.filter((t) => !tags.includes(t)).length})
-                  </summary>
-                  <div className="flex flex-wrap gap-1 mt-2">
-                    {TAG_SUGGESTIONS.filter((t) => !tags.includes(t)).map(
-                      (tag) => (
-                        <Badge
-                          key={tag}
-                          variant="secondary"
-                          className="cursor-pointer text-[11px] hover:bg-primary/20 transition-colors"
-                          onClick={() => addTag(tag)}
-                        >
-                          + {tag}
-                        </Badge>
-                      ),
-                    )}
-                  </div>
-                </details>
-              </div>
-
+              </details>
+            </div>
           </section>
 
           {/* MEDIA SECTION - Collapsible */}
@@ -623,7 +610,6 @@ export function QuickPublishPanel({
               <ChevronRight className="h-5 w-5 text-muted-foreground transition-transform group-open:rotate-90" />
             </summary>
             <div className="p-4 pt-0 space-y-6">
-
               {/* Cover Image */}
               <div className="space-y-3">
                 <Label className="text-sm font-medium">Cover Image</Label>
@@ -811,7 +797,6 @@ export function QuickPublishPanel({
                   </div>
                 )}
               </div>
-
             </div>
           </details>
 
@@ -827,7 +812,6 @@ export function QuickPublishPanel({
               <ChevronRight className="h-5 w-5 text-muted-foreground transition-transform group-open:rotate-90" />
             </summary>
             <div className="p-4 pt-0 space-y-6">
-
               {/* Demo URL */}
               <div className="space-y-2">
                 <Label htmlFor="demoUrl" className="text-sm font-medium">
@@ -955,7 +939,6 @@ export function QuickPublishPanel({
                   </div>
                 </div>
               )}
-
             </div>
           </details>
 
@@ -971,7 +954,6 @@ export function QuickPublishPanel({
               <ChevronRight className="h-5 w-5 text-muted-foreground transition-transform group-open:rotate-90" />
             </summary>
             <div className="p-4 pt-0 space-y-6">
-
               {/* Asks */}
               <div className="space-y-3">
                 <div>
@@ -1155,7 +1137,6 @@ export function QuickPublishPanel({
                   </div>
                 </details>
               </div>
-
             </div>
           </details>
 
@@ -1171,7 +1152,6 @@ export function QuickPublishPanel({
               <ChevronRight className="h-5 w-5 text-muted-foreground transition-transform group-open:rotate-90" />
             </summary>
             <div className="p-4 pt-0 space-y-6">
-
               {/* Collaborators */}
               <div className="space-y-3">
                 <Label className="text-sm font-medium">Collaborators</Label>
@@ -1268,256 +1248,255 @@ export function QuickPublishPanel({
                   className="resize-none text-sm"
                 />
               </div>
-
             </div>
           </details>
 
           {/* PUBLISH SECTION - Always visible, primary action */}
           <section className="space-y-5 border-t border-white/10 pt-6">
-              {/* Live Preview */}
-              <div className="space-y-2">
-                <div className="flex items-center gap-1.5">
-                  <Eye className="h-3.5 w-3.5 text-muted-foreground" />
-                  <Label className="text-sm font-medium">Live Preview</Label>
-                </div>
-                <Card className="border-white/10 bg-white/[0.02] p-4">
-                  <ProjectCard
-                    workspace={{
-                      ...workspace,
-                      projectName,
-                      oneLiner,
-                      projectDescription: description,
-                      stage,
-                      tags,
-                      isPublic,
-                    }}
-                    variant="medium"
-                    onEdit={() => {
-                      // No-op: edit is handled through the form fields above
-                    }}
-                  />
-                </Card>
+            {/* Live Preview */}
+            <div className="space-y-2">
+              <div className="flex items-center gap-1.5">
+                <Eye className="h-3.5 w-3.5 text-muted-foreground" />
+                <Label className="text-sm font-medium">Live Preview</Label>
               </div>
+              <Card className="border-white/10 bg-white/[0.02] p-4">
+                <ProjectCard
+                  workspace={{
+                    ...workspace,
+                    projectName,
+                    oneLiner,
+                    projectDescription: description,
+                    stage,
+                    tags,
+                    isPublic,
+                  }}
+                  variant="medium"
+                  onEdit={() => {
+                    // No-op: edit is handled through the form fields above
+                  }}
+                />
+              </Card>
+            </div>
 
-              {/* Publish Controls - Smart */}
-              <div className="space-y-4">
-                {!isPublic ? (
-                  /* Not Published - Value-first framing */
-                  <>
-                    <div className="space-y-4 rounded-lg border border-primary/20 bg-primary/5 p-4">
-                      <div>
+            {/* Publish Controls - Smart */}
+            <div className="space-y-4">
+              {!isPublic ? (
+                /* Not Published - Value-first framing */
+                <>
+                  <div className="space-y-4 rounded-lg border border-primary/20 bg-primary/5 p-4">
+                    <div>
+                      <h3 className="text-sm font-semibold text-foreground">
+                        Get your shareable link
+                      </h3>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Your page will be live at a URL you can share
+                        anywhere—LinkedIn, email, pitch decks. No login required
+                        to view.
+                      </p>
+                    </div>
+                    {/* Preview URL */}
+                    <div className="rounded-md bg-black/20 border border-primary/20 p-2.5">
+                      <p className="text-[11px] font-medium text-primary mb-1">
+                        Your URL will be
+                      </p>
+                      <code className="block rounded bg-black/30 px-2 py-1.5 text-[10px] text-foreground/70 break-all">
+                        {typeof window !== "undefined" &&
+                          window.location.origin}
+                        /p/
+                        {projectName
+                          .toLowerCase()
+                          .replace(/[^a-z0-9]+/g, "-")
+                          .replace(/(^-|-$)/g, "") ||
+                          `project-${workspace.code}`}
+                      </code>
+                    </div>
+                    <Button
+                      onClick={() => {
+                        void (async () => {
+                          setSaving(true);
+                          try {
+                            // First save all changes
+                            await handleSave(false);
+                            // Then properly publish using the store method
+                            await publishWorkspace(workspace.code);
+                            toast.success("Your page is live!", {
+                              description:
+                                "Copy your link and share it anywhere",
+                            });
+                            // Redirect to the public page so they see their work
+                            const slug =
+                              workspace.slug ||
+                              projectName
+                                .toLowerCase()
+                                .replace(/[^a-z0-9]+/g, "-")
+                                .replace(/(^-|-$)/g, "") ||
+                              `project-${workspace.code}`;
+                            window.location.href = `/p/${slug}`;
+                          } catch (error) {
+                            console.error("Failed to publish:", error);
+                            toast.error("Failed to publish project", {
+                              description: "Please try again",
+                            });
+                          } finally {
+                            setSaving(false);
+                          }
+                        })();
+                      }}
+                      className="w-full bg-primary hover:bg-primary/90 h-12"
+                      size="lg"
+                      disabled={saving}
+                    >
+                      <Share2 className="mr-2 h-4 w-4" />
+                      {saving ? "Publishing..." : "Publish & Get My Link"}
+                    </Button>
+                  </div>
+
+                  <div className="space-y-3 rounded-lg border border-white/10 bg-white/[0.02] p-4">
+                    <div>
+                      <h3 className="text-sm font-semibold text-foreground">
+                        Keep editing
+                      </h3>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Save your progress and continue working. You can publish
+                        anytime.
+                      </p>
+                    </div>
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        void (async () => {
+                          await handleSave();
+                          // Redirect to workspace beta
+                          if (onExpand) {
+                            onExpand();
+                          }
+                        })();
+                      }}
+                      className="w-full h-12"
+                      size="lg"
+                      disabled={saving}
+                    >
+                      {saving ? "Saving..." : "Save & Continue Editing"}
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                /* Published - Celebrate the shareable link */
+                <div className="space-y-3">
+                  <div className="rounded-lg border border-primary/40 bg-primary/10 p-4">
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/20">
+                        <Share2 className="h-5 w-5 text-primary" />
+                      </div>
+                      <div className="flex-1">
                         <h3 className="text-sm font-semibold text-foreground">
-                          Get your shareable link
+                          Your page is live!
                         </h3>
                         <p className="mt-1 text-xs text-muted-foreground">
-                          Your page will be live at a URL you can share
-                          anywhere—LinkedIn, email, pitch decks. No login
-                          required to view.
+                          Anyone with the link can view—no login required
                         </p>
                       </div>
-                      {/* Preview URL */}
-                      <div className="rounded-md bg-black/20 border border-primary/20 p-2.5">
-                        <p className="text-[11px] font-medium text-primary mb-1">
-                          Your URL will be
-                        </p>
-                        <code className="block rounded bg-black/30 px-2 py-1.5 text-[10px] text-foreground/70 break-all">
-                          {typeof window !== "undefined" &&
-                            window.location.origin}
-                          /p/
-                          {projectName
+                    </div>
+
+                    {/* Public URL */}
+                    <div className="mt-3 space-y-1.5 rounded-md bg-black/20 border border-primary/20 p-2.5">
+                      <p className="text-[11px] font-medium text-primary">
+                        Public URL
+                      </p>
+                      <code className="block rounded bg-black/30 px-2 py-1.5 text-[10px] text-foreground/70 break-all">
+                        {typeof window !== "undefined" &&
+                          window.location.origin}
+                        /p/
+                        {workspace.slug ||
+                          projectName
                             .toLowerCase()
                             .replace(/[^a-z0-9]+/g, "-")
                             .replace(/(^-|-$)/g, "") ||
-                            `project-${workspace.code}`}
-                        </code>
-                      </div>
-                      <Button
-                        onClick={() => {
-                          void (async () => {
-                            setSaving(true);
-                            try {
-                              // First save all changes
-                              await handleSave(false);
-                              // Then properly publish using the store method
-                              await publishWorkspace(workspace.code);
-                              toast.success("Your page is live!", {
-                                description:
-                                  "Copy your link and share it anywhere",
-                              });
-                              // Redirect to the public page so they see their work
-                              const slug =
-                                workspace.slug ||
-                                projectName
-                                  .toLowerCase()
-                                  .replace(/[^a-z0-9]+/g, "-")
-                                  .replace(/(^-|-$)/g, "") ||
-                                `project-${workspace.code}`;
-                              window.location.href = `/p/${slug}`;
-                            } catch (error) {
-                              console.error("Failed to publish:", error);
-                              toast.error("Failed to publish project", {
-                                description: "Please try again",
-                              });
-                            } finally {
-                              setSaving(false);
-                            }
-                          })();
-                        }}
-                        className="w-full bg-primary hover:bg-primary/90 h-12"
-                        size="lg"
-                        disabled={saving}
-                      >
-                        <Share2 className="mr-2 h-4 w-4" />
-                        {saving ? "Publishing..." : "Publish & Get My Link"}
-                      </Button>
-                    </div>
-
-                    <div className="space-y-3 rounded-lg border border-white/10 bg-white/[0.02] p-4">
-                      <div>
-                        <h3 className="text-sm font-semibold text-foreground">
-                          Keep editing
-                        </h3>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          Save your progress and continue working. You can
-                          publish anytime.
-                        </p>
-                      </div>
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          void (async () => {
-                            await handleSave();
-                            // Redirect to workspace beta
-                            if (onExpand) {
-                              onExpand();
-                            }
-                          })();
-                        }}
-                        className="w-full h-12"
-                        size="lg"
-                        disabled={saving}
-                      >
-                        {saving ? "Saving..." : "Save & Continue Editing"}
-                      </Button>
-                    </div>
-                  </>
-                ) : (
-                  /* Published - Celebrate the shareable link */
-                  <div className="space-y-3">
-                    <div className="rounded-lg border border-primary/40 bg-primary/10 p-4">
-                      <div className="flex items-start gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/20">
-                          <Share2 className="h-5 w-5 text-primary" />
-                        </div>
-                        <div className="flex-1">
-                          <h3 className="text-sm font-semibold text-foreground">
-                            Your page is live!
-                          </h3>
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            Anyone with the link can view—no login required
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Public URL */}
-                      <div className="mt-3 space-y-1.5 rounded-md bg-black/20 border border-primary/20 p-2.5">
-                        <p className="text-[11px] font-medium text-primary">
-                          Public URL
-                        </p>
-                        <code className="block rounded bg-black/30 px-2 py-1.5 text-[10px] text-foreground/70 break-all">
-                          {typeof window !== "undefined" &&
-                            window.location.origin}
-                          /p/
-                          {workspace.slug ||
-                            projectName
-                              .toLowerCase()
-                              .replace(/[^a-z0-9]+/g, "-")
-                              .replace(/(^-|-$)/g, "") ||
-                            `project-${workspace.code}`}
-                        </code>
-                        <div className="flex gap-2 mt-2">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="flex-1 h-8 text-xs"
-                            onClick={() => {
-                              const url = `${window.location.origin}/p/${
-                                workspace.slug ||
-                                projectName
-                                  .toLowerCase()
-                                  .replace(/[^a-z0-9]+/g, "-")
-                                  .replace(/(^-|-$)/g, "") ||
-                                `project-${workspace.code}`
-                              }`;
-                              void navigator.clipboard.writeText(url);
-                              toast.success("Link copied! Share it anywhere.");
-                            }}
-                          >
-                            Copy Link
-                          </Button>
-                          <Button
-                            size="sm"
-                            className="flex-1 h-8 text-xs bg-primary hover:bg-primary/90"
-                            onClick={() => {
-                              const slug =
-                                workspace.slug ||
-                                projectName
-                                  .toLowerCase()
-                                  .replace(/[^a-z0-9]+/g, "-")
-                                  .replace(/(^-|-$)/g, "") ||
-                                `project-${workspace.code}`;
-                              window.location.href = `/p/${slug}`;
-                            }}
-                          >
-                            View My Page
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Unpublish Option */}
-                    <details className="group">
-                      <summary className="cursor-pointer rounded-lg border border-white/10 bg-white/[0.02] p-3 hover:bg-white/[0.04] transition-colors list-none">
-                        <div className="flex items-center justify-between">
-                          <p className="text-xs font-medium text-muted-foreground">
-                            Make project private
-                          </p>
-                          <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-90" />
-                        </div>
-                      </summary>
-                      <div className="mt-2 rounded-lg border border-white/10 bg-white/[0.02] p-3 space-y-2">
-                        <p className="text-xs text-muted-foreground">
-                          Unpublishing will remove your project from the
-                          community gallery. You can republish it anytime.
-                        </p>
+                          `project-${workspace.code}`}
+                      </code>
+                      <div className="flex gap-2 mt-2">
                         <Button
-                          variant="outline"
+                          variant="ghost"
                           size="sm"
+                          className="flex-1 h-8 text-xs"
                           onClick={() => {
-                            void (async () => {
-                              try {
-                                await unpublishWorkspace(workspace.code);
-                                setIsPublic(false);
-                                toast.success("Project is now private", {
-                                  description:
-                                    "Your project has been removed from the gallery",
-                                });
-                              } catch (error) {
-                                console.error("Failed to unpublish:", error);
-                                toast.error("Failed to make project private");
-                              }
-                            })();
+                            const url = `${window.location.origin}/p/${
+                              workspace.slug ||
+                              projectName
+                                .toLowerCase()
+                                .replace(/[^a-z0-9]+/g, "-")
+                                .replace(/(^-|-$)/g, "") ||
+                              `project-${workspace.code}`
+                            }`;
+                            void navigator.clipboard.writeText(url);
+                            toast.success("Link copied! Share it anywhere.");
                           }}
-                          className="w-full text-xs"
                         >
-                          <X className="mr-2 h-3 w-3" />
-                          Make Private
+                          Copy Link
+                        </Button>
+                        <Button
+                          size="sm"
+                          className="flex-1 h-8 text-xs bg-primary hover:bg-primary/90"
+                          onClick={() => {
+                            const slug =
+                              workspace.slug ||
+                              projectName
+                                .toLowerCase()
+                                .replace(/[^a-z0-9]+/g, "-")
+                                .replace(/(^-|-$)/g, "") ||
+                              `project-${workspace.code}`;
+                            window.location.href = `/p/${slug}`;
+                          }}
+                        >
+                          View My Page
                         </Button>
                       </div>
-                    </details>
+                    </div>
                   </div>
-                )}
-              </div>
+
+                  {/* Unpublish Option */}
+                  <details className="group">
+                    <summary className="cursor-pointer rounded-lg border border-white/10 bg-white/[0.02] p-3 hover:bg-white/[0.04] transition-colors list-none">
+                      <div className="flex items-center justify-between">
+                        <p className="text-xs font-medium text-muted-foreground">
+                          Make project private
+                        </p>
+                        <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-90" />
+                      </div>
+                    </summary>
+                    <div className="mt-2 rounded-lg border border-white/10 bg-white/[0.02] p-3 space-y-2">
+                      <p className="text-xs text-muted-foreground">
+                        Unpublishing will remove your project from the community
+                        gallery. You can republish it anytime.
+                      </p>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          void (async () => {
+                            try {
+                              await unpublishWorkspace(workspace.code);
+                              setIsPublic(false);
+                              toast.success("Project is now private", {
+                                description:
+                                  "Your project has been removed from the gallery",
+                              });
+                            } catch (error) {
+                              console.error("Failed to unpublish:", error);
+                              toast.error("Failed to make project private");
+                            }
+                          })();
+                        }}
+                        className="w-full text-xs"
+                      >
+                        <X className="mr-2 h-3 w-3" />
+                        Make Private
+                      </Button>
+                    </div>
+                  </details>
+                </div>
+              )}
+            </div>
           </section>
         </div>
       </div>

@@ -22,7 +22,11 @@ import { BackgroundComposer } from "./backgrounds/BackgroundComposer";
 import { Navigation } from "@/components/navigation/Navigation";
 import { cn } from "@/lib/utils";
 
-export type PageLayoutVariant = "marketing" | "dashboard" | "workspace" | "portfolio";
+export type PageLayoutVariant =
+  | "marketing"
+  | "dashboard"
+  | "workspace"
+  | "portfolio";
 export type BackgroundIntensity = "bold" | "medium" | "subtle" | "none";
 export type SpacingDensity = "compact" | "normal" | "spacious";
 export type NavigationMode = "full" | "minimal" | "none";
@@ -105,7 +109,9 @@ export function PageLayout({
 
       {/* Navigation */}
       {hasNavigation && (
-        <Navigation variant={resolvedNavigation === "minimal" ? "minimal" : "default"} />
+        <Navigation
+          variant={resolvedNavigation === "minimal" ? "minimal" : "default"}
+        />
       )}
 
       {/* Main content */}

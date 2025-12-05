@@ -69,13 +69,10 @@ const BusinessModelCanvas = dynamic(
   },
 );
 
-const DocumentManager = dynamic(
-  () => import("../documents/DocumentManager"),
-  {
-    loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
-    ssr: false,
-  },
-);
+const DocumentManager = dynamic(() => import("../documents/DocumentManager"), {
+  loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
+  ssr: false,
+});
 
 // VersionHistory is now inside VersionHistoryPanel component
 
@@ -297,7 +294,8 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
       onToggleSidebar: () => setIsSidebarCollapsed((prev) => !prev),
       onManualSave: () => void handleManualSave(),
       onOpenSnapshot: () => setSnapshotDialogOpen(true),
-      onToggleVersionHistory: () => setIsVersionHistoryCollapsed((prev) => !prev),
+      onToggleVersionHistory: () =>
+        setIsVersionHistoryCollapsed((prev) => !prev),
       onToggleFullScreen: () => {
         setIsFullScreen((prev) => !prev);
         if (!isFullScreen) {
@@ -759,7 +757,11 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
                   result.extractedFields,
                 )) {
                   const bmcKey = key as CanvasBlockId;
-                  if (typeof value === "string" && value && !currentBmc[bmcKey]) {
+                  if (
+                    typeof value === "string" &&
+                    value &&
+                    !currentBmc[bmcKey]
+                  ) {
                     mergedBmc[bmcKey] = value;
                     hasUpdates = true;
                   }

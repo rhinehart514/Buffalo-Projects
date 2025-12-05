@@ -34,12 +34,13 @@ export function ProjectDetailPageV2({
       workspace.problemStatement,
   );
   const hasEvidence =
-    (workspace.documents || []).filter((doc) => doc.type !== "image").length > 0;
+    (workspace.documents || []).filter((doc) => doc.type !== "image").length >
+    0;
   const hasImpact = Boolean(
     workspace.users || workspace.revenue || workspace.waitlistCount,
   );
   const hasShowcase = Boolean(
-    (workspace.documents || []).some((doc) => doc.type === "image")
+    (workspace.documents || []).some((doc) => doc.type === "image"),
   );
   const hasTechStack = workspace.techStack && workspace.techStack.length > 0;
   const hasGitHub = Boolean(workspace.githubStats);
@@ -90,10 +91,13 @@ export function ProjectDetailPageV2({
               {workspace.lastModified && (
                 <span>
                   Updated{" "}
-                  {new Date(workspace.lastModified).toLocaleDateString("en-US", {
-                    month: "short",
-                    year: "numeric",
-                  })}
+                  {new Date(workspace.lastModified).toLocaleDateString(
+                    "en-US",
+                    {
+                      month: "short",
+                      year: "numeric",
+                    },
+                  )}
                 </span>
               )}
             </div>

@@ -142,10 +142,10 @@ export function ProjectQuickInfo({
         {/* Problem Statement (if exists) */}
         {workspace.problemStatement && (
           <div className="mb-6 rounded-lg border border-border/50 bg-muted/20 p-4">
-              <div className="mb-2 flex items-center gap-2 text-sm font-medium text-foreground">
-                <Target className="h-4 w-4" />
-                Problem We&apos;re Solving
-              </div>
+            <div className="mb-2 flex items-center gap-2 text-sm font-medium text-foreground">
+              <Target className="h-4 w-4" />
+              Problem We&apos;re Solving
+            </div>
             <p className="text-base leading-relaxed text-foreground/90">
               {workspace.problemStatement}
             </p>

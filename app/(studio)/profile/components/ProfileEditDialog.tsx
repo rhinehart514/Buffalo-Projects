@@ -203,7 +203,7 @@ export function ProfileEditDialog({
                   id="bio"
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
-                  placeholder="Tell us about yourself and what you&apos;re building..."
+                  placeholder="Tell us about yourself and what you're building..."
                   rows={4}
                   className="resize-none text-sm"
                 />

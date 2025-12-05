@@ -288,7 +288,10 @@ export function WorkspaceSharePanel({ onSaved }: WorkspaceSharePanelProps) {
   const handleDeleteImage = async (imageUrl: string) => {
     try {
       const { firebaseDatabase } = await import("@/services/firebaseDatabase");
-      await firebaseDatabase.deleteProjectImage(currentWorkspace.code, imageUrl);
+      await firebaseDatabase.deleteProjectImage(
+        currentWorkspace.code,
+        imageUrl,
+      );
       await useWorkspaceStore.getState().loadWorkspace(currentWorkspace.code);
       toast.success("Image removed");
     } catch (error) {
@@ -565,7 +568,9 @@ export function WorkspaceSharePanel({ onSaved }: WorkspaceSharePanelProps) {
           <div className="flex items-center gap-3">
             <ImageIcon className="h-5 w-5 text-primary" />
             <div>
-              <h3 className="text-lg font-bold text-foreground">Visual Media</h3>
+              <h3 className="text-lg font-bold text-foreground">
+                Visual Media
+              </h3>
               <p className="text-xs text-muted-foreground mt-0.5">
                 Cover image and project screenshots
               </p>
@@ -695,9 +700,7 @@ export function WorkspaceSharePanel({ onSaved }: WorkspaceSharePanelProps) {
                   >
                     <div className="text-center">
                       <Plus className="mx-auto h-8 w-8 text-muted-foreground mb-1" />
-                      <p className="text-xs text-muted-foreground">
-                        Add image
-                      </p>
+                      <p className="text-xs text-muted-foreground">Add image</p>
                     </div>
                   </div>
                 )}

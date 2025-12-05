@@ -276,7 +276,11 @@ export function HomeScreen() {
                     if (value) {
                       // Store URL in sessionStorage and redirect to import flow
                       sessionStorage.setItem("quick_import_url", value);
-                      router.push(user ? "/workspace/new?import=github" : "/signup?next=/workspace/new?import=github");
+                      router.push(
+                        user
+                          ? "/workspace/new?import=github"
+                          : "/signup?next=/workspace/new?import=github",
+                      );
                     }
                   }
                 }}
@@ -285,11 +289,17 @@ export function HomeScreen() {
                 variant="primary"
                 size="lg"
                 onClick={() => {
-                  const input = document.querySelector('input[placeholder*="GitHub"]') as HTMLInputElement;
+                  const input = document.querySelector(
+                    'input[placeholder*="GitHub"]',
+                  ) as HTMLInputElement;
                   const value = input?.value?.trim();
                   if (value) {
                     sessionStorage.setItem("quick_import_url", value);
-                    router.push(user ? "/workspace/new?import=github" : "/signup?next=/workspace/new?import=github");
+                    router.push(
+                      user
+                        ? "/workspace/new?import=github"
+                        : "/signup?next=/workspace/new?import=github",
+                    );
                   } else {
                     router.push(user ? "/dashboard" : "/signup");
                   }
