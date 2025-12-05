@@ -42,9 +42,10 @@ export function UnifiedCreationScreen() {
     const createAndRedirect = async () => {
       try {
         // Check for quick import URL from sessionStorage
-        const quickImportUrl = typeof window !== "undefined"
-          ? sessionStorage.getItem("quick_import_url")
-          : null;
+        const quickImportUrl =
+          typeof window !== "undefined"
+            ? sessionStorage.getItem("quick_import_url")
+            : null;
 
         if (isGitHubImport && quickImportUrl) {
           // Clear the stored URL
@@ -78,7 +79,11 @@ export function UnifiedCreationScreen() {
           });
 
           // Update with additional GitHub data (githubStats, embeds, techStack)
-          if (importResult.githubStats || importResult.embeds || importResult.techStack) {
+          if (
+            importResult.githubStats ||
+            importResult.embeds ||
+            importResult.techStack
+          ) {
             await firebaseDatabase.saveWorkspace({
               ...workspace,
               githubStats: importResult.githubStats,
@@ -126,7 +131,9 @@ export function UnifiedCreationScreen() {
         {error ? (
           <div className="space-y-4">
             <div className="text-destructive">
-              <p className="text-lg font-medium">Couldn&apos;t create project</p>
+              <p className="text-lg font-medium">
+                Couldn&apos;t create project
+              </p>
               <p className="text-sm text-muted-foreground">{error}</p>
             </div>
             <p className="text-sm text-muted-foreground">

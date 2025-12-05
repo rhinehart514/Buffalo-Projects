@@ -49,12 +49,7 @@ export function ProjectShowcase({
   }
 
   return (
-    <section
-      className={cn(
-        "border-t border-white/10 py-6 md:py-8",
-        className,
-      )}
-    >
+    <section className={cn("border-t border-white/10 py-6 md:py-8", className)}>
       <div className="mx-auto max-w-5xl px-6">
         <h2 className="mb-3 text-sm font-medium text-neutral-400">
           Screenshots

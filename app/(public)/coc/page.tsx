@@ -48,9 +48,7 @@ export default function CodeOfConductPage() {
             key={rule.title}
             className="rounded-3xl border border-white/10 bg-white/[0.03] backdrop-blur-sm p-6 hover:bg-white/[0.05] transition-colors"
           >
-            <h2 className="font-display text-xl text-white">
-              {rule.title}
-            </h2>
+            <h2 className="font-display text-xl text-white">{rule.title}</h2>
             <p className="mt-2 text-sm leading-6 text-neutral-400">
               {rule.body}
             </p>

@@ -162,8 +162,8 @@ export function WorkspaceDeleteDialog({
           {/* Export reminder */}
           <div className="rounded-lg border border-blue-500/20 bg-blue-500/5 p-3">
             <p className="text-xs text-blue-100">
-              <strong>Before deleting:</strong> Use &quot;Export Data&quot; to download a
-              backup of this project
+              <strong>Before deleting:</strong> Use &quot;Export Data&quot; to
+              download a backup of this project
             </p>
           </div>
         </div>

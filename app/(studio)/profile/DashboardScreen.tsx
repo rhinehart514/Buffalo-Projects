@@ -664,9 +664,7 @@ export function DashboardScreen() {
             {/* Projects Section */}
             <div className="space-y-3" id="profile-projects">
               <div>
-                <h2 className="text-xl font-bold text-white">
-                  Your Projects
-                </h2>
+                <h2 className="text-xl font-bold text-white">Your Projects</h2>
                 <p className="mt-1 text-xs text-neutral-400">
                   Everything you&apos;re building
                 </p>
@@ -866,9 +864,7 @@ export function DashboardScreen() {
               className="rounded-lg border border-white/10 bg-white/[0.03] backdrop-blur-sm"
             >
               <CardContent className="p-4">
-                <h2 className="text-sm font-bold mb-4 text-white">
-                  Overview
-                </h2>
+                <h2 className="text-sm font-bold mb-4 text-white">Overview</h2>
                 <ProfileStats
                   projects={stats.projects}
                   pivots={stats.pivots}

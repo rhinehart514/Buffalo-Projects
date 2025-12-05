@@ -11,10 +11,7 @@ import { ProjectCardGallery } from "@/components/projects/ProjectCardGallery";
 import { Badge, Button } from "@/components/unified";
 import { Loader2, Plus, Rocket } from "@/icons";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
-import {
-  calculateMatches,
-  type Match,
-} from "@/services/matchingService";
+import { calculateMatches, type Match } from "@/services/matchingService";
 import { useAuthStore } from "@/stores/authStore";
 import { useGalleryStore } from "@/stores/galleryStore";
 import type { ProjectCategory, Workspace } from "@/types";
@@ -91,7 +88,8 @@ export function GalleryScreen() {
           serverFilters.startAfter = cursor;
         }
 
-        const result = await firebaseDatabase.getPublicWorkspacesPage(serverFilters);
+        const result =
+          await firebaseDatabase.getPublicWorkspacesPage(serverFilters);
 
         if (reset) {
           setAllWorkspaces(result.workspaces);
@@ -127,7 +125,9 @@ export function GalleryScreen() {
       }
 
       try {
-        const userWorkspaces = await firebaseDatabase.getUserWorkspaces(user.uid);
+        const userWorkspaces = await firebaseDatabase.getUserWorkspaces(
+          user.uid,
+        );
         // Aggregate all unique asks from user's projects
         const allAsks = userWorkspaces
           .flatMap((w) => w.asks || [])
@@ -146,7 +146,7 @@ export function GalleryScreen() {
     if (userAsks.length > 0 && allWorkspaces.length > 0) {
       // Filter out user's own projects from matches
       const otherProjects = allWorkspaces.filter(
-        (w) => w.ownerId !== user?.uid
+        (w) => w.ownerId !== user?.uid,
       );
       const calculatedMatches = calculateMatches(userAsks, otherProjects);
       setMatches(calculatedMatches);
@@ -249,7 +249,11 @@ export function GalleryScreen() {
       <div className="flex min-h-[50vh] items-center justify-center px-6">
         <div className="text-center">
           <p className="mb-4 text-sm text-muted-foreground">{error}</p>
-          <Button onClick={() => window.location.reload()} variant="outline" size="sm">
+          <Button
+            onClick={() => window.location.reload()}
+            variant="outline"
+            size="sm"
+          >
             Try Again
           </Button>
         </div>
@@ -280,7 +284,8 @@ export function GalleryScreen() {
                 Discover Projects
               </h1>
               <p className="mt-1 text-sm text-muted-foreground max-w-md">
-                Be among the first to explore what builders are creating. More features coming soon.
+                Be among the first to explore what builders are creating. More
+                features coming soon.
               </p>
             </div>
 
@@ -368,10 +373,15 @@ export function GalleryScreen() {
                 {!loadingMore && !hasMore && filteredWorkspaces.length > 0 && (
                   <div className="text-center">
                     <p className="text-xs text-muted-foreground mb-3">
-                      That&apos;s all {filteredWorkspaces.length} project{filteredWorkspaces.length === 1 ? "" : "s"}
+                      That&apos;s all {filteredWorkspaces.length} project
+                      {filteredWorkspaces.length === 1 ? "" : "s"}
                     </p>
                     <Link href="/workspace/new">
-                      <Button variant="outline" size="sm" className="gap-1.5 text-xs">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-1.5 text-xs"
+                      >
                         <Plus className="h-3 w-3" />
                         Add yours
                       </Button>

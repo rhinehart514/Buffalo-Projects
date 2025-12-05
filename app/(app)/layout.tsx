@@ -27,7 +27,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       fallback={
         <div className="min-h-screen bg-black flex items-center justify-center p-4">
           <div className="text-center max-w-md">
-            <h1 className="text-2xl font-bold text-white mb-4">Something went wrong</h1>
+            <h1 className="text-2xl font-bold text-white mb-4">
+              Something went wrong
+            </h1>
             <p className="text-neutral-400 mb-6">
               An error occurred. Your work is safe. Please refresh to continue.
             </p>
@@ -49,7 +51,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         <Navigation />
 
         {/* Main content - offset by nav height (64px) */}
-        <main id="main-content" className="relative z-10 pt-16 min-h-[calc(100vh-4rem)]">
+        <main
+          id="main-content"
+          className="relative z-10 pt-16 min-h-[calc(100vh-4rem)]"
+        >
           {children}
         </main>
       </div>

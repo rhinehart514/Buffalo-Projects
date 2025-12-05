@@ -41,8 +41,8 @@ export function PurposeSection() {
               )}
             >
               Import from GitHub. Add screenshots. Write your story. Your
-              project gets a page in Buffalo&apos;s startup gallery—discoverable by
-              43North, StartFast, mentors, and investors.
+              project gets a page in Buffalo&apos;s startup gallery—discoverable
+              by 43North, StartFast, mentors, and investors.
             </p>
             <p
               className={cn(
@@ -70,7 +70,7 @@ export function PurposeSection() {
             <PillarCard
               icon={<Eye className="w-6 h-6" />}
               title="Discover"
-              description="Join Buffalo&apos;s startup gallery. 43North, StartFast, mentors—they&apos;re looking for projects like yours."
+              description="Join Buffalo's startup gallery. 43North, StartFast, mentors—they're looking for projects like yours."
             />
           </ScrollReveal>
 

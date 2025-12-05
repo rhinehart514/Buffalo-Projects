@@ -30,7 +30,12 @@ import { AnimatedLogo } from "@/components/common/AnimatedLogo";
 import { TwentySixLockBadge } from "@/components/common/TwentySixLockBadge";
 import { UserMenu } from "@/components/common/UserMenu";
 import { NotificationDropdown } from "@/components/notifications/NotificationDropdown";
-import { Button, Sheet, SheetContent, SheetTrigger } from "@/components/unified";
+import {
+  Button,
+  Sheet,
+  SheetContent,
+  SheetTrigger,
+} from "@/components/unified";
 import { TWENTY_SIX_UNLOCKED } from "@/config/featureFlags";
 import { Menu, X } from "@/icons";
 import { easings } from "@/lib/motion";
@@ -276,7 +281,10 @@ function MobileMenu({
   );
 }
 
-export function Navigation({ variant = "default", className }: NavigationProps) {
+export function Navigation({
+  variant = "default",
+  className,
+}: NavigationProps) {
   const { user } = useAuthStore();
   const pathname = usePathname();
   const router = useRouter();

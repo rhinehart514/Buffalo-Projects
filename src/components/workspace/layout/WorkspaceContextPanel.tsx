@@ -208,7 +208,6 @@ export function WorkspaceContextPanel({
             </Button>
           )}
         </div>
-
       </div>
 
       <ScrollArea className="flex-1">
@@ -354,16 +353,22 @@ export function WorkspaceContextPanel({
                   "group flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all hover:bg-white/[0.06] hover:text-foreground",
                   workspace.classCode
                     ? "text-primary"
-                    : "text-muted-foreground"
+                    : "text-muted-foreground",
                 )}
-                title={isCollapsed ? (workspace.classCode ? `Group: ${workspace.classCode}` : "Join a group") : undefined}
+                title={
+                  isCollapsed
+                    ? workspace.classCode
+                      ? `Group: ${workspace.classCode}`
+                      : "Join a group"
+                    : undefined
+                }
               >
                 <m.div
                   className={cn(
                     "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors",
                     workspace.classCode
                       ? "bg-primary/20 text-primary"
-                      : "bg-white/5 group-hover:bg-white/10"
+                      : "bg-white/5 group-hover:bg-white/10",
                   )}
                   whileHover={{ scale: 1.1 }}
                   transition={{ duration: 0.2 }}
@@ -372,7 +377,9 @@ export function WorkspaceContextPanel({
                 </m.div>
                 {!isCollapsed && (
                   <span>
-                    {workspace.classCode ? `Group: ${workspace.classCode}` : "Join a Group"}
+                    {workspace.classCode
+                      ? `Group: ${workspace.classCode}`
+                      : "Join a Group"}
                   </span>
                 )}
               </m.button>

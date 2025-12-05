@@ -1,7 +1,6 @@
 "use client";
 import { formatDistanceToNow } from "date-fns";
 
-
 import type { WorkspaceTabId } from "../layout/WorkspaceTabs";
 
 import { Stack } from "@/components/layout";

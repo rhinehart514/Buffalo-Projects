@@ -172,10 +172,10 @@ export function TwentySixResourceButton({
           <div className="space-y-6 py-6">
             {/* Simplified Info */}
             <div className="rounded-2xl border border-white/[0.08] bg-gradient-to-b from-white/[0.03] to-white/[0.01] backdrop-blur-sm p-6">
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  We&apos;ll occasionally reach out when builders need help in your
-                  area of expertise. No commitment required—help when you can,
-                  pass when you can&apos;t.
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                We&apos;ll occasionally reach out when builders need help in
+                your area of expertise. No commitment required—help when you
+                can, pass when you can&apos;t.
               </p>
             </div>
 
@@ -234,8 +234,8 @@ export function TwentySixResourceButton({
                 </label>
                 <p className="text-xs text-muted-foreground/70 mb-3 leading-relaxed">
                   Could be as simple as a 1-hour coffee chat, an intro to
-                  someone in your network, or sharing resources you&apos;ve found
-                  helpful.
+                  someone in your network, or sharing resources you&apos;ve
+                  found helpful.
                 </p>
                 <input
                   id="resource-expertise"

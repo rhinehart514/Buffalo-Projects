@@ -91,7 +91,9 @@ export function WorkspaceFeatureSection() {
               )}
             >
               Perfect for founders who want structure. But getting public?{" "}
-              <span className="text-neutral-400">That&apos;s the main event.</span>
+              <span className="text-neutral-400">
+                That&apos;s the main event.
+              </span>
             </p>
           </div>
         </ScrollReveal>

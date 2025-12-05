@@ -130,8 +130,8 @@ export function MatchesSection({
               Get Personalized Matches
             </h3>
             <p className="mb-4 max-w-md text-sm text-muted-foreground">
-              Tell us what you&apos;re looking for in your profile, and we&apos;ll find
-              projects that can help.
+              Tell us what you&apos;re looking for in your profile, and
+              we&apos;ll find projects that can help.
             </p>
             <Link href="/dashboard/settings">
               <Button variant="outline" size="sm">
