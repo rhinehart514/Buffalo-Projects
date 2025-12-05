@@ -101,12 +101,9 @@ function NavItems({
       variants={listVariants}
     >
       {items.map((item) => {
-        const isDashboard = item.href === "/dashboard";
-        const isEditRoute = pathname.startsWith("/edit/");
         const isActive =
           pathname === item.href ||
-          (item.href !== "/" && pathname.startsWith(`${item.href}/`)) ||
-          (isDashboard && isEditRoute);
+          (item.href !== "/" && pathname.startsWith(`${item.href}/`));
         const isTwentySix = item.label === "'26";
 
         if (isTwentySix) {
@@ -291,6 +288,7 @@ export function Navigation({
   const shouldReduceMotion = useReducedMotion();
 
   // Build nav items based on auth state
+  // When signed in, no need for "Dashboard" link - logo click goes to dashboard
   const navItems = useMemo<NavItem[]>(() => {
     if (!user) {
       return [
@@ -301,7 +299,6 @@ export function Navigation({
     }
 
     return [
-      { label: "Dashboard", href: "/dashboard", requiresAuth: true },
       { label: "Discover", href: "/dashboard/discover", requiresAuth: true },
       TWENTY_SIX_UNLOCKED
         ? { label: "Programs", href: "/programs" }
