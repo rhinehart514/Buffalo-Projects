@@ -582,8 +582,8 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
       <div
         className={cn(
           "flex-1 transition-all duration-300 min-h-screen",
-          // Minimal padding for canvas to maximize space
-          activeTab === "canvas" ? "p-1.5 lg:p-2" : "p-4 lg:p-6",
+          // Standard padding for ALL tabs
+          "p-4 lg:p-6",
           isFullScreen && "p-3 overflow-auto",
           !isFullScreen && currentWorkspace && !showLoadingState && "pt-16",
         )}
@@ -595,14 +595,10 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
                 ? "4rem"
                 : "18rem"
               : "0",
-          maxWidth: activeTab === "canvas" || isFullScreen ? "none" : "1600px",
-          width: activeTab === "canvas" ? "100%" : "auto",
+          maxWidth: isFullScreen ? "none" : "1600px",
         }}
       >
-        <Stack
-          gap={activeTab === "canvas" ? "sm" : "lg"}
-          className={cn(activeTab === "canvas" && "w-full max-w-none")}
-        >
+        <Stack gap="lg">
           {/* Compact Status Bar with Controls */}
           {!showLoadingState && (
             <EditorStatusBar
@@ -656,7 +652,7 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
                   onImport={() => setIsImportDialogOpen(true)}
                 />
               ) : (
-                <section className={cn(activeTab === "canvas" && "w-full")}>
+                <section className="w-full">
                   {activeTab === "overview" && currentWorkspace ? (
                     <ProjectOverview
                       workspace={currentWorkspace}
