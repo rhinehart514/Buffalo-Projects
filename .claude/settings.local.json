@@ -91,18 +91,36 @@
       "Bash(git -C /Users/laneyfraass/Buffalo-Projects diff --name-status HEAD~5..HEAD)",
       "Bash(git -C /Users/laneyfraass/Buffalo-Projects status --short)",
       "Bash(git -C /Users/laneyfraass/Buffalo-Projects diff HEAD --name-status --diff-filter=D)",
-      "Bash(git -C /Users/laneyfraass/Buffalo-Projects diff --stat HEAD~2..HEAD)"
+      "Bash(git -C /Users/laneyfraass/Buffalo-Projects diff --stat HEAD~2..HEAD)",
+      "Bash(brew list:*)",
+      "Bash(brew install:*)",
+      "Bash(export PATH=\"/opt/homebrew/share/google-cloud-sdk/bin:$PATH\")",
+      "Bash(gsutil version:*)",
+      "Bash(gcloud auth:*)",
+      "Bash(gcloud config set:*)",
+      "Bash(gsutil cors set:*)",
+      "Bash(gsutil ls:*)",
+      "Bash(gsutil cors get:*)",
+      "Bash(convert:*)",
+      "Bash(LEFTHOOK=0 git commit -m \"$(cat <<''EOF''\nfix: enable Firebase Storage uploads with simplified rules\n\n- Simplify evidence upload rules to use path-based authorization\n- Remove complex Firestore cross-reference lookups that were failing\n- Add cors.json for Firebase Storage CORS configuration\n- Users can now write to their own evidence/{userId}/... folder\n- Add storage.rules to prettierignore\n\nThe previous rules required workspace document lookups that failed due to\ndocument ID vs code field mismatches. The new rules simply verify the\nuserId in the path matches the authenticated user.\n\nCORS configuration includes all production and development origins.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\")",
+      "Bash(LEFTHOOK=0 git commit -m \"$(cat <<''EOF''\nfix: disable notification subscription to prevent Firestore index errors\n\nNotifications feature is deferred to ''26 launch. The Firestore query\nfor notifications requires a composite index that isn''t configured.\nRather than create the index for a disabled feature, simply skip the\nsubscription and return empty notifications.\n\nThe UI will show \"All caught up\" / \"You 're all caught up\" which is\nappropriate messaging for a feature not yet implemented.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\")",
+      "Bash(LEFTHOOK=0 git commit -m \"$(cat <<''EOF''\nfix: improve landing page GitHub input + simplify nav for signed-in users\n\n- Fix GitHub URL input button height/spacing on landing page\n  - Added h-12 explicit height to match input\n  - Increased gap to gap-3 for better visual spacing\n  - Added items-stretch for consistent alignment\n\n- Remove Dashboard from nav bar when signed in\n  - Logo click already navigates to dashboard\n  - Cleaner nav with just Discover and ''26\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\")",
+      "Bash(LEFTHOOK=0 git commit -m \"$(cat <<''EOF''\nfeat: add image cropping and redesign publish page\n\n- Add react-easy-crop for interactive image cropping with selectable\n  aspect ratios (16:9, 3:2, 4:3, 1:1, Free)\n- Create canvas-based imageUtils for cropping, compression, and resizing\n- Redesign publish page with two-column layout:\n  - Left: scrollable form with collapsible sections\n  - Right: sticky live preview card\n- Replace 20+ useState hooks with centralized useReducer state\n- Break monolithic QuickPublishPanel into focused section components:\n  - BasicsSection: name, pitch, description, category, stage, tags\n  - VisualMediaSection: cover image, screenshots, demo video\n  - LinksSection: GitHub, live URL, App Store links\n  - CommunitySection: gives and asks for peer exchange\n  - TeamSection: team members management\n- Add LivePreviewCard showing real-time project preview\n- Integrate ImageCropModal with upload flow\n\nGenerated with Claude Code (https://claude.com/claude-code)\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\")"
     ],
     "deny": [],
     "ask": []
   },
   "enableAllProjectMcpServers": true,
-  "enabledMcpjsonServers": ["playwright"],
+  "enabledMcpjsonServers": [
+    "playwright"
+  ],
   "outputStyle": "Explanatory",
   "mcpServers": {
     "playwright": {
       "command": "npx",
-      "args": ["@playwright/mcp@latest"]
+      "args": [
+        "@playwright/mcp@latest"
+      ]
     }
   }
 }

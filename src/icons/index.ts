@@ -269,5 +269,8 @@ export {
   Puzzle,
 } from "lucide-react";
 
+// Image & Cropping
+export { Crop, ZoomIn, ZoomOut, HandHelping, Gift } from "lucide-react";
+
 // Type export for icon props
 export type { LucideProps, LucideIcon } from "lucide-react";

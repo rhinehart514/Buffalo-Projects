@@ -84,10 +84,10 @@ const WorkspaceSharePanel = dynamic(
   },
 );
 
-const QuickPublishPanel = dynamic(
+const PublishPage = dynamic(
   () =>
-    import("../publishing/QuickPublishPanel").then((mod) => ({
-      default: mod.QuickPublishPanel,
+    import("../publishing/PublishPage").then((mod) => ({
+      default: mod.PublishPage,
     })),
   {
     loading: () => <Skeleton className="h-full w-full rounded-3xl" />,
@@ -649,8 +649,8 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
             >
               {/* Simplified Publishing Flow - No Track Selection */}
               {isWorkspaceCollapsed && currentWorkspace ? (
-                // Simplified publishing flow - all sections visible
-                <QuickPublishPanel
+                // New two-column publish page with image cropping
+                <PublishPage
                   workspace={currentWorkspace}
                   onExpand={() => setIsWorkspaceCollapsed(false)}
                   onImport={() => setIsImportDialogOpen(true)}
