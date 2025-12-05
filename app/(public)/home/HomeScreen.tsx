@@ -265,7 +265,7 @@ export function HomeScreen() {
           {/* Quick Import CTA */}
           <div className="flex flex-col items-center gap-4">
             {/* GitHub URL Input */}
-            <div className="flex w-full max-w-xl gap-2">
+            <div className="flex w-full max-w-xl gap-3 items-stretch">
               <input
                 type="text"
                 placeholder="Paste GitHub URL (e.g. github.com/user/repo)"
@@ -287,7 +287,6 @@ export function HomeScreen() {
               />
               <Button
                 variant="primary"
-                size="lg"
                 onClick={() => {
                   const input = document.querySelector(
                     'input[placeholder*="GitHub"]',
@@ -307,7 +306,7 @@ export function HomeScreen() {
                 rightIcon={
                   <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-200" />
                 }
-                className="group relative shadow-2xl shadow-blue-500/30 hover:shadow-blue-500/50 transition-all duration-300 border border-white/10 hover:border-white/20 whitespace-nowrap"
+                className="group relative h-12 px-6 shadow-2xl shadow-blue-500/30 hover:shadow-blue-500/50 transition-all duration-300 border border-white/10 hover:border-white/20 whitespace-nowrap"
               >
                 Import
               </Button>
