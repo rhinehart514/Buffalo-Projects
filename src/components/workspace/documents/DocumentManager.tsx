@@ -621,17 +621,18 @@ export function DocumentManager({
     <>
       <div className="space-y-6">
         {/* Hero Section */}
-        <div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.03] to-transparent p-6">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.03] to-transparent p-4">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <h2 className="font-display text-xl font-bold text-foreground">
-                📁 Evidence Library
+              <h2 className="font-display text-lg font-bold text-foreground">
+                Evidence Library
               </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Store validation docs, research, metrics
-              </p>
             </div>
-            <Button onClick={triggerFileDialog} size="lg" leftIcon={<Upload />}>
+            <Button
+              onClick={triggerFileDialog}
+              size="sm"
+              leftIcon={<Upload className="h-4 w-4" />}
+            >
               Upload Files
             </Button>
             <input

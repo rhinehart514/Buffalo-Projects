@@ -153,29 +153,28 @@ export function ProjectOverview({
 
   return (
     <div className="w-full">
-      <Stack gap="xl">
+      <Stack gap="lg">
         {/* Redesigned Hero Section - Split Layout */}
-        <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+        <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
           {/* Main Project Card */}
-          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.08] to-white/[0.02] p-8 shadow-2xl backdrop-blur-sm">
+          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.08] to-white/[0.02] p-5 shadow-xl backdrop-blur-sm">
             {/* Ambient background gradient */}
             <div className="absolute inset-0 bg-gradient-to-br from-primary/[0.15] via-transparent to-transparent opacity-60" />
-            <div className="absolute -right-20 -top-20 h-40 w-40 rounded-full bg-primary/20 blur-3xl" />
 
             <div className="relative">
-              <Stack gap="lg">
+              <Stack gap="sm">
                 {/* Stage Badge & Title */}
                 <div>
                   {stageConfig && workspace.stage && (
                     <div
-                      className="mb-4 inline-flex items-center gap-2.5 rounded-full border backdrop-blur-sm py-2 px-3.5"
+                      className="mb-2 inline-flex items-center gap-2 rounded-full border backdrop-blur-sm py-1 px-2.5"
                       style={{
                         borderColor: WORKSPACE_SURFACE.subtle.border,
                         backgroundColor: WORKSPACE_SURFACE.subtle.background,
                       }}
                     >
                       <div
-                        className="flex h-5 w-5 items-center justify-center rounded-md bg-white/10 shrink-0"
+                        className="flex h-4 w-4 items-center justify-center rounded-md bg-white/10 shrink-0"
                         style={{
                           color:
                             STAGE_COLORS[
@@ -184,7 +183,7 @@ export function ProjectOverview({
                         }}
                         aria-hidden="true"
                       >
-                        <StageIcon className="h-3.5 w-3.5" />
+                        <StageIcon className="h-3 w-3" />
                       </div>
                       <span
                         className="font-semibold uppercase tracking-wider text-foreground leading-none"
@@ -194,13 +193,13 @@ export function ProjectOverview({
                       </span>
                     </div>
                   )}
-                  <h1 className="font-display text-4xl font-bold text-foreground sm:text-5xl lg:text-6xl">
+                  <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl lg:text-4xl">
                     {workspace.projectName}
                   </h1>
                 </div>
 
                 {/* Description */}
-                <p className="max-w-2xl text-base leading-relaxed text-muted-foreground/90">
+                <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground/90 line-clamp-2">
                   {workspace.projectDescription ||
                     workspace.oneLiner ||
                     "Add a description to help others understand your project."}
@@ -247,137 +246,86 @@ export function ProjectOverview({
           </div>
 
           {/* Progress & Quick Stats Card */}
-          <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-6 shadow-lg">
-            <Stack gap="lg">
+          <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-4 shadow-lg">
+            <Stack gap="md">
               {/* Circular Progress - Simplified */}
               <div className="flex flex-col items-center">
                 <div className="relative">
-                  <svg
-                    width="120"
-                    height="120"
-                    className="transform -rotate-90"
-                  >
+                  <svg width="72" height="72" className="transform -rotate-90">
                     {/* Background circle */}
                     <circle
-                      cx="60"
-                      cy="60"
-                      r="54"
+                      cx="36"
+                      cy="36"
+                      r="32"
                       fill="none"
                       stroke="currentColor"
-                      strokeWidth="6"
+                      strokeWidth="5"
                       className="text-white/10"
                     />
                     {/* Progress circle with subtle color */}
                     <circle
-                      cx="60"
-                      cy="60"
-                      r="54"
+                      cx="36"
+                      cy="36"
+                      r="32"
                       fill="none"
                       stroke={completionColor.ring}
-                      strokeWidth="6"
+                      strokeWidth="5"
                       strokeLinecap="round"
-                      strokeDasharray={`${(completion.overall / 100) * 339.292} 339.292`}
+                      strokeDasharray={`${(completion.overall / 100) * 201.06} 201.06`}
                       className="transition-all duration-700 ease-out"
                     />
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <p className="font-display text-3xl font-bold text-foreground">
+                    <p className="font-display text-xl font-bold text-foreground">
                       {completion.overall}%
                     </p>
-                    <p className="text-xs text-muted-foreground">
-                      {completionLabel}
-                    </p>
                   </div>
                 </div>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {completionLabel}
+                </p>
               </div>
 
-              {/* Mini Stats - Clean and Focused */}
-              <div className="space-y-3 border-t border-white/10 pt-4">
-                {/* Canvas - Only show if below threshold */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/20">
-                        <Layers3 className="h-4 w-4 text-primary" />
-                      </div>
-                      <span className="text-sm font-medium text-foreground">
-                        Canvas
-                      </span>
-                    </div>
-                    <span className="text-lg font-bold tabular-nums text-foreground">
-                      {completion.canvas}%
-                    </span>
-                  </div>
-                  <div className="h-1 overflow-hidden rounded-full bg-white/10">
-                    <div
-                      className="h-full rounded-full bg-primary transition-all duration-500"
-                      style={{ width: `${completion.canvas}%` }}
-                    />
-                  </div>
+              {/* Mini Stats - Compact grid */}
+              <div className="grid grid-cols-2 gap-2 border-t border-white/10 pt-3">
+                <div className="flex items-center gap-2 rounded-lg bg-white/[0.03] px-2 py-1.5">
+                  <Layers3 className="h-3.5 w-3.5 text-primary" />
+                  <span className="text-xs text-muted-foreground">Canvas</span>
+                  <span className="ml-auto text-sm font-bold tabular-nums text-foreground">
+                    {completion.canvas}%
+                  </span>
                 </div>
-
-                {/* Journal Entries */}
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/20">
-                      <StickyNote className="h-4 w-4 text-primary" />
-                    </div>
-                    <span className="text-sm font-medium text-foreground">
-                      Journey
-                    </span>
-                  </div>
-                  <span className="text-lg font-bold tabular-nums text-foreground">
+                <div className="flex items-center gap-2 rounded-lg bg-white/[0.03] px-2 py-1.5">
+                  <StickyNote className="h-3.5 w-3.5 text-primary" />
+                  <span className="text-xs text-muted-foreground">Journey</span>
+                  <span className="ml-auto text-sm font-bold tabular-nums text-foreground">
                     {stats.journalEntries}
                   </span>
                 </div>
-
-                {/* Pivots */}
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/20">
-                      <TrendingUp className="h-4 w-4 text-primary" />
-                    </div>
-                    <span className="text-sm font-medium text-foreground">
-                      Pivots
-                    </span>
-                  </div>
-                  <span className="text-lg font-bold tabular-nums text-foreground">
+                <div className="flex items-center gap-2 rounded-lg bg-white/[0.03] px-2 py-1.5">
+                  <TrendingUp className="h-3.5 w-3.5 text-primary" />
+                  <span className="text-xs text-muted-foreground">Pivots</span>
+                  <span className="ml-auto text-sm font-bold tabular-nums text-foreground">
                     {stats.pivots}
                   </span>
                 </div>
-
-                {/* Documents */}
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/20">
-                      <FileArchive className="h-4 w-4 text-primary" />
-                    </div>
-                    <span className="text-sm font-medium text-foreground">
-                      Docs
-                    </span>
-                  </div>
-                  <span className="text-lg font-bold tabular-nums text-foreground">
+                <div className="flex items-center gap-2 rounded-lg bg-white/[0.03] px-2 py-1.5">
+                  <FileArchive className="h-3.5 w-3.5 text-primary" />
+                  <span className="text-xs text-muted-foreground">Docs</span>
+                  <span className="ml-auto text-sm font-bold tabular-nums text-foreground">
                     {stats.documents}
                   </span>
                 </div>
               </div>
 
-              {/* Last Updated - Simple */}
-              <div className="rounded-lg border border-white/10 bg-white/[0.03] p-3">
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-muted-foreground" />
-                  <div>
-                    <p className="text-xs text-muted-foreground/80">
-                      Last Updated
-                    </p>
-                    <p className="text-sm font-semibold text-foreground">
-                      {formatDistanceToNow(new Date(stats.lastModified), {
-                        addSuffix: true,
-                      })}
-                    </p>
-                  </div>
-                </div>
-              </div>
+              {/* Last Updated - Inline */}
+              <p className="text-center text-xs text-muted-foreground">
+                <Clock className="mr-1 inline h-3 w-3" />
+                Updated{" "}
+                {formatDistanceToNow(new Date(stats.lastModified), {
+                  addSuffix: true,
+                })}
+              </p>
             </Stack>
           </div>
         </div>

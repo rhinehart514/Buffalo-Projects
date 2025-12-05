@@ -8,7 +8,6 @@ import { Stack } from "@/components/layout";
 import { Button, Badge, WORKSPACE_SURFACE, PIVOT } from "@/components/unified";
 import {
   Plus,
-  Calendar,
   Link as LinkIcon,
   BookOpen,
   X,
@@ -127,93 +126,31 @@ export function ProjectJourney() {
 
   return (
     <div className="w-full">
-      <Stack gap="xl">
-        {/* Header Section */}
-        <div className="flex items-start justify-between gap-4">
+      <Stack gap="lg">
+        {/* Header Section - Compact */}
+        <div className="flex items-center justify-between gap-4">
           <div>
-            <h2 className="font-display text-3xl font-bold text-foreground">
+            <h2 className="font-display text-xl font-bold text-foreground">
               Project Journey
             </h2>
-            <p className="mt-2 text-base text-muted-foreground">
-              Your complete story: journal entries, pivots, and key milestones
-              in one timeline.
-            </p>
+            {stats.totalEvents > 0 && (
+              <p className="mt-1 text-sm text-muted-foreground">
+                {stats.totalEvents} events · {stats.journalEntries} journal ·{" "}
+                {stats.totalPivots} pivots
+                {stats.majorPivots > 0 && ` · ${stats.majorPivots} major`}
+              </p>
+            )}
           </div>
-          {!isAdding && timeline.length > 0 && (
+          {!isAdding && (
             <Button
               onClick={() => setIsAdding(true)}
-              size="md"
-              leftIcon={<Plus />}
+              size="sm"
+              leftIcon={<Plus className="h-4 w-4" />}
             >
               New Entry
             </Button>
           )}
         </div>
-
-        {/* Stats Grid */}
-        {stats.totalEvents > 0 && (
-          <div className="grid gap-4 md:grid-cols-4">
-            {/* Total Events */}
-            <div className="flex items-center gap-4 rounded-xl border border-white/10 bg-white/[0.03] p-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/20">
-                <Calendar className="h-6 w-6 text-primary" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-foreground">
-                  {stats.totalEvents}
-                </p>
-                <p className="text-xs uppercase tracking-wider text-muted-foreground">
-                  Total Events
-                </p>
-              </div>
-            </div>
-
-            {/* Journal Entries */}
-            <div className="flex items-center gap-4 rounded-xl border border-white/10 bg-white/[0.03] p-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/20">
-                <BookOpen className="h-6 w-6 text-primary" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-foreground">
-                  {stats.journalEntries}
-                </p>
-                <p className="text-xs uppercase tracking-wider text-muted-foreground">
-                  Journal
-                </p>
-              </div>
-            </div>
-
-            {/* Total Pivots */}
-            <div className="flex items-center gap-4 rounded-xl border border-white/10 bg-white/[0.03] p-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-amber-500/20">
-                <Zap className="h-6 w-6 text-amber-500" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-foreground">
-                  {stats.totalPivots}
-                </p>
-                <p className="text-xs uppercase tracking-wider text-muted-foreground">
-                  Pivots
-                </p>
-              </div>
-            </div>
-
-            {/* Major Pivots */}
-            <div className="flex items-center gap-4 rounded-xl border border-white/10 bg-white/[0.03] p-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-blue-500/20">
-                <TrendingUp className="h-6 w-6 text-blue-400" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-foreground">
-                  {stats.majorPivots}
-                </p>
-                <p className="text-xs uppercase tracking-wider text-muted-foreground">
-                  Major Pivots
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
 
         {/* New Entry Form */}
         {isAdding && (

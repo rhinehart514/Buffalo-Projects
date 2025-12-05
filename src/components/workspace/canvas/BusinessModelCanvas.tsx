@@ -379,35 +379,30 @@ export function BusinessModelCanvasRefactored() {
 
   return (
     <div className="w-full">
-      <Stack gap="xl">
+      <Stack gap="lg">
         {/* ─── HERO PROGRESS SECTION ─────────────────────────────────── */}
-        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.01] p-8 shadow-2xl">
-          {/* Ambient background effects */}
+        <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.01] p-5 shadow-xl">
+          {/* Ambient background effect */}
           <div className="absolute inset-0 bg-gradient-to-br from-primary/[0.08] via-transparent to-transparent opacity-60" />
-          <div className="absolute -right-32 -top-32 h-64 w-64 rounded-full bg-primary/20 blur-3xl" />
 
           <div className="relative">
             {/* Header Row */}
-            <div className="mb-8 flex items-start justify-between gap-8">
+            <div className="mb-4 flex items-start justify-between gap-4">
               {/* Left: Title & Description */}
               <div className="flex-1">
-                <div className="mb-4 flex items-center gap-3">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/20 shadow-lg shadow-primary/10">
-                    <Layers3 className="h-6 w-6 text-primary" />
+                <div className="flex items-center gap-2">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/20">
+                    <Layers3 className="h-4 w-4 text-primary" />
                   </div>
                   <div>
-                    <h2 className="text-3xl font-bold text-foreground">
+                    <h2 className="text-xl font-bold text-foreground">
                       Business Model Canvas
                     </h2>
-                    <p className="text-sm text-muted-foreground/70">
-                      9 building blocks to map your value creation
+                    <p className="text-xs text-muted-foreground/70">
+                      Click any block to expand and edit
                     </p>
                   </div>
                 </div>
-                <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground/80">
-                  Click any block to expand and edit. Add evidence to strengthen
-                  your business model.
-                </p>
               </div>
 
               {/* Right: Progress Circle */}
@@ -415,8 +410,8 @@ export function BusinessModelCanvasRefactored() {
                 <div className="relative">
                   <ProgressRingMini
                     value={percentComplete}
-                    size={140}
-                    strokeWidth={8}
+                    size={64}
+                    strokeWidth={5}
                     animated={true}
                   />
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -425,20 +420,17 @@ export function BusinessModelCanvasRefactored() {
                       initial={{ scale: 0.9, opacity: 0.8 }}
                       animate={{ scale: 1, opacity: 1 }}
                       transition={{ duration: 0.2, ease: "easeOut" }}
-                      className="font-display text-4xl font-bold tabular-nums text-foreground"
+                      className="font-display text-lg font-bold tabular-nums text-foreground"
                     >
                       {displayedPercent}%
                     </m.p>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      Complete
-                    </p>
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Stats & Actions Row */}
-            <div className="flex flex-wrap items-center justify-between gap-6 border-t border-white/10 pt-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
               {/* Left: Quick Stats */}
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex items-center gap-2 rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-3 py-2">
@@ -586,17 +578,6 @@ export function BusinessModelCanvasRefactored() {
 
         {/* ─── THE CANVAS GRID ────────────────────────────────── */}
         <div>
-          <div className="mb-6 flex items-center justify-between">
-            <div>
-              <h3 className="text-lg font-bold text-foreground">
-                Your Business Model
-              </h3>
-              <p className="text-sm text-muted-foreground">
-                9 building blocks to map your value creation
-              </p>
-            </div>
-          </div>
-
           {/* Mobile: Optimized stack */}
           <div className="grid grid-cols-1 gap-4 md:hidden">
             {BMC_FIELDS.map((field) => {
