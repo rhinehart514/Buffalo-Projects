@@ -262,18 +262,62 @@ export function HomeScreen() {
             </span>
           </p>
 
-          {/* Single CTA */}
-          <div className="flex justify-center">
+          {/* Quick Import CTA */}
+          <div className="flex flex-col items-center gap-4">
+            {/* GitHub URL Input */}
+            <div className="flex w-full max-w-xl gap-2">
+              <input
+                type="text"
+                placeholder="Paste GitHub URL (e.g. github.com/user/repo)"
+                className="flex-1 h-12 px-4 rounded-lg bg-white/5 border border-white/10 text-white placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    const value = (e.target as HTMLInputElement).value.trim();
+                    if (value) {
+                      // Store URL in sessionStorage and redirect to import flow
+                      sessionStorage.setItem("quick_import_url", value);
+                      router.push(user ? "/workspace/new?import=github" : "/signup?next=/workspace/new?import=github");
+                    }
+                  }
+                }}
+              />
+              <Button
+                variant="primary"
+                size="lg"
+                onClick={() => {
+                  const input = document.querySelector('input[placeholder*="GitHub"]') as HTMLInputElement;
+                  const value = input?.value?.trim();
+                  if (value) {
+                    sessionStorage.setItem("quick_import_url", value);
+                    router.push(user ? "/workspace/new?import=github" : "/signup?next=/workspace/new?import=github");
+                  } else {
+                    router.push(user ? "/dashboard" : "/signup");
+                  }
+                }}
+                rightIcon={
+                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-200" />
+                }
+                className="group relative shadow-2xl shadow-blue-500/30 hover:shadow-blue-500/50 transition-all duration-300 border border-white/10 hover:border-white/20 whitespace-nowrap"
+              >
+                Import
+              </Button>
+            </div>
+
+            {/* Or divider */}
+            <div className="flex items-center gap-3 text-neutral-500 text-sm">
+              <span className="w-12 h-px bg-white/10"></span>
+              <span>or</span>
+              <span className="w-12 h-px bg-white/10"></span>
+            </div>
+
+            {/* Manual create button */}
             <Button
-              variant="primary"
-              size="xl"
-              onClick={() => router.push(user ? "/dashboard" : "/signup")}
-              rightIcon={
-                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-200" />
-              }
-              className="group relative shadow-2xl shadow-blue-500/30 hover:shadow-blue-500/50 transition-all duration-300 border border-white/10 hover:border-white/20"
+              variant="ghost"
+              size="lg"
+              onClick={() => router.push(user ? "/workspace/new" : "/signup")}
+              className="text-neutral-400 hover:text-white"
             >
-              {user ? "Create Project" : "Share Your Work"}
+              Start from scratch
             </Button>
           </div>
 

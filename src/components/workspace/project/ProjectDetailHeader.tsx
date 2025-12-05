@@ -143,7 +143,7 @@ export function ProjectDetailHeader({
                     }}
                   >
                     <Star className="h-2.5 w-2.5 mr-0.5 fill-current" />
-                    '26
+                    &apos;26
                   </Badge>
                 )}
 

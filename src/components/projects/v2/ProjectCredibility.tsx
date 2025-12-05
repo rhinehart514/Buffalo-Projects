@@ -71,7 +71,7 @@ export function ProjectCredibility({
                   TwentySix 2025 Participant
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Selected for Buffalo's premier startup accelerator program
+                  Selected for Buffalo&apos;s premier startup accelerator program
                 </p>
               </div>
             </m.div>
@@ -94,7 +94,7 @@ export function ProjectCredibility({
                   Buffalo Ecosystem
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Part of Buffalo's growing innovation community
+                  Part of Buffalo&apos;s growing innovation community
                 </p>
               </div>
             </m.div>

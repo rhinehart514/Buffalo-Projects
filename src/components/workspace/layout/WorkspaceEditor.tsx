@@ -1,4 +1,5 @@
 "use client";
+
 import { formatDistanceToNow } from "date-fns";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
@@ -13,6 +14,7 @@ import { EditorStatusBar } from "./EditorStatusBar";
 import { VersionHistoryPanel } from "./VersionHistoryPanel";
 import type { WorkspaceTabId } from "./WorkspaceTabs";
 
+import { UnifiedImportDialog } from "@/components/import";
 import { Stack } from "@/components/layout";
 import {
   Alert,
@@ -29,12 +31,7 @@ import {
   Textarea,
 } from "@/components/unified";
 import { useAutosave } from "@/hooks/useAutosave";
-import {
-  AlertCircle,
-  Loader2,
-  Download,
-  Globe,
-} from "@/icons";
+import { AlertCircle, Loader2 } from "@/icons";
 import { cn } from "@/lib/utils";
 import { urlAnalyzerService } from "@/services/urlAnalyzerService";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
@@ -72,17 +69,6 @@ const BusinessModelCanvas = dynamic(
   },
 );
 
-const ProjectJourney = dynamic(
-  () =>
-    import("../project/ProjectJourney").then((mod) => ({
-      default: mod.ProjectJourney,
-    })),
-  {
-    loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
-    ssr: false,
-  },
-);
-
 const DocumentManager = dynamic(
   () => import("../documents/DocumentManager"),
   {
@@ -101,17 +87,6 @@ const WorkspaceSharePanel = dynamic(
   },
 );
 
-const WorkspacePrivacyPanel = dynamic(
-  () =>
-    import("../publishing/WorkspacePrivacyPanel").then((mod) => ({
-      default: mod.WorkspacePrivacyPanel,
-    })),
-  {
-    loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
-    ssr: false,
-  },
-);
-
 const QuickPublishPanel = dynamic(
   () =>
     import("../publishing/QuickPublishPanel").then((mod) => ({
@@ -123,10 +98,10 @@ const QuickPublishPanel = dynamic(
   },
 );
 
-const TrackSelector = dynamic(
+const ProjectJourney = dynamic(
   () =>
-    import("../publishing/TrackSelector").then((mod) => ({
-      default: mod.TrackSelector,
+    import("../project/ProjectJourney").then((mod) => ({
+      default: mod.ProjectJourney,
     })),
   {
     loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
@@ -134,16 +109,8 @@ const TrackSelector = dynamic(
   },
 );
 
-const QuickSharePanel = dynamic(
-  () =>
-    import("../publishing/QuickSharePanel").then((mod) => ({
-      default: mod.QuickSharePanel,
-    })),
-  {
-    loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
-    ssr: false,
-  },
-);
+// TrackSelector removed - users now go directly to editor without choosing Quick/Full track
+// QuickSharePanel removed - consolidated into single publishing flow
 
 interface WorkspaceEditorProps {
   workspaceId: string;
@@ -175,7 +142,7 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
   const loading = useWorkspaceStore((state) => state.loading);
   const error = useWorkspaceStore((state) => state.error);
 
-  const [activeTab, setActiveTab] = useState<WorkspaceTabId>("basics");
+  const [activeTab, setActiveTab] = useState<WorkspaceTabId>("overview");
   const [saveStatus, setSaveStatus] = useState<"idle" | "saved">("idle");
   const [isSnapshotDialogOpen, setSnapshotDialogOpen] = useState(false);
   const [snapshotNote, setSnapshotNote] = useState("");
@@ -184,14 +151,9 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
   const [isVersionHistoryCollapsed, setIsVersionHistoryCollapsed] =
     useState(true);
   const [isFullScreen, setIsFullScreen] = useState(false);
-  const [isWorkspaceCollapsed, setIsWorkspaceCollapsed] = useState(true);
-  const [revealedSections, setRevealedSections] = useState<Set<WorkspaceTabId>>(
-    new Set(["basics"]),
-  );
-  const [hasLoadedRevealState, setHasLoadedRevealState] = useState(false);
+  // Default to full editor (false) - users go directly to unified tabs
+  const [isWorkspaceCollapsed, setIsWorkspaceCollapsed] = useState(false);
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
-  const [importUrl, setImportUrl] = useState("");
-  const [isImporting, setIsImporting] = useState(false);
   const [isJoinGroupDialogOpen, setIsJoinGroupDialogOpen] = useState(false);
 
   const saveStatusTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
@@ -233,7 +195,6 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
   useEffect(() => {
     clearError();
     lastAutosaveTokenRef.current = null;
-    setHasLoadedRevealState(false); // Reset reveal state flag for new workspace
     void loadWorkspace(workspaceId);
 
     return () => {
@@ -257,78 +218,12 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
     }
   }, [currentWorkspace]);
 
-  // Getting Public is now the default mode for all projects
-  // Users can toggle to Workspace Beta when they need advanced tools
-
-  // Load revealed sections from localStorage on mount
+  // Auto-set publishTrack to "full" if not set (skip TrackSelector entirely)
   useEffect(() => {
-    if (!currentWorkspace || loading) {
-      return;
+    if (currentWorkspace && !currentWorkspace.publishTrack) {
+      updateWorkspace({ publishTrack: "full" });
     }
-
-    const stored = localStorage.getItem(
-      `workspace-${currentWorkspace.code}-revealed-sections`,
-    );
-
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored) as string[];
-        setRevealedSections(new Set(parsed as WorkspaceTabId[]));
-      } catch (error) {
-        console.error("Failed to parse revealed sections:", error);
-      }
-    }
-
-    // Mark that we've loaded the state (even if nothing was stored)
-    setHasLoadedRevealState(true);
-  }, [currentWorkspace, loading]);
-
-  // Persist revealed sections to localStorage
-  useEffect(() => {
-    // Only persist after we've loaded initial state from localStorage
-    if (!currentWorkspace || !hasLoadedRevealState) {
-      return;
-    }
-
-    localStorage.setItem(
-      `workspace-${currentWorkspace.code}-revealed-sections`,
-      JSON.stringify(Array.from(revealedSections)),
-    );
-  }, [revealedSections, currentWorkspace, hasLoadedRevealState]);
-
-  // Function to reveal the next section in order
-  const handleRevealNextSection = (currentSection: WorkspaceTabId) => {
-    const sectionOrder: WorkspaceTabId[] = [
-      "basics",
-      "media",
-      "links",
-      "community",
-      "team",
-      "publish",
-    ];
-    const currentIndex = sectionOrder.indexOf(currentSection);
-    const nextSection = sectionOrder[currentIndex + 1];
-
-    if (nextSection) {
-      setRevealedSections((prev) => new Set([...prev, nextSection]));
-      setActiveTab(nextSection);
-    }
-  };
-
-  // Track when user explores Workspace Beta
-  useEffect(() => {
-    if (
-      currentWorkspace &&
-      !isWorkspaceCollapsed &&
-      typeof window !== "undefined"
-    ) {
-      // Mark that user has seen Workspace Beta for this project
-      localStorage.setItem(
-        `workspace-${currentWorkspace.code}-seen-beta`,
-        "true",
-      );
-    }
-  }, [currentWorkspace, isWorkspaceCollapsed]);
+  }, [currentWorkspace, updateWorkspace]);
 
   useEffect(() => {
     if (!isSnapshotDialogOpen) {
@@ -491,96 +386,103 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
   };
 
   // Handle URL import and merge into current workspace
-  const handleUrlImport = useCallback(async () => {
-    if (!currentWorkspace || !importUrl.trim()) {
-      return;
-    }
-
-    const normalizedUrl = urlAnalyzerService.normalizeURL(importUrl.trim());
-    if (!urlAnalyzerService.isValidURL(normalizedUrl)) {
-      toast.error("Please enter a valid URL");
-      return;
-    }
-
-    setIsImporting(true);
-    try {
-      const importResult = await urlAnalyzerService.importFromURL(normalizedUrl);
-
-      // Merge imported data with current workspace
-      const updates: Partial<Workspace> = {};
-
-      // Only update empty fields
-      if (importResult.projectName && !currentWorkspace.projectName) {
-        updates.projectName = importResult.projectName;
-      }
-      if (importResult.description && !currentWorkspace.description) {
-        updates.description = importResult.description;
-      }
-      if (importResult.oneLiner && !currentWorkspace.oneLiner) {
-        updates.oneLiner = importResult.oneLiner;
-      }
-      if (importResult.tags && importResult.tags.length > 0) {
-        const existingTags = currentWorkspace.tags ?? [];
-        const newTags = [...new Set([...existingTags, ...importResult.tags])];
-        updates.tags = newTags;
+  // Accepts URL from UnifiedImportDialog callback
+  const handleUrlImport = useCallback(
+    async (url: string) => {
+      if (!currentWorkspace || !url.trim()) {
+        return;
       }
 
-      // Handle embeds
-      const currentEmbeds = currentWorkspace.embeds ?? {};
-      const newEmbeds = { ...currentEmbeds };
-      let embedsUpdated = false;
-
-      if (importResult.embeds?.github?.repoUrl && !currentEmbeds.github?.repoUrl) {
-        newEmbeds.github = {
-          repoUrl: importResult.embeds.github.repoUrl,
-          readmeUrl: importResult.embeds.github.readmeUrl,
-        };
-        embedsUpdated = true;
-      }
-      if (importResult.embeds?.website && !currentEmbeds.website) {
-        newEmbeds.website = importResult.embeds.website;
-        embedsUpdated = true;
-      }
-      if (importResult.embeds?.demo && !currentEmbeds.demo) {
-        newEmbeds.demo = importResult.embeds.demo;
-        embedsUpdated = true;
-      }
-      if (embedsUpdated) {
-        updates.embeds = newEmbeds;
+      const normalizedUrl = urlAnalyzerService.normalizeURL(url.trim());
+      if (!urlAnalyzerService.isValidURL(normalizedUrl)) {
+        toast.error("Please enter a valid URL");
+        return;
       }
 
-      // Handle BMC data
-      if (importResult.bmcData && Object.keys(importResult.bmcData).length > 0) {
-        const currentBmc: Partial<Record<CanvasBlockId, string>> =
-          currentWorkspace.bmcData ?? {};
-        const mergedBmc: Partial<Record<CanvasBlockId, string>> = { ...currentBmc };
-        for (const [key, value] of Object.entries(importResult.bmcData)) {
-          const bmcKey = key as CanvasBlockId;
-          if (typeof value === "string" && value && !currentBmc[bmcKey]) {
-            mergedBmc[bmcKey] = value;
+      try {
+        const importResult =
+          await urlAnalyzerService.importFromURL(normalizedUrl);
+
+        // Merge imported data with current workspace
+        const updates: Partial<Workspace> = {};
+
+        // Only update empty fields
+        if (importResult.projectName && !currentWorkspace.projectName) {
+          updates.projectName = importResult.projectName;
+        }
+        if (importResult.description && !currentWorkspace.description) {
+          updates.description = importResult.description;
+        }
+        if (importResult.oneLiner && !currentWorkspace.oneLiner) {
+          updates.oneLiner = importResult.oneLiner;
+        }
+        if (importResult.tags && importResult.tags.length > 0) {
+          const existingTags = currentWorkspace.tags ?? [];
+          const newTags = [...new Set([...existingTags, ...importResult.tags])];
+          updates.tags = newTags;
+        }
+
+        // Handle embeds
+        const currentEmbeds = currentWorkspace.embeds ?? {};
+        const newEmbeds = { ...currentEmbeds };
+        let embedsUpdated = false;
+
+        if (
+          importResult.embeds?.github?.repoUrl &&
+          !currentEmbeds.github?.repoUrl
+        ) {
+          newEmbeds.github = {
+            repoUrl: importResult.embeds.github.repoUrl,
+            readmeUrl: importResult.embeds.github.readmeUrl,
+          };
+          embedsUpdated = true;
+        }
+        if (importResult.embeds?.website && !currentEmbeds.website) {
+          newEmbeds.website = importResult.embeds.website;
+          embedsUpdated = true;
+        }
+        if (importResult.embeds?.demo && !currentEmbeds.demo) {
+          newEmbeds.demo = importResult.embeds.demo;
+          embedsUpdated = true;
+        }
+        if (embedsUpdated) {
+          updates.embeds = newEmbeds;
+        }
+
+        // Handle BMC data
+        if (
+          importResult.bmcData &&
+          Object.keys(importResult.bmcData).length > 0
+        ) {
+          const currentBmc: Partial<Record<CanvasBlockId, string>> =
+            currentWorkspace.bmcData ?? {};
+          const mergedBmc: Partial<Record<CanvasBlockId, string>> = {
+            ...currentBmc,
+          };
+          for (const [key, value] of Object.entries(importResult.bmcData)) {
+            const bmcKey = key as CanvasBlockId;
+            if (typeof value === "string" && value && !currentBmc[bmcKey]) {
+              mergedBmc[bmcKey] = value;
+            }
+          }
+          if (Object.keys(mergedBmc).length > Object.keys(currentBmc).length) {
+            updates.bmcData = mergedBmc as Record<CanvasBlockId, string>;
           }
         }
-        if (Object.keys(mergedBmc).length > Object.keys(currentBmc).length) {
-          updates.bmcData = mergedBmc as Record<CanvasBlockId, string>;
+
+        if (Object.keys(updates).length > 0) {
+          updateWorkspace(updates);
+          toast.success("Data imported and merged into project");
+        } else {
+          toast.info("No new data to import - all fields already filled");
         }
+      } catch (err) {
+        console.error("Import failed:", err);
+        toast.error("Failed to import from URL");
       }
-
-      if (Object.keys(updates).length > 0) {
-        updateWorkspace(updates);
-        toast.success("Data imported and merged into project");
-      } else {
-        toast.info("No new data to import - all fields already filled");
-      }
-
-      setIsImportDialogOpen(false);
-      setImportUrl("");
-    } catch (err) {
-      console.error("Import failed:", err);
-      toast.error("Failed to import from URL");
-    } finally {
-      setIsImporting(false);
-    }
-  }, [currentWorkspace, importUrl, updateWorkspace]);
+    },
+    [currentWorkspace, updateWorkspace],
+  );
 
   const resolvedLastSavedTimestamp =
     autosaveState.lastSaved ?? currentWorkspace?.lastModified ?? null;
@@ -627,12 +529,12 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
   if (hasNotFoundError) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center">
-        <AlertCircle className="h-10 w-10 text-primary" />
+        <AlertCircle className="h-10 w-10 text-blue-500" />
         <div className="space-y-1">
-          <h2 className="font-display text-2xl text-foreground">
+          <h2 className="font-display text-2xl text-white">
             Workspace not found
           </h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-neutral-400">
             The project you&apos;re looking for may have been moved or deleted.
           </p>
         </div>
@@ -640,13 +542,13 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
           <Button
             variant="outline"
             onClick={() => router.push("/workspace/new")}
-            className="rounded-full px-4 text-sm"
+            className="rounded-full px-4 text-sm border-white/20 bg-white/5 text-white hover:bg-white/10"
           >
             Create new project
           </Button>
           <Button
             onClick={() => router.push("/profile")}
-            className="rounded-full px-4 text-sm"
+            className="rounded-full px-4 text-sm bg-white text-black hover:bg-neutral-200"
           >
             Back to profile
           </Button>
@@ -675,11 +577,6 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
           onJoinGroupClick={() => setIsJoinGroupDialogOpen(true)}
           isSaving={isSaving}
           onCollapseChange={setIsSidebarCollapsed}
-          isWorkspaceCollapsed={isWorkspaceCollapsed}
-          onToggleWorkspaceCollapsed={() =>
-            setIsWorkspaceCollapsed(!isWorkspaceCollapsed)
-          }
-          revealedSections={revealedSections}
         />
       )}
 
@@ -752,49 +649,13 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
                 void loadWorkspace(workspaceId);
               }}
             >
-              {/* Two-Track Publishing System */}
-              {currentWorkspace && !currentWorkspace.publishTrack ? (
-                // Show TrackSelector when user hasn't chosen a track yet
-                <TrackSelector
-                  projectName={currentWorkspace.projectName}
-                  onSelectTrack={(track) => {
-                    updateWorkspace({ publishTrack: track });
-                    // For quick track, stay in collapsed mode
-                    // For full track, expand to show all sections
-                    if (track === "full") {
-                      setIsWorkspaceCollapsed(false);
-                    }
-                  }}
-                />
-              ) : currentWorkspace?.publishTrack === "quick" && isWorkspaceCollapsed ? (
-                // Quick Share track - minimal fields
-                <QuickSharePanel
-                  workspace={currentWorkspace}
-                  onSwitchToFull={() => {
-                    updateWorkspace({ publishTrack: "full" });
-                    setIsWorkspaceCollapsed(false);
-                  }}
-                  onPublished={() => {
-                    // Redirect to gallery after publish
-                    router.push("/dashboard/discover");
-                  }}
-                />
-              ) : isWorkspaceCollapsed && currentWorkspace ? (
-                // Full Showcase track - existing 6-section flow
+              {/* Simplified Publishing Flow - No Track Selection */}
+              {isWorkspaceCollapsed && currentWorkspace ? (
+                // Simplified publishing flow - all sections visible
                 <QuickPublishPanel
                   workspace={currentWorkspace}
                   onExpand={() => setIsWorkspaceCollapsed(false)}
                   onImport={() => setIsImportDialogOpen(true)}
-                  activeSection={
-                    activeTab as
-                      | "basics"
-                      | "media"
-                      | "links"
-                      | "community"
-                      | "team"
-                      | "publish"
-                  }
-                  onContinue={handleRevealNextSection}
                 />
               ) : (
                 <section className={cn(activeTab === "canvas" && "w-full")}>
@@ -805,7 +666,9 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
                     />
                   ) : null}
                   {activeTab === "canvas" ? <BusinessModelCanvas /> : null}
-                  {activeTab === "journey" ? <ProjectJourney /> : null}
+                  {activeTab === "journey" && currentWorkspace ? (
+                    <ProjectJourney />
+                  ) : null}
                   {activeTab === "documents" && currentWorkspace ? (
                     <DocumentManager
                       documents={currentWorkspace.documents ?? []}
@@ -828,9 +691,6 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
                       }}
                     />
                   ) : null}
-                  {activeTab === "privacy" && currentWorkspace ? (
-                    <WorkspacePrivacyPanel workspace={currentWorkspace} />
-                  ) : null}
                 </section>
               )}
             </WorkspaceErrorBoundary>
@@ -839,12 +699,12 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
             open={isSnapshotDialogOpen}
             onOpenChange={setSnapshotDialogOpen}
           >
-            <DialogContent className="max-w-md border-white/10 bg-[#0b0d0f]/90">
+            <DialogContent className="max-w-md border-white/10 bg-[#0b0d0f]/95 backdrop-blur-xl">
               <DialogHeader>
-                <DialogTitle className="font-display text-xl text-foreground">
+                <DialogTitle className="font-display text-xl text-white">
                   Save snapshot & journal entry
                 </DialogTitle>
-                <DialogDescription className="text-sm text-muted-foreground">
+                <DialogDescription className="text-sm text-neutral-400">
                   Capture this moment in your project&apos;s history. Your note
                   will be saved to both the version snapshot and your journal.
                 </DialogDescription>
@@ -859,7 +719,7 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
                 <Button
                   variant="ghost"
                   onClick={() => setSnapshotDialogOpen(false)}
-                  className="rounded-full px-4 text-xs uppercase tracking-[0.24em] text-muted-foreground hover:text-foreground"
+                  className="rounded-full px-4 text-xs uppercase tracking-[0.24em] text-neutral-400 hover:text-white hover:bg-white/10"
                 >
                   Cancel
                 </Button>
@@ -883,77 +743,39 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
             </DialogContent>
           </Dialog>
 
-          {/* Import Dialog */}
-          <Dialog
+          {/* Unified Import Dialog - URL + File tabs */}
+          <UnifiedImportDialog
             open={isImportDialogOpen}
             onOpenChange={setIsImportDialogOpen}
-          >
-            <DialogContent className="max-w-md border-white/10 bg-[#0b0d0f]/90">
-              <DialogHeader>
-                <DialogTitle className="font-display text-xl text-foreground flex items-center gap-2">
-                  <Download className="h-5 w-5" />
-                  Import to fill project
-                </DialogTitle>
-                <DialogDescription className="text-sm text-muted-foreground">
-                  Import data from a URL or file to fill in your project fields.
-                  Existing data won&apos;t be overwritten.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="space-y-4 py-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-foreground">
-                    URL
-                  </label>
-                  <div className="relative">
-                    <Globe className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                    <input
-                      type="url"
-                      value={importUrl}
-                      onChange={(e) => setImportUrl(e.target.value)}
-                      placeholder="https://github.com/user/repo or any URL"
-                      className="w-full rounded-lg border border-white/10 bg-white/5 py-2.5 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                      disabled={isImporting}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" && !isImporting) {
-                          void handleUrlImport();
-                        }
-                      }}
-                    />
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    Supports GitHub repos, websites, and other URLs
-                  </p>
-                </div>
-              </div>
-              <DialogFooter className="gap-2">
-                <Button
-                  variant="ghost"
-                  onClick={() => {
-                    setIsImportDialogOpen(false);
-                    setImportUrl("");
-                  }}
-                  disabled={isImporting}
-                  className="rounded-full px-4 text-xs uppercase tracking-[0.24em] text-muted-foreground hover:text-foreground"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  onClick={() => void handleUrlImport()}
-                  disabled={isImporting || !importUrl.trim()}
-                  className="flex items-center gap-2 rounded-full px-4 text-xs uppercase tracking-[0.24em]"
-                >
-                  {isImporting ? (
-                    <>
-                      <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
-                      <span className="whitespace-nowrap">Importing…</span>
-                    </>
-                  ) : (
-                    <span className="whitespace-nowrap">Import</span>
-                  )}
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+            onUrlImport={handleUrlImport}
+            onImportComplete={(result) => {
+              // Handle file import result - merge extracted fields into workspace
+              if (currentWorkspace && result.extractedFields) {
+                const currentBmc = currentWorkspace.bmcData ?? {};
+                const mergedBmc = { ...currentBmc };
+                let hasUpdates = false;
+
+                for (const [key, value] of Object.entries(
+                  result.extractedFields,
+                )) {
+                  const bmcKey = key as CanvasBlockId;
+                  if (typeof value === "string" && value && !currentBmc[bmcKey]) {
+                    mergedBmc[bmcKey] = value;
+                    hasUpdates = true;
+                  }
+                }
+
+                if (hasUpdates) {
+                  updateWorkspace({
+                    bmcData: mergedBmc as Record<CanvasBlockId, string>,
+                  });
+                  toast.success("File imported and merged into project");
+                } else {
+                  toast.info("No new data to import from file");
+                }
+              }
+            }}
+          />
 
           {/* Join Group Dialog */}
           <JoinGroupDialog

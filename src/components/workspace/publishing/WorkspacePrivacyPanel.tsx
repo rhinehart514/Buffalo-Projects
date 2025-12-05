@@ -13,14 +13,20 @@ import { toast } from "sonner";
 import { WorkspaceDeleteDialog } from "./WorkspaceDeleteDialog";
 
 import { Button, Card } from "@/components/unified";
-import { Download, Trash2, ShieldCheck, Lock, Unlock, AlertTriangle } from "@/icons";
+import {
+  Download,
+  Trash2,
+  ShieldCheck,
+  Lock,
+  Unlock,
+  AlertTriangle,
+} from "@/icons";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { Workspace } from "@/types";
 import {
   downloadWorkspaceExport,
   getExportSummary,
 } from "@/utils/workspaceExport";
-
 
 interface WorkspacePrivacyPanelProps {
   workspace: Workspace;
@@ -142,7 +148,9 @@ export function WorkspacePrivacyPanel({
       </Card>
 
       {/* End-to-End Encryption */}
-      <Card className={`p-6 ${isEncrypted ? "border-emerald-500/20 bg-emerald-500/5" : "border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02]"}`}>
+      <Card
+        className={`p-6 ${isEncrypted ? "border-emerald-500/20 bg-emerald-500/5" : "border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02]"}`}
+      >
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-2">
@@ -159,19 +167,21 @@ export function WorkspacePrivacyPanel({
             {isEncrypted ? (
               <div>
                 <p className="text-sm text-emerald-200/80 mb-3">
-                  Your canvas, documents, and notes are encrypted with your password.
-                  Only you can decrypt this data.
+                  Your canvas, documents, and notes are encrypted with your
+                  password. Only you can decrypt this data.
                 </p>
                 <div className="flex items-center gap-2 text-xs text-emerald-300/70">
                   <ShieldCheck className="h-4 w-4" />
-                  <span>AES-256-CBC • PBKDF2 key derivation • 100k iterations</span>
+                  <span>
+                    AES-256-CBC • PBKDF2 key derivation • 100k iterations
+                  </span>
                 </div>
               </div>
             ) : (
               <div>
                 <p className="text-sm text-muted-foreground mb-3">
-                  Add an extra layer of security by encrypting your workspace with a password.
-                  Your data will be unreadable without it.
+                  Add an extra layer of security by encrypting your workspace
+                  with a password. Your data will be unreadable without it.
                 </p>
                 {!showEncryptionForm ? (
                   <Button
@@ -211,17 +221,22 @@ export function WorkspacePrivacyPanel({
                     <div className="flex items-start gap-2 p-2 bg-amber-500/10 border border-amber-500/20 rounded-md">
                       <AlertTriangle className="h-4 w-4 text-amber-400 flex-shrink-0 mt-0.5" />
                       <p className="text-xs text-amber-200/80">
-                        <strong>Warning:</strong> If you lose this password, your data cannot be recovered.
-                        We cannot reset it for you.
+                        <strong>Warning:</strong> If you lose this password,
+                        your data cannot be recovered. We cannot reset it for
+                        you.
                       </p>
                     </div>
                     <div className="flex gap-2">
                       <Button
                         onClick={() => void handleEnableEncryption()}
-                        disabled={encryptionLoading || encryptionPassword.length < 8}
+                        disabled={
+                          encryptionLoading || encryptionPassword.length < 8
+                        }
                         size="sm"
                       >
-                        {encryptionLoading ? "Encrypting..." : "Encrypt Workspace"}
+                        {encryptionLoading
+                          ? "Encrypting..."
+                          : "Encrypt Workspace"}
                       </Button>
                       <Button
                         onClick={() => {

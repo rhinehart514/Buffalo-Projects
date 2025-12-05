@@ -73,7 +73,7 @@ export function WorkspaceDeleteDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl">
             <Trash2 className="h-5 w-5 text-destructive" />
-            Delete "{projectName}"?
+            Delete &quot;{projectName}&quot;?
           </DialogTitle>
           <DialogDescription>This action cannot be undone</DialogDescription>
         </DialogHeader>
@@ -154,7 +154,7 @@ export function WorkspaceDeleteDialog({
             />
             {confirmText.length > 0 && !canDelete && (
               <p className="text-xs text-destructive">
-                Name doesn't match. Type "{projectName}" exactly.
+                Name doesn&apos;t match. Type &quot;{projectName}&quot; exactly.
               </p>
             )}
           </div>
@@ -162,7 +162,7 @@ export function WorkspaceDeleteDialog({
           {/* Export reminder */}
           <div className="rounded-lg border border-blue-500/20 bg-blue-500/5 p-3">
             <p className="text-xs text-blue-100">
-              <strong>Before deleting:</strong> Use "Export Data" to download a
+              <strong>Before deleting:</strong> Use &quot;Export Data&quot; to download a
               backup of this project
             </p>
           </div>

@@ -168,7 +168,7 @@ function TestimonialCard({ quote, author, role }: TestimonialProps) {
     >
       {/* Quote mark */}
       <div className="text-blue-500/20 text-5xl font-serif leading-none mb-4 transition-colors group-hover:text-blue-500/30">
-        "
+        &quot;
       </div>
 
       {/* Quote */}

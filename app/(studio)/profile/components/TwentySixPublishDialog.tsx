@@ -142,7 +142,7 @@ export function TwentySixPublishDialog({
                 <div>
                   <p className="font-medium">Entry for 26 under 26</p>
                   <p className="text-muted-foreground text-xs">
-                    Your project will be considered for Buffalo's 26 under 26
+                    Your project will be considered for Buffalo&apos;s 26 under 26
                     showcase
                   </p>
                 </div>
@@ -183,7 +183,7 @@ export function TwentySixPublishDialog({
               </h4>
 
               <div className="text-sm space-y-2 text-muted-foreground">
-                <p className="font-medium text-foreground">What's Public:</p>
+                <p className="font-medium text-foreground">What&apos;s Public:</p>
                 <ul className="list-disc list-inside space-y-1 ml-2">
                   <li>Project name, description, and stage</li>
                   <li>Public links (website, GitHub, demo)</li>
@@ -210,7 +210,7 @@ export function TwentySixPublishDialog({
                   <li>Selection based on innovation, impact, and execution</li>
                   <li>Deadline: December 31st for January 1st announcement</li>
                   <li>
-                    Publishing doesn't guarantee selection, but is required
+                    Publishing doesn&apos;t guarantee selection, but is required
                   </li>
                 </ul>
               </div>
@@ -272,7 +272,7 @@ export function TwentySixPublishDialog({
             ) : (
               <>
                 <Calendar className="h-4 w-4" />
-                Publish for '26
+              Publish for &apos;26
               </>
             )}
           </Button>

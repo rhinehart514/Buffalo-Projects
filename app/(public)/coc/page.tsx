@@ -29,13 +29,13 @@ export default function CodeOfConductPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
       <header className="space-y-4">
-        <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground/70">
+        <p className="text-xs uppercase tracking-[0.24em] text-neutral-500">
           Buffalo Projects
         </p>
-        <h1 className="font-display text-4xl text-foreground sm:text-5xl">
+        <h1 className="font-display text-4xl text-white sm:text-5xl">
           Code of Conduct
         </h1>
-        <p className="text-sm leading-6 text-muted-foreground">
+        <p className="text-sm leading-6 text-neutral-400">
           Buffalo Projects is built on trust. Builders publish credible updates,
           mentors triage responsibly, and professors keep cohorts progressing.
           These guidelines apply to everyone using the platform.
@@ -46,23 +46,23 @@ export default function CodeOfConductPage() {
         {guidelines.map((rule) => (
           <article
             key={rule.title}
-            className="rounded-3xl border border-white/10 bg-white/[0.05] p-6"
+            className="rounded-3xl border border-white/10 bg-white/[0.03] backdrop-blur-sm p-6 hover:bg-white/[0.05] transition-colors"
           >
-            <h2 className="font-display text-xl text-foreground">
+            <h2 className="font-display text-xl text-white">
               {rule.title}
             </h2>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            <p className="mt-2 text-sm leading-6 text-neutral-400">
               {rule.body}
             </p>
           </article>
         ))}
       </section>
 
-      <footer className="mt-12 text-sm text-muted-foreground">
+      <footer className="mt-12 text-sm text-neutral-500">
         For urgent issues or to report violations, email{" "}
         <a
           href="mailto:conduct@buffaloprojects.com"
-          className="text-primary hover:underline"
+          className="text-blue-400 hover:text-blue-300 hover:underline transition-colors"
         >
           conduct@buffaloprojects.com
         </a>

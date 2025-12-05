@@ -312,8 +312,8 @@ export function DocumentDetailDrawer({
                   ) : (
                     <div className="rounded-xl border border-dashed border-amber-500/30 bg-amber-500/5 p-6 text-center">
                       <p className="text-sm text-amber-500/80">
-                        This document isn't linked to any canvas blocks yet.
-                        Click "Edit Links" to connect it.
+                        This document isn&apos;t linked to any canvas blocks yet.
+                        Click &quot;Edit Links&quot; to connect it.
                       </p>
                     </div>
                   )}

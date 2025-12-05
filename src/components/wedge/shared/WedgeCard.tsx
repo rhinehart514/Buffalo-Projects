@@ -10,7 +10,6 @@
 import { m, AnimatePresence } from "framer-motion";
 import type { ReactNode } from "react";
 
-
 import type { WedgeTheme, WedgePriority } from "../types";
 
 import { DismissButton } from "./DismissButton";
@@ -123,7 +122,7 @@ export function WedgeCard({
               styles.border,
               styles.background,
               priority === "high" && "ring-1 ring-primary/30",
-              className
+              className,
             )}
           >
             <div className="flex items-start gap-3">
@@ -134,7 +133,7 @@ export function WedgeCard({
                     "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
                     styles.iconBg,
                     styles.iconColor,
-                    "[&_svg]:h-5 [&_svg]:w-5"
+                    "[&_svg]:h-5 [&_svg]:w-5",
                   )}
                 >
                   {icon}
@@ -172,7 +171,7 @@ export function WedgeCardTitle({
     <h4
       className={cn(
         "text-sm font-medium leading-tight text-foreground",
-        className
+        className,
       )}
     >
       {children}
@@ -222,7 +221,7 @@ export function WedgeCardMeta({
     <div
       className={cn(
         "mt-2 flex items-center gap-2 text-xs text-muted-foreground",
-        className
+        className,
       )}
     >
       {children}

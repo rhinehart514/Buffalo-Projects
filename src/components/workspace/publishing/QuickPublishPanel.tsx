@@ -74,30 +74,12 @@ interface QuickPublishPanelProps {
   workspace: Workspace;
   onExpand: () => void;
   onImport?: () => void;
-  activeSection?:
-    | "basics"
-    | "media"
-    | "links"
-    | "community"
-    | "team"
-    | "publish";
-  onContinue?: (
-    currentSection:
-      | "basics"
-      | "media"
-      | "links"
-      | "community"
-      | "team"
-      | "publish",
-  ) => void;
 }
 
 export function QuickPublishPanel({
   workspace,
   onExpand,
   onImport,
-  activeSection = "basics",
-  onContinue,
 }: QuickPublishPanelProps) {
   const updateWorkspace = useWorkspaceStore((state) => state.updateWorkspace);
   const saveWorkspace = useWorkspaceStore((state) => state.saveWorkspace);
@@ -163,18 +145,6 @@ export function QuickPublishPanel({
   const [acknowledgments, setAcknowledgments] = useState(
     workspace.acknowledgments || "",
   );
-
-  // Helper to get next section name for Continue button
-  const getNextSectionName = (current: string): string => {
-    const names: Record<string, string> = {
-      basics: "Media",
-      media: "Links",
-      links: "Community",
-      community: "Team",
-      team: "Publish",
-    };
-    return names[current] || "";
-  };
 
   const handleSave = async (publishOverride?: boolean) => {
     const shouldPublish =
@@ -447,12 +417,11 @@ export function QuickPublishPanel({
         </div>
       </div>
 
-      {/* Scrollable Content */}
+      {/* Scrollable Content - All sections visible */}
       <div className="flex-1 overflow-y-auto">
-        <div className="max-w-4xl mx-auto p-6">
-          {/* Section-based rendering */}
-          {activeSection === "basics" && (
-            <div className="space-y-5">
+        <div className="max-w-4xl mx-auto p-6 space-y-8">
+          {/* BASICS SECTION - Always visible, primary */}
+          <section className="space-y-5">
               {/* Project Name */}
               <div className="space-y-1.5">
                 <Label htmlFor="projectName" className="text-sm font-medium">
@@ -640,29 +609,20 @@ export function QuickPublishPanel({
                 </details>
               </div>
 
-              {/* Continue Button */}
-              {onContinue && (
-                <Button
-                  size="lg"
-                  onClick={() => onContinue("basics")}
-                  className="w-full mt-6"
-                >
-                  Continue to {getNextSectionName("basics")}
-                  <ChevronRight className="ml-2 h-4 w-4" />
-                </Button>
-              )}
-            </div>
-          )}
+          </section>
 
-          {/* Media Section */}
-          {activeSection === "media" && (
-            <div className="space-y-6">
+          {/* MEDIA SECTION - Collapsible */}
+          <details className="group border border-white/10 rounded-lg">
+            <summary className="flex items-center justify-between p-4 cursor-pointer hover:bg-white/5 transition-colors">
               <div>
-                <h2 className="text-xl font-semibold">Visual Media</h2>
-                <p className="text-sm text-muted-foreground mt-1">
-                  Add images to showcase your project
+                <h2 className="text-lg font-semibold">Visual Media</h2>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Cover image, screenshots, demo video
                 </p>
               </div>
+              <ChevronRight className="h-5 w-5 text-muted-foreground transition-transform group-open:rotate-90" />
+            </summary>
+            <div className="p-4 pt-0 space-y-6">
 
               {/* Cover Image */}
               <div className="space-y-3">
@@ -852,29 +812,21 @@ export function QuickPublishPanel({
                 )}
               </div>
 
-              {/* Continue Button */}
-              {onContinue && (
-                <Button
-                  size="lg"
-                  onClick={() => onContinue("media")}
-                  className="w-full mt-6"
-                >
-                  Continue to {getNextSectionName("media")}
-                  <ChevronRight className="ml-2 h-4 w-4" />
-                </Button>
-              )}
             </div>
-          )}
+          </details>
 
-          {/* Links Section */}
-          {activeSection === "links" && (
-            <div className="space-y-6">
+          {/* LINKS SECTION - Collapsible */}
+          <details className="group border border-white/10 rounded-lg">
+            <summary className="flex items-center justify-between p-4 cursor-pointer hover:bg-white/5 transition-colors">
               <div>
-                <h2 className="text-xl font-semibold">Project Links</h2>
-                <p className="text-sm text-muted-foreground mt-1">
-                  Share your project URLs and social profiles
+                <h2 className="text-lg font-semibold">Project Links</h2>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Demo URL, GitHub, website, social media
                 </p>
               </div>
+              <ChevronRight className="h-5 w-5 text-muted-foreground transition-transform group-open:rotate-90" />
+            </summary>
+            <div className="p-4 pt-0 space-y-6">
 
               {/* Demo URL */}
               <div className="space-y-2">
@@ -1004,30 +956,21 @@ export function QuickPublishPanel({
                 </div>
               )}
 
-              {/* Continue Button */}
-              {onContinue && (
-                <Button
-                  size="lg"
-                  onClick={() => onContinue("links")}
-                  className="w-full mt-6"
-                >
-                  Continue to {getNextSectionName("links")}
-                  <ChevronRight className="ml-2 h-4 w-4" />
-                </Button>
-              )}
             </div>
-          )}
+          </details>
 
-          {/* Community Section */}
-          {activeSection === "community" && (
-            <div className="space-y-6">
+          {/* COMMUNITY SECTION - Collapsible */}
+          <details className="group border border-white/10 rounded-lg">
+            <summary className="flex items-center justify-between p-4 cursor-pointer hover:bg-white/5 transition-colors">
               <div>
-                <h2 className="text-xl font-semibold">Community Exchange</h2>
-                <p className="text-sm text-muted-foreground mt-1">
-                  Connect with peers who can help you, and share what you can
-                  offer
+                <h2 className="text-lg font-semibold">Community Exchange</h2>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  What you need help with, what you can offer
                 </p>
               </div>
+              <ChevronRight className="h-5 w-5 text-muted-foreground transition-transform group-open:rotate-90" />
+            </summary>
+            <div className="p-4 pt-0 space-y-6">
 
               {/* Asks */}
               <div className="space-y-3">
@@ -1213,29 +1156,21 @@ export function QuickPublishPanel({
                 </details>
               </div>
 
-              {/* Continue Button */}
-              {onContinue && (
-                <Button
-                  size="lg"
-                  onClick={() => onContinue("community")}
-                  className="w-full mt-6"
-                >
-                  Continue to {getNextSectionName("community")}
-                  <ChevronRight className="ml-2 h-4 w-4" />
-                </Button>
-              )}
             </div>
-          )}
+          </details>
 
-          {/* Team Section */}
-          {activeSection === "team" && (
-            <div className="space-y-6">
+          {/* TEAM SECTION - Collapsible */}
+          <details className="group border border-white/10 rounded-lg">
+            <summary className="flex items-center justify-between p-4 cursor-pointer hover:bg-white/5 transition-colors">
               <div>
-                <h2 className="text-xl font-semibold">Team & Credits</h2>
-                <p className="text-sm text-muted-foreground mt-1">
-                  Acknowledge your collaborators and supporters
+                <h2 className="text-lg font-semibold">Team & Credits</h2>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Collaborators and acknowledgments
                 </p>
               </div>
+              <ChevronRight className="h-5 w-5 text-muted-foreground transition-transform group-open:rotate-90" />
+            </summary>
+            <div className="p-4 pt-0 space-y-6">
 
               {/* Collaborators */}
               <div className="space-y-3">
@@ -1334,23 +1269,11 @@ export function QuickPublishPanel({
                 />
               </div>
 
-              {/* Continue Button */}
-              {onContinue && (
-                <Button
-                  size="lg"
-                  onClick={() => onContinue("team")}
-                  className="w-full mt-6"
-                >
-                  Continue to {getNextSectionName("team")}
-                  <ChevronRight className="ml-2 h-4 w-4" />
-                </Button>
-              )}
             </div>
-          )}
+          </details>
 
-          {/* Publish Section */}
-          {activeSection === "publish" && (
-            <div className="space-y-5">
+          {/* PUBLISH SECTION - Always visible, primary action */}
+          <section className="space-y-5 border-t border-white/10 pt-6">
               {/* Live Preview */}
               <div className="space-y-2">
                 <div className="flex items-center gap-1.5">
@@ -1595,8 +1518,7 @@ export function QuickPublishPanel({
                   </div>
                 )}
               </div>
-            </div>
-          )}
+          </section>
         </div>
       </div>
 

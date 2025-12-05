@@ -39,7 +39,7 @@ export function GitHubStats({
       viewport={{ once: true, margin: "-100px" }}
       transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
       className={cn(
-        "border-b border-white/[0.06] bg-background py-16 md:py-20",
+        "border-b border-white/[0.06] bg-transparent py-16 md:py-20",
         className,
       )}
     >
@@ -47,8 +47,8 @@ export function GitHubStats({
         {/* Section Header */}
         <div className="mb-12 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <Github className="h-7 w-7 text-primary" />
-            <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl lg:text-5xl">
+            <Github className="h-7 w-7 text-white" />
+            <h2 className="text-3xl font-bold tracking-tight text-white md:text-4xl lg:text-5xl">
               GitHub
             </h2>
           </div>
@@ -59,7 +59,7 @@ export function GitHubStats({
               href={repoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.02] px-4 py-2 text-sm font-medium text-foreground transition-all hover:border-white/[0.15] hover:bg-white/[0.05]"
+              className="group inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.02] px-4 py-2 text-sm font-medium text-white transition-all hover:border-white/[0.15] hover:bg-white/[0.05]"
             >
               View Repository
               <svg
@@ -152,12 +152,12 @@ export function GitHubStats({
                           />
 
                           {/* Value */}
-                          <div className="mb-1 text-3xl font-bold tracking-tight text-foreground">
+                          <div className="mb-1 text-3xl font-bold tracking-tight text-white">
                             {stat.value}
                           </div>
 
                           {/* Label */}
-                          <div className="text-xs font-medium text-muted-foreground">
+                          <div className="text-xs font-medium text-neutral-400">
                             {stat.label}
                           </div>
                         </m.div>
@@ -169,8 +169,8 @@ export function GitHubStats({
                   <div className="mb-8 flex flex-wrap gap-4">
                     {language && (
                       <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.02] px-4 py-2">
-                        <Code className="h-4 w-4 text-primary" />
-                        <span className="text-sm font-medium text-foreground">
+                        <Code className="h-4 w-4 text-blue-500" />
+                        <span className="text-sm font-medium text-white">
                           {language}
                         </span>
                       </div>
@@ -179,7 +179,7 @@ export function GitHubStats({
                     {license && (
                       <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.02] px-4 py-2">
                         <svg
-                          className="h-4 w-4 text-muted-foreground"
+                          className="h-4 w-4 text-neutral-400"
                           fill="none"
                           viewBox="0 0 24 24"
                           stroke="currentColor"
@@ -191,7 +191,7 @@ export function GitHubStats({
                             d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
                           />
                         </svg>
-                        <span className="text-sm font-medium text-foreground">
+                        <span className="text-sm font-medium text-white">
                           {license}
                         </span>
                       </div>
@@ -201,7 +201,7 @@ export function GitHubStats({
                   {/* Topics */}
                   {topics && topics.length > 0 && (
                     <div>
-                      <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                      <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-neutral-400">
                         Topics
                       </h3>
                       <div className="flex flex-wrap gap-2">

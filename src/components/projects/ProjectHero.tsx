@@ -167,10 +167,10 @@ export function ProjectHero({
             </Link>
             <ChevronRight className="h-4 w-4 opacity-50" />
             <Link
-              href="/projects"
+              href="/dashboard/discover"
               className="transition-colors hover:text-foreground"
             >
-              Projects
+              Discover
             </Link>
             <ChevronRight className="h-4 w-4 opacity-50" />
             <span className="font-medium text-foreground">

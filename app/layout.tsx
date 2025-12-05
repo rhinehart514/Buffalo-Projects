@@ -7,7 +7,6 @@ import { Providers } from "./providers";
 
 import "@/styles/globals.css";
 import ErrorBoundary from "@/components/ErrorBoundary";
-import { LandingNav } from "@/components/navigation/LandingNav";
 import { UpdatesWidget } from "@/components/updates/UpdatesWidget";
 
 export const metadata: Metadata = {
@@ -81,10 +80,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       >
         <ErrorBoundary>
           <Providers>
-            <LandingNav />
-            <main id="main-content" className="min-h-screen">
-              {children}
-            </main>
+            {children}
             <UpdatesWidget />
           </Providers>
         </ErrorBoundary>

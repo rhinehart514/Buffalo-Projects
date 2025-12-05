@@ -58,21 +58,21 @@ export function UnifiedProjectEditor({
         <div className="animate-pulse space-y-6">
           {/* Header skeleton */}
           <div className="space-y-4">
-            <div className="h-10 w-2/3 bg-muted rounded" />
-            <div className="h-6 w-1/2 bg-muted/70 rounded" />
+            <div className="h-10 w-2/3 bg-white/10 rounded" />
+            <div className="h-6 w-1/2 bg-white/5 rounded" />
             <div className="flex gap-2">
-              <div className="h-8 w-24 bg-muted/70 rounded" />
-              <div className="h-8 w-32 bg-muted/70 rounded" />
+              <div className="h-8 w-24 bg-white/5 rounded" />
+              <div className="h-8 w-32 bg-white/5 rounded" />
             </div>
           </div>
           {/* Stats grid skeleton */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             {Array.from({ length: 4 }, (_, i) => (
-              <div key={i} className="h-32 bg-muted rounded-lg" />
+              <div key={i} className="h-32 bg-white/10 rounded-lg" />
             ))}
           </div>
           {/* Canvas grid skeleton */}
-          <div className="h-96 bg-muted rounded-lg" />
+          <div className="h-96 bg-white/10 rounded-lg" />
         </div>
       </div>
     );

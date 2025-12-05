@@ -41,7 +41,7 @@ export function WorkspaceFeatureSection() {
               )}
             >
               Our workspace helps you organize, validate, and track your
-              project's evolution. Optional. Always free.
+              project&apos;s evolution. Optional. Always free.
             </p>
           </div>
         </ScrollReveal>
@@ -91,7 +91,7 @@ export function WorkspaceFeatureSection() {
               )}
             >
               Perfect for founders who want structure. But getting public?{" "}
-              <span className="text-neutral-400">That's the main event.</span>
+              <span className="text-neutral-400">That&apos;s the main event.</span>
             </p>
           </div>
         </ScrollReveal>

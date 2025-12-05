@@ -165,72 +165,6 @@ export function WorkspaceAssistPanel({
     );
   };
 
-  const renderJournalAssist = () => {
-    return (
-      <div className={cn("flex flex-col", SPACING.lg)}>
-        <div>
-          <h3
-            className={cn(
-              TYPOGRAPHY.heading.sm,
-              "mb-3 flex items-center gap-2",
-            )}
-          >
-            <Lightbulb className="h-4 w-4" />
-            Writing Tips
-          </h3>
-          <ul className={cn("space-y-2", TYPOGRAPHY.muted.sm)}>
-            <li>• Focus on customer quotes and specific behaviors</li>
-            <li>• Document what surprised you during interviews</li>
-            <li>• Note patterns across multiple conversations</li>
-            <li>• Record metrics and data points, not just opinions</li>
-          </ul>
-        </div>
-
-        <div className="rounded-lg border border-primary/20 bg-primary/10 p-4">
-          <h3 className={cn(TYPOGRAPHY.heading.sm, "mb-2")}>
-            Interview Template
-          </h3>
-          <p className={cn(TYPOGRAPHY.muted.sm, "mb-3")}>
-            Start with these proven customer interview questions:
-          </p>
-          <ul className={cn("space-y-1", TYPOGRAPHY.muted.sm)}>
-            <li>• Tell me about the last time you faced [problem]</li>
-            <li>• What solutions have you tried?</li>
-            <li>• How much does this cost you in time/money?</li>
-          </ul>
-        </div>
-      </div>
-    );
-  };
-
-  const renderPivotsAssist = () => {
-    const pivotCount = workspace.pivots?.length || 0;
-
-    return (
-      <div className={cn("flex flex-col", SPACING.lg)}>
-        <div>
-          <h3 className={cn(TYPOGRAPHY.heading.sm, "mb-3")}>Pivot Analysis</h3>
-          <p className={cn(TYPOGRAPHY.muted.sm)}>
-            {pivotCount > 0
-              ? `You&rsquo;ve made ${pivotCount} ${pivotCount === 1 ? "pivot" : "pivots"} on this project.`
-              : "No pivots detected yet. Pivots are automatically tracked when you make significant changes."}
-          </p>
-        </div>
-
-        <div className="rounded-lg border border-white/10 bg-white/5 p-4">
-          <h3 className={cn(TYPOGRAPHY.heading.xs, "mb-2")}>
-            What counts as a pivot?
-          </h3>
-          <p className={cn(TYPOGRAPHY.muted.sm)}>
-            Major changes to your value proposition, target customer, or
-            business model. Small iterations don&rsquo;t count - pivots
-            represent strategic shifts.
-          </p>
-        </div>
-      </div>
-    );
-  };
-
   const renderDocumentsAssist = () => {
     return (
       <div className={cn("flex flex-col", SPACING.lg)}>
@@ -364,20 +298,14 @@ export function WorkspaceAssistPanel({
       case "canvas":
         return renderCanvasAssist();
       case "journey":
-        // Combined journal + pivots assist
-        return (
-          <div className="space-y-6">
-            {renderJournalAssist()}
-            <div className="border-t border-white/10 pt-6">
-              {renderPivotsAssist()}
-            </div>
-          </div>
-        );
+        // Journey uses canvas assist for version history and context
+        return renderCanvasAssist();
       case "documents":
         return renderDocumentsAssist();
       case "share":
         return renderShareAssist();
       default:
+        // overview and any other tab
         return renderOverviewAssist();
     }
   };

@@ -68,15 +68,15 @@ export function ImpactMetrics({
       viewport={{ once: true, margin: "-100px" }}
       transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
       className={cn(
-        "border-b border-white/[0.06] bg-background py-16 md:py-20",
+        "border-b border-white/[0.06] bg-transparent py-16 md:py-20",
         className,
       )}
     >
       <div className="mx-auto max-w-7xl px-6">
         {/* Section Header */}
         <div className="mb-12 flex items-center gap-4">
-          <TrendingUp className="h-7 w-7 text-primary" />
-          <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl lg:text-5xl">
+          <TrendingUp className="h-7 w-7 text-green-500" />
+          <h2 className="text-3xl font-bold tracking-tight text-white md:text-4xl lg:text-5xl">
             Impact
           </h2>
         </div>
@@ -108,12 +108,12 @@ export function ImpactMetrics({
                 </div>
 
                 {/* Value */}
-                <div className="mb-2 text-4xl font-bold tracking-tight text-foreground">
+                <div className="mb-2 text-4xl font-bold tracking-tight text-white">
                   {metric.value}
                 </div>
 
                 {/* Label */}
-                <div className="text-sm font-medium text-muted-foreground">
+                <div className="text-sm font-medium text-neutral-400">
                   {metric.label}
                 </div>
 

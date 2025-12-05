@@ -234,7 +234,7 @@ export function ProfileAccountDanger({
 
             {deleteConfirmation && deleteConfirmation !== "DELETE" && (
               <p className="text-xs text-red-500">
-                Please type exactly "DELETE" (case-sensitive)
+                Please type exactly &quot;DELETE&quot; (case-sensitive)
               </p>
             )}
           </div>

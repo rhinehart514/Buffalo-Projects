@@ -46,7 +46,7 @@ export function ProjectAbout({ workspace, className }: ProjectAboutProps) {
       </div>
       {workspace.oneLiner && workspace.oneLiner !== description && (
         <p className="border-l-4 border-primary/30 pl-6 text-lg font-light italic text-muted-foreground/90">
-          "{workspace.oneLiner}"
+          &quot;{workspace.oneLiner}&quot;
         </p>
       )}
     </div>

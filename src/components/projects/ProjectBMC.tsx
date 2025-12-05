@@ -132,7 +132,7 @@ export function ProjectBMC({ workspace, className }: ProjectBMCProps) {
             <Briefcase className="h-5 w-5" />
             <span>
               This project includes a detailed business model canvas. Click
-              "View Canvas" to explore the strategy and planning behind it.
+              &quot;View Canvas&quot; to explore the strategy and planning behind it.
             </span>
           </div>
         </div>

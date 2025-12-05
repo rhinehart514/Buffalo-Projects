@@ -451,10 +451,10 @@ export function DashboardScreen() {
   if (!user && !loading) {
     return (
       <div className="mx-auto flex h-full max-w-xl flex-col items-center justify-center gap-4 px-4 py-24 text-center">
-        <h1 className="font-display text-3xl text-foreground">
+        <h1 className="font-display text-3xl text-white">
           Sign in to view your profile
         </h1>
-        <p className="max-w-md text-sm text-muted-foreground">
+        <p className="max-w-md text-sm text-neutral-400">
           Your profile shows your Buffalo Projects activity, preferences, and
           connections. Sign in to get started.
         </p>
@@ -479,34 +479,34 @@ export function DashboardScreen() {
           <div className="space-y-8">
             {/* Header Skeleton */}
             <div className="flex items-start gap-6">
-              <div className="h-24 w-24 sm:h-28 sm:w-28 rounded-2xl bg-gradient-to-br from-muted to-muted/50 animate-pulse" />
+              <div className="h-24 w-24 sm:h-28 sm:w-28 rounded-2xl bg-gradient-to-br from-white/10 to-white/5 animate-pulse" />
               <div className="flex-1 space-y-4">
                 <div className="space-y-2">
-                  <div className="h-10 w-64 rounded-lg bg-muted animate-pulse" />
-                  <div className="h-4 w-48 rounded bg-muted/70 animate-pulse" />
+                  <div className="h-10 w-64 rounded-lg bg-white/10 animate-pulse" />
+                  <div className="h-4 w-48 rounded bg-white/5 animate-pulse" />
                 </div>
                 <div className="flex gap-2">
-                  <div className="h-6 w-32 rounded-full bg-muted animate-pulse" />
-                  <div className="h-6 w-28 rounded-full bg-muted animate-pulse" />
+                  <div className="h-6 w-32 rounded-full bg-white/10 animate-pulse" />
+                  <div className="h-6 w-28 rounded-full bg-white/10 animate-pulse" />
                 </div>
               </div>
             </div>
 
             {/* Quick Actions Skeleton */}
             <div className="flex gap-3">
-              <div className="h-10 w-36 rounded-lg bg-muted animate-pulse" />
-              <div className="h-10 w-24 rounded-lg bg-muted animate-pulse" />
+              <div className="h-10 w-36 rounded-lg bg-white/10 animate-pulse" />
+              <div className="h-10 w-24 rounded-lg bg-white/10 animate-pulse" />
             </div>
 
             {/* Filter Bar Skeleton */}
-            <div className="h-12 rounded-lg bg-muted animate-pulse" />
+            <div className="h-12 rounded-lg bg-white/10 animate-pulse" />
 
             {/* Project Grid Skeleton */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[...Array(4)].map((_, i) => (
                 <div
                   key={i}
-                  className="h-64 rounded-lg bg-gradient-to-br from-muted to-muted/50 animate-pulse"
+                  className="h-64 rounded-lg bg-gradient-to-br from-white/10 to-white/5 animate-pulse"
                 />
               ))}
             </div>
@@ -514,10 +514,10 @@ export function DashboardScreen() {
 
           {/* Sidebar Skeleton */}
           <div className="space-y-6">
-            <div className="h-80 rounded-2xl bg-muted animate-pulse" />
-            <div className="h-48 rounded-lg bg-muted animate-pulse" />
-            <div className="h-32 rounded-lg bg-muted animate-pulse" />
-            <div className="h-64 rounded-lg bg-muted animate-pulse" />
+            <div className="h-80 rounded-2xl bg-white/10 animate-pulse" />
+            <div className="h-48 rounded-lg bg-white/10 animate-pulse" />
+            <div className="h-32 rounded-lg bg-white/10 animate-pulse" />
+            <div className="h-64 rounded-lg bg-white/10 animate-pulse" />
           </div>
         </div>
       </div>
@@ -556,11 +556,11 @@ export function DashboardScreen() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: 0.1 }}
             >
-              <Card className="bg-gradient-to-br from-primary/5 via-card to-card border-primary/10">
+              <Card className="bg-white/[0.03] backdrop-blur-sm border-white/10">
                 <CardContent className="p-4">
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1 min-w-0">
-                      <h2 className="text-lg font-semibold text-foreground mb-1">
+                      <h2 className="text-lg font-semibold text-white mb-1">
                         {(() => {
                           const hour = new Date().getHours();
                           if (hour < 12) {
@@ -574,23 +574,23 @@ export function DashboardScreen() {
                         , {displayName.split(" ")[0] || displayName}! 👋
                       </h2>
                       {userWorkspaces.length === 0 ? (
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-sm text-neutral-400">
                           Create a shareable project page in minutes. Import
                           from GitHub or start from scratch.
                         </p>
                       ) : (
-                        <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+                        <div className="flex flex-wrap items-center gap-3 text-sm text-neutral-400">
                           <span>
-                            <strong className="text-foreground">
+                            <strong className="text-white">
                               {stats.projects}
                             </strong>{" "}
                             {stats.projects === 1 ? "project" : "projects"}
                           </span>
                           {stats.publicProjects > 0 && (
                             <>
-                              <span className="text-border">•</span>
+                              <span className="text-white/20">•</span>
                               <span>
-                                <strong className="text-foreground">
+                                <strong className="text-white">
                                   {stats.publicProjects}
                                 </strong>{" "}
                                 published
@@ -599,9 +599,9 @@ export function DashboardScreen() {
                           )}
                           {stats.pivots > 0 && (
                             <>
-                              <span className="text-border">•</span>
+                              <span className="text-white/20">•</span>
                               <span>
-                                <strong className="text-foreground">
+                                <strong className="text-white">
                                   {stats.pivots}
                                 </strong>{" "}
                                 {stats.pivots === 1 ? "pivot" : "pivots"}
@@ -664,11 +664,11 @@ export function DashboardScreen() {
             {/* Projects Section */}
             <div className="space-y-3" id="profile-projects">
               <div>
-                <h2 className="text-xl font-bold text-foreground">
+                <h2 className="text-xl font-bold text-white">
                   Your Projects
                 </h2>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Everything you're building
+                <p className="mt-1 text-xs text-neutral-400">
+                  Everything you&apos;re building
                 </p>
               </div>
               <ProjectFilterBar
@@ -863,10 +863,10 @@ export function DashboardScreen() {
             {/* Profile Stats */}
             <Card
               variant="default"
-              className="rounded-lg border border-border/50 bg-card/50 shadow-sm"
+              className="rounded-lg border border-white/10 bg-white/[0.03] backdrop-blur-sm"
             >
               <CardContent className="p-4">
-                <h2 className="text-sm font-bold mb-4 text-foreground">
+                <h2 className="text-sm font-bold mb-4 text-white">
                   Overview
                 </h2>
                 <ProfileStats

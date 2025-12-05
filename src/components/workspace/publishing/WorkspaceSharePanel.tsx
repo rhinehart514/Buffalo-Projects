@@ -1,12 +1,14 @@
 "use client";
 
 import { formatDistanceToNow } from "date-fns";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { ChangeEvent } from "react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui-next";
 import { Button } from "@/components/ui-next";
 import { Input } from "@/components/ui-next";
+import { Label } from "@/components/unified";
 import {
   CheckCircle,
   Copy,
@@ -16,6 +18,11 @@ import {
   Lock,
   Link as LinkIcon,
   AlertCircle,
+  Upload,
+  X,
+  Plus,
+  ChevronRight,
+  Image as ImageIcon,
 } from "@/icons";
 import { cn } from "@/lib/utils";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
@@ -42,6 +49,13 @@ export function WorkspaceSharePanel({ onSaved }: WorkspaceSharePanelProps) {
   const [unpublishing, setUnpublishing] = useState(false);
   const [copiedPublic, setCopiedPublic] = useState(false);
   const [copiedEditor, setCopiedEditor] = useState(false);
+
+  // Image upload state
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const coverInputRef = useRef<HTMLInputElement>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setExternalLink(currentWorkspace?.publicLink ?? "");
@@ -170,6 +184,116 @@ export function WorkspaceSharePanel({ onSaved }: WorkspaceSharePanelProps) {
       toast.error("Could not save link right now.");
     } finally {
       setLinkSaving(false);
+    }
+  };
+
+  // Handle cover image upload
+  const handleCoverUpload = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) {
+      return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be smaller than 5MB");
+      return;
+    }
+
+    setUploadingCover(true);
+    setUploadProgress(0);
+
+    try {
+      const { firebaseDatabase } = await import("@/services/firebaseDatabase");
+      await firebaseDatabase.uploadCoverImage(currentWorkspace.code, file, {
+        onProgress: (progress) => setUploadProgress(progress),
+      });
+
+      await useWorkspaceStore.getState().loadWorkspace(currentWorkspace.code);
+      toast.success("Cover image uploaded successfully!");
+    } catch (error) {
+      console.error("Failed to upload cover image:", error);
+      toast.error(
+        error instanceof Error ? error.message : "Failed to upload image",
+      );
+    } finally {
+      setUploadingCover(false);
+      setUploadProgress(0);
+      if (coverInputRef.current) {
+        coverInputRef.current.value = "";
+      }
+    }
+  };
+
+  // Handle project image upload
+  const handleImageUpload = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) {
+      return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be smaller than 5MB");
+      return;
+    }
+
+    setUploadingImage(true);
+    setUploadProgress(0);
+
+    try {
+      const { firebaseDatabase } = await import("@/services/firebaseDatabase");
+      await firebaseDatabase.uploadProjectImage(currentWorkspace.code, file, {
+        onProgress: (progress) => setUploadProgress(progress),
+      });
+
+      await useWorkspaceStore.getState().loadWorkspace(currentWorkspace.code);
+      toast.success("Image uploaded successfully!");
+    } catch (error) {
+      console.error("Failed to upload image:", error);
+      toast.error(
+        error instanceof Error ? error.message : "Failed to upload image",
+      );
+    } finally {
+      setUploadingImage(false);
+      setUploadProgress(0);
+      if (imageInputRef.current) {
+        imageInputRef.current.value = "";
+      }
+    }
+  };
+
+  // Handle delete cover image
+  const handleDeleteCover = async () => {
+    try {
+      const { firebaseDatabase } = await import("@/services/firebaseDatabase");
+      await firebaseDatabase.deleteCoverImage(currentWorkspace.code);
+      await useWorkspaceStore.getState().loadWorkspace(currentWorkspace.code);
+      toast.success("Cover image removed");
+    } catch (error) {
+      console.error("Failed to delete cover image:", error);
+      toast.error("Failed to remove image");
+    }
+  };
+
+  // Handle delete project image
+  const handleDeleteImage = async (imageUrl: string) => {
+    try {
+      const { firebaseDatabase } = await import("@/services/firebaseDatabase");
+      await firebaseDatabase.deleteProjectImage(currentWorkspace.code, imageUrl);
+      await useWorkspaceStore.getState().loadWorkspace(currentWorkspace.code);
+      toast.success("Image removed");
+    } catch (error) {
+      console.error("Failed to delete image:", error);
+      toast.error("Failed to remove image");
     }
   };
 
@@ -434,6 +558,164 @@ export function WorkspaceSharePanel({ onSaved }: WorkspaceSharePanelProps) {
           </div>
         </div>
       </div>
+
+      {/* Visual Media Section - Collapsible */}
+      <details className="group rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02]">
+        <summary className="flex cursor-pointer items-center justify-between p-6 hover:bg-white/5 transition-colors list-none">
+          <div className="flex items-center gap-3">
+            <ImageIcon className="h-5 w-5 text-primary" />
+            <div>
+              <h3 className="text-lg font-bold text-foreground">Visual Media</h3>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Cover image and project screenshots
+              </p>
+            </div>
+          </div>
+          <ChevronRight className="h-5 w-5 text-muted-foreground transition-transform group-open:rotate-90" />
+        </summary>
+        <div className="px-6 pb-6 space-y-6">
+          {/* Hidden file inputs */}
+          <input
+            ref={coverInputRef}
+            type="file"
+            accept="image/*"
+            onChange={(e) => void handleCoverUpload(e)}
+            className="hidden"
+          />
+          <input
+            ref={imageInputRef}
+            type="file"
+            accept="image/*"
+            onChange={(e) => void handleImageUpload(e)}
+            className="hidden"
+          />
+
+          {/* Cover Image */}
+          <div className="space-y-3">
+            <Label className="text-sm font-medium">Cover Image</Label>
+            <p className="text-xs text-muted-foreground">
+              Featured image shown at the top of your public page
+            </p>
+            <div
+              className={cn(
+                "border-2 border-dashed rounded-xl p-6 transition-colors",
+                currentWorkspace.assets?.coverImage
+                  ? "border-white/20"
+                  : "border-white/20 hover:border-primary/50 cursor-pointer",
+              )}
+              onClick={() =>
+                !uploadingCover &&
+                !currentWorkspace.assets?.coverImage &&
+                coverInputRef.current?.click()
+              }
+            >
+              {currentWorkspace.assets?.coverImage ? (
+                <div className="relative">
+                  <img
+                    src={currentWorkspace.assets.coverImage}
+                    alt="Cover"
+                    className="w-full h-48 object-cover rounded-lg"
+                  />
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="absolute top-2 right-2 h-8 w-8 bg-black/50 hover:bg-black/70"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      void handleDeleteCover();
+                    }}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              ) : uploadingCover ? (
+                <div className="text-center py-4">
+                  <Upload className="mx-auto h-10 w-10 text-primary mb-3 animate-pulse" />
+                  <p className="text-sm text-foreground mb-2">Uploading...</p>
+                  <div className="w-full max-w-xs mx-auto bg-white/10 rounded-full h-2 overflow-hidden">
+                    <div
+                      className="bg-primary h-full transition-all duration-300"
+                      style={{ width: `${uploadProgress}%` }}
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    {uploadProgress}%
+                  </p>
+                </div>
+              ) : (
+                <div className="text-center py-4">
+                  <Upload className="mx-auto h-10 w-10 text-muted-foreground mb-3" />
+                  <p className="text-sm text-foreground mb-1">
+                    Click to upload cover image
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    PNG, JPG, WebP up to 5MB
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Project Screenshots */}
+          <div className="space-y-3">
+            <Label className="text-sm font-medium">Project Screenshots</Label>
+            <p className="text-xs text-muted-foreground">
+              Add up to 10 images showcasing your project
+            </p>
+            <div className="grid grid-cols-2 gap-4">
+              {/* Existing images */}
+              {currentWorkspace.assets?.screenshots?.map((imageUrl, index) => (
+                <div
+                  key={imageUrl}
+                  className="relative aspect-video border border-white/20 rounded-lg overflow-hidden group/img"
+                >
+                  <img
+                    src={imageUrl}
+                    alt={`Project image ${index + 1}`}
+                    className="w-full h-full object-cover"
+                  />
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="absolute top-2 right-2 h-8 w-8 bg-black/50 hover:bg-black/70 opacity-0 group-hover/img:opacity-100 transition-opacity"
+                    onClick={() => void handleDeleteImage(imageUrl)}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))}
+
+              {/* Add new image slot */}
+              {(!currentWorkspace.assets?.screenshots ||
+                currentWorkspace.assets.screenshots.length < 10) &&
+                !uploadingImage && (
+                  <div
+                    className="aspect-video border-2 border-dashed border-white/20 rounded-lg flex items-center justify-center hover:border-primary/50 transition-colors cursor-pointer"
+                    onClick={() => imageInputRef.current?.click()}
+                  >
+                    <div className="text-center">
+                      <Plus className="mx-auto h-8 w-8 text-muted-foreground mb-1" />
+                      <p className="text-xs text-muted-foreground">
+                        Add image
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+              {/* Upload progress indicator */}
+              {uploadingImage && (
+                <div className="aspect-video border-2 border-dashed border-primary/50 rounded-lg flex items-center justify-center bg-primary/5">
+                  <div className="text-center">
+                    <Upload className="mx-auto h-8 w-8 text-primary mb-2 animate-pulse" />
+                    <p className="text-xs text-foreground mb-1">Uploading...</p>
+                    <p className="text-xs text-primary">{uploadProgress}%</p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </details>
 
       {/* Privacy Notice */}
       <div className="flex items-start gap-3 rounded-xl border border-blue-500/20 bg-blue-500/5 p-4">

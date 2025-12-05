@@ -1,16 +1,19 @@
 /**
  * Project Import Components
  *
- * Multi-step wizard for importing projects from various sources
+ * Unified import system with tabbed URL/File import
  */
 
-// Legacy 3-step import dialog
+// Unified import dialog - primary entry point
+export { UnifiedImportDialog } from "./UnifiedImportDialog";
+
+// Legacy 3-step import dialog (deprecated - use UnifiedImportDialog)
 export { ImportDialog } from "./ImportDialog";
 export { ImportUploadStep } from "./ImportUploadStep";
 export { ImportProcessingStep } from "./ImportProcessingStep";
 export { ImportReviewStep } from "./ImportReviewStep";
 
-// New V2 components - Mobile-first, 2-step flow with live extraction
+// V2 components - used internally by UnifiedImportDialog
 export { ImportDialogV2 } from "./ImportDialogV2";
 export { LiveExtractionPanel } from "./LiveExtractionPanel";
 export { SourcePreviewPanel } from "./SourcePreviewPanel";

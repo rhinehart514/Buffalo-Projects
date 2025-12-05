@@ -45,7 +45,7 @@ export function ProjectDetailPageV2({
   const hasGitHub = Boolean(workspace.githubStats);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-transparent text-white">
       {/* Header - All key info above fold */}
       <ProjectHeader workspace={workspace} />
 
@@ -75,9 +75,9 @@ export function ProjectDetailPageV2({
       </main>
 
       {/* Footer - Minimal */}
-      <footer className="border-t border-border py-4">
+      <footer className="border-t border-white/10 py-4">
         <div className="mx-auto max-w-5xl px-6">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <div className="flex items-center justify-between text-xs text-neutral-400">
             <div className="flex gap-4">
               {workspace.createdAt && (
                 <span>

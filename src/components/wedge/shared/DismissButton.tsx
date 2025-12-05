@@ -14,7 +14,6 @@ import { wedgeTransitionFast } from "./WedgeMotion";
 import { Button } from "@/components/unified";
 import { cn } from "@/lib/utils";
 
-
 interface DismissButtonProps {
   /** Callback when button clicked */
   onDismiss: () => void;
@@ -48,7 +47,7 @@ export function DismissButton({
           buttonSize,
           "shrink-0 rounded-full text-muted-foreground hover:text-foreground",
           "hover:bg-white/5 focus-visible:ring-1 focus-visible:ring-primary/50",
-          className
+          className,
         )}
         onClick={onDismiss}
         aria-label={label}
