@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { isFirebaseConfigured } from "@/services/firebase";
+// notificationService kept for markAsRead/markAllAsRead (no-ops when feature disabled)
 import { notificationService } from "@/services/notificationService";
 import type { Notification } from "@/types";
 
@@ -19,24 +19,10 @@ export function useNotifications(
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!userId || !isFirebaseConfigured) {
-      setNotifications([]);
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
-    const unsubscribe = notificationService.subscribeToNotifications(
-      userId,
-      (incoming) => {
-        setNotifications(incoming);
-        setLoading(false);
-      },
-    );
-
-    return () => {
-      unsubscribe();
-    };
+    // Notifications feature disabled for '26 launch - skip Firestore subscription
+    // to avoid index errors until notification system is fully implemented
+    setNotifications([]);
+    setLoading(false);
   }, [userId]);
 
   const unreadCount = useMemo(
