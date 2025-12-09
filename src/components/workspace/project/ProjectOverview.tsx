@@ -1,5 +1,7 @@
 "use client";
 import { formatDistanceToNow } from "date-fns";
+import type React from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 
 import type { WorkspaceTabId } from "../layout/WorkspaceTabs";
 
@@ -9,7 +11,6 @@ import {
   Lightbulb,
   TrendingUp,
   Users,
-  Calendar,
   ArrowRight,
   Layers3,
   StickyNote,
@@ -18,8 +19,12 @@ import {
   Clock,
   Target,
   Zap,
+  Pencil,
+  Check,
+  X,
 } from "@/icons";
 import { cn } from "@/lib/utils";
+import { useWorkspaceStore } from "@/stores/workspaceStore";
 import { FONT_SIZES } from "@/tokens/primitives/typography";
 import type { Workspace } from "@/types";
 import {
@@ -42,6 +47,111 @@ const STAGE_CONFIG: Record<string, { label: string; icon: typeof TrendingUp }> =
     launching: { label: "Launching", icon: TrendingUp },
     scaling: { label: "Scaling", icon: TrendingUp },
   };
+
+// ============================================================================
+// Inline Editable Text Component
+// ============================================================================
+
+interface InlineEditableProps {
+  value: string;
+  onSave: (value: string) => void;
+  className?: string;
+  inputClassName?: string;
+  placeholder?: string;
+}
+
+function InlineEditable({
+  value,
+  onSave,
+  className,
+  inputClassName,
+  placeholder = "Enter text...",
+}: InlineEditableProps) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [editValue, setEditValue] = useState(value);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (isEditing && inputRef.current) {
+      inputRef.current.focus();
+      inputRef.current.select();
+    }
+  }, [isEditing]);
+
+  const handleSave = useCallback(() => {
+    if (editValue.trim() && editValue !== value) {
+      onSave(editValue.trim());
+    } else {
+      setEditValue(value);
+    }
+    setIsEditing(false);
+  }, [editValue, value, onSave]);
+
+  const handleCancel = useCallback(() => {
+    setEditValue(value);
+    setIsEditing(false);
+  }, [value]);
+
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleSave();
+      } else if (e.key === "Escape") {
+        handleCancel();
+      }
+    },
+    [handleSave, handleCancel],
+  );
+
+  if (isEditing) {
+    return (
+      <div className="flex items-center gap-2">
+        <input
+          ref={inputRef}
+          type="text"
+          value={editValue}
+          onChange={(e) => setEditValue(e.target.value)}
+          onKeyDown={handleKeyDown}
+          onBlur={handleSave}
+          placeholder={placeholder}
+          className={cn(
+            "bg-transparent border-b-2 border-primary outline-none",
+            inputClassName,
+          )}
+        />
+        <button
+          onClick={handleSave}
+          className="p-1 rounded hover:bg-white/10 text-emerald-400"
+          type="button"
+        >
+          <Check className="h-4 w-4" />
+        </button>
+        <button
+          onClick={handleCancel}
+          className="p-1 rounded hover:bg-white/10 text-muted-foreground"
+          type="button"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <button
+      onClick={() => setIsEditing(true)}
+      className={cn(
+        "group flex items-center gap-2 text-left hover:opacity-80 transition-opacity cursor-text",
+        className,
+      )}
+      type="button"
+    >
+      <span>{value || placeholder}</span>
+      <Pencil className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" />
+    </button>
+  );
+}
 
 /**
  * Get color for completion percentage
@@ -76,11 +186,29 @@ export function ProjectOverview({
   workspace,
   onNavigateToTab,
 }: ProjectOverviewProps) {
+  // Get store actions for inline editing
+  const updateWorkspace = useWorkspaceStore((state) => state.updateWorkspace);
+
   const completion = calculateWorkspaceCompletion(workspace);
   const stageConfig = workspace.stage ? STAGE_CONFIG[workspace.stage] : null;
   const StageIcon = stageConfig?.icon || Lightbulb;
   const completionColor = getCompletionColor(completion.overall);
   const completionLabel = getCompletionLabel(completion.overall);
+
+  // Handlers for inline editing
+  const handleProjectNameChange = useCallback(
+    (newName: string) => {
+      updateWorkspace({ projectName: newName });
+    },
+    [updateWorkspace],
+  );
+
+  const handleDescriptionChange = useCallback(
+    (newDescription: string) => {
+      updateWorkspace({ projectDescription: newDescription });
+    },
+    [updateWorkspace],
+  );
 
   // Calculate workspace stats
   const stats = {
@@ -95,7 +223,7 @@ export function ProjectOverview({
   const nextActions = [];
   if (completion.canvas < 50) {
     nextActions.push({
-      title: "Complete your Business Model Canvas",
+      title: "Complete your Project Canvas",
       description: `${completion.canvas}% complete. Fill out key sections to unlock publishing.`,
       action: "Go to Canvas",
       tab: "canvas" as WorkspaceTabId,
@@ -127,17 +255,18 @@ export function ProjectOverview({
     });
   }
 
-  if (!workspace.isPublic && completion.overall >= 40) {
-    nextActions.push({
-      title: "Ready to share?",
-      description:
-        "Your project is taking shape. Consider publishing for feedback.",
-      action: "Publish Project",
-      tab: "share" as WorkspaceTabId,
-      icon: Share2,
-      urgent: false,
-    });
-  }
+  // Publishing hidden for now - projects won't be public initially
+  // if (!workspace.isPublic && completion.overall >= 40) {
+  //   nextActions.push({
+  //     title: "Ready to share?",
+  //     description:
+  //       "Your project is taking shape. Consider publishing for feedback.",
+  //     action: "Publish Project",
+  //     tab: "share" as WorkspaceTabId,
+  //     icon: Share2,
+  //     urgent: false,
+  //   });
+  // }
 
   // If no next actions, show advanced actions
   if (nextActions.length === 0) {
@@ -193,17 +322,23 @@ export function ProjectOverview({
                       </span>
                     </div>
                   )}
-                  <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl lg:text-4xl">
-                    {workspace.projectName}
-                  </h1>
+                  <InlineEditable
+                    value={workspace.projectName || "Untitled Project"}
+                    onSave={handleProjectNameChange}
+                    className="font-display text-2xl font-bold text-foreground sm:text-3xl lg:text-4xl"
+                    inputClassName="font-display text-2xl font-bold text-foreground sm:text-3xl lg:text-4xl w-full"
+                    placeholder="Project Name"
+                  />
                 </div>
 
                 {/* Description */}
-                <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground/90 line-clamp-2">
-                  {workspace.projectDescription ||
-                    workspace.oneLiner ||
-                    "Add a description to help others understand your project."}
-                </p>
+                <InlineEditable
+                  value={workspace.projectDescription || workspace.oneLiner || ""}
+                  onSave={handleDescriptionChange}
+                  className="max-w-2xl text-sm leading-relaxed text-muted-foreground/90"
+                  inputClassName="max-w-2xl text-sm leading-relaxed text-muted-foreground w-full"
+                  placeholder="Add a description to help others understand your project..."
+                />
 
                 {/* Metadata Badges - Simple */}
                 <div className="flex flex-wrap gap-2">
@@ -213,13 +348,6 @@ export function ProjectOverview({
                       Published
                     </Badge>
                   )}
-                  <Badge
-                    variant="outline"
-                    className="border-white/20 bg-white/5 px-3 py-1"
-                  >
-                    <Calendar className="mr-1.5 h-3.5 w-3.5" />
-                    {workspace.code}
-                  </Badge>
                   {workspace.location && (
                     <Badge variant="secondary" className="px-3 py-1">
                       {workspace.location === "buffalo"
@@ -434,10 +562,10 @@ export function ProjectOverview({
 
                 <div>
                   <h3 className="mb-1 text-lg font-bold text-foreground">
-                    Business Model
+                    Project Canvas
                   </h3>
                   <p className="text-sm leading-relaxed text-muted-foreground/80">
-                    Map your value prop and revenue model
+                    Map what makes your project special
                   </p>
                 </div>
 

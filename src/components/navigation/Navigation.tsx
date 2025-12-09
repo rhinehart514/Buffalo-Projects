@@ -288,7 +288,7 @@ export function Navigation({
   const shouldReduceMotion = useReducedMotion();
 
   // Build nav items based on auth state
-  // When signed in, no need for "Dashboard" link - logo click goes to dashboard
+  // Signed-in users get "My Projects" first for easy navigation back to dashboard
   const navItems = useMemo<NavItem[]>(() => {
     if (!user) {
       return [
@@ -299,6 +299,7 @@ export function Navigation({
     }
 
     return [
+      { label: "My Projects", href: "/dashboard", requiresAuth: true },
       { label: "Discover", href: "/dashboard/discover", requiresAuth: true },
       TWENTY_SIX_UNLOCKED
         ? { label: "Programs", href: "/programs" }

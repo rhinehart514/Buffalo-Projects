@@ -22,6 +22,7 @@ interface WorkspaceListProps {
   onEdit?: (workspace: Workspace) => void;
   onDelete?: (workspace: Workspace) => void;
   onViewPublic?: (workspace: Workspace) => void;
+  onToggleVisibility?: (workspace: Workspace) => void;
   emptyState?: ReactNode;
   showCreateButton?: boolean;
 }
@@ -51,6 +52,7 @@ export function WorkspaceList({
   onEdit,
   onDelete,
   onViewPublic,
+  onToggleVisibility,
   emptyState,
   showCreateButton = true,
 }: WorkspaceListProps) {
@@ -187,6 +189,7 @@ export function WorkspaceList({
               onEdit={onEdit}
               onDelete={onDelete}
               onViewPublic={onViewPublic}
+              onToggleVisibility={onToggleVisibility}
             />
           ))}
         </div>

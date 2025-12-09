@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { CanvasIntroModal } from "@/components/onboarding";
 import { WorkspaceEditor } from "@/components/workspace/layout";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { Workspace } from "@/types";
@@ -79,5 +80,11 @@ export function UnifiedProjectEditor({
   }
 
   // Render unified editor for all projects
-  return <WorkspaceEditor workspaceId={workspaceCode} />;
+  return (
+    <>
+      {/* Canvas intro modal for first-time users */}
+      <CanvasIntroModal />
+      <WorkspaceEditor workspaceId={workspaceCode} />
+    </>
+  );
 }

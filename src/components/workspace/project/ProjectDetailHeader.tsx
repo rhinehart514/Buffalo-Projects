@@ -109,9 +109,6 @@ export function ProjectDetailHeader({
                 <h1 className="truncate text-lg font-bold text-foreground">
                   {workspace.projectName}
                 </h1>
-                <code className="text-xs text-muted-foreground">
-                  {workspace.code}
-                </code>
               </div>
 
               {/* Badges Row */}

@@ -1,10 +1,11 @@
 "use client";
 
 import { m, AnimatePresence } from "framer-motion";
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import type React from "react";
 import { toast } from "sonner";
 
+import { BMCBlockTooltip } from "./BMCBlockTooltip";
 import { BMCFieldDialog } from "./BMCFieldDialog";
 
 import { Stack } from "@/components/layout";
@@ -23,8 +24,10 @@ import {
   Camera,
   Layers3,
   AlertCircle,
+  HelpCircle,
 } from "@/icons";
 import { cn } from "@/lib/utils";
+import { useOnboardingStore } from "@/stores/onboardingStore";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { CanvasBlockId } from "@/types";
 
@@ -38,11 +41,16 @@ interface BMCBlockProps {
   field: BMCFieldConfig;
   value: string;
   isComplete: boolean;
+  showHints: boolean;
   onExpand: () => void;
+  onChange: (value: string) => void;
 }
 
-function BMCBlock({ field, value, isComplete, onExpand }: BMCBlockProps) {
+function BMCBlock({ field, value, isComplete, showHints, onExpand, onChange }: BMCBlockProps) {
   const [isHovered, setIsHovered] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editValue, setEditValue] = useState(value);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Get documents to calculate evidence count
   const documents = useWorkspaceStore(
@@ -55,10 +63,58 @@ function BMCBlock({ field, value, isComplete, onExpand }: BMCBlockProps) {
       .length;
   }, [documents, field.id]);
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
+  // Sync edit value when value prop changes
+  useEffect(() => {
+    if (!isEditing) {
+      setEditValue(value);
+    }
+  }, [value, isEditing]);
+
+  // Focus textarea when editing starts
+  useEffect(() => {
+    if (isEditing && textareaRef.current) {
+      textareaRef.current.focus();
+      // Move cursor to end
+      textareaRef.current.setSelectionRange(
+        textareaRef.current.value.length,
+        textareaRef.current.value.length,
+      );
+    }
+  }, [isEditing]);
+
+  const handleStartEditing = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIsEditing(true);
+  }, []);
+
+  const handleSaveEdit = useCallback(() => {
+    if (editValue !== value) {
+      onChange(editValue);
+    }
+    setIsEditing(false);
+  }, [editValue, value, onChange]);
+
+  const handleCancelEdit = useCallback(() => {
+    setEditValue(value);
+    setIsEditing(false);
+  }, [value]);
+
+  const handleTextareaKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        handleCancelEdit();
+      }
+      // Allow Enter for new lines in textarea
+    },
+    [handleCancelEdit],
+  );
+
+  const handleBlockKeyDown = (e: React.KeyboardEvent) => {
+    if (isEditing) {return;}
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      onExpand();
+      setIsEditing(true);
     }
   };
 
@@ -70,12 +126,12 @@ function BMCBlock({ field, value, isComplete, onExpand }: BMCBlockProps) {
     <m.div
       role="button"
       tabIndex={0}
-      onKeyDown={handleKeyDown}
-      onClick={onExpand}
+      onKeyDown={handleBlockKeyDown}
+      onClick={isEditing ? undefined : handleStartEditing}
       onHoverStart={() => setIsHovered(true)}
       onHoverEnd={() => setIsHovered(false)}
-      whileHover={{ scale: 1.01 }}
-      whileTap={{ scale: 0.99 }}
+      whileHover={isEditing ? {} : { scale: 1.01 }}
+      whileTap={isEditing ? {} : { scale: 0.99 }}
       transition={{ type: "spring", stiffness: 400, damping: 30 }}
       className={cn(
         "group relative flex flex-col overflow-hidden rounded-2xl transition-all duration-300 cursor-pointer",
@@ -148,6 +204,11 @@ function BMCBlock({ field, value, isComplete, onExpand }: BMCBlockProps) {
           >
             {field.title}
           </h3>
+          <BMCBlockTooltip
+            blockId={field.id}
+            showHints={showHints}
+            className="opacity-60 hover:opacity-100"
+          />
         </div>
 
         <div className="flex items-center gap-2 flex-shrink-0">
@@ -170,14 +231,55 @@ function BMCBlock({ field, value, isComplete, onExpand }: BMCBlockProps) {
         </div>
       </div>
 
-      {/* Content Preview - With overflow handling */}
+      {/* Content Area - Inline Editing or Preview */}
       <div
         className={cn(
           "relative flex-1 flex flex-col",
           field.isCore ? "p-6" : "p-5",
         )}
       >
-        {value ? (
+        {isEditing ? (
+          /* ─── INLINE EDITING MODE ─── */
+          <div className="flex flex-col h-full">
+            <textarea
+              ref={textareaRef}
+              value={editValue}
+              onChange={(e) => setEditValue(e.target.value)}
+              onKeyDown={handleTextareaKeyDown}
+              onBlur={handleSaveEdit}
+              placeholder={field.hint}
+              className={cn(
+                "flex-1 w-full bg-transparent resize-none outline-none",
+                "leading-relaxed text-foreground/90 font-normal",
+                "placeholder:text-muted-foreground/50",
+                field.isCore ? "text-base" : "text-sm",
+              )}
+            />
+            {/* Editing toolbar */}
+            <div className="flex items-center justify-between pt-3 border-t border-white/10 mt-auto">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onExpand();
+                  }}
+                  className="text-xs text-primary hover:text-primary/80 flex items-center gap-1"
+                >
+                  <Layers3 className="h-3 w-3" />
+                  AI Suggestions
+                </button>
+              </div>
+              <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                <kbd className="px-1.5 py-0.5 rounded bg-white/10 text-[10px]">
+                  Esc
+                </kbd>
+                <span>to cancel</span>
+              </div>
+            </div>
+          </div>
+        ) : value ? (
+          /* ─── CONTENT PREVIEW MODE ─── */
           <>
             <div
               className={cn(
@@ -202,13 +304,14 @@ function BMCBlock({ field, value, isComplete, onExpand }: BMCBlockProps) {
               <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground/60">
                 <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
                 <span className="font-medium">
-                  {contentWordCount} words • Click to read more
+                  {contentWordCount} words • Click to edit
                 </span>
                 <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
               </div>
             )}
           </>
         ) : (
+          /* ─── EMPTY STATE ─── */
           <div className="flex flex-col items-center justify-center h-full text-center space-y-4 opacity-70 group-hover:opacity-100 transition-all duration-300">
             <div
               className={cn(
@@ -245,9 +348,9 @@ function BMCBlock({ field, value, isComplete, onExpand }: BMCBlockProps) {
         )}
       </div>
 
-      {/* Hover edit indicator - only show for filled blocks */}
+      {/* Hover edit indicator - only show when not editing and has content */}
       <AnimatePresence>
-        {isHovered && value && (
+        {isHovered && value && !isEditing && (
           <m.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -276,6 +379,18 @@ export function BusinessModelCanvasRefactored() {
   const updateWorkspace = useWorkspaceStore((state) => state.updateWorkspace);
   const saveAndCreateSnapshot = useWorkspaceStore(
     (state) => state.saveAndCreateSnapshot,
+  );
+
+  // Onboarding hints
+  const showBMCHints = useOnboardingStore((state) => state.showBMCHints);
+  const toggleBMCHints = useOnboardingStore((state) => state.toggleBMCHints);
+
+  // Block focus from intro modal
+  const pendingBlockFocus = useOnboardingStore(
+    (state) => state.pendingBlockFocus,
+  );
+  const setPendingBlockFocus = useOnboardingStore(
+    (state) => state.setPendingBlockFocus,
   );
 
   const [expandedField, setExpandedField] = useState<CanvasBlockId | null>(
@@ -362,6 +477,19 @@ export function BusinessModelCanvasRefactored() {
 
     return () => clearInterval(timer);
   }, [percentComplete, displayedPercent]);
+
+  // ─── HANDLE PENDING BLOCK FOCUS FROM INTRO MODAL ────────────────────
+  useEffect(() => {
+    if (pendingBlockFocus && workspace) {
+      // Small delay to ensure the canvas has rendered
+      const timer = setTimeout(() => {
+        setExpandedField(pendingBlockFocus);
+        setPendingBlockFocus(null); // Clear after consuming
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [pendingBlockFocus, workspace, setPendingBlockFocus]);
 
   // ─── LOADING STATE ────────────────────────────────────────────────
   if (!workspace) {
@@ -571,6 +699,46 @@ export function BusinessModelCanvasRefactored() {
                     Snapshot
                   </span>
                 </button>
+
+                {/* Hints Toggle */}
+                <button
+                  onClick={() => {
+                    toggleBMCHints();
+                    toast.success(
+                      showBMCHints ? "Block hints hidden" : "Block hints shown",
+                      {
+                        description: showBMCHints
+                          ? "Click the help icons when you need guidance"
+                          : "Hover over the ? icons for explanations and tips",
+                      },
+                    );
+                  }}
+                  className={cn(
+                    "group flex items-center gap-2.5 rounded-lg border px-3.5 py-2 transition-all duration-200",
+                    showBMCHints
+                      ? "border-amber-400/40 bg-amber-400/10 hover:border-amber-400/60 hover:bg-amber-400/20"
+                      : "border-white/20 bg-white/5 hover:border-primary/40 hover:bg-primary/10",
+                  )}
+                  aria-pressed={showBMCHints}
+                  aria-label={showBMCHints ? "Hide block hints" : "Show block hints"}
+                >
+                  <HelpCircle
+                    className={cn(
+                      "h-4 w-4 transition-colors",
+                      showBMCHints
+                        ? "text-amber-400"
+                        : "text-muted-foreground group-hover:text-primary",
+                    )}
+                  />
+                  <span
+                    className={cn(
+                      "text-sm font-medium",
+                      showBMCHints ? "text-amber-400" : "text-foreground",
+                    )}
+                  >
+                    Hints {showBMCHints ? "On" : "Off"}
+                  </span>
+                </button>
               </div>
             </div>
           </div>
@@ -590,7 +758,9 @@ export function BusinessModelCanvasRefactored() {
                   field={field}
                   value={value}
                   isComplete={isComplete}
+                  showHints={showBMCHints}
                   onExpand={() => setExpandedField(field.id)}
+                  onChange={(newValue) => handleChange(field.id, newValue)}
                 />
               );
             })}
@@ -626,7 +796,9 @@ export function BusinessModelCanvasRefactored() {
                       field={field}
                       value={value}
                       isComplete={isComplete}
+                      showHints={showBMCHints}
                       onExpand={() => setExpandedField(field.id)}
+                      onChange={(newValue) => handleChange(field.id, newValue)}
                     />
                   );
                 })}

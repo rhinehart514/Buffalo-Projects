@@ -1,12 +1,28 @@
 # Buffalo Projects - Comprehensive TODO
 
-**Last Updated**: 2025-11-12
-**Status**: Pre-Launch Preparation & Architectural Refinement
+**Last Updated**: 2025-12-09
+**Status**: Pre-Launch Final Polish
 **Next Milestone**: December 2025 First Launch (Gallery-First)
 
 ---
 
-## 🎯 Recent Completions (November 2025)
+## 🎯 Recent Completions (December 2025)
+
+- ✅ **Unified navigation system** - Single `Navigation.tsx` replaces LandingNav + PlatformNavNext
+- ✅ **Publishing page redesign** - Two-column layout with live preview and 6 collapsible sections
+- ✅ **Image cropping** - `ImageCropModal` with react-easy-crop and aspect ratio selection
+- ✅ **Centralized publish state** - `PublishFormContext` with useReducer replacing 20+ useState hooks
+- ✅ **Onboarding system** - Welcome modal, canvas intro modal, BMC tooltips with `onboardingStore`
+- ✅ **Workspace hero compression** - Standardized spacing across workspace views
+- ✅ **Live preview card** - Real-time preview during publish editing
+- ✅ **Full-page preview modal** - Preview before publishing
+- ✅ **Visibility explainer** - Educational tooltips for privacy options
+- ✅ **Gives & Asks explainer** - Educational tooltips for peer exchange
+- ✅ **BMC block tooltips** - Educational hints for canvas blocks via `bmcTooltips.ts`
+- ✅ **Simplified Firebase Storage rules** - Path-based authorization for uploads
+- ✅ **Notifications disabled** - Deferred to avoid Firestore index errors
+
+### Previous Completions (November 2025)
 
 - ✅ **Unified routing architecture** - Consolidated `/workspace/[code]` and `/showcase/[code]` to `/edit/[code]`
 - ✅ **Project showcase redesign** - Portfolio showcase vs progress tracker
@@ -21,11 +37,11 @@
 
 ## 📊 Quick Stats
 
-- **Total Tasks**: 98 (updated)
-- **Critical (Pre-Launch)**: 19 (reduced - some completed)
-- **High Priority (Month 1-2)**: 33
-- **Strategic (Month 3+)**: 32
-- **Continuous Improvement**: 14
+- **Total Tasks**: 85 (reduced - many completed)
+- **Critical (Pre-Launch)**: 12 (reduced - significant progress)
+- **High Priority (Month 1-2)**: 30
+- **Strategic (Month 3+)**: 30
+- **Continuous Improvement**: 13
 
 ---
 
@@ -601,5 +617,5 @@
 
 ---
 
-**Last Reviewed**: 2025-01-11
-**Next Review**: After first 50 users (expected: Feb 2025)
+**Last Reviewed**: 2025-12-09
+**Next Review**: After first 50 users (expected: Jan-Feb 2026)

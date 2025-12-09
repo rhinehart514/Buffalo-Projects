@@ -5,8 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
-import { FeatureRequestModal } from "../common/FeatureRequestModal";
-
 import type { WorkspaceTabId } from "./WorkspaceTabs";
 
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -21,8 +19,6 @@ import {
   ChevronRight,
   History,
   Download,
-  Lightbulb,
-  Users,
   BookOpen,
 } from "@/icons";
 import { cn } from "@/lib/utils";
@@ -34,13 +30,12 @@ interface WorkspaceContextPanelProps {
   onTabChange: (tab: WorkspaceTabId) => void;
   onSnapshotClick: () => void;
   onSaveClick: () => void;
-  onJoinGroupClick?: () => void;
   isSaving?: boolean;
   className?: string;
   onCollapseChange?: (collapsed: boolean) => void;
 }
 
-// Unified navigation - 5 tabs
+// Unified navigation - 4 tabs (Publish hidden for now)
 const UNIFIED_TABS = [
   {
     id: "overview" as WorkspaceTabId,
@@ -52,7 +47,7 @@ const UNIFIED_TABS = [
     id: "canvas" as WorkspaceTabId,
     label: "Canvas",
     icon: Layers3,
-    description: "Business model",
+    description: "Map your idea",
   },
   {
     id: "journey" as WorkspaceTabId,
@@ -66,12 +61,13 @@ const UNIFIED_TABS = [
     icon: FileArchive,
     description: "Files & evidence",
   },
-  {
-    id: "share" as WorkspaceTabId,
-    label: "Publish",
-    icon: Share2,
-    description: "Share publicly",
-  },
+  // Publish tab hidden for now - projects won't be public initially
+  // {
+  //   id: "share" as WorkspaceTabId,
+  //   label: "Publish",
+  //   icon: Share2,
+  //   description: "Share publicly",
+  // },
 ];
 
 /**
@@ -85,13 +81,11 @@ export function WorkspaceContextPanel({
   onTabChange,
   onSnapshotClick,
   onSaveClick,
-  onJoinGroupClick,
   isSaving = false,
   className,
   onCollapseChange,
 }: WorkspaceContextPanelProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [isFeatureRequestOpen, setIsFeatureRequestOpen] = useState(false);
 
   const handleCollapseToggle = () => {
     const newCollapsed = !isCollapsed;
@@ -167,9 +161,6 @@ export function WorkspaceContextPanel({
                     </Badge>
                   )}
                 </div>
-                <p className={cn(TYPOGRAPHY.muted.sm, "leading-tight text-xs")}>
-                  {workspace.code}
-                </p>
               </div>
 
               <Button
@@ -327,64 +318,6 @@ export function WorkspaceContextPanel({
               )}
             </m.button>
 
-            <m.button
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => setIsFeatureRequestOpen(true)}
-              className="group flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-all hover:bg-white/[0.06] hover:text-foreground"
-              title={isCollapsed ? "Request a tool" : undefined}
-            >
-              <m.div
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/5 group-hover:bg-white/10 transition-colors"
-                whileHover={{ scale: 1.1 }}
-                transition={{ duration: 0.2 }}
-              >
-                <Lightbulb className="h-4 w-4" />
-              </m.div>
-              {!isCollapsed && <span>Request a Tool</span>}
-            </m.button>
-
-            {onJoinGroupClick && (
-              <m.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={onJoinGroupClick}
-                className={cn(
-                  "group flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all hover:bg-white/[0.06] hover:text-foreground",
-                  workspace.classCode
-                    ? "text-primary"
-                    : "text-muted-foreground",
-                )}
-                title={
-                  isCollapsed
-                    ? workspace.classCode
-                      ? `Group: ${workspace.classCode}`
-                      : "Join a group"
-                    : undefined
-                }
-              >
-                <m.div
-                  className={cn(
-                    "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors",
-                    workspace.classCode
-                      ? "bg-primary/20 text-primary"
-                      : "bg-white/5 group-hover:bg-white/10",
-                  )}
-                  whileHover={{ scale: 1.1 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <Users className="h-4 w-4" />
-                </m.div>
-                {!isCollapsed && (
-                  <span>
-                    {workspace.classCode
-                      ? `Group: ${workspace.classCode}`
-                      : "Join a Group"}
-                  </span>
-                )}
-              </m.button>
-            )}
-
             {workspace.isPublic && workspace.slug && (
               <m.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                 <Link
@@ -455,25 +388,8 @@ export function WorkspaceContextPanel({
             </span>
           </m.div>
 
-          {/* Workspace Code */}
-          <m.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.4 }}
-            className="text-[10px] uppercase tracking-wider text-muted-foreground/50"
-          >
-            {workspace.code}
-          </m.p>
         </div>
       )}
-
-      {/* Feature Request Modal */}
-      <FeatureRequestModal
-        isOpen={isFeatureRequestOpen}
-        onClose={() => setIsFeatureRequestOpen(false)}
-        workspaceId={workspace.code}
-        workspaceName={workspace.projectName}
-      />
     </aside>
   );
 }

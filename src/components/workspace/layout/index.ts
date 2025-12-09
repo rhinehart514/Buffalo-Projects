@@ -3,7 +3,6 @@
  */
 export { WorkspaceEditor, default } from "./WorkspaceEditor";
 export { WorkspaceContextPanel } from "./WorkspaceContextPanel";
-export { WorkspaceSidebar } from "./WorkspaceSidebar";
 export { WorkspaceTabs } from "./WorkspaceTabs";
 export type { WorkspaceTabId } from "./WorkspaceTabs";
 export { EditorStatusBar } from "./EditorStatusBar";

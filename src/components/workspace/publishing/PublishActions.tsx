@@ -2,6 +2,7 @@
  * Publish Actions
  *
  * Publish/unpublish controls and public URL display.
+ * Includes explicit "Unpublish" button for better discoverability.
  */
 
 "use client";
@@ -11,7 +12,17 @@ import { toast } from "sonner";
 
 import { usePublishForm } from "./PublishFormContext";
 
-import { Button, Switch, Label } from "@/components/unified";
+import {
+  Button,
+  Switch,
+  Label,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/unified";
 import {
   Globe,
   Lock,
@@ -28,9 +39,28 @@ import { getPublicProjectUrl } from "@/utils/projectUrls";
 export function PublishActions() {
   const { state, dispatch, save, workspace } = usePublishForm();
   const [copied, setCopied] = useState(false);
+  const [showUnpublishConfirm, setShowUnpublishConfirm] = useState(false);
 
   const publishWorkspace = useWorkspaceStore((s) => s.publishWorkspace);
   const unpublishWorkspace = useWorkspaceStore((s) => s.unpublishWorkspace);
+
+  // Handle explicit unpublish action with confirmation
+  const handleUnpublish = async () => {
+    setShowUnpublishConfirm(false);
+    dispatch({ type: "SET_IS_PUBLIC", payload: false });
+    await save(false);
+
+    try {
+      await unpublishWorkspace(workspace.code);
+      toast.success("Project unpublished", {
+        description: "Your project is now private. You can republish anytime.",
+      });
+    } catch (error) {
+      console.error("Failed to unpublish:", error);
+      dispatch({ type: "SET_IS_PUBLIC", payload: true });
+      toast.error("Failed to unpublish project");
+    }
+  };
 
   // Get public URL
   const publicUrl = workspace.isPublic
@@ -192,6 +222,19 @@ export function PublishActions() {
             Share
           </Button>
         )}
+
+        {/* Explicit Unpublish button (when published) - more discoverable than toggle */}
+        {state.isPublic && (
+          <Button
+            variant="ghost"
+            onClick={() => setShowUnpublishConfirm(true)}
+            className="text-amber-400 hover:text-amber-300 hover:bg-amber-500/10"
+            disabled={state.isSaving}
+          >
+            <Lock className="h-4 w-4 mr-2" />
+            Unpublish
+          </Button>
+        )}
       </div>
 
       {/* Dirty indicator */}
@@ -200,6 +243,35 @@ export function PublishActions() {
           You have unsaved changes
         </p>
       )}
+
+      {/* Unpublish Confirmation Dialog */}
+      <Dialog open={showUnpublishConfirm} onOpenChange={setShowUnpublishConfirm}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Make project private?</DialogTitle>
+            <DialogDescription>
+              This will remove your project from the community gallery. Your
+              public link will no longer work, but you can republish anytime.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex-col sm:flex-row gap-2">
+            <Button
+              variant="ghost"
+              onClick={() => setShowUnpublishConfirm(false)}
+              className="w-full sm:w-auto"
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => void handleUnpublish()}
+              className="w-full sm:w-auto"
+            >
+              Yes, make private
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

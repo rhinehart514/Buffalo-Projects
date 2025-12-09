@@ -16,12 +16,15 @@ Document your work privately. Get feedback from the community. Publish when you'
 
 ## First Launch Features
 
-- **Workspace editor** with Business Model Canvas + autosave
+- **Unified project editor** with Business Model Canvas + autosave + educational tooltips
 - **Evidence management** - Upload and link documents to specific canvas blocks
 - **Import tools** - Bring work from GitHub, URLs, PDFs, and pitch decks
 - **Profile + Discovery** - Showcase your projects and find others
-- **Public Gallery** - Browse projects, filter by stage/category, discover what's building
+- **Community Gallery** - Auth-gated discovery with filters by stage/category/Give-Asks
+- **Image cropping** - Interactive crop with aspect ratio selection for cover images
+- **Publishing redesign** - Two-column layout with live preview and collapsible sections
 - **Peer Feedback** - Comments and community validation (no formal mentorship required)
+- **Onboarding system** - Welcome modals and canvas intro for new users
 - **Offline-first** - Works without internet, syncs automatically
 - **Open Data** - Export or delete your projects anytime
 
