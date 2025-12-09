@@ -21,7 +21,7 @@ import {
   CardDescription,
   CardTitle,
 } from "@/components/ui-next";
-import { ExternalLink, Eye, Lock, MoreVertical, Pencil, Trash2 } from "@/icons";
+import { ExternalLink, Eye, Globe, Lock, MoreVertical, Pencil, Trash2 } from "@/icons";
 import { cn } from "@/lib/utils";
 import type { Workspace } from "@/types";
 
@@ -30,6 +30,7 @@ interface WorkspaceCardProps {
   onEdit?: (workspace: Workspace) => void;
   onDelete?: (workspace: Workspace) => void;
   onViewPublic?: (workspace: Workspace) => void;
+  onToggleVisibility?: (workspace: Workspace) => void;
   className?: string;
   showStageTimeline?: boolean;
 }
@@ -55,6 +56,7 @@ export function WorkspaceCard({
   onEdit,
   onDelete,
   onViewPublic,
+  onToggleVisibility,
   className,
   showStageTimeline = true,
 }: WorkspaceCardProps) {
@@ -181,6 +183,33 @@ export function WorkspaceCard({
                     <ExternalLink className="mr-2 h-4 w-4" />
                     View public page
                   </DropdownMenuItem>
+                )}
+                <DropdownMenuSeparator />
+                {/* Visibility Toggle - Make Private / Publish */}
+                {onToggleVisibility && (
+                  workspace.isPublic ? (
+                    <DropdownMenuItem
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onToggleVisibility(workspace);
+                      }}
+                      className="text-amber-400 focus:text-amber-300"
+                    >
+                      <Lock className="mr-2 h-4 w-4" />
+                      Make private
+                    </DropdownMenuItem>
+                  ) : (
+                    <DropdownMenuItem
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onToggleVisibility(workspace);
+                      }}
+                      className="text-emerald-400 focus:text-emerald-300"
+                    >
+                      <Globe className="mr-2 h-4 w-4" />
+                      Publish to gallery
+                    </DropdownMenuItem>
+                  )
                 )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem

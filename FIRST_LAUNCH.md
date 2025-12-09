@@ -1,7 +1,7 @@
 # Buffalo Projects - First Launch
 
-**Last Updated:** November 2025  
-**Status:** Product Ready for Launch  
+**Last Updated:** December 2025
+**Status:** Product Ready for Launch
 **Mission:** Community-owned peer validation platform
 
 ---
@@ -25,13 +25,16 @@ Anyone building anything can join the community, showcase their work, and get re
 
 ### ✅ Core Features (Shipping)
 
-**1. Workspace Editor**
+**1. Unified Project Editor** (December 2025 Update)
 
-- Business Model Canvas with 9 blocks
+- Single editor at `/edit/[code]` for all project types
+- Business Model Canvas with 9 blocks + educational tooltips
 - Autosave every 3 seconds
 - Offline-first (works without internet)
 - Private by default (only you see it)
 - Unique workspace code (BUF-XXXX)
+- Canvas intro modal for first-time users
+- Compressed hero sections with standardized spacing
 
 **2. Evidence Management**
 
@@ -73,40 +76,51 @@ Anyone building anything can join the community, showcase their work, and get re
 - GitHub integration
 - Export profile data
 
-**7. Project Publishing**
+**7. Project Publishing** (December 2025 Redesign)
 
-- One-click "publish to community gallery"
-- Visibility control (private → unlisted → public)
-- Add Give and Asks (what you offer, what you need)
+- Two-column layout with live preview
+- 6 collapsible sections: Basics, Visual Media, Links, Community Exchange, Team, Acknowledgments
+- Image cropping with aspect ratio selection (16:9, 3:2, 4:3, 1:1, Free)
+- Visibility explainer tooltips
+- Full-page preview before publishing
 - Unpublish anytime (goes back to private)
 - Gallery shows: name, creator, stage, category, Give/Asks, key blocks from canvas
 
-**8. Give and Asks** (NEW - Entrepreneurship Feel)
+**8. Give and Asks** (Peer Exchange)
 
 - Add "Gives" to projects (what help you can offer others)
 - Add "Asks" to projects (what help you need)
 - Filter gallery by Gives/Asks to find builders offering specific help
 - Match system: "Your ask matches someone's give" discovery
+- Educational explainer tooltips in publish flow
 - Examples: "Marketing feedback", "Product design review", "Intro to VCs", "User testing participants"
 
-**9. Community Governance**
+**9. Onboarding System** (NEW - December 2025)
+
+- Welcome modal on first dashboard visit
+- Canvas introduction modal for first-time editors
+- Toggleable BMC block hints/tooltips
+- Persistent state via localStorage
+
+**10. Community Governance**
 
 - Feature request voting at `/roadmap`
 - Transparent decision-making at `/governance`
 - Community shapes the platform roadmap
 - No black-box decisions
 
-### 🔮 Deliberately Deferred (Post-Launch)
+### 🔮 Deliberately Deferred (Post-Launch / '26)
 
 These were considered for launch but **explicitly deferred** to keep focus and sustainability:
 
 - **Formal mentor system** - Informal peer feedback works for MVP
 - **Groups/collaboration** - Need stronger community foundation first
-- **Notifications** - Email/in-app alerts (deferred, will add)
+- **Advanced notifications** - Disabled to avoid Firestore index errors; basic implementation exists but deferred
 - **Interview logging** - Customer validation tools (deferred)
 - **Validation scoring** - AI analysis of project health (deferred)
 - **Specialized dashboards** - Analytics, traction tracking (deferred)
 - **Blockchain/decentralization tech** - Governance-first, not tech-first
+- **Self-hosted option** - Possible future feature
 
 **Why defer?** Focus on the core loop. Network effects (mentorship, collaboration) matter more after we have a thriving gallery.
 
@@ -550,6 +564,24 @@ Decision to keep gallery auth-required, not open to anonymous browsing. Reasonin
 
 **Give and Asks feature added** (Nov 2025)
 Added entrepreneurship-focused peer exchange mechanism. Builders can explicitly state what help they offer (Gives) and what help they need (Asks). Gallery filterable by Give/Asks to enable peer-to-peer value exchange. This differentiates Buffalo from passive portfolio sites—active community helping each other.
+
+**Unified Project Editor** (Dec 2025)
+Consolidated `/workspace/[code]` and `/showcase/[code]` routes into single `/edit/[code]` editor. All projects now have access to the same features—no distinction between "showcase" and "workspace" project types. Legacy routes redirect with 301.
+
+**Publishing Page Redesign** (Dec 2025)
+Replaced 20+ useState hooks with centralized useReducer state in PublishFormContext. Added two-column layout with live preview card and 6 collapsible sections. Integrated react-easy-crop for interactive image cropping with aspect ratio selection.
+
+**Onboarding System** (Dec 2025)
+Added onboardingStore for welcome modal, canvas intro modal, and BMC hints. Uses localStorage persistence. Reduces blank-canvas anxiety with educational tooltips on each BMC block.
+
+**Unified Navigation** (Dec 2025)
+Replaced separate LandingNav and PlatformNavNext components with single Navigation component. Dark theme with auth-aware items, TwentySix badge, mobile hamburger menu.
+
+**Notifications Deferred** (Dec 2025)
+Disabled notification subscription to prevent Firestore index errors. The feature requires a composite index that isn't configured. Rather than create the index for a feature not yet fully implemented, subscription returns empty array.
+
+**Simplified Firebase Storage Rules** (Dec 2025)
+Simplified evidence upload rules to use path-based authorization. Removed complex Firestore cross-reference lookups that were failing due to document ID vs code field mismatches.
 
 ---
 

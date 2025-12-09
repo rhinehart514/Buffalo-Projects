@@ -10,7 +10,6 @@
  * - NavMobileMenu: Mobile menu sheet
  * - Breadcrumbs: Path breadcrumbs for nested pages
  * - MinimalNav: Minimal navigation for focused views
- * - WorkspaceSidebar: Sidebar navigation for workspace/editor
  */
 
 export { Navigation } from "./Navigation";
@@ -19,4 +18,3 @@ export { NavUserSection } from "./NavUserSection";
 export { NavMobileMenu } from "./NavMobileMenu";
 export { Breadcrumbs } from "./Breadcrumbs";
 export { MinimalNav } from "./MinimalNav";
-export { WorkspaceSidebar } from "./WorkspaceSidebar";

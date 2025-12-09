@@ -3,21 +3,26 @@
  *
  * Real-time preview of how the project will appear in the gallery.
  * Updates instantly as the user types in the form.
+ * Includes a "Full Preview" button to open the full-page preview modal.
  */
 
 "use client";
 
 import { m } from "framer-motion";
+import { useState } from "react";
 
+import { FullPagePreviewModal } from "./FullPagePreviewModal";
 import { usePublishForm } from "./PublishFormContext";
+import { VisibilityExplainer } from "./VisibilityExplainer";
 
-import { Badge, Card, CardContent } from "@/components/unified";
+import { Badge, Button, Card, CardContent } from "@/components/unified";
 import { getStageConfig } from "@/constants/stages";
-import { Eye, Globe, Lock, MapPin } from "@/icons";
+import { Eye, Globe, Lock, MapPin, Maximize2 } from "@/icons";
 import { cn } from "@/lib/utils";
 import { BUFFALO_BRAND } from "@/tokens/brand";
 
 export function LivePreviewCard() {
+  const [showFullPreview, setShowFullPreview] = useState(false);
   const { state, workspace } = usePublishForm();
 
   // Get stage configuration
@@ -159,6 +164,17 @@ export function LivePreviewCard() {
         </Card>
       </m.div>
 
+      {/* Full Preview Button */}
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => setShowFullPreview(true)}
+        className="w-full gap-2 border-white/10 hover:border-primary/30 hover:bg-primary/5"
+      >
+        <Maximize2 className="h-3.5 w-3.5" />
+        Full Preview
+      </Button>
+
       {/* Preview Tips */}
       <div className="text-xs text-muted-foreground space-y-1">
         <p>
@@ -177,6 +193,17 @@ export function LivePreviewCard() {
           <p className="text-amber-400">• Add a one-liner pitch</p>
         )}
       </div>
+
+      {/* Visibility Explainer */}
+      <div className="pt-2 border-t border-white/5">
+        <VisibilityExplainer isPublic={state.isPublic} />
+      </div>
+
+      {/* Full Page Preview Modal */}
+      <FullPagePreviewModal
+        isOpen={showFullPreview}
+        onClose={() => setShowFullPreview(false)}
+      />
     </div>
   );
 }

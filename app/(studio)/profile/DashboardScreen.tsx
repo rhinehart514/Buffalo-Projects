@@ -1,5 +1,5 @@
 "use client";
-/* eslint-disable @typescript-eslint/no-misused-promises, @typescript-eslint/no-unsafe-assignment, no-alert, no-undef */
+/* eslint-disable @typescript-eslint/no-misused-promises, @typescript-eslint/no-unsafe-assignment */
 
 import { m } from "framer-motion";
 import { useRouter } from "next/navigation";
@@ -26,7 +26,9 @@ import { URLImportDialog } from "./components/URLImportDialog";
 import { useProfileStats } from "./hooks/useProfileStats";
 
 import { ImportDialogV2 } from "@/components/import";
+import { WelcomeModal } from "@/components/onboarding";
 import { Button, Card, CardContent, ProjectCard } from "@/components/unified";
+import { WorkspaceDeleteDialog } from "@/components/workspace/publishing/WorkspaceDeleteDialog";
 import { Plus, FileText, Github, Download, Upload, Users } from "@/icons";
 import { cn } from "@/lib/utils";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
@@ -45,7 +47,7 @@ export function DashboardScreen() {
   const user = useAuthStore((state) => state.user);
   const loading = useAuthStore((state) => state.loading);
   const updateProfile = useAuthStore((state) => state.updateProfile);
-  const { workspaces, createWorkspace, deleteWorkspace, publishWorkspace } =
+  const { workspaces, createWorkspace, publishWorkspace, unpublishWorkspace } =
     useWorkspaceStore();
 
   // Profile editing state
@@ -63,6 +65,12 @@ export function DashboardScreen() {
   // Publish dialog state
   const [twentySixDialogOpen, setTwentySixDialogOpen] = useState(false);
   const [selectedWorkspaceForPublish] = useState<Workspace | null>(null);
+
+  // Delete dialog state
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [workspaceToDelete, setWorkspaceToDelete] = useState<Workspace | null>(
+    null,
+  );
 
   // Filter/sort state
   const [searchQuery, setSearchQuery] = useState("");
@@ -390,23 +398,15 @@ export function DashboardScreen() {
     }
   };
 
-  // Workspace action handlers
-  const handleDeleteWorkspace = async (workspace: Workspace) => {
-    const confirmed = confirm(
-      `Are you sure you want to delete "${workspace.projectName}"? This action cannot be undone.`,
-    );
+  // Workspace action handlers - Opens delete dialog instead of browser confirm
+  const handleDeleteWorkspace = (workspace: Workspace) => {
+    setWorkspaceToDelete(workspace);
+    setDeleteDialogOpen(true);
+  };
 
-    if (!confirmed) {
-      return;
-    }
-
-    try {
-      await deleteWorkspace(workspace.code);
-      toast.success(`Deleted ${workspace.projectName}`);
-    } catch (error) {
-      console.error("Delete error:", error);
-      toast.error("Failed to delete workspace");
-    }
+  const handleDeleteDialogClose = () => {
+    setDeleteDialogOpen(false);
+    setWorkspaceToDelete(null);
   };
 
   const handleViewPublicWorkspace = (workspace: Workspace) => {
@@ -414,6 +414,24 @@ export function DashboardScreen() {
       window.open(`/p/${workspace.slug}`, "_blank", "noopener,noreferrer");
     } else {
       toast.error("This project doesn't have a public URL yet");
+    }
+  };
+
+  // Toggle visibility between public and private
+  const handleToggleVisibility = async (workspace: Workspace) => {
+    try {
+      if (workspace.isPublic) {
+        await unpublishWorkspace(workspace.code);
+        toast.success(`${workspace.projectName} is now private`);
+      } else {
+        await publishWorkspace(workspace.code);
+        toast.success(`${workspace.projectName} is now published!`, {
+          description: "Your project is visible in the community gallery",
+        });
+      }
+    } catch (error) {
+      console.error("Toggle visibility error:", error);
+      toast.error("Failed to update project visibility");
     }
   };
 
@@ -526,6 +544,9 @@ export function DashboardScreen() {
 
   return (
     <>
+      {/* Welcome Modal for first-time users */}
+      <WelcomeModal />
+
       {/* Main Content - Dashboard Dense Layout */}
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4">
         <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
@@ -815,6 +836,7 @@ export function DashboardScreen() {
                       context="editor"
                       onDelete={handleDeleteWorkspace}
                       onViewPublic={handleViewPublicWorkspace}
+                      onToggleVisibility={handleToggleVisibility}
                     />
                   ))}
                 </div>
@@ -942,6 +964,15 @@ export function DashboardScreen() {
         onSave={handleSaveProfile}
         saving={saving}
       />
+
+      {/* Delete Confirmation Dialog */}
+      {workspaceToDelete && (
+        <WorkspaceDeleteDialog
+          workspace={workspaceToDelete}
+          isOpen={deleteDialogOpen}
+          onClose={handleDeleteDialogClose}
+        />
+      )}
     </>
   );
 }

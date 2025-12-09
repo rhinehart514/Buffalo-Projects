@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { JoinGroupDialog } from "../common/JoinGroupDialog";
 import { WorkspaceErrorBoundary } from "../common/WorkspaceErrorBoundary";
 import { useEditorShortcuts } from "../hooks/useEditorShortcuts";
 
@@ -151,7 +150,6 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
   // Default to full editor (false) - users go directly to unified tabs
   const [isWorkspaceCollapsed, setIsWorkspaceCollapsed] = useState(false);
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
-  const [isJoinGroupDialogOpen, setIsJoinGroupDialogOpen] = useState(false);
 
   const saveStatusTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
@@ -572,7 +570,6 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
           onSaveClick={() => {
             void handleManualSave();
           }}
-          onJoinGroupClick={() => setIsJoinGroupDialogOpen(true)}
           isSaving={isSaving}
           onCollapseChange={setIsSidebarCollapsed}
         />
@@ -773,12 +770,6 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
                 }
               }
             }}
-          />
-
-          {/* Join Group Dialog */}
-          <JoinGroupDialog
-            isOpen={isJoinGroupDialogOpen}
-            onClose={() => setIsJoinGroupDialogOpen(false)}
           />
         </Stack>
       </div>

@@ -26,6 +26,7 @@ import {
   Heart,
   MessageCircle,
   Globe,
+  Lock,
   MoreVertical,
   Edit,
   Trash2,
@@ -66,6 +67,7 @@ export interface ProjectCardProps {
   onEdit?: (workspace: Workspace) => void;
   onDelete?: (workspace: Workspace) => void;
   onViewPublic?: (workspace: Workspace) => void;
+  onToggleVisibility?: (workspace: Workspace) => void;
 
   /** Optional animation delay for staggered entrance */
   animationDelay?: number;
@@ -81,6 +83,7 @@ export function ProjectCard({
   onEdit,
   onDelete,
   onViewPublic,
+  onToggleVisibility,
   animationDelay = 0,
   className,
 }: ProjectCardProps) {
@@ -325,6 +328,34 @@ export function ProjectCard({
                           <Globe className="h-3.5 w-3.5 mr-2" />
                           View public page
                         </DropdownMenuItem>
+                      )}
+                      {/* Visibility Toggle - Make Private / Publish */}
+                      {onToggleVisibility && (
+                        workspace.isPublic ? (
+                          <DropdownMenuItem
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              onToggleVisibility(workspace);
+                            }}
+                            className="text-amber-400 focus:text-amber-300"
+                          >
+                            <Lock className="h-3.5 w-3.5 mr-2" />
+                            Make private
+                          </DropdownMenuItem>
+                        ) : (
+                          <DropdownMenuItem
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              onToggleVisibility(workspace);
+                            }}
+                            className="text-emerald-400 focus:text-emerald-300"
+                          >
+                            <Globe className="h-3.5 w-3.5 mr-2" />
+                            Publish to gallery
+                          </DropdownMenuItem>
+                        )
                       )}
                       {onDelete && (
                         <DropdownMenuItem
