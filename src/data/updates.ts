@@ -37,6 +37,24 @@ export interface PlatformUpdate {
  */
 export const PLATFORM_UPDATES: PlatformUpdate[] = [
   {
+    id: "update-2025-12-09-1",
+    version: "1.3.0",
+    type: "improvement",
+    title: "Better Onboarding & Cleaner Editor",
+    description:
+      'New guided intro when you first open the Project Canvas - click any core block to jump right in. We also simplified the editor sidebar by removing unused buttons and hiding technical IDs. The canvas now uses friendlier language like "What Makes It Special" instead of business jargon.',
+    date: "2025-12-09T00:00:00Z",
+  },
+  {
+    id: "update-2025-12-05-1",
+    version: "1.2.1",
+    type: "feature",
+    title: "Image Cropping & Redesigned Publish Page",
+    description:
+      "Upload cover images with interactive cropping - choose from preset aspect ratios (16:9, 4:3, 1:1) or go freeform. The publish page now has a two-column layout with a live preview card so you can see exactly how your project will look in the gallery.",
+    date: "2025-12-05T00:00:00Z",
+  },
+  {
     id: "update-2025-11-20-1",
     version: "1.2.0",
     type: "feature",
