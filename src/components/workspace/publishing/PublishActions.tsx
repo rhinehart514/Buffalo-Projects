@@ -36,6 +36,9 @@ import { cn } from "@/lib/utils";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import { getPublicProjectUrl } from "@/utils/projectUrls";
 
+// Public publishing is deferred - all projects stay private for now
+const PUBLIC_PUBLISHING_ENABLED = false;
+
 export function PublishActions() {
   const { state, dispatch, save, workspace } = usePublishForm();
   const [copied, setCopied] = useState(false);
@@ -143,22 +146,30 @@ export function PublishActions() {
                 {state.isPublic ? "Published" : "Draft"}
               </p>
               <p className="text-xs text-muted-foreground">
-                {state.isPublic
-                  ? "Visible in community gallery"
-                  : "Only you can see this"}
+                {!PUBLIC_PUBLISHING_ENABLED
+                  ? "Public publishing coming soon"
+                  : state.isPublic
+                    ? "Visible in community gallery"
+                    : "Only you can see this"}
               </p>
             </div>
           </div>
 
-          <Switch
-            checked={state.isPublic}
-            onCheckedChange={(checked) => void handlePublishToggle(checked)}
-            disabled={state.isSaving}
-          />
+          {PUBLIC_PUBLISHING_ENABLED ? (
+            <Switch
+              checked={state.isPublic}
+              onCheckedChange={(checked) => void handlePublishToggle(checked)}
+              disabled={state.isSaving}
+            />
+          ) : (
+            <span className="text-xs text-muted-foreground bg-white/5 px-2 py-1 rounded">
+              Coming Soon
+            </span>
+          )}
         </div>
 
         {/* Public URL (when published) */}
-        {state.isPublic && publicUrl && (
+        {PUBLIC_PUBLISHING_ENABLED && state.isPublic && publicUrl && (
           <div className="space-y-2 pt-2 border-t border-white/5">
             <Label className="text-xs text-muted-foreground">
               Your public link
@@ -212,7 +223,7 @@ export function PublishActions() {
         </Button>
 
         {/* Share button (when published) */}
-        {state.isPublic && (
+        {PUBLIC_PUBLISHING_ENABLED && state.isPublic && (
           <Button
             variant="outline"
             onClick={() => void handleCopyUrl()}
@@ -224,7 +235,7 @@ export function PublishActions() {
         )}
 
         {/* Explicit Unpublish button (when published) - more discoverable than toggle */}
-        {state.isPublic && (
+        {PUBLIC_PUBLISHING_ENABLED && state.isPublic && (
           <Button
             variant="ghost"
             onClick={() => setShowUnpublishConfirm(true)}
@@ -245,7 +256,10 @@ export function PublishActions() {
       )}
 
       {/* Unpublish Confirmation Dialog */}
-      <Dialog open={showUnpublishConfirm} onOpenChange={setShowUnpublishConfirm}>
+      <Dialog
+        open={showUnpublishConfirm}
+        onOpenChange={setShowUnpublishConfirm}
+      >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Make project private?</DialogTitle>
