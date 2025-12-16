@@ -122,6 +122,10 @@ export const ProjectCard = forwardRef<HTMLDivElement, ProjectCardProps>(
           "cursor-pointer",
           "transition-colors duration-150",
           "hover:border-[rgba(255,255,255,0.1)]",
+          // Focus states for keyboard navigation - users feel CONFIDENT
+          "focus-visible:outline-none",
+          "focus-visible:ring-2 focus-visible:ring-[#0070F3]",
+          "focus-visible:ring-offset-2 focus-visible:ring-offset-black",
           className,
         )}
         whileHover={{
@@ -157,10 +161,15 @@ export const ProjectCard = forwardRef<HTMLDivElement, ProjectCardProps>(
               <h3 className="text-base font-semibold text-white truncate flex-1">
                 {name}
               </h3>
-              {/* Status Dot */}
+              {/* Status Dot - with pulse for attention status */}
               <div className="flex items-center gap-1.5 flex-shrink-0">
                 <span
-                  className={cn("w-2 h-2 rounded-full", statusColors[status])}
+                  className={cn(
+                    "w-2 h-2 rounded-full",
+                    statusColors[status],
+                    // Pulse animation for attention status - draws user's eye
+                    status === "attention" && "animate-pulse",
+                  )}
                   title={statusLabels[status]}
                 />
               </div>
@@ -265,6 +274,10 @@ export function CreateProjectCard({
         "hover:bg-[rgba(255,255,255,0.02)]",
         "flex flex-col items-center justify-center",
         "min-h-[200px]",
+        // Focus states
+        "focus-visible:outline-none",
+        "focus-visible:ring-2 focus-visible:ring-[#0070F3]",
+        "focus-visible:ring-offset-2 focus-visible:ring-offset-black",
         className,
       )}
       whileHover={{

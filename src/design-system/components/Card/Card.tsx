@@ -61,11 +61,22 @@ export interface CardProps extends Omit<HTMLMotionProps<"div">, "children"> {
 
 // Variant styles - matches existing Card API
 const variantStyles: Record<CardVariant, string> = {
-  default: cn("bg-[#0A0A0A]", "border border-[rgba(255,255,255,0.06)]"),
+  default: cn(
+    "bg-[#0A0A0A]",
+    "border border-[rgba(255,255,255,0.06)]",
+    // Focus states for keyboard navigation
+    "focus-visible:outline-none",
+    "focus-visible:ring-2 focus-visible:ring-[#0070F3]/50",
+    "focus-visible:ring-offset-2 focus-visible:ring-offset-black",
+  ),
   elevated: cn(
     "bg-[#0A0A0A]",
     "border border-[rgba(255,255,255,0.06)]",
     "shadow-lg shadow-black/20",
+    // Focus states
+    "focus-visible:outline-none",
+    "focus-visible:ring-2 focus-visible:ring-[#0070F3]/50",
+    "focus-visible:ring-offset-2 focus-visible:ring-offset-black",
   ),
   interactive: cn(
     "bg-[#0A0A0A]",
@@ -74,6 +85,10 @@ const variantStyles: Record<CardVariant, string> = {
     "hover:bg-[#141414]",
     "hover:border-[rgba(255,255,255,0.1)]",
     "hover:shadow-lg",
+    // Focus states - extra visible for interactive cards
+    "focus-visible:outline-none",
+    "focus-visible:ring-2 focus-visible:ring-[#0070F3]",
+    "focus-visible:ring-offset-2 focus-visible:ring-offset-black",
   ),
   minimal: cn(
     "bg-transparent",

@@ -12,6 +12,8 @@ import { Slot } from "@radix-ui/react-slot";
 import { motion } from "framer-motion";
 import React, { forwardRef } from "react";
 
+import { spring } from "../../tokens";
+
 import { cn } from "@/lib/utils";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -205,7 +207,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         className={baseClassName}
         disabled={isDisabled}
-        // Motion - feels solid on press (disabled for link variant)
+        // Motion - feels solid on press with spring physics
         whileTap={
           !disableMotion && !isDisabled && !isLinkVariant
             ? { scale: 0.97 }
@@ -216,7 +218,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             ? { y: -1 }
             : undefined
         }
-        transition={{ duration: 0.1 }}
+        // Spring physics for premium feel
+        transition={spring.snappy}
         {...props}
       >
         {/* Loading spinner */}

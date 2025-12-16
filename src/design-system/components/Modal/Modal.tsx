@@ -9,7 +9,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import React, { useCallback, useEffect } from "react";
 
-import { durationSeconds } from "../../tokens";
+import { durationSeconds, spring } from "../../tokens";
 
 import { cn } from "@/lib/utils";
 
@@ -154,17 +154,24 @@ export function ModalHeader({
     >
       <div className="text-lg font-semibold text-white">{children}</div>
       {onClose && (
-        <button
+        <motion.button
           onClick={onClose}
+          // Press feedback - users feel IN CONTROL
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          transition={spring.snappy}
           className={cn(
             "p-1.5 rounded-md",
             "text-[#525252] hover:text-white",
             "hover:bg-[rgba(255,255,255,0.05)]",
             "transition-colors duration-150",
+            // Focus state
+            "focus-visible:outline-none",
+            "focus-visible:ring-2 focus-visible:ring-[#0070F3]/50",
           )}
         >
           <X className="w-5 h-5" />
-        </button>
+        </motion.button>
       )}
     </div>
   );

@@ -69,10 +69,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             "transition-all duration-150",
             // Hover
             "hover:border-[rgba(255,255,255,0.1)]",
-            // Focus
+            // Focus - smooth ring animation
             "focus:outline-none",
             "focus:border-[#0070F3]",
-            "focus:ring-2 focus:ring-[rgba(0,112,243,0.15)]",
+            "focus:ring-2 focus:ring-[rgba(0,112,243,0.2)]",
+            "focus:ring-offset-1 focus:ring-offset-black",
+            // Focus-visible for keyboard users
+            "focus-visible:ring-[rgba(0,112,243,0.3)]",
             // Disabled
             "disabled:bg-[#000000]",
             "disabled:text-[#404040]",
@@ -159,10 +162,13 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           "transition-all duration-150",
           // Hover
           "hover:border-[rgba(255,255,255,0.1)]",
-          // Focus
+          // Focus - smooth ring animation
           "focus:outline-none",
           "focus:border-[#0070F3]",
-          "focus:ring-2 focus:ring-[rgba(0,112,243,0.15)]",
+          "focus:ring-2 focus:ring-[rgba(0,112,243,0.2)]",
+          "focus:ring-offset-1 focus:ring-offset-black",
+          // Focus-visible for keyboard users
+          "focus-visible:ring-[rgba(0,112,243,0.3)]",
           // Disabled
           "disabled:bg-[#000000]",
           "disabled:text-[#404040]",

@@ -11,7 +11,7 @@
 import { motion } from "framer-motion";
 import React from "react";
 
-import { durationSeconds } from "../../tokens";
+import { durationSeconds, spring } from "../../tokens";
 
 import { cn } from "@/lib/utils";
 
@@ -161,25 +161,97 @@ export function Badge({
   onClick,
   ...rest
 }: BadgeProps) {
-  const Wrapper = animate ? motion.span : "span";
-  const wrapperProps = animate
-    ? {
-        initial: { opacity: 0, scale: 0.9 },
-        animate: { opacity: 1, scale: 1 },
-        exit: { opacity: 0, scale: 0.9 },
-        transition: { duration: durationSeconds.fast },
-      }
-    : {};
-
+  // Always use motion.span for interactive badges to enable hover/tap feedback
   const isClickable = !!onClick;
+  const useMotion = animate || isClickable;
   const resolvedVariant = variantMap[variant];
 
+  // Non-animated, non-interactive badge
+  if (!useMotion) {
+    return (
+      <span
+        {...rest}
+        onClick={onClick}
+        style={style}
+        className={cn(
+          // Base
+          "inline-flex items-center justify-center",
+          "rounded-full",
+          "font-medium",
+          "border",
+          "whitespace-nowrap",
+          "select-none",
+          // Variant
+          variantStyles[resolvedVariant],
+          // Size
+          sizeStyles[size],
+          className,
+        )}
+      >
+        {dot && (
+          <span
+            className={cn(
+              "rounded-full flex-shrink-0",
+              dotSizes[size],
+              dotColor || dotColors[resolvedVariant],
+            )}
+            style={dotColor ? { backgroundColor: dotColor } : undefined}
+          />
+        )}
+        <span className="truncate">{children}</span>
+        {onRemove && (
+          <motion.button
+            onClick={(e) => {
+              e.stopPropagation();
+              onRemove();
+            }}
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
+            transition={spring.snappy}
+            className={cn(
+              "flex-shrink-0",
+              "rounded-full",
+              "hover:bg-[rgba(255,255,255,0.1)]",
+              "transition-colors duration-150",
+              "-mr-0.5 ml-0.5",
+              size === "sm" ? "p-0.5" : "p-1",
+              "focus-visible:outline-none",
+              "focus-visible:ring-1 focus-visible:ring-white/30",
+            )}
+          >
+            <svg
+              className={size === "sm" ? "w-2.5 h-2.5" : "w-3 h-3"}
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </motion.button>
+        )}
+      </span>
+    );
+  }
+
+  // Animated or interactive badge with motion
   return (
-    <Wrapper
-      {...wrapperProps}
+    <motion.span
       {...rest}
       onClick={onClick}
       style={style}
+      // Entry animation
+      initial={animate ? { opacity: 0, scale: 0.9 } : undefined}
+      animate={animate ? { opacity: 1, scale: 1 } : undefined}
+      exit={animate ? { opacity: 0, scale: 0.9 } : undefined}
+      // Interactive feedback - makes users feel IN CONTROL
+      whileHover={isClickable ? { scale: 1.02, y: -1 } : undefined}
+      whileTap={isClickable ? { scale: 0.97 } : undefined}
+      transition={isClickable ? spring.snappy : { duration: durationSeconds.fast }}
       className={cn(
         // Base
         "inline-flex items-center justify-center",
@@ -192,8 +264,16 @@ export function Badge({
         variantStyles[resolvedVariant],
         // Size
         sizeStyles[size],
-        // Interactive
-        isClickable && "cursor-pointer hover:opacity-80 transition-opacity",
+        // Interactive - remove opacity change, motion handles feedback
+        isClickable && [
+          "cursor-pointer",
+          "transition-colors duration-150",
+          "hover:border-[rgba(255,255,255,0.15)]",
+          // Focus for keyboard users
+          "focus-visible:outline-none",
+          "focus-visible:ring-2 focus-visible:ring-[#0070F3]/50",
+          "focus-visible:ring-offset-1 focus-visible:ring-offset-black",
+        ],
         className,
       )}
     >
@@ -212,13 +292,16 @@ export function Badge({
       {/* Content */}
       <span className="truncate">{children}</span>
 
-      {/* Remove Button */}
+      {/* Remove Button - with press feedback */}
       {onRemove && (
-        <button
+        <motion.button
           onClick={(e) => {
             e.stopPropagation();
             onRemove();
           }}
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.9 }}
+          transition={spring.snappy}
           className={cn(
             "flex-shrink-0",
             "rounded-full",
@@ -226,6 +309,9 @@ export function Badge({
             "transition-colors duration-150",
             "-mr-0.5 ml-0.5",
             size === "sm" ? "p-0.5" : "p-1",
+            // Focus state
+            "focus-visible:outline-none",
+            "focus-visible:ring-1 focus-visible:ring-white/30",
           )}
         >
           <svg
@@ -241,9 +327,9 @@ export function Badge({
               d="M6 18L18 6M6 6l12 12"
             />
           </svg>
-        </button>
+        </motion.button>
       )}
-    </Wrapper>
+    </motion.span>
   );
 }
 
