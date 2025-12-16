@@ -1,6 +1,7 @@
 "use client";
 
 import type { DocumentSnapshot } from "firebase/firestore";
+import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useState, useMemo, useRef, useCallback } from "react";
 
@@ -10,6 +11,13 @@ import { MatchesSection } from "./MatchesSection";
 import { ProjectCardGallery } from "@/components/projects/ProjectCardGallery";
 import { Badge, Button } from "@/components/unified";
 import { Loader2, Plus, Rocket } from "@/icons";
+import {
+  blurIn,
+  scaleIn,
+  smoothTransition,
+  staggerContainer,
+  staggerItem,
+} from "@/lib/animations";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
 import { calculateMatches, type Match } from "@/services/matchingService";
 import { useAuthStore } from "@/stores/authStore";
@@ -238,15 +246,30 @@ export function GalleryScreen() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
-      </div>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="flex min-h-[50vh] items-center justify-center"
+      >
+        <motion.div
+          animate={{ rotate: 360 }}
+          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+        >
+          <Loader2 className="h-6 w-6 text-primary" />
+        </motion.div>
+      </motion.div>
     );
   }
 
   if (error) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center px-6">
+      <motion.div
+        variants={scaleIn}
+        initial="initial"
+        animate="animate"
+        transition={smoothTransition}
+        className="flex min-h-[50vh] items-center justify-center px-6"
+      >
         <div className="text-center">
           <p className="mb-4 text-sm text-muted-foreground">{error}</p>
           <Button
@@ -257,7 +280,7 @@ export function GalleryScreen() {
             Try Again
           </Button>
         </div>
-      </div>
+      </motion.div>
     );
   }
 
@@ -265,15 +288,32 @@ export function GalleryScreen() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Hero - Early Access messaging */}
-      <section className="border-b border-border py-8 md:py-12">
+      {/* Hero - Early Access messaging with page entrance */}
+      <motion.section
+        variants={blurIn}
+        initial="initial"
+        animate="animate"
+        transition={smoothTransition}
+        className="border-b border-border py-8 md:py-12"
+      >
         <div className="mx-auto max-w-5xl px-6">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-            <div>
+          <motion.div
+            variants={staggerContainer}
+            initial="initial"
+            animate="animate"
+            className="flex flex-col md:flex-row md:items-center md:justify-between gap-6"
+          >
+            <motion.div variants={staggerItem}>
               <div className="flex items-center gap-2 mb-2">
-                <Badge className="bg-primary text-primary-foreground text-xs">
-                  Early Access
-                </Badge>
+                <motion.div
+                  initial={{ scale: 0.8, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ delay: 0.1, duration: 0.3 }}
+                >
+                  <Badge className="bg-primary text-primary-foreground text-xs">
+                    Early Access
+                  </Badge>
+                </motion.div>
                 {projectCount > 0 && (
                   <span className="text-xs text-muted-foreground">
                     {projectCount} project{projectCount === 1 ? "" : "s"} shared
@@ -287,42 +327,61 @@ export function GalleryScreen() {
                 Be among the first to explore what builders are creating. More
                 features coming soon.
               </p>
-            </div>
+            </motion.div>
 
             {/* CTA - Share your project */}
-            <Link href="/workspace/new">
-              <Button size="sm" className="gap-1.5">
-                <Plus className="h-3.5 w-3.5" />
-                Share your project
-              </Button>
-            </Link>
-          </div>
+            <motion.div variants={staggerItem}>
+              <Link href="/workspace/new">
+                <Button size="sm" className="gap-1.5">
+                  <Plus className="h-3.5 w-3.5" />
+                  Share your project
+                </Button>
+              </Link>
+            </motion.div>
+          </motion.div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Matches Section - Personalized project matches */}
-      {matches.length > 0 && (
-        <MatchesSection
-          matches={matches}
-          onSeeAll={() => {
-            // TODO: Navigate to filtered view or modal showing all matches
-            console.warn("See all matches clicked");
-          }}
-        />
-      )}
+      <AnimatePresence>
+        {matches.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.2 }}
+          >
+            <MatchesSection
+              matches={matches}
+              onSeeAll={() => {
+                // TODO: Navigate to filtered view or modal showing all matches
+                console.warn("See all matches clicked");
+              }}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Coming Soon features - show only if no matches */}
-      {matches.length === 0 && (
-        <section className="border-b border-border py-3 bg-muted/30">
-          <div className="mx-auto max-w-5xl px-6">
-            <p className="text-xs text-muted-foreground">
-              {userAsks.length > 0
-                ? "No matches found yet. Try adding gives to your projects!"
-                : "Add asks to your projects to see personalized matches here."}
-            </p>
-          </div>
-        </section>
-      )}
+      <AnimatePresence>
+        {matches.length === 0 && (
+          <motion.section
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="border-b border-border py-3 bg-muted/30"
+          >
+            <div className="mx-auto max-w-5xl px-6">
+              <p className="text-xs text-muted-foreground">
+                {userAsks.length > 0
+                  ? "No matches found yet. Try adding gives to your projects!"
+                  : "Add asks to your projects to see personalized matches here."}
+              </p>
+            </div>
+          </motion.section>
+        )}
+      </AnimatePresence>
 
       {/* Filter Bar - Simplified */}
       <FilterBar resultsCount={filteredWorkspaces.length} />
@@ -330,67 +389,121 @@ export function GalleryScreen() {
       {/* Gallery Grid */}
       <section className="py-8">
         <div className="mx-auto max-w-5xl px-6">
-          {filteredWorkspaces.length === 0 ? (
-            /* Empty State - "Be the first" */
-            <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border p-12 text-center">
-              <Rocket className="h-8 w-8 text-muted-foreground mb-4" />
-              <h3 className="mb-2 text-lg font-semibold text-foreground">
-                Be the first
-              </h3>
-              <p className="mb-6 max-w-sm text-sm text-muted-foreground">
-                {filters.category !== "all" || filters.searchQuery
-                  ? "No projects match your filters yet. Be the first to share one!"
-                  : "No projects shared yet. Get in early and be the first to showcase your work."}
-              </p>
-              <Link href="/workspace/new">
-                <Button size="sm" className="gap-1.5">
-                  <Plus className="h-3.5 w-3.5" />
-                  Share your project
-                </Button>
-              </Link>
-            </div>
-          ) : (
-            <>
-              {/* 2-column grid (feels fuller with few projects) */}
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {filteredWorkspaces.map((workspace, index) => (
-                  <ProjectCardGallery
-                    key={workspace.code}
-                    workspace={workspace}
-                    animationDelay={index * 0.05}
-                  />
-                ))}
-              </div>
+          <AnimatePresence mode="wait">
+            {filteredWorkspaces.length === 0 ? (
+              /* Empty State - "Be the first" with animated entrance */
+              <motion.div
+                key="empty"
+                variants={scaleIn}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                transition={smoothTransition}
+                className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border p-12 text-center"
+              >
+                <motion.div
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 300,
+                    damping: 20,
+                    delay: 0.1,
+                  }}
+                >
+                  <Rocket className="h-8 w-8 text-muted-foreground mb-4" />
+                </motion.div>
+                <h3 className="mb-2 text-lg font-semibold text-foreground">
+                  Be the first
+                </h3>
+                <p className="mb-6 max-w-sm text-sm text-muted-foreground">
+                  {filters.category !== "all" || filters.searchQuery
+                    ? "No projects match your filters yet. Be the first to share one!"
+                    : "No projects shared yet. Get in early and be the first to showcase your work."}
+                </p>
+                <Link href="/workspace/new">
+                  <Button size="sm" className="gap-1.5">
+                    <Plus className="h-3.5 w-3.5" />
+                    Share your project
+                  </Button>
+                </Link>
+              </motion.div>
+            ) : (
+              <motion.div key="grid">
+                {/* 2-column grid with staggered entrance */}
+                <motion.div
+                  variants={staggerContainer}
+                  initial="initial"
+                  animate="animate"
+                  className="grid grid-cols-1 gap-4 md:grid-cols-2"
+                >
+                  {filteredWorkspaces.map((workspace, index) => (
+                    <motion.div
+                      key={workspace.code}
+                      variants={staggerItem}
+                      custom={index}
+                    >
+                      <ProjectCardGallery
+                        workspace={workspace}
+                        animationDelay={index * 0.05}
+                      />
+                    </motion.div>
+                  ))}
+                </motion.div>
 
-              {/* Load more */}
-              <div ref={observerTarget} className="mt-8 flex justify-center">
-                {loadingMore && (
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <Loader2 className="h-3 w-3 animate-spin" />
-                    Loading...
-                  </div>
-                )}
-                {!loadingMore && !hasMore && filteredWorkspaces.length > 0 && (
-                  <div className="text-center">
-                    <p className="text-xs text-muted-foreground mb-3">
-                      That&apos;s all {filteredWorkspaces.length} project
-                      {filteredWorkspaces.length === 1 ? "" : "s"}
-                    </p>
-                    <Link href="/workspace/new">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="gap-1.5 text-xs"
+                {/* Load more */}
+                <div ref={observerTarget} className="mt-8 flex justify-center">
+                  <AnimatePresence>
+                    {loadingMore && (
+                      <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="flex items-center gap-2 text-xs text-muted-foreground"
                       >
-                        <Plus className="h-3 w-3" />
-                        Add yours
-                      </Button>
-                    </Link>
-                  </div>
-                )}
-              </div>
-            </>
-          )}
+                        <motion.div
+                          animate={{ rotate: 360 }}
+                          transition={{
+                            duration: 1,
+                            repeat: Infinity,
+                            ease: "linear",
+                          }}
+                        >
+                          <Loader2 className="h-3 w-3" />
+                        </motion.div>
+                        Loading...
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                  {!loadingMore &&
+                    !hasMore &&
+                    filteredWorkspaces.length > 0 && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.2 }}
+                        className="text-center"
+                      >
+                        <p className="text-xs text-muted-foreground mb-3">
+                          That&apos;s all {filteredWorkspaces.length} project
+                          {filteredWorkspaces.length === 1 ? "" : "s"}
+                        </p>
+                        <Link href="/workspace/new">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="gap-1.5 text-xs"
+                          >
+                            <Plus className="h-3 w-3" />
+                            Add yours
+                          </Button>
+                        </Link>
+                      </motion.div>
+                    )}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </section>
     </div>

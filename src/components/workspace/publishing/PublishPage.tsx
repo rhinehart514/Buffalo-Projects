@@ -11,6 +11,7 @@
 
 "use client";
 
+import { motion } from "framer-motion";
 import type React from "react";
 import { useRef, useEffect, useCallback, useState } from "react";
 import { toast } from "sonner";
@@ -58,6 +59,12 @@ import {
   Check,
   AlertCircle,
 } from "@/icons";
+import {
+  blurIn,
+  smoothTransition,
+  staggerContainer,
+  staggerItem,
+} from "@/lib/animations";
 import { cn } from "@/lib/utils";
 import type { Workspace } from "@/types";
 import { validateImageFile } from "@/utils/imageUtils";
@@ -72,7 +79,9 @@ function useAutoSave(save: () => Promise<void>, isDirty: boolean) {
   const [isSaving, setIsSaving] = useState(false);
 
   const triggerSave = useCallback(async () => {
-    if (!isDirty) {return;}
+    if (!isDirty) {
+      return;
+    }
     setIsSaving(true);
     try {
       await save();
@@ -84,7 +93,9 @@ function useAutoSave(save: () => Promise<void>, isDirty: boolean) {
 
   // Auto-save after 2 seconds of no changes
   useEffect(() => {
-    if (!isDirty) {return;}
+    if (!isDirty) {
+      return;
+    }
 
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current);
@@ -261,8 +272,14 @@ interface PublishPageInnerProps {
 }
 
 function PublishPageInner({ onExpand, onImport }: PublishPageInnerProps) {
-  const { state, dispatch, save, closeCropModal, handleCropComplete, workspace } =
-    usePublishForm();
+  const {
+    state,
+    dispatch,
+    save,
+    closeCropModal,
+    handleCropComplete,
+    workspace,
+  } = usePublishForm();
 
   // Auto-save hook
   const { lastSaved, isSaving: autoSaving } = useAutoSave(
@@ -281,7 +298,9 @@ function PublishPageInner({ onExpand, onImport }: PublishPageInnerProps) {
   // Image handlers
   const handleCoverSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) {return;}
+    if (!file) {
+      return;
+    }
 
     const validation = validateImageFile(file);
     if (!validation.valid) {
@@ -293,12 +312,16 @@ function PublishPageInner({ onExpand, onImport }: PublishPageInnerProps) {
       type: "OPEN_CROP_MODAL",
       payload: { file, imageType: "cover" },
     });
-    if (coverInputRef.current) {coverInputRef.current.value = "";}
+    if (coverInputRef.current) {
+      coverInputRef.current.value = "";
+    }
   };
 
   const handleScreenshotSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) {return;}
+    if (!file) {
+      return;
+    }
 
     const validation = validateImageFile(file);
     if (!validation.valid) {
@@ -310,7 +333,9 @@ function PublishPageInner({ onExpand, onImport }: PublishPageInnerProps) {
       type: "OPEN_CROP_MODAL",
       payload: { file, imageType: "screenshot" },
     });
-    if (screenshotInputRef.current) {screenshotInputRef.current.value = "";}
+    if (screenshotInputRef.current) {
+      screenshotInputRef.current.value = "";
+    }
   };
 
   const handleDeleteCover = async () => {
@@ -369,9 +394,20 @@ function PublishPageInner({ onExpand, onImport }: PublishPageInnerProps) {
   };
 
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-gradient-to-b from-black via-black/95 to-black">
-      {/* Header */}
-      <div className="flex-shrink-0 border-b border-white/10 bg-black/40 px-6 py-3">
+    <motion.div
+      variants={blurIn}
+      initial="initial"
+      animate="animate"
+      transition={smoothTransition}
+      className="flex h-full flex-col overflow-hidden bg-gradient-to-b from-black via-black/95 to-black"
+    >
+      {/* Header with entrance animation */}
+      <motion.div
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="flex-shrink-0 border-b border-white/10 bg-black/40 px-6 py-3"
+      >
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-lg font-semibold text-foreground">
@@ -407,18 +443,23 @@ function PublishPageInner({ onExpand, onImport }: PublishPageInnerProps) {
             </Button>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Two-Column Layout */}
       <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
         {/* Left Column: Scrollable Form */}
         <div className="flex-1 lg:max-w-2xl overflow-hidden">
           <ScrollArea className="h-full">
-            <div className="p-6 space-y-8">
+            <motion.div
+              variants={staggerContainer}
+              initial="initial"
+              animate="animate"
+              className="p-6 space-y-8"
+            >
               {/* ══════════════════════════════════════════════════════════
                   BASICS
                   ══════════════════════════════════════════════════════════ */}
-              <section className="space-y-4">
+              <motion.section variants={staggerItem} className="space-y-4">
                 <SectionHeader
                   title="Project Details"
                   subtitle="The essentials about your project"
@@ -426,14 +467,20 @@ function PublishPageInner({ onExpand, onImport }: PublishPageInnerProps) {
 
                 {/* Project Name */}
                 <div className="space-y-1.5">
-                  <Label htmlFor="projectName" className="text-sm text-foreground">
+                  <Label
+                    htmlFor="projectName"
+                    className="text-sm text-foreground"
+                  >
                     Project Name *
                   </Label>
                   <Input
                     id="projectName"
                     value={state.projectName}
                     onChange={(e) =>
-                      dispatch({ type: "SET_PROJECT_NAME", payload: e.target.value })
+                      dispatch({
+                        type: "SET_PROJECT_NAME",
+                        payload: e.target.value,
+                      })
                     }
                     placeholder="What's your project called?"
                     className="bg-white/5 border-white/10 text-foreground placeholder:text-muted-foreground focus:border-primary"
@@ -449,7 +496,10 @@ function PublishPageInner({ onExpand, onImport }: PublishPageInnerProps) {
                     id="oneLiner"
                     value={state.oneLiner}
                     onChange={(e) =>
-                      dispatch({ type: "SET_ONE_LINER", payload: e.target.value })
+                      dispatch({
+                        type: "SET_ONE_LINER",
+                        payload: e.target.value,
+                      })
                     }
                     placeholder="Describe your project in one sentence"
                     maxLength={120}
@@ -462,14 +512,20 @@ function PublishPageInner({ onExpand, onImport }: PublishPageInnerProps) {
 
                 {/* Description */}
                 <div className="space-y-1.5">
-                  <Label htmlFor="description" className="text-sm text-foreground">
+                  <Label
+                    htmlFor="description"
+                    className="text-sm text-foreground"
+                  >
                     Description
                   </Label>
                   <Textarea
                     id="description"
                     value={state.description}
                     onChange={(e) =>
-                      dispatch({ type: "SET_DESCRIPTION", payload: e.target.value })
+                      dispatch({
+                        type: "SET_DESCRIPTION",
+                        payload: e.target.value,
+                      })
                     }
                     placeholder="Tell us more about your project..."
                     rows={3}
@@ -480,7 +536,10 @@ function PublishPageInner({ onExpand, onImport }: PublishPageInnerProps) {
                 {/* Category & Stage */}
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <Label htmlFor="category" className="text-sm text-foreground">
+                    <Label
+                      htmlFor="category"
+                      className="text-sm text-foreground"
+                    >
                       Category
                     </Label>
                     <Select
@@ -541,18 +600,20 @@ function PublishPageInner({ onExpand, onImport }: PublishPageInnerProps) {
                   <ChipInput
                     items={state.tags}
                     onAdd={(tag) => dispatch({ type: "ADD_TAG", payload: tag })}
-                    onRemove={(tag) => dispatch({ type: "REMOVE_TAG", payload: tag })}
+                    onRemove={(tag) =>
+                      dispatch({ type: "REMOVE_TAG", payload: tag })
+                    }
                     suggestions={TAG_SUGGESTIONS}
                     placeholder="Add a tag..."
                     maxItems={8}
                   />
                 </div>
-              </section>
+              </motion.section>
 
               {/* ══════════════════════════════════════════════════════════
                   COVER IMAGE
                   ══════════════════════════════════════════════════════════ */}
-              <section className="space-y-4">
+              <motion.section variants={staggerItem} className="space-y-4">
                 <SectionHeader
                   title="Cover Image"
                   subtitle="16:9 ratio recommended"
@@ -599,10 +660,13 @@ function PublishPageInner({ onExpand, onImport }: PublishPageInnerProps) {
                       state.isUploading && "opacity-50 cursor-not-allowed",
                     )}
                   >
-                    {state.isUploading && state.cropModal.imageType === "cover" ? (
+                    {state.isUploading &&
+                    state.cropModal.imageType === "cover" ? (
                       <>
                         <Loader2 className="h-6 w-6 animate-spin" />
-                        <span className="text-sm">Uploading... {state.uploadProgress}%</span>
+                        <span className="text-sm">
+                          Uploading... {state.uploadProgress}%
+                        </span>
                       </>
                     ) : (
                       <>
@@ -620,12 +684,12 @@ function PublishPageInner({ onExpand, onImport }: PublishPageInnerProps) {
                   onChange={handleCoverSelect}
                   className="hidden"
                 />
-              </section>
+              </motion.section>
 
               {/* ══════════════════════════════════════════════════════════
                   LINKS
                   ══════════════════════════════════════════════════════════ */}
-              <section className="space-y-4">
+              <motion.section variants={staggerItem} className="space-y-4">
                 <SectionHeader
                   title="Links"
                   subtitle="Where people can find your project"
@@ -647,7 +711,10 @@ function PublishPageInner({ onExpand, onImport }: PublishPageInnerProps) {
                       type="url"
                       value={state.demoUrl}
                       onChange={(e) =>
-                        dispatch({ type: "SET_DEMO_URL", payload: e.target.value })
+                        dispatch({
+                          type: "SET_DEMO_URL",
+                          payload: e.target.value,
+                        })
                       }
                       placeholder="https://your-demo.com"
                       className="bg-white/5 border-white/10 text-foreground placeholder:text-muted-foreground focus:border-primary"
@@ -668,7 +735,10 @@ function PublishPageInner({ onExpand, onImport }: PublishPageInnerProps) {
                       type="url"
                       value={state.githubUrl}
                       onChange={(e) =>
-                        dispatch({ type: "SET_GITHUB_URL", payload: e.target.value })
+                        dispatch({
+                          type: "SET_GITHUB_URL",
+                          payload: e.target.value,
+                        })
                       }
                       placeholder="https://github.com/..."
                       className="bg-white/5 border-white/10 text-foreground placeholder:text-muted-foreground focus:border-primary"
@@ -689,7 +759,10 @@ function PublishPageInner({ onExpand, onImport }: PublishPageInnerProps) {
                       type="url"
                       value={state.websiteUrl}
                       onChange={(e) =>
-                        dispatch({ type: "SET_WEBSITE_URL", payload: e.target.value })
+                        dispatch({
+                          type: "SET_WEBSITE_URL",
+                          payload: e.target.value,
+                        })
                       }
                       placeholder="https://your-project.com"
                       className="bg-white/5 border-white/10 text-foreground placeholder:text-muted-foreground focus:border-primary"
@@ -710,19 +783,22 @@ function PublishPageInner({ onExpand, onImport }: PublishPageInnerProps) {
                       type="url"
                       value={state.demoVideoUrl}
                       onChange={(e) =>
-                        dispatch({ type: "SET_VIDEO_URL", payload: e.target.value })
+                        dispatch({
+                          type: "SET_VIDEO_URL",
+                          payload: e.target.value,
+                        })
                       }
                       placeholder="YouTube or Loom URL"
                       className="bg-white/5 border-white/10 text-foreground placeholder:text-muted-foreground focus:border-primary"
                     />
                   </div>
                 </div>
-              </section>
+              </motion.section>
 
               {/* ══════════════════════════════════════════════════════════
                   COMMUNITY EXCHANGE
                   ══════════════════════════════════════════════════════════ */}
-              <section className="space-y-4">
+              <motion.section variants={staggerItem} className="space-y-4">
                 <div className="flex items-center justify-between">
                   <SectionHeader
                     title="Community Exchange"
@@ -740,8 +816,12 @@ function PublishPageInner({ onExpand, onImport }: PublishPageInnerProps) {
                   </Label>
                   <ChipInput
                     items={state.asks}
-                    onAdd={(item) => dispatch({ type: "ADD_ASK", payload: item })}
-                    onRemove={(item) => dispatch({ type: "REMOVE_ASK", payload: item })}
+                    onAdd={(item) =>
+                      dispatch({ type: "ADD_ASK", payload: item })
+                    }
+                    onRemove={(item) =>
+                      dispatch({ type: "REMOVE_ASK", payload: item })
+                    }
                     suggestions={[
                       "Feedback",
                       "Co-founder",
@@ -763,8 +843,12 @@ function PublishPageInner({ onExpand, onImport }: PublishPageInnerProps) {
                   </Label>
                   <ChipInput
                     items={state.gives}
-                    onAdd={(item) => dispatch({ type: "ADD_GIVE", payload: item })}
-                    onRemove={(item) => dispatch({ type: "REMOVE_GIVE", payload: item })}
+                    onAdd={(item) =>
+                      dispatch({ type: "ADD_GIVE", payload: item })
+                    }
+                    onRemove={(item) =>
+                      dispatch({ type: "REMOVE_GIVE", payload: item })
+                    }
                     suggestions={[
                       "Product strategy",
                       "Frontend dev",
@@ -776,12 +860,12 @@ function PublishPageInner({ onExpand, onImport }: PublishPageInnerProps) {
                     variant="give"
                   />
                 </div>
-              </section>
+              </motion.section>
 
               {/* ══════════════════════════════════════════════════════════
                   SCREENSHOTS (Optional)
                   ══════════════════════════════════════════════════════════ */}
-              <section className="space-y-4">
+              <motion.section variants={staggerItem} className="space-y-4">
                 <SectionHeader
                   title="Screenshots"
                   subtitle="Optional - showcase your project"
@@ -834,24 +918,32 @@ function PublishPageInner({ onExpand, onImport }: PublishPageInnerProps) {
                   onChange={handleScreenshotSelect}
                   className="hidden"
                 />
-              </section>
+              </motion.section>
 
               {/* Mobile: Preview and Actions at bottom */}
-              <div className="lg:hidden space-y-4 pt-4 border-t border-white/10">
+              <motion.div
+                variants={staggerItem}
+                className="lg:hidden space-y-4 pt-4 border-t border-white/10"
+              >
                 <LivePreviewCard />
                 <PublishActions />
-              </div>
-            </div>
+              </motion.div>
+            </motion.div>
           </ScrollArea>
         </div>
 
         {/* Right Column: Sticky Preview (Desktop only) */}
-        <div className="hidden lg:block w-96 border-l border-white/10 bg-black/20">
+        <motion.div
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.4, delay: 0.2 }}
+          className="hidden lg:block w-96 border-l border-white/10 bg-black/20"
+        >
           <div className="sticky top-0 p-6 space-y-6 h-full overflow-auto">
             <LivePreviewCard />
             <PublishActions />
           </div>
-        </div>
+        </motion.div>
       </div>
 
       {/* Image Crop Modal */}
@@ -862,7 +954,7 @@ function PublishPageInner({ onExpand, onImport }: PublishPageInnerProps) {
         imageType={state.cropModal.imageType}
         onCropComplete={handleCropComplete}
       />
-    </div>
+    </motion.div>
   );
 }
 
@@ -876,7 +968,11 @@ export interface PublishPageProps {
   onImport?: () => void;
 }
 
-export function PublishPage({ workspace, onExpand, onImport }: PublishPageProps) {
+export function PublishPage({
+  workspace,
+  onExpand,
+  onImport,
+}: PublishPageProps) {
   return (
     <PublishFormProvider workspace={workspace}>
       <PublishPageInner onExpand={onExpand} onImport={onImport} />

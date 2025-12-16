@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
 import type { Route } from "next";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -17,6 +18,12 @@ import {
   CardTitle,
 } from "@/components/unified";
 import { Input } from "@/components/unified";
+import {
+  blurIn,
+  staggerContainer,
+  staggerItem,
+  smoothTransition,
+} from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
 
 export function SignInScreen() {
@@ -81,109 +88,142 @@ export function SignInScreen() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <Card className="w-full max-w-lg rounded-lg border border-border bg-card">
-        <CardHeader className="space-y-1">
-          <CardTitle className="font-display text-4xl font-bold tracking-tight text-foreground">
-            Sign in
-          </CardTitle>
-          <CardDescription className="text-sm text-muted-foreground">
-            Continue building your project.
-          </CardDescription>
-        </CardHeader>
+      {/* Page entrance animation - blurIn for premium feel */}
+      <motion.div
+        variants={blurIn}
+        initial="initial"
+        animate="animate"
+        transition={smoothTransition}
+      >
+        <Card className="w-full max-w-lg rounded-lg border border-border bg-card">
+          {/* Staggered content entrance */}
+          <motion.div
+            variants={staggerContainer}
+            initial="initial"
+            animate="animate"
+          >
+            <CardHeader className="space-y-1">
+              <motion.div variants={staggerItem}>
+                <CardTitle className="font-display text-4xl font-bold tracking-tight text-foreground">
+                  Sign in
+                </CardTitle>
+              </motion.div>
+              <motion.div variants={staggerItem}>
+                <CardDescription className="text-sm text-muted-foreground">
+                  Continue building your project.
+                </CardDescription>
+              </motion.div>
+            </CardHeader>
 
-        <form
-          onSubmit={(event) => {
-            void handleSubmit(event);
-          }}
-        >
-          <CardContent className="space-y-4">
-            {/* Error Alert */}
-            {(error || timeoutError) && (
-              <Alert
-                variant="destructive"
-                className="rounded-lg border-red-600/30 bg-red-950/10 text-red-200"
-              >
-                <AlertDescription className="text-xs">
-                  {error || timeoutError}
-                </AlertDescription>
-              </Alert>
-            )}
-
-            {/* Email Field */}
-            <div className="space-y-1.5">
-              <Label
-                htmlFor="email"
-                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-              >
-                Email
-              </Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="you@buffaloprojects.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                autoComplete="email"
-                disabled={loading}
-                className="h-14 rounded-lg border-border bg-background text-base placeholder:text-muted-foreground/40 focus-visible:border-primary/50 focus-visible:ring-0"
-              />
-            </div>
-
-            {/* Password Field */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <Label
-                  htmlFor="password"
-                  className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-                >
-                  Password
-                </Label>
-                <Link
-                  href="/support"
-                  className="text-xs font-medium text-primary transition-colors hover:text-primary/80"
-                >
-                  Forgot password?
-                </Link>
-              </div>
-              <Input
-                id="password"
-                type="password"
-                placeholder="••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                autoComplete="current-password"
-                disabled={loading}
-                className="h-14 rounded-lg border-border bg-background text-base placeholder:text-muted-foreground/40 focus-visible:border-primary/50 focus-visible:ring-0"
-              />
-            </div>
-          </CardContent>
-
-          {/* Footer Actions */}
-          <CardFooter className="flex flex-col gap-4">
-            <Button
-              type="submit"
-              className="h-12 w-full rounded-lg text-base font-semibold"
-              disabled={loading}
+            <form
+              onSubmit={(event) => {
+                void handleSubmit(event);
+              }}
             >
-              {loading ? "Signing in…" : "Sign in"}
-            </Button>
+              <CardContent className="space-y-4">
+                {/* Error Alert - animated entrance */}
+                <AnimatePresence>
+                  {(error || timeoutError) && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <Alert
+                        variant="destructive"
+                        className="rounded-lg border-red-600/30 bg-red-950/10 text-red-200"
+                      >
+                        <AlertDescription className="text-xs">
+                          {error || timeoutError}
+                        </AlertDescription>
+                      </Alert>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
 
-            <div className="flex w-full flex-col gap-3 text-center">
-              <p className="text-sm text-muted-foreground">
-                New to Buffalo Projects?{" "}
-                <Link
-                  href="/join"
-                  className="font-semibold text-primary transition-colors hover:text-primary/80"
+                {/* Email Field */}
+                <motion.div variants={staggerItem} className="space-y-1.5">
+                  <Label
+                    htmlFor="email"
+                    className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                  >
+                    Email
+                  </Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="you@buffaloprojects.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    autoComplete="email"
+                    disabled={loading}
+                    className="h-14 rounded-lg border-border bg-background text-base placeholder:text-muted-foreground/40 focus-visible:border-primary/50 focus-visible:ring-0"
+                  />
+                </motion.div>
+
+                {/* Password Field */}
+                <motion.div variants={staggerItem} className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <Label
+                      htmlFor="password"
+                      className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                    >
+                      Password
+                    </Label>
+                    <Link
+                      href="/support"
+                      className="text-xs font-medium text-primary transition-colors hover:text-primary/80"
+                    >
+                      Forgot password?
+                    </Link>
+                  </div>
+                  <Input
+                    id="password"
+                    type="password"
+                    placeholder="••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    autoComplete="current-password"
+                    disabled={loading}
+                    className="h-14 rounded-lg border-border bg-background text-base placeholder:text-muted-foreground/40 focus-visible:border-primary/50 focus-visible:ring-0"
+                  />
+                </motion.div>
+              </CardContent>
+
+              {/* Footer Actions */}
+              <CardFooter className="flex flex-col gap-4">
+                <motion.div variants={staggerItem} className="w-full">
+                  <Button
+                    type="submit"
+                    className="h-12 w-full rounded-lg text-base font-semibold"
+                    disabled={loading}
+                  >
+                    {loading ? "Signing in…" : "Sign in"}
+                  </Button>
+                </motion.div>
+
+                <motion.div
+                  variants={staggerItem}
+                  className="flex w-full flex-col gap-3 text-center"
                 >
-                  Create an account
-                </Link>
-              </p>
-            </div>
-          </CardFooter>
-        </form>
-      </Card>
+                  <p className="text-sm text-muted-foreground">
+                    New to Buffalo Projects?{" "}
+                    <Link
+                      href="/join"
+                      className="font-semibold text-primary transition-colors hover:text-primary/80"
+                    >
+                      Create an account
+                    </Link>
+                  </p>
+                </motion.div>
+              </CardFooter>
+            </form>
+          </motion.div>
+        </Card>
+      </motion.div>
     </div>
   );
 }
