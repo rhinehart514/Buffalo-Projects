@@ -251,7 +251,9 @@ export function Badge({
       // Interactive feedback - makes users feel IN CONTROL
       whileHover={isClickable ? { scale: 1.02, y: -1 } : undefined}
       whileTap={isClickable ? { scale: 0.97 } : undefined}
-      transition={isClickable ? spring.snappy : { duration: durationSeconds.fast }}
+      transition={
+        isClickable ? spring.snappy : { duration: durationSeconds.fast }
+      }
       className={cn(
         // Base
         "inline-flex items-center justify-center",
