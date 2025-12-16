@@ -1,7 +1,7 @@
 import {
-  DSLayout,
-  DSContentGrid,
-  DSDashboardSkeleton,
+  DashboardLayout,
+  ContentGrid,
+  DashboardSkeleton,
 } from "@/components/unified";
 
 /**
@@ -12,8 +12,8 @@ import {
  */
 export default function DashboardLoading() {
   return (
-    <DSLayout maxWidth="default">
-      <DSContentGrid
+    <DashboardLayout maxWidth="default">
+      <ContentGrid
         sidebar={
           <div className="space-y-4">
             {/* Stats Sidebar Skeleton */}
@@ -83,9 +83,9 @@ export default function DashboardLoading() {
           <div className="h-12 rounded-lg border border-[rgba(255,255,255,0.06)] bg-[#0A0A0A] animate-pulse" />
 
           {/* Projects Grid Skeleton */}
-          <DSDashboardSkeleton />
+          <DashboardSkeleton />
         </div>
-      </DSContentGrid>
-    </DSLayout>
+      </ContentGrid>
+    </DashboardLayout>
   );
 }

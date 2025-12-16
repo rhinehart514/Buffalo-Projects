@@ -8,6 +8,7 @@
  * Smooth indicator animations and keyboard navigation.
  */
 
+import { motion } from "framer-motion";
 import React, {
   createContext,
   useCallback,
@@ -17,11 +18,11 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { motion } from "framer-motion";
+
+import { durationSeconds } from "../../tokens";
 
 import { cn } from "@/lib/utils";
 
-import { durationSeconds } from "../../tokens";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // TYPES

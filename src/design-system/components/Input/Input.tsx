@@ -15,16 +15,41 @@ import { cn } from "@/lib/utils";
 
 export interface InputProps
   extends React.InputHTMLAttributes<HTMLInputElement> {
+  /** Label text (renders Label above input) */
+  label?: string;
   /** Error state */
   error?: boolean;
   /** Error message */
   errorMessage?: string;
+  /** Helper text below input */
+  helperText?: string;
+  /** Icon on the left */
+  leftIcon?: React.ReactNode;
+  /** Icon on the right */
+  rightIcon?: React.ReactNode;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ className, type = "text", error, errorMessage, ...props }, ref) => {
-    return (
-      <div className="w-full">
+  ({
+    className,
+    type = "text",
+    error,
+    errorMessage,
+    label,
+    helperText,
+    leftIcon,
+    rightIcon,
+    ...props
+  }, ref) => {
+    const hasIcons = leftIcon || rightIcon;
+
+    const inputElement = (
+      <div className={cn("relative", hasIcons && "flex items-center")}>
+        {leftIcon && (
+          <span className="absolute left-3 text-[#525252] pointer-events-none">
+            {leftIcon}
+          </span>
+        )}
         <input
           type={type}
           ref={ref}
@@ -55,15 +80,42 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
               "focus:border-[#EF4444]",
               "focus:ring-[rgba(239,68,68,0.15)]",
             ],
+            // Icon padding
+            leftIcon && "pl-10",
+            rightIcon && "pr-10",
             className,
           )}
           {...props}
         />
-        {error && errorMessage && (
-          <p className="mt-1.5 text-sm text-[#EF4444]">{errorMessage}</p>
+        {rightIcon && (
+          <span className="absolute right-3 text-[#525252] pointer-events-none">
+            {rightIcon}
+          </span>
         )}
       </div>
     );
+
+    // If there's a label, wrap everything
+    if (label || helperText || (error && errorMessage)) {
+      return (
+        <div className="w-full space-y-1.5">
+          {label && (
+            <label className="block text-sm font-medium text-[#A3A3A3]">
+              {label}
+            </label>
+          )}
+          {inputElement}
+          {helperText && !error && (
+            <p className="text-sm text-[#525252]">{helperText}</p>
+          )}
+          {error && errorMessage && (
+            <p className="text-sm text-[#EF4444]">{errorMessage}</p>
+          )}
+        </div>
+      );
+    }
+
+    return inputElement;
   },
 );
 
@@ -75,55 +127,76 @@ Input.displayName = "Input";
 
 export interface TextareaProps
   extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+  /** Label text (renders Label above textarea) */
+  label?: string;
   /** Error state */
   error?: boolean;
   /** Error message */
   errorMessage?: string;
+  /** Helper text below textarea */
+  helperText?: string;
 }
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
-  ({ className, error, errorMessage, ...props }, ref) => {
-    return (
-      <div className="w-full">
-        <textarea
-          ref={ref}
-          className={cn(
-            // Base styles
-            "w-full min-h-[120px]",
-            "bg-[#0A0A0A]",
-            "border border-[rgba(255,255,255,0.06)]",
-            "rounded-md",
-            "px-3.5 py-2.5",
-            "text-base text-white",
-            "placeholder:text-[#525252]",
-            "resize-y",
-            // Transitions
-            "transition-all duration-150",
-            // Hover
-            "hover:border-[rgba(255,255,255,0.1)]",
-            // Focus
-            "focus:outline-none",
-            "focus:border-[#0070F3]",
-            "focus:ring-2 focus:ring-[rgba(0,112,243,0.15)]",
-            // Disabled
-            "disabled:bg-[#000000]",
-            "disabled:text-[#404040]",
-            "disabled:cursor-not-allowed",
-            // Error state
-            error && [
-              "border-[#EF4444]",
-              "focus:border-[#EF4444]",
-              "focus:ring-[rgba(239,68,68,0.15)]",
-            ],
-            className,
-          )}
-          {...props}
-        />
-        {error && errorMessage && (
-          <p className="mt-1.5 text-sm text-[#EF4444]">{errorMessage}</p>
+  ({ className, error, errorMessage, label, helperText, ...props }, ref) => {
+    const textareaElement = (
+      <textarea
+        ref={ref}
+        className={cn(
+          // Base styles
+          "w-full min-h-[120px]",
+          "bg-[#0A0A0A]",
+          "border border-[rgba(255,255,255,0.06)]",
+          "rounded-md",
+          "px-3.5 py-2.5",
+          "text-base text-white",
+          "placeholder:text-[#525252]",
+          "resize-y",
+          // Transitions
+          "transition-all duration-150",
+          // Hover
+          "hover:border-[rgba(255,255,255,0.1)]",
+          // Focus
+          "focus:outline-none",
+          "focus:border-[#0070F3]",
+          "focus:ring-2 focus:ring-[rgba(0,112,243,0.15)]",
+          // Disabled
+          "disabled:bg-[#000000]",
+          "disabled:text-[#404040]",
+          "disabled:cursor-not-allowed",
+          // Error state
+          error && [
+            "border-[#EF4444]",
+            "focus:border-[#EF4444]",
+            "focus:ring-[rgba(239,68,68,0.15)]",
+          ],
+          className,
         )}
-      </div>
+        {...props}
+      />
     );
+
+    // If there's a label, wrap everything
+    if (label || helperText || (error && errorMessage)) {
+      return (
+        <div className="w-full space-y-1.5">
+          {label && (
+            <label className="block text-sm font-medium text-[#A3A3A3]">
+              {label}
+            </label>
+          )}
+          {textareaElement}
+          {helperText && !error && (
+            <p className="text-sm text-[#525252]">{helperText}</p>
+          )}
+          {error && errorMessage && (
+            <p className="text-sm text-[#EF4444]">{errorMessage}</p>
+          )}
+        </div>
+      );
+    }
+
+    return textareaElement;
   },
 );
 

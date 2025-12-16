@@ -1,8 +1,8 @@
 import {
-  DSLayout,
-  DSPageHeader,
-  DSProjectGrid,
-  DSCardSkeleton,
+  DashboardLayout,
+  PageHeader,
+  ProjectGrid,
+  CardSkeleton,
 } from "@/components/unified";
 
 /**
@@ -11,9 +11,9 @@ import {
  */
 export default function DiscoverLoading() {
   return (
-    <DSLayout maxWidth="wide">
+    <DashboardLayout maxWidth="wide">
       {/* Page Header Skeleton */}
-      <DSPageHeader
+      <PageHeader
         title=""
         animate={false}
         className="mb-6"
@@ -51,11 +51,11 @@ export default function DiscoverLoading() {
       </div>
 
       {/* Gallery grid skeleton */}
-      <DSProjectGrid columns={3}>
+      <ProjectGrid columns={3}>
         {Array.from({ length: 9 }).map((_, i) => (
-          <DSCardSkeleton key={i} />
+          <CardSkeleton key={i} />
         ))}
-      </DSProjectGrid>
-    </DSLayout>
+      </ProjectGrid>
+    </DashboardLayout>
   );
 }

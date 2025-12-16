@@ -1,5 +1,5 @@
 "use client";
-/* eslint-disable @typescript-eslint/no-misused-promises, @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-misused-promises */
 
 import { m } from "framer-motion";
 import { useRouter } from "next/navigation";
@@ -32,7 +32,7 @@ import {
   Card,
   CardContent,
   ProjectCard,
-  DSDashboardSkeleton,
+  DashboardSkeleton,
 } from "@/components/unified";
 import { WorkspaceDeleteDialog } from "@/components/workspace/publishing/WorkspaceDeleteDialog";
 import { Plus, FileText, Github, Download, Upload, Users } from "@/icons";
@@ -537,7 +537,7 @@ export function DashboardScreen() {
             <div className="h-12 rounded-lg border border-[rgba(255,255,255,0.06)] bg-[#0A0A0A] animate-pulse" />
 
             {/* Project Grid - DS v2 Skeleton */}
-            <DSDashboardSkeleton />
+            <DashboardSkeleton />
           </div>
 
           {/* Sidebar Skeleton */}

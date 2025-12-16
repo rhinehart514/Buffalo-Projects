@@ -8,18 +8,20 @@
  * Should feel informative, not alarming.
  */
 
-import React from "react";
 import { motion } from "framer-motion";
+import React from "react";
+
+import { durationSeconds } from "../../tokens";
 
 import { cn } from "@/lib/utils";
 
-import { durationSeconds } from "../../tokens";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // TYPES
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-export type BadgeVariant =
+// Core variants
+type CoreBadgeVariant =
   | "default"
   | "secondary"
   | "success"
@@ -28,9 +30,35 @@ export type BadgeVariant =
   | "info"
   | "outline";
 
+// Extended variants (aliases for backwards compatibility)
+export type BadgeVariant = CoreBadgeVariant | "destructive";
+
+// Map extended variants to core variants
+const variantMap: Record<BadgeVariant, CoreBadgeVariant> = {
+  default: "default",
+  secondary: "secondary",
+  success: "success",
+  warning: "warning",
+  danger: "danger",
+  info: "info",
+  outline: "outline",
+  destructive: "danger", // alias
+};
+
 export type BadgeSize = "sm" | "md" | "lg";
 
-export interface BadgeProps {
+// Exclude events that conflict with framer-motion
+type SafeSpanProps = Omit<
+  React.HTMLAttributes<HTMLSpanElement>,
+  | 'children'
+  | 'onDrag'
+  | 'onDragStart'
+  | 'onDragEnd'
+  | 'onAnimationStart'
+  | 'onAnimationEnd'
+>;
+
+export interface BadgeProps extends SafeSpanProps {
   /** Badge content */
   children: React.ReactNode;
   /** Visual variant */
@@ -47,13 +75,17 @@ export interface BadgeProps {
   animate?: boolean;
   /** Custom className */
   className?: string;
+  /** Inline styles (for custom colors) */
+  style?: React.CSSProperties;
+  /** Click handler (makes badge interactive) */
+  onClick?: (e: React.MouseEvent<HTMLSpanElement>) => void;
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // VARIANT STYLES
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-const variantStyles: Record<BadgeVariant, string> = {
+const variantStyles: Record<CoreBadgeVariant, string> = {
   default: cn(
     "bg-[rgba(255,255,255,0.06)]",
     "text-[#A3A3A3]",
@@ -91,7 +123,7 @@ const variantStyles: Record<BadgeVariant, string> = {
   ),
 };
 
-const dotColors: Record<BadgeVariant, string> = {
+const dotColors: Record<CoreBadgeVariant, string> = {
   default: "bg-[#525252]",
   secondary: "bg-[#525252]",
   success: "bg-[#10B981]",
@@ -126,6 +158,9 @@ export function Badge({
   onRemove,
   animate = false,
   className,
+  style,
+  onClick,
+  ...rest
 }: BadgeProps) {
   const Wrapper = animate ? motion.span : "span";
   const wrapperProps = animate
@@ -137,9 +172,15 @@ export function Badge({
       }
     : {};
 
+  const isClickable = !!onClick;
+  const resolvedVariant = variantMap[variant];
+
   return (
     <Wrapper
       {...wrapperProps}
+      {...rest}
+      onClick={onClick}
+      style={style}
       className={cn(
         // Base
         "inline-flex items-center justify-center",
@@ -149,9 +190,11 @@ export function Badge({
         "whitespace-nowrap",
         "select-none",
         // Variant
-        variantStyles[variant],
+        variantStyles[resolvedVariant],
         // Size
         sizeStyles[size],
+        // Interactive
+        isClickable && "cursor-pointer hover:opacity-80 transition-opacity",
         className,
       )}
     >
@@ -161,7 +204,7 @@ export function Badge({
           className={cn(
             "rounded-full flex-shrink-0",
             dotSizes[size],
-            dotColor || dotColors[variant],
+            dotColor || dotColors[resolvedVariant],
           )}
           style={dotColor ? { backgroundColor: dotColor } : undefined}
         />

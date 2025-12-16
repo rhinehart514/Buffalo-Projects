@@ -8,12 +8,13 @@
  * Generates pleasing gradients when no image is available.
  */
 
-import React, { useMemo, useState } from "react";
 import { motion } from "framer-motion";
+import React, { useMemo, useState } from "react";
+
+import { durationSeconds } from "../../tokens";
 
 import { cn } from "@/lib/utils";
 
-import { durationSeconds } from "../../tokens";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // TYPES

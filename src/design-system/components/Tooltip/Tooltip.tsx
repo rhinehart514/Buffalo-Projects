@@ -8,13 +8,14 @@
  * Uses portal to escape overflow constraints.
  */
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+
+import { durationSeconds } from "../../tokens";
 
 import { cn } from "@/lib/utils";
 
-import { durationSeconds } from "../../tokens";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // TYPES
@@ -182,7 +183,7 @@ export function Tooltip({
   }, [isVisible, updatePosition]);
 
   // Clone child to attach ref and events
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+   
   const childProps = children.props as Record<string, unknown>;
   const trigger = React.cloneElement(children, {
     ref: triggerRef,

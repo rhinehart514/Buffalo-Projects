@@ -5,13 +5,14 @@
  * "Effortless Premium" - Celebrate the output, not the UI
  */
 
-import React from "react";
 import { motion } from "framer-motion";
+import React from "react";
 
-import { cn } from "@/lib/utils";
 
 import { Button } from "../components/Button";
 import { spring } from "../tokens";
+
+import { cn } from "@/lib/utils";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // ANIMATED CHECKMARK

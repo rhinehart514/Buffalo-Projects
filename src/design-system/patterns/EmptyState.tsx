@@ -7,12 +7,13 @@
  * Every empty state should make users feel capable, not lost.
  */
 
-import React from "react";
 import { motion } from "framer-motion";
+import React from "react";
+
+import { Button } from "../components/Button";
 
 import { cn } from "@/lib/utils";
 
-import { Button } from "../components/Button";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // TYPES

@@ -151,7 +151,8 @@ export default function DesignSystemPage() {
                 label="Password"
                 type="password"
                 placeholder="••••••"
-                error="Password must be at least 8 characters"
+                error
+                errorMessage="Password must be at least 8 characters"
               />
             </CardContent>
           </Card>

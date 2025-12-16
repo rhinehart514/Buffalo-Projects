@@ -8,6 +8,8 @@
  * Smooth animations, keyboard navigation, and proper positioning.
  */
 
+import { AnimatePresence, motion } from "framer-motion";
+import { Check, ChevronDown } from "lucide-react";
 import React, {
   createContext,
   useCallback,
@@ -17,13 +19,12 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { createPortal } from "react-dom";
-import { Check, ChevronDown } from "lucide-react";
+
+import { durationSeconds } from "../../tokens";
 
 import { cn } from "@/lib/utils";
 
-import { durationSeconds } from "../../tokens";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // TYPES
@@ -137,7 +138,7 @@ export function Dropdown<T = string>({
 
   // Filter options based on search
   const filteredOptions = useMemo(() => {
-    if (!searchQuery) return options;
+    if (!searchQuery) {return options;}
     const query = searchQuery.toLowerCase();
     return options.filter(
       (opt) =>
@@ -160,7 +161,7 @@ export function Dropdown<T = string>({
 
   // Handle open/close
   const handleOpen = useCallback(() => {
-    if (disabled) return;
+    if (disabled) {return;}
     updatePosition();
     setIsOpen(true);
     setActiveIndex(-1);
@@ -176,7 +177,7 @@ export function Dropdown<T = string>({
   // Handle selection
   const handleSelect = useCallback(
     (option: DropdownOption<T>) => {
-      if (option.disabled) return;
+      if (option.disabled) {return;}
       onChange?.(option.value);
       handleClose();
     },
@@ -231,7 +232,7 @@ export function Dropdown<T = string>({
 
   // Click outside to close
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {return;}
 
     const handleClickOutside = (e: MouseEvent) => {
       if (
@@ -257,7 +258,7 @@ export function Dropdown<T = string>({
 
   // Update position on scroll/resize
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {return;}
 
     window.addEventListener("scroll", updatePosition, true);
     window.addEventListener("resize", updatePosition);
@@ -548,7 +549,7 @@ export function ActionMenu({
 
   // Click outside
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {return;}
 
     const handleClickOutside = (e: MouseEvent) => {
       if (

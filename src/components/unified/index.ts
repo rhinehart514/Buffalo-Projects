@@ -1,17 +1,26 @@
 /**
  * Unified Design System - Single Import Point
- * Buffalo Projects Design System
+ * Buffalo Projects Design System v2 - "Effortless Premium"
  *
  * Import everything from here for consistency
  * Example: import { Button, Card, StatCard } from "@/components/unified"
+ *
+ * MIGRATION COMPLETE: DS v2 components are now the default exports
  */
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CORE UI COMPONENTS - Enhanced shadcn primitives
+// CORE UI COMPONENTS - Design System v2 (with motion)
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-export { Button } from "../ui-next";
-export { Input, Textarea } from "../ui-next";
+// Button - DS v2 with variants, sizes, motion
+export { Button } from "../../design-system/components/Button";
+export type {
+  ButtonProps,
+  ButtonVariant,
+  ButtonSize,
+} from "../../design-system/components/Button";
+
+// Card - DS v2 with variants, padding options, motion
 export {
   Card,
   CardHeader,
@@ -19,14 +28,173 @@ export {
   CardDescription,
   CardContent,
   CardFooter,
-} from "../ui-next";
-export { Badge, Dot } from "../ui-next";
-export { Label } from "../ui/label";
-export { FeatureCard } from "../ui/card";
-export { Progress } from "../ui/progress";
-export { Switch } from "../ui/switch";
+} from "../../design-system/components/Card";
+export type {
+  CardProps,
+  CardVariant,
+  CardPadding,
+  CardHeaderProps,
+  CardTitleProps,
+  CardDescriptionProps,
+  CardContentProps,
+  CardFooterProps,
+} from "../../design-system/components/Card";
 
-// Dialog exports
+// Input - DS v2 with labels, form fields
+export {
+  Input,
+  Textarea,
+  Label,
+  FormField,
+} from "../../design-system/components/Input";
+export type {
+  InputProps,
+  TextareaProps,
+  LabelProps,
+  FormFieldProps,
+} from "../../design-system/components/Input";
+
+// Badge - DS v2 with variants, groups, status indicators
+export {
+  Badge,
+  BadgeGroup,
+  StatusBadge,
+  TagBadge,
+} from "../../design-system/components/Badge";
+export type {
+  BadgeProps,
+  BadgeGroupProps,
+  BadgeVariant,
+  BadgeSize,
+  StatusBadgeProps,
+  TagBadgeProps,
+} from "../../design-system/components/Badge";
+
+// Avatar - DS v2 with groups, name display
+export {
+  Avatar,
+  AvatarGroup,
+  AvatarWithName,
+} from "../../design-system/components/Avatar";
+export type {
+  AvatarProps,
+  AvatarGroupProps,
+  AvatarWithNameProps,
+  AvatarSize,
+} from "../../design-system/components/Avatar";
+
+// Tooltip - DS v2 with rich content, shortcuts
+export {
+  Tooltip,
+  InfoTooltip,
+  TooltipTitle,
+  TooltipDescription,
+  ShortcutTooltip,
+} from "../../design-system/components/Tooltip";
+export type {
+  TooltipProps,
+  TooltipPosition,
+  TooltipAlign,
+  InfoTooltipProps,
+  TooltipTitleProps,
+  TooltipDescriptionProps,
+  ShortcutTooltipProps,
+} from "../../design-system/components/Tooltip";
+
+// Dropdown - DS v2 custom dropdown (rename to avoid conflict)
+export {
+  Dropdown as DSDropdown,
+  Select as DSSelect,
+  ActionMenu,
+  useDropdown,
+} from "../../design-system/components/Dropdown";
+export type {
+  DropdownOption,
+  DropdownProps as DSDropdownProps,
+  SelectProps as DSSelectProps,
+  MenuAction,
+  ActionMenuProps,
+} from "../../design-system/components/Dropdown";
+
+// Tabs - DS v2 custom tabs (rename to avoid conflict)
+export {
+  Tabs as DSTabs,
+  TabPanel,
+  SimpleTabs,
+  useTabs,
+} from "../../design-system/components/Tabs";
+export type {
+  Tab,
+  TabsProps as DSTabsProps,
+  TabsVariant,
+  TabsSize,
+  TabPanelProps,
+  SimpleTabsProps,
+} from "../../design-system/components/Tabs";
+
+// Toast - DS v2 with provider, hook
+export {
+  ToastProvider,
+  useToast,
+  toast,
+  setGlobalToastHandler,
+} from "../../design-system/components/Toast";
+export type {
+  Toast as ToastType,
+  ToastOptions,
+  ToastType as ToastVariant,
+  ToastPosition,
+  ToastProviderProps,
+} from "../../design-system/components/Toast";
+
+// Progress - DS v2 with bar, circular, steps
+export {
+  ProgressBar,
+  CircularProgress,
+  StepProgress,
+  ProgressRing,
+} from "../../design-system/components/Progress";
+export type {
+  ProgressBarProps,
+  ProgressVariant,
+  ProgressSize,
+  CircularProgressProps,
+  Step,
+  StepProgressProps,
+  ProgressRingProps,
+} from "../../design-system/components/Progress";
+
+// Modal - DS v2 with motion
+export {
+  Modal,
+  ModalHeader,
+  ModalContent,
+  ModalFooter,
+} from "../../design-system/components/Modal";
+export type {
+  ModalProps,
+  ModalHeaderProps,
+  ModalContentProps,
+  ModalFooterProps,
+} from "../../design-system/components/Modal";
+
+// ProjectCard - DS v2 with status, skeleton
+export {
+  ProjectCard as DSProjectCard,
+  ProjectCardSkeleton as DSProjectCardSkeleton,
+  CreateProjectCard as DSCreateProjectCard,
+} from "../../design-system/components/ProjectCard";
+export type {
+  ProjectCardProps as DSProjectCardProps,
+  ProjectStatus as DSProjectCardStatus,
+  CreateProjectCardProps as DSCreateProjectCardProps,
+} from "../../design-system/components/ProjectCard";
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// SHADCN/UI PRIMITIVES - For complex components not yet in DS v2
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+// Dialog (use shadcn until DS v2 Modal is fully featured)
 export {
   Dialog,
   DialogContent,
@@ -37,10 +205,10 @@ export {
   DialogTrigger,
 } from "../ui/dialog";
 
-// Alert exports
+// Alert
 export { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 
-// Select exports
+// Select (shadcn - primary export for controlled select with children)
 export {
   Select,
   SelectContent,
@@ -54,7 +222,7 @@ export {
   SelectValue,
 } from "../ui/select";
 
-// DropdownMenu exports
+// DropdownMenu (shadcn - for complex menus)
 export {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -73,13 +241,22 @@ export {
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 
-// Avatar exports
-export { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+// Avatar primitives (for custom implementations)
+export {
+  Avatar as AvatarPrimitive,
+  AvatarFallback,
+  AvatarImage,
+} from "../ui/avatar";
 
-// Tabs exports
-export { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
+// Tabs (shadcn - primary export for controlled tabs with children)
+export {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "../ui/tabs";
 
-// Sheet exports
+// Sheet
 export {
   Sheet,
   SheetClose,
@@ -91,20 +268,29 @@ export {
   SheetTrigger,
 } from "../ui/sheet";
 
-// ScrollArea exports
+// ScrollArea
 export { ScrollArea, ScrollBar } from "../ui/scroll-area";
 
-// Separator export
+// Separator
 export { Separator } from "../ui/separator";
 
-// Toaster export (Sonner)
+// Toaster (Sonner - for existing toast integrations)
 export { Toaster } from "../ui/sonner";
 
-// TextHoverEffect export
+// TextHoverEffect
 export { TextHoverEffect } from "../ui/text-hover-effect";
 
-// Skeleton and other utilities
+// Skeleton (shadcn version)
 export { Skeleton } from "../ui/Skeleton";
+
+// Switch
+export { Switch } from "../ui/switch";
+
+// Progress (shadcn version - for simple cases)
+export { Progress } from "../ui/progress";
+
+// FeatureCard (legacy)
+export { FeatureCard } from "../ui/card";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // BUFFALO COMPONENTS - Custom pattern components
@@ -174,208 +360,65 @@ export {
   STAGE_COLORS,
 } from "../../tokens/semantic/components";
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// DESIGN SYSTEM V2 - "Effortless Premium" components
-// New animated components with framer-motion
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-// V2 Button with motion
-export { Button as DSButton } from "../../design-system/components/Button";
-
-// V2 Card with motion
+// DS v2 Tokens
 export {
-  Card as DSCard,
-  CardHeader as DSCardHeader,
-  CardTitle as DSCardTitle,
-  CardDescription as DSCardDescription,
-  CardContent as DSCardContent,
-  CardFooter as DSCardFooter,
-} from "../../design-system/components/Card";
-
-// V2 Input components
-export {
-  Input as DSInput,
-  Textarea as DSTextarea,
-  Label as DSLabel,
-  FormField as DSFormField,
-} from "../../design-system/components/Input";
-
-// V2 Modal with motion
-export {
-  Modal as DSModal,
-  ModalHeader as DSModalHeader,
-  ModalContent as DSModalContent,
-  ModalFooter as DSModalFooter,
-} from "../../design-system/components/Modal";
-
-// V2 ProjectCard with motion
-export {
-  ProjectCard as DSProjectCard,
-  ProjectCardSkeleton as DSProjectCardSkeleton,
-  CreateProjectCard as DSCreateProjectCard,
-} from "../../design-system/components/ProjectCard";
-
-// V2 Badge components
-export {
-  Badge as DSBadge,
-  BadgeGroup as DSBadgeGroup,
-  StatusBadge as DSStatusBadge,
-  TagBadge as DSTagBadge,
-} from "../../design-system/components/Badge";
-
-// V2 Avatar components
-export {
-  Avatar as DSAvatar,
-  AvatarGroup as DSAvatarGroup,
-  AvatarWithName as DSAvatarWithName,
-} from "../../design-system/components/Avatar";
-
-// V2 Tooltip components
-export {
-  Tooltip as DSTooltip,
-  InfoTooltip as DSInfoTooltip,
-  TooltipTitle as DSTooltipTitle,
-  TooltipDescription as DSTooltipDescription,
-  ShortcutTooltip as DSShortcutTooltip,
-} from "../../design-system/components/Tooltip";
-
-// V2 Layouts
-export {
-  DashboardLayout as DSLayout,
-  PageHeader as DSPageHeader,
-  ContentGrid as DSContentGrid,
-  ProjectGrid as DSProjectGrid,
-  Section as DSSection,
-  SidebarCard as DSSidebarCard,
-} from "../../design-system/layouts";
-
-// V2 Patterns - Empty States
-export {
-  EmptyState as DSEmptyState,
-  NoProjectsEmptyState as DSNoProjectsEmptyState,
-  NoResultsEmptyState as DSNoResultsEmptyState,
-} from "../../design-system/patterns";
-
-// V2 Patterns - Loading States
-export {
-  Skeleton as DSSkeleton,
-  SkeletonShimmer as DSSkeletonShimmer,
-  Spinner as DSSpinner,
-  PageLoading as DSPageLoading,
-  DashboardSkeleton as DSDashboardSkeleton,
-  CardSkeleton as DSCardSkeleton,
-} from "../../design-system/patterns";
-
-// V2 Patterns - Success States
-export {
-  SuccessState as DSSuccessState,
-  PublishSuccess as DSPublishSuccess,
-} from "../../design-system/patterns";
-
-// V2 Tokens
-export {
-  colors as DSColors,
-  spacing as DSSpacing,
-  radius as DSRadius,
-  durationSeconds as DSDuration,
-  easing as DSEasing,
+  colors,
+  spacing,
+  radius,
+  durationSeconds,
+  easing,
 } from "../../design-system/tokens";
 
-// V2 Dropdown components
-export {
-  Dropdown as DSDropdown,
-  Select as DSSelect,
-  ActionMenu as DSActionMenu,
-} from "../../design-system/components/Dropdown";
-
-// V2 Tabs components
-export {
-  Tabs as DSTabs,
-  TabPanel as DSTabPanel,
-  SimpleTabs as DSSimpleTabs,
-} from "../../design-system/components/Tabs";
-
-// V2 Toast components
-export {
-  ToastProvider as DSToastProvider,
-  useToast as useDSToast,
-  toast as dsToast,
-} from "../../design-system/components/Toast";
-
-// V2 Progress components
-export {
-  ProgressBar as DSProgressBar,
-  CircularProgress as DSCircularProgress,
-  StepProgress as DSStepProgress,
-  ProgressRing as DSProgressRing,
-} from "../../design-system/components/Progress";
-
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// DESIGN SYSTEM V2 TYPES
-// Export types for full TypeScript support
+// DESIGN SYSTEM V2 - Layouts & Patterns
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-export type {
-  ButtonProps as DSButtonProps,
-  ButtonVariant as DSButtonVariant,
-  ButtonSize as DSButtonSize,
-} from "../../design-system/components/Button";
+// Layouts
+export {
+  DashboardLayout,
+  PageHeader,
+  ContentGrid,
+  ProjectGrid,
+  Section,
+  SidebarCard,
+} from "../../design-system/layouts";
 
-export type {
-  CardProps as DSCardProps,
-  CardVariant as DSCardVariant,
-  CardPadding as DSCardPadding,
-} from "../../design-system/components/Card";
+// Empty States
+export {
+  EmptyState as DSEmptyState,
+  NoProjectsEmptyState,
+  NoResultsEmptyState,
+} from "../../design-system/patterns";
 
-export type {
-  BadgeProps as DSBadgeProps,
-  BadgeVariant as DSBadgeVariant,
-  BadgeSize as DSBadgeSize,
-} from "../../design-system/components/Badge";
+// Loading States
+export {
+  Skeleton as DSSkeleton,
+  SkeletonShimmer,
+  Spinner,
+  PageLoading,
+  DashboardSkeleton,
+  CardSkeleton,
+} from "../../design-system/patterns";
 
-export type {
-  AvatarProps as DSAvatarProps,
-  AvatarSize as DSAvatarSize,
-} from "../../design-system/components/Avatar";
-
-export type {
-  TooltipProps as DSTooltipProps,
-  TooltipPosition as DSTooltipPosition,
-} from "../../design-system/components/Tooltip";
-
-export type {
-  DropdownOption as DSDropdownOption,
-  DropdownProps as DSDropdownProps,
-  SelectProps as DSSelectProps,
-  MenuAction as DSMenuAction,
-  ActionMenuProps as DSActionMenuProps,
-} from "../../design-system/components/Dropdown";
-
-export type {
-  Tab as DSTab,
-  TabsProps as DSTabsProps,
-  TabsVariant as DSTabsVariant,
-  TabsSize as DSTabsSize,
-} from "../../design-system/components/Tabs";
-
-export type {
-  Toast as DSToastType,
-  ToastOptions as DSToastOptions,
-  ToastType as DSToastVariant,
-} from "../../design-system/components/Toast";
-
-export type {
-  ProgressBarProps as DSProgressBarProps,
-  CircularProgressProps as DSCircularProgressProps,
-  StepProgressProps as DSStepProgressProps,
-  ProgressVariant as DSProgressVariant,
-  Step as DSStep,
-} from "../../design-system/components/Progress";
+// Success States
+export {
+  SuccessState,
+  PublishSuccess,
+} from "../../design-system/patterns";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// LEGACY SUPPORT - Keep for gradual migration
-// These will be removed in future versions
+// LEGACY EXPORTS - For backwards compatibility during migration
+// These are the old ui-next components, use sparingly
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-// Export old Button for components that still need asChild support
-export { Button as LegacyButton } from "../ui/button";
+export { Button as LegacyButton } from "../ui-next";
+export {
+  Card as LegacyCard,
+  CardHeader as LegacyCardHeader,
+  CardTitle as LegacyCardTitle,
+  CardDescription as LegacyCardDescription,
+  CardContent as LegacyCardContent,
+  CardFooter as LegacyCardFooter,
+} from "../ui-next";
+export { Badge as LegacyBadge, Dot } from "../ui-next";
+export { Input as LegacyInput, Textarea as LegacyTextarea } from "../ui-next";

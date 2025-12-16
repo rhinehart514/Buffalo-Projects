@@ -8,6 +8,8 @@
  * Smooth animations, auto-dismiss, and stackable.
  */
 
+import { AnimatePresence, motion } from "framer-motion";
+import { CheckCircle2, AlertCircle, AlertTriangle, Info, X } from "lucide-react";
 import React, {
   createContext,
   useCallback,
@@ -15,9 +17,7 @@ import React, {
   useEffect,
   useState,
 } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { createPortal } from "react-dom";
-import { CheckCircle2, AlertCircle, AlertTriangle, Info, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
