@@ -249,12 +249,7 @@ export {
 } from "../ui/avatar";
 
 // Tabs (shadcn - primary export for controlled tabs with children)
-export {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "../ui/tabs";
+export { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 
 // Sheet
 export {
@@ -401,10 +396,7 @@ export {
 } from "../../design-system/patterns";
 
 // Success States
-export {
-  SuccessState,
-  PublishSuccess,
-} from "../../design-system/patterns";
+export { SuccessState, PublishSuccess } from "../../design-system/patterns";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // LEGACY EXPORTS - For backwards compatibility during migration

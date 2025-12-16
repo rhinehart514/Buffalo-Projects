@@ -15,7 +15,6 @@ import { durationSeconds } from "../../tokens";
 
 import { cn } from "@/lib/utils";
 
-
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // TYPES
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -50,12 +49,12 @@ export type BadgeSize = "sm" | "md" | "lg";
 // Exclude events that conflict with framer-motion
 type SafeSpanProps = Omit<
   React.HTMLAttributes<HTMLSpanElement>,
-  | 'children'
-  | 'onDrag'
-  | 'onDragStart'
-  | 'onDragEnd'
-  | 'onAnimationStart'
-  | 'onAnimationEnd'
+  | "children"
+  | "onDrag"
+  | "onDragStart"
+  | "onDragEnd"
+  | "onAnimationStart"
+  | "onAnimationEnd"
 >;
 
 export interface BadgeProps extends SafeSpanProps {
@@ -279,7 +278,9 @@ export function BadgeGroup({
   const remainingCount = max ? childArray.length - max : 0;
 
   return (
-    <div className={cn("flex flex-wrap items-center", gapStyles[gap], className)}>
+    <div
+      className={cn("flex flex-wrap items-center", gapStyles[gap], className)}
+    >
       {visibleChildren}
       {remainingCount > 0 && (
         <Badge variant="secondary" size="sm">
@@ -303,7 +304,11 @@ const statusConfig: Record<
   live: { variant: "success", label: "Live", dotColor: "#10B981" },
   draft: { variant: "secondary", label: "Draft", dotColor: "#525252" },
   in_progress: { variant: "info", label: "In Progress", dotColor: "#0070F3" },
-  attention: { variant: "warning", label: "Needs Attention", dotColor: "#F59E0B" },
+  attention: {
+    variant: "warning",
+    label: "Needs Attention",
+    dotColor: "#F59E0B",
+  },
 };
 
 export interface StatusBadgeProps {

@@ -185,7 +185,10 @@ export function CircularProgress({
 
   return (
     <div
-      className={cn("relative inline-flex items-center justify-center", className)}
+      className={cn(
+        "relative inline-flex items-center justify-center",
+        className,
+      )}
       style={{ width: size, height: size }}
     >
       <svg
@@ -311,9 +314,7 @@ export function StepProgress({
                 <div
                   className={cn(
                     isHorizontal ? "flex-1 h-0.5" : "w-0.5 h-8",
-                    isCompleted
-                      ? "bg-[#0070F3]"
-                      : "bg-[rgba(255,255,255,0.1)]",
+                    isCompleted ? "bg-[#0070F3]" : "bg-[rgba(255,255,255,0.1)]",
                   )}
                 />
               )}
@@ -330,7 +331,8 @@ export function StepProgress({
                   "transition-colors duration-200",
                   isClickable && "cursor-pointer",
                   isCompleted && "bg-[#0070F3] text-white",
-                  isCurrent && "bg-[#0070F3] text-white ring-4 ring-[#0070F3]/20",
+                  isCurrent &&
+                    "bg-[#0070F3] text-white ring-4 ring-[#0070F3]/20",
                   !isCompleted &&
                     !isCurrent &&
                     "bg-[rgba(255,255,255,0.06)] text-[#525252]",
@@ -362,9 +364,7 @@ export function StepProgress({
                 <div
                   className={cn(
                     isHorizontal ? "flex-1 h-0.5" : "w-0.5 h-8",
-                    isCompleted
-                      ? "bg-[#0070F3]"
-                      : "bg-[rgba(255,255,255,0.1)]",
+                    isCompleted ? "bg-[#0070F3]" : "bg-[rgba(255,255,255,0.1)]",
                   )}
                 />
               )}
@@ -372,9 +372,7 @@ export function StepProgress({
 
             {/* Label */}
             <div
-              className={cn(
-                isHorizontal ? "mt-2 text-center" : "flex-1 pb-8",
-              )}
+              className={cn(isHorizontal ? "mt-2 text-center" : "flex-1 pb-8")}
             >
               <div
                 className={cn(

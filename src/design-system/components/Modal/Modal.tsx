@@ -9,7 +9,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import React, { useCallback, useEffect } from "react";
 
-
 import { durationSeconds } from "../../tokens";
 
 import { cn } from "@/lib/utils";

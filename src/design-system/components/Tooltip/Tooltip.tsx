@@ -16,7 +16,6 @@ import { durationSeconds } from "../../tokens";
 
 import { cn } from "@/lib/utils";
 
-
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // TYPES
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -146,7 +145,12 @@ export function Tooltip({
     if (triggerRef.current && tooltipRef.current) {
       const triggerRect = triggerRef.current.getBoundingClientRect();
       const tooltipRect = tooltipRef.current.getBoundingClientRect();
-      const newCoords = calculatePosition(triggerRect, tooltipRect, position, align);
+      const newCoords = calculatePosition(
+        triggerRect,
+        tooltipRect,
+        position,
+        align,
+      );
       setCoords(newCoords);
     }
   }, [position, align]);
@@ -183,7 +187,7 @@ export function Tooltip({
   }, [isVisible, updatePosition]);
 
   // Clone child to attach ref and events
-   
+
   const childProps = children.props as Record<string, unknown>;
   const trigger = React.cloneElement(children, {
     ref: triggerRef,
@@ -326,7 +330,10 @@ export interface TooltipDescriptionProps {
   className?: string;
 }
 
-export function TooltipDescription({ children, className }: TooltipDescriptionProps) {
+export function TooltipDescription({
+  children,
+  className,
+}: TooltipDescriptionProps) {
   return (
     <div className={cn("text-[#A3A3A3] text-xs", className)}>{children}</div>
   );

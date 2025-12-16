@@ -25,7 +25,6 @@ import { durationSeconds } from "../../tokens";
 
 import { cn } from "@/lib/utils";
 
-
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // TYPES
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -138,7 +137,9 @@ export function Dropdown<T = string>({
 
   // Filter options based on search
   const filteredOptions = useMemo(() => {
-    if (!searchQuery) {return options;}
+    if (!searchQuery) {
+      return options;
+    }
     const query = searchQuery.toLowerCase();
     return options.filter(
       (opt) =>
@@ -161,7 +162,9 @@ export function Dropdown<T = string>({
 
   // Handle open/close
   const handleOpen = useCallback(() => {
-    if (disabled) {return;}
+    if (disabled) {
+      return;
+    }
     updatePosition();
     setIsOpen(true);
     setActiveIndex(-1);
@@ -177,7 +180,9 @@ export function Dropdown<T = string>({
   // Handle selection
   const handleSelect = useCallback(
     (option: DropdownOption<T>) => {
-      if (option.disabled) {return;}
+      if (option.disabled) {
+        return;
+      }
       onChange?.(option.value);
       handleClose();
     },
@@ -227,12 +232,21 @@ export function Dropdown<T = string>({
           break;
       }
     },
-    [isOpen, handleOpen, handleClose, handleSelect, activeIndex, filteredOptions],
+    [
+      isOpen,
+      handleOpen,
+      handleClose,
+      handleSelect,
+      activeIndex,
+      filteredOptions,
+    ],
   );
 
   // Click outside to close
   useEffect(() => {
-    if (!isOpen) {return;}
+    if (!isOpen) {
+      return;
+    }
 
     const handleClickOutside = (e: MouseEvent) => {
       if (
@@ -258,7 +272,9 @@ export function Dropdown<T = string>({
 
   // Update position on scroll/resize
   useEffect(() => {
-    if (!isOpen) {return;}
+    if (!isOpen) {
+      return;
+    }
 
     window.addEventListener("scroll", updatePosition, true);
     window.addEventListener("resize", updatePosition);
@@ -375,7 +391,12 @@ export function Dropdown<T = string>({
 
                   {/* Check mark for selected */}
                   {option.value === value && (
-                    <Check className={cn(styles.icon, "text-[#0070F3] flex-shrink-0")} />
+                    <Check
+                      className={cn(
+                        styles.icon,
+                        "text-[#0070F3] flex-shrink-0",
+                      )}
+                    />
                   )}
                 </motion.button>
               ))
@@ -513,11 +534,7 @@ export interface ActionMenuProps {
   className?: string;
 }
 
-export function ActionMenu({
-  actions,
-  trigger,
-  className,
-}: ActionMenuProps) {
+export function ActionMenu({ actions, trigger, className }: ActionMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [coords, setCoords] = useState({ top: 0, left: 0 });
   const [isMounted, setIsMounted] = useState(false);
@@ -549,7 +566,9 @@ export function ActionMenu({
 
   // Click outside
   useEffect(() => {
-    if (!isOpen) {return;}
+    if (!isOpen) {
+      return;
+    }
 
     const handleClickOutside = (e: MouseEvent) => {
       if (

@@ -9,7 +9,13 @@
  */
 
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, AlertCircle, AlertTriangle, Info, X } from "lucide-react";
+import {
+  CheckCircle2,
+  AlertCircle,
+  AlertTriangle,
+  Info,
+  X,
+} from "lucide-react";
 import React, {
   createContext,
   useCallback,
@@ -351,7 +357,9 @@ export const toast = {
     if (globalAddToast) {
       return globalAddToast(options);
     }
-    console.warn("Toast provider not initialized. Wrap your app in ToastProvider.");
+    console.warn(
+      "Toast provider not initialized. Wrap your app in ToastProvider.",
+    );
     return "";
   },
   success: (title: string, options?: Omit<ToastOptions, "title" | "type">) =>

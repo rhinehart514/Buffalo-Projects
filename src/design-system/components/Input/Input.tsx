@@ -30,17 +30,20 @@ export interface InputProps
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({
-    className,
-    type = "text",
-    error,
-    errorMessage,
-    label,
-    helperText,
-    leftIcon,
-    rightIcon,
-    ...props
-  }, ref) => {
+  (
+    {
+      className,
+      type = "text",
+      error,
+      errorMessage,
+      label,
+      helperText,
+      leftIcon,
+      rightIcon,
+      ...props
+    },
+    ref,
+  ) => {
     const hasIcons = leftIcon || rightIcon;
 
     const inputElement = (

@@ -23,7 +23,6 @@ import { durationSeconds } from "../../tokens";
 
 import { cn } from "@/lib/utils";
 
-
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // TYPES
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -73,7 +72,10 @@ const TabsContext = createContext<TabsContextValue | null>(null);
 // SIZE STYLES
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-const sizeStyles: Record<TabsSize, { tab: string; icon: string; badge: string }> = {
+const sizeStyles: Record<
+  TabsSize,
+  { tab: string; icon: string; badge: string }
+> = {
   sm: {
     tab: "px-3 py-1.5 text-xs gap-1.5",
     icon: "w-3.5 h-3.5",
@@ -195,7 +197,8 @@ export function Tabs({
             "relative flex",
             fullWidth && "w-full",
             // Variant-specific container styles
-            variant === "underline" && "border-b border-[rgba(255,255,255,0.06)]",
+            variant === "underline" &&
+              "border-b border-[rgba(255,255,255,0.06)]",
             variant === "pills" && "gap-1",
             variant === "segment" && [
               "p-1 rounded-lg",
@@ -233,7 +236,9 @@ export function Tabs({
                   tab.disabled && "opacity-50 cursor-not-allowed",
                   // Variant-specific tab styles
                   variant === "underline" && [
-                    isActive ? "text-white" : "text-[#525252] hover:text-[#A3A3A3]",
+                    isActive
+                      ? "text-white"
+                      : "text-[#525252] hover:text-[#A3A3A3]",
                     "pb-3 -mb-px",
                   ],
                   variant === "pills" && [
@@ -363,10 +368,7 @@ export function TabPanel({
         y: isActive ? 0 : 8,
       }}
       transition={{ duration: durationSeconds.fast }}
-      className={cn(
-        !isActive && "hidden",
-        className,
-      )}
+      className={cn(!isActive && "hidden", className)}
     >
       {children}
     </motion.div>

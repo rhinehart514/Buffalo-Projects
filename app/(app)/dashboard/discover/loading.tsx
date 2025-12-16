@@ -13,11 +13,7 @@ export default function DiscoverLoading() {
   return (
     <DashboardLayout maxWidth="wide">
       {/* Page Header Skeleton */}
-      <PageHeader
-        title=""
-        animate={false}
-        className="mb-6"
-      />
+      <PageHeader title="" animate={false} className="mb-6" />
       <div className="mb-8 space-y-2">
         <div className="h-8 w-56 rounded bg-[#1A1A1A] animate-pulse" />
         <div className="h-5 w-80 rounded bg-[#1A1A1A] animate-pulse" />
