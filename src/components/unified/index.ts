@@ -362,6 +362,8 @@ export {
   radius,
   durationSeconds,
   easing,
+  spring,
+  recipes,
 } from "../../design-system/tokens";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
