@@ -27,7 +27,13 @@ import { useProfileStats } from "./hooks/useProfileStats";
 
 import { ImportDialogV2 } from "@/components/import";
 import { WelcomeModal } from "@/components/onboarding";
-import { Button, Card, CardContent, ProjectCard } from "@/components/unified";
+import {
+  Button,
+  Card,
+  CardContent,
+  ProjectCard,
+  DSDashboardSkeleton,
+} from "@/components/unified";
 import { WorkspaceDeleteDialog } from "@/components/workspace/publishing/WorkspaceDeleteDialog";
 import { Plus, FileText, Github, Download, Upload, Users } from "@/icons";
 import { cn } from "@/lib/utils";
@@ -488,54 +494,77 @@ export function DashboardScreen() {
     );
   }
 
-  // Loading state with workspace-pattern skeleton
+  // Loading state with Design System v2 skeleton
   if (loading || !user) {
     return (
       <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
           {/* Main Content Skeleton */}
-          <div className="space-y-8">
+          <div className="space-y-6">
             {/* Header Skeleton */}
-            <div className="flex items-start gap-6">
-              <div className="h-24 w-24 sm:h-28 sm:w-28 rounded-2xl bg-gradient-to-br from-white/10 to-white/5 animate-pulse" />
-              <div className="flex-1 space-y-4">
-                <div className="space-y-2">
-                  <div className="h-10 w-64 rounded-lg bg-white/10 animate-pulse" />
-                  <div className="h-4 w-48 rounded bg-white/5 animate-pulse" />
-                </div>
+            <div className="flex items-start gap-4">
+              <div className="h-20 w-20 rounded-xl bg-[#1A1A1A] animate-pulse" />
+              <div className="flex-1 space-y-2">
+                <div className="h-8 w-48 rounded bg-[#1A1A1A] animate-pulse" />
+                <div className="h-4 w-32 rounded bg-[#1A1A1A] animate-pulse" />
                 <div className="flex gap-2">
-                  <div className="h-6 w-32 rounded-full bg-white/10 animate-pulse" />
-                  <div className="h-6 w-28 rounded-full bg-white/10 animate-pulse" />
+                  <div className="h-6 w-24 rounded-full bg-[#1A1A1A] animate-pulse" />
+                  <div className="h-6 w-20 rounded-full bg-[#1A1A1A] animate-pulse" />
                 </div>
               </div>
             </div>
 
-            {/* Quick Actions Skeleton */}
-            <div className="flex gap-3">
-              <div className="h-10 w-36 rounded-lg bg-white/10 animate-pulse" />
-              <div className="h-10 w-24 rounded-lg bg-white/10 animate-pulse" />
+            {/* Welcome Card Skeleton */}
+            <div className="rounded-xl border border-[rgba(255,255,255,0.06)] bg-[#0A0A0A] p-4">
+              <div className="h-6 w-64 rounded bg-[#1A1A1A] animate-pulse mb-2" />
+              <div className="h-4 w-96 max-w-full rounded bg-[#1A1A1A] animate-pulse" />
+            </div>
+
+            {/* Action Buttons Skeleton */}
+            <div className="flex gap-2">
+              <div className="h-9 w-32 rounded-md bg-[#0070F3]/20 animate-pulse" />
+              <div className="h-9 w-24 rounded-md bg-[#1A1A1A] animate-pulse" />
+              <div className="h-9 w-20 rounded-md bg-[#1A1A1A] animate-pulse" />
+            </div>
+
+            {/* Projects Section */}
+            <div className="space-y-1">
+              <div className="h-6 w-32 rounded bg-[#1A1A1A] animate-pulse" />
+              <div className="h-4 w-48 rounded bg-[#1A1A1A] animate-pulse" />
             </div>
 
             {/* Filter Bar Skeleton */}
-            <div className="h-12 rounded-lg bg-white/10 animate-pulse" />
+            <div className="h-12 rounded-lg border border-[rgba(255,255,255,0.06)] bg-[#0A0A0A] animate-pulse" />
 
-            {/* Project Grid Skeleton */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {[...Array(4)].map((_, i) => (
-                <div
-                  key={i}
-                  className="h-64 rounded-lg bg-gradient-to-br from-white/10 to-white/5 animate-pulse"
-                />
-              ))}
-            </div>
+            {/* Project Grid - DS v2 Skeleton */}
+            <DSDashboardSkeleton />
           </div>
 
           {/* Sidebar Skeleton */}
-          <div className="space-y-6">
-            <div className="h-80 rounded-2xl bg-white/10 animate-pulse" />
-            <div className="h-48 rounded-lg bg-white/10 animate-pulse" />
-            <div className="h-32 rounded-lg bg-white/10 animate-pulse" />
-            <div className="h-64 rounded-lg bg-white/10 animate-pulse" />
+          <div className="space-y-4">
+            <div className="rounded-xl border border-[rgba(255,255,255,0.06)] bg-[#0A0A0A] p-4">
+              <div className="h-5 w-20 rounded bg-[#1A1A1A] animate-pulse mb-4" />
+              <div className="space-y-3">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="flex items-center justify-between">
+                    <div className="h-4 w-24 rounded bg-[#1A1A1A] animate-pulse" />
+                    <div className="h-6 w-12 rounded bg-[#1A1A1A] animate-pulse" />
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="rounded-xl border border-[rgba(255,255,255,0.06)] bg-[#0A0A0A] p-4">
+              <div className="h-5 w-16 rounded bg-[#1A1A1A] animate-pulse mb-3" />
+              <div className="flex flex-wrap gap-2">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-6 rounded-full bg-[#1A1A1A] animate-pulse"
+                    style={{ width: `${60 + i * 10}px` }}
+                  />
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>
