@@ -7,7 +7,7 @@ import { useState, useEffect, type FormEvent } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui-next";
+import { Button } from "@/components/unified";
 import {
   Card,
   CardContent,
@@ -15,8 +15,8 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui-next";
-import { Input } from "@/components/ui-next";
+} from "@/components/unified";
+import { Input } from "@/components/unified";
 import { useAuthStore } from "@/stores/authStore";
 
 export function SignInScreen() {

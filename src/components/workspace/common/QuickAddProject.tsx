@@ -12,9 +12,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Button } from "@/components/ui-next";
-import { Input } from "@/components/ui-next";
-import { Textarea } from "@/components/ui-next";
+import { Button } from "@/components/unified";
+import { Input } from "@/components/unified";
+import { Textarea } from "@/components/unified";
 import { ExternalLink, Loader2, Plus } from "@/icons";
 import {
   urlAnalyzerService,

@@ -12,8 +12,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Badge } from "@/components/ui-next";
-import { Button } from "@/components/ui-next";
+import { Badge } from "@/components/unified";
+import { Button } from "@/components/unified";
 import { useNotifications } from "@/hooks/useNotifications";
 import { Bell, Loader2 } from "@/icons";
 import { cn } from "@/lib/utils";

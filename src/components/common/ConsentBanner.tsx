@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { Button } from "@/components/ui-next";
+import { Button } from "@/components/unified";
 import { env } from "@/config/env";
 import { cn } from "@/lib/utils";
 import AnalyticsService from "@/services/analyticsService";

@@ -2,7 +2,7 @@ import { m } from "framer-motion";
 import NextImage from "next/image";
 import { useState } from "react";
 
-import { Badge } from "@/components/ui-next";
+import { Badge } from "@/components/unified";
 import {
   FileText,
   Image as ImageIcon,

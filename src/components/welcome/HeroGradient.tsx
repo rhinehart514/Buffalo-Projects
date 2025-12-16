@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
 
 import { AnimatedGlow } from "./AnimatedGlow";
 
-import { Button } from "@/components/ui-next";
+import { Button } from "@/components/unified";
 import {
   DURATIONS,
   EASINGS,

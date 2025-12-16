@@ -1,6 +1,6 @@
 import type React from "react";
 
-import { Button } from "@/components/ui-next";
+import { Button } from "@/components/unified";
 
 interface EmptyStateProps {
   icon?: React.ReactNode;

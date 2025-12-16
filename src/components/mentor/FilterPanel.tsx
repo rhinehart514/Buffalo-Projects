@@ -4,8 +4,8 @@ import { useMemo } from "react";
 
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui-next";
-import { Button } from "@/components/ui-next";
+import { Badge } from "@/components/unified";
+import { Button } from "@/components/unified";
 
 type StageValue = "idea" | "building" | "testing" | "launching";
 

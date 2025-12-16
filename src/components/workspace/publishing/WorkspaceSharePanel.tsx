@@ -5,9 +5,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import { toast } from "sonner";
 
-import { Badge } from "@/components/ui-next";
-import { Button } from "@/components/ui-next";
-import { Input } from "@/components/ui-next";
+import { Badge } from "@/components/unified";
+import { Button } from "@/components/unified";
+import { Input } from "@/components/unified";
 import { Label } from "@/components/unified";
 import {
   CheckCircle,

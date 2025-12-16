@@ -6,7 +6,7 @@
 
 import { FloatingShapes } from "@/components/graphics";
 import { FadeIn } from "@/components/motion";
-import { Button } from "@/components/ui-next";
+import { Button } from "@/components/unified";
 import { cn } from "@/lib/utils";
 import { bodyStyles, headingStyles } from "@/styles/typography";
 

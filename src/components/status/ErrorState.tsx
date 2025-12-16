@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import { Button } from "@/components/ui-next";
+import { Button } from "@/components/unified";
 import { AlertTriangle, RotateCcw } from "@/icons";
 import { logger } from "@/utils/logger";
 

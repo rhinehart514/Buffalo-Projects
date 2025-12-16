@@ -15,8 +15,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Button } from "@/components/ui-next";
-import { Input } from "@/components/ui-next";
+import { Button } from "@/components/unified";
+import { Input } from "@/components/unified";
 import { useAuthStore } from "@/stores/authStore";
 
 type Experience = "student" | "first_time" | "serial" | "educator";

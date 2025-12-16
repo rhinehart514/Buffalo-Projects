@@ -3,7 +3,7 @@
 import { m } from "framer-motion";
 import React, { Component, type ReactNode } from "react";
 
-import { Button } from "@/components/ui-next";
+import { Button } from "@/components/unified";
 import { AlertTriangle, ArrowLeft, Home, RotateCcw } from "@/icons";
 import { logger } from "@/utils/logger";
 

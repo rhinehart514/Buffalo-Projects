@@ -10,8 +10,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Button } from "@/components/ui-next";
-import { Textarea } from "@/components/ui-next";
+import { Button } from "@/components/unified";
+import { Textarea } from "@/components/unified";
 import { Edit2, MoreHorizontal, Trash2 } from "@/icons";
 import type { Comment } from "@/types";
 import { markdownToHtml } from "@/utils/markdown";

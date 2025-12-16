@@ -1,5 +1,5 @@
-import { Badge } from "@/components/ui-next";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui-next";
+import { Badge } from "@/components/unified";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/unified";
 import type { Workspace } from "@/types";
 
 interface WorkspaceProgressProps {

@@ -2,9 +2,8 @@
 
 import { formatDistanceToNow } from "date-fns";
 
-
-import { Badge } from "@/components/ui-next";
-import { Button } from "@/components/ui-next";
+import { Badge } from "@/components/unified";
+import { Button } from "@/components/unified";
 import {
   Bookmark,
   BookmarkCheck,

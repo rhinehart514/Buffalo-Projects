@@ -5,7 +5,7 @@ import type React from "react";
 import { toast } from "sonner";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui-next";
+import { Button } from "@/components/unified";
 import { AlertTriangle, Home, RefreshCcw, Save } from "@/icons";
 import { logger } from "@/utils/logger";
 

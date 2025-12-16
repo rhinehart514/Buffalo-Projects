@@ -35,10 +35,11 @@ import {
   Sheet,
   SheetContent,
   SheetTrigger,
+  durationSeconds,
+  easing,
 } from "@/components/unified";
 import { TWENTY_SIX_UNLOCKED } from "@/config/featureFlags";
 import { Menu, X } from "@/icons";
-import { easings } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -57,14 +58,14 @@ interface NavigationProps {
   className?: string;
 }
 
-// Animation variants for staggered list
+// Animation variants for staggered list - using DS v2 tokens
 const listVariants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.08,
-      delayChildren: 0.1,
+      staggerChildren: durationSeconds.fast * 0.4, // 0.08s
+      delayChildren: durationSeconds.fast * 0.5, // 0.1s
     },
   },
 };
@@ -75,14 +76,15 @@ const itemVariants = {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.28,
-      ease: easings.easeOut,
+      duration: durationSeconds.smooth, // 0.25s
+      ease: easing.default,
     },
   },
 };
 
 /**
  * Desktop navigation items list
+ * DS v2 aligned: Uses semantic color tokens and smooth transitions
  */
 function NavItems({
   items,
@@ -119,11 +121,27 @@ function NavItems({
             <Link
               href={item.href as Route}
               className={cn(
-                "relative flex items-center gap-2 text-sm font-medium transition-all duration-200",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md px-3 py-1.5",
+                // Base - DS v2 typography
+                "relative flex items-center gap-2 text-sm font-medium",
+                "rounded-md px-3 py-1.5",
+                // Transitions - DS v2 motion
+                "transition-all duration-200 ease-out",
+                // Focus - DS v2 accessible focus ring
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0070F3]/50",
+                // States - DS v2 color tokens
                 isActive
-                  ? "text-white"
-                  : "text-neutral-400 hover:text-white hover:bg-white/5",
+                  ? [
+                      // Active: primary text + subtle accent indicator
+                      "text-[#FFFFFF]",
+                      "after:absolute after:bottom-0 after:left-3 after:right-3",
+                      "after:h-0.5 after:rounded-full after:bg-[#0070F3]",
+                    ]
+                  : [
+                      // Inactive: secondary text → primary on hover
+                      "text-[#A3A3A3]",
+                      "hover:text-[#FFFFFF]",
+                      "hover:bg-[rgba(255,255,255,0.05)]",
+                    ],
               )}
             >
               <span>{item.label}</span>
@@ -137,6 +155,7 @@ function NavItems({
 
 /**
  * User section - notifications, new project, user menu
+ * DS v2 aligned: Consistent ghost/glass button styling
  */
 function UserSection({ userId }: { userId?: string }) {
   const router = useRouter();
@@ -146,7 +165,12 @@ function UserSection({ userId }: { userId?: string }) {
       <Button
         size="sm"
         variant="ghost"
-        className="text-neutral-400 hover:text-white hover:bg-white/5"
+        className={cn(
+          // DS v2: secondary text → primary on hover
+          "text-[#A3A3A3] hover:text-[#FFFFFF]",
+          "hover:bg-[rgba(255,255,255,0.05)]",
+          "transition-all duration-200 ease-out",
+        )}
         onClick={() => router.push("/signin")}
       >
         Sign In
@@ -158,7 +182,14 @@ function UserSection({ userId }: { userId?: string }) {
     <div className="flex items-center gap-2">
       <Button
         size="sm"
-        className="hidden md:inline-flex bg-white/10 hover:bg-white/15 text-white border-white/10"
+        className={cn(
+          // DS v2: Glass button style for primary action
+          "hidden md:inline-flex",
+          "bg-[rgba(255,255,255,0.08)] hover:bg-[rgba(255,255,255,0.12)]",
+          "text-[#FFFFFF]",
+          "border border-[rgba(255,255,255,0.06)]",
+          "transition-all duration-200 ease-out",
+        )}
         onClick={() => router.push("/workspace/new")}
       >
         New Project
@@ -171,6 +202,7 @@ function UserSection({ userId }: { userId?: string }) {
 
 /**
  * Mobile menu using Sheet
+ * DS v2 aligned: Elevated surface with consistent interactions
  */
 function MobileMenu({
   items,
@@ -197,7 +229,13 @@ function MobileMenu({
         <Button
           variant="ghost"
           size="sm"
-          className="md:hidden text-neutral-400 hover:text-white hover:bg-white/5"
+          className={cn(
+            "md:hidden",
+            // DS v2: secondary text with hover to primary
+            "text-[#A3A3A3] hover:text-[#FFFFFF]",
+            "hover:bg-[rgba(255,255,255,0.05)]",
+            "transition-all duration-200 ease-out",
+          )}
           aria-label={open ? "Close menu" : "Open menu"}
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -205,7 +243,12 @@ function MobileMenu({
       </SheetTrigger>
       <SheetContent
         side="right"
-        className="w-[280px] border-white/10 bg-black/98 backdrop-blur-xl"
+        className={cn(
+          "w-[280px]",
+          // DS v2: elevated surface with backdrop blur
+          "border-[rgba(255,255,255,0.06)]",
+          "bg-[#000000]/98 backdrop-blur-xl",
+        )}
       >
         <nav className="flex flex-col gap-2 pt-8">
           {items.map((item) => {
@@ -226,15 +269,21 @@ function MobileMenu({
                   setOpen(false);
                   onNavigate(item.href);
                 }}
-                className="w-full rounded-lg px-4 py-3 text-left text-base font-medium text-neutral-400 hover:bg-white/5 hover:text-white transition-all"
+                className={cn(
+                  "w-full rounded-lg px-4 py-3 text-left text-base font-medium",
+                  // DS v2: secondary text → primary on hover
+                  "text-[#A3A3A3] hover:text-[#FFFFFF]",
+                  "hover:bg-[rgba(255,255,255,0.05)]",
+                  "transition-all duration-200 ease-out",
+                )}
               >
                 {item.label}
               </button>
             );
           })}
 
-          {/* Divider */}
-          <div className="my-4 h-px bg-white/10" />
+          {/* Divider - DS v2 border token */}
+          <div className="my-4 h-px bg-[rgba(255,255,255,0.06)]" />
 
           {/* Auth actions */}
           {!user ? (
@@ -266,7 +315,13 @@ function MobileMenu({
                 variant="outline"
                 size="lg"
                 onClick={() => void handleSignOut()}
-                className="mx-4 border-white/10 text-neutral-400 hover:text-white"
+                className={cn(
+                  "mx-4",
+                  // DS v2: outline button style
+                  "border-[rgba(255,255,255,0.06)]",
+                  "text-[#A3A3A3] hover:text-[#FFFFFF]",
+                  "hover:bg-[rgba(255,255,255,0.05)]",
+                )}
               >
                 Sign Out
               </Button>
@@ -312,11 +367,15 @@ export function Navigation({
   };
 
   // Minimal variant - just logo and auth
+  // DS v2: Clean header with glass morphism effect
   if (variant === "minimal") {
     return (
       <m.header
         className={cn(
-          "sticky top-0 z-50 border-b border-white/10 bg-black/80 backdrop-blur-md",
+          "sticky top-0 z-50",
+          // DS v2: border and glass background
+          "border-b border-[rgba(255,255,255,0.06)]",
+          "bg-[#000000]/80 backdrop-blur-md",
           className,
         )}
         initial={shouldReduceMotion ? false : { opacity: 0, y: -8 }}
@@ -325,7 +384,10 @@ export function Navigation({
               animate: {
                 opacity: 1,
                 y: 0,
-                transition: { duration: 0.2, ease: "easeOut" },
+                transition: {
+                  duration: durationSeconds.fast,
+                  ease: easing.default,
+                },
               },
             }
           : {})}
@@ -333,7 +395,12 @@ export function Navigation({
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <button
             type="button"
-            className="group flex items-center rounded-md px-1.5 py-1 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className={cn(
+              "group flex items-center rounded-md px-1.5 py-1",
+              "transition-all duration-200 ease-out",
+              // DS v2: focus ring with accent color
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0070F3]/50",
+            )}
             onClick={() => router.push(user ? "/dashboard" : "/")}
             aria-label={user ? "Go to dashboard" : "Buffalo Projects home"}
           >
@@ -346,10 +413,14 @@ export function Navigation({
   }
 
   // Default variant - full navigation
+  // DS v2: Full navigation with glass morphism and staggered entrance
   return (
     <m.header
       className={cn(
-        "sticky top-0 z-50 border-b border-white/10 bg-black/80 backdrop-blur-md",
+        "sticky top-0 z-50",
+        // DS v2: border and glass background
+        "border-b border-[rgba(255,255,255,0.06)]",
+        "bg-[#000000]/80 backdrop-blur-md",
         className,
       )}
       initial={shouldReduceMotion ? false : { opacity: 0, y: -8 }}
@@ -358,16 +429,26 @@ export function Navigation({
             animate: {
               opacity: 1,
               y: 0,
-              transition: { duration: 0.2, ease: "easeOut" },
+              transition: {
+                duration: durationSeconds.fast,
+                ease: easing.default,
+              },
             },
           }
         : {})}
       layout
     >
-      {/* Skip to main content link for accessibility */}
+      {/* Skip to main content link for accessibility - DS v2 styled */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded focus:bg-black focus:px-4 focus:py-2 focus:text-sm focus:text-white focus:shadow-lg focus:border focus:border-white/20"
+        className={cn(
+          "sr-only focus:not-sr-only",
+          "focus:absolute focus:left-4 focus:top-4 focus:z-[100]",
+          "focus:rounded focus:px-4 focus:py-2",
+          "focus:text-sm focus:text-[#FFFFFF]",
+          "focus:bg-[#000000] focus:shadow-lg",
+          "focus:border focus:border-[rgba(255,255,255,0.1)]",
+        )}
       >
         Skip to main content
       </a>
@@ -377,11 +458,19 @@ export function Navigation({
         <m.div
           initial={shouldReduceMotion ? false : { opacity: 0, x: -12 }}
           animate={shouldReduceMotion ? {} : { opacity: 1, x: 0 }}
-          transition={{ duration: 0.3, delay: 0.1 }}
+          transition={{
+            duration: durationSeconds.smooth,
+            delay: durationSeconds.fast * 0.5,
+          }}
         >
           <button
             type="button"
-            className="group flex items-center rounded-md px-1.5 py-1 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className={cn(
+              "group flex items-center rounded-md px-1.5 py-1",
+              "transition-all duration-200 ease-out",
+              // DS v2: focus ring with accent color
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0070F3]/50",
+            )}
             onClick={() => router.push(user ? "/dashboard" : "/")}
             aria-label={user ? "Go to dashboard" : "Buffalo Projects home"}
           >

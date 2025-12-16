@@ -11,7 +11,7 @@ import { AnimatePresence, m } from "framer-motion";
 import { Rocket, X } from "lucide-react";
 import { useEffect } from "react";
 
-import { Button } from "@/components/ui-next/Button";
+import { Button } from "@/components/unified";
 import {
   PLATFORM_UPDATES,
   getUpdateTypeInfo,

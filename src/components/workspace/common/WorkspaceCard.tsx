@@ -13,15 +13,23 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Badge } from "@/components/ui-next";
-import { Button } from "@/components/ui-next";
+import { Badge } from "@/components/unified";
+import { Button } from "@/components/unified";
 import {
   Card,
   CardContent,
   CardDescription,
   CardTitle,
-} from "@/components/ui-next";
-import { ExternalLink, Eye, Globe, Lock, MoreVertical, Pencil, Trash2 } from "@/icons";
+} from "@/components/unified";
+import {
+  ExternalLink,
+  Eye,
+  Globe,
+  Lock,
+  MoreVertical,
+  Pencil,
+  Trash2,
+} from "@/icons";
 import { cn } from "@/lib/utils";
 import type { Workspace } from "@/types";
 
@@ -186,8 +194,8 @@ export function WorkspaceCard({
                 )}
                 <DropdownMenuSeparator />
                 {/* Visibility Toggle - Make Private / Publish */}
-                {onToggleVisibility && (
-                  workspace.isPublic ? (
+                {onToggleVisibility &&
+                  (workspace.isPublic ? (
                     <DropdownMenuItem
                       onClick={(e) => {
                         e.preventDefault();
@@ -209,8 +217,7 @@ export function WorkspaceCard({
                       <Globe className="mr-2 h-4 w-4" />
                       Publish to gallery
                     </DropdownMenuItem>
-                  )
-                )}
+                  ))}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={(e) => {

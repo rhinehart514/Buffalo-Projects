@@ -1,6 +1,6 @@
 import type React from "react";
 
-import { Card } from "@/components/ui-next";
+import { Card } from "@/components/unified";
 import { cn } from "@/lib/utils";
 
 interface StatCardProps {

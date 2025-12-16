@@ -12,9 +12,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Badge } from "@/components/ui-next";
-import { Button } from "@/components/ui-next";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui-next";
+import { Badge } from "@/components/unified";
+import { Button } from "@/components/unified";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/unified";
 import { Eye, History, Loader2, RotateCcw } from "@/icons";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { CanvasState, Version } from "@/types";

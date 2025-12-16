@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, KeyboardEvent } from "react";
 
-import { Button } from "@/components/ui-next";
-import { Textarea } from "@/components/ui-next";
+import { Button } from "@/components/unified";
+import { Textarea } from "@/components/unified";
 import { AtSign, Eye, EyeOff, Send } from "@/icons";
 import { cn } from "@/lib/utils";
 import { markdownToHtml } from "@/utils/markdown";
