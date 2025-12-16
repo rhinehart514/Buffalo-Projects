@@ -188,26 +188,26 @@ export function Tooltip({
     ref: triggerRef,
     onMouseEnter: (e: React.MouseEvent) => {
       showTooltip();
-      if (typeof childProps.onMouseEnter === "function") {
-        (childProps.onMouseEnter as (e: React.MouseEvent) => void)(e);
+      if (typeof childProps["onMouseEnter"] === "function") {
+        (childProps["onMouseEnter"] as (e: React.MouseEvent) => void)(e);
       }
     },
     onMouseLeave: (e: React.MouseEvent) => {
       hideTooltip();
-      if (typeof childProps.onMouseLeave === "function") {
-        (childProps.onMouseLeave as (e: React.MouseEvent) => void)(e);
+      if (typeof childProps["onMouseLeave"] === "function") {
+        (childProps["onMouseLeave"] as (e: React.MouseEvent) => void)(e);
       }
     },
     onFocus: (e: React.FocusEvent) => {
       showTooltip();
-      if (typeof childProps.onFocus === "function") {
-        (childProps.onFocus as (e: React.FocusEvent) => void)(e);
+      if (typeof childProps["onFocus"] === "function") {
+        (childProps["onFocus"] as (e: React.FocusEvent) => void)(e);
       }
     },
     onBlur: (e: React.FocusEvent) => {
       hideTooltip();
-      if (typeof childProps.onBlur === "function") {
-        (childProps.onBlur as (e: React.FocusEvent) => void)(e);
+      if (typeof childProps["onBlur"] === "function") {
+        (childProps["onBlur"] as (e: React.FocusEvent) => void)(e);
       }
     },
   });

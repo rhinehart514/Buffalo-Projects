@@ -175,6 +175,113 @@ export {
 } from "../../tokens/semantic/components";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// DESIGN SYSTEM V2 - "Effortless Premium" components
+// New animated components with framer-motion
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+// V2 Button with motion
+export { Button as DSButton } from "../../design-system/components/Button";
+
+// V2 Card with motion
+export {
+  Card as DSCard,
+  CardHeader as DSCardHeader,
+  CardTitle as DSCardTitle,
+  CardDescription as DSCardDescription,
+  CardContent as DSCardContent,
+  CardFooter as DSCardFooter,
+} from "../../design-system/components/Card";
+
+// V2 Input components
+export {
+  Input as DSInput,
+  Textarea as DSTextarea,
+  Label as DSLabel,
+  FormField as DSFormField,
+} from "../../design-system/components/Input";
+
+// V2 Modal with motion
+export {
+  Modal as DSModal,
+  ModalHeader as DSModalHeader,
+  ModalContent as DSModalContent,
+  ModalFooter as DSModalFooter,
+} from "../../design-system/components/Modal";
+
+// V2 ProjectCard with motion
+export {
+  ProjectCard as DSProjectCard,
+  ProjectCardSkeleton as DSProjectCardSkeleton,
+  CreateProjectCard as DSCreateProjectCard,
+} from "../../design-system/components/ProjectCard";
+
+// V2 Badge components
+export {
+  Badge as DSBadge,
+  BadgeGroup as DSBadgeGroup,
+  StatusBadge as DSStatusBadge,
+  TagBadge as DSTagBadge,
+} from "../../design-system/components/Badge";
+
+// V2 Avatar components
+export {
+  Avatar as DSAvatar,
+  AvatarGroup as DSAvatarGroup,
+  AvatarWithName as DSAvatarWithName,
+} from "../../design-system/components/Avatar";
+
+// V2 Tooltip components
+export {
+  Tooltip as DSTooltip,
+  InfoTooltip as DSInfoTooltip,
+  TooltipTitle as DSTooltipTitle,
+  TooltipDescription as DSTooltipDescription,
+  ShortcutTooltip as DSShortcutTooltip,
+} from "../../design-system/components/Tooltip";
+
+// V2 Layouts
+export {
+  DashboardLayout as DSLayout,
+  PageHeader as DSPageHeader,
+  ContentGrid as DSContentGrid,
+  ProjectGrid as DSProjectGrid,
+  Section as DSSection,
+  SidebarCard as DSSidebarCard,
+} from "../../design-system/layouts";
+
+// V2 Patterns - Empty States
+export {
+  EmptyState as DSEmptyState,
+  NoProjectsEmptyState as DSNoProjectsEmptyState,
+  NoResultsEmptyState as DSNoResultsEmptyState,
+} from "../../design-system/patterns";
+
+// V2 Patterns - Loading States
+export {
+  Skeleton as DSSkeleton,
+  SkeletonShimmer as DSSkeletonShimmer,
+  Spinner as DSSpinner,
+  PageLoading as DSPageLoading,
+  DashboardSkeleton as DSDashboardSkeleton,
+  CardSkeleton as DSCardSkeleton,
+} from "../../design-system/patterns";
+
+// V2 Patterns - Success States
+export {
+  SuccessState as DSSuccessState,
+  PublishSuccess as DSPublishSuccess,
+} from "../../design-system/patterns";
+
+// V2 Tokens
+export {
+  colors as DSColors,
+  spacing as DSSpacing,
+  radius as DSRadius,
+  durationSeconds as DSDuration,
+  easing as DSEasing,
+} from "../../design-system/tokens";
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // LEGACY SUPPORT - Keep for gradual migration
 // These will be removed in future versions
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
