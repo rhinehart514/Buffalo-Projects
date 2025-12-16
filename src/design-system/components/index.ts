@@ -52,6 +52,54 @@ export {
 } from "./ProjectCard";
 export type {
   ProjectCardProps,
-  ProjectStatus,
+  ProjectStatus as ProjectCardStatus,
   CreateProjectCardProps,
 } from "./ProjectCard";
+
+// Badge
+export {
+  Badge,
+  BadgeGroup,
+  StatusBadge,
+  TagBadge,
+} from "./Badge";
+export type {
+  BadgeProps,
+  BadgeGroupProps,
+  BadgeVariant,
+  BadgeSize,
+  StatusBadgeProps,
+  TagBadgeProps,
+  ProjectStatus,
+} from "./Badge";
+
+// Avatar
+export {
+  Avatar,
+  AvatarGroup,
+  AvatarWithName,
+} from "./Avatar";
+export type {
+  AvatarProps,
+  AvatarGroupProps,
+  AvatarWithNameProps,
+  AvatarSize,
+} from "./Avatar";
+
+// Tooltip
+export {
+  Tooltip,
+  InfoTooltip,
+  TooltipTitle,
+  TooltipDescription,
+  ShortcutTooltip,
+} from "./Tooltip";
+export type {
+  TooltipProps,
+  TooltipPosition,
+  TooltipAlign,
+  InfoTooltipProps,
+  TooltipTitleProps,
+  TooltipDescriptionProps,
+  ShortcutTooltipProps,
+} from "./Tooltip";
