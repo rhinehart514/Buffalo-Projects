@@ -5,39 +5,74 @@
  * "Effortless Premium" - Solid, responsive, confident
  *
  * The most used component. Must feel perfect.
+ * Full API compatibility with existing Button for seamless migration.
  */
 
+import { Slot } from "@radix-ui/react-slot";
+import { motion } from "framer-motion";
 import React, { forwardRef } from "react";
-import { motion, type HTMLMotionProps } from "framer-motion";
 
 import { cn } from "@/lib/utils";
-
-import { durationSeconds } from "../../tokens";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // TYPES
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
-export type ButtonSize = "sm" | "md" | "lg";
+// Core variants with distinct styles
+type CoreVariant = "primary" | "secondary" | "ghost" | "danger" | "link";
 
-export interface ButtonProps
-  extends Omit<HTMLMotionProps<"button">, "children"> {
+// Full variant set including aliases for backwards compatibility
+export type ButtonVariant = CoreVariant | "default" | "outline" | "destructive";
+
+// Extended size options including icon variants
+export type ButtonSize =
+  | "xs"
+  | "sm"
+  | "md"
+  | "lg"
+  | "xl"
+  | "default"
+  | "icon"
+  | "icon-sm"
+  | "icon-lg";
+
+// Base HTML button props without drag events (conflict with framer-motion)
+type BaseButtonProps = Omit<
+  React.ComponentPropsWithoutRef<"button">,
+  "onDrag" | "onDragStart" | "onDragEnd"
+>;
+
+export interface ButtonProps extends BaseButtonProps {
   variant?: ButtonVariant;
   size?: ButtonSize;
+  /** Loading state - shows spinner */
   loading?: boolean;
+  /** Alias for loading (backwards compatibility) */
+  isLoading?: boolean;
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
-  children: React.ReactNode;
+  children?: React.ReactNode;
+  /** Full width button */
+  block?: boolean;
   /** Disable motion (for reduced motion preference) */
   disableMotion?: boolean;
+  /**
+   * Render as child element (polymorphic)
+   * Enables wrapping Link, anchor, etc with button styles
+   * @example
+   * <Button asChild>
+   *   <Link href="/dashboard">Go</Link>
+   * </Button>
+   */
+  asChild?: boolean;
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // STYLES
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-const variantStyles: Record<ButtonVariant, string> = {
+// Core variant styles (5 distinct visual styles)
+const coreVariantStyles: Record<CoreVariant, string> = {
   primary: cn(
     "bg-[#0070F3] text-white",
     "hover:bg-[#0060DF]",
@@ -46,8 +81,8 @@ const variantStyles: Record<ButtonVariant, string> = {
   ),
   secondary: cn(
     "bg-[#0A0A0A] text-white",
-    "border border-[rgba(255,255,255,0.06)]",
-    "hover:border-[rgba(255,255,255,0.1)] hover:bg-[#141414]",
+    "border border-[rgba(255,255,255,0.1)]",
+    "hover:border-[rgba(255,255,255,0.2)] hover:bg-[#141414]",
     "active:bg-[#1A1A1A]",
     "focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:ring-offset-2 focus-visible:ring-offset-black",
   ),
@@ -63,12 +98,39 @@ const variantStyles: Record<ButtonVariant, string> = {
     "active:bg-[#B91C1C]",
     "focus-visible:ring-2 focus-visible:ring-[#EF4444]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-black",
   ),
+  link: cn(
+    "bg-transparent text-[#A3A3A3] underline underline-offset-4 decoration-[#525252]",
+    "hover:text-white hover:decoration-white/60",
+    "active:text-white/80",
+    "px-0 h-auto",
+    "focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:ring-offset-2 focus-visible:ring-offset-black",
+  ),
 };
 
+// Map extended variants to core variants
+const variantMap: Record<ButtonVariant, CoreVariant> = {
+  primary: "primary",
+  secondary: "secondary",
+  ghost: "ghost",
+  danger: "danger",
+  link: "link",
+  // Aliases
+  default: "primary",
+  outline: "secondary",
+  destructive: "danger",
+};
+
+// Size styles with icon variants
 const sizeStyles: Record<ButtonSize, string> = {
-  sm: "h-8 px-3 text-sm gap-1.5",
-  md: "h-10 px-5 text-sm gap-2",
-  lg: "h-12 px-6 text-base gap-2.5",
+  xs: "h-7 px-2.5 text-xs gap-1.5 [&_svg]:size-3.5",
+  sm: "h-8 px-3 text-sm gap-1.5 [&_svg]:size-4",
+  md: "h-10 px-4 text-sm gap-2 [&_svg]:size-4",
+  lg: "h-11 px-5 text-base gap-2 [&_svg]:size-5",
+  xl: "h-12 px-6 text-base gap-2.5 [&_svg]:size-5",
+  default: "h-10 px-4 text-sm gap-2 [&_svg]:size-4",
+  icon: "h-10 w-10 px-0 [&_svg]:size-5",
+  "icon-sm": "h-8 w-8 px-0 [&_svg]:size-4",
+  "icon-lg": "h-12 w-12 px-0 [&_svg]:size-5",
 };
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -82,44 +144,83 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       variant = "primary",
       size = "md",
       loading = false,
+      isLoading, // backwards compat alias
       leftIcon,
       rightIcon,
       children,
       disabled,
+      block = false,
       disableMotion = false,
+      asChild = false,
       ...props
     },
     ref,
   ) => {
-    const isDisabled = disabled || loading;
+    // Support both loading and isLoading props
+    const isLoadingState = loading || isLoading || false;
+    const isDisabled = disabled || isLoadingState;
+
+    // Resolve variant alias to core variant
+    const resolvedVariant = variantMap[variant];
+    const isLinkVariant = resolvedVariant === "link";
+
+    // Link variant ignores size padding
+    const sizeClasses = isLinkVariant
+      ? "h-auto px-0 text-sm gap-1.5"
+      : sizeStyles[size];
+
+    // Base className for all rendering modes
+    const baseClassName = cn(
+      // Base styles
+      "relative inline-flex items-center justify-center",
+      "font-medium rounded-md",
+      "transition-colors duration-150",
+      "outline-none",
+      "select-none",
+      // SVG handling
+      "[&_svg]:shrink-0",
+      // Variant styles
+      coreVariantStyles[resolvedVariant],
+      // Size styles
+      sizeClasses,
+      // Block mode
+      block && "w-full",
+      // Disabled styles
+      isDisabled && "opacity-50 cursor-not-allowed pointer-events-none",
+      className,
+    );
+
+    // Polymorphic rendering with Radix Slot
+    if (asChild) {
+      return (
+        <Slot ref={ref} className={baseClassName} {...props}>
+          {children}
+        </Slot>
+      );
+    }
 
     return (
+      // @ts-expect-error - Framer Motion types conflict with React HTMLAttributes for animation events
       <motion.button
         ref={ref}
-        className={cn(
-          // Base styles
-          "relative inline-flex items-center justify-center",
-          "font-medium rounded-md",
-          "transition-colors duration-150",
-          "outline-none",
-          "select-none",
-          // Variant styles
-          variantStyles[variant],
-          // Size styles
-          sizeStyles[size],
-          // Disabled styles
-          isDisabled && "opacity-50 cursor-not-allowed pointer-events-none",
-          className,
-        )}
+        className={baseClassName}
         disabled={isDisabled}
-        // Motion - feels solid on press
-        whileTap={!disableMotion && !isDisabled ? { scale: 0.97 } : undefined}
-        whileHover={!disableMotion && !isDisabled ? { y: -1 } : undefined}
-        transition={{ duration: durationSeconds.micro }}
+        // Motion - feels solid on press (disabled for link variant)
+        whileTap={
+          !disableMotion && !isDisabled && !isLinkVariant
+            ? { scale: 0.97 }
+            : undefined
+        }
+        whileHover={
+          !disableMotion && !isDisabled && !isLinkVariant
+            ? { y: -1 }
+            : undefined
+        }
+        transition={{ duration: 0.1 }}
         {...props}
       >
         {/* Loading spinner */}
-        {loading && (
+        {isLoadingState && (
           <span className="absolute inset-0 flex items-center justify-center">
             <Spinner className="w-4 h-4" />
           </span>
@@ -129,7 +230,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         <span
           className={cn(
             "inline-flex items-center justify-center gap-inherit",
-            loading && "invisible",
+            isLoadingState && "invisible",
           )}
         >
           {leftIcon && <span className="flex-shrink-0">{leftIcon}</span>}

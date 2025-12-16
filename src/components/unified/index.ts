@@ -311,6 +311,68 @@ export {
 } from "../../design-system/components/Progress";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// DESIGN SYSTEM V2 TYPES
+// Export types for full TypeScript support
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+export type {
+  ButtonProps as DSButtonProps,
+  ButtonVariant as DSButtonVariant,
+  ButtonSize as DSButtonSize,
+} from "../../design-system/components/Button";
+
+export type {
+  CardProps as DSCardProps,
+  CardVariant as DSCardVariant,
+  CardPadding as DSCardPadding,
+} from "../../design-system/components/Card";
+
+export type {
+  BadgeProps as DSBadgeProps,
+  BadgeVariant as DSBadgeVariant,
+  BadgeSize as DSBadgeSize,
+} from "../../design-system/components/Badge";
+
+export type {
+  AvatarProps as DSAvatarProps,
+  AvatarSize as DSAvatarSize,
+} from "../../design-system/components/Avatar";
+
+export type {
+  TooltipProps as DSTooltipProps,
+  TooltipPosition as DSTooltipPosition,
+} from "../../design-system/components/Tooltip";
+
+export type {
+  DropdownOption as DSDropdownOption,
+  DropdownProps as DSDropdownProps,
+  SelectProps as DSSelectProps,
+  MenuAction as DSMenuAction,
+  ActionMenuProps as DSActionMenuProps,
+} from "../../design-system/components/Dropdown";
+
+export type {
+  Tab as DSTab,
+  TabsProps as DSTabsProps,
+  TabsVariant as DSTabsVariant,
+  TabsSize as DSTabsSize,
+} from "../../design-system/components/Tabs";
+
+export type {
+  Toast as DSToastType,
+  ToastOptions as DSToastOptions,
+  ToastType as DSToastVariant,
+} from "../../design-system/components/Toast";
+
+export type {
+  ProgressBarProps as DSProgressBarProps,
+  CircularProgressProps as DSCircularProgressProps,
+  StepProgressProps as DSStepProgressProps,
+  ProgressVariant as DSProgressVariant,
+  Step as DSStep,
+} from "../../design-system/components/Progress";
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // LEGACY SUPPORT - Keep for gradual migration
 // These will be removed in future versions
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

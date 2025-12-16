@@ -9,6 +9,7 @@ export {
 
 export type {
   CardProps,
+  CardVariant,
   CardPadding,
   CardHeaderProps,
   CardTitleProps,
