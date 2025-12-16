@@ -281,6 +281,35 @@ export {
   easing as DSEasing,
 } from "../../design-system/tokens";
 
+// V2 Dropdown components
+export {
+  Dropdown as DSDropdown,
+  Select as DSSelect,
+  ActionMenu as DSActionMenu,
+} from "../../design-system/components/Dropdown";
+
+// V2 Tabs components
+export {
+  Tabs as DSTabs,
+  TabPanel as DSTabPanel,
+  SimpleTabs as DSSimpleTabs,
+} from "../../design-system/components/Tabs";
+
+// V2 Toast components
+export {
+  ToastProvider as DSToastProvider,
+  useToast as useDSToast,
+  toast as dsToast,
+} from "../../design-system/components/Toast";
+
+// V2 Progress components
+export {
+  ProgressBar as DSProgressBar,
+  CircularProgress as DSCircularProgress,
+  StepProgress as DSStepProgress,
+  ProgressRing as DSProgressRing,
+} from "../../design-system/components/Progress";
+
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // LEGACY SUPPORT - Keep for gradual migration
 // These will be removed in future versions
