@@ -154,7 +154,10 @@ export function SignUpScreen() {
           >
             Create account
           </motion.h1>
-          <motion.p variants={staggerItem} className="text-lg text-muted-foreground">
+          <motion.p
+            variants={staggerItem}
+            className="text-lg text-muted-foreground"
+          >
             Join Buffalo&apos;s builder community.
           </motion.p>
         </motion.div>
@@ -194,7 +197,10 @@ export function SignUpScreen() {
             </AnimatePresence>
 
             {/* Name Fields */}
-            <motion.div variants={staggerItem} className="grid gap-6 sm:grid-cols-2">
+            <motion.div
+              variants={staggerItem}
+              className="grid gap-6 sm:grid-cols-2"
+            >
               <div className="space-y-3">
                 <Label
                   htmlFor="firstName"
