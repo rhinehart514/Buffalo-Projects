@@ -892,3 +892,47 @@ export type {
   CreateTwentySixResourceInput,
   FirebaseTwentySixResource,
 } from "./twentySix";
+
+// Programs System Types (Standalone Architecture)
+export type {
+  // Core entities
+  Program,
+  Phase,
+  Enrollment,
+  Session,
+  Rubric,
+  RubricCriterion,
+  Scorecard,
+  PitchReport,
+  Milestone,
+  MilestoneProgress,
+  WeeklyUpdate,
+  // Status types
+  ProgramStatus,
+  EnrollmentStatus,
+  SessionType,
+  SessionStatus,
+  ScorecardStatus,
+  MilestoneStatus,
+  UpdateVisibility,
+  ConsensusLevel,
+  // Supporting types
+  EnrollmentMetadata,
+  SessionRegistration,
+  CriterionScore,
+  AggregatedScore,
+  AlignedDeadline,
+  // API types
+  CreateEnrollmentRequest,
+  CreateSessionRequest,
+  RegisterForSessionRequest,
+  SubmitScorecardRequest,
+  GeneratePitchReportRequest,
+  SubmitWeeklyUpdateRequest,
+  UpdateMilestoneProgressRequest,
+  // Summary types
+  ProgramSummary,
+  EnrollmentWithWorkspace,
+  SessionWithDetails,
+  PitchReportSummary,
+} from "./programs";
