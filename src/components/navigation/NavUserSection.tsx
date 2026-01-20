@@ -48,5 +48,3 @@ export function NavUserSection({ user }: NavUserSectionProps) {
     </>
   );
 }
-
-export default NavUserSection;

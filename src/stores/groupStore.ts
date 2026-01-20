@@ -143,4 +143,3 @@ const createGroupStore = () => {
 };
 
 export const useGroupStore = createGroupStore();
-export default useGroupStore;

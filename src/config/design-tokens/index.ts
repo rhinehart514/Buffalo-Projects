@@ -78,5 +78,3 @@ export const tokens = {
     lg: "0 8px 24px 0 rgba(0, 0, 0, 0.3)",
   },
 } as const;
-
-export default tokens;

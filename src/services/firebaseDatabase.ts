@@ -13,9 +13,7 @@ import {
   startAfter,
   onSnapshot,
   serverTimestamp,
-  increment,
   arrayUnion,
-  arrayRemove,
   Timestamp,
   type FieldValue,
   getCountFromServer,
@@ -45,6 +43,15 @@ import { createSlug, withRandomSuffix } from "../utils/slugGenerator";
 
 import { failureNotificationService } from "./failureNotificationService";
 import { db, storage, auth } from "./firebase";
+import { twentySixService } from "./twentySixService";
+import { userDataService } from "./userDataService";
+import { workspaceMetricsService } from "./workspaceMetricsService";
+
+// Re-export new services for gradual migration
+export { mediaUploadService } from "./mediaUploadService";
+export { twentySixService } from "./twentySixService";
+export { userDataService } from "./userDataService";
+export { workspaceMetricsService } from "./workspaceMetricsService";
 
 export interface FirebaseWorkspace
   extends Omit<Workspace, "createdAt" | "lastModified"> {
@@ -794,81 +801,35 @@ class FirebaseDatabaseService {
     return result.workspaces;
   }
 
+  // ============================================================
+  // User Data Operations - Delegated to userDataService
+  // ============================================================
+
+  /**
+   * @deprecated Use userDataService.getShortlistedProjects() directly
+   */
   async getShortlistedProjects(userId?: string): Promise<string[]> {
-    const authInstance = auth;
-    const targetUserId = userId || authInstance?.currentUser?.uid;
-    if (!targetUserId) {
-      return [];
-    }
-
-    const firestore = db;
-    if (!firestore) {
-      return [];
-    }
-
-    try {
-      const userRef = doc(firestore, "users", targetUserId);
-      const snapshot = await getDoc(userRef);
-      if (!snapshot.exists()) {
-        return [];
-      }
-      const data = snapshot.data() as
-        | { shortlistedProjects?: unknown }
-        | undefined;
-      const shortlist = data?.shortlistedProjects;
-      return Array.isArray(shortlist)
-        ? shortlist.filter(
-            (value): value is string => typeof value === "string",
-          )
-        : [];
-    } catch (error) {
-      logger.warn("Failed to load shortlist", error);
-      return [];
-    }
+    return userDataService.getShortlistedProjects(userId);
   }
 
+  /**
+   * @deprecated Use userDataService.addProjectToShortlist() directly
+   */
   async addProjectToShortlist(
     projectCode: string,
     userId?: string,
   ): Promise<void> {
-    const authInstance = auth;
-    const targetUserId = userId || authInstance?.currentUser?.uid;
-    if (!targetUserId) {
-      throw new Error("User must be signed in to shortlist projects");
-    }
-
-    const firestore = db;
-    if (!firestore) {
-      throw new Error("Firebase Firestore is not initialized");
-    }
-
-    await setDoc(
-      doc(firestore, "users", targetUserId),
-      { shortlistedProjects: arrayUnion(projectCode) },
-      { merge: true },
-    );
+    return userDataService.addProjectToShortlist(projectCode, userId);
   }
 
+  /**
+   * @deprecated Use userDataService.removeProjectFromShortlist() directly
+   */
   async removeProjectFromShortlist(
     projectCode: string,
     userId?: string,
   ): Promise<void> {
-    const authInstance = auth;
-    const targetUserId = userId || authInstance?.currentUser?.uid;
-    if (!targetUserId) {
-      throw new Error("User must be signed in to update shortlist");
-    }
-
-    const firestore = db;
-    if (!firestore) {
-      throw new Error("Firebase Firestore is not initialized");
-    }
-
-    await setDoc(
-      doc(firestore, "users", targetUserId),
-      { shortlistedProjects: arrayRemove(projectCode) },
-      { merge: true },
-    );
+    return userDataService.removeProjectFromShortlist(projectCode, userId);
   }
 
   // Get public workspaces (legacy signature retained for compatibility)
@@ -1750,140 +1711,36 @@ class FirebaseDatabaseService {
     return unsubscribe;
   }
 
-  // Increment workspace view count
+  // ============================================================
+  // Workspace Metrics - Delegated to workspaceMetricsService
+  // ============================================================
+
+  /**
+   * @deprecated Use workspaceMetricsService.incrementViewCount() directly
+   */
   async incrementViewCount(code: string): Promise<void> {
-    try {
-      const firestore = db;
-      if (!firestore) {
-        logger.debug(
-          "Firestore not initialized; skipping view count increment",
-        );
-        return;
-      }
-
-      await updateDoc(doc(firestore, "workspaces", code), {
-        views: increment(1),
-        lastViewedAt: serverTimestamp(),
-      });
-    } catch (error) {
-      logger.error("Error incrementing view count:", error);
-      // Don't throw - this is non-critical
-    }
+    return workspaceMetricsService.incrementViewCount(code);
   }
 
-  // Increment workspace appreciation count
+  /**
+   * @deprecated Use workspaceMetricsService.incrementAppreciation() directly
+   */
   async incrementAppreciation(code: string): Promise<number> {
-    try {
-      const firestore = db;
-      if (!firestore) {
-        logger.debug(
-          "Firestore not initialized; skipping appreciation increment",
-        );
-        return 0;
-      }
-
-      const workspaceRef = doc(firestore, "workspaces", code);
-
-      await updateDoc(workspaceRef, {
-        appreciations: increment(1),
-        lastModified: serverTimestamp(),
-      });
-
-      // Get updated count to return
-      const workspaceSnapshot = await getDoc(workspaceRef);
-      const workspaceData = workspaceSnapshot.data() as Workspace | undefined;
-
-      return workspaceData?.appreciations || 0;
-    } catch (error) {
-      logger.error("Error incrementing appreciation:", error);
-      throw error;
-    }
+    return workspaceMetricsService.incrementAppreciation(code);
   }
 
+  /**
+   * @deprecated Use workspaceMetricsService.adjustCommentCount() directly
+   */
   async adjustCommentCount(code: string, delta: number): Promise<void> {
-    try {
-      const firestore = db;
-      if (!firestore) {
-        logger.debug(
-          "Firestore not initialized; skipping comment count adjustment",
-        );
-        return;
-      }
-
-      const workspaceRef = doc(firestore, "workspaces", code);
-
-      await updateDoc(workspaceRef, {
-        commentCount: increment(delta),
-        lastModified: serverTimestamp(),
-      });
-
-      const workspaceSnapshot = await getDoc(workspaceRef);
-      const workspaceData = workspaceSnapshot.data() as
-        | FirebaseWorkspace
-        | undefined;
-      const currentCount = workspaceData?.commentCount ?? 0;
-      if (currentCount < 0) {
-        await updateDoc(workspaceRef, { commentCount: 0 });
-      }
-
-      const slug = workspaceData?.slug;
-
-      if (slug) {
-        await setDoc(
-          doc(firestore, "public_projects", slug),
-          {
-            commentCount: increment(delta),
-            updatedAt: serverTimestamp(),
-          } satisfies Record<string, unknown>,
-          { merge: true },
-        );
-
-        if (currentCount < 0) {
-          try {
-            await updateDoc(doc(firestore, "public_projects", slug), {
-              commentCount: 0,
-            });
-          } catch {
-            await setDoc(
-              doc(firestore, "public_projects", slug),
-              { commentCount: 0 } satisfies Record<string, unknown>,
-              { merge: true },
-            );
-          }
-        }
-      }
-    } catch (error) {
-      logger.warn("Error adjusting comment count", error);
-    }
+    return workspaceMetricsService.adjustCommentCount(code, delta);
   }
 
-  // Delete user data from Firestore
+  /**
+   * @deprecated Use userDataService.deleteUserData() directly
+   */
   async deleteUserData(userId: string): Promise<void> {
-    const firestore = db;
-
-    if (!firestore) {
-      throw new Error("Firebase Firestore is not initialized");
-    }
-
-    try {
-      // Delete user profile document
-      await deleteDoc(doc(firestore, "users", userId));
-
-      logger.info("User data deleted successfully", { userId });
-    } catch (error) {
-      logger.error("Error deleting user data:", error);
-
-      failureNotificationService.reportFailure(error, {
-        operation: "Delete user data",
-        category: "delete",
-        message: "Failed to delete user profile data",
-        isTransient: false,
-        recovery: "manual",
-        metadata: { userId },
-      });
-
-      throw error;
-    }
+    return userDataService.deleteUserData(userId);
   }
 
   // Helper methods
@@ -2011,128 +1868,31 @@ class FirebaseDatabaseService {
 
   // ============================================================
   // TwentySix Program Resource Management
+  // Delegated to twentySixService for cleaner separation
   // ============================================================
 
   /**
-   * Create a new TwentySix resource volunteer sign-up
-   * @param resourceData - The resource volunteer data (name, email, expertise)
-   * @returns The created resource ID
+   * @deprecated Use twentySixService.createResource() directly
    */
   async createTwentySixResource(resourceData: {
     name: string;
     email: string;
     expertise: string;
   }): Promise<string> {
-    try {
-      const firestore = db;
-      if (!firestore) {
-        throw new Error("Firestore not initialized");
-      }
-
-      // Generate unique ID
-      const resourceId = nanoid();
-      const resourceRef = doc(firestore, "twentySixResources", resourceId);
-
-      // Check if email already exists (duplicate prevention)
-      // Note: This check will fail for non-authenticated users due to Firestore rules,
-      // but we'll let Firestore handle the duplicate check on create
-      try {
-        const existingResource = await this.getTwentySixResourceByEmail(
-          resourceData.email,
-        );
-        if (existingResource) {
-          throw new Error(
-            "This email has already been registered as a TwentySix resource",
-          );
-        }
-      } catch {
-        // Ignore permission errors - non-authenticated users can't query
-        logger.info(
-          "Could not check for duplicate email (expected for unauthenticated users)",
-        );
-      }
-
-      // Create Firestore document
-      const firebaseResource = {
-        id: resourceId,
-        name: resourceData.name.trim(),
-        email: resourceData.email.trim().toLowerCase(),
-        expertise: resourceData.expertise.trim(),
-        status: "pending" as const,
-        createdAt: serverTimestamp(),
-        helpedCount: 0,
-      };
-
-      await setDoc(resourceRef, firebaseResource);
-
-      logger.info("TwentySix resource created:", resourceId);
-      return resourceId;
-    } catch (error) {
-      logger.error("Error creating TwentySix resource:", error);
-      throw error;
-    }
+    return twentySixService.createResource(resourceData);
   }
 
   /**
-   * Get a TwentySix resource by email (for duplicate checking)
-   * @param email - The email to search for
-   * @returns The resource if found, null otherwise
+   * @deprecated Use twentySixService.getResourceByEmail() directly
    */
   async getTwentySixResourceByEmail(
     email: string,
   ): Promise<{ id: string; email: string } | null> {
-    try {
-      const firestore = db;
-      if (!firestore) {
-        logger.warn("Firestore not initialized");
-        return null;
-      }
-
-      // Note: This query will fail with Firestore rules since regular users
-      // cannot read twentySixResources. This is intentional for privacy.
-      // The API endpoint will handle this check server-side if needed.
-      const resourcesRef = collection(firestore, "twentySixResources");
-      const q = query(
-        resourcesRef,
-        where("email", "==", email.trim().toLowerCase()),
-        limit(1),
-      );
-
-      const snapshot = await getDocs(q);
-
-      if (snapshot.empty) {
-        return null;
-      }
-
-      const firstDoc = snapshot.docs[0];
-      if (!firstDoc) {
-        return null;
-      }
-
-      const data = firstDoc.data();
-      return {
-        id: firstDoc.id,
-        email: data["email"] as string,
-      };
-    } catch (error) {
-      // If permission denied (expected for non-admin users), return null
-      if (
-        error instanceof Error &&
-        error.message.includes("permission-denied")
-      ) {
-        logger.info(
-          "Permission denied checking for existing resource (expected for non-admin)",
-        );
-        return null;
-      }
-      logger.error("Error checking for existing TwentySix resource:", error);
-      return null;
-    }
+    return twentySixService.getResourceByEmail(email);
   }
 
   /**
-   * Get all TwentySix resources (admin only)
-   * @returns Array of all resource volunteers
+   * @deprecated Use twentySixService.getAllResources() directly
    */
   async getAllTwentySixResources(): Promise<
     Array<{
@@ -2144,36 +1904,7 @@ class FirebaseDatabaseService {
       createdAt: string;
     }>
   > {
-    try {
-      const firestore = db;
-      if (!firestore) {
-        throw new Error("Firestore not initialized");
-      }
-
-      // Note: This will fail for non-admin users due to Firestore rules
-      const resourcesRef = collection(firestore, "twentySixResources");
-      const q = query(resourcesRef, orderBy("createdAt", "desc"));
-
-      const snapshot = await getDocs(q);
-
-      return snapshot.docs.map((doc) => {
-        const data = doc.data();
-        return {
-          id: doc.id,
-          name: data["name"] as string,
-          email: data["email"] as string,
-          expertise: data["expertise"] as string,
-          status: data["status"] as string,
-          createdAt:
-            data["createdAt"] instanceof Timestamp
-              ? data["createdAt"].toDate().toISOString()
-              : new Date().toISOString(),
-        };
-      });
-    } catch (error) {
-      logger.error("Error getting all TwentySix resources:", error);
-      throw error;
-    }
+    return twentySixService.getAllResources();
   }
 }
 

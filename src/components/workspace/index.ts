@@ -4,11 +4,12 @@
  * Organized by feature:
  * - canvas/     - Business Model Canvas
  * - documents/  - Document management
- * - publishing/ - Publishing and sharing
  * - layout/     - Editor layout
  * - project/    - Project views
- * - common/     - Shared components
+ * - common/     - Shared components (includes WorkspaceDeleteDialog)
  * - hooks/      - Custom hooks
+ *
+ * Note: Publishing folder removed in Jan 2026 Pivot - all projects are private
  */
 
 // Canvas
@@ -16,9 +17,6 @@ export * from "./canvas";
 
 // Documents
 export * from "./documents";
-
-// Publishing
-export * from "./publishing";
 
 // Layout
 export * from "./layout";

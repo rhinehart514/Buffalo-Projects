@@ -4,16 +4,31 @@ const withBundleAnalyzer = bundleAnalyzer({
   enabled: process.env.ANALYZE === "true",
 });
 
+/**
+ * Content Security Policy
+ *
+ * Production-hardened CSP that removes unsafe-eval where possible.
+ * 'unsafe-inline' is required for styled-jsx and inline styles in Next.js.
+ *
+ * In production, consider using nonce-based CSP for even tighter security.
+ * See: https://nextjs.org/docs/app/building-your-application/configuring/content-security-policy
+ */
+const isDev = process.env.NODE_ENV === "development";
+
 const CONTENT_SECURITY_POLICY = `
   default-src 'self';
-  script-src 'self' 'unsafe-eval' 'unsafe-inline' https://www.gstatic.com https://www.google-analytics.com https://www.googletagmanager.com https://app.posthog.com;
+  script-src 'self' ${isDev ? "'unsafe-eval'" : ""} 'unsafe-inline' https://www.gstatic.com https://www.google-analytics.com https://www.googletagmanager.com https://app.posthog.com https://*.firebaseapp.com;
   style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-  img-src 'self' data: blob: https://lh3.googleusercontent.com https://firebasestorage.googleapis.com https://images.unsplash.com;
+  img-src 'self' data: blob: https://lh3.googleusercontent.com https://firebasestorage.googleapis.com https://images.unsplash.com https://*.githubusercontent.com;
   font-src 'self' data: https://fonts.gstatic.com;
-  connect-src 'self' https://firebase.googleapis.com https://firebaseinstallations.googleapis.com https://firestore.googleapis.com https://firebasestorage.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://app.posthog.com https://api.resend.com https://*.upstash.io https://www.google-analytics.com https://www.googletagmanager.com;
+  connect-src 'self' https://firebase.googleapis.com https://firebaseinstallations.googleapis.com https://firestore.googleapis.com https://firebasestorage.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://app.posthog.com https://api.resend.com https://*.upstash.io https://www.google-analytics.com https://www.googletagmanager.com https://api.github.com https://generativelanguage.googleapis.com;
   frame-src 'self' https://www.youtube.com https://player.vimeo.com;
   media-src 'self' blob:;
   object-src 'none';
+  base-uri 'self';
+  form-action 'self';
+  frame-ancestors 'none';
+  upgrade-insecure-requests;
 `
   .replace(/\s{2,}/g, " ")
   .trim();

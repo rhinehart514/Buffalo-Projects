@@ -82,5 +82,3 @@ export function AppFooter({ className }: { className?: string }) {
     </footer>
   );
 }
-
-export default AppFooter;

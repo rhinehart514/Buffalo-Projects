@@ -46,7 +46,14 @@ interface BMCBlockProps {
   onChange: (value: string) => void;
 }
 
-function BMCBlock({ field, value, isComplete, showHints, onExpand, onChange }: BMCBlockProps) {
+function BMCBlock({
+  field,
+  value,
+  isComplete,
+  showHints,
+  onExpand,
+  onChange,
+}: BMCBlockProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editValue, setEditValue] = useState(value);
@@ -111,7 +118,9 @@ function BMCBlock({ field, value, isComplete, showHints, onExpand, onChange }: B
   );
 
   const handleBlockKeyDown = (e: React.KeyboardEvent) => {
-    if (isEditing) {return;}
+    if (isEditing) {
+      return;
+    }
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       setIsEditing(true);
@@ -720,7 +729,9 @@ export function BusinessModelCanvasRefactored() {
                       : "border-white/20 bg-white/5 hover:border-primary/40 hover:bg-primary/10",
                   )}
                   aria-pressed={showBMCHints}
-                  aria-label={showBMCHints ? "Hide block hints" : "Show block hints"}
+                  aria-label={
+                    showBMCHints ? "Hide block hints" : "Show block hints"
+                  }
                 >
                   <HelpCircle
                     className={cn(
@@ -892,5 +903,3 @@ export function BusinessModelCanvasRefactored() {
     </div>
   );
 }
-
-export default BusinessModelCanvasRefactored;

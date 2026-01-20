@@ -61,35 +61,38 @@ const ProjectOverview = dynamic(
 );
 
 const BusinessModelCanvas = dynamic(
-  () => import("../canvas/BusinessModelCanvas"),
+  () =>
+    import("../canvas/BusinessModelCanvas").then((mod) => ({
+      default: mod.BusinessModelCanvasRefactored,
+    })),
   {
     loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
     ssr: false, // Workspace is always client-side
   },
 );
 
-const DocumentManager = dynamic(() => import("../documents/DocumentManager"), {
-  loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
-  ssr: false,
-});
-
-// VersionHistory is now inside VersionHistoryPanel component
-
-const WorkspaceSharePanel = dynamic(
-  () => import("../publishing/WorkspaceSharePanel"),
+const DocumentManager = dynamic(
+  () =>
+    import("../documents/DocumentManager").then((mod) => ({
+      default: mod.DocumentManager,
+    })),
   {
     loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
     ssr: false,
   },
 );
 
-const PublishPage = dynamic(
+// VersionHistory is now inside VersionHistoryPanel component
+
+// Publishing components removed in Jan 2026 Pivot - all projects are private
+
+const WorkspaceAssociationPanel = dynamic(
   () =>
-    import("../publishing/PublishPage").then((mod) => ({
-      default: mod.PublishPage,
+    import("./WorkspaceAssociationPanel").then((mod) => ({
+      default: mod.WorkspaceAssociationPanel,
     })),
   {
-    loading: () => <Skeleton className="h-full w-full rounded-3xl" />,
+    loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
     ssr: false,
   },
 );
@@ -147,8 +150,6 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
   const [isVersionHistoryCollapsed, setIsVersionHistoryCollapsed] =
     useState(true);
   const [isFullScreen, setIsFullScreen] = useState(false);
-  // Default to full editor (false) - users go directly to unified tabs
-  const [isWorkspaceCollapsed, setIsWorkspaceCollapsed] = useState(false);
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
 
   const saveStatusTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
@@ -640,50 +641,29 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
                 void loadWorkspace(workspaceId);
               }}
             >
-              {/* Simplified Publishing Flow - No Track Selection */}
-              {isWorkspaceCollapsed && currentWorkspace ? (
-                // New two-column publish page with image cropping
-                <PublishPage
-                  workspace={currentWorkspace}
-                  onExpand={() => setIsWorkspaceCollapsed(false)}
-                  onImport={() => setIsImportDialogOpen(true)}
-                />
-              ) : (
-                <section className="w-full">
-                  {activeTab === "overview" && currentWorkspace ? (
-                    <ProjectOverview
-                      workspace={currentWorkspace}
-                      onNavigateToTab={setActiveTab}
-                    />
-                  ) : null}
-                  {activeTab === "canvas" ? <BusinessModelCanvas /> : null}
-                  {activeTab === "journey" && currentWorkspace ? (
-                    <ProjectJourney />
-                  ) : null}
-                  {activeTab === "documents" && currentWorkspace ? (
-                    <DocumentManager
-                      documents={currentWorkspace.documents ?? []}
-                      onDocumentsChange={handleDocumentsChange}
-                      workspaceCode={currentWorkspace.code}
-                    />
-                  ) : null}
-                  {activeTab === "share" ? (
-                    <WorkspaceSharePanel
-                      onNavigateToCanvas={() => setActiveTab("canvas")}
-                      onSaved={() => {
-                        // Mark workspace as saved after publish
-                        setSaveStatus("saved");
-                        if (saveStatusTimeoutRef.current) {
-                          clearTimeout(saveStatusTimeoutRef.current);
-                        }
-                        saveStatusTimeoutRef.current = setTimeout(() => {
-                          setSaveStatus("idle");
-                        }, 2000);
-                      }}
-                    />
-                  ) : null}
-                </section>
-              )}
+              {/* Main content - tab-based navigation */}
+              <section className="w-full">
+                {activeTab === "overview" && currentWorkspace ? (
+                  <ProjectOverview
+                    workspace={currentWorkspace}
+                    onNavigateToTab={setActiveTab}
+                  />
+                ) : null}
+                {activeTab === "canvas" ? <BusinessModelCanvas /> : null}
+                {activeTab === "journey" && currentWorkspace ? (
+                  <ProjectJourney />
+                ) : null}
+                {activeTab === "documents" && currentWorkspace ? (
+                  <DocumentManager
+                    documents={currentWorkspace.documents ?? []}
+                    onDocumentsChange={handleDocumentsChange}
+                    workspaceCode={currentWorkspace.code}
+                  />
+                ) : null}
+                {activeTab === "workspace" && currentWorkspace ? (
+                  <WorkspaceAssociationPanel workspace={currentWorkspace} />
+                ) : null}
+              </section>
             </WorkspaceErrorBoundary>
           )}
           <Dialog
@@ -798,5 +778,3 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
     </div>
   );
 }
-
-export default WorkspaceEditor;

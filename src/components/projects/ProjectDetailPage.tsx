@@ -1,9 +1,7 @@
 "use client";
 
 import { m } from "framer-motion";
-import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 
 import { ProjectAbout } from "./ProjectAbout";
 import { ProjectBMC } from "./ProjectBMC";
@@ -19,14 +17,7 @@ import {
 } from "@/tokens/semantic/project-page";
 import type { Workspace } from "@/types";
 
-// Lazy load comments for better performance
-const CommentThread = dynamic(
-  () =>
-    import("@/components/comments/CommentThread").then((m) => ({
-      default: m.CommentThread,
-    })),
-  { ssr: false },
-);
+// Comments feature removed in Jan 2026 Pivot - all projects are private
 
 /**
  * ProjectDetailPage Component
@@ -56,11 +47,10 @@ export interface ProjectDetailPageProps {
 
 export function ProjectDetailPage({
   workspace,
-  showMinimal = false,
-  currentUserId,
+  showMinimal: _showMinimal = false,
+  currentUserId: _currentUserId,
 }: ProjectDetailPageProps) {
   const router = useRouter();
-  const [commentCount, setCommentCount] = useState(workspace.commentCount || 0);
 
   // Progressive enhancement checks
   const hasLinks = Boolean(
@@ -81,10 +71,7 @@ export function ProjectDetailPage({
   );
 
   const hasStats = Boolean(
-    (workspace.views && workspace.views > 0) ||
-      (workspace.appreciations && workspace.appreciations > 0) ||
-      (commentCount && commentCount > 0) ||
-      (workspace.pivots && workspace.pivots.length > 0) ||
+    (workspace.pivots && workspace.pivots.length > 0) ||
       workspace.createdAt ||
       (workspace.githubStats?.stars && workspace.githubStats.stars > 0),
   );
@@ -101,8 +88,6 @@ export function ProjectDetailPage({
         return content && String(content).trim().length > 0;
       }),
   );
-
-  const showComments = workspace.isPublic && !showMinimal;
 
   // Metadata for hero
   const metadata = {
@@ -129,9 +114,7 @@ export function ProjectDetailPage({
       <ProjectSummary workspace={workspace} />
 
       {/* Stats Bar - Shows if any stats exist */}
-      {hasStats && (
-        <ProjectStats workspace={workspace} commentCount={commentCount} />
-      )}
+      {hasStats && <ProjectStats workspace={workspace} />}
 
       {/* Main Content Area - Structured sections with proper spacing and separators */}
       <main className="relative">
@@ -211,32 +194,7 @@ export function ProjectDetailPage({
         */}
       </main>
 
-      {/* Comments Section - Full width with distinct background */}
-      {showComments && (
-        <m.section
-          id="comments"
-          initial={PROJECT_ANIMATIONS.entrance.section.initial}
-          whileInView={PROJECT_ANIMATIONS.entrance.section.animate}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={PROJECT_ANIMATIONS.entrance.section.transition}
-          className="border-y border-border bg-muted/10 backdrop-blur-sm"
-        >
-          <div
-            className={`${PROJECT_PAGE.container.standard} mx-auto py-20 md:py-24 ${PROJECT_PAGE.section.padding.desktop} md:${PROJECT_PAGE.section.padding.mobile}`}
-          >
-            <h2
-              className={`${PROJECT_PAGE.section.header.size} ${PROJECT_PAGE.section.header.tracking} ${PROJECT_PAGE.section.header.transform} ${PROJECT_PAGE.section.header.weight} ${PROJECT_PAGE.section.header.color} mb-12`}
-            >
-              Feedback & Discussion
-            </h2>
-            <CommentThread
-              projectId={workspace.code}
-              currentUserId={currentUserId ?? undefined}
-              onCountChange={setCommentCount}
-            />
-          </div>
-        </m.section>
-      )}
+      {/* Comments Section removed in Jan 2026 Pivot - all projects are private */}
 
       {/* Footer - Always visible, subtle metadata */}
       <footer className="border-t border-border/50 bg-background/95 backdrop-blur-sm">

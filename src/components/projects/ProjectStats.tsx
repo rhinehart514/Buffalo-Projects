@@ -2,42 +2,19 @@
 
 import { differenceInCalendarDays } from "date-fns";
 
-import { Eye, Heart, MessageCircle, GitBranch, Calendar, Star } from "@/icons";
+import { GitBranch, Calendar, Star } from "@/icons";
 import { cn } from "@/lib/utils";
 import { PROJECT_PAGE } from "@/tokens/semantic/project-page";
 import type { Workspace } from "@/types";
 
-
 export interface ProjectStatsProps {
   workspace: Workspace;
-  commentCount?: number;
   className?: string;
 }
 
-export function ProjectStats({
-  workspace,
-  commentCount,
-  className,
-}: ProjectStatsProps) {
+export function ProjectStats({ workspace, className }: ProjectStatsProps) {
+  // Jan 2026 Pivot: Removed vanity metrics (views, appreciations, comments)
   const stats = [
-    workspace.views &&
-      workspace.views > 0 && {
-        icon: Eye,
-        label: "Views",
-        value: workspace.views,
-      },
-    workspace.appreciations &&
-      workspace.appreciations > 0 && {
-        icon: Heart,
-        label: "Appreciations",
-        value: workspace.appreciations,
-      },
-    commentCount &&
-      commentCount > 0 && {
-        icon: MessageCircle,
-        label: "Comments",
-        value: commentCount,
-      },
     workspace.pivots &&
       workspace.pivots.length > 0 && {
         icon: GitBranch,
@@ -58,7 +35,9 @@ export function ProjectStats({
       },
   ].filter(Boolean);
 
-  if (stats.length === 0) {return null;}
+  if (stats.length === 0) {
+    return null;
+  }
 
   return (
     <div

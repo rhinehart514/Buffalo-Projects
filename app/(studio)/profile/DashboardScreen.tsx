@@ -28,7 +28,7 @@ import { useProfileStats } from "./hooks/useProfileStats";
 import { ImportDialogV2 } from "@/components/import";
 import { WelcomeModal } from "@/components/onboarding";
 import { Button, Card, CardContent, ProjectCard } from "@/components/unified";
-import { WorkspaceDeleteDialog } from "@/components/workspace/publishing/WorkspaceDeleteDialog";
+import { WorkspaceDeleteDialog } from "@/components/workspace/common/WorkspaceDeleteDialog";
 import { Plus, FileText, Github, Download, Upload, Users } from "@/icons";
 import { cn } from "@/lib/utils";
 import { firebaseDatabase } from "@/services/firebaseDatabase";
@@ -667,10 +667,10 @@ export function DashboardScreen() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => router.push("/dashboard/groups")}
+                  onClick={() => router.push("/dashboard/workspaces")}
                   leftIcon={<Users className="h-4 w-4" />}
                 >
-                  Groups
+                  Workspaces
                 </Button>
                 <Button
                   variant="ghost"

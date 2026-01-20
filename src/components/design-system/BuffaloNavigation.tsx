@@ -1,9 +1,9 @@
 /**
  * BuffaloNavigation - Modern navigation component
  */
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
 
 import { Button } from "../ui/button";
 
@@ -32,21 +32,22 @@ interface BuffaloNavigationProps {
 export const BuffaloNavigation = ({
   logo,
   logoText = "Buffalo Projects",
+  // Jan 2026 Pivot: Removed public gallery routes
   links = [
     { label: "Resources", href: "/resources" },
-    { label: "Gallery", href: "/gallery" },
     { label: "About", href: "/about" },
+    { label: "Support", href: "/support" },
   ],
   primaryCTA,
   secondaryCTA,
   className,
 }: BuffaloNavigationProps) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const navigate = useNavigate();
+  const router = useRouter();
   const resolvedPrimaryCTA = primaryCTA ?? {
     text: "Start Free",
     onClick: () => {
-      void navigate("/join");
+      router.push("/join");
     },
   };
 
@@ -61,7 +62,7 @@ export const BuffaloNavigation = ({
         {/* Logo */}
         <div
           onClick={() => {
-            void navigate("/");
+            router.push("/");
           }}
           className="flex items-center gap-3 cursor-pointer"
         >
@@ -80,7 +81,7 @@ export const BuffaloNavigation = ({
               <button
                 key={link.href}
                 onClick={() => {
-                  void navigate(link.href);
+                  router.push(link.href);
                 }}
                 className="text-white/80 hover:text-white text-sm font-medium transition-colors"
               >
@@ -145,7 +146,7 @@ export const BuffaloNavigation = ({
               <button
                 key={link.href}
                 onClick={() => {
-                  void navigate(link.href);
+                  router.push(link.href);
                   setMobileMenuOpen(false);
                 }}
                 className="block w-full text-left px-4 py-2 text-white/80 hover:text-white text-sm font-medium transition-colors"

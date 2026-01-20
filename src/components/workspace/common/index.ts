@@ -6,6 +6,7 @@ export { WorkspaceList } from "./WorkspaceList";
 export { WorkspaceProgress } from "./WorkspaceProgress";
 export { WorkspaceErrorBoundary } from "./WorkspaceErrorBoundary";
 export { StageProgressBar } from "./StageProgressBar";
-export { default as VersionHistory } from "./VersionHistory";
+export { VersionHistory } from "./VersionHistory";
 export { QuickAddProject } from "./QuickAddProject";
 export { WorkspaceAssistPanel } from "./WorkspaceAssistPanel";
+export { WorkspaceDeleteDialog } from "./WorkspaceDeleteDialog";

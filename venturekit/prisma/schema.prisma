@@ -1,0 +1,338 @@
+// VentureKit - Professor Tool Builder Platform
+// Database schema for entrepreneurship classroom tools
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// ============================================
+// USER MANAGEMENT
+// ============================================
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String
+  name          String
+  role          String    @default("student") // professor, student, admin
+  avatarUrl     String?
+  bio           String?
+  department    String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  coursesTeaching   Course[]          @relation("CourseInstructor")
+  courseEnrollments CourseEnrollment[]
+  toolsCreated      Tool[]            @relation("ToolCreator")
+  submissions       ToolSubmission[]
+  comments          Comment[]
+  grades            Grade[]
+
+  @@index([email])
+  @@index([role])
+}
+
+// ============================================
+// COURSE MANAGEMENT
+// ============================================
+
+model Course {
+  id           String   @id @default(cuid())
+  code         String   @unique // e.g., "MGT512"
+  name         String
+  description  String?
+  semester     String   // e.g., "Spring 2025"
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  instructorId String
+  instructor   User              @relation("CourseInstructor", fields: [instructorId], references: [id])
+  enrollments  CourseEnrollment[]
+  tools        Tool[]
+  modules      CourseModule[]
+
+  @@index([instructorId])
+  @@index([code])
+  @@index([semester])
+}
+
+model CourseModule {
+  id          String   @id @default(cuid())
+  courseId    String
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tools ModuleTool[]
+
+  @@index([courseId])
+}
+
+model ModuleTool {
+  id       String       @id @default(cuid())
+  moduleId String
+  module   CourseModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  toolId   String
+  tool     Tool         @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  order    Int          @default(0)
+  dueDate  DateTime?
+
+  @@unique([moduleId, toolId])
+  @@index([moduleId])
+  @@index([toolId])
+}
+
+model CourseEnrollment {
+  id        String   @id @default(cuid())
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      String   @default("student") // student, ta
+  joinedAt  DateTime @default(now())
+
+  @@unique([courseId, userId])
+  @@index([courseId])
+  @@index([userId])
+}
+
+// ============================================
+// TOOL SYSTEM - The Core of VentureKit
+// ============================================
+
+model Tool {
+  id           String   @id @default(cuid())
+  name         String
+  description  String?
+  instructions String?  // Professor's instructions for students
+  type         String   // canvas, calculator, rubric, template, survey, simulator
+  isPublished  Boolean  @default(false)
+  isTemplate   Boolean  @default(false) // Can other professors clone this?
+  schema       String   // JSON schema defining the tool structure
+  config       String?  // JSON additional configuration
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  creatorId   String
+  creator     User             @relation("ToolCreator", fields: [creatorId], references: [id])
+  courseId    String?
+  course      Course?          @relation(fields: [courseId], references: [id])
+  components  ToolComponent[]
+  submissions ToolSubmission[]
+  moduleTool  ModuleTool[]
+  rubric      Rubric?
+
+  @@index([creatorId])
+  @@index([courseId])
+  @@index([type])
+  @@index([isTemplate])
+}
+
+model ToolComponent {
+  id        String   @id @default(cuid())
+  toolId    String
+  tool      Tool     @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  type      String   // text, textarea, number, select, canvas-block, formula, slider, checkbox, file-upload
+  name      String
+  label     String
+  config    String   // JSON configuration specific to component type
+  order     Int      @default(0)
+  required  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([toolId])
+}
+
+// ============================================
+// CANVAS TOOLS - Visual Frameworks
+// ============================================
+
+model CanvasTemplate {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  gridCols    Int      @default(3)
+  gridRows    Int      @default(3)
+  blocks      String   // JSON array of block definitions
+  isSystem    Boolean  @default(false) // BMC, Lean Canvas, etc.
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isSystem])
+}
+
+// ============================================
+// CALCULATOR TOOLS - Custom Formulas
+// ============================================
+
+model CalculatorFormula {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  formula     String   // Math expression e.g., "tam * penetration_rate * arpu"
+  variables   String   // JSON array of variable definitions
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ============================================
+// RUBRIC/ASSESSMENT TOOLS
+// ============================================
+
+model Rubric {
+  id          String   @id @default(cuid())
+  toolId      String   @unique
+  tool        Tool     @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  maxScore    Float    @default(100)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  criteria RubricCriterion[]
+}
+
+model RubricCriterion {
+  id          String  @id @default(cuid())
+  rubricId    String
+  rubric      Rubric  @relation(fields: [rubricId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  weight      Float   @default(1.0)
+  maxPoints   Float
+  order       Int     @default(0)
+
+  levels RubricLevel[]
+  grades CriterionGrade[]
+
+  @@index([rubricId])
+}
+
+model RubricLevel {
+  id          String          @id @default(cuid())
+  criterionId String
+  criterion   RubricCriterion @relation(fields: [criterionId], references: [id], onDelete: Cascade)
+  name        String          // e.g., "Excellent", "Good", "Needs Work"
+  description String?
+  points      Float
+  order       Int             @default(0)
+
+  @@index([criterionId])
+}
+
+// ============================================
+// STUDENT SUBMISSIONS
+// ============================================
+
+model ToolSubmission {
+  id          String   @id @default(cuid())
+  toolId      String
+  tool        Tool     @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  data        String   // JSON submission data
+  status      String   @default("draft") // draft, submitted, graded
+  submittedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  grades   Grade[]
+  comments Comment[]
+  versions SubmissionVersion[]
+
+  @@unique([toolId, userId])
+  @@index([toolId])
+  @@index([userId])
+  @@index([status])
+}
+
+model SubmissionVersion {
+  id           String         @id @default(cuid())
+  submissionId String
+  submission   ToolSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  data         String         // JSON snapshot
+  createdAt    DateTime       @default(now())
+
+  @@index([submissionId])
+}
+
+// ============================================
+// GRADING & FEEDBACK
+// ============================================
+
+model Grade {
+  id           String         @id @default(cuid())
+  submissionId String
+  submission   ToolSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  graderId     String
+  grader       User           @relation(fields: [graderId], references: [id])
+  totalScore   Float
+  feedback     String?
+  gradedAt     DateTime       @default(now())
+
+  criterionGrades CriterionGrade[]
+
+  @@index([submissionId])
+  @@index([graderId])
+}
+
+model CriterionGrade {
+  id          String          @id @default(cuid())
+  gradeId     String
+  grade       Grade           @relation(fields: [gradeId], references: [id], onDelete: Cascade)
+  criterionId String
+  criterion   RubricCriterion @relation(fields: [criterionId], references: [id])
+  score       Float
+  feedback    String?
+
+  @@index([gradeId])
+  @@index([criterionId])
+}
+
+model Comment {
+  id           String          @id @default(cuid())
+  submissionId String
+  submission   ToolSubmission  @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User            @relation(fields: [userId], references: [id])
+  content      String
+  parentId     String?
+  parent       Comment?        @relation("CommentReplies", fields: [parentId], references: [id])
+  replies      Comment[]       @relation("CommentReplies")
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@index([submissionId])
+  @@index([userId])
+  @@index([parentId])
+}
+
+// ============================================
+// TOOL TEMPLATES LIBRARY
+// ============================================
+
+model ToolLibrary {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  category    String   // entrepreneurship, marketing, finance, strategy, operations
+  toolSchema  String   // JSON schema
+  thumbnail   String?
+  downloads   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+}

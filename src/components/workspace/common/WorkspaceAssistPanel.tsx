@@ -199,50 +199,55 @@ export function WorkspaceAssistPanel({
     );
   };
 
-  const renderShareAssist = () => {
-    const isPublic = workspace.isPublic;
-    const hasSlug = !!workspace.slug;
+  const renderWorkspaceAssist = () => {
+    const isInWorkspace = !!workspace.edWorkspaceCode;
 
     return (
       <div className={cn("flex flex-col", SPACING.lg)}>
         <div>
           <h3 className={cn(TYPOGRAPHY.heading.sm, "mb-3")}>
-            Publishing Checklist
+            Workspace Connection
           </h3>
           <ul className="space-y-2">
             <ChecklistItem
-              label="Project name & description"
-              complete={!!workspace.projectName && !!workspace.description}
+              label="Project name set"
+              complete={!!workspace.projectName}
             />
             <ChecklistItem
-              label="Value proposition clear"
+              label="Value proposition defined"
               complete={!!workspace.bmcData?.valuePropositions}
             />
             <ChecklistItem
-              label="Target audience defined"
+              label="Target audience identified"
               complete={!!workspace.bmcData?.customerSegments}
             />
             <ChecklistItem
-              label="At least 3 canvas fields"
-              complete={
-                Object.values(workspace.bmcData || {}).filter((v) => v)
-                  .length >= 3
-              }
+              label="Connected to workspace"
+              complete={isInWorkspace}
             />
           </ul>
         </div>
 
-        {isPublic && hasSlug && (
+        {isInWorkspace ? (
           <div className="rounded-lg border border-green-500/20 bg-green-500/10 p-4">
             <h3 className={cn(TYPOGRAPHY.heading.sm, "mb-2 text-green-400")}>
-              Your project is live!
+              Connected to workspace
             </h3>
             <p className={cn(TYPOGRAPHY.muted.sm)}>
-              Anyone can view your project at:
+              Your educator can see your progress and provide feedback.
             </p>
             <code className="mt-2 block overflow-hidden text-ellipsis rounded bg-black/30 px-2 py-1 text-xs">
-              {`/p/${workspace.slug}`}
+              {workspace.edWorkspaceCode}
             </code>
+          </div>
+        ) : (
+          <div className="rounded-lg border border-white/10 bg-white/5 p-4">
+            <h3 className={cn(TYPOGRAPHY.heading.sm, "mb-2")}>
+              Not in a workspace
+            </h3>
+            <p className={cn(TYPOGRAPHY.muted.sm)}>
+              Join an educator&apos;s workspace to get feedback on your canvas.
+            </p>
           </div>
         )}
       </div>
@@ -302,8 +307,8 @@ export function WorkspaceAssistPanel({
         return renderCanvasAssist();
       case "documents":
         return renderDocumentsAssist();
-      case "share":
-        return renderShareAssist();
+      case "workspace":
+        return renderWorkspaceAssist();
       default:
         // overview and any other tab
         return renderOverviewAssist();

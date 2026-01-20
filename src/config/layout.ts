@@ -317,5 +317,3 @@ export const LAYOUT = {
   responsivePadding,
   safeAreaPadding,
 } as const;
-
-export default LAYOUT;

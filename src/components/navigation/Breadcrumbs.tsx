@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import Link from "next/link";
 
 import { ChevronRight } from "@/icons";
 import { cn } from "@/lib/utils";
@@ -35,7 +35,7 @@ export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
             >
               {item.href && !isLast ? (
                 <Link
-                  to={item.href}
+                  href={item.href}
                   className="rounded-full px-3 py-1 text-[11px] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
                   {item.label}
@@ -61,5 +61,3 @@ export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
     </nav>
   );
 }
-
-export default Breadcrumbs;
