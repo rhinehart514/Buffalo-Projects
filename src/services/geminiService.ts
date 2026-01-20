@@ -645,4 +645,5 @@ export class GeminiService {
   }
 }
 
+// Alias for backwards compatibility - use GeminiService directly
 export const geminiService = GeminiService;

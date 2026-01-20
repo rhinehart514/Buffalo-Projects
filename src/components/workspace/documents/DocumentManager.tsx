@@ -814,5 +814,3 @@ export function DocumentManager({
     </>
   );
 }
-
-export default DocumentManager;

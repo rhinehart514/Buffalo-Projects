@@ -84,5 +84,3 @@ export function useEditorShortcuts({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [activeTab, isFullScreen, actions]);
 }
-
-export default useEditorShortcuts;

@@ -350,5 +350,3 @@ export const CanvasField = memo(
     );
   },
 );
-
-export default CanvasField;

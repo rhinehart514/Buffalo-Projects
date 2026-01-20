@@ -350,5 +350,3 @@ export const encryptionService = {
   verifyPassword,
   generateKeyHint,
 };
-
-export default encryptionService;

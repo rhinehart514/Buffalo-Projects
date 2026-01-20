@@ -317,5 +317,3 @@ export function VersionHistory({ onRestoreComplete }: VersionHistoryProps) {
     </aside>
   );
 }
-
-export default VersionHistory;

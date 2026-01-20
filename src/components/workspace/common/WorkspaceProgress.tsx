@@ -100,5 +100,3 @@ export function WorkspaceProgress({ workspace }: WorkspaceProgressProps) {
     </Card>
   );
 }
-
-export default WorkspaceProgress;

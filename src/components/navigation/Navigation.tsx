@@ -27,7 +27,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
 import { AnimatedLogo } from "@/components/common/AnimatedLogo";
-import { TwentySixLockBadge } from "@/components/common/TwentySixLockBadge";
 import { UserMenu } from "@/components/common/UserMenu";
 import { NotificationDropdown } from "@/components/notifications/NotificationDropdown";
 import {
@@ -36,7 +35,6 @@ import {
   SheetContent,
   SheetTrigger,
 } from "@/components/unified";
-import { TWENTY_SIX_UNLOCKED } from "@/config/featureFlags";
 import { Menu, X } from "@/icons";
 import { easings } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -104,15 +102,6 @@ function NavItems({
         const isActive =
           pathname === item.href ||
           (item.href !== "/" && pathname.startsWith(`${item.href}/`));
-        const isTwentySix = item.label === "'26";
-
-        if (isTwentySix) {
-          return (
-            <m.li key={item.label} variants={itemVariants}>
-              <TwentySixLockBadge />
-            </m.li>
-          );
-        }
 
         return (
           <m.li key={item.label} variants={itemVariants}>
@@ -208,30 +197,19 @@ function MobileMenu({
         className="w-[280px] border-white/10 bg-black/98 backdrop-blur-xl"
       >
         <nav className="flex flex-col gap-2 pt-8">
-          {items.map((item) => {
-            const isTwentySix = item.label === "'26";
-            if (isTwentySix) {
-              return (
-                <div key={item.label} className="px-4 py-3">
-                  <TwentySixLockBadge />
-                </div>
-              );
-            }
-
-            return (
-              <button
-                key={item.href}
-                type="button"
-                onClick={() => {
-                  setOpen(false);
-                  onNavigate(item.href);
-                }}
-                className="w-full rounded-lg px-4 py-3 text-left text-base font-medium text-neutral-400 hover:bg-white/5 hover:text-white transition-all"
-              >
-                {item.label}
-              </button>
-            );
-          })}
+          {items.map((item) => (
+            <button
+              key={item.href}
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                onNavigate(item.href);
+              }}
+              className="w-full rounded-lg px-4 py-3 text-left text-base font-medium text-neutral-400 hover:bg-white/5 hover:text-white transition-all"
+            >
+              {item.label}
+            </button>
+          ))}
 
           {/* Divider */}
           <div className="my-4 h-px bg-white/10" />
@@ -288,22 +266,24 @@ export function Navigation({
   const shouldReduceMotion = useReducedMotion();
 
   // Build nav items based on auth state
+  // Jan 2026 Pivot: Removed public gallery/discover routes
   // Signed-in users get "My Projects" first for easy navigation back to dashboard
   const navItems = useMemo<NavItem[]>(() => {
     if (!user) {
       return [
         { label: "Home", href: "/" },
-        { label: "Explore", href: "/dashboard/discover" },
         { label: "About", href: "/about" },
+        { label: "Support", href: "/support" },
       ];
     }
 
     return [
       { label: "My Projects", href: "/dashboard", requiresAuth: true },
-      { label: "Discover", href: "/dashboard/discover", requiresAuth: true },
-      TWENTY_SIX_UNLOCKED
-        ? { label: "Programs", href: "/programs" }
-        : { label: "'26", href: "/26" },
+      {
+        label: "Workspaces",
+        href: "/dashboard/workspaces",
+        requiresAuth: true,
+      },
     ];
   }, [user]);
 
@@ -404,7 +384,6 @@ export function Navigation({
             <UserSection userId={user?.uid} />
           </div>
           <div className="flex md:hidden items-center gap-2">
-            <TwentySixLockBadge size="sm" />
             <MobileMenu
               items={navItems}
               user={user}

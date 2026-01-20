@@ -365,5 +365,3 @@ export const keyframes = `
   50% { opacity: 0.5; }
 }
 `;
-
-export default design;

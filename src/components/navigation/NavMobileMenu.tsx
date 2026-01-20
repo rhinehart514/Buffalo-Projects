@@ -171,5 +171,3 @@ export function NavMobileMenu({
     </Sheet>
   );
 }
-
-export default NavMobileMenu;

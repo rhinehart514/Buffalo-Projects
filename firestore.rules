@@ -31,11 +31,14 @@ service cloud.firestore {
              get(/databases/$(database)/documents/workspaces/$(projectId)).data.isPublic == true;
     }
 
+    // Legacy function - supports both old public system and new EdWorkspace system
     function hasWorkspaceAccess(workspace) {
       return isOwner(workspace.ownerId) ||
              workspace.isPublic == true ||
              isCollaborator(workspace.collaborators) ||
-             isGroupLeader(workspace.classCode);
+             isGroupLeader(workspace.classCode) ||
+             // Jan 2026 Pivot: Support EdWorkspace visibility
+             canViewEdWorkspaceProject(workspace);
     }
 
     // Check if user is the leader of the group this workspace belongs to
@@ -54,6 +57,62 @@ service cloud.firestore {
       return isAuthenticated() &&
              exists(/databases/$(database)/documents/teachers/$(request.auth.uid)) &&
              get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.teacherCode == teacherCode;
+    }
+
+    // =========================================
+    // Educator Workspace Helper Functions
+    // (Jan 2026 Pivot)
+    // =========================================
+
+    // Check if user is the educator (owner) of an EdWorkspace
+    function isEdWorkspaceEducator(edWorkspaceCode) {
+      let hasValidCode = edWorkspaceCode != null && edWorkspaceCode is string && edWorkspaceCode.size() > 0;
+      let workspaceExists = hasValidCode && exists(/databases/$(database)/documents/edWorkspaces/$(edWorkspaceCode));
+      return workspaceExists &&
+             get(/databases/$(database)/documents/edWorkspaces/$(edWorkspaceCode)).data.educatorId == request.auth.uid;
+    }
+
+    // Check if user is a participant in an EdWorkspace
+    function isEdWorkspaceParticipant(edWorkspaceCode) {
+      let hasValidCode = edWorkspaceCode != null && edWorkspaceCode is string && edWorkspaceCode.size() > 0;
+      let workspaceExists = hasValidCode && exists(/databases/$(database)/documents/edWorkspaces/$(edWorkspaceCode));
+      return workspaceExists &&
+             request.auth.uid in get(/databases/$(database)/documents/edWorkspaces/$(edWorkspaceCode)).data.participantIds;
+    }
+
+    // Check if user can view a project within an EdWorkspace
+    // Educator can always view; participants can view if visibility is "workspace"
+    function canViewEdWorkspaceProject(workspace) {
+      // Owner can always view their own project
+      let isProjectOwner = workspace.ownerId == request.auth.uid;
+      if (isProjectOwner) {
+        return true;
+      }
+
+      // No EdWorkspace association = owner only
+      let edCode = workspace.edWorkspaceCode;
+      let hasEdWorkspace = edCode != null && edCode is string && edCode.size() > 0;
+      if (!hasEdWorkspace) {
+        return false;
+      }
+
+      let edWorkspaceExists = exists(/databases/$(database)/documents/edWorkspaces/$(edCode));
+      if (!edWorkspaceExists) {
+        return false;
+      }
+
+      let edWorkspace = get(/databases/$(database)/documents/edWorkspaces/$(edCode)).data;
+
+      // Educator can always view participant projects
+      if (edWorkspace.educatorId == request.auth.uid) {
+        return true;
+      }
+
+      // Participant can view if visibility is "workspace"
+      let isParticipant = request.auth.uid in edWorkspace.participantIds;
+      let visibilityAllows = edWorkspace.studentVisibility == "workspace";
+
+      return isParticipant && visibilityAllows;
     }
 
     // User profiles - users can only read/write their own profile
@@ -94,6 +153,7 @@ service cloud.firestore {
     }
 
     // Groups - leader can manage, members can read
+    // @deprecated Use edWorkspaces instead (Jan 2026 Pivot)
     match /groups/{groupCode} {
       // Read: owner (leader) or members with workspace in the group
       allow read: if isAuthenticated() && (
@@ -114,6 +174,47 @@ service cloud.firestore {
       // Delete: only the owner
       allow delete: if isAuthenticated() &&
                         resource.data.ownerId == request.auth.uid;
+    }
+
+    // =========================================
+    // Educator Workspaces (Jan 2026 Pivot)
+    // =========================================
+    // EdWorkspaces are private spaces for educators to track student project progress
+    // - Anyone can create an EdWorkspace
+    // - Only .edu verified educators can share join codes
+    // - Educator controls visibility (private vs workspace)
+
+    match /edWorkspaces/{edWorkspaceCode} {
+      // Read: educator (owner) or participants
+      allow read: if isAuthenticated() && (
+        resource.data.educatorId == request.auth.uid ||
+        request.auth.uid in resource.data.participantIds
+      );
+
+      // Create: any authenticated user can create an EdWorkspace
+      // Must set themselves as educator
+      allow create: if isAuthenticated() &&
+                        request.auth.uid == request.resource.data.educatorId &&
+                        request.resource.data.keys().hasAll(['educatorId', 'name', 'code', 'createdAt', 'studentVisibility', 'participantIds']);
+
+      // Update: only the educator (owner)
+      allow update: if isAuthenticated() &&
+                        resource.data.educatorId == request.auth.uid;
+
+      // Delete: only the educator (owner)
+      allow delete: if isAuthenticated() &&
+                        resource.data.educatorId == request.auth.uid;
+    }
+
+    // Educator Verifications - pending verification codes
+    // Stored separately for security
+    match /educatorVerifications/{verificationId} {
+      // Read: only server-side (API routes) should access these
+      // Users cannot directly read pending verifications
+      allow read: if false;
+
+      // Create/Update/Delete: only through API routes
+      allow create, update, delete: if false;
     }
 
     // Classes - teacher management

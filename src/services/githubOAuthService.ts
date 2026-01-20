@@ -11,11 +11,70 @@
 
 /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-explicit-any */
 
+import CryptoJS from "crypto-js";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 
 import { requireFirestore } from "./firebase";
 
 const GITHUB_CLIENT_ID = process.env["GITHUB_CLIENT_ID"];
+
+/**
+ * Server-side encryption key for OAuth tokens
+ * MUST be set in production environment
+ */
+const OAUTH_ENCRYPTION_KEY =
+  process.env["OAUTH_ENCRYPTION_KEY"] || process.env["SESSION_SECRET"];
+
+/**
+ * Encrypt sensitive data using AES-256
+ * Uses server-side secret key for encryption
+ */
+function encryptToken(token: string): string {
+  if (!OAUTH_ENCRYPTION_KEY) {
+    console.warn(
+      "OAUTH_ENCRYPTION_KEY not set - tokens will be stored with basic encoding only",
+    );
+    // Fallback to base64 encoding if no key (development only)
+    return `b64:${Buffer.from(token).toString("base64")}`;
+  }
+  const encrypted = CryptoJS.AES.encrypt(
+    token,
+    OAUTH_ENCRYPTION_KEY,
+  ).toString();
+  return `enc:${encrypted}`;
+}
+
+/**
+ * Decrypt sensitive data
+ */
+function decryptToken(encryptedToken: string): string {
+  if (!encryptedToken) {
+    return "";
+  }
+
+  // Handle legacy unencrypted tokens (migration support)
+  if (
+    !encryptedToken.startsWith("enc:") &&
+    !encryptedToken.startsWith("b64:")
+  ) {
+    return encryptedToken;
+  }
+
+  // Handle base64 encoded tokens (development fallback)
+  if (encryptedToken.startsWith("b64:")) {
+    return Buffer.from(encryptedToken.slice(4), "base64").toString("utf-8");
+  }
+
+  // Decrypt AES encrypted tokens
+  if (!OAUTH_ENCRYPTION_KEY) {
+    console.error("Cannot decrypt token - OAUTH_ENCRYPTION_KEY not set");
+    return "";
+  }
+
+  const ciphertext = encryptedToken.slice(4); // Remove "enc:" prefix
+  const bytes = CryptoJS.AES.decrypt(ciphertext, OAUTH_ENCRYPTION_KEY);
+  return bytes.toString(CryptoJS.enc.Utf8);
+}
 const GITHUB_CLIENT_SECRET = process.env["GITHUB_CLIENT_SECRET"];
 const GITHUB_REDIRECT_URI = process.env["GITHUB_REDIRECT_URI"];
 
@@ -137,6 +196,7 @@ export async function getGitHubUser(accessToken: string): Promise<GitHubUser> {
 
 /**
  * Store GitHub connection in user's profile
+ * Access token is encrypted before storage
  */
 export async function storeGitHubConnection(
   userId: string,
@@ -147,7 +207,7 @@ export async function storeGitHubConnection(
     userId,
     githubUserId: githubUser.id,
     githubUsername: githubUser.login,
-    accessToken: tokens.accessToken, // TODO: Encrypt this in production
+    accessToken: encryptToken(tokens.accessToken), // Encrypted for security
     scope: tokens.scope,
     connectedAt: Date.now(),
   };
@@ -166,6 +226,7 @@ export async function storeGitHubConnection(
 
 /**
  * Get user's GitHub connection from their profile
+ * Returns connection with decrypted access token
  */
 export async function getGitHubConnection(
   userId: string,
@@ -180,7 +241,19 @@ export async function getGitHubConnection(
     }
 
     const userData = userSnap.data();
-    return (userData?.["githubConnection"] as GitHubConnection) || null;
+    const connection = userData?.["githubConnection"] as
+      | GitHubConnection
+      | undefined;
+
+    if (!connection) {
+      return null;
+    }
+
+    // Decrypt the access token before returning
+    return {
+      ...connection,
+      accessToken: decryptToken(connection.accessToken),
+    };
   } catch (error) {
     console.error("Error fetching GitHub connection:", error);
     return null;

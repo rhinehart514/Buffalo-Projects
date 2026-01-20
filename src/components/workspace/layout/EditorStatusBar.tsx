@@ -79,5 +79,3 @@ export function EditorStatusBar({
     </>
   );
 }
-
-export default EditorStatusBar;

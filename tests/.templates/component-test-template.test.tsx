@@ -9,7 +9,20 @@ import userEvent from "@testing-library/user-event";
  * Remove sections you don't need.
  */
 
-import { YourComponent } from "@/components/YourComponent";
+// Replace with actual component import when using this template
+// import { YourComponent } from "@/components/YourComponent";
+
+// Placeholder component for template demonstration
+function YourComponent(_props: {
+  title?: string;
+  onClick?: () => void;
+  variant?: string;
+  showExtra?: boolean;
+  loading?: boolean;
+  error?: string;
+}) {
+  return null;
+}
 
 describe("YourComponent", () => {
   it("renders with required props", () => {

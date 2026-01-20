@@ -12,20 +12,20 @@ import { Button } from "@/components/ui-next";
 import {
   FileArchive,
   Layers3,
-  Share2,
+  Users,
   LayoutDashboard,
   BookOpen,
 } from "@/icons";
 import type { LucideIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 
-// Unified tab system - 5 tabs
+// Unified tab system - 5 tabs (Jan 2026 Pivot: removed "share", added "workspace")
 export type WorkspaceTabId =
   | "overview" // Project tab
   | "canvas" // Canvas tab
   | "journey" // Journey tab (learnings, interviews, decisions)
   | "documents" // Documents tab
-  | "share"; // Publish tab
+  | "workspace"; // Workspace association tab
 
 interface WorkspaceTabsProps {
   activeTab: WorkspaceTabId;
@@ -64,10 +64,10 @@ const TAB_CONFIG: Array<{
     icon: FileArchive,
   },
   {
-    id: "share",
-    label: "Publish",
-    description: "Share publicly",
-    icon: Share2,
+    id: "workspace",
+    label: "Workspace",
+    description: "Class association",
+    icon: Users,
   },
 ];
 
@@ -129,5 +129,3 @@ export function WorkspaceTabs({ activeTab, onTabChange }: WorkspaceTabsProps) {
     </Stack>
   );
 }
-
-export default WorkspaceTabs;
