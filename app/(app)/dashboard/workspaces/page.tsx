@@ -24,9 +24,8 @@ import {
   Loader2,
   ShieldCheck,
   AlertCircle,
+  Lock,
 } from "@/icons";
-import { educatorVerificationService } from "@/services/educatorVerificationService";
-import { edWorkspaceService } from "@/services/edWorkspaceService";
 import { useAuthStore } from "@/stores/authStore";
 import type { EdWorkspace, EducatorVerification } from "@/types";
 
@@ -54,14 +53,27 @@ export default function WorkspacesPage() {
       }
 
       try {
-        const [owned, enrolled, verificationStatus] = await Promise.all([
-          edWorkspaceService.listEducatorWorkspaces(user.uid),
-          edWorkspaceService.listEnrolledWorkspaces(user.uid),
-          educatorVerificationService.getVerificationStatus(user.uid),
+        // Use API routes for all data fetching
+        const [workspacesRes, verificationRes] = await Promise.all([
+          fetch("/api/educator/workspace"),
+          fetch(`/api/educator/verify/status?userId=${user.uid}`),
         ]);
-        setOwnedWorkspaces(owned);
-        setEnrolledWorkspaces(enrolled);
-        setVerification(verificationStatus);
+
+        if (workspacesRes.ok) {
+          const workspacesData = (await workspacesRes.json()) as {
+            owned?: EdWorkspace[];
+            enrolled?: EdWorkspace[];
+          };
+          setOwnedWorkspaces(workspacesData.owned ?? []);
+          setEnrolledWorkspaces(workspacesData.enrolled ?? []);
+        }
+
+        if (verificationRes.ok) {
+          const verificationData = (await verificationRes.json()) as {
+            verification?: EducatorVerification;
+          };
+          setVerification(verificationData.verification ?? null);
+        }
       } catch (error) {
         console.error("Failed to load workspaces:", error);
         toast.error("Failed to load workspaces");
@@ -88,12 +100,28 @@ export default function WorkspacesPage() {
 
     setCreating(true);
     try {
-      const newWorkspace = await edWorkspaceService.createWorkspace(user.uid, {
-        name: newWorkspaceName.trim(),
-        description: newWorkspaceDescription.trim() || undefined,
-        semester: newWorkspaceSemester.trim() || undefined,
+      // Use API route instead of direct service call
+      const response = await fetch("/api/educator/workspace", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: newWorkspaceName.trim(),
+          description: newWorkspaceDescription.trim() || undefined,
+          semester: newWorkspaceSemester.trim() || undefined,
+        }),
       });
 
+      const data = (await response.json()) as {
+        success?: boolean;
+        workspace?: EdWorkspace;
+        error?: string;
+      };
+
+      if (!response.ok || !data.success || !data.workspace) {
+        throw new Error(data.error ?? "Failed to create workspace");
+      }
+
+      const newWorkspace = data.workspace;
       setOwnedWorkspaces((prev) => [newWorkspace, ...prev]);
       setNewWorkspaceName("");
       setNewWorkspaceDescription("");
@@ -112,7 +140,9 @@ export default function WorkspacesPage() {
       }
     } catch (error) {
       console.error("Failed to create workspace:", error);
-      toast.error("Failed to create workspace");
+      toast.error(
+        error instanceof Error ? error.message : "Failed to create workspace",
+      );
     } finally {
       setCreating(false);
     }
@@ -159,6 +189,22 @@ export default function WorkspacesPage() {
           </Button>
         )}
       </div>
+
+      {/* Privacy Notice */}
+      <Card className="border-emerald-500/20 bg-emerald-500/5">
+        <CardContent className="flex items-start gap-4 p-4">
+          <Lock className="mt-0.5 h-5 w-5 flex-shrink-0 text-emerald-500" />
+          <div className="flex-1">
+            <h3 className="font-medium text-emerald-400">
+              Student projects are private and encrypted
+            </h3>
+            <p className="mt-1 text-sm text-neutral-400">
+              Only you (the educator) and the student can see their project.
+              Projects are never shared publicly and data is encrypted at rest.
+            </p>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Educator Verification Status */}
       {!isVerified && (
