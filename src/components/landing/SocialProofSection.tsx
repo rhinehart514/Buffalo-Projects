@@ -3,7 +3,7 @@
 import React from "react";
 
 import { ScrollReveal } from "@/components/motion";
-import { Building2, Users, Zap } from "@/icons";
+import { Building2, Users, Clock } from "@/icons";
 import { cn } from "@/lib/utils";
 import { headingStyles, bodyStyles } from "@/styles/typography";
 
@@ -59,7 +59,7 @@ export function SocialProofSection() {
               label="Public projects in the gallery"
             />
             <StatCard
-              icon={<Zap className="w-6 h-6" />}
+              icon={<Clock className="w-6 h-6" />}
               value="2 min"
               label="Average time to go public"
             />

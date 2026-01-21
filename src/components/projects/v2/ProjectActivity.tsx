@@ -3,7 +3,7 @@
 import { m } from "framer-motion";
 
 import { Badge } from "@/components/unified";
-import { Calendar, TrendingUp, Flag, Zap } from "@/icons";
+import { Calendar, TrendingUp, Flag, RefreshCw } from "@/icons";
 import { cn } from "@/lib/utils";
 import type { Workspace } from "@/types";
 
@@ -76,7 +76,7 @@ export function ProjectActivity({
           pivot.userNotes ||
           pivot.aiAnalysis ||
           `Changed: ${pivot.fields.join(", ")}`,
-        icon: Zap,
+        icon: RefreshCw,
         color: "text-amber-500",
       });
     });

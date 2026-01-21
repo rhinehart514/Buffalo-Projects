@@ -6,7 +6,7 @@ import { BMCFieldCard, type FieldExtractionStatus } from "./BMCFieldCard";
 
 import { Progress, Alert, AlertDescription } from "@/components/unified";
 import { BORDER, TYPOGRAPHY } from "@/components/unified";
-import { Zap, AlertCircle, CheckCircle2 } from "@/icons";
+import { Loader2, AlertCircle, CheckCircle2 } from "@/icons";
 import { cn } from "@/lib/utils";
 import type { ImportResult } from "@/services/importService";
 import type { CanvasBlockId } from "@/types";
@@ -127,7 +127,7 @@ export function LiveExtractionPanel({
               />
             </div>
             <div className="flex items-center gap-2">
-              <Zap className="h-3 w-3 animate-pulse text-primary" />
+              <Loader2 className="h-3 w-3 animate-spin text-primary" />
               <p
                 className={cn(TYPOGRAPHY.muted.sm, "text-primary font-medium")}
               >

@@ -23,7 +23,7 @@ import {
   Layers3,
   Target,
   Users,
-  Zap,
+  LayoutGrid,
   ArrowRight,
   Lightbulb,
   HelpCircle,
@@ -64,7 +64,9 @@ export function CanvasIntroModal({ forceShow = false }: CanvasIntroModalProps) {
     markCanvasIntroSeen();
   };
 
-  const handleBlockClick = (blockId: "valuePropositions" | "customerSegments" | null) => {
+  const handleBlockClick = (
+    blockId: "valuePropositions" | "customerSegments" | null,
+  ) => {
     if (blockId) {
       // Set the pending block focus BEFORE closing the modal
       setPendingBlockFocus(blockId);
@@ -90,9 +92,10 @@ export function CanvasIntroModal({ forceShow = false }: CanvasIntroModalProps) {
       blockId: "customerSegments" as const,
     },
     {
-      icon: Zap,
+      icon: LayoutGrid,
       title: "7 Supporting Blocks",
-      description: "How you reach people, your resources, partners, costs, and more",
+      description:
+        "How you reach people, your resources, partners, costs, and more",
       color: "text-muted-foreground",
       isCore: false,
       blockId: null,
@@ -130,10 +133,11 @@ export function CanvasIntroModal({ forceShow = false }: CanvasIntroModalProps) {
           {/* What is the Canvas */}
           <div className="space-y-2">
             <p className="text-sm text-muted-foreground leading-relaxed">
-              The Project Canvas helps you think through and document your idea visually.
-              It&apos;s made up of 9 interconnected blocks that describe how your project
-              creates, delivers, and captures value—whether you&apos;re building a startup,
-              design system, research project, or creative work.
+              The Project Canvas helps you think through and document your idea
+              visually. It&apos;s made up of 9 interconnected blocks that
+              describe how your project creates, delivers, and captures
+              value—whether you&apos;re building a startup, design system,
+              research project, or creative work.
             </p>
           </div>
 
@@ -220,7 +224,13 @@ export function CanvasIntroModal({ forceShow = false }: CanvasIntroModalProps) {
           <div className="text-center">
             <p className="text-xs text-muted-foreground">
               Block hints are{" "}
-              <span className={showBMCHints ? "text-amber-400 font-medium" : "text-foreground"}>
+              <span
+                className={
+                  showBMCHints
+                    ? "text-amber-400 font-medium"
+                    : "text-foreground"
+                }
+              >
                 {showBMCHints ? "enabled" : "disabled"}
               </span>
               . You can toggle them in the canvas toolbar.

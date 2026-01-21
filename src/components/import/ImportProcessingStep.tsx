@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import { Progress } from "@/components/ui/progress";
 import { SPACING, TYPOGRAPHY } from "@/components/unified";
-import { CheckCircle2, Loader2, AlertCircle, Zap } from "@/icons";
+import { CheckCircle2, Loader2, AlertCircle } from "@/icons";
 import { cn } from "@/lib/utils";
 
 interface ProcessingStage {
@@ -66,7 +66,7 @@ export function ImportProcessingStep({
       {/* Header */}
       <div className="text-center">
         <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-          <Zap className="h-8 w-8 text-primary" />
+          <Loader2 className="h-8 w-8 text-primary animate-spin" />
         </div>
         <h3 className={cn(TYPOGRAPHY.heading.lg, "mb-2")}>
           Analyzing Your Project
@@ -124,9 +124,8 @@ export function ImportProcessingStep({
       {/* AI Note */}
       <div className="rounded-lg border border-primary/20 bg-primary/5 p-4">
         <p className={cn(TYPOGRAPHY.muted.sm, "text-center")}>
-          <Zap className="mr-1 inline-block h-4 w-4 text-primary" />
-          Our AI is analyzing your content to extract Business Model Canvas
-          information. This usually takes 10-20 seconds.
+          Analyzing your content to extract Business Model Canvas information.
+          This usually takes 10-20 seconds.
         </p>
       </div>
     </div>
