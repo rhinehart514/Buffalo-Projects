@@ -12,7 +12,7 @@ import {
   Textarea,
   Badge,
 } from "@/components/unified";
-import { Loader2, Zap, RefreshCcw, Link as LinkIcon, X, Eye } from "@/icons";
+import { Loader2, RefreshCcw, Link as LinkIcon, X, Eye } from "@/icons";
 import { geminiService } from "@/services/geminiService";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { CanvasBlockId, ProjectDocument, Workspace } from "@/types";
@@ -175,10 +175,7 @@ export const CanvasField = memo(
                 Thinking…
               </>
             ) : (
-              <>
-                <Zap className="mr-2 h-3 w-3" />
-                Ask AI
-              </>
+              "Ask AI"
             )}
           </Button>
           {requested && (
@@ -249,8 +246,7 @@ export const CanvasField = memo(
 
         {suggestions.length > 0 && (
           <div className="space-y-3 rounded-2xl border border-primary/30 bg-primary/10 p-4 text-sm text-primary-foreground">
-            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.24em] text-primary">
-              <Zap className="h-3 w-3" />
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary">
               AI Suggestions
             </p>
             <div className="space-y-2.5">

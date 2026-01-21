@@ -19,13 +19,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/unified";
-import {
-  Layers3,
-  Users,
-  MessageSquare,
-  ArrowRight,
-  Sparkles,
-} from "@/icons";
+import { Layers3, Users, MessageSquare, ArrowRight } from "@/icons";
 import { useOnboardingStore } from "@/stores/onboardingStore";
 
 interface WelcomeModalProps {
@@ -94,7 +88,7 @@ export function WelcomeModal({ forceShow = false }: WelcomeModalProps) {
           <DialogHeader className="relative">
             <div className="flex items-center gap-3 mb-3">
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/30 border border-primary/20">
-                <Sparkles className="h-6 w-6 text-primary" />
+                <Layers3 className="h-6 w-6 text-primary" />
               </div>
               <div>
                 <DialogTitle className="text-xl font-bold">
@@ -113,9 +107,9 @@ export function WelcomeModal({ forceShow = false }: WelcomeModalProps) {
           {/* Core Loop Description */}
           <div className="space-y-2">
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Buffalo is where builders of all kinds—designers, researchers, indie hackers,
-              and creators—document their work privately, publish to the community, and
-              receive authentic feedback from peers.
+              Buffalo is where builders of all kinds—designers, researchers,
+              indie hackers, and creators—document their work privately, publish
+              to the community, and receive authentic feedback from peers.
             </p>
           </div>
 
@@ -172,7 +166,8 @@ export function WelcomeModal({ forceShow = false }: WelcomeModalProps) {
 
           {/* Privacy note */}
           <p className="text-[10px] text-center text-muted-foreground/60">
-            Your workspaces are private by default. Publishing is always an explicit action.
+            Your workspaces are private by default. Publishing is always an
+            explicit action.
           </p>
         </div>
       </DialogContent>

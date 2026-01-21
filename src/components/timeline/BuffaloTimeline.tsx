@@ -4,7 +4,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef } from "react";
 
-import { Users, Lightbulb, Rocket, TrendingUp, Heart, Zap } from "@/icons";
+import { Users, Lightbulb, Rocket, TrendingUp, Heart, Eye } from "@/icons";
 
 // Register GSAP plugins
 if (typeof window !== "undefined") {
@@ -38,7 +38,7 @@ const TIMELINE_EVENTS: TimelineEvent[] = [
     title: "Build in Public",
     description:
       "What if Buffalo's startup ecosystem worked like open source? Document your journey. Share your pivots. Learn from each other's wins and losses.",
-    icon: Zap,
+    icon: Eye,
     color: "text-blue-400",
     glowColor: "rgba(96, 165, 250, 0.3)",
   },

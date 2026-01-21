@@ -18,7 +18,7 @@ import {
   Share2,
   Clock,
   Target,
-  Zap,
+  Hammer,
   Pencil,
   Check,
   X,
@@ -42,7 +42,7 @@ const STAGE_CONFIG: Record<string, { label: string; icon: typeof TrendingUp }> =
     idea: { label: "Idea", icon: Lightbulb },
     research: { label: "Research", icon: Users },
     planning: { label: "Planning", icon: Target },
-    building: { label: "Building", icon: Zap },
+    building: { label: "Building", icon: Hammer },
     testing: { label: "Testing", icon: TrendingUp },
     launching: { label: "Launching", icon: TrendingUp },
     scaling: { label: "Scaling", icon: TrendingUp },
@@ -333,7 +333,9 @@ export function ProjectOverview({
 
                 {/* Description */}
                 <InlineEditable
-                  value={workspace.projectDescription || workspace.oneLiner || ""}
+                  value={
+                    workspace.projectDescription || workspace.oneLiner || ""
+                  }
                   onSave={handleDescriptionChange}
                   className="max-w-2xl text-sm leading-relaxed text-muted-foreground/90"
                   inputClassName="max-w-2xl text-sm leading-relaxed text-muted-foreground w-full"

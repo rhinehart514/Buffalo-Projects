@@ -25,7 +25,6 @@ import {
   FileText,
   Layers3,
   Download,
-  Zap,
   Loader2,
   MessageSquare,
   ChevronDown,
@@ -762,12 +761,11 @@ export default function GroupDashboardPage({
                                   <Loader2 className="h-3 w-3 animate-spin" />
                                 ) : (
                                   <>
-                                    <Zap className="h-3 w-3" />
                                     {hasSummary &&
                                       (isExpanded ? (
-                                        <ChevronUp className="h-3 w-3 ml-1" />
+                                        <ChevronUp className="h-3 w-3" />
                                       ) : (
-                                        <ChevronDown className="h-3 w-3 ml-1" />
+                                        <ChevronDown className="h-3 w-3" />
                                       ))}
                                   </>
                                 )}
@@ -794,7 +792,7 @@ export default function GroupDashboardPage({
                             <td colSpan={6} className="px-4 py-3">
                               <div className="rounded-lg border border-white/10 bg-black/20 p-4">
                                 <div className="flex items-start gap-3">
-                                  <Zap className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+                                  <FileText className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
                                   <div className="flex-1">
                                     <p className="text-sm text-white/80 leading-relaxed">
                                       {summaries[project.code]}

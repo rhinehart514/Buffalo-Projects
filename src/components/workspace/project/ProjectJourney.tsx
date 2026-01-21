@@ -13,7 +13,7 @@ import {
   X,
   TrendingUp,
   TrendingDown,
-  Zap,
+  RefreshCw,
   Flag,
   ArrowRight,
 } from "@/icons";
@@ -25,7 +25,7 @@ import type { JournalEntry, Pivot } from "@/types";
 const PIVOT_ICONS = {
   minor: TrendingDown,
   major: TrendingUp,
-  complete: Zap,
+  complete: RefreshCw,
 } as const;
 
 const PIVOT_LABELS = {
