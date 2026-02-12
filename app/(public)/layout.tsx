@@ -1,31 +1,31 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { BackgroundComposer } from "@/components/layout/backgrounds/BackgroundComposer";
-import { Navigation } from "@/components/navigation/Navigation";
-
 /**
- * Public Layout - Marketing and public-facing pages
- *
- * Provides unified dark theme treatment for all public pages:
- * - Landing page (/) - has its own gradient system, overrides background
- * - About, Support, CoC pages
- * - Public project pages (/p/[slug])
- *
- * Uses:
- * - Navigation: Unified dark-theme navigation
- * - BackgroundComposer: Subtle gradient background (pages can override)
+ * Public Layout — Accelerator site
+ * Minimal nav: just the wordmark and apply CTA
  */
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <div className="relative min-h-screen bg-black text-white">
-      {/* Default background - subtle for content pages, landing overrides */}
-      <BackgroundComposer intensity="subtle" />
+      {/* Minimal nav */}
+      <nav className="fixed left-0 right-0 top-0 z-50 flex items-center justify-between px-6 py-5 md:px-16 lg:px-24">
+        <Link
+          href="/"
+          className="text-sm font-bold uppercase tracking-[0.15em] text-white/70 transition-colors hover:text-white"
+        >
+          Buffalo Projects
+        </Link>
+        <Link
+          href="/apply"
+          className="text-sm font-medium uppercase tracking-[0.15em] text-white/50 transition-colors hover:text-white"
+        >
+          Apply
+        </Link>
+      </nav>
 
-      {/* Unified dark-theme navigation */}
-      <Navigation />
-
-      {/* Main content - offset by nav height (64px) */}
-      <main id="main-content" className="relative z-10 pt-16">
+      {/* Main content — no pt offset, hero handles its own spacing */}
+      <main id="main-content" className="relative z-10">
         {children}
       </main>
     </div>
