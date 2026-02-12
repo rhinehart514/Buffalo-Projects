@@ -72,15 +72,14 @@ const config = {
         display: ["var(--font-geist-sans)", "system-ui", "sans-serif"],
       },
       boxShadow: {
-        // Vercel-style subtle shadows
-        sm: "0 1px 2px 0 rgba(0, 0, 0, 0.25)",
-        DEFAULT: "0 2px 8px 0 rgba(0, 0, 0, 0.25)",
-        md: "0 4px 12px 0 rgba(0, 0, 0, 0.25)",
-        lg: "0 8px 24px 0 rgba(0, 0, 0, 0.3)",
-        xl: "0 16px 48px 0 rgba(0, 0, 0, 0.35)",
-        // Legacy support
-        glow: "0 8px 24px rgba(0, 0, 0, 0.3)",
-        soft: "0 4px 12px rgba(0, 0, 0, 0.25)",
+        // Soft shadows for light theme
+        sm: "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
+        DEFAULT: "0 2px 8px 0 rgba(0, 0, 0, 0.08)",
+        md: "0 4px 12px 0 rgba(0, 0, 0, 0.1)",
+        lg: "0 8px 24px 0 rgba(0, 0, 0, 0.12)",
+        xl: "0 16px 48px 0 rgba(0, 0, 0, 0.15)",
+        glow: "0 8px 24px rgba(45, 80, 22, 0.15)",
+        soft: "0 4px 12px rgba(0, 0, 0, 0.08)",
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -96,9 +95,9 @@ const config = {
       },
       backgroundImage: {
         "hero-grid":
-          "radial-gradient(circle at top, rgba(31,95,255,0.35), transparent 60%), radial-gradient(circle at center, rgba(31,95,255,0.15), transparent 55%)",
+          "radial-gradient(circle at top, rgba(45,80,22,0.15), transparent 60%), radial-gradient(circle at center, rgba(196,86,26,0.08), transparent 55%)",
         frost:
-          "linear-gradient(135deg, rgba(20,28,40,0.9), rgba(13,16,23,0.7))",
+          "linear-gradient(135deg, rgba(245,240,232,0.95), rgba(254,253,248,0.85))",
         "gradient-radial":
           "radial-gradient(ellipse at center, var(--tw-gradient-stops))",
       },

@@ -1,6 +1,6 @@
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   BUFFALO PROJECTS - VERCEL/OPENAI DESIGN SYSTEM
-   Precision. Clarity. Restraint.
+   BUFFALO PROJECTS - EARTHY BUILDER DESIGN SYSTEM
+   Warmth. Craft. Groundedness.
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 @tailwind base;
@@ -33,53 +33,53 @@
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 @layer base {
-  /* ─── COLOR SYSTEM (Vercel/OpenAI Inspired) ────────────────── */
+  /* ─── COLOR SYSTEM (Earthy Builder Palette) ─────────────────── */
   :root {
-    /* Canvas - Pure black like Vercel */
-    --background: 0 0% 0%; /* #000000 */
-    --foreground: 0 0% 98%; /* #FAFAFA - Vercel text */
+    /* Canvas - Warm cream */
+    --background: 48 60% 98%; /* #FEFDF8 - Cream */
+    --foreground: 0 0% 10%; /* #1a1a1a - Dark slate */
 
-    /* Surfaces - Neutral grays with subtle elevation */
-    --card: 0 0% 4%; /* #0A0A0A - Elevated cards */
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 6%; /* #0F0F0F - Popovers slightly lighter */
-    --popover-foreground: 0 0% 98%;
+    /* Surfaces - Warm layering */
+    --card: 37 45% 93%; /* #F5F0E8 - Cream dark */
+    --card-foreground: 0 0% 10%;
+    --popover: 40 40% 96%; /* Warm white popover */
+    --popover-foreground: 0 0% 10%;
 
-    /* Primary - Vercel blue (trust, interaction) */
-    --primary: 213 100% 50%; /* #0070F3 - Vercel blue */
+    /* Primary - Forest green */
+    --primary: 96 57% 20%; /* #2D5016 - Forest green */
     --primary-foreground: 0 0% 100%;
-    --primary-hover: 213 100% 45%; /* Darker on hover */
+    --primary-hover: 96 60% 14%; /* #1e3a0f - Darker forest */
 
-    /* Secondary - Neutral gray surfaces */
-    --secondary: 0 0% 9%; /* #171717 - Vercel gray-900 */
-    --secondary-foreground: 0 0% 98%;
+    /* Secondary - Warm cream surface */
+    --secondary: 37 45% 93%; /* #F5F0E8 */
+    --secondary-foreground: 0 0% 10%;
 
-    /* Muted - De-emphasized content */
-    --muted: 0 0% 15%; /* #262626 - Vercel gray-800 */
-    --muted-foreground: 0 0% 63%; /* #A1A1A1 - Vercel gray-400 */
+    /* Muted - Warm gray tones */
+    --muted: 30 15% 88%; /* Warm light gray */
+    --muted-foreground: 0 0% 40%; /* #666 - Readable secondary text */
 
-    /* Accent - Subtle highlights (OpenAI teal) */
-    --accent: 174 72% 56%; /* #10A37F - OpenAI brand */
-    --accent-foreground: 0 0% 0%;
+    /* Accent - Burnt orange */
+    --accent: 21 77% 44%; /* #C4561A - Burnt orange */
+    --accent-foreground: 0 0% 100%;
 
     /* Semantic colors */
-    --destructive: 0 84% 60%; /* #F31260 - Vercel red */
+    --destructive: 0 72% 51%; /* Red */
     --destructive-foreground: 0 0% 100%;
-    --success: 142 76% 36%; /* #16A34A - Green */
+    --success: 142 76% 36%; /* Green */
     --success-foreground: 0 0% 100%;
-    --warning: 38 92% 50%; /* #F59E0B - Amber */
-    --warning-foreground: 0 0% 100%;
+    --warning: 38 92% 50%; /* Amber */
+    --warning-foreground: 0 0% 10%;
 
-    /* Borders - Vercel's subtle approach */
-    --border: 0 0% 18%; /* #2E2E2E - Very subtle */
-    --border-hover: 0 0% 25%; /* #404040 - Slightly visible on hover */
-    --input: 0 0% 18%;
-    --ring: 213 100% 50%; /* Matches primary */
+    /* Borders - Warm gray */
+    --border: 30 15% 82%; /* Warm gray border */
+    --border-hover: 30 15% 70%; /* Darker on hover */
+    --input: 30 15% 82%;
+    --ring: 96 57% 20%; /* Matches primary (forest green) */
 
-    /* ─── ELEVATIONS (Vercel layering) ─────────────────────────── */
-    --elevation-1: 0 0% 4%; /* #0A0A0A - First layer */
-    --elevation-2: 0 0% 6%; /* #0F0F0F - Second layer */
-    --elevation-3: 0 0% 9%; /* #171717 - Third layer */
+    /* ─── ELEVATIONS (Warm layering) ───────────────────────────── */
+    --elevation-1: 37 45% 93%; /* Cream dark */
+    --elevation-2: 37 40% 96%; /* Slightly lighter */
+    --elevation-3: 40 40% 98%; /* Near white warm */
 
     /* ─── RADIUS SCALE (Vercel's refined approach) ─────────────── */
     --radius: 0.5rem; /* 8px - Tighter default */
@@ -129,29 +129,30 @@
     --tracking-wider: 0.05em;
   }
 
-  /* Monochrome brand variant — apply class "brand-mono" to <html> or <body> */
-  .brand-mono {
-    /* Use white as interactive accent; keep canvas black */
-    --primary: 0 0% 98%; /* white */
-    --primary-foreground: 0 0% 0%; /* black text on white */
-    --primary-hover: 0 0% 92%; /* subtle gray on hover */
-
-    /* Keep secondary surfaces dark; accent becomes subtle white */
-    --accent: 0 0% 98%;
-    --accent-foreground: 0 0% 0%;
-
-    /* Focus ring follows monochrome accent */
-    --ring: 0 0% 98%;
-
-    /* Optional: slightly cooler foreground for long copy */
-    /* --foreground: 0 0% 96%; */
-  }
-
-  /* ─── THEME VARIANT (if needed) ────────────────────────────── */
+  /* ─── DARK MODE (available but not default) ─────────────────── */
   .dark {
-    /* Already optimized for dark, but keeping for consistency */
-    --background: 0 0% 0%;
-    --foreground: 0 0% 98%;
+    --background: 0 0% 10%; /* #1a1a1a */
+    --foreground: 48 60% 98%;
+    --card: 0 0% 13%;
+    --card-foreground: 48 60% 98%;
+    --popover: 0 0% 13%;
+    --popover-foreground: 48 60% 98%;
+    --primary: 96 50% 30%;
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: 96 50% 25%;
+    --secondary: 0 0% 15%;
+    --secondary-foreground: 48 60% 98%;
+    --muted: 0 0% 18%;
+    --muted-foreground: 0 0% 63%;
+    --accent: 21 77% 50%;
+    --accent-foreground: 0 0% 100%;
+    --border: 0 0% 20%;
+    --border-hover: 0 0% 28%;
+    --input: 0 0% 20%;
+    --ring: 96 50% 30%;
+    --elevation-1: 0 0% 13%;
+    --elevation-2: 0 0% 15%;
+    --elevation-3: 0 0% 18%;
   }
 
   /* ─── BRUTAL RESETS ────────────────────────────────────────── */
@@ -182,8 +183,8 @@
     line-height: 1.6;
     overflow-x: hidden;
     min-height: 100vh;
-    /* Consistent background - pure black */
-    background-color: #000000;
+    /* Consistent background - warm cream */
+    background-color: #FEFDF8;
   }
 
   /* ─── TYPOGRAPHY HIERARCHY (Vercel/OpenAI precision) ────────── */
@@ -353,46 +354,46 @@
 
   /* ─── CARDS (Vercel minimal approach) ──────────────────────── */
   .card-base {
-    @apply rounded-lg border border-white/[0.08] bg-elevation-1 transition-all duration-200;
+    @apply rounded-lg border border-border bg-elevation-1 transition-all duration-200;
   }
 
   .card-interactive {
-    @apply card-base hover:border-white/[0.12] hover:bg-elevation-2;
+    @apply card-base hover:border-border-hover hover:bg-elevation-2;
   }
 
   .card-elevated {
-    @apply card-base border-white/[0.1] bg-elevation-2;
+    @apply card-base border-border bg-elevation-2;
   }
 
-  /* ─── GLASS EFFECTS (More subtle) ──────────────────────────── */
+  /* ─── GLASS EFFECTS (Warm frosted) ─────────────────────────── */
   .glass {
-    @apply bg-black/40 backdrop-blur-md;
+    @apply bg-background/80 backdrop-blur-md;
     -webkit-backdrop-filter: blur(16px);
   }
 
   .glass-strong {
-    @apply bg-black/60 backdrop-blur-lg;
+    @apply bg-background/90 backdrop-blur-lg;
     -webkit-backdrop-filter: blur(24px);
   }
 
-  /* ─── VERCEL-STYLE BORDERS ─────────────────────────────────── */
+  /* ─── SUBTLE BORDERS ───────────────────────────────────────── */
   .border-subtle {
-    @apply border border-white/[0.08];
+    @apply border border-border;
   }
 
   .border-subtle-hover {
-    @apply border border-white/[0.08] hover:border-white/[0.12];
+    @apply border border-border hover:border-border-hover;
   }
 
   /* ─── TEXT GRADIENTS ───────────────────────────────────────── */
   .text-gradient {
     @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+    background-image: linear-gradient(135deg, #2D5016 0%, #1e3a0f 100%);
   }
 
   .text-gradient-warm {
     @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, #f59e0b 0%, #dc2626 100%);
+    background-image: linear-gradient(135deg, #C4561A 0%, #a34615 100%);
   }
 
   /* ─── FOCUS STATES (WCAG AAA compliant) ────────────────────────── */
@@ -683,10 +684,10 @@
 @keyframes pulseGlow {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(0, 112, 243, 0.4);
+    box-shadow: 0 0 0 0 rgba(45, 80, 22, 0.4);
   }
   50% {
-    box-shadow: 0 0 20px 4px rgba(0, 112, 243, 0.2);
+    box-shadow: 0 0 20px 4px rgba(45, 80, 22, 0.2);
   }
 }
 
