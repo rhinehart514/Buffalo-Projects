@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -29,22 +29,19 @@ interface FormData {
   heardAbout: string;
 }
 
-const TRACKS: { id: Track; emoji: string; label: string; desc: string }[] = [
+const TRACKS: { id: Track; label: string; desc: string }[] = [
   {
     id: "pre-builder",
-    emoji: "🌱",
     label: "Pre-Builder",
     desc: "I want to build something but haven't started yet",
   },
   {
     id: "active-founder",
-    emoji: "🔥",
     label: "Active Founder",
     desc: "I'm already building a startup",
   },
   {
     id: "operator",
-    emoji: "⚙️",
     label: "Operator",
     desc: "I want to build something where I already am",
   },
@@ -84,10 +81,7 @@ export function ApplyForm() {
       return !!form.track;
     }
     if (step === 2) {
-      if (form.track === "active-founder") {
-        return true;
-      }
-      return !!form.whatToBuild;
+      return form.track === "active-founder" || !!form.whatToBuild;
     }
     return true;
   };
@@ -115,19 +109,16 @@ export function ApplyForm() {
 
   if (submitted) {
     return (
-      <motion.div
+      <m.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="rounded-2xl border border-[#2C5F2D]/20 bg-white p-8 text-center shadow-sm"
+        className="py-16 text-center"
       >
-        <div className="mb-4 text-5xl">🦬</div>
-        <h2 className="text-2xl font-bold text-[#2C5F2D]">
-          Application received!
-        </h2>
-        <p className="mt-3 text-[#4a4a4a]">
+        <h2 className="text-2xl font-bold text-black">Application received.</h2>
+        <p className="mt-4 text-black/50">
           We&apos;ll be in touch before March 22.
         </p>
-      </motion.div>
+      </m.div>
     );
   }
 
@@ -136,19 +127,19 @@ export function ApplyForm() {
   return (
     <div>
       {/* Progress */}
-      <div className="mb-8 flex gap-2">
+      <div className="mb-10 flex gap-2">
         {Array.from({ length: TOTAL_STEPS }).map((_, i) => (
           <div
             key={i}
-            className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${
-              i <= step ? "bg-[#2C5F2D]" : "bg-[#2C5F2D]/15"
+            className={`h-0.5 flex-1 transition-colors duration-300 ${
+              i <= step ? "bg-black" : "bg-black/10"
             }`}
           />
         ))}
       </div>
 
       <AnimatePresence mode="wait">
-        <motion.div
+        <m.div
           key={step}
           variants={stepVariants}
           initial="enter"
@@ -156,55 +147,52 @@ export function ApplyForm() {
           exit="exit"
           transition={{ duration: 0.25, ease: "easeInOut" }}
         >
-          {/* Step 0: Who are you? */}
           {step === 0 && (
-            <div className="space-y-5">
-              <h2 className="text-xl font-semibold text-[#2C5F2D]">
-                Who are you?
-              </h2>
-              <div className="space-y-3">
-                <label className="block text-sm font-medium text-[#4a4a4a]">
-                  Name <span className="text-[#C1440E]">*</span>
+            <div className="space-y-6">
+              <h2 className="text-xl font-semibold text-black">Who are you?</h2>
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-black/60">
+                  Name <span className="text-black">*</span>
                 </label>
                 <Input
                   value={form.name}
                   onChange={(e) => set("name", e.target.value)}
                   placeholder="Your full name"
-                  className="border-[#2C5F2D]/20 bg-white focus-visible:ring-[#2C5F2D]"
+                  className="border-black/10 bg-white text-black focus-visible:ring-black"
                 />
               </div>
-              <div className="space-y-3">
-                <label className="block text-sm font-medium text-[#4a4a4a]">
-                  Email <span className="text-[#C1440E]">*</span>
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-black/60">
+                  Email <span className="text-black">*</span>
                 </label>
                 <Input
                   type="email"
                   value={form.email}
                   onChange={(e) => set("email", e.target.value)}
                   placeholder="you@example.com"
-                  className="border-[#2C5F2D]/20 bg-white focus-visible:ring-[#2C5F2D]"
+                  className="border-black/10 bg-white text-black focus-visible:ring-black"
                 />
               </div>
-              <div className="space-y-3">
-                <label className="block text-sm font-medium text-[#4a4a4a]">
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-black/60">
                   School / Organization
                 </label>
                 <Input
                   value={form.school}
                   onChange={(e) => set("school", e.target.value)}
                   placeholder="e.g. University at Buffalo"
-                  className="border-[#2C5F2D]/20 bg-white focus-visible:ring-[#2C5F2D]"
+                  className="border-black/10 bg-white text-black focus-visible:ring-black"
                 />
               </div>
-              <div className="space-y-3">
-                <label className="block text-sm font-medium text-[#4a4a4a]">
-                  Buffalo Connection <span className="text-[#C1440E]">*</span>
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-black/60">
+                  Buffalo Connection <span className="text-black">*</span>
                 </label>
                 <Select
                   value={form.buffaloConnection}
                   onValueChange={(v) => set("buffaloConnection", v)}
                 >
-                  <SelectTrigger className="border-[#2C5F2D]/20 bg-white focus:ring-[#2C5F2D]">
+                  <SelectTrigger className="border-black/10 bg-white text-black focus:ring-black">
                     <SelectValue placeholder="Select your connection" />
                   </SelectTrigger>
                   <SelectContent>
@@ -218,49 +206,46 @@ export function ApplyForm() {
             </div>
           )}
 
-          {/* Step 1: Track */}
           {step === 1 && (
-            <div className="space-y-5">
-              <h2 className="text-xl font-semibold text-[#2C5F2D]">
+            <div className="space-y-6">
+              <h2 className="text-xl font-semibold text-black">
                 What&apos;s your track?
               </h2>
-              <div className="grid gap-4">
+              <div className="grid gap-3">
                 {TRACKS.map((t) => (
                   <Card
                     key={t.id}
                     onClick={() => set("track", t.id)}
-                    className={`cursor-pointer border-2 p-5 transition-all ${
+                    className={`cursor-pointer border p-6 transition-all ${
                       form.track === t.id
-                        ? "border-[#2C5F2D] bg-[#2C5F2D]/5 shadow-md"
-                        : "border-[#2C5F2D]/15 bg-white hover:border-[#2C5F2D]/40"
+                        ? "border-black bg-black text-white"
+                        : "border-black/10 bg-white text-black hover:border-black/30"
                     }`}
                   >
-                    <div className="flex items-start gap-4">
-                      <span className="text-3xl">{t.emoji}</span>
-                      <div>
-                        <p className="font-semibold text-[#1a1a1a]">
-                          {t.label}
-                        </p>
-                        <p className="mt-1 text-sm text-[#4a4a4a]">{t.desc}</p>
-                      </div>
-                    </div>
+                    <p
+                      className={`font-semibold ${form.track === t.id ? "text-white" : "text-black"}`}
+                    >
+                      {t.label}
+                    </p>
+                    <p
+                      className={`mt-1 text-sm ${form.track === t.id ? "text-white/60" : "text-black/50"}`}
+                    >
+                      {t.desc}
+                    </p>
                   </Card>
                 ))}
               </div>
             </div>
           )}
 
-          {/* Step 2: Tell us more */}
           {step === 2 && (
-            <div className="space-y-5">
-              <h2 className="text-xl font-semibold text-[#2C5F2D]">
-                Tell us more
-              </h2>
-              <div className="space-y-3">
-                <label className="block text-sm font-medium text-[#4a4a4a]">
+            <div className="space-y-6">
+              <h2 className="text-xl font-semibold text-black">Tell us more</h2>
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-black/60">
                   What do you want to build?{" "}
                   {form.track !== "active-founder" && (
-                    <span className="text-[#C1440E]">*</span>
+                    <span className="text-black">*</span>
                   )}
                 </label>
                 <Textarea
@@ -268,12 +253,12 @@ export function ApplyForm() {
                   onChange={(e) => set("whatToBuild", e.target.value)}
                   placeholder="Describe your idea, project, or the problem you want to solve…"
                   rows={4}
-                  className="border-[#2C5F2D]/20 bg-white focus-visible:ring-[#2C5F2D]"
+                  className="border-black/10 bg-white text-black focus-visible:ring-black"
                 />
               </div>
               {form.track === "active-founder" && (
-                <div className="space-y-3">
-                  <label className="block text-sm font-medium text-[#4a4a4a]">
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium text-black/60">
                     Where is your startup right now?
                   </label>
                   <Textarea
@@ -281,31 +266,30 @@ export function ApplyForm() {
                     onChange={(e) => set("startupStatus", e.target.value)}
                     placeholder="Stage, traction, team, what you need…"
                     rows={3}
-                    className="border-[#2C5F2D]/20 bg-white focus-visible:ring-[#2C5F2D]"
+                    className="border-black/10 bg-white text-black focus-visible:ring-black"
                   />
                 </div>
               )}
-              <div className="space-y-3">
-                <label className="block text-sm font-medium text-[#4a4a4a]">
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-black/60">
                   How did you hear about Buffalo Projects?
                 </label>
                 <Input
                   value={form.heardAbout}
                   onChange={(e) => set("heardAbout", e.target.value)}
                   placeholder="A friend, social media, event…"
-                  className="border-[#2C5F2D]/20 bg-white focus-visible:ring-[#2C5F2D]"
+                  className="border-black/10 bg-white text-black focus-visible:ring-black"
                 />
               </div>
             </div>
           )}
 
-          {/* Step 3: Confirmation */}
           {step === 3 && (
-            <div className="space-y-5">
-              <h2 className="text-xl font-semibold text-[#2C5F2D]">
+            <div className="space-y-6">
+              <h2 className="text-xl font-semibold text-black">
                 Review your application
               </h2>
-              <div className="rounded-xl border border-[#2C5F2D]/15 bg-white p-6 space-y-3 text-sm">
+              <div className="space-y-4 border border-black/10 p-6 text-sm">
                 <Row label="Name" value={form.name} />
                 <Row label="Email" value={form.email} />
                 {form.school && (
@@ -317,11 +301,7 @@ export function ApplyForm() {
                 />
                 <Row
                   label="Track"
-                  value={
-                    TRACKS.find((t) => t.id === form.track)
-                      ? `${TRACKS.find((t) => t.id === form.track)!.emoji} ${TRACKS.find((t) => t.id === form.track)!.label}`
-                      : ""
-                  }
+                  value={TRACKS.find((t) => t.id === form.track)?.label ?? ""}
                 />
                 {form.whatToBuild && (
                   <Row label="What to build" value={form.whatToBuild} />
@@ -333,19 +313,19 @@ export function ApplyForm() {
                   <Row label="Heard about us" value={form.heardAbout} />
                 )}
               </div>
-              {error && <p className="text-sm text-[#C1440E]">{error}</p>}
+              {error && <p className="text-sm text-red-600">{error}</p>}
             </div>
           )}
-        </motion.div>
+        </m.div>
       </AnimatePresence>
 
       {/* Navigation */}
-      <div className="mt-8 flex justify-between">
+      <div className="mt-10 flex justify-between">
         {step > 0 ? (
           <Button
             variant="outline"
             onClick={() => setStep((s) => s - 1)}
-            className="border-[#2C5F2D]/30 text-[#2C5F2D] hover:bg-[#2C5F2D]/5"
+            className="border-black/20 text-black hover:bg-black/5"
           >
             Back
           </Button>
@@ -356,7 +336,7 @@ export function ApplyForm() {
           <Button
             onClick={() => setStep((s) => s + 1)}
             disabled={!canAdvance()}
-            className="bg-[#2C5F2D] text-white hover:bg-[#234A23] disabled:opacity-40"
+            className="bg-black text-white hover:bg-black/80 disabled:opacity-30"
           >
             Continue
           </Button>
@@ -364,7 +344,7 @@ export function ApplyForm() {
           <Button
             onClick={() => void handleSubmit()}
             disabled={submitting}
-            className="bg-[#C1440E] text-white hover:bg-[#A33A0C] disabled:opacity-40"
+            className="bg-black text-white hover:bg-black/80 disabled:opacity-30"
           >
             {submitting ? "Submitting…" : "Submit Application"}
           </Button>
@@ -377,8 +357,8 @@ export function ApplyForm() {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex gap-3">
-      <span className="w-36 shrink-0 font-medium text-[#2C5F2D]">{label}</span>
-      <span className="text-[#4a4a4a] whitespace-pre-wrap">{value}</span>
+      <span className="w-36 shrink-0 font-medium text-black">{label}</span>
+      <span className="text-black/60 whitespace-pre-wrap">{value}</span>
     </div>
   );
 }
