@@ -15,7 +15,7 @@ export interface ProjectCredibilityProps {
  * ProjectCredibility - Social proof section
  *
  * Design: LinkedIn-style endorsements/recommendations
- * Content: TwentySix status, achievements, GitHub stars, team
+ * Content: achievements, GitHub stars, team
  * Visual: Badge grid + stat cards
  */
 export function ProjectCredibility({

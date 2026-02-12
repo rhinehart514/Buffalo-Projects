@@ -233,7 +233,6 @@ export interface StruggleHeatmapEntry {
 }
 
 export interface CohortAnalytics {
-  edWorkspaceCode: string;
   computedAt: Date;
   studentCount: number;
 
@@ -315,7 +314,6 @@ export interface PeerReviewGuide {
 
 export interface PeerReviewRound {
   id: string;
-  edWorkspaceCode: string;
   title: string;
   dueDate: Date;
   focusBlocks: CanvasBlockId[];

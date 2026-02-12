@@ -8,7 +8,6 @@
  *
  * Features:
  * - Auth-aware navigation items
- * - TwentySix badge
  * - Mobile hamburger menu
  * - Sticky + backdrop blur
  * - Skip-to-content link for accessibility

@@ -200,8 +200,6 @@ export function WorkspaceAssistPanel({
   };
 
   const renderWorkspaceAssist = () => {
-    const isInWorkspace = !!workspace.edWorkspaceCode;
-
     return (
       <div className={cn("flex flex-col", SPACING.lg)}>
         <div>
@@ -221,35 +219,11 @@ export function WorkspaceAssistPanel({
               label="Target audience identified"
               complete={!!workspace.bmcData?.customerSegments}
             />
-            <ChecklistItem
-              label="Connected to workspace"
-              complete={isInWorkspace}
-            />
+            <ChecklistItem label="Connected to workspace" complete={false} />
           </ul>
         </div>
 
-        {isInWorkspace ? (
-          <div className="rounded-lg border border-green-500/20 bg-green-500/10 p-4">
-            <h3 className={cn(TYPOGRAPHY.heading.sm, "mb-2 text-green-400")}>
-              Connected to workspace
-            </h3>
-            <p className={cn(TYPOGRAPHY.muted.sm)}>
-              Your educator can see your progress and provide feedback.
-            </p>
-            <code className="mt-2 block overflow-hidden text-ellipsis rounded bg-black/30 px-2 py-1 text-xs">
-              {workspace.edWorkspaceCode}
-            </code>
-          </div>
-        ) : (
-          <div className="rounded-lg border border-white/10 bg-white/5 p-4">
-            <h3 className={cn(TYPOGRAPHY.heading.sm, "mb-2")}>
-              Not in a workspace
-            </h3>
-            <p className={cn(TYPOGRAPHY.muted.sm)}>
-              Join an educator&apos;s workspace to get feedback on your canvas.
-            </p>
-          </div>
-        )}
+        {/* Workspace connection panel removed (accelerator pivot) */}
       </div>
     );
   };

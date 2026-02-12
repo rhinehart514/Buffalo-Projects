@@ -18,10 +18,6 @@ import {
   type ProjectSortOption,
   type ViewMode,
 } from "./components/ProjectFilterBar";
-import {
-  TwentySixPublishDialog,
-  type PublishOptions,
-} from "./components/TwentySixPublishDialog";
 import { URLImportDialog } from "./components/URLImportDialog";
 import { useProfileStats } from "./hooks/useProfileStats";
 
@@ -62,9 +58,7 @@ export function DashboardScreen() {
   const [showBatchImport, setShowBatchImport] = useState(false);
   const [showFileImport, setShowFileImport] = useState(false);
 
-  // Publish dialog state
-  const [twentySixDialogOpen, setTwentySixDialogOpen] = useState(false);
-  const [selectedWorkspaceForPublish] = useState<Workspace | null>(null);
+  // Publish dialog state  const [selectedWorkspaceForPublish] = useState<Workspace | null>(null);
 
   // Delete dialog state
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -207,10 +201,6 @@ export function DashboardScreen() {
         if (filter === "private" && w.isPublic) {
           return false;
         }
-        if (filter === "twentysix" && !w.isForTwentySix) {
-          return false;
-        }
-
         // Stage filter
         if (
           filter !== "all" &&
@@ -432,28 +422,6 @@ export function DashboardScreen() {
     } catch (error) {
       console.error("Toggle visibility error:", error);
       toast.error("Failed to update project visibility");
-    }
-  };
-
-  const handlePublishForTwentySix = async (
-    workspaceId: string,
-    options: PublishOptions,
-  ) => {
-    try {
-      // Use proper publish flow which handles slug generation and atomic updates
-      await publishWorkspace(workspaceId);
-
-      // Update 26 under 26 flag separately if needed
-      if (options.isForTwentySix) {
-        await firebaseDatabase.updateWorkspace(workspaceId, {
-          isForTwentySix: true,
-        });
-      }
-
-      toast.success("Published for 26 under 26! ✨");
-    } catch (error) {
-      console.error("Publish error:", error);
-      toast.error("Failed to publish project");
     }
   };
 
@@ -929,13 +897,6 @@ export function DashboardScreen() {
           setShowCreationModal(false);
           setShowFileImport(true);
         }}
-      />
-
-      <TwentySixPublishDialog
-        open={twentySixDialogOpen}
-        onOpenChange={setTwentySixDialogOpen}
-        workspace={selectedWorkspaceForPublish}
-        onConfirm={handlePublishForTwentySix}
       />
 
       <URLImportDialog

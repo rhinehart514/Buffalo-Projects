@@ -86,16 +86,7 @@ const DocumentManager = dynamic(
 
 // Publishing components removed in Jan 2026 Pivot - all projects are private
 
-const WorkspaceAssociationPanel = dynamic(
-  () =>
-    import("./WorkspaceAssociationPanel").then((mod) => ({
-      default: mod.WorkspaceAssociationPanel,
-    })),
-  {
-    loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
-    ssr: false,
-  },
-);
+// WorkspaceAssociationPanel removed (accelerator pivot)
 
 const ProjectJourney = dynamic(
   () =>
@@ -660,9 +651,7 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
                     workspaceCode={currentWorkspace.code}
                   />
                 ) : null}
-                {activeTab === "workspace" && currentWorkspace ? (
-                  <WorkspaceAssociationPanel workspace={currentWorkspace} />
-                ) : null}
+                {activeTab === "workspace" && currentWorkspace ? <div /> : null}
               </section>
             </WorkspaceErrorBoundary>
           )}
