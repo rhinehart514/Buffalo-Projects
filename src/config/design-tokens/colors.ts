@@ -52,10 +52,10 @@ export const colors = {
 export const gradients = {
   primary:
     "linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%)",
-  blue: "linear-gradient(135deg, #3B82F6 0%, #2563EB 100%)",
-  purple: "linear-gradient(135deg, #A78BFA 0%, #7C3AED 100%)",
+  forest: "linear-gradient(135deg, #2D5016 0%, #1e3a0f 100%)",
+  orange: "linear-gradient(135deg, #C4561A 0%, #a34615 100%)",
   subtle:
-    "linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)",
+    "linear-gradient(135deg, rgba(45,80,22,0.05) 0%, rgba(196,86,26,0.03) 100%)",
 } as const;
 
 export type ColorToken = typeof colors;
