@@ -5,7 +5,6 @@ import { HomeScreen } from "./home/HomeScreen";
 const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 
-// JSON-LD structured data for rich search results
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
@@ -15,15 +14,7 @@ const jsonLd = {
       url: SITE_URL,
       name: SITE_NAME,
       description:
-        "Get your project public in 2 minutes. GitHub to gallery, instantly. Build in public with Buffalo Projects.",
-      potentialAction: {
-        "@type": "SearchAction",
-        target: {
-          "@type": "EntryPoint",
-          urlTemplate: `${SITE_URL}/projects?q={search_term_string}`,
-        },
-        "query-input": "required name=search_term_string",
-      },
+        "Buffalo Projects — Free 10-week builder accelerator in Buffalo, NY. Build with AI. Ship something real. Present at Demo Day.",
     },
     {
       "@type": "Organization",
@@ -34,39 +25,34 @@ const jsonLd = {
         "@type": "ImageObject",
         url: `${SITE_URL}/logo.png`,
       },
-      sameAs: [
-        // Add social media URLs when available
-        // "https://twitter.com/BuffaloProjects",
-        // "https://github.com/buffaloProjects",
-      ],
       description:
-        "The fastest way to publish your project online. Import from GitHub, URL, or form and go public in minutes.",
+        "A free, AI-native builder accelerator producing the next generation of founders, operators, and builders in Buffalo, NY.",
     },
     {
-      "@type": "WebPage",
-      "@id": `${SITE_URL}/#webpage`,
+      "@type": "EducationalOrganization",
+      "@id": `${SITE_URL}/#program`,
+      name: "Buffalo Projects Accelerator",
       url: SITE_URL,
-      name: "Buffalo Projects — Your Project. Public in 2 Minutes.",
-      isPartOf: {
-        "@id": `${SITE_URL}/#website`,
-      },
-      about: {
-        "@id": `${SITE_URL}/#organization`,
-      },
       description:
-        "Import from GitHub, URL, or form and publish your project page instantly. No website required.",
+        "10-week builder accelerator. Three tracks: Pre-Builder, Active Founder, Operator. Culminates in Demo Day with investors and the Buffalo startup ecosystem.",
+      areaServed: {
+        "@type": "City",
+        name: "Buffalo",
+        addressRegion: "NY",
+      },
+      isAccessibleForFree: true,
     },
   ],
 };
 
 export const metadata: Metadata = {
-  title: "Buffalo Projects — Your Project. Public in 2 Minutes.",
+  title: "Buffalo Projects — Free 10-Week Builder Accelerator | Spring 2026",
   description:
-    "Import from GitHub, URL, or form and publish your project page instantly. The fastest way to build in public.",
+    "The job market broke its promise. Proof you can build is the new credential. Buffalo Projects is a free, AI-native accelerator in Buffalo, NY. Apply by March 15.",
   openGraph: {
-    title: "Buffalo Projects — Your Project. Public in 2 Minutes.",
+    title: "Buffalo Projects — Free Builder Accelerator | Spring 2026",
     description:
-      "GitHub, URL, or manual entry. Get discovered in Buffalo's ecosystem.",
+      "10 weeks. Build with AI. Ship something real. Present at Demo Day. Free. Apply by March 15.",
     url: SITE_URL,
     siteName: SITE_NAME,
     images: [
@@ -74,7 +60,7 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/og.png`,
         width: 1200,
         height: 630,
-        alt: "Buffalo Projects - Get your project public in 2 minutes",
+        alt: "Buffalo Projects — Free 10-week builder accelerator in Buffalo, NY",
       },
     ],
     type: "website",
@@ -82,9 +68,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buffalo Projects — Your Project. Public in 2 Minutes.",
+    title: "Buffalo Projects — Free Builder Accelerator | Spring 2026",
     description:
-      "Import from GitHub, URL, or form and publish instantly. Build in public.",
+      "The job market broke its promise. Proof you can build is the new credential. Apply by March 15.",
     images: [`${SITE_URL}/og.png`],
   },
   alternates: {
