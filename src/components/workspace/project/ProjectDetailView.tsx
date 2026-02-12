@@ -39,8 +39,6 @@ export function ProjectDetailView({
   const router = useRouter();
   const [showFullCanvas, setShowFullCanvas] = useState(false);
   const isPublic = workspace.isPublic;
-  const isForTwentySix = workspace.isForTwentySix;
-
   // Extract project links
   const hasDemo = Boolean(workspace.embeds?.demo || workspace.embeds?.website);
   const hasGitHub = Boolean(workspace.embeds?.github?.repoUrl);
@@ -219,18 +217,6 @@ export function ProjectDetailView({
               <div className="inline-flex items-center gap-1.5 px-3 py-1 text-sm rounded-full border border-border bg-muted">
                 <Lock className="h-3.5 w-3.5" />
                 Private
-              </div>
-            )}
-            {isForTwentySix && (
-              <div
-                className="inline-flex items-center gap-1.5 px-3 py-1 text-sm font-semibold rounded-full border"
-                style={{
-                  color: BUFFALO_BRAND.status.warning,
-                  borderColor: `${BUFFALO_BRAND.status.warning}60`,
-                  backgroundColor: `${BUFFALO_BRAND.status.warning}20`,
-                }}
-              >
-                ✨ 26 under 26
               </div>
             )}
             {githubStats?.language && (

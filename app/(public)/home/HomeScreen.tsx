@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import Link from "next/link";
 import React from "react";
 
@@ -24,7 +24,7 @@ function Section({
   id?: string;
 }) {
   return (
-    <motion.section
+    <m.section
       id={id}
       initial="hidden"
       whileInView="visible"
@@ -33,7 +33,7 @@ function Section({
       className={`px-6 py-20 md:py-28 ${className}`}
     >
       <div className="mx-auto max-w-5xl">{children}</div>
-    </motion.section>
+    </m.section>
   );
 }
 
@@ -45,15 +45,15 @@ function Hero() {
   return (
     <section className="relative overflow-hidden bg-[#FAF7F2] px-6 pb-24 pt-32 md:pb-32 md:pt-44">
       <div className="mx-auto max-w-4xl text-center">
-        <motion.p
+        <m.p
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
           className="mb-4 text-sm font-semibold uppercase tracking-widest text-[#C4561A]"
         >
           Buffalo, NY
-        </motion.p>
-        <motion.h1
+        </m.p>
+        <m.h1
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.1 }}
@@ -61,8 +61,8 @@ function Hero() {
         >
           The job market broke
           <br className="hidden md:block" /> its promise to you.
-        </motion.h1>
-        <motion.p
+        </m.h1>
+        <m.p
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.25 }}
@@ -71,16 +71,16 @@ function Hero() {
           Entry-level jobs are disappearing. AI is replacing the grunt work
           juniors used to learn&nbsp;on. Your degree alone won&rsquo;t get you
           hired&nbsp;anymore.
-        </motion.p>
-        <motion.p
+        </m.p>
+        <m.p
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.4 }}
           className="mx-auto mt-4 max-w-2xl text-lg font-semibold text-[#2D5016] md:text-xl"
         >
           Proof you can build is the new credential.
-        </motion.p>
-        <motion.div
+        </m.p>
+        <m.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.55 }}
@@ -98,7 +98,7 @@ function Hero() {
           >
             Apply Now
           </Link>
-        </motion.div>
+        </m.div>
       </div>
     </section>
   );
@@ -131,7 +131,7 @@ function Problem() {
       </h2>
       <div className="mt-12 grid gap-6 md:grid-cols-3">
         {stats.map((s, i) => (
-          <motion.div
+          <m.div
             key={s.number}
             custom={i}
             variants={fade}
@@ -140,17 +140,17 @@ function Problem() {
             <p className="text-5xl font-bold text-[#C4561A]">{s.number}</p>
             <p className="mt-3 text-lg font-medium text-[#2D5016]">{s.label}</p>
             <p className="mt-1 text-sm text-[#2D5016]/50">{s.source}</p>
-          </motion.div>
+          </m.div>
         ))}
       </div>
-      <motion.p
+      <m.p
         variants={fade}
         custom={4}
         className="mx-auto mt-10 max-w-2xl text-center text-base leading-relaxed text-[#2D5016]/70 md:text-lg"
       >
         Colleges are banning AI while employers require it. The gap between what
         school teaches and what the market demands has never been wider.
-      </motion.p>
+      </m.p>
     </Section>
   );
 }
@@ -191,7 +191,7 @@ function Tracks() {
       </p>
       <div className="mt-12 grid gap-6 md:grid-cols-3">
         {tracks.map((t, i) => (
-          <motion.div
+          <m.div
             key={t.title}
             custom={i}
             variants={fade}
@@ -205,7 +205,7 @@ function Tracks() {
             <p className="mt-4 text-base leading-relaxed text-[#2D5016]/70">
               {t.description}
             </p>
-          </motion.div>
+          </m.div>
         ))}
       </div>
     </Section>
@@ -253,7 +253,7 @@ function HowItWorks() {
         <div className="absolute bottom-0 left-5 top-0 w-px bg-[#2D5016]/15 md:left-1/2" />
         <div className="space-y-10">
           {timeline.map((step, i) => (
-            <motion.div
+            <m.div
               key={step.week}
               custom={i}
               variants={fade}
@@ -277,7 +277,7 @@ function HowItWorks() {
               </div>
               {/* spacer for the other side */}
               <div className="hidden w-1/2 md:block" />
-            </motion.div>
+            </m.div>
           ))}
         </div>
       </div>
@@ -343,7 +343,7 @@ function Ecosystem() {
       </p>
       <div className="mt-12 grid gap-6 md:grid-cols-3">
         {ecosystem.map((e, i) => (
-          <motion.div
+          <m.div
             key={e.name}
             custom={i}
             variants={fade}
@@ -353,7 +353,7 @@ function Ecosystem() {
             <p className="mt-2 text-base leading-relaxed text-[#2D5016]/70">
               {e.role}
             </p>
-          </motion.div>
+          </m.div>
         ))}
       </div>
     </Section>
@@ -364,7 +364,7 @@ function Ecosystem() {
 function CTAFooter() {
   return (
     <section className="bg-[#2D5016] px-6 py-24 text-center md:py-32">
-      <motion.div
+      <m.div
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: 0.3 }}
@@ -385,7 +385,7 @@ function CTAFooter() {
         >
           Apply Now
         </Link>
-      </motion.div>
+      </m.div>
     </section>
   );
 }

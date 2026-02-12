@@ -8,9 +8,9 @@ import {
 } from "firebase/firestore";
 
 import { db } from "@/services/firebase";
-import type { WaitlistInterest } from "@/types/waitlist";
+type WaitlistInterest = string;
 
-const WAITLIST_COLLECTION = "twenty_six_waitlist";
+const WAITLIST_COLLECTION = "waitlist";
 
 interface AddToWaitlistParams {
   email: string;

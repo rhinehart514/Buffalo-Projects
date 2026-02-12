@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { TWENTY_SIX_UNLOCKED } from "@/config/featureFlags";
+// TwentySix feature flag removed
 
 /**
  * Navigation item configuration
@@ -58,9 +58,7 @@ export function getAuthenticatedNavItems(): NavItemConfig[] {
       href: "/dashboard/discover",
       requiresAuth: true,
     },
-    TWENTY_SIX_UNLOCKED
-      ? { label: "Programs", href: "/programs" }
-      : { label: "'26", href: "/26" },
+    { label: "Programs", href: "/programs" },
   ];
 }
 

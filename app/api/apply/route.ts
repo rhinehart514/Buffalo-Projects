@@ -21,29 +21,48 @@ interface ApplicationBody {
 }
 
 function isValidTrack(v: unknown): v is Track {
-  return typeof v === "string" && (VALID_TRACKS as readonly string[]).includes(v);
+  return (
+    typeof v === "string" && (VALID_TRACKS as readonly string[]).includes(v)
+  );
 }
 
 function isValidConnection(v: unknown): v is Connection {
-  return typeof v === "string" && (VALID_CONNECTIONS as readonly string[]).includes(v);
+  return (
+    typeof v === "string" &&
+    (VALID_CONNECTIONS as readonly string[]).includes(v)
+  );
 }
 
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as Partial<ApplicationBody>;
 
-    const { name, email, buffaloConnection, track, whatToBuild, school, startupStatus, heardAbout } =
-      body;
+    const {
+      name,
+      email,
+      buffaloConnection,
+      track,
+      whatToBuild,
+      school,
+      startupStatus,
+      heardAbout,
+    } = body;
 
     // Validate required fields
     if (!name || typeof name !== "string" || !name.trim()) {
       return NextResponse.json({ error: "Name is required" }, { status: 400 });
     }
     if (!email || typeof email !== "string" || !email.includes("@")) {
-      return NextResponse.json({ error: "Valid email is required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Valid email is required" },
+        { status: 400 },
+      );
     }
     if (!isValidConnection(buffaloConnection)) {
-      return NextResponse.json({ error: "Buffalo connection is required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Buffalo connection is required" },
+        { status: 400 },
+      );
     }
     if (!isValidTrack(track)) {
       return NextResponse.json({ error: "Track is required" }, { status: 400 });
@@ -60,7 +79,10 @@ export async function POST(request: Request) {
     }
 
     if (!db) {
-      return NextResponse.json({ error: "Database unavailable" }, { status: 503 });
+      return NextResponse.json(
+        { error: "Database unavailable" },
+        { status: 503 },
+      );
     }
 
     const doc = {
@@ -70,7 +92,8 @@ export async function POST(request: Request) {
       buffaloConnection,
       track,
       whatToBuild: typeof whatToBuild === "string" ? whatToBuild.trim() : "",
-      startupStatus: typeof startupStatus === "string" ? startupStatus.trim() : "",
+      startupStatus:
+        typeof startupStatus === "string" ? startupStatus.trim() : "",
       heardAbout: typeof heardAbout === "string" ? heardAbout.trim() : "",
       status: "pending" as const,
       createdAt: serverTimestamp(),
@@ -81,6 +104,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ id: ref.id }, { status: 201 });
   } catch (err) {
     console.error("Application submission error:", err);
-    return NextResponse.json({ error: "Failed to submit application" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to submit application" },
+      { status: 500 },
+    );
   }
 }
