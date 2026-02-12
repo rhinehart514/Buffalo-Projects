@@ -43,13 +43,11 @@ import { createSlug, withRandomSuffix } from "../utils/slugGenerator";
 
 import { failureNotificationService } from "./failureNotificationService";
 import { db, storage, auth } from "./firebase";
-import { twentySixService } from "./twentySixService";
 import { userDataService } from "./userDataService";
 import { workspaceMetricsService } from "./workspaceMetricsService";
 
 // Re-export new services for gradual migration
 export { mediaUploadService } from "./mediaUploadService";
-export { twentySixService } from "./twentySixService";
 export { userDataService } from "./userDataService";
 export { workspaceMetricsService } from "./workspaceMetricsService";
 
@@ -1864,47 +1862,6 @@ class FirebaseDatabaseService {
       default:
         return "txt";
     }
-  }
-
-  // ============================================================
-  // TwentySix Program Resource Management
-  // Delegated to twentySixService for cleaner separation
-  // ============================================================
-
-  /**
-   * @deprecated Use twentySixService.createResource() directly
-   */
-  async createTwentySixResource(resourceData: {
-    name: string;
-    email: string;
-    expertise: string;
-  }): Promise<string> {
-    return twentySixService.createResource(resourceData);
-  }
-
-  /**
-   * @deprecated Use twentySixService.getResourceByEmail() directly
-   */
-  async getTwentySixResourceByEmail(
-    email: string,
-  ): Promise<{ id: string; email: string } | null> {
-    return twentySixService.getResourceByEmail(email);
-  }
-
-  /**
-   * @deprecated Use twentySixService.getAllResources() directly
-   */
-  async getAllTwentySixResources(): Promise<
-    Array<{
-      id: string;
-      name: string;
-      email: string;
-      expertise: string;
-      status: string;
-      createdAt: string;
-    }>
-  > {
-    return twentySixService.getAllResources();
   }
 }
 

@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { TwentySixLockBadge } from "@/components/common/TwentySixLockBadge";
 import {
   Button,
   Sheet,
@@ -110,16 +109,6 @@ export function NavMobileMenu({
                 pathname === item.href ||
                 (item.href !== "/" && pathname.startsWith(`${item.href}/`)) ||
                 (isDashboard && isEditRoute);
-              const isTwentySix = item.label === "'26";
-
-              if (isTwentySix) {
-                return (
-                  <m.li key={item.label} variants={itemVariants}>
-                    <TwentySixLockBadge />
-                  </m.li>
-                );
-              }
-
               return (
                 <m.li key={item.label} variants={itemVariants}>
                   <SheetClose asChild>

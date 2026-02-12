@@ -165,7 +165,6 @@ export interface Workspace {
   lastModified: string;
   isPublic: boolean;
   publishedAt?: number; // Timestamp when published
-  isForTwentySix?: boolean; // Published for 26 under 26 program
   publicLink?: string | undefined;
   category?: ProjectCategory | undefined;
   ownerId?: string | undefined;
@@ -189,9 +188,7 @@ export interface Workspace {
 
   // Educator Workspace association (Jan 2026 Pivot)
   /** Educator workspace this project belongs to */
-  edWorkspaceCode?: string;
 
-  /** @deprecated Use edWorkspaceCode instead */
   classCode?: string;
 
   // Tool states
@@ -798,7 +795,7 @@ export interface ClassInfo {
   };
 }
 
-// Group Management (Legacy - use EdWorkspace for new code)
+// Group Management (Legacy - being reworked into Pods)
 export interface GroupMember {
   workspaceCode: string;
   projectName: string;
@@ -808,7 +805,6 @@ export interface GroupMember {
   status: "active" | "invited" | "archived";
 }
 
-/** @deprecated Use EdWorkspace instead */
 export interface Group {
   id: string;
   code: string;
@@ -835,100 +831,9 @@ export interface Group {
  * - "private": Students only see their own project
  * - "workspace": Students can see all projects in the workspace
  */
-export type WorkspaceVisibility = "private" | "workspace";
+// WorkspaceVisibility and WorkspaceParticipant removed (accelerator pivot)
 
-/**
- * A participant in an educator workspace
- */
-export interface WorkspaceParticipant {
-  /** User UID */
-  uid: string;
-  /** User's email */
-  email?: string;
-  /** Display name */
-  displayName?: string;
-  /** Their project code (BUF-XXXX) */
-  projectCode?: string;
-  /** When they joined the workspace */
-  joinedAt: string;
-  /** Last activity timestamp */
-  lastActivity?: string;
-  /** Participant status */
-  status: "active" | "invited" | "removed";
-}
-
-/**
- * Educator Workspace - A private space for educators to track student project progress
- *
- * Key decisions (Jan 2026):
- * - Anyone can create a workspace
- * - Only .edu verified users can share join codes
- * - Educator controls whether students see each other's work
- * - No grading/assignments - just progress tracking
- */
-export interface EdWorkspace {
-  /** Firestore document ID */
-  id: string;
-
-  /** Human-readable workspace code (e.g., "BUF-WS-X7K9") */
-  code: string;
-
-  /** Workspace name */
-  name: string;
-
-  /** Optional description */
-  description?: string;
-
-  /** UID of the educator who owns this workspace */
-  educatorId: string;
-
-  /** Institution name (from verified .edu email) */
-  institution?: string;
-
-  /** Semester/term identifier */
-  semester?: string;
-
-  // ---- Visibility Control ----
-
-  /**
-   * Controls whether students can see each other's projects
-   * - "private": Students only see their own project
-   * - "workspace": Students see all projects in workspace
-   */
-  studentVisibility: WorkspaceVisibility;
-
-  // ---- Participants ----
-
-  /** List of participants (students) */
-  participants: WorkspaceParticipant[];
-
-  /** User UIDs for Firestore security rules */
-  participantIds: string[];
-
-  // ---- Join Code Sharing ----
-
-  /**
-   * Whether the join code can be shared
-   * Only true if educator has verified .edu email
-   */
-  canShareCode: boolean;
-
-  // ---- Timestamps ----
-
-  createdAt: string;
-  updatedAt: string;
-
-  // ---- Analytics (computed) ----
-
-  /** Number of active participants */
-  activeParticipantCount?: number;
-
-  /** Average canvas completion percentage */
-  avgCanvasCompletion?: number;
-
-  /** Distribution of project stages */
-  stageDistribution?: Record<ProjectStage, number>;
-}
+// EdWorkspace removed (accelerator pivot)
 
 // Project Stages
 export type ProjectStage =
@@ -974,32 +879,9 @@ export interface User {
   subscriptionTier?: "free" | "student" | "professional" | "institutional";
   subscriptionStatus?: "active" | "past_due" | "canceled" | "trialing";
   trialEndsAt?: string;
-
-  // Educator Workspace Features (Jan 2026 Pivot)
-  /** Verification status for .edu email - required to share workspace codes */
-  educatorVerification?: EducatorVerification;
-  /** Workspace codes this user owns (as educator) */
-  ownedWorkspaces?: string[];
-  /** Workspace codes this user has joined (as participant) */
-  enrolledWorkspaces?: string[];
 }
 
-/**
- * Educator verification status
- * Users need .edu email verification to share workspace join codes
- */
-export interface EducatorVerification {
-  /** Whether the user has verified .edu email */
-  isVerified: boolean;
-  /** The verified .edu email address */
-  verifiedEmail?: string;
-  /** When verification was completed */
-  verifiedAt?: string;
-  /** Institution name extracted from email domain */
-  institution?: string;
-  /** Verification status */
-  status: "none" | "pending" | "verified" | "rejected";
-}
+// EducatorVerification removed (accelerator pivot)
 
 export interface SocialLink {
   platform: string; // e.g., "GitHub", "LinkedIn", "Twitter"
@@ -1019,13 +901,6 @@ export interface UserPreferences {
   notifications: boolean;
   emailNotifications?: boolean;
 }
-
-// TwentySix Program Types
-export type {
-  TwentySixResource,
-  CreateTwentySixResourceInput,
-  FirebaseTwentySixResource,
-} from "./twentySix";
 
 // Programs System Types (Standalone Architecture)
 export type {

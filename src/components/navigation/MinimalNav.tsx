@@ -6,7 +6,6 @@ import { useRouter, usePathname } from "next/navigation";
 import { useState } from "react";
 
 import { AnimatedLogo } from "@/components/common/AnimatedLogo";
-import { TwentySixLockBadge } from "@/components/common/TwentySixLockBadge";
 import {
   Button,
   Sheet,
@@ -84,8 +83,6 @@ export function MinimalNav() {
               {item.label}
             </Link>
           ))}
-          {/* Rainbow '26 Badge */}
-          <TwentySixLockBadge size="sm" />
         </nav>
 
         {/* Right Side Actions */}
@@ -128,10 +125,7 @@ export function MinimalNav() {
                     {item.label}
                   </Link>
                 ))}
-                {/* Rainbow '26 Badge (Mobile) */}
-                <div className="px-4 py-2">
-                  <TwentySixLockBadge size="md" />
-                </div>
+                <div className="px-4 py-2"></div>
                 <div className="border-t border-border my-4" />
                 <Button
                   size="default"

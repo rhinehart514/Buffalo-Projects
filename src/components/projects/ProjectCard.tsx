@@ -270,21 +270,6 @@ export function ProjectCard({
                 </Badge>
               )}
 
-              {/* 26 under 26 Badge */}
-              {workspace.isForTwentySix && (
-                <Badge
-                  variant="outline"
-                  className={cn(variantStyles.badge, "font-semibold")}
-                  style={{
-                    color: BUFFALO_BRAND.status.warning,
-                    borderColor: `${BUFFALO_BRAND.status.warning}60`,
-                    backgroundColor: `${BUFFALO_BRAND.status.warning}20`,
-                  }}
-                >
-                  ✨ &apos;26
-                </Badge>
-              )}
-
               {/* Actions Menu */}
               {(onEdit || onDelete || onViewPublic) &&
                 variant === "compact" && (
@@ -330,8 +315,8 @@ export function ProjectCard({
                         </DropdownMenuItem>
                       )}
                       {/* Visibility Toggle - Make Private / Publish */}
-                      {onToggleVisibility && (
-                        workspace.isPublic ? (
+                      {onToggleVisibility &&
+                        (workspace.isPublic ? (
                           <DropdownMenuItem
                             onClick={(e) => {
                               e.preventDefault();
@@ -355,8 +340,7 @@ export function ProjectCard({
                             <Globe className="h-3.5 w-3.5 mr-2" />
                             Publish to gallery
                           </DropdownMenuItem>
-                        )
-                      )}
+                        ))}
                       {onDelete && (
                         <DropdownMenuItem
                           onClick={(e) => {

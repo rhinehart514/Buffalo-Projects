@@ -33,14 +33,14 @@ import {
 } from "@/icons";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
-import type { EducatorVerification } from "@/types";
+// EducatorVerification removed (accelerator pivot)
 
 type SettingsSection =
   | "profile"
   | "account"
   | "notifications"
   | "privacy"
-  | "educator";
+;
 
 export function SettingsScreen() {
   const { user } = useAuthStore();
@@ -52,22 +52,11 @@ export function SettingsScreen() {
   const [saving, setSaving] = useState(false);
   const [mentorSaving, setMentorSaving] = useState(false);
 
-  // Educator verification state
-  const [eduEmail, setEduEmail] = useState("");
-  const [verificationCode, setVerificationCode] = useState("");
-  const [verification, setVerification] = useState<EducatorVerification | null>(
-    null,
-  );
-  const [verificationLoading, setVerificationLoading] = useState(false);
-  const [codeSent, setCodeSent] = useState(false);
-  const [verifying, setVerifying] = useState(false);
+  // Educator verification removed (accelerator pivot)
 
-  // Handle ?tab=educator URL parameter
+  // Handle URL tab parameter
   useEffect(() => {
     const tab = searchParams.get("tab");
-    if (tab === "educator") {
-      setActiveSection("educator");
-    }
   }, [searchParams]);
 
   // Load verification status
@@ -78,20 +67,7 @@ export function SettingsScreen() {
       }
       try {
         const response = await fetch(
-          `/api/educator/verify/status?userId=${user.uid}`,
-        );
-        if (response.ok) {
-          const data = (await response.json()) as {
-            verification?: EducatorVerification;
-          };
-          setVerification(data.verification ?? null);
-        }
-      } catch (error) {
-        console.error("Failed to load verification status:", error);
-      }
-    };
-    void loadVerificationStatus();
-  }, [user?.uid]);
+            }, []);
 
   const handleToggleEmail = async (value: boolean) => {
     setSaving(true);

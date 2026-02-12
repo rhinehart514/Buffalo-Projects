@@ -31,7 +31,6 @@ export type ProjectFilterOption =
   | "all"
   | "public"
   | "private"
-  | "twentysix"
   | "idea"
   | "research"
   | "planning"
@@ -160,8 +159,7 @@ export function ProjectFilterBar({
             <SelectContent>
               <SelectItem value="all">All Projects</SelectItem>
               <SelectItem value="public">Public</SelectItem>
-              <SelectItem value="private">Private</SelectItem>
-              <SelectItem value="twentysix">&apos;26 Entries</SelectItem>
+              <SelectItem value="private">Private</SelectItem>{" "}
               <SelectItem value="idea">Idea Stage</SelectItem>
               <SelectItem value="research">Research</SelectItem>
               <SelectItem value="planning">Planning</SelectItem>
@@ -234,8 +232,7 @@ export function ProjectFilterBar({
             <SelectContent>
               <SelectItem value="all">All Projects</SelectItem>
               <SelectItem value="public">Public</SelectItem>
-              <SelectItem value="private">Private</SelectItem>
-              <SelectItem value="twentysix">&apos;26 Entries</SelectItem>
+              <SelectItem value="private">Private</SelectItem>{" "}
               <SelectItem value="idea">Idea Stage</SelectItem>
               <SelectItem value="research">Research</SelectItem>
               <SelectItem value="planning">Planning</SelectItem>

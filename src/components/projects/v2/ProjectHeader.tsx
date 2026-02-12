@@ -120,9 +120,6 @@ export function ProjectHeader({ workspace, className }: ProjectHeaderProps) {
               🦬 Buffalo
             </Badge>
           )}
-          {workspace.isForTwentySix && (
-            <Badge className="bg-amber-500 text-white text-xs">26</Badge>
-          )}
           {workspace.tags?.slice(0, 2).map((tag, i) => (
             <Badge key={i} variant="outline" className="text-xs font-normal">
               {tag}
