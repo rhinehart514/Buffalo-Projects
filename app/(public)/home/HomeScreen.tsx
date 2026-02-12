@@ -141,11 +141,11 @@ function Hero() {
   return (
     <section
       ref={sectionRef}
-      className="relative flex min-h-screen items-end bg-black px-6 pb-20 md:px-16 lg:px-24"
+      className="relative flex min-h-screen items-center bg-black px-6 md:px-16 lg:px-24"
     >
       {/* Giant background number */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-end overflow-hidden pr-8 md:pr-16">
-        <span className="select-none text-[20rem] font-bold leading-none text-white/[0.03] md:text-[30rem] lg:text-[40rem]">
+        <span className="select-none text-[20rem] font-bold leading-none text-white/[0.02] md:text-[30rem] lg:text-[40rem]">
           10
         </span>
       </div>
