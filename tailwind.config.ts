@@ -61,7 +61,6 @@ const config = {
           DEFAULT: "hsl(var(--popover))",
           foreground: "hsl(var(--popover-foreground))",
         },
-        // Elevation colors - Vercel-style layering
         "elevation-1": "hsl(var(--elevation-1))",
         "elevation-2": "hsl(var(--elevation-2))",
         "elevation-3": "hsl(var(--elevation-3))",
@@ -72,34 +71,22 @@ const config = {
         display: ["var(--font-geist-sans)", "system-ui", "sans-serif"],
       },
       boxShadow: {
-        // Soft shadows for light theme
         sm: "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
         DEFAULT: "0 2px 8px 0 rgba(0, 0, 0, 0.08)",
         md: "0 4px 12px 0 rgba(0, 0, 0, 0.1)",
         lg: "0 8px 24px 0 rgba(0, 0, 0, 0.12)",
         xl: "0 16px 48px 0 rgba(0, 0, 0, 0.15)",
-        glow: "0 8px 24px rgba(45, 80, 22, 0.15)",
-        soft: "0 4px 12px rgba(0, 0, 0, 0.08)",
       },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 4px)",
         sm: "calc(var(--radius) - 6px)",
-        // Semantic radius (NEW - component-specific)
         button: "var(--radius-button)",
         card: "var(--radius-card)",
         input: "var(--radius-input)",
         badge: "var(--radius-badge)",
         dialog: "var(--radius-dialog)",
         sheet: "var(--radius-sheet)",
-      },
-      backgroundImage: {
-        "hero-grid":
-          "radial-gradient(circle at top, rgba(45,80,22,0.15), transparent 60%), radial-gradient(circle at center, rgba(196,86,26,0.08), transparent 55%)",
-        frost:
-          "linear-gradient(135deg, rgba(245,240,232,0.95), rgba(254,253,248,0.85))",
-        "gradient-radial":
-          "radial-gradient(ellipse at center, var(--tw-gradient-stops))",
       },
       keyframes: {
         "accordion-down": {
