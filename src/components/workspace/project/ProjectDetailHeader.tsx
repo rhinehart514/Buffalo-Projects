@@ -21,7 +21,6 @@ import {
   MoreVertical,
   Pencil,
   Share2,
-  Star,
 } from "@/icons";
 import { BUFFALO_BRAND } from "@/tokens/brand";
 import type { Workspace } from "@/types";
@@ -43,8 +42,6 @@ export function ProjectDetailHeader({
 }: ProjectDetailHeaderProps) {
   const router = useRouter();
   const isPublic = workspace.isPublic;
-  const isForTwentySix = workspace.isForTwentySix;
-
   const lastModified = workspace.lastModified
     ? new Date(workspace.lastModified).toLocaleDateString("en-US", {
         month: "short",
@@ -128,21 +125,7 @@ export function ProjectDetailHeader({
                   </Badge>
                 )}
 
-                {/* 26 under 26 Badge */}
-                {isForTwentySix && (
-                  <Badge
-                    variant="outline"
-                    className="text-[10px] py-0 h-5 font-semibold"
-                    style={{
-                      color: BUFFALO_BRAND.status.warning,
-                      borderColor: `${BUFFALO_BRAND.status.warning}60`,
-                      backgroundColor: `${BUFFALO_BRAND.status.warning}20`,
-                    }}
-                  >
-                    <Star className="h-2.5 w-2.5 mr-0.5 fill-current" />
-                    &apos;26
-                  </Badge>
-                )}
+                {/* TwentySix badge removed */}
 
                 {/* Visibility Badge */}
                 {isPublic ? (

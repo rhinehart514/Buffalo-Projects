@@ -10,37 +10,17 @@ import { toast } from "sonner";
 import { ProfileAccountDanger } from "../profile/components/ProfileAccountDanger";
 import { ProfilePreferences } from "../profile/components/ProfilePreferences";
 
-import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Input,
-  Label,
-} from "@/components/unified";
+// Unused unified imports removed with educator section
 import {
   ArrowLeft,
   User,
   Shield,
   Bell,
   Lock,
-  UserCheck,
-  Loader2,
-  CheckCircle2,
-  Mail,
 } from "@/icons";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
-// EducatorVerification removed (accelerator pivot)
-
-type SettingsSection =
-  | "profile"
-  | "account"
-  | "notifications"
-  | "privacy"
-;
+type SettingsSection = "profile" | "account" | "notifications" | "privacy";
 
 export function SettingsScreen() {
   const { user } = useAuthStore();
@@ -56,18 +36,8 @@ export function SettingsScreen() {
 
   // Handle URL tab parameter
   useEffect(() => {
-    const tab = searchParams.get("tab");
+    // Future: handle tab params
   }, [searchParams]);
-
-  // Load verification status
-  useEffect(() => {
-    const loadVerificationStatus = async () => {
-      if (!user?.uid) {
-        return;
-      }
-      try {
-        const response = await fetch(
-            }, []);
 
   const handleToggleEmail = async (value: boolean) => {
     setSaving(true);
@@ -95,102 +65,6 @@ export function SettingsScreen() {
     }
   };
 
-  const handleSendVerificationCode = async () => {
-    if (!user?.uid) {
-      return;
-    }
-    if (!eduEmail.trim()) {
-      toast.error("Please enter your .edu email address");
-      return;
-    }
-    if (!eduEmail.toLowerCase().endsWith(".edu")) {
-      toast.error("Email must be a .edu address");
-      return;
-    }
-
-    setVerificationLoading(true);
-    try {
-      const response = await fetch("/api/educator/verify/start", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          userId: user.uid,
-          email: eduEmail.toLowerCase().trim(),
-          displayName: user.displayName,
-        }),
-      });
-
-      const data = (await response.json()) as {
-        success?: boolean;
-        error?: string;
-        emailSent?: boolean;
-      };
-
-      if (!response.ok || !data.success) {
-        throw new Error(data.error ?? "Failed to send verification code");
-      }
-
-      setCodeSent(true);
-      if (data.emailSent) {
-        toast.success("Verification code sent to your email!");
-      } else {
-        toast.info(
-          "Verification code generated. Check your email or contact support.",
-        );
-      }
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Failed to send code",
-      );
-    } finally {
-      setVerificationLoading(false);
-    }
-  };
-
-  const handleVerifyCode = async () => {
-    if (!user?.uid) {
-      return;
-    }
-    if (!verificationCode.trim()) {
-      toast.error("Please enter the verification code");
-      return;
-    }
-
-    setVerifying(true);
-    try {
-      const response = await fetch("/api/educator/verify/confirm", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          userId: user.uid,
-          code: verificationCode.toUpperCase().trim(),
-        }),
-      });
-
-      const data = (await response.json()) as {
-        success?: boolean;
-        error?: string;
-        verification?: EducatorVerification;
-      };
-
-      if (!response.ok || !data.success) {
-        throw new Error(data.error ?? "Failed to verify code");
-      }
-
-      setVerification(data.verification ?? null);
-      setCodeSent(false);
-      setEduEmail("");
-      setVerificationCode("");
-      toast.success("Email verified! You can now share workspace codes.");
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Failed to verify code",
-      );
-    } finally {
-      setVerifying(false);
-    }
-  };
-
   const sections = [
     {
       id: "profile" as const,
@@ -215,12 +89,6 @@ export function SettingsScreen() {
       label: "Privacy",
       icon: Lock,
       description: "Coming soon",
-    },
-    {
-      id: "educator" as const,
-      label: "Educator",
-      icon: UserCheck,
-      description: "Verify .edu email for workspaces",
     },
   ];
 
@@ -363,157 +231,10 @@ export function SettingsScreen() {
               </div>
             )}
 
-            {activeSection === "educator" && (
-              <div className="space-y-6">
-                <div>
-                  <h2 className="text-2xl font-bold mb-2">
-                    Educator Verification
-                  </h2>
-                  <p className="text-sm text-muted-foreground">
-                    Verify your .edu email to create workspaces and share codes
-                    with students
-                  </p>
-                </div>
-
-                {verification?.isVerified ? (
-                  <Card className="border-emerald-500/20 bg-emerald-500/5">
-                    <CardContent className="flex items-start gap-4 p-6">
-                      <CheckCircle2 className="mt-0.5 h-6 w-6 flex-shrink-0 text-emerald-500" />
-                      <div className="flex-1">
-                        <h3 className="font-semibold text-emerald-400 text-lg">
-                          Verified Educator
-                        </h3>
-                        <p className="mt-1 text-sm text-neutral-300">
-                          {verification.verifiedEmail}
-                        </p>
-                        {verification.institution && (
-                          <p className="text-sm text-neutral-400">
-                            {verification.institution}
-                          </p>
-                        )}
-                        <p className="mt-3 text-sm text-neutral-400">
-                          You can create workspaces and share codes with
-                          students.
-                        </p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ) : (
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <Mail className="h-5 w-5" />
-                        Verify Your .edu Email
-                      </CardTitle>
-                      <CardDescription>
-                        Enter your .edu email address to verify your educator
-                        status
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      {!codeSent ? (
-                        <>
-                          <div className="space-y-2">
-                            <Label htmlFor="eduEmail">.edu Email Address</Label>
-                            <Input
-                              id="eduEmail"
-                              type="email"
-                              placeholder="you@university.edu"
-                              value={eduEmail}
-                              onChange={(e) => setEduEmail(e.target.value)}
-                              disabled={verificationLoading}
-                            />
-                          </div>
-                          <Button
-                            onClick={() => void handleSendVerificationCode()}
-                            disabled={verificationLoading || !eduEmail.trim()}
-                          >
-                            {verificationLoading ? (
-                              <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                Sending...
-                              </>
-                            ) : (
-                              "Send Verification Code"
-                            )}
-                          </Button>
-                        </>
-                      ) : (
-                        <>
-                          <div className="rounded-lg border border-primary/20 bg-primary/5 p-4">
-                            <p className="text-sm text-primary">
-                              A verification code was sent to{" "}
-                              <strong>{eduEmail}</strong>. Check your inbox (and
-                              spam folder).
-                            </p>
-                          </div>
-                          <div className="space-y-2">
-                            <Label htmlFor="verificationCode">
-                              Verification Code
-                            </Label>
-                            <Input
-                              id="verificationCode"
-                              placeholder="Enter 6-character code"
-                              value={verificationCode}
-                              onChange={(e) =>
-                                setVerificationCode(
-                                  e.target.value.toUpperCase(),
-                                )
-                              }
-                              disabled={verifying}
-                              maxLength={6}
-                              className="font-mono text-lg tracking-widest"
-                            />
-                          </div>
-                          <div className="flex gap-2">
-                            <Button
-                              onClick={() => void handleVerifyCode()}
-                              disabled={verifying || !verificationCode.trim()}
-                            >
-                              {verifying ? (
-                                <>
-                                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                  Verifying...
-                                </>
-                              ) : (
-                                "Verify Code"
-                              )}
-                            </Button>
-                            <Button
-                              variant="outline"
-                              onClick={() => {
-                                setCodeSent(false);
-                                setVerificationCode("");
-                              }}
-                              disabled={verifying}
-                            >
-                              Try Different Email
-                            </Button>
-                          </div>
-                        </>
-                      )}
-                    </CardContent>
-                  </Card>
-                )}
-
-                {/* Privacy info */}
-                <Card className="border-white/5 bg-white/[0.02]">
-                  <CardContent className="p-4">
-                    <div className="flex items-start gap-3">
-                      <Lock className="h-4 w-4 text-muted-foreground mt-0.5" />
-                      <p className="text-xs text-muted-foreground">
-                        Student projects are private and encrypted. Only you and
-                        the student can view their work. Data is never shared
-                        publicly.
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-            )}
           </m.div>
         </div>
       </div>
     </div>
   );
 }
+/* END OF FILE */

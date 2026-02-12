@@ -206,7 +206,7 @@ export function DashboardScreen() {
           filter !== "all" &&
           filter !== "public" &&
           filter !== "private" &&
-          filter !== "twentysix"
+          true
         ) {
           if (w.stage !== filter) {
             return false;

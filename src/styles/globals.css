@@ -184,7 +184,7 @@
     overflow-x: hidden;
     min-height: 100vh;
     /* Consistent background - warm cream */
-    background-color: #FEFDF8;
+    background-color: #fefdf8;
   }
 
   /* ─── TYPOGRAPHY HIERARCHY (Vercel/OpenAI precision) ────────── */
@@ -388,12 +388,12 @@
   /* ─── TEXT GRADIENTS ───────────────────────────────────────── */
   .text-gradient {
     @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, #2D5016 0%, #1e3a0f 100%);
+    background-image: linear-gradient(135deg, #2d5016 0%, #1e3a0f 100%);
   }
 
   .text-gradient-warm {
     @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, #C4561A 0%, #a34615 100%);
+    background-image: linear-gradient(135deg, #c4561a 0%, #a34615 100%);
   }
 
   /* ─── FOCUS STATES (WCAG AAA compliant) ────────────────────────── */

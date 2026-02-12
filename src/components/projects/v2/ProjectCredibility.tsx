@@ -2,7 +2,7 @@
 
 import { m } from "framer-motion";
 
-import { Award, Star, TrendingUp, Users } from "@/icons";
+import { Star, TrendingUp, Users } from "@/icons";
 import { cn } from "@/lib/utils";
 import type { Workspace } from "@/types";
 
@@ -22,14 +22,13 @@ export function ProjectCredibility({
   workspace,
   className,
 }: ProjectCredibilityProps) {
-  const hasTwentySix = workspace.isForTwentySix;
   const hasGitHubStars =
     workspace.githubStats?.stars && workspace.githubStats.stars > 10;
   const hasTeam = workspace.teamMembers && workspace.teamMembers.length > 0;
   const hasBuffalo = workspace.buffaloAffiliated;
 
   // Don't render if no credibility signals
-  if (!hasTwentySix && !hasGitHubStars && !hasTeam && !hasBuffalo) {
+  if (!hasGitHubStars && !hasTeam && !hasBuffalo) {
     return null;
   }
 
@@ -54,30 +53,6 @@ export function ProjectCredibility({
         </div>
 
         <div className="space-y-6">
-          {/* TwentySix Badge */}
-          {hasTwentySix && (
-            <m.div
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4 }}
-              className="flex items-center gap-4 rounded-lg border-2 border-amber-500/30 bg-gradient-to-r from-amber-500/10 to-amber-500/5 p-5"
-            >
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-amber-500/20">
-                <Award className="h-6 w-6 text-amber-600" />
-              </div>
-              <div>
-                <div className="mb-1 font-semibold text-foreground">
-                  TwentySix 2025 Participant
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  Selected for Buffalo&apos;s premier startup accelerator
-                  program
-                </p>
-              </div>
-            </m.div>
-          )}
-
           {/* Buffalo Affiliation */}
           {hasBuffalo && (
             <m.div
