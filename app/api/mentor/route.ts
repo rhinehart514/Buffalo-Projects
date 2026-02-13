@@ -16,17 +16,31 @@ interface MentorBody {
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as Partial<MentorBody>;
-    const { name, email, linkedin, expertise, sessionTypes, preferredDays, notes } = body;
+    const {
+      name,
+      email,
+      linkedin,
+      expertise,
+      sessionTypes,
+      preferredDays,
+      notes,
+    } = body;
 
     if (!name || typeof name !== "string" || !name.trim()) {
       return NextResponse.json({ error: "Name is required" }, { status: 400 });
     }
     if (!email || typeof email !== "string" || !email.includes("@")) {
-      return NextResponse.json({ error: "Valid email is required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Valid email is required" },
+        { status: 400 },
+      );
     }
 
     if (!db) {
-      return NextResponse.json({ error: "Database unavailable" }, { status: 503 });
+      return NextResponse.json(
+        { error: "Database unavailable" },
+        { status: 503 },
+      );
     }
 
     const doc = {
@@ -50,9 +64,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ id: ref.id }, { status: 201 });
   } catch (err) {
     console.error("Mentor signup error:", err);
-    return NextResponse.json(
-      { error: "Failed to submit" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to submit" }, { status: 500 });
   }
 }

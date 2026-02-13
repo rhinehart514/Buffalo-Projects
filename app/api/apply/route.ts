@@ -35,9 +35,13 @@ function isValidTrack(v: unknown): v is Track {
 }
 
 async function sendConfirmationEmail(name: string, email: string) {
-  if (!isEmailConfigured()) {return;}
+  if (!isEmailConfigured()) {
+    return;
+  }
   const config = getEmailConfig();
-  if (config.provider !== "resend") {return;}
+  if (config.provider !== "resend") {
+    return;
+  }
 
   try {
     await fetch("https://api.resend.com/emails", {
@@ -88,7 +92,7 @@ export async function POST(request: Request) {
     if (!email || typeof email !== "string" || !email.includes("@")) {
       return NextResponse.json(
         { error: "Valid email is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
     if (!isValidTrack(track)) {
@@ -101,7 +105,7 @@ export async function POST(request: Request) {
     ) {
       return NextResponse.json(
         { error: "Please tell us what you want to build" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -113,14 +117,14 @@ export async function POST(request: Request) {
     ) {
       return NextResponse.json(
         { error: "Please tell us about your interests" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     if (!db) {
       return NextResponse.json(
         { error: "Database unavailable" },
-        { status: 503 }
+        { status: 503 },
       );
     }
 
@@ -139,9 +143,7 @@ export async function POST(request: Request) {
       startupStatus:
         typeof startupStatus === "string" ? startupStatus.trim() : "",
       whyBuffaloProjects:
-        typeof whyBuffaloProjects === "string"
-          ? whyBuffaloProjects.trim()
-          : "",
+        typeof whyBuffaloProjects === "string" ? whyBuffaloProjects.trim() : "",
       heardAbout: typeof heardAbout === "string" ? heardAbout.trim() : "",
       preferredDays: Array.isArray(preferredDays)
         ? preferredDays.filter((d): d is string => typeof d === "string")
@@ -159,7 +161,7 @@ export async function POST(request: Request) {
     console.error("Application submission error:", err);
     return NextResponse.json(
       { error: "Failed to submit application" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

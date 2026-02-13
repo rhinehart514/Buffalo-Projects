@@ -44,11 +44,13 @@ export function MentorForm() {
   const successRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!formRef.current) {return;}
+    if (!formRef.current) {
+      return;
+    }
     gsap.fromTo(
       formRef.current.querySelectorAll(".form-row"),
       { opacity: 0, y: 20 },
-      { opacity: 1, y: 0, stagger: 0.06, duration: 0.5, ease: "power3.out" }
+      { opacity: 1, y: 0, stagger: 0.06, duration: 0.5, ease: "power3.out" },
     );
   }, []);
 
@@ -57,12 +59,15 @@ export function MentorForm() {
       gsap.fromTo(
         successRef.current.children,
         { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, stagger: 0.1, duration: 0.6, ease: "power3.out" }
+        { opacity: 1, y: 0, stagger: 0.1, duration: 0.6, ease: "power3.out" },
       );
     }
   }, [submitted]);
 
-  const toggleItem = (field: "sessionTypes" | "preferredDays", item: string) => {
+  const toggleItem = (
+    field: "sessionTypes" | "preferredDays",
+    item: string,
+  ) => {
     setForm((prev) => ({
       ...prev,
       [field]: prev[field].includes(item)
@@ -73,8 +78,12 @@ export function MentorForm() {
 
   const handleSubmit = async () => {
     const newErrors: Record<string, boolean> = {};
-    if (!form.name.trim()) {newErrors["name"] = true;}
-    if (!form.email.trim() || !form.email.includes("@")) {newErrors["email"] = true;}
+    if (!form.name.trim()) {
+      newErrors["name"] = true;
+    }
+    if (!form.email.trim() || !form.email.includes("@")) {
+      newErrors["email"] = true;
+    }
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
@@ -99,30 +108,30 @@ export function MentorForm() {
   };
 
   const inputClass = (field: string) =>
-    `w-full bg-transparent border-b ${
+    `w-full bg-white/[0.04] border ${
       errors[field]
         ? "border-red-500/60"
-        : "border-white/10 focus:border-[#3B82F6]/60"
-    } py-3 text-lg text-white outline-none transition-colors placeholder:text-white/20`;
+        : "border-white/[0.08] focus:border-[#3B82F6]/50"
+    } rounded-xl px-4 py-3 text-lg text-white outline-none transition-colors placeholder:text-white/30`;
 
   if (submitted) {
     return (
       <div className="flex min-h-screen items-center bg-black px-6 md:px-16 lg:px-24">
         <div ref={successRef} className="max-w-2xl">
-          <p className="text-sm uppercase tracking-[0.2em] text-[#3B82F6]/60">
+          <p className="text-sm uppercase tracking-[0.2em] text-[#3B82F6]">
             mentor signup
           </p>
-          <h1 className="mt-6 text-5xl font-bold text-white md:text-7xl">
+          <h1 className="mt-6 text-5xl font-bold tracking-tight text-white md:text-7xl">
             You&rsquo;re in.
           </h1>
-          <p className="mt-8 text-lg leading-relaxed text-white/40 md:text-xl">
+          <p className="mt-8 text-lg leading-relaxed text-white/60 md:text-xl">
             We&rsquo;ll reach out to schedule your first session. Thanks for
             volunteering your expertise.
           </p>
           <div className="mt-16">
             <Link
               href="/"
-              className="text-sm uppercase tracking-[0.15em] text-white/30 transition-colors hover:text-[#3B82F6]"
+              className="text-sm uppercase tracking-[0.15em] text-white/40 transition-colors hover:text-[#3B82F6]"
             >
               ← back to home
             </Link>
@@ -135,17 +144,17 @@ export function MentorForm() {
   return (
     <div className="min-h-screen bg-black px-6 pb-20 pt-32 md:px-16 lg:px-24">
       <div className="max-w-2xl">
-        <h1 className="text-4xl font-bold text-white md:text-5xl">
+        <h1 className="text-5xl font-bold tracking-tight text-white md:text-7xl">
           Teach what you know.
         </h1>
-        <p className="mt-4 text-lg text-white/40">
+        <p className="mt-4 text-lg leading-relaxed text-white/60">
           Volunteer to lead workshops. Pick your topic. Set your schedule.
         </p>
 
         <div ref={formRef} className="mt-16 space-y-10">
           {/* Name */}
           <div className="form-row">
-            <label className="mb-2 block text-xs uppercase tracking-[0.2em] text-white/30">
+            <label className="mb-2 block text-xs uppercase tracking-[0.2em] text-white/50">
               name *
             </label>
             <input
@@ -163,7 +172,7 @@ export function MentorForm() {
 
           {/* Email */}
           <div className="form-row">
-            <label className="mb-2 block text-xs uppercase tracking-[0.2em] text-white/30">
+            <label className="mb-2 block text-xs uppercase tracking-[0.2em] text-white/50">
               email *
             </label>
             <input
@@ -180,7 +189,7 @@ export function MentorForm() {
 
           {/* LinkedIn */}
           <div className="form-row">
-            <label className="mb-2 block text-xs uppercase tracking-[0.2em] text-white/30">
+            <label className="mb-2 block text-xs uppercase tracking-[0.2em] text-white/50">
               linkedin url
             </label>
             <input
@@ -194,7 +203,7 @@ export function MentorForm() {
 
           {/* Expertise */}
           <div className="form-row">
-            <label className="mb-2 block text-xs uppercase tracking-[0.2em] text-white/30">
+            <label className="mb-2 block text-xs uppercase tracking-[0.2em] text-white/50">
               what are you good at?
             </label>
             <textarea
@@ -202,13 +211,13 @@ export function MentorForm() {
               onChange={(e) => setForm({ ...form, expertise: e.target.value })}
               placeholder="Topics you could teach a workshop on"
               rows={4}
-              className="w-full resize-none bg-transparent border-b border-white/10 py-3 text-lg text-white outline-none transition-colors placeholder:text-white/20 focus:border-[#3B82F6]/60"
+              className="w-full resize-none rounded-xl border border-white/[0.08] bg-white/[0.04] px-4 py-3 text-lg text-white outline-none transition-colors placeholder:text-white/30 focus:border-[#3B82F6]/50"
             />
           </div>
 
           {/* Session Types */}
           <div className="form-row">
-            <label className="mb-4 block text-xs uppercase tracking-[0.2em] text-white/30">
+            <label className="mb-4 block text-xs uppercase tracking-[0.2em] text-white/50">
               what type of sessions?
             </label>
             <div className="flex flex-wrap gap-3">
@@ -216,10 +225,10 @@ export function MentorForm() {
                 <button
                   key={type}
                   onClick={() => toggleItem("sessionTypes", type)}
-                  className={`border px-5 py-2.5 text-sm transition-all ${
+                  className={`rounded-xl border px-5 py-2.5 text-sm transition-all ${
                     form.sessionTypes.includes(type)
                       ? "border-[#3B82F6] bg-[#3B82F6] text-white"
-                      : "border-white/10 text-white/40 hover:border-white/30 hover:text-white/70"
+                      : "border-white/[0.08] text-white/60 hover:border-white/[0.15] hover:text-white/80"
                   }`}
                 >
                   {type}
@@ -230,7 +239,7 @@ export function MentorForm() {
 
           {/* Preferred Days */}
           <div className="form-row">
-            <label className="mb-4 block text-xs uppercase tracking-[0.2em] text-white/30">
+            <label className="mb-4 block text-xs uppercase tracking-[0.2em] text-white/50">
               preferred days (select all that apply)
             </label>
             <div className="flex flex-wrap gap-3">
@@ -238,10 +247,10 @@ export function MentorForm() {
                 <button
                   key={day}
                   onClick={() => toggleItem("preferredDays", day)}
-                  className={`border px-5 py-2.5 text-sm transition-all ${
+                  className={`rounded-xl border px-5 py-2.5 text-sm transition-all ${
                     form.preferredDays.includes(day)
                       ? "border-[#3B82F6] bg-[#3B82F6] text-white"
-                      : "border-white/10 text-white/40 hover:border-white/30 hover:text-white/70"
+                      : "border-white/[0.08] text-white/60 hover:border-white/[0.15] hover:text-white/80"
                   }`}
                 >
                   {day}
@@ -252,7 +261,7 @@ export function MentorForm() {
 
           {/* Notes */}
           <div className="form-row">
-            <label className="mb-2 block text-xs uppercase tracking-[0.2em] text-white/30">
+            <label className="mb-2 block text-xs uppercase tracking-[0.2em] text-white/50">
               anything else?
             </label>
             <textarea
@@ -260,7 +269,7 @@ export function MentorForm() {
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
               placeholder="optional"
               rows={3}
-              className="w-full resize-none bg-transparent border-b border-white/10 py-3 text-lg text-white outline-none transition-colors placeholder:text-white/20 focus:border-[#3B82F6]/60"
+              className="w-full resize-none rounded-xl border border-white/[0.08] bg-white/[0.04] px-4 py-3 text-lg text-white outline-none transition-colors placeholder:text-white/30 focus:border-[#3B82F6]/50"
             />
           </div>
 
@@ -269,7 +278,7 @@ export function MentorForm() {
             <button
               onClick={() => void handleSubmit()}
               disabled={submitting}
-              className="group relative inline-block overflow-hidden border border-[#3B82F6] bg-[#3B82F6] px-12 py-5 text-sm font-medium uppercase tracking-[0.2em] text-white transition-colors hover:bg-[#2563EB] disabled:opacity-50"
+              className="rounded-full bg-[#3B82F6] px-12 py-5 text-sm font-medium uppercase tracking-[0.2em] text-white transition-all hover:bg-[#2563EB] hover:shadow-[0_0_30px_rgba(59,130,246,0.3)] disabled:opacity-50"
             >
               {submitting ? "submitting..." : "sign up as mentor"}
             </button>
