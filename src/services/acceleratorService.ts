@@ -3,21 +3,9 @@
 // Firebase CRUD for builders, pods, stages, submissions, distribution
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-import {
-  collection,
-  doc,
-  getDoc,
-  getDocs,
-  setDoc,
-  updateDoc,
-  addDoc,
-  query,
-  where,
-  orderBy,
-  serverTimestamp,
-} from "firebase/firestore";
+import { FieldValue } from "firebase-admin/firestore";
 
-import { db } from "./firebase";
+import { adminDb } from "@/services/firebaseAdmin";
 
 import type {
   Builder,
@@ -36,38 +24,22 @@ import type {
 } from "@/types/accelerator";
 import { STAGE_ORDER, STAGE_QUESTS } from "@/types/accelerator";
 
-// ── Helpers ─────────────────────────────────────────────────────────
-
-function requireDb() {
-  if (!db) {throw new Error("Firestore not initialized");}
-  return db;
-}
-
-// Utility: convert Firestore Timestamp to Date (used in data transformations)
-// function toDate(ts: unknown): Date {
-//   if (ts instanceof Timestamp) return ts.toDate();
-//   if (ts instanceof Date) return ts;
-//   if (typeof ts === "string") return new Date(ts);
-//   return new Date();
-// }
-
 // ── Builders ────────────────────────────────────────────────────────
 
 export async function getBuilder(uid: string): Promise<Builder | null> {
-  const snap = await getDoc(doc(requireDb(), "builders", uid));
-  if (!snap.exists()) {return null;}
+  const snap = await adminDb.collection("builders").doc(uid).get();
+  if (!snap.exists) {return null;}
   return { uid: snap.id, ...snap.data() } as Builder;
 }
 
 export async function getBuilderByHandle(
   handle: string,
 ): Promise<Builder | null> {
-  const q = query(
-    collection(requireDb(), "builders"),
-    where("handle", "==", handle),
-    where("profilePublic", "==", true),
-  );
-  const snap = await getDocs(q);
+  const snap = await adminDb
+    .collection("builders")
+    .where("handle", "==", handle)
+    .where("profilePublic", "==", true)
+    .get();
   if (snap.empty) {return null;}
   const d = snap.docs[0]!;
   return { uid: d.id, ...d.data() } as Builder;
@@ -83,7 +55,6 @@ export async function createBuilder(data: {
   projectTitle?: string;
   projectDescription?: string;
 }): Promise<Builder> {
-  const firestore = requireDb();
   const handle = data.name
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
@@ -105,10 +76,10 @@ export async function createBuilder(data: {
     lastActiveAt: new Date(),
   };
 
-  await setDoc(doc(firestore, "builders", data.uid), {
+  await adminDb.collection("builders").doc(data.uid).set({
     ...builder,
-    createdAt: serverTimestamp(),
-    lastActiveAt: serverTimestamp(),
+    createdAt: FieldValue.serverTimestamp(),
+    lastActiveAt: FieldValue.serverTimestamp(),
   });
 
   // Initialize stage progress
@@ -121,26 +92,25 @@ export async function updateBuilder(
   uid: string,
   data: Partial<Builder>,
 ): Promise<void> {
-  await updateDoc(doc(requireDb(), "builders", uid), {
+  await adminDb.collection("builders").doc(uid).update({
     ...data,
-    lastActiveAt: serverTimestamp(),
+    lastActiveAt: FieldValue.serverTimestamp(),
   });
 }
 
 export async function listBuilders(cohort = "spring-2026"): Promise<Builder[]> {
-  const q = query(
-    collection(requireDb(), "builders"),
-    where("cohort", "==", cohort),
-  );
-  const snap = await getDocs(q);
+  const snap = await adminDb
+    .collection("builders")
+    .where("cohort", "==", cohort)
+    .get();
   return snap.docs.map((d) => ({ uid: d.id, ...d.data() }) as Builder);
 }
 
 // ── Pods ────────────────────────────────────────────────────────────
 
 export async function getPod(podId: string): Promise<Pod | null> {
-  const snap = await getDoc(doc(requireDb(), "pods", podId));
-  if (!snap.exists()) {return null;}
+  const snap = await adminDb.collection("pods").doc(podId).get();
+  if (!snap.exists) {return null;}
   return { id: snap.id, ...snap.data() } as Pod;
 }
 
@@ -149,10 +119,10 @@ export async function createPod(data: {
   leadId: string;
   memberIds: string[];
 }): Promise<Pod> {
-  const ref = await addDoc(collection(requireDb(), "pods"), {
+  const ref = await adminDb.collection("pods").add({
     ...data,
     cohort: "spring-2026",
-    createdAt: serverTimestamp(),
+    createdAt: FieldValue.serverTimestamp(),
   });
   return { id: ref.id, ...data, cohort: "spring-2026", createdAt: new Date() };
 }
@@ -163,17 +133,16 @@ export async function addToPod(
 ): Promise<void> {
   const pod = await getPod(podId);
   if (!pod) {throw new Error("Pod not found");}
-  await updateDoc(doc(requireDb(), "pods", podId), {
+  await adminDb.collection("pods").doc(podId).update({
     memberIds: [...pod.memberIds, builderId],
   });
 }
 
 export async function listPods(cohort = "spring-2026"): Promise<Pod[]> {
-  const q = query(
-    collection(requireDb(), "pods"),
-    where("cohort", "==", cohort),
-  );
-  const snap = await getDocs(q);
+  const snap = await adminDb
+    .collection("pods")
+    .where("cohort", "==", cohort)
+    .get();
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Pod);
 }
 
@@ -183,7 +152,6 @@ async function initializeStages(
   builderId: string,
   startStage: Stage,
 ): Promise<void> {
-  const firestore = requireDb();
   const startIdx = STAGE_ORDER.indexOf(startStage);
 
   for (let i = 0; i < STAGE_ORDER.length; i++) {
@@ -202,10 +170,10 @@ async function initializeStages(
     };
 
     const docId = `${builderId}_${stage}`;
-    await setDoc(doc(firestore, "stages", docId), {
+    await adminDb.collection("stages").doc(docId).set({
       ...progress,
-      startedAt: i <= startIdx ? serverTimestamp() : null,
-      completedAt: i < startIdx ? serverTimestamp() : null,
+      startedAt: i <= startIdx ? FieldValue.serverTimestamp() : null,
+      completedAt: i < startIdx ? FieldValue.serverTimestamp() : null,
     });
   }
 }
@@ -215,19 +183,18 @@ export async function getStageProgress(
   stage: Stage,
 ): Promise<StageProgress | null> {
   const docId = `${builderId}_${stage}`;
-  const snap = await getDoc(doc(requireDb(), "stages", docId));
-  if (!snap.exists()) {return null;}
+  const snap = await adminDb.collection("stages").doc(docId).get();
+  if (!snap.exists) {return null;}
   return { id: snap.id, ...snap.data() } as StageProgress;
 }
 
 export async function getAllStageProgress(
   builderId: string,
 ): Promise<StageProgress[]> {
-  const q = query(
-    collection(requireDb(), "stages"),
-    where("builderId", "==", builderId),
-  );
-  const snap = await getDocs(q);
+  const snap = await adminDb
+    .collection("stages")
+    .where("builderId", "==", builderId)
+    .get();
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as StageProgress);
 }
 
@@ -247,7 +214,7 @@ export async function completeQuest(
       : q,
   );
 
-  await updateDoc(doc(requireDb(), "stages", docId), {
+  await adminDb.collection("stages").doc(docId).update({
     quests: updatedQuests,
   });
 }
@@ -257,13 +224,12 @@ export async function approveStage(
   stage: Stage,
   approvedBy: string,
 ): Promise<void> {
-  const firestore = requireDb();
   const docId = `${builderId}_${stage}`;
 
   // Complete current stage
-  await updateDoc(doc(firestore, "stages", docId), {
+  await adminDb.collection("stages").doc(docId).update({
     status: "complete",
-    completedAt: serverTimestamp(),
+    completedAt: FieldValue.serverTimestamp(),
     approvedBy,
   });
 
@@ -272,15 +238,15 @@ export async function approveStage(
   if (currentIdx < STAGE_ORDER.length - 1) {
     const nextStage = STAGE_ORDER[currentIdx + 1];
     const nextDocId = `${builderId}_${nextStage}`;
-    await updateDoc(doc(firestore, "stages", nextDocId), {
+    await adminDb.collection("stages").doc(nextDocId).update({
       status: "active",
-      startedAt: serverTimestamp(),
+      startedAt: FieldValue.serverTimestamp(),
     });
 
     // Update builder's current stage
-    await updateDoc(doc(firestore, "builders", builderId), {
+    await adminDb.collection("builders").doc(builderId).update({
       currentStage: nextStage,
-      lastActiveAt: serverTimestamp(),
+      lastActiveAt: FieldValue.serverTimestamp(),
     });
   }
 }
@@ -298,10 +264,10 @@ export async function createSubmission(data: {
   url?: string;
   fileUrl?: string;
 }): Promise<Submission> {
-  const ref = await addDoc(collection(requireDb(), "submissions"), {
+  const ref = await adminDb.collection("submissions").add({
     ...data,
     comments: [],
-    createdAt: serverTimestamp(),
+    createdAt: FieldValue.serverTimestamp(),
   });
   return {
     id: ref.id,
@@ -315,32 +281,29 @@ export async function getSubmissionsForPod(
   podId: string,
   week?: number,
 ): Promise<Submission[]> {
-  let q = query(
-    collection(requireDb(), "submissions"),
-    where("podId", "==", podId),
-    orderBy("createdAt", "desc"),
-  );
+  let q = adminDb
+    .collection("submissions")
+    .where("podId", "==", podId)
+    .orderBy("createdAt", "desc");
   if (week !== undefined) {
-    q = query(
-      collection(requireDb(), "submissions"),
-      where("podId", "==", podId),
-      where("week", "==", week),
-      orderBy("createdAt", "desc"),
-    );
+    q = adminDb
+      .collection("submissions")
+      .where("podId", "==", podId)
+      .where("week", "==", week)
+      .orderBy("createdAt", "desc");
   }
-  const snap = await getDocs(q);
+  const snap = await q.get();
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Submission);
 }
 
 export async function getSubmissionsForBuilder(
   builderId: string,
 ): Promise<Submission[]> {
-  const q = query(
-    collection(requireDb(), "submissions"),
-    where("builderId", "==", builderId),
-    orderBy("createdAt", "desc"),
-  );
-  const snap = await getDocs(q);
+  const snap = await adminDb
+    .collection("submissions")
+    .where("builderId", "==", builderId)
+    .orderBy("createdAt", "desc")
+    .get();
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Submission);
 }
 
@@ -348,13 +311,13 @@ export async function addComment(
   submissionId: string,
   comment: Comment,
 ): Promise<void> {
-  const snap = await getDoc(doc(requireDb(), "submissions", submissionId));
-  if (!snap.exists()) {throw new Error("Submission not found");}
+  const snap = await adminDb.collection("submissions").doc(submissionId).get();
+  if (!snap.exists) {throw new Error("Submission not found");}
   const sub = snap.data() as Submission;
-  await updateDoc(doc(requireDb(), "submissions", submissionId), {
+  await adminDb.collection("submissions").doc(submissionId).update({
     comments: [
       ...(sub.comments ?? []),
-      { ...comment, createdAt: serverTimestamp() },
+      { ...comment, createdAt: FieldValue.serverTimestamp() },
     ],
   });
 }
@@ -364,8 +327,8 @@ export async function addComment(
 export async function getDistribution(
   builderId: string,
 ): Promise<DistributionData | null> {
-  const snap = await getDoc(doc(requireDb(), "distribution", builderId));
-  if (!snap.exists()) {return null;}
+  const snap = await adminDb.collection("distribution").doc(builderId).get();
+  if (!snap.exists) {return null;}
   return { builderId, ...snap.data() } as DistributionData;
 }
 
@@ -384,7 +347,7 @@ export async function initializeDistribution(
       totalEngagement: 0,
     },
   };
-  await setDoc(doc(requireDb(), "distribution", builderId), data);
+  await adminDb.collection("distribution").doc(builderId).set(data);
   return { builderId, ...data };
 }
 
@@ -402,7 +365,7 @@ export async function addDistributionTarget(
 
   const targets = [...dist.targets, newTarget];
   const metrics = recalcMetrics(targets, dist.contentPieces);
-  await updateDoc(doc(requireDb(), "distribution", builderId), {
+  await adminDb.collection("distribution").doc(builderId).update({
     targets,
     metrics,
   });
@@ -420,7 +383,7 @@ export async function updateDistributionTarget(
     t.id === targetId ? { ...t, ...update } : t,
   );
   const metrics = recalcMetrics(targets, dist.contentPieces);
-  await updateDoc(doc(requireDb(), "distribution", builderId), {
+  await adminDb.collection("distribution").doc(builderId).update({
     targets,
     metrics,
   });
@@ -440,7 +403,7 @@ export async function addContentPiece(
 
   const contentPieces = [...dist.contentPieces, newPiece];
   const metrics = recalcMetrics(dist.targets, contentPieces);
-  await updateDoc(doc(requireDb(), "distribution", builderId), {
+  await adminDb.collection("distribution").doc(builderId).update({
     contentPieces,
     metrics,
   });
@@ -451,7 +414,7 @@ export async function setDistributionLane(
   lane: "virality" | "content" | "outreach",
   strategy: string,
 ): Promise<void> {
-  await updateDoc(doc(requireDb(), "distribution", builderId), {
+  await adminDb.collection("distribution").doc(builderId).update({
     lane,
     strategy,
   });
@@ -487,18 +450,16 @@ export async function listApplications(
 ): Promise<Application[]> {
   let q;
   if (status) {
-    q = query(
-      collection(requireDb(), "applications"),
-      where("status", "==", status),
-      orderBy("createdAt", "desc"),
-    );
+    q = adminDb
+      .collection("applications")
+      .where("status", "==", status)
+      .orderBy("createdAt", "desc");
   } else {
-    q = query(
-      collection(requireDb(), "applications"),
-      orderBy("createdAt", "desc"),
-    );
+    q = adminDb
+      .collection("applications")
+      .orderBy("createdAt", "desc");
   }
-  const snap = await getDocs(q);
+  const snap = await q.get();
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Application);
 }
 
@@ -508,10 +469,10 @@ export async function updateApplicationStatus(
   reviewedBy: string,
   podId?: string,
 ): Promise<void> {
-  await updateDoc(doc(requireDb(), "applications", id), {
+  await adminDb.collection("applications").doc(id).update({
     status,
     reviewedBy,
-    reviewedAt: serverTimestamp(),
+    reviewedAt: FieldValue.serverTimestamp(),
     ...(podId ? { podId } : {}),
   });
 }

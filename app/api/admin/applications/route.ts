@@ -1,13 +1,18 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument */
 import { NextResponse } from "next/server";
 
+import { verifyAdmin } from "@/lib/adminAuth";
 import {
   listApplications,
   updateApplicationStatus,
 } from "@/services/acceleratorService";
 
-// TODO: Add auth middleware — check for admin role
 export async function GET(request: Request) {
+  const admin = await verifyAdmin(request);
+  if (!admin) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const { searchParams } = new URL(request.url);
     const status = searchParams.get("status") as
@@ -27,6 +32,11 @@ export async function GET(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  const admin = await verifyAdmin(request);
+  if (!admin) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const { id, status, reviewedBy, podId } = await request.json();
 
