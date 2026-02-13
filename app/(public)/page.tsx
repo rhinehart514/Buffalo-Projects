@@ -14,7 +14,7 @@ const jsonLd = {
       url: SITE_URL,
       name: SITE_NAME,
       description:
-        "Everyone can build now. Nobody knows how to distribute. Buffalo Projects is a free 10-week accelerator that teaches distribution.",
+        "A free, open, AI-native builder program. Two tracks: Builder and Operator. Cohort 1 starts March 22, 2026.",
     },
     {
       "@type": "Organization",
@@ -26,15 +26,15 @@ const jsonLd = {
         url: `${SITE_URL}/logo.png`,
       },
       description:
-        "A free, distribution-focused builder accelerator in Buffalo, NY. Two tracks: Pre-Builder and Active Founder.",
+        "A free, open, AI-native builder program in Buffalo, NY. Two tracks: Builder and Operator.",
     },
     {
       "@type": "EducationalOrganization",
       "@id": `${SITE_URL}/#program`,
-      name: "Buffalo Projects Accelerator",
+      name: "Buffalo Projects",
       url: SITE_URL,
       description:
-        "10-week builder accelerator. Two tracks: Pre-Builder and Active Founder. Problem → Build → Distribute → Demo Day.",
+        "10-week AI-native builder program. Two tracks: Builder (ship a product, get 100 users) and Operator (learn AI skills, build a portfolio). Free and open.",
       areaServed: {
         "@type": "City",
         name: "Buffalo",
@@ -46,14 +46,13 @@ const jsonLd = {
 };
 
 export const metadata: Metadata = {
-  title:
-    "Buffalo Projects — Everyone Can Build. Nobody Knows How to Distribute.",
+  title: "Buffalo Projects — A Free, Open, AI-Native Builder Program",
   description:
-    "Free 10-week accelerator in Buffalo, NY. We teach distribution — the skill nobody else teaches. Two tracks: Pre-Builder and Active Founder. Apply by March 15.",
+    "A free, open, AI-native builder program. Two tracks: Builder and Operator. Cohort 1 starts March 22, 2026.",
   openGraph: {
-    title: "Buffalo Projects — Build Is Solved. Distribution Is the Gap.",
+    title: "Buffalo Projects — A Free, Open, AI-Native Builder Program",
     description:
-      "Free 10-week accelerator. Problem → Build → Distribute → Demo Day. Apply by March 15.",
+      "Two tracks: Builder and Operator. 10 weeks. Free. Cohort 1 starts March 22, 2026.",
     url: SITE_URL,
     siteName: SITE_NAME,
     images: [
@@ -61,7 +60,7 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/og.png`,
         width: 1200,
         height: 630,
-        alt: "Buffalo Projects — Free 10-week builder accelerator in Buffalo, NY",
+        alt: "Buffalo Projects — Free AI-native builder program in Buffalo, NY",
       },
     ],
     type: "website",
@@ -69,9 +68,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buffalo Projects — Build Is Solved. Distribution Is the Gap.",
+    title: "Buffalo Projects — A Free, Open, AI-Native Builder Program",
     description:
-      "Free 10-week accelerator. We teach distribution. Apply by March 15.",
+      "Two tracks: Builder and Operator. Cohort 1 starts March 22, 2026.",
     images: [`${SITE_URL}/og.png`],
   },
   alternates: {
@@ -93,7 +92,6 @@ export const metadata: Metadata = {
 export default function LandingPage() {
   return (
     <>
-      {/* JSON-LD structured data for SEO */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

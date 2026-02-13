@@ -4,7 +4,7 @@ import { gsap } from "gsap";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-type Track = "pre-builder" | "active-founder";
+type Track = "builder" | "operator";
 
 interface DiagnosticAnswers {
   hasIdea: boolean | null;
@@ -23,7 +23,15 @@ interface FormData {
   startupStatus: string;
   whyBuffaloProjects: string;
   heardAbout: string;
+  preferredDays: string[];
 }
+
+const DAY_OPTIONS = [
+  "Tuesday evening",
+  "Wednesday evening",
+  "Thursday evening",
+  "Saturday morning",
+];
 
 const trackOptions: {
   id: Track;
@@ -33,18 +41,18 @@ const trackOptions: {
   desc: string;
 }[] = [
   {
-    id: "pre-builder",
+    id: "builder",
     num: "01",
     title: "I want to build something",
-    subtitle: "pre-builder",
-    desc: "you have an idea — or you want to find one. by week 10 you'll have validated a problem, built a solution, and pitched it at demo day.",
+    subtitle: "builder",
+    desc: "Ship a product, get 100 users, present at Demo Day.",
   },
   {
-    id: "active-founder",
+    id: "operator",
     num: "02",
-    title: "I'm already building",
-    subtitle: "active founder",
-    desc: "you have a startup. maybe users, maybe revenue. you need the accountability, mentor access, and the demo day stage.",
+    title: "I want AI-native skills",
+    subtitle: "operator",
+    desc: "Build a portfolio project, learn automation, showcase it.",
   },
 ];
 
@@ -56,13 +64,11 @@ function TrackSelection({ onSelect }: { onSelect: (track: Track) => void }) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!containerRef.current) {
-      return;
-    }
+    if (!containerRef.current) {return;}
     gsap.fromTo(
       containerRef.current.querySelectorAll(".track-panel"),
       { opacity: 0, y: 40 },
-      { opacity: 1, y: 0, stagger: 0.1, duration: 0.7, ease: "power3.out" },
+      { opacity: 1, y: 0, stagger: 0.1, duration: 0.7, ease: "power3.out" }
     );
   }, []);
 
@@ -73,7 +79,7 @@ function TrackSelection({ onSelect }: { onSelect: (track: Track) => void }) {
           apply — spring 2026
         </p>
         <h1 className="mt-3 text-3xl font-bold text-white">
-          which one are you?
+          which track is for you?
         </h1>
       </div>
 
@@ -101,7 +107,6 @@ function TrackSelection({ onSelect }: { onSelect: (track: Track) => void }) {
                   isHovered ? "bg-white/[0.06]" : "bg-transparent"
                 }`}
               />
-
               <div className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 md:right-8">
                 <span
                   className={`select-none text-[8rem] font-bold leading-none transition-all duration-700 md:text-[12rem] lg:text-[16rem] ${
@@ -111,7 +116,6 @@ function TrackSelection({ onSelect }: { onSelect: (track: Track) => void }) {
                   {t.num}
                 </span>
               </div>
-
               <div className="relative z-10">
                 <span
                   className={`text-xs uppercase tracking-[0.2em] transition-colors duration-500 ${
@@ -120,7 +124,6 @@ function TrackSelection({ onSelect }: { onSelect: (track: Track) => void }) {
                 >
                   {t.subtitle}
                 </span>
-
                 <h2
                   className={`mt-3 text-3xl font-bold transition-colors duration-500 md:text-4xl lg:text-5xl ${
                     isHovered ? "text-white" : "text-white/70"
@@ -128,7 +131,6 @@ function TrackSelection({ onSelect }: { onSelect: (track: Track) => void }) {
                 >
                   {t.title}
                 </h2>
-
                 <p
                   className={`mt-4 max-w-md text-base leading-relaxed transition-all duration-500 ${
                     isHovered
@@ -138,7 +140,6 @@ function TrackSelection({ onSelect }: { onSelect: (track: Track) => void }) {
                 >
                   {t.desc}
                 </p>
-
                 <div
                   className={`mt-6 flex items-center gap-3 text-sm uppercase tracking-[0.15em] transition-all duration-500 ${
                     isHovered ? "text-[#3B82F6]" : "text-white/0"
@@ -218,44 +219,41 @@ function DetailsForm({
     startupStatus: "",
     whyBuffaloProjects: "",
     heardAbout: "",
+    preferredDays: [],
   });
 
   const [errors, setErrors] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
-    if (!formRef.current) {
-      return;
-    }
+    if (!formRef.current) {return;}
     gsap.fromTo(
       formRef.current.querySelectorAll(".form-row"),
       { opacity: 0, y: 20 },
-      { opacity: 1, y: 0, stagger: 0.06, duration: 0.5, ease: "power3.out" },
+      { opacity: 1, y: 0, stagger: 0.06, duration: 0.5, ease: "power3.out" }
     );
   }, []);
 
+  const toggleDay = (day: string) => {
+    setForm((prev) => ({
+      ...prev,
+      preferredDays: prev.preferredDays.includes(day)
+        ? prev.preferredDays.filter((d) => d !== day)
+        : [...prev.preferredDays, day],
+    }));
+  };
+
   const handleSubmit = () => {
     const newErrors: Record<string, boolean> = {};
-    if (!form.name.trim()) {
-      newErrors["name"] = true;
-    }
-    if (!form.email.trim() || !form.email.includes("@")) {
-      newErrors["email"] = true;
-    }
-    if (!form.whyBuffaloProjects.trim()) {
-      newErrors["whyBuffaloProjects"] = true;
-    }
-    if (track === "pre-builder" && !form.whatToBuild.trim()) {
-      newErrors["whatToBuild"] = true;
-    }
-    if (track === "active-founder" && !form.startupStatus.trim()) {
-      newErrors["startupStatus"] = true;
-    }
+    if (!form.name.trim()) {newErrors["name"] = true;}
+    if (!form.email.trim() || !form.email.includes("@")) {newErrors["email"] = true;}
+    if (!form.whyBuffaloProjects.trim()) {newErrors["whyBuffaloProjects"] = true;}
+    if (track === "builder" && !form.whatToBuild.trim()) {newErrors["whatToBuild"] = true;}
+    if (track === "operator" && !form.startupStatus.trim()) {newErrors["startupStatus"] = true;}
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
     }
-
     onSubmit(form);
   };
 
@@ -267,10 +265,7 @@ function DetailsForm({
     } py-3 text-lg text-white outline-none transition-colors placeholder:text-white/20`;
 
   const updateDiag = (key: keyof DiagnosticAnswers, val: boolean) => {
-    setForm({
-      ...form,
-      diagnostics: { ...form.diagnostics, [key]: val },
-    });
+    setForm({ ...form, diagnostics: { ...form.diagnostics, [key]: val } });
   };
 
   return (
@@ -348,63 +343,35 @@ function DetailsForm({
             <p className="text-xs uppercase tracking-[0.2em] text-[#3B82F6]/60">
               quick diagnostic
             </p>
-
             <div>
-              <label className="mb-2 block text-sm text-white/50">
-                do you have an idea?
-              </label>
-              <YesNo
-                value={form.diagnostics.hasIdea}
-                onChange={(v) => updateDiag("hasIdea", v)}
-              />
+              <label className="mb-2 block text-sm text-white/50">do you have an idea?</label>
+              <YesNo value={form.diagnostics.hasIdea} onChange={(v) => updateDiag("hasIdea", v)} />
             </div>
-
             <div>
-              <label className="mb-2 block text-sm text-white/50">
-                have you talked to potential users?
-              </label>
-              <YesNo
-                value={form.diagnostics.talkedToUsers}
-                onChange={(v) => updateDiag("talkedToUsers", v)}
-              />
+              <label className="mb-2 block text-sm text-white/50">have you talked to potential users?</label>
+              <YesNo value={form.diagnostics.talkedToUsers} onChange={(v) => updateDiag("talkedToUsers", v)} />
             </div>
-
             <div>
-              <label className="mb-2 block text-sm text-white/50">
-                do you have a working product?
-              </label>
-              <YesNo
-                value={form.diagnostics.hasProduct}
-                onChange={(v) => updateDiag("hasProduct", v)}
-              />
+              <label className="mb-2 block text-sm text-white/50">do you have a working product?</label>
+              <YesNo value={form.diagnostics.hasProduct} onChange={(v) => updateDiag("hasProduct", v)} />
             </div>
-
             <div>
-              <label className="mb-2 block text-sm text-white/50">
-                do you have real users?
-              </label>
-              <YesNo
-                value={form.diagnostics.hasRealUsers}
-                onChange={(v) => updateDiag("hasRealUsers", v)}
-              />
+              <label className="mb-2 block text-sm text-white/50">do you have real users?</label>
+              <YesNo value={form.diagnostics.hasRealUsers} onChange={(v) => updateDiag("hasRealUsers", v)} />
             </div>
           </div>
 
           {/* Track-specific question */}
           <div className="form-row">
             <label className="mb-2 block text-xs uppercase tracking-[0.2em] text-white/30">
-              {track === "active-founder"
-                ? "where is your startup right now? *"
+              {track === "operator"
+                ? "what AI skills are you most interested in? *"
                 : "what do you want to build? *"}
             </label>
             <textarea
-              value={
-                track === "active-founder"
-                  ? form.startupStatus
-                  : form.whatToBuild
-              }
+              value={track === "operator" ? form.startupStatus : form.whatToBuild}
               onChange={(e) => {
-                if (track === "active-founder") {
+                if (track === "operator") {
                   setForm({ ...form, startupStatus: e.target.value });
                   setErrors({ ...errors, startupStatus: false });
                 } else {
@@ -413,15 +380,13 @@ function DetailsForm({
                 }
               }}
               placeholder={
-                track === "pre-builder"
+                track === "builder"
                   ? "an idea, a hunch, or 'i don't know yet' — all valid"
-                  : "what you've built, how many users, what's next"
+                  : "automation, agents, vibe coding, GEO — what excites you?"
               }
               rows={4}
               className={`w-full resize-none bg-transparent border-b ${
-                errors[
-                  track === "active-founder" ? "startupStatus" : "whatToBuild"
-                ]
+                errors[track === "operator" ? "startupStatus" : "whatToBuild"]
                   ? "border-red-500/60"
                   : "border-white/10 focus:border-[#3B82F6]/60"
               } py-3 text-lg text-white outline-none transition-colors placeholder:text-white/20`}
@@ -463,6 +428,28 @@ function DetailsForm({
             />
           </div>
 
+          {/* Preferred Days */}
+          <div className="form-row">
+            <label className="mb-4 block text-xs uppercase tracking-[0.2em] text-white/30">
+              what days work best for weekly sessions? (select all that apply)
+            </label>
+            <div className="flex flex-wrap gap-3">
+              {DAY_OPTIONS.map((day) => (
+                <button
+                  key={day}
+                  onClick={() => toggleDay(day)}
+                  className={`border px-5 py-2.5 text-sm transition-all ${
+                    form.preferredDays.includes(day)
+                      ? "border-[#3B82F6] bg-[#3B82F6] text-white"
+                      : "border-white/10 text-white/40 hover:border-white/30 hover:text-white/70"
+                  }`}
+                >
+                  {day}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* Submit */}
           <div className="form-row pt-8">
             <button
@@ -489,13 +476,11 @@ function Success({ track }: { track: Track }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!ref.current) {
-      return;
-    }
+    if (!ref.current) {return;}
     gsap.fromTo(
       ref.current.children,
       { opacity: 0, y: 20 },
-      { opacity: 1, y: 0, stagger: 0.1, duration: 0.6, ease: "power3.out" },
+      { opacity: 1, y: 0, stagger: 0.1, duration: 0.6, ease: "power3.out" }
     );
   }, []);
 
@@ -511,7 +496,7 @@ function Success({ track }: { track: Track }) {
         <p className="mt-8 text-lg leading-relaxed text-white/40 md:text-xl">
           we got your application as a{" "}
           <span className="text-[#3B82F6]">{trackInfo.subtitle}</span>. pods get
-          assigned the week of march 16. you&rsquo;ll hear from us before
+          assigned the week of march 17. you&rsquo;ll hear from us before
           kickoff on march 22.
         </p>
         <p className="mt-4 text-lg text-white/40">
@@ -554,7 +539,6 @@ export function ApplyForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-
       if (res.ok) {
         setStep("success");
         window.scrollTo(0, 0);
@@ -566,10 +550,7 @@ export function ApplyForm() {
     }
   };
 
-  if (step === "success" && track) {
-    return <Success track={track} />;
-  }
-
+  if (step === "success" && track) {return <Success track={track} />;}
   if (step === "details" && track) {
     return (
       <DetailsForm
@@ -582,6 +563,5 @@ export function ApplyForm() {
       />
     );
   }
-
   return <TrackSelection onSelect={handleTrackSelect} />;
 }

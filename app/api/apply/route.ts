@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/services/firebase";
 import { getEmailConfig, isEmailConfigured } from "@/utils/env";
 
-const VALID_TRACKS = ["pre-builder", "active-founder"] as const;
+const VALID_TRACKS = ["builder", "operator"] as const;
 
 type Track = (typeof VALID_TRACKS)[number];
 
@@ -25,6 +25,7 @@ interface ApplicationBody {
   startupStatus?: string;
   whyBuffaloProjects?: string;
   heardAbout?: string;
+  preferredDays?: string[];
 }
 
 function isValidTrack(v: unknown): v is Track {
@@ -34,13 +35,9 @@ function isValidTrack(v: unknown): v is Track {
 }
 
 async function sendConfirmationEmail(name: string, email: string) {
-  if (!isEmailConfigured()) {
-    return;
-  }
+  if (!isEmailConfigured()) {return;}
   const config = getEmailConfig();
-  if (config.provider !== "resend") {
-    return;
-  }
+  if (config.provider !== "resend") {return;}
 
   try {
     await fetch("https://api.resend.com/emails", {
@@ -64,7 +61,7 @@ async function sendConfirmationEmail(name: string, email: string) {
       }),
     });
   } catch {
-    // Non-critical, don't fail the application
+    // Non-critical
   }
 }
 
@@ -82,6 +79,7 @@ export async function POST(request: Request) {
       startupStatus,
       whyBuffaloProjects,
       heardAbout,
+      preferredDays,
     } = body;
 
     if (!name || typeof name !== "string" || !name.trim()) {
@@ -90,7 +88,7 @@ export async function POST(request: Request) {
     if (!email || typeof email !== "string" || !email.includes("@")) {
       return NextResponse.json(
         { error: "Valid email is required" },
-        { status: 400 },
+        { status: 400 }
       );
     }
     if (!isValidTrack(track)) {
@@ -98,31 +96,31 @@ export async function POST(request: Request) {
     }
 
     if (
-      track === "pre-builder" &&
+      track === "builder" &&
       (!whatToBuild || typeof whatToBuild !== "string" || !whatToBuild.trim())
     ) {
       return NextResponse.json(
         { error: "Please tell us what you want to build" },
-        { status: 400 },
+        { status: 400 }
       );
     }
 
     if (
-      track === "active-founder" &&
+      track === "operator" &&
       (!startupStatus ||
         typeof startupStatus !== "string" ||
         !startupStatus.trim())
     ) {
       return NextResponse.json(
-        { error: "Please tell us about your startup" },
-        { status: 400 },
+        { error: "Please tell us about your interests" },
+        { status: 400 }
       );
     }
 
     if (!db) {
       return NextResponse.json(
         { error: "Database unavailable" },
-        { status: 503 },
+        { status: 503 }
       );
     }
 
@@ -141,15 +139,19 @@ export async function POST(request: Request) {
       startupStatus:
         typeof startupStatus === "string" ? startupStatus.trim() : "",
       whyBuffaloProjects:
-        typeof whyBuffaloProjects === "string" ? whyBuffaloProjects.trim() : "",
+        typeof whyBuffaloProjects === "string"
+          ? whyBuffaloProjects.trim()
+          : "",
       heardAbout: typeof heardAbout === "string" ? heardAbout.trim() : "",
+      preferredDays: Array.isArray(preferredDays)
+        ? preferredDays.filter((d): d is string => typeof d === "string")
+        : [],
       status: "pending" as const,
       createdAt: serverTimestamp(),
     };
 
     const ref = await addDoc(collection(db, "applications"), doc);
 
-    // Send confirmation email (non-blocking)
     void sendConfirmationEmail(name.trim(), email.trim().toLowerCase());
 
     return NextResponse.json({ id: ref.id }, { status: 201 });
@@ -157,7 +159,7 @@ export async function POST(request: Request) {
     console.error("Application submission error:", err);
     return NextResponse.json(
       { error: "Failed to submit application" },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }
