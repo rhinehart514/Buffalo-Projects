@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #111; display: flex; flex-wrap: wrap; gap: 40px; padding: 40px; justify-content: center; }
+
+  .slide {
+    width: 1080px;
+    height: 1080px;
+    background: #000;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+    font-family: 'Inter', sans-serif;
+  }
+
+  /* Subtle grid overlay */
+  .slide::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  /* Blue top accent */
+  .slide::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: #3B82F6;
+  }
+
+  .slide-inner { position: relative; z-index: 1; padding: 60px; height: 100%; display: flex; flex-direction: column; }
+
+  .slide-num {
+    position: absolute;
+    top: 48px; right: 60px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: rgba(255,255,255,0.15);
+  }
+
+  .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: #3B82F6;
+  }
+
+  .logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: rgba(255,255,255,0.3);
+  }
+
+  .big { font-size: 72px; font-weight: 900; line-height: 1.05; color: #fff; }
+  .big-dim { font-size: 72px; font-weight: 900; line-height: 1.05; color: rgba(255,255,255,0.2); }
+  .huge { font-size: 180px; font-weight: 900; line-height: 0.9; color: #fff; }
+  .medium { font-size: 48px; font-weight: 700; line-height: 1.15; color: #fff; }
+  .body-text { font-size: 22px; line-height: 1.6; color: rgba(255,255,255,0.4); max-width: 800px; }
+  .body-bright { font-size: 22px; line-height: 1.6; color: rgba(255,255,255,0.7); }
+  .stat-label { font-size: 26px; color: rgba(255,255,255,0.4); line-height: 1.4; }
+  .blue { color: #3B82F6; }
+  .white { color: #fff; }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #3B82F6;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+    padding: 16px 36px;
+    border-radius: 50px;
+  }
+
+  .timeline-item {
+    display: flex;
+    gap: 20px;
+    padding: 16px 0;
+    border-left: 3px solid rgba(255,255,255,0.08);
+    padding-left: 24px;
+  }
+  .timeline-item.active { border-left-color: #3B82F6; }
+  .timeline-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: rgba(255,255,255,0.15);
+    min-width: 100px;
+    padding-top: 4px;
+  }
+  .timeline-item.active .timeline-time { color: #3B82F6; }
+  .timeline-title { font-size: 22px; font-weight: 600; color: rgba(255,255,255,0.4); }
+  .timeline-item.active .timeline-title { color: #fff; font-weight: 700; }
+
+  .feature-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 14px 0;
+  }
+  .feature-arrow { color: #3B82F6; font-weight: 700; font-size: 18px; padding-top: 2px; }
+  .feature-title { font-size: 20px; font-weight: 700; color: #fff; }
+  .feature-desc { font-size: 15px; color: rgba(255,255,255,0.35); margin-top: 2px; }
+
+  .tag {
+    display: inline-block;
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 8px 16px;
+    font-size: 14px;
+    color: rgba(255,255,255,0.3);
+    margin: 4px;
+  }
+
+  .spacer { flex: 1; }
+  .mt-auto { margin-top: auto; }
+  .mt-8 { margin-top: 32px; }
+  .mt-12 { margin-top: 48px; }
+  .mt-16 { margin-top: 64px; }
+  .mt-20 { margin-top: 80px; }
+  .mt-6 { margin-top: 24px; }
+  .mt-4 { margin-top: 16px; }
+  .mb-4 { margin-bottom: 16px; }
+  .center { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1: Hook -->
+<div class="slide" id="slide1">
+  <div class="slide-inner">
+    <div class="slide-num">1/5</div>
+    <div class="logo">BUFFALO PROJECTS</div>
+
+    <div class="spacer"></div>
+
+    <div class="big">Everyone can<br>build now.</div>
+    <div class="big-dim" style="margin-top: 12px;">Nobody knows<br>how to distribute.</div>
+
+    <div class="spacer"></div>
+
+    <div>
+      <div class="label">Free 10-week accelerator</div>
+      <div class="body-text" style="margin-top: 8px; font-size: 16px;">Buffalo, NY · Spring 2026 · 20 spots</div>
+    </div>
+    <div class="mt-8">
+      <div class="pill">Apply by March 15 →</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 2: The Problem -->
+<div class="slide" id="slide2">
+  <div class="slide-inner">
+    <div class="slide-num">2/5</div>
+    <div class="label">The problem</div>
+
+    <div class="mt-16">
+      <div class="huge">67%</div>
+      <div class="stat-label" style="margin-top: 16px;">fewer entry-level tech jobs<br>since 2022.</div>
+    </div>
+
+    <div class="mt-16">
+      <div class="huge" style="font-size: 120px;">55%</div>
+      <div class="stat-label" style="margin-top: 16px;">of Gen Z take social media detoxes<br>because it feels hollow.</div>
+    </div>
+
+    <div class="mt-auto">
+      <div class="body-bright" style="font-size: 26px; font-weight: 700;">
+        The new credential is proof you can<br>
+        <span class="white">build</span> and <span class="white">distribute</span>.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3: The Program -->
+<div class="slide" id="slide3">
+  <div class="slide-inner">
+    <div class="slide-num">3/5</div>
+    <div class="label">10 weeks</div>
+
+    <div class="medium mt-12">Build in 2 weeks.<br>Distribute for 8.</div>
+
+    <div class="mt-16" style="flex: 1;">
+      <div class="timeline-item"><div class="timeline-time">WEEKS 1–3</div><div class="timeline-title">Problem + Build</div></div>
+      <div class="timeline-item"><div class="timeline-time">WEEK 4</div><div class="timeline-title">First Users</div></div>
+      <div class="timeline-item active"><div class="timeline-time">WEEK 5</div><div class="timeline-title">Find Your Lane</div></div>
+      <div class="timeline-item active"><div class="timeline-time">WEEKS 6–7</div><div class="timeline-title">Distribute</div></div>
+      <div class="timeline-item active"><div class="timeline-time">WEEK 8</div><div class="timeline-title">Launch</div></div>
+      <div class="timeline-item"><div class="timeline-time">WEEKS 9–10</div><div class="timeline-title">Demo Day</div></div>
+    </div>
+
+    <div style="margin-top: 20px;">
+      <div class="label" style="font-size: 12px;">↑ Distribution is the curriculum. Not building.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4: What You Get -->
+<div class="slide" id="slide4">
+  <div class="slide-inner">
+    <div class="slide-num">4/5</div>
+    <div class="label">The platform</div>
+
+    <div class="medium mt-12">Software that replaces<br>an ops team.</div>
+
+    <div class="mt-12" style="flex: 1;">
+      <div class="feature-row"><div class="feature-arrow">→</div><div><div class="feature-title">AI Target List Builder</div><div class="feature-desc">50 specific people to reach, generated from your project</div></div></div>
+      <div class="feature-row"><div class="feature-arrow">→</div><div><div class="feature-title">Message Crafter</div><div class="feature-desc">Personalized outreach for each target. Not templates.</div></div></div>
+      <div class="feature-row"><div class="feature-arrow">→</div><div><div class="feature-title">Distribution Tracker</div><div class="feature-desc">Funnel: identified → contacted → responded → converted</div></div></div>
+      <div class="feature-row"><div class="feature-arrow">→</div><div><div class="feature-title">Content Repurposer</div><div class="feature-desc">One post → 5 platforms. Twitter, LinkedIn, Reddit, email.</div></div></div>
+      <div class="feature-row"><div class="feature-arrow">→</div><div><div class="feature-title">Stage Progression</div><div class="feature-desc">Quests, pod accountability, pod lead approvals.</div></div></div>
+      <div class="feature-row"><div class="feature-arrow">→</div><div><div class="feature-title">Builder Profile</div><div class="feature-desc">Shareable proof of everything you shipped.</div></div></div>
+    </div>
+
+    <div class="body-text" style="font-size: 15px; margin-top: 16px;">Not Discord + Notion. <span class="white">Real software built for builders.</span> Open source.</div>
+  </div>
+</div>
+
+<!-- SLIDE 5: CTA -->
+<div class="slide" id="slide5">
+  <div class="slide-inner center">
+    <div class="slide-num">5/5</div>
+
+    <div class="big" style="font-size: 68px;">Stop planning.</div>
+    <div class="big" style="font-size: 68px; color: #3B82F6; margin-top: 8px;">Start building.</div>
+
+    <div class="mt-12">
+      <div class="body-text" style="text-align: center; font-size: 20px;">20 spots · Free · 10 weeks<br>March 22 – June 2026</div>
+    </div>
+
+    <div class="mt-12">
+      <div class="pill" style="font-size: 20px; padding: 20px 48px;">Apply by March 15 →</div>
+    </div>
+
+    <div class="mt-12">
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 16px; color: rgba(255,255,255,0.2);">buffaloprojects.com</div>
+    </div>
+
+    <div class="mt-16">
+      <div class="tag">43North</div>
+      <div class="tag">Panasci</div>
+      <div class="tag">UB CoLab</div>
+      <div class="tag">Buffalo Angels</div>
+    </div>
+
+    <div style="position: absolute; bottom: 40px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: rgba(255,255,255,0.1); letter-spacing: 0.2em;">BUFFALO PROJECTS © 2026</div>
+  </div>
+</div>
+
+</body>
+</html>
