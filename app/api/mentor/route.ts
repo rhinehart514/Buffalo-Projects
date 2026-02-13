@@ -3,13 +3,18 @@ import { NextResponse } from "next/server";
 
 import { db } from "@/services/firebase";
 
+interface AvailabilityEntry {
+  date: string;
+  slots: string[];
+}
+
 interface MentorBody {
   name: string;
   email: string;
   linkedin?: string;
   expertise?: string;
   sessionTypes?: string[];
-  preferredDays?: string[];
+  availability?: AvailabilityEntry[];
   notes?: string;
 }
 
@@ -22,7 +27,7 @@ export async function POST(request: Request) {
       linkedin,
       expertise,
       sessionTypes,
-      preferredDays,
+      availability,
       notes,
     } = body;
 
@@ -51,8 +56,14 @@ export async function POST(request: Request) {
       sessionTypes: Array.isArray(sessionTypes)
         ? sessionTypes.filter((s): s is string => typeof s === "string")
         : [],
-      preferredDays: Array.isArray(preferredDays)
-        ? preferredDays.filter((d): d is string => typeof d === "string")
+      availability: Array.isArray(availability)
+        ? availability.filter(
+            (e): e is AvailabilityEntry =>
+              typeof e === "object" &&
+              e !== null &&
+              typeof e.date === "string" &&
+              Array.isArray(e.slots),
+          )
         : [],
       notes: typeof notes === "string" ? notes.trim() : "",
       status: "pending" as const,

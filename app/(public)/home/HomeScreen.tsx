@@ -14,7 +14,12 @@ const timeline = [
   { date: "Now", label: "Applications open", highlight: false, href: "/apply" },
   { date: "Mar 4", label: "Info Session", highlight: false, href: null },
   { date: "Mar 11", label: "Info Session", highlight: false, href: null },
-  { date: "Mar 14", label: "Applications close", highlight: false, href: "/apply" },
+  {
+    date: "Mar 14",
+    label: "Applications close",
+    highlight: false,
+    href: "/apply",
+  },
   { date: "Mar 22", label: "Kickoff", highlight: true, href: "/curriculum" },
   { date: "May 17", label: "Demo Day", highlight: true, href: null },
 ];
@@ -107,7 +112,9 @@ export function HomeScreen() {
               <button
                 key={link.label}
                 onClick={() => {
-                  const el = document.getElementById((link as { id: string }).id);
+                  const el = document.getElementById(
+                    (link as { id: string }).id,
+                  );
                   if (el) {
                     el.scrollIntoView({ behavior: "smooth", block: "start" });
                   }
@@ -152,7 +159,10 @@ export function HomeScreen() {
       </section>
 
       {/* ═══ HOW IT WORKS ═══ */}
-      <section id="how-it-works" className="scroll-mt-16 border-t border-white/[0.06] py-20 md:py-28">
+      <section
+        id="how-it-works"
+        className="scroll-mt-16 border-t border-white/[0.06] py-20 md:py-28"
+      >
         <div className="mx-auto max-w-5xl px-6">
           <ScrollReveal>
             <p className="text-sm uppercase tracking-wider text-white/30">
@@ -187,7 +197,10 @@ export function HomeScreen() {
       </section>
 
       {/* ═══ TWO TRACKS ═══ */}
-      <section id="tracks" className="scroll-mt-16 border-t border-white/[0.06] py-20 md:py-28">
+      <section
+        id="tracks"
+        className="scroll-mt-16 border-t border-white/[0.06] py-20 md:py-28"
+      >
         <div className="mx-auto max-w-5xl px-6">
           <ScrollReveal>
             <p className="text-sm uppercase tracking-wider text-white/30">
@@ -205,7 +218,9 @@ export function HomeScreen() {
                   <p className="mt-4 text-sm font-medium text-[#3B82F6]">
                     Goal: 100 real users by Week 10.
                   </p>
-                  <p className="mt-1 text-sm text-white/40">Ends at Demo Day.</p>
+                  <p className="mt-1 text-sm text-white/40">
+                    Ends at Demo Day.
+                  </p>
                   <p className="mt-4 text-sm text-[#3B82F6]">View syllabus →</p>
                 </Card>
               </Link>
@@ -213,7 +228,9 @@ export function HomeScreen() {
             <ScrollReveal delay={0.2}>
               <Link href="/curriculum/operator" className="block h-full">
                 <Card className="h-full rounded-xl border border-white/[0.08] border-l-2 border-l-[#3B82F6] bg-white/[0.02] p-8 transition-all duration-300 hover:border-white/[0.15] hover:border-l-[#3B82F6]">
-                  <h3 className="text-2xl font-semibold text-white">Operator</h3>
+                  <h3 className="text-2xl font-semibold text-white">
+                    Operator
+                  </h3>
                   <p className="mt-3 text-white/50">
                     You want to be dangerous with AI. Vibe coding, agents,
                     automation.
@@ -233,7 +250,10 @@ export function HomeScreen() {
       </section>
 
       {/* ═══ TIMELINE ═══ */}
-      <section id="timeline" className="scroll-mt-16 border-t border-white/[0.06] py-20 md:py-28">
+      <section
+        id="timeline"
+        className="scroll-mt-16 border-t border-white/[0.06] py-20 md:py-28"
+      >
         <div className="mx-auto max-w-5xl px-6">
           <ScrollReveal>
             <p className="text-sm uppercase tracking-wider text-white/30">
@@ -253,7 +273,12 @@ export function HomeScreen() {
                       <Wrap
                         key={t.date + t.label}
                         {...(t.href ? { href: t.href } : {})}
-                        className={"relative flex flex-col items-center" + (t.href ? " cursor-pointer transition-opacity hover:opacity-80" : "")}
+                        className={
+                          "relative flex flex-col items-center" +
+                          (t.href
+                            ? " cursor-pointer transition-opacity hover:opacity-80"
+                            : "")
+                        }
                       >
                         <div
                           className={`relative z-10 h-2 w-2 rounded-full ${

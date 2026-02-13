@@ -4,17 +4,15 @@ import { gsap } from "gsap";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import {
+  AvailabilityCalendar,
+  type AvailabilityEntry,
+} from "./AvailabilityCalendar";
+
 const SESSION_TYPES = [
   "One-time guest lecture",
   "Monthly workshop",
   "Weekly office hours",
-];
-
-const DAY_OPTIONS = [
-  "Tuesday evening",
-  "Wednesday evening",
-  "Thursday evening",
-  "Saturday morning",
 ];
 
 interface FormData {
@@ -23,7 +21,7 @@ interface FormData {
   linkedin: string;
   expertise: string;
   sessionTypes: string[];
-  preferredDays: string[];
+  availability: AvailabilityEntry[];
   notes: string;
 }
 
@@ -34,7 +32,7 @@ export function MentorForm() {
     linkedin: "",
     expertise: "",
     sessionTypes: [],
-    preferredDays: [],
+    availability: [],
     notes: "",
   });
   const [errors, setErrors] = useState<Record<string, boolean>>({});
@@ -64,15 +62,12 @@ export function MentorForm() {
     }
   }, [submitted]);
 
-  const toggleItem = (
-    field: "sessionTypes" | "preferredDays",
-    item: string,
-  ) => {
+  const toggleSessionType = (item: string) => {
     setForm((prev) => ({
       ...prev,
-      [field]: prev[field].includes(item)
-        ? prev[field].filter((i) => i !== item)
-        : [...prev[field], item],
+      sessionTypes: prev.sessionTypes.includes(item)
+        ? prev.sessionTypes.filter((i) => i !== item)
+        : [...prev.sessionTypes, item],
     }));
   };
 
@@ -219,7 +214,7 @@ export function MentorForm() {
               {SESSION_TYPES.map((type) => (
                 <button
                   key={type}
-                  onClick={() => toggleItem("sessionTypes", type)}
+                  onClick={() => toggleSessionType(type)}
                   className={`rounded-full border px-5 py-2 text-sm transition-all ${
                     form.sessionTypes.includes(type)
                       ? "border-[#3B82F6] bg-[#3B82F6] text-white"
@@ -234,23 +229,12 @@ export function MentorForm() {
 
           <div className="form-row">
             <label className="mb-4 block text-xs uppercase tracking-wider text-white/40">
-              Preferred days
+              When are you available?
             </label>
-            <div className="flex flex-wrap gap-3">
-              {DAY_OPTIONS.map((day) => (
-                <button
-                  key={day}
-                  onClick={() => toggleItem("preferredDays", day)}
-                  className={`rounded-full border px-5 py-2 text-sm transition-all ${
-                    form.preferredDays.includes(day)
-                      ? "border-[#3B82F6] bg-[#3B82F6] text-white"
-                      : "border-white/[0.1] text-white/60 hover:border-white/[0.15]"
-                  }`}
-                >
-                  {day}
-                </button>
-              ))}
-            </div>
+            <AvailabilityCalendar
+              value={form.availability}
+              onChange={(availability) => setForm({ ...form, availability })}
+            />
           </div>
 
           <div className="form-row">
