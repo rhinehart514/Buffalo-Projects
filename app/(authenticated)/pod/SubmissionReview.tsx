@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Submission, Builder, Stage } from "@/types/accelerator";
+import type { Submission, Stage } from "@/types/accelerator";
 import { STAGE_META } from "@/types/accelerator";
 
 interface SubmissionReviewProps {

@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { useAuthStore } from "@/stores/authStore";
 import StageTimeline from "./StageTimeline";
 import QuestCard from "./QuestCard";
-import { STAGE_ORDER, STAGE_META } from "@/types/accelerator";
+import { STAGE_META } from "@/types/accelerator";
 import type { Stage, StageProgress, DistributionData } from "@/types/accelerator";
 
 export default function WorkspaceScreen() {
