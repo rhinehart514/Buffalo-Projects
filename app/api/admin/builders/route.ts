@@ -1,10 +1,15 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-member-access */
 import { NextResponse } from "next/server";
 
+import { verifyAdmin } from "@/lib/adminAuth";
 import { listBuilders, createBuilder } from "@/services/acceleratorService";
 
-// TODO: Add auth middleware — check for admin role
-export async function GET() {
+export async function GET(request: Request) {
+  const admin = await verifyAdmin(request);
+  if (!admin) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const builders = await listBuilders();
     return NextResponse.json(builders);
@@ -18,6 +23,11 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const admin = await verifyAdmin(request);
+  if (!admin) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const data = await request.json();
 
