@@ -70,7 +70,9 @@ export default function CurriculumPage() {
                 </div>
                 <span className="mt-4 inline-flex items-center gap-1 text-sm text-white/40 group-hover:text-blue-400 transition-colors">
                   View syllabus
-                  <span className="inline-block transition-transform group-hover:translate-x-0.5">→</span>
+                  <span className="inline-block transition-transform group-hover:translate-x-0.5">
+                    →
+                  </span>
                 </span>
               </div>
             </Link>

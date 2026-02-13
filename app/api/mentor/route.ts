@@ -1,7 +1,7 @@
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 
-import { db } from "@/services/firebase";
+import { adminDb } from "@/services/firebaseAdmin";
 
 interface AvailabilityEntry {
   date: string;
@@ -41,13 +41,6 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!db) {
-      return NextResponse.json(
-        { error: "Database unavailable" },
-        { status: 503 },
-      );
-    }
-
     const doc = {
       name: name.trim(),
       email: email.trim().toLowerCase(),
@@ -67,10 +60,10 @@ export async function POST(request: Request) {
         : [],
       notes: typeof notes === "string" ? notes.trim() : "",
       status: "pending" as const,
-      createdAt: serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
     };
 
-    const ref = await addDoc(collection(db, "mentors"), doc);
+    const ref = await adminDb.collection("mentors").add(doc);
 
     return NextResponse.json({ id: ref.id }, { status: 201 });
   } catch (err) {

@@ -5,7 +5,10 @@ interface PublicErrorProps {
   reset: () => void;
 }
 
-export default function PublicError({ error: _error, reset }: PublicErrorProps) {
+export default function PublicError({
+  error: _error,
+  reset,
+}: PublicErrorProps) {
   return (
     <div className="flex min-h-screen items-center px-6 md:px-12 lg:px-20">
       <div className="max-w-lg">
