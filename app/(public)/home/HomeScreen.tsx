@@ -143,7 +143,7 @@ export function HomeScreen() {
           </Reveal>
           <Reveal delay={80}>
             <h1 className="text-[clamp(3.5rem,12vw,9rem)] font-bold leading-[0.85] tracking-tighter max-w-5xl">
-              Buffalo
+              <span className="text-white">Buffalo</span>
               <br />
               <span className={accent.text}>Projects</span>
             </h1>
