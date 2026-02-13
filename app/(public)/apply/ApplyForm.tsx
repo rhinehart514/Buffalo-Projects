@@ -56,7 +56,9 @@ function TrackSelection({ onSelect }: { onSelect: (track: Track) => void }) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!containerRef.current) {return;}
+    if (!containerRef.current) {
+      return;
+    }
     gsap.fromTo(
       containerRef.current.querySelectorAll(".track-panel"),
       { opacity: 0, y: 40 },
@@ -221,7 +223,9 @@ function DetailsForm({
   const [errors, setErrors] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
-    if (!formRef.current) {return;}
+    if (!formRef.current) {
+      return;
+    }
     gsap.fromTo(
       formRef.current.querySelectorAll(".form-row"),
       { opacity: 0, y: 20 },
@@ -231,13 +235,21 @@ function DetailsForm({
 
   const handleSubmit = () => {
     const newErrors: Record<string, boolean> = {};
-    if (!form.name.trim()) {newErrors.name = true;}
-    if (!form.email.trim() || !form.email.includes("@")) {newErrors.email = true;}
-    if (!form.whyBuffaloProjects.trim()) {newErrors.whyBuffaloProjects = true;}
-    if (track === "pre-builder" && !form.whatToBuild.trim())
-      {newErrors.whatToBuild = true;}
-    if (track === "active-founder" && !form.startupStatus.trim())
-      {newErrors.startupStatus = true;}
+    if (!form.name.trim()) {
+      newErrors.name = true;
+    }
+    if (!form.email.trim() || !form.email.includes("@")) {
+      newErrors.email = true;
+    }
+    if (!form.whyBuffaloProjects.trim()) {
+      newErrors.whyBuffaloProjects = true;
+    }
+    if (track === "pre-builder" && !form.whatToBuild.trim()) {
+      newErrors.whatToBuild = true;
+    }
+    if (track === "active-founder" && !form.startupStatus.trim()) {
+      newErrors.startupStatus = true;
+    }
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -477,7 +489,9 @@ function Success({ track }: { track: Track }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!ref.current) {return;}
+    if (!ref.current) {
+      return;
+    }
     gsap.fromTo(
       ref.current.children,
       { opacity: 0, y: 20 },

@@ -14,7 +14,7 @@ const jsonLd = {
       url: SITE_URL,
       name: SITE_NAME,
       description:
-        "Buffalo Projects — Free 10-week builder accelerator in Buffalo, NY. Build with AI. Ship something real. Present at Demo Day.",
+        "Everyone can build now. Nobody knows how to distribute. Buffalo Projects is a free 10-week accelerator that teaches distribution.",
     },
     {
       "@type": "Organization",
@@ -26,7 +26,7 @@ const jsonLd = {
         url: `${SITE_URL}/logo.png`,
       },
       description:
-        "A free, AI-native builder accelerator producing the next generation of founders, operators, and builders in Buffalo, NY.",
+        "A free, distribution-focused builder accelerator in Buffalo, NY. Two tracks: Pre-Builder and Active Founder.",
     },
     {
       "@type": "EducationalOrganization",
@@ -34,7 +34,7 @@ const jsonLd = {
       name: "Buffalo Projects Accelerator",
       url: SITE_URL,
       description:
-        "10-week builder accelerator. Three tracks: Pre-Builder, Active Founder, Operator. Culminates in Demo Day with investors and the Buffalo startup ecosystem.",
+        "10-week builder accelerator. Two tracks: Pre-Builder and Active Founder. Problem → Build → Distribute → Demo Day.",
       areaServed: {
         "@type": "City",
         name: "Buffalo",
@@ -46,13 +46,14 @@ const jsonLd = {
 };
 
 export const metadata: Metadata = {
-  title: "Buffalo Projects — Free 10-Week Builder Accelerator | Spring 2026",
+  title:
+    "Buffalo Projects — Everyone Can Build. Nobody Knows How to Distribute.",
   description:
-    "The job market broke its promise. Proof you can build is the new credential. Buffalo Projects is a free, AI-native accelerator in Buffalo, NY. Apply by March 15.",
+    "Free 10-week accelerator in Buffalo, NY. We teach distribution — the skill nobody else teaches. Two tracks: Pre-Builder and Active Founder. Apply by March 15.",
   openGraph: {
-    title: "Buffalo Projects — Free Builder Accelerator | Spring 2026",
+    title: "Buffalo Projects — Build Is Solved. Distribution Is the Gap.",
     description:
-      "10 weeks. Build with AI. Ship something real. Present at Demo Day. Free. Apply by March 15.",
+      "Free 10-week accelerator. Problem → Build → Distribute → Demo Day. Apply by March 15.",
     url: SITE_URL,
     siteName: SITE_NAME,
     images: [
@@ -68,9 +69,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buffalo Projects — Free Builder Accelerator | Spring 2026",
+    title: "Buffalo Projects — Build Is Solved. Distribution Is the Gap.",
     description:
-      "The job market broke its promise. Proof you can build is the new credential. Apply by March 15.",
+      "Free 10-week accelerator. We teach distribution. Apply by March 15.",
     images: [`${SITE_URL}/og.png`],
   },
   alternates: {
