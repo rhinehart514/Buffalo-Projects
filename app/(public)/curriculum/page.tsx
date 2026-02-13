@@ -9,7 +9,6 @@ export const metadata: Metadata = {
 
 const tracks = [
   {
-    emoji: "🔨",
     title: "Builder Track",
     desc: "Ship a product. Get 100 users. Present at Demo Day.",
     href: "/curriculum/builder",
@@ -17,7 +16,6 @@ const tracks = [
     outcome: "Live product + Demo Day pitch",
   },
   {
-    emoji: "⚡",
     title: "Operator Track",
     desc: "Learn AI-native skills. Build a portfolio project. Showcase it.",
     href: "/curriculum/operator",
@@ -29,11 +27,11 @@ const tracks = [
 export default function CurriculumPage() {
   return (
     <div className="min-h-screen bg-black px-6 pb-32 pt-32">
-      <div className="mx-auto max-w-6xl">
-        <p className="text-xs uppercase tracking-[0.25em] text-white/40">
+      <div className="mx-auto max-w-5xl">
+        <p className="text-sm uppercase tracking-wider text-white/40">
           Curriculum
         </p>
-        <h1 className="mt-4 text-5xl font-bold tracking-tight text-white md:text-7xl">
+        <h1 className="mt-4 text-4xl font-semibold tracking-tight text-white md:text-6xl">
           10 weeks. Two tracks.
         </h1>
         <p className="mt-6 max-w-lg text-lg leading-relaxed text-white/60">
@@ -41,21 +39,23 @@ export default function CurriculumPage() {
           apply for the cohort.
         </p>
 
-        <div className="mt-20 grid gap-8 md:grid-cols-2">
+        <div className="mt-20 grid gap-6 md:grid-cols-2">
           {tracks.map((t) => (
             <Link
               key={t.title}
               href={t.href}
-              className="group block rounded-2xl border border-white/[0.08] bg-gradient-to-b from-white/[0.06] to-white/[0.02] p-10 backdrop-blur-sm transition-all duration-500 hover:-translate-y-1 hover:border-white/[0.15] hover:shadow-[0_8px_40px_rgba(255,255,255,0.04)]"
+              className="group rounded-xl border border-white/[0.08] bg-white/[0.02] p-8 transition-all duration-300 hover:border-white/[0.15]"
             >
-              <span className="text-4xl">{t.emoji}</span>
-              <h2 className="mt-6 text-2xl font-bold text-white">{t.title}</h2>
-              <p className="mt-3 text-base leading-relaxed text-white/60">{t.desc}</p>
+              <h2 className="text-xl font-semibold text-white">{t.title}</h2>
+              <p className="mt-3 text-sm leading-relaxed text-white/50">
+                {t.desc}
+              </p>
               <div className="mt-6 flex gap-4">
-                <span className="rounded-full border border-white/[0.08] px-3 py-1 text-xs text-white/40">{t.weeks}</span>
-                <span className="rounded-full border border-white/[0.08] px-3 py-1 text-xs text-white/40">{t.outcome}</span>
+                <span className="text-sm text-white/40">{t.weeks}</span>
+                <span className="text-sm text-white/40">·</span>
+                <span className="text-sm text-white/40">{t.outcome}</span>
               </div>
-              <span className="mt-8 inline-block text-sm text-[#3B82F6] opacity-0 transition-opacity group-hover:opacity-100">
+              <span className="mt-6 inline-block text-sm text-[#3B82F6]">
                 View syllabus →
               </span>
             </Link>

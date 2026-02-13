@@ -1,32 +1,39 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-/**
- * Public Layout — Accelerator site
- * Minimal nav: wordmark + apply CTA, all-black + blue accent
- */
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <div className="relative min-h-screen bg-black text-white">
-      {/* Nav */}
-      <nav className="fixed left-0 right-0 top-0 z-50 bg-black/80 backdrop-blur-md border-b border-white/5">
+      <nav className="fixed left-0 right-0 top-0 z-50 border-b border-white/[0.06] bg-black/90">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
           <Link
             href="/"
-            className="font-mono text-sm font-bold tracking-tight text-white/70 transition-colors hover:text-white"
+            className="text-sm font-medium tracking-tight text-white/70 transition-colors hover:text-white"
           >
-            BUFFALO PROJECTS
+            Buffalo Projects
           </Link>
-          <Link
-            href="/apply"
-            className="rounded bg-[#3B82F6] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#2563EB]"
-          >
-            Apply now
-          </Link>
+          <div className="flex items-center gap-6">
+            <Link
+              href="/curriculum"
+              className="hidden text-sm text-white/40 transition-colors hover:text-white/60 sm:block"
+            >
+              Curriculum
+            </Link>
+            <Link
+              href="/mentor"
+              className="hidden text-sm text-white/40 transition-colors hover:text-white/60 sm:block"
+            >
+              Mentor
+            </Link>
+            <Link
+              href="/apply"
+              className="rounded-full bg-[#3B82F6] px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-[#2563EB]"
+            >
+              Apply
+            </Link>
+          </div>
         </div>
       </nav>
-
-      {/* Main content */}
       <main id="main-content" className="relative z-10">
         {children}
       </main>

@@ -64,10 +64,7 @@ export function MentorForm() {
     }
   }, [submitted]);
 
-  const toggleItem = (
-    field: "sessionTypes" | "preferredDays",
-    item: string,
-  ) => {
+  const toggleItem = (field: "sessionTypes" | "preferredDays", item: string) => {
     setForm((prev) => ({
       ...prev,
       [field]: prev[field].includes(item)
@@ -108,32 +105,30 @@ export function MentorForm() {
   };
 
   const inputClass = (field: string) =>
-    `w-full bg-white/[0.04] border ${
-      errors[field]
-        ? "border-red-500/60"
-        : "border-white/[0.08] focus:border-[#3B82F6]/50"
-    } rounded-xl px-4 py-3 text-lg text-white outline-none transition-colors placeholder:text-white/30`;
+    `w-full bg-transparent border-b ${
+      errors[field] ? "border-red-500/60" : "border-white/[0.1] focus:border-[#3B82F6]/60"
+    } py-3 text-white outline-none transition-colors placeholder:text-white/30`;
 
   if (submitted) {
     return (
-      <div className="flex min-h-screen items-center bg-black px-6 md:px-16 lg:px-24">
-        <div ref={successRef} className="max-w-2xl">
-          <p className="text-sm uppercase tracking-[0.2em] text-[#3B82F6]">
-            mentor signup
+      <div className="flex min-h-screen items-center bg-black px-6">
+        <div ref={successRef} className="mx-auto max-w-2xl">
+          <p className="text-sm uppercase tracking-wider text-[#3B82F6]">
+            Mentor signup
           </p>
-          <h1 className="mt-6 text-5xl font-bold tracking-tight text-white md:text-7xl">
+          <h1 className="mt-6 text-4xl font-semibold tracking-tight text-white md:text-6xl">
             You&rsquo;re in.
           </h1>
-          <p className="mt-8 text-lg leading-relaxed text-white/60 md:text-xl">
+          <p className="mt-8 text-lg leading-relaxed text-white/60">
             We&rsquo;ll reach out to schedule your first session. Thanks for
             volunteering your expertise.
           </p>
           <div className="mt-16">
             <Link
               href="/"
-              className="text-sm uppercase tracking-[0.15em] text-white/40 transition-colors hover:text-[#3B82F6]"
+              className="text-sm text-white/40 transition-colors hover:text-[#3B82F6]"
             >
-              ← back to home
+              ← Back to home
             </Link>
           </div>
         </div>
@@ -142,9 +137,9 @@ export function MentorForm() {
   }
 
   return (
-    <div className="min-h-screen bg-black px-6 pb-20 pt-32 md:px-16 lg:px-24">
-      <div className="max-w-2xl">
-        <h1 className="text-5xl font-bold tracking-tight text-white md:text-7xl">
+    <div className="min-h-screen bg-black px-6 pb-32 pt-32">
+      <div className="mx-auto max-w-2xl">
+        <h1 className="text-4xl font-semibold tracking-tight text-white md:text-6xl">
           Teach what you know.
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-white/60">
@@ -152,46 +147,31 @@ export function MentorForm() {
         </p>
 
         <div ref={formRef} className="mt-16 space-y-10">
-          {/* Name */}
           <div className="form-row">
-            <label className="mb-2 block text-xs uppercase tracking-[0.2em] text-white/50">
-              name *
-            </label>
+            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">Name *</label>
             <input
               type="text"
               value={form.name}
-              onChange={(e) => {
-                setForm({ ...form, name: e.target.value });
-                setErrors({ ...errors, name: false });
-              }}
-              placeholder="your full name"
+              onChange={(e) => { setForm({ ...form, name: e.target.value }); setErrors({ ...errors, name: false }); }}
+              placeholder="Your full name"
               className={inputClass("name")}
               autoFocus
             />
           </div>
 
-          {/* Email */}
           <div className="form-row">
-            <label className="mb-2 block text-xs uppercase tracking-[0.2em] text-white/50">
-              email *
-            </label>
+            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">Email *</label>
             <input
               type="email"
               value={form.email}
-              onChange={(e) => {
-                setForm({ ...form, email: e.target.value });
-                setErrors({ ...errors, email: false });
-              }}
+              onChange={(e) => { setForm({ ...form, email: e.target.value }); setErrors({ ...errors, email: false }); }}
               placeholder="you@example.com"
               className={inputClass("email")}
             />
           </div>
 
-          {/* LinkedIn */}
           <div className="form-row">
-            <label className="mb-2 block text-xs uppercase tracking-[0.2em] text-white/50">
-              linkedin url
-            </label>
+            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">LinkedIn URL</label>
             <input
               type="url"
               value={form.linkedin}
@@ -201,34 +181,28 @@ export function MentorForm() {
             />
           </div>
 
-          {/* Expertise */}
           <div className="form-row">
-            <label className="mb-2 block text-xs uppercase tracking-[0.2em] text-white/50">
-              what are you good at?
-            </label>
+            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">What are you good at?</label>
             <textarea
               value={form.expertise}
               onChange={(e) => setForm({ ...form, expertise: e.target.value })}
               placeholder="Topics you could teach a workshop on"
               rows={4}
-              className="w-full resize-none rounded-xl border border-white/[0.08] bg-white/[0.04] px-4 py-3 text-lg text-white outline-none transition-colors placeholder:text-white/30 focus:border-[#3B82F6]/50"
+              className="w-full resize-none bg-transparent border-b border-white/[0.1] py-3 text-white outline-none transition-colors placeholder:text-white/30 focus:border-[#3B82F6]/60"
             />
           </div>
 
-          {/* Session Types */}
           <div className="form-row">
-            <label className="mb-4 block text-xs uppercase tracking-[0.2em] text-white/50">
-              what type of sessions?
-            </label>
+            <label className="mb-4 block text-xs uppercase tracking-wider text-white/40">Session type</label>
             <div className="flex flex-wrap gap-3">
               {SESSION_TYPES.map((type) => (
                 <button
                   key={type}
                   onClick={() => toggleItem("sessionTypes", type)}
-                  className={`rounded-xl border px-5 py-2.5 text-sm transition-all ${
+                  className={`rounded-full border px-5 py-2 text-sm transition-all ${
                     form.sessionTypes.includes(type)
                       ? "border-[#3B82F6] bg-[#3B82F6] text-white"
-                      : "border-white/[0.08] text-white/60 hover:border-white/[0.15] hover:text-white/80"
+                      : "border-white/[0.1] text-white/60 hover:border-white/[0.15]"
                   }`}
                 >
                   {type}
@@ -237,20 +211,17 @@ export function MentorForm() {
             </div>
           </div>
 
-          {/* Preferred Days */}
           <div className="form-row">
-            <label className="mb-4 block text-xs uppercase tracking-[0.2em] text-white/50">
-              preferred days (select all that apply)
-            </label>
+            <label className="mb-4 block text-xs uppercase tracking-wider text-white/40">Preferred days</label>
             <div className="flex flex-wrap gap-3">
               {DAY_OPTIONS.map((day) => (
                 <button
                   key={day}
                   onClick={() => toggleItem("preferredDays", day)}
-                  className={`rounded-xl border px-5 py-2.5 text-sm transition-all ${
+                  className={`rounded-full border px-5 py-2 text-sm transition-all ${
                     form.preferredDays.includes(day)
                       ? "border-[#3B82F6] bg-[#3B82F6] text-white"
-                      : "border-white/[0.08] text-white/60 hover:border-white/[0.15] hover:text-white/80"
+                      : "border-white/[0.1] text-white/60 hover:border-white/[0.15]"
                   }`}
                 >
                   {day}
@@ -259,28 +230,24 @@ export function MentorForm() {
             </div>
           </div>
 
-          {/* Notes */}
           <div className="form-row">
-            <label className="mb-2 block text-xs uppercase tracking-[0.2em] text-white/50">
-              anything else?
-            </label>
+            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">Anything else?</label>
             <textarea
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
-              placeholder="optional"
+              placeholder="Optional"
               rows={3}
-              className="w-full resize-none rounded-xl border border-white/[0.08] bg-white/[0.04] px-4 py-3 text-lg text-white outline-none transition-colors placeholder:text-white/30 focus:border-[#3B82F6]/50"
+              className="w-full resize-none bg-transparent border-b border-white/[0.1] py-3 text-white outline-none transition-colors placeholder:text-white/30 focus:border-[#3B82F6]/60"
             />
           </div>
 
-          {/* Submit */}
           <div className="form-row pt-8">
             <button
               onClick={() => void handleSubmit()}
               disabled={submitting}
-              className="rounded-full bg-[#3B82F6] px-12 py-5 text-sm font-medium uppercase tracking-[0.2em] text-white transition-all hover:bg-[#2563EB] hover:shadow-[0_0_30px_rgba(59,130,246,0.3)] disabled:opacity-50"
+              className="rounded-full bg-[#3B82F6] px-10 py-3.5 text-sm font-medium text-white transition-colors hover:bg-[#2563EB] disabled:opacity-50"
             >
-              {submitting ? "submitting..." : "sign up as mentor"}
+              {submitting ? "Submitting..." : "Sign Up as Mentor"}
             </button>
           </div>
         </div>
