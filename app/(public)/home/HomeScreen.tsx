@@ -38,12 +38,27 @@ const layers = [
   },
 ];
 
+/* ── Accent color tokens ── */
+const accent = {
+  text: "text-blue-400",
+  textHover: "text-blue-300",
+  textMuted: "text-blue-400/70",
+  bg: "bg-blue-500",
+  bgHover: "bg-blue-400",
+  bgSubtle: "bg-blue-500/10",
+  border: "border-blue-500/30",
+  selection: "selection:bg-blue-400/20",
+  mono: "text-blue-400/80",
+};
+
 function useScrollReveal(threshold = 0.15) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     const el = ref.current;
-    if (!el) { return; }
+    if (!el) {
+      return;
+    }
     const obs = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
@@ -51,7 +66,7 @@ function useScrollReveal(threshold = 0.15) {
           obs.disconnect();
         }
       },
-      { threshold }
+      { threshold },
     );
     obs.observe(el);
     return () => obs.disconnect();
@@ -63,26 +78,22 @@ function Reveal({
   children,
   delay = 0,
   className = "",
-  as: Tag = "div",
 }: {
   children: ReactNode;
   delay?: number;
   className?: string;
-  as?: "div" | "p" | "h2" | "h3" | "span" | "section";
 }) {
   const { ref, visible } = useScrollReveal(0.1);
   return (
-    <Tag
+    <div
       ref={ref}
       className={`transition-all duration-700 ease-out ${
-        visible
-          ? "opacity-100 translate-y-0"
-          : "opacity-0 translate-y-6"
+        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
       } ${className}`}
       style={{ transitionDelay: `${delay}ms` }}
     >
       {children}
-    </Tag>
+    </div>
   );
 }
 
@@ -90,71 +101,70 @@ export function HomeScreen() {
   const [hoveredTrack, setHoveredTrack] = useState<string | null>(null);
 
   return (
-    <div className="bg-black text-white selection:bg-amber-400/20 overflow-x-hidden">
-      {/* ═══ HERO — Left-aligned, massive type, asymmetric ═══ */}
-      <section className="relative min-h-[100svh] flex flex-col justify-end pb-12 md:pb-20">
-        {/* Top bar */}
-        <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-6 md:px-12 py-6 z-10">
-          <span className="text-sm font-mono text-white/40 tracking-wider">
+    <div className={`bg-[#09090b] text-white ${accent.selection} overflow-x-hidden`}>
+      {/* ═══ HERO ═══ */}
+      <section className="relative min-h-[100svh] flex flex-col justify-end pb-10 md:pb-16">
+        {/* Nav */}
+        <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-6 md:px-12 py-5 z-10">
+          <span className="text-sm font-mono text-white/30 tracking-wider">
             Buffalo, NY
           </span>
           <div className="flex items-center gap-6">
             <Link
               href="/curriculum"
-              className="text-sm text-white/40 hover:text-white transition-colors hidden sm:block"
+              className="text-sm text-white/30 hover:text-white transition-colors hidden sm:block"
             >
               Curriculum
             </Link>
             <Link
               href="/mentor"
-              className="text-sm text-white/40 hover:text-white transition-colors hidden sm:block"
+              className="text-sm text-white/30 hover:text-white transition-colors hidden sm:block"
             >
               Mentor
             </Link>
             <Link
               href="/apply"
-              className="text-sm font-medium text-black bg-white px-5 py-2 rounded-full hover:bg-white/90 transition-colors"
+              className={`text-sm font-medium text-white ${accent.bg} px-5 py-2 rounded-full hover:${accent.bgHover} transition-colors`}
             >
               Apply
             </Link>
           </div>
         </div>
 
-        {/* Main hero content — pushed left */}
         <div className="px-6 md:px-12 lg:px-20">
           <Reveal>
-            <p className="font-mono text-xs tracking-[0.3em] uppercase text-amber-400/70 mb-6">
+            <p className={`font-mono text-xs tracking-[0.3em] uppercase ${accent.textMuted} mb-4`}>
               Spring 2026 · Cohort 1 · Always free
             </p>
           </Reveal>
-          <Reveal delay={100}>
-            <h1 className="text-[clamp(3rem,10vw,8rem)] font-bold leading-[0.9] tracking-tight max-w-5xl">
+          <Reveal delay={80}>
+            <h1 className="text-[clamp(3.5rem,12vw,9rem)] font-bold leading-[0.85] tracking-tighter max-w-5xl">
               Buffalo
               <br />
-              <span className="text-white/20">Projects</span>
+              <span className={accent.text}>Projects</span>
             </h1>
           </Reveal>
-          <div className="mt-8 md:mt-12 flex flex-col md:flex-row md:items-end md:justify-between gap-8 max-w-6xl">
-            <Reveal delay={200}>
-              <p className="text-lg md:text-xl text-white/50 max-w-md leading-relaxed">
+          <div className="mt-8 md:mt-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6 max-w-6xl">
+            <Reveal delay={160}>
+              <p className="text-base md:text-lg text-white/40 max-w-md leading-relaxed">
                 Everyone can build now. Nobody teaches you what to build, or how
                 to get it to people who care.
               </p>
             </Reveal>
-            <Reveal delay={300}>
-              <div className="flex items-center gap-4">
+            <Reveal delay={240}>
+              <div className="flex items-center gap-4 shrink-0">
                 <Link
                   href="/apply"
-                  className="group flex items-center gap-3 text-sm font-medium text-white border border-white/20 px-6 py-3 rounded-full hover:bg-white hover:text-black transition-all duration-300"
+                  className={`group flex items-center gap-2 text-sm font-medium text-white ${accent.bg} px-6 py-3 rounded-full hover:brightness-110 transition-all`}
                 >
                   Apply for Cohort 1
-                  <span className="inline-block transition-transform group-hover:translate-x-1">
+                  <span className="inline-block transition-transform group-hover:translate-x-0.5">
                     →
                   </span>
                 </Link>
                 <Link
                   href="/curriculum"
-                  className="text-sm text-white/40 hover:text-white/70 transition-colors underline underline-offset-4 decoration-white/10 hover:decoration-white/30"
+                  className="text-sm text-white/30 hover:text-white/60 transition-colors"
                 >
                   Read the curriculum
                 </Link>
@@ -162,34 +172,27 @@ export function HomeScreen() {
             </Reveal>
           </div>
         </div>
-
-        {/* Scroll indicator */}
-        <div className="absolute bottom-6 right-6 md:right-12">
-          <div className="w-px h-12 bg-gradient-to-b from-transparent to-white/20" />
-        </div>
       </section>
 
-      {/* ═══ THE PROBLEM — Offset right, dramatic pull-quote feel ═══ */}
-      <section className="py-24 md:py-40 border-t border-white/[0.04]">
+      {/* ═══ PHILOSOPHY — Offset right ═══ */}
+      <section className="py-16 md:py-24 border-t border-white/[0.06]">
         <div className="px-6 md:px-12 lg:px-20">
-          <div className="md:ml-[20%] lg:ml-[30%] max-w-2xl">
+          <div className="md:ml-[15%] lg:ml-[25%] max-w-2xl">
             <Reveal>
-              <h2 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.05]">
-                Building is
-                <br />
-                the easy part.
+              <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
+                Building is the easy part.
               </h2>
             </Reveal>
-            <Reveal delay={150}>
-              <p className="mt-8 text-lg leading-relaxed text-white/40">
+            <Reveal delay={100}>
+              <p className="mt-6 text-base md:text-lg leading-relaxed text-white/35">
                 AI tools let anyone ship a product in a weekend. The bottleneck
                 moved. It&rsquo;s not code anymore&mdash;it&rsquo;s taste,
                 distribution, and judgment. Knowing what&rsquo;s worth making.
                 Getting it in front of people. Listening to what they tell you.
               </p>
             </Reveal>
-            <Reveal delay={250}>
-              <p className="mt-6 text-lg text-white/70 font-medium">
+            <Reveal delay={180}>
+              <p className="mt-4 text-base md:text-lg text-white/60 font-medium">
                 Nobody&rsquo;s teaching that well. We&rsquo;re trying to.
               </p>
             </Reveal>
@@ -197,19 +200,22 @@ export function HomeScreen() {
         </div>
       </section>
 
-      {/* ═══ HOW IT WORKS — Sticky label + stacked cards ═══ */}
-      <section id="how-it-works" className="scroll-mt-16 border-t border-white/[0.04]">
-        <div className="md:grid md:grid-cols-12 min-h-screen">
-          {/* Left sticky label */}
-          <div className="md:col-span-4 lg:col-span-3 px-6 md:px-12 py-16 md:py-24">
+      {/* ═══ HOW IT WORKS — Two-column sticky ═══ */}
+      <section
+        id="how-it-works"
+        className="scroll-mt-16 border-t border-white/[0.06]"
+      >
+        <div className="md:grid md:grid-cols-12">
+          {/* Left sticky */}
+          <div className="md:col-span-4 lg:col-span-3 px-6 md:px-12 py-12 md:py-20">
             <div className="md:sticky md:top-24">
               <Reveal>
-                <p className="font-mono text-xs tracking-[0.3em] uppercase text-amber-400/70">
+                <p className={`font-mono text-xs tracking-[0.3em] uppercase ${accent.textMuted}`}>
                   How it works
                 </p>
               </Reveal>
-              <Reveal delay={100}>
-                <p className="mt-4 text-sm text-white/30 max-w-xs leading-relaxed">
+              <Reveal delay={80}>
+                <p className="mt-3 text-sm text-white/25 max-w-xs leading-relaxed">
                   Three layers. Use one, use all three. The curriculum is free
                   and public. The cohort is where the real work happens.
                 </p>
@@ -217,34 +223,32 @@ export function HomeScreen() {
             </div>
           </div>
 
-          {/* Right — cards */}
-          <div className="md:col-span-8 lg:col-span-9 border-l border-white/[0.04] px-6 md:px-12 lg:px-20 py-16 md:py-24 space-y-0">
+          {/* Right — stacked items */}
+          <div className="md:col-span-8 lg:col-span-9 border-l border-white/[0.06] px-6 md:px-12 lg:px-16 py-12 md:py-20">
             {layers.map((card, i) => (
-              <Reveal key={card.num} delay={i * 100}>
+              <Reveal key={card.num} delay={i * 80}>
                 <div
-                  className={`group py-10 md:py-16 ${
-                    i < layers.length - 1
-                      ? "border-b border-white/[0.06]"
-                      : ""
+                  className={`group py-8 md:py-12 ${
+                    i < layers.length - 1 ? "border-b border-white/[0.06]" : ""
                   }`}
                 >
-                  <div className="flex items-baseline gap-6 md:gap-10">
-                    <span className="font-mono text-sm text-white/15 shrink-0">
+                  <div className="flex items-baseline gap-5 md:gap-8">
+                    <span className="font-mono text-xs text-white/15 shrink-0">
                       {card.num}
                     </span>
                     <div className="flex-1 max-w-lg">
-                      <h3 className="text-2xl md:text-3xl font-semibold text-white group-hover:text-amber-400/90 transition-colors duration-300">
+                      <h3 className={`text-xl md:text-2xl font-semibold text-white group-hover:${accent.text} transition-colors duration-300`}>
                         {card.title}
                       </h3>
-                      <p className="mt-4 text-white/40 leading-relaxed">
+                      <p className="mt-3 text-sm md:text-base text-white/35 leading-relaxed">
                         {card.desc}
                       </p>
                       <Link
                         href={card.link.href}
-                        className="inline-flex items-center gap-2 mt-6 text-sm text-white/50 hover:text-white transition-colors group/link"
+                        className={`inline-flex items-center gap-2 mt-4 text-sm text-white/40 hover:${accent.text} transition-colors group/link`}
                       >
                         {card.link.label}
-                        <span className="inline-block transition-transform group-hover/link:translate-x-1">
+                        <span className="inline-block transition-transform group-hover/link:translate-x-0.5">
                           →
                         </span>
                       </Link>
@@ -257,21 +261,21 @@ export function HomeScreen() {
         </div>
       </section>
 
-      {/* ═══ TWO TRACKS — Asymmetric split, one card dominates ═══ */}
+      {/* ═══ TWO TRACKS — Bento 3:2 split ═══ */}
       <section
         id="tracks"
-        className="scroll-mt-16 border-t border-white/[0.04] py-20 md:py-32"
+        className="scroll-mt-16 border-t border-white/[0.06] py-16 md:py-24"
       >
         <div className="px-6 md:px-12 lg:px-20">
           <Reveal>
-            <p className="font-mono text-xs tracking-[0.3em] uppercase text-amber-400/70 mb-12 md:mb-20">
+            <p className={`font-mono text-xs tracking-[0.3em] uppercase ${accent.textMuted} mb-8 md:mb-12`}>
               Two tracks
             </p>
           </Reveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4 md:gap-6">
-            {/* Builder — takes 3 cols */}
-            <Reveal delay={100} className="md:col-span-3">
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-3 md:gap-4">
+            {/* Builder — 3 cols */}
+            <Reveal delay={80} className="md:col-span-3">
               <Link
                 href="/curriculum/builder"
                 className="block h-full"
@@ -279,41 +283,45 @@ export function HomeScreen() {
                 onMouseLeave={() => setHoveredTrack(null)}
               >
                 <div
-                  className={`relative h-full min-h-[280px] md:min-h-[400px] p-8 md:p-12 rounded-2xl border transition-all duration-500 flex flex-col justify-end ${
+                  className={`relative h-full min-h-[300px] md:min-h-[420px] p-8 md:p-10 rounded-xl border transition-all duration-400 flex flex-col justify-between ${
                     hoveredTrack === "builder"
-                      ? "border-white/20 bg-white/[0.03]"
+                      ? "border-blue-500/30 bg-blue-500/[0.04]"
                       : hoveredTrack === "operator"
-                      ? "border-white/[0.04] bg-transparent"
-                      : "border-white/[0.08] bg-white/[0.02]"
+                        ? "border-white/[0.03] bg-transparent"
+                        : "border-white/[0.08] bg-white/[0.02]"
                   }`}
                 >
-                  <div className="absolute top-8 md:top-12 right-8 md:right-12">
-                    <span className="text-[8rem] md:text-[12rem] font-bold leading-none text-white/[0.03] select-none">
+                  <div className="absolute top-6 right-8">
+                    <span className="text-[7rem] md:text-[10rem] font-black leading-none text-white/[0.03] select-none">
                       B
                     </span>
                   </div>
+                  <div>
+                    <span className={`inline-block text-xs font-mono ${accent.textMuted} mb-2`}>Builder Track</span>
+                  </div>
                   <div className="relative z-10">
-                    <h3 className="text-3xl md:text-4xl font-bold text-white">
-                      Builder
+                    <h3 className="text-2xl md:text-3xl font-bold text-white">
+                      Ship something real.
                     </h3>
-                    <p className="mt-3 text-white/40 max-w-sm">
+                    <p className="mt-3 text-sm md:text-base text-white/35 max-w-sm">
                       You&rsquo;re making something. An app, a tool, a company.
+                      Get to 100 users in 10 weeks.
                     </p>
-                    <div className="mt-6 flex items-center gap-4">
-                      <span className="text-sm font-mono text-amber-400/80">
-                        Goal: 100 real users by Week 10
+                    <div className="mt-6 flex flex-wrap items-center gap-3">
+                      <span className={`text-xs font-mono px-3 py-1 rounded-full ${accent.bgSubtle} ${accent.text}`}>
+                        100 users by Week 10
+                      </span>
+                      <span className="text-xs text-white/20">
+                        Ends at Demo Day
                       </span>
                     </div>
-                    <p className="mt-2 text-xs text-white/25">
-                      Ends at Demo Day
-                    </p>
                   </div>
                 </div>
               </Link>
             </Reveal>
 
-            {/* Operator — takes 2 cols */}
-            <Reveal delay={200} className="md:col-span-2">
+            {/* Operator — 2 cols */}
+            <Reveal delay={160} className="md:col-span-2">
               <Link
                 href="/curriculum/operator"
                 className="block h-full"
@@ -321,35 +329,37 @@ export function HomeScreen() {
                 onMouseLeave={() => setHoveredTrack(null)}
               >
                 <div
-                  className={`relative h-full min-h-[280px] md:min-h-[400px] p-8 md:p-12 rounded-2xl border transition-all duration-500 flex flex-col justify-end ${
+                  className={`relative h-full min-h-[300px] md:min-h-[420px] p-8 md:p-10 rounded-xl border transition-all duration-400 flex flex-col justify-between ${
                     hoveredTrack === "operator"
-                      ? "border-white/20 bg-white/[0.03]"
+                      ? "border-blue-500/30 bg-blue-500/[0.04]"
                       : hoveredTrack === "builder"
-                      ? "border-white/[0.04] bg-transparent"
-                      : "border-white/[0.08] bg-white/[0.02]"
+                        ? "border-white/[0.03] bg-transparent"
+                        : "border-white/[0.08] bg-white/[0.02]"
                   }`}
                 >
-                  <div className="absolute top-8 md:top-12 right-8 md:right-12">
-                    <span className="text-[8rem] md:text-[12rem] font-bold leading-none text-white/[0.03] select-none">
+                  <div className="absolute top-6 right-8">
+                    <span className="text-[7rem] md:text-[10rem] font-black leading-none text-white/[0.03] select-none">
                       O
                     </span>
                   </div>
+                  <div>
+                    <span className={`inline-block text-xs font-mono ${accent.textMuted} mb-2`}>Operator Track</span>
+                  </div>
                   <div className="relative z-10">
-                    <h3 className="text-3xl md:text-4xl font-bold text-white">
-                      Operator
+                    <h3 className="text-2xl md:text-3xl font-bold text-white">
+                      Be dangerous with AI.
                     </h3>
-                    <p className="mt-3 text-white/40">
-                      You want to be dangerous with AI. Vibe coding, agents,
-                      automation.
+                    <p className="mt-3 text-sm md:text-base text-white/35">
+                      Vibe coding, agents, automation. Build a portfolio project that proves it.
                     </p>
-                    <div className="mt-6">
-                      <span className="text-sm font-mono text-amber-400/80">
-                        Goal: a portfolio project that proves it
+                    <div className="mt-6 flex flex-wrap items-center gap-3">
+                      <span className={`text-xs font-mono px-3 py-1 rounded-full ${accent.bgSubtle} ${accent.text}`}>
+                        Portfolio project
+                      </span>
+                      <span className="text-xs text-white/20">
+                        Ends at Showcase
                       </span>
                     </div>
-                    <p className="mt-2 text-xs text-white/25">
-                      Ends at Portfolio Showcase
-                    </p>
                   </div>
                 </div>
               </Link>
@@ -358,41 +368,40 @@ export function HomeScreen() {
         </div>
       </section>
 
-      {/* ═══ TIMELINE — Oversized dates, horizontal on desktop ═══ */}
+      {/* ═══ TIMELINE — Oversized dates ═══ */}
       <section
         id="timeline"
-        className="scroll-mt-16 border-t border-white/[0.04] py-20 md:py-32 overflow-hidden"
+        className="scroll-mt-16 border-t border-white/[0.06] py-16 md:py-24"
       >
         <div className="px-6 md:px-12 lg:px-20">
           <Reveal>
-            <p className="font-mono text-xs tracking-[0.3em] uppercase text-amber-400/70 mb-16 md:mb-24">
+            <p className={`font-mono text-xs tracking-[0.3em] uppercase ${accent.textMuted} mb-10 md:mb-16`}>
               Cohort 1 · Spring 2026
             </p>
           </Reveal>
 
-          {/* Desktop: horizontal layout with oversized dates */}
+          {/* Desktop */}
           <div className="hidden md:block">
-            <div className="flex gap-0">
+            <div className="flex">
               {timeline.map((t, i) => {
-                const isClickable = !!t.href;
                 const inner = (
                   <div
-                    className={`group flex-1 border-l border-white/[0.06] pl-6 pr-4 py-2 transition-colors duration-300 ${
-                      isClickable ? "cursor-pointer hover:border-white/20" : ""
+                    className={`group flex-1 border-l border-white/[0.06] pl-5 pr-3 py-2 transition-colors duration-300 ${
+                      t.href ? "cursor-pointer hover:border-white/20" : ""
                     }`}
                   >
                     <p
-                      className={`text-3xl lg:text-4xl font-bold tracking-tight ${
+                      className={`text-2xl lg:text-3xl font-bold tracking-tight transition-colors ${
                         t.highlight
                           ? "text-white"
-                          : "text-white/20 group-hover:text-white/40"
-                      } transition-colors`}
+                          : "text-white/15 group-hover:text-white/30"
+                      }`}
                     >
                       {t.date}
                     </p>
                     <p
-                      className={`mt-2 text-sm ${
-                        t.highlight ? "text-amber-400/70" : "text-white/30"
+                      className={`mt-1 text-xs ${
+                        t.highlight ? `${accent.text}` : "text-white/25"
                       }`}
                     >
                       {t.label}
@@ -412,21 +421,21 @@ export function HomeScreen() {
             </div>
           </div>
 
-          {/* Mobile: vertical with big dates */}
-          <div className="md:hidden space-y-8">
+          {/* Mobile */}
+          <div className="md:hidden space-y-6">
             {timeline.map((t, i) => {
               const content = (
-                <div className="flex items-baseline gap-6">
+                <div className="flex items-baseline gap-5">
                   <span
-                    className={`text-2xl font-bold w-16 shrink-0 ${
-                      t.highlight ? "text-white" : "text-white/20"
+                    className={`text-xl font-bold w-16 shrink-0 ${
+                      t.highlight ? "text-white" : "text-white/15"
                     }`}
                   >
                     {t.date}
                   </span>
                   <span
                     className={`text-sm ${
-                      t.highlight ? "text-amber-400/70" : "text-white/40"
+                      t.highlight ? `${accent.text}` : "text-white/30"
                     }`}
                   >
                     {t.label}
@@ -446,37 +455,35 @@ export function HomeScreen() {
       </section>
 
       {/* ═══ MENTOR CTA — Full-bleed split ═══ */}
-      <section className="border-t border-white/[0.04]">
-        <div className="grid grid-cols-1 md:grid-cols-2 min-h-[50vh]">
-          {/* Left — big text */}
-          <div className="flex items-center px-6 md:px-12 lg:px-20 py-20 md:py-32">
-            <div>
-              <Reveal>
-                <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
-                  Know something
-                  <br />
-                  worth teaching?
-                </h2>
-              </Reveal>
-            </div>
+      <section className="border-t border-white/[0.06]">
+        <div className="grid grid-cols-1 md:grid-cols-2">
+          {/* Left */}
+          <div className="flex items-center px-6 md:px-12 lg:px-20 py-16 md:py-24">
+            <Reveal>
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.1]">
+                Know something
+                <br />
+                worth teaching?
+              </h2>
+            </Reveal>
           </div>
 
-          {/* Right — details + CTA */}
-          <div className="flex items-center px-6 md:px-12 lg:px-20 py-12 md:py-32 md:border-l border-white/[0.04]">
+          {/* Right */}
+          <div className="flex items-center px-6 md:px-12 lg:px-20 py-10 md:py-24 md:border-l border-white/[0.06]">
             <div className="max-w-md">
-              <Reveal delay={100}>
-                <p className="text-lg text-white/40 leading-relaxed">
+              <Reveal delay={80}>
+                <p className="text-base text-white/35 leading-relaxed">
                   Mentors lead workshops on what they&rsquo;re good at. One
                   session or ongoing. You pick the topic, you pick the day.
                 </p>
               </Reveal>
-              <Reveal delay={200}>
+              <Reveal delay={160}>
                 <Link
                   href="/mentor"
-                  className="inline-flex items-center gap-3 mt-10 text-sm font-medium text-black bg-white px-8 py-3.5 rounded-full hover:bg-white/90 transition-colors group"
+                  className={`inline-flex items-center gap-2 mt-8 text-sm font-medium text-white ${accent.bg} px-7 py-3 rounded-full hover:brightness-110 transition-all group`}
                 >
                   Become a Mentor
-                  <span className="inline-block transition-transform group-hover:translate-x-1">
+                  <span className="inline-block transition-transform group-hover:translate-x-0.5">
                     →
                   </span>
                 </Link>
@@ -486,18 +493,18 @@ export function HomeScreen() {
         </div>
       </section>
 
-      {/* ═══ FOOTER — Minimal, left-aligned ═══ */}
-      <footer className="border-t border-white/[0.04] py-12 md:py-16">
-        <div className="px-6 md:px-12 lg:px-20 flex flex-col md:flex-row md:items-end md:justify-between gap-8">
+      {/* ═══ FOOTER ═══ */}
+      <footer className="border-t border-white/[0.06] py-10 md:py-12">
+        <div className="px-6 md:px-12 lg:px-20 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
           <div>
-            <p className="text-sm font-medium text-white/50">
+            <p className="text-sm font-medium text-white/40">
               Buffalo Projects
             </p>
-            <p className="mt-1 text-xs text-white/20">
+            <p className="mt-1 text-xs text-white/15">
               Buffalo, NY · Spring 2026
             </p>
           </div>
-          <div className="flex flex-wrap gap-x-8 gap-y-2 text-xs text-white/25">
+          <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-white/20">
             <Link
               href="/curriculum"
               className="hover:text-white/50 transition-colors"
