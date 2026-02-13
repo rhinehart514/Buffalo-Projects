@@ -19,16 +19,22 @@ function useScrollReveal(
     els.forEach((el) => {
       gsap.fromTo(
         el,
-        { opacity: 0, y: 40 },
+        { opacity: 0, y: 30 },
         {
           opacity: 1,
           y: 0,
-          duration: 0.8,
+          duration: 0.7,
           ease: "power3.out",
-          scrollTrigger: { trigger: el, start: "top 85%" },
+          scrollTrigger: {
+            trigger: el,
+            start: "top 95%",
+            toggleActions: "play none none none",
+          },
         },
       );
     });
+    // Refresh so elements already in viewport get triggered
+    requestAnimationFrame(() => ScrollTrigger.refresh());
   }, [ref, selector]);
 }
 
