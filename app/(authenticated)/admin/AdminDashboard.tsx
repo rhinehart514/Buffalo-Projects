@@ -1,0 +1,295 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-member-access */
+"use client";
+
+import { useEffect, useState } from "react";
+
+import { useAuthStore } from "@/stores/authStore";
+
+/* ═══════════════════════════════════════════════════════════════
+   TYPES
+   ═══════════════════════════════════════════════════════════════ */
+interface Application {
+  id: string;
+  name: string;
+  email: string;
+  school?: string;
+  track: string;
+  diagnostics: {
+    hasIdea: boolean | null;
+    talkedToUsers: boolean | null;
+    hasProduct: boolean | null;
+    hasRealUsers: boolean | null;
+  };
+  whatToBuild?: string;
+  startupStatus?: string;
+  whyBuffaloProjects: string;
+  heardAbout?: string;
+  status: "pending" | "accepted" | "rejected";
+  submittedAt: string;
+  score?: number;
+}
+
+type Tab = "applications" | "builders" | "pods";
+
+/* ═══════════════════════════════════════════════════════════════
+   APPLICATION REVIEW CARD
+   ═══════════════════════════════════════════════════════════════ */
+function ApplicationCard({
+  app,
+  onDecision,
+}: {
+  app: Application;
+  onDecision: (id: string, decision: "accepted" | "rejected") => void;
+}) {
+  const diagScore = [
+    app.diagnostics.hasIdea,
+    app.diagnostics.talkedToUsers,
+    app.diagnostics.hasProduct,
+    app.diagnostics.hasRealUsers,
+  ].filter(Boolean).length;
+
+  return (
+    <div className="border border-white/5 p-6">
+      <div className="flex items-start justify-between">
+        <div>
+          <h3 className="text-lg font-semibold text-white">{app.name}</h3>
+          <p className="text-sm text-white/30">
+            {app.email} · {app.school || "no school"} ·{" "}
+            <span className="text-[#3B82F6]">{app.track}</span>
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-white/20">diag: {diagScore}/4</span>
+          {app.status === "pending" ? (
+            <>
+              <button
+                onClick={() => onDecision(app.id, "accepted")}
+                className="rounded bg-green-600 px-3 py-1 text-xs text-white hover:bg-green-500"
+              >
+                accept
+              </button>
+              <button
+                onClick={() => onDecision(app.id, "rejected")}
+                className="rounded bg-red-600/50 px-3 py-1 text-xs text-white hover:bg-red-500"
+              >
+                reject
+              </button>
+            </>
+          ) : (
+            <span
+              className={`text-xs ${app.status === "accepted" ? "text-green-400" : "text-red-400"}`}
+            >
+              {app.status}
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div className="mt-4 space-y-3">
+        {app.track === "pre-builder" && app.whatToBuild && (
+          <div>
+            <p className="text-xs uppercase tracking-[0.15em] text-white/20">
+              wants to build
+            </p>
+            <p className="mt-1 text-sm text-white/60">{app.whatToBuild}</p>
+          </div>
+        )}
+        {app.track === "active-founder" && app.startupStatus && (
+          <div>
+            <p className="text-xs uppercase tracking-[0.15em] text-white/20">
+              startup status
+            </p>
+            <p className="mt-1 text-sm text-white/60">{app.startupStatus}</p>
+          </div>
+        )}
+        <div>
+          <p className="text-xs uppercase tracking-[0.15em] text-white/20">
+            why buffalo projects
+          </p>
+          <p className="mt-1 text-sm text-white/60">
+            {app.whyBuffaloProjects}
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-4 flex gap-4 text-xs text-white/20">
+        <span>idea: {app.diagnostics.hasIdea ? "✓" : "✗"}</span>
+        <span>users: {app.diagnostics.talkedToUsers ? "✓" : "✗"}</span>
+        <span>product: {app.diagnostics.hasProduct ? "✓" : "✗"}</span>
+        <span>real users: {app.diagnostics.hasRealUsers ? "✓" : "✗"}</span>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MAIN DASHBOARD
+   ═══════════════════════════════════════════════════════════════ */
+export function AdminDashboard() {
+  const { user } = useAuthStore();
+  const [tab, setTab] = useState<Tab>("applications");
+  const [applications, setApplications] = useState<Application[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<"all" | "pending" | "accepted" | "rejected">("pending");
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const res = await fetch(`/api/admin/applications?status=${filter}`);
+        if (res.ok) {
+          const data = await res.json();
+          setApplications(data.applications ?? []);
+        }
+      } catch {
+        // fail silently
+      } finally {
+        setLoading(false);
+      }
+    };
+    void load();
+  }, [filter]);
+
+  const handleDecision = async (
+    appId: string,
+    decision: "accepted" | "rejected",
+  ) => {
+    try {
+      const res = await fetch("/api/admin/applications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          applicationId: appId,
+          decision,
+          reviewedBy: user?.uid,
+        }),
+      });
+      if (res.ok) {
+        setApplications((prev) =>
+          prev.map((a) =>
+            a.id === appId ? { ...a, status: decision } : a,
+          ),
+        );
+      }
+    } catch {
+      // fail silently
+    }
+  };
+
+  const counts = {
+    pending: applications.filter((a) => a.status === "pending").length,
+    accepted: applications.filter((a) => a.status === "accepted").length,
+    rejected: applications.filter((a) => a.status === "rejected").length,
+  };
+
+  return (
+    <div className="min-h-screen bg-black px-6 pt-28 pb-20 md:px-16 lg:px-24">
+      <div className="mx-auto max-w-5xl">
+        <p className="text-xs uppercase tracking-[0.2em] text-[#3B82F6]">
+          Admin
+        </p>
+        <h1 className="mt-4 text-3xl font-bold text-white">
+          Buffalo Projects — Cohort 1
+        </h1>
+
+        {/* Tabs */}
+        <div className="mt-10 flex gap-1 border-b border-white/5">
+          {(["applications", "builders", "pods"] as const).map((t) => (
+            <button
+              key={t}
+              onClick={() => setTab(t)}
+              className={`px-4 py-3 text-sm transition-colors ${
+                tab === t
+                  ? "border-b-2 border-[#3B82F6] text-white"
+                  : "text-white/30 hover:text-white/60"
+              }`}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+
+        {tab === "applications" && (
+          <>
+            {/* Stats */}
+            <div className="mt-8 grid grid-cols-3 gap-4">
+              <div className="border border-white/5 p-4">
+                <p className="text-2xl font-bold text-yellow-400">
+                  {counts.pending}
+                </p>
+                <p className="text-xs uppercase tracking-[0.15em] text-white/30">
+                  pending
+                </p>
+              </div>
+              <div className="border border-white/5 p-4">
+                <p className="text-2xl font-bold text-green-400">
+                  {counts.accepted}
+                </p>
+                <p className="text-xs uppercase tracking-[0.15em] text-white/30">
+                  accepted
+                </p>
+              </div>
+              <div className="border border-white/5 p-4">
+                <p className="text-2xl font-bold text-red-400">
+                  {counts.rejected}
+                </p>
+                <p className="text-xs uppercase tracking-[0.15em] text-white/30">
+                  rejected
+                </p>
+              </div>
+            </div>
+
+            {/* Filter */}
+            <div className="mt-6 flex gap-2">
+              {(["all", "pending", "accepted", "rejected"] as const).map(
+                (f) => (
+                  <button
+                    key={f}
+                    onClick={() => setFilter(f)}
+                    className={`px-3 py-1 text-xs transition-all ${
+                      filter === f
+                        ? "bg-white/10 text-white"
+                        : "text-white/30 hover:text-white/60"
+                    }`}
+                  >
+                    {f}
+                  </button>
+                ),
+              )}
+            </div>
+
+            {/* Application list */}
+            <div className="mt-6 space-y-4">
+              {loading ? (
+                <p className="py-10 text-center text-white/20">Loading...</p>
+              ) : applications.length === 0 ? (
+                <p className="py-10 text-center text-white/20">
+                  No applications yet.
+                </p>
+              ) : (
+                applications.map((app) => (
+                  <ApplicationCard
+                    key={app.id}
+                    app={app}
+                    onDecision={(id, d) => void handleDecision(id, d)}
+                  />
+                ))
+              )}
+            </div>
+          </>
+        )}
+
+        {tab === "builders" && (
+          <div className="mt-8 py-10 text-center text-white/20">
+            Builder management coming after cohort starts.
+          </div>
+        )}
+
+        {tab === "pods" && (
+          <div className="mt-8 py-10 text-center text-white/20">
+            Pod assignment available after applications close (March 15).
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
