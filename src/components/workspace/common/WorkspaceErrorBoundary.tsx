@@ -318,7 +318,7 @@ export class WorkspaceErrorBoundary extends Component<
             <p>
               If this error persists, try refreshing the page or{" "}
               <a
-                href="/support"
+                href="mailto:hello@buffaloprojects.com"
                 className="text-primary underline-offset-4 hover:underline"
               >
                 contact support

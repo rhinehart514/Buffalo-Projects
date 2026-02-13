@@ -140,7 +140,7 @@ export function SignInScreen() {
                   Password
                 </Label>
                 <Link
-                  href="/support"
+                  href="mailto:hello@buffaloprojects.com"
                   className="text-xs font-medium text-primary transition-colors hover:text-primary/80"
                 >
                   Forgot password?
