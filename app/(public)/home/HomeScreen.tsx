@@ -17,7 +17,7 @@ export function HomeScreen() {
   const mainRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!mainRef.current) return;
+    if (!mainRef.current) { return; }
     const ctx = gsap.context(() => {
       // Fade-up reveals
       gsap.utils.toArray<HTMLElement>(".reveal").forEach((el) => {
@@ -71,7 +71,7 @@ export function HomeScreen() {
         );
       });
 
-      requestAnimationFrame(() => ScrollTrigger.refresh());
+      window.requestAnimationFrame(() => ScrollTrigger.refresh());
     }, mainRef);
 
     return () => ctx.revert();
