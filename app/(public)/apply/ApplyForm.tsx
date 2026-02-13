@@ -134,7 +134,12 @@ function DetailsForm({
     email: "",
     school: "",
     track,
-    diagnostics: { hasIdea: null, talkedToUsers: null, hasProduct: null, hasRealUsers: null },
+    diagnostics: {
+      hasIdea: null,
+      talkedToUsers: null,
+      hasProduct: null,
+      hasRealUsers: null,
+    },
     whatToBuild: "",
     startupStatus: "",
     whyBuffaloProjects: "",
@@ -189,7 +194,9 @@ function DetailsForm({
 
   const inputClass = (field: string) =>
     `w-full bg-transparent border-b ${
-      errors[field] ? "border-red-500/60" : "border-white/[0.1] focus:border-[#3B82F6]/60"
+      errors[field]
+        ? "border-red-500/60"
+        : "border-white/[0.1] focus:border-[#3B82F6]/60"
     } py-3 text-white outline-none transition-colors placeholder:text-white/30`;
 
   const updateDiag = (key: keyof DiagnosticAnswers, val: boolean) => {
@@ -218,11 +225,16 @@ function DetailsForm({
 
         <div ref={formRef} className="mt-16 space-y-10">
           <div className="form-row">
-            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">Name *</label>
+            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">
+              Name *
+            </label>
             <input
               type="text"
               value={form.name}
-              onChange={(e) => { setForm({ ...form, name: e.target.value }); setErrors({ ...errors, name: false }); }}
+              onChange={(e) => {
+                setForm({ ...form, name: e.target.value });
+                setErrors({ ...errors, name: false });
+              }}
               placeholder="Your full name"
               className={inputClass("name")}
               autoFocus
@@ -230,18 +242,25 @@ function DetailsForm({
           </div>
 
           <div className="form-row">
-            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">Email *</label>
+            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">
+              Email *
+            </label>
             <input
               type="email"
               value={form.email}
-              onChange={(e) => { setForm({ ...form, email: e.target.value }); setErrors({ ...errors, email: false }); }}
+              onChange={(e) => {
+                setForm({ ...form, email: e.target.value });
+                setErrors({ ...errors, email: false });
+              }}
               placeholder="you@example.com"
               className={inputClass("email")}
             />
           </div>
 
           <div className="form-row">
-            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">School or organization</label>
+            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">
+              School or organization
+            </label>
             <input
               type="text"
               value={form.school}
@@ -253,31 +272,57 @@ function DetailsForm({
 
           {/* Diagnostics */}
           <div className="form-row space-y-8 rounded-xl border border-white/[0.08] bg-white/[0.02] p-8">
-            <p className="text-xs uppercase tracking-wider text-[#3B82F6]">Quick diagnostic</p>
+            <p className="text-xs uppercase tracking-wider text-[#3B82F6]">
+              Quick diagnostic
+            </p>
             <div>
-              <label className="mb-2 block text-sm text-white/60">Do you have an idea?</label>
-              <YesNo value={form.diagnostics.hasIdea} onChange={(v) => updateDiag("hasIdea", v)} />
+              <label className="mb-2 block text-sm text-white/60">
+                Do you have an idea?
+              </label>
+              <YesNo
+                value={form.diagnostics.hasIdea}
+                onChange={(v) => updateDiag("hasIdea", v)}
+              />
             </div>
             <div>
-              <label className="mb-2 block text-sm text-white/60">Have you talked to potential users?</label>
-              <YesNo value={form.diagnostics.talkedToUsers} onChange={(v) => updateDiag("talkedToUsers", v)} />
+              <label className="mb-2 block text-sm text-white/60">
+                Have you talked to potential users?
+              </label>
+              <YesNo
+                value={form.diagnostics.talkedToUsers}
+                onChange={(v) => updateDiag("talkedToUsers", v)}
+              />
             </div>
             <div>
-              <label className="mb-2 block text-sm text-white/60">Do you have a working product?</label>
-              <YesNo value={form.diagnostics.hasProduct} onChange={(v) => updateDiag("hasProduct", v)} />
+              <label className="mb-2 block text-sm text-white/60">
+                Do you have a working product?
+              </label>
+              <YesNo
+                value={form.diagnostics.hasProduct}
+                onChange={(v) => updateDiag("hasProduct", v)}
+              />
             </div>
             <div>
-              <label className="mb-2 block text-sm text-white/60">Do you have real users?</label>
-              <YesNo value={form.diagnostics.hasRealUsers} onChange={(v) => updateDiag("hasRealUsers", v)} />
+              <label className="mb-2 block text-sm text-white/60">
+                Do you have real users?
+              </label>
+              <YesNo
+                value={form.diagnostics.hasRealUsers}
+                onChange={(v) => updateDiag("hasRealUsers", v)}
+              />
             </div>
           </div>
 
           <div className="form-row">
             <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">
-              {track === "operator" ? "What AI skills are you most interested in? *" : "What do you want to build? *"}
+              {track === "operator"
+                ? "What AI skills are you most interested in? *"
+                : "What do you want to build? *"}
             </label>
             <textarea
-              value={track === "operator" ? form.startupStatus : form.whatToBuild}
+              value={
+                track === "operator" ? form.startupStatus : form.whatToBuild
+              }
               onChange={(e) => {
                 if (track === "operator") {
                   setForm({ ...form, startupStatus: e.target.value });
@@ -287,29 +332,44 @@ function DetailsForm({
                   setErrors({ ...errors, whatToBuild: false });
                 }
               }}
-              placeholder={track === "builder" ? "An idea, a hunch, or 'I don't know yet' — all valid" : "Automation, agents, vibe coding, GEO — what excites you?"}
+              placeholder={
+                track === "builder"
+                  ? "An idea, a hunch, or 'I don't know yet' — all valid"
+                  : "Automation, agents, vibe coding, GEO — what excites you?"
+              }
               rows={4}
               className={`w-full resize-none bg-transparent border-b ${
-                errors[track === "operator" ? "startupStatus" : "whatToBuild"] ? "border-red-500/60" : "border-white/[0.1] focus:border-[#3B82F6]/60"
+                errors[track === "operator" ? "startupStatus" : "whatToBuild"]
+                  ? "border-red-500/60"
+                  : "border-white/[0.1] focus:border-[#3B82F6]/60"
               } py-3 text-white outline-none transition-colors placeholder:text-white/30`}
             />
           </div>
 
           <div className="form-row">
-            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">Why Buffalo Projects? *</label>
+            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">
+              Why Buffalo Projects? *
+            </label>
             <textarea
               value={form.whyBuffaloProjects}
-              onChange={(e) => { setForm({ ...form, whyBuffaloProjects: e.target.value }); setErrors({ ...errors, whyBuffaloProjects: false }); }}
+              onChange={(e) => {
+                setForm({ ...form, whyBuffaloProjects: e.target.value });
+                setErrors({ ...errors, whyBuffaloProjects: false });
+              }}
               placeholder="What are you hoping to get out of this?"
               rows={3}
               className={`w-full resize-none bg-transparent border-b ${
-                errors["whyBuffaloProjects"] ? "border-red-500/60" : "border-white/[0.1] focus:border-[#3B82F6]/60"
+                errors["whyBuffaloProjects"]
+                  ? "border-red-500/60"
+                  : "border-white/[0.1] focus:border-[#3B82F6]/60"
               } py-3 text-white outline-none transition-colors placeholder:text-white/30`}
             />
           </div>
 
           <div className="form-row">
-            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">How did you hear about us?</label>
+            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">
+              How did you hear about us?
+            </label>
             <input
               type="text"
               value={form.heardAbout}
@@ -392,8 +452,9 @@ function Success({ track }: { track: Track }) {
         </h1>
         <p className="mt-8 text-lg leading-relaxed text-white/60">
           We got your application as a{" "}
-          <span className="text-[#3B82F6]">{track}</span>. Pods get assigned
-          the week of March 17. You&rsquo;ll hear from us before kickoff on March 22.
+          <span className="text-[#3B82F6]">{track}</span>. Pods get assigned the
+          week of March 17. You&rsquo;ll hear from us before kickoff on March
+          22.
         </p>
         <div className="mt-16">
           <Link
