@@ -41,25 +41,10 @@ export function HomeScreen() {
 
   return (
     <div ref={mainRef} className="min-h-screen bg-black text-white">
-      {/* ── NAV ────────────────────────────────────────────────── */}
-      <nav className="fixed top-0 z-50 w-full bg-black/80 backdrop-blur-md border-b border-white/5">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <span className="font-mono text-sm font-bold tracking-tight">
-            BUFFALO PROJECTS
-          </span>
-          <Link
-            href="/apply"
-            className="rounded bg-[#3B82F6] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#2563EB]"
-          >
-            Apply now
-          </Link>
-        </div>
-      </nav>
-
       {/* ── HERO ───────────────────────────────────────────────── */}
       <section className="flex min-h-screen flex-col justify-center px-6 pt-20">
         <div className="mx-auto max-w-3xl">
-          <div className="reveal">
+          <div>
             <p className="mb-6 font-mono text-sm text-[#3B82F6]">
               Free 10-week accelerator · Buffalo, NY · Spring 2026
             </p>
@@ -80,7 +65,7 @@ export function HomeScreen() {
               real time learning how to get users, customers, and attention.
             </p>
           </div>
-          <div className="reveal mt-10 flex items-center gap-6">
+          <div className="mt-10 flex items-center gap-6">
             <Link
               href="/apply"
               className="rounded bg-[#3B82F6] px-6 py-3 text-base font-medium text-white transition hover:bg-[#2563EB]"
@@ -95,7 +80,7 @@ export function HomeScreen() {
       </section>
 
       {/* ── THESIS ─────────────────────────────────────────────── */}
-      <section className="px-6 py-32">
+      <section className="px-6 py-20">
         <div className="mx-auto max-w-3xl">
           <div className="reveal">
             <p className="font-mono text-sm text-[#3B82F6] mb-8">
@@ -117,7 +102,7 @@ export function HomeScreen() {
       </section>
 
       {/* ── HOW IT WORKS ──────────────────────────────────────── */}
-      <section className="px-6 py-32 border-t border-white/5">
+      <section className="px-6 py-20 border-t border-white/5">
         <div className="mx-auto max-w-3xl">
           <div className="reveal">
             <p className="font-mono text-sm text-[#3B82F6] mb-8">
@@ -194,7 +179,7 @@ export function HomeScreen() {
       </section>
 
       {/* ── TWO TRACKS ────────────────────────────────────────── */}
-      <section className="px-6 py-32 border-t border-white/5">
+      <section className="px-6 py-20 border-t border-white/5">
         <div className="mx-auto max-w-3xl">
           <div className="reveal">
             <p className="font-mono text-sm text-[#3B82F6] mb-8">FOR WHO</p>
@@ -238,7 +223,7 @@ export function HomeScreen() {
       </section>
 
       {/* ── DEMO DAY ──────────────────────────────────────────── */}
-      <section className="px-6 py-32 border-t border-white/5">
+      <section className="px-6 py-20 border-t border-white/5">
         <div className="mx-auto max-w-3xl">
           <div className="reveal">
             <p className="font-mono text-sm text-[#3B82F6] mb-8">DEMO DAY</p>
@@ -282,7 +267,7 @@ export function HomeScreen() {
       </section>
 
       {/* ── OPEN SOURCE ───────────────────────────────────────── */}
-      <section className="px-6 py-32 border-t border-white/5">
+      <section className="px-6 py-20 border-t border-white/5">
         <div className="mx-auto max-w-3xl">
           <div className="reveal">
             <p className="font-mono text-sm text-[#3B82F6] mb-8">
@@ -299,7 +284,7 @@ export function HomeScreen() {
       </section>
 
       {/* ── TIMELINE ──────────────────────────────────────────── */}
-      <section className="px-6 py-32 border-t border-white/5">
+      <section className="px-6 py-20 border-t border-white/5">
         <div className="mx-auto max-w-3xl">
           <div className="reveal">
             <p className="font-mono text-sm text-[#3B82F6] mb-8">TIMELINE</p>
@@ -336,7 +321,7 @@ export function HomeScreen() {
       </section>
 
       {/* ── CTA ───────────────────────────────────────────────── */}
-      <section className="px-6 py-32 border-t border-white/5">
+      <section className="px-6 py-20 border-t border-white/5">
         <div className="mx-auto max-w-3xl text-center">
           <div className="reveal">
             <h2 className="text-3xl font-bold mb-4">Ready to build?</h2>
