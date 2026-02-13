@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-return */
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // BUFFALO PROJECTS — ACCELERATOR SERVICE
 // Firebase CRUD for builders, pods, stages, submissions, distribution
@@ -45,7 +44,6 @@ function requireDb() {
 }
 
 // Utility: convert Firestore Timestamp to Date (used in data transformations)
-// @ts-ignore unused but kept for future use
 // function toDate(ts: unknown): Date {
 //   if (ts instanceof Timestamp) return ts.toDate();
 //   if (ts instanceof Date) return ts;
