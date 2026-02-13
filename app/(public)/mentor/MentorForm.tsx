@@ -64,7 +64,10 @@ export function MentorForm() {
     }
   }, [submitted]);
 
-  const toggleItem = (field: "sessionTypes" | "preferredDays", item: string) => {
+  const toggleItem = (
+    field: "sessionTypes" | "preferredDays",
+    item: string,
+  ) => {
     setForm((prev) => ({
       ...prev,
       [field]: prev[field].includes(item)
@@ -106,7 +109,9 @@ export function MentorForm() {
 
   const inputClass = (field: string) =>
     `w-full bg-transparent border-b ${
-      errors[field] ? "border-red-500/60" : "border-white/[0.1] focus:border-[#3B82F6]/60"
+      errors[field]
+        ? "border-red-500/60"
+        : "border-white/[0.1] focus:border-[#3B82F6]/60"
     } py-3 text-white outline-none transition-colors placeholder:text-white/30`;
 
   if (submitted) {
@@ -148,11 +153,16 @@ export function MentorForm() {
 
         <div ref={formRef} className="mt-16 space-y-10">
           <div className="form-row">
-            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">Name *</label>
+            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">
+              Name *
+            </label>
             <input
               type="text"
               value={form.name}
-              onChange={(e) => { setForm({ ...form, name: e.target.value }); setErrors({ ...errors, name: false }); }}
+              onChange={(e) => {
+                setForm({ ...form, name: e.target.value });
+                setErrors({ ...errors, name: false });
+              }}
               placeholder="Your full name"
               className={inputClass("name")}
               autoFocus
@@ -160,18 +170,25 @@ export function MentorForm() {
           </div>
 
           <div className="form-row">
-            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">Email *</label>
+            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">
+              Email *
+            </label>
             <input
               type="email"
               value={form.email}
-              onChange={(e) => { setForm({ ...form, email: e.target.value }); setErrors({ ...errors, email: false }); }}
+              onChange={(e) => {
+                setForm({ ...form, email: e.target.value });
+                setErrors({ ...errors, email: false });
+              }}
               placeholder="you@example.com"
               className={inputClass("email")}
             />
           </div>
 
           <div className="form-row">
-            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">LinkedIn URL</label>
+            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">
+              LinkedIn URL
+            </label>
             <input
               type="url"
               value={form.linkedin}
@@ -182,7 +199,9 @@ export function MentorForm() {
           </div>
 
           <div className="form-row">
-            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">What are you good at?</label>
+            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">
+              What are you good at?
+            </label>
             <textarea
               value={form.expertise}
               onChange={(e) => setForm({ ...form, expertise: e.target.value })}
@@ -193,7 +212,9 @@ export function MentorForm() {
           </div>
 
           <div className="form-row">
-            <label className="mb-4 block text-xs uppercase tracking-wider text-white/40">Session type</label>
+            <label className="mb-4 block text-xs uppercase tracking-wider text-white/40">
+              Session type
+            </label>
             <div className="flex flex-wrap gap-3">
               {SESSION_TYPES.map((type) => (
                 <button
@@ -212,7 +233,9 @@ export function MentorForm() {
           </div>
 
           <div className="form-row">
-            <label className="mb-4 block text-xs uppercase tracking-wider text-white/40">Preferred days</label>
+            <label className="mb-4 block text-xs uppercase tracking-wider text-white/40">
+              Preferred days
+            </label>
             <div className="flex flex-wrap gap-3">
               {DAY_OPTIONS.map((day) => (
                 <button
@@ -231,7 +254,9 @@ export function MentorForm() {
           </div>
 
           <div className="form-row">
-            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">Anything else?</label>
+            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">
+              Anything else?
+            </label>
             <textarea
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}

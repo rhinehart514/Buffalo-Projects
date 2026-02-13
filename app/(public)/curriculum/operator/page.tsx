@@ -18,7 +18,8 @@ const weeks = [
       "Tools overview — what's possible now",
       "Set up your workspace and accounts",
     ],
-    deliverable: "Personal AI toolkit audit — what you use today vs. what's available.",
+    deliverable:
+      "Personal AI toolkit audit — what you use today vs. what's available.",
   },
   {
     week: 2,
@@ -42,7 +43,8 @@ const weeks = [
       "Autonomous workflows",
       "When to use agents vs. manual processes",
     ],
-    deliverable: "One working AI agent that automates a real task in your life/work.",
+    deliverable:
+      "One working AI agent that automates a real task in your life/work.",
   },
   {
     week: 4,
@@ -78,7 +80,8 @@ const weeks = [
       "Market sizing and opportunity mapping",
       "Building dashboards and reports",
     ],
-    deliverable: "Complete competitive analysis or market report using AI tools.",
+    deliverable:
+      "Complete competitive analysis or market report using AI tools.",
   },
   {
     week: 7,
@@ -90,7 +93,8 @@ const weeks = [
       "Project planning with AI",
       "Start building",
     ],
-    deliverable: "Project brief: what you're building, who it's for, and your 3-week plan.",
+    deliverable:
+      "Project brief: what you're building, who it's for, and your 3-week plan.",
   },
   {
     week: 8,
@@ -154,10 +158,10 @@ export default function OperatorTrackPage() {
               key={w.week}
               className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-8 transition-all duration-300 hover:border-white/[0.15]"
             >
-              <p className="font-mono text-sm text-[#3B82F6]">
-                Week {w.week}
-              </p>
-              <h2 className="mt-2 text-xl font-semibold text-white">{w.title}</h2>
+              <p className="font-mono text-sm text-[#3B82F6]">Week {w.week}</p>
+              <h2 className="mt-2 text-xl font-semibold text-white">
+                {w.title}
+              </h2>
               <p className="mt-3 text-sm leading-relaxed text-white/50">
                 {w.desc}
               </p>

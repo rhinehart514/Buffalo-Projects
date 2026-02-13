@@ -19,8 +19,10 @@ const weeks = [
       "Set up your AI stack (Cursor, Replit, v0)",
     ],
     deliverable: "60-second pitch video posted to your pod channel.",
-    fresh: "Start brainstorming 3–5 problem areas you care about. Don't commit yet — explore.",
-    building: "Sharpen your pitch around your existing product. What's your distribution edge?",
+    fresh:
+      "Start brainstorming 3–5 problem areas you care about. Don't commit yet — explore.",
+    building:
+      "Sharpen your pitch around your existing product. What's your distribution edge?",
   },
   {
     week: 2,
@@ -33,8 +35,10 @@ const weeks = [
       "Identify your ICP (ideal customer profile)",
     ],
     deliverable: "Summary of 10 user interviews + validated problem statement.",
-    fresh: "These interviews will help you pick a problem. Talk to people in your target space — listen more than pitch.",
-    building: "Interview your existing users. What do they actually value? What's missing?",
+    fresh:
+      "These interviews will help you pick a problem. Talk to people in your target space — listen more than pitch.",
+    building:
+      "Interview your existing users. What do they actually value? What's missing?",
   },
   {
     week: 3,
@@ -47,8 +51,10 @@ const weeks = [
       "Deploy to production",
     ],
     deliverable: "Live, deployed MVP with a shareable URL.",
-    fresh: "Build the simplest version of your idea. One feature, one user flow. Ship it.",
-    building: "Use this week to build the one feature your users keep asking for. Or rebuild a core flow with AI tools.",
+    fresh:
+      "Build the simplest version of your idea. One feature, one user flow. Ship it.",
+    building:
+      "Use this week to build the one feature your users keep asking for. Or rebuild a core flow with AI tools.",
   },
   {
     week: 4,
@@ -60,9 +66,12 @@ const weeks = [
       "GEO basics (Generative Engine Optimization)",
       "Build your distribution playbook",
     ],
-    deliverable: "Written distribution strategy with channel, tactics, and timeline.",
-    fresh: "Pick the channel where your ICP already hangs out. Go where they are, not where you're comfortable.",
-    building: "Audit what's working and what's not. Double down on your best channel — or try one you've been ignoring.",
+    deliverable:
+      "Written distribution strategy with channel, tactics, and timeline.",
+    fresh:
+      "Pick the channel where your ICP already hangs out. Go where they are, not where you're comfortable.",
+    building:
+      "Audit what's working and what's not. Double down on your best channel — or try one you've been ignoring.",
   },
   {
     week: 5,
@@ -75,8 +84,10 @@ const weeks = [
       "Track everything in a simple CRM",
     ],
     deliverable: "10 real users (not friends/family) using your product.",
-    fresh: "Your first 10 users will teach you more than any research. Get them one by one.",
-    building: "If you already have users, focus on activating churned ones or converting your waitlist.",
+    fresh:
+      "Your first 10 users will teach you more than any research. Get them one by one.",
+    building:
+      "If you already have users, focus on activating churned ones or converting your waitlist.",
   },
   {
     week: 6,
@@ -89,8 +100,10 @@ const weeks = [
       "Organic growth mechanics",
     ],
     deliverable: "Published content piece + social proof asset.",
-    fresh: "Document your journey from zero. \"I'm building X because Y\" — authenticity wins early.",
-    building: "Turn your user stories into case studies. Show real results, not vanity metrics.",
+    fresh:
+      'Document your journey from zero. "I\'m building X because Y" — authenticity wins early.',
+    building:
+      "Turn your user stories into case studies. Show real results, not vanity metrics.",
   },
   {
     week: 7,
@@ -103,8 +116,10 @@ const weeks = [
       "Rapid iteration cycles",
     ],
     deliverable: "Updated product based on user feedback + metrics dashboard.",
-    fresh: "Be honest about what's working. It's okay to pivot — better now than week 10.",
-    building: "Set up proper analytics if you haven't. What does your retention curve look like?",
+    fresh:
+      "Be honest about what's working. It's okay to pivot — better now than week 10.",
+    building:
+      "Set up proper analytics if you haven't. What does your retention curve look like?",
   },
   {
     week: 8,
@@ -117,8 +132,10 @@ const weeks = [
       "When to add a second channel",
     ],
     deliverable: "100 users milestone (or clear path with evidence of growth).",
-    fresh: "Focus on retention before acquisition. Make your first 10 users love it before chasing 100.",
-    building: "Systematize your growth. What can you automate? What needs to stay manual?",
+    fresh:
+      "Focus on retention before acquisition. Make your first 10 users love it before chasing 100.",
+    building:
+      "Systematize your growth. What can you automate? What needs to stay manual?",
   },
   {
     week: 9,
@@ -131,8 +148,10 @@ const weeks = [
       "Slide design (or no slides)",
     ],
     deliverable: "Polished 5-minute pitch, rehearsed with pod.",
-    fresh: "Your story is powerful: \"I started with nothing and built this.\" Lean into the journey.",
-    building: "Lead with traction. Numbers, users, revenue — let the data tell the story.",
+    fresh:
+      'Your story is powerful: "I started with nothing and built this." Lean into the journey.',
+    building:
+      "Lead with traction. Numbers, users, revenue — let the data tell the story.",
   },
   {
     week: 10,
@@ -145,8 +164,10 @@ const weeks = [
       "What comes next — fundraising, growth, or both",
     ],
     deliverable: "Demo Day presentation. Ship it.",
-    fresh: "You built something from nothing in 10 weeks. That's the pitch. Own it.",
-    building: "Show growth trajectory. Where were you week 1 vs. now? What's the next milestone?",
+    fresh:
+      "You built something from nothing in 10 weeks. That's the pitch. Own it.",
+    building:
+      "Show growth trajectory. Where were you week 1 vs. now? What's the next milestone?",
   },
 ];
 
@@ -172,12 +193,14 @@ export default function BuilderTrackPage() {
         <div className="mt-12 grid gap-4 md:grid-cols-2">
           <div className="border-l-2 border-white/[0.1] pl-4">
             <p className="text-sm italic text-white/40">
-              🌱 Starting fresh? Have an idea, exploring, haven&apos;t built yet — each week has guidance for you.
+              🌱 Starting fresh? Have an idea, exploring, haven&apos;t built yet
+              — each week has guidance for you.
             </p>
           </div>
           <div className="border-l-2 border-white/[0.1] pl-4">
             <p className="text-sm italic text-white/40">
-              🚀 Already building? Have a product, have users (or close) — each week has guidance for you too.
+              🚀 Already building? Have a product, have users (or close) — each
+              week has guidance for you too.
             </p>
           </div>
         </div>
@@ -188,10 +211,10 @@ export default function BuilderTrackPage() {
               key={w.week}
               className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-8 transition-all duration-300 hover:border-white/[0.15]"
             >
-              <p className="font-mono text-sm text-[#3B82F6]">
-                Week {w.week}
-              </p>
-              <h2 className="mt-2 text-xl font-semibold text-white">{w.title}</h2>
+              <p className="font-mono text-sm text-[#3B82F6]">Week {w.week}</p>
+              <h2 className="mt-2 text-xl font-semibold text-white">
+                {w.title}
+              </h2>
               <p className="mt-3 text-sm leading-relaxed text-white/50">
                 {w.desc}
               </p>
@@ -215,7 +238,9 @@ export default function BuilderTrackPage() {
                 </div>
                 <div className="border-l border-white/[0.08] pl-4">
                   <p className="text-xs text-white/30">Already building?</p>
-                  <p className="mt-1 text-sm italic text-white/40">{w.building}</p>
+                  <p className="mt-1 text-sm italic text-white/40">
+                    {w.building}
+                  </p>
                 </div>
               </div>
 

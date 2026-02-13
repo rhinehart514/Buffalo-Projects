@@ -31,7 +31,14 @@ export function HomeScreen() {
         gsap.fromTo(
           els,
           { opacity: 0, y: 12 },
-          { opacity: 1, y: 0, duration: 1, stagger: 0.12, ease: "power3.out", delay: 0.3 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 1,
+            stagger: 0.12,
+            ease: "power3.out",
+            delay: 0.3,
+          },
         );
       }
 
@@ -55,7 +62,10 @@ export function HomeScreen() {
   }, []);
 
   return (
-    <div ref={mainRef} className="bg-black text-white selection:bg-[#3B82F6]/30">
+    <div
+      ref={mainRef}
+      className="bg-black text-white selection:bg-[#3B82F6]/30"
+    >
       {/* ═══ HERO ═══ */}
       <section className="relative flex min-h-screen flex-col items-center justify-center px-6 bg-[radial-gradient(ellipse_at_center,rgba(59,130,246,0.08)_0%,transparent_70%)]">
         <div className="text-center">
@@ -88,16 +98,16 @@ export function HomeScreen() {
       </section>
 
       {/* ═══ THE PROBLEM ═══ */}
-      <section className="border-t border-white/[0.06] py-24 md:py-32">
+      <section className="border-t border-white/[0.06] py-20 md:py-28">
         <div className="mx-auto max-w-5xl px-6">
           <h2 className="fade-up text-3xl font-semibold tracking-tight text-white md:text-5xl">
             Building is the easy part.
           </h2>
           <p className="fade-up mt-6 max-w-2xl text-lg leading-relaxed text-white/50">
-            AI tools let anyone ship a product in a weekend. The bottleneck moved.
-            It&rsquo;s not code anymore — it&rsquo;s taste, distribution, and judgment.
-            Knowing what&rsquo;s worth making. Getting it in front of people.
-            Listening to what they tell you.
+            AI tools let anyone ship a product in a weekend. The bottleneck
+            moved. It&rsquo;s not code anymore — it&rsquo;s taste, distribution,
+            and judgment. Knowing what&rsquo;s worth making. Getting it in front
+            of people. Listening to what they tell you.
           </p>
           <p className="fade-up mt-4 text-lg text-white/70">
             Nobody&rsquo;s teaching that well. We&rsquo;re trying to.
@@ -106,7 +116,7 @@ export function HomeScreen() {
       </section>
 
       {/* ═══ HOW IT WORKS ═══ */}
-      <section className="border-t border-white/[0.06] py-24 md:py-32">
+      <section className="border-t border-white/[0.06] py-20 md:py-28">
         <div className="mx-auto max-w-5xl px-6">
           <p className="fade-up text-sm uppercase tracking-wider text-white/30">
             How it works
@@ -137,9 +147,16 @@ export function HomeScreen() {
                 className="fade-up rounded-xl border border-white/[0.08] bg-white/[0.02] p-8 transition-all duration-300 hover:border-white/[0.15]"
               >
                 <p className="font-mono text-sm text-[#3B82F6]">{card.num}</p>
-                <h3 className="mt-3 text-xl font-semibold text-white">{card.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-white/50">{card.desc}</p>
-                <Link href={card.link.href} className="mt-4 inline-block text-sm text-[#3B82F6]">
+                <h3 className="mt-3 text-xl font-semibold text-white">
+                  {card.title}
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-white/50">
+                  {card.desc}
+                </p>
+                <Link
+                  href={card.link.href}
+                  className="mt-4 inline-block text-sm text-[#3B82F6]"
+                >
                   {card.link.label}
                 </Link>
               </div>
@@ -149,7 +166,7 @@ export function HomeScreen() {
       </section>
 
       {/* ═══ TWO TRACKS ═══ */}
-      <section className="border-t border-white/[0.06] py-24 md:py-32">
+      <section className="border-t border-white/[0.06] py-20 md:py-28">
         <div className="mx-auto max-w-5xl px-6">
           <p className="fade-up text-sm uppercase tracking-wider text-white/30">
             Two tracks
@@ -168,19 +185,22 @@ export function HomeScreen() {
             <div className="fade-up rounded-xl border border-white/[0.08] border-l-2 border-l-[#3B82F6] bg-white/[0.02] p-8 transition-all duration-300 hover:border-white/[0.15] hover:border-l-[#3B82F6]">
               <h3 className="text-2xl font-semibold text-white">Operator</h3>
               <p className="mt-3 text-white/50">
-                You want to be dangerous with AI. Vibe coding, agents, automation.
+                You want to be dangerous with AI. Vibe coding, agents,
+                automation.
               </p>
               <p className="mt-4 text-sm font-medium text-[#3B82F6]">
                 Goal: a portfolio project that proves it.
               </p>
-              <p className="mt-1 text-sm text-white/40">Ends at Portfolio Showcase.</p>
+              <p className="mt-1 text-sm text-white/40">
+                Ends at Portfolio Showcase.
+              </p>
             </div>
           </div>
         </div>
       </section>
 
       {/* ═══ TIMELINE ═══ */}
-      <section className="border-t border-white/[0.06] py-24 md:py-32">
+      <section className="border-t border-white/[0.06] py-20 md:py-28">
         <div className="mx-auto max-w-5xl px-6">
           <p className="fade-up text-sm uppercase tracking-wider text-white/30">
             Cohort 1 · Spring 2026
@@ -192,16 +212,23 @@ export function HomeScreen() {
               <div className="absolute left-0 right-0 top-[3px] h-px bg-white/[0.08]" />
               <div className="flex justify-between">
                 {timeline.map((t) => (
-                  <div key={t.date + t.label} className="relative flex flex-col items-center">
+                  <div
+                    key={t.date + t.label}
+                    className="relative flex flex-col items-center"
+                  >
                     <div
                       className={`relative z-10 h-2 w-2 rounded-full ${
                         t.highlight ? "bg-[#3B82F6]" : "bg-white/20"
                       }`}
                     />
-                    <p className={`mt-3 font-mono text-sm ${t.highlight ? "text-[#3B82F6]" : "text-white/60"}`}>
+                    <p
+                      className={`mt-3 font-mono text-sm ${t.highlight ? "text-[#3B82F6]" : "text-white/60"}`}
+                    >
                       {t.date}
                     </p>
-                    <p className={`mt-1 text-sm ${t.highlight ? "text-[#3B82F6]" : "text-white/40"}`}>
+                    <p
+                      className={`mt-1 text-sm ${t.highlight ? "text-[#3B82F6]" : "text-white/40"}`}
+                    >
                       {t.label}
                     </p>
                   </div>
@@ -216,17 +243,24 @@ export function HomeScreen() {
               <div className="absolute bottom-0 left-[3px] top-0 w-px bg-white/[0.08]" />
               <div className="space-y-8">
                 {timeline.map((t) => (
-                  <div key={t.date + t.label} className="relative flex items-start gap-6 pl-8">
+                  <div
+                    key={t.date + t.label}
+                    className="relative flex items-start gap-6 pl-8"
+                  >
                     <div
                       className={`absolute left-0 top-1.5 h-2 w-2 rounded-full ${
                         t.highlight ? "bg-[#3B82F6]" : "bg-white/20"
                       }`}
                     />
                     <div>
-                      <p className={`font-mono text-sm ${t.highlight ? "text-[#3B82F6]" : "text-white/60"}`}>
+                      <p
+                        className={`font-mono text-sm ${t.highlight ? "text-[#3B82F6]" : "text-white/60"}`}
+                      >
                         {t.date}
                       </p>
-                      <p className={`text-sm ${t.highlight ? "text-[#3B82F6]" : "text-white/40"}`}>
+                      <p
+                        className={`text-sm ${t.highlight ? "text-[#3B82F6]" : "text-white/40"}`}
+                      >
                         {t.label}
                       </p>
                     </div>
@@ -239,14 +273,14 @@ export function HomeScreen() {
       </section>
 
       {/* ═══ MENTORS ═══ */}
-      <section className="border-t border-white/[0.06] py-24 md:py-32">
+      <section className="border-t border-white/[0.06] py-20 md:py-28">
         <div className="mx-auto max-w-5xl px-6">
           <h2 className="fade-up text-3xl font-semibold text-white md:text-4xl">
             Know something worth teaching?
           </h2>
           <p className="fade-up mt-4 max-w-xl text-lg text-white/50">
-            Mentors lead workshops on what they&rsquo;re good at. One session or ongoing.
-            You pick the topic, you pick the day.
+            Mentors lead workshops on what they&rsquo;re good at. One session or
+            ongoing. You pick the topic, you pick the day.
           </p>
           <div className="fade-up mt-8">
             <Link
@@ -260,13 +294,14 @@ export function HomeScreen() {
       </section>
 
       {/* ═══ OPEN SOURCE ═══ */}
-      <section className="border-t border-white/[0.06] py-24 md:py-32">
+      <section className="border-t border-white/[0.06] py-20 md:py-28">
         <div className="mx-auto max-w-5xl px-6">
           <h2 className="fade-up text-3xl font-semibold text-white md:text-4xl">
             Everything here is open source.
           </h2>
           <p className="fade-up mt-4 max-w-xl text-lg text-white/50">
-            The curriculum, the structure, the playbooks. Fork it. Run your own version in your city.
+            The curriculum, the structure, the playbooks. Fork it. Run your own
+            version in your city.
           </p>
           <a
             href="https://github.com/buffalo-projects"
@@ -285,19 +320,34 @@ export function HomeScreen() {
             <p className="mt-1 text-sm text-white/30">Buffalo, NY</p>
           </div>
           <div className="flex flex-wrap gap-6 text-sm text-white/30">
-            <Link href="/curriculum" className="transition-colors hover:text-white/60">
+            <Link
+              href="/curriculum"
+              className="transition-colors hover:text-white/60"
+            >
               Curriculum
             </Link>
-            <Link href="/apply" className="transition-colors hover:text-white/60">
+            <Link
+              href="/apply"
+              className="transition-colors hover:text-white/60"
+            >
               Apply
             </Link>
-            <Link href="/mentor" className="transition-colors hover:text-white/60">
+            <Link
+              href="/mentor"
+              className="transition-colors hover:text-white/60"
+            >
               Mentor
             </Link>
-            <a href="https://discord.gg/buffaloprojects" className="transition-colors hover:text-white/60">
+            <a
+              href="https://discord.gg/buffaloprojects"
+              className="transition-colors hover:text-white/60"
+            >
               Discord
             </a>
-            <a href="https://github.com/buffalo-projects" className="transition-colors hover:text-white/60">
+            <a
+              href="https://github.com/buffalo-projects"
+              className="transition-colors hover:text-white/60"
+            >
               GitHub
             </a>
           </div>
