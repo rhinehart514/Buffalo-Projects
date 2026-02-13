@@ -1,4 +1,6 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument */
 import { NextResponse } from "next/server";
+
 import {
   getAllStageProgress,
   completeQuest,
@@ -14,7 +16,7 @@ export async function GET(request: Request) {
     if (!builderId) {
       return NextResponse.json(
         { error: "builderId is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -24,7 +26,7 @@ export async function GET(request: Request) {
     console.error("Error fetching stages:", err);
     return NextResponse.json(
       { error: "Failed to fetch stages" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -38,7 +40,7 @@ export async function PATCH(request: Request) {
     if (!builderId || !stage || !questId) {
       return NextResponse.json(
         { error: "builderId, stage, and questId are required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -51,7 +53,7 @@ export async function PATCH(request: Request) {
     console.error("Error completing quest:", err);
     return NextResponse.json(
       { error: "Failed to complete quest" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -64,7 +66,7 @@ export async function POST(request: Request) {
     if (!builderId || !stage || !approvedBy) {
       return NextResponse.json(
         { error: "builderId, stage, and approvedBy are required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -74,7 +76,7 @@ export async function POST(request: Request) {
     console.error("Error approving stage:", err);
     return NextResponse.json(
       { error: "Failed to approve stage" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

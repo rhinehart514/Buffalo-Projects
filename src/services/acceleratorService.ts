@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-return */
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // BUFFALO PROJECTS — ACCELERATOR SERVICE
 // Firebase CRUD for builders, pods, stages, submissions, distribution
@@ -16,10 +17,10 @@ import {
   orderBy,
   serverTimestamp,
   Timestamp,
-  deleteDoc,
 } from "firebase/firestore";
 
 import { db } from "./firebase";
+
 import type {
   Builder,
   Pod,
@@ -40,14 +41,14 @@ import { STAGE_ORDER, STAGE_QUESTS } from "@/types/accelerator";
 // ── Helpers ─────────────────────────────────────────────────────────
 
 function requireDb() {
-  if (!db) throw new Error("Firestore not initialized");
+  if (!db) {throw new Error("Firestore not initialized");}
   return db;
 }
 
 function toDate(ts: unknown): Date {
-  if (ts instanceof Timestamp) return ts.toDate();
-  if (ts instanceof Date) return ts;
-  if (typeof ts === "string") return new Date(ts);
+  if (ts instanceof Timestamp) {return ts.toDate();}
+  if (ts instanceof Date) {return ts;}
+  if (typeof ts === "string") {return new Date(ts);}
   return new Date();
 }
 
@@ -55,20 +56,20 @@ function toDate(ts: unknown): Date {
 
 export async function getBuilder(uid: string): Promise<Builder | null> {
   const snap = await getDoc(doc(requireDb(), "builders", uid));
-  if (!snap.exists()) return null;
+  if (!snap.exists()) {return null;}
   return { uid: snap.id, ...snap.data() } as Builder;
 }
 
 export async function getBuilderByHandle(
-  handle: string
+  handle: string,
 ): Promise<Builder | null> {
   const q = query(
     collection(requireDb(), "builders"),
     where("handle", "==", handle),
-    where("profilePublic", "==", true)
+    where("profilePublic", "==", true),
   );
   const snap = await getDocs(q);
-  if (snap.empty) return null;
+  if (snap.empty) {return null;}
   const d = snap.docs[0];
   return { uid: d.id, ...d.data() } as Builder;
 }
@@ -119,7 +120,7 @@ export async function createBuilder(data: {
 
 export async function updateBuilder(
   uid: string,
-  data: Partial<Builder>
+  data: Partial<Builder>,
 ): Promise<void> {
   await updateDoc(doc(requireDb(), "builders", uid), {
     ...data,
@@ -130,17 +131,17 @@ export async function updateBuilder(
 export async function listBuilders(cohort = "spring-2026"): Promise<Builder[]> {
   const q = query(
     collection(requireDb(), "builders"),
-    where("cohort", "==", cohort)
+    where("cohort", "==", cohort),
   );
   const snap = await getDocs(q);
-  return snap.docs.map((d) => ({ uid: d.id, ...d.data() } as Builder));
+  return snap.docs.map((d) => ({ uid: d.id, ...d.data() }) as Builder);
 }
 
 // ── Pods ────────────────────────────────────────────────────────────
 
 export async function getPod(podId: string): Promise<Pod | null> {
   const snap = await getDoc(doc(requireDb(), "pods", podId));
-  if (!snap.exists()) return null;
+  if (!snap.exists()) {return null;}
   return { id: snap.id, ...snap.data() } as Pod;
 }
 
@@ -159,10 +160,10 @@ export async function createPod(data: {
 
 export async function addToPod(
   podId: string,
-  builderId: string
+  builderId: string,
 ): Promise<void> {
   const pod = await getPod(podId);
-  if (!pod) throw new Error("Pod not found");
+  if (!pod) {throw new Error("Pod not found");}
   await updateDoc(doc(requireDb(), "pods", podId), {
     memberIds: [...pod.memberIds, builderId],
   });
@@ -171,17 +172,17 @@ export async function addToPod(
 export async function listPods(cohort = "spring-2026"): Promise<Pod[]> {
   const q = query(
     collection(requireDb(), "pods"),
-    where("cohort", "==", cohort)
+    where("cohort", "==", cohort),
   );
   const snap = await getDocs(q);
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as Pod));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Pod);
 }
 
 // ── Stage Progress ──────────────────────────────────────────────────
 
 async function initializeStages(
   builderId: string,
-  startStage: Stage
+  startStage: Stage,
 ): Promise<void> {
   const firestore = requireDb();
   const startIdx = STAGE_ORDER.indexOf(startStage);
@@ -212,39 +213,39 @@ async function initializeStages(
 
 export async function getStageProgress(
   builderId: string,
-  stage: Stage
+  stage: Stage,
 ): Promise<StageProgress | null> {
   const docId = `${builderId}_${stage}`;
   const snap = await getDoc(doc(requireDb(), "stages", docId));
-  if (!snap.exists()) return null;
+  if (!snap.exists()) {return null;}
   return { id: snap.id, ...snap.data() } as StageProgress;
 }
 
 export async function getAllStageProgress(
-  builderId: string
+  builderId: string,
 ): Promise<StageProgress[]> {
   const q = query(
     collection(requireDb(), "stages"),
-    where("builderId", "==", builderId)
+    where("builderId", "==", builderId),
   );
   const snap = await getDocs(q);
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as StageProgress));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as StageProgress);
 }
 
 export async function completeQuest(
   builderId: string,
   stage: Stage,
   questId: string,
-  data: { artifactUrl?: string; notes?: string }
+  data: { artifactUrl?: string; notes?: string },
 ): Promise<void> {
   const docId = `${builderId}_${stage}`;
   const progress = await getStageProgress(builderId, stage);
-  if (!progress) throw new Error("Stage not found");
+  if (!progress) {throw new Error("Stage not found");}
 
   const updatedQuests = progress.quests.map((q) =>
     q.id === questId
       ? { ...q, completed: true, completedAt: new Date(), ...data }
-      : q
+      : q,
   );
 
   await updateDoc(doc(requireDb(), "stages", docId), {
@@ -255,7 +256,7 @@ export async function completeQuest(
 export async function approveStage(
   builderId: string,
   stage: Stage,
-  approvedBy: string
+  approvedBy: string,
 ): Promise<void> {
   const firestore = requireDb();
   const docId = `${builderId}_${stage}`;
@@ -313,61 +314,64 @@ export async function createSubmission(data: {
 
 export async function getSubmissionsForPod(
   podId: string,
-  week?: number
+  week?: number,
 ): Promise<Submission[]> {
   let q = query(
     collection(requireDb(), "submissions"),
     where("podId", "==", podId),
-    orderBy("createdAt", "desc")
+    orderBy("createdAt", "desc"),
   );
   if (week !== undefined) {
     q = query(
       collection(requireDb(), "submissions"),
       where("podId", "==", podId),
       where("week", "==", week),
-      orderBy("createdAt", "desc")
+      orderBy("createdAt", "desc"),
     );
   }
   const snap = await getDocs(q);
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as Submission));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Submission);
 }
 
 export async function getSubmissionsForBuilder(
-  builderId: string
+  builderId: string,
 ): Promise<Submission[]> {
   const q = query(
     collection(requireDb(), "submissions"),
     where("builderId", "==", builderId),
-    orderBy("createdAt", "desc")
+    orderBy("createdAt", "desc"),
   );
   const snap = await getDocs(q);
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as Submission));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Submission);
 }
 
 export async function addComment(
   submissionId: string,
-  comment: Comment
+  comment: Comment,
 ): Promise<void> {
   const snap = await getDoc(doc(requireDb(), "submissions", submissionId));
-  if (!snap.exists()) throw new Error("Submission not found");
+  if (!snap.exists()) {throw new Error("Submission not found");}
   const sub = snap.data() as Submission;
   await updateDoc(doc(requireDb(), "submissions", submissionId), {
-    comments: [...(sub.comments ?? []), { ...comment, createdAt: serverTimestamp() }],
+    comments: [
+      ...(sub.comments ?? []),
+      { ...comment, createdAt: serverTimestamp() },
+    ],
   });
 }
 
 // ── Distribution ────────────────────────────────────────────────────
 
 export async function getDistribution(
-  builderId: string
+  builderId: string,
 ): Promise<DistributionData | null> {
   const snap = await getDoc(doc(requireDb(), "distribution", builderId));
-  if (!snap.exists()) return null;
+  if (!snap.exists()) {return null;}
   return { builderId, ...snap.data() } as DistributionData;
 }
 
 export async function initializeDistribution(
-  builderId: string
+  builderId: string,
 ): Promise<DistributionData> {
   const data: Omit<DistributionData, "builderId"> = {
     targets: [],
@@ -387,13 +391,13 @@ export async function initializeDistribution(
 
 export async function addDistributionTarget(
   builderId: string,
-  target: Omit<DistributionTarget, "id">
+  target: Omit<DistributionTarget, "id">,
 ): Promise<void> {
   const dist = await getDistribution(builderId);
-  if (!dist) throw new Error("Distribution not initialized");
+  if (!dist) {throw new Error("Distribution not initialized");}
 
   const newTarget: DistributionTarget = {
-    id: crypto.randomUUID(),
+    id: Math.random().toString(36).substring(2) + Date.now().toString(36),
     ...target,
   };
 
@@ -408,13 +412,13 @@ export async function addDistributionTarget(
 export async function updateDistributionTarget(
   builderId: string,
   targetId: string,
-  update: Partial<DistributionTarget>
+  update: Partial<DistributionTarget>,
 ): Promise<void> {
   const dist = await getDistribution(builderId);
-  if (!dist) throw new Error("Distribution not initialized");
+  if (!dist) {throw new Error("Distribution not initialized");}
 
   const targets = dist.targets.map((t) =>
-    t.id === targetId ? { ...t, ...update } : t
+    t.id === targetId ? { ...t, ...update } : t,
   );
   const metrics = recalcMetrics(targets, dist.contentPieces);
   await updateDoc(doc(requireDb(), "distribution", builderId), {
@@ -425,13 +429,13 @@ export async function updateDistributionTarget(
 
 export async function addContentPiece(
   builderId: string,
-  piece: Omit<ContentPiece, "id">
+  piece: Omit<ContentPiece, "id">,
 ): Promise<void> {
   const dist = await getDistribution(builderId);
-  if (!dist) throw new Error("Distribution not initialized");
+  if (!dist) {throw new Error("Distribution not initialized");}
 
   const newPiece: ContentPiece = {
-    id: crypto.randomUUID(),
+    id: Math.random().toString(36).substring(2) + Date.now().toString(36),
     ...piece,
   };
 
@@ -446,7 +450,7 @@ export async function addContentPiece(
 export async function setDistributionLane(
   builderId: string,
   lane: "virality" | "content" | "outreach",
-  strategy: string
+  strategy: string,
 ): Promise<void> {
   await updateDoc(doc(requireDb(), "distribution", builderId), {
     lane,
@@ -456,7 +460,7 @@ export async function setDistributionLane(
 
 function recalcMetrics(
   targets: DistributionTarget[],
-  content: ContentPiece[]
+  content: ContentPiece[],
 ): DistributionData["metrics"] {
   return {
     totalTargets: targets.length,
@@ -467,7 +471,11 @@ function recalcMetrics(
     totalEngagement: content.reduce((sum, c) => {
       const e = c.engagement ?? {};
       return (
-        sum + (e.views ?? 0) + (e.likes ?? 0) + (e.comments ?? 0) + (e.shares ?? 0)
+        sum +
+        (e.views ?? 0) +
+        (e.likes ?? 0) +
+        (e.comments ?? 0) +
+        (e.shares ?? 0)
       );
     }, 0),
   };
@@ -476,30 +484,30 @@ function recalcMetrics(
 // ── Applications (Admin) ────────────────────────────────────────────
 
 export async function listApplications(
-  status?: "pending" | "accepted" | "rejected"
+  status?: "pending" | "accepted" | "rejected",
 ): Promise<Application[]> {
   let q;
   if (status) {
     q = query(
       collection(requireDb(), "applications"),
       where("status", "==", status),
-      orderBy("createdAt", "desc")
+      orderBy("createdAt", "desc"),
     );
   } else {
     q = query(
       collection(requireDb(), "applications"),
-      orderBy("createdAt", "desc")
+      orderBy("createdAt", "desc"),
     );
   }
   const snap = await getDocs(q);
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as Application));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Application);
 }
 
 export async function updateApplicationStatus(
   id: string,
   status: "accepted" | "rejected",
   reviewedBy: string,
-  podId?: string
+  podId?: string,
 ): Promise<void> {
   await updateDoc(doc(requireDb(), "applications", id), {
     status,

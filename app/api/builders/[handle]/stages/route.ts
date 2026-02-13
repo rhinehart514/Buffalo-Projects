@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+
 import {
   getBuilderByHandle,
   getAllStageProgress,
@@ -6,7 +7,7 @@ import {
 
 export async function GET(
   _request: Request,
-  { params }: { params: Promise<{ handle: string }> }
+  { params }: { params: Promise<{ handle: string }> },
 ) {
   try {
     const { handle } = await params;
@@ -20,7 +21,7 @@ export async function GET(
     console.error("Error fetching stages:", err);
     return NextResponse.json(
       { error: "Failed to fetch stages" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

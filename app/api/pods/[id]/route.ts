@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
+
 import { getPod, listBuilders } from "@/services/acceleratorService";
 
 export async function GET(
   _request: Request,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const { id } = await params;
@@ -19,9 +20,6 @@ export async function GET(
     return NextResponse.json({ pod, members });
   } catch (err) {
     console.error("Error fetching pod:", err);
-    return NextResponse.json(
-      { error: "Failed to fetch pod" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to fetch pod" }, { status: 500 });
   }
 }

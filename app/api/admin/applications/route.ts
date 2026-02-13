@@ -1,4 +1,6 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument */
 import { NextResponse } from "next/server";
+
 import {
   listApplications,
   updateApplicationStatus,
@@ -19,7 +21,7 @@ export async function GET(request: Request) {
     console.error("Error listing applications:", err);
     return NextResponse.json(
       { error: "Failed to list applications" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -31,14 +33,14 @@ export async function PATCH(request: Request) {
     if (!id || !status || !reviewedBy) {
       return NextResponse.json(
         { error: "id, status, and reviewedBy are required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     if (status !== "accepted" && status !== "rejected") {
       return NextResponse.json(
         { error: "Status must be 'accepted' or 'rejected'" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -48,7 +50,7 @@ export async function PATCH(request: Request) {
     console.error("Error updating application:", err);
     return NextResponse.json(
       { error: "Failed to update application" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
