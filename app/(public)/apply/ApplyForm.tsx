@@ -4,67 +4,59 @@ import { gsap } from "gsap";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-type Track = "pre-builder" | "active-founder" | "operator";
-type BuffaloConnection = "student" | "alumni" | "resident" | "remote";
+type Track = "pre-builder" | "active-founder";
+
+interface DiagnosticAnswers {
+  hasIdea: boolean | null;
+  talkedToUsers: boolean | null;
+  hasProduct: boolean | null;
+  hasRealUsers: boolean | null;
+}
 
 interface FormData {
   name: string;
   email: string;
   school: string;
-  buffaloConnection: BuffaloConnection | "";
   track: Track | "";
+  diagnostics: DiagnosticAnswers;
   whatToBuild: string;
   startupStatus: string;
+  whyBuffaloProjects: string;
   heardAbout: string;
 }
 
-const tracks: {
+const trackOptions: {
   id: Track;
   num: string;
   title: string;
   subtitle: string;
   desc: string;
-  question: string;
 }[] = [
   {
     id: "pre-builder",
     num: "01",
-    title: "start something",
+    title: "I want to build something",
     subtitle: "pre-builder",
     desc: "you have an idea — or you want to find one. by week 10 you'll have validated a problem, built a solution, and pitched it at demo day.",
-    question: "what do you want to build?",
   },
   {
     id: "active-founder",
     num: "02",
-    title: "already building",
+    title: "I'm already building",
     subtitle: "active founder",
-    desc: "you have a startup. maybe users, maybe revenue. you need the pod accountability, mentor access, and the demo day stage.",
-    question: "where is your startup right now?",
-  },
-  {
-    id: "operator",
-    num: "03",
-    title: "build where you are",
-    subtitle: "operator builder",
-    desc: "you're not starting a company. you're improving a process, tool, or system inside your organization. nurses, marketers, managers — operators who build.",
-    question: "what do you want to improve?",
+    desc: "you have a startup. maybe users, maybe revenue. you need the accountability, mentor access, and the demo day stage.",
   },
 ];
 
 /* ═══════════════════════════════════════════════════════════════
-   STEP 1: TRACK SELECTION — full-screen interactive panels
+   STEP 1: TRACK SELECTION
    ═══════════════════════════════════════════════════════════════ */
-function TrackSelection({
-  onSelect,
-}: {
-  onSelect: (track: Track) => void;
-}) {
+function TrackSelection({ onSelect }: { onSelect: (track: Track) => void }) {
   const [hoveredTrack, setHoveredTrack] = useState<Track | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!containerRef.current) return;
+    if (!containerRef.current) {return;}
     gsap.fromTo(
       containerRef.current.querySelectorAll(".track-panel"),
       { opacity: 0, y: 40 },
@@ -83,12 +75,8 @@ function TrackSelection({
         </h1>
       </div>
 
-      {/* Desktop: three tall panels side by side */}
-      <div
-        ref={containerRef}
-        className="flex flex-col md:h-screen md:flex-row"
-      >
-        {tracks.map((t) => {
+      <div ref={containerRef} className="flex flex-col md:h-screen md:flex-row">
+        {trackOptions.map((t) => {
           const isHovered = hoveredTrack === t.id;
           const otherHovered = hoveredTrack !== null && !isHovered;
 
@@ -96,20 +84,22 @@ function TrackSelection({
             <button
               key={t.id}
               className={`track-panel group relative flex flex-1 cursor-pointer flex-col justify-end border-b border-white/5 p-8 text-left transition-all duration-700 ease-out md:border-b-0 md:border-r md:p-12 lg:p-16 ${
-                isHovered ? "md:flex-[2]" : otherHovered ? "md:flex-[0.7]" : "md:flex-1"
+                isHovered
+                  ? "md:flex-[2]"
+                  : otherHovered
+                    ? "md:flex-[0.7]"
+                    : "md:flex-1"
               }`}
               onClick={() => onSelect(t.id)}
               onMouseEnter={() => setHoveredTrack(t.id)}
               onMouseLeave={() => setHoveredTrack(null)}
             >
-              {/* Background fill on hover */}
               <div
                 className={`absolute inset-0 transition-all duration-700 ${
                   isHovered ? "bg-white/[0.06]" : "bg-transparent"
                 }`}
               />
 
-              {/* Giant number background */}
               <div className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 md:right-8">
                 <span
                   className={`select-none text-[8rem] font-bold leading-none transition-all duration-700 md:text-[12rem] lg:text-[16rem] ${
@@ -123,7 +113,7 @@ function TrackSelection({
               <div className="relative z-10">
                 <span
                   className={`text-xs uppercase tracking-[0.2em] transition-colors duration-500 ${
-                    isHovered ? "text-white/50" : "text-white/20"
+                    isHovered ? "text-[#3B82F6]" : "text-white/20"
                   }`}
                 >
                   {t.subtitle}
@@ -147,14 +137,13 @@ function TrackSelection({
                   {t.desc}
                 </p>
 
-                {/* Click indicator */}
                 <div
                   className={`mt-6 flex items-center gap-3 text-sm uppercase tracking-[0.15em] transition-all duration-500 ${
-                    isHovered ? "text-white/60" : "text-white/0"
+                    isHovered ? "text-[#3B82F6]" : "text-white/0"
                   }`}
                 >
                   <span>select</span>
-                  <span className="inline-block h-px w-8 bg-white/40" />
+                  <span className="inline-block h-px w-8 bg-[#3B82F6]/40" />
                 </div>
               </div>
             </button>
@@ -166,7 +155,39 @@ function TrackSelection({
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   STEP 2: DETAILS FORM — clean, minimal, dark
+   YES/NO BUTTON
+   ═══════════════════════════════════════════════════════════════ */
+function YesNo({
+  value,
+  onChange,
+}: {
+  value: boolean | null;
+  onChange: (v: boolean) => void;
+}) {
+  return (
+    <div className="flex gap-3 pt-2">
+      {[
+        { label: "yes", val: true },
+        { label: "no", val: false },
+      ].map(({ label, val }) => (
+        <button
+          key={label}
+          onClick={() => onChange(val)}
+          className={`border px-6 py-2.5 text-sm transition-all ${
+            value === val
+              ? "border-[#3B82F6] bg-[#3B82F6] text-white"
+              : "border-white/10 text-white/40 hover:border-white/30 hover:text-white/70"
+          }`}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   STEP 2: DETAILS FORM
    ═══════════════════════════════════════════════════════════════ */
 function DetailsForm({
   track,
@@ -177,24 +198,30 @@ function DetailsForm({
   onBack: () => void;
   onSubmit: (data: FormData) => void;
 }) {
-  const trackInfo = tracks.find((t) => t.id === track)!;
+  const trackInfo = trackOptions.find((t) => t.id === track)!;
   const formRef = useRef<HTMLDivElement>(null);
 
   const [form, setForm] = useState<FormData>({
     name: "",
     email: "",
     school: "",
-    buffaloConnection: "",
     track,
+    diagnostics: {
+      hasIdea: null,
+      talkedToUsers: null,
+      hasProduct: null,
+      hasRealUsers: null,
+    },
     whatToBuild: "",
     startupStatus: "",
+    whyBuffaloProjects: "",
     heardAbout: "",
   });
 
   const [errors, setErrors] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
-    if (!formRef.current) return;
+    if (!formRef.current) {return;}
     gsap.fromTo(
       formRef.current.querySelectorAll(".form-row"),
       { opacity: 0, y: 20 },
@@ -204,12 +231,13 @@ function DetailsForm({
 
   const handleSubmit = () => {
     const newErrors: Record<string, boolean> = {};
-    if (!form.name.trim()) newErrors.name = true;
-    if (!form.email.trim() || !form.email.includes("@")) newErrors.email = true;
-    if (track !== "active-founder" && !form.whatToBuild.trim())
-      newErrors.whatToBuild = true;
+    if (!form.name.trim()) {newErrors.name = true;}
+    if (!form.email.trim() || !form.email.includes("@")) {newErrors.email = true;}
+    if (!form.whyBuffaloProjects.trim()) {newErrors.whyBuffaloProjects = true;}
+    if (track === "pre-builder" && !form.whatToBuild.trim())
+      {newErrors.whatToBuild = true;}
     if (track === "active-founder" && !form.startupStatus.trim())
-      newErrors.startupStatus = true;
+      {newErrors.startupStatus = true;}
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -221,13 +249,21 @@ function DetailsForm({
 
   const inputClass = (field: string) =>
     `w-full bg-transparent border-b ${
-      errors[field] ? "border-red-500/60" : "border-white/10 focus:border-white/40"
+      errors[field]
+        ? "border-red-500/60"
+        : "border-white/10 focus:border-[#3B82F6]/60"
     } py-3 text-lg text-white outline-none transition-colors placeholder:text-white/20`;
+
+  const updateDiag = (key: keyof DiagnosticAnswers, val: boolean) => {
+    setForm({
+      ...form,
+      diagnostics: { ...form.diagnostics, [key]: val },
+    });
+  };
 
   return (
     <div className="min-h-screen bg-black px-6 pb-20 pt-28 md:px-16 lg:px-24">
       <div className="max-w-2xl">
-        {/* Back + Track indicator */}
         <div className="form-row flex items-center gap-4">
           <button
             onClick={onBack}
@@ -236,7 +272,7 @@ function DetailsForm({
             ← back
           </button>
           <span className="text-white/10">|</span>
-          <span className="text-sm uppercase tracking-[0.15em] text-white/30">
+          <span className="text-sm uppercase tracking-[0.15em] text-[#3B82F6]/60">
             {trackInfo.subtitle}
           </span>
         </div>
@@ -281,7 +317,7 @@ function DetailsForm({
             />
           </div>
 
-          {/* School / Org */}
+          {/* School */}
           <div className="form-row">
             <label className="mb-2 block text-xs uppercase tracking-[0.2em] text-white/30">
               school or organization
@@ -295,43 +331,65 @@ function DetailsForm({
             />
           </div>
 
-          {/* Buffalo Connection */}
-          <div className="form-row">
-            <label className="mb-2 block text-xs uppercase tracking-[0.2em] text-white/30">
-              buffalo connection
-            </label>
-            <div className="flex flex-wrap gap-3 pt-2">
-              {(
-                [
-                  ["student", "student"],
-                  ["alumni", "alumni"],
-                  ["resident", "resident"],
-                  ["remote", "remote / other"],
-                ] as [BuffaloConnection, string][]
-              ).map(([val, label]) => (
-                <button
-                  key={val}
-                  onClick={() => setForm({ ...form, buffaloConnection: val })}
-                  className={`border px-5 py-2.5 text-sm transition-all ${
-                    form.buffaloConnection === val
-                      ? "border-white bg-white text-black"
-                      : "border-white/10 text-white/40 hover:border-white/30 hover:text-white/70"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
+          {/* Diagnostic questions */}
+          <div className="form-row space-y-8 border-l-2 border-[#3B82F6]/20 pl-6">
+            <p className="text-xs uppercase tracking-[0.2em] text-[#3B82F6]/60">
+              quick diagnostic
+            </p>
+
+            <div>
+              <label className="mb-2 block text-sm text-white/50">
+                do you have an idea?
+              </label>
+              <YesNo
+                value={form.diagnostics.hasIdea}
+                onChange={(v) => updateDiag("hasIdea", v)}
+              />
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm text-white/50">
+                have you talked to potential users?
+              </label>
+              <YesNo
+                value={form.diagnostics.talkedToUsers}
+                onChange={(v) => updateDiag("talkedToUsers", v)}
+              />
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm text-white/50">
+                do you have a working product?
+              </label>
+              <YesNo
+                value={form.diagnostics.hasProduct}
+                onChange={(v) => updateDiag("hasProduct", v)}
+              />
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm text-white/50">
+                do you have real users?
+              </label>
+              <YesNo
+                value={form.diagnostics.hasRealUsers}
+                onChange={(v) => updateDiag("hasRealUsers", v)}
+              />
             </div>
           </div>
 
           {/* Track-specific question */}
           <div className="form-row">
             <label className="mb-2 block text-xs uppercase tracking-[0.2em] text-white/30">
-              {trackInfo.question} {track !== "active-founder" ? "*" : "*"}
+              {track === "active-founder"
+                ? "where is your startup right now? *"
+                : "what do you want to build? *"}
             </label>
             <textarea
               value={
-                track === "active-founder" ? form.startupStatus : form.whatToBuild
+                track === "active-founder"
+                  ? form.startupStatus
+                  : form.whatToBuild
               }
               onChange={(e) => {
                 if (track === "active-founder") {
@@ -345,15 +403,36 @@ function DetailsForm({
               placeholder={
                 track === "pre-builder"
                   ? "an idea, a hunch, or 'i don't know yet' — all valid"
-                  : track === "active-founder"
-                    ? "what you've built, how many users, what's next"
-                    : "the problem, who it affects, your idea for fixing it"
+                  : "what you've built, how many users, what's next"
               }
               rows={4}
               className={`w-full resize-none bg-transparent border-b ${
-                errors[track === "active-founder" ? "startupStatus" : "whatToBuild"]
+                errors[
+                  track === "active-founder" ? "startupStatus" : "whatToBuild"
+                ]
                   ? "border-red-500/60"
-                  : "border-white/10 focus:border-white/40"
+                  : "border-white/10 focus:border-[#3B82F6]/60"
+              } py-3 text-lg text-white outline-none transition-colors placeholder:text-white/20`}
+            />
+          </div>
+
+          {/* Why Buffalo Projects */}
+          <div className="form-row">
+            <label className="mb-2 block text-xs uppercase tracking-[0.2em] text-white/30">
+              why buffalo projects? *
+            </label>
+            <textarea
+              value={form.whyBuffaloProjects}
+              onChange={(e) => {
+                setForm({ ...form, whyBuffaloProjects: e.target.value });
+                setErrors({ ...errors, whyBuffaloProjects: false });
+              }}
+              placeholder="what are you hoping to get out of this?"
+              rows={3}
+              className={`w-full resize-none bg-transparent border-b ${
+                errors.whyBuffaloProjects
+                  ? "border-red-500/60"
+                  : "border-white/10 focus:border-[#3B82F6]/60"
               } py-3 text-lg text-white outline-none transition-colors placeholder:text-white/20`}
             />
           </div>
@@ -376,7 +455,7 @@ function DetailsForm({
           <div className="form-row pt-8">
             <button
               onClick={handleSubmit}
-              className="group relative inline-block overflow-hidden border border-white px-12 py-5 text-sm font-medium uppercase tracking-[0.2em] text-white transition-colors hover:bg-white hover:text-black"
+              className="group relative inline-block overflow-hidden border border-[#3B82F6] bg-[#3B82F6] px-12 py-5 text-sm font-medium uppercase tracking-[0.2em] text-white transition-colors hover:bg-[#2563EB]"
             >
               submit application
             </button>
@@ -394,11 +473,11 @@ function DetailsForm({
    SUCCESS STATE
    ═══════════════════════════════════════════════════════════════ */
 function Success({ track }: { track: Track }) {
-  const trackInfo = tracks.find((t) => t.id === track)!;
+  const trackInfo = trackOptions.find((t) => t.id === track)!;
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!ref.current) return;
+    if (!ref.current) {return;}
     gsap.fromTo(
       ref.current.children,
       { opacity: 0, y: 20 },
@@ -409,7 +488,7 @@ function Success({ track }: { track: Track }) {
   return (
     <div className="flex min-h-screen items-center bg-black px-6 md:px-16 lg:px-24">
       <div ref={ref} className="max-w-2xl">
-        <p className="text-sm uppercase tracking-[0.2em] text-white/30">
+        <p className="text-sm uppercase tracking-[0.2em] text-[#3B82F6]/60">
           application received
         </p>
         <h1 className="mt-6 text-5xl font-bold text-white md:text-7xl">
@@ -417,7 +496,7 @@ function Success({ track }: { track: Track }) {
         </h1>
         <p className="mt-8 text-lg leading-relaxed text-white/40 md:text-xl">
           we got your application as a{" "}
-          <span className="text-white/70">{trackInfo.subtitle}</span>. pods get
+          <span className="text-[#3B82F6]">{trackInfo.subtitle}</span>. pods get
           assigned the week of march 16. you&rsquo;ll hear from us before
           kickoff on march 22.
         </p>
@@ -428,7 +507,7 @@ function Success({ track }: { track: Track }) {
         <div className="mt-16">
           <Link
             href="/"
-            className="text-sm uppercase tracking-[0.15em] text-white/30 transition-colors hover:text-white/60"
+            className="text-sm uppercase tracking-[0.15em] text-white/30 transition-colors hover:text-[#3B82F6]"
           >
             ← back to home
           </Link>
@@ -445,7 +524,7 @@ function Success({ track }: { track: Track }) {
 export function ApplyForm() {
   const [step, setStep] = useState<"track" | "details" | "success">("track");
   const [track, setTrack] = useState<Track | null>(null);
-  const [submitting, setSubmitting] = useState(false);
+  const [_submitting, setSubmitting] = useState(false);
 
   const handleTrackSelect = (t: Track) => {
     setTrack(t);
@@ -485,7 +564,7 @@ export function ApplyForm() {
           setStep("track");
           window.scrollTo(0, 0);
         }}
-        onSubmit={handleSubmit}
+        onSubmit={(data) => void handleSubmit(data)}
       />
     );
   }
