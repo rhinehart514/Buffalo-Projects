@@ -14,6 +14,7 @@ const tracks = [
     href: "/curriculum/builder",
     weeks: "10 weeks",
     outcome: "Live product + Demo Day pitch",
+    letter: "B",
   },
   {
     title: "Operator Track",
@@ -21,43 +22,57 @@ const tracks = [
     href: "/curriculum/operator",
     weeks: "10 weeks",
     outcome: "Portfolio project + Showcase",
+    letter: "O",
   },
 ];
 
 export default function CurriculumPage() {
   return (
-    <div className="min-h-screen bg-black px-6 pb-32 pt-32">
-      <div className="mx-auto max-w-5xl">
-        <p className="text-sm uppercase tracking-wider text-white/40">
+    <div className="min-h-screen px-6 md:px-12 lg:px-20 pb-32 pt-32">
+      <div className="max-w-5xl">
+        <p className="font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
           Curriculum
         </p>
-        <h1 className="mt-4 text-4xl font-semibold tracking-tight text-white md:text-6xl">
+        <h1 className="mt-4 text-4xl md:text-6xl font-bold tracking-tight text-white">
           10 weeks. Two tracks.
         </h1>
-        <p className="mt-6 max-w-lg text-lg leading-relaxed text-white/60">
+        <p className="mt-6 max-w-lg text-base md:text-lg leading-relaxed text-white/35">
           Everything is open. Follow along on your own, join live workshops, or
           apply for the cohort.
         </p>
 
-        <div className="mt-20 grid gap-6 md:grid-cols-2">
+        <div className="mt-16 md:mt-20 grid gap-4 md:grid-cols-2">
           {tracks.map((t) => (
             <Link
               key={t.title}
               href={t.href}
-              className="group rounded-xl border border-white/[0.08] bg-white/[0.02] p-8 transition-all duration-300 hover:border-white/[0.15]"
+              className="group relative rounded-xl border border-white/[0.06] bg-white/[0.02] p-8 md:p-10 transition-all duration-300 hover:border-blue-500/30 hover:bg-blue-500/[0.04] flex flex-col justify-between min-h-[260px]"
             >
-              <h2 className="text-xl font-semibold text-white">{t.title}</h2>
-              <p className="mt-3 text-sm leading-relaxed text-white/50">
-                {t.desc}
-              </p>
-              <div className="mt-6 flex gap-4">
-                <span className="text-sm text-white/40">{t.weeks}</span>
-                <span className="text-sm text-white/40">·</span>
-                <span className="text-sm text-white/40">{t.outcome}</span>
+              <div className="absolute top-6 right-8">
+                <span className="text-[7rem] font-black leading-none text-white/[0.03] select-none">
+                  {t.letter}
+                </span>
               </div>
-              <span className="mt-6 inline-block text-sm text-[#3B82F6]">
-                View syllabus →
-              </span>
+              <div>
+                <span className="inline-block text-xs font-mono text-blue-400/70 mb-2">
+                  {t.title}
+                </span>
+              </div>
+              <div className="relative z-10">
+                <p className="text-sm leading-relaxed text-white/35">
+                  {t.desc}
+                </p>
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <span className="text-xs font-mono px-3 py-1 rounded-full bg-blue-500/10 text-blue-400">
+                    {t.outcome}
+                  </span>
+                  <span className="text-xs text-white/20">{t.weeks}</span>
+                </div>
+                <span className="mt-4 inline-flex items-center gap-1 text-sm text-white/40 group-hover:text-blue-400 transition-colors">
+                  View syllabus
+                  <span className="inline-block transition-transform group-hover:translate-x-0.5">→</span>
+                </span>
+              </div>
             </Link>
           ))}
         </div>
