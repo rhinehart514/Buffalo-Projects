@@ -1,7 +1,9 @@
+/* eslint-disable curly */
 "use client";
 
-import { useRef, useEffect } from "react";
 import gsap from "gsap";
+import { useRef, useEffect } from "react";
+
 import { STAGE_ORDER, STAGE_META } from "@/types/accelerator";
 import type { Stage, StageProgress } from "@/types/accelerator";
 

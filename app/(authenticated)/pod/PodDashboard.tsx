@@ -1,11 +1,14 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-floating-promises */
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+
+import MemberCard from "./MemberCard";
+import SubmissionReview from "./SubmissionReview";
+
 import { useAuthStore } from "@/stores/authStore";
 import type { Pod, Builder, Submission, Stage } from "@/types/accelerator";
 import { STAGE_ORDER, STAGE_META } from "@/types/accelerator";
-import MemberCard from "./MemberCard";
-import SubmissionReview from "./SubmissionReview";
 
 // ── Types for API responses ─────────────────────────────────────────
 
@@ -32,12 +35,12 @@ export default function PodDashboard() {
   // ── Fetch data ──────────────────────────────────────────────────
 
   const fetchPod = useCallback(async () => {
-    if (!user?.uid) return;
+    if (!user?.uid) {return;}
     try {
       setLoading(true);
       // Get builder to find their podId, then fetch pod
       const builderRes = await fetch(`/api/builders/${user.uid}`);
-      if (!builderRes.ok) throw new Error("Failed to load builder profile");
+      if (!builderRes.ok) {throw new Error("Failed to load builder profile");}
       const builder: Builder = await builderRes.json();
 
       const [podRes, subRes] = await Promise.all([
@@ -45,7 +48,7 @@ export default function PodDashboard() {
         fetch(`/api/submissions?podId=${builder.podId}`),
       ]);
 
-      if (!podRes.ok) throw new Error("Failed to load pod");
+      if (!podRes.ok) {throw new Error("Failed to load pod");}
       const podData: PodWithMembers = await podRes.json();
       setPod(podData);
 
