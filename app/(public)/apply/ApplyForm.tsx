@@ -62,24 +62,24 @@ function TrackSelection({ onSelect }: { onSelect: (track: Track) => void }) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-black px-6 pb-32 pt-32">
-      <div ref={ref} className="mx-auto max-w-5xl">
-        <p className="text-sm uppercase tracking-wider text-white/40">
+    <div className="min-h-screen px-6 md:px-12 lg:px-20 pb-32 pt-32">
+      <div ref={ref} className="max-w-5xl">
+        <p className="font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
           Apply — Spring 2026
         </p>
-        <h1 className="mt-4 text-4xl font-semibold tracking-tight text-white md:text-6xl">
+        <h1 className="mt-4 text-4xl md:text-6xl font-bold tracking-tight text-white">
           Which track is for you?
         </h1>
-        <div className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="mt-16 grid grid-cols-1 gap-4 md:grid-cols-2">
           {trackOptions.map((t) => (
             <button
               key={t.id}
               onClick={() => onSelect(t.id)}
-              className="track-card rounded-xl border border-white/[0.08] border-l-2 border-l-transparent bg-white/[0.02] p-8 text-left transition-all duration-300 hover:border-white/[0.15] hover:border-l-[#3B82F6]"
+              className="track-card rounded-xl border border-white/[0.06] bg-white/[0.02] p-8 text-left transition-all duration-300 hover:border-blue-500/30 hover:bg-blue-500/[0.04]"
             >
-              <h2 className="text-2xl font-semibold text-white">{t.title}</h2>
-              <p className="mt-3 text-sm text-white/50">{t.desc}</p>
-              <p className="mt-6 text-sm text-[#3B82F6]">Select →</p>
+              <h2 className="text-2xl font-bold text-white">{t.title}</h2>
+              <p className="mt-3 text-sm text-white/35">{t.desc}</p>
+              <p className="mt-6 text-sm text-blue-400">Select →</p>
             </button>
           ))}
         </div>
@@ -107,8 +107,8 @@ function YesNo({
           onClick={() => onChange(val)}
           className={`rounded-full border px-6 py-2 text-sm transition-all ${
             value === val
-              ? "border-[#3B82F6] bg-[#3B82F6] text-white"
-              : "border-white/[0.1] text-white/60 hover:border-white/[0.15]"
+              ? "border-blue-500 bg-blue-500 text-white"
+              : "border-white/[0.06] text-white/35 hover:border-white/[0.12]"
           }`}
         >
           {label}
@@ -196,36 +196,36 @@ function DetailsForm({
     `w-full bg-transparent border-b ${
       errors[field]
         ? "border-red-500/60"
-        : "border-white/[0.1] focus:border-[#3B82F6]/60"
-    } py-3 text-white outline-none transition-colors placeholder:text-white/30`;
+        : "border-white/[0.06] focus:border-blue-400/60"
+    } py-3 text-white outline-none transition-colors placeholder:text-white/20`;
 
   const updateDiag = (key: keyof DiagnosticAnswers, val: boolean) => {
     setForm({ ...form, diagnostics: { ...form.diagnostics, [key]: val } });
   };
 
   return (
-    <div className="min-h-screen bg-black px-6 pb-32 pt-32">
-      <div className="mx-auto max-w-2xl">
+    <div className="min-h-screen px-6 md:px-12 lg:px-20 pb-32 pt-32">
+      <div className="max-w-2xl">
         <div className="form-row flex items-center gap-4">
           <button
             onClick={onBack}
-            className="text-sm text-white/40 transition-colors hover:text-white/60"
+            className="text-sm text-white/25 hover:text-white/50 transition-colors"
           >
             ← Back
           </button>
-          <span className="text-white/[0.08]">|</span>
-          <span className="text-sm text-[#3B82F6]">
+          <span className="text-white/[0.06]">|</span>
+          <span className="text-sm font-mono text-blue-400">
             {track === "builder" ? "Builder" : "Operator"}
           </span>
         </div>
 
-        <h1 className="form-row mt-12 text-4xl font-semibold tracking-tight text-white md:text-5xl">
+        <h1 className="form-row mt-12 text-4xl md:text-5xl font-bold tracking-tight text-white">
           Tell us about you.
         </h1>
 
         <div ref={formRef} className="mt-16 space-y-10">
           <div className="form-row">
-            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">
+            <label className="mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
               Name *
             </label>
             <input
@@ -242,7 +242,7 @@ function DetailsForm({
           </div>
 
           <div className="form-row">
-            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">
+            <label className="mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
               Email *
             </label>
             <input
@@ -258,7 +258,7 @@ function DetailsForm({
           </div>
 
           <div className="form-row">
-            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">
+            <label className="mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-white/15">
               School or organization
             </label>
             <input
@@ -271,12 +271,12 @@ function DetailsForm({
           </div>
 
           {/* Diagnostics */}
-          <div className="form-row space-y-8 rounded-xl border border-white/[0.08] bg-white/[0.02] p-8">
-            <p className="text-xs uppercase tracking-wider text-[#3B82F6]">
+          <div className="form-row space-y-8 rounded-xl border border-white/[0.06] bg-white/[0.02] p-8">
+            <p className="font-mono text-xs tracking-[0.3em] uppercase text-blue-400">
               Quick diagnostic
             </p>
             <div>
-              <label className="mb-2 block text-sm text-white/60">
+              <label className="mb-2 block text-sm text-white/35">
                 Do you have an idea?
               </label>
               <YesNo
@@ -285,7 +285,7 @@ function DetailsForm({
               />
             </div>
             <div>
-              <label className="mb-2 block text-sm text-white/60">
+              <label className="mb-2 block text-sm text-white/35">
                 Have you talked to potential users?
               </label>
               <YesNo
@@ -294,7 +294,7 @@ function DetailsForm({
               />
             </div>
             <div>
-              <label className="mb-2 block text-sm text-white/60">
+              <label className="mb-2 block text-sm text-white/35">
                 Do you have a working product?
               </label>
               <YesNo
@@ -303,7 +303,7 @@ function DetailsForm({
               />
             </div>
             <div>
-              <label className="mb-2 block text-sm text-white/60">
+              <label className="mb-2 block text-sm text-white/35">
                 Do you have real users?
               </label>
               <YesNo
@@ -314,7 +314,7 @@ function DetailsForm({
           </div>
 
           <div className="form-row">
-            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">
+            <label className="mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
               {track === "operator"
                 ? "What AI skills are you most interested in? *"
                 : "What do you want to build? *"}
@@ -341,13 +341,13 @@ function DetailsForm({
               className={`w-full resize-none bg-transparent border-b ${
                 errors[track === "operator" ? "startupStatus" : "whatToBuild"]
                   ? "border-red-500/60"
-                  : "border-white/[0.1] focus:border-[#3B82F6]/60"
-              } py-3 text-white outline-none transition-colors placeholder:text-white/30`}
+                  : "border-white/[0.06] focus:border-blue-400/60"
+              } py-3 text-white outline-none transition-colors placeholder:text-white/20`}
             />
           </div>
 
           <div className="form-row">
-            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">
+            <label className="mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
               Why Buffalo Projects? *
             </label>
             <textarea
@@ -361,13 +361,13 @@ function DetailsForm({
               className={`w-full resize-none bg-transparent border-b ${
                 errors["whyBuffaloProjects"]
                   ? "border-red-500/60"
-                  : "border-white/[0.1] focus:border-[#3B82F6]/60"
-              } py-3 text-white outline-none transition-colors placeholder:text-white/30`}
+                  : "border-white/[0.06] focus:border-blue-400/60"
+              } py-3 text-white outline-none transition-colors placeholder:text-white/20`}
             />
           </div>
 
           <div className="form-row">
-            <label className="mb-2 block text-xs uppercase tracking-wider text-white/40">
+            <label className="mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-white/15">
               How did you hear about us?
             </label>
             <input
@@ -380,7 +380,7 @@ function DetailsForm({
           </div>
 
           <div className="form-row">
-            <label className="mb-4 block text-xs uppercase tracking-wider text-white/40">
+            <label className="mb-4 block font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
               Preferred days for weekly sessions
             </label>
             <div className="flex flex-wrap gap-3">
@@ -390,15 +390,15 @@ function DetailsForm({
                   onClick={() => toggleDay(day)}
                   className={`flex h-10 items-center gap-2 rounded-full border px-5 text-sm transition-all ${
                     form.preferredDays.includes(day)
-                      ? "border-[#3B82F6] bg-[#3B82F6] text-white"
-                      : "border-white/[0.1] text-white/60 hover:border-white/[0.15]"
+                      ? "border-blue-500 bg-blue-500 text-white"
+                      : "border-white/[0.06] text-white/35 hover:border-white/[0.12]"
                   }`}
                 >
                   <span
                     className={`flex h-4 w-4 items-center justify-center rounded border text-xs ${
                       form.preferredDays.includes(day)
                         ? "border-white/30 bg-white/20"
-                        : "border-white/[0.1]"
+                        : "border-white/[0.06]"
                     }`}
                   >
                     {form.preferredDays.includes(day) && "✓"}
@@ -412,11 +412,11 @@ function DetailsForm({
           <div className="form-row pt-8">
             <button
               onClick={handleSubmit}
-              className="rounded-full bg-[#3B82F6] px-10 py-3.5 text-sm font-medium text-white transition-colors hover:bg-[#2563EB]"
+              className="bg-blue-500 text-white px-10 py-3.5 rounded-full text-sm font-medium hover:brightness-110 transition-all"
             >
               Submit Application
             </button>
-            <p className="mt-4 text-sm text-white/40">
+            <p className="mt-4 text-sm text-white/25">
               We&rsquo;ll be in touch before March 22.
             </p>
           </div>
@@ -442,24 +442,24 @@ function Success({ track }: { track: Track }) {
   }, []);
 
   return (
-    <div className="flex min-h-screen items-center bg-black px-6">
-      <div ref={ref} className="mx-auto max-w-2xl">
-        <p className="text-sm uppercase tracking-wider text-[#3B82F6]">
+    <div className="flex min-h-screen items-center px-6 md:px-12 lg:px-20">
+      <div ref={ref} className="max-w-2xl">
+        <p className="font-mono text-xs tracking-[0.3em] uppercase text-blue-400">
           Application received
         </p>
-        <h1 className="mt-6 text-4xl font-semibold tracking-tight text-white md:text-6xl">
+        <h1 className="mt-6 text-4xl md:text-6xl font-bold tracking-tight text-white">
           You&rsquo;re in the queue.
         </h1>
-        <p className="mt-8 text-lg leading-relaxed text-white/60">
+        <p className="mt-8 text-base md:text-lg leading-relaxed text-white/35">
           We got your application as a{" "}
-          <span className="text-[#3B82F6]">{track}</span>. Pods get assigned the
+          <span className="text-blue-400">{track}</span>. Pods get assigned the
           week of March 17. You&rsquo;ll hear from us before kickoff on March
           22.
         </p>
         <div className="mt-16">
           <Link
             href="/"
-            className="text-sm text-white/40 transition-colors hover:text-[#3B82F6]"
+            className="text-sm text-white/25 hover:text-blue-400 transition-colors"
           >
             ← Back to home
           </Link>

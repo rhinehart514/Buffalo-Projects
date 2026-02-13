@@ -3,31 +3,31 @@ import type { ReactNode } from "react";
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="relative min-h-screen bg-black text-white">
-      <nav className="fixed left-0 right-0 top-0 z-50 border-b border-white/[0.06] bg-black/90">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+    <div className="relative min-h-screen bg-[#09090b] text-white selection:bg-blue-400/20">
+      <nav className="fixed left-0 right-0 top-0 z-50 border-b border-white/[0.06] bg-[#09090b]/90 backdrop-blur-sm">
+        <div className="flex items-center justify-between px-6 md:px-12 py-5">
           <Link
             href="/"
-            className="text-sm font-medium tracking-tight text-white/70 transition-colors hover:text-white"
+            className="text-sm font-mono text-white/30 tracking-wider hover:text-white/50 transition-colors"
           >
-            Buffalo Projects
+            Buffalo, NY
           </Link>
           <div className="flex items-center gap-6">
             <Link
               href="/curriculum"
-              className="hidden text-sm text-white/40 transition-colors hover:text-white/60 sm:block"
+              className="hidden text-sm text-white/30 hover:text-white transition-colors sm:block"
             >
               Curriculum
             </Link>
             <Link
               href="/mentor"
-              className="hidden text-sm text-white/40 transition-colors hover:text-white/60 sm:block"
+              className="hidden text-sm text-white/30 hover:text-white transition-colors sm:block"
             >
               Mentor
             </Link>
             <Link
               href="/apply"
-              className="rounded-full bg-[#3B82F6] px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-[#2563EB]"
+              className="text-sm font-medium text-white bg-blue-500 px-5 py-2 rounded-full hover:brightness-110 transition-all"
             >
               Apply
             </Link>

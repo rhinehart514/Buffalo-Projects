@@ -101,7 +101,9 @@ export function HomeScreen() {
   const [hoveredTrack, setHoveredTrack] = useState<string | null>(null);
 
   return (
-    <div className={`bg-[#09090b] text-white ${accent.selection} overflow-x-hidden`}>
+    <div
+      className={`bg-[#09090b] text-white ${accent.selection} overflow-x-hidden`}
+    >
       {/* ═══ HERO ═══ */}
       <section className="relative min-h-[100svh] flex flex-col justify-end pb-10 md:pb-16">
         {/* Nav */}
@@ -133,7 +135,9 @@ export function HomeScreen() {
 
         <div className="px-6 md:px-12 lg:px-20">
           <Reveal>
-            <p className={`font-mono text-xs tracking-[0.3em] uppercase ${accent.textMuted} mb-4`}>
+            <p
+              className={`font-mono text-xs tracking-[0.3em] uppercase ${accent.textMuted} mb-4`}
+            >
               Spring 2026 · Cohort 1 · Always free
             </p>
           </Reveal>
@@ -210,7 +214,9 @@ export function HomeScreen() {
           <div className="md:col-span-4 lg:col-span-3 px-6 md:px-12 py-12 md:py-20">
             <div className="md:sticky md:top-24">
               <Reveal>
-                <p className={`font-mono text-xs tracking-[0.3em] uppercase ${accent.textMuted}`}>
+                <p
+                  className={`font-mono text-xs tracking-[0.3em] uppercase ${accent.textMuted}`}
+                >
                   How it works
                 </p>
               </Reveal>
@@ -237,7 +243,9 @@ export function HomeScreen() {
                       {card.num}
                     </span>
                     <div className="flex-1 max-w-lg">
-                      <h3 className={`text-xl md:text-2xl font-semibold text-white group-hover:${accent.text} transition-colors duration-300`}>
+                      <h3
+                        className={`text-xl md:text-2xl font-semibold text-white group-hover:${accent.text} transition-colors duration-300`}
+                      >
                         {card.title}
                       </h3>
                       <p className="mt-3 text-sm md:text-base text-white/35 leading-relaxed">
@@ -268,7 +276,9 @@ export function HomeScreen() {
       >
         <div className="px-6 md:px-12 lg:px-20">
           <Reveal>
-            <p className={`font-mono text-xs tracking-[0.3em] uppercase ${accent.textMuted} mb-8 md:mb-12`}>
+            <p
+              className={`font-mono text-xs tracking-[0.3em] uppercase ${accent.textMuted} mb-8 md:mb-12`}
+            >
               Two tracks
             </p>
           </Reveal>
@@ -297,7 +307,11 @@ export function HomeScreen() {
                     </span>
                   </div>
                   <div>
-                    <span className={`inline-block text-xs font-mono ${accent.textMuted} mb-2`}>Builder Track</span>
+                    <span
+                      className={`inline-block text-xs font-mono ${accent.textMuted} mb-2`}
+                    >
+                      Builder Track
+                    </span>
                   </div>
                   <div className="relative z-10">
                     <h3 className="text-2xl md:text-3xl font-bold text-white">
@@ -308,7 +322,9 @@ export function HomeScreen() {
                       Get to 100 users in 10 weeks.
                     </p>
                     <div className="mt-6 flex flex-wrap items-center gap-3">
-                      <span className={`text-xs font-mono px-3 py-1 rounded-full ${accent.bgSubtle} ${accent.text}`}>
+                      <span
+                        className={`text-xs font-mono px-3 py-1 rounded-full ${accent.bgSubtle} ${accent.text}`}
+                      >
                         100 users by Week 10
                       </span>
                       <span className="text-xs text-white/20">
@@ -343,17 +359,24 @@ export function HomeScreen() {
                     </span>
                   </div>
                   <div>
-                    <span className={`inline-block text-xs font-mono ${accent.textMuted} mb-2`}>Operator Track</span>
+                    <span
+                      className={`inline-block text-xs font-mono ${accent.textMuted} mb-2`}
+                    >
+                      Operator Track
+                    </span>
                   </div>
                   <div className="relative z-10">
                     <h3 className="text-2xl md:text-3xl font-bold text-white">
                       Be dangerous with AI.
                     </h3>
                     <p className="mt-3 text-sm md:text-base text-white/35">
-                      Vibe coding, agents, automation. Build a portfolio project that proves it.
+                      Vibe coding, agents, automation. Build a portfolio project
+                      that proves it.
                     </p>
                     <div className="mt-6 flex flex-wrap items-center gap-3">
-                      <span className={`text-xs font-mono px-3 py-1 rounded-full ${accent.bgSubtle} ${accent.text}`}>
+                      <span
+                        className={`text-xs font-mono px-3 py-1 rounded-full ${accent.bgSubtle} ${accent.text}`}
+                      >
                         Portfolio project
                       </span>
                       <span className="text-xs text-white/20">
@@ -375,7 +398,9 @@ export function HomeScreen() {
       >
         <div className="px-6 md:px-12 lg:px-20">
           <Reveal>
-            <p className={`font-mono text-xs tracking-[0.3em] uppercase ${accent.textMuted} mb-10 md:mb-16`}>
+            <p
+              className={`font-mono text-xs tracking-[0.3em] uppercase ${accent.textMuted} mb-10 md:mb-16`}
+            >
               Cohort 1 · Spring 2026
             </p>
           </Reveal>
