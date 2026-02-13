@@ -131,8 +131,8 @@ function WhatIsThis() {
         </h2>
         <p className="reveal mt-8 text-lg leading-relaxed text-white/40 md:text-xl">
           two tracks. one goal: you ship something real and learn how to get it
-          in front of people. pods of builders hold you accountable. mentors
-          who&rsquo;ve done it guide you. demo day puts you on stage.
+          in front of people. pods of builders hold you accountable.
+          mentors who&rsquo;ve done it guide you. demo day puts you on stage.
         </p>
         <p className="reveal mt-6 text-lg text-white/40">
           no tuition. no equity. no catch.
