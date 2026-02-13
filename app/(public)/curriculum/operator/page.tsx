@@ -18,7 +18,8 @@ const weeks = [
       "Tools overview — what's possible now",
       "Set up your workspace and accounts",
     ],
-    deliverable: "Personal AI toolkit audit — what you use today vs. what's available.",
+    deliverable:
+      "Personal AI toolkit audit — what you use today vs. what's available.",
   },
   {
     week: 2,
@@ -42,7 +43,8 @@ const weeks = [
       "Autonomous workflows",
       "When to use agents vs. manual processes",
     ],
-    deliverable: "One working AI agent that automates a real task in your life/work.",
+    deliverable:
+      "One working AI agent that automates a real task in your life/work.",
   },
   {
     week: 4,
@@ -78,7 +80,8 @@ const weeks = [
       "Market sizing and opportunity mapping",
       "Building dashboards and reports",
     ],
-    deliverable: "Complete competitive analysis or market report using AI tools.",
+    deliverable:
+      "Complete competitive analysis or market report using AI tools.",
   },
   {
     week: 7,
@@ -90,7 +93,8 @@ const weeks = [
       "Project planning with AI",
       "Start building",
     ],
-    deliverable: "Project brief: what you're building, who it's for, and your 3-week plan.",
+    deliverable:
+      "Project brief: what you're building, who it's for, and your 3-week plan.",
   },
   {
     week: 8,
@@ -133,41 +137,45 @@ const weeks = [
 export default function OperatorTrackPage() {
   return (
     <div className="min-h-screen bg-black px-6 pb-32 pt-32">
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-4xl">
         <Link
           href="/curriculum"
-          className="text-sm text-white/30 transition-colors hover:text-[#3B82F6]"
+          className="text-sm text-white/40 transition-colors hover:text-[#3B82F6]"
         >
           ← Curriculum
         </Link>
 
-        <h1 className="mt-8 text-4xl font-bold text-white md:text-5xl">
+        <h1 className="mt-8 text-5xl font-bold tracking-tight text-white md:text-7xl">
           ⚡ Operator Track
         </h1>
-        <p className="mt-4 text-lg text-white/40">
+        <p className="mt-4 text-lg leading-relaxed text-white/60">
           Learn AI-native skills. Build a portfolio project. Showcase it.
         </p>
 
-        <div className="mt-20 space-y-20">
+        <div className="mt-20 space-y-12">
           {weeks.map((w) => (
-            <div key={w.week} className="border-l-2 border-white/5 pl-8">
-              <p className="text-xs uppercase tracking-[0.25em] text-[#3B82F6]/60">
+            <div
+              key={w.week}
+              className="rounded-2xl border border-white/[0.08] bg-gradient-to-b from-white/[0.06] to-white/[0.02] p-8 backdrop-blur-sm transition-all duration-500 hover:border-white/[0.15] hover:shadow-[0_8px_40px_rgba(255,255,255,0.04)] md:p-10"
+            >
+              <p className="text-xs uppercase tracking-[0.25em] text-[#3B82F6]">
                 Week {w.week}
               </p>
-              <h2 className="mt-2 text-2xl font-bold text-white">
-                {w.title}
-              </h2>
-              <p className="mt-3 text-base text-white/40">{w.desc}</p>
+              <h2 className="mt-2 text-2xl font-bold text-white">{w.title}</h2>
+              <p className="mt-3 text-base leading-relaxed text-white/60">{w.desc}</p>
               <ul className="mt-6 space-y-2">
                 {w.topics.map((t) => (
-                  <li key={t} className="flex items-start gap-3 text-sm text-white/50">
-                    <span className="mt-1.5 block h-1 w-1 shrink-0 rounded-full bg-[#3B82F6]/40" />
+                  <li
+                    key={t}
+                    className="flex items-start gap-3 text-sm text-white/60"
+                  >
+                    <span className="mt-1.5 block h-1 w-1 shrink-0 rounded-full bg-white/20" />
                     {t}
                   </li>
                 ))}
               </ul>
-              <p className="mt-6 text-sm text-white/30">
-                <span className="text-[#3B82F6]/60">Deliverable:</span>{" "}
+              <p className="mt-6 text-sm text-white/40">
+                <span className="text-[#3B82F6]">Deliverable:</span>{" "}
                 {w.deliverable}
               </p>
             </div>
