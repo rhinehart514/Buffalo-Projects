@@ -3,177 +3,107 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { type RefObject, useEffect, useRef } from "react";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   SCROLL TEXT REVEAL — words go from dim to bright as you scroll through
+   SCROLL REVEAL — fade up on scroll
    ═══════════════════════════════════════════════════════════════════════ */
-function ScrollRevealText({
-  text,
-  className = "",
-}: {
-  text: string;
-  className?: string;
-}) {
-  const containerRef = useRef<HTMLParagraphElement>(null);
-
+function useScrollReveal(
+  ref: RefObject<HTMLElement | null>,
+  selector = ".reveal",
+) {
   useEffect(() => {
-    if (!containerRef.current) return;
-    const words = containerRef.current.querySelectorAll(".word");
-
-    gsap.fromTo(
-      words,
-      { opacity: 0.15 },
-      {
-        opacity: 1,
-        stagger: 0.05,
-        ease: "none",
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: "top 80%",
-          end: "bottom 40%",
-          scrub: 1,
+    if (!ref.current) {
+      return;
+    }
+    const els = ref.current.querySelectorAll(selector);
+    els.forEach((el) => {
+      gsap.fromTo(
+        el,
+        { opacity: 0, y: 40 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.8,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 85%",
+          },
         },
-      },
-    );
+      );
+    });
 
-    return () => ScrollTrigger.getAll().forEach((t) => t.kill());
-  }, []);
-
-  return (
-    <p ref={containerRef} className={className}>
-      {text.split(" ").map((word, i) => (
-        <span key={i} className="word inline-block mr-[0.3em]">
-          {word}
-        </span>
-      ))}
-    </p>
-  );
+    return () => {
+      ScrollTrigger.getAll().forEach((t) => t.kill());
+    };
+  }, [ref, selector]);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   CHARACTER STAGGER — headline reveals character by character
-   ═══════════════════════════════════════════════════════════════════════ */
-function CharacterReveal({
-  text,
-  className = "",
-  delay = 0,
-}: {
-  text: string;
-  className?: string;
-  delay?: number;
-}) {
-  const ref = useRef<HTMLHeadingElement>(null);
-
-  useEffect(() => {
-    if (!ref.current) return;
-    const chars = ref.current.querySelectorAll(".char");
-
-    gsap.fromTo(
-      chars,
-      { opacity: 0, y: 40 },
-      {
-        opacity: 1,
-        y: 0,
-        stagger: 0.03,
-        duration: 0.6,
-        ease: "power3.out",
-        delay,
-      },
-    );
-  }, [delay]);
-
-  return (
-    <h1 ref={ref} className={className}>
-      {text.split("").map((char, i) => (
-        <span
-          key={i}
-          className="char inline-block"
-          style={{ whiteSpace: char === " " ? "pre" : undefined }}
-        >
-          {char === " " ? "\u00A0" : char}
-        </span>
-      ))}
-    </h1>
-  );
-}
-
-/* ═══════════════════════════════════════════════════════════════════════
-   PINNED HERO — stays fixed while content within transforms
+   HERO
    ═══════════════════════════════════════════════════════════════════════ */
 function Hero() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const subtitleRef = useRef<HTMLParagraphElement>(null);
-  const ctaRef = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (!sectionRef.current) return;
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: sectionRef.current,
-        start: "top top",
-        end: "+=100%",
-        pin: true,
-        scrub: 1,
-      },
-    });
-
+    if (!ref.current) {
+      return;
+    }
+    const tl = gsap.timeline({ delay: 0.2 });
     tl.fromTo(
-      subtitleRef.current,
-      { opacity: 0, y: 30 },
-      { opacity: 1, y: 0, duration: 0.5 },
-      0.3,
+      ref.current.querySelectorAll(".hero-line"),
+      { opacity: 0, y: 60 },
+      { opacity: 1, y: 0, stagger: 0.15, duration: 0.8, ease: "power3.out" },
     );
     tl.fromTo(
-      ctaRef.current,
+      ref.current.querySelector(".hero-sub"),
       { opacity: 0, y: 20 },
-      { opacity: 1, y: 0, duration: 0.4 },
-      0.6,
+      { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" },
+      "-=0.3",
     );
-
-    return () => ScrollTrigger.getAll().forEach((t) => t.kill());
+    tl.fromTo(
+      ref.current.querySelector(".hero-cta"),
+      { opacity: 0, y: 20 },
+      { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" },
+      "-=0.2",
+    );
   }, []);
 
   return (
     <section
-      ref={sectionRef}
-      className="relative flex min-h-screen items-center bg-black px-6 md:px-16 lg:px-24"
+      ref={ref}
+      className="flex min-h-screen items-center bg-black px-6 md:px-16 lg:px-24"
     >
-      {/* Giant background number */}
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-end overflow-hidden pr-8 md:pr-16">
-        <span className="select-none text-[20rem] font-bold leading-none text-white/[0.02] md:text-[30rem] lg:text-[40rem]">
-          10
-        </span>
-      </div>
+      <div className="max-w-5xl">
+        <h1 className="text-5xl font-bold tracking-tight text-white md:text-7xl lg:text-[5.5rem] lg:leading-[1.05]">
+          <span className="hero-line block">everyone can build now.</span>
+          <span className="hero-line block text-[#3B82F6]">
+            nobody knows how to distribute.
+          </span>
+        </h1>
 
-      <div className="relative z-10 max-w-5xl">
-        <CharacterReveal
-          text="this is not a class."
-          className="text-5xl font-bold tracking-tight text-white md:text-7xl lg:text-[6rem] lg:leading-[0.95]"
-        />
-
-        <p
-          ref={subtitleRef}
-          className="mt-8 max-w-lg text-lg leading-relaxed text-white/40 opacity-0 md:text-xl"
-        >
-          or a bootcamp. or a lecture series. we won&rsquo;t teach you
-          entrepreneurship theory.
+        <p className="hero-sub mt-10 max-w-xl text-lg leading-relaxed text-white/40 opacity-0 md:text-xl">
+          AI solved the build problem. you can ship a product in a weekend. but
+          getting it in front of people? that&rsquo;s the skill nobody teaches.
           <br />
-          <span className="text-white/60">that stuff is everywhere and it doesn&rsquo;t work.</span>
+          <span className="text-white/60">we teach that.</span>
         </p>
 
-        <div ref={ctaRef} className="mt-16 opacity-0">
+        <div className="hero-cta mt-14 opacity-0">
           <Link
             href="/apply"
-            className="group inline-flex items-center gap-4 text-sm font-medium uppercase tracking-[0.2em] text-white/70 transition-colors hover:text-white"
+            className="inline-block border border-[#3B82F6] bg-[#3B82F6] px-10 py-4 text-sm font-medium uppercase tracking-[0.2em] text-white transition-colors hover:bg-[#2563EB]"
           >
-            <span>Apply for Spring 2026</span>
-            <span className="inline-block h-px w-12 bg-white/30 transition-all group-hover:w-20 group-hover:bg-white" />
+            Apply for Spring 2026
           </Link>
+          <p className="mt-4 text-sm text-white/20">
+            free · 10 weeks · buffalo, ny
+          </p>
         </div>
       </div>
     </section>
@@ -181,240 +111,150 @@ function Hero() {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   THE PITCH — scroll-reveal paragraph
+   WHAT IS THIS
    ═══════════════════════════════════════════════════════════════════════ */
-function ThePitch() {
-  return (
-    <section className="relative bg-black px-6 py-32 md:px-16 md:py-48 lg:px-24">
-      <div className="max-w-4xl">
-        <ScrollRevealText
-          text="you show up with an idea. you build it. you ship it. in 10 weeks. alongside a pod of builders who hold you accountable. every week you make progress or you explain why you didn't."
-          className="text-3xl font-medium leading-[1.4] tracking-tight text-white md:text-5xl md:leading-[1.3]"
-        />
-      </div>
-    </section>
-  );
-}
-
-/* ═══════════════════════════════════════════════════════════════════════
-   EXPANDING TRACKS — three columns that expand on hover
-   ═══════════════════════════════════════════════════════════════════════ */
-const tracks = [
-  {
-    label: "01",
-    title: "start something",
-    desc: "you want to build a company, a product, a service. you might have an idea or you might not. by week 10 you'll have one that's validated and shipped.",
-  },
-  {
-    label: "02",
-    title: "already building",
-    desc: "you're a founder. you have a product, maybe users. you need the pod, the accountability, and the stage at demo day.",
-  },
-  {
-    label: "03",
-    title: "build where you are",
-    desc: "you're not starting a company. you're fixing something at your job, your org, your campus. nurses, marketers, managers — operators who build.",
-  },
-];
-
-function Tracks() {
-  const sectionRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    if (!sectionRef.current) return;
-    gsap.fromTo(
-      sectionRef.current.querySelectorAll(".track-col"),
-      { opacity: 0, y: 60 },
-      {
-        opacity: 1,
-        y: 0,
-        stagger: 0.15,
-        duration: 0.8,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top 70%",
-        },
-      },
-    );
-  }, []);
+function WhatIsThis() {
+  const ref = useRef<HTMLElement>(null);
+  useScrollReveal(ref);
 
   return (
     <section
-      ref={sectionRef}
+      ref={ref}
       className="bg-black px-6 py-32 md:px-16 md:py-48 lg:px-24"
     >
-      <p className="mb-16 text-sm uppercase tracking-[0.2em] text-white/30">
-        three types of people do this
-      </p>
-
-      <div className="grid gap-px md:grid-cols-3">
-        {tracks.map((t) => (
-          <div
-            key={t.label}
-            className="track-col group relative border-t border-white/10 py-10 transition-all duration-500 md:px-8 md:py-16"
-          >
-            {/* Hover fill */}
-            <div className="absolute inset-0 bg-white/0 transition-all duration-500 group-hover:bg-white/[0.04]" />
-
-            <div className="relative">
-              <span className="text-xs font-medium text-white/20">
-                {t.label}
-              </span>
-              <h3 className="mt-4 text-2xl font-bold text-white md:text-3xl lg:text-4xl">
-                {t.title}
-              </h3>
-              <p className="mt-6 max-w-sm text-base leading-relaxed text-white/40 transition-colors duration-300 group-hover:text-white/60">
-                {t.desc}
-              </p>
-            </div>
-          </div>
-        ))}
+      <div className="max-w-3xl">
+        <p className="reveal text-sm uppercase tracking-[0.2em] text-[#3B82F6]/60">
+          what is this
+        </p>
+        <h2 className="reveal mt-6 text-4xl font-bold leading-[1.15] text-white md:text-5xl">
+          a free 10-week accelerator in buffalo, ny.
+        </h2>
+        <p className="reveal mt-8 text-lg leading-relaxed text-white/40 md:text-xl">
+          two tracks. one goal: you ship something real and learn how to get it
+          in front of people. pods of builders hold you accountable. mentors
+          who&rsquo;ve done it guide you. demo day puts you on stage.
+        </p>
+        <p className="reveal mt-6 text-lg text-white/40">
+          no tuition. no equity. no catch.
+        </p>
       </div>
     </section>
   );
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   HORIZONTAL SCROLL — 10 weeks as a horizontal scrolling strip
+   THE PROGRAM
    ═══════════════════════════════════════════════════════════════════════ */
-const weeks = [
-  { num: "00", title: "kickoff", sub: "meet your pod" },
-  { num: "01", title: "validate", sub: "talk to real people" },
-  { num: "02", title: "design", sub: "simplest version" },
-  { num: "03", title: "build v1", sub: "make it real" },
-  { num: "04", title: "first users", sub: "put it in hands" },
-  { num: "05", title: "iterate", sub: "kill your darlings" },
-  { num: "06", title: "model", sub: "how it sustains" },
-  { num: "07", title: "polish", sub: "production quality" },
-  { num: "08", title: "growth", sub: "get it out there" },
-  { num: "09", title: "pitch prep", sub: "tell the story" },
-  { num: "10", title: "demo day", sub: "ship it publicly" },
+const phases = [
+  {
+    label: "weeks 0–1",
+    title: "problem",
+    desc: "find a real problem. talk to real people. kill bad ideas fast.",
+  },
+  {
+    label: "weeks 2–3",
+    title: "build",
+    desc: "ship a working v1. use AI to move at 10x speed. ugly is fine. working is mandatory.",
+  },
+  {
+    label: "weeks 4–8",
+    title: "distribute",
+    desc: "this is where most programs stop. we don't. five weeks of distribution: channels, content, outreach, growth loops, paid experiments. you learn by doing.",
+  },
+  {
+    label: "weeks 9–10",
+    title: "demo day",
+    desc: "polish the pitch. tell the story. get on stage in front of investors, press, and the buffalo startup ecosystem.",
+  },
 ];
 
-function WeeksStrip() {
-  const containerRef = useRef<HTMLElement>(null);
-  const stripRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!containerRef.current || !stripRef.current) return;
-
-    const totalScroll =
-      stripRef.current.scrollWidth - containerRef.current.offsetWidth;
-
-    gsap.to(stripRef.current, {
-      x: -totalScroll,
-      ease: "none",
-      scrollTrigger: {
-        trigger: containerRef.current,
-        start: "top top",
-        end: `+=${totalScroll}`,
-        pin: true,
-        scrub: 1,
-        anticipatePin: 1,
-      },
-    });
-
-    return () => ScrollTrigger.getAll().forEach((t) => t.kill());
-  }, []);
+function TheProgram() {
+  const ref = useRef<HTMLElement>(null);
+  useScrollReveal(ref);
 
   return (
     <section
-      ref={containerRef}
-      className="relative overflow-hidden bg-black"
-      style={{ height: "100vh" }}
+      ref={ref}
+      className="bg-black px-6 py-32 md:px-16 md:py-48 lg:px-24"
     >
-      <div className="absolute left-6 top-12 z-10 md:left-16 lg:left-24">
-        <p className="text-sm uppercase tracking-[0.2em] text-white/30">
-          the 10 weeks
+      <div className="max-w-4xl">
+        <p className="reveal text-sm uppercase tracking-[0.2em] text-[#3B82F6]/60">
+          the program
         </p>
-      </div>
+        <h2 className="reveal mt-6 text-4xl font-bold text-white md:text-5xl">
+          problem → build → distribute → demo day.
+        </h2>
 
-      <div
-        ref={stripRef}
-        className="absolute top-0 flex h-full items-center"
-        style={{ willChange: "transform" }}
-      >
-        {weeks.map((w) => (
-          <div
-            key={w.num}
-            className="flex h-full w-[85vw] flex-shrink-0 flex-col justify-end border-r border-white/5 px-8 pb-20 md:w-[50vw] md:px-16 lg:w-[35vw]"
-          >
-            <span className="text-[8rem] font-bold leading-none text-white/[0.06] md:text-[12rem]">
-              {w.num}
-            </span>
-            <h3 className="-mt-4 text-3xl font-bold text-white md:text-4xl">
-              {w.title}
-            </h3>
-            <p className="mt-3 text-base text-white/40">{w.sub}</p>
-          </div>
-        ))}
+        <div className="mt-20 space-y-16">
+          {phases.map((p) => (
+            <div
+              key={p.title}
+              className="reveal border-l-2 border-[#3B82F6]/20 pl-8"
+            >
+              <p className="text-xs uppercase tracking-[0.2em] text-[#3B82F6]/50">
+                {p.label}
+              </p>
+              <h3 className="mt-2 text-3xl font-bold text-white md:text-4xl">
+                {p.title}
+              </h3>
+              <p className="mt-4 max-w-lg text-base leading-relaxed text-white/40">
+                {p.desc}
+              </p>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   AI SECTION — split layout, pinned left, scrolling right
+   FOR WHO
    ═══════════════════════════════════════════════════════════════════════ */
-function AISection() {
-  const sectionRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    if (!sectionRef.current) return;
-    const text = sectionRef.current.querySelector(".ai-text");
-
-    gsap.fromTo(
-      text,
-      { opacity: 0, x: 40 },
-      {
-        opacity: 1,
-        x: 0,
-        duration: 1,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top 60%",
-        },
-      },
-    );
-  }, []);
+function ForWho() {
+  const ref = useRef<HTMLElement>(null);
+  useScrollReveal(ref);
 
   return (
     <section
-      ref={sectionRef}
-      className="grid min-h-screen bg-black md:grid-cols-2"
+      ref={ref}
+      className="bg-black px-6 py-32 md:px-16 md:py-48 lg:px-24"
     >
-      {/* Left — big text */}
-      <div className="flex items-center border-r border-white/5 px-6 py-32 md:px-16 lg:px-24">
-        <div>
-          <p className="text-sm uppercase tracking-[0.2em] text-white/30">
-            how you build here
-          </p>
-          <h2 className="mt-6 text-4xl font-bold leading-[1.1] text-white md:text-6xl lg:text-7xl">
-            ai is the
-            <br />
-            method.
-          </h2>
-        </div>
-      </div>
+      <div className="max-w-4xl">
+        <p className="reveal text-sm uppercase tracking-[0.2em] text-[#3B82F6]/60">
+          for who
+        </p>
 
-      {/* Right — supporting text */}
-      <div className="ai-text flex items-center px-6 py-32 md:px-16 lg:px-24">
-        <div className="max-w-md">
-          <p className="text-lg leading-relaxed text-white/50 md:text-xl">
-            not a workshop. not a module. every single week you use ai to do
-            what would&rsquo;ve taken 10&times; longer without it.
-          </p>
-          <p className="mt-6 text-lg leading-relaxed text-white/50 md:text-xl">
-            by demo day, you&rsquo;ve shipped something that would&rsquo;ve
-            needed a team of ten two years ago. the audience sees it. the lesson
-            is visceral.
-          </p>
-          <p className="mt-8 text-base text-white/30">
-            the tools change monthly. the skill of adapting doesn&rsquo;t. that&rsquo;s
-            what we actually teach.
-          </p>
+        <div className="mt-12 space-y-20">
+          <div className="reveal">
+            <h3 className="text-3xl font-bold text-white md:text-4xl">
+              pre-builders
+            </h3>
+            <p className="mt-4 max-w-lg text-lg leading-relaxed text-white/40">
+              you have an idea — or you want one. you know the resume game is
+              dead. you want proof you can build. this gives you the structure,
+              the pod, and the deadline to actually do it. by week 10 you have
+              something real to show for it.
+            </p>
+            <p className="mt-4 text-base text-white/30">
+              differentiate yourself. ship something. that&rsquo;s the new
+              credential.
+            </p>
+          </div>
+
+          <div className="reveal">
+            <h3 className="text-3xl font-bold text-white md:text-4xl">
+              active founders
+            </h3>
+            <p className="mt-4 max-w-lg text-lg leading-relaxed text-white/40">
+              you&rsquo;re already building. maybe you have users, maybe
+              revenue. you need the accountability, the mentor network, and the
+              stage. demo day puts your startup in front of investors and press.
+            </p>
+            <p className="mt-4 text-base text-white/30">
+              get the pedestal. get the distribution skills. get the room.
+            </p>
+          </div>
         </div>
       </div>
     </section>
@@ -422,63 +262,102 @@ function AISection() {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   DEMO DAY — full bleed statement with counter
+   DEMO DAY
    ═══════════════════════════════════════════════════════════════════════ */
 function DemoDay() {
-  const sectionRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    if (!sectionRef.current) return;
-
-    gsap.fromTo(
-      sectionRef.current.querySelector(".demo-headline"),
-      { opacity: 0, scale: 0.95 },
-      {
-        opacity: 1,
-        scale: 1,
-        duration: 1.2,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top 60%",
-        },
-      },
-    );
-  }, []);
+  const ref = useRef<HTMLElement>(null);
+  useScrollReveal(ref);
 
   return (
     <section
-      ref={sectionRef}
-      className="relative flex min-h-screen items-center bg-black px-6 md:px-16 lg:px-24"
+      ref={ref}
+      className="bg-black px-6 py-32 md:px-16 md:py-48 lg:px-24"
     >
-      <div className="max-w-6xl">
-        <p className="text-sm uppercase tracking-[0.2em] text-white/30">
+      <div className="max-w-4xl">
+        <p className="reveal text-sm uppercase tracking-[0.2em] text-[#3B82F6]/60">
           at the end
         </p>
-        <h2 className="demo-headline mt-6 text-5xl font-bold leading-[1.05] tracking-tight text-white md:text-7xl lg:text-8xl">
-          projects get
-          <br />
-          a stage.
+        <h2 className="reveal mt-6 text-5xl font-bold leading-[1.05] tracking-tight text-white md:text-7xl">
+          demo day is real.
         </h2>
-        <div className="mt-16 grid gap-16 md:grid-cols-3">
-          <div>
-            <p className="text-4xl font-bold text-white">investors</p>
-            <p className="mt-2 text-base text-white/40">
-              buffalo angels, 43north scouts, local vcs
-            </p>
-          </div>
-          <div>
-            <p className="text-4xl font-bold text-white">founders</p>
-            <p className="mt-2 text-base text-white/40">
-              people who&rsquo;ve done what you&rsquo;re doing
-            </p>
-          </div>
-          <div>
-            <p className="text-4xl font-bold text-white">press</p>
-            <p className="mt-2 text-base text-white/40">
-              the story writes itself when the work is real
-            </p>
-          </div>
+        <p className="reveal mt-8 text-lg leading-relaxed text-white/40 md:text-xl">
+          investors in the room. 43North scouts in the room. local press in the
+          room. you get on stage and show what you built. if the work is real,
+          the opportunities follow.
+        </p>
+        <p className="reveal mt-6 text-base text-white/30">
+          this isn&rsquo;t a classroom presentation. it&rsquo;s a launchpad.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   OPEN SOURCE
+   ═══════════════════════════════════════════════════════════════════════ */
+function OpenSource() {
+  const ref = useRef<HTMLElement>(null);
+  useScrollReveal(ref);
+
+  return (
+    <section
+      ref={ref}
+      className="bg-black px-6 py-32 md:px-16 md:py-48 lg:px-24"
+    >
+      <div className="max-w-3xl">
+        <p className="reveal text-sm uppercase tracking-[0.2em] text-[#3B82F6]/60">
+          open source
+        </p>
+        <h2 className="reveal mt-6 text-4xl font-bold text-white md:text-5xl">
+          fork it for your city.
+        </h2>
+        <p className="reveal mt-8 text-lg leading-relaxed text-white/40 md:text-xl">
+          the entire curriculum, the platform, the playbook — it&rsquo;s all
+          open source. buffalo doesn&rsquo;t have a monopoly on builders. run
+          this in detroit, pittsburgh, anywhere. we&rsquo;ll help.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   TIMELINE
+   ═══════════════════════════════════════════════════════════════════════ */
+function Timeline() {
+  const ref = useRef<HTMLElement>(null);
+  useScrollReveal(ref);
+
+  const dates = [
+    { date: "march 1", event: "applications open" },
+    { date: "march 15", event: "applications close" },
+    { date: "march 22", event: "kickoff" },
+    { date: "early june", event: "demo day" },
+  ];
+
+  return (
+    <section
+      ref={ref}
+      className="bg-black px-6 py-32 md:px-16 md:py-48 lg:px-24"
+    >
+      <div className="max-w-3xl">
+        <p className="reveal text-sm uppercase tracking-[0.2em] text-[#3B82F6]/60">
+          timeline — spring 2026
+        </p>
+
+        <div className="mt-12 space-y-8">
+          {dates.map((d) => (
+            <div
+              key={d.date}
+              className="reveal flex items-baseline gap-8 border-b border-white/5 pb-6"
+            >
+              <span className="w-32 shrink-0 text-lg font-bold text-[#3B82F6]">
+                {d.date}
+              </span>
+              <span className="text-lg text-white/50">{d.event}</span>
+            </div>
+          ))}
         </div>
       </div>
     </section>
@@ -486,28 +365,33 @@ function DemoDay() {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   FINAL CTA — full-width expanding bar
+   FINAL CTA
    ═══════════════════════════════════════════════════════════════════════ */
 function FinalCTA() {
-  return (
-    <section className="bg-black px-6 pb-32 pt-16 md:px-16 lg:px-24">
-      <div className="border-t border-white/10 pt-32">
-        <div className="flex flex-col justify-between gap-16 md:flex-row md:items-end">
-          <div>
-            <p className="text-sm uppercase tracking-[0.2em] text-white/30">
-              spring 2026 · buffalo, ny
-            </p>
-            <h2 className="mt-4 text-5xl font-bold tracking-tight text-white md:text-7xl">
-              ready?
-            </h2>
-          </div>
+  const ref = useRef<HTMLElement>(null);
+  useScrollReveal(ref);
 
-          <div className="pb-2">
+  return (
+    <section ref={ref} className="bg-black px-6 pb-32 pt-16 md:px-16 lg:px-24">
+      <div className="border-t border-white/10 pt-32">
+        <div className="reveal">
+          <p className="text-sm uppercase tracking-[0.2em] text-white/30">
+            spring 2026 · buffalo, ny
+          </p>
+          <h2 className="mt-6 text-5xl font-bold tracking-tight text-white md:text-7xl">
+            ready to build?
+          </h2>
+          <p className="mt-6 max-w-lg text-lg text-white/40">
+            everyone can build now. the question is whether anyone will notice.
+            we teach you how to make them notice.
+          </p>
+
+          <div className="mt-12">
             <Link
               href="/apply"
-              className="group relative inline-block overflow-hidden border border-white px-12 py-5 text-sm font-medium uppercase tracking-[0.2em] text-white transition-colors hover:bg-white hover:text-black"
+              className="inline-block border border-[#3B82F6] bg-[#3B82F6] px-12 py-5 text-sm font-medium uppercase tracking-[0.2em] text-white transition-colors hover:bg-[#2563EB]"
             >
-              <span className="relative z-10">Apply by March 15</span>
+              Apply by March 15
             </Link>
           </div>
         </div>
@@ -528,11 +412,12 @@ export function HomeScreen() {
   return (
     <main className="bg-black">
       <Hero />
-      <ThePitch />
-      <Tracks />
-      <WeeksStrip />
-      <AISection />
+      <WhatIsThis />
+      <TheProgram />
+      <ForWho />
       <DemoDay />
+      <OpenSource />
+      <Timeline />
       <FinalCTA />
     </main>
   );

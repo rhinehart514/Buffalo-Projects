@@ -1,0 +1,54 @@
+import { NextResponse } from "next/server";
+import {
+  listApplications,
+  updateApplicationStatus,
+} from "@/services/acceleratorService";
+
+// TODO: Add auth middleware — check for admin role
+export async function GET(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const status = searchParams.get("status") as
+      | "pending"
+      | "accepted"
+      | "rejected"
+      | null;
+    const applications = await listApplications(status ?? undefined);
+    return NextResponse.json(applications);
+  } catch (err) {
+    console.error("Error listing applications:", err);
+    return NextResponse.json(
+      { error: "Failed to list applications" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PATCH(request: Request) {
+  try {
+    const { id, status, reviewedBy, podId } = await request.json();
+
+    if (!id || !status || !reviewedBy) {
+      return NextResponse.json(
+        { error: "id, status, and reviewedBy are required" },
+        { status: 400 }
+      );
+    }
+
+    if (status !== "accepted" && status !== "rejected") {
+      return NextResponse.json(
+        { error: "Status must be 'accepted' or 'rejected'" },
+        { status: 400 }
+      );
+    }
+
+    await updateApplicationStatus(id, status, reviewedBy, podId);
+    return NextResponse.json({ success: true });
+  } catch (err) {
+    console.error("Error updating application:", err);
+    return NextResponse.json(
+      { error: "Failed to update application" },
+      { status: 500 }
+    );
+  }
+}
