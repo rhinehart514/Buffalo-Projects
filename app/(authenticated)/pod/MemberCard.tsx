@@ -1,6 +1,7 @@
+ 
 "use client";
 
-import type { Builder, Stage } from "@/types/accelerator";
+import type { Builder } from "@/types/accelerator";
 import { STAGE_META } from "@/types/accelerator";
 
 interface MemberCardProps {
@@ -9,7 +10,7 @@ interface MemberCardProps {
 }
 
 export default function MemberCard({ member, isLead }: MemberCardProps) {
-  const stageMeta = STAGE_META[member.currentStage as Stage];
+  const stageMeta = STAGE_META[member.currentStage];
   const lastActive = member.lastActiveAt
     ? new Date(member.lastActiveAt).toLocaleDateString("en-US", {
         month: "short",

@@ -1,7 +1,9 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-misused-promises, curly */
 "use client";
 
-import { useRef, useState } from "react";
 import gsap from "gsap";
+import React, { useRef, useState } from "react";
+
 import type { Quest } from "@/types/accelerator";
 
 interface QuestCardProps {

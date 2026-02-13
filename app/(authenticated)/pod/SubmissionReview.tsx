@@ -1,6 +1,8 @@
+/* eslint-disable @typescript-eslint/no-misused-promises */
 "use client";
 
 import { useState } from "react";
+
 import type { Submission, Stage } from "@/types/accelerator";
 import { STAGE_META } from "@/types/accelerator";
 

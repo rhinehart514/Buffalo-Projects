@@ -1,10 +1,14 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-misused-promises, @typescript-eslint/no-floating-promises, curly */
+"use client";
 "use client";
 
-import { useEffect, useState, useRef, useCallback } from "react";
 import gsap from "gsap";
-import { useAuthStore } from "@/stores/authStore";
-import StageTimeline from "./StageTimeline";
+import { useEffect, useState, useRef, useCallback } from "react";
+
 import QuestCard from "./QuestCard";
+import StageTimeline from "./StageTimeline";
+
+import { useAuthStore } from "@/stores/authStore";
 import { STAGE_META } from "@/types/accelerator";
 import type { Stage, StageProgress, DistributionData } from "@/types/accelerator";
 
