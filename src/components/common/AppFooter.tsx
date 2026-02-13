@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { cn } from "@/lib/utils";
 
 export function AppFooter({ className }: { className?: string }) {
@@ -43,20 +41,6 @@ export function AppFooter({ className }: { className?: string }) {
           </div>
 
           <div className="space-y-4">
-            <div className="text-sm font-semibold text-foreground">
-              Platform
-            </div>
-            <div className="space-y-3 text-sm">
-              <Link
-                href="/resources"
-                className="block text-muted-foreground hover:text-foreground transition-colors"
-              >
-                Resources
-              </Link>
-            </div>
-          </div>
-
-          <div className="space-y-4">
             <div className="text-sm font-semibold text-foreground">Support</div>
             <div className="space-y-3 text-sm">
               <a
@@ -65,12 +49,6 @@ export function AppFooter({ className }: { className?: string }) {
               >
                 Contact
               </a>
-              <Link
-                href="/support"
-                className="block text-muted-foreground hover:text-foreground transition-colors"
-              >
-                Help Center
-              </Link>
             </div>
           </div>
         </div>
