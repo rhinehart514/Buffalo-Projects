@@ -2,6 +2,7 @@ import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { NextResponse } from "next/server";
 
 import { db } from "@/services/firebase";
+import { getEmailConfig, isEmailConfigured } from "@/utils/env";
 
 const VALID_TRACKS = ["pre-builder", "active-founder"] as const;
 
@@ -30,6 +31,41 @@ function isValidTrack(v: unknown): v is Track {
   return (
     typeof v === "string" && (VALID_TRACKS as readonly string[]).includes(v)
   );
+}
+
+async function sendConfirmationEmail(name: string, email: string) {
+  if (!isEmailConfigured()) {
+    return;
+  }
+  const config = getEmailConfig();
+  if (config.provider !== "resend") {
+    return;
+  }
+
+  try {
+    await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: `${config.fromName} <${config.fromEmail}>`,
+        to: [email],
+        subject: "We got your application — Buffalo Projects",
+        html: `
+          <div style="font-family: system-ui, sans-serif; color: #0b0d0f; line-height: 1.6;">
+            <p>Hey ${name},</p>
+            <p>We received your application to Buffalo Projects. We'll review it and get back to you soon.</p>
+            <p>If you're accepted, you'll get an email with a link to set up your account and join your pod.</p>
+            <p>— The Buffalo Projects Team</p>
+          </div>
+        `,
+      }),
+    });
+  } catch {
+    // Non-critical, don't fail the application
+  }
 }
 
 export async function POST(request: Request) {
@@ -112,6 +148,9 @@ export async function POST(request: Request) {
     };
 
     const ref = await addDoc(collection(db, "applications"), doc);
+
+    // Send confirmation email (non-blocking)
+    void sendConfirmationEmail(name.trim(), email.trim().toLowerCase());
 
     return NextResponse.json({ id: ref.id }, { status: 201 });
   } catch (err) {

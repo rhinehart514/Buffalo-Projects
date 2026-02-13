@@ -1,15 +1,25 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { SignUpScreen } from "./screen";
+import { JoinScreen } from "./screen";
 
 export const metadata: Metadata = {
   title: "Join • Buffalo Projects",
-  description:
-    "Join Buffalo Projects and share your project with Buffalo's builder community.",
+  description: "Set up your account and join Buffalo Projects Cohort 1.",
 };
 
 export const dynamic = "force-dynamic";
 
 export default function JoinPage() {
-  return <SignUpScreen />;
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-background flex items-center justify-center">
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+      }
+    >
+      <JoinScreen />
+    </Suspense>
+  );
 }

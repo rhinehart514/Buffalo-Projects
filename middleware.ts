@@ -127,11 +127,14 @@ export function middleware(request: NextRequest) {
   const PROTECTED_PATHS = [
     "/dashboard", // Unified authenticated hub
     "/edit", // Unified project editor
-    "/workspace", // Creation flow + legacy redirects
+    "/workspace", // Builder workspace
     "/showcase", // Creation flow + legacy redirects
     "/project", // Legacy redirects only
     "/mentor", // Deferred to '26
     "/groups", // Deferred to '26
+    "/pod", // Pod pages
+    "/distribution", // Distribution tracker
+    "/admin", // Admin dashboard
   ] as const;
 
   // Standard Firebase auth cookie (preferred)

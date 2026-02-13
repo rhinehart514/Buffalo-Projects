@@ -25,6 +25,7 @@ interface Application {
   whyBuffaloProjects: string;
   heardAbout?: string;
   status: "pending" | "accepted" | "rejected";
+  inviteStatus?: "sent" | "claimed";
   submittedAt: string;
   score?: number;
 }
@@ -76,11 +77,24 @@ function ApplicationCard({
               </button>
             </>
           ) : (
-            <span
-              className={`text-xs ${app.status === "accepted" ? "text-green-400" : "text-red-400"}`}
-            >
-              {app.status}
-            </span>
+            <div className="flex items-center gap-2">
+              <span
+                className={`text-xs ${app.status === "accepted" ? "text-green-400" : "text-red-400"}`}
+              >
+                {app.status}
+              </span>
+              {app.status === "accepted" && app.inviteStatus && (
+                <span
+                  className={`text-xs px-2 py-0.5 rounded ${
+                    app.inviteStatus === "claimed"
+                      ? "bg-blue-500/20 text-blue-400"
+                      : "bg-yellow-500/20 text-yellow-400"
+                  }`}
+                >
+                  {app.inviteStatus === "claimed" ? "joined" : "invite sent"}
+                </span>
+              )}
+            </div>
           )}
         </div>
       </div>
@@ -126,7 +140,7 @@ function ApplicationCard({
    MAIN DASHBOARD
    ═══════════════════════════════════════════════════════════════ */
 export function AdminDashboard() {
-  const { user } = useAuthStore();
+  const { user: _user } = useAuthStore();
   const [tab, setTab] = useState<Tab>("applications");
   const [applications, setApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
@@ -154,19 +168,39 @@ export function AdminDashboard() {
     decision: "accepted" | "rejected",
   ) => {
     try {
-      const res = await fetch("/api/admin/applications", {
+      // Get Firebase auth token
+      const { getAuth } = await import("firebase/auth");
+      const firebaseAuth = getAuth();
+      const currentUser = firebaseAuth.currentUser;
+      if (!currentUser) {
+        return;
+      }
+      const idToken = await currentUser.getIdToken();
+
+      const endpoint =
+        decision === "accepted"
+          ? `/api/admin/applications/${appId}/accept`
+          : `/api/admin/applications/${appId}/reject`;
+
+      const res = await fetch(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          applicationId: appId,
-          decision,
-          reviewedBy: user?.uid,
-        }),
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${idToken}`,
+        },
       });
       if (res.ok) {
         setApplications((prev) =>
           prev.map((a) =>
-            a.id === appId ? { ...a, status: decision } : a,
+            a.id === appId
+              ? {
+                  ...a,
+                  status: decision,
+                  ...(decision === "accepted"
+                    ? { inviteStatus: "sent" as const }
+                    : {}),
+                }
+              : a,
           ),
         );
       }
