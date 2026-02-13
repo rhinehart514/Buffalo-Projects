@@ -13,7 +13,7 @@ export async function GET(
       return NextResponse.json({ error: "Builder not found" }, { status: 404 });
     }
     // Strip sensitive fields
-    const { email, ...publicData } = builder;
+    const { email: _email, ...publicData } = builder;
     return NextResponse.json(publicData);
   } catch (err) {
     console.error("Error fetching builder:", err);

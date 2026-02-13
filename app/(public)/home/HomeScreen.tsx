@@ -14,7 +14,7 @@ function useScrollReveal(
   selector = ".reveal",
 ) {
   useEffect(() => {
-    if (!ref.current) return;
+    if (!ref.current) { return; }
     const els = ref.current.querySelectorAll(selector);
     els.forEach((el) => {
       gsap.fromTo(
