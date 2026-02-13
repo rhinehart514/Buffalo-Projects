@@ -244,9 +244,7 @@ export default function BuilderTrackPage() {
                     </div>
                     <div className="border-l border-white/[0.06] pl-4">
                       <p className="text-xs text-white/15">Already building?</p>
-                      <p className="mt-1 text-sm text-white/25">
-                        {w.building}
-                      </p>
+                      <p className="mt-1 text-sm text-white/25">{w.building}</p>
                     </div>
                   </div>
 

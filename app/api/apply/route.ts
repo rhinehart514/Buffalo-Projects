@@ -1,7 +1,7 @@
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 
-import { db } from "@/services/firebase";
+import { adminDb } from "@/services/firebaseAdmin";
 import { getEmailConfig, isEmailConfigured } from "@/utils/env";
 
 const VALID_TRACKS = ["builder", "operator"] as const;
@@ -121,13 +121,6 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!db) {
-      return NextResponse.json(
-        { error: "Database unavailable" },
-        { status: 503 },
-      );
-    }
-
     const doc = {
       name: name.trim(),
       email: email.trim().toLowerCase(),
@@ -149,10 +142,10 @@ export async function POST(request: Request) {
         ? preferredDays.filter((d): d is string => typeof d === "string")
         : [],
       status: "pending" as const,
-      createdAt: serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
     };
 
-    const ref = await addDoc(collection(db, "applications"), doc);
+    const ref = await adminDb.collection("applications").add(doc);
 
     void sendConfirmationEmail(name.trim(), email.trim().toLowerCase());
 
