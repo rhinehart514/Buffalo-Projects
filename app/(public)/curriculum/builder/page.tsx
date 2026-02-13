@@ -153,7 +153,7 @@ const weeks = [
 export default function BuilderTrackPage() {
   return (
     <div className="min-h-screen bg-black px-6 pb-32 pt-32">
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-5xl">
         <Link
           href="/curriculum"
           className="text-sm text-white/40 transition-colors hover:text-[#3B82F6]"
@@ -161,48 +161,45 @@ export default function BuilderTrackPage() {
           ← Curriculum
         </Link>
 
-        <h1 className="mt-8 text-5xl font-bold tracking-tight text-white md:text-7xl">
-          🔨 Builder Track
+        <h1 className="mt-8 text-4xl font-semibold tracking-tight text-white md:text-6xl">
+          Builder Track
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-white/60">
           Ship a product. Get 100 users. Present at Demo Day.
         </p>
 
-        {/* Dual-path explainer */}
-        <div className="mt-12 rounded-2xl border border-white/[0.08] bg-gradient-to-b from-white/[0.06] to-white/[0.02] p-8 backdrop-blur-sm">
-          <h3 className="text-lg font-bold text-white">Two starting points, one track</h3>
-          <p className="mt-3 text-base leading-relaxed text-white/60">
-            Some of you have an idea and are exploring. Others already have a product and are going hard. 
-            Both belong here. Each week includes guidance for where you are.
-          </p>
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
-            <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-5">
-              <p className="text-sm font-medium text-white/80">🌱 Starting fresh</p>
-              <p className="mt-2 text-sm leading-relaxed text-white/50">Have an idea, exploring, haven&apos;t built yet</p>
-            </div>
-            <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-5">
-              <p className="text-sm font-medium text-white/80">🚀 Already building</p>
-              <p className="mt-2 text-sm leading-relaxed text-white/50">Have a product, have users (or close), going hard</p>
-            </div>
+        {/* Dual-path callouts */}
+        <div className="mt-12 grid gap-4 md:grid-cols-2">
+          <div className="border-l-2 border-white/[0.1] pl-4">
+            <p className="text-sm italic text-white/40">
+              🌱 Starting fresh? Have an idea, exploring, haven&apos;t built yet — each week has guidance for you.
+            </p>
+          </div>
+          <div className="border-l-2 border-white/[0.1] pl-4">
+            <p className="text-sm italic text-white/40">
+              🚀 Already building? Have a product, have users (or close) — each week has guidance for you too.
+            </p>
           </div>
         </div>
 
-        <div className="mt-20 space-y-12">
+        <div className="mt-20 space-y-8">
           {weeks.map((w) => (
             <div
               key={w.week}
-              className="rounded-2xl border border-white/[0.08] bg-gradient-to-b from-white/[0.06] to-white/[0.02] p-8 backdrop-blur-sm transition-all duration-500 hover:border-white/[0.15] hover:shadow-[0_8px_40px_rgba(255,255,255,0.04)] md:p-10"
+              className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-8 transition-all duration-300 hover:border-white/[0.15]"
             >
-              <p className="text-xs uppercase tracking-[0.25em] text-[#3B82F6]">
+              <p className="font-mono text-sm text-[#3B82F6]">
                 Week {w.week}
               </p>
-              <h2 className="mt-2 text-2xl font-bold text-white">{w.title}</h2>
-              <p className="mt-3 text-base leading-relaxed text-white/60">{w.desc}</p>
+              <h2 className="mt-2 text-xl font-semibold text-white">{w.title}</h2>
+              <p className="mt-3 text-sm leading-relaxed text-white/50">
+                {w.desc}
+              </p>
               <ul className="mt-6 space-y-2">
                 {w.topics.map((t) => (
                   <li
                     key={t}
-                    className="flex items-start gap-3 text-sm text-white/60"
+                    className="flex items-start gap-3 text-sm text-white/50"
                   >
                     <span className="mt-1.5 block h-1 w-1 shrink-0 rounded-full bg-white/20" />
                     {t}
@@ -211,14 +208,14 @@ export default function BuilderTrackPage() {
               </ul>
 
               {/* Dual-path notes */}
-              <div className="mt-6 grid gap-3 md:grid-cols-2">
-                <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
-                  <p className="text-xs font-medium text-white/50">🌱 Starting fresh?</p>
-                  <p className="mt-1 text-sm leading-relaxed text-white/50">{w.fresh}</p>
+              <div className="mt-6 grid gap-4 md:grid-cols-2">
+                <div className="border-l border-white/[0.08] pl-4">
+                  <p className="text-xs text-white/30">Starting fresh?</p>
+                  <p className="mt-1 text-sm italic text-white/40">{w.fresh}</p>
                 </div>
-                <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
-                  <p className="text-xs font-medium text-white/50">🚀 Already building?</p>
-                  <p className="mt-1 text-sm leading-relaxed text-white/50">{w.building}</p>
+                <div className="border-l border-white/[0.08] pl-4">
+                  <p className="text-xs text-white/30">Already building?</p>
+                  <p className="mt-1 text-sm italic text-white/40">{w.building}</p>
                 </div>
               </div>
 
