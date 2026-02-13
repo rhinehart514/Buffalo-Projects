@@ -16,7 +16,6 @@ import {
   where,
   orderBy,
   serverTimestamp,
-  Timestamp,
 } from "firebase/firestore";
 
 import { db } from "./firebase";
@@ -45,12 +44,14 @@ function requireDb() {
   return db;
 }
 
-function toDate(ts: unknown): Date {
-  if (ts instanceof Timestamp) {return ts.toDate();}
-  if (ts instanceof Date) {return ts;}
-  if (typeof ts === "string") {return new Date(ts);}
-  return new Date();
-}
+// Utility: convert Firestore Timestamp to Date (used in data transformations)
+// @ts-ignore unused but kept for future use
+// function toDate(ts: unknown): Date {
+//   if (ts instanceof Timestamp) return ts.toDate();
+//   if (ts instanceof Date) return ts;
+//   if (typeof ts === "string") return new Date(ts);
+//   return new Date();
+// }
 
 // ── Builders ────────────────────────────────────────────────────────
 
@@ -70,7 +71,7 @@ export async function getBuilderByHandle(
   );
   const snap = await getDocs(q);
   if (snap.empty) {return null;}
-  const d = snap.docs[0];
+  const d = snap.docs[0]!;
   return { uid: d.id, ...d.data() } as Builder;
 }
 
@@ -188,9 +189,9 @@ async function initializeStages(
   const startIdx = STAGE_ORDER.indexOf(startStage);
 
   for (let i = 0; i < STAGE_ORDER.length; i++) {
-    const stage = STAGE_ORDER[i];
+    const stage = STAGE_ORDER[i] as Stage;
     const questTemplates = STAGE_QUESTS[stage] ?? [];
-    const quests: Quest[] = questTemplates.map((qt) => ({
+    const quests: Quest[] = questTemplates.map((qt: Omit<Quest, "completed" | "completedAt" | "artifactUrl" | "notes">) => ({
       ...qt,
       completed: false,
     }));
