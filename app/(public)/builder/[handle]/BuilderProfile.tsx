@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useRef, useEffect } from "react";
+
 import type {
   Builder,
   StageProgress,
@@ -39,8 +40,8 @@ function StageNode({
         status === "complete"
           ? "border-[hsl(217,91%,60%)] opacity-100"
           : status === "active"
-          ? "border-[hsl(217,91%,60%)] opacity-100"
-          : "border-white/10 opacity-40"
+            ? "border-[hsl(217,91%,60%)] opacity-100"
+            : "border-white/10 opacity-40"
       }`}
     >
       <div className="flex items-center gap-3 mb-1">
@@ -49,8 +50,8 @@ function StageNode({
             status === "complete"
               ? "bg-[hsl(217,91%,60%)]"
               : status === "active"
-              ? "bg-[hsl(217,91%,60%)] animate-pulse"
-              : "bg-white/20"
+                ? "bg-[hsl(217,91%,60%)] animate-pulse"
+                : "bg-white/20"
           }`}
         />
         <span className="text-xs text-white/40 font-mono">{meta.week}</span>
@@ -100,7 +101,7 @@ export function BuilderProfile({
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!containerRef.current) return;
+    if (!containerRef.current) {return;}
     gsap.fromTo(
       containerRef.current.querySelectorAll(".animate-in"),
       { opacity: 0, y: 20 },
@@ -110,7 +111,7 @@ export function BuilderProfile({
         stagger: 0.08,
         duration: 0.6,
         ease: "power3.out",
-      }
+      },
     );
   }, []);
 
@@ -129,9 +130,7 @@ export function BuilderProfile({
           <span className="text-xs font-mono text-[hsl(217,91%,60%)] px-2 py-1 border border-[hsl(217,91%,60%)]/30 rounded">
             {builder.track === "pre-builder" ? "Pre-Builder" : "Active Founder"}
           </span>
-          <span className="text-xs font-mono text-white/30">
-            Spring 2026
-          </span>
+          <span className="text-xs font-mono text-white/30">Spring 2026</span>
         </div>
         <h1 className="text-4xl font-bold tracking-tight">{builder.name}</h1>
         {builder.projectTitle && (
@@ -193,9 +192,7 @@ export function BuilderProfile({
 
       {/* Current Stage */}
       <div className="animate-in mb-12 p-6 border border-white/10 rounded-lg">
-        <div className="text-xs text-white/30 font-mono mb-2">
-          CURRENTLY AT
-        </div>
+        <div className="text-xs text-white/30 font-mono mb-2">CURRENTLY AT</div>
         <div className="text-xl font-semibold">{currentMeta.label}</div>
         <div className="text-sm text-white/40 mt-1">
           {currentMeta.description}
@@ -208,9 +205,7 @@ export function BuilderProfile({
       {/* Distribution Metrics */}
       {distribution && distribution.metrics.totalTargets > 0 && (
         <div className="animate-in mb-12">
-          <h2 className="text-xs text-white/30 font-mono mb-4">
-            DISTRIBUTION
-          </h2>
+          <h2 className="text-xs text-white/30 font-mono mb-4">DISTRIBUTION</h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <MetricCard
               label="Targets"
@@ -251,9 +246,7 @@ export function BuilderProfile({
       {/* Recent Submissions */}
       {submissions.length > 0 && (
         <div className="animate-in mb-12">
-          <h2 className="text-xs text-white/30 font-mono mb-4">
-            RECENT WORK
-          </h2>
+          <h2 className="text-xs text-white/30 font-mono mb-4">RECENT WORK</h2>
           <div className="space-y-4">
             {submissions.slice(0, 5).map((sub) => (
               <div
@@ -264,9 +257,7 @@ export function BuilderProfile({
                   <span className="text-xs font-mono text-[hsl(217,91%,60%)]">
                     {STAGE_META[sub.stage]?.label ?? sub.stage}
                   </span>
-                  <span className="text-xs text-white/20">
-                    Week {sub.week}
-                  </span>
+                  <span className="text-xs text-white/20">Week {sub.week}</span>
                 </div>
                 <h3 className="font-medium">{sub.title}</h3>
                 <p className="text-sm text-white/40 mt-1 line-clamp-3">

@@ -1,4 +1,6 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument */
 import { NextResponse } from "next/server";
+
 import { createPod, listPods, addToPod } from "@/services/acceleratorService";
 
 // TODO: Add auth middleware — check for admin role
@@ -8,10 +10,7 @@ export async function GET() {
     return NextResponse.json(pods);
   } catch (err) {
     console.error("Error listing pods:", err);
-    return NextResponse.json(
-      { error: "Failed to list pods" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to list pods" }, { status: 500 });
   }
 }
 
@@ -22,7 +21,7 @@ export async function POST(request: Request) {
     if (!name || !leadId) {
       return NextResponse.json(
         { error: "name and leadId are required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -37,7 +36,7 @@ export async function POST(request: Request) {
     console.error("Error creating pod:", err);
     return NextResponse.json(
       { error: "Failed to create pod" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -49,7 +48,7 @@ export async function PATCH(request: Request) {
     if (!podId || !builderId) {
       return NextResponse.json(
         { error: "podId and builderId are required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -59,7 +58,7 @@ export async function PATCH(request: Request) {
     console.error("Error adding to pod:", err);
     return NextResponse.json(
       { error: "Failed to add member to pod" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

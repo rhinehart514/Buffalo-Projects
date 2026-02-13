@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
+
 import { getBuilderByHandle } from "@/services/acceleratorService";
 
 export async function GET(
   _request: Request,
-  { params }: { params: Promise<{ handle: string }> }
+  { params }: { params: Promise<{ handle: string }> },
 ) {
   try {
     const { handle } = await params;
@@ -18,7 +19,7 @@ export async function GET(
     console.error("Error fetching builder:", err);
     return NextResponse.json(
       { error: "Failed to fetch builder" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

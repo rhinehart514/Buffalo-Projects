@@ -1,4 +1,6 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-member-access */
 import { NextResponse } from "next/server";
+
 import {
   getDistribution,
   initializeDistribution,
@@ -16,7 +18,7 @@ export async function GET(request: Request) {
     if (!builderId) {
       return NextResponse.json(
         { error: "builderId is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -29,7 +31,7 @@ export async function GET(request: Request) {
     console.error("Error fetching distribution:", err);
     return NextResponse.json(
       { error: "Failed to fetch distribution data" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -42,7 +44,7 @@ export async function POST(request: Request) {
     if (!builderId || !action) {
       return NextResponse.json(
         { error: "builderId and action are required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -52,7 +54,7 @@ export async function POST(request: Request) {
         if (!target?.name || !target?.channel) {
           return NextResponse.json(
             { error: "target.name and target.channel are required" },
-            { status: 400 }
+            { status: 400 },
           );
         }
         await addDistributionTarget(builderId, target);
@@ -64,7 +66,7 @@ export async function POST(request: Request) {
         if (!targetId) {
           return NextResponse.json(
             { error: "targetId is required" },
-            { status: 400 }
+            { status: 400 },
           );
         }
         await updateDistributionTarget(builderId, targetId, update);
@@ -76,7 +78,7 @@ export async function POST(request: Request) {
         if (!piece?.platform || !piece?.content) {
           return NextResponse.json(
             { error: "piece.platform and piece.content are required" },
-            { status: 400 }
+            { status: 400 },
           );
         }
         await addContentPiece(builderId, piece);
@@ -88,7 +90,7 @@ export async function POST(request: Request) {
         if (!lane) {
           return NextResponse.json(
             { error: "lane is required" },
-            { status: 400 }
+            { status: 400 },
           );
         }
         await setDistributionLane(builderId, lane, strategy ?? "");
@@ -98,7 +100,7 @@ export async function POST(request: Request) {
       default:
         return NextResponse.json(
           { error: `Unknown action: ${action}` },
-          { status: 400 }
+          { status: 400 },
         );
     }
 
@@ -109,7 +111,7 @@ export async function POST(request: Request) {
     console.error("Distribution action error:", err);
     return NextResponse.json(
       { error: "Failed to perform distribution action" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

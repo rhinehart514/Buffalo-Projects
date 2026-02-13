@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getBuilderByHandle, getAllStageProgress, getSubmissionsForBuilder, getDistribution } from "@/services/acceleratorService";
+
 import { BuilderProfile } from "./BuilderProfile";
+
+import {
+  getBuilderByHandle,
+  getAllStageProgress,
+  getSubmissionsForBuilder,
+  getDistribution,
+} from "@/services/acceleratorService";
 
 interface Props {
   params: Promise<{ handle: string }>;
@@ -10,7 +17,7 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { handle } = await params;
   const builder = await getBuilderByHandle(handle);
-  if (!builder) return { title: "Builder Not Found" };
+  if (!builder) {return { title: "Builder Not Found" };}
 
   return {
     title: `${builder.name} — Buffalo Projects`,
