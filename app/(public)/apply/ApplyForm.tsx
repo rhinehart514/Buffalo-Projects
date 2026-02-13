@@ -236,19 +236,19 @@ function DetailsForm({
   const handleSubmit = () => {
     const newErrors: Record<string, boolean> = {};
     if (!form.name.trim()) {
-      newErrors.name = true;
+      newErrors["name"] = true;
     }
     if (!form.email.trim() || !form.email.includes("@")) {
-      newErrors.email = true;
+      newErrors["email"] = true;
     }
     if (!form.whyBuffaloProjects.trim()) {
-      newErrors.whyBuffaloProjects = true;
+      newErrors["whyBuffaloProjects"] = true;
     }
     if (track === "pre-builder" && !form.whatToBuild.trim()) {
-      newErrors.whatToBuild = true;
+      newErrors["whatToBuild"] = true;
     }
     if (track === "active-founder" && !form.startupStatus.trim()) {
-      newErrors.startupStatus = true;
+      newErrors["startupStatus"] = true;
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -442,7 +442,7 @@ function DetailsForm({
               placeholder="what are you hoping to get out of this?"
               rows={3}
               className={`w-full resize-none bg-transparent border-b ${
-                errors.whyBuffaloProjects
+                errors["whyBuffaloProjects"]
                   ? "border-red-500/60"
                   : "border-white/10 focus:border-[#3B82F6]/60"
               } py-3 text-lg text-white outline-none transition-colors placeholder:text-white/20`}
