@@ -3,33 +3,32 @@ import { NextResponse } from "next/server";
 
 import { db } from "@/services/firebase";
 
-const VALID_TRACKS = ["pre-builder", "active-founder", "operator"] as const;
-const VALID_CONNECTIONS = ["student", "alumni", "resident", "remote"] as const;
+const VALID_TRACKS = ["pre-builder", "active-founder"] as const;
 
 type Track = (typeof VALID_TRACKS)[number];
-type Connection = (typeof VALID_CONNECTIONS)[number];
+
+interface DiagnosticAnswers {
+  hasIdea: boolean | null;
+  talkedToUsers: boolean | null;
+  hasProduct: boolean | null;
+  hasRealUsers: boolean | null;
+}
 
 interface ApplicationBody {
   name: string;
   email: string;
   school?: string;
-  buffaloConnection: Connection;
   track: Track;
+  diagnostics?: DiagnosticAnswers;
   whatToBuild?: string;
   startupStatus?: string;
+  whyBuffaloProjects?: string;
   heardAbout?: string;
 }
 
 function isValidTrack(v: unknown): v is Track {
   return (
     typeof v === "string" && (VALID_TRACKS as readonly string[]).includes(v)
-  );
-}
-
-function isValidConnection(v: unknown): v is Connection {
-  return (
-    typeof v === "string" &&
-    (VALID_CONNECTIONS as readonly string[]).includes(v)
   );
 }
 
@@ -40,15 +39,15 @@ export async function POST(request: Request) {
     const {
       name,
       email,
-      buffaloConnection,
       track,
+      diagnostics,
       whatToBuild,
       school,
       startupStatus,
+      whyBuffaloProjects,
       heardAbout,
     } = body;
 
-    // Validate required fields
     if (!name || typeof name !== "string" || !name.trim()) {
       return NextResponse.json({ error: "Name is required" }, { status: 400 });
     }
@@ -58,22 +57,28 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
-    if (!isValidConnection(buffaloConnection)) {
-      return NextResponse.json(
-        { error: "Buffalo connection is required" },
-        { status: 400 },
-      );
-    }
     if (!isValidTrack(track)) {
       return NextResponse.json({ error: "Track is required" }, { status: 400 });
     }
-    // whatToBuild required for pre-builder and operator
+
     if (
-      track !== "active-founder" &&
+      track === "pre-builder" &&
       (!whatToBuild || typeof whatToBuild !== "string" || !whatToBuild.trim())
     ) {
       return NextResponse.json(
         { error: "Please tell us what you want to build" },
+        { status: 400 },
+      );
+    }
+
+    if (
+      track === "active-founder" &&
+      (!startupStatus ||
+        typeof startupStatus !== "string" ||
+        !startupStatus.trim())
+    ) {
+      return NextResponse.json(
+        { error: "Please tell us about your startup" },
         { status: 400 },
       );
     }
@@ -89,11 +94,18 @@ export async function POST(request: Request) {
       name: name.trim(),
       email: email.trim().toLowerCase(),
       school: typeof school === "string" ? school.trim() : "",
-      buffaloConnection,
       track,
+      diagnostics: diagnostics ?? {
+        hasIdea: null,
+        talkedToUsers: null,
+        hasProduct: null,
+        hasRealUsers: null,
+      },
       whatToBuild: typeof whatToBuild === "string" ? whatToBuild.trim() : "",
       startupStatus:
         typeof startupStatus === "string" ? startupStatus.trim() : "",
+      whyBuffaloProjects:
+        typeof whyBuffaloProjects === "string" ? whyBuffaloProjects.trim() : "",
       heardAbout: typeof heardAbout === "string" ? heardAbout.trim() : "",
       status: "pending" as const,
       createdAt: serverTimestamp(),
