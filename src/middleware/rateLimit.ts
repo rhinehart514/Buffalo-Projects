@@ -41,6 +41,11 @@ const getClientIdentifier = (request: Request): string => {
 
 const rateLimitConfig = getRateLimitConfig();
 
+const windowSeconds = Math.max(
+  1,
+  Math.ceil(rateLimitConfig.windowMs / 1000),
+);
+
 const limiter =
   rateLimitConfig.enabled &&
   rateLimitConfig.redisUrl &&
@@ -52,7 +57,7 @@ const limiter =
         }),
         limiter: Ratelimit.slidingWindow(
           rateLimitConfig.limit,
-          rateLimitConfig.windowMs,
+          `${windowSeconds} s`,
         ),
         analytics: true,
         prefix: rateLimitConfig.prefix,
