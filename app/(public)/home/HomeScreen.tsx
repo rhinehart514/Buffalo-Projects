@@ -3,22 +3,19 @@
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
-const INFO_SESSION_URL =
-  "https://buffalo.zoom.us/j/94299133646?pwd=eAWIRUIc1USYqGLk3b6aEcO1Aq2FAw.1";
-
 const timeline = [
   { date: "Now", label: "Applications open", highlight: false, href: "/apply" },
   {
     date: "Mar 4",
     label: "Info Session",
     highlight: false,
-    href: INFO_SESSION_URL,
+    href: "/info-session",
   },
   {
     date: "Mar 11",
     label: "Info Session",
     highlight: false,
-    href: INFO_SESSION_URL,
+    href: "/info-session",
   },
   {
     date: "Mar 14",
@@ -132,9 +129,7 @@ export function HomeScreen() {
               Curriculum
             </Link>
             <a
-              href={INFO_SESSION_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/info-session"
               className="text-sm text-white/30 hover:text-white transition-colors hidden sm:block"
             >
               Info Session
@@ -188,12 +183,10 @@ export function HomeScreen() {
                   </span>
                 </Link>
                 <a
-                  href={INFO_SESSION_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="/info-session"
                   className="text-sm font-medium text-white/80 hover:text-white transition-colors"
                 >
-                  Join an info session ↗
+                  Join an info session
                 </a>
                 <Link
                   href="/curriculum"
