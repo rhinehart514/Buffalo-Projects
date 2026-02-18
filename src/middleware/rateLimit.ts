@@ -41,28 +41,28 @@ const getClientIdentifier = (request: Request): string => {
 
 const rateLimitConfig = getRateLimitConfig();
 
-const windowSeconds = Math.max(
-  1,
-  Math.ceil(rateLimitConfig.windowMs / 1000),
-);
+const createLimiter = (): Ratelimit | null => {
+  if (
+    !rateLimitConfig.enabled ||
+    !rateLimitConfig.redisUrl ||
+    !rateLimitConfig.redisToken
+  ) {
+    return null;
+  }
 
-const limiter =
-  rateLimitConfig.enabled &&
-  rateLimitConfig.redisUrl &&
-  rateLimitConfig.redisToken
-    ? new Ratelimit({
-        redis: new Redis({
-          url: rateLimitConfig.redisUrl,
-          token: rateLimitConfig.redisToken,
-        }),
-        limiter: Ratelimit.slidingWindow(
-          rateLimitConfig.limit,
-          `${windowSeconds} s`,
-        ),
-        analytics: true,
-        prefix: rateLimitConfig.prefix,
-      })
-    : null;
+  return new Ratelimit({
+    redis: new Redis({
+      url: rateLimitConfig.redisUrl,
+      token: rateLimitConfig.redisToken,
+    }),
+    limiter: Ratelimit.slidingWindow(
+      rateLimitConfig.limit,
+      rateLimitConfig.windowMs,
+    ),
+    analytics: true,
+    prefix: rateLimitConfig.prefix,
+  });
+};
 
 const formatRetryAfter = (msUntilReset: number): string => {
   if (!intlFormatter) {
@@ -76,11 +76,12 @@ export const enforceApiRateLimit = async (
   request: Request,
   identifier?: string,
 ): Promise<RateLimitResult> => {
-  if (!limiter) {
-    return { allowed: true };
-  }
-
   try {
+    const limiter = createLimiter();
+    if (!limiter) {
+      return { allowed: true };
+    }
+
     const key = identifier ?? getClientIdentifier(request);
     const result = await limiter.limit(key);
 
