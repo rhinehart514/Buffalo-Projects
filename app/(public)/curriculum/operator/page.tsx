@@ -1,136 +1,78 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+const INFO_SESSION_URL =
+  "https://buffalo.zoom.us/j/94299133646?pwd=eAWIRUIc1USYqGLk3b6aEcO1Aq2FAw.1";
+
 export const metadata: Metadata = {
   title: "Operator Track — Buffalo Projects",
   description:
-    "10-week Operator Track syllabus. Learn AI-native skills, build a portfolio project, showcase it.",
+    "5-week Operator Track syllabus. Learn AI-native skills, build a portfolio project, and showcase it.",
 };
 
 const weeks = [
   {
     week: 1,
-    title: "Orientation",
-    desc: "What 'AI-native' actually means in 2026. The career landscape is shifting — here's how to navigate it.",
+    title: "Orientation + AI Toolkit",
+    desc: "Understand what AI-native work means now and set up your personal stack.",
     topics: [
-      "What 'AI-native' means in 2026",
-      "The new career landscape",
-      "Tools overview — what's possible now",
-      "Set up your workspace and accounts",
+      "AI-native workflows in 2026",
+      "Career positioning for operators",
+      "Tool stack setup",
+      "Pick your portfolio direction",
     ],
     deliverable:
-      "Personal AI toolkit audit — what you use today vs. what's available.",
+      "Personal AI toolkit audit + scoped portfolio project direction.",
   },
   {
     week: 2,
-    title: "Vibe Coding",
-    desc: "You don't need to be an engineer to build software. Use AI to build your first tool this week.",
+    title: "Vibe Coding + Agent Workflows",
+    desc: "Build your first real tool and automate one meaningful workflow.",
     topics: [
-      "Cursor — AI-assisted coding",
-      "Replit Agent — describe and deploy",
-      "Lovable — design-to-code",
-      "Build your first functional tool",
+      "Cursor / Replit / Lovable",
+      "Prompt-to-product workflow",
+      "Agent-assisted task automation",
+      "Deploy and share",
     ],
-    deliverable: "A working tool you built with AI (deployed, shareable link).",
+    deliverable:
+      "Working AI-built tool + one automation that saves real time.",
   },
   {
     week: 3,
-    title: "AI Agents",
-    desc: "Build autonomous workflows that do work for you while you sleep.",
+    title: "Automation + GEO + Analysis",
+    desc: "Connect tools, improve visibility, and use AI for strategic analysis.",
     topics: [
-      "OpenClaw — personal AI agents",
-      "Custom GPTs and assistants",
-      "Autonomous workflows",
-      "When to use agents vs. manual processes",
+      "n8n, Zapier, and Make",
+      "API-based no-code automation",
+      "GEO fundamentals",
+      "AI-powered research and synthesis",
     ],
     deliverable:
-      "One working AI agent that automates a real task in your life/work.",
+      "Multi-step workflow + GEO optimization brief for your project.",
   },
   {
     week: 4,
-    title: "Workflow Automation",
-    desc: "Connect everything. Automate the boring stuff. Become the person who makes systems work.",
+    title: "Portfolio Build Sprint",
+    desc: "Execute your capstone sprint and get your portfolio project production-ready.",
     topics: [
-      "n8n — open-source automation",
-      "Zapier and Make",
-      "Connect APIs without code",
-      "Design automation workflows",
+      "Focused build sprint",
+      "Pod standups and unblock loops",
+      "Debugging with AI copilots",
+      "Polish and publish",
     ],
-    deliverable: "A multi-step automation workflow connecting 3+ tools.",
+    deliverable: "Deployed, functional portfolio project.",
   },
   {
     week: 5,
-    title: "GEO (Generative Engine Optimization)",
-    desc: "SEO is evolving. Learn how to make brands and products visible to AI-powered search.",
+    title: "Storytelling + Portfolio Showcase",
+    desc: "Turn your work into a narrative and present it clearly.",
     topics: [
-      "What is GEO and why it matters",
-      "Brand SEO for AI engines",
-      "Structured data and entity optimization",
-      "Measuring AI search visibility",
+      "Demo storytelling",
+      "Video walkthrough + written case study",
+      "Presentation rehearsal",
+      "Live showcase + feedback",
     ],
-    deliverable: "GEO audit and optimization plan for a real brand or project.",
-  },
-  {
-    week: 6,
-    title: "Data & Analysis",
-    desc: "Use AI to do research, analysis, and strategic thinking at 10x speed.",
-    topics: [
-      "AI for research and synthesis",
-      "Competitive analysis with AI",
-      "Market sizing and opportunity mapping",
-      "Building dashboards and reports",
-    ],
-    deliverable:
-      "Complete competitive analysis or market report using AI tools.",
-  },
-  {
-    week: 7,
-    title: "Portfolio Project",
-    desc: "Pick your capstone. Scope it. Start building the thing you'll showcase at the end.",
-    topics: [
-      "Capstone project selection",
-      "Scoping for a 3-week sprint",
-      "Project planning with AI",
-      "Start building",
-    ],
-    deliverable:
-      "Project brief: what you're building, who it's for, and your 3-week plan.",
-  },
-  {
-    week: 8,
-    title: "Build Sprint",
-    desc: "Heads down. Ship the portfolio project. Use everything you've learned.",
-    topics: [
-      "Full build sprint",
-      "Daily standups with your pod",
-      "Debugging and problem-solving with AI",
-      "Polish and deploy",
-    ],
-    deliverable: "Working portfolio project — deployed and functional.",
-  },
-  {
-    week: 9,
-    title: "Presentation Prep",
-    desc: "Turn your project into a story. Record, write, rehearse.",
-    topics: [
-      "Storytelling for your work",
-      "Demo video recording",
-      "Written case study / write-up",
-      "Rehearsal with pod feedback",
-    ],
-    deliverable: "Demo video + written case study of your project.",
-  },
-  {
-    week: 10,
-    title: "Portfolio Showcase",
-    desc: "Present your work. Show what you've learned. Take the next step.",
-    topics: [
-      "Live portfolio presentation",
-      "Q&A and feedback",
-      "Building your professional narrative",
-      "What comes next — jobs, freelance, or building more",
-    ],
-    deliverable: "Portfolio Showcase presentation. Own it.",
+    deliverable: "Portfolio showcase presentation + case study package.",
   },
 ];
 
@@ -149,8 +91,18 @@ export default function OperatorTrackPage() {
           Operator Track
         </h1>
         <p className="mt-4 text-base md:text-lg leading-relaxed text-white/35">
-          Learn AI-native skills. Build a portfolio project. Showcase it.
+          Learn AI-native skills. Build a portfolio project. Showcase in 5 weeks.
         </p>
+
+        <a
+          href={INFO_SESSION_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-8 inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
+        >
+          Join an info session
+          <span aria-hidden>↗</span>
+        </a>
 
         <div className="mt-16 md:mt-20 space-y-0">
           {weeks.map((w, i) => (

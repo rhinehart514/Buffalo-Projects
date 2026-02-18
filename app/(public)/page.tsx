@@ -34,7 +34,7 @@ const jsonLd = {
       name: "Buffalo Projects",
       url: SITE_URL,
       description:
-        "10-week AI-native builder program. Two tracks: Builder (ship a product, get 100 users) and Operator (learn AI skills, build a portfolio). Free and open.",
+        "5-week AI-native builder program. Two tracks: Builder (ship a product, get early users) and Operator (learn AI skills, build a portfolio). Free and open.",
       areaServed: {
         "@type": "City",
         name: "Buffalo",
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Buffalo Projects — A Free, Open, AI-Native Builder Program",
     description:
-      "Two tracks: Builder and Operator. 10 weeks. Free. Cohort 1 starts March 22, 2026.",
+      "Two tracks: Builder and Operator. 5 weeks. Free. Cohort 1 starts March 22, 2026.",
     url: SITE_URL,
     siteName: SITE_NAME,
     images: [
