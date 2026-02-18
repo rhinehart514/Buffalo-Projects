@@ -5,7 +5,7 @@
 
 // ── Tracks ──────────────────────────────────────────────────────────
 
-export type Track = "pre-builder" | "active-founder";
+export type Track = "builder" | "operator";
 
 export type BuilderRole = "builder" | "pod-lead" | "admin";
 

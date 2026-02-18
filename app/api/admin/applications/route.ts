@@ -21,7 +21,7 @@ export async function GET(request: Request) {
       | "rejected"
       | null;
     const applications = await listApplications(status ?? undefined);
-    return NextResponse.json(applications);
+    return NextResponse.json({ applications });
   } catch (err) {
     console.error("Error listing applications:", err);
     return NextResponse.json(

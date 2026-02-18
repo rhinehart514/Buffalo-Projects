@@ -92,7 +92,7 @@ export function JoinScreen() {
         await signInWithCustomToken(auth, customToken);
       }
 
-      router.replace("/workspace");
+      router.replace("/");
     } catch {
       setError("Something went wrong. Please try again.");
       setSubmitting(false);
