@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-member-access */
 "use client";
 
 import { useEffect, useState } from "react";
@@ -100,7 +99,7 @@ function ApplicationCard({
       </div>
 
       <div className="mt-4 space-y-3">
-        {app.track === "pre-builder" && app.whatToBuild && (
+        {app.track === "builder" && app.whatToBuild && (
           <div>
             <p className="text-xs uppercase tracking-[0.15em] text-white/20">
               wants to build
@@ -108,7 +107,7 @@ function ApplicationCard({
             <p className="mt-1 text-sm text-white/60">{app.whatToBuild}</p>
           </div>
         )}
-        {app.track === "active-founder" && app.startupStatus && (
+        {app.track === "operator" && app.startupStatus && (
           <div>
             <p className="text-xs uppercase tracking-[0.15em] text-white/20">
               startup status
@@ -140,7 +139,7 @@ function ApplicationCard({
    MAIN DASHBOARD
    ═══════════════════════════════════════════════════════════════ */
 export function AdminDashboard() {
-  const { user: _user } = useAuthStore();
+  const { user } = useAuthStore();
   const [tab, setTab] = useState<Tab>("applications");
   const [applications, setApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
@@ -149,9 +148,24 @@ export function AdminDashboard() {
   useEffect(() => {
     const load = async () => {
       try {
-        const res = await fetch(`/api/admin/applications?status=${filter}`);
+        const { getAuth } = await import("firebase/auth");
+        const firebaseAuth = getAuth();
+        const currentUser = firebaseAuth.currentUser;
+        if (!currentUser) {
+          setApplications([]);
+          return;
+        }
+        const idToken = await currentUser.getIdToken();
+
+        const res = await fetch(`/api/admin/applications?status=${filter}`, {
+          headers: {
+            Authorization: `Bearer ${idToken}`,
+          },
+        });
         if (res.ok) {
-          const data = await res.json();
+          const data = (await res.json()) as {
+            applications?: Application[];
+          };
           setApplications(data.applications ?? []);
         }
       } catch {
@@ -161,7 +175,7 @@ export function AdminDashboard() {
       }
     };
     void load();
-  }, [filter]);
+  }, [filter, user]);
 
   const handleDecision = async (
     appId: string,

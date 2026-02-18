@@ -153,7 +153,8 @@ export async function POST(request: Request) {
         id: `${userRecord.uid}_${stage}`,
         builderId: userRecord.uid,
         stage,
-        status: i < startIdx ? "complete" : i === startIdx ? "active" : "locked",
+        status:
+          i < startIdx ? "complete" : i === startIdx ? "active" : "locked",
         quests,
         ...(i <= startIdx ? { startedAt: new Date() } : {}),
         ...(i < startIdx ? { completedAt: new Date() } : {}),

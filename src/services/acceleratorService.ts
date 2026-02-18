@@ -6,7 +6,6 @@
 import { FieldValue } from "firebase-admin/firestore";
 
 import { adminDb } from "@/services/firebaseAdmin";
-
 import type {
   Builder,
   Pod,
@@ -28,7 +27,9 @@ import { STAGE_ORDER, STAGE_QUESTS } from "@/types/accelerator";
 
 export async function getBuilder(uid: string): Promise<Builder | null> {
   const snap = await adminDb.collection("builders").doc(uid).get();
-  if (!snap.exists) {return null;}
+  if (!snap.exists) {
+    return null;
+  }
   return { uid: snap.id, ...snap.data() } as Builder;
 }
 
@@ -40,7 +41,9 @@ export async function getBuilderByHandle(
     .where("handle", "==", handle)
     .where("profilePublic", "==", true)
     .get();
-  if (snap.empty) {return null;}
+  if (snap.empty) {
+    return null;
+  }
   const d = snap.docs[0]!;
   return { uid: d.id, ...d.data() } as Builder;
 }
@@ -68,7 +71,7 @@ export async function createBuilder(data: {
     role: data.role ?? "builder",
     podId: data.podId,
     cohort: "spring-2026",
-    currentStage: data.track === "active-founder" ? "find-lane" : "problem",
+    currentStage: data.track === "operator" ? "find-lane" : "problem",
     projectTitle: data.projectTitle ?? "",
     projectDescription: data.projectDescription ?? "",
     profilePublic: true,
@@ -76,11 +79,14 @@ export async function createBuilder(data: {
     lastActiveAt: new Date(),
   };
 
-  await adminDb.collection("builders").doc(data.uid).set({
-    ...builder,
-    createdAt: FieldValue.serverTimestamp(),
-    lastActiveAt: FieldValue.serverTimestamp(),
-  });
+  await adminDb
+    .collection("builders")
+    .doc(data.uid)
+    .set({
+      ...builder,
+      createdAt: FieldValue.serverTimestamp(),
+      lastActiveAt: FieldValue.serverTimestamp(),
+    });
 
   // Initialize stage progress
   await initializeStages(data.uid, builder.currentStage);
@@ -92,10 +98,13 @@ export async function updateBuilder(
   uid: string,
   data: Partial<Builder>,
 ): Promise<void> {
-  await adminDb.collection("builders").doc(uid).update({
-    ...data,
-    lastActiveAt: FieldValue.serverTimestamp(),
-  });
+  await adminDb
+    .collection("builders")
+    .doc(uid)
+    .update({
+      ...data,
+      lastActiveAt: FieldValue.serverTimestamp(),
+    });
 }
 
 export async function listBuilders(cohort = "spring-2026"): Promise<Builder[]> {
@@ -110,7 +119,9 @@ export async function listBuilders(cohort = "spring-2026"): Promise<Builder[]> {
 
 export async function getPod(podId: string): Promise<Pod | null> {
   const snap = await adminDb.collection("pods").doc(podId).get();
-  if (!snap.exists) {return null;}
+  if (!snap.exists) {
+    return null;
+  }
   return { id: snap.id, ...snap.data() } as Pod;
 }
 
@@ -132,10 +143,15 @@ export async function addToPod(
   builderId: string,
 ): Promise<void> {
   const pod = await getPod(podId);
-  if (!pod) {throw new Error("Pod not found");}
-  await adminDb.collection("pods").doc(podId).update({
-    memberIds: [...pod.memberIds, builderId],
-  });
+  if (!pod) {
+    throw new Error("Pod not found");
+  }
+  await adminDb
+    .collection("pods")
+    .doc(podId)
+    .update({
+      memberIds: [...pod.memberIds, builderId],
+    });
 }
 
 export async function listPods(cohort = "spring-2026"): Promise<Pod[]> {
@@ -157,10 +173,14 @@ async function initializeStages(
   for (let i = 0; i < STAGE_ORDER.length; i++) {
     const stage = STAGE_ORDER[i] as Stage;
     const questTemplates = STAGE_QUESTS[stage] ?? [];
-    const quests: Quest[] = questTemplates.map((qt: Omit<Quest, "completed" | "completedAt" | "artifactUrl" | "notes">) => ({
-      ...qt,
-      completed: false,
-    }));
+    const quests: Quest[] = questTemplates.map(
+      (
+        qt: Omit<Quest, "completed" | "completedAt" | "artifactUrl" | "notes">,
+      ) => ({
+        ...qt,
+        completed: false,
+      }),
+    );
 
     const progress: Omit<StageProgress, "id"> = {
       builderId,
@@ -170,11 +190,14 @@ async function initializeStages(
     };
 
     const docId = `${builderId}_${stage}`;
-    await adminDb.collection("stages").doc(docId).set({
-      ...progress,
-      startedAt: i <= startIdx ? FieldValue.serverTimestamp() : null,
-      completedAt: i < startIdx ? FieldValue.serverTimestamp() : null,
-    });
+    await adminDb
+      .collection("stageProgress")
+      .doc(docId)
+      .set({
+        ...progress,
+        startedAt: i <= startIdx ? FieldValue.serverTimestamp() : null,
+        completedAt: i < startIdx ? FieldValue.serverTimestamp() : null,
+      });
   }
 }
 
@@ -183,8 +206,10 @@ export async function getStageProgress(
   stage: Stage,
 ): Promise<StageProgress | null> {
   const docId = `${builderId}_${stage}`;
-  const snap = await adminDb.collection("stages").doc(docId).get();
-  if (!snap.exists) {return null;}
+  const snap = await adminDb.collection("stageProgress").doc(docId).get();
+  if (!snap.exists) {
+    return null;
+  }
   return { id: snap.id, ...snap.data() } as StageProgress;
 }
 
@@ -192,7 +217,7 @@ export async function getAllStageProgress(
   builderId: string,
 ): Promise<StageProgress[]> {
   const snap = await adminDb
-    .collection("stages")
+    .collection("stageProgress")
     .where("builderId", "==", builderId)
     .get();
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as StageProgress);
@@ -206,7 +231,9 @@ export async function completeQuest(
 ): Promise<void> {
   const docId = `${builderId}_${stage}`;
   const progress = await getStageProgress(builderId, stage);
-  if (!progress) {throw new Error("Stage not found");}
+  if (!progress) {
+    throw new Error("Stage not found");
+  }
 
   const updatedQuests = progress.quests.map((q) =>
     q.id === questId
@@ -214,7 +241,7 @@ export async function completeQuest(
       : q,
   );
 
-  await adminDb.collection("stages").doc(docId).update({
+  await adminDb.collection("stageProgress").doc(docId).update({
     quests: updatedQuests,
   });
 }
@@ -227,7 +254,7 @@ export async function approveStage(
   const docId = `${builderId}_${stage}`;
 
   // Complete current stage
-  await adminDb.collection("stages").doc(docId).update({
+  await adminDb.collection("stageProgress").doc(docId).update({
     status: "complete",
     completedAt: FieldValue.serverTimestamp(),
     approvedBy,
@@ -238,7 +265,7 @@ export async function approveStage(
   if (currentIdx < STAGE_ORDER.length - 1) {
     const nextStage = STAGE_ORDER[currentIdx + 1];
     const nextDocId = `${builderId}_${nextStage}`;
-    await adminDb.collection("stages").doc(nextDocId).update({
+    await adminDb.collection("stageProgress").doc(nextDocId).update({
       status: "active",
       startedAt: FieldValue.serverTimestamp(),
     });
@@ -312,14 +339,19 @@ export async function addComment(
   comment: Comment,
 ): Promise<void> {
   const snap = await adminDb.collection("submissions").doc(submissionId).get();
-  if (!snap.exists) {throw new Error("Submission not found");}
+  if (!snap.exists) {
+    throw new Error("Submission not found");
+  }
   const sub = snap.data() as Submission;
-  await adminDb.collection("submissions").doc(submissionId).update({
-    comments: [
-      ...(sub.comments ?? []),
-      { ...comment, createdAt: FieldValue.serverTimestamp() },
-    ],
-  });
+  await adminDb
+    .collection("submissions")
+    .doc(submissionId)
+    .update({
+      comments: [
+        ...(sub.comments ?? []),
+        { ...comment, createdAt: FieldValue.serverTimestamp() },
+      ],
+    });
 }
 
 // ── Distribution ────────────────────────────────────────────────────
@@ -328,7 +360,9 @@ export async function getDistribution(
   builderId: string,
 ): Promise<DistributionData | null> {
   const snap = await adminDb.collection("distribution").doc(builderId).get();
-  if (!snap.exists) {return null;}
+  if (!snap.exists) {
+    return null;
+  }
   return { builderId, ...snap.data() } as DistributionData;
 }
 
@@ -356,7 +390,9 @@ export async function addDistributionTarget(
   target: Omit<DistributionTarget, "id">,
 ): Promise<void> {
   const dist = await getDistribution(builderId);
-  if (!dist) {throw new Error("Distribution not initialized");}
+  if (!dist) {
+    throw new Error("Distribution not initialized");
+  }
 
   const newTarget: DistributionTarget = {
     id: Math.random().toString(36).substring(2) + Date.now().toString(36),
@@ -377,7 +413,9 @@ export async function updateDistributionTarget(
   update: Partial<DistributionTarget>,
 ): Promise<void> {
   const dist = await getDistribution(builderId);
-  if (!dist) {throw new Error("Distribution not initialized");}
+  if (!dist) {
+    throw new Error("Distribution not initialized");
+  }
 
   const targets = dist.targets.map((t) =>
     t.id === targetId ? { ...t, ...update } : t,
@@ -394,7 +432,9 @@ export async function addContentPiece(
   piece: Omit<ContentPiece, "id">,
 ): Promise<void> {
   const dist = await getDistribution(builderId);
-  if (!dist) {throw new Error("Distribution not initialized");}
+  if (!dist) {
+    throw new Error("Distribution not initialized");
+  }
 
   const newPiece: ContentPiece = {
     id: Math.random().toString(36).substring(2) + Date.now().toString(36),
@@ -455,9 +495,7 @@ export async function listApplications(
       .where("status", "==", status)
       .orderBy("createdAt", "desc");
   } else {
-    q = adminDb
-      .collection("applications")
-      .orderBy("createdAt", "desc");
+    q = adminDb.collection("applications").orderBy("createdAt", "desc");
   }
   const snap = await q.get();
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Application);
@@ -469,10 +507,13 @@ export async function updateApplicationStatus(
   reviewedBy: string,
   podId?: string,
 ): Promise<void> {
-  await adminDb.collection("applications").doc(id).update({
-    status,
-    reviewedBy,
-    reviewedAt: FieldValue.serverTimestamp(),
-    ...(podId ? { podId } : {}),
-  });
+  await adminDb
+    .collection("applications")
+    .doc(id)
+    .update({
+      status,
+      reviewedBy,
+      reviewedAt: FieldValue.serverTimestamp(),
+      ...(podId ? { podId } : {}),
+    });
 }
