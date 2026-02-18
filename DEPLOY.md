@@ -1,128 +1,85 @@
-# 🚀 Buffalo Projects - Deployment Guide
+# Buffalo Projects Deployment (Next.js + Vercel + Firebase)
 
-## Quick Deploy to Vercel (Recommended)
+This project deploys as a **Next.js app on Vercel** with Firebase client SDK + Firebase Admin for server routes.
+
+## 1) Prerequisites
+
+- Node.js 20+
+- Vercel project connected to this repo
+- Firebase project with:
+  - Authentication enabled
+  - Firestore enabled
+  - Storage enabled (if using uploads)
+- (Optional) Upstash Redis for API rate limiting
+- (Optional) Resend for transactional email
+
+## 2) Required Vercel Environment Variables
+
+### Client Firebase config (required)
+- `NEXT_PUBLIC_FIREBASE_API_KEY`
+- `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`
+- `NEXT_PUBLIC_FIREBASE_PROJECT_ID`
+- `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`
+- `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`
+- `NEXT_PUBLIC_FIREBASE_APP_ID`
+- `NEXT_PUBLIC_SITE_URL`
+
+### Firebase Admin (required for server API routes)
+- `FIREBASE_SERVICE_ACCOUNT_BASE64`
+  - Base64-encoded JSON service account key
+  - Used by `src/services/firebaseAdmin.ts`
+
+### Security toggles
+- `AUTH_MIDDLEWARE_ENABLED`
+  - Safe defaults:
+    - Production: auth guard is ON unless explicitly `false`
+    - Non-production: auth guard is OFF unless explicitly `true`
+- `COMING_SOON_MODE` (optional)
+
+### Optional features
+- Rate limiting (recommended):
+  - `UPSTASH_REDIS_REST_URL`
+  - `UPSTASH_REDIS_REST_TOKEN`
+  - `RATE_LIMIT_MAX_REQUESTS` (default `10`)
+  - `RATE_LIMIT_WINDOW` (default `1m`)
+  - `RATE_LIMIT_PREFIX` (default `bp::rl`)
+- Email:
+  - `EMAIL_PROVIDER=resend`
+  - `EMAIL_API_KEY`
+  - `EMAIL_FROM_ADDRESS`
+  - `EMAIL_FROM_NAME`
+
+## 3) Local verification before deploy
 
 ```bash
-# Install Vercel CLI if needed
-npm i -g vercel
-
-# Deploy to Vercel
-vercel
-
-# Follow prompts:
-# - Set up and deploy? Y
-# - Which scope? (select your account)
-# - Link to existing project? N
-# - What's your project name? buffalo-projects
-# - In which directory? ./
-# - Want to override settings? N
-```
-
-## Quick Deploy to Netlify
-
-# Option 1: CLI
-
-npm i -g netlify-cli
+npm install
+npm run typecheck
+npm run lint
 npm run build
-netlify deploy --prod --dir=dist
-
-# Option 2: Drag & Drop
-
-# 1. Run: npm run build
-
-# 2. Go to: https://app.netlify.com/drop
-
-# 3. Drag the 'dist' folder to the browser
-
-````
-
-## Environment Variables (Optional)
-
-Create these in your hosting dashboard if you want enhanced features:
-
-```env
-VITE_GEMINI_API_KEY=your_key_here     # For AI features
-VITE_ANALYTICS_ID=your_id_here        # For analytics
-````
-
-## Pre-Deployment Checklist
-
-✅ **Code Quality**
-
-- No console.log statements in production
-- No hardcoded API keys
-- Build completes without errors
-
-✅ **Features Working**
-
-- Code generation (BUF-XXXX)
-- Workspace tools (Canvas, MVP Planner, etc.)
-- Public project gallery
-- Teacher monitoring portal
-- Resource directory
-
-✅ **Performance**
-
-- Bundle size optimized
-- Lazy loading implemented
-- LocalStorage for data persistence
-
-## Post-Deployment Testing
-
-1. **Test Core Flow:**
-   - Visit homepage
-   - Click "Start Project"
-   - Create new workspace
-   - Verify code generation (BUF-XXXX)
-   - Add content to Business Model Canvas
-   - Save and reload page (data persists)
-
-2. **Test Public Features:**
-   - Navigate to /projects
-   - View public projects
-   - Test search and filters
-
-3. **Test Teacher Portal:**
-   - Go to /teacher
-   - Enter demo code: TEACH-DEMO
-
-4. **Test Resources:**
-   - Navigate to /resources
-   - Verify Buffalo resources load
-
-## Custom Domain Setup
-
-### Vercel
-
-```
-Domain Settings → Add Domain → Enter your domain
 ```
 
-### Netlify
+## 4) Deploy to Vercel
 
+- Push to the connected branch (recommended), or
+- Deploy manually:
+
+```bash
+vercel
+vercel --prod
 ```
-Domain Management → Add Custom Domain → Enter your domain
-```
 
-## Monitoring
+## 5) Post-deploy checks
 
-After deployment, monitor:
+- `GET /` loads
+- API routes return expected status codes:
+  - `POST /api/apply`
+  - `POST /api/mentor`
+  - `POST /api/auth/join`
+- Security headers present from Next.js config/middleware
+- No wildcard CORS policy on API routes
 
-- Page load times (should be < 3s)
-- Error rates (should be 0)
-- User engagement metrics
+## Notes
 
-## Support
-
-If you encounter issues:
-
-1. Check browser console for errors
-2. Verify environment variables are set
-3. Clear browser cache and localStorage
-4. Check network tab for failed requests
-
----
-
-**Ready to go live! 🎉**
-
-Your Buffalo entrepreneurial platform is production-ready and can be deployed in under 5 minutes.
+- Security headers are defined in `next.config.mjs` (global) + middleware.
+- `vercel.json` is limited to cache-control headers to avoid conflicting security header policies.
+- Firestore rules remain the primary authorization boundary; middleware guard improves UX and blocks trivial unauthenticated access to protected pages.
