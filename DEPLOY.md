@@ -16,6 +16,7 @@ This project deploys as a **Next.js app on Vercel** with Firebase client SDK + F
 ## 2) Required Vercel Environment Variables
 
 ### Client Firebase config (required)
+
 - `NEXT_PUBLIC_FIREBASE_API_KEY`
 - `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`
 - `NEXT_PUBLIC_FIREBASE_PROJECT_ID`
@@ -25,11 +26,13 @@ This project deploys as a **Next.js app on Vercel** with Firebase client SDK + F
 - `NEXT_PUBLIC_SITE_URL`
 
 ### Firebase Admin (required for server API routes)
+
 - `FIREBASE_SERVICE_ACCOUNT_BASE64`
   - Base64-encoded JSON service account key
   - Used by `src/services/firebaseAdmin.ts`
 
 ### Security toggles
+
 - `AUTH_MIDDLEWARE_ENABLED`
   - Safe defaults:
     - Production: auth guard is ON unless explicitly `false`
@@ -37,6 +40,7 @@ This project deploys as a **Next.js app on Vercel** with Firebase client SDK + F
 - `COMING_SOON_MODE` (optional)
 
 ### Optional features
+
 - Rate limiting (recommended):
   - `UPSTASH_REDIS_REST_URL`
   - `UPSTASH_REDIS_REST_TOKEN`

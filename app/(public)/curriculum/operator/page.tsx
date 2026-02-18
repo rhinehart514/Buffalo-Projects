@@ -34,8 +34,7 @@ const weeks = [
       "Agent-assisted task automation",
       "Deploy and share",
     ],
-    deliverable:
-      "Working AI-built tool + one automation that saves real time.",
+    deliverable: "Working AI-built tool + one automation that saves real time.",
   },
   {
     week: 3,
@@ -91,7 +90,8 @@ export default function OperatorTrackPage() {
           Operator Track
         </h1>
         <p className="mt-4 text-base md:text-lg leading-relaxed text-white/35">
-          Learn AI-native skills. Build a portfolio project. Showcase in 5 weeks.
+          Learn AI-native skills. Build a portfolio project. Showcase in 5
+          weeks.
         </p>
 
         <a
