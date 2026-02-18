@@ -8,8 +8,18 @@ const INFO_SESSION_URL =
 
 const timeline = [
   { date: "Now", label: "Applications open", highlight: false, href: "/apply" },
-  { date: "Mar 4", label: "Info Session", highlight: false, href: INFO_SESSION_URL },
-  { date: "Mar 11", label: "Info Session", highlight: false, href: INFO_SESSION_URL },
+  {
+    date: "Mar 4",
+    label: "Info Session",
+    highlight: false,
+    href: INFO_SESSION_URL,
+  },
+  {
+    date: "Mar 11",
+    label: "Info Session",
+    highlight: false,
+    href: INFO_SESSION_URL,
+  },
   {
     date: "Mar 14",
     label: "Applications close",

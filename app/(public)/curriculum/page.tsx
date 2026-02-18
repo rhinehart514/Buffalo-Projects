@@ -72,7 +72,9 @@ export default function CurriculumPage() {
                 </span>
               </div>
               <div className="relative z-10">
-                <p className="text-sm leading-relaxed text-white/35">{t.desc}</p>
+                <p className="text-sm leading-relaxed text-white/35">
+                  {t.desc}
+                </p>
                 <div className="mt-4 flex flex-wrap items-center gap-3">
                   <span className="text-xs font-mono px-3 py-1 rounded-full bg-blue-500/10 text-blue-400">
                     {t.outcome}
