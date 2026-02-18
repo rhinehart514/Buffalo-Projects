@@ -54,7 +54,8 @@ export const STAGE_META: Record<
   "find-lane": {
     label: "Find Your Lane",
     week: "Week 5",
-    description: "Identify your growth channel and write your distribution plan",
+    description:
+      "Identify your growth channel and write your distribution plan",
   },
   distribute: {
     label: "Distribute",
@@ -247,7 +248,10 @@ export interface DistributionData {
 
 // ── Quests per Stage ────────────────────────────────────────────────
 
-export const STAGE_QUESTS: Record<Stage, Omit<Quest, "completed" | "completedAt" | "artifactUrl" | "notes">[]> = {
+export const STAGE_QUESTS: Record<
+  Stage,
+  Omit<Quest, "completed" | "completedAt" | "artifactUrl" | "notes">[]
+> = {
   problem: [
     {
       id: "problem-brief",
@@ -257,7 +261,8 @@ export const STAGE_QUESTS: Record<Stage, Omit<Quest, "completed" | "completedAt"
     {
       id: "problem-competitors",
       title: "Find 3 competitors",
-      description: "Research who else is trying to solve this. Why do they fail?",
+      description:
+        "Research who else is trying to solve this. Why do they fail?",
     },
     {
       id: "problem-conversations",
@@ -268,7 +273,8 @@ export const STAGE_QUESTS: Record<Stage, Omit<Quest, "completed" | "completedAt"
     {
       id: "problem-decision",
       title: "Kill, pivot, or commit",
-      description: "Based on your conversations: is this real? Write your decision with reasoning.",
+      description:
+        "Based on your conversations: is this real? Write your decision with reasoning.",
     },
   ],
   build: [
@@ -289,7 +295,8 @@ export const STAGE_QUESTS: Record<Stage, Omit<Quest, "completed" | "completedAt"
     {
       id: "first-users-get",
       title: "Get 5+ real users",
-      description: "People who aren't your friends using your thing unsupervised.",
+      description:
+        "People who aren't your friends using your thing unsupervised.",
     },
     {
       id: "first-users-feedback",
@@ -326,12 +333,14 @@ export const STAGE_QUESTS: Record<Stage, Omit<Quest, "completed" | "completedAt"
     {
       id: "distribute-list",
       title: "Build your target list",
-      description: "50 specific people or communities. Real names, real handles.",
+      description:
+        "50 specific people or communities. Real names, real handles.",
     },
     {
       id: "distribute-outreach",
       title: "Send 50 personalized messages",
-      description: "Not spam. Genuine asks for feedback, personalized per target.",
+      description:
+        "Not spam. Genuine asks for feedback, personalized per target.",
     },
     {
       id: "distribute-content",
@@ -356,7 +365,8 @@ export const STAGE_QUESTS: Record<Stage, Omit<Quest, "completed" | "completedAt"
     {
       id: "launch-prep",
       title: "Prep your launch assets",
-      description: "Landing page polished, messaging refined, support coordinated.",
+      description:
+        "Landing page polished, messaging refined, support coordinated.",
     },
     {
       id: "launch-execute",

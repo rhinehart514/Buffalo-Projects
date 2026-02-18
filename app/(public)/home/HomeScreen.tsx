@@ -3,10 +3,13 @@
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
+const INFO_SESSION_URL =
+  "https://buffalo.zoom.us/j/94299133646?pwd=eAWIRUIc1USYqGLk3b6aEcO1Aq2FAw.1";
+
 const timeline = [
   { date: "Now", label: "Applications open", highlight: false, href: "/apply" },
-  { date: "Mar 4", label: "Info Session", highlight: false, href: null },
-  { date: "Mar 11", label: "Info Session", highlight: false, href: null },
+  { date: "Mar 4", label: "Info Session", highlight: false, href: INFO_SESSION_URL },
+  { date: "Mar 11", label: "Info Session", highlight: false, href: INFO_SESSION_URL },
   {
     date: "Mar 14",
     label: "Applications close",
@@ -21,7 +24,7 @@ const layers = [
   {
     num: "01",
     title: "Curriculum",
-    desc: "10 weeks of frameworks, readings, and assignments. Online. Public. Take what you want.",
+    desc: "5 weeks of frameworks, readings, and assignments. Online. Public. Take what you want.",
     link: { label: "Read it", href: "/curriculum" },
   },
   {
@@ -33,7 +36,7 @@ const layers = [
   {
     num: "03",
     title: "Cohort",
-    desc: "10 weeks. Small pods. Weekly accountability. Ends with Demo Day. This is the commitment layer.",
+    desc: "5 weeks. Small pods. Weekly accountability. Ends with Demo Day. This is the commitment layer.",
     link: { label: "Apply", href: "/apply" },
   },
 ];
@@ -118,6 +121,14 @@ export function HomeScreen() {
             >
               Curriculum
             </Link>
+            <a
+              href={INFO_SESSION_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm text-white/30 hover:text-white transition-colors hidden sm:block"
+            >
+              Info Session
+            </a>
             <Link
               href="/mentor"
               className="text-sm text-white/30 hover:text-white transition-colors hidden sm:block"
@@ -156,7 +167,7 @@ export function HomeScreen() {
               </p>
             </Reveal>
             <Reveal delay={240}>
-              <div className="flex items-center gap-4 shrink-0">
+              <div className="flex flex-wrap items-center gap-4 shrink-0">
                 <Link
                   href="/apply"
                   className={`group flex items-center gap-2 text-sm font-medium text-white ${accent.bg} px-6 py-3 rounded-full hover:brightness-110 transition-all`}
@@ -166,11 +177,19 @@ export function HomeScreen() {
                     →
                   </span>
                 </Link>
+                <a
+                  href={INFO_SESSION_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm font-medium text-white/80 hover:text-white transition-colors"
+                >
+                  Join an info session ↗
+                </a>
                 <Link
                   href="/curriculum"
                   className="text-sm text-white/30 hover:text-white/60 transition-colors"
                 >
-                  Read the curriculum
+                  Read the 5-week curriculum
                 </Link>
               </div>
             </Reveal>
@@ -319,13 +338,13 @@ export function HomeScreen() {
                     </h3>
                     <p className="mt-3 text-sm md:text-base text-white/35 max-w-sm">
                       You&rsquo;re making something. An app, a tool, a company.
-                      Get to 100 users in 10 weeks.
+                      Get to early traction in 5 weeks.
                     </p>
                     <div className="mt-6 flex flex-wrap items-center gap-3">
                       <span
                         className={`text-xs font-mono px-3 py-1 rounded-full ${accent.bgSubtle} ${accent.text}`}
                       >
-                        100 users by Week 10
+                        Ship momentum by Week 5
                       </span>
                       <span className="text-xs text-white/20">
                         Ends at Demo Day
@@ -434,9 +453,21 @@ export function HomeScreen() {
                   </div>
                 );
                 return t.href ? (
-                  <Link key={i} href={t.href} className="flex-1">
-                    {inner}
-                  </Link>
+                  t.href.startsWith("http") ? (
+                    <a
+                      key={i}
+                      href={t.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1"
+                    >
+                      {inner}
+                    </a>
+                  ) : (
+                    <Link key={i} href={t.href} className="flex-1">
+                      {inner}
+                    </Link>
+                  )
                 ) : (
                   <div key={i} className="flex-1">
                     {inner}
@@ -468,9 +499,20 @@ export function HomeScreen() {
                 </div>
               );
               return t.href ? (
-                <Link key={i} href={t.href}>
-                  {content}
-                </Link>
+                t.href.startsWith("http") ? (
+                  <a
+                    key={i}
+                    href={t.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {content}
+                  </a>
+                ) : (
+                  <Link key={i} href={t.href}>
+                    {content}
+                  </Link>
+                )
               ) : (
                 <div key={i}>{content}</div>
               );

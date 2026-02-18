@@ -33,6 +33,9 @@ const DAY_OPTIONS = [
   "Saturday morning",
 ];
 
+const INFO_SESSION_URL =
+  "https://buffalo.zoom.us/j/94299133646?pwd=eAWIRUIc1USYqGLk3b6aEcO1Aq2FAw.1";
+
 const trackOptions = [
   {
     id: "builder" as Track,
@@ -70,7 +73,21 @@ function TrackSelection({ onSelect }: { onSelect: (track: Track) => void }) {
         <h1 className="mt-4 text-4xl md:text-6xl font-bold tracking-tight text-white">
           Which track is for you?
         </h1>
-        <div className="mt-16 grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="mt-6 flex flex-wrap items-center gap-4">
+          <a
+            href={INFO_SESSION_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
+          >
+            Sign up for an info session
+            <span aria-hidden>↗</span>
+          </a>
+          <p className="text-sm text-white/35">
+            Not ready to apply yet? Join a live session first.
+          </p>
+        </div>
+        <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2">
           {trackOptions.map((t) => (
             <button
               key={t.id}

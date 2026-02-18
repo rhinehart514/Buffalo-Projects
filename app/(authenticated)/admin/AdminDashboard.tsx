@@ -119,9 +119,7 @@ function ApplicationCard({
           <p className="text-xs uppercase tracking-[0.15em] text-white/20">
             why buffalo projects
           </p>
-          <p className="mt-1 text-sm text-white/60">
-            {app.whyBuffaloProjects}
-          </p>
+          <p className="mt-1 text-sm text-white/60">{app.whyBuffaloProjects}</p>
         </div>
       </div>
 
@@ -143,7 +141,9 @@ export function AdminDashboard() {
   const [tab, setTab] = useState<Tab>("applications");
   const [applications, setApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<"all" | "pending" | "accepted" | "rejected">("pending");
+  const [filter, setFilter] = useState<
+    "all" | "pending" | "accepted" | "rejected"
+  >("pending");
 
   useEffect(() => {
     const load = async () => {

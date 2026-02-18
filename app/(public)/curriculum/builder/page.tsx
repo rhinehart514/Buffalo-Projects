@@ -1,173 +1,94 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+const INFO_SESSION_URL =
+  "https://buffalo.zoom.us/j/94299133646?pwd=eAWIRUIc1USYqGLk3b6aEcO1Aq2FAw.1";
+
 export const metadata: Metadata = {
   title: "Builder Track — Buffalo Projects",
   description:
-    "10-week Builder Track syllabus. Ship a product, get 100 users, present at Demo Day.",
+    "5-week Builder Track syllabus. Ship a product, get early users, present at Demo Day.",
 };
 
 const weeks = [
   {
     week: 1,
-    title: "Orientation",
-    desc: "Distribution-first mindset. Why most products fail — not because they're bad, but because nobody finds them.",
+    title: "Orientation + Problem Selection",
+    desc: "Distribution-first mindset. Pick a real problem after talking to real people.",
     topics: [
       "Distribution-first thinking",
       "Craft your 60-second pitch",
-      "Identify your unfair advantages",
-      "Set up your AI stack (Cursor, Replit, v0)",
+      "Run fast problem interviews",
+      "Choose one focused ICP",
     ],
-    deliverable: "60-second pitch video posted to your pod channel.",
+    deliverable: "Validated problem statement + 60-second pitch video.",
     fresh:
-      "Start brainstorming 3–5 problem areas you care about. Don't commit yet — explore.",
+      "Start with 3-5 problem areas and narrow to one based on user conversations.",
     building:
-      "Sharpen your pitch around your existing product. What's your distribution edge?",
+      "Refine your current product narrative around the clearest pain point.",
   },
   {
     week: 2,
-    title: "Problem Validation",
-    desc: "Talk to real humans. Find a problem worth solving before you write a line of code.",
+    title: "Build Sprint",
+    desc: "Ship the smallest useful MVP with AI-native tools.",
     topics: [
-      "The Mom Test — how to ask useful questions",
-      "Run 10 user interviews",
-      "Problem-solution mapping",
-      "Identify your ICP (ideal customer profile)",
+      "MVP scoping: smallest thing that works",
+      "AI-native stack: Cursor, Replit, v0",
+      "Build + deploy in one sprint",
+      "Instrument basic analytics",
     ],
-    deliverable: "Summary of 10 user interviews + validated problem statement.",
-    fresh:
-      "These interviews will help you pick a problem. Talk to people in your target space — listen more than pitch.",
+    deliverable: "Live MVP with a shareable URL.",
+    fresh: "Build one user flow end-to-end and get it live quickly.",
     building:
-      "Interview your existing users. What do they actually value? What's missing?",
+      "Ship the most requested feature or rebuild a broken core flow with AI tooling.",
   },
   {
     week: 3,
-    title: "Build Week",
-    desc: "Ship an MVP in one week using AI-native tools. It doesn't need to be pretty — it needs to exist.",
+    title: "Distribution + First Users",
+    desc: "Pick one channel and get your first real users manually.",
     topics: [
-      "AI-native stack: Cursor, Replit, v0",
-      "MVP scoping — what's the smallest thing that works?",
-      "Build in one week",
-      "Deploy to production",
+      "Choose one primary distribution channel",
+      "Manual outreach and DTDTS",
+      "GEO basics",
+      "Simple user tracking in a CRM",
     ],
-    deliverable: "Live, deployed MVP with a shareable URL.",
+    deliverable: "First 10 real users (not friends/family) using your product.",
     fresh:
-      "Build the simplest version of your idea. One feature, one user flow. Ship it.",
+      "Meet users where they already are and bring in your first 10 one-by-one.",
     building:
-      "Use this week to build the one feature your users keep asking for. Or rebuild a core flow with AI tools.",
+      "Re-activate dormant users, tighten onboarding, and convert warm leads.",
   },
   {
     week: 4,
-    title: "Distribution Strategy",
-    desc: "Pick one channel. Go deep. Most startups fail at distribution, not product.",
+    title: "Iterate + Growth Systems",
+    desc: "Use feedback and data to improve retention and set up repeatable growth.",
     topics: [
-      "Lenny's 7 growth strategies",
-      "Pick ONE distribution channel",
-      "GEO basics (Generative Engine Optimization)",
-      "Build your distribution playbook",
+      "Feedback loops that actually work",
+      "Metrics that matter (activation, retention)",
+      "Pivot-or-persevere decisions",
+      "Automation for repeatable growth",
     ],
-    deliverable:
-      "Written distribution strategy with channel, tactics, and timeline.",
+    deliverable: "Updated product + clear growth dashboard and next-step plan.",
     fresh:
-      "Pick the channel where your ICP already hangs out. Go where they are, not where you're comfortable.",
+      "Prioritize retention signals over vanity metrics and iterate quickly.",
     building:
-      "Audit what's working and what's not. Double down on your best channel — or try one you've been ignoring.",
+      "Double down on what is working, cut what is not, and systematize repeatable plays.",
   },
   {
     week: 5,
-    title: "First Users",
-    desc: "Get your first 10 users manually. No ads, no virality — just hustle.",
+    title: "Demo Day Prep + Demo Day",
+    desc: "Craft the story, rehearse the pitch, and present what you built.",
     topics: [
-      "Manual outreach tactics",
-      "Go offline — meet people IRL",
-      "DTDTS (Do Things That Don't Scale)",
-      "Track everything in a simple CRM",
-    ],
-    deliverable: "10 real users (not friends/family) using your product.",
-    fresh:
-      "Your first 10 users will teach you more than any research. Get them one by one.",
-    building:
-      "If you already have users, focus on activating churned ones or converting your waitlist.",
-  },
-  {
-    week: 6,
-    title: "Content & Growth",
-    desc: "Build in public. Turn your journey into content that compounds.",
-    topics: [
-      "Content strategy for builders",
-      "Build in public playbook",
-      "Social proof and testimonials",
-      "Organic growth mechanics",
-    ],
-    deliverable: "Published content piece + social proof asset.",
-    fresh:
-      'Document your journey from zero. "I\'m building X because Y" — authenticity wins early.',
-    building:
-      "Turn your user stories into case studies. Show real results, not vanity metrics.",
-  },
-  {
-    week: 7,
-    title: "Iterate",
-    desc: "Listen to users. Look at data. Decide: pivot or persevere.",
-    topics: [
-      "User feedback loops",
-      "Metrics that matter (not vanity metrics)",
-      "Pivot-or-persevere framework",
-      "Rapid iteration cycles",
-    ],
-    deliverable: "Updated product based on user feedback + metrics dashboard.",
-    fresh:
-      "Be honest about what's working. It's okay to pivot — better now than week 10.",
-    building:
-      "Set up proper analytics if you haven't. What does your retention curve look like?",
-  },
-  {
-    week: 8,
-    title: "Scale",
-    desc: "From 10 users to 100. Automate what works. Drop what doesn't.",
-    topics: [
-      "Automation and systems",
-      "From 10 → 100 users",
-      "Retention and engagement",
-      "When to add a second channel",
-    ],
-    deliverable: "100 users milestone (or clear path with evidence of growth).",
-    fresh:
-      "Focus on retention before acquisition. Make your first 10 users love it before chasing 100.",
-    building:
-      "Systematize your growth. What can you automate? What needs to stay manual?",
-  },
-  {
-    week: 9,
-    title: "Demo Day Prep",
-    desc: "Craft the story. Rehearse the pitch. Prepare for the stage.",
-    topics: [
-      "Pitch crafting — structure and story",
-      "Storytelling for founders",
-      "Rehearsal and feedback rounds",
-      "Slide design (or no slides)",
-    ],
-    deliverable: "Polished 5-minute pitch, rehearsed with pod.",
-    fresh:
-      'Your story is powerful: "I started with nothing and built this." Lean into the journey.',
-    building:
-      "Lead with traction. Numbers, users, revenue — let the data tell the story.",
-  },
-  {
-    week: 10,
-    title: "Demo Day",
-    desc: "Present to investors, scouts, and the ecosystem. Show what you built.",
-    topics: [
-      "Present to investors and scouts",
+      "Pitch structure and storytelling",
+      "Show traction and learning",
+      "Rehearsal with pod feedback",
       "Live product demo",
-      "Q&A practice",
-      "What comes next — fundraising, growth, or both",
     ],
-    deliverable: "Demo Day presentation. Ship it.",
+    deliverable: "Demo Day presentation and next milestone roadmap.",
     fresh:
-      "You built something from nothing in 10 weeks. That's the pitch. Own it.",
+      "Lean into your transformation from idea to working product in 5 weeks.",
     building:
-      "Show growth trajectory. Where were you week 1 vs. now? What's the next milestone?",
+      "Lead with traction, user proof, and the strongest next milestone.",
   },
 ];
 
@@ -186,8 +107,18 @@ export default function BuilderTrackPage() {
           Builder Track
         </h1>
         <p className="mt-4 text-base md:text-lg leading-relaxed text-white/35">
-          Ship a product. Get 100 users. Present at Demo Day.
+          Ship a product. Get early users. Present in 5 weeks.
         </p>
+
+        <a
+          href={INFO_SESSION_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-8 inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
+        >
+          Join an info session
+          <span aria-hidden>↗</span>
+        </a>
 
         {/* Dual-path callouts */}
         <div className="mt-12 grid gap-4 md:grid-cols-2">
@@ -236,7 +167,6 @@ export default function BuilderTrackPage() {
                     ))}
                   </ul>
 
-                  {/* Dual-path notes */}
                   <div className="mt-5 grid gap-4 md:grid-cols-2">
                     <div className="border-l border-white/[0.06] pl-4">
                       <p className="text-xs text-white/15">Starting fresh?</p>

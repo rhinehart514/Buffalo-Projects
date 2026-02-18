@@ -31,7 +31,9 @@ export function JoinScreen() {
 
   useEffect(() => {
     if (!token) {
-      setError("No invite token provided. Check your email for the invite link.");
+      setError(
+        "No invite token provided. Check your email for the invite link.",
+      );
       setLoading(false);
       return;
     }
@@ -40,12 +42,12 @@ export function JoinScreen() {
       try {
         const res = await fetch(`/api/auth/join?token=${token}`);
         if (!res.ok) {
-          const data = await res.json() as { error: string };
+          const data = (await res.json()) as { error: string };
           setError(data.error || "Invalid or expired invite link.");
           setLoading(false);
           return;
         }
-        const data = await res.json() as TokenInfo;
+        const data = (await res.json()) as TokenInfo;
         setTokenInfo(data);
       } catch {
         setError("Failed to validate invite. Please try again.");
@@ -79,13 +81,13 @@ export function JoinScreen() {
       });
 
       if (!res.ok) {
-        const data = await res.json() as { error: string };
+        const data = (await res.json()) as { error: string };
         setError(data.error || "Failed to create account.");
         setSubmitting(false);
         return;
       }
 
-      const { customToken } = await res.json() as { customToken: string };
+      const { customToken } = (await res.json()) as { customToken: string };
 
       // Sign in with custom token
       if (auth) {
@@ -114,7 +116,10 @@ export function JoinScreen() {
           <h1 className="text-3xl font-bold tracking-tight mb-4">
             Invalid Invite
           </h1>
-          <Alert variant="destructive" className="border border-red-500/30 bg-red-500/10 text-red-200">
+          <Alert
+            variant="destructive"
+            className="border border-red-500/30 bg-red-500/10 text-red-200"
+          >
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         </div>
@@ -136,7 +141,10 @@ export function JoinScreen() {
 
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-8">
           {error && (
-            <Alert variant="destructive" className="border border-red-500/30 bg-red-500/10 text-red-200">
+            <Alert
+              variant="destructive"
+              className="border border-red-500/30 bg-red-500/10 text-red-200"
+            >
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
@@ -155,7 +163,10 @@ export function JoinScreen() {
 
           <div className="space-y-4">
             <div className="space-y-3">
-              <Label htmlFor="password" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <Label
+                htmlFor="password"
+                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+              >
                 Password
               </Label>
               <Input
@@ -172,7 +183,10 @@ export function JoinScreen() {
             </div>
 
             <div className="space-y-3">
-              <Label htmlFor="confirmPassword" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <Label
+                htmlFor="confirmPassword"
+                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+              >
                 Confirm password
               </Label>
               <Input
@@ -188,7 +202,10 @@ export function JoinScreen() {
               />
             </div>
 
-            <PasswordStrengthIndicator password={password} showRequirements={true} />
+            <PasswordStrengthIndicator
+              password={password}
+              showRequirements={true}
+            />
           </div>
 
           <div className="pt-4">
