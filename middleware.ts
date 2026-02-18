@@ -142,9 +142,13 @@ export function middleware(request: NextRequest) {
   // Legacy cookies for backward compatibility (to be phased out)
   const LEGACY_AUTH_COOKIES = ["buffalo-auth", "buffalo-auth-token"];
 
-  // Auth guard disabled by default - Firebase Client SDK + Firestore rules provide security
-  // Enable only if you have implemented session cookie mechanism via API route
-  const guardEnabled = process.env.AUTH_MIDDLEWARE_ENABLED === "true" && false;
+  // Safe toggle behavior:
+  // - Production: enabled by default unless explicitly set to "false"
+  // - Non-production: disabled by default unless explicitly set to "true"
+  const authMiddlewareEnv = process.env.AUTH_MIDDLEWARE_ENABLED;
+  const guardEnabled =
+    authMiddlewareEnv === "true" ||
+    (process.env.NODE_ENV === "production" && authMiddlewareEnv !== "false");
 
   const isProtectedPath = (pathname: string): boolean => {
     return PROTECTED_PATHS.some((prefix) => pathname.startsWith(prefix));

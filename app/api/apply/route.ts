@@ -1,6 +1,7 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 
+import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import { adminDb } from "@/services/firebaseAdmin";
 import { getEmailConfig, isEmailConfigured } from "@/utils/env";
 
@@ -70,6 +71,11 @@ async function sendConfirmationEmail(name: string, email: string) {
 }
 
 export async function POST(request: Request) {
+  const rateLimit = await enforceApiRateLimit(request);
+  if (!rateLimit.allowed && rateLimit.response) {
+    return rateLimit.response;
+  }
+
   try {
     const body = (await request.json()) as Partial<ApplicationBody>;
 
