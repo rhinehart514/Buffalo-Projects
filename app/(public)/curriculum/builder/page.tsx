@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-const INFO_SESSION_URL =
-  "https://buffalo.zoom.us/j/94299133646?pwd=eAWIRUIc1USYqGLk3b6aEcO1Aq2FAw.1";
-
 export const metadata: Metadata = {
   title: "Builder Track — Buffalo Projects",
   description:
@@ -111,9 +108,7 @@ export default function BuilderTrackPage() {
         </p>
 
         <a
-          href={INFO_SESSION_URL}
-          target="_blank"
-          rel="noopener noreferrer"
+          href="/info-session"
           className="mt-8 inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
         >
           Join an info session
