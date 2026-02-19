@@ -1,7 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 const timeline = [
   { date: "Now", label: "Applications open", highlight: false, href: "/apply" },
@@ -107,6 +113,56 @@ function Reveal({
   );
 }
 
+const buildingExamples = [
+  "An AI tutoring app for underserved schools",
+  "A campus marketplace that actually works",
+  "A workflow tool for student orgs",
+  "An agent that automates grant applications",
+  "A vibe-coded portfolio that builds itself",
+  "A local business discovery app for Buffalo",
+];
+
+function SignupCounter() {
+  const [count, setCount] = useState<number | null>(null);
+
+  const fetchCount = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/counts");
+      if (res.ok) {
+        const data = (await res.json()) as { total: number };
+        if (data.total > 0) {
+          setCount(data.total);
+        }
+      }
+    } catch {
+      // fail silently
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchCount();
+  }, [fetchCount]);
+
+  if (!count) {
+    return null;
+  }
+
+  return (
+    <Reveal delay={300}>
+      <div className="mt-6 flex items-center gap-3">
+        <span className="relative flex h-2.5 w-2.5">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
+          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-500" />
+        </span>
+        <span className="text-sm text-white/40">
+          <span className="text-white/60 font-medium">{count} builders</span>{" "}
+          have signed up so far
+        </span>
+      </div>
+    </Reveal>
+  );
+}
+
 export function HomeScreen() {
   const [hoveredTrack, setHoveredTrack] = useState<string | null>(null);
 
@@ -170,6 +226,10 @@ export function HomeScreen() {
                 Builders and students in Buffalo figuring it out together — 5
                 weeks, same moment, same market.
               </p>
+              <p className="mt-3 text-sm text-white/25">
+                Small pods, limited spots. Cohort 1 won&rsquo;t run again.
+              </p>
+              <SignupCounter />
             </Reveal>
             <Reveal delay={240}>
               <div className="flex flex-wrap items-center gap-4 shrink-0">
@@ -413,6 +473,40 @@ export function HomeScreen() {
               </Link>
             </Reveal>
           </div>
+        </div>
+      </section>
+
+      {/* ═══ WHAT PEOPLE ARE BUILDING ═══ */}
+      <section className="border-t border-white/[0.06] py-16 md:py-24">
+        <div className="px-6 md:px-12 lg:px-20">
+          <Reveal>
+            <p
+              className={`font-mono text-xs tracking-[0.3em] uppercase ${accent.textMuted} mb-8 md:mb-12`}
+            >
+              What people are building
+            </p>
+          </Reveal>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {buildingExamples.map((example, i) => (
+              <Reveal key={example} delay={i * 60}>
+                <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-6 hover:border-white/[0.12] transition-colors">
+                  <p className="text-base text-white/60 leading-relaxed">
+                    {example}
+                  </p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+          <Reveal delay={400}>
+            <div className="mt-8 flex items-center gap-4">
+              <Link
+                href="/apply"
+                className="text-sm text-white/30 hover:text-white/60 transition-colors"
+              >
+                What will yours be? →
+              </Link>
+            </div>
+          </Reveal>
         </div>
       </section>
 

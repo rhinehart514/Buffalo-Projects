@@ -231,7 +231,7 @@ function DetailsForm({
         </div>
 
         <h1 className="form-row mt-12 text-4xl md:text-5xl font-bold tracking-tight text-white">
-          Tell us about you.
+          What are you working on?
         </h1>
 
         <div ref={formRef} className="mt-16 space-y-10">
@@ -456,16 +456,16 @@ function Success({ track }: { track: Track }) {
     <div className="flex min-h-screen items-center px-6 md:px-12 lg:px-20">
       <div ref={ref} className="max-w-2xl">
         <p className="font-mono text-xs tracking-[0.3em] uppercase text-blue-400">
-          Application received
+          You&rsquo;re in
         </p>
         <h1 className="mt-6 text-4xl md:text-6xl font-bold tracking-tight text-white">
-          You&rsquo;re in the queue.
+          Let&rsquo;s build.
         </h1>
         <p className="mt-8 text-base md:text-lg leading-relaxed text-white/35">
-          We got your application as a{" "}
-          <span className="text-blue-400">{track}</span>. Pods get assigned the
-          week of March 17. You&rsquo;ll hear from us before kickoff on March
-          22.
+          Your <span className="text-blue-400">{track}</span> application just
+          landed. We&rsquo;re putting pods together the week of March 17 —
+          expect to hear from us before kickoff on March 22. In the meantime,
+          start thinking about what you want to ship.
         </p>
         <div className="mt-16">
           <Link
