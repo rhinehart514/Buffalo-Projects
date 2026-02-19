@@ -113,7 +113,8 @@ export function InfoSessionScreen() {
           mentoring or participating.
         </p>
         <p className="mt-4 font-mono text-xs tracking-[0.2em] uppercase text-blue-400/60">
-          Next session: date to be announced — sign up and we&apos;ll send you details.
+          Next session: date to be announced — sign up and we&apos;ll send you
+          details.
         </p>
 
         <form

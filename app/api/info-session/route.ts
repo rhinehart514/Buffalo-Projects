@@ -142,11 +142,13 @@ export async function POST(request: Request) {
     const ref = await adminDb.collection("infoSessionSignups").add(doc);
 
     // Non-blocking email — don't fail the response if email fails
-    sendConfirmationEmail(name.trim(), email.trim().toLowerCase(), interest).catch(
-      (err) => {
-        console.error("Confirmation email failed:", err);
-      },
-    );
+    sendConfirmationEmail(
+      name.trim(),
+      email.trim().toLowerCase(),
+      interest,
+    ).catch((err) => {
+      console.error("Confirmation email failed:", err);
+    });
 
     return NextResponse.json({ id: ref.id }, { status: 201 });
   } catch (error) {
