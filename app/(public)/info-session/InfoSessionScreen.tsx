@@ -47,9 +47,9 @@ export function InfoSessionScreen() {
       });
 
       if (!response.ok) {
-        const data = (await response.json().catch(() => null)) as
-          | { error?: string }
-          | null;
+        const data = (await response.json().catch(() => null)) as {
+          error?: string;
+        } | null;
         setError(data?.error ?? "Could not submit. Please try again.");
         return;
       }
@@ -73,8 +73,9 @@ export function InfoSessionScreen() {
             Nice. See you at the info session.
           </h1>
           <p className="mt-6 text-base md:text-lg leading-relaxed text-white/35">
-            We saved your details and interest ({interest === "mentor" ? "mentor" : "participant"}).
-            You can join using the Zoom link below.
+            We saved your details and interest (
+            {interest === "mentor" ? "mentor" : "participant"}). You can join
+            using the Zoom link below.
           </p>
 
           <div className="mt-10 flex flex-wrap items-center gap-4">
@@ -108,10 +109,17 @@ export function InfoSessionScreen() {
           Join an info session
         </h1>
         <p className="mt-6 text-base md:text-lg leading-relaxed text-white/35">
-          Drop your name and email, and tell us if you&apos;re interested in mentoring or participating.
+          Drop your name and email, and tell us if you&apos;re interested in
+          mentoring or participating.
+        </p>
+        <p className="mt-4 font-mono text-xs tracking-[0.2em] uppercase text-blue-400/60">
+          Next session: date to be announced — sign up and we&apos;ll send you details.
         </p>
 
-        <form onSubmit={(event) => void onSubmit(event)} className="mt-12 space-y-8">
+        <form
+          onSubmit={(event) => void onSubmit(event)}
+          className="mt-12 space-y-8"
+        >
           <div>
             <label className="mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
               Name
