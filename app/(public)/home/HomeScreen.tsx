@@ -9,29 +9,74 @@ import {
   useState,
 } from "react";
 
-const timeline = [
-  { date: "Now", label: "Applications open", highlight: false, href: "/apply" },
-  {
-    date: "Mar 4",
-    label: "Info Session",
-    highlight: false,
-    href: "/info-session",
-  },
-  {
-    date: "Mar 11",
-    label: "Info Session",
-    highlight: false,
-    href: "/info-session",
-  },
-  {
+/* ── Date-aware timeline ── */
+function getTimeline() {
+  const now = new Date();
+  const infoSessionsOver = now > new Date("2026-03-11T23:59:59-05:00");
+  const appsClose = now > new Date("2026-03-14T23:59:59-05:00");
+  const kickoffPassed = now > new Date("2026-03-22T23:59:59-05:00");
+
+  const items: {
+    date: string;
+    label: string;
+    highlight: boolean;
+    href: string | null;
+    past?: boolean;
+  }[] = [];
+
+  if (!appsClose) {
+    items.push({
+      date: "Now",
+      label: "Applications open",
+      highlight: false,
+      href: "/apply",
+    });
+  }
+
+  if (!infoSessionsOver) {
+    items.push(
+      {
+        date: "Mar 4",
+        label: "Info Session",
+        highlight: false,
+        href: "/info-session",
+      },
+      {
+        date: "Mar 11",
+        label: "Info Session",
+        highlight: false,
+        href: "/info-session",
+      },
+    );
+  }
+
+  items.push({
     date: "Mar 14",
-    label: "Applications close",
+    label: appsClose ? "Applications closed" : "Applications close",
     highlight: false,
-    href: "/apply",
-  },
-  { date: "Mar 22", label: "Kickoff", highlight: true, href: "/curriculum" },
-  { date: "May 17", label: "Demo Day", highlight: true, href: null },
-];
+    href: appsClose ? null : "/apply",
+    past: appsClose,
+  });
+
+  items.push({
+    date: "Mar 22",
+    label: "Kickoff",
+    highlight: !kickoffPassed,
+    href: "/curriculum",
+    past: kickoffPassed,
+  });
+
+  items.push({
+    date: "May 17",
+    label: "Demo Day",
+    highlight: true,
+    href: null,
+  });
+
+  return items;
+}
+
+const timeline = getTimeline();
 
 const layers = [
   {
@@ -53,6 +98,9 @@ const layers = [
     link: { label: "Lead a Mentor Day", href: "/mentor" },
   },
 ];
+
+const INFO_SESSIONS_OVER = new Date() > new Date("2026-03-11T23:59:59-05:00");
+const APPS_CLOSED = new Date() > new Date("2026-03-14T23:59:59-05:00");
 
 /* ── Accent color tokens ── */
 const accent = {
@@ -184,12 +232,14 @@ export function HomeScreen() {
             >
               Curriculum
             </Link>
-            <a
-              href="/info-session"
-              className="text-sm text-white/30 hover:text-white transition-colors hidden sm:block"
-            >
-              Info Session
-            </a>
+            {!INFO_SESSIONS_OVER && (
+              <a
+                href="/info-session"
+                className="text-sm text-white/30 hover:text-white transition-colors hidden sm:block"
+              >
+                Info Session
+              </a>
+            )}
             <Link
               href="/mentor"
               className="text-sm text-white/30 hover:text-white transition-colors hidden sm:block"
@@ -234,20 +284,22 @@ export function HomeScreen() {
             <Reveal delay={240}>
               <div className="flex flex-wrap items-center gap-4 shrink-0">
                 <Link
-                  href="/apply"
+                  href={APPS_CLOSED ? "/curriculum" : "/apply"}
                   className={`group flex items-center gap-2 text-sm font-medium text-white ${accent.bg} px-6 py-3 rounded-full hover:brightness-110 transition-all`}
                 >
-                  Get in on Cohort 1
+                  {APPS_CLOSED ? "See the curriculum" : "Get in on Cohort 1"}
                   <span className="inline-block transition-transform group-hover:translate-x-0.5">
                     →
                   </span>
                 </Link>
-                <a
-                  href="/info-session"
-                  className="text-sm font-medium text-white/80 hover:text-white transition-colors"
-                >
-                  Hear what it&apos;s about
-                </a>
+                {!INFO_SESSIONS_OVER && (
+                  <a
+                    href="/info-session"
+                    className="text-sm font-medium text-white/80 hover:text-white transition-colors"
+                  >
+                    Hear what it&apos;s about
+                  </a>
+                )}
                 <Link
                   href="/curriculum"
                   className="text-sm text-white/30 hover:text-white/60 transition-colors"
@@ -691,12 +743,14 @@ export function HomeScreen() {
             >
               Mentor
             </Link>
-            <Link
-              href="/info-session"
-              className="hover:text-white/50 transition-colors"
-            >
-              Info Session
-            </Link>
+            {!INFO_SESSIONS_OVER && (
+              <Link
+                href="/info-session"
+                className="hover:text-white/50 transition-colors"
+              >
+                Info Session
+              </Link>
+            )}
           </div>
         </div>
       </footer>

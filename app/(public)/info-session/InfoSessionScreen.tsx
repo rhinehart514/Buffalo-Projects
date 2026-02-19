@@ -8,6 +8,70 @@ type Interest = "participant" | "mentor";
 const INFO_SESSION_URL =
   "https://buffalo.zoom.us/j/94299133646?pwd=eAWIRUIc1USYqGLk3b6aEcO1Aq2FAw.1";
 
+const INFO_SESSIONS_OVER = new Date() > new Date("2026-03-11T23:59:59-05:00");
+const APPS_CLOSE_DATE = new Date("2026-03-14T23:59:59-05:00");
+const APPS_CLOSED = new Date() > APPS_CLOSE_DATE;
+
+function PostInfoSessionView() {
+  if (APPS_CLOSED) {
+    return (
+      <div className="min-h-screen px-6 md:px-12 lg:px-20 pb-32 pt-32">
+        <div className="max-w-2xl">
+          <p className="font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
+            Buffalo Projects
+          </p>
+          <h1 className="mt-4 text-4xl md:text-6xl font-bold tracking-tight text-white">
+            Applications are closed.
+          </h1>
+          <p className="mt-6 text-base md:text-lg leading-relaxed text-white/35">
+            Cohort 1 kicks off March 22. Stay tuned for what comes next.
+          </p>
+          <div className="mt-10">
+            <Link
+              href="/"
+              className="text-sm text-white/30 transition-colors hover:text-white/60"
+            >
+              ← Back home
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen px-6 md:px-12 lg:px-20 pb-32 pt-32">
+      <div className="max-w-2xl">
+        <p className="font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
+          Buffalo Projects
+        </p>
+        <h1 className="mt-4 text-4xl md:text-6xl font-bold tracking-tight text-white">
+          Applications are open.
+        </h1>
+        <p className="mt-6 text-base md:text-lg leading-relaxed text-white/35">
+          Info sessions are over, but you can still apply. Applications close{" "}
+          <strong className="text-white">March 14</strong>. Cohort 1 kicks off
+          March 22.
+        </p>
+        <div className="mt-10 flex flex-wrap items-center gap-4">
+          <Link
+            href="/apply"
+            className="inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
+          >
+            Apply now <span aria-hidden>→</span>
+          </Link>
+          <Link
+            href="/curriculum"
+            className="text-sm text-white/30 transition-colors hover:text-white/60"
+          >
+            Read the curriculum
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function InfoSessionScreen() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -15,6 +79,11 @@ export function InfoSessionScreen() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+
+  // After info sessions are over, show a different view
+  if (INFO_SESSIONS_OVER) {
+    return <PostInfoSessionView />;
+  }
 
   const isValidEmail = (value: string) => /.+@.+\..+/.test(value);
 
