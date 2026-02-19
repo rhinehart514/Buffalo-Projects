@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Operator Track — Buffalo Projects",
   description:
-    "5-week Operator Track syllabus. Learn AI-native skills, build a portfolio project, and showcase it.",
+    "Operator Track — 5 weeks. Build AI-native skills, ship a portfolio project, showcase it.",
 };
 
 const weeks = [
@@ -95,7 +95,7 @@ export default function OperatorTrackPage() {
           href="/info-session"
           className="mt-8 inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
         >
-          Join an info session
+          Hear what it&rsquo;s about
           <span aria-hidden>↗</span>
         </a>
 

@@ -597,12 +597,12 @@ export function HomeScreen() {
             >
               Mentor
             </Link>
-            <a
-              href="https://discord.gg/buffaloprojects"
+            <Link
+              href="/info-session"
               className="hover:text-white/50 transition-colors"
             >
-              Discord
-            </a>
+              Info Session
+            </Link>
           </div>
         </div>
       </footer>

@@ -75,7 +75,7 @@ function TrackSelection({ onSelect }: { onSelect: (track: Track) => void }) {
             href="/info-session"
             className="inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
           >
-            Sign up for an info session
+            Hear what it&rsquo;s about first
           </a>
           <p className="text-sm text-white/35">
             Not ready to apply yet? Join a live session first.

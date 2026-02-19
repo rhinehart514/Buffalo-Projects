@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Builder Track — Buffalo Projects",
   description:
-    "5-week Builder Track syllabus. Ship a product, get early users, present at Demo Day.",
+    "Builder Track — 5 weeks. Ship a product, get early users, present at Demo Day.",
 };
 
 const weeks = [
@@ -111,7 +111,7 @@ export default function BuilderTrackPage() {
           href="/info-session"
           className="mt-8 inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
         >
-          Join an info session
+          Hear what it&rsquo;s about
           <span aria-hidden>↗</span>
         </a>
 
