@@ -4,15 +4,12 @@ import { gsap } from "gsap";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-import {
-  AvailabilityCalendar,
-  type AvailabilityEntry,
-} from "./AvailabilityCalendar";
-
-const SESSION_TYPES = [
-  "One-time Mentor Day",
-  "Recurring Mentor Days",
-  "Daily office hours support",
+const CONTRIBUTION_TYPES = [
+  "Lead a Mentor Day",
+  "Office hours / 1-on-1s",
+  "Async feedback on projects",
+  "Intros and connections",
+  "Just want to be involved",
 ];
 
 interface FormData {
@@ -21,7 +18,6 @@ interface FormData {
   linkedin: string;
   expertise: string;
   sessionTypes: string[];
-  availability: AvailabilityEntry[];
   notes: string;
 }
 
@@ -32,7 +28,6 @@ export function MentorForm() {
     linkedin: "",
     expertise: "",
     sessionTypes: [],
-    availability: [],
     notes: "",
   });
   const [errors, setErrors] = useState<Record<string, boolean>>({});
@@ -120,8 +115,7 @@ export function MentorForm() {
             You&rsquo;re in.
           </h1>
           <p className="mt-8 text-base md:text-lg leading-relaxed text-white/35">
-            We&rsquo;ll reach out to hear more and figure out how to get it in
-            front of the group.
+            We&rsquo;ll reach out to figure out the best way to plug you in.
           </p>
           <div className="mt-16">
             <Link
@@ -140,11 +134,11 @@ export function MentorForm() {
     <div className="min-h-screen px-6 md:px-12 lg:px-20 pb-32 pt-32">
       <div className="max-w-2xl">
         <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-white">
-          Run a Mentor Day.
+          Get involved.
         </h1>
         <p className="mt-4 text-base md:text-lg leading-relaxed text-white/35">
-          Mentor Days come from people in the network with something worth
-          sharing. You pitch the topic, the cohort opts in.
+          Lead a Mentor Day, give async feedback, make intros, or just show up
+          to office hours. You decide how you want to contribute.
         </p>
 
         <div ref={formRef} className="mt-16 space-y-10">
@@ -209,10 +203,10 @@ export function MentorForm() {
 
           <div className="form-row">
             <label className="mb-4 block font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
-              Session type
+              How do you want to contribute?
             </label>
             <div className="flex flex-wrap gap-3">
-              {SESSION_TYPES.map((type) => (
+              {CONTRIBUTION_TYPES.map((type) => (
                 <button
                   key={type}
                   onClick={() => toggleSessionType(type)}
@@ -226,16 +220,6 @@ export function MentorForm() {
                 </button>
               ))}
             </div>
-          </div>
-
-          <div className="form-row">
-            <label className="mb-4 block font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
-              When are you available?
-            </label>
-            <AvailabilityCalendar
-              value={form.availability}
-              onChange={(availability) => setForm({ ...form, availability })}
-            />
           </div>
 
           <div className="form-row">

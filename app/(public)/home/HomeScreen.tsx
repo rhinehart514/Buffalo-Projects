@@ -167,8 +167,8 @@ export function HomeScreen() {
           <div className="mt-8 md:mt-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6 max-w-6xl">
             <Reveal delay={160}>
               <p className="text-base md:text-lg text-white/40 max-w-md leading-relaxed">
-                Builders and students in Buffalo figuring it out together —
-                5 weeks, same moment, same market.
+                Builders and students in Buffalo figuring it out together — 5
+                weeks, same moment, same market.
               </p>
             </Reveal>
             <Reveal delay={240}>
