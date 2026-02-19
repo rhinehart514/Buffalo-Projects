@@ -120,8 +120,8 @@ export function MentorForm() {
             You&rsquo;re in.
           </h1>
           <p className="mt-8 text-base md:text-lg leading-relaxed text-white/35">
-            We&rsquo;ll reach out to talk through your Mentor Day topic and get
-            it on the calendar.
+            We&rsquo;ll reach out to hear more and figure out how to get it in
+            front of the group.
           </p>
           <div className="mt-16">
             <Link
@@ -143,8 +143,8 @@ export function MentorForm() {
           Run a Mentor Day.
         </h1>
         <p className="mt-4 text-base md:text-lg leading-relaxed text-white/35">
-          Mentor Days are occasional opt-in sessions on niche topics. You pitch
-          the topic, you run the day. We handle the audience.
+          Mentor Days come from people in the network with something worth
+          sharing. You pitch the topic, the cohort opts in.
         </p>
 
         <div ref={formRef} className="mt-16 space-y-10">

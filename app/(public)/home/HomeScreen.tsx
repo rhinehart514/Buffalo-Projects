@@ -167,8 +167,8 @@ export function HomeScreen() {
           <div className="mt-8 md:mt-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6 max-w-6xl">
             <Reveal delay={160}>
               <p className="text-base md:text-lg text-white/40 max-w-md leading-relaxed">
-                5 weeks. Build alongside people doing the same thing, at the
-                same moment, in the same market.
+                Builders and students in Buffalo figuring it out together —
+                5 weeks, same moment, same market.
               </p>
             </Reveal>
             <Reveal delay={240}>
@@ -177,7 +177,7 @@ export function HomeScreen() {
                   href="/apply"
                   className={`group flex items-center gap-2 text-sm font-medium text-white ${accent.bg} px-6 py-3 rounded-full hover:brightness-110 transition-all`}
                 >
-                  Apply for Cohort 1
+                  Get in on Cohort 1
                   <span className="inline-block transition-transform group-hover:translate-x-0.5">
                     →
                   </span>
@@ -186,7 +186,7 @@ export function HomeScreen() {
                   href="/info-session"
                   className="text-sm font-medium text-white/80 hover:text-white transition-colors"
                 >
-                  Join an info session
+                  Hear what it&apos;s about
                 </a>
                 <Link
                   href="/curriculum"
@@ -206,23 +206,22 @@ export function HomeScreen() {
           <div className="md:ml-[15%] lg:ml-[25%] max-w-2xl">
             <Reveal>
               <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
-                The market is moving.
+                Started by builders.
                 <br />
-                Build with people who feel it too.
+                For people building now.
               </h2>
             </Reveal>
             <Reveal delay={100}>
               <p className="mt-6 text-base md:text-lg leading-relaxed text-white/35">
-                AI changes what&rsquo;s possible every few weeks. The bottleneck
-                isn&rsquo;t code anymore&mdash;it&rsquo;s judgment,
-                distribution, and knowing what&rsquo;s worth making.
-                That&rsquo;s harder to figure out alone than with a room full of
-                people trying to do the same thing.
+                AI changes what&rsquo;s possible every few weeks. A group of
+                students and builders in Buffalo got tired of figuring that out
+                alone. So we started meeting. Shipping together. Arguing about
+                what&rsquo;s worth making. This is that, structured.
               </p>
             </Reveal>
             <Reveal delay={180}>
               <p className="mt-4 text-base md:text-lg text-white/60 font-medium">
-                Buffalo Projects is where those conversations happen.
+                You bring the project. Everyone else brings theirs.
               </p>
             </Reveal>
           </div>
@@ -247,8 +246,9 @@ export function HomeScreen() {
               </Reveal>
               <Reveal delay={80}>
                 <p className="mt-3 text-sm text-white/25 max-w-xs leading-relaxed">
-                  5 weeks. Weekly sessions, daily office hours, and Mentor Days
-                  — opt-in sessions on what actually matters right now.
+                  Weekly sessions where everyone ships and shares. Daily office
+                  hours when you&rsquo;re stuck. Mentor Days when someone in the
+                  network has something worth a room.
                 </p>
               </Reveal>
             </div>
@@ -534,9 +534,9 @@ export function HomeScreen() {
           <div className="flex items-center px-6 md:px-12 lg:px-20 py-16 md:py-24">
             <Reveal>
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.1]">
-                Know something
+                Something the
                 <br />
-                worth a day?
+                group should know?
               </h2>
             </Reveal>
           </div>
@@ -546,9 +546,9 @@ export function HomeScreen() {
             <div className="max-w-md">
               <Reveal delay={80}>
                 <p className="text-base text-white/35 leading-relaxed">
-                  Mentor Days are opt-in sessions on niche topics — VC day,
-                  international student adapting, OpenClaw setups, and whatever
-                  else matters right now. You pitch the topic, you run the day.
+                  Mentor Days come from people in the network who have something
+                  worth sharing — VC day, international student adapting,
+                  OpenClaw setups. You pitch it, the group opts in.
                 </p>
               </Reveal>
               <Reveal delay={160}>
