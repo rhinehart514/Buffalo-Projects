@@ -107,11 +107,11 @@ export function InfoSessionScreen() {
           Buffalo Projects · Info Session
         </p>
         <h1 className="mt-4 text-4xl md:text-6xl font-bold tracking-tight text-white">
-          Join an info session
+          Hear what we&apos;re building.
         </h1>
         <p className="mt-6 text-base md:text-lg leading-relaxed text-white/35">
-          Drop your name and email, and tell us if you&apos;re interested in
-          mentoring or participating.
+          Drop your name and email. Let us know if you want to participate or
+          get involved as a mentor.
         </p>
         <p className="mt-4 font-mono text-xs tracking-[0.2em] uppercase text-blue-400/60">
           Sessions: March 4 &amp; March 11 — sign up and we&apos;ll send you

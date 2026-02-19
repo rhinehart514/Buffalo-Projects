@@ -1,9 +1,9 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
+import nodemailer from "nodemailer";
 
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import { adminDb } from "@/services/firebaseAdmin";
-import { getEmailConfig, isEmailConfigured } from "@/utils/env";
 
 const VALID_TRACKS = ["builder", "operator"] as const;
 
@@ -35,39 +35,68 @@ function isValidTrack(v: unknown): v is Track {
   );
 }
 
-async function sendConfirmationEmail(name: string, email: string) {
-  if (!isEmailConfigured()) {
-    return;
-  }
-  const config = getEmailConfig();
-  if (config.provider !== "resend") {
-    return;
-  }
+const transporter = nodemailer.createTransport({
+  host: "smtp.gmail.com",
+  port: 587,
+  secure: false,
+  auth: {
+    user: "rhinehart514@gmail.com",
+    pass: "REDACTED_SMTP_PASSWORD",
+  },
+});
 
-  try {
-    await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${config.apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: `${config.fromName} <${config.fromEmail}>`,
-        to: [email],
-        subject: "We got your application — Buffalo Projects",
-        html: `
-          <div style="font-family: system-ui, sans-serif; color: #0b0d0f; line-height: 1.6;">
-            <p>Hey ${name},</p>
-            <p>We received your application to Buffalo Projects. We'll review it and get back to you soon.</p>
-            <p>If you're accepted, you'll get an email with a link to set up your account and join your pod.</p>
-            <p>— The Buffalo Projects Team</p>
-          </div>
-        `,
-      }),
-    });
-  } catch {
-    // Non-critical
-  }
+async function sendConfirmationEmail(
+  name: string,
+  email: string,
+  track: Track,
+): Promise<void> {
+  const trackLabel = track === "builder" ? "Builder" : "Operator";
+
+  const html = `
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /></head>
+<body style="margin:0;padding:0;background:#000;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#fff;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#000;padding:48px 24px;">
+    <tr><td>
+      <table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;">
+        <tr><td style="padding-bottom:8px;">
+          <span style="font-family:monospace;font-size:11px;letter-spacing:0.3em;text-transform:uppercase;color:rgba(96,165,250,0.7);">Buffalo Projects</span>
+        </td></tr>
+        <tr><td style="padding-bottom:32px;border-bottom:1px solid rgba(255,255,255,0.06);">
+          <h1 style="margin:0;font-size:32px;font-weight:700;letter-spacing:-0.5px;color:#fff;">
+            Got it, ${name}.
+          </h1>
+        </td></tr>
+        <tr><td style="padding-top:32px;padding-bottom:32px;">
+          <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:rgba(255,255,255,0.6);">
+            Your application for the <strong style="color:#fff;">${trackLabel} Track</strong> is in. Pods get assigned the week of March 17 — you'll hear from us before kickoff on March 22.
+          </p>
+          <p style="margin:0;font-size:16px;line-height:1.6;color:rgba(255,255,255,0.6);">
+            In the meantime, check out the curriculum if you haven't:
+          </p>
+        </td></tr>
+        <tr><td style="padding-bottom:40px;">
+          <a href="https://buffaloprojects.com/curriculum/${track}" style="display:inline-block;background:#3b82f6;color:#fff;text-decoration:none;padding:12px 24px;border-radius:100px;font-size:14px;font-weight:500;">
+            See the ${trackLabel} Track →
+          </a>
+        </td></tr>
+        <tr><td style="border-top:1px solid rgba(255,255,255,0.06);padding-top:32px;">
+          <p style="margin:0;font-size:14px;color:rgba(255,255,255,0.3);">— Jacob, Buffalo Projects</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>
+  `.trim();
+
+  await transporter.sendMail({
+    from: '"Buffalo Projects" <rhinehart514@gmail.com>',
+    to: email,
+    subject: "Got your application — Buffalo Projects",
+    html,
+  });
 }
 
 export async function POST(request: Request) {
@@ -153,7 +182,11 @@ export async function POST(request: Request) {
 
     const ref = await adminDb.collection("applications").add(doc);
 
-    void sendConfirmationEmail(name.trim(), email.trim().toLowerCase());
+    sendConfirmationEmail(name.trim(), email.trim().toLowerCase(), track).catch(
+      (err) => {
+        console.error("Application confirmation email failed:", err);
+      },
+    );
 
     return NextResponse.json({ id: ref.id }, { status: 201 });
   } catch (err) {

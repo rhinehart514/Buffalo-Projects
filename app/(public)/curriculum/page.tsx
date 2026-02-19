@@ -37,15 +37,15 @@ export default function CurriculumPage() {
           5 weeks. Two tracks.
         </h1>
         <p className="mt-6 max-w-lg text-base md:text-lg leading-relaxed text-white/35">
-          Everything is open. Follow along on your own, join live workshops, or
-          apply for the cohort.
+          A starting point, not a rigid plan. Things shift as the market shifts
+          — that&rsquo;s the point.
         </p>
 
         <a
           href="/info-session"
           className="mt-8 inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
         >
-          Sign up for an info session
+          Hear what it&rsquo;s about
           <span aria-hidden>↗</span>
         </a>
 
@@ -77,7 +77,7 @@ export default function CurriculumPage() {
                   <span className="text-xs text-white/20">{t.weeks}</span>
                 </div>
                 <span className="mt-4 inline-flex items-center gap-1 text-sm text-white/40 group-hover:text-blue-400 transition-colors">
-                  View syllabus
+                  See what&rsquo;s ahead
                   <span className="inline-block transition-transform group-hover:translate-x-0.5">
                     →
                   </span>
