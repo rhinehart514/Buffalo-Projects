@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 export const metadata = {
   title: "Buffalo Projects - Build in Public, Together",
   description:
-    "The entrepreneurial nerve center for Buffalo builders. Free workspace tools to develop your business model, share progress, and connect with mentors who can help you win.",
+    "Builders and students in Buffalo figuring it out together. 5 weeks, weekly sessions, daily office hours, Mentor Days.",
   openGraph: {
     title: "Buffalo Projects - Build in Public, Together",
     description:
