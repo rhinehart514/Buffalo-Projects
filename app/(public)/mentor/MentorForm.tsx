@@ -10,9 +10,9 @@ import {
 } from "./AvailabilityCalendar";
 
 const SESSION_TYPES = [
-  "One-time guest lecture",
-  "Monthly workshop",
-  "Weekly office hours",
+  "One-time Mentor Day",
+  "Recurring Mentor Days",
+  "Daily office hours support",
 ];
 
 interface FormData {
@@ -120,8 +120,8 @@ export function MentorForm() {
             You&rsquo;re in.
           </h1>
           <p className="mt-8 text-base md:text-lg leading-relaxed text-white/35">
-            We&rsquo;ll reach out to schedule your first session. Thanks for
-            volunteering your expertise.
+            We&rsquo;ll reach out to talk through your Mentor Day topic and get
+            it on the calendar.
           </p>
           <div className="mt-16">
             <Link
@@ -140,10 +140,11 @@ export function MentorForm() {
     <div className="min-h-screen px-6 md:px-12 lg:px-20 pb-32 pt-32">
       <div className="max-w-2xl">
         <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-white">
-          Teach what you know.
+          Run a Mentor Day.
         </h1>
         <p className="mt-4 text-base md:text-lg leading-relaxed text-white/35">
-          Volunteer to lead workshops. Pick your topic. Set your schedule.
+          Mentor Days are occasional opt-in sessions on niche topics. You pitch
+          the topic, you run the day. We handle the audience.
         </p>
 
         <div ref={formRef} className="mt-16 space-y-10">
@@ -200,7 +201,7 @@ export function MentorForm() {
             <textarea
               value={form.expertise}
               onChange={(e) => setForm({ ...form, expertise: e.target.value })}
-              placeholder="Topics you could teach a workshop on"
+              placeholder="What would your Mentor Day be about? (e.g. VC day, international student adapting, OpenClaw setups)"
               rows={4}
               className="w-full resize-none bg-transparent border-b border-white/[0.06] py-3 text-white outline-none transition-colors placeholder:text-white/20 focus:border-blue-400/60"
             />

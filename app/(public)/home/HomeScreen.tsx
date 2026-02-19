@@ -214,10 +214,10 @@ export function HomeScreen() {
             <Reveal delay={100}>
               <p className="mt-6 text-base md:text-lg leading-relaxed text-white/35">
                 AI changes what&rsquo;s possible every few weeks. The bottleneck
-                isn&rsquo;t code anymore&mdash;it&rsquo;s judgment, distribution,
-                and knowing what&rsquo;s worth making. That&rsquo;s harder to
-                figure out alone than with a room full of people trying to do the
-                same thing.
+                isn&rsquo;t code anymore&mdash;it&rsquo;s judgment,
+                distribution, and knowing what&rsquo;s worth making.
+                That&rsquo;s harder to figure out alone than with a room full of
+                people trying to do the same thing.
               </p>
             </Reveal>
             <Reveal delay={180}>
