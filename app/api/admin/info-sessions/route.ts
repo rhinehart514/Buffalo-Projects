@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access */
 import { NextResponse } from "next/server";
 
 import { verifyAdmin } from "@/lib/adminAuth";
@@ -12,13 +13,19 @@ export async function GET(request: Request) {
   try {
     const snapshot = await adminDb
       .collection("infoSessionSignups")
-      .orderBy("submittedAt", "desc")
+      .orderBy("createdAt", "desc")
       .get();
 
-    const signups = snapshot.docs.map((doc) => ({
-      id: doc.id,
-      ...doc.data(),
-    }));
+    const signups = snapshot.docs.map((doc) => {
+      const data = doc.data();
+      // Normalize createdAt → submittedAt for dashboard compatibility
+      const ts = data["createdAt"] ?? data["submittedAt"];
+      return {
+        id: doc.id,
+        ...data,
+        submittedAt: ts?.toDate?.() ? ts.toDate().toISOString() : (ts ?? null),
+      };
+    });
 
     return NextResponse.json({ signups });
   } catch (err) {
