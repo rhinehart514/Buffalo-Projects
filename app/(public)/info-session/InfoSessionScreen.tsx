@@ -73,9 +73,10 @@ export function InfoSessionScreen() {
             Nice. See you at the info session.
           </h1>
           <p className="mt-6 text-base md:text-lg leading-relaxed text-white/35">
-            We saved your details and interest (
-            {interest === "mentor" ? "mentor" : "participant"}). You can join
-            using the Zoom link below.
+            We saved your interest as{" "}
+            {interest === "mentor" ? "mentor" : "participant"}. Sessions are{" "}
+            <strong className="text-white">March 4 and March 11</strong> —
+            we&apos;ll send you the Zoom details.
           </p>
 
           <div className="mt-10 flex flex-wrap items-center gap-4">
@@ -113,7 +114,7 @@ export function InfoSessionScreen() {
           mentoring or participating.
         </p>
         <p className="mt-4 font-mono text-xs tracking-[0.2em] uppercase text-blue-400/60">
-          Next session: date to be announced — sign up and we&apos;ll send you
+          Sessions: March 4 &amp; March 11 — sign up and we&apos;ll send you
           details.
         </p>
 
