@@ -14,7 +14,7 @@ const jsonLd = {
       url: SITE_URL,
       name: SITE_NAME,
       description:
-        "A free, open, AI-native builder program. Two tracks: Builder and Operator. Cohort 1 starts March 22, 2026.",
+        "5-week builder program. Weekly sessions, daily office hours, Mentor Days. Cohort 1 starts March 22, 2026.",
     },
     {
       "@type": "Organization",
@@ -26,7 +26,7 @@ const jsonLd = {
         url: `${SITE_URL}/logo.png`,
       },
       description:
-        "A free, open, AI-native builder program in Buffalo, NY. Two tracks: Builder and Operator.",
+        "AI-native builder program in Buffalo, NY. Two tracks: Builder and Operator.",
     },
     {
       "@type": "EducationalOrganization",
@@ -34,25 +34,24 @@ const jsonLd = {
       name: "Buffalo Projects",
       url: SITE_URL,
       description:
-        "5-week AI-native builder program. Two tracks: Builder (ship a product, get early users) and Operator (learn AI skills, build a portfolio). Free and open.",
+        "5-week builder program. Two tracks: Builder (ship a product, get early users) and Operator (build AI skills, land real work). Weekly sessions, daily office hours, Mentor Days.",
       areaServed: {
         "@type": "City",
         name: "Buffalo",
         addressRegion: "NY",
       },
-      isAccessibleForFree: true,
     },
   ],
 };
 
 export const metadata: Metadata = {
-  title: "Buffalo Projects — A Free, Open, AI-Native Builder Program",
+  title: "Buffalo Projects — Build Alongside People Who Are Doing It Too",
   description:
-    "A free, open, AI-native builder program. Two tracks: Builder and Operator. Cohort 1 starts March 22, 2026.",
+    "5-week builder program. Weekly sessions, daily office hours, Mentor Days. Two tracks: Builder and Operator. Cohort 1 starts March 22, 2026.",
   openGraph: {
-    title: "Buffalo Projects — A Free, Open, AI-Native Builder Program",
+    title: "Buffalo Projects — Build Alongside People Who Are Doing It Too",
     description:
-      "Two tracks: Builder and Operator. 5 weeks. Free. Cohort 1 starts March 22, 2026.",
+      "Two tracks: Builder and Operator. 5 weeks. Weekly sessions, daily office hours, Mentor Days. Cohort 1 starts March 22, 2026.",
     url: SITE_URL,
     siteName: SITE_NAME,
     images: [
@@ -60,7 +59,7 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/og.png`,
         width: 1200,
         height: 630,
-        alt: "Buffalo Projects — Free AI-native builder program in Buffalo, NY",
+        alt: "Buffalo Projects — AI-native builder program in Buffalo, NY",
       },
     ],
     type: "website",
@@ -68,7 +67,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buffalo Projects — A Free, Open, AI-Native Builder Program",
+    title: "Buffalo Projects — Build Alongside People Who Are Doing It Too",
     description:
       "Two tracks: Builder and Operator. Cohort 1 starts March 22, 2026.",
     images: [`${SITE_URL}/og.png`],
