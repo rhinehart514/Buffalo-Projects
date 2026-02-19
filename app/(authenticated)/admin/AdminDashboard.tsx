@@ -29,7 +29,24 @@ interface Application {
   score?: number;
 }
 
-type Tab = "applications" | "builders" | "pods";
+type Tab = "applications" | "info-sessions" | "mentors" | "builders" | "pods";
+
+interface InfoSessionSignup {
+  id: string;
+  name: string;
+  email: string;
+  interest?: string;
+  submittedAt: string;
+}
+
+interface Mentor {
+  id: string;
+  name: string;
+  email: string;
+  expertise?: string;
+  contributionTypes?: string[];
+  submittedAt: string;
+}
 
 /* ═══════════════════════════════════════════════════════════════
    APPLICATION REVIEW CARD
@@ -140,6 +157,8 @@ export function AdminDashboard() {
   const { user } = useAuthStore();
   const [tab, setTab] = useState<Tab>("applications");
   const [applications, setApplications] = useState<Application[]>([]);
+  const [infoSignups, setInfoSignups] = useState<InfoSessionSignup[]>([]);
+  const [mentors, setMentors] = useState<Mentor[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<
     "all" | "pending" | "accepted" | "rejected"
@@ -176,6 +195,62 @@ export function AdminDashboard() {
     };
     void load();
   }, [filter, user]);
+
+  // Load info session signups
+  useEffect(() => {
+    if (tab !== "info-sessions") {
+      return;
+    }
+    const load = async () => {
+      try {
+        const { getAuth } = await import("firebase/auth");
+        const firebaseAuth = getAuth();
+        const currentUser = firebaseAuth.currentUser;
+        if (!currentUser) {
+          return;
+        }
+        const idToken = await currentUser.getIdToken();
+        const res = await fetch("/api/admin/info-sessions", {
+          headers: { Authorization: `Bearer ${idToken}` },
+        });
+        if (res.ok) {
+          const data = (await res.json()) as { signups?: InfoSessionSignup[] };
+          setInfoSignups(data.signups ?? []);
+        }
+      } catch {
+        // fail silently
+      }
+    };
+    void load();
+  }, [tab]);
+
+  // Load mentors
+  useEffect(() => {
+    if (tab !== "mentors") {
+      return;
+    }
+    const load = async () => {
+      try {
+        const { getAuth } = await import("firebase/auth");
+        const firebaseAuth = getAuth();
+        const currentUser = firebaseAuth.currentUser;
+        if (!currentUser) {
+          return;
+        }
+        const idToken = await currentUser.getIdToken();
+        const res = await fetch("/api/admin/mentors", {
+          headers: { Authorization: `Bearer ${idToken}` },
+        });
+        if (res.ok) {
+          const data = (await res.json()) as { mentors?: Mentor[] };
+          setMentors(data.mentors ?? []);
+        }
+      } catch {
+        // fail silently
+      }
+    };
+    void load();
+  }, [tab]);
 
   const handleDecision = async (
     appId: string,
@@ -241,7 +316,15 @@ export function AdminDashboard() {
 
         {/* Tabs */}
         <div className="mt-10 flex gap-1 border-b border-white/5">
-          {(["applications", "builders", "pods"] as const).map((t) => (
+          {(
+            [
+              "applications",
+              "info-sessions",
+              "mentors",
+              "builders",
+              "pods",
+            ] as const
+          ).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
@@ -324,6 +407,96 @@ export function AdminDashboard() {
               )}
             </div>
           </>
+        )}
+
+        {tab === "info-sessions" && (
+          <div className="mt-8 space-y-4">
+            <p className="text-sm text-white/30">
+              {infoSignups.length} signups
+            </p>
+            {infoSignups.length === 0 ? (
+              <p className="py-10 text-center text-white/20">
+                No info session signups yet.
+              </p>
+            ) : (
+              infoSignups.map((s) => (
+                <div key={s.id} className="border border-white/5 p-5">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <h3 className="text-base font-semibold text-white">
+                        {s.name}
+                      </h3>
+                      <p className="text-sm text-white/30">{s.email}</p>
+                    </div>
+                    <span className="text-xs text-white/20">
+                      {s.submittedAt
+                        ? new Date(s.submittedAt).toLocaleDateString()
+                        : "—"}
+                    </span>
+                  </div>
+                  {s.interest && (
+                    <div className="mt-3">
+                      <p className="text-xs uppercase tracking-[0.15em] text-white/20">
+                        interest
+                      </p>
+                      <p className="mt-1 text-sm text-white/60">{s.interest}</p>
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+        )}
+
+        {tab === "mentors" && (
+          <div className="mt-8 space-y-4">
+            <p className="text-sm text-white/30">{mentors.length} mentors</p>
+            {mentors.length === 0 ? (
+              <p className="py-10 text-center text-white/20">
+                No mentor signups yet.
+              </p>
+            ) : (
+              mentors.map((m) => (
+                <div key={m.id} className="border border-white/5 p-5">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <h3 className="text-base font-semibold text-white">
+                        {m.name}
+                      </h3>
+                      <p className="text-sm text-white/30">{m.email}</p>
+                    </div>
+                    <span className="text-xs text-white/20">
+                      {m.submittedAt
+                        ? new Date(m.submittedAt).toLocaleDateString()
+                        : "—"}
+                    </span>
+                  </div>
+                  {m.expertise && (
+                    <div className="mt-3">
+                      <p className="text-xs uppercase tracking-[0.15em] text-white/20">
+                        expertise
+                      </p>
+                      <p className="mt-1 text-sm text-white/60">
+                        {m.expertise}
+                      </p>
+                    </div>
+                  )}
+                  {m.contributionTypes && m.contributionTypes.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {m.contributionTypes.map((ct) => (
+                        <span
+                          key={ct}
+                          className="rounded-full bg-white/5 px-3 py-1 text-xs text-white/40"
+                        >
+                          {ct}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
         )}
 
         {tab === "builders" && (
