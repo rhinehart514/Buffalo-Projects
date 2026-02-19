@@ -30,21 +30,21 @@ const timeline = [
 const layers = [
   {
     num: "01",
-    title: "Curriculum",
-    desc: "5 weeks of frameworks, readings, and assignments. Online. Public. Take what you want.",
-    link: { label: "Read it", href: "/curriculum" },
+    title: "Weekly Sessions",
+    desc: "Once a week, the whole cohort meets. You share what you shipped, what broke, what you learned. The market is moving — so are the discussions.",
+    link: { label: "See the curriculum", href: "/curriculum" },
   },
   {
     num: "02",
-    title: "Workshops",
-    desc: "Live sessions led by people who\u2019ve done the thing. Open to anyone. Recorded.",
+    title: "Daily Office Hours",
+    desc: "Show up when you're stuck. Ask anything. Get unstuck fast and keep moving.",
     link: { label: "Become a mentor", href: "/mentor" },
   },
   {
     num: "03",
-    title: "Cohort",
-    desc: "5 weeks. Small pods. Weekly accountability. Ends with Demo Day. This is the commitment layer.",
-    link: { label: "Apply", href: "/apply" },
+    title: "Mentor Days",
+    desc: "Opt-in sessions on niche topics — VC day, international student adapting, OpenClaw setups, and more. Led by people doing the actual thing.",
+    link: { label: "Lead a Mentor Day", href: "/mentor" },
   },
 ];
 
@@ -154,7 +154,7 @@ export function HomeScreen() {
             <p
               className={`font-mono text-xs tracking-[0.3em] uppercase ${accent.textMuted} mb-4`}
             >
-              Spring 2026 · Cohort 1 · Always free
+              Spring 2026 · Cohort 1 · Buffalo, NY
             </p>
           </Reveal>
           <Reveal delay={80}>
@@ -167,8 +167,8 @@ export function HomeScreen() {
           <div className="mt-8 md:mt-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6 max-w-6xl">
             <Reveal delay={160}>
               <p className="text-base md:text-lg text-white/40 max-w-md leading-relaxed">
-                Everyone can build now. Nobody teaches you what to build, or how
-                to get it to people who care.
+                5 weeks. Build alongside people doing the same thing, at the
+                same moment, in the same market.
               </p>
             </Reveal>
             <Reveal delay={240}>
@@ -206,20 +206,23 @@ export function HomeScreen() {
           <div className="md:ml-[15%] lg:ml-[25%] max-w-2xl">
             <Reveal>
               <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
-                Building is the easy part.
+                The market is moving.
+                <br />
+                Build with people who feel it too.
               </h2>
             </Reveal>
             <Reveal delay={100}>
               <p className="mt-6 text-base md:text-lg leading-relaxed text-white/35">
-                AI tools let anyone ship a product in a weekend. The bottleneck
-                moved. It&rsquo;s not code anymore&mdash;it&rsquo;s taste,
-                distribution, and judgment. Knowing what&rsquo;s worth making.
-                Getting it in front of people. Listening to what they tell you.
+                AI changes what&rsquo;s possible every few weeks. The bottleneck
+                isn&rsquo;t code anymore&mdash;it&rsquo;s judgment, distribution,
+                and knowing what&rsquo;s worth making. That&rsquo;s harder to
+                figure out alone than with a room full of people trying to do the
+                same thing.
               </p>
             </Reveal>
             <Reveal delay={180}>
               <p className="mt-4 text-base md:text-lg text-white/60 font-medium">
-                Nobody&rsquo;s teaching that well. We&rsquo;re trying to.
+                Buffalo Projects is where those conversations happen.
               </p>
             </Reveal>
           </div>
@@ -244,8 +247,8 @@ export function HomeScreen() {
               </Reveal>
               <Reveal delay={80}>
                 <p className="mt-3 text-sm text-white/25 max-w-xs leading-relaxed">
-                  Three layers. Use one, use all three. The curriculum is free
-                  and public. The cohort is where the real work happens.
+                  5 weeks. Weekly sessions, daily office hours, and Mentor Days
+                  — opt-in sessions on what actually matters right now.
                 </p>
               </Reveal>
             </div>
@@ -533,7 +536,7 @@ export function HomeScreen() {
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.1]">
                 Know something
                 <br />
-                worth teaching?
+                worth a day?
               </h2>
             </Reveal>
           </div>
@@ -543,8 +546,9 @@ export function HomeScreen() {
             <div className="max-w-md">
               <Reveal delay={80}>
                 <p className="text-base text-white/35 leading-relaxed">
-                  Mentors lead workshops on what they&rsquo;re good at. One
-                  session or ongoing. You pick the topic, you pick the day.
+                  Mentor Days are opt-in sessions on niche topics — VC day,
+                  international student adapting, OpenClaw setups, and whatever
+                  else matters right now. You pitch the topic, you run the day.
                 </p>
               </Reveal>
               <Reveal delay={160}>

@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Curriculum — Buffalo Projects",
   description:
-    "Two tracks: Builder and Operator. 5 weeks of hands-on learning. Free and open.",
+    "Two tracks: Builder and Operator. 5 weeks. Weekly sessions, daily office hours, Mentor Days.",
 };
 
 const tracks = [
