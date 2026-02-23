@@ -13,6 +13,7 @@ interface InfoSessionBody {
   name: string;
   email: string;
   interest: Interest;
+  thoughts?: string;
 }
 
 function isValidInterest(value: unknown): value is Interest {
@@ -111,7 +112,7 @@ export async function POST(request: Request) {
 
   try {
     const body = (await request.json()) as Partial<InfoSessionBody>;
-    const { name, email, interest } = body;
+    const { name, email, interest, thoughts } = body;
 
     if (!name || typeof name !== "string" || !name.trim()) {
       return NextResponse.json({ error: "Name is required" }, { status: 400 });
@@ -136,6 +137,10 @@ export async function POST(request: Request) {
       email: email.trim().toLowerCase(),
       interest,
       status: "new" as const,
+      thoughts:
+        typeof thoughts === "string" && thoughts.trim().length > 0
+          ? thoughts.trim().slice(0, 2000)
+          : null,
       createdAt: FieldValue.serverTimestamp(),
     };
 

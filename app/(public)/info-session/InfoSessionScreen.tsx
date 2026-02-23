@@ -76,6 +76,7 @@ export function InfoSessionScreen() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [interest, setInterest] = useState<Interest | "">("");
+  const [thoughts, setThoughts] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -112,7 +113,7 @@ export function InfoSessionScreen() {
       const response = await fetch("/api/info-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, interest }),
+        body: JSON.stringify({ name, email, interest, thoughts }),
       });
 
       if (!response.ok) {
@@ -187,6 +188,9 @@ export function InfoSessionScreen() {
           Sessions: March 4 &amp; March 11 — sign up and we&apos;ll send you
           details.
         </p>
+        <p className="mt-3 text-sm text-white/45">
+          Drop your thoughts below so we can shape the roadmap with the community.
+        </p>
 
         <form
           onSubmit={(event) => void onSubmit(event)}
@@ -247,6 +251,19 @@ export function InfoSessionScreen() {
                 Mentoring
               </button>
             </div>
+          </div>
+
+          <div>
+            <label className="mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
+              Thoughts for the roadmap (optional)
+            </label>
+            <textarea
+              value={thoughts}
+              onChange={(event) => setThoughts(event.target.value)}
+              className="w-full resize-none border border-white/[0.08] bg-transparent px-3 py-3 text-white outline-none transition-colors placeholder:text-white/20 focus:border-blue-400/60"
+              placeholder="What should Buffalo build, prioritize, or improve next?"
+              rows={4}
+            />
           </div>
 
           {error ? <p className="text-sm text-red-400">{error}</p> : null}

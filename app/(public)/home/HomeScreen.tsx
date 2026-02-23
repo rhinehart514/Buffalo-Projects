@@ -155,15 +155,6 @@ function Reveal({
   );
 }
 
-const buildingExamples = [
-  "An AI tutoring app for underserved schools",
-  "A campus marketplace that actually works",
-  "A workflow tool for student orgs",
-  "An agent that automates grant applications",
-  "A vibe-coded portfolio that builds itself",
-  "A local business discovery app for Buffalo",
-];
-
 export function HomeScreen() {
   const [hoveredTrack, setHoveredTrack] = useState<string | null>(null);
 
@@ -472,40 +463,6 @@ export function HomeScreen() {
               </Link>
             </Reveal>
           </div>
-        </div>
-      </section>
-
-      {/* ═══ WHAT PEOPLE ARE BUILDING ═══ */}
-      <section className="border-t border-white/[0.06] py-16 md:py-24">
-        <div className="px-6 md:px-12 lg:px-20">
-          <Reveal>
-            <p
-              className={`font-mono text-xs tracking-[0.3em] uppercase ${accent.textMuted} mb-8 md:mb-12`}
-            >
-              What people are building
-            </p>
-          </Reveal>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {buildingExamples.map((example, i) => (
-              <Reveal key={example} delay={i * 60}>
-                <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-6 hover:border-white/[0.12] transition-colors">
-                  <p className="text-base text-white/60 leading-relaxed">
-                    {example}
-                  </p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-          <Reveal delay={400}>
-            <div className="mt-8 flex items-center gap-4">
-              <Link
-                href="/apply"
-                className="text-sm text-white/30 hover:text-white/60 transition-colors"
-              >
-                What will yours be? →
-              </Link>
-            </div>
-          </Reveal>
         </div>
       </section>
 
