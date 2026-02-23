@@ -234,7 +234,7 @@ function DetailsForm({
           What are you working on?
         </h1>
 
-        <div ref={formRef} className="mt-16 space-y-10">
+        <div ref={formRef} className="mt-12 space-y-8">
           <div className="form-row">
             <label className="mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
               Name *
@@ -348,7 +348,7 @@ function DetailsForm({
                   ? "An idea, a hunch, or 'I don't know yet' — all valid"
                   : "Automation, agents, vibe coding, GEO — what excites you?"
               }
-              rows={4}
+              rows={2}
               className={`w-full resize-none bg-transparent border-b ${
                 errors[track === "operator" ? "startupStatus" : "whatToBuild"]
                   ? "border-red-500/60"
@@ -368,7 +368,7 @@ function DetailsForm({
                 setErrors({ ...errors, whyBuffaloProjects: false });
               }}
               placeholder="What are you hoping to get out of this?"
-              rows={3}
+              rows={2}
               className={`w-full resize-none bg-transparent border-b ${
                 errors["whyBuffaloProjects"]
                   ? "border-red-500/60"
