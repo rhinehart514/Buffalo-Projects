@@ -219,30 +219,30 @@ export function HomeScreen() {
       className={`bg-[#09090b] text-white ${accent.selection} overflow-x-hidden`}
     >
       {/* ═══ HERO ═══ */}
-      <section className="relative min-h-[100svh] flex flex-col justify-end pb-10 md:pb-16">
+      <section className="relative min-h-[100svh] flex flex-col justify-center pt-24 md:pt-28 pb-10 md:pb-16">
         {/* Nav */}
         <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-6 md:px-12 py-5 z-10">
-          <span className="text-sm font-mono text-white/30 tracking-wider">
+          <span className="text-sm font-mono text-white/45 tracking-wider">
             Buffalo, NY
           </span>
           <div className="flex items-center gap-6">
             <Link
               href="/curriculum"
-              className="text-sm text-white/30 hover:text-white transition-colors hidden sm:block"
+              className="text-sm text-white/45 hover:text-white transition-colors hidden sm:block"
             >
               Curriculum
             </Link>
             {!INFO_SESSIONS_OVER && (
               <a
                 href="/info-session"
-                className="text-sm text-white/30 hover:text-white transition-colors hidden sm:block"
+                className="text-sm text-white/45 hover:text-white transition-colors hidden sm:block"
               >
                 Info Session
               </a>
             )}
             <Link
               href="/mentor"
-              className="text-sm text-white/30 hover:text-white transition-colors hidden sm:block"
+              className="text-sm text-white/45 hover:text-white transition-colors hidden sm:block"
             >
               Mentor
             </Link>
@@ -273,8 +273,8 @@ export function HomeScreen() {
           <div className="mt-8 md:mt-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6 max-w-6xl">
             <Reveal delay={160}>
               <p className="text-base md:text-lg text-white/40 max-w-md leading-relaxed">
-                Builders and students in Buffalo figuring it out together — 5
-                weeks, same moment, same market.
+                Builders in Buffalo designing decentralized workflows together,
+                in public, over five focused weeks.
               </p>
               <p className="mt-3 text-sm text-white/25">
                 Small pods, limited spots. Cohort 1 won&rsquo;t run again.
@@ -302,7 +302,7 @@ export function HomeScreen() {
                 )}
                 <Link
                   href="/curriculum"
-                  className="text-sm text-white/30 hover:text-white/60 transition-colors"
+                  className="text-sm text-white/50 hover:text-white/80 transition-colors"
                 >
                   Read the 5-week curriculum
                 </Link>
