@@ -61,7 +61,7 @@ function getTimeline() {
   });
 
   items.push({
-    date: "May 17",
+    date: "Apr 26",
     label: "Demo Day",
     highlight: true,
     href: null,
