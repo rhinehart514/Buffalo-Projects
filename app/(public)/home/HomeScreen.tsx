@@ -238,7 +238,7 @@ export function HomeScreen() {
         <div className="px-6 md:px-12 lg:px-20">
           <div className="md:ml-[15%] lg:ml-[25%] max-w-2xl">
             <Reveal>
-              <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
+              <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05] text-white">
                 Started by builders.
                 <br />
                 For people building now.
@@ -566,7 +566,7 @@ export function HomeScreen() {
           {/* Left */}
           <div className="flex items-center px-6 md:px-12 lg:px-20 py-16 md:py-24">
             <Reveal>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.1]">
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.1] text-white">
                 Ready to build
                 <br />
                 with the cohort?
