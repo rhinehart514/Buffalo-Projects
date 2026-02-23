@@ -51,14 +51,14 @@ export function UpdatesWidget() {
           variant="secondary"
           size="icon-lg"
           onClick={togglePanel}
-          className="relative shadow-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/50"
+          className="relative shadow-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/50 text-white"
           aria-label={
             unreadCount > 0
               ? `${unreadCount} new updates`
               : "View platform updates"
           }
         >
-          <Rocket className="h-5 w-5 text-zinc-400" />
+          <Rocket className="h-5 w-5 text-white/85" />
 
           {/* Unread badge */}
           {unreadCount > 0 && (
@@ -105,6 +105,7 @@ export function UpdatesWidget() {
                   size="icon-sm"
                   onClick={closePanel}
                   aria-label="Close updates"
+                  className="text-white/80 hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </Button>
@@ -124,10 +125,16 @@ export function UpdatesWidget() {
               </div>
 
               {/* Footer */}
-              <div className="border-t border-white/10 p-3 text-center">
-                <p className="text-xs text-white/40">
-                  Built with ❤️ by the Buffalo community
+              <div className="border-t border-white/10 p-3 text-center space-y-2">
+                <p className="text-xs text-white/45">
+                  Built in public by the Buffalo community
                 </p>
+                <a
+                  href="/info-session"
+                  className="inline-flex items-center text-xs text-blue-400 hover:text-blue-300 transition-colors"
+                >
+                  Leave your thoughts →
+                </a>
               </div>
             </m.div>
           </>
