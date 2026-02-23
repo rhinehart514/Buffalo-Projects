@@ -93,7 +93,6 @@ const layers = [
   },
 ];
 
-const INFO_SESSIONS_OVER = new Date() > new Date("2026-03-11T23:59:59-05:00");
 const APPS_CLOSED = new Date() > new Date("2026-03-14T23:59:59-05:00");
 
 /* ── Accent color tokens ── */
@@ -281,8 +280,8 @@ export function HomeScreen() {
               <Reveal delay={80}>
                 <p className="mt-3 text-sm text-white/25 max-w-xs leading-relaxed">
                   Weekly sessions where everyone ships and shares. Daily office
-                  hours when you&rsquo;re stuck. Structured sessions keep everyone
-                  shipping.
+                  hours when you&rsquo;re stuck. Structured sessions keep
+                  everyone shipping.
                 </p>
               </Reveal>
             </div>
