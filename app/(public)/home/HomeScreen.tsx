@@ -77,7 +77,7 @@ const layers = [
     num: "01",
     title: "Weekly Sessions",
     desc: "Once a week, the whole cohort meets. You share what you shipped, what broke, what you learned. The market is moving — so are the discussions.",
-    link: { label: "See the curriculum", href: "/curriculum" },
+    link: { label: "Preview draft curriculum", href: "/curriculum" },
   },
   {
     num: "02",
@@ -263,7 +263,10 @@ export function HomeScreen() {
             </Reveal>
             <Reveal delay={100}>
               <p className="mt-6 text-base md:text-lg leading-relaxed text-white/35">
-                Things shift every few weeks. A group of students and builders in Buffalo got tired of figuring that out alone. So we started meeting, shipping together, and arguing about what's worth making. This is that, structured.
+                Things shift every few weeks. A group of students and builders
+                in Buffalo got tired of figuring that out alone. So we started
+                meeting, shipping together, and arguing about what's worth
+                making. This is that, structured.
               </p>
             </Reveal>
             <Reveal delay={180}>
