@@ -58,13 +58,13 @@ function PostInfoSessionView() {
             href="/apply"
             className="inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
           >
-            Apply now <span aria-hidden>→</span>
+            Apply for Cohort 1 <span aria-hidden>→</span>
           </Link>
           <Link
             href="/curriculum"
             className="text-sm text-white/30 transition-colors hover:text-white/60"
           >
-            Read the curriculum
+            Preview draft curriculum
           </Link>
         </div>
       </div>
@@ -189,7 +189,8 @@ export function InfoSessionScreen() {
           details.
         </p>
         <p className="mt-3 text-sm text-white/45">
-          Drop your thoughts below so we can shape the roadmap with the community.
+          Drop your thoughts below so we can shape the roadmap with the
+          community.
         </p>
 
         <form
