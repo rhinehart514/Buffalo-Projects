@@ -4,22 +4,22 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Operator Track — Buffalo Projects",
   description:
-    "Operator Track — 5 weeks. Build AI-native skills, ship a portfolio project, showcase it.",
+    "Operator Track — 5 weeks. Build workflow skills, ship a portfolio project, showcase it.",
 };
 
 const weeks = [
   {
     week: 1,
-    title: "Orientation + AI Toolkit",
-    desc: "Understand what AI-native work means now and set up your personal stack.",
+    title: "Orientation + Operator Toolkit",
+    desc: "Understand modern operator workflows and set up your personal stack.",
     topics: [
-      "AI-native workflows in 2026",
+      "Operator workflows in 2026",
       "Career positioning for operators",
       "Tool stack setup",
       "Pick your portfolio direction",
     ],
     deliverable:
-      "Personal AI toolkit audit + scoped portfolio project direction.",
+      "Personal toolkit audit + scoped portfolio project direction.",
   },
   {
     week: 2,
@@ -31,17 +31,17 @@ const weeks = [
       "Agent-assisted task automation",
       "Deploy and share",
     ],
-    deliverable: "Working AI-built tool + one automation that saves real time.",
+    deliverable: "Working tool + one automation that saves real time.",
   },
   {
     week: 3,
     title: "Automation + GEO + Analysis",
-    desc: "Connect tools, improve visibility, and use AI for strategic analysis.",
+    desc: "Connect tools, improve visibility, and run stronger strategic analysis.",
     topics: [
       "n8n, Zapier, and Make",
       "API-based no-code automation",
       "GEO fundamentals",
-      "AI-powered research and synthesis",
+      "Research and synthesis workflows",
     ],
     deliverable:
       "Multi-step workflow + GEO optimization brief for your project.",
@@ -53,7 +53,7 @@ const weeks = [
     topics: [
       "Focused build sprint",
       "Pod standups and unblock loops",
-      "Debugging with AI copilots",
+      "Debugging with copilots",
       "Polish and publish",
     ],
     deliverable: "Deployed, functional portfolio project.",
@@ -87,15 +87,14 @@ export default function OperatorTrackPage() {
           Operator Track
         </h1>
         <p className="mt-4 text-base md:text-lg leading-relaxed text-white/35">
-          Learn AI-native skills. Build a portfolio project. Showcase in 5
-          weeks.
+          Build modern workflow skills. Ship a portfolio project. Showcase in 5 weeks.
         </p>
 
         <a
           href="/info-session"
           className="mt-8 inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
         >
-          Hear what it&rsquo;s about
+          Join the collaboration session
           <span aria-hidden>↗</span>
         </a>
 

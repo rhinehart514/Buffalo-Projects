@@ -27,17 +27,17 @@ const weeks = [
   {
     week: 2,
     title: "Build Sprint",
-    desc: "Ship the smallest useful MVP with AI-native tools.",
+    desc: "Ship the smallest useful MVP with fast, practical tooling.",
     topics: [
       "MVP scoping: smallest thing that works",
-      "AI-native stack: Cursor, Replit, v0",
+      "Fast build stack: Cursor, Replit, v0",
       "Build + deploy in one sprint",
       "Instrument basic analytics",
     ],
     deliverable: "Live MVP with a shareable URL.",
     fresh: "Build one user flow end-to-end and get it live quickly.",
     building:
-      "Ship the most requested feature or rebuild a broken core flow with AI tooling.",
+      "Ship the most requested feature or rebuild a broken core flow with modern tooling.",
   },
   {
     week: 3,
@@ -111,7 +111,7 @@ export default function BuilderTrackPage() {
           href="/info-session"
           className="mt-8 inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
         >
-          Hear what it&rsquo;s about
+          Join the collaboration session
           <span aria-hidden>↗</span>
         </a>
 
