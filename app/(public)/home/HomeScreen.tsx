@@ -222,6 +222,12 @@ export function HomeScreen() {
                   </span>
                 </Link>
                 <Link
+                  href="/info-session"
+                  className="text-sm font-medium text-white/80 hover:text-white transition-colors"
+                >
+                  Join collab session
+                </Link>
+                <Link
                   href="/curriculum"
                   className="text-sm text-white/50 hover:text-white/80 transition-colors"
                 >
