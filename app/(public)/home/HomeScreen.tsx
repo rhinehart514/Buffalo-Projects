@@ -76,20 +76,20 @@ const layers = [
   {
     num: "01",
     title: "Weekly Sessions",
-    desc: "Once a week, the whole cohort meets. You share what you shipped, what broke, what you learned. The market is moving — so are the discussions.",
-    link: { label: "Preview draft curriculum", href: "/curriculum" },
+    desc: "Once a week, the whole cohort meets. You share what you shipped, what broke, what you learned. The market is moving, so are the discussions.",
+    link: { label: "Curriculum", href: "/curriculum" },
   },
   {
     num: "02",
     title: "Daily Office Hours",
     desc: "Show up when you're stuck. Ask anything. Get unstuck fast and keep moving.",
-    link: { label: "Become a mentor", href: "/mentor" },
+    link: { label: "Apply", href: "/apply" },
   },
   {
     num: "03",
     title: "Mentor Days",
-    desc: "Opt-in sessions on niche topics — VC day, international student adapting, OpenClaw setups, and more. Led by people doing the actual thing.",
-    link: { label: "Lead a Mentor Day", href: "/mentor" },
+    desc: "Opt-in sessions on niche topics. Built for practical feedback and execution momentum.",
+    link: { label: "Curriculum", href: "/curriculum" },
   },
 ];
 
@@ -176,14 +176,6 @@ export function HomeScreen() {
             >
               Curriculum
             </Link>
-            {!INFO_SESSIONS_OVER && (
-              <a
-                href="/info-session"
-                className="text-sm text-white/45 hover:text-white transition-colors hidden sm:block"
-              >
-                Info Session
-              </a>
-            )}
             <Link
               href="/apply"
               className={`text-sm font-medium text-white ${accent.bg} px-5 py-2 rounded-full hover:${accent.bgHover} transition-colors`}
@@ -225,24 +217,16 @@ export function HomeScreen() {
                   href={APPS_CLOSED ? "/curriculum" : "/apply"}
                   className={`group flex items-center gap-2 text-sm font-medium text-white ${accent.bg} px-6 py-3 rounded-full hover:brightness-110 transition-all`}
                 >
-                  {APPS_CLOSED ? "See draft curriculum" : "Apply for Cohort 1"}
+                  {APPS_CLOSED ? "Curriculum" : "Apply"}
                   <span className="inline-block transition-transform group-hover:translate-x-0.5">
                     →
                   </span>
                 </Link>
-                {!INFO_SESSIONS_OVER && (
-                  <a
-                    href="/info-session"
-                    className="text-sm font-medium text-white/80 hover:text-white transition-colors"
-                  >
-                    Join the collaboration session
-                  </a>
-                )}
                 <Link
                   href="/curriculum"
                   className="text-sm text-white/50 hover:text-white/80 transition-colors"
                 >
-                  Preview draft curriculum
+                  Curriculum
                 </Link>
               </div>
             </Reveal>
@@ -297,8 +281,8 @@ export function HomeScreen() {
               <Reveal delay={80}>
                 <p className="mt-3 text-sm text-white/25 max-w-xs leading-relaxed">
                   Weekly sessions where everyone ships and shares. Daily office
-                  hours when you&rsquo;re stuck. Mentor Days when someone in the
-                  network has something worth a room.
+                  hours when you&rsquo;re stuck. Structured sessions keep everyone
+                  shipping.
                 </p>
               </Reveal>
             </div>
@@ -577,16 +561,16 @@ export function HomeScreen() {
         </div>
       </section>
 
-      {/* ═══ MENTOR CTA — Full-bleed split ═══ */}
+      {/* ═══ FINAL CTA — Full-bleed split ═══ */}
       <section className="border-t border-white/[0.06]">
         <div className="grid grid-cols-1 md:grid-cols-2">
           {/* Left */}
           <div className="flex items-center px-6 md:px-12 lg:px-20 py-16 md:py-24">
             <Reveal>
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.1]">
-                Something the
+                Ready to build
                 <br />
-                group should know?
+                with the cohort?
               </h2>
             </Reveal>
           </div>
@@ -596,21 +580,28 @@ export function HomeScreen() {
             <div className="max-w-md">
               <Reveal delay={80}>
                 <p className="text-base text-white/35 leading-relaxed">
-                  Mentor Days come from people in the network who have something
-                  worth sharing — VC day, international student adapting,
-                  OpenClaw setups. You pitch it, the group opts in.
+                  Join the next cycle, ship weekly, and leave with real output.
+                  Keep it simple: apply, then execute.
                 </p>
               </Reveal>
               <Reveal delay={160}>
-                <Link
-                  href="/mentor"
-                  className={`inline-flex items-center gap-2 mt-8 text-sm font-medium text-white ${accent.bg} px-7 py-3 rounded-full hover:brightness-110 transition-all group`}
-                >
-                  Become a Mentor
-                  <span className="inline-block transition-transform group-hover:translate-x-0.5">
-                    →
-                  </span>
-                </Link>
+                <div className="mt-8 flex flex-wrap items-center gap-4">
+                  <Link
+                    href="/apply"
+                    className={`inline-flex items-center gap-2 text-sm font-medium text-white ${accent.bg} px-7 py-3 rounded-full hover:brightness-110 transition-all group`}
+                  >
+                    Apply
+                    <span className="inline-block transition-transform group-hover:translate-x-0.5">
+                      →
+                    </span>
+                  </Link>
+                  <Link
+                    href="/curriculum"
+                    className="text-sm text-white/60 hover:text-white transition-colors"
+                  >
+                    Curriculum
+                  </Link>
+                </div>
               </Reveal>
             </div>
           </div>
@@ -641,20 +632,6 @@ export function HomeScreen() {
             >
               Apply
             </Link>
-            <Link
-              href="/mentor"
-              className="hover:text-white/50 transition-colors"
-            >
-              Mentor
-            </Link>
-            {!INFO_SESSIONS_OVER && (
-              <Link
-                href="/info-session"
-                className="hover:text-white/50 transition-colors"
-              >
-                Info Session
-              </Link>
-            )}
           </div>
         </div>
       </footer>
