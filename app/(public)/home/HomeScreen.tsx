@@ -241,12 +241,6 @@ export function HomeScreen() {
               </a>
             )}
             <Link
-              href="/mentor"
-              className="text-sm text-white/45 hover:text-white transition-colors hidden sm:block"
-            >
-              Mentor
-            </Link>
-            <Link
               href="/apply"
               className={`text-sm font-medium text-white ${accent.bg} px-5 py-2 rounded-full hover:${accent.bgHover} transition-colors`}
             >
