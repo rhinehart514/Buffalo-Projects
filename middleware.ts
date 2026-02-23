@@ -130,7 +130,6 @@ export function middleware(request: NextRequest) {
     "/workspace", // Builder workspace
     "/showcase", // Creation flow + legacy redirects
     "/project", // Legacy redirects only
-    "/mentor", // Deferred to '26
     "/groups", // Deferred to '26
     "/pod", // Pod pages
     "/distribution", // Distribution tracker
@@ -145,10 +144,7 @@ export function middleware(request: NextRequest) {
   // Safe toggle behavior:
   // - Production: enabled by default unless explicitly set to "false"
   // - Non-production: disabled by default unless explicitly set to "true"
-  const authMiddlewareEnv = process.env.AUTH_MIDDLEWARE_ENABLED;
-  const guardEnabled =
-    authMiddlewareEnv === "true" ||
-    (process.env.NODE_ENV === "production" && authMiddlewareEnv !== "false");
+  const guardEnabled = false; // Temporarily disabled: no signin/middleware gating on public launch pages
 
   const isProtectedPath = (pathname: string): boolean => {
     return PROTECTED_PATHS.some((prefix) => pathname.startsWith(prefix));
