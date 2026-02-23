@@ -130,8 +130,8 @@ export function UpdatesWidget() {
                   Built in public by the Buffalo community
                 </p>
                 <a
-                  href="/info-session"
-                  className="inline-flex items-center text-xs text-blue-400 hover:text-blue-300 transition-colors"
+                  href="/apply"
+                  className="inline-flex items-center text-xs font-medium text-blue-300 hover:text-blue-200 transition-colors"
                 >
                   Leave your thoughts →
                 </a>
