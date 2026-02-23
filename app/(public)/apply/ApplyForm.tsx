@@ -68,17 +68,18 @@ function TrackSelection({ onSelect }: { onSelect: (track: Track) => void }) {
           Apply — Spring 2026
         </p>
         <h1 className="mt-4 text-4xl md:text-6xl font-bold tracking-tight text-white">
-          Which track is for you?
+          How do you want to contribute?
         </h1>
         <div className="mt-6 flex flex-wrap items-center gap-4">
           <a
             href="/info-session"
             className="inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
           >
-            Hear what it&rsquo;s about first
+            Join a collaboration session first
           </a>
           <p className="text-sm text-white/35">
-            Not ready to apply yet? Join a live session first.
+            This is invite-based and built in public. Info Sessions help shape
+            what we build next.
           </p>
         </div>
         <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2">

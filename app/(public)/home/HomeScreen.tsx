@@ -1,13 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import {
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 /* ── Date-aware timeline ── */
 function getTimeline() {
@@ -170,47 +164,6 @@ const buildingExamples = [
   "A local business discovery app for Buffalo",
 ];
 
-function SignupCounter() {
-  const [count, setCount] = useState<number | null>(null);
-
-  const fetchCount = useCallback(async () => {
-    try {
-      const res = await fetch("/api/admin/counts");
-      if (res.ok) {
-        const data = (await res.json()) as { total: number };
-        if (data.total > 0) {
-          setCount(data.total);
-        }
-      }
-    } catch {
-      // fail silently
-    }
-  }, []);
-
-  useEffect(() => {
-    void fetchCount();
-  }, [fetchCount]);
-
-  if (!count) {
-    return null;
-  }
-
-  return (
-    <Reveal delay={300}>
-      <div className="mt-6 flex items-center gap-3">
-        <span className="relative flex h-2.5 w-2.5">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
-          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-500" />
-        </span>
-        <span className="text-sm text-white/40">
-          <span className="text-white/60 font-medium">{count} builders</span>{" "}
-          have signed up so far
-        </span>
-      </div>
-    </Reveal>
-  );
-}
-
 export function HomeScreen() {
   const [hoveredTrack, setHoveredTrack] = useState<string | null>(null);
 
@@ -271,9 +224,9 @@ export function HomeScreen() {
                 in public, over five focused weeks.
               </p>
               <p className="mt-3 text-sm text-white/25">
-                Small pods, limited spots. Cohort 1 won&rsquo;t run again.
+                Open collaboration model. Cohort structure gives weekly
+                momentum.
               </p>
-              <SignupCounter />
             </Reveal>
             <Reveal delay={240}>
               <div className="flex flex-wrap items-center gap-4 shrink-0">
@@ -291,7 +244,7 @@ export function HomeScreen() {
                     href="/info-session"
                     className="text-sm font-medium text-white/80 hover:text-white transition-colors"
                   >
-                    Hear what it&apos;s about
+                    Join the collaboration session
                   </a>
                 )}
                 <Link
