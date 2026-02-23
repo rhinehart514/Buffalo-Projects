@@ -172,13 +172,7 @@ export function SignInScreen() {
 
             <div className="flex w-full flex-col gap-3 text-center">
               <p className="text-sm text-muted-foreground">
-                New to Buffalo Projects?{" "}
-                <Link
-                  href="/join"
-                  className="font-semibold text-primary transition-colors hover:text-primary/80"
-                >
-                  Create an account
-                </Link>
+                Access is invite-only for active cohort members.
               </p>
             </div>
           </CardFooter>
