@@ -225,7 +225,7 @@ export function HomeScreen() {
                   href={APPS_CLOSED ? "/curriculum" : "/apply"}
                   className={`group flex items-center gap-2 text-sm font-medium text-white ${accent.bg} px-6 py-3 rounded-full hover:brightness-110 transition-all`}
                 >
-                  {APPS_CLOSED ? "See the curriculum" : "Get in on Cohort 1"}
+                  {APPS_CLOSED ? "See draft curriculum" : "Apply for Cohort 1"}
                   <span className="inline-block transition-transform group-hover:translate-x-0.5">
                     →
                   </span>
@@ -242,7 +242,7 @@ export function HomeScreen() {
                   href="/curriculum"
                   className="text-sm text-white/50 hover:text-white/80 transition-colors"
                 >
-                  Read the 5-week curriculum
+                  Preview draft curriculum
                 </Link>
               </div>
             </Reveal>
@@ -263,10 +263,7 @@ export function HomeScreen() {
             </Reveal>
             <Reveal delay={100}>
               <p className="mt-6 text-base md:text-lg leading-relaxed text-white/35">
-                AI changes what&rsquo;s possible every few weeks. A group of
-                students and builders in Buffalo got tired of figuring that out
-                alone. So we started meeting. Shipping together. Arguing about
-                what&rsquo;s worth making. This is that, structured.
+                Things shift every few weeks. A group of students and builders in Buffalo got tired of figuring that out alone. So we started meeting, shipping together, and arguing about what's worth making. This is that, structured.
               </p>
             </Reveal>
             <Reveal delay={180}>
@@ -442,7 +439,7 @@ export function HomeScreen() {
                   </div>
                   <div className="relative z-10">
                     <h3 className="text-2xl md:text-3xl font-bold text-white">
-                      Be dangerous with AI.
+                      Build leverage that compounds.
                     </h3>
                     <p className="mt-3 text-sm md:text-base text-white/35">
                       Vibe coding, agents, automation. Build a portfolio project

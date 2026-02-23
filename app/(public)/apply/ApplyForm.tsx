@@ -328,7 +328,7 @@ function DetailsForm({
           <div className="form-row">
             <label className="mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
               {track === "operator"
-                ? "What AI skills are you most interested in? *"
+                ? "What workflows are you most interested in? *"
                 : "What do you want to build? *"}
             </label>
             <textarea
@@ -347,7 +347,7 @@ function DetailsForm({
               placeholder={
                 track === "builder"
                   ? "An idea, a hunch, or 'I don't know yet' — all valid"
-                  : "Automation, agents, vibe coding, GEO — what excites you?"
+                  : "Automation, systems, distribution, operations — what excites you?"
               }
               rows={2}
               className={`w-full resize-none bg-transparent border-b ${

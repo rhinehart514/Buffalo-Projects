@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Curriculum — Buffalo Projects",
+  title: "Draft Curriculum — Buffalo Projects",
   description:
     "Two tracks: Builder and Operator. 5 weeks. Weekly sessions, daily office hours, Mentor Days.",
 };
@@ -18,7 +18,7 @@ const tracks = [
   },
   {
     title: "Operator Track",
-    desc: "Learn AI-native skills. Build a portfolio project. Showcase it.",
+    desc: "Build modern workflow skills. Ship a portfolio project. Showcase it.",
     href: "/curriculum/operator",
     weeks: "5 weeks",
     outcome: "Portfolio project + Showcase",
@@ -31,21 +31,20 @@ export default function CurriculumPage() {
     <div className="min-h-screen px-6 md:px-12 lg:px-20 pb-32 pt-32">
       <div className="max-w-5xl">
         <p className="font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
-          Curriculum
+          Draft curriculum
         </p>
         <h1 className="mt-4 text-4xl md:text-6xl font-bold tracking-tight text-white">
           5 weeks. Two tracks.
         </h1>
         <p className="mt-6 max-w-lg text-base md:text-lg leading-relaxed text-white/35">
-          A starting point, not a rigid plan. Things shift as the market shifts
-          — that&rsquo;s the point.
+          This is a live draft, not a locked syllabus. We refine it with community input from collaboration sessions.
         </p>
 
         <a
           href="/info-session"
           className="mt-8 inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
         >
-          Hear what it&rsquo;s about
+          Join the collaboration session
           <span aria-hidden>↗</span>
         </a>
 
