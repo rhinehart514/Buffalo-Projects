@@ -40,7 +40,7 @@ export function SignInScreen() {
       const destination: Route =
         redirect && redirect.startsWith("/") && !redirect.startsWith("//")
           ? (redirect as Route)
-          : "/profile";
+          : "/dashboard";
       router.replace(destination);
     }
   }, [user, loading, searchParams, router]);

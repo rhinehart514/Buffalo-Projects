@@ -1,0 +1,35 @@
+import nodemailer from "nodemailer";
+
+/**
+ * Shared email transporter for all API routes.
+ * Credentials come from environment variables — never hardcode.
+ *
+ * Required env vars:
+ *   SMTP_HOST (default: smtp.gmail.com)
+ *   SMTP_PORT (default: 587)
+ *   SMTP_USER
+ *   SMTP_PASS
+ *   SMTP_FROM (default: "Buffalo Projects" <{SMTP_USER}>)
+ */
+
+const env = process.env;
+const host = env["SMTP_HOST"] || "smtp.gmail.com";
+const port = parseInt(env["SMTP_PORT"] || "587", 10);
+const user = env["SMTP_USER"];
+const pass = env["SMTP_PASS"];
+
+if (!user || !pass) {
+  console.warn(
+    "SMTP_USER or SMTP_PASS not set — emails will fail. Add them to .env.local or Vercel env vars.",
+  );
+}
+
+export const transporter = nodemailer.createTransport({
+  host,
+  port,
+  secure: port === 465,
+  auth: { user: user || "", pass: pass || "" },
+});
+
+export const SMTP_FROM =
+  env["SMTP_FROM"] || `"Buffalo Projects" <${user || "noreply@buffaloprojects.com"}>`;

@@ -1,8 +1,8 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
-import nodemailer from "nodemailer";
 
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { transporter, SMTP_FROM } from "@/services/emailTransport";
 import { adminDb } from "@/services/firebaseAdmin";
 
 interface MentorBody {
@@ -13,16 +13,6 @@ interface MentorBody {
   sessionTypes?: string[];
   notes?: string;
 }
-
-const transporter = nodemailer.createTransport({
-  host: "smtp.gmail.com",
-  port: 587,
-  secure: false,
-  auth: {
-    user: "rhinehart514@gmail.com",
-    pass: "REDACTED_SMTP_PASSWORD",
-  },
-});
 
 async function sendConfirmationEmail(
   name: string,
@@ -65,7 +55,7 @@ async function sendConfirmationEmail(
   `.trim();
 
   await transporter.sendMail({
-    from: '"Buffalo Projects" <rhinehart514@gmail.com>',
+    from: SMTP_FROM,
     to: email,
     subject: "You're in — Buffalo Projects",
     html,

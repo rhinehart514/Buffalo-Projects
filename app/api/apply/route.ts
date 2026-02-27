@@ -1,8 +1,8 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
-import nodemailer from "nodemailer";
 
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { transporter, SMTP_FROM } from "@/services/emailTransport";
 import { adminDb } from "@/services/firebaseAdmin";
 
 const VALID_TRACKS = ["builder", "operator"] as const;
@@ -34,16 +34,6 @@ function isValidTrack(v: unknown): v is Track {
     typeof v === "string" && (VALID_TRACKS as readonly string[]).includes(v)
   );
 }
-
-const transporter = nodemailer.createTransport({
-  host: "smtp.gmail.com",
-  port: 587,
-  secure: false,
-  auth: {
-    user: "rhinehart514@gmail.com",
-    pass: "REDACTED_SMTP_PASSWORD",
-  },
-});
 
 async function sendConfirmationEmail(
   name: string,
@@ -92,7 +82,7 @@ async function sendConfirmationEmail(
   `.trim();
 
   await transporter.sendMail({
-    from: '"Buffalo Projects" <rhinehart514@gmail.com>',
+    from: SMTP_FROM,
     to: email,
     subject: "Got your application — Buffalo Projects",
     html,
