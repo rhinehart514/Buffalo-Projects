@@ -1,8 +1,8 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
-import nodemailer from "nodemailer";
 
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { transporter, SMTP_FROM } from "@/services/emailTransport";
 import { adminDb } from "@/services/firebaseAdmin";
 
 const VALID_INTERESTS = ["participant", "mentor"] as const;
@@ -22,16 +22,6 @@ function isValidInterest(value: unknown): value is Interest {
     (VALID_INTERESTS as readonly string[]).includes(value)
   );
 }
-
-const transporter = nodemailer.createTransport({
-  host: "smtp.gmail.com",
-  port: 587,
-  secure: false,
-  auth: {
-    user: "rhinehart514@gmail.com",
-    pass: "hyiy dwwd dbau uvru",
-  },
-});
 
 async function sendConfirmationEmail(
   name: string,
@@ -97,7 +87,7 @@ async function sendConfirmationEmail(
   `.trim();
 
   await transporter.sendMail({
-    from: '"Buffalo Projects" <rhinehart514@gmail.com>',
+    from: SMTP_FROM,
     to: email,
     subject: "You're on the list — Buffalo Projects Info Session",
     html,

@@ -12,19 +12,20 @@ import { UpdatesWidget } from "@/components/updates/UpdatesWidget";
 export const metadata: Metadata = {
   metadataBase: new URL("https://buffaloprojects.com"),
   title: {
-    default: "Buffalo Projects - Community-Owned Peer Validation Platform",
+    default:
+      "Buffalo Projects — 5-Week Builder Accelerator in Buffalo, NY",
     template: "%s | Buffalo Projects",
   },
   description:
-    "Build projects privately, publish to our curated community gallery, and get authentic feedback from fellow builders. Community-owned peer validation platform.",
+    "A free 5-week cohort program for builders and operators. Ship a product, build a portfolio project, and present at Demo Day. Open to anyone building something real.",
   keywords: [
-    "project validation",
-    "peer feedback",
-    "business model canvas",
-    "startup validation",
-    "community feedback",
-    "project showcase",
+    "builder accelerator",
+    "startup cohort",
+    "operator program",
     "Buffalo NY",
+    "demo day",
+    "vibe coding",
+    "build in public",
   ],
   authors: [{ name: "Buffalo Projects" }],
   creator: "Buffalo Projects",
@@ -34,23 +35,25 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://buffaloprojects.com",
     siteName: "Buffalo Projects",
-    title: "Buffalo Projects - Community-Owned Peer Validation Platform",
+    title:
+      "Buffalo Projects — 5-Week Builder Accelerator in Buffalo, NY",
     description:
-      "Build projects privately, publish to our curated community gallery, and get authentic feedback from fellow builders.",
+      "A free 5-week cohort program for builders and operators. Ship a product, build a portfolio project, and present at Demo Day.",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Buffalo Projects - Community-Owned Peer Validation",
+        alt: "Buffalo Projects — Builder Accelerator",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buffalo Projects - Community-Owned Peer Validation Platform",
+    title:
+      "Buffalo Projects — 5-Week Builder Accelerator in Buffalo, NY",
     description:
-      "Build projects privately, publish to our curated community gallery, and get authentic feedback from fellow builders.",
+      "A free 5-week cohort program for builders and operators. Ship a product, build a portfolio project, and present at Demo Day.",
     images: ["/og-image.png"],
     creator: "@buffaloprojects",
   },
@@ -64,11 +67,6 @@ export const metadata: Metadata = {
       "max-image-preview": "large",
       "max-snippet": -1,
     },
-  },
-  verification: {
-    // Add when available
-    // google: 'your-google-site-verification',
-    // yandex: 'your-yandex-verification',
   },
 };
 
