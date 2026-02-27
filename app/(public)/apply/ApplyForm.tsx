@@ -37,12 +37,12 @@ const trackOptions = [
   {
     id: "builder" as Track,
     title: "Builder",
-    desc: "Ship a product, get 100 users, present at Demo Day.",
+    desc: "Ship a product, get early users, present at Demo Day.",
   },
   {
     id: "operator" as Track,
     title: "Operator",
-    desc: "Build a portfolio project, learn automation, showcase it.",
+    desc: "Learn AI tools and automation, build a portfolio project, showcase it.",
   },
 ];
 
@@ -68,18 +68,18 @@ function TrackSelection({ onSelect }: { onSelect: (track: Track) => void }) {
           Apply — Spring 2026
         </p>
         <h1 className="mt-4 text-4xl md:text-6xl font-bold tracking-tight text-white">
-          How do you want to contribute?
+          Pick your track.
         </h1>
         <div className="mt-6 flex flex-wrap items-center gap-4">
           <a
             href="/info-session"
             className="inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
           >
-            Join a collaboration session first
+            Not sure yet? Join an info session first
           </a>
           <p className="text-sm text-white/35">
-            This is invite-based and built in public. Info Sessions help shape
-            what we build next.
+            Free to apply, free to join. We&rsquo;ll match you to a pod of 4-6
+            builders.
           </p>
         </div>
         <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2">

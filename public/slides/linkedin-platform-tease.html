@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Buffalo Projects — Platform Tease</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #09090b;
+    --card-bg: rgba(255,255,255,0.025);
+    --white: #fff;
+    --blue: #3b82f6;
+    --blue-dim: rgba(96,165,250,0.7);
+    --blue-bg: rgba(59,130,246,0.08);
+    --border: rgba(255,255,255,0.08);
+    --muted: rgba(255,255,255,0.4);
+    --dim: rgba(255,255,255,0.15);
+    --green: #22c55e;
+    --green-bg: rgba(34,197,94,0.1);
+    --green-dim: rgba(34,197,94,0.6);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Inter', -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* LinkedIn optimal: 1080x1080 or 1080x1350 */
+  .slide {
+    width: 1080px;
+    height: 1350px;
+    padding: 80px 72px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+  }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--blue-dim);
+  }
+
+  .watermark {
+    position: absolute;
+    bottom: 40px;
+    left: 72px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.06);
+    text-transform: uppercase;
+  }
+
+  .apply-tag {
+    position: absolute;
+    bottom: 40px;
+    right: 72px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--blue-dim);
+  }
+
+  /* ─── Slide 1: Hook ─── */
+  .s1-pre {
+    font-size: 16px;
+    color: var(--muted);
+    margin-bottom: 48px;
+    line-height: 1.6;
+  }
+  .s1-title {
+    font-size: 72px;
+    font-weight: 800;
+    letter-spacing: -3px;
+    line-height: 1.0;
+  }
+  .s1-title .blue { color: var(--blue); }
+  .s1-sub {
+    margin-top: 48px;
+    font-size: 22px;
+    color: var(--muted);
+    line-height: 1.55;
+    max-width: 700px;
+  }
+  .s1-bottom {
+    margin-top: auto;
+    padding-top: 48px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .s1-bottom .left {
+    font-size: 14px;
+    color: var(--dim);
+  }
+  .s1-bottom .right {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+  .s1-bottom .right .blue { color: var(--blue); }
+
+  /* ─── Slide 2: Project Page mockup ─── */
+  .mockup-window {
+    margin-top: 40px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .mockup-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--dim); }
+  .dot.r { background: rgba(239,68,68,0.5); }
+  .dot.y { background: rgba(234,179,8,0.5); }
+  .dot.g { background: rgba(34,197,94,0.5); }
+  .url-bar {
+    margin-left: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    background: rgba(255,255,255,0.04);
+    padding: 6px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .mockup-body {
+    flex: 1;
+    padding: 48px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .mock-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .mock-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--blue), #8b5cf6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 22px;
+    color: white;
+  }
+  .mock-name { font-size: 24px; font-weight: 700; }
+  .mock-track {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--blue-dim);
+    margin-top: 2px;
+  }
+  .mock-project-title {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+  .mock-pitch {
+    font-size: 16px;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 600px;
+  }
+  .mock-stats {
+    display: flex;
+    gap: 32px;
+    margin-top: 8px;
+  }
+  .mock-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .mock-stat .num {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .mock-stat .num.blue { color: var(--blue); }
+  .mock-stat .num.green { color: var(--green); }
+  .mock-stat .label {
+    font-size: 11px;
+    color: var(--dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .mock-week-bar {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .mock-week-dot {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border);
+  }
+  .mock-week-dot.done { background: var(--blue); }
+  .mock-week-dot.current { background: var(--green); }
+
+  /* ─── Slide 3: Dashboard mockup ─── */
+  .dash-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .dash-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    background: var(--card-bg);
+  }
+  .dash-card .card-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--blue-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    margin-bottom: 12px;
+  }
+  .dash-card h4 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .dash-card p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .pod-members {
+    display: flex;
+    gap: -8px;
+    margin-top: 16px;
+  }
+  .pod-member {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    margin-left: -8px;
+  }
+  .pod-member:first-child { margin-left: 0; }
+  .pm1 { background: linear-gradient(135deg, #3b82f6, #6366f1); }
+  .pm2 { background: linear-gradient(135deg, #8b5cf6, #ec4899); }
+  .pm3 { background: linear-gradient(135deg, #22c55e, #06b6d4); }
+  .pm4 { background: linear-gradient(135deg, #f59e0b, #ef4444); }
+  .pm5 { background: linear-gradient(135deg, #06b6d4, #3b82f6); }
+
+  .deliverable-box {
+    margin-top: 12px;
+    padding: 16px;
+    border: 1px dashed rgba(59,130,246,0.3);
+    border-radius: 10px;
+    background: var(--blue-bg);
+  }
+  .deliverable-box .del-label {
+    font-size: 11px;
+    color: var(--blue);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .deliverable-box .del-text {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* ─── Slide 4: Demo Day ─── */
+  .demo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 40px;
+  }
+  .demo-card {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 24px;
+    background: var(--card-bg);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .demo-card .demo-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 16px;
+    color: white;
+  }
+  .demo-card .demo-name {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .demo-card .demo-project {
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .demo-card .demo-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .demo-card .demo-tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 100px;
+    background: var(--blue-bg);
+    color: var(--blue);
+    align-self: flex-start;
+  }
+
+  /* ─── Slide 5: CTA ─── */
+
+  @media print {
+    body { background: var(--bg) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .slide { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ SLIDE 1: HOOK ═══ -->
+<div class="slide">
+  <span class="tag">Buffalo Projects · Spring 2026</span>
+  <div style="margin-top: 64px;">
+    <h1 class="s1-title">
+      We're building<br>the platform<br><span class="blue">in-house.</span>
+    </h1>
+    <p class="s1-sub">
+      Most accelerators hand you a Slack invite and a Notion doc. We're building the tool you'll actually use — your project lives here, your progress is visible, and your cohort can see it.
+    </p>
+  </div>
+  <div class="s1-bottom">
+    <div class="left">
+      5-week builder program · Buffalo, NY<br>
+      Info Session · March 4
+    </div>
+    <div class="right">
+      Buffalo<br><span class="blue">Projects</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 2: PROJECT PAGE ═══ -->
+<div class="slide">
+  <span class="tag">Your project page</span>
+  <p style="margin-top: 16px; font-size: 22px; font-weight: 600; color: var(--muted); max-width: 700px; line-height: 1.4;">
+    Every builder gets a public project page. It's your portfolio piece — the URL you put on LinkedIn when you're done.
+  </p>
+  <div class="mockup-window">
+    <div class="mockup-toolbar">
+      <span class="dot r"></span>
+      <span class="dot y"></span>
+      <span class="dot g"></span>
+      <span class="url-bar">buffaloprojects.com/p/routeiq</span>
+    </div>
+    <div class="mockup-body">
+      <div class="mock-header">
+        <div class="mock-avatar">M</div>
+        <div>
+          <div class="mock-name">Maya Chen</div>
+          <div class="mock-track">Builder Track · Cohort 1</div>
+        </div>
+      </div>
+      <div class="mock-project-title">RouteIQ</div>
+      <div class="mock-pitch">
+        AI-powered delivery routing for small logistics companies. Built in 5 weeks from problem interview to 12 paying pilots.
+      </div>
+      <div class="mock-stats">
+        <div class="mock-stat">
+          <div class="num blue">12</div>
+          <div class="label">Pilot users</div>
+        </div>
+        <div class="mock-stat">
+          <div class="num green">Week 5</div>
+          <div class="label">Current</div>
+        </div>
+        <div class="mock-stat">
+          <div class="num">3</div>
+          <div class="label">Pivots</div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.15em; font-family: 'JetBrains Mono', monospace; margin-bottom: 8px;">Progress</div>
+        <div class="mock-week-bar">
+          <div class="mock-week-dot done"></div>
+          <div class="mock-week-dot done"></div>
+          <div class="mock-week-dot done"></div>
+          <div class="mock-week-dot done"></div>
+          <div class="mock-week-dot current"></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 6px; font-size: 10px; color: var(--dim); font-family: 'JetBrains Mono', monospace;">
+          <span>W1</span><span>W2</span><span>W3</span><span>W4</span><span>W5</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="watermark">buffaloprojects.com</div>
+  <div class="apply-tag">Info Session · March 4</div>
+</div>
+
+<!-- ═══ SLIDE 3: WEEKLY DASHBOARD ═══ -->
+<div class="slide">
+  <span class="tag">Your weekly dashboard</span>
+  <p style="margin-top: 16px; font-size: 22px; font-weight: 600; color: var(--muted); max-width: 700px; line-height: 1.4;">
+    Log in. See what week it is. Know what's expected. See your pod. Ship.
+  </p>
+  <div class="mockup-window" style="margin-top: 32px;">
+    <div class="mockup-toolbar">
+      <span class="dot r"></span>
+      <span class="dot y"></span>
+      <span class="dot g"></span>
+      <span class="url-bar">buffaloprojects.com/dashboard</span>
+    </div>
+    <div class="mockup-body" style="padding: 32px;">
+      <div>
+        <div style="font-size: 14px; color: var(--muted);">Week 3 of 5</div>
+        <div style="font-size: 28px; font-weight: 800; letter-spacing: -0.5px; margin-top: 4px;">Distribution + First Users</div>
+      </div>
+      <div class="dash-grid">
+        <div class="dash-card">
+          <div class="card-label">This week's deliverable</div>
+          <h4>Get 10 real users</h4>
+          <p>Not friends. Not family. 10 people who found your product and decided to use it.</p>
+          <div class="deliverable-box">
+            <div class="del-label">Submit deliverable</div>
+            <div class="del-text">Link to your product + screenshot of analytics</div>
+          </div>
+        </div>
+        <div class="dash-card">
+          <div class="card-label">Your pod</div>
+          <h4>Pod Bison</h4>
+          <div class="pod-members">
+            <div class="pod-member pm1">M</div>
+            <div class="pod-member pm2">J</div>
+            <div class="pod-member pm3">A</div>
+            <div class="pod-member pm4">K</div>
+            <div class="pod-member pm5">T</div>
+          </div>
+          <p style="margin-top: 12px;">4 of 5 submitted this week</p>
+        </div>
+        <div class="dash-card">
+          <div class="card-label">Office hours</div>
+          <h4>Daily, 4-5pm</h4>
+          <p>Drop in when you're stuck. No booking required.</p>
+        </div>
+        <div class="dash-card">
+          <div class="card-label">Next session</div>
+          <h4>Wednesday, 7pm</h4>
+          <p>Share what you shipped. Get feedback. Plan next week.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="watermark">buffaloprojects.com</div>
+  <div class="apply-tag">Info Session · March 4</div>
+</div>
+
+<!-- ═══ SLIDE 4: DEMO DAY ═══ -->
+<div class="slide">
+  <span class="tag">Demo Day showcase</span>
+  <p style="margin-top: 16px; font-size: 22px; font-weight: 600; color: var(--muted); max-width: 700px; line-height: 1.4;">
+    End of 5 weeks. Your project is public. Your cohort's work is on display. This is the URL you share everywhere.
+  </p>
+  <div class="demo-grid">
+    <div class="demo-card">
+      <div class="demo-avatar" style="background: linear-gradient(135deg, #3b82f6, #6366f1);">M</div>
+      <div class="demo-name">Maya Chen</div>
+      <div class="demo-project">RouteIQ</div>
+      <div class="demo-desc">AI delivery routing for small logistics. 12 pilots in 5 weeks.</div>
+      <span class="demo-tag">Builder Track</span>
+    </div>
+    <div class="demo-card">
+      <div class="demo-avatar" style="background: linear-gradient(135deg, #22c55e, #06b6d4);">A</div>
+      <div class="demo-name">Alex Torres</div>
+      <div class="demo-project">OpsDash</div>
+      <div class="demo-desc">n8n + Slack automation that saves his team 8 hours/week.</div>
+      <span class="demo-tag">Operator Track</span>
+    </div>
+    <div class="demo-card">
+      <div class="demo-avatar" style="background: linear-gradient(135deg, #f59e0b, #ef4444);">K</div>
+      <div class="demo-name">Kenji Wright</div>
+      <div class="demo-project">CampusQ</div>
+      <div class="demo-desc">Anonymous Q&A for college lectures. 340 students in 3 weeks.</div>
+      <span class="demo-tag">Builder Track</span>
+    </div>
+    <div class="demo-card">
+      <div class="demo-avatar" style="background: linear-gradient(135deg, #8b5cf6, #ec4899);">J</div>
+      <div class="demo-name">Jordan Mills</div>
+      <div class="demo-project">GeoAgent</div>
+      <div class="demo-desc">AI agent that generates local SEO content from a single prompt.</div>
+      <span class="demo-tag">Operator Track</span>
+    </div>
+    <div class="demo-card">
+      <div class="demo-avatar" style="background: linear-gradient(135deg, #06b6d4, #3b82f6);">T</div>
+      <div class="demo-name">Tanya Osei</div>
+      <div class="demo-project">MealSync</div>
+      <div class="demo-desc">Meal prep coordination for student co-ops. 2 houses onboarded.</div>
+      <span class="demo-tag">Builder Track</span>
+    </div>
+    <div class="demo-card">
+      <div class="demo-avatar" style="background: linear-gradient(135deg, #ef4444, #f59e0b);">R</div>
+      <div class="demo-name">Riley Park</div>
+      <div class="demo-project">FlowKit</div>
+      <div class="demo-desc">Cursor + Claude workflow templates for non-technical PMs.</div>
+      <span class="demo-tag">Operator Track</span>
+    </div>
+  </div>
+  <div style="margin-top: 32px; text-align: center;">
+    <div style="font-size: 16px; color: var(--dim);">April 26, 2026 · Buffalo, NY</div>
+    <div style="font-size: 32px; font-weight: 800; margin-top: 8px; letter-spacing: -1px;">
+      Cohort 1 <span style="color: var(--blue);">Demo Day</span>
+    </div>
+  </div>
+  <div class="watermark">buffaloprojects.com</div>
+  <div class="apply-tag">Info Session · March 4</div>
+</div>
+
+<!-- ═══ SLIDE 5: CTA ═══ -->
+<div class="slide" style="justify-content: center;">
+  <span class="tag">Info Session · March 4, 2026</span>
+  <h2 style="margin-top: 40px; font-size: 64px; font-weight: 800; letter-spacing: -2.5px; line-height: 1.05;">
+    Your project.<br>
+    Your page.<br>
+    Your <span style="color: var(--blue);">cohort.</span>
+  </h2>
+  <p style="margin-top: 40px; font-size: 20px; color: var(--muted); max-width: 560px; line-height: 1.55;">
+    We're not handing you a Notion doc and a Slack channel. We're building the platform where your work lives, your progress is tracked, and your Demo Day project speaks for itself.
+  </p>
+  <div style="margin-top: 48px;">
+    <div style="font-size: 32px; font-weight: 700; color: var(--blue); letter-spacing: -0.5px;">buffaloprojects.com</div>
+    <div style="margin-top: 12px; font-size: 15px; color: var(--dim);">Info Session March 4 · Kickoff March 22 · Demo Day April 26</div>
+  </div>
+  <div style="margin-top: auto; padding-top: 48px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: flex-end;">
+    <div style="font-size: 13px; color: var(--dim); line-height: 1.6;">
+      Free. Open enrollment. 5 weeks.<br>Buffalo, NY
+    </div>
+    <div style="font-size: 28px; font-weight: 800; letter-spacing: -1px;">
+      Buffalo <span style="color: var(--blue);">Projects</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
