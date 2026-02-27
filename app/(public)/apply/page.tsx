@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { ApplyForm } from "./ApplyForm";
 
 export const metadata: Metadata = {
-  title: "Apply — Buffalo Projects",
+  title: "Join — Buffalo Projects",
   description:
-    "Apply for Buffalo Projects Spring 2026 cohort. 5-week builder and operator program in Buffalo, NY.",
+    "Join Buffalo Projects Spring 2026 cohort. Free 5-week program for builders and operators in Buffalo, NY.",
 };
 
 export default function ApplyPage() {

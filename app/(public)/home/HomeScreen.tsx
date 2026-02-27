@@ -21,7 +21,7 @@ function getTimeline() {
   if (!appsClose) {
     items.push({
       date: "Now",
-      label: "Applications open",
+      label: "Sign-ups open",
       highlight: false,
       href: "/apply",
     });
@@ -46,7 +46,7 @@ function getTimeline() {
 
   items.push({
     date: "Mar 14",
-    label: appsClose ? "Applications closed" : "Applications close",
+    label: appsClose ? "Sign-ups closed" : "Sign-ups close",
     highlight: false,
     href: appsClose ? null : "/apply",
     past: appsClose,
@@ -83,7 +83,7 @@ const layers = [
     num: "02",
     title: "Daily Office Hours",
     desc: "Show up when you're stuck. Ask anything. Get unstuck fast and keep moving.",
-    link: { label: "Apply", href: "/apply" },
+    link: { label: "Join", href: "/apply" },
   },
   {
     num: "03",
@@ -179,7 +179,7 @@ export function HomeScreen() {
               href="/apply"
               className={`text-sm font-medium text-white ${accent.bg} px-5 py-2 rounded-full hover:${accent.bgHover} transition-colors`}
             >
-              Apply
+              Join
             </Link>
           </div>
         </div>
@@ -202,8 +202,8 @@ export function HomeScreen() {
           <div className="mt-8 md:mt-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6 max-w-6xl">
             <Reveal delay={160}>
               <p className="text-base md:text-lg text-white/40 max-w-md leading-relaxed">
-                A free 5-week program where you build something real, ship
-                every week, and present what you made.
+                A free 5-week program where you build something real, ship every
+                week, and present what you made.
               </p>
               <p className="mt-3 text-sm text-white/25">
                 For students, builders, and anyone making things in Buffalo.
@@ -215,7 +215,7 @@ export function HomeScreen() {
                   href={APPS_CLOSED ? "/curriculum" : "/apply"}
                   className={`group flex items-center gap-2 text-sm font-medium text-white ${accent.bg} px-6 py-3 rounded-full hover:brightness-110 transition-all`}
                 >
-                  {APPS_CLOSED ? "Curriculum" : "Apply"}
+                  {APPS_CLOSED ? "Curriculum" : "Join"}
                   <span className="inline-block transition-transform group-hover:translate-x-0.5">
                     →
                   </span>
@@ -251,10 +251,10 @@ export function HomeScreen() {
             </Reveal>
             <Reveal delay={100}>
               <p className="mt-6 text-base md:text-lg leading-relaxed text-white/35">
-                A group of students and builders in Buffalo got tired of
-                working alone. So we started meeting weekly, shipping
-                together, and holding each other accountable. This is that
-                — structured into 5 weeks with real deadlines.
+                A group of students and builders in Buffalo got tired of working
+                alone. So we started meeting weekly, shipping together, and
+                holding each other accountable. This is that — structured into 5
+                weeks with real deadlines.
               </p>
             </Reveal>
             <Reveal delay={180}>
@@ -378,11 +378,12 @@ export function HomeScreen() {
                   </div>
                   <div className="relative z-10">
                     <h3 className="text-2xl md:text-3xl font-bold text-white">
-                      Ship something real.
+                      I have an idea I want to build.
                     </h3>
                     <p className="mt-3 text-sm md:text-base text-white/35 max-w-sm">
-                      You&rsquo;re making something. An app, a tool, a company.
-                      Get to early traction in 5 weeks.
+                      You want to make something — an app, a tool, a side
+                      project. Go from idea to working product with real users
+                      in 5 weeks.
                     </p>
                     <div className="mt-6 flex flex-wrap items-center gap-3">
                       <span
@@ -430,11 +431,11 @@ export function HomeScreen() {
                   </div>
                   <div className="relative z-10">
                     <h3 className="text-2xl md:text-3xl font-bold text-white">
-                      Learn the tools that 10x your output.
+                      I want to learn the tools everyone&rsquo;s talking about.
                     </h3>
                     <p className="mt-3 text-sm md:text-base text-white/35">
-                      AI tools, automation, no-code builds. Walk away with a
-                      portfolio project you can show employers.
+                      AI tools, automation, no-code. Learn by building a real
+                      project you can put on your resume.
                     </p>
                     <div className="mt-6 flex flex-wrap items-center gap-3">
                       <span
@@ -584,8 +585,8 @@ export function HomeScreen() {
             <div className="max-w-md">
               <Reveal delay={80}>
                 <p className="text-base text-white/35 leading-relaxed">
-                  Five weeks, one project, real accountability. You leave
-                  with something you built — not a certificate.
+                  Five weeks, one project, real accountability. You leave with
+                  something you built — not a certificate.
                 </p>
               </Reveal>
               <Reveal delay={160}>
@@ -594,7 +595,7 @@ export function HomeScreen() {
                     href="/apply"
                     className={`inline-flex items-center gap-2 text-sm font-medium text-white ${accent.bg} px-7 py-3 rounded-full hover:brightness-110 transition-all group`}
                   >
-                    Apply
+                    Join
                     <span className="inline-block transition-transform group-hover:translate-x-0.5">
                       →
                     </span>
@@ -634,7 +635,7 @@ export function HomeScreen() {
               href="/apply"
               className="hover:text-white/50 transition-colors"
             >
-              Apply
+              Join
             </Link>
           </div>
         </div>

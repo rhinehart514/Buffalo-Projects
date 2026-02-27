@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 const tracks = [
   {
     title: "Builder Track",
-    desc: "Ship a product. Get early users. Present at Demo Day.",
+    desc: "You have an idea. Go from concept to working product with real users in 5 weeks.",
     href: "/curriculum/builder",
     weeks: "5 weeks",
     outcome: "Live product + Demo Day pitch",
@@ -18,7 +18,7 @@ const tracks = [
   },
   {
     title: "Operator Track",
-    desc: "Build modern workflow skills. Ship a portfolio project. Showcase it.",
+    desc: "Learn AI tools, automation, and no-code. Build a portfolio project you can show anyone.",
     href: "/curriculum/operator",
     weeks: "5 weeks",
     outcome: "Portfolio project + Showcase",
@@ -37,8 +37,8 @@ export default function CurriculumPage() {
           5 weeks. Two tracks.
         </h1>
         <p className="mt-6 max-w-lg text-base md:text-lg leading-relaxed text-white/35">
-          This is a working draft — not a locked syllabus. We refine it
-          based on what each cohort actually needs.
+          This is a working draft — not a locked syllabus. We refine it based on
+          what each cohort actually needs.
         </p>
 
         <a

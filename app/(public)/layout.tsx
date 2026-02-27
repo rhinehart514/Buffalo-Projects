@@ -23,7 +23,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
               href="/apply"
               className="text-sm font-medium text-white bg-blue-500 px-5 py-2 rounded-full hover:brightness-110 transition-all"
             >
-              Apply
+              Join
             </Link>
           </div>
         </div>
