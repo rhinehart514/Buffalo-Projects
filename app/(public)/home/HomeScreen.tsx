@@ -202,12 +202,11 @@ export function HomeScreen() {
           <div className="mt-8 md:mt-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6 max-w-6xl">
             <Reveal delay={160}>
               <p className="text-base md:text-lg text-white/40 max-w-md leading-relaxed">
-                Builders in Buffalo designing decentralized workflows together,
-                in public, over five focused weeks.
+                A free 5-week program where you build something real, ship
+                every week, and present what you made.
               </p>
               <p className="mt-3 text-sm text-white/25">
-                Open collaboration model. Cohort structure gives weekly
-                momentum.
+                For students, builders, and anyone making things in Buffalo.
               </p>
             </Reveal>
             <Reveal delay={240}>
@@ -225,7 +224,7 @@ export function HomeScreen() {
                   href="/info-session"
                   className="text-sm font-medium text-white/80 hover:text-white transition-colors"
                 >
-                  Join collab session
+                  Info session
                 </Link>
                 <Link
                   href="/curriculum"
@@ -252,10 +251,10 @@ export function HomeScreen() {
             </Reveal>
             <Reveal delay={100}>
               <p className="mt-6 text-base md:text-lg leading-relaxed text-white/35">
-                Things shift every few weeks. A group of students and builders
-                in Buffalo got tired of figuring that out alone. So we started
-                meeting, shipping together, and arguing about what's worth
-                making. This is that, structured.
+                A group of students and builders in Buffalo got tired of
+                working alone. So we started meeting weekly, shipping
+                together, and holding each other accountable. This is that
+                — structured into 5 weeks with real deadlines.
               </p>
             </Reveal>
             <Reveal delay={180}>
@@ -431,11 +430,11 @@ export function HomeScreen() {
                   </div>
                   <div className="relative z-10">
                     <h3 className="text-2xl md:text-3xl font-bold text-white">
-                      Build leverage that compounds.
+                      Learn the tools that 10x your output.
                     </h3>
                     <p className="mt-3 text-sm md:text-base text-white/35">
-                      Vibe coding, agents, automation. Build a portfolio project
-                      that proves it.
+                      AI tools, automation, no-code builds. Walk away with a
+                      portfolio project you can show employers.
                     </p>
                     <div className="mt-6 flex flex-wrap items-center gap-3">
                       <span
@@ -585,8 +584,8 @@ export function HomeScreen() {
             <div className="max-w-md">
               <Reveal delay={80}>
                 <p className="text-base text-white/35 leading-relaxed">
-                  Join the next cycle, ship weekly, and leave with real output.
-                  Keep it simple: apply, then execute.
+                  Five weeks, one project, real accountability. You leave
+                  with something you built — not a certificate.
                 </p>
               </Reveal>
               <Reveal delay={160}>

@@ -177,20 +177,19 @@ export function InfoSessionScreen() {
           Buffalo Projects · Info Session
         </p>
         <h1 className="mt-4 text-4xl md:text-6xl font-bold tracking-tight text-white">
-          Co-design what we build next.
+          See what the program looks like.
         </h1>
         <p className="mt-6 text-base md:text-lg leading-relaxed text-white/35">
-          Bring your pain points, workflow ideas, and what your community
-          actually needs. We use these sessions to shape cohort direction and
-          tooling priorities.
+          Come hear how the 5-week program works, what each track covers,
+          and ask any questions. No commitment — just show up and see if it&apos;s
+          a fit.
         </p>
         <p className="mt-4 font-mono text-xs tracking-[0.2em] uppercase text-blue-400/60">
           Sessions: March 4 &amp; March 11 — sign up and we&apos;ll send you
           details.
         </p>
         <p className="mt-3 text-sm text-white/45">
-          Drop your thoughts below so we can shape the roadmap with the
-          community.
+          Sign up and we&apos;ll send you the Zoom link.
         </p>
 
         <form

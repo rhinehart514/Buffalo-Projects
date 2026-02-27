@@ -111,7 +111,7 @@ export default function BuilderTrackPage() {
           href="/info-session"
           className="mt-8 inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
         >
-          Join the collaboration session
+          Join an info session
           <span aria-hidden>↗</span>
         </a>
 

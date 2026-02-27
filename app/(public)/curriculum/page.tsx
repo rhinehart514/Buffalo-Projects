@@ -37,14 +37,15 @@ export default function CurriculumPage() {
           5 weeks. Two tracks.
         </h1>
         <p className="mt-6 max-w-lg text-base md:text-lg leading-relaxed text-white/35">
-          This is a live draft, not a locked syllabus. We refine it with community input from collaboration sessions.
+          This is a working draft — not a locked syllabus. We refine it
+          based on what each cohort actually needs.
         </p>
 
         <a
           href="/info-session"
           className="mt-8 inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
         >
-          Join the collaboration session
+          Join an info session
           <span aria-hidden>↗</span>
         </a>
 
