@@ -86,8 +86,8 @@ export default function OperatorTrackPage() {
           Operator Track
         </h1>
         <p className="mt-4 text-base md:text-lg leading-relaxed text-white/35">
-          Build modern workflow skills. Ship a portfolio project. Showcase in 5
-          weeks.
+          Learn AI tools, automation, and no-code. Build something real and
+          showcase it in 5 weeks.
         </p>
 
         <a

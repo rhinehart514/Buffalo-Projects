@@ -37,12 +37,12 @@ const trackOptions = [
   {
     id: "builder" as Track,
     title: "Builder",
-    desc: "Ship a product, get early users, present at Demo Day.",
+    desc: "I have an idea and want to build it. Ship a product, get real users, present at Demo Day.",
   },
   {
     id: "operator" as Track,
     title: "Operator",
-    desc: "Learn AI tools and automation, build a portfolio project, showcase it.",
+    desc: "I want to learn AI tools and automation. Build a portfolio project and showcase what I can do.",
   },
 ];
 
@@ -65,7 +65,7 @@ function TrackSelection({ onSelect }: { onSelect: (track: Track) => void }) {
     <div className="min-h-screen px-6 md:px-12 lg:px-20 pb-32 pt-32">
       <div ref={ref} className="max-w-5xl">
         <p className="font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
-          Apply — Spring 2026
+          Join — Spring 2026
         </p>
         <h1 className="mt-4 text-4xl md:text-6xl font-bold tracking-tight text-white">
           Pick your track.
@@ -78,8 +78,8 @@ function TrackSelection({ onSelect }: { onSelect: (track: Track) => void }) {
             Not sure yet? Join an info session first
           </a>
           <p className="text-sm text-white/35">
-            Free to apply, free to join. We&rsquo;ll match you to a pod of 4-6
-            builders.
+            Free to join. We&rsquo;ll match you with a pod of 4-6 people
+            working on similar things.
           </p>
         </div>
         <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -426,7 +426,7 @@ function DetailsForm({
               onClick={handleSubmit}
               className="bg-blue-500 text-white px-10 py-3.5 rounded-full text-sm font-medium hover:brightness-110 transition-all"
             >
-              Submit Application
+              Sign me up
             </button>
             <p className="mt-4 text-sm text-white/25">
               We&rsquo;ll be in touch before March 22.
@@ -463,8 +463,8 @@ function Success({ track }: { track: Track }) {
           Let&rsquo;s build.
         </h1>
         <p className="mt-8 text-base md:text-lg leading-relaxed text-white/35">
-          Your <span className="text-blue-400">{track}</span> application just
-          landed. We&rsquo;re putting pods together the week of March 17 —
+          You&rsquo;re in for the <span className="text-blue-400">{track}</span>{" "}
+          track. We&rsquo;re putting pods together the week of March 17 —
           expect to hear from us before kickoff on March 22. In the meantime,
           start thinking about what you want to ship.
         </p>

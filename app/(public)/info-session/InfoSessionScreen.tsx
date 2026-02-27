@@ -21,7 +21,7 @@ function PostInfoSessionView() {
             Buffalo Projects
           </p>
           <h1 className="mt-4 text-4xl md:text-6xl font-bold tracking-tight text-white">
-            Applications are closed.
+            Sign-ups are closed.
           </h1>
           <p className="mt-6 text-base md:text-lg leading-relaxed text-white/35">
             Cohort 1 kicks off March 22. Stay tuned for what comes next.
@@ -46,10 +46,10 @@ function PostInfoSessionView() {
           Buffalo Projects
         </p>
         <h1 className="mt-4 text-4xl md:text-6xl font-bold tracking-tight text-white">
-          Applications are open.
+          Sign-ups are open.
         </h1>
         <p className="mt-6 text-base md:text-lg leading-relaxed text-white/35">
-          Info sessions are over, but you can still apply. Applications close{" "}
+          Info sessions are over, but you can still join. Sign-ups close{" "}
           <strong className="text-white">March 14</strong>. Cohort 1 kicks off
           March 22.
         </p>
@@ -58,7 +58,7 @@ function PostInfoSessionView() {
             href="/apply"
             className="inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
           >
-            Apply for Cohort 1 <span aria-hidden>→</span>
+            Join Cohort 1 <span aria-hidden>→</span>
           </Link>
           <Link
             href="/curriculum"
@@ -180,9 +180,9 @@ export function InfoSessionScreen() {
           See what the program looks like.
         </h1>
         <p className="mt-6 text-base md:text-lg leading-relaxed text-white/35">
-          Come hear how the 5-week program works, what each track covers,
-          and ask any questions. No commitment — just show up and see if it&apos;s
-          a fit.
+          Come hear how the 5-week program works, what each track covers, and
+          ask any questions. No commitment — just show up and see if it&apos;s a
+          fit.
         </p>
         <p className="mt-4 font-mono text-xs tracking-[0.2em] uppercase text-blue-400/60">
           Sessions: March 4 &amp; March 11 — sign up and we&apos;ll send you
