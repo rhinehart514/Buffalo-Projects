@@ -7,6 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 **Buffalo is a software-first builder accelerator** — a free, open-source 10-week cohort program for anyone building something that differentiates their career. Not just startups. Not just tech.
 
 Two tracks:
+
 - **Startup Builder**: BMC Canvas (9 blocks), market validation, customer discovery → Demo Day pitch
 - **Operator Builder**: Impact Canvas (6 blocks: Current State, Root Causes, Stakeholders, Desired State, Your Solution, Impact Metrics) → Demo Day impact showcase
 
@@ -48,14 +49,14 @@ npm run cycles             # Circular dependency detection
 
 ### Route Groups (App Router)
 
-| Group | Purpose | Auth |
-|-------|---------|------|
-| `app/(public)/` | Landing, public project pages (`/p/[slug]`), about, curriculum | No |
-| `app/(app)/` | Dashboard, editor (`/edit/[code]`), discover, settings | Yes |
-| `app/(auth)/` | Sign in, sign up, password reset | No |
-| `app/(studio)/` | Legacy routes — redirect to new paths | N/A |
-| `app/26/` | TwentySix cohort program routes | Mixed |
-| `app/api/` | Server-side endpoints (AI, imports, auth, OG images) | Varies |
+| Group           | Purpose                                                        | Auth   |
+| --------------- | -------------------------------------------------------------- | ------ |
+| `app/(public)/` | Landing, public project pages (`/p/[slug]`), about, curriculum | No     |
+| `app/(app)/`    | Dashboard, editor (`/edit/[code]`), discover, settings         | Yes    |
+| `app/(auth)/`   | Sign in, sign up, password reset                               | No     |
+| `app/(studio)/` | Legacy routes — redirect to new paths                          | N/A    |
+| `app/26/`       | TwentySix cohort program routes                                | Mixed  |
+| `app/api/`      | Server-side endpoints (AI, imports, auth, OG images)           | Varies |
 
 **Legacy redirects** (301): `/profile` → `/dashboard`, `/gallery` → `/dashboard/discover`, `/workspace/[code]` → `/edit/[code]`, `/showcase/[code]` → `/edit/[code]`
 

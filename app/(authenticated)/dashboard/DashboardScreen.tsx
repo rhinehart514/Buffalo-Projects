@@ -148,6 +148,7 @@ export function DashboardScreen() {
           </h2>
           <div className="space-y-4">
             {[
+              { date: "Mar 13", label: "Info session" },
               { date: "Mar 14", label: "Applications close" },
               { date: "Mar 17", label: "Pods assigned" },
               { date: "Mar 22", label: "Kickoff", highlight: true },

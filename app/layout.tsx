@@ -12,20 +12,19 @@ import { UpdatesWidget } from "@/components/updates/UpdatesWidget";
 export const metadata: Metadata = {
   metadataBase: new URL("https://buffaloprojects.com"),
   title: {
-    default:
-      "Buffalo Projects — 5-Week Builder Accelerator in Buffalo, NY",
+    default: "Buffalo Projects — 5-Week Builder Accelerator in Buffalo, NY",
     template: "%s | Buffalo Projects",
   },
   description:
-    "A free 5-week cohort program for builders and operators. Ship a product, build a portfolio project, and present at Demo Day. Open to anyone building something real.",
+    "A free 5-week accelerator for founders and operators. Ship a product or solve a real problem — then present what you built at Demo Day.",
   keywords: [
     "builder accelerator",
     "startup cohort",
     "operator program",
     "Buffalo NY",
     "demo day",
-    "vibe coding",
     "build in public",
+    "free accelerator",
   ],
   authors: [{ name: "Buffalo Projects" }],
   creator: "Buffalo Projects",
@@ -35,10 +34,9 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://buffaloprojects.com",
     siteName: "Buffalo Projects",
-    title:
-      "Buffalo Projects — 5-Week Builder Accelerator in Buffalo, NY",
+    title: "Buffalo Projects — 5-Week Builder Accelerator in Buffalo, NY",
     description:
-      "A free 5-week cohort program for builders and operators. Ship a product, build a portfolio project, and present at Demo Day.",
+      "A free 5-week accelerator for founders and operators. Ship a product or solve a real problem — then present what you built at Demo Day.",
     images: [
       {
         url: "/og-image.png",
@@ -50,10 +48,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title:
-      "Buffalo Projects — 5-Week Builder Accelerator in Buffalo, NY",
+    title: "Buffalo Projects — 5-Week Builder Accelerator in Buffalo, NY",
     description:
-      "A free 5-week cohort program for builders and operators. Ship a product, build a portfolio project, and present at Demo Day.",
+      "A free 5-week accelerator for founders and operators. Ship a product or solve a real problem — then present what you built at Demo Day.",
     images: ["/og-image.png"],
     creator: "@buffaloprojects",
   },

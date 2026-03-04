@@ -32,4 +32,5 @@ export const transporter = nodemailer.createTransport({
 });
 
 export const SMTP_FROM =
-  env["SMTP_FROM"] || `"Buffalo Projects" <${user || "noreply@buffaloprojects.com"}>`;
+  env["SMTP_FROM"] ||
+  `"Buffalo Projects" <${user || "noreply@buffaloprojects.com"}>`;

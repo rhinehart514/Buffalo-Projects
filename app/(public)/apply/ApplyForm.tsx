@@ -37,12 +37,12 @@ const trackOptions = [
   {
     id: "builder" as Track,
     title: "Builder",
-    desc: "I have an idea and want to build it. Ship a product, get real users, present at Demo Day.",
+    desc: "I have an idea I want to ship. Validate it, build it, and pitch at Demo Day.",
   },
   {
     id: "operator" as Track,
     title: "Operator",
-    desc: "I want to learn AI tools and automation. Build a portfolio project and showcase what I can do.",
+    desc: "I want to build something that changes how I work. Solve a real problem and show the impact at Demo Day.",
   },
 ];
 
@@ -75,11 +75,11 @@ function TrackSelection({ onSelect }: { onSelect: (track: Track) => void }) {
             href="/info-session"
             className="inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
           >
-            Not sure yet? Join an info session first
+            Not sure? Come to the info session first
           </a>
           <p className="text-sm text-white/35">
-            Free to join. We&rsquo;ll match you with a pod of 4-6 people
-            working on similar things.
+            Free to join. We&rsquo;ll match you with a pod of 4-6 people working
+            on similar things.
           </p>
         </div>
         <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -328,7 +328,7 @@ function DetailsForm({
           <div className="form-row">
             <label className="mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
               {track === "operator"
-                ? "What workflows are you most interested in? *"
+                ? "What problem do you want to solve? *"
                 : "What do you want to build? *"}
             </label>
             <textarea
@@ -347,7 +347,7 @@ function DetailsForm({
               placeholder={
                 track === "builder"
                   ? "An idea, a hunch, or 'I don't know yet' — all valid"
-                  : "Automation, systems, distribution, operations — what excites you?"
+                  : "A workflow to automate, a process to fix, a tool your team needs — what's the problem?"
               }
               rows={2}
               className={`w-full resize-none bg-transparent border-b ${
@@ -464,9 +464,9 @@ function Success({ track }: { track: Track }) {
         </h1>
         <p className="mt-8 text-base md:text-lg leading-relaxed text-white/35">
           You&rsquo;re in for the <span className="text-blue-400">{track}</span>{" "}
-          track. We&rsquo;re putting pods together the week of March 17 —
-          expect to hear from us before kickoff on March 22. In the meantime,
-          start thinking about what you want to ship.
+          track. We&rsquo;re putting pods together the week of March 17 — expect
+          to hear from us before kickoff on March 22. In the meantime, start
+          thinking about what you want to ship.
         </p>
         <div className="mt-16">
           <Link
