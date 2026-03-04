@@ -8,7 +8,7 @@ type Interest = "participant" | "mentor";
 const INFO_SESSION_URL =
   "https://buffalo.zoom.us/j/94299133646?pwd=eAWIRUIc1USYqGLk3b6aEcO1Aq2FAw.1";
 
-const INFO_SESSIONS_OVER = new Date() > new Date("2026-03-11T23:59:59-05:00");
+const INFO_SESSION_OVER = new Date() > new Date("2026-03-13T23:59:59-05:00");
 const APPS_CLOSE_DATE = new Date("2026-03-14T23:59:59-05:00");
 const APPS_CLOSED = new Date() > APPS_CLOSE_DATE;
 
@@ -49,7 +49,7 @@ function PostInfoSessionView() {
           Sign-ups are open.
         </h1>
         <p className="mt-6 text-base md:text-lg leading-relaxed text-white/35">
-          Info sessions are over, but you can still join. Sign-ups close{" "}
+          The info session is over, but you can still join. Sign-ups close{" "}
           <strong className="text-white">March 14</strong>. Cohort 1 kicks off
           March 22.
         </p>
@@ -81,8 +81,8 @@ export function InfoSessionScreen() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
-  // After info sessions are over, show a different view
-  if (INFO_SESSIONS_OVER) {
+  // After info session is over, show a different view
+  if (INFO_SESSION_OVER) {
     return <PostInfoSessionView />;
   }
 
@@ -144,9 +144,9 @@ export function InfoSessionScreen() {
           </h1>
           <p className="mt-6 text-base md:text-lg leading-relaxed text-white/35">
             We saved your interest as{" "}
-            {interest === "mentor" ? "mentor" : "participant"}. Sessions are{" "}
-            <strong className="text-white">March 4 and March 11</strong> —
-            we&apos;ll send you the Zoom details.
+            {interest === "mentor" ? "mentor" : "participant"}. The session is{" "}
+            <strong className="text-white">March 13</strong> — we&apos;ll send
+            you the Zoom details.
           </p>
 
           <div className="mt-10 flex flex-wrap items-center gap-4">
@@ -180,16 +180,14 @@ export function InfoSessionScreen() {
           See what the program looks like.
         </h1>
         <p className="mt-6 text-base md:text-lg leading-relaxed text-white/35">
-          Come hear how the 5-week program works, what each track covers, and
-          ask any questions. No commitment — just show up and see if it&apos;s a
-          fit.
+          We&apos;ll walk through how the program works, what each track covers,
+          and answer questions. No commitment.
         </p>
         <p className="mt-4 font-mono text-xs tracking-[0.2em] uppercase text-blue-400/60">
-          Sessions: March 4 &amp; March 11 — sign up and we&apos;ll send you
-          details.
+          March 13 · Zoom · Free
         </p>
         <p className="mt-3 text-sm text-white/45">
-          Sign up and we&apos;ll send you the Zoom link.
+          Sign up and we&apos;ll send you the link.
         </p>
 
         <form
@@ -255,13 +253,13 @@ export function InfoSessionScreen() {
 
           <div>
             <label className="mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
-              Thoughts for the roadmap (optional)
+              Anything else? (optional)
             </label>
             <textarea
               value={thoughts}
               onChange={(event) => setThoughts(event.target.value)}
               className="w-full resize-none border border-white/[0.08] bg-transparent px-3 py-3 text-white outline-none transition-colors placeholder:text-white/20 focus:border-blue-400/60"
-              placeholder="What should Buffalo build, prioritize, or improve next?"
+              placeholder="Questions, ideas, whatever."
               rows={4}
             />
           </div>

@@ -57,7 +57,7 @@ async function sendConfirmationEmail(
           <tr>
             <td style="padding-top:32px;padding-bottom:32px;">
               <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:rgba(255,255,255,0.6);">
-                We saved your interest as <strong style="color:#fff;">${interestLabel}</strong>. Sessions are March 4 and March 11 — we'll send you the details to join.
+                We saved your interest as <strong style="color:#fff;">${interestLabel}</strong>. The session is March 13 — we'll send you the details to join.
               </p>
               <p style="margin:0;font-size:16px;line-height:1.6;color:rgba(255,255,255,0.6);">
                 In the meantime, take a look at what we're building toward:

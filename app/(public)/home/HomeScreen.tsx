@@ -6,7 +6,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 /* ── Date-aware timeline ── */
 function getTimeline() {
   const now = new Date();
-  const infoSessionsOver = now > new Date("2026-03-11T23:59:59-05:00");
+  const infoSessionOver = now > new Date("2026-03-13T23:59:59-05:00");
   const appsClose = now > new Date("2026-03-14T23:59:59-05:00");
   const kickoffPassed = now > new Date("2026-03-22T23:59:59-05:00");
 
@@ -27,27 +27,18 @@ function getTimeline() {
     });
   }
 
-  if (!infoSessionsOver) {
-    items.push(
-      {
-        date: "Mar 4",
-        label: "Info Session",
-        highlight: false,
-        href: "/info-session",
-      },
-      {
-        date: "Mar 11",
-        label: "Info Session",
-        highlight: false,
-        href: "/info-session",
-      },
-    );
-  }
+  items.push({
+    date: "Mar 13",
+    label: infoSessionOver ? "Info session done" : "Info Session",
+    highlight: !infoSessionOver,
+    href: infoSessionOver ? null : "/info-session",
+    past: infoSessionOver,
+  });
 
   items.push({
     date: "Mar 14",
     label: appsClose ? "Sign-ups closed" : "Sign-ups close",
-    highlight: false,
+    highlight: !appsClose,
     href: appsClose ? null : "/apply",
     past: appsClose,
   });
@@ -76,19 +67,19 @@ const layers = [
   {
     num: "01",
     title: "Weekly Sessions",
-    desc: "Once a week, the whole cohort meets. You share what you shipped, what broke, what you learned. The market is moving, so are the discussions.",
+    desc: "Once a week, the whole cohort meets. You share what you shipped, what broke, what you learned.",
     link: { label: "Curriculum", href: "/curriculum" },
   },
   {
     num: "02",
     title: "Daily Office Hours",
-    desc: "Show up when you're stuck. Ask anything. Get unstuck fast and keep moving.",
+    desc: "Show up when you're stuck. Ask anything.",
     link: { label: "Join", href: "/apply" },
   },
   {
     num: "03",
     title: "Mentor Days",
-    desc: "Opt-in sessions on niche topics. Built for practical feedback and execution momentum.",
+    desc: "Opt-in sessions on niche topics. Practical feedback from people who've done it.",
     link: { label: "Curriculum", href: "/curriculum" },
   },
 ];
@@ -202,11 +193,11 @@ export function HomeScreen() {
           <div className="mt-8 md:mt-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6 max-w-6xl">
             <Reveal delay={160}>
               <p className="text-base md:text-lg text-white/40 max-w-md leading-relaxed">
-                A free 5-week program where you build something real, ship every
-                week, and present what you made.
+                A free 5-week accelerator. Pick a project, ship it with a cohort
+                behind you, and present what you built at Demo Day.
               </p>
               <p className="mt-3 text-sm text-white/25">
-                For students, builders, and anyone making things in Buffalo.
+                For founders, operators, and anyone building something real.
               </p>
             </Reveal>
             <Reveal delay={240}>
@@ -246,20 +237,20 @@ export function HomeScreen() {
               <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05] text-white">
                 Started by builders.
                 <br />
-                For people building now.
+                Run by builders.
               </h2>
             </Reveal>
             <Reveal delay={100}>
               <p className="mt-6 text-base md:text-lg leading-relaxed text-white/35">
-                A group of students and builders in Buffalo got tired of working
-                alone. So we started meeting weekly, shipping together, and
-                holding each other accountable. This is that — structured into 5
-                weeks with real deadlines.
+                We started meeting weekly because building alone is slow and
+                quitting is easy. The structure worked — deadlines, pods,
+                accountability. So we opened it up. Five weeks, a cohort of
+                people shipping alongside you, and Demo Day at the end.
               </p>
             </Reveal>
             <Reveal delay={180}>
               <p className="mt-4 text-base md:text-lg text-white/60 font-medium">
-                You bring the project. Everyone else brings theirs.
+                You bring the project. The cohort brings the momentum.
               </p>
             </Reveal>
           </div>
@@ -284,9 +275,8 @@ export function HomeScreen() {
               </Reveal>
               <Reveal delay={80}>
                 <p className="mt-3 text-sm text-white/25 max-w-xs leading-relaxed">
-                  Weekly sessions where everyone ships and shares. Daily office
-                  hours when you&rsquo;re stuck. Structured sessions keep
-                  everyone shipping.
+                  Weekly sessions. Daily office hours. Mentors when you need
+                  them.
                 </p>
               </Reveal>
             </div>
@@ -378,21 +368,20 @@ export function HomeScreen() {
                   </div>
                   <div className="relative z-10">
                     <h3 className="text-2xl md:text-3xl font-bold text-white">
-                      I have an idea I want to build.
+                      I have something I want to ship.
                     </h3>
                     <p className="mt-3 text-sm md:text-base text-white/35 max-w-sm">
-                      You want to make something — an app, a tool, a side
-                      project. Go from idea to working product with real users
-                      in 5 weeks.
+                      An app, a product, a company. Validate your idea, build it
+                      in public, and pitch at Demo Day.
                     </p>
                     <div className="mt-6 flex flex-wrap items-center gap-3">
                       <span
                         className={`text-xs font-mono px-3 py-1 rounded-full ${accent.bgSubtle} ${accent.text}`}
                       >
-                        Ship momentum by Week 5
+                        Idea → working product
                       </span>
                       <span className="text-xs text-white/20">
-                        Ends at Demo Day
+                        Demo Day pitch
                       </span>
                     </div>
                   </div>
@@ -431,20 +420,20 @@ export function HomeScreen() {
                   </div>
                   <div className="relative z-10">
                     <h3 className="text-2xl md:text-3xl font-bold text-white">
-                      I want to learn the tools everyone&rsquo;s talking about.
+                      I want to build something that changes how I work.
                     </h3>
                     <p className="mt-3 text-sm md:text-base text-white/35">
-                      AI tools, automation, no-code. Learn by building a real
-                      project you can put on your resume.
+                      Automate a workflow, redesign a process, solve a problem
+                      your team actually has. Ship it and show the impact.
                     </p>
                     <div className="mt-6 flex flex-wrap items-center gap-3">
                       <span
                         className={`text-xs font-mono px-3 py-1 rounded-full ${accent.bgSubtle} ${accent.text}`}
                       >
-                        Portfolio project
+                        Problem → measurable impact
                       </span>
                       <span className="text-xs text-white/20">
-                        Ends at Showcase
+                        Demo Day showcase
                       </span>
                     </div>
                   </div>
@@ -585,8 +574,8 @@ export function HomeScreen() {
             <div className="max-w-md">
               <Reveal delay={80}>
                 <p className="text-base text-white/35 leading-relaxed">
-                  Five weeks, one project, real accountability. You leave with
-                  something you built — not a certificate.
+                  Five weeks, one project, a cohort pushing you forward. You
+                  leave with something you shipped — not a certificate.
                 </p>
               </Reveal>
               <Reveal delay={160}>

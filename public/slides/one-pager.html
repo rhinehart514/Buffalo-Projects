@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Buffalo Projects — One-Pager</title>
+    <link rel="stylesheet" href="_brand.css" />
+    <style>
+      /* One-pager specific: dense layout for Letter format */
+      .onepager-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 24px;
+      }
+      .onepager-header .title {
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: -1px;
+      }
+      .onepager-header .meta {
+        text-align: right;
+        font-size: 10px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+      .onepager-intro {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.6;
+        margin-bottom: 20px;
+        max-width: 600px;
+      }
+      .track-col h3 {
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: -0.3px;
+        margin-bottom: 16px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid var(--blue);
+        display: inline-block;
+      }
+      .track-week {
+        margin-bottom: 12px;
+      }
+      .track-week .wk-label {
+        font-family: var(--font-mono);
+        font-size: 9px;
+        color: var(--blue-dim);
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+      }
+      .track-week h4 {
+        font-size: 12px;
+        font-weight: 700;
+        margin-top: 2px;
+      }
+      .track-week .wk-detail {
+        font-size: 10px;
+        color: var(--muted);
+        line-height: 1.5;
+        margin-top: 2px;
+      }
+      .track-week .wk-deliverable {
+        font-size: 9px;
+        color: var(--blue);
+        margin-top: 3px;
+        font-family: var(--font-mono);
+      }
+      .onepager-footer {
+        margin-top: auto;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+      .timeline-compact {
+        display: flex;
+        gap: 24px;
+        font-size: 10px;
+      }
+      .timeline-compact .tl-item {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .timeline-compact .tl-item .date {
+        font-weight: 800;
+        font-size: 13px;
+        letter-spacing: -0.3px;
+      }
+      .timeline-compact .tl-item .label {
+        color: var(--muted);
+        font-size: 9px;
+      }
+    </style>
+  </head>
+  <body class="format-letter">
+    <div class="slide">
+      <!-- Header -->
+      <div class="onepager-header">
+        <div>
+          <div class="title">Buffalo <span class="blue">Projects</span></div>
+          <div style="font-size: 11px; color: var(--muted); margin-top: 4px">
+            A free 5-week program. You pick a project and present it at Demo
+            Day.
+          </div>
+        </div>
+        <div class="meta">
+          Spring 2026 &middot; Cohort 1<br />
+          Buffalo, NY<br />
+          buffaloprojects.com
+        </div>
+      </div>
+
+      <!-- Intro -->
+      <p class="onepager-intro">
+        Two tracks. Weekly deliverables. Small-group pods. Demo Day at the end.
+        Free, open enrollment.
+      </p>
+
+      <!-- Two-column track comparison -->
+      <div
+        style="
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 32px;
+          flex: 1;
+        "
+      >
+        <!-- Builder Track -->
+        <div class="track-col">
+          <h3>Builder Track</h3>
+          <div class="track-week">
+            <div class="wk-label">Week 1</div>
+            <h4>Orientation + Problem Selection</h4>
+            <div class="wk-detail">
+              Pick a problem worth solving. Talk to people who have it.
+              60-second pitch.
+            </div>
+            <div class="wk-deliverable">→ Validated problem + pitch video</div>
+          </div>
+          <div class="track-week">
+            <div class="wk-label">Week 2</div>
+            <h4>Build Sprint</h4>
+            <div class="wk-detail">
+              Ship the smallest useful MVP. Cursor, Replit, v0. Deploy in one
+              sprint with basic analytics.
+            </div>
+            <div class="wk-deliverable">→ Live MVP with shareable URL</div>
+          </div>
+          <div class="track-week">
+            <div class="wk-label">Week 3</div>
+            <h4>Distribution + First Users</h4>
+            <div class="wk-detail">
+              Pick one channel, get your first 10 users manually. GEO basics,
+              CRM tracking.
+            </div>
+            <div class="wk-deliverable">→ First 10 real users</div>
+          </div>
+          <div class="track-week">
+            <div class="wk-label">Week 4</div>
+            <h4>Iterate + Growth Systems</h4>
+            <div class="wk-detail">
+              Use feedback and data to improve retention. Figure out what's
+              repeatable.
+            </div>
+            <div class="wk-deliverable">→ Growth dashboard + next plan</div>
+          </div>
+          <div class="track-week">
+            <div class="wk-label">Week 5</div>
+            <h4>Demo Day</h4>
+            <div class="wk-detail">
+              Craft the story, rehearse the pitch, present what you built. Show
+              traction.
+            </div>
+            <div class="wk-deliverable">→ Pitch + live demo + roadmap</div>
+          </div>
+        </div>
+
+        <!-- Operator Track -->
+        <div class="track-col">
+          <h3>Operator Track</h3>
+          <div class="track-week">
+            <div class="wk-label">Week 1</div>
+            <h4>Orientation + Operator Toolkit</h4>
+            <div class="wk-detail">
+              Survey the landscape. Set up your stack. Pick a portfolio project
+              direction.
+            </div>
+            <div class="wk-deliverable">
+              → Toolkit audit + project direction
+            </div>
+          </div>
+          <div class="track-week">
+            <div class="wk-label">Week 2</div>
+            <h4>Vibe Coding + Agent Workflows</h4>
+            <div class="wk-detail">
+              Build your first tool. Automate one workflow. Cursor, Replit,
+              Lovable.
+            </div>
+            <div class="wk-deliverable">→ Working tool + one automation</div>
+          </div>
+          <div class="track-week">
+            <div class="wk-label">Week 3</div>
+            <h4>Automation + GEO + Analysis</h4>
+            <div class="wk-detail">
+              Connect tools with n8n/Make/Zapier. API-based no-code automation.
+              Research workflows.
+            </div>
+            <div class="wk-deliverable">→ Multi-step workflow + GEO brief</div>
+          </div>
+          <div class="track-week">
+            <div class="wk-label">Week 4</div>
+            <h4>Portfolio Build Sprint</h4>
+            <div class="wk-detail">
+              Focused build week. Debug with copilots. Polish and publish.
+            </div>
+            <div class="wk-deliverable">→ Deployed portfolio project</div>
+          </div>
+          <div class="track-week">
+            <div class="wk-label">Week 5</div>
+            <h4>Storytelling + Showcase</h4>
+            <div class="wk-detail">
+              Turn your work into a narrative. Video walkthrough, case study,
+              live showcase.
+            </div>
+            <div class="wk-deliverable">→ Presentation + case study</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="onepager-footer">
+        <div class="timeline-compact">
+          <div class="tl-item">
+            <span class="date">Mar 14</span>
+            <span class="label">Apps close</span>
+          </div>
+          <div class="tl-item">
+            <span class="date" style="color: var(--blue)">Mar 22</span>
+            <span class="label">Kickoff</span>
+          </div>
+          <div class="tl-item">
+            <span class="date" style="color: var(--blue)">Apr 26</span>
+            <span class="label">Demo Day</span>
+          </div>
+        </div>
+        <div style="text-align: right">
+          <div style="font-size: 14px; font-weight: 700; color: var(--blue)">
+            buffaloprojects.com/join
+          </div>
+          <div style="font-size: 9px; color: var(--dim); margin-top: 2px">
+            Free. Open enrollment. Buffalo, NY.
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
