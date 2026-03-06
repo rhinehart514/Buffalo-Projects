@@ -3,7 +3,7 @@
  * Buffalo Projects Design System
  *
  * Import everything from here for consistency
- * Example: import { Button, Card, StatCard } from "@/components/unified"
+ * Example: import { Button, Card, ProjectCard } from "@/components/unified"
  */
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -105,13 +105,6 @@ export { TextHoverEffect } from "../ui/text-hover-effect";
 
 // Skeleton and other utilities
 export { Skeleton } from "../ui/Skeleton";
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// BUFFALO COMPONENTS - Custom pattern components
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-export { StatCard } from "../buffalo/stat-card";
-export { EmptyState } from "../buffalo/empty-state";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // PROJECT COMPONENTS - Project/workspace display components

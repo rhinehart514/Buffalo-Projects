@@ -946,28 +946,3 @@ export type {
   PitchReportSummary,
 } from "./programs";
 
-// Canvas Intelligence Types (Educator Platform)
-export type {
-  // Analysis Types
-  CanvasIntelligenceResult,
-  CoherenceAnalysis,
-  DepthAnalysis,
-  EvolutionAnalysis,
-  FlagAnalysis,
-  AnalysisScores,
-  EducatorSummary,
-
-  // Cohort Types
-  StudentAnalysisSummary,
-  CohortAnalytics,
-  InterventionTrigger,
-
-  // Peer Review Types
-  PeerReviewRound,
-  PeerReviewSubmission,
-  PeerReviewSynthesis,
-
-  // Office Hours Types
-  OfficeHoursPrep,
-  MeetingNote,
-} from "./canvasIntelligence";
