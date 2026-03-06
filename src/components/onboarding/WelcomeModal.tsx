@@ -95,7 +95,7 @@ export function WelcomeModal({ forceShow = false }: WelcomeModalProps) {
                   Welcome to Buffalo Projects
                 </DialogTitle>
                 <DialogDescription className="text-sm text-muted-foreground">
-                  Your community-owned peer validation platform
+                  A free, open-source builder accelerator
                 </DialogDescription>
               </div>
             </div>

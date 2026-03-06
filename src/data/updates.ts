@@ -78,7 +78,7 @@ export const PLATFORM_UPDATES: PlatformUpdate[] = [
     type: "announcement",
     title: "Buffalo Projects Launch",
     description:
-      "Welcome to Buffalo Projects! Build projects privately, publish to our curated community gallery, and get authentic feedback from fellow builders. Community-owned peer validation platform.",
+      "Welcome to Buffalo Projects — a free, open-source builder accelerator. Join a 10-week cohort, hit weekly milestones with your pod, and launch at Demo Day.",
     date: "2025-11-15T00:00:00Z",
   },
 ];
