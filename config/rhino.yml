@@ -1,0 +1,86 @@
+project:
+  stage: mvp
+  mode: build
+
+value:
+  hypothesis: "Aspiring builders in Buffalo can go from idea to Demo Day showcase in 5 weeks through a structured cohort program with two tracks, without needing prior startup experience"
+  user: "Builders and operators in Western New York who want structured accountability and mentorship to ship something real"
+  signals:
+    - name: cohort_applications
+      description: "Number of applications submitted for Cohort 1"
+      target: "10+ applications before March 22, 2026"
+      measurable: true
+    - name: info_session_attendance
+      description: "People who visit the info session page and engage"
+      target: "Track via PostHog"
+      measurable: true
+
+# ── Features ─────────────────────────────────────────
+features:
+  landing:
+    delivers: "Public homepage that positions Buffalo Projects as a 5-week builder program with two tracks and drives visitors to apply or attend an info session"
+    for: "Prospective builders discovering the program"
+    code: ["app/(public)/home/", "app/(public)/page.tsx"]
+    status: active
+    weight: 5
+    maturity: working
+
+  application:
+    delivers: "Application form for Cohort 1 that collects builder info for pod matching and creates commitment signal"
+    for: "Anyone ready to join the next cohort"
+    code: ["app/(public)/apply/"]
+    status: active
+    weight: 5
+    maturity: building
+    depends_on: [landing]
+
+  curriculum:
+    delivers: "Public curriculum pages showing the 5-week arc for Builder track (ship a product) and Operator track (portfolio project) with weekly breakdowns"
+    for: "Prospective builders evaluating whether to join"
+    code: ["app/(public)/curriculum/"]
+    status: active
+    weight: 4
+    maturity: working
+
+  auth:
+    delivers: "Firebase OAuth signin, signup, and join flows so builders can create accounts and access their dashboard"
+    for: "New and returning builders"
+    code: ["app/(auth)/", "src/services/firebaseAuth.ts", "src/stores/"]
+    status: active
+    weight: 4
+    maturity: working
+
+  dashboard:
+    delivers: "Authenticated builder dashboard — the home base after login for managing projects and tracking progress"
+    for: "Active cohort members"
+    code: ["app/(authenticated)/dashboard/"]
+    status: active
+    weight: 4
+    maturity: building
+    depends_on: [auth]
+
+  info-session:
+    delivers: "Info session page with details about upcoming sessions so prospects can attend before committing to apply"
+    for: "Prospective builders who want to learn more before applying"
+    code: ["app/(public)/info-session/"]
+    status: active
+    weight: 3
+    maturity: building
+
+  mentor:
+    delivers: "Mentor signup form for community members who want to lead Mentor Days, give feedback, or contribute to office hours"
+    for: "Experienced builders and professionals who want to give back"
+    code: ["app/(public)/mentor/"]
+    status: active
+    weight: 3
+    maturity: building
+
+scoring:
+  cache_ttl: 300
+  health_gate_threshold: 20
+  health_warn_threshold: 40
+  onboarding_cap: 50
+
+evals:
+  generative: true
+  beliefs_fallback: true
