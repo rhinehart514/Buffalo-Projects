@@ -45,11 +45,11 @@ function TestComp({ userId }: { userId: string }) {
 }
 
 describe("useNotifications", () => {
-  it("subscribes and updates unread count", async () => {
-    let listener: ((notes: any[]) => void) | null = null;
+  it("returns zero unread count when notifications feature is disabled", async () => {
     mocks.subscribeToNotifications.mockImplementation(
-      (_uid: string, cb: (n: any[]) => void) => {
-        listener = cb;
+      (_uid: string, _cb: (n: any[]) => void) => {
+        // Subscription callback is never invoked because the hook
+        // bypasses it while the notifications feature is disabled.
         return () => {
           /* unsubscribe */
         };
@@ -58,34 +58,9 @@ describe("useNotifications", () => {
 
     render(<TestComp userId="u1" />);
 
-    act(() => {
-      listener?.([
-        {
-          id: "n1",
-          userId: "u1",
-          projectId: "p1",
-          type: "comment",
-          actorId: "a1",
-          actorName: "A",
-          message: "left feedback",
-          read: false,
-          createdAt: new Date().toISOString(),
-        },
-        {
-          id: "n2",
-          userId: "u1",
-          projectId: "p1",
-          type: "mention",
-          actorId: "a2",
-          actorName: "B",
-          message: "mentioned you",
-          read: true,
-          createdAt: new Date().toISOString(),
-        },
-      ]);
-    });
-
-    expect(screen.getByTestId("count").textContent).toBe("1");
+    // Notifications feature is disabled for '26 launch — the hook
+    // sets an empty array and never subscribes, so count stays 0.
+    expect(screen.getByTestId("count").textContent).toBe("0");
   });
 
   it("marks all as read via service", async () => {

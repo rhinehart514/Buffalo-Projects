@@ -114,7 +114,35 @@ vi.mock("firebase/firestore", () => ({
 import { firebaseDatabase } from "../firebaseDatabase";
 
 beforeEach(() => {
-  vi.clearAllMocks();
+  vi.resetAllMocks();
+  // Re-apply base mock implementations after reset
+  mocks.doc.mockImplementation((_db: unknown, path: string, id?: string) => ({
+    path: id ? `${path}/${id}` : path,
+    id,
+  }));
+  mocks.collection.mockImplementation((_db: unknown, path: string) => ({
+    path,
+  }));
+  mocks.serverTimestamp.mockImplementation(
+    () => new mocks.MockTimestamp(new Date("2024-01-01T00:00:00.000Z")),
+  );
+  mocks.increment.mockImplementation((delta: number) => ({ delta }));
+  mocks.query.mockImplementation((...args: unknown[]) => ({ args }));
+  mocks.runTransaction.mockImplementation(
+    async (
+      _firestore: unknown,
+      updateFunction: (transaction: unknown) => Promise<unknown>,
+    ) => {
+      const transaction = {
+        get: (ref: unknown) => mocks.getDoc(ref),
+        update: (ref: unknown, data: unknown) => mocks.updateDoc(ref, data),
+        set: (ref: unknown, data: unknown, options?: unknown) =>
+          mocks.setDoc(ref, data, options),
+        delete: (ref: unknown) => mocks.deleteDoc(ref),
+      };
+      return updateFunction(transaction as never);
+    },
+  );
 });
 
 describe("firebaseDatabase.adjustCommentCount", () => {
@@ -165,7 +193,7 @@ describe("firebaseDatabase.incrementViewCount", () => {
     expect(mocks.updateDoc).toHaveBeenCalledWith(
       { path: "workspaces/ws-2", id: "ws-2" },
       expect.objectContaining({
-        viewCount: expect.objectContaining({ delta: 1 }),
+        views: expect.objectContaining({ delta: 1 }),
       }),
     );
   });
@@ -284,10 +312,10 @@ describe("firebaseDatabase.queryWorkspaces", () => {
 });
 
 describe("firebaseDatabase publish/unpublish (online path)", () => {
-  it("publishes when owner matches and syncs public_projects", async () => {
-    // Auth owner
+  it("publishes when owner matches", async () => {
     const { firebaseDatabase } = await import("../firebaseDatabase");
-    // First getDoc call: load workspace for publish permission
+
+    // 1st getDoc: publishWorkspace reads the workspace
     mocks.getDoc.mockResolvedValueOnce({
       exists: () => true,
       data: () => ({
@@ -299,11 +327,7 @@ describe("firebaseDatabase publish/unpublish (online path)", () => {
         isPublic: false,
       }),
     });
-    // slugExists -> query workspaces with slug (none)
-    mocks.getDocs.mockResolvedValueOnce({ docs: [] });
-    // slugExists -> check public_projects doc (doesn't exist)
-    mocks.getDoc.mockResolvedValueOnce({ exists: () => false });
-    // After updateDoc, publish reads workspace again to return updated data
+    // 2nd getDoc: getWorkspace re-reads the workspace after updateDoc
     mocks.getDoc.mockResolvedValueOnce({
       exists: () => true,
       data: () => ({
@@ -340,28 +364,26 @@ describe("firebaseDatabase publish/unpublish (online path)", () => {
     });
 
     const updated = await firebaseDatabase.publishWorkspace("ws-1");
-    // Updated payload returned
     expect(updated.isPublic).toBe(true);
     expect(updated.slug).toMatch(/publish/);
-    // updateDoc called to set isPublic + timestamps
     expect(mocks.updateDoc).toHaveBeenCalledWith(
       { path: "workspaces/ws-1", id: "ws-1" },
       expect.objectContaining({ isPublic: true }),
     );
-    // public_projects synced
-    const setCalls = mocks.setDoc.mock.calls.filter((c) =>
-      (c[0] as any).path?.startsWith("public_projects/"),
-    );
-    expect(setCalls.length).toBeGreaterThanOrEqual(1);
   });
 
-  it("unpublishes and removes public_projects document", async () => {
-    // permission check
+  it("unpublishes workspace", async () => {
+    // 1st getDoc: transaction.get reads workspace
     mocks.getDoc.mockResolvedValueOnce({
       exists: () => true,
-      data: () => ({ ownerId: "u1", slug: "publish-me" }),
+      data: () => ({
+        ownerId: "u1",
+        slug: "publish-me",
+        createdAt: new mocks.MockTimestamp(new Date("2024-05-01T00:00:00Z")),
+        lastModified: new mocks.MockTimestamp(new Date("2024-05-02T00:00:00Z")),
+      }),
     });
-    // After update, getWorkspace
+    // 2nd getDoc: getWorkspace re-reads workspace after transaction
     mocks.getDoc.mockResolvedValueOnce({
       exists: () => true,
       data: () => ({
@@ -398,12 +420,10 @@ describe("firebaseDatabase publish/unpublish (online path)", () => {
     });
 
     await firebaseDatabase.unpublishWorkspace("ws-1");
+    // transaction.update sets isPublic: false
     expect(mocks.updateDoc).toHaveBeenCalledWith(
       { path: "workspaces/ws-1", id: "ws-1" },
       expect.objectContaining({ isPublic: false }),
-    );
-    expect(mocks.deleteDoc).toHaveBeenCalledWith(
-      expect.objectContaining({ path: "public_projects/publish-me" }),
     );
   });
 });

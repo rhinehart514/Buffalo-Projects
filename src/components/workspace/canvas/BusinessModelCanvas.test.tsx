@@ -51,21 +51,23 @@ describe("BusinessModelCanvas", () => {
     const user = userEvent.setup();
 
     // Find the Value Propositions block via its unique ID-based heading
-    // The h3 has id="valuePropositions-title"
     const sectionHeading = document.getElementById("valuePropositions-title");
     expect(sectionHeading).toBeTruthy();
 
-    // Click the block to open the dialog
+    // Click the block to enter inline editing mode
     const block = sectionHeading!.closest("[role='button']");
     expect(block).toBeTruthy();
     await user.click(block as HTMLElement);
 
-    // Wait for dialog to open and find the textarea
+    // Inline textarea appears when editing
     const textarea = await screen.findByRole("textbox");
     expect(textarea).toBeTruthy();
 
     await user.clear(textarea);
     await user.type(textarea, "Clear value promise");
+
+    // The store only updates on blur (handleSaveEdit), so trigger blur
+    await user.tab();
 
     const updated = useWorkspaceStore.getState().currentWorkspace!;
     expect(updated.bmcData.valuePropositions).toBe("Clear value promise");
