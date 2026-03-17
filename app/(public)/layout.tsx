@@ -20,6 +20,12 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
               Curriculum
             </Link>
             <Link
+              href="/signin"
+              className="text-sm text-white/30 hover:text-white transition-colors"
+            >
+              Sign in
+            </Link>
+            <Link
               href="/apply"
               className="text-sm font-medium text-white bg-blue-500 px-5 py-2 rounded-full hover:brightness-110 transition-all"
             >

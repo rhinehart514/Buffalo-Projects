@@ -212,10 +212,10 @@ export function HomeScreen() {
                   </span>
                 </Link>
                 <Link
-                  href="/info-session"
+                  href="/signin"
                   className="text-sm font-medium text-white/80 hover:text-white transition-colors"
                 >
-                  Info session
+                  Sign in
                 </Link>
                 <Link
                   href="/curriculum"
