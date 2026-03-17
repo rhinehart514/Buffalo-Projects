@@ -1,6 +1,6 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // BUFFALO PROJECTS — ACCELERATOR TYPES
-// Core types for the builder accelerator platform
+// 5-week cohort model with weekly milestones and opportunities
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 // ── Tracks ──────────────────────────────────────────────────────────
@@ -9,75 +9,9 @@ export type Track = "builder" | "operator";
 
 export type BuilderRole = "builder" | "pod-lead" | "admin";
 
-// ── Stages ──────────────────────────────────────────────────────────
+// ── Weeks ───────────────────────────────────────────────────────────
 
-export type Stage =
-  | "problem"
-  | "build"
-  | "first-users"
-  | "find-lane"
-  | "distribute"
-  | "launch"
-  | "pitch"
-  | "demo-day";
-
-export const STAGE_ORDER: Stage[] = [
-  "problem",
-  "build",
-  "first-users",
-  "find-lane",
-  "distribute",
-  "launch",
-  "pitch",
-  "demo-day",
-];
-
-export const STAGE_META: Record<
-  Stage,
-  { label: string; week: string; description: string }
-> = {
-  problem: {
-    label: "Problem + Audience",
-    week: "Weeks 0–1",
-    description: "Define the problem and talk to 15+ real humans",
-  },
-  build: {
-    label: "Build",
-    week: "Weeks 2–3",
-    description: "Ship a working thing a stranger can use",
-  },
-  "first-users": {
-    label: "First Users",
-    week: "Week 4",
-    description: "Get 5–10 real users through direct outreach",
-  },
-  "find-lane": {
-    label: "Find Your Lane",
-    week: "Week 5",
-    description:
-      "Identify your growth channel and write your distribution plan",
-  },
-  distribute: {
-    label: "Distribute",
-    week: "Weeks 6–7",
-    description: "Execute your distribution strategy with real numbers",
-  },
-  launch: {
-    label: "Launch",
-    week: "Week 8",
-    description: "Coordinated launch on one platform",
-  },
-  pitch: {
-    label: "Pitch Prep",
-    week: "Week 9",
-    description: "Build your Demo Day pitch and practice with your pod",
-  },
-  "demo-day": {
-    label: "Demo Day",
-    week: "Week 10",
-    description: "Ship or don't show",
-  },
-};
+export type Week = 1 | 2 | 3 | 4 | 5;
 
 // ── Application ─────────────────────────────────────────────────────
 
@@ -118,7 +52,9 @@ export interface Builder {
   role: BuilderRole;
   podId: string;
   cohort: string; // "spring-2026"
-  currentStage: Stage;
+  currentWeek: Week;
+  tags: string[];
+  workspaceCode?: string;
   projectTitle: string;
   projectDescription: string;
   projectUrl?: string;
@@ -146,30 +82,7 @@ export interface Pod {
   createdAt: Date;
 }
 
-// ── Stage Progress ──────────────────────────────────────────────────
-
-export interface Quest {
-  id: string;
-  title: string;
-  description: string;
-  completed: boolean;
-  artifactUrl?: string;
-  notes?: string;
-  completedAt?: Date;
-}
-
-export interface StageProgress {
-  id: string; // `${builderId}_${stage}`
-  builderId: string;
-  stage: Stage;
-  status: "locked" | "active" | "complete";
-  quests: Quest[];
-  startedAt?: Date;
-  completedAt?: Date;
-  approvedBy?: string; // pod lead uid
-}
-
-// ── Submissions ─────────────────────────────────────────────────────
+// ── Weekly Milestones ───────────────────────────────────────────────
 
 export interface Comment {
   authorId: string;
@@ -178,225 +91,125 @@ export interface Comment {
   createdAt: Date;
 }
 
-export interface Submission {
-  id: string;
+export interface WeeklyMilestone {
+  id: string; // `${builderId}_week${week}`
   builderId: string;
   podId: string;
-  stage: Stage;
-  week: number;
-  title: string;
-  type: "artifact" | "link" | "note" | "file";
-  content: string;
-  url?: string;
-  fileUrl?: string;
+  week: Week;
+  shipped: string;
+  learned: string;
+  next: string;
+  evidenceLinks?: string[];
   comments: Comment[];
+  submittedAt: Date;
+}
+
+// ── Opportunities ───────────────────────────────────────────────────
+
+export interface Opportunity {
+  id: string;
+  title: string;
+  description: string;
+  organization: string;
+  type:
+    | "internship"
+    | "job"
+    | "grant"
+    | "mentorship"
+    | "event"
+    | "resource"
+    | "collaboration";
+  tags: string[];
+  deadline?: string;
+  link: string;
+  addedBy: string;
+  active: boolean;
   createdAt: Date;
 }
 
-// ── Distribution ────────────────────────────────────────────────────
+// ── Week Prompts ────────────────────────────────────────────────────
 
-export type TargetStatus =
-  | "identified"
-  | "drafted"
-  | "sent"
-  | "replied"
-  | "converted"
-  | "dead";
-
-export interface DistributionTarget {
-  id: string;
-  name: string;
-  channel: string; // "reddit" | "twitter" | "email" | "linkedin" | "discord" | "other"
-  platform?: string; // specific subreddit, group name, etc.
-  status: TargetStatus;
-  message?: string;
-  sentAt?: Date;
-  repliedAt?: Date;
-  convertedAt?: Date;
-  notes?: string;
-}
-
-export interface ContentPiece {
-  id: string;
-  platform: string; // "twitter" | "linkedin" | "reddit" | "blog" | "other"
-  content: string;
-  postedAt?: Date;
-  url?: string;
-  engagement?: {
-    views?: number;
-    likes?: number;
-    comments?: number;
-    shares?: number;
-  };
-}
-
-export interface DistributionData {
-  builderId: string;
-  lane?: "virality" | "content" | "outreach";
-  strategy?: string; // free text description of their plan
-  targets: DistributionTarget[];
-  contentPieces: ContentPiece[];
-  metrics: {
-    totalTargets: number;
-    sent: number;
-    replied: number;
-    converted: number;
-    contentPublished: number;
-    totalEngagement: number;
-  };
-}
-
-// ── Quests per Stage ────────────────────────────────────────────────
-
-export const STAGE_QUESTS: Record<
-  Stage,
-  Omit<Quest, "completed" | "completedAt" | "artifactUrl" | "notes">[]
+export const WEEK_PROMPTS: Record<
+  Week,
+  {
+    builder: { title: string; prompt: string; deliverable: string };
+    operator: { title: string; prompt: string; deliverable: string };
+  }
 > = {
-  problem: [
-    {
-      id: "problem-brief",
-      title: "Write your project brief",
-      description: "One page: What's the problem? Who has it? Why you?",
+  1: {
+    builder: {
+      title: "Orientation + Problem Selection",
+      prompt:
+        "Pick a real problem after talking to real people. Distribution-first mindset.",
+      deliverable: "Validated problem statement + 60-second pitch video",
     },
-    {
-      id: "problem-competitors",
-      title: "Find 3 competitors",
-      description:
-        "Research who else is trying to solve this. Why do they fail?",
+    operator: {
+      title: "Orientation + Operator Toolkit",
+      prompt:
+        "Understand modern operator workflows and set up your personal stack.",
+      deliverable:
+        "Personal toolkit audit + scoped portfolio project direction",
     },
-    {
-      id: "problem-conversations",
-      title: "Talk to 15 real humans",
-      description:
-        "Not friends. Real stakeholders who have the problem. Document every conversation.",
+  },
+  2: {
+    builder: {
+      title: "Build Sprint",
+      prompt:
+        "Ship the smallest useful MVP with fast, practical tooling.",
+      deliverable: "Live MVP with a shareable URL",
     },
-    {
-      id: "problem-decision",
-      title: "Kill, pivot, or commit",
-      description:
-        "Based on your conversations: is this real? Write your decision with reasoning.",
+    operator: {
+      title: "Vibe Coding + Agent Workflows",
+      prompt:
+        "Build your first real tool and automate one meaningful workflow.",
+      deliverable: "Working tool + one automation that saves real time",
     },
-  ],
-  build: [
-    {
-      id: "build-toy",
-      title: "Ship a toy version",
-      description:
-        "A URL, prototype, demo video — anything a stranger can interact with.",
+  },
+  3: {
+    builder: {
+      title: "Distribution + First Users",
+      prompt:
+        "Pick one channel and get your first real users manually.",
+      deliverable:
+        "First 10 real users (not friends/family) using your product",
     },
-    {
-      id: "build-log",
-      title: "Write your build log",
-      description:
-        "What you built, what AI built, what you learned. Be honest about the split.",
+    operator: {
+      title: "Automation + GEO + Analysis",
+      prompt:
+        "Connect tools, improve visibility, and run stronger strategic analysis.",
+      deliverable:
+        "Multi-step workflow + GEO optimization brief for your project",
     },
-  ],
-  "first-users": [
-    {
-      id: "first-users-get",
-      title: "Get 5+ real users",
-      description:
-        "People who aren't your friends using your thing unsupervised.",
+  },
+  4: {
+    builder: {
+      title: "Iterate + Growth Systems",
+      prompt:
+        "Use feedback and data to improve retention and set up repeatable growth.",
+      deliverable:
+        "Updated product + clear growth dashboard and next-step plan",
     },
-    {
-      id: "first-users-feedback",
-      title: "Document user feedback",
-      description:
-        "What surprised you? What assumption died? What do users actually do vs what you expected?",
+    operator: {
+      title: "Portfolio Build Sprint",
+      prompt:
+        "Execute your capstone sprint and get your portfolio project production-ready.",
+      deliverable: "Deployed, functional portfolio project",
     },
-    {
-      id: "first-users-v2",
-      title: "Ship v2",
-      description: "Iterate based on feedback. Show the changelog.",
+  },
+  5: {
+    builder: {
+      title: "Demo Day Prep + Demo Day",
+      prompt:
+        "Craft the story, rehearse the pitch, and present what you built.",
+      deliverable:
+        "Demo Day presentation + published project showcase",
     },
-  ],
-  "find-lane": [
-    {
-      id: "lane-identify",
-      title: "Identify your growth lane",
-      description:
-        "Virality, Content, or Outreach? Use the framework. Pick ONE.",
+    operator: {
+      title: "Storytelling + Portfolio Showcase",
+      prompt:
+        "Turn your work into a narrative and present it clearly.",
+      deliverable:
+        "Portfolio showcase presentation + case study package",
     },
-    {
-      id: "lane-research",
-      title: "Talk to 5 people who've grown something similar",
-      description: "How did they get their first users? What channel worked?",
-    },
-    {
-      id: "lane-plan",
-      title: "Write your distribution plan",
-      description:
-        "One lane, one channel, first 50 specific targets. Names, not categories.",
-    },
-  ],
-  distribute: [
-    {
-      id: "distribute-list",
-      title: "Build your target list",
-      description:
-        "50 specific people or communities. Real names, real handles.",
-    },
-    {
-      id: "distribute-outreach",
-      title: "Send 50 personalized messages",
-      description:
-        "Not spam. Genuine asks for feedback, personalized per target.",
-    },
-    {
-      id: "distribute-content",
-      title: "Publish 3 pieces of content",
-      description:
-        "Building in public. Share what you're making and what you're learning.",
-    },
-    {
-      id: "distribute-measure",
-      title: "Measure and report",
-      description:
-        "Messages sent, responses, conversions, content engagement. Real numbers.",
-    },
-  ],
-  launch: [
-    {
-      id: "launch-pick",
-      title: "Pick your launch platform",
-      description:
-        "Product Hunt, Reddit, Hacker News, Twitter, campus — pick ONE.",
-    },
-    {
-      id: "launch-prep",
-      title: "Prep your launch assets",
-      description:
-        "Landing page polished, messaging refined, support coordinated.",
-    },
-    {
-      id: "launch-execute",
-      title: "Launch",
-      description: "Execute. Respond to every comment. Track results.",
-    },
-  ],
-  pitch: [
-    {
-      id: "pitch-draft",
-      title: "Write your pitch",
-      description:
-        "5 minutes max. Problem → Solution → Traction → Distribution → Ask.",
-    },
-    {
-      id: "pitch-practice",
-      title: "Practice with your pod",
-      description: "Get destroyed. Rebuild. Practice again.",
-    },
-  ],
-  "demo-day": [
-    {
-      id: "demo-publish",
-      title: "Publish your project",
-      description: "Project page live on Buffalo Projects. Shareable link.",
-    },
-    {
-      id: "demo-present",
-      title: "Present at Demo Day",
-      description: "5 minutes. Real stage. Real audience. Ship or don't show.",
-    },
-  ],
+  },
 };

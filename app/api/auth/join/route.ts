@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
-import { STAGE_ORDER, STAGE_QUESTS } from "@/types/accelerator";
 
 interface JoinBody {
   token: string;
@@ -106,7 +105,6 @@ export async function POST(request: Request) {
     }
 
     const track = normalizeTrack(appData.track);
-    const currentStage = track === "operator" ? "find-lane" : "problem";
 
     // Create Firebase Auth user
     const userRecord = await adminAuth.createUser({
@@ -115,52 +113,25 @@ export async function POST(request: Request) {
       displayName: appData.name,
     });
 
-    // Create builder doc
-    const builder = {
+    // Create builder doc — simple 5-week model, no stage progression
+    await adminDb.collection("builders").doc(userRecord.uid).set({
       uid: userRecord.uid,
       name: appData.name,
       handle: appData.name.toLowerCase().replace(/\s+/g, "-"),
       email: appData.email,
       track,
-      role: "builder" as const,
+      role: "builder",
       podId: appData.podId || "",
       cohort: "spring-2026",
-      currentStage,
+      currentWeek: 1,
+      tags: [],
+      workspaceCode: "",
       projectTitle: appData.whatToBuild || appData.startupStatus || "",
       projectDescription: "",
       profilePublic: false,
       createdAt: new Date(),
       lastActiveAt: new Date(),
-    };
-
-    await adminDb.collection("builders").doc(userRecord.uid).set(builder);
-
-    // Initialize stage progression
-    const batch = adminDb.batch();
-    const startIdx = STAGE_ORDER.indexOf(currentStage);
-    for (let i = 0; i < STAGE_ORDER.length; i++) {
-      const stage = STAGE_ORDER[i] as (typeof STAGE_ORDER)[number];
-      const stageRef = adminDb
-        .collection("stageProgress")
-        .doc(`${userRecord.uid}_${stage}`);
-
-      const quests = STAGE_QUESTS[stage].map((q) => ({
-        ...q,
-        completed: false,
-      }));
-
-      batch.set(stageRef, {
-        id: `${userRecord.uid}_${stage}`,
-        builderId: userRecord.uid,
-        stage,
-        status:
-          i < startIdx ? "complete" : i === startIdx ? "active" : "locked",
-        quests,
-        ...(i <= startIdx ? { startedAt: new Date() } : {}),
-        ...(i < startIdx ? { completedAt: new Date() } : {}),
-      });
-    }
-    await batch.commit();
+    });
 
     // Mark invite as claimed
     await appDoc.ref.update({ inviteStatus: "claimed" });
