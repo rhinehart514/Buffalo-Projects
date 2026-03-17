@@ -8,20 +8,20 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
         <div className="flex items-center justify-between px-6 md:px-12 py-5">
           <Link
             href="/"
-            className="text-sm font-mono text-white/30 tracking-wider hover:text-white/50 transition-colors"
+            className="text-sm font-mono text-white/50 tracking-wider hover:text-white/70 transition-colors"
           >
             Buffalo, NY
           </Link>
           <div className="flex items-center gap-6">
             <Link
               href="/curriculum"
-              className="hidden text-sm text-white/30 hover:text-white transition-colors sm:block"
+              className="hidden text-sm text-white/50 hover:text-white transition-colors sm:block"
             >
               Curriculum
             </Link>
             <Link
               href="/signin"
-              className="text-sm text-white/30 hover:text-white transition-colors"
+              className="text-sm text-white/50 hover:text-white transition-colors"
             >
               Sign in
             </Link>

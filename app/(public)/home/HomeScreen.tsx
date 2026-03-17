@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useState } from "react";
 
 /* ── Date-aware timeline ── */
 function getTimeline() {
@@ -99,47 +99,16 @@ const accent = {
   mono: "text-blue-400/80",
 };
 
-function useScrollReveal(threshold = 0.15) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) {
-      return;
-    }
-    const obs = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setVisible(true);
-          obs.disconnect();
-        }
-      },
-      { threshold },
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [threshold]);
-  return { ref, visible };
-}
-
 function Reveal({
   children,
-  delay = 0,
   className = "",
 }: {
   children: ReactNode;
   delay?: number;
   className?: string;
 }) {
-  const { ref, visible } = useScrollReveal(0.1);
   return (
-    <div
-      ref={ref}
-      className={`transition-all duration-700 ease-out ${
-        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
-      } ${className}`}
-      style={{ transitionDelay: `${delay}ms` }}
-    >
+    <div className={className}>
       {children}
     </div>
   );
@@ -192,11 +161,11 @@ export function HomeScreen() {
           </Reveal>
           <div className="mt-8 md:mt-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6 max-w-6xl">
             <Reveal delay={160}>
-              <p className="text-base md:text-lg text-white/40 max-w-md leading-relaxed">
+              <p className="text-base md:text-lg text-white/55 max-w-md leading-relaxed">
                 A free 5-week accelerator. Pick a project, ship it with a cohort
                 behind you, and present what you built at Demo Day.
               </p>
-              <p className="mt-3 text-sm text-white/25">
+              <p className="mt-3 text-sm text-white/50">
                 For founders, operators, and anyone building something real.
               </p>
             </Reveal>
@@ -241,7 +210,7 @@ export function HomeScreen() {
               </h2>
             </Reveal>
             <Reveal delay={100}>
-              <p className="mt-6 text-base md:text-lg leading-relaxed text-white/35">
+              <p className="mt-6 text-base md:text-lg leading-relaxed text-white/60">
                 We started meeting weekly because building alone is slow and
                 quitting is easy. The structure worked — deadlines, pods,
                 accountability. So we opened it up. Five weeks, a cohort of
@@ -274,7 +243,7 @@ export function HomeScreen() {
                 </p>
               </Reveal>
               <Reveal delay={80}>
-                <p className="mt-3 text-sm text-white/25 max-w-xs leading-relaxed">
+                <p className="mt-3 text-sm text-white/50 max-w-xs leading-relaxed">
                   Weekly sessions. Daily office hours. Mentors when you need
                   them.
                 </p>
@@ -292,7 +261,7 @@ export function HomeScreen() {
                   }`}
                 >
                   <div className="flex items-baseline gap-5 md:gap-8">
-                    <span className="font-mono text-xs text-white/15 shrink-0">
+                    <span className="font-mono text-xs text-white/40 shrink-0">
                       {card.num}
                     </span>
                     <div className="flex-1 max-w-lg">
@@ -301,7 +270,7 @@ export function HomeScreen() {
                       >
                         {card.title}
                       </h3>
-                      <p className="mt-3 text-sm md:text-base text-white/35 leading-relaxed">
+                      <p className="mt-3 text-sm md:text-base text-white/60 leading-relaxed">
                         {card.desc}
                       </p>
                       <Link
@@ -370,7 +339,7 @@ export function HomeScreen() {
                     <h3 className="text-2xl md:text-3xl font-bold text-white">
                       I have something I want to ship.
                     </h3>
-                    <p className="mt-3 text-sm md:text-base text-white/35 max-w-sm">
+                    <p className="mt-3 text-sm md:text-base text-white/60 max-w-sm">
                       An app, a product, a company. Validate your idea, build it
                       in public, and pitch at Demo Day.
                     </p>
@@ -380,7 +349,7 @@ export function HomeScreen() {
                       >
                         Idea → working product
                       </span>
-                      <span className="text-xs text-white/20">
+                      <span className="text-xs text-white/40">
                         Demo Day pitch
                       </span>
                     </div>
@@ -422,7 +391,7 @@ export function HomeScreen() {
                     <h3 className="text-2xl md:text-3xl font-bold text-white">
                       I want to build something that changes how I work.
                     </h3>
-                    <p className="mt-3 text-sm md:text-base text-white/35">
+                    <p className="mt-3 text-sm md:text-base text-white/60">
                       Automate a workflow, redesign a process, solve a problem
                       your team actually has. Ship it and show the impact.
                     </p>
@@ -432,7 +401,7 @@ export function HomeScreen() {
                       >
                         Problem → measurable impact
                       </span>
-                      <span className="text-xs text-white/20">
+                      <span className="text-xs text-white/40">
                         Demo Day showcase
                       </span>
                     </div>
@@ -472,14 +441,14 @@ export function HomeScreen() {
                       className={`text-2xl lg:text-3xl font-bold tracking-tight transition-colors ${
                         t.highlight
                           ? "text-white"
-                          : "text-white/15 group-hover:text-white/30"
+                          : "text-white/30 group-hover:text-white/50"
                       }`}
                     >
                       {t.date}
                     </p>
                     <p
                       className={`mt-1 text-xs ${
-                        t.highlight ? `${accent.text}` : "text-white/25"
+                        t.highlight ? `${accent.text}` : "text-white/45"
                       }`}
                     >
                       {t.label}
@@ -518,14 +487,14 @@ export function HomeScreen() {
                 <div className="flex items-baseline gap-5">
                   <span
                     className={`text-xl font-bold w-16 shrink-0 ${
-                      t.highlight ? "text-white" : "text-white/15"
+                      t.highlight ? "text-white" : "text-white/35"
                     }`}
                   >
                     {t.date}
                   </span>
                   <span
                     className={`text-sm ${
-                      t.highlight ? `${accent.text}` : "text-white/30"
+                      t.highlight ? `${accent.text}` : "text-white/45"
                     }`}
                   >
                     {t.label}
@@ -573,7 +542,7 @@ export function HomeScreen() {
           <div className="flex items-center px-6 md:px-12 lg:px-20 py-10 md:py-24 md:border-l border-white/[0.06]">
             <div className="max-w-md">
               <Reveal delay={80}>
-                <p className="text-base text-white/35 leading-relaxed">
+                <p className="text-base text-white/60 leading-relaxed">
                   Five weeks, one project, a cohort pushing you forward. You
                   leave with something you shipped — not a certificate.
                 </p>
@@ -613,7 +582,7 @@ export function HomeScreen() {
               Buffalo, NY · Spring 2026
             </p>
           </div>
-          <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-white/20">
+          <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-white/40">
             <Link
               href="/curriculum"
               className="hover:text-white/50 transition-colors"
