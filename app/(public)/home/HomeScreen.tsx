@@ -107,11 +107,7 @@ function Reveal({
   delay?: number;
   className?: string;
 }) {
-  return (
-    <div className={className}>
-      {children}
-    </div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 export function HomeScreen() {
@@ -123,27 +119,6 @@ export function HomeScreen() {
     >
       {/* ═══ HERO ═══ */}
       <section className="relative min-h-[100svh] flex flex-col justify-center pt-24 md:pt-28 pb-10 md:pb-16">
-        {/* Nav */}
-        <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-6 md:px-12 py-5 z-10">
-          <span className="text-sm font-mono text-white/45 tracking-wider">
-            Buffalo, NY
-          </span>
-          <div className="flex items-center gap-6">
-            <Link
-              href="/curriculum"
-              className="text-sm text-white/45 hover:text-white transition-colors hidden sm:block"
-            >
-              Curriculum
-            </Link>
-            <Link
-              href="/apply"
-              className={`text-sm font-medium text-white ${accent.bg} px-5 py-2 rounded-full hover:${accent.bgHover} transition-colors`}
-            >
-              Join
-            </Link>
-          </div>
-        </div>
-
         <div className="px-6 md:px-12 lg:px-20">
           <Reveal>
             <p
@@ -179,12 +154,6 @@ export function HomeScreen() {
                   <span className="inline-block transition-transform group-hover:translate-x-0.5">
                     →
                   </span>
-                </Link>
-                <Link
-                  href="/signin"
-                  className="text-sm font-medium text-white/80 hover:text-white transition-colors"
-                >
-                  Sign in
                 </Link>
                 <Link
                   href="/curriculum"
