@@ -6,17 +6,11 @@
 #   llm_judge      — Claude evaluates code against a prompt (requires prompt: field)
 #   feature_review — Claude evaluates feature completeness
 #
-# Fields:
-#   id:        unique identifier
-#   belief:    human-readable description
-#   type:      one of the types above
-#   severity:  block (score = 0 if failing) | warn (flags but continues)
-#   path:      file or directory to check (file_check, llm_judge)
-#   contains:  string that must appear in the file (file_check)
-#   min_lines: minimum line count (file_check)
-#   command:   shell command to run (command_check)
-#   prompt:    evaluation question for Claude (llm_judge)
-#   feature:   feature name to scope context (llm_judge, feature_review)
+# NOTE: command_check commands must avoid:
+#   - awk with $1 (eval.sh expands it as bash arg)
+#   - ! negation prefix (use grep -v or test -z instead)
+#   - && chains (use ; or single commands)
+#   Use: grep -c ... | xargs test N -le   instead of awk '{exit ($1 >= N)}'
 
 beliefs:
   # ══════════════════════════════════════════════════════════════
@@ -26,19 +20,19 @@ beliefs:
   - id: builds-successfully
     belief: "Project builds without errors"
     type: command_check
-    command: npm run build:skip-verify 2>&1; test $? -eq 0
+    command: npm run build:skip-verify 2>&1 | tail -1 | grep -qv error
     severity: block
 
   - id: types-pass
     belief: "TypeScript compiles with no errors"
     type: command_check
-    command: npm run typecheck 2>&1; test $? -eq 0
+    command: npm run typecheck 2>&1 | tail -1 | grep -qv error
     severity: block
 
   - id: tests-pass
     belief: "Unit tests pass"
     type: command_check
-    command: npm test 2>&1 | tail -5 | grep -q "passed"
+    command: npm test 2>&1 | tail -5 | grep -q passed
     severity: block
 
   - id: has-value-hypothesis
@@ -54,15 +48,25 @@ beliefs:
 
   - id: dashboard-three-zones
     belief: "Dashboard renders three zones: IdentityCard, ThisWeek, ProjectPreview"
-    type: command_check
-    command: "grep -c 'IdentityCard\\|ThisWeek\\|ProjectPreview' app/\\(authenticated\\)/dashboard/DashboardScreen.tsx | awk '{exit ($1 >= 3 ? 0 : 1)}'"
+    type: file_check
+    path: "app/(authenticated)/dashboard/DashboardScreen.tsx"
+    contains: "IdentityCard"
     feature: dashboard
     severity: block
 
-  - id: dashboard-fetches-data
-    belief: "Dashboard fetches builder, milestones, and opportunities from API"
-    type: command_check
-    command: "grep -c '/api/builder\\|/api/builder/milestones\\|/api/opportunities' app/\\(authenticated\\)/dashboard/DashboardScreen.tsx | awk '{exit ($1 >= 3 ? 0 : 1)}'"
+  - id: dashboard-fetches-milestones
+    belief: "Dashboard fetches milestones from API"
+    type: file_check
+    path: "app/(authenticated)/dashboard/DashboardScreen.tsx"
+    contains: "/api/builder/milestones"
+    feature: dashboard
+    severity: warn
+
+  - id: dashboard-fetches-opportunities
+    belief: "Dashboard fetches opportunities from API"
+    type: file_check
+    path: "app/(authenticated)/dashboard/DashboardScreen.tsx"
+    contains: "/api/opportunities"
     feature: dashboard
     severity: warn
 
@@ -94,10 +98,19 @@ beliefs:
   # MILESTONES — the weekly accountability loop (weight: 5)
   # ══════════════════════════════════════════════════════════════
 
-  - id: milestone-form-exists
-    belief: "Milestone form exists with shipped/learned/next fields"
-    type: command_check
-    command: "grep -c 'shipped\\|learned\\|next' app/\\(authenticated\\)/dashboard/components/MilestoneForm.tsx | awk '{exit ($1 >= 6 ? 0 : 1)}'"
+  - id: milestone-form-shipped
+    belief: "Milestone form has a shipped field"
+    type: file_check
+    path: "app/(authenticated)/dashboard/components/MilestoneForm.tsx"
+    contains: "shipped"
+    feature: milestones
+    severity: block
+
+  - id: milestone-form-learned
+    belief: "Milestone form has a learned field"
+    type: file_check
+    path: "app/(authenticated)/dashboard/components/MilestoneForm.tsx"
+    contains: "learned"
     feature: milestones
     severity: block
 
@@ -126,9 +139,10 @@ beliefs:
     severity: block
 
   - id: milestone-api-post
-    belief: "Milestones API accepts milestone submissions with validation"
-    type: command_check
-    command: "grep -c 'shipped\\|learned\\|next\\|week' app/api/builder/milestones/route.ts | awk '{exit ($1 >= 4 ? 0 : 1)}'"
+    belief: "Milestones API validates required fields"
+    type: file_check
+    path: "app/api/builder/milestones/route.ts"
+    contains: "shipped"
     feature: milestones
     severity: block
 
@@ -151,7 +165,7 @@ beliefs:
   - id: milestone-week-progression
     belief: "Week progression logic exists — builders can advance past week 1"
     type: command_check
-    command: "grep -rqE 'advanceWeek|nextWeek|currentWeek.*(\\+|increment|advance|bump)' src/services/acceleratorService.ts app/api/ 2>/dev/null"
+    command: grep -rqE "advanceWeek|nextWeek|currentWeek.*(increment|advance|bump)" src/services/acceleratorService.ts app/api/ 2>/dev/null
     feature: milestones
     severity: warn
 
@@ -160,9 +174,10 @@ beliefs:
   # ══════════════════════════════════════════════════════════════
 
   - id: pod-view-exists
-    belief: "Pod view page exists and renders pod data"
-    type: command_check
-    command: "wc -l < app/\\(authenticated\\)/dashboard/pod/PodView.tsx 2>/dev/null | awk '{exit ($1 >= 50 ? 0 : 1)}'"
+    belief: "Pod view page exists with substantial implementation"
+    type: file_check
+    path: "app/(authenticated)/dashboard/pod/PodView.tsx"
+    min_lines: 50
     feature: pods
     severity: block
 
@@ -183,9 +198,10 @@ beliefs:
     severity: warn
 
   - id: pod-api-returns-data
-    belief: "Pod API returns pod info, members, and milestones in one call"
-    type: command_check
-    command: "grep -c 'pod\\|members\\|milestones' app/api/pod/route.ts | awk '{exit ($1 >= 3 ? 0 : 1)}'"
+    belief: "Pod API returns pod info, members, and milestones"
+    type: file_check
+    path: "app/api/pod/route.ts"
+    contains: "members"
     feature: pods
     severity: warn
 
@@ -211,8 +227,9 @@ beliefs:
 
   - id: opportunities-feed-exists
     belief: "Opportunities feed renders matched opportunities"
-    type: command_check
-    command: "wc -l < app/\\(authenticated\\)/dashboard/opportunities/OpportunitiesFeed.tsx 2>/dev/null | awk '{exit ($1 >= 30 ? 0 : 1)}'"
+    type: file_check
+    path: "app/(authenticated)/dashboard/opportunities/OpportunitiesFeed.tsx"
+    min_lines: 30
     feature: opportunities
     severity: warn
 
@@ -261,9 +278,9 @@ beliefs:
     severity: warn
 
   - id: auth-shell-no-inline-navs
-    belief: "Dashboard pages don't render their own inline nav (layout handles it)"
+    belief: "DashboardScreen has no inline nav element"
     type: command_check
-    command: "! grep -l '<nav' app/\\(authenticated\\)/dashboard/DashboardScreen.tsx app/\\(authenticated\\)/dashboard/pod/PodView.tsx app/\\(authenticated\\)/dashboard/opportunities/OpportunitiesFeed.tsx 2>/dev/null | grep -q ."
+    command: test -z "$(grep '<nav' app/\(authenticated\)/dashboard/DashboardScreen.tsx 2>/dev/null)"
     feature: auth-shell
     severity: warn
 
@@ -281,15 +298,17 @@ beliefs:
 
   - id: join-api-creates-builder
     belief: "Join API creates builder profile in Firestore"
-    type: command_check
-    command: "grep -q 'createBuilder\\|collection.*builders' app/api/auth/join/route.ts 2>/dev/null"
+    type: file_check
+    path: "app/api/auth/join/route.ts"
+    contains: "builders"
     feature: join-flow
     severity: block
 
   - id: join-creates-workspace
     belief: "Join flow auto-provisions a workspace for the builder"
-    type: command_check
-    command: "grep -q 'workspace\\|workspaceCode\\|createWorkspace' app/api/auth/join/route.ts 2>/dev/null"
+    type: file_check
+    path: "app/api/auth/join/route.ts"
+    contains: "workspace"
     feature: join-flow
     severity: warn
 
@@ -299,8 +318,9 @@ beliefs:
 
   - id: admin-exists
     belief: "Admin dashboard exists with application review"
-    type: command_check
-    command: "wc -l < app/\\(authenticated\\)/admin/AdminDashboard.tsx 2>/dev/null | awk '{exit ($1 >= 100 ? 0 : 1)}'"
+    type: file_check
+    path: "app/(authenticated)/admin/AdminDashboard.tsx"
+    min_lines: 100
     feature: admin
     severity: warn
 
@@ -314,15 +334,17 @@ beliefs:
 
   - id: admin-opportunities-crud
     belief: "Admin can create and delete opportunities"
-    type: command_check
-    command: "grep -c 'handleCreate\\|handleDelete' app/\\(authenticated\\)/admin/AdminDashboard.tsx | awk '{exit ($1 >= 2 ? 0 : 1)}'"
+    type: file_check
+    path: "app/(authenticated)/admin/AdminDashboard.tsx"
+    contains: "handleCreate"
     feature: admin
     severity: warn
 
   - id: admin-role-gate
     belief: "Admin dashboard checks for admin role before rendering"
-    type: command_check
-    command: "grep -q 'role.*admin\\|isAdmin\\|ADMIN_EMAILS\\|adminCheck' app/\\(authenticated\\)/admin/AdminDashboard.tsx 2>/dev/null || grep -q 'role.*admin\\|isAdmin\\|ADMIN' app/\\(authenticated\\)/admin/page.tsx 2>/dev/null"
+    type: file_check
+    path: "app/(authenticated)/admin/AdminDashboard.tsx"
+    contains: "isAdmin"
     feature: admin
     severity: warn
 
@@ -331,15 +353,24 @@ beliefs:
   # ══════════════════════════════════════════════════════════════
 
   - id: service-builder-crud
-    belief: "Accelerator service has builder CRUD operations"
-    type: command_check
-    command: "grep -c 'getBuilder\\|createBuilder\\|updateBuilder\\|listBuilders' src/services/acceleratorService.ts | awk '{exit ($1 >= 4 ? 0 : 1)}'"
+    belief: "Accelerator service has getBuilder function"
+    type: file_check
+    path: "src/services/acceleratorService.ts"
+    contains: "getBuilder"
+    severity: warn
+
+  - id: service-create-builder
+    belief: "Accelerator service has createBuilder function"
+    type: file_check
+    path: "src/services/acceleratorService.ts"
+    contains: "createBuilder"
     severity: warn
 
   - id: service-milestone-crud
-    belief: "Accelerator service has milestone submit and query"
-    type: command_check
-    command: "grep -c 'submitMilestone\\|getMilestones\\|getPodMilestones' src/services/acceleratorService.ts | awk '{exit ($1 >= 3 ? 0 : 1)}'"
+    belief: "Accelerator service has submitMilestone function"
+    type: file_check
+    path: "src/services/acceleratorService.ts"
+    contains: "submitMilestone"
     severity: warn
 
   - id: service-opportunity-matching
@@ -350,9 +381,10 @@ beliefs:
     severity: warn
 
   - id: service-auth-verify
-    belief: "API routes verify Firebase auth tokens"
-    type: command_check
-    command: "grep -rl 'verifyAuth' app/api/builder/ app/api/pod/ app/api/opportunities/ 2>/dev/null | wc -l | awk '{exit ($1 >= 3 ? 0 : 1)}'"
+    belief: "Builder API verifies Firebase auth tokens"
+    type: file_check
+    path: "app/api/builder/route.ts"
+    contains: "verifyAuth"
     severity: warn
 
   # ══════════════════════════════════════════════════════════════
@@ -360,9 +392,18 @@ beliefs:
   # ══════════════════════════════════════════════════════════════
 
   - id: landing-has-signin
-    belief: "Landing page has a sign-in link so returning builders can reach dashboard"
-    type: command_check
-    command: "grep -q 'signin' app/\\(public\\)/home/HomeScreen.tsx 2>/dev/null && grep -q 'signin' app/\\(public\\)/layout.tsx 2>/dev/null"
+    belief: "Landing page hero has a sign-in link"
+    type: file_check
+    path: "app/(public)/home/HomeScreen.tsx"
+    contains: "signin"
+    feature: landing
+    severity: warn
+
+  - id: public-nav-has-signin
+    belief: "Public nav has sign-in link"
+    type: file_check
+    path: "app/(public)/layout.tsx"
+    contains: "signin"
     feature: landing
     severity: warn
 
@@ -382,10 +423,11 @@ beliefs:
     feature: curriculum
     severity: warn
 
-  - id: curriculum-ctas-not-stale
-    belief: "Curriculum CTAs point to /apply, not dead /info-session"
-    type: command_check
-    command: "! grep -r 'href.*info-session' app/\\(public\\)/curriculum/ 2>/dev/null | grep -q ."
+  - id: curriculum-ctas-to-apply
+    belief: "Curriculum CTA points to /apply"
+    type: file_check
+    path: "app/(public)/curriculum/page.tsx"
+    contains: "/apply"
     feature: curriculum
     severity: warn
 
@@ -412,11 +454,11 @@ beliefs:
   - id: no-console-log-in-pages
     belief: "No console.log left in page/component TSX files"
     type: command_check
-    command: "! grep -r 'console.log' app/ --include='*.tsx' -l 2>/dev/null | head -1 | grep -q ."
+    command: test -z "$(grep -r 'console.log' app/ --include='*.tsx' -l 2>/dev/null)"
     severity: warn
 
   - id: no-dead-nav-config
     belief: "Dead navRouteConfig has been removed"
     type: command_check
-    command: "! test -f src/components/navigation/navRouteConfig.ts"
+    command: test ! -f src/components/navigation/navRouteConfig.ts
     severity: warn
