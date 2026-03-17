@@ -113,6 +113,19 @@ export async function POST(request: Request) {
       displayName: appData.name,
     });
 
+    // Generate workspace code (BUF-XXXX pattern)
+    const chars = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+    let workspaceCode = "BUF-";
+    for (let i = 0; i < 4; i++) {
+      workspaceCode += chars.charAt(
+        Math.floor(Math.random() * chars.length),
+      );
+    }
+
+    const projectTitle =
+      appData.whatToBuild || appData.startupStatus || "";
+    const handle = appData.name.toLowerCase().replace(/\s+/g, "-");
+
     // Create builder doc — simple 5-week model, no stage progression
     await adminDb
       .collection("builders")
@@ -120,20 +133,69 @@ export async function POST(request: Request) {
       .set({
         uid: userRecord.uid,
         name: appData.name,
-        handle: appData.name.toLowerCase().replace(/\s+/g, "-"),
+        handle,
         email: appData.email,
         track,
         role: "builder",
         podId: appData.podId || "",
         cohort: "spring-2026",
         currentWeek: 1,
-        tags: [],
-        workspaceCode: "",
-        projectTitle: appData.whatToBuild || appData.startupStatus || "",
+        tags:
+          track === "builder"
+            ? ["startup"]
+            : ["operations", "automation"],
+        workspaceCode,
+        projectTitle,
         projectDescription: "",
         profilePublic: false,
         createdAt: new Date(),
         lastActiveAt: new Date(),
+      });
+
+    // Auto-create workspace so builder never sees an empty state
+    await adminDb
+      .collection("workspaces")
+      .doc(workspaceCode)
+      .set({
+        code: workspaceCode,
+        projectName: projectTitle || "My Project",
+        description: projectTitle,
+        projectDescription: projectTitle,
+        oneLiner: "",
+        slug: handle,
+        creator: appData.name,
+        userId: userRecord.uid,
+        tags:
+          track === "builder"
+            ? ["startup"]
+            : ["operations", "automation"],
+        stage: "idea",
+        category: track === "builder" ? "startup" : "other",
+        isPublic: false,
+        visibility: "private",
+        bmcData: {
+          keyPartners: { items: [] },
+          keyActivities: { items: [] },
+          keyResources: { items: [] },
+          valuePropositions: { items: [] },
+          customerRelationships: { items: [] },
+          channels: { items: [] },
+          customerSegments: { items: [] },
+          costStructure: { items: [] },
+          revenueStreams: { items: [] },
+        },
+        journal: [],
+        versions: [],
+        pivots: [],
+        chatMessages: [],
+        documents: [],
+        contextNotes: [],
+        gives: [],
+        asks: [],
+        assets: [],
+        embeds: [],
+        createdAt: new Date().toISOString(),
+        lastModified: new Date().toISOString(),
       });
 
     // Mark invite as claimed

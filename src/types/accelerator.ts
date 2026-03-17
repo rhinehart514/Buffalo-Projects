@@ -129,6 +129,178 @@ export interface Opportunity {
 
 // ── Week Prompts ────────────────────────────────────────────────────
 
+// ── Extended Curriculum Data ──────────────────────────────────────
+
+export interface WeekCurriculumEntry {
+  title: string;
+  description: string;
+  topics: string[];
+  deliverable: string;
+  fresh?: string;
+  building?: string;
+}
+
+export const WEEK_CURRICULUM: Record<
+  Week,
+  { builder: WeekCurriculumEntry; operator: WeekCurriculumEntry }
+> = {
+  1: {
+    builder: {
+      title: "Orientation + Problem Selection",
+      description:
+        "Distribution-first mindset. Pick a real problem after talking to real people.",
+      topics: [
+        "Distribution-first thinking",
+        "Craft your 60-second pitch",
+        "Run fast problem interviews",
+        "Choose one focused ICP",
+      ],
+      deliverable: "Validated problem statement + 60-second pitch video",
+      fresh:
+        "Start with 3-5 problem areas and narrow to one based on user conversations.",
+      building:
+        "Refine your current product narrative around the clearest pain point.",
+    },
+    operator: {
+      title: "Orientation + Operator Toolkit",
+      description:
+        "Understand modern operator workflows and set up your personal stack.",
+      topics: [
+        "Operator workflows in 2026",
+        "Career positioning for operators",
+        "Tool stack setup",
+        "Pick your portfolio direction",
+      ],
+      deliverable:
+        "Personal toolkit audit + scoped portfolio project direction",
+    },
+  },
+  2: {
+    builder: {
+      title: "Build Sprint",
+      description:
+        "Ship the smallest useful MVP with fast, practical tooling.",
+      topics: [
+        "MVP scoping: smallest thing that works",
+        "Fast build stack: Cursor, Replit, v0",
+        "Build + deploy in one sprint",
+        "Instrument basic analytics",
+      ],
+      deliverable: "Live MVP with a shareable URL",
+      fresh: "Build one user flow end-to-end and get it live quickly.",
+      building:
+        "Ship the most requested feature or rebuild a broken core flow with modern tooling.",
+    },
+    operator: {
+      title: "Vibe Coding + Agent Workflows",
+      description:
+        "Build your first real tool and automate one meaningful workflow.",
+      topics: [
+        "Cursor / Replit / Lovable",
+        "Prompt-to-product workflow",
+        "Agent-assisted task automation",
+        "Deploy and share",
+      ],
+      deliverable: "Working tool + one automation that saves real time",
+    },
+  },
+  3: {
+    builder: {
+      title: "Distribution + First Users",
+      description:
+        "Pick one channel and get your first real users manually.",
+      topics: [
+        "Choose one primary distribution channel",
+        "Manual outreach and DTDTS",
+        "GEO basics",
+        "Simple user tracking in a CRM",
+      ],
+      deliverable:
+        "First 10 real users (not friends/family) using your product",
+      fresh:
+        "Meet users where they already are and bring in your first 10 one-by-one.",
+      building:
+        "Re-activate dormant users, tighten onboarding, and convert warm leads.",
+    },
+    operator: {
+      title: "Automation + GEO + Analysis",
+      description:
+        "Connect tools, improve visibility, and run stronger strategic analysis.",
+      topics: [
+        "n8n, Zapier, and Make",
+        "API-based no-code automation",
+        "GEO fundamentals",
+        "Research and synthesis workflows",
+      ],
+      deliverable:
+        "Multi-step workflow + GEO optimization brief for your project",
+    },
+  },
+  4: {
+    builder: {
+      title: "Iterate + Growth Systems",
+      description:
+        "Use feedback and data to improve retention and set up repeatable growth.",
+      topics: [
+        "Feedback loops that actually work",
+        "Metrics that matter (activation, retention)",
+        "Pivot-or-persevere decisions",
+        "Automation for repeatable growth",
+      ],
+      deliverable:
+        "Updated product + clear growth dashboard and next-step plan",
+      fresh:
+        "Prioritize retention signals over vanity metrics and iterate quickly.",
+      building:
+        "Double down on what is working, cut what is not, and systematize repeatable plays.",
+    },
+    operator: {
+      title: "Portfolio Build Sprint",
+      description:
+        "Execute your capstone sprint and get your portfolio project production-ready.",
+      topics: [
+        "Focused build sprint",
+        "Pod standups and unblock loops",
+        "Debugging with copilots",
+        "Polish and publish",
+      ],
+      deliverable: "Deployed, functional portfolio project",
+    },
+  },
+  5: {
+    builder: {
+      title: "Demo Day Prep + Demo Day",
+      description:
+        "Craft the story, rehearse the pitch, and present what you built.",
+      topics: [
+        "Pitch structure and storytelling",
+        "Show traction and learning",
+        "Rehearsal with pod feedback",
+        "Live product demo",
+      ],
+      deliverable: "Demo Day presentation + published project showcase",
+      fresh:
+        "Lean into your transformation from idea to working product in 5 weeks.",
+      building:
+        "Lead with traction, user proof, and the strongest next milestone.",
+    },
+    operator: {
+      title: "Storytelling + Portfolio Showcase",
+      description:
+        "Turn your work into a narrative and present it clearly.",
+      topics: [
+        "Demo storytelling",
+        "Video walkthrough + written case study",
+        "Presentation rehearsal",
+        "Live showcase + feedback",
+      ],
+      deliverable: "Portfolio showcase presentation + case study package",
+    },
+  },
+};
+
+// ── Week Prompts (compact form for backward compat) ──────────────
+
 export const WEEK_PROMPTS: Record<
   Week,
   {
