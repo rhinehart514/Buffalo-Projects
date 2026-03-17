@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import { OpportunityCard } from "../components/OpportunityCard";
@@ -57,26 +56,14 @@ export function OpportunitiesFeed() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#09090b]">
+      <div className="flex items-center justify-center py-32">
         <div className="h-6 w-6 animate-spin rounded-full border-2 border-white/20 border-t-blue-400" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-white selection:bg-blue-400/20">
-      <nav className="border-b border-white/[0.06] px-6 md:px-12 py-5 flex items-center justify-between">
-        <Link
-          href="/dashboard"
-          className="text-sm text-white/30 hover:text-white/50 transition-colors"
-        >
-          ← Dashboard
-        </Link>
-        <span className="text-sm font-mono text-white/20">
-          Buffalo Projects
-        </span>
-      </nav>
-
+    <div className="text-white selection:bg-blue-400/20">
       <div className="px-6 md:px-12 lg:px-20 py-12 md:py-16 max-w-3xl space-y-8">
         <div>
           <p className="text-xs font-mono text-blue-400/70 uppercase tracking-wider mb-2">

@@ -14,7 +14,6 @@ import type {
   WeeklyMilestone,
   Opportunity,
 } from "@/types/accelerator";
-import { WEEK_CURRICULUM } from "@/types/accelerator";
 
 type ViewState = "loading" | "not-signed-in" | "not-builder" | "dashboard";
 
@@ -112,7 +111,7 @@ export function DashboardScreen() {
   // ── Loading ──────────────────────────────────────────────────────
   if (viewState === "loading") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#09090b]">
+      <div className="flex items-center justify-center py-32">
         <div className="h-6 w-6 animate-spin rounded-full border-2 border-white/20 border-t-blue-400" />
       </div>
     );
@@ -121,7 +120,7 @@ export function DashboardScreen() {
   // ── Not signed in ────────────────────────────────────────────────
   if (viewState === "not-signed-in") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#09090b] px-6">
+      <div className="flex items-center justify-center px-6 py-32">
         <div className="max-w-md text-center">
           <h1 className="text-2xl font-bold text-white">Sign in required</h1>
           <p className="mt-3 text-sm text-white/40">
@@ -138,99 +137,33 @@ export function DashboardScreen() {
     );
   }
 
-  // ── Not in a cohort — value-first landing, not a dead end ──────
+  // ── Not in a cohort — simple apply prompt ──────────────────────
   if (viewState === "not-builder") {
     return (
-      <div className="min-h-screen bg-[#09090b] text-white">
-        <nav className="border-b border-white/[0.06] px-6 md:px-12 py-5 flex items-center justify-between">
+      <div className="px-6 md:px-12 lg:px-20 py-16 max-w-3xl space-y-8 text-white">
+        <div>
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
+            Welcome to Buffalo Projects
+          </h1>
+          <p className="mt-3 text-base text-white/40">
+            A free 5-week builder accelerator. Ship something real, get
+            accountability, present at Demo Day.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-4">
           <Link
-            href="/"
-            className="text-sm font-mono text-white/30 tracking-wider hover:text-white/50 transition-colors"
+            href="/apply"
+            className="inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white hover:brightness-110 transition-all"
           >
-            Buffalo Projects
+            Apply for the next cohort
           </Link>
-          <span className="text-sm text-white/40">{user?.email}</span>
-        </nav>
-
-        <div className="px-6 md:px-12 lg:px-20 py-16 max-w-3xl space-y-10">
-          <div>
-            <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
-              Welcome to Buffalo Projects
-            </h1>
-            <p className="mt-3 text-base text-white/40">
-              A free 5-week builder accelerator. Ship something real, get
-              accountability, present at Demo Day.
-            </p>
-          </div>
-
-          {/* What builders work on */}
-          <div className="space-y-4">
-            <p className="text-xs font-mono text-white/25 uppercase tracking-wider">
-              What you&apos;ll build
-            </p>
-            <div className="grid gap-4 md:grid-cols-2">
-              <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-5">
-                <p className="text-sm font-medium text-blue-400">
-                  Startup Builder Track
-                </p>
-                <p className="mt-1.5 text-xs text-white/35 leading-relaxed">
-                  Ship a product, get first users, pitch at Demo Day. For
-                  founders and aspiring founders.
-                </p>
-              </div>
-              <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-5">
-                <p className="text-sm font-medium text-blue-400">
-                  Operator Builder Track
-                </p>
-                <p className="mt-1.5 text-xs text-white/35 leading-relaxed">
-                  Learn AI tools, build a portfolio project, showcase your
-                  skills. For operators and career changers.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Curriculum preview */}
-          <div className="space-y-4">
-            <p className="text-xs font-mono text-white/25 uppercase tracking-wider">
-              5-week curriculum
-            </p>
-            <div className="space-y-2">
-              {([1, 2, 3, 4, 5] as const).map((week) => {
-                const curr = WEEK_CURRICULUM[week].builder;
-                return (
-                  <div
-                    key={week}
-                    className="flex items-baseline gap-4 py-2 border-b border-white/[0.04] last:border-0"
-                  >
-                    <span className="text-[10px] font-mono text-white/15 w-10 shrink-0">
-                      Wk {week}
-                    </span>
-                    <div>
-                      <p className="text-sm text-white/60">{curr.title}</p>
-                      <p className="text-xs text-white/25">{curr.description}</p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* CTA */}
-          <div className="flex items-center gap-4">
-            <Link
-              href="/apply"
-              className="inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white hover:brightness-110 transition-all"
-            >
-              Apply for the next cohort
-            </Link>
-            <Link
-              href="/curriculum"
-              className="text-sm text-white/30 hover:text-blue-400 transition-colors"
-            >
-              View full curriculum →
-            </Link>
-          </div>
+          <Link
+            href="/curriculum"
+            className="text-sm text-white/30 hover:text-blue-400 transition-colors"
+          >
+            View curriculum →
+          </Link>
         </div>
       </div>
     );
@@ -248,20 +181,7 @@ export function DashboardScreen() {
     "Builder";
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-white selection:bg-blue-400/20">
-      {/* Nav */}
-      <nav className="border-b border-white/[0.06] px-6 md:px-12 py-5 flex items-center justify-between">
-        <Link
-          href="/"
-          className="text-sm font-mono text-white/30 tracking-wider hover:text-white/50 transition-colors"
-        >
-          Buffalo Projects
-        </Link>
-        <div className="flex items-center gap-4">
-          <span className="text-sm text-white/40">{builder.email}</span>
-        </div>
-      </nav>
-
+    <div className="text-white selection:bg-blue-400/20">
       <div className="px-6 md:px-12 lg:px-20 py-12 md:py-16 max-w-3xl space-y-10">
         {/* Zone 1: Identity Card (the mirror) */}
         <IdentityCard
@@ -333,3 +253,4 @@ export function DashboardScreen() {
     </div>
   );
 }
+

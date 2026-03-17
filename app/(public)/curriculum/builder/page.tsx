@@ -108,11 +108,11 @@ export default function BuilderTrackPage() {
         </p>
 
         <a
-          href="/info-session"
+          href="/apply"
           className="mt-8 inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
         >
-          Join an info session
-          <span aria-hidden>↗</span>
+          Apply now
+          <span aria-hidden>→</span>
         </a>
 
         {/* Dual-path callouts */}

@@ -323,7 +323,7 @@ export function AdminDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-black px-6 pt-28 pb-20 md:px-16 lg:px-24">
+    <div className="px-6 pt-12 pb-20 md:px-16 lg:px-24">
       <div className="mx-auto max-w-5xl">
         <p className="text-xs uppercase tracking-[0.2em] text-[#3B82F6]">
           Admin

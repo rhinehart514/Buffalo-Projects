@@ -42,11 +42,11 @@ export default function CurriculumPage() {
         </p>
 
         <a
-          href="/info-session"
+          href="/apply"
           className="mt-8 inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
         >
-          Join an info session
-          <span aria-hidden>↗</span>
+          Apply now
+          <span aria-hidden>→</span>
         </a>
 
         <div className="mt-16 md:mt-20 grid gap-4 md:grid-cols-2">
