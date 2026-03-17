@@ -119,7 +119,8 @@ export function WeeklyUpdates() {
         const milestone = milestones.find((m) => m.week === week);
         const isActive =
           week === builder.currentWeek && !completedWeeks.has(week);
-        const isFuture = week > builder.currentWeek && !completedWeeks.has(week);
+        const isFuture =
+          week > builder.currentWeek && !completedWeeks.has(week);
         const isCompleted = completedWeeks.has(week);
         const isExpanded = expandedWeek === week;
         const prompt = WEEK_PROMPTS[week][track];
@@ -138,8 +139,7 @@ export function WeeklyUpdates() {
             {/* Header */}
             <button
               onClick={() =>
-                !isFuture &&
-                setExpandedWeek(isExpanded ? null : week)
+                !isFuture && setExpandedWeek(isExpanded ? null : week)
               }
               disabled={isFuture}
               className="w-full flex items-center justify-between text-left"

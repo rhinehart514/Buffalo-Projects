@@ -154,8 +154,7 @@ export const WEEK_PROMPTS: Record<
   2: {
     builder: {
       title: "Build Sprint",
-      prompt:
-        "Ship the smallest useful MVP with fast, practical tooling.",
+      prompt: "Ship the smallest useful MVP with fast, practical tooling.",
       deliverable: "Live MVP with a shareable URL",
     },
     operator: {
@@ -168,8 +167,7 @@ export const WEEK_PROMPTS: Record<
   3: {
     builder: {
       title: "Distribution + First Users",
-      prompt:
-        "Pick one channel and get your first real users manually.",
+      prompt: "Pick one channel and get your first real users manually.",
       deliverable:
         "First 10 real users (not friends/family) using your product",
     },
@@ -201,15 +199,12 @@ export const WEEK_PROMPTS: Record<
       title: "Demo Day Prep + Demo Day",
       prompt:
         "Craft the story, rehearse the pitch, and present what you built.",
-      deliverable:
-        "Demo Day presentation + published project showcase",
+      deliverable: "Demo Day presentation + published project showcase",
     },
     operator: {
       title: "Storytelling + Portfolio Showcase",
-      prompt:
-        "Turn your work into a narrative and present it clearly.",
-      deliverable:
-        "Portfolio showcase presentation + case study package",
+      prompt: "Turn your work into a narrative and present it clearly.",
+      deliverable: "Portfolio showcase presentation + case study package",
     },
   },
 };

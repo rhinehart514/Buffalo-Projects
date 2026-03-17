@@ -29,7 +29,13 @@ interface Application {
   score?: number;
 }
 
-type Tab = "applications" | "info-sessions" | "mentors" | "builders" | "pods" | "opportunities";
+type Tab =
+  | "applications"
+  | "info-sessions"
+  | "mentors"
+  | "builders"
+  | "pods"
+  | "opportunities";
 
 interface OpportunityItem {
   id: string;
@@ -524,9 +530,7 @@ export function AdminDashboard() {
           </div>
         )}
 
-        {tab === "opportunities" && (
-          <OpportunitiesPanel />
-        )}
+        {tab === "opportunities" && <OpportunitiesPanel />}
       </div>
     </div>
   );
@@ -648,7 +652,8 @@ function OpportunitiesPanel() {
     <div className="mt-8 space-y-6">
       <div className="flex items-center justify-between">
         <p className="text-sm text-white/40">
-          {opportunities.length} opportunit{opportunities.length === 1 ? "y" : "ies"}
+          {opportunities.length} opportunit
+          {opportunities.length === 1 ? "y" : "ies"}
         </p>
         <button
           onClick={() => setShowForm(!showForm)}
@@ -664,7 +669,9 @@ function OpportunitiesPanel() {
             <input
               placeholder="Title"
               value={form.title}
-              onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, title: e.target.value }))
+              }
               className="col-span-2 border border-white/10 bg-transparent px-3 py-2 text-sm text-white placeholder:text-white/20"
             />
             <input

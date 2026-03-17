@@ -45,9 +45,7 @@ async function getMilestones(builderId: string) {
     .where("builderId", "==", builderId)
     .orderBy("week", "asc")
     .get();
-  return snap.docs.map(
-    (d) => ({ id: d.id, ...d.data() }) as WeeklyMilestone,
-  );
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as WeeklyMilestone);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -118,9 +116,7 @@ export default async function ShowcasePage({ params }: Props) {
           </h1>
 
           {builder && (
-            <p className="mt-3 text-sm text-white/40">
-              by {builder.name}
-            </p>
+            <p className="mt-3 text-sm text-white/40">by {builder.name}</p>
           )}
 
           {workspace.oneLiner && (

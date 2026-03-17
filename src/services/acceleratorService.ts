@@ -202,9 +202,7 @@ export async function getMilestones(
     .where("builderId", "==", builderId)
     .orderBy("week", "asc")
     .get();
-  return snap.docs.map(
-    (d) => ({ id: d.id, ...d.data() }) as WeeklyMilestone,
-  );
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as WeeklyMilestone);
 }
 
 export async function getPodMilestones(
@@ -223,9 +221,7 @@ export async function getPodMilestones(
       .orderBy("submittedAt", "desc");
   }
   const snap = await q.get();
-  return snap.docs.map(
-    (d) => ({ id: d.id, ...d.data() }) as WeeklyMilestone,
-  );
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as WeeklyMilestone);
 }
 
 export async function addComment(

@@ -114,24 +114,27 @@ export async function POST(request: Request) {
     });
 
     // Create builder doc — simple 5-week model, no stage progression
-    await adminDb.collection("builders").doc(userRecord.uid).set({
-      uid: userRecord.uid,
-      name: appData.name,
-      handle: appData.name.toLowerCase().replace(/\s+/g, "-"),
-      email: appData.email,
-      track,
-      role: "builder",
-      podId: appData.podId || "",
-      cohort: "spring-2026",
-      currentWeek: 1,
-      tags: [],
-      workspaceCode: "",
-      projectTitle: appData.whatToBuild || appData.startupStatus || "",
-      projectDescription: "",
-      profilePublic: false,
-      createdAt: new Date(),
-      lastActiveAt: new Date(),
-    });
+    await adminDb
+      .collection("builders")
+      .doc(userRecord.uid)
+      .set({
+        uid: userRecord.uid,
+        name: appData.name,
+        handle: appData.name.toLowerCase().replace(/\s+/g, "-"),
+        email: appData.email,
+        track,
+        role: "builder",
+        podId: appData.podId || "",
+        cohort: "spring-2026",
+        currentWeek: 1,
+        tags: [],
+        workspaceCode: "",
+        projectTitle: appData.whatToBuild || appData.startupStatus || "",
+        projectDescription: "",
+        profilePublic: false,
+        createdAt: new Date(),
+        lastActiveAt: new Date(),
+      });
 
     // Mark invite as claimed
     await appDoc.ref.update({ inviteStatus: "claimed" });

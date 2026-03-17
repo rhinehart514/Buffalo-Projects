@@ -158,7 +158,9 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
               type="url"
               value={linkInput}
               onChange={(e) => setLinkInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addLink())}
+              onKeyDown={(e) =>
+                e.key === "Enter" && (e.preventDefault(), addLink())
+              }
               placeholder="https://..."
               className="flex-1 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/20 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20"
             />

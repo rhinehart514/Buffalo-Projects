@@ -10,7 +10,12 @@ import { WeekProgress } from "./components/WeekProgress";
 
 import { useAuthStore } from "@/stores/authStore";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
-import type { Builder, Week, WeeklyMilestone, Opportunity } from "@/types/accelerator";
+import type {
+  Builder,
+  Week,
+  WeeklyMilestone,
+  Opportunity,
+} from "@/types/accelerator";
 import { WEEK_PROMPTS } from "@/types/accelerator";
 
 type ViewState = "loading" | "not-signed-in" | "not-builder" | "dashboard";
@@ -44,7 +49,9 @@ export function DashboardScreen() {
       fetch("/api/opportunities", { headers }),
     ]);
 
-    const builderData = (await builderRes.json()) as { builder: Builder | null };
+    const builderData = (await builderRes.json()) as {
+      builder: Builder | null;
+    };
     const milestonesData = (await milestonesRes.json()) as {
       milestones: WeeklyMilestone[];
     };
@@ -185,7 +192,10 @@ export function DashboardScreen() {
   }
 
   const displayName =
-    user?.displayName || builder.name || user?.email?.split("@")[0] || "Builder";
+    user?.displayName ||
+    builder.name ||
+    user?.email?.split("@")[0] ||
+    "Builder";
   const currentWeekMilestone = milestones.find(
     (m) => m.week === builder.currentWeek,
   );
@@ -322,9 +332,7 @@ export function DashboardScreen() {
                 <OpportunityCard
                   key={opp.id}
                   opportunity={opp}
-                  matchedTags={builder.tags.filter((t) =>
-                    opp.tags.includes(t),
-                  )}
+                  matchedTags={builder.tags.filter((t) => opp.tags.includes(t))}
                 />
               ))}
             </div>

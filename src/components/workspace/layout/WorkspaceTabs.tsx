@@ -9,12 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui-next";
-import {
-  FileArchive,
-  Layers3,
-  LayoutDashboard,
-  BookOpen,
-} from "@/icons";
+import { FileArchive, Layers3, LayoutDashboard, BookOpen } from "@/icons";
 import type { LucideIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 

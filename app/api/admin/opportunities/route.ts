@@ -52,7 +52,14 @@ export async function POST(request: Request) {
       title: body.title,
       description: body.description ?? "",
       organization: body.organization,
-      type: body.type as "internship" | "job" | "grant" | "mentorship" | "event" | "resource" | "collaboration",
+      type: body.type as
+        | "internship"
+        | "job"
+        | "grant"
+        | "mentorship"
+        | "event"
+        | "resource"
+        | "collaboration",
       tags: body.tags ?? [],
       deadline: body.deadline,
       link: body.link,

@@ -12,10 +12,7 @@ export async function POST(request: Request) {
   try {
     const builder = await getBuilder(decoded.uid);
     if (!builder) {
-      return NextResponse.json(
-        { error: "Builder not found" },
-        { status: 404 },
-      );
+      return NextResponse.json({ error: "Builder not found" }, { status: 404 });
     }
 
     const { submissionId, text } = (await request.json()) as {

@@ -95,9 +95,7 @@ export default async function DemoDayPage() {
 
         {/* CTA */}
         <div className="mt-20 border-t border-white/[0.06] pt-10 text-center">
-          <p className="text-sm text-white/30">
-            Want to build something?
-          </p>
+          <p className="text-sm text-white/30">Want to build something?</p>
           <Link
             href="/apply"
             className="mt-3 inline-block rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white hover:brightness-110 transition-all"

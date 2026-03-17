@@ -4,12 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import { useAuthStore } from "@/stores/authStore";
-import type {
-  Builder,
-  Pod,
-  WeeklyMilestone,
-  Week,
-} from "@/types/accelerator";
+import type { Builder, Pod, WeeklyMilestone, Week } from "@/types/accelerator";
 import { WEEK_PROMPTS } from "@/types/accelerator";
 
 export function PodView() {
@@ -171,9 +166,7 @@ export function PodView() {
                 key={member.uid}
                 className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-4"
               >
-                <p className="text-sm font-medium text-white">
-                  {member.name}
-                </p>
+                <p className="text-sm font-medium text-white">{member.name}</p>
                 <p className="text-xs text-white/30 mt-0.5">
                   {member.projectTitle || "No project yet"}
                 </p>
@@ -220,8 +213,7 @@ export function PodView() {
                 .map((week) => (
                   <div key={week} className="space-y-3">
                     <p className="text-[10px] font-mono text-white/20 uppercase tracking-wider">
-                      Week {week} —{" "}
-                      {WEEK_PROMPTS[week].builder.title}
+                      Week {week} — {WEEK_PROMPTS[week].builder.title}
                     </p>
                     {milestonesByWeek[week]!.map((milestone) => {
                       const author = memberMap.get(milestone.builderId);
