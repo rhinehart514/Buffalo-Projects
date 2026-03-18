@@ -47,7 +47,9 @@ export function StatusBar({
           </span>
           <span className="text-xs text-white/40">·</span>
           <span className="text-xs text-white/30">
-            {builder.status === "completed" ? "Complete" : `Week ${builder.currentWeek} of 5`}
+            {builder.status === "completed"
+              ? "Complete"
+              : `Week ${builder.currentWeek} of 5`}
           </span>
         </div>
 
@@ -56,12 +58,16 @@ export function StatusBar({
             {motivationText}
           </span>
           {milestones.length > 0 && (
-            <span className={`rounded-full border px-2 py-0.5 text-[10px] ${
-              isComplete
-                ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400 font-medium"
-                : "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
-            }`}>
-              {isComplete ? "✓ Complete" : `${milestones.length} milestone${milestones.length !== 1 ? "s" : ""}`}
+            <span
+              className={`rounded-full border px-2 py-0.5 text-[10px] ${
+                isComplete
+                  ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400 font-medium"
+                  : "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+              }`}
+            >
+              {isComplete
+                ? "✓ Complete"
+                : `${milestones.length} milestone${milestones.length !== 1 ? "s" : ""}`}
             </span>
           )}
           <span className="rounded-full border border-blue-500/30 bg-blue-500/10 px-2 py-0.5 text-[10px] uppercase tracking-wider text-blue-400">

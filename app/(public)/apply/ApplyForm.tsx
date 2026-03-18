@@ -398,8 +398,15 @@ function DetailsForm({
           </div>
 
           <div className="form-row">
-            <label className={`mb-4 block font-mono text-xs tracking-[0.3em] uppercase ${errors["preferredDays"] ? "text-red-400/70" : "text-blue-400/70"}`}>
-              Preferred days for weekly sessions {errors["preferredDays"] && <span className="normal-case tracking-normal text-red-400/60">— select at least one</span>}
+            <label
+              className={`mb-4 block font-mono text-xs tracking-[0.3em] uppercase ${errors["preferredDays"] ? "text-red-400/70" : "text-blue-400/70"}`}
+            >
+              Preferred days for weekly sessions{" "}
+              {errors["preferredDays"] && (
+                <span className="normal-case tracking-normal text-red-400/60">
+                  — select at least one
+                </span>
+              )}
             </label>
             <div className="flex flex-wrap gap-3">
               {DAY_OPTIONS.map((day) => (

@@ -19,8 +19,10 @@ const weeks = [
       "Pick your portfolio direction",
     ],
     deliverable: "Personal toolkit audit + scoped portfolio project direction.",
-    fresh: "Start by auditing your current workflow — what's manual that shouldn't be?",
-    building: "Scope your existing project into a 5-week timeline with clear milestones.",
+    fresh:
+      "Start by auditing your current workflow — what's manual that shouldn't be?",
+    building:
+      "Scope your existing project into a 5-week timeline with clear milestones.",
   },
   {
     week: 2,
@@ -33,8 +35,10 @@ const weeks = [
       "Deploy and share",
     ],
     deliverable: "Working tool + one automation that saves real time.",
-    fresh: "Use Cursor or Lovable to build a simple tool that solves one pain point.",
-    building: "Add AI-assisted automation to an existing workflow — measure the time saved.",
+    fresh:
+      "Use Cursor or Lovable to build a simple tool that solves one pain point.",
+    building:
+      "Add AI-assisted automation to an existing workflow — measure the time saved.",
   },
   {
     week: 3,
@@ -46,7 +50,8 @@ const weeks = [
       "GEO fundamentals",
       "Research and synthesis workflows",
     ],
-    deliverable: "Multi-step workflow + GEO optimization brief for your project.",
+    deliverable:
+      "Multi-step workflow + GEO optimization brief for your project.",
     fresh: "Connect two tools you use daily into one automated pipeline.",
     building: "Layer GEO and multi-step automation onto your existing project.",
   },
@@ -61,8 +66,10 @@ const weeks = [
       "Polish and publish",
     ],
     deliverable: "Deployed, functional portfolio project.",
-    fresh: "Get your project deployed and live — even if it's rough, shipped beats perfect.",
-    building: "Polish edge cases, write documentation, prepare your case study.",
+    fresh:
+      "Get your project deployed and live — even if it's rough, shipped beats perfect.",
+    building:
+      "Polish edge cases, write documentation, prepare your case study.",
   },
   {
     week: 5,
@@ -76,7 +83,8 @@ const weeks = [
     ],
     deliverable: "Portfolio showcase presentation + case study package.",
     fresh: "Craft the story: what problem, what you built, what impact.",
-    building: "Record a polished walkthrough and write the case study that gets you hired.",
+    building:
+      "Record a polished walkthrough and write the case study that gets you hired.",
   },
 ];
 
@@ -145,14 +153,22 @@ export default function OperatorTrackPage() {
                     <div className="mt-4 grid gap-3 md:grid-cols-2">
                       {w.fresh && (
                         <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-3">
-                          <p className="text-[10px] text-white/40 uppercase tracking-wider mb-1">New to this?</p>
-                          <p className="text-xs text-white/40 leading-relaxed">{w.fresh}</p>
+                          <p className="text-[10px] text-white/40 uppercase tracking-wider mb-1">
+                            New to this?
+                          </p>
+                          <p className="text-xs text-white/40 leading-relaxed">
+                            {w.fresh}
+                          </p>
                         </div>
                       )}
                       {w.building && (
                         <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-3">
-                          <p className="text-[10px] text-white/40 uppercase tracking-wider mb-1">Already operating?</p>
-                          <p className="text-xs text-white/40 leading-relaxed">{w.building}</p>
+                          <p className="text-[10px] text-white/40 uppercase tracking-wider mb-1">
+                            Already operating?
+                          </p>
+                          <p className="text-xs text-white/40 leading-relaxed">
+                            {w.building}
+                          </p>
                         </div>
                       )}
                     </div>

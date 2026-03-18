@@ -29,9 +29,15 @@ export async function POST(request: Request) {
     }
 
     // Verify pod membership — builder can only comment on their pod's submissions
-    const submissionSnap = await adminDb.collection("submissions").doc(submissionId).get();
+    const submissionSnap = await adminDb
+      .collection("submissions")
+      .doc(submissionId)
+      .get();
     if (!submissionSnap.exists) {
-      return NextResponse.json({ error: "Submission not found" }, { status: 404 });
+      return NextResponse.json(
+        { error: "Submission not found" },
+        { status: 404 },
+      );
     }
     const submissionData = submissionSnap.data() as { podId: string };
     if (submissionData.podId !== builder.podId) {

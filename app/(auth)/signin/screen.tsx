@@ -142,23 +142,33 @@ export function SignInScreen() {
                 </Label>
                 <button
                   type="button"
-                  onClick={() => void (async () => {
-                    if (!email.trim()) {
-                      toast.error("Enter your email first, then click forgot password.");
-                      return;
-                    }
-                    try {
-                      const { sendPasswordResetEmail } = await import("firebase/auth");
-                      const { auth } = await import("@/services/firebase");
-                      if (auth) {
-                        await sendPasswordResetEmail(auth, email);
-                        setResetSent(true);
-                        toast.success("Password reset email sent. Check your inbox.");
+                  onClick={() =>
+                    void (async () => {
+                      if (!email.trim()) {
+                        toast.error(
+                          "Enter your email first, then click forgot password.",
+                        );
+                        return;
                       }
-                    } catch {
-                      toast.error("Couldn't send reset email. Check the address and try again.");
-                    }
-                  })()}
+                      try {
+                        const { sendPasswordResetEmail } = await import(
+                          "firebase/auth"
+                        );
+                        const { auth } = await import("@/services/firebase");
+                        if (auth) {
+                          await sendPasswordResetEmail(auth, email);
+                          setResetSent(true);
+                          toast.success(
+                            "Password reset email sent. Check your inbox.",
+                          );
+                        }
+                      } catch {
+                        toast.error(
+                          "Couldn't send reset email. Check the address and try again.",
+                        );
+                      }
+                    })()
+                  }
                   className="text-xs font-medium text-primary transition-colors hover:text-primary/80"
                 >
                   {resetSent ? "Reset email sent ✓" : "Forgot password?"}

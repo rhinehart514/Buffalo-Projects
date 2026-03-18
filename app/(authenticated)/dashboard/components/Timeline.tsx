@@ -44,7 +44,9 @@ export function Timeline({
             <div key={week}>
               <button
                 type="button"
-                onClick={() => done ? setExpandedWeek(isExpanded ? null : week) : undefined}
+                onClick={() =>
+                  done ? setExpandedWeek(isExpanded ? null : week) : undefined
+                }
                 className={`flex w-full items-start gap-3 py-2 text-left ${
                   isCurrent
                     ? "-mx-3 rounded-lg bg-blue-500/[0.04] px-3"
@@ -92,16 +94,28 @@ export function Timeline({
               {isExpanded && milestone && (
                 <div className="ml-8 mb-2 rounded-lg border border-white/[0.06] bg-white/[0.01] p-3 space-y-1.5">
                   <div>
-                    <span className="text-[10px] text-white/40 uppercase">Shipped: </span>
-                    <span className="text-xs text-white/60">{milestone.shipped}</span>
+                    <span className="text-[10px] text-white/40 uppercase">
+                      Shipped:{" "}
+                    </span>
+                    <span className="text-xs text-white/60">
+                      {milestone.shipped}
+                    </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-white/40 uppercase">Learned: </span>
-                    <span className="text-xs text-white/60">{milestone.learned}</span>
+                    <span className="text-[10px] text-white/40 uppercase">
+                      Learned:{" "}
+                    </span>
+                    <span className="text-xs text-white/60">
+                      {milestone.learned}
+                    </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-white/40 uppercase">Next: </span>
-                    <span className="text-xs text-white/60">{milestone.next}</span>
+                    <span className="text-[10px] text-white/40 uppercase">
+                      Next:{" "}
+                    </span>
+                    <span className="text-xs text-white/60">
+                      {milestone.next}
+                    </span>
                   </div>
                 </div>
               )}

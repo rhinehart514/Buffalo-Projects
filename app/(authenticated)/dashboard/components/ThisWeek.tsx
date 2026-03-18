@@ -48,7 +48,11 @@ export function ThisWeek({
                 ✓
               </span>
               <span className="text-[9px] leading-tight text-center text-emerald-400/50">
-                {["Orient", "Build", "Distribute", "Iterate", "Demo Day"][week - 1]}
+                {
+                  ["Orient", "Build", "Distribute", "Iterate", "Demo Day"][
+                    week - 1
+                  ]
+                }
               </span>
             </div>
           ))}
@@ -59,7 +63,8 @@ export function ThisWeek({
             Program complete
           </p>
           <p className="text-sm text-white/50">
-            You shipped 5 milestones. Your proof page is live — share it with employers, mentors, and anyone who should see what you built.
+            You shipped 5 milestones. Your proof page is live — share it with
+            employers, mentors, and anyone who should see what you built.
           </p>
           <div className="flex items-center justify-center gap-3 pt-2">
             <Link
@@ -89,7 +94,13 @@ export function ThisWeek({
         {([1, 2, 3, 4, 5] as Week[]).map((week) => {
           const done = completedWeeks.has(week);
           const isCurrent = week === builder.currentWeek;
-          const weekNames = ["Orient", "Build", "Distribute", "Iterate", "Demo Day"];
+          const weekNames = [
+            "Orient",
+            "Build",
+            "Distribute",
+            "Iterate",
+            "Demo Day",
+          ];
           return (
             <div
               key={week}
@@ -114,10 +125,16 @@ export function ThisWeek({
               >
                 {done ? "✓" : week}
               </span>
-              <span className={cn(
-                "text-[9px] leading-tight text-center",
-                isCurrent ? "text-blue-400/70" : done ? "text-emerald-400/50" : "text-white/20",
-              )}>
+              <span
+                className={cn(
+                  "text-[9px] leading-tight text-center",
+                  isCurrent
+                    ? "text-blue-400/70"
+                    : done
+                      ? "text-emerald-400/50"
+                      : "text-white/20",
+                )}
+              >
                 {weekNames[week - 1]}
               </span>
             </div>
@@ -224,7 +241,14 @@ export function ThisWeek({
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 rounded-full bg-white/[0.04] border border-white/[0.08] px-2.5 py-1 text-xs text-blue-400/70 hover:text-blue-400 transition-colors"
                     >
-                      {(() => { try { return new URL(url).hostname; } catch { return url; } })()} ↗
+                      {(() => {
+                        try {
+                          return new URL(url).hostname;
+                        } catch {
+                          return url;
+                        }
+                      })()}{" "}
+                      ↗
                     </a>
                   ))}
                 </div>

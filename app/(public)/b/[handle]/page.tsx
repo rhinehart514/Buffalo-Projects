@@ -70,9 +70,7 @@ export default async function BuilderProofPage({ params }: Props) {
   const completedWeeks = milestones.length;
 
   // Deduplicate opportunity types
-  const opportunityTypes = [
-    ...new Set(opportunities.map((o) => o.type)),
-  ];
+  const opportunityTypes = [...new Set(opportunities.map((o) => o.type))];
 
   return (
     <div className="mx-auto px-6 md:px-12 lg:px-20 py-16 md:py-24 max-w-3xl space-y-12">
@@ -143,7 +141,9 @@ export default async function BuilderProofPage({ params }: Props) {
                     hasMilestone ? "bg-blue-500/60" : "bg-white/[0.06]"
                   }`}
                 />
-                <p className={`text-[9px] text-center ${hasMilestone ? "text-blue-400/50" : "text-white/20"}`}>
+                <p
+                  className={`text-[9px] text-center ${hasMilestone ? "text-blue-400/50" : "text-white/20"}`}
+                >
                   W{week}
                 </p>
               </div>
@@ -189,7 +189,9 @@ export default async function BuilderProofPage({ params }: Props) {
                   <div className="flex flex-wrap gap-2 pt-1">
                     {m.evidenceLinks.map((url) => {
                       const host = safeHostname(url);
-                      if (!host) { return null; }
+                      if (!host) {
+                        return null;
+                      }
                       return (
                         <a
                           key={url}

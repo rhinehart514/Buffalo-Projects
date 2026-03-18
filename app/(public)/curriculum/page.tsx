@@ -52,19 +52,27 @@ export default function CurriculumPage() {
         {/* Program details */}
         <div className="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-4">
-            <p className="text-[10px] font-mono text-white/40 uppercase tracking-wider mb-1">Cost</p>
+            <p className="text-[10px] font-mono text-white/40 uppercase tracking-wider mb-1">
+              Cost
+            </p>
             <p className="text-lg font-bold text-white">Free</p>
           </div>
           <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-4">
-            <p className="text-[10px] font-mono text-white/40 uppercase tracking-wider mb-1">Duration</p>
+            <p className="text-[10px] font-mono text-white/40 uppercase tracking-wider mb-1">
+              Duration
+            </p>
             <p className="text-lg font-bold text-white">5 weeks</p>
           </div>
           <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-4">
-            <p className="text-[10px] font-mono text-white/40 uppercase tracking-wider mb-1">Time</p>
+            <p className="text-[10px] font-mono text-white/40 uppercase tracking-wider mb-1">
+              Time
+            </p>
             <p className="text-lg font-bold text-white">3-5 hrs/wk</p>
           </div>
           <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-4">
-            <p className="text-[10px] font-mono text-white/40 uppercase tracking-wider mb-1">Format</p>
+            <p className="text-[10px] font-mono text-white/40 uppercase tracking-wider mb-1">
+              Format
+            </p>
             <p className="text-lg font-bold text-white">Hybrid</p>
             <p className="text-[10px] text-white/30">Weekly sessions + async</p>
           </div>

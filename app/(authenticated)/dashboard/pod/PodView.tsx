@@ -289,7 +289,10 @@ export function PodView() {
                           {milestone.comments?.length > 0 && (
                             <div className="border-t border-white/[0.04] pt-3 space-y-2">
                               {milestone.comments.map((c, i) => (
-                                <div key={i} className="text-xs flex items-baseline gap-2">
+                                <div
+                                  key={i}
+                                  className="text-xs flex items-baseline gap-2"
+                                >
                                   <span className="font-medium text-white/50 shrink-0">
                                     {c.authorName}
                                   </span>
@@ -298,7 +301,11 @@ export function PodView() {
                                   </span>
                                   {c.createdAt && (
                                     <span className="text-[10px] text-white/20 shrink-0">
-                                      {new Date(typeof c.createdAt === "string" ? c.createdAt : c.createdAt).toLocaleDateString()}
+                                      {new Date(
+                                        typeof c.createdAt === "string"
+                                          ? c.createdAt
+                                          : c.createdAt,
+                                      ).toLocaleDateString()}
                                     </span>
                                   )}
                                 </div>

@@ -129,7 +129,10 @@ export async function POST(request: Request) {
     const projectTitle = appData.whatToBuild || appData.startupStatus || "";
 
     // Generate unique handle — check for collisions
-    let handle = appData.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    let handle = appData.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
     const handleSnap = await adminDb
       .collection("builders")
       .where("handle", "==", handle)
@@ -177,27 +180,28 @@ export async function POST(request: Request) {
         category: track === "builder" ? "startup" : "other",
         isPublic: false,
         visibility: "private",
-        bmcData: track === "builder"
-          ? {
-              keyPartners: { items: [] },
-              keyActivities: { items: [] },
-              keyResources: { items: [] },
-              valuePropositions: { items: [] },
-              customerRelationships: { items: [] },
-              channels: { items: [] },
-              customerSegments: { items: [] },
-              costStructure: { items: [] },
-              revenueStreams: { items: [] },
-            }
-          : {
-              // Impact Canvas — 6 blocks for operator track
-              currentState: { items: [] },
-              rootCauses: { items: [] },
-              stakeholders: { items: [] },
-              desiredState: { items: [] },
-              yourSolution: { items: [] },
-              impactMetrics: { items: [] },
-            },
+        bmcData:
+          track === "builder"
+            ? {
+                keyPartners: { items: [] },
+                keyActivities: { items: [] },
+                keyResources: { items: [] },
+                valuePropositions: { items: [] },
+                customerRelationships: { items: [] },
+                channels: { items: [] },
+                customerSegments: { items: [] },
+                costStructure: { items: [] },
+                revenueStreams: { items: [] },
+              }
+            : {
+                // Impact Canvas — 6 blocks for operator track
+                currentState: { items: [] },
+                rootCauses: { items: [] },
+                stakeholders: { items: [] },
+                desiredState: { items: [] },
+                yourSolution: { items: [] },
+                impactMetrics: { items: [] },
+              },
         journal: [],
         versions: [],
         pivots: [],
@@ -217,7 +221,9 @@ export async function POST(request: Request) {
       await batch.commit();
     } catch (batchErr) {
       // Batch failed — clean up the auth user to allow retry
-      await adminAuth.deleteUser(userRecord.uid).catch(() => { /* cleanup best-effort */ });
+      await adminAuth.deleteUser(userRecord.uid).catch(() => {
+        /* cleanup best-effort */
+      });
       throw batchErr;
     }
 

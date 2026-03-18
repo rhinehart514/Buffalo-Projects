@@ -70,10 +70,14 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
 
   const addLink = useCallback(() => {
     const trimmed = linkInput.trim();
-    if (!trimmed || evidenceLinks.includes(trimmed)) { return; }
+    if (!trimmed || evidenceLinks.includes(trimmed)) {
+      return;
+    }
     try {
       const url = new URL(trimmed);
-      if (url.protocol !== "http:" && url.protocol !== "https:") { return; }
+      if (url.protocol !== "http:" && url.protocol !== "https:") {
+        return;
+      }
       setEvidenceLinks((prev) => [...prev, url.href]);
       setLinkInput("");
     } catch {
@@ -190,7 +194,13 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
                   key={url}
                   className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] px-2.5 py-1 text-xs text-white/50"
                 >
-                  {(() => { try { return new URL(url).hostname; } catch { return url; } })()}
+                  {(() => {
+                    try {
+                      return new URL(url).hostname;
+                    } catch {
+                      return url;
+                    }
+                  })()}
                   <button
                     onClick={() => removeLink(url)}
                     className="text-white/40 hover:text-white/60"
@@ -208,7 +218,9 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
       <div className="space-y-2">
         {confirming && (
           <p className="text-xs text-amber-400/70 text-center">
-            This will advance you to {week < 5 ? `Week ${week + 1}` : "program completion"}. Click again to confirm.
+            This will advance you to{" "}
+            {week < 5 ? `Week ${week + 1}` : "program completion"}. Click again
+            to confirm.
           </p>
         )}
         <div className="flex gap-2">

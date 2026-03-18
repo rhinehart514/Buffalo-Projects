@@ -210,7 +210,7 @@ export function AdminDashboard() {
           setApplications(data.applications ?? []);
         }
       } catch {
-        toast.error("Something went wrong. Please try again.")
+        toast.error("Something went wrong. Please try again.");
       } finally {
         setLoading(false);
       }
@@ -240,7 +240,7 @@ export function AdminDashboard() {
           setInfoSignups(data.signups ?? []);
         }
       } catch {
-        toast.error("Something went wrong. Please try again.")
+        toast.error("Something went wrong. Please try again.");
       }
     };
     void load();
@@ -268,7 +268,7 @@ export function AdminDashboard() {
           setMentors(data.mentors ?? []);
         }
       } catch {
-        toast.error("Something went wrong. Please try again.")
+        toast.error("Something went wrong. Please try again.");
       }
     };
     void load();
@@ -316,7 +316,7 @@ export function AdminDashboard() {
         );
       }
     } catch {
-      toast.error("Something went wrong. Please try again.")
+      toast.error("Something went wrong. Please try again.");
     }
   };
 
@@ -588,7 +588,7 @@ function OpportunitiesPanel() {
         setOpportunities(data.opportunities ?? []);
       }
     } catch {
-      toast.error("Something went wrong. Please try again.")
+      toast.error("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -637,7 +637,7 @@ function OpportunitiesPanel() {
         await fetchOpportunities();
       }
     } catch {
-      toast.error("Something went wrong. Please try again.")
+      toast.error("Something went wrong. Please try again.");
     }
   };
 
@@ -656,7 +656,7 @@ function OpportunitiesPanel() {
       });
       await fetchOpportunities();
     } catch {
-      toast.error("Something went wrong. Please try again.")
+      toast.error("Something went wrong. Please try again.");
     }
   };
 

@@ -17,7 +17,12 @@ import type {
   Opportunity,
 } from "@/types/accelerator";
 
-type ViewState = "loading" | "not-signed-in" | "not-builder" | "dashboard" | "error";
+type ViewState =
+  | "loading"
+  | "not-signed-in"
+  | "not-builder"
+  | "dashboard"
+  | "error";
 
 export function DashboardScreen() {
   const { user, loading: authLoading } = useAuthStore();
@@ -74,7 +79,9 @@ export function DashboardScreen() {
       }
 
       if (oppsRes?.ok) {
-        const oppsData = (await oppsRes.json()) as { opportunities: Opportunity[] };
+        const oppsData = (await oppsRes.json()) as {
+          opportunities: Opportunity[];
+        };
         setOpportunities(oppsData.opportunities ?? []);
       }
 
@@ -126,7 +133,10 @@ export function DashboardScreen() {
         toast.error("Couldn't submit your milestone. Please try again.");
         return;
       }
-      const result = (await res.json()) as { completed?: boolean; currentWeek?: number };
+      const result = (await res.json()) as {
+        completed?: boolean;
+        currentWeek?: number;
+      };
       if (result.completed) {
         toast.success("Program complete! Your proof page is live.");
       } else {
@@ -142,12 +152,17 @@ export function DashboardScreen() {
     return (
       <div className="flex items-center justify-center px-6 py-32">
         <div className="max-w-md text-center">
-          <h1 className="text-2xl font-bold text-white">Something went wrong</h1>
+          <h1 className="text-2xl font-bold text-white">
+            Something went wrong
+          </h1>
           <p className="mt-3 text-sm text-white/40">
             We couldn&apos;t load your dashboard. Please try again.
           </p>
           <button
-            onClick={() => { setViewState("loading"); void fetchData(); }}
+            onClick={() => {
+              setViewState("loading");
+              void fetchData();
+            }}
             className="mt-6 inline-block rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white hover:brightness-110 transition-all"
           >
             Retry
@@ -244,12 +259,17 @@ export function DashboardScreen() {
     return (
       <div className="flex items-center justify-center px-6 py-32">
         <div className="max-w-md text-center">
-          <h1 className="text-2xl font-bold text-white">Something went wrong</h1>
+          <h1 className="text-2xl font-bold text-white">
+            Something went wrong
+          </h1>
           <p className="mt-3 text-sm text-white/40">
             Your builder profile couldn&apos;t be loaded.
           </p>
           <button
-            onClick={() => { setViewState("loading"); void fetchData(); }}
+            onClick={() => {
+              setViewState("loading");
+              void fetchData();
+            }}
             className="mt-6 inline-block rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white hover:brightness-110 transition-all"
           >
             Retry
@@ -328,7 +348,8 @@ export function DashboardScreen() {
             ) : (
               <div className="rounded-lg border border-dashed border-white/[0.08] bg-white/[0.01] p-4">
                 <p className="text-xs text-white/30">
-                  No opportunities matched yet. Check back as new ones are posted.
+                  No opportunities matched yet. Check back as new ones are
+                  posted.
                 </p>
               </div>
             )}
