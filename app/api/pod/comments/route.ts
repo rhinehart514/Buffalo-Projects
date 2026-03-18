@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
 import { getBuilder, addComment } from "@/services/acceleratorService";
+import { adminDb } from "@/services/firebaseAdmin";
 
 export async function POST(request: Request) {
   const decoded = await verifyAuth(request);
@@ -25,6 +26,16 @@ export async function POST(request: Request) {
         { error: "submissionId and text are required" },
         { status: 400 },
       );
+    }
+
+    // Verify pod membership — builder can only comment on their pod's submissions
+    const submissionSnap = await adminDb.collection("submissions").doc(submissionId).get();
+    if (!submissionSnap.exists) {
+      return NextResponse.json({ error: "Submission not found" }, { status: 404 });
+    }
+    const submissionData = submissionSnap.data() as { podId: string };
+    if (submissionData.podId !== builder.podId) {
+      return NextResponse.json({ error: "Not in this pod" }, { status: 403 });
     }
 
     await addComment(submissionId, {

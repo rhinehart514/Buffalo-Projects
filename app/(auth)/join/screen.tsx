@@ -94,7 +94,7 @@ export function JoinScreen() {
         await signInWithCustomToken(auth, customToken);
       }
 
-      router.replace("/");
+      router.replace("/dashboard");
     } catch {
       setError("Something went wrong. Please try again.");
       setSubmitting(false);
@@ -122,6 +122,20 @@ export function JoinScreen() {
           >
             <AlertDescription>{error}</AlertDescription>
           </Alert>
+          <div className="mt-6 flex gap-4">
+            <a
+              href="/apply"
+              className="text-sm text-blue-400/70 hover:text-blue-400 transition-colors"
+            >
+              Apply for the next cohort →
+            </a>
+            <a
+              href="/signin"
+              className="text-sm text-white/40 hover:text-white/60 transition-colors"
+            >
+              Already have an account? Sign in
+            </a>
+          </div>
         </div>
       </div>
     );

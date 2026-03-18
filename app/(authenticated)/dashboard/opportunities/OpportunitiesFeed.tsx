@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import { OpportunityCard } from "../components/OpportunityCard";
 
@@ -16,19 +17,30 @@ export function OpportunitiesFeed() {
   const [filter, setFilter] = useState<FilterType>("all");
 
   const fetchOpportunities = useCallback(async () => {
-    const { getAuth } = await import("firebase/auth");
-    const currentUser = getAuth().currentUser;
-    if (!currentUser) {
-      return;
-    }
+    try {
+      const { getAuth } = await import("firebase/auth");
+      const currentUser = getAuth().currentUser;
+      if (!currentUser) {
+        return;
+      }
 
-    const idToken = await currentUser.getIdToken();
-    const res = await fetch("/api/opportunities", {
-      headers: { Authorization: `Bearer ${idToken}` },
-    });
-    const data = (await res.json()) as { opportunities: Opportunity[] };
-    setOpportunities(data.opportunities ?? []);
-    setLoading(false);
+      const idToken = await currentUser.getIdToken();
+      const res = await fetch("/api/opportunities", {
+        headers: { Authorization: `Bearer ${idToken}` },
+      });
+
+      if (!res.ok) {
+        setLoading(false);
+        return;
+      }
+
+      const data = (await res.json()) as { opportunities: Opportunity[] };
+      setOpportunities(data.opportunities ?? []);
+    } catch {
+      toast.error("Couldn't load opportunities.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -70,10 +82,10 @@ export function OpportunitiesFeed() {
             Opportunities
           </p>
           <h1 className="text-2xl md:text-3xl font-bold text-white">
-            Matched for you
+            Opportunities
           </h1>
           <p className="mt-2 text-sm text-white/40">
-            Based on your project tags and interests
+            Internships, jobs, grants, and more from the community
           </p>
         </div>
 

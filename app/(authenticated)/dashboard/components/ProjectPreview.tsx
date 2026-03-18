@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useState } from "react";
+import { toast } from "sonner";
 
 import type { Builder, WeeklyMilestone } from "@/types/accelerator";
 
@@ -13,9 +14,7 @@ interface ProjectPreviewProps {
 export function ProjectPreview({ builder, milestones }: ProjectPreviewProps) {
   const [copied, setCopied] = useState(false);
 
-  const projectUrl = builder.workspaceCode
-    ? `/p/${builder.handle}`
-    : null;
+  const projectUrl = `/b/${builder.handle}`;
   const editUrl = builder.workspaceCode
     ? `/edit/${builder.workspaceCode}`
     : null;
@@ -23,19 +22,19 @@ export function ProjectPreview({ builder, milestones }: ProjectPreviewProps) {
   const sortedMilestones = [...milestones].sort((a, b) => a.week - b.week);
 
   const handleShare = useCallback(async () => {
-    const url = `${window.location.origin}/p/${builder.handle}`;
+    const url = `${window.location.origin}/b/${builder.handle}`;
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Fallback — select-and-copy not needed for modern browsers
+      toast.error("Couldn't copy link. Try copying from the address bar.");
     }
   }, [builder.handle]);
 
   return (
     <div className="space-y-3">
-      <p className="text-xs font-mono text-white/25 uppercase tracking-wider">
+      <p className="text-xs font-mono text-white/40 uppercase tracking-wider">
         Your Project
       </p>
 
@@ -43,7 +42,7 @@ export function ProjectPreview({ builder, milestones }: ProjectPreviewProps) {
         {/* Project header */}
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1 min-w-0">
-            <p className="text-[10px] text-white/20 uppercase tracking-wider mb-1">
+            <p className="text-[10px] text-white/40 uppercase tracking-wider mb-1">
               {builder.track === "builder" ? "Startup" : "Portfolio"} Project
             </p>
             <h3 className="text-lg font-semibold text-white">
@@ -63,7 +62,7 @@ export function ProjectPreview({ builder, milestones }: ProjectPreviewProps) {
                 Published
               </span>
             ) : (
-              <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-0.5 text-[10px] font-medium text-white/25">
+              <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-0.5 text-[10px] font-medium text-white/40">
                 Draft
               </span>
             )}
@@ -87,7 +86,7 @@ export function ProjectPreview({ builder, milestones }: ProjectPreviewProps) {
         {/* Milestone journey */}
         {sortedMilestones.length > 0 && (
           <div className="space-y-2">
-            <p className="text-[10px] text-white/20 uppercase tracking-wider">
+            <p className="text-[10px] text-white/40 uppercase tracking-wider">
               Journey
             </p>
             <div className="flex items-center gap-1">
@@ -99,15 +98,13 @@ export function ProjectPreview({ builder, milestones }: ProjectPreviewProps) {
                   <div
                     key={week}
                     className={`h-2 flex-1 rounded-full transition-colors ${
-                      hasMilestone
-                        ? "bg-blue-500/60"
-                        : "bg-white/[0.06]"
+                      hasMilestone ? "bg-blue-500/60" : "bg-white/[0.06]"
                     }`}
                   />
                 );
               })}
             </div>
-            <p className="text-[10px] text-white/20">
+            <p className="text-[10px] text-white/40">
               {sortedMilestones.length} of 5 weeks completed
             </p>
           </div>
@@ -117,7 +114,7 @@ export function ProjectPreview({ builder, milestones }: ProjectPreviewProps) {
         {sortedMilestones.some(
           (m) => m.evidenceLinks && m.evidenceLinks.length > 0,
         ) && (
-          <p className="text-xs text-white/25">
+          <p className="text-xs text-white/40">
             {sortedMilestones.reduce(
               (acc, m) => acc + (m.evidenceLinks?.length ?? 0),
               0,
@@ -136,14 +133,12 @@ export function ProjectPreview({ builder, milestones }: ProjectPreviewProps) {
               Edit project →
             </Link>
           )}
-          {projectUrl && (
-            <Link
-              href={projectUrl}
-              className="inline-flex items-center gap-1.5 text-sm text-white/50 hover:text-blue-400 transition-colors"
-            >
-              Preview page →
-            </Link>
-          )}
+          <Link
+            href={projectUrl}
+            className="inline-flex items-center gap-1.5 text-sm text-white/50 hover:text-blue-400 transition-colors"
+          >
+            Preview page →
+          </Link>
           <button
             onClick={() => void handleShare()}
             className="inline-flex items-center gap-1.5 text-sm text-white/50 hover:text-blue-400 transition-colors"

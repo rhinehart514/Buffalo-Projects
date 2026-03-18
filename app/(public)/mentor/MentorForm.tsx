@@ -3,6 +3,7 @@
 import { gsap } from "gsap";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 
 const CONTRIBUTION_TYPES = [
   "Lead a Mentor Day",
@@ -89,9 +90,11 @@ export function MentorForm() {
       if (res.ok) {
         setSubmitted(true);
         window.scrollTo(0, 0);
+      } else {
+        toast.error("Couldn't submit your form. Please try again.");
       }
     } catch {
-      // silently fail
+      toast.error("Network error — check your connection and try again.");
     } finally {
       setSubmitting(false);
     }

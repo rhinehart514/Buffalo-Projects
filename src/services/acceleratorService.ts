@@ -109,6 +109,14 @@ export async function listBuilders(cohort = "spring-2026"): Promise<Builder[]> {
   return snap.docs.map((d) => ({ uid: d.id, ...d.data() }) as Builder);
 }
 
+export async function listBuildersByPod(podId: string): Promise<Builder[]> {
+  const snap = await adminDb
+    .collection("builders")
+    .where("podId", "==", podId)
+    .get();
+  return snap.docs.map((d) => ({ uid: d.id, ...d.data() }) as Builder);
+}
+
 // ── Pods ────────────────────────────────────────────────────────────
 
 export async function getPod(podId: string): Promise<Pod | null> {
@@ -136,15 +144,11 @@ export async function addToPod(
   podId: string,
   builderId: string,
 ): Promise<void> {
-  const pod = await getPod(podId);
-  if (!pod) {
-    throw new Error("Pod not found");
-  }
   await adminDb
     .collection("pods")
     .doc(podId)
     .update({
-      memberIds: [...pod.memberIds, builderId],
+      memberIds: FieldValue.arrayUnion(builderId),
     });
 }
 
@@ -157,42 +161,6 @@ export async function listPods(cohort = "spring-2026"): Promise<Pod[]> {
 }
 
 // ── Weekly Milestones ───────────────────────────────────────────────
-
-export async function submitMilestone(data: {
-  builderId: string;
-  podId: string;
-  week: Week;
-  shipped: string;
-  learned: string;
-  next: string;
-  evidenceLinks?: string[];
-}): Promise<WeeklyMilestone> {
-  const docId = `${data.builderId}_week${data.week}`;
-  const milestone: Omit<WeeklyMilestone, "id"> = {
-    builderId: data.builderId,
-    podId: data.podId,
-    week: data.week,
-    shipped: data.shipped,
-    learned: data.learned,
-    next: data.next,
-    evidenceLinks: data.evidenceLinks ?? [],
-    comments: [],
-    submittedAt: new Date(),
-  };
-
-  await adminDb
-    .collection("submissions")
-    .doc(docId)
-    .set(
-      {
-        ...milestone,
-        submittedAt: FieldValue.serverTimestamp(),
-      },
-      { merge: true },
-    );
-
-  return { id: docId, ...milestone };
-}
 
 export async function getMilestones(
   builderId: string,
@@ -228,19 +196,14 @@ export async function addComment(
   submissionId: string,
   comment: Comment,
 ): Promise<void> {
-  const snap = await adminDb.collection("submissions").doc(submissionId).get();
-  if (!snap.exists) {
-    throw new Error("Submission not found");
-  }
-  const sub = snap.data() as WeeklyMilestone;
   await adminDb
     .collection("submissions")
     .doc(submissionId)
     .update({
-      comments: [
-        ...(sub.comments ?? []),
-        { ...comment, createdAt: FieldValue.serverTimestamp() },
-      ],
+      comments: FieldValue.arrayUnion({
+        ...comment,
+        createdAt: new Date().toISOString(),
+      }),
     });
 }
 
@@ -296,6 +259,7 @@ export async function getMatchedOpportunities(
     .where("active", "==", true)
     .where("tags", "array-contains-any", queryTags)
     .orderBy("createdAt", "desc")
+    .limit(20)
     .get();
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Opportunity);
 }

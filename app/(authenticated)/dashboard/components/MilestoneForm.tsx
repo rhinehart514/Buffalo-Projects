@@ -26,6 +26,7 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
   const [linkInput, setLinkInput] = useState("");
   const [evidenceLinks, setEvidenceLinks] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
+  const [confirming, setConfirming] = useState(false);
 
   // Load draft from localStorage
   useEffect(() => {
@@ -69,9 +70,14 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
 
   const addLink = useCallback(() => {
     const trimmed = linkInput.trim();
-    if (trimmed && !evidenceLinks.includes(trimmed)) {
-      setEvidenceLinks((prev) => [...prev, trimmed]);
+    if (!trimmed || evidenceLinks.includes(trimmed)) { return; }
+    try {
+      const url = new URL(trimmed);
+      if (url.protocol !== "http:" && url.protocol !== "https:") { return; }
+      setEvidenceLinks((prev) => [...prev, url.href]);
       setLinkInput("");
+    } catch {
+      // Not a valid URL — ignore
     }
   }, [linkInput, evidenceLinks]);
 
@@ -83,7 +89,12 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
     if (!shipped.trim() || !learned.trim() || !next.trim()) {
       return;
     }
+    if (!confirming) {
+      setConfirming(true);
+      return;
+    }
     setSubmitting(true);
+    setConfirming(false);
     try {
       await onSubmit({ shipped, learned, next, evidenceLinks });
       localStorage.removeItem(DRAFT_KEY(week));
@@ -102,7 +113,7 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
           Week {week} — {prompt.title}
         </p>
         <p className="text-sm text-white/40">{prompt.prompt}</p>
-        <p className="text-xs text-white/25">
+        <p className="text-xs text-white/40">
           Deliverable: {prompt.deliverable}
         </p>
       </div>
@@ -118,7 +129,7 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
             onChange={(e) => setShipped(e.target.value)}
             placeholder="Describe what you shipped, built, or completed..."
             rows={3}
-            className="w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/20 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 resize-none"
+            className="w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 resize-none"
           />
         </div>
 
@@ -131,7 +142,7 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
             onChange={(e) => setLearned(e.target.value)}
             placeholder="What surprised you? What assumption changed?"
             rows={3}
-            className="w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/20 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 resize-none"
+            className="w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 resize-none"
           />
         </div>
 
@@ -144,7 +155,7 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
             onChange={(e) => setNext(e.target.value)}
             placeholder="What's the plan for next week?"
             rows={2}
-            className="w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/20 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 resize-none"
+            className="w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 resize-none"
           />
         </div>
 
@@ -162,7 +173,7 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
                 e.key === "Enter" && (e.preventDefault(), addLink())
               }
               placeholder="https://..."
-              className="flex-1 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/20 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20"
+              className="flex-1 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20"
             />
             <button
               type="button"
@@ -179,10 +190,10 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
                   key={url}
                   className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] px-2.5 py-1 text-xs text-white/50"
                 >
-                  {new URL(url).hostname}
+                  {(() => { try { return new URL(url).hostname; } catch { return url; } })()}
                   <button
                     onClick={() => removeLink(url)}
-                    className="text-white/25 hover:text-white/60"
+                    className="text-white/40 hover:text-white/60"
                   >
                     ×
                   </button>
@@ -194,13 +205,36 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
       </div>
 
       {/* Submit */}
-      <button
-        onClick={() => void handleSubmit()}
-        disabled={!isValid || submitting}
-        className="w-full rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white hover:brightness-110 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
-      >
-        {submitting ? "Submitting..." : "Submit Week " + week + " Milestone"}
-      </button>
+      <div className="space-y-2">
+        {confirming && (
+          <p className="text-xs text-amber-400/70 text-center">
+            This will advance you to {week < 5 ? `Week ${week + 1}` : "program completion"}. Click again to confirm.
+          </p>
+        )}
+        <div className="flex gap-2">
+          {confirming && (
+            <button
+              onClick={() => setConfirming(false)}
+              className="flex-1 rounded-full border border-white/[0.08] bg-white/[0.02] px-6 py-3 text-sm text-white/40 hover:text-white/60 transition-colors"
+            >
+              Cancel
+            </button>
+          )}
+          <button
+            onClick={() => void handleSubmit()}
+            disabled={!isValid || submitting}
+            className={`flex-1 rounded-full px-6 py-3 text-sm font-medium text-white hover:brightness-110 transition-all disabled:opacity-30 disabled:cursor-not-allowed ${
+              confirming ? "bg-amber-500" : "bg-blue-500"
+            }`}
+          >
+            {submitting
+              ? "Submitting..."
+              : confirming
+                ? "Confirm & Submit"
+                : `Submit Week ${week} Milestone`}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

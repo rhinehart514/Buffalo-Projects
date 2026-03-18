@@ -26,7 +26,7 @@ export function OpportunityCard({
       href={opportunity.link}
       target="_blank"
       rel="noopener noreferrer"
-      className="group block rounded-xl border border-white/[0.08] bg-white/[0.02] p-5 hover:border-blue-500/30 hover:bg-blue-500/[0.04] transition-all"
+      className="group block rounded-xl border border-white/[0.08] bg-white/[0.02] p-5 hover:border-blue-500/30 hover:bg-blue-500/[0.04] focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:outline-none transition-all"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
@@ -40,7 +40,7 @@ export function OpportunityCard({
             {opportunity.description}
           </p>
         </div>
-        <span className="text-white/15 group-hover:text-blue-400/60 transition-colors shrink-0">
+        <span className="text-white/30 group-hover:text-blue-400/60 transition-colors shrink-0">
           ↗
         </span>
       </div>
@@ -52,7 +52,7 @@ export function OpportunityCard({
           {opportunity.type}
         </span>
         {opportunity.deadline && (
-          <span className="text-[10px] text-white/25">
+          <span className="text-[10px] text-white/40">
             Due {opportunity.deadline}
           </span>
         )}

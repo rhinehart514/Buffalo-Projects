@@ -29,6 +29,11 @@ function normalizeTrack(track: string): "builder" | "operator" {
 }
 
 export async function GET(request: Request) {
+  const rateLimit = await enforceApiRateLimit(request);
+  if (!rateLimit.allowed && rateLimit.response) {
+    return rateLimit.response;
+  }
+
   const { searchParams } = new URL(request.url);
   const token = searchParams.get("token");
 
@@ -106,9 +111,10 @@ export async function POST(request: Request) {
 
     const track = normalizeTrack(appData.track);
 
-    // Create Firebase Auth user
+    // Create Firebase Auth user — normalize email to prevent case-sensitive duplicates
+    const normalizedEmail = appData.email.trim().toLowerCase();
     const userRecord = await adminAuth.createUser({
-      email: appData.email,
+      email: normalizedEmail,
       password,
       displayName: appData.name,
     });
@@ -117,33 +123,38 @@ export async function POST(request: Request) {
     const chars = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
     let workspaceCode = "BUF-";
     for (let i = 0; i < 4; i++) {
-      workspaceCode += chars.charAt(
-        Math.floor(Math.random() * chars.length),
-      );
+      workspaceCode += chars.charAt(Math.floor(Math.random() * chars.length));
     }
 
-    const projectTitle =
-      appData.whatToBuild || appData.startupStatus || "";
-    const handle = appData.name.toLowerCase().replace(/\s+/g, "-");
+    const projectTitle = appData.whatToBuild || appData.startupStatus || "";
 
-    // Create builder doc — simple 5-week model, no stage progression
-    await adminDb
+    // Generate unique handle — check for collisions
+    let handle = appData.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const handleSnap = await adminDb
       .collection("builders")
-      .doc(userRecord.uid)
-      .set({
+      .where("handle", "==", handle)
+      .limit(1)
+      .get();
+    if (!handleSnap.empty) {
+      handle = `${handle}-${Date.now().toString(36).slice(-4)}`;
+    }
+
+    // Batch write — all 3 Firestore writes atomically
+    try {
+      const batch = adminDb.batch();
+
+      batch.set(adminDb.collection("builders").doc(userRecord.uid), {
         uid: userRecord.uid,
         name: appData.name,
         handle,
-        email: appData.email,
+        email: normalizedEmail,
         track,
         role: "builder",
         podId: appData.podId || "",
         cohort: "spring-2026",
         currentWeek: 1,
-        tags:
-          track === "builder"
-            ? ["startup"]
-            : ["operations", "automation"],
+        status: "active",
+        tags: track === "builder" ? ["startup"] : ["operations", "automation"],
         workspaceCode,
         projectTitle,
         projectDescription: "",
@@ -152,11 +163,7 @@ export async function POST(request: Request) {
         lastActiveAt: new Date(),
       });
 
-    // Auto-create workspace so builder never sees an empty state
-    await adminDb
-      .collection("workspaces")
-      .doc(workspaceCode)
-      .set({
+      batch.set(adminDb.collection("workspaces").doc(workspaceCode), {
         code: workspaceCode,
         projectName: projectTitle || "My Project",
         description: projectTitle,
@@ -165,25 +172,32 @@ export async function POST(request: Request) {
         slug: handle,
         creator: appData.name,
         userId: userRecord.uid,
-        tags:
-          track === "builder"
-            ? ["startup"]
-            : ["operations", "automation"],
+        tags: track === "builder" ? ["startup"] : ["operations", "automation"],
         stage: "idea",
         category: track === "builder" ? "startup" : "other",
         isPublic: false,
         visibility: "private",
-        bmcData: {
-          keyPartners: { items: [] },
-          keyActivities: { items: [] },
-          keyResources: { items: [] },
-          valuePropositions: { items: [] },
-          customerRelationships: { items: [] },
-          channels: { items: [] },
-          customerSegments: { items: [] },
-          costStructure: { items: [] },
-          revenueStreams: { items: [] },
-        },
+        bmcData: track === "builder"
+          ? {
+              keyPartners: { items: [] },
+              keyActivities: { items: [] },
+              keyResources: { items: [] },
+              valuePropositions: { items: [] },
+              customerRelationships: { items: [] },
+              channels: { items: [] },
+              customerSegments: { items: [] },
+              costStructure: { items: [] },
+              revenueStreams: { items: [] },
+            }
+          : {
+              // Impact Canvas — 6 blocks for operator track
+              currentState: { items: [] },
+              rootCauses: { items: [] },
+              stakeholders: { items: [] },
+              desiredState: { items: [] },
+              yourSolution: { items: [] },
+              impactMetrics: { items: [] },
+            },
         journal: [],
         versions: [],
         pivots: [],
@@ -198,8 +212,14 @@ export async function POST(request: Request) {
         lastModified: new Date().toISOString(),
       });
 
-    // Mark invite as claimed
-    await appDoc.ref.update({ inviteStatus: "claimed" });
+      batch.update(appDoc.ref, { inviteStatus: "claimed" });
+
+      await batch.commit();
+    } catch (batchErr) {
+      // Batch failed — clean up the auth user to allow retry
+      await adminAuth.deleteUser(userRecord.uid).catch(() => { /* cleanup best-effort */ });
+      throw batchErr;
+    }
 
     // Create custom token for auto-login
     const customToken = await adminAuth.createCustomToken(userRecord.uid);

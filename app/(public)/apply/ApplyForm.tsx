@@ -3,6 +3,7 @@
 import { gsap } from "gsap";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 
 type Track = "builder" | "operator";
 
@@ -135,10 +136,12 @@ function DetailsForm({
   track,
   onBack,
   onSubmit,
+  submitting = false,
 }: {
   track: Track;
   onBack: () => void;
   onSubmit: (data: FormData) => void;
+  submitting?: boolean;
 }) {
   const formRef = useRef<HTMLDivElement>(null);
   const [form, setForm] = useState<FormData>({
@@ -196,6 +199,9 @@ function DetailsForm({
     }
     if (track === "operator" && !form.startupStatus.trim()) {
       newErrors["startupStatus"] = true;
+    }
+    if (form.preferredDays.length === 0) {
+      newErrors["preferredDays"] = true;
     }
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -392,8 +398,8 @@ function DetailsForm({
           </div>
 
           <div className="form-row">
-            <label className="mb-4 block font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
-              Preferred days for weekly sessions
+            <label className={`mb-4 block font-mono text-xs tracking-[0.3em] uppercase ${errors["preferredDays"] ? "text-red-400/70" : "text-blue-400/70"}`}>
+              Preferred days for weekly sessions {errors["preferredDays"] && <span className="normal-case tracking-normal text-red-400/60">— select at least one</span>}
             </label>
             <div className="flex flex-wrap gap-3">
               {DAY_OPTIONS.map((day) => (
@@ -424,9 +430,10 @@ function DetailsForm({
           <div className="form-row pt-8">
             <button
               onClick={handleSubmit}
-              className="bg-blue-500 text-white px-10 py-3.5 rounded-full text-sm font-medium hover:brightness-110 transition-all"
+              disabled={submitting}
+              className="bg-blue-500 text-white px-10 py-3.5 rounded-full text-sm font-medium hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              Sign me up
+              {submitting ? "Submitting..." : "Sign me up"}
             </button>
             <p className="mt-4 text-sm text-white/25">
               We&rsquo;ll be in touch before March 22.
@@ -485,7 +492,7 @@ function Success({ track }: { track: Track }) {
 export function ApplyForm() {
   const [step, setStep] = useState<"track" | "details" | "success">("track");
   const [track, setTrack] = useState<Track | null>(null);
-  const [_submitting, setSubmitting] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const handleTrackSelect = (t: Track) => {
     setTrack(t);
@@ -504,9 +511,11 @@ export function ApplyForm() {
       if (res.ok) {
         setStep("success");
         window.scrollTo(0, 0);
+      } else {
+        toast.error("Couldn't submit your application. Please try again.");
       }
     } catch {
-      // silently fail
+      toast.error("Network error — check your connection and try again.");
     } finally {
       setSubmitting(false);
     }
@@ -519,6 +528,7 @@ export function ApplyForm() {
     return (
       <DetailsForm
         track={track}
+        submitting={submitting}
         onBack={() => {
           setStep("track");
           window.scrollTo(0, 0);

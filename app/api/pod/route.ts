@@ -4,7 +4,7 @@ import { verifyAuth } from "@/lib/auth";
 import {
   getBuilder,
   getPod,
-  listBuilders,
+  listBuildersByPod,
   getPodMilestones,
 } from "@/services/acceleratorService";
 
@@ -20,15 +20,16 @@ export async function GET(request: Request) {
       return NextResponse.json({ pod: null, members: [], milestones: [] });
     }
 
-    const [pod, allBuilders, milestones] = await Promise.all([
+    const [pod, members, milestones] = await Promise.all([
       getPod(builder.podId),
-      listBuilders(builder.cohort),
+      listBuildersByPod(builder.podId),
       getPodMilestones(builder.podId),
     ]);
 
-    const members = allBuilders.filter((b) => b.podId === builder.podId);
+    // Strip PII — pod members shouldn't see each other's emails
+    const safeMembers = members.map(({ email: _email, ...rest }) => rest);
 
-    return NextResponse.json({ pod, members, milestones });
+    return NextResponse.json({ pod, members: safeMembers, milestones });
   } catch (err) {
     console.error("Error fetching pod:", err);
     return NextResponse.json(

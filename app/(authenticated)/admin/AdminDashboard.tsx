@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import { useAuthStore } from "@/stores/authStore";
 
@@ -171,6 +172,8 @@ function ApplicationCard({
 /* ═══════════════════════════════════════════════════════════════
    MAIN DASHBOARD
    ═══════════════════════════════════════════════════════════════ */
+const ADMIN_EMAILS = ["laney@buffaloprojects.com", "laneyfraass@gmail.com"];
+
 export function AdminDashboard() {
   const { user } = useAuthStore();
   const [tab, setTab] = useState<Tab>("applications");
@@ -178,6 +181,7 @@ export function AdminDashboard() {
   const [infoSignups, setInfoSignups] = useState<InfoSessionSignup[]>([]);
   const [mentors, setMentors] = useState<Mentor[]>([]);
   const [loading, setLoading] = useState(true);
+  const isAdmin = !user || ADMIN_EMAILS.includes(user.email ?? "");
   const [filter, setFilter] = useState<
     "all" | "pending" | "accepted" | "rejected"
   >("pending");
@@ -206,7 +210,7 @@ export function AdminDashboard() {
           setApplications(data.applications ?? []);
         }
       } catch {
-        // fail silently
+        toast.error("Something went wrong. Please try again.")
       } finally {
         setLoading(false);
       }
@@ -236,7 +240,7 @@ export function AdminDashboard() {
           setInfoSignups(data.signups ?? []);
         }
       } catch {
-        // fail silently
+        toast.error("Something went wrong. Please try again.")
       }
     };
     void load();
@@ -264,7 +268,7 @@ export function AdminDashboard() {
           setMentors(data.mentors ?? []);
         }
       } catch {
-        // fail silently
+        toast.error("Something went wrong. Please try again.")
       }
     };
     void load();
@@ -312,7 +316,7 @@ export function AdminDashboard() {
         );
       }
     } catch {
-      // fail silently
+      toast.error("Something went wrong. Please try again.")
     }
   };
 
@@ -321,6 +325,20 @@ export function AdminDashboard() {
     accepted: applications.filter((a) => a.status === "accepted").length,
     rejected: applications.filter((a) => a.status === "rejected").length,
   };
+
+  // Client-side admin gate — server-side is authoritative, this prevents rendering
+  if (!isAdmin) {
+    return (
+      <div className="flex items-center justify-center px-6 py-32 text-white">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold">Access Denied</h1>
+          <p className="mt-3 text-sm text-white/40">
+            This page is restricted to program operators.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="px-6 pt-12 pb-20 md:px-16 lg:px-24">
@@ -570,7 +588,7 @@ function OpportunitiesPanel() {
         setOpportunities(data.opportunities ?? []);
       }
     } catch {
-      // fail silently
+      toast.error("Something went wrong. Please try again.")
     } finally {
       setLoading(false);
     }
@@ -619,7 +637,7 @@ function OpportunitiesPanel() {
         await fetchOpportunities();
       }
     } catch {
-      // fail silently
+      toast.error("Something went wrong. Please try again.")
     }
   };
 
@@ -638,7 +656,7 @@ function OpportunitiesPanel() {
       });
       await fetchOpportunities();
     } catch {
-      // fail silently
+      toast.error("Something went wrong. Please try again.")
     }
   };
 

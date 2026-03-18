@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useCallback, useState } from "react";
+import { toast } from "sonner";
 
 import { useAuthStore } from "@/stores/authStore";
 
@@ -14,9 +16,31 @@ import { useAuthStore } from "@/stores/authStore";
  */
 export function AdaptiveNav() {
   const pathname = usePathname();
-  const { user, signOut } = useAuthStore();
+  const { user, loading, signOut } = useAuthStore();
   const isEditor = pathname.startsWith("/edit/");
   const isAuthenticated = !!user;
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const isActive = (href: string) =>
+    pathname === href ? "text-white" : "text-white/50 hover:text-white";
+
+  const handleSignOut = useCallback(() => {
+    signOut().catch(() => toast.error("Couldn't sign out. Please try again."));
+  }, [signOut]);
+
+  // Don't render nav links until auth state resolves
+  if (loading) {
+    return (
+      <nav className="fixed left-0 right-0 top-0 z-50 border-b border-white/[0.06] bg-[#09090b]/90 backdrop-blur-sm">
+        <div className="flex items-center justify-between px-6 md:px-12 py-5">
+          <Link href="/" className="text-sm font-mono text-white/50 tracking-wider hover:text-white/70 transition-colors">
+            Buffalo, NY
+          </Link>
+          <div className="h-4 w-20 animate-pulse rounded bg-white/[0.06]" />
+        </div>
+      </nav>
+    );
+  }
 
   // Editor mode: floating pill in top-right
   if (isEditor) {
@@ -30,7 +54,7 @@ export function AdaptiveNav() {
         </Link>
         <span className="text-white/10">|</span>
         <button
-          onClick={() => void signOut()}
+          onClick={handleSignOut}
           className="text-xs text-white/30 hover:text-red-400 transition-colors"
         >
           Sign out
@@ -52,26 +76,34 @@ export function AdaptiveNav() {
         <div className="flex items-center gap-6">
           {isAuthenticated ? (
             <>
-              {pathname !== "/dashboard" && (
-                <Link
-                  href="/dashboard"
-                  className="text-sm text-white/50 hover:text-white transition-colors"
-                >
-                  Dashboard
-                </Link>
-              )}
+              <Link
+                href="/dashboard"
+                className={`text-sm transition-colors ${isActive("/dashboard")} hidden sm:block`}
+              >
+                Dashboard
+              </Link>
               <Link
                 href="/curriculum"
-                className="hidden text-sm text-white/50 hover:text-white transition-colors sm:block"
+                className={`hidden text-sm transition-colors sm:block ${isActive("/curriculum")}`}
               >
                 Curriculum
               </Link>
-              <span className="text-sm text-white/40">{user.email}</span>
+              <span className="hidden text-sm text-white/40 sm:inline">{user.email}</span>
               <button
-                onClick={() => void signOut()}
-                className="text-sm text-white/40 hover:text-red-400 transition-colors"
+                onClick={handleSignOut}
+                className="hidden text-sm text-white/40 hover:text-red-400 transition-colors sm:block"
               >
                 Sign out
+              </button>
+              {/* Mobile hamburger — authenticated */}
+              <button
+                onClick={() => setMobileOpen(!mobileOpen)}
+                className="sm:hidden flex flex-col gap-1 p-1"
+                aria-label="Menu"
+              >
+                <span className={`block h-0.5 w-5 bg-white/50 transition-transform ${mobileOpen ? "translate-y-1.5 rotate-45" : ""}`} />
+                <span className={`block h-0.5 w-5 bg-white/50 transition-opacity ${mobileOpen ? "opacity-0" : ""}`} />
+                <span className={`block h-0.5 w-5 bg-white/50 transition-transform ${mobileOpen ? "-translate-y-1.5 -rotate-45" : ""}`} />
               </button>
             </>
           ) : (
@@ -90,20 +122,50 @@ export function AdaptiveNav() {
               </Link>
               <Link
                 href="/signin"
-                className="text-sm text-white/50 hover:text-white transition-colors"
+                className="hidden text-sm text-white/50 hover:text-white transition-colors sm:block"
               >
                 Sign in
               </Link>
               <Link
                 href="/apply"
-                className="text-sm font-medium text-white bg-blue-500 px-5 py-2 rounded-full hover:brightness-110 transition-all"
+                className="hidden text-sm font-medium text-white bg-blue-500 px-5 py-2 rounded-full hover:brightness-110 transition-all sm:inline-flex"
               >
                 Join
               </Link>
+              {/* Mobile hamburger */}
+              <button
+                onClick={() => setMobileOpen(!mobileOpen)}
+                className="sm:hidden flex flex-col gap-1 p-1"
+                aria-label="Menu"
+              >
+                <span className={`block h-0.5 w-5 bg-white/50 transition-transform ${mobileOpen ? "translate-y-1.5 rotate-45" : ""}`} />
+                <span className={`block h-0.5 w-5 bg-white/50 transition-opacity ${mobileOpen ? "opacity-0" : ""}`} />
+                <span className={`block h-0.5 w-5 bg-white/50 transition-transform ${mobileOpen ? "-translate-y-1.5 -rotate-45" : ""}`} />
+              </button>
             </>
           )}
         </div>
       </div>
+
+      {/* Mobile menu — authenticated */}
+      {mobileOpen && isAuthenticated && (
+        <div className="border-t border-white/[0.06] px-6 py-4 flex flex-col gap-3 sm:hidden">
+          <Link href="/dashboard" className={`text-sm transition-colors ${isActive("/dashboard")}`} onClick={() => setMobileOpen(false)}>Dashboard</Link>
+          <Link href="/curriculum" className={`text-sm transition-colors ${isActive("/curriculum")}`} onClick={() => setMobileOpen(false)}>Curriculum</Link>
+          <span className="text-sm text-white/40">{user?.email}</span>
+          <button onClick={() => { handleSignOut(); setMobileOpen(false); }} className="text-sm text-white/40 hover:text-red-400 transition-colors text-left">Sign out</button>
+        </div>
+      )}
+
+      {/* Mobile menu — public */}
+      {mobileOpen && !isAuthenticated && (
+        <div className="border-t border-white/[0.06] px-6 py-4 flex flex-col gap-3 sm:hidden">
+          <Link href="/curriculum" className="text-sm text-white/50 hover:text-white transition-colors" onClick={() => setMobileOpen(false)}>Curriculum</Link>
+          <Link href="/program" className="text-sm text-white/50 hover:text-white transition-colors" onClick={() => setMobileOpen(false)}>Program</Link>
+          <Link href="/signin" className="text-sm text-white/50 hover:text-white transition-colors" onClick={() => setMobileOpen(false)}>Sign in</Link>
+          <Link href="/apply" className="text-sm font-medium text-blue-400 hover:text-blue-300 transition-colors" onClick={() => setMobileOpen(false)}>Join the next cohort →</Link>
+        </div>
+      )}
     </nav>
   );
 }

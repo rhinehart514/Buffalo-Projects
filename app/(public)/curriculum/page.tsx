@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Draft Curriculum — Buffalo Projects",
+  title: "Curriculum — Buffalo Projects",
   description:
-    "Two tracks: Builder and Operator. 5 weeks. Weekly sessions, daily office hours, Mentor Days.",
+    "Two tracks: Builder and Operator. 5 weeks. Free. Weekly sessions, daily office hours, Mentor Days.",
 };
 
 const tracks = [
@@ -31,12 +31,12 @@ export default function CurriculumPage() {
     <div className="min-h-screen px-6 md:px-12 lg:px-20 pb-32 pt-32">
       <div className="max-w-5xl">
         <p className="font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
-          Draft curriculum
+          Curriculum
         </p>
         <h1 className="mt-4 text-4xl md:text-6xl font-bold tracking-tight text-white">
           5 weeks. Two tracks.
         </h1>
-        <p className="mt-6 max-w-lg text-base md:text-lg leading-relaxed text-white/35">
+        <p className="mt-6 max-w-lg text-base md:text-lg leading-relaxed text-white/50">
           This is a working draft — not a locked syllabus. We refine it based on
           what each cohort actually needs.
         </p>
@@ -48,6 +48,27 @@ export default function CurriculumPage() {
           Apply now
           <span aria-hidden>→</span>
         </a>
+
+        {/* Program details */}
+        <div className="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-4">
+            <p className="text-[10px] font-mono text-white/40 uppercase tracking-wider mb-1">Cost</p>
+            <p className="text-lg font-bold text-white">Free</p>
+          </div>
+          <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-4">
+            <p className="text-[10px] font-mono text-white/40 uppercase tracking-wider mb-1">Duration</p>
+            <p className="text-lg font-bold text-white">5 weeks</p>
+          </div>
+          <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-4">
+            <p className="text-[10px] font-mono text-white/40 uppercase tracking-wider mb-1">Time</p>
+            <p className="text-lg font-bold text-white">3-5 hrs/wk</p>
+          </div>
+          <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-4">
+            <p className="text-[10px] font-mono text-white/40 uppercase tracking-wider mb-1">Format</p>
+            <p className="text-lg font-bold text-white">Hybrid</p>
+            <p className="text-[10px] text-white/30">Weekly sessions + async</p>
+          </div>
+        </div>
 
         <div className="mt-16 md:mt-20 grid gap-4 md:grid-cols-2">
           {tracks.map((t) => (
@@ -67,7 +88,7 @@ export default function CurriculumPage() {
                 </span>
               </div>
               <div className="relative z-10">
-                <p className="text-sm leading-relaxed text-white/35">
+                <p className="text-sm leading-relaxed text-white/50">
                   {t.desc}
                 </p>
                 <div className="mt-4 flex flex-wrap items-center gap-3">

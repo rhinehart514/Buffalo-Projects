@@ -146,6 +146,24 @@ export async function POST(request: Request) {
       );
     }
 
+    if (
+      !whyBuffaloProjects ||
+      typeof whyBuffaloProjects !== "string" ||
+      !whyBuffaloProjects.trim()
+    ) {
+      return NextResponse.json(
+        { error: "Please tell us why you want to join" },
+        { status: 400 },
+      );
+    }
+
+    if (!Array.isArray(preferredDays) || preferredDays.length === 0) {
+      return NextResponse.json(
+        { error: "Please select at least one preferred day" },
+        { status: 400 },
+      );
+    }
+
     const doc = {
       name: name.trim(),
       email: email.trim().toLowerCase(),

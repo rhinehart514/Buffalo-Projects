@@ -51,11 +51,13 @@ function getTimeline() {
     past: kickoffPassed,
   });
 
+  const demoDayPassed = now > new Date("2026-04-26T23:59:59-05:00");
   items.push({
     date: "Apr 26",
-    label: "Demo Day",
-    highlight: true,
+    label: demoDayPassed ? "Demo Day complete" : "Demo Day",
+    highlight: !demoDayPassed,
     href: null,
+    past: demoDayPassed,
   });
 
   return items;
@@ -160,6 +162,12 @@ export function HomeScreen() {
                   className="text-sm text-white/50 hover:text-white/80 transition-colors"
                 >
                   Curriculum
+                </Link>
+                <Link
+                  href="/signin"
+                  className="text-sm text-white/30 hover:text-white/60 transition-colors"
+                >
+                  Sign in
                 </Link>
               </div>
             </Reveal>
@@ -563,6 +571,12 @@ export function HomeScreen() {
               className="hover:text-white/50 transition-colors"
             >
               Join
+            </Link>
+            <Link
+              href="/signin"
+              className="hover:text-white/50 transition-colors"
+            >
+              Sign in
             </Link>
           </div>
         </div>

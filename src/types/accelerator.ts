@@ -53,6 +53,7 @@ export interface Builder {
   podId: string;
   cohort: string; // "spring-2026"
   currentWeek: Week;
+  status?: "active" | "completed";
   tags: string[];
   workspaceCode?: string;
   projectTitle: string;
@@ -88,7 +89,7 @@ export interface Comment {
   authorId: string;
   authorName: string;
   text: string;
-  createdAt: Date;
+  createdAt: string | Date;
 }
 
 export interface WeeklyMilestone {
@@ -178,8 +179,7 @@ export const WEEK_CURRICULUM: Record<
   2: {
     builder: {
       title: "Build Sprint",
-      description:
-        "Ship the smallest useful MVP with fast, practical tooling.",
+      description: "Ship the smallest useful MVP with fast, practical tooling.",
       topics: [
         "MVP scoping: smallest thing that works",
         "Fast build stack: Cursor, Replit, v0",
@@ -207,8 +207,7 @@ export const WEEK_CURRICULUM: Record<
   3: {
     builder: {
       title: "Distribution + First Users",
-      description:
-        "Pick one channel and get your first real users manually.",
+      description: "Pick one channel and get your first real users manually.",
       topics: [
         "Choose one primary distribution channel",
         "Manual outreach and DTDTS",
@@ -286,8 +285,7 @@ export const WEEK_CURRICULUM: Record<
     },
     operator: {
       title: "Storytelling + Portfolio Showcase",
-      description:
-        "Turn your work into a narrative and present it clearly.",
+      description: "Turn your work into a narrative and present it clearly.",
       topics: [
         "Demo storytelling",
         "Video walkthrough + written case study",

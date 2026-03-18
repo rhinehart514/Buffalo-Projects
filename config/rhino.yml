@@ -24,7 +24,7 @@ value:
 # Public pages are supporting cast, not the product.
 features:
   dashboard:
-    delivers: "Three-zone home screen — identity (who am I), this-week (what to do now), project (what I've built) — so builders see their progress and next action every time they open the app"
+    delivers: "Mission control home screen — StatusBar orientation, left panel (this-week workbench + project artifact), right panel (schedule + community + pod) — two-column viewport-locked layout so builders see everything at a glance"
     for: "Active cohort members"
     code:
       [
@@ -33,7 +33,7 @@ features:
       ]
     status: active
     weight: 5
-    maturity: building
+    maturity: working
     depends_on: [auth-shell]
 
   milestones:
@@ -49,6 +49,31 @@ features:
     weight: 5
     maturity: building
     depends_on: [dashboard]
+
+  week-progression:
+    delivers: "Submit milestone → advance to next week. The state machine that makes the 5-week arc real — without it every builder is stuck on Week 1 forever"
+    for: "Active cohort members progressing through the program"
+    code:
+      [
+        "app/api/builder/milestones/route.ts",
+        "src/services/acceleratorService.ts",
+      ]
+    status: active
+    weight: 5
+    maturity: working
+    depends_on: [milestones]
+
+  proof-page:
+    delivers: "Public /b/[handle] page showing builder's cohort journey — name, track, weekly milestones with evidence links — a living artifact that grows each week and becomes the shareable proof of what they built"
+    for: "Builders sharing their work with employers, mentors, and peers"
+    code:
+      [
+        "app/(public)/b/[handle]/page.tsx",
+      ]
+    status: active
+    weight: 4
+    maturity: working
+    depends_on: [milestones, week-progression]
 
   pods:
     delivers: "Pod accountability view — see your pod members, their milestone progress, and comment on their submissions to create peer pressure and support"
@@ -117,7 +142,11 @@ features:
   dashboard-continuation:
     delivers: "First-sign-in experience that continues the funnel story — shows builder's track, current week, cohort name, and seeded next action — so signing in feels like progress, not entering a different product"
     for: "Builders signing in for the first time after joining"
-    code: ["app/(authenticated)/dashboard/DashboardScreen.tsx", "app/(authenticated)/dashboard/components/"]
+    code:
+      [
+        "app/(authenticated)/dashboard/DashboardScreen.tsx",
+        "app/(authenticated)/dashboard/components/",
+      ]
     status: planned
     weight: 5
     maturity: planned

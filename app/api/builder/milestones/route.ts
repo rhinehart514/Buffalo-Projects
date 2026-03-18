@@ -4,8 +4,8 @@ import { verifyAuth } from "@/lib/auth";
 import {
   getBuilder,
   getMilestones,
-  submitMilestone,
 } from "@/services/acceleratorService";
+import { adminDb } from "@/services/firebaseAdmin";
 import type { Week } from "@/types/accelerator";
 
 export async function GET(request: Request) {
@@ -58,6 +58,32 @@ export async function POST(request: Request) {
       );
     }
 
+    // String length limits
+    const MAX_FIELD_LENGTH = 5000;
+    if (shipped.length > MAX_FIELD_LENGTH || learned.length > MAX_FIELD_LENGTH || next.length > MAX_FIELD_LENGTH) {
+      return NextResponse.json(
+        { error: "Fields cannot exceed 5000 characters" },
+        { status: 400 },
+      );
+    }
+
+    // Evidence links validation — only allow http/https URLs
+    const MAX_EVIDENCE_LINKS = 10;
+    const sanitizedLinks: string[] = [];
+    if (evidenceLinks && Array.isArray(evidenceLinks)) {
+      for (const link of evidenceLinks.slice(0, MAX_EVIDENCE_LINKS)) {
+        if (typeof link !== "string") { continue; }
+        try {
+          const url = new URL(link);
+          if (url.protocol === "http:" || url.protocol === "https:") {
+            sanitizedLinks.push(url.href);
+          }
+        } catch {
+          // Skip invalid URLs
+        }
+      }
+    }
+
     if (week < 1 || week > 5) {
       return NextResponse.json(
         { error: "week must be between 1 and 5" },
@@ -65,17 +91,65 @@ export async function POST(request: Request) {
       );
     }
 
-    const milestone = await submitMilestone({
-      builderId: decoded.uid,
-      podId: builder.podId,
-      week: week as Week,
-      shipped,
-      learned,
-      next,
-      evidenceLinks,
+    // Only allow submitting for the current week
+    if (week !== builder.currentWeek) {
+      return NextResponse.json(
+        { error: "Can only submit milestone for your current week" },
+        { status: 400 },
+      );
+    }
+
+    // Transaction: submit milestone + advance week atomically
+    const newWeek = builder.currentWeek < 5
+      ? ((builder.currentWeek + 1) as Week)
+      : builder.currentWeek;
+    const docId = `${decoded.uid}_week${week}`;
+
+    await adminDb.runTransaction(async (tx) => {
+      const builderRef = adminDb.collection("builders").doc(decoded.uid);
+      const milestoneRef = adminDb.collection("submissions").doc(docId);
+
+      // Read builder inside transaction for consistency
+      const builderSnap = await tx.get(builderRef);
+      const currentBuilder = builderSnap.data() as { currentWeek: Week } | undefined;
+      if (!currentBuilder || currentBuilder.currentWeek !== week) {
+        throw new Error("Week mismatch — builder may have already advanced");
+      }
+
+      tx.set(milestoneRef, {
+        builderId: decoded.uid,
+        podId: builder.podId,
+        week,
+        shipped,
+        learned,
+        next,
+        evidenceLinks: sanitizedLinks,
+        comments: [],
+        submittedAt: new Date(),
+      }, { merge: true });
+
+      if (currentBuilder.currentWeek < 5) {
+        tx.update(builderRef, {
+          currentWeek: newWeek,
+          lastActiveAt: new Date(),
+        });
+      } else if (week === 5) {
+        tx.update(builderRef, {
+          status: "completed",
+          lastActiveAt: new Date(),
+        });
+      } else {
+        tx.update(builderRef, {
+          lastActiveAt: new Date(),
+        });
+      }
     });
 
-    return NextResponse.json({ milestone }, { status: 201 });
+    return NextResponse.json({
+      milestone: { id: docId, builderId: decoded.uid, podId: builder.podId, week, shipped, learned, next, evidenceLinks: sanitizedLinks, comments: [], submittedAt: new Date() },
+      currentWeek: newWeek,
+      completed: week === 5,
+    }, { status: 201 });
   } catch (err) {
     console.error("Error submitting milestone:", err);
     return NextResponse.json(

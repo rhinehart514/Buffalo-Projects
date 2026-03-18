@@ -1,9 +1,9 @@
 "use client";
 
 import type { Route } from "next";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, type FormEvent } from "react";
+import { toast } from "sonner";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Label } from "@/components/ui/label";
@@ -25,6 +25,7 @@ export function SignInScreen() {
   const { user, signIn, loading, error, clearError } = useAuthStore();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [resetSent, setResetSent] = useState(false);
   const [timeoutError, setTimeoutError] = useState<string | null>(null);
 
   // Prefetch likely next destinations for instant navigation
@@ -139,12 +140,29 @@ export function SignInScreen() {
                 >
                   Password
                 </Label>
-                <Link
-                  href="mailto:hello@buffaloprojects.com"
+                <button
+                  type="button"
+                  onClick={() => void (async () => {
+                    if (!email.trim()) {
+                      toast.error("Enter your email first, then click forgot password.");
+                      return;
+                    }
+                    try {
+                      const { sendPasswordResetEmail } = await import("firebase/auth");
+                      const { auth } = await import("@/services/firebase");
+                      if (auth) {
+                        await sendPasswordResetEmail(auth, email);
+                        setResetSent(true);
+                        toast.success("Password reset email sent. Check your inbox.");
+                      }
+                    } catch {
+                      toast.error("Couldn't send reset email. Check the address and try again.");
+                    }
+                  })()}
                   className="text-xs font-medium text-primary transition-colors hover:text-primary/80"
                 >
-                  Forgot password?
-                </Link>
+                  {resetSent ? "Reset email sent ✓" : "Forgot password?"}
+                </button>
               </div>
               <Input
                 id="password"

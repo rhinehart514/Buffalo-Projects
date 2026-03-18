@@ -1,10 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import { useAuthStore } from "@/stores/authStore";
 import type { Builder, Pod, WeeklyMilestone, Week } from "@/types/accelerator";
-import { WEEK_PROMPTS } from "@/types/accelerator";
 
 export function PodView() {
   const { user, loading: authLoading } = useAuthStore();
@@ -18,26 +19,37 @@ export function PodView() {
   );
 
   const fetchPod = useCallback(async () => {
-    const { getAuth } = await import("firebase/auth");
-    const currentUser = getAuth().currentUser;
-    if (!currentUser) {
-      return;
+    try {
+      const { getAuth } = await import("firebase/auth");
+      const currentUser = getAuth().currentUser;
+      if (!currentUser) {
+        return;
+      }
+
+      const idToken = await currentUser.getIdToken();
+      const res = await fetch("/api/pod", {
+        headers: { Authorization: `Bearer ${idToken}` },
+      });
+
+      if (!res.ok) {
+        setLoading(false);
+        return;
+      }
+
+      const data = (await res.json()) as {
+        pod: Pod | null;
+        members: Builder[];
+        milestones: WeeklyMilestone[];
+      };
+
+      setPod(data.pod);
+      setMembers(data.members);
+      setMilestones(data.milestones);
+    } catch {
+      toast.error("Couldn't load your pod. Please try again.");
+    } finally {
+      setLoading(false);
     }
-
-    const idToken = await currentUser.getIdToken();
-    const res = await fetch("/api/pod", {
-      headers: { Authorization: `Bearer ${idToken}` },
-    });
-    const data = (await res.json()) as {
-      pod: Pod | null;
-      members: Builder[];
-      milestones: WeeklyMilestone[];
-    };
-
-    setPod(data.pod);
-    setMembers(data.members);
-    setMilestones(data.milestones);
-    setLoading(false);
   }, []);
 
   useEffect(() => {
@@ -74,6 +86,8 @@ export function PodView() {
       if (res.ok) {
         setCommentText((prev) => ({ ...prev, [submissionId]: "" }));
         await fetchPod();
+      } else {
+        toast.error("Couldn't post your comment. Please try again.");
       }
       setSubmittingComment(null);
     },
@@ -119,6 +133,14 @@ export function PodView() {
   return (
     <div className="text-white selection:bg-blue-400/20">
       <div className="px-6 md:px-12 lg:px-20 py-12 md:py-16 max-w-3xl space-y-10">
+        {/* Back to dashboard */}
+        <Link
+          href="/dashboard"
+          className="inline-flex items-center gap-1.5 text-sm text-white/40 hover:text-blue-400 transition-colors"
+        >
+          ← Dashboard
+        </Link>
+
         {/* Pod header */}
         <div>
           <p className="text-xs font-mono text-blue-400/70 uppercase tracking-wider mb-2">
@@ -134,7 +156,7 @@ export function PodView() {
 
         {/* Members */}
         <div className="space-y-3">
-          <p className="text-xs font-mono text-white/25 uppercase tracking-wider">
+          <p className="text-xs font-mono text-white/40 uppercase tracking-wider">
             Members
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -173,7 +195,7 @@ export function PodView() {
 
         {/* Milestone feed */}
         <div className="space-y-3">
-          <p className="text-xs font-mono text-white/25 uppercase tracking-wider">
+          <p className="text-xs font-mono text-white/40 uppercase tracking-wider">
             Milestones
           </p>
 
@@ -189,8 +211,8 @@ export function PodView() {
                 .filter((w) => milestonesByWeek[w])
                 .map((week) => (
                   <div key={week} className="space-y-3">
-                    <p className="text-[10px] font-mono text-white/20 uppercase tracking-wider">
-                      Week {week} — {WEEK_PROMPTS[week].builder.title}
+                    <p className="text-[10px] font-mono text-white/40 uppercase tracking-wider">
+                      Week {week}
                     </p>
                     {milestonesByWeek[week]!.map((milestone) => {
                       const author = memberMap.get(milestone.builderId);
@@ -203,7 +225,7 @@ export function PodView() {
                             <span className="text-sm font-medium text-white">
                               {author?.name ?? "Unknown"}
                             </span>
-                            <span className="text-[10px] text-white/20">
+                            <span className="text-[10px] text-white/40">
                               {author?.track === "operator"
                                 ? "Operator"
                                 : "Builder"}
@@ -237,18 +259,48 @@ export function PodView() {
                             </div>
                           </div>
 
+                          {/* Evidence links */}
+                          {milestone.evidenceLinks &&
+                            milestone.evidenceLinks.length > 0 && (
+                              <div className="flex flex-wrap gap-2">
+                                {milestone.evidenceLinks.map((url) => {
+                                  let hostname: string;
+                                  try {
+                                    hostname = new URL(url).hostname;
+                                  } catch {
+                                    hostname = url;
+                                  }
+                                  return (
+                                    <a
+                                      key={url}
+                                      href={url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-1 rounded-full bg-white/[0.04] border border-white/[0.08] px-2.5 py-1 text-xs text-blue-400/70 hover:text-blue-400 transition-colors"
+                                    >
+                                      {hostname} ↗
+                                    </a>
+                                  );
+                                })}
+                              </div>
+                            )}
+
                           {/* Comments */}
                           {milestone.comments?.length > 0 && (
                             <div className="border-t border-white/[0.04] pt-3 space-y-2">
                               {milestone.comments.map((c, i) => (
-                                <div key={i} className="text-xs">
-                                  <span className="font-medium text-white/50">
+                                <div key={i} className="text-xs flex items-baseline gap-2">
+                                  <span className="font-medium text-white/50 shrink-0">
                                     {c.authorName}
                                   </span>
-                                  <span className="text-white/30">
-                                    {" "}
+                                  <span className="text-white/30 flex-1">
                                     {c.text}
                                   </span>
+                                  {c.createdAt && (
+                                    <span className="text-[10px] text-white/20 shrink-0">
+                                      {new Date(typeof c.createdAt === "string" ? c.createdAt : c.createdAt).toLocaleDateString()}
+                                    </span>
+                                  )}
                                 </div>
                               ))}
                             </div>
@@ -272,7 +324,7 @@ export function PodView() {
                                 }
                               }}
                               placeholder="Add a comment..."
-                              className="flex-1 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-1.5 text-xs text-white placeholder:text-white/15 focus:border-blue-500/30 focus:outline-none"
+                              className="flex-1 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-1.5 text-xs text-white placeholder:text-white/30 focus:border-blue-500/30 focus:outline-none"
                             />
                             <button
                               onClick={() => void handleComment(milestone.id)}
