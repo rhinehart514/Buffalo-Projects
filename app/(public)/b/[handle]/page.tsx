@@ -222,7 +222,7 @@ export default async function BuilderProofPage({ params }: Props) {
           <p className="text-xs font-mono text-white/40 uppercase tracking-wider mb-3">
             About
           </p>
-          <p className="text-sm text-white/50 leading-relaxed">
+          <p className="text-sm text-white/60 leading-relaxed">
             {builder.projectDescription}
           </p>
         </div>

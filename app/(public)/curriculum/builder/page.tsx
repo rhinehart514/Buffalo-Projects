@@ -103,7 +103,7 @@ export default function BuilderTrackPage() {
         <h1 className="mt-8 text-4xl md:text-6xl font-bold tracking-tight text-white">
           Builder Track
         </h1>
-        <p className="mt-4 text-base md:text-lg leading-relaxed text-white/50">
+        <p className="mt-4 text-base md:text-lg leading-relaxed text-white/60">
           Ship a product. Get early users. Present in 5 weeks.
         </p>
 
@@ -147,7 +147,7 @@ export default function BuilderTrackPage() {
                   <h2 className="text-xl md:text-2xl font-semibold text-white">
                     {w.title}
                   </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-white/50">
+                  <p className="mt-2 text-sm leading-relaxed text-white/60">
                     {w.desc}
                   </p>
                   <ul className="mt-5 space-y-2">

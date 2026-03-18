@@ -274,10 +274,19 @@ export function AdminDashboard() {
     void load();
   }, [tab]);
 
+  const [pendingAction, setPendingAction] = useState<{ id: string; action: string } | null>(null);
+
   const handleDecision = async (
     appId: string,
     decision: "accepted" | "rejected",
   ) => {
+    const key = `${appId}-${decision}`;
+    if (pendingAction?.id !== key) {
+      setPendingAction({ id: key, action: decision });
+      toast(`${decision === "accepted" ? "Accept" : "Reject"} this application? Click again to confirm.`);
+      return;
+    }
+    setPendingAction(null);
     try {
       // Get Firebase auth token
       const { getAuth } = await import("firebase/auth");
@@ -641,7 +650,15 @@ function OpportunitiesPanel() {
     }
   };
 
+  const [pendingDelete, setPendingDelete] = useState<string | null>(null);
+
   const handleDelete = async (id: string) => {
+    if (pendingDelete !== id) {
+      setPendingDelete(id);
+      toast("Delete this opportunity? Click again to confirm.");
+      return;
+    }
+    setPendingDelete(null);
     try {
       const { getAuth } = await import("firebase/auth");
       const currentUser = getAuth().currentUser;
@@ -797,9 +814,9 @@ function OpportunitiesPanel() {
             </div>
             <button
               onClick={() => void handleDelete(opp.id)}
-              className="text-xs text-red-400/50 hover:text-red-400 transition-colors ml-4"
+              className={`text-xs transition-colors ml-4 ${pendingDelete === opp.id ? "text-red-400 font-medium" : "text-red-400/50 hover:text-red-400"}`}
             >
-              Delete
+              {pendingDelete === opp.id ? "Confirm delete" : "Delete"}
             </button>
           </div>
         ))}

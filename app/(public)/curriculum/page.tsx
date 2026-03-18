@@ -36,7 +36,7 @@ export default function CurriculumPage() {
         <h1 className="mt-4 text-4xl md:text-6xl font-bold tracking-tight text-white">
           5 weeks. Two tracks.
         </h1>
-        <p className="mt-6 max-w-lg text-base md:text-lg leading-relaxed text-white/50">
+        <p className="mt-6 max-w-lg text-base md:text-lg leading-relaxed text-white/60">
           This is a working draft — not a locked syllabus. We refine it based on
           what each cohort actually needs.
         </p>
@@ -96,7 +96,7 @@ export default function CurriculumPage() {
                 </span>
               </div>
               <div className="relative z-10">
-                <p className="text-sm leading-relaxed text-white/50">
+                <p className="text-sm leading-relaxed text-white/60">
                   {t.desc}
                 </p>
                 <div className="mt-4 flex flex-wrap items-center gap-3">

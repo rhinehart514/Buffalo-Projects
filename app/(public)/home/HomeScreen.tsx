@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 /* ── Date-aware timeline ── */
 function getTimeline() {
@@ -103,13 +103,42 @@ const accent = {
 
 function Reveal({
   children,
+  delay = 0,
   className = "",
 }: {
   children: ReactNode;
   delay?: number;
   className?: string;
 }) {
-  return <div className={className}>{children}</div>;
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) { return; }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setTimeout(() => setVisible(true), delay);
+          observer.unobserve(el);
+        }
+      },
+      { threshold: 0.1 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [delay]);
+
+  return (
+    <div
+      ref={ref}
+      className={`transition-all duration-700 ease-out ${
+        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+      } ${className}`}
+    >
+      {children}
+    </div>
+  );
 }
 
 export function HomeScreen() {
@@ -138,7 +167,7 @@ export function HomeScreen() {
           </Reveal>
           <div className="mt-8 md:mt-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6 max-w-6xl">
             <Reveal delay={160}>
-              <p className="text-base md:text-lg text-white/55 max-w-md leading-relaxed">
+              <p className="text-base md:text-lg text-white/65 max-w-md leading-relaxed">
                 A free 5-week accelerator. Pick a project, ship it with a cohort
                 behind you, and present what you built at Demo Day.
               </p>
@@ -157,15 +186,17 @@ export function HomeScreen() {
                     →
                   </span>
                 </Link>
-                <Link
-                  href="/curriculum"
-                  className="text-sm text-white/50 hover:text-white/80 transition-colors"
-                >
-                  Curriculum
-                </Link>
+                {!APPS_CLOSED && (
+                  <Link
+                    href="/curriculum"
+                    className="text-sm text-white/50 hover:text-white/80 transition-colors"
+                  >
+                    Curriculum
+                  </Link>
+                )}
                 <Link
                   href="/signin"
-                  className="text-sm text-white/30 hover:text-white/60 transition-colors"
+                  className="text-sm text-white/30 hover:text-white/65 transition-colors"
                 >
                   Sign in
                 </Link>
@@ -187,7 +218,7 @@ export function HomeScreen() {
               </h2>
             </Reveal>
             <Reveal delay={100}>
-              <p className="mt-6 text-base md:text-lg leading-relaxed text-white/60">
+              <p className="mt-6 text-base md:text-lg leading-relaxed text-white/65">
                 We started meeting weekly because building alone is slow and
                 quitting is easy. The structure worked — deadlines, pods,
                 accountability. So we opened it up. Five weeks, a cohort of
@@ -195,7 +226,7 @@ export function HomeScreen() {
               </p>
             </Reveal>
             <Reveal delay={180}>
-              <p className="mt-4 text-base md:text-lg text-white/60 font-medium">
+              <p className="mt-4 text-base md:text-lg text-white/65 font-medium">
                 You bring the project. The cohort brings the momentum.
               </p>
             </Reveal>
@@ -247,7 +278,7 @@ export function HomeScreen() {
                       >
                         {card.title}
                       </h3>
-                      <p className="mt-3 text-sm md:text-base text-white/60 leading-relaxed">
+                      <p className="mt-3 text-sm md:text-base text-white/65 leading-relaxed">
                         {card.desc}
                       </p>
                       <Link
@@ -316,7 +347,7 @@ export function HomeScreen() {
                     <h3 className="text-2xl md:text-3xl font-bold text-white">
                       I have something I want to ship.
                     </h3>
-                    <p className="mt-3 text-sm md:text-base text-white/60 max-w-sm">
+                    <p className="mt-3 text-sm md:text-base text-white/65 max-w-sm">
                       An app, a product, a company. Validate your idea, build it
                       in public, and pitch at Demo Day.
                     </p>
@@ -368,7 +399,7 @@ export function HomeScreen() {
                     <h3 className="text-2xl md:text-3xl font-bold text-white">
                       I want to build something that changes how I work.
                     </h3>
-                    <p className="mt-3 text-sm md:text-base text-white/60">
+                    <p className="mt-3 text-sm md:text-base text-white/65">
                       Automate a workflow, redesign a process, solve a problem
                       your team actually has. Ship it and show the impact.
                     </p>
@@ -519,7 +550,7 @@ export function HomeScreen() {
           <div className="flex items-center px-6 md:px-12 lg:px-20 py-10 md:py-24 md:border-l border-white/[0.06]">
             <div className="max-w-md">
               <Reveal delay={80}>
-                <p className="text-base text-white/60 leading-relaxed">
+                <p className="text-base text-white/65 leading-relaxed">
                   Five weeks, one project, a cohort pushing you forward. You
                   leave with something you shipped — not a certificate.
                 </p>
@@ -537,7 +568,7 @@ export function HomeScreen() {
                   </Link>
                   <Link
                     href="/curriculum"
-                    className="text-sm text-white/60 hover:text-white transition-colors"
+                    className="text-sm text-white/65 hover:text-white transition-colors"
                   >
                     Curriculum
                   </Link>
