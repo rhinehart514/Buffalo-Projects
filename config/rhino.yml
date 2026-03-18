@@ -66,10 +66,7 @@ features:
   proof-page:
     delivers: "Public /b/[handle] page showing builder's cohort journey — name, track, weekly milestones with evidence links — a living artifact that grows each week and becomes the shareable proof of what they built"
     for: "Builders sharing their work with employers, mentors, and peers"
-    code:
-      [
-        "app/(public)/b/[handle]/page.tsx",
-      ]
+    code: ["app/(public)/b/[handle]/page.tsx"]
     status: active
     weight: 4
     maturity: working

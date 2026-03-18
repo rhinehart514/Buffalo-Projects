@@ -81,23 +81,7 @@ export default async function ShowcasePage({ params }: Props) {
 
   return (
     <div className="min-h-screen bg-[#09090b] text-white selection:bg-blue-400/20">
-      {/* Nav */}
-      <nav className="border-b border-white/[0.06] px-6 md:px-12 py-5 flex items-center justify-between">
-        <Link
-          href="/"
-          className="text-sm font-mono text-white/30 tracking-wider hover:text-white/50 transition-colors"
-        >
-          Buffalo Projects
-        </Link>
-        <Link
-          href="/demo-day"
-          className="text-sm text-white/30 hover:text-blue-400 transition-colors"
-        >
-          Demo Day →
-        </Link>
-      </nav>
-
-      <div className="px-6 md:px-12 lg:px-20 py-16 md:py-24 max-w-3xl space-y-12">
+      <div className="mx-auto px-6 md:px-12 lg:px-20 py-16 md:py-24 max-w-3xl space-y-12">
         {/* Header */}
         <div>
           {builder && (
@@ -152,7 +136,7 @@ export default async function ShowcasePage({ params }: Props) {
         {/* Journey timeline */}
         {milestones.length > 0 && (
           <div className="space-y-4">
-            <p className="text-xs font-mono text-white/25 uppercase tracking-wider">
+            <p className="text-xs font-mono text-white/40 uppercase tracking-wider">
               The Journey
             </p>
             <div className="space-y-3">
@@ -213,7 +197,7 @@ export default async function ShowcasePage({ params }: Props) {
 
         {/* Footer */}
         <div className="border-t border-white/[0.06] pt-10 text-center">
-          <p className="text-xs text-white/20">
+          <p className="text-xs text-white/40">
             Built with{" "}
             <Link
               href="/"
