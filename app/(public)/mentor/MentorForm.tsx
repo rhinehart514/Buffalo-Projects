@@ -117,13 +117,13 @@ export function MentorForm() {
           <h1 className="mt-6 text-4xl md:text-6xl font-bold tracking-tight text-white">
             You&rsquo;re in.
           </h1>
-          <p className="mt-8 text-base md:text-lg leading-relaxed text-white/35">
+          <p className="mt-8 text-base md:text-lg leading-relaxed text-white/55">
             We&rsquo;ll reach out to figure out the best way to plug you in.
           </p>
           <div className="mt-16">
             <Link
               href="/"
-              className="text-sm text-white/25 hover:text-blue-400 transition-colors"
+              className="text-sm text-white/45 hover:text-blue-400 transition-colors"
             >
               ← Back to home
             </Link>
@@ -139,7 +139,7 @@ export function MentorForm() {
         <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-white">
           Get involved.
         </h1>
-        <p className="mt-4 text-base md:text-lg leading-relaxed text-white/35">
+        <p className="mt-4 text-base md:text-lg leading-relaxed text-white/55">
           Lead a Mentor Day, give async feedback, make intros, or just show up
           to office hours. You decide how you want to contribute.
         </p>
@@ -179,7 +179,7 @@ export function MentorForm() {
           </div>
 
           <div className="form-row">
-            <label className="mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-white/15">
+            <label className="mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-white/40">
               LinkedIn URL
             </label>
             <input
@@ -216,7 +216,7 @@ export function MentorForm() {
                   className={`rounded-full border px-5 py-2 text-sm transition-all ${
                     form.sessionTypes.includes(type)
                       ? "border-blue-500 bg-blue-500 text-white"
-                      : "border-white/[0.06] text-white/35 hover:border-white/[0.12]"
+                      : "border-white/[0.06] text-white/55 hover:border-white/[0.12]"
                   }`}
                 >
                   {type}
@@ -226,7 +226,7 @@ export function MentorForm() {
           </div>
 
           <div className="form-row">
-            <label className="mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-white/15">
+            <label className="mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-white/40">
               Anything else?
             </label>
             <textarea

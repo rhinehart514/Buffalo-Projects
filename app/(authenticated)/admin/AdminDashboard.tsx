@@ -89,13 +89,13 @@ function ApplicationCard({
       <div className="flex items-start justify-between">
         <div>
           <h3 className="text-lg font-semibold text-white">{app.name}</h3>
-          <p className="text-sm text-white/30">
+          <p className="text-sm text-white/50">
             {app.email} · {app.school || "no school"} ·{" "}
             <span className="text-[#3B82F6]">{app.track}</span>
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-white/20">diag: {diagScore}/4</span>
+          <span className="text-xs text-white/40">diag: {diagScore}/4</span>
           {app.status === "pending" ? (
             <>
               <button
@@ -137,7 +137,7 @@ function ApplicationCard({
       <div className="mt-4 space-y-3">
         {app.track === "builder" && app.whatToBuild && (
           <div>
-            <p className="text-xs uppercase tracking-[0.15em] text-white/20">
+            <p className="text-xs uppercase tracking-[0.15em] text-white/40">
               wants to build
             </p>
             <p className="mt-1 text-sm text-white/60">{app.whatToBuild}</p>
@@ -145,21 +145,21 @@ function ApplicationCard({
         )}
         {app.track === "operator" && app.startupStatus && (
           <div>
-            <p className="text-xs uppercase tracking-[0.15em] text-white/20">
+            <p className="text-xs uppercase tracking-[0.15em] text-white/40">
               startup status
             </p>
             <p className="mt-1 text-sm text-white/60">{app.startupStatus}</p>
           </div>
         )}
         <div>
-          <p className="text-xs uppercase tracking-[0.15em] text-white/20">
+          <p className="text-xs uppercase tracking-[0.15em] text-white/40">
             why buffalo projects
           </p>
           <p className="mt-1 text-sm text-white/60">{app.whyBuffaloProjects}</p>
         </div>
       </div>
 
-      <div className="mt-4 flex gap-4 text-xs text-white/20">
+      <div className="mt-4 flex gap-4 text-xs text-white/40">
         <span>idea: {app.diagnostics.hasIdea ? "✓" : "✗"}</span>
         <span>users: {app.diagnostics.talkedToUsers ? "✓" : "✗"}</span>
         <span>product: {app.diagnostics.hasProduct ? "✓" : "✗"}</span>
@@ -181,10 +181,35 @@ export function AdminDashboard() {
   const [infoSignups, setInfoSignups] = useState<InfoSessionSignup[]>([]);
   const [mentors, setMentors] = useState<Mentor[]>([]);
   const [loading, setLoading] = useState(true);
-  const isAdmin = !user || ADMIN_EMAILS.includes(user.email ?? "");
+  const isAdmin = !!user && ADMIN_EMAILS.includes(user.email ?? "");
   const [filter, setFilter] = useState<
     "all" | "pending" | "accepted" | "rejected"
   >("pending");
+  const [allApplications, setAllApplications] = useState<Application[]>([]);
+
+  // Fetch all applications once for accurate counts
+  useEffect(() => {
+    const loadAll = async () => {
+      try {
+        const { getAuth } = await import("firebase/auth");
+        const currentUser = getAuth().currentUser;
+        if (!currentUser) {
+          return;
+        }
+        const idToken = await currentUser.getIdToken();
+        const res = await fetch("/api/admin/applications?status=all", {
+          headers: { Authorization: `Bearer ${idToken}` },
+        });
+        if (res.ok) {
+          const data = (await res.json()) as { applications?: Application[] };
+          setAllApplications(data.applications ?? []);
+        }
+      } catch { /* counts will show 0 — acceptable */ }
+    };
+    if (user) {
+      void loadAll();
+    }
+  }, [user]);
 
   useEffect(() => {
     const load = async () => {
@@ -274,7 +299,10 @@ export function AdminDashboard() {
     void load();
   }, [tab]);
 
-  const [pendingAction, setPendingAction] = useState<{ id: string; action: string } | null>(null);
+  const [pendingAction, setPendingAction] = useState<{
+    id: string;
+    action: string;
+  } | null>(null);
 
   const handleDecision = async (
     appId: string,
@@ -283,7 +311,9 @@ export function AdminDashboard() {
     const key = `${appId}-${decision}`;
     if (pendingAction?.id !== key) {
       setPendingAction({ id: key, action: decision });
-      toast(`${decision === "accepted" ? "Accept" : "Reject"} this application? Click again to confirm.`);
+      toast(
+        `${decision === "accepted" ? "Accept" : "Reject"} this application? Click again to confirm.`,
+      );
       return;
     }
     setPendingAction(null);
@@ -330,9 +360,9 @@ export function AdminDashboard() {
   };
 
   const counts = {
-    pending: applications.filter((a) => a.status === "pending").length,
-    accepted: applications.filter((a) => a.status === "accepted").length,
-    rejected: applications.filter((a) => a.status === "rejected").length,
+    pending: allApplications.filter((a) => a.status === "pending").length,
+    accepted: allApplications.filter((a) => a.status === "accepted").length,
+    rejected: allApplications.filter((a) => a.status === "rejected").length,
   };
 
   // Client-side admin gate — server-side is authoritative, this prevents rendering
@@ -377,7 +407,7 @@ export function AdminDashboard() {
               className={`px-4 py-3 text-sm transition-colors ${
                 tab === t
                   ? "border-b-2 border-[#3B82F6] text-white"
-                  : "text-white/30 hover:text-white/60"
+                  : "text-white/50 hover:text-white/60"
               }`}
             >
               {t}
@@ -393,7 +423,7 @@ export function AdminDashboard() {
                 <p className="text-2xl font-bold text-yellow-400">
                   {counts.pending}
                 </p>
-                <p className="text-xs uppercase tracking-[0.15em] text-white/30">
+                <p className="text-xs uppercase tracking-[0.15em] text-white/50">
                   pending
                 </p>
               </div>
@@ -401,7 +431,7 @@ export function AdminDashboard() {
                 <p className="text-2xl font-bold text-green-400">
                   {counts.accepted}
                 </p>
-                <p className="text-xs uppercase tracking-[0.15em] text-white/30">
+                <p className="text-xs uppercase tracking-[0.15em] text-white/50">
                   accepted
                 </p>
               </div>
@@ -409,7 +439,7 @@ export function AdminDashboard() {
                 <p className="text-2xl font-bold text-red-400">
                   {counts.rejected}
                 </p>
-                <p className="text-xs uppercase tracking-[0.15em] text-white/30">
+                <p className="text-xs uppercase tracking-[0.15em] text-white/50">
                   rejected
                 </p>
               </div>
@@ -425,7 +455,7 @@ export function AdminDashboard() {
                     className={`px-3 py-1 text-xs transition-all ${
                       filter === f
                         ? "bg-white/10 text-white"
-                        : "text-white/30 hover:text-white/60"
+                        : "text-white/50 hover:text-white/60"
                     }`}
                   >
                     {f}
@@ -437,9 +467,9 @@ export function AdminDashboard() {
             {/* Application list */}
             <div className="mt-6 space-y-4">
               {loading ? (
-                <p className="py-10 text-center text-white/20">Loading...</p>
+                <p className="py-10 text-center text-white/40">Loading...</p>
               ) : applications.length === 0 ? (
-                <p className="py-10 text-center text-white/20">
+                <p className="py-10 text-center text-white/40">
                   No applications yet.
                 </p>
               ) : (
@@ -457,11 +487,11 @@ export function AdminDashboard() {
 
         {tab === "info-sessions" && (
           <div className="mt-8 space-y-4">
-            <p className="text-sm text-white/30">
+            <p className="text-sm text-white/50">
               {infoSignups.length} signups
             </p>
             {infoSignups.length === 0 ? (
-              <p className="py-10 text-center text-white/20">
+              <p className="py-10 text-center text-white/40">
                 No info session signups yet.
               </p>
             ) : (
@@ -472,9 +502,9 @@ export function AdminDashboard() {
                       <h3 className="text-base font-semibold text-white">
                         {s.name}
                       </h3>
-                      <p className="text-sm text-white/30">{s.email}</p>
+                      <p className="text-sm text-white/50">{s.email}</p>
                     </div>
-                    <span className="text-xs text-white/20">
+                    <span className="text-xs text-white/40">
                       {s.submittedAt
                         ? new Date(s.submittedAt).toLocaleDateString()
                         : "—"}
@@ -482,7 +512,7 @@ export function AdminDashboard() {
                   </div>
                   {s.interest && (
                     <div className="mt-3">
-                      <p className="text-xs uppercase tracking-[0.15em] text-white/20">
+                      <p className="text-xs uppercase tracking-[0.15em] text-white/40">
                         interest
                       </p>
                       <p className="mt-1 text-sm text-white/60">{s.interest}</p>
@@ -496,9 +526,9 @@ export function AdminDashboard() {
 
         {tab === "mentors" && (
           <div className="mt-8 space-y-4">
-            <p className="text-sm text-white/30">{mentors.length} mentors</p>
+            <p className="text-sm text-white/50">{mentors.length} mentors</p>
             {mentors.length === 0 ? (
-              <p className="py-10 text-center text-white/20">
+              <p className="py-10 text-center text-white/40">
                 No mentor signups yet.
               </p>
             ) : (
@@ -509,9 +539,9 @@ export function AdminDashboard() {
                       <h3 className="text-base font-semibold text-white">
                         {m.name}
                       </h3>
-                      <p className="text-sm text-white/30">{m.email}</p>
+                      <p className="text-sm text-white/50">{m.email}</p>
                     </div>
-                    <span className="text-xs text-white/20">
+                    <span className="text-xs text-white/40">
                       {m.submittedAt
                         ? new Date(m.submittedAt).toLocaleDateString()
                         : "—"}
@@ -519,7 +549,7 @@ export function AdminDashboard() {
                   </div>
                   {m.expertise && (
                     <div className="mt-3">
-                      <p className="text-xs uppercase tracking-[0.15em] text-white/20">
+                      <p className="text-xs uppercase tracking-[0.15em] text-white/40">
                         expertise
                       </p>
                       <p className="mt-1 text-sm text-white/60">
@@ -546,14 +576,14 @@ export function AdminDashboard() {
         )}
 
         {tab === "builders" && (
-          <div className="mt-8 py-10 text-center text-white/20">
+          <div className="mt-8 py-10 text-center text-white/40">
             Builder management coming after cohort starts.
           </div>
         )}
 
         {tab === "pods" && (
-          <div className="mt-8 py-10 text-center text-white/20">
-            Pod assignment available after applications close (March 15).
+          <div className="mt-8 py-10 text-center text-white/40">
+            Pod assignment coming soon.
           </div>
         )}
 
@@ -679,7 +709,7 @@ function OpportunitiesPanel() {
 
   if (loading) {
     return (
-      <div className="mt-8 py-10 text-center text-white/20">Loading...</div>
+      <div className="mt-8 py-10 text-center text-white/40">Loading...</div>
     );
   }
 
@@ -788,14 +818,14 @@ function OpportunitiesPanel() {
                 <span className="text-sm font-medium text-white">
                   {opp.title}
                 </span>
-                <span className="text-[10px] text-white/20 uppercase">
+                <span className="text-[10px] text-white/40 uppercase">
                   {opp.type}
                 </span>
                 {!opp.active && (
                   <span className="text-[10px] text-red-400">inactive</span>
                 )}
               </div>
-              <p className="text-xs text-white/30 mt-0.5">
+              <p className="text-xs text-white/50 mt-0.5">
                 {opp.organization}
                 {opp.deadline ? ` · Due ${opp.deadline}` : ""}
               </p>
@@ -804,7 +834,7 @@ function OpportunitiesPanel() {
                   {opp.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="text-[10px] text-white/20 bg-white/5 px-1.5 py-0.5 rounded"
+                      className="text-[10px] text-white/40 bg-white/5 px-1.5 py-0.5 rounded"
                     >
                       {tag}
                     </span>

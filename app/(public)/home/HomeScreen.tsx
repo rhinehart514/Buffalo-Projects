@@ -88,6 +88,21 @@ const layers = [
 
 const APPS_CLOSED = new Date() > new Date("2026-03-14T23:59:59-05:00");
 
+/* ── 5-week journey helper ── */
+function getWeekProgress() {
+  const kickoff = new Date("2026-03-22");
+  const now = new Date();
+  const msPerWeek = 7 * 24 * 60 * 60 * 1000;
+  const weekLabels = ["Idea", "Validate", "Build", "Refine", "Demo Day"];
+  return weekLabels.map((label, i) => {
+    const weekStart = new Date(kickoff.getTime() + i * msPerWeek);
+    const weekEnd = new Date(weekStart.getTime() + msPerWeek);
+    const isPast = now >= weekEnd;
+    const isCurrent = now >= weekStart && now < weekEnd;
+    return { label, isPast, isCurrent, weekNum: i + 1 };
+  });
+}
+
 /* ── Accent color tokens ── */
 const accent = {
   text: "text-blue-400",
@@ -111,15 +126,17 @@ function Reveal({
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
+  const [animated, setAnimated] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) { return; }
+    if (!el) {
+      return;
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry?.isIntersecting) {
-          setTimeout(() => setVisible(true), delay);
+          setTimeout(() => setAnimated(true), delay);
           observer.unobserve(el);
         }
       },
@@ -133,10 +150,51 @@ function Reveal({
     <div
       ref={ref}
       className={`transition-all duration-700 ease-out ${
-        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+        animated ? "opacity-100 translate-y-0" : "opacity-90 translate-y-1"
       } ${className}`}
     >
       {children}
+    </div>
+  );
+}
+
+function WeekJourney() {
+  const weeks = getWeekProgress();
+  return (
+    <div className="mb-12 md:mb-16">
+      <div className="flex items-center gap-0 max-w-xl mx-auto">
+        {weeks.map((w, i) => (
+          <div key={w.weekNum} className="flex items-center flex-1 last:flex-none">
+            {/* Circle */}
+            <div className="flex flex-col items-center gap-2">
+              <div
+                className={`w-5 h-5 md:w-6 md:h-6 rounded-full border-2 transition-colors shrink-0 ${
+                  w.isPast
+                    ? "bg-blue-500 border-blue-500"
+                    : w.isCurrent
+                      ? "bg-blue-500/40 border-blue-400 shadow-[0_0_8px_rgba(59,130,246,0.5)]"
+                      : "bg-transparent border-white/20"
+                }`}
+              />
+              <span
+                className={`text-[10px] md:text-xs font-mono whitespace-nowrap ${
+                  w.isPast || w.isCurrent ? "text-blue-400" : "text-white/30"
+                }`}
+              >
+                {w.label}
+              </span>
+            </div>
+            {/* Connecting line */}
+            {i < weeks.length - 1 && (
+              <div
+                className={`flex-1 h-0.5 mx-1 ${
+                  w.isPast ? "bg-blue-500/60" : "bg-white/[0.08]"
+                }`}
+              />
+            )}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -162,7 +220,16 @@ export function HomeScreen() {
             <h1 className="text-[clamp(3.5rem,12vw,9rem)] font-bold leading-[0.85] tracking-tighter max-w-5xl">
               <span className="text-white">Buffalo</span>
               <br />
-              <span className={accent.text}>Projects</span>
+              <span className="relative">
+                <span
+                  className="absolute inset-0 -inset-x-8 -inset-y-4 rounded-full opacity-30 blur-3xl pointer-events-none"
+                  style={{
+                    background:
+                      "radial-gradient(ellipse at center, rgba(59,130,246,0.35) 0%, transparent 70%)",
+                  }}
+                />
+                <span className={`relative ${accent.text}`}>Projects</span>
+              </span>
             </h1>
           </Reveal>
           <div className="mt-8 md:mt-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6 max-w-6xl">
@@ -179,7 +246,7 @@ export function HomeScreen() {
               <div className="flex flex-wrap items-center gap-4 shrink-0">
                 <Link
                   href={APPS_CLOSED ? "/curriculum" : "/apply"}
-                  className={`group flex items-center gap-2 text-sm font-medium text-white ${accent.bg} px-6 py-3 rounded-full hover:brightness-110 transition-all`}
+                  className={`group flex items-center gap-2 text-sm font-medium text-white ${accent.bg} px-6 py-3 rounded-full hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] transition-all`}
                 >
                   {APPS_CLOSED ? "Curriculum" : "Join"}
                   <span className="inline-block transition-transform group-hover:translate-x-0.5">
@@ -196,7 +263,7 @@ export function HomeScreen() {
                 )}
                 <Link
                   href="/signin"
-                  className="text-sm text-white/30 hover:text-white/65 transition-colors"
+                  className="text-sm text-white/50 hover:text-white/65 transition-colors"
                 >
                   Sign in
                 </Link>
@@ -207,7 +274,7 @@ export function HomeScreen() {
       </section>
 
       {/* ═══ PHILOSOPHY — Offset right ═══ */}
-      <section className="py-16 md:py-24 border-t border-white/[0.06]">
+      <section className="py-16 md:py-24 border-t border-white/[0.06] bg-white/[0.01]">
         <div className="px-6 md:px-12 lg:px-20">
           <div className="md:ml-[15%] lg:ml-[25%] max-w-2xl">
             <Reveal>
@@ -238,6 +305,11 @@ export function HomeScreen() {
       <section
         id="how-it-works"
         className="scroll-mt-16 border-t border-white/[0.06]"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle, rgba(255,255,255,0.03) 1px, transparent 1px)",
+          backgroundSize: "24px 24px",
+        }}
       >
         <div className="md:grid md:grid-cols-12">
           {/* Left sticky */}
@@ -274,7 +346,7 @@ export function HomeScreen() {
                     </span>
                     <div className="flex-1 max-w-lg">
                       <h3
-                        className={`text-xl md:text-2xl font-semibold text-white group-hover:${accent.text} transition-colors duration-300`}
+                        className="text-xl md:text-2xl font-semibold text-white group-hover:text-blue-400 transition-colors duration-300"
                       >
                         {card.title}
                       </h3>
@@ -283,7 +355,7 @@ export function HomeScreen() {
                       </p>
                       <Link
                         href={card.link.href}
-                        className={`inline-flex items-center gap-2 mt-4 text-sm text-white/40 hover:${accent.text} transition-colors group/link`}
+                        className="inline-flex items-center gap-2 mt-4 text-sm text-white/40 hover:text-blue-400 transition-colors group/link"
                       >
                         {card.link.label}
                         <span className="inline-block transition-transform group-hover/link:translate-x-0.5">
@@ -325,7 +397,7 @@ export function HomeScreen() {
                 <div
                   className={`relative h-full min-h-[300px] md:min-h-[420px] p-8 md:p-10 rounded-xl border transition-all duration-400 flex flex-col justify-between ${
                     hoveredTrack === "builder"
-                      ? "border-blue-500/30 bg-blue-500/[0.04]"
+                      ? "border-blue-500/30 bg-blue-500/[0.04] -translate-y-1 shadow-lg shadow-blue-500/5"
                       : hoveredTrack === "operator"
                         ? "border-white/[0.03] bg-transparent"
                         : "border-white/[0.08] bg-white/[0.02]"
@@ -377,7 +449,7 @@ export function HomeScreen() {
                 <div
                   className={`relative h-full min-h-[300px] md:min-h-[420px] p-8 md:p-10 rounded-xl border transition-all duration-400 flex flex-col justify-between ${
                     hoveredTrack === "operator"
-                      ? "border-blue-500/30 bg-blue-500/[0.04]"
+                      ? "border-blue-500/30 bg-blue-500/[0.04] -translate-y-1 shadow-lg shadow-blue-500/5"
                       : hoveredTrack === "builder"
                         ? "border-white/[0.03] bg-transparent"
                         : "border-white/[0.08] bg-white/[0.02]"
@@ -435,6 +507,11 @@ export function HomeScreen() {
             </p>
           </Reveal>
 
+          {/* 5-week journey arc */}
+          <Reveal delay={60}>
+            <WeekJourney />
+          </Reveal>
+
           {/* Desktop */}
           <div className="hidden md:block">
             <div className="flex">
@@ -449,7 +526,7 @@ export function HomeScreen() {
                       className={`text-2xl lg:text-3xl font-bold tracking-tight transition-colors ${
                         t.highlight
                           ? "text-white"
-                          : "text-white/30 group-hover:text-white/50"
+                          : "text-white/40 group-hover:text-white/60"
                       }`}
                     >
                       {t.date}
@@ -495,7 +572,7 @@ export function HomeScreen() {
                 <div className="flex items-baseline gap-5">
                   <span
                     className={`text-xl font-bold w-16 shrink-0 ${
-                      t.highlight ? "text-white" : "text-white/35"
+                      t.highlight ? "text-white" : "text-white/55"
                     }`}
                   >
                     {t.date}
@@ -533,7 +610,16 @@ export function HomeScreen() {
       </section>
 
       {/* ═══ FINAL CTA — Full-bleed split ═══ */}
-      <section className="border-t border-white/[0.06]">
+      <section
+        className="relative border-t border-white/[0.06] bg-white/[0.01] overflow-hidden"
+      >
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(ellipse at 30% 50%, rgba(59,130,246,0.06) 0%, transparent 60%)",
+          }}
+        />
         <div className="grid grid-cols-1 md:grid-cols-2">
           {/* Left */}
           <div className="flex items-center px-6 md:px-12 lg:px-20 py-16 md:py-24">
@@ -559,7 +645,7 @@ export function HomeScreen() {
                 <div className="mt-8 flex flex-wrap items-center gap-4">
                   <Link
                     href="/apply"
-                    className={`inline-flex items-center gap-2 text-sm font-medium text-white ${accent.bg} px-7 py-3 rounded-full hover:brightness-110 transition-all group`}
+                    className={`inline-flex items-center gap-2 text-sm font-medium text-white ${accent.bg} px-7 py-3 rounded-full hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] transition-all group`}
                   >
                     Join
                     <span className="inline-block transition-transform group-hover:translate-x-0.5">
@@ -586,11 +672,15 @@ export function HomeScreen() {
             <p className="text-sm font-medium text-white/40">
               Buffalo Projects
             </p>
-            <p className="mt-1 text-xs text-white/15">
+            <p className="mt-1 text-xs text-white/40">
               Buffalo, NY · Spring 2026
             </p>
           </div>
-          <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-white/40">
+          <div className="flex flex-col items-start md:items-end gap-3">
+            <p className="text-xs text-white/25 italic">
+              Built by builders, for builders.
+            </p>
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-white/40">
             <Link
               href="/curriculum"
               className="hover:text-white/50 transition-colors"
@@ -609,6 +699,7 @@ export function HomeScreen() {
             >
               Sign in
             </Link>
+            </div>
           </div>
         </div>
       </footer>

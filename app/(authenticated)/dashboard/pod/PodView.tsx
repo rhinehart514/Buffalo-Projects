@@ -32,6 +32,7 @@ export function PodView() {
       });
 
       if (!res.ok) {
+        toast.error("Something went wrong loading your pod.");
         setLoading(false);
         return;
       }
@@ -70,6 +71,8 @@ export function PodView() {
       const { getAuth } = await import("firebase/auth");
       const currentUser = getAuth().currentUser;
       if (!currentUser) {
+        setSubmittingComment(null);
+        toast.error("You need to be signed in to comment.");
         return;
       }
 
@@ -156,7 +159,7 @@ export function PodView() {
 
         {/* Members */}
         <div className="space-y-3">
-          <p className="text-xs font-mono text-white/40 uppercase tracking-wider">
+          <p className="text-xs font-mono text-white/55 uppercase tracking-wider">
             Members
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -166,7 +169,7 @@ export function PodView() {
                 className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-4"
               >
                 <p className="text-sm font-medium text-white">{member.name}</p>
-                <p className="text-xs text-white/30 mt-0.5">
+                <p className="text-xs text-white/50 mt-0.5">
                   {member.projectTitle || "No project yet"}
                 </p>
                 <div className="mt-2 flex items-center gap-1">
@@ -195,13 +198,13 @@ export function PodView() {
 
         {/* Milestone feed */}
         <div className="space-y-3">
-          <p className="text-xs font-mono text-white/40 uppercase tracking-wider">
+          <p className="text-xs font-mono text-white/55 uppercase tracking-wider">
             Milestones
           </p>
 
           {Object.keys(milestonesByWeek).length === 0 ? (
             <div className="rounded-xl border border-dashed border-white/[0.08] bg-white/[0.01] p-6 text-center">
-              <p className="text-sm text-white/30">
+              <p className="text-sm text-white/50">
                 No milestones submitted yet
               </p>
             </div>
@@ -211,7 +214,7 @@ export function PodView() {
                 .filter((w) => milestonesByWeek[w])
                 .map((week) => (
                   <div key={week} className="space-y-3">
-                    <p className="text-[10px] font-mono text-white/40 uppercase tracking-wider">
+                    <p className="text-[10px] font-mono text-white/55 uppercase tracking-wider">
                       Week {week}
                     </p>
                     {milestonesByWeek[week]!.map((milestone) => {
@@ -225,7 +228,7 @@ export function PodView() {
                             <span className="text-sm font-medium text-white">
                               {author?.name ?? "Unknown"}
                             </span>
-                            <span className="text-[10px] text-white/40">
+                            <span className="text-[10px] text-white/50">
                               {author?.track === "operator"
                                 ? "Operator"
                                 : "Builder"}
@@ -234,7 +237,7 @@ export function PodView() {
 
                           <div className="space-y-2 text-sm">
                             <div>
-                              <span className="text-[10px] font-medium text-white/30 uppercase">
+                              <span className="text-[10px] font-medium text-white/50 uppercase">
                                 Shipped:{" "}
                               </span>
                               <span className="text-white/60">
@@ -242,7 +245,7 @@ export function PodView() {
                               </span>
                             </div>
                             <div>
-                              <span className="text-[10px] font-medium text-white/30 uppercase">
+                              <span className="text-[10px] font-medium text-white/50 uppercase">
                                 Learned:{" "}
                               </span>
                               <span className="text-white/60">
@@ -250,7 +253,7 @@ export function PodView() {
                               </span>
                             </div>
                             <div>
-                              <span className="text-[10px] font-medium text-white/30 uppercase">
+                              <span className="text-[10px] font-medium text-white/50 uppercase">
                                 Next:{" "}
                               </span>
                               <span className="text-white/60">
@@ -296,15 +299,13 @@ export function PodView() {
                                   <span className="font-medium text-white/50 shrink-0">
                                     {c.authorName}
                                   </span>
-                                  <span className="text-white/30 flex-1">
+                                  <span className="text-white/50 flex-1">
                                     {c.text}
                                   </span>
                                   {c.createdAt && (
-                                    <span className="text-[10px] text-white/20 shrink-0">
+                                    <span className="text-[10px] text-white/50 shrink-0">
                                       {new Date(
-                                        typeof c.createdAt === "string"
-                                          ? c.createdAt
-                                          : c.createdAt,
+                                        String(c.createdAt),
                                       ).toLocaleDateString()}
                                     </span>
                                   )}
@@ -331,7 +332,7 @@ export function PodView() {
                                 }
                               }}
                               placeholder="Add a comment..."
-                              className="flex-1 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-1.5 text-xs text-white placeholder:text-white/30 focus:border-blue-500/30 focus:outline-none"
+                              className="flex-1 rounded-lg border border-white/[0.10] bg-white/[0.04] px-3 py-1.5 text-xs text-white placeholder:text-white/35 focus:border-blue-500/30 focus:outline-none"
                             />
                             <button
                               onClick={() => void handleComment(milestone.id)}
@@ -339,7 +340,7 @@ export function PodView() {
                                 submittingComment === milestone.id ||
                                 !commentText[milestone.id]?.trim()
                               }
-                              className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-1.5 text-xs text-white/30 hover:text-white/50 transition-colors disabled:opacity-30"
+                              className="rounded-lg border border-white/[0.10] bg-white/[0.04] px-3 py-1.5 text-xs text-white/40 hover:text-white/60 transition-colors disabled:opacity-30"
                             >
                               {submittingComment === milestone.id
                                 ? "..."

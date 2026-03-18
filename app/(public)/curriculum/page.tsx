@@ -41,40 +41,40 @@ export default function CurriculumPage() {
           what each cohort actually needs.
         </p>
 
-        <a
+        <Link
           href="/apply"
-          className="mt-8 inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
+          className="mt-8 inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white transition-all hover:brightness-110 hover:scale-[1.02] active:scale-[0.98]"
         >
           Apply now
           <span aria-hidden>→</span>
-        </a>
+        </Link>
 
         {/* Program details */}
         <div className="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-4">
-            <p className="text-[10px] font-mono text-white/40 uppercase tracking-wider mb-1">
+          <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-5">
+            <p className="text-[10px] font-mono text-white/55 uppercase tracking-wider mb-1">
               Cost
             </p>
             <p className="text-lg font-bold text-white">Free</p>
           </div>
-          <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-4">
-            <p className="text-[10px] font-mono text-white/40 uppercase tracking-wider mb-1">
+          <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-5">
+            <p className="text-[10px] font-mono text-white/55 uppercase tracking-wider mb-1">
               Duration
             </p>
             <p className="text-lg font-bold text-white">5 weeks</p>
           </div>
-          <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-4">
-            <p className="text-[10px] font-mono text-white/40 uppercase tracking-wider mb-1">
+          <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-5">
+            <p className="text-[10px] font-mono text-white/55 uppercase tracking-wider mb-1">
               Time
             </p>
             <p className="text-lg font-bold text-white">3-5 hrs/wk</p>
           </div>
-          <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-4">
-            <p className="text-[10px] font-mono text-white/40 uppercase tracking-wider mb-1">
+          <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-5">
+            <p className="text-[10px] font-mono text-white/55 uppercase tracking-wider mb-1">
               Format
             </p>
             <p className="text-lg font-bold text-white">Hybrid</p>
-            <p className="text-[10px] text-white/30">Weekly sessions + async</p>
+            <p className="text-[10px] text-white/50">Weekly sessions + async</p>
           </div>
         </div>
 
@@ -103,7 +103,7 @@ export default function CurriculumPage() {
                   <span className="text-xs font-mono px-3 py-1 rounded-full bg-blue-500/10 text-blue-400">
                     {t.outcome}
                   </span>
-                  <span className="text-xs text-white/20">{t.weeks}</span>
+                  <span className="text-xs text-white/40">{t.weeks}</span>
                 </div>
                 <span className="mt-4 inline-flex items-center gap-1 text-sm text-white/40 group-hover:text-blue-400 transition-colors">
                   See what&rsquo;s ahead

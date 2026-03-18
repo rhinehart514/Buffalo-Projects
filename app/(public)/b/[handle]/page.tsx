@@ -126,7 +126,7 @@ export default async function BuilderProofPage({ params }: Props) {
 
       {/* Journey */}
       <div className="space-y-4">
-        <p className="text-xs font-mono text-white/40 uppercase tracking-wider">
+        <p className="text-xs font-mono text-white/55 uppercase tracking-wider">
           The Journey
         </p>
 
@@ -142,7 +142,7 @@ export default async function BuilderProofPage({ params }: Props) {
                   }`}
                 />
                 <p
-                  className={`text-[9px] text-center ${hasMilestone ? "text-blue-400/50" : "text-white/20"}`}
+                  className={`text-[9px] text-center ${hasMilestone ? "text-blue-400/50" : "text-white/40"}`}
                 >
                   W{week}
                 </p>
@@ -219,7 +219,7 @@ export default async function BuilderProofPage({ params }: Props) {
       {/* About */}
       {builder.projectDescription && (
         <div>
-          <p className="text-xs font-mono text-white/40 uppercase tracking-wider mb-3">
+          <p className="text-xs font-mono text-white/55 uppercase tracking-wider mb-3">
             About
           </p>
           <p className="text-sm text-white/60 leading-relaxed">
@@ -234,7 +234,7 @@ export default async function BuilderProofPage({ params }: Props) {
           {builder.tags.map((tag) => (
             <span
               key={tag}
-              className="rounded-full bg-white/[0.04] border border-white/[0.08] px-3 py-1 text-xs text-white/40"
+              className="rounded-full bg-white/[0.06] border border-white/[0.12] px-3 py-1 text-xs text-white/60"
             >
               {tag}
             </span>
@@ -245,7 +245,7 @@ export default async function BuilderProofPage({ params }: Props) {
       {/* Building Toward */}
       {opportunityTypes.length > 0 && (
         <div>
-          <p className="text-xs font-mono text-white/40 uppercase tracking-wider mb-3">
+          <p className="text-xs font-mono text-white/55 uppercase tracking-wider mb-3">
             Interested in
           </p>
           <div className="flex flex-wrap gap-2">
@@ -270,7 +270,7 @@ export default async function BuilderProofPage({ params }: Props) {
                 href={builder.socialLinks.website}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm text-white/40 hover:text-blue-400 transition-colors"
+                className="text-sm text-white/50 hover:text-blue-400 transition-colors"
               >
                 Website ↗
               </a>
@@ -280,7 +280,7 @@ export default async function BuilderProofPage({ params }: Props) {
                 href={builder.socialLinks.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm text-white/40 hover:text-blue-400 transition-colors"
+                className="text-sm text-white/50 hover:text-blue-400 transition-colors"
               >
                 GitHub ↗
               </a>
@@ -290,7 +290,7 @@ export default async function BuilderProofPage({ params }: Props) {
                 href={builder.socialLinks.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm text-white/40 hover:text-blue-400 transition-colors"
+                className="text-sm text-white/50 hover:text-blue-400 transition-colors"
               >
                 LinkedIn ↗
               </a>
@@ -300,7 +300,7 @@ export default async function BuilderProofPage({ params }: Props) {
                 href={builder.socialLinks.twitter}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm text-white/40 hover:text-blue-400 transition-colors"
+                className="text-sm text-white/50 hover:text-blue-400 transition-colors"
               >
                 Twitter ↗
               </a>
@@ -314,7 +314,7 @@ export default async function BuilderProofPage({ params }: Props) {
           Built with{" "}
           <Link
             href="/"
-            className="text-white/30 hover:text-blue-400 transition-colors"
+            className="text-white/50 hover:text-blue-400 transition-colors"
           >
             Buffalo Projects
           </Link>

@@ -1,22 +1,11 @@
 "use client";
 
 import type { Route } from "next";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, type FormEvent } from "react";
 import { toast } from "sonner";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui-next";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui-next";
-import { Input } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
 
 export function SignInScreen() {
@@ -81,44 +70,60 @@ export function SignInScreen() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <Card className="w-full max-w-lg rounded-lg border border-border bg-card">
-        <CardHeader className="space-y-1">
-          <CardTitle className="font-display text-4xl font-bold tracking-tight text-foreground">
+    <div className="min-h-screen bg-[#09090b]">
+      <nav className="border-b border-white/[0.06] bg-[#09090b]/90 backdrop-blur-sm">
+        <div className="flex items-center justify-between px-6 md:px-12 py-5">
+          <Link
+            href="/"
+            className="text-sm font-mono text-white/50 tracking-wider hover:text-white/70 transition-colors"
+          >
+            Buffalo, NY
+          </Link>
+          <div className="flex items-center gap-6">
+            <Link href="/curriculum" className="text-sm text-white/50 hover:text-white transition-colors">
+              Curriculum
+            </Link>
+            <Link href="/apply" className="text-sm font-medium text-white bg-blue-500 px-5 py-2 rounded-full hover:brightness-110 transition-all">
+              Join
+            </Link>
+          </div>
+        </div>
+      </nav>
+      <div className="flex items-center justify-center px-4" style={{ minHeight: "calc(100vh - 73px)" }}>
+      <div className="w-full max-w-lg rounded-xl border border-white/[0.08] bg-white/[0.02] p-8 md:p-10">
+        <div className="space-y-1 mb-6">
+          <h3 className="font-display text-4xl font-bold tracking-tight text-white">
             Sign in
-          </CardTitle>
-          <CardDescription className="text-sm text-muted-foreground">
+          </h3>
+          <p className="text-sm text-white/50">
             Continue building your project.
-          </CardDescription>
-        </CardHeader>
+          </p>
+        </div>
 
         <form
           onSubmit={(event) => {
             void handleSubmit(event);
           }}
         >
-          <CardContent className="space-y-4">
+          <div className="space-y-4">
             {/* Error Alert */}
             {(error || timeoutError) && (
-              <Alert
-                variant="destructive"
-                className="rounded-lg border-red-600/30 bg-red-950/10 text-red-200"
-              >
-                <AlertDescription className="text-xs">
+              <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3">
+                <p className="text-xs text-red-300">
                   {error || timeoutError}
-                </AlertDescription>
-              </Alert>
+                </p>
+              </div>
             )}
 
             {/* Email Field */}
             <div className="space-y-1.5">
-              <Label
+              <label
                 htmlFor="email"
-                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                className="text-xs font-semibold uppercase tracking-wider text-white/55"
               >
                 Email
-              </Label>
-              <Input
+              </label>
+              <input
                 id="email"
                 type="email"
                 placeholder="you@buffaloprojects.com"
@@ -127,19 +132,19 @@ export function SignInScreen() {
                 required
                 autoComplete="email"
                 disabled={loading}
-                className="h-14 rounded-lg border-border bg-background text-base placeholder:text-muted-foreground/40 focus-visible:border-primary/50 focus-visible:ring-0"
+                className="h-14 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 text-base text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 disabled:opacity-50"
               />
             </div>
 
             {/* Password Field */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <Label
+                <label
                   htmlFor="password"
-                  className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                  className="text-xs font-semibold uppercase tracking-wider text-white/55"
                 >
                   Password
-                </Label>
+                </label>
                 <button
                   type="button"
                   onClick={() =>
@@ -169,12 +174,12 @@ export function SignInScreen() {
                       }
                     })()
                   }
-                  className="text-xs font-medium text-primary transition-colors hover:text-primary/80"
+                  className="text-xs font-medium text-blue-400 transition-colors hover:text-blue-300"
                 >
                   {resetSent ? "Reset email sent ✓" : "Forgot password?"}
                 </button>
               </div>
-              <Input
+              <input
                 id="password"
                 type="password"
                 placeholder="••••••"
@@ -183,29 +188,36 @@ export function SignInScreen() {
                 required
                 autoComplete="current-password"
                 disabled={loading}
-                className="h-14 rounded-lg border-border bg-background text-base placeholder:text-muted-foreground/40 focus-visible:border-primary/50 focus-visible:ring-0"
+                className="h-14 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 text-base text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 disabled:opacity-50"
               />
             </div>
-          </CardContent>
+          </div>
 
           {/* Footer Actions */}
-          <CardFooter className="flex flex-col gap-4">
-            <Button
+          <div className="mt-6 flex flex-col gap-4">
+            <button
               type="submit"
-              className="h-12 w-full rounded-lg text-base font-semibold"
+              className="h-12 w-full rounded-lg bg-blue-500 text-base font-semibold text-white hover:brightness-110 transition-all disabled:opacity-50"
               disabled={loading}
             >
-              {loading ? "Signing in…" : "Sign in"}
-            </Button>
+              {loading ? "Signing in\u2026" : "Sign in"}
+            </button>
 
             <div className="flex w-full flex-col gap-3 text-center">
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-white/40">
                 Access is invite-only for active cohort members.
               </p>
+              <a
+                href="/apply"
+                className="text-sm text-blue-400 hover:text-blue-300 transition-colors"
+              >
+                Not a member? Apply for the next cohort →
+              </a>
             </div>
-          </CardFooter>
+          </div>
         </form>
-      </Card>
+      </div>
+      </div>
     </div>
   );
 }

@@ -6,7 +6,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <div className="relative min-h-screen bg-[#09090b] text-white selection:bg-blue-400/20">
       <AdaptiveNav />
-      <main id="main-content" className="relative z-10">
+      <main id="main-content" className="relative z-10 transition-opacity duration-200">
         {children}
       </main>
     </div>

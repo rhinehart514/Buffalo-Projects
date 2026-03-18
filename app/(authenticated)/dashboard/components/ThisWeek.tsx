@@ -120,7 +120,7 @@ export function ThisWeek({
                     ? "bg-blue-500/20 text-blue-400"
                     : done
                       ? "bg-emerald-500/15 text-emerald-400"
-                      : "bg-white/[0.04] text-white/30",
+                      : "bg-white/[0.04] text-white/50",
                 )}
               >
                 {done ? "✓" : week}
@@ -132,7 +132,7 @@ export function ThisWeek({
                     ? "text-blue-400/70"
                     : done
                       ? "text-emerald-400/50"
-                      : "text-white/20",
+                      : "text-white/40",
                 )}
               >
                 {weekNames[week - 1]}
@@ -172,20 +172,20 @@ export function ThisWeek({
           <div className="grid gap-3 md:grid-cols-2">
             {curriculum.fresh && (
               <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-3">
-                <p className="text-[10px] text-white/40 uppercase tracking-wider mb-1">
+                <p className="text-[10px] text-white/50 uppercase tracking-wider mb-1">
                   Starting fresh?
                 </p>
-                <p className="text-xs text-white/35 leading-relaxed">
+                <p className="text-xs text-white/55 leading-relaxed">
                   {curriculum.fresh}
                 </p>
               </div>
             )}
             {curriculum.building && (
               <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-3">
-                <p className="text-[10px] text-white/40 uppercase tracking-wider mb-1">
+                <p className="text-[10px] text-white/50 uppercase tracking-wider mb-1">
                   Already building?
                 </p>
-                <p className="text-xs text-white/35 leading-relaxed">
+                <p className="text-xs text-white/55 leading-relaxed">
                   {curriculum.building}
                 </p>
               </div>
@@ -194,7 +194,7 @@ export function ThisWeek({
         )}
 
         {/* Deliverable */}
-        <p className="text-sm text-white/30">
+        <p className="text-sm text-white/50">
           <span className="text-blue-400/70">Deliverable:</span>{" "}
           {curriculum.deliverable}
         </p>
@@ -212,19 +212,19 @@ export function ThisWeek({
             </div>
             <div className="space-y-2 text-sm">
               <div>
-                <p className="text-[10px] text-white/40 uppercase tracking-wider">
+                <p className="text-[10px] text-white/50 uppercase tracking-wider">
                   Shipped
                 </p>
                 <p className="text-white/60">{currentMilestone.shipped}</p>
               </div>
               <div>
-                <p className="text-[10px] text-white/40 uppercase tracking-wider">
+                <p className="text-[10px] text-white/50 uppercase tracking-wider">
                   Learned
                 </p>
                 <p className="text-white/60">{currentMilestone.learned}</p>
               </div>
               <div>
-                <p className="text-[10px] text-white/40 uppercase tracking-wider">
+                <p className="text-[10px] text-white/50 uppercase tracking-wider">
                   Next
                 </p>
                 <p className="text-white/60">{currentMilestone.next}</p>
@@ -276,7 +276,7 @@ export function ThisWeek({
               )}
               <button
                 onClick={() => setShowForm(!showForm)}
-                className="text-xs text-white/30 hover:text-blue-400 transition-colors"
+                className="text-xs text-white/50 hover:text-blue-400 transition-colors"
               >
                 {showForm ? "Hide form" : "Submit milestone"}
               </button>

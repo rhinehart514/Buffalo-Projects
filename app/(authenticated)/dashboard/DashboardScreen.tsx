@@ -49,7 +49,11 @@ export function DashboardScreen() {
       const builderRes = await fetch("/api/builder", { headers });
 
       if (!builderRes.ok) {
-        setViewState("not-builder");
+        if (builderRes.status >= 500) {
+          setViewState("error");
+        } else {
+          setViewState("not-builder");
+        }
         return;
       }
 
@@ -245,7 +249,7 @@ export function DashboardScreen() {
           </Link>
           <Link
             href="/curriculum"
-            className="text-sm text-white/30 hover:text-blue-400 transition-colors"
+            className="text-sm text-white/50 hover:text-blue-400 transition-colors"
           >
             View curriculum →
           </Link>
@@ -327,7 +331,7 @@ export function DashboardScreen() {
               {opportunities.length > 3 && (
                 <Link
                   href="/dashboard/opportunities"
-                  className="text-[10px] text-white/40 hover:text-blue-400 transition-colors"
+                  className="text-[10px] text-white/50 hover:text-blue-400 transition-colors"
                 >
                   View all →
                 </Link>
@@ -347,7 +351,7 @@ export function DashboardScreen() {
               </div>
             ) : (
               <div className="rounded-lg border border-dashed border-white/[0.08] bg-white/[0.01] p-4">
-                <p className="text-xs text-white/30">
+                <p className="text-xs text-white/50">
                   No opportunities matched yet. Check back as new ones are
                   posted.
                 </p>
@@ -368,13 +372,13 @@ export function DashboardScreen() {
                 <p className="text-xs text-white/50 group-hover:text-white/70 transition-colors">
                   View pod members & milestones
                 </p>
-                <span className="text-white/30 group-hover:text-blue-400/60 transition-colors">
+                <span className="text-white/50 group-hover:text-blue-400/60 transition-colors">
                   →
                 </span>
               </Link>
             ) : (
               <div className="rounded-lg border border-dashed border-white/[0.08] bg-white/[0.01] p-4">
-                <p className="text-xs text-white/30">
+                <p className="text-xs text-white/50">
                   You&apos;ll be matched with a pod of 4-6 builders soon.
                 </p>
               </div>

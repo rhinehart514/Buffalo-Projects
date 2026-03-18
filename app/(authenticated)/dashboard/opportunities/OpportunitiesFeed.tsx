@@ -13,6 +13,7 @@ type FilterType = "all" | Opportunity["type"];
 export function OpportunitiesFeed() {
   const { user, loading: authLoading } = useAuthStore();
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
+  const [builderTags, setBuilderTags] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<FilterType>("all");
 
@@ -34,8 +35,9 @@ export function OpportunitiesFeed() {
         return;
       }
 
-      const data = (await res.json()) as { opportunities: Opportunity[] };
+      const data = (await res.json()) as { opportunities: Opportunity[]; builderTags?: string[] };
       setOpportunities(data.opportunities ?? []);
+      setBuilderTags(data.builderTags ?? []);
     } catch {
       toast.error("Couldn't load opportunities.");
     } finally {
@@ -98,7 +100,7 @@ export function OpportunitiesFeed() {
               className={`rounded-full border px-3 py-1 text-xs transition-colors ${
                 filter === type
                   ? "border-blue-500/40 bg-blue-500/10 text-blue-400"
-                  : "border-white/[0.08] bg-white/[0.02] text-white/30 hover:text-white/50"
+                  : "border-white/[0.08] bg-white/[0.02] text-white/50 hover:text-white/70"
               }`}
             >
               {type === "all" ? "All" : type}
@@ -109,7 +111,7 @@ export function OpportunitiesFeed() {
         {/* Feed */}
         {filtered.length === 0 ? (
           <div className="rounded-xl border border-dashed border-white/[0.08] bg-white/[0.01] p-8 text-center">
-            <p className="text-sm text-white/30">
+            <p className="text-sm text-white/50">
               {opportunities.length === 0
                 ? "No opportunities available yet. Check back soon."
                 : "No opportunities match this filter."}
@@ -118,7 +120,11 @@ export function OpportunitiesFeed() {
         ) : (
           <div className="space-y-3">
             {filtered.map((opp) => (
-              <OpportunityCard key={opp.id} opportunity={opp} />
+              <OpportunityCard
+                key={opp.id}
+                opportunity={opp}
+                matchedTags={opp.tags?.filter((t) => builderTags.includes(t))}
+              />
             ))}
           </div>
         )}

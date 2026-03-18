@@ -16,7 +16,7 @@ export async function GET(request: Request) {
     const builder = await getBuilder(decoded.uid);
     const tags = builder?.tags ?? [];
     const opportunities = await getMatchedOpportunities(tags);
-    return NextResponse.json({ opportunities });
+    return NextResponse.json({ opportunities, builderTags: tags });
   } catch (err) {
     console.error("Error fetching opportunities:", err);
     return NextResponse.json(

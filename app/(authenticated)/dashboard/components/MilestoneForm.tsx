@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import type { Track, Week } from "@/types/accelerator";
 import { WEEK_PROMPTS } from "@/types/accelerator";
@@ -76,12 +77,13 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
     try {
       const url = new URL(trimmed);
       if (url.protocol !== "http:" && url.protocol !== "https:") {
+        toast.error("Only http and https links are supported.");
         return;
       }
       setEvidenceLinks((prev) => [...prev, url.href]);
       setLinkInput("");
     } catch {
-      // Not a valid URL — ignore
+      toast.error("Please enter a valid URL (e.g. https://example.com)");
     }
   }, [linkInput, evidenceLinks]);
 
@@ -101,7 +103,8 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
     setConfirming(false);
     try {
       await onSubmit({ shipped, learned, next, evidenceLinks });
-      localStorage.removeItem(DRAFT_KEY(week));
+      // Clear draft AFTER successful submit (not before)
+      try { localStorage.removeItem(DRAFT_KEY(week)); } catch { /* ok */ }
     } finally {
       setSubmitting(false);
     }
@@ -130,11 +133,15 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
           </label>
           <textarea
             value={shipped}
-            onChange={(e) => setShipped(e.target.value)}
+            onChange={(e) => setShipped(e.target.value.slice(0, 5000))}
             placeholder="Describe what you shipped, built, or completed..."
             rows={3}
-            className="w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 resize-none"
+            maxLength={5000}
+            className={`w-full rounded-lg border bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 resize-none ${!shipped.trim() && confirming ? "border-red-500/40" : "border-white/[0.08]"}`}
           />
+          {shipped.length > 4500 && (
+            <p className="text-[10px] text-amber-400/60 mt-0.5">{shipped.length}/5000</p>
+          )}
         </div>
 
         <div>
@@ -143,11 +150,15 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
           </label>
           <textarea
             value={learned}
-            onChange={(e) => setLearned(e.target.value)}
+            onChange={(e) => setLearned(e.target.value.slice(0, 5000))}
             placeholder="What surprised you? What assumption changed?"
             rows={3}
-            className="w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 resize-none"
+            maxLength={5000}
+            className={`w-full rounded-lg border bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 resize-none ${!learned.trim() && confirming ? "border-red-500/40" : "border-white/[0.08]"}`}
           />
+          {learned.length > 4500 && (
+            <p className="text-[10px] text-amber-400/60 mt-0.5">{learned.length}/5000</p>
+          )}
         </div>
 
         <div>
@@ -156,10 +167,11 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
           </label>
           <textarea
             value={next}
-            onChange={(e) => setNext(e.target.value)}
+            onChange={(e) => setNext(e.target.value.slice(0, 5000))}
             placeholder="What's the plan for next week?"
             rows={2}
-            className="w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 resize-none"
+            maxLength={5000}
+            className={`w-full rounded-lg border bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 resize-none ${!next.trim() && confirming ? "border-red-500/40" : "border-white/[0.08]"}`}
           />
         </div>
 

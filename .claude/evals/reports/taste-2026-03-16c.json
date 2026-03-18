@@ -1,0 +1,175 @@
+{
+  "url": "http://localhost:3000",
+  "timestamp": "2026-03-16T23:00:00.000Z",
+  "overall": 55,
+  "market": {
+    "category": "builder accelerator / cohort program",
+    "references": [
+      "Y Combinator: iconic minimalism, application-focused, alumni social proof",
+      "Buildspace: dark theme, vibrant gradients, community energy, shipping copy",
+      "On Deck: professional polish, community photos, clear track selection"
+    ],
+    "bar": "Bold value props, social proof, clear program structure, strong apply CTA, sense of momentum."
+  },
+  "dimensions": {
+    "layout_coherence": {
+      "score": 62,
+      "previous": 55,
+      "delta": 7,
+      "evidence": "Same dark system (#09090b), fixed nav, mono tracking labels across all 6 routes. Consistent grid and spacing system. Homepage scroll-reveal content now visible. Curriculum sub-pages share the same layout DNA with week-number sidebar.",
+      "dom_evidence": "bodyBg: rgb(0,0,0), fontFamily: GeistSans, viewportWidth: 1200, scrollHeight: 3688. Consistent nav structure across all 6 working routes.",
+      "prescription": "Tighten vertical padding between homepage sections to reduce scrollRatio from 4.0 to ~3.0.",
+      "prescription_impact": 5
+    },
+    "information_architecture": {
+      "score": 58,
+      "previous": 42,
+      "delta": 16,
+      "evidence": "All 6 routes load and are reachable. Clear hierarchy: home → curriculum → track detail, with breadcrumbs (← Curriculum). /apply branches to track selection. /mentor is a complete form. But /info-session dead-ends with 'Sign-ups are closed' and only a back link. Timeline shows past dates without guidance.",
+      "dom_evidence": "19 links on homepage. All nav links resolve. Curriculum sub-pages have breadcrumb navigation. Info-session has only 1 outbound link (← Back home).",
+      "prescription": "Add a forward action to /info-session (waitlist, Cohort 2 interest, or direct to /apply). Add post-deadline guidance to timeline.",
+      "prescription_impact": 12
+    },
+    "hierarchy": {
+      "score": 60,
+      "previous": 55,
+      "delta": 5,
+      "evidence": "Clear on every page. H1 → H2 → H3 with no skipped levels. 'Pick your track.' on /apply is direct. '5 weeks. Two tracks.' on curriculum is clear. Week numbers (Week 1-5) provide timeline structure. Deliverables are highlighted per week.",
+      "dom_evidence": "Proper heading hierarchy throughout. H1 unique per page. H2s for week titles. H3s for sub-sections.",
+      "prescription": null,
+      "prescription_impact": null
+    },
+    "breathing_room": {
+      "score": 48,
+      "previous": 45,
+      "delta": 3,
+      "evidence": "Homepage improved with visible content, but still 4.0 scrollRatio. /apply is 60% void below track cards. /info-session is 90% empty. Curriculum sub-pages (builder, operator) have good content density — proper breathing room.",
+      "dom_evidence": "Homepage scrollHeight 3688 on 920 viewport = 4.0 ratio. /apply has two cards centered in upper third with vast emptiness below.",
+      "prescription": "Add content below /apply track selection — FAQs, timeline summary, or 'what happens after you pick.' Tighten homepage section spacing.",
+      "prescription_impact": 10
+    },
+    "contrast": {
+      "score": 40,
+      "previous": 38,
+      "delta": 2,
+      "evidence": "Still the weakest dimension. Body text is white at ~30-45% opacity on near-black. Track card descriptions on /apply barely readable. Nav 'Buffalo, NY' is ghostly. Curriculum page descriptions are dim. The blue accent CTAs pop, but everything else fades.",
+      "dom_evidence": "Nav links use text-white/30. Body descriptions use text-white/35. Track card descriptions are muted. WCAG AA requires 4.5:1 contrast ratio — current body text is approximately 2:1.",
+      "prescription": "Minimum text-white/60 for body copy. text-white/50 for nav items and secondary text. This is the single highest-ROI change available.",
+      "prescription_impact": 18
+    },
+    "polish": {
+      "score": 48,
+      "previous": 40,
+      "delta": 8,
+      "evidence": "GeistSans + GeistMono deliberate and consistent. Mono tracking labels (SPRING 2026, DRAFT CURRICULUM, JOIN — SPRING 2026) are a design system. Curriculum pages well-structured with Starting fresh/Already building split. Mentor form has nice toggle buttons. But: zero images on any page, no visual assets, no transitions, minimal footer, /info-session feels abandoned.",
+      "dom_evidence": "imageCount: 0 across all pages. No icons, no illustrations, no photos. Pure typography + layout.",
+      "prescription": "Add at least one visual element — a 5-week arc diagram, a cohort photo, or illustrated icons for the 3 pillars (Weekly Sessions, Office Hours, Mentor Days).",
+      "prescription_impact": 12
+    },
+    "emotional_tone": {
+      "score": 55,
+      "previous": 52,
+      "delta": 3,
+      "evidence": "Copy retains personality. 'Building alone is slow and quitting is easy.' The Starting fresh/Already building curriculum split is genuinely thoughtful — shows care for different experience levels. Mentor form examples (VC day, international student adapting, OpenClaw setups) feel real. But no faces, no energy, no social proof. Still reads well, feels cold.",
+      "dom_evidence": "No testimonials, no alumni names, no outcome stats, no photos. Zero social proof elements across 6 pages.",
+      "prescription": null,
+      "prescription_impact": null
+    },
+    "information_density": {
+      "score": 45,
+      "previous": 38,
+      "delta": 7,
+      "evidence": "Curriculum sub-pages are now content-rich: 5 weeks × (title + description + 4 bullets + starting/building split + deliverable). That's real depth. But homepage still spreads thin content over 4x viewport. /apply has 2 cards and a sentence. /info-session has one sentence. Density is uneven across routes.",
+      "dom_evidence": "Builder track page has 5 weeks × ~8 content elements = ~40 content items. Homepage has 8 headings but spread across scrollHeight 3688. /apply has 2 buttons + 2 links.",
+      "prescription": "Fill /apply with more detail about what happens after track selection. Add one proof point anywhere — a stat, a name, an outcome.",
+      "prescription_impact": 10
+    },
+    "wayfinding": {
+      "score": 52,
+      "previous": 40,
+      "delta": 12,
+      "evidence": "Major improvement. All routes reachable. Breadcrumbs on curriculum sub-pages. Clear primary paths: home → curriculum → track → join. But: /info-session dead-ends (Sign-ups closed, only back link). Timeline shows past dates without guidance. /apply → track selection → ??? (untested what happens after Select click).",
+      "dom_evidence": "Curriculum sub-pages have '← Curriculum' breadcrumb. Info-session has only '← Back home' link. Timeline has 4 entries, 2 marked past.",
+      "prescription": "/info-session needs a forward action (waitlist, apply CTA). Timeline needs post-deadline state that guides visitors.",
+      "prescription_impact": 12
+    },
+    "distinctiveness": {
+      "score": 55,
+      "previous": 50,
+      "delta": 5,
+      "evidence": "Mono tracking labels, B/O letterforms, Starting fresh/Already building curriculum split, mentor contribution toggles with specific examples — all product-specific. Not template energy. But overall aesthetic is still 'any dark minimalist accelerator site' — lacks one unmistakably ownable visual element.",
+      "dom_evidence": "No generic card grids or shadcn defaults. Track selection with large B/O badges is unique. Curriculum dual-path guidance is distinctive.",
+      "prescription": "Add one visual element that could only be Buffalo Projects — the city connection, a unique illustration, or a distinctive layout pattern.",
+      "prescription_impact": 8
+    },
+    "scroll_experience": {
+      "score": 48,
+      "previous": 35,
+      "delta": 13,
+      "evidence": "Biggest single improvement. Content is now visible on homepage — the narrative arc works: what → why → how → tracks → timeline → CTA. Curriculum sub-pages have natural week-by-week scroll rhythm. But homepage still has 4.0 scrollRatio with generous padding between sections. No sticky elements, no progressive disclosure.",
+      "dom_evidence": "scrollHeight 3688, scrollRatio 4.0. Content visible now but vertically spread. Curriculum sub-pages have tighter spacing and feel better to scroll.",
+      "prescription": "Tighten vertical spacing between homepage sections. Target scrollRatio 3.0. The curriculum sub-pages already have better density — match that energy on the homepage.",
+      "prescription_impact": 10
+    }
+  },
+  "gates": {
+    "layout_coherence": 62,
+    "information_architecture": 58,
+    "capped": false
+  },
+  "slop": {
+    "detected": false,
+    "pages": [
+      "/info-session: borderline — 'Sign-ups are closed' with back link feels placeholder, not designed"
+    ],
+    "anti_slop": [
+      "/: mono tracking labels, numbered pillars (01/02/03), origin story copy",
+      "/apply: B/O track badges with intentional letterforms",
+      "/curriculum/*: Starting fresh / Already building dual-path guidance — product-specific",
+      "/mentor: contribution toggle buttons with specific examples (VC day, OpenClaw)"
+    ]
+  },
+  "strongest": "hierarchy at 60 — I know what every page is about within 2 seconds. H1s are direct and specific. Week numbers create clear structure on curriculum pages.",
+  "weakest": "contrast at 40 — body text at white/30-35 is physically hard to read on near-black. This affects every page and suppresses multiple other dimensions (density, polish, emotional tone all lose points because content is hard to see).",
+  "would_return": "no — still an informational site with nothing interactive to return to. But I'd now actually read the curriculum pages and consider applying. The content depth is there.",
+  "one_thing": "Fix text contrast. text-white/30 → text-white/60 minimum across all pages. Cheapest change, biggest impact, affects every page. The content is good — people just can't read it.",
+  "top_3_fixes": [
+    {
+      "element": "Text opacity classes: text-white/30, text-white/35, text-white/45 across all pages",
+      "change": "Minimum text-white/60 for body copy, text-white/50 for nav items and secondary text",
+      "impact": "contrast 40→58, hierarchy +3, information_density +3 (+24 total)",
+      "reference": "On Deck uses white/80+ for body text on dark sections"
+    },
+    {
+      "element": "/info-session page + /apply below-cards void",
+      "change": "/info-session: add Cohort 2 waitlist or direct apply CTA. /apply: add FAQ, timeline, or post-selection context below track cards",
+      "impact": "wayfinding 52→62, breathing_room 48→55, information_density 45→52 (+24 total)",
+      "reference": "Buildspace always has a next action, never a dead end"
+    },
+    {
+      "element": "Social proof — anywhere",
+      "change": "Add one proof element: '10 builders in Cohort 1', a mentor name, or a builder quote",
+      "impact": "emotional_tone 55→65, polish 48→55 (+17 total)",
+      "reference": "YC alumni logos, On Deck community photos"
+    }
+  ],
+  "past_prescriptions_followed": [
+    "Fix broken routes (info-session, mentor, curriculum/*) — ALL 3 now load",
+    "Fix scroll-reveal animations so content is visible — content now renders on homepage"
+  ],
+  "past_prescriptions_ignored": [
+    "Text contrast still white/30-35 (prescribed white/60 minimum) — unfixed",
+    "No visual elements added (still 0 images across all pages) — unfixed",
+    "No post-deadline guidance on timeline — unfixed"
+  ],
+  "todos_created": ["taste-contrast-2026-03-16c", "taste-dead-ends-2026-03-16c"],
+  "routes_evaluated": 6,
+  "routes_broken": 0,
+  "meta": {
+    "evaluator": "claude-native",
+    "mode": "standard",
+    "market_research": "cached",
+    "has_past_eval": true,
+    "note": "Third eval. All 6 routes now load (was 3/6). Scroll-reveal fixed. Contrast remains the #1 bottleneck."
+  }
+}

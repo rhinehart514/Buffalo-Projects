@@ -22,7 +22,7 @@ export function AdaptiveNav() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const isActive = (href: string) =>
-    pathname === href ? "text-white" : "text-white/50 hover:text-white";
+    (pathname === href || pathname.startsWith(href + "/")) ? "text-white font-medium border-b border-blue-400" : "text-white/50 hover:text-white border-b border-transparent";
 
   const handleSignOut = useCallback(() => {
     signOut().catch(() => toast.error("Couldn't sign out. Please try again."));
@@ -35,7 +35,7 @@ export function AdaptiveNav() {
         <div className="flex items-center justify-between px-6 md:px-12 py-5">
           <Link
             href="/"
-            className="text-sm font-mono text-white/50 tracking-wider hover:text-white/70 transition-colors"
+            className="text-sm font-mono text-white/50 tracking-wider hover:text-white/70 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
           >
             Buffalo, NY
           </Link>
@@ -51,14 +51,14 @@ export function AdaptiveNav() {
       <div className="fixed top-4 right-4 z-50 flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#09090b]/90 backdrop-blur-sm px-4 py-2">
         <Link
           href="/dashboard"
-          className="text-xs text-white/40 hover:text-white/70 transition-colors"
+          className="text-xs text-white/40 hover:text-white/70 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
         >
           ← Dashboard
         </Link>
         <span className="text-white/10">|</span>
         <button
           onClick={handleSignOut}
-          className="text-xs text-white/30 hover:text-red-400 transition-colors"
+          className="text-xs text-white/50 hover:text-red-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
         >
           Sign out
         </button>
@@ -71,7 +71,7 @@ export function AdaptiveNav() {
       <div className="flex items-center justify-between px-6 md:px-12 py-5">
         <Link
           href="/"
-          className="text-sm font-mono text-white/50 tracking-wider hover:text-white/70 transition-colors"
+          className="text-sm font-mono text-white/50 tracking-wider hover:text-white/70 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
         >
           {isAuthenticated ? "Buffalo Projects" : "Buffalo, NY"}
         </Link>
@@ -81,13 +81,13 @@ export function AdaptiveNav() {
             <>
               <Link
                 href="/dashboard"
-                className={`text-sm transition-colors ${isActive("/dashboard")} hidden sm:block`}
+                className={`text-sm transition-colors ${isActive("/dashboard")} hidden sm:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]`}
               >
                 Dashboard
               </Link>
               <Link
                 href="/curriculum"
-                className={`hidden text-sm transition-colors sm:block ${isActive("/curriculum")}`}
+                className={`hidden text-sm transition-colors sm:block ${isActive("/curriculum")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]`}
               >
                 Curriculum
               </Link>
@@ -96,14 +96,14 @@ export function AdaptiveNav() {
               </span>
               <button
                 onClick={handleSignOut}
-                className="hidden text-sm text-white/40 hover:text-red-400 transition-colors sm:block"
+                className="hidden text-sm text-white/40 hover:text-red-400 transition-colors sm:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
               >
                 Sign out
               </button>
               {/* Mobile hamburger — authenticated */}
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
-                className="sm:hidden flex flex-col gap-1 p-1"
+                className="sm:hidden flex flex-col gap-1 p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
                 aria-label="Menu"
               >
                 <span
@@ -121,32 +121,26 @@ export function AdaptiveNav() {
             <>
               <Link
                 href="/curriculum"
-                className="hidden text-sm text-white/50 hover:text-white transition-colors sm:block"
+                className="hidden text-sm text-white/50 hover:text-white transition-colors sm:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
               >
                 Curriculum
               </Link>
               <Link
-                href="/program"
-                className="hidden text-sm text-white/50 hover:text-white transition-colors sm:block"
-              >
-                Program
-              </Link>
-              <Link
                 href="/signin"
-                className="hidden text-sm text-white/50 hover:text-white transition-colors sm:block"
+                className="hidden text-sm text-white/50 hover:text-white transition-colors sm:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
               >
                 Sign in
               </Link>
               <Link
                 href="/apply"
-                className="hidden text-sm font-medium text-white bg-blue-500 px-5 py-2 rounded-full hover:brightness-110 transition-all sm:inline-flex"
+                className="hidden text-sm font-medium text-white bg-blue-500 px-5 py-2 rounded-full hover:brightness-110 transition-all sm:inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
               >
                 Join
               </Link>
               {/* Mobile hamburger */}
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
-                className="sm:hidden flex flex-col gap-1 p-1"
+                className="sm:hidden flex flex-col gap-1 p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
                 aria-label="Menu"
               >
                 <span
@@ -169,14 +163,14 @@ export function AdaptiveNav() {
         <div className="border-t border-white/[0.06] px-6 py-4 flex flex-col gap-3 sm:hidden">
           <Link
             href="/dashboard"
-            className={`text-sm transition-colors ${isActive("/dashboard")}`}
+            className={`text-sm transition-colors ${isActive("/dashboard")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]`}
             onClick={() => setMobileOpen(false)}
           >
             Dashboard
           </Link>
           <Link
             href="/curriculum"
-            className={`text-sm transition-colors ${isActive("/curriculum")}`}
+            className={`text-sm transition-colors ${isActive("/curriculum")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]`}
             onClick={() => setMobileOpen(false)}
           >
             Curriculum
@@ -187,7 +181,7 @@ export function AdaptiveNav() {
               handleSignOut();
               setMobileOpen(false);
             }}
-            className="text-sm text-white/40 hover:text-red-400 transition-colors text-left"
+            className="text-sm text-white/40 hover:text-red-400 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
           >
             Sign out
           </button>
@@ -199,28 +193,21 @@ export function AdaptiveNav() {
         <div className="border-t border-white/[0.06] px-6 py-4 flex flex-col gap-3 sm:hidden">
           <Link
             href="/curriculum"
-            className="text-sm text-white/50 hover:text-white transition-colors"
+            className="text-sm text-white/50 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
             onClick={() => setMobileOpen(false)}
           >
             Curriculum
           </Link>
           <Link
-            href="/program"
-            className="text-sm text-white/50 hover:text-white transition-colors"
-            onClick={() => setMobileOpen(false)}
-          >
-            Program
-          </Link>
-          <Link
             href="/signin"
-            className="text-sm text-white/50 hover:text-white transition-colors"
+            className="text-sm text-white/50 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
             onClick={() => setMobileOpen(false)}
           >
             Sign in
           </Link>
           <Link
             href="/apply"
-            className="text-sm font-medium text-blue-400 hover:text-blue-300 transition-colors"
+            className="text-sm font-medium text-blue-400 hover:text-blue-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
             onClick={() => setMobileOpen(false)}
           >
             Join the next cohort →

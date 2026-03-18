@@ -107,24 +107,24 @@ export default function BuilderTrackPage() {
           Ship a product. Get early users. Present in 5 weeks.
         </p>
 
-        <a
+        <Link
           href="/apply"
           className="mt-8 inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
         >
           Apply now
           <span aria-hidden>→</span>
-        </a>
+        </Link>
 
         {/* Dual-path callouts */}
         <div className="mt-12 grid gap-4 md:grid-cols-2">
           <div className="border-l-2 border-white/[0.06] pl-4">
-            <p className="text-sm text-white/40">
+            <p className="text-sm text-white/55">
               🌱 Starting fresh? Have an idea, exploring, haven&apos;t built yet
               — each week has guidance for you.
             </p>
           </div>
-          <div className="border-l-2 border-white/[0.06] pl-4">
-            <p className="text-sm text-white/40">
+          <div className="border-l-2 border-blue-500/20 pl-4">
+            <p className="text-sm text-white/55">
               🚀 Already building? Have a product, have users (or close) — each
               week has guidance for you too.
             </p>
@@ -140,7 +140,7 @@ export default function BuilderTrackPage() {
               }`}
             >
               <div className="flex items-baseline gap-6 md:gap-10">
-                <span className="font-mono text-xs text-white/30 shrink-0 w-16">
+                <span className="font-mono text-xs text-white/45 shrink-0 w-16">
                   Week {w.week}
                 </span>
                 <div className="flex-1 max-w-2xl">
@@ -156,7 +156,7 @@ export default function BuilderTrackPage() {
                         key={t}
                         className="flex items-start gap-3 text-sm text-white/50"
                       >
-                        <span className="mt-1.5 block h-1 w-1 shrink-0 rounded-full bg-white/15" />
+                        <span className="mt-1.5 block h-1 w-1 shrink-0 rounded-full bg-blue-400/30" />
                         {t}
                       </li>
                     ))}
@@ -164,12 +164,12 @@ export default function BuilderTrackPage() {
 
                   <div className="mt-5 grid gap-4 md:grid-cols-2">
                     <div className="border-l border-white/[0.06] pl-4">
-                      <p className="text-xs text-white/30">Starting fresh?</p>
-                      <p className="mt-1 text-sm text-white/40">{w.fresh}</p>
+                      <p className="text-xs text-white/45 font-medium">Starting fresh?</p>
+                      <p className="mt-1 text-sm text-white/55">{w.fresh}</p>
                     </div>
                     <div className="border-l border-white/[0.06] pl-4">
-                      <p className="text-xs text-white/30">Already building?</p>
-                      <p className="mt-1 text-sm text-white/40">{w.building}</p>
+                      <p className="text-xs text-white/45 font-medium">Already building?</p>
+                      <p className="mt-1 text-sm text-white/55">{w.building}</p>
                     </div>
                   </div>
 

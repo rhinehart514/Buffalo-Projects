@@ -30,7 +30,7 @@ export function OpportunityCard({
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
-          <p className="text-[10px] text-white/30 mb-1">
+          <p className="text-[10px] text-white/50 mb-1">
             {opportunity.organization}
           </p>
           <p className="text-sm font-medium text-white group-hover:text-blue-400 transition-colors">
@@ -40,7 +40,7 @@ export function OpportunityCard({
             {opportunity.description}
           </p>
         </div>
-        <span className="text-white/30 group-hover:text-blue-400/60 transition-colors shrink-0">
+        <span className="text-white/50 group-hover:text-blue-400/60 transition-colors shrink-0">
           ↗
         </span>
       </div>

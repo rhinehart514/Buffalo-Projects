@@ -11,7 +11,13 @@ export function ShareButton() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Fallback for non-HTTPS or old browsers
+      // Fallback: select text from a temporary input
+      const input = document.createElement("input");
+      input.value = window.location.href;
+      document.body.appendChild(input);
+      input.select();
+      try { document.execCommand("copy"); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* unable to copy */ }
+      document.body.removeChild(input);
     }
   }, []);
 

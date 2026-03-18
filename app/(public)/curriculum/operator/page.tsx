@@ -107,13 +107,13 @@ export default function OperatorTrackPage() {
           showcase it in 5 weeks.
         </p>
 
-        <a
+        <Link
           href="/apply"
           className="mt-8 inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
         >
           Apply now
           <span aria-hidden>→</span>
-        </a>
+        </Link>
 
         <div className="mt-16 md:mt-20 space-y-0">
           {weeks.map((w, i) => (
@@ -124,7 +124,7 @@ export default function OperatorTrackPage() {
               }`}
             >
               <div className="flex items-baseline gap-6 md:gap-10">
-                <span className="font-mono text-xs text-white/30 shrink-0 w-16">
+                <span className="font-mono text-xs text-white/50 shrink-0 w-16">
                   Week {w.week}
                 </span>
                 <div className="flex-1 max-w-2xl">
@@ -140,7 +140,7 @@ export default function OperatorTrackPage() {
                         key={t}
                         className="flex items-start gap-3 text-sm text-white/50"
                       >
-                        <span className="mt-1.5 block h-1 w-1 shrink-0 rounded-full bg-white/15" />
+                        <span className="mt-1.5 block h-1 w-1 shrink-0 rounded-full bg-blue-400/30" />
                         {t}
                       </li>
                     ))}
@@ -153,20 +153,20 @@ export default function OperatorTrackPage() {
                     <div className="mt-4 grid gap-3 md:grid-cols-2">
                       {w.fresh && (
                         <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-3">
-                          <p className="text-[10px] text-white/40 uppercase tracking-wider mb-1">
+                          <p className="text-[10px] text-white/55 uppercase tracking-wider font-medium mb-1">
                             New to this?
                           </p>
-                          <p className="text-xs text-white/40 leading-relaxed">
+                          <p className="text-xs text-white/55 leading-relaxed">
                             {w.fresh}
                           </p>
                         </div>
                       )}
                       {w.building && (
                         <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-3">
-                          <p className="text-[10px] text-white/40 uppercase tracking-wider mb-1">
+                          <p className="text-[10px] text-white/55 uppercase tracking-wider font-medium mb-1">
                             Already operating?
                           </p>
-                          <p className="text-xs text-white/40 leading-relaxed">
+                          <p className="text-xs text-white/55 leading-relaxed">
                             {w.building}
                           </p>
                         </div>

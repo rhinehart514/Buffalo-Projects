@@ -128,13 +128,12 @@ features:
     depends_on: [auth-shell, landing]
 
   program-hub:
-    delivers: "Single /program page consolidating program details — timeline, mentors link, demo day info, time commitment, cost (free), admission criteria — so prospective builders can answer all their questions in one place"
+    delivers: "Single /program page consolidating program details"
     for: "Prospective builders evaluating whether to join"
     code: ["app/(public)/program/page.tsx"]
-    status: planned
-    weight: 3
-    maturity: planned
-    depends_on: [landing]
+    status: killed
+    killed_reason: "Curriculum page already covers program info. Separate /program page would split information and create maintenance burden. Removed from nav 2026-03-18."
+    killed_date: "2026-03-18"
 
   dashboard-continuation:
     delivers: "First-sign-in experience that continues the funnel story — shows builder's track, current week, cohort name, and seeded next action — so signing in feels like progress, not entering a different product"
@@ -201,6 +200,24 @@ features:
     status: active
     weight: 3
     maturity: working
+
+  mentor-intake:
+    delivers: "Mentor application form — collects expertise, availability, and session topics so program operators can match mentors to cohort needs"
+    for: "Potential mentors interested in supporting the cohort"
+    code: ["app/(public)/mentor/", "app/api/mentor/"]
+    status: active
+    weight: 2
+    maturity: working
+    depends_on: [landing]
+
+  workspace-editor:
+    delivers: "Full workspace editor for building and editing project artifacts — BMC Canvas, documents, evidence uploads"
+    for: "Active builders editing their project workspace"
+    code: ["app/(authenticated)/edit/"]
+    status: active
+    weight: 3
+    maturity: working
+    depends_on: [auth-shell]
 
 scoring:
   cache_ttl: 300

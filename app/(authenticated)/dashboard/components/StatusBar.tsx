@@ -41,12 +41,12 @@ export function StatusBar({
           <h1 className="truncate text-sm font-semibold text-white">
             {displayName}
           </h1>
-          <span className="hidden text-xs text-white/40 sm:inline">·</span>
-          <span className="hidden text-xs text-white/30 sm:inline">
+          <span className="text-xs text-white/40">·</span>
+          <span className="text-xs text-white/50">
             {trackLabel}
           </span>
           <span className="text-xs text-white/40">·</span>
-          <span className="text-xs text-white/30">
+          <span className="text-xs text-white/50">
             {builder.status === "completed"
               ? "Complete"
               : `Week ${builder.currentWeek} of 5`}
@@ -54,7 +54,7 @@ export function StatusBar({
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="hidden text-xs text-white/30 md:inline">
+          <span className="hidden text-xs text-white/50 md:inline">
             {motivationText}
           </span>
           {milestones.length > 0 && (

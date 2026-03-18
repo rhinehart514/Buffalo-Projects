@@ -73,12 +73,12 @@ function TrackSelection({ onSelect }: { onSelect: (track: Track) => void }) {
         </h1>
         <div className="mt-6 flex flex-wrap items-center gap-4">
           <a
-            href="/info-session"
+            href="/curriculum"
             className="inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
           >
-            Not sure? Come to the info session first
+            Not sure? Explore the curriculum first
           </a>
-          <p className="text-sm text-white/35">
+          <p className="text-sm text-white/55">
             Free to join. We&rsquo;ll match you with a pod of 4-6 people working
             on similar things.
           </p>
@@ -91,7 +91,7 @@ function TrackSelection({ onSelect }: { onSelect: (track: Track) => void }) {
               className="track-card rounded-xl border border-white/[0.06] bg-white/[0.02] p-8 text-left transition-all duration-300 hover:border-blue-500/30 hover:bg-blue-500/[0.04]"
             >
               <h2 className="text-2xl font-bold text-white">{t.title}</h2>
-              <p className="mt-3 text-sm text-white/35">{t.desc}</p>
+              <p className="mt-3 text-sm text-white/55">{t.desc}</p>
               <p className="mt-6 text-sm text-blue-400">Select →</p>
             </button>
           ))}
@@ -121,7 +121,7 @@ function YesNo({
           className={`rounded-full border px-6 py-2 text-sm transition-all ${
             value === val
               ? "border-blue-500 bg-blue-500 text-white"
-              : "border-white/[0.06] text-white/35 hover:border-white/[0.12]"
+              : "border-white/[0.06] text-white/55 hover:border-white/[0.12]"
           }`}
         >
           {label}
@@ -215,7 +215,7 @@ function DetailsForm({
       errors[field]
         ? "border-red-500/60"
         : "border-white/[0.06] focus:border-blue-400/60"
-    } py-3 text-white outline-none transition-colors placeholder:text-white/20`;
+    } py-3 text-white outline-none transition-colors placeholder:text-white/35 focus-visible:ring-1 focus-visible:ring-blue-500/20`;
 
   const updateDiag = (key: keyof DiagnosticAnswers, val: boolean) => {
     setForm({ ...form, diagnostics: { ...form.diagnostics, [key]: val } });
@@ -227,7 +227,7 @@ function DetailsForm({
         <div className="form-row flex items-center gap-4">
           <button
             onClick={onBack}
-            className="text-sm text-white/25 hover:text-white/50 transition-colors"
+            className="text-sm text-white/45 hover:text-white/50 transition-colors"
           >
             ← Back
           </button>
@@ -276,7 +276,7 @@ function DetailsForm({
           </div>
 
           <div className="form-row">
-            <label className="mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-white/15">
+            <label className="mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-white/55">
               School or organization
             </label>
             <input
@@ -294,7 +294,7 @@ function DetailsForm({
               Quick diagnostic
             </p>
             <div>
-              <label className="mb-2 block text-sm text-white/35">
+              <label className="mb-2 block text-sm text-white/55">
                 Do you have an idea?
               </label>
               <YesNo
@@ -303,7 +303,7 @@ function DetailsForm({
               />
             </div>
             <div>
-              <label className="mb-2 block text-sm text-white/35">
+              <label className="mb-2 block text-sm text-white/55">
                 Have you talked to potential users?
               </label>
               <YesNo
@@ -312,7 +312,7 @@ function DetailsForm({
               />
             </div>
             <div>
-              <label className="mb-2 block text-sm text-white/35">
+              <label className="mb-2 block text-sm text-white/55">
                 Do you have a working product?
               </label>
               <YesNo
@@ -321,7 +321,7 @@ function DetailsForm({
               />
             </div>
             <div>
-              <label className="mb-2 block text-sm text-white/35">
+              <label className="mb-2 block text-sm text-white/55">
                 Do you have real users?
               </label>
               <YesNo
@@ -385,7 +385,7 @@ function DetailsForm({
           </div>
 
           <div className="form-row">
-            <label className="mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-white/15">
+            <label className="mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-white/55">
               How did you hear about us?
             </label>
             <input
@@ -416,7 +416,7 @@ function DetailsForm({
                   className={`flex h-10 items-center gap-2 rounded-full border px-5 text-sm transition-all ${
                     form.preferredDays.includes(day)
                       ? "border-blue-500 bg-blue-500 text-white"
-                      : "border-white/[0.06] text-white/35 hover:border-white/[0.12]"
+                      : "border-white/[0.06] text-white/55 hover:border-white/[0.12]"
                   }`}
                 >
                   <span
@@ -442,7 +442,7 @@ function DetailsForm({
             >
               {submitting ? "Submitting..." : "Sign me up"}
             </button>
-            <p className="mt-4 text-sm text-white/25">
+            <p className="mt-4 text-sm text-white/45">
               We&rsquo;ll be in touch before March 22.
             </p>
           </div>
@@ -476,7 +476,7 @@ function Success({ track }: { track: Track }) {
         <h1 className="mt-6 text-4xl md:text-6xl font-bold tracking-tight text-white">
           Let&rsquo;s build.
         </h1>
-        <p className="mt-8 text-base md:text-lg leading-relaxed text-white/35">
+        <p className="mt-8 text-base md:text-lg leading-relaxed text-white/55">
           You&rsquo;re in for the <span className="text-blue-400">{track}</span>{" "}
           track. We&rsquo;re putting pods together the week of March 17 — expect
           to hear from us before kickoff on March 22. In the meantime, start
@@ -485,7 +485,7 @@ function Success({ track }: { track: Track }) {
         <div className="mt-16">
           <Link
             href="/"
-            className="text-sm text-white/25 hover:text-blue-400 transition-colors"
+            className="text-sm text-white/45 hover:text-blue-400 transition-colors"
           >
             ← Back to home
           </Link>

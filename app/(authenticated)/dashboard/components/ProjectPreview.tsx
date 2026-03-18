@@ -34,7 +34,7 @@ export function ProjectPreview({ builder, milestones }: ProjectPreviewProps) {
 
   return (
     <div className="space-y-3">
-      <p className="text-xs font-mono text-white/40 uppercase tracking-wider">
+      <p className="text-xs font-mono text-white/55 uppercase tracking-wider">
         Your Project
       </p>
 
@@ -42,8 +42,8 @@ export function ProjectPreview({ builder, milestones }: ProjectPreviewProps) {
         {/* Project header */}
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1 min-w-0">
-            <p className="text-[10px] text-white/40 uppercase tracking-wider mb-1">
-              {builder.track === "builder" ? "Startup" : "Portfolio"} Project
+            <p className="text-[10px] text-white/55 uppercase tracking-wider mb-1">
+              {builder.track === "builder" ? "Startup Builder" : "Operator Builder"} Project
             </p>
             <h3 className="text-lg font-semibold text-white">
               {builder.projectTitle || "Untitled Project"}
@@ -75,7 +75,7 @@ export function ProjectPreview({ builder, milestones }: ProjectPreviewProps) {
             {builder.tags.map((tag) => (
               <span
                 key={tag}
-                className="rounded-full bg-white/[0.04] border border-white/[0.08] px-2 py-0.5 text-[10px] text-white/40"
+                className="rounded-full bg-white/[0.04] border border-white/[0.08] px-2 py-0.5 text-[10px] text-white/50"
               >
                 {tag}
               </span>
@@ -86,7 +86,7 @@ export function ProjectPreview({ builder, milestones }: ProjectPreviewProps) {
         {/* Milestone journey */}
         {sortedMilestones.length > 0 && (
           <div className="space-y-2">
-            <p className="text-[10px] text-white/40 uppercase tracking-wider">
+            <p className="text-[10px] text-white/55 uppercase tracking-wider">
               Journey
             </p>
             <div className="flex items-center gap-1">
@@ -104,7 +104,7 @@ export function ProjectPreview({ builder, milestones }: ProjectPreviewProps) {
                 );
               })}
             </div>
-            <p className="text-[10px] text-white/40">
+            <p className="text-[10px] text-white/50">
               {sortedMilestones.length} of 5 weeks completed
             </p>
           </div>
