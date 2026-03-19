@@ -10,8 +10,8 @@ import { useAuthStore } from "@/stores/authStore";
 /**
  * AdaptiveNav — single nav component for the entire product.
  * Morphs based on auth state:
- *   - Public: Home | Curriculum | Program | Sign in | [Join]
- *   - Authenticated: Home | Dashboard | Curriculum | user | Sign out
+ *   - Public: Builders | Opportunities | Sign in | [Start building]
+ *   - Authenticated: Dashboard | Builders | Opportunities | user | Sign out
  *   - Editor: floating pill (← Dashboard | Sign out)
  */
 export function AdaptiveNav() {
@@ -167,12 +167,6 @@ export function AdaptiveNav() {
                   Opportunities
                 </Link>
                 <Link
-                  href="/curriculum"
-                  className="hidden text-sm text-white/50 hover:text-white transition-colors py-3 sm:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
-                >
-                  Curriculum
-                </Link>
-                <Link
                   href="/signin"
                   className="hidden text-sm text-white/50 hover:text-white transition-colors py-3 sm:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
                 >
@@ -259,13 +253,6 @@ export function AdaptiveNav() {
               onClick={() => setMobileOpen(false)}
             >
               Opportunities
-            </Link>
-            <Link
-              href="/curriculum"
-              className="text-sm text-white/50 hover:text-white transition-colors py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
-              onClick={() => setMobileOpen(false)}
-            >
-              Curriculum
             </Link>
             <Link
               href="/signin"

@@ -3,76 +3,6 @@
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
-function getTimeline() {
-  const now = new Date();
-  const infoOver = now > new Date("2026-03-13T23:59:59-05:00");
-  const appsClosed = now > new Date("2026-03-14T23:59:59-05:00");
-  const kickoffPast = now > new Date("2026-03-22T23:59:59-05:00");
-  const demoPast = now > new Date("2026-04-26T23:59:59-05:00");
-
-  type Item = {
-    date: string;
-    label: string;
-    highlight: boolean;
-    href: string | null;
-    past?: boolean;
-  };
-  const items: Item[] = [];
-
-  if (!appsClosed) {
-    items.push({
-      date: "Now",
-      label: "Sign-ups open",
-      highlight: false,
-      href: "/apply",
-    });
-  }
-  items.push({
-    date: "Mar 13",
-    label: infoOver ? "Info session done" : "Info Session",
-    highlight: !infoOver,
-    href: infoOver ? null : "/info-session",
-    past: infoOver,
-  });
-  items.push({
-    date: "Mar 14",
-    label: appsClosed ? "Sign-ups closed" : "Sign-ups close",
-    highlight: !appsClosed,
-    href: appsClosed ? null : "/apply",
-    past: appsClosed,
-  });
-  items.push({
-    date: "Mar 22",
-    label: "Kickoff",
-    highlight: !kickoffPast,
-    href: "/curriculum",
-    past: kickoffPast,
-  });
-  items.push({
-    date: "Apr 26",
-    label: demoPast ? "Demo Day complete" : "Demo Day",
-    highlight: !demoPast,
-    href: null,
-    past: demoPast,
-  });
-  return items;
-}
-
-function getWeekProgress() {
-  const kickoff = new Date("2026-03-22");
-  const now = new Date();
-  const ms = 7 * 24 * 60 * 60 * 1000;
-  return ["Idea", "Validate", "Build", "Refine", "Demo Day"].map((label, i) => {
-    const start = new Date(kickoff.getTime() + i * ms);
-    const end = new Date(start.getTime() + ms);
-    return {
-      label,
-      isPast: now >= end,
-      isCurrent: now >= start && now < end,
-      weekNum: i + 1,
-    };
-  });
-}
 
 const accent = {
   text: "text-blue-400",
@@ -87,8 +17,8 @@ const layers = [
   {
     num: "01",
     title: "Weekly Sessions",
-    desc: "Once a week, the whole cohort meets. You share what you shipped, what broke, what you learned.",
-    link: { label: "Curriculum", href: "/curriculum" },
+    desc: "Once a week, the whole cohort meets via Zoom. You share what you shipped, what broke, what you learned.",
+    link: { label: "Program", href: "/program" },
   },
   {
     num: "02",
@@ -100,7 +30,7 @@ const layers = [
     num: "03",
     title: "Mentor Days",
     desc: "Opt-in sessions on niche topics. Practical feedback from people who've done it.",
-    link: { label: "Curriculum", href: "/curriculum" },
+    link: { label: "Program", href: "/program" },
   },
 ];
 
@@ -108,7 +38,7 @@ const tracks = [
   {
     id: "builder",
     cols: "md:col-span-3",
-    href: "/curriculum/builder",
+    href: "/program#curriculum",
     letter: "B",
     trackLabel: "Builder Track",
     heading: "I have something I want to ship.",
@@ -119,7 +49,7 @@ const tracks = [
   {
     id: "operator",
     cols: "md:col-span-2",
-    href: "/curriculum/operator",
+    href: "/program#curriculum",
     letter: "O",
     trackLabel: "Operator Track",
     heading: "I want to build something that changes how I work.",
@@ -167,30 +97,9 @@ function Reveal({
   );
 }
 
-function TLink({
-  href,
-  children,
-}: {
-  href: string | null;
-  children: ReactNode;
-}) {
-  if (!href) {
-    return <>{children}</>;
-  }
-  if (href.startsWith("http")) {
-    return (
-      <a href={href} target="_blank" rel="noopener noreferrer">
-        {children}
-      </a>
-    );
-  }
-  return <Link href={href}>{children}</Link>;
-}
 
 export function HomeScreen() {
   const [hovered, setHovered] = useState<string | null>(null);
-  const weeks = getWeekProgress();
-  const timeline = getTimeline();
 
   return (
     <div
@@ -404,74 +313,64 @@ export function HomeScreen() {
         </div>
       </section>
 
-      {/* Timeline */}
+      {/* The cohort */}
       <section
-        id="timeline"
+        id="cohort"
         className={`${S} scroll-mt-16 border-t border-white/[0.06]`}
       >
         <Reveal>
           <p
-            className={`font-mono text-xs tracking-[0.3em] uppercase ${accent.textMuted} mb-10 md:mb-14`}
+            className={`font-mono text-xs tracking-[0.3em] uppercase ${accent.textMuted} mb-4`}
           >
-            Cohort 1 · Spring 2026
+            Want more structure?
+          </p>
+          <h2 className="text-2xl md:text-4xl font-bold tracking-tight text-white max-w-lg">
+            Join a cohort for pods, mentors, and Demo Day.
+          </h2>
+          <p className="mt-4 text-sm md:text-base text-white/60 max-w-lg leading-relaxed">
+            Five weeks, a pod of builders alongside you, weekly sessions, and a
+            Demo Day at the end. Same platform, more momentum.
           </p>
         </Reveal>
-        {/* 5-week journey arc */}
-        <Reveal delay={60}>
-          <div className="mb-12 md:mb-16">
-            <div className="flex items-center gap-0 max-w-xl mx-auto">
-              {weeks.map((w, i) => (
+        <Reveal delay={100}>
+          <div className="mt-8 flex items-center gap-0 max-w-xl">
+            {["Orient", "Build", "Distribute", "Iterate", "Demo Day"].map(
+              (label, i) => (
                 <div
-                  key={w.weekNum}
+                  key={label}
                   className="flex items-center flex-1 last:flex-none"
                 >
                   <div className="flex flex-col items-center gap-2">
-                    <div
-                      className={`w-5 h-5 md:w-6 md:h-6 rounded-full border-2 transition-colors shrink-0 ${
-                        w.isPast
-                          ? "bg-blue-500 border-blue-500"
-                          : w.isCurrent
-                            ? "bg-blue-500/40 border-blue-400 shadow-[0_0_8px_rgba(59,130,246,0.5)]"
-                            : "bg-transparent border-white/20"
-                      }`}
-                    />
-                    <span
-                      className={`text-[10px] md:text-xs font-mono whitespace-nowrap ${w.isPast || w.isCurrent ? "text-blue-400" : "text-white/30"}`}
-                    >
-                      {w.label}
+                    <div className="w-5 h-5 md:w-6 md:h-6 rounded-full border-2 border-white/20 bg-transparent shrink-0" />
+                    <span className="text-[10px] md:text-xs font-mono whitespace-nowrap text-white/30">
+                      {label}
                     </span>
                   </div>
-                  {i < weeks.length - 1 && (
-                    <div
-                      className={`flex-1 h-0.5 mx-1 ${w.isPast ? "bg-blue-500/60" : "bg-white/[0.08]"}`}
-                    />
+                  {i < 4 && (
+                    <div className="flex-1 h-0.5 mx-1 bg-white/[0.08]" />
                   )}
                 </div>
-              ))}
-            </div>
+              ),
+            )}
           </div>
         </Reveal>
-        {/* Date milestones */}
-        <Reveal delay={120}>
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-y-6 gap-x-4">
-            {timeline.map((t, i) => (
-              <TLink key={i} href={t.href}>
-                <div
-                  className={`border-l border-white/[0.06] pl-4 py-1 transition-colors ${t.href ? "cursor-pointer hover:border-white/20" : ""}`}
-                >
-                  <p
-                    className={`text-xl md:text-2xl font-bold tracking-tight ${t.highlight ? "text-white" : "text-white/40"}`}
-                  >
-                    {t.date}
-                  </p>
-                  <p
-                    className={`mt-1 text-xs ${t.highlight ? accent.text : "text-white/45"}`}
-                  >
-                    {t.label}
-                  </p>
-                </div>
-              </TLink>
-            ))}
+        <Reveal delay={180}>
+          <div className="mt-10 flex flex-wrap items-center gap-4">
+            <Link
+              href="/program"
+              className={`inline-flex items-center gap-2 text-sm font-medium text-white ${accent.bg} px-6 py-3 rounded-full hover:brightness-110 transition-all group`}
+            >
+              See the program
+              <span className="inline-block transition-transform group-hover:translate-x-0.5">
+                →
+              </span>
+            </Link>
+            <Link
+              href="/apply"
+              className="text-sm text-white/50 hover:text-white/80 transition-colors py-3"
+            >
+              Apply now
+            </Link>
           </div>
         </Reveal>
       </section>
@@ -556,10 +455,10 @@ export function HomeScreen() {
                 Opportunities
               </Link>
               <Link
-                href="/curriculum"
+                href="/program"
                 className="hover:text-white/50 transition-colors py-3.5"
               >
-                Curriculum
+                Program
               </Link>
               <Link
                 href="/signup"

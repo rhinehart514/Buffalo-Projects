@@ -1,30 +1,177 @@
-import type { Metadata } from "next";
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 
-export const metadata: Metadata = {
-  title: "Program — Buffalo Projects",
-  description:
-    "A free 5-week builder accelerator. Weekly sessions, pods, mentors, and Demo Day. Open to founders, operators, and anyone building something real.",
-  openGraph: {
-    title: "Program — Buffalo Projects",
-    description:
-      "A free 5-week builder accelerator in Buffalo, NY. Ship your project with a cohort behind you.",
-    type: "website",
+type Track = "builder" | "operator";
+
+const BUILDER_WEEKS = [
+  {
+    week: 1,
+    title: "Orientation + Problem Selection",
+    desc: "Distribution-first mindset. Pick a real problem after talking to real people.",
+    topics: [
+      "Distribution-first thinking",
+      "Craft your 60-second pitch",
+      "Run fast problem interviews",
+      "Choose one focused ICP",
+    ],
+    deliverable: "Validated problem statement + 60-second pitch video.",
+    fresh:
+      "Start with 3-5 problem areas and narrow to one based on user conversations.",
+    building:
+      "Refine your current product narrative around the clearest pain point.",
   },
-};
+  {
+    week: 2,
+    title: "Build Sprint",
+    desc: "Ship the smallest useful MVP with fast, practical tooling.",
+    topics: [
+      "MVP scoping: smallest thing that works",
+      "Fast build stack: Cursor, Replit, v0",
+      "Build + deploy in one sprint",
+      "Instrument basic analytics",
+    ],
+    deliverable: "Live MVP with a shareable URL.",
+    fresh: "Build one user flow end-to-end and get it live quickly.",
+    building:
+      "Ship the most requested feature or rebuild a broken core flow with modern tooling.",
+  },
+  {
+    week: 3,
+    title: "Distribution + First Users",
+    desc: "Pick one channel and get your first real users manually.",
+    topics: [
+      "Choose one primary distribution channel",
+      "Manual outreach and DTDTS",
+      "GEO basics",
+      "Simple user tracking in a CRM",
+    ],
+    deliverable: "First 10 real users (not friends/family) using your product.",
+    fresh:
+      "Meet users where they already are and bring in your first 10 one-by-one.",
+    building:
+      "Re-activate dormant users, tighten onboarding, and convert warm leads.",
+  },
+  {
+    week: 4,
+    title: "Iterate + Growth Systems",
+    desc: "Use feedback and data to improve retention and set up repeatable growth.",
+    topics: [
+      "Feedback loops that actually work",
+      "Metrics that matter (activation, retention)",
+      "Pivot-or-persevere decisions",
+      "Automation for repeatable growth",
+    ],
+    deliverable: "Updated product + clear growth dashboard and next-step plan.",
+    fresh:
+      "Prioritize retention signals over vanity metrics and iterate quickly.",
+    building:
+      "Double down on what is working, cut what is not, and systematize repeatable plays.",
+  },
+  {
+    week: 5,
+    title: "Demo Day Prep + Demo Day",
+    desc: "Craft the story, rehearse the pitch, and present what you built.",
+    topics: [
+      "Pitch structure and storytelling",
+      "Show traction and learning",
+      "Rehearsal with pod feedback",
+      "Live product demo",
+    ],
+    deliverable: "Demo Day presentation and next milestone roadmap.",
+    fresh:
+      "Lean into your transformation from idea to working product in 5 weeks.",
+    building:
+      "Lead with traction, user proof, and the strongest next milestone.",
+  },
+];
 
-const WEEKS = [
-  { num: 1, title: "Idea", focus: "Define your project and validate the problem." },
-  { num: 2, title: "Validate", focus: "Talk to users. Gather evidence that the problem matters." },
-  { num: 3, title: "Build", focus: "Ship the first working version." },
-  { num: 4, title: "Refine", focus: "Iterate based on feedback. Polish the rough edges." },
-  { num: 5, title: "Demo Day", focus: "Present what you built to the community." },
+const OPERATOR_WEEKS = [
+  {
+    week: 1,
+    title: "Orientation + Operator Toolkit",
+    desc: "Understand modern operator workflows and set up your personal stack.",
+    topics: [
+      "Operator workflows in 2026",
+      "Career positioning for operators",
+      "Tool stack setup",
+      "Pick your portfolio direction",
+    ],
+    deliverable: "Personal toolkit audit + scoped portfolio project direction.",
+    fresh:
+      "Start by auditing your current workflow — what's manual that shouldn't be?",
+    building:
+      "Scope your existing project into a 5-week timeline with clear milestones.",
+  },
+  {
+    week: 2,
+    title: "Vibe Coding + Agent Workflows",
+    desc: "Build your first real tool and automate one meaningful workflow.",
+    topics: [
+      "Cursor / Replit / Lovable",
+      "Prompt-to-product workflow",
+      "Agent-assisted task automation",
+      "Deploy and share",
+    ],
+    deliverable: "Working tool + one automation that saves real time.",
+    fresh:
+      "Use Cursor or Lovable to build a simple tool that solves one pain point.",
+    building:
+      "Add AI-assisted automation to an existing workflow — measure the time saved.",
+  },
+  {
+    week: 3,
+    title: "Automation + GEO + Analysis",
+    desc: "Connect tools, improve visibility, and run stronger strategic analysis.",
+    topics: [
+      "Multi-step workflow automation",
+      "API-based integrations",
+      "GEO fundamentals",
+      "Research and synthesis workflows",
+    ],
+    deliverable:
+      "Multi-step workflow + GEO optimization brief for your project.",
+    fresh: "Connect two tools you use daily into one automated pipeline.",
+    building: "Layer GEO and multi-step automation onto your existing project.",
+  },
+  {
+    week: 4,
+    title: "Portfolio Build Sprint",
+    desc: "Execute your capstone sprint and get your portfolio project production-ready.",
+    topics: [
+      "Focused build sprint",
+      "Pod standups and unblock loops",
+      "Debugging with copilots",
+      "Polish and publish",
+    ],
+    deliverable: "Deployed, functional portfolio project.",
+    fresh:
+      "Get your project deployed and live — even if it's rough, shipped beats perfect.",
+    building:
+      "Polish edge cases, write documentation, prepare your case study.",
+  },
+  {
+    week: 5,
+    title: "Storytelling + Portfolio Showcase",
+    desc: "Turn your work into a narrative and present it clearly.",
+    topics: [
+      "Demo storytelling",
+      "Video walkthrough + written case study",
+      "Presentation rehearsal",
+      "Live showcase + feedback",
+    ],
+    deliverable: "Portfolio showcase presentation + case study package.",
+    fresh: "Craft the story: what problem, what you built, what impact.",
+    building:
+      "Record a polished walkthrough and write the case study that gets you hired.",
+  },
 ];
 
 const LAYERS = [
   {
     label: "Weekly Sessions",
-    desc: "The whole cohort meets once a week. You share what you shipped, what broke, and what you learned.",
+    desc: "The whole cohort meets once a week via Zoom. You share what you shipped, what broke, and what you learned.",
   },
   {
     label: "Pods",
@@ -37,22 +184,26 @@ const LAYERS = [
   {
     label: "Mentors",
     desc: "Opt-in sessions on niche topics with people who've done it. Practical feedback, not lectures.",
-    href: "/mentor",
   },
 ];
 
 export default function ProgramPage() {
+  const [activeTrack, setActiveTrack] = useState<Track>("builder");
+  const weeks = activeTrack === "builder" ? BUILDER_WEEKS : OPERATOR_WEEKS;
+
   return (
     <div className="min-h-screen bg-[#09090b] text-white selection:bg-blue-400/20">
       {/* Hero */}
       <section className="px-6 pb-16 pt-32 md:px-12 lg:px-20">
         <p className="mb-4 font-mono text-xs uppercase tracking-[0.3em] text-blue-400/70">
-          Spring 2026 &middot; Cohort 1
+          5-week cohort program
         </p>
         <h1 className="max-w-3xl text-4xl font-bold leading-tight tracking-tight md:text-6xl">
           The program is free.
           <br />
-          <span className="text-white/50">The momentum isn&apos;t optional.</span>
+          <span className="text-white/50">
+            The momentum isn&apos;t optional.
+          </span>
         </h1>
         <p className="mt-6 max-w-xl text-base leading-relaxed text-white/60 md:text-lg">
           Five weeks. One project. A cohort of builders pushing you forward. You
@@ -66,11 +217,42 @@ export default function ProgramPage() {
             Join the next cohort <span>→</span>
           </Link>
           <Link
-            href="/curriculum"
+            href="/signup"
             className="text-sm text-white/50 transition-colors hover:text-white/80"
           >
-            View curriculum
+            Or start building solo
           </Link>
+        </div>
+      </section>
+
+      {/* Program details */}
+      <section className="border-t border-white/[0.06] px-6 py-16 md:px-12 lg:px-20">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl">
+          <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-5">
+            <p className="text-[10px] font-mono text-white/55 uppercase tracking-wider mb-1">
+              Cost
+            </p>
+            <p className="text-lg font-bold text-white">Free</p>
+          </div>
+          <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-5">
+            <p className="text-[10px] font-mono text-white/55 uppercase tracking-wider mb-1">
+              Duration
+            </p>
+            <p className="text-lg font-bold text-white">5 weeks</p>
+          </div>
+          <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-5">
+            <p className="text-[10px] font-mono text-white/55 uppercase tracking-wider mb-1">
+              Time
+            </p>
+            <p className="text-lg font-bold text-white">3-5 hrs/wk</p>
+          </div>
+          <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-5">
+            <p className="text-[10px] font-mono text-white/55 uppercase tracking-wider mb-1">
+              Format
+            </p>
+            <p className="text-lg font-bold text-white">Hybrid</p>
+            <p className="text-[10px] text-white/50">Zoom + async</p>
+          </div>
         </div>
       </section>
 
@@ -91,35 +273,6 @@ export default function ProgramPage() {
               <p className="mt-2 text-sm leading-relaxed text-white/60 md:text-base">
                 {layer.desc}
               </p>
-              {layer.href && (
-                <Link
-                  href={layer.href}
-                  className="mt-3 inline-flex items-center gap-1 text-sm text-white/40 transition-colors hover:text-blue-400"
-                >
-                  Become a mentor <span>→</span>
-                </Link>
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 5-week arc */}
-      <section className="border-t border-white/[0.06] px-6 py-20 md:px-12 md:py-28 lg:px-20">
-        <p className="mb-10 font-mono text-xs uppercase tracking-[0.3em] text-blue-400/70">
-          5-week arc
-        </p>
-        <div className="grid max-w-3xl grid-cols-1 gap-4 sm:grid-cols-5">
-          {WEEKS.map((w) => (
-            <div
-              key={w.num}
-              className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-5"
-            >
-              <p className="font-mono text-xs text-white/40">Week {w.num}</p>
-              <p className="mt-1 text-sm font-semibold text-white">{w.title}</p>
-              <p className="mt-2 text-xs leading-relaxed text-white/50">
-                {w.focus}
-              </p>
             </div>
           ))}
         </div>
@@ -131,9 +284,14 @@ export default function ProgramPage() {
           Two tracks
         </p>
         <div className="grid max-w-3xl grid-cols-1 gap-4 md:grid-cols-2">
-          <Link
-            href="/curriculum/builder"
-            className="group rounded-xl border border-white/[0.08] bg-white/[0.02] p-8 transition-all hover:border-blue-500/30 hover:bg-blue-500/[0.04]"
+          <button
+            type="button"
+            onClick={() => setActiveTrack("builder")}
+            className={`group rounded-xl border p-8 text-left transition-all ${
+              activeTrack === "builder"
+                ? "border-blue-500/40 bg-blue-500/[0.08]"
+                : "border-white/[0.08] bg-white/[0.02] hover:border-blue-500/20"
+            }`}
           >
             <p className="font-mono text-xs text-blue-400/70">Builder Track</p>
             <h3 className="mt-2 text-xl font-bold text-white">
@@ -142,10 +300,18 @@ export default function ProgramPage() {
             <p className="mt-2 text-sm text-white/50">
               Validate your idea, build in public, pitch at Demo Day.
             </p>
-          </Link>
-          <Link
-            href="/curriculum/operator"
-            className="group rounded-xl border border-white/[0.08] bg-white/[0.02] p-8 transition-all hover:border-blue-500/30 hover:bg-blue-500/[0.04]"
+            <span className="mt-3 inline-block text-xs font-mono px-3 py-1 rounded-full bg-blue-500/10 text-blue-400">
+              Idea → working product
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTrack("operator")}
+            className={`group rounded-xl border p-8 text-left transition-all ${
+              activeTrack === "operator"
+                ? "border-blue-500/40 bg-blue-500/[0.08]"
+                : "border-white/[0.08] bg-white/[0.02] hover:border-blue-500/20"
+            }`}
           >
             <p className="font-mono text-xs text-blue-400/70">
               Operator Track
@@ -156,7 +322,117 @@ export default function ProgramPage() {
             <p className="mt-2 text-sm text-white/50">
               Automate a workflow, redesign a process, show the impact.
             </p>
-          </Link>
+            <span className="mt-3 inline-block text-xs font-mono px-3 py-1 rounded-full bg-blue-500/10 text-blue-400">
+              Problem → measurable impact
+            </span>
+          </button>
+        </div>
+      </section>
+
+      {/* Week-by-week curriculum */}
+      <section
+        id="curriculum"
+        className="scroll-mt-16 border-t border-white/[0.06] px-6 py-20 md:px-12 md:py-28 lg:px-20"
+      >
+        <div className="flex items-center gap-4 mb-10">
+          <p className="font-mono text-xs uppercase tracking-[0.3em] text-blue-400/70">
+            {activeTrack === "builder" ? "Builder" : "Operator"} curriculum
+          </p>
+          <button
+            type="button"
+            onClick={() =>
+              setActiveTrack((t) => (t === "builder" ? "operator" : "builder"))
+            }
+            className="text-xs text-white/40 hover:text-blue-400 transition-colors"
+          >
+            Switch to{" "}
+            {activeTrack === "builder" ? "operator" : "builder"} →
+          </button>
+        </div>
+
+        {activeTrack === "builder" && (
+          <div className="mb-10 grid gap-4 md:grid-cols-2 max-w-2xl">
+            <div className="border-l-2 border-white/[0.06] pl-4">
+              <p className="text-sm text-white/55">
+                Starting fresh? Have an idea, exploring, haven&apos;t built yet
+                — each week has guidance for you.
+              </p>
+            </div>
+            <div className="border-l-2 border-blue-500/20 pl-4">
+              <p className="text-sm text-white/55">
+                Already building? Have a product, have users (or close) — each
+                week has guidance for you too.
+              </p>
+            </div>
+          </div>
+        )}
+
+        <div className="max-w-3xl space-y-0">
+          {weeks.map((w, i) => (
+            <div
+              key={w.week}
+              className={`py-8 md:py-10 ${
+                i < weeks.length - 1 ? "border-b border-white/[0.06]" : ""
+              }`}
+            >
+              <div className="flex items-baseline gap-6 md:gap-10">
+                <span className="font-mono text-xs text-white/45 shrink-0 w-16">
+                  Week {w.week}
+                </span>
+                <div className="flex-1 max-w-2xl">
+                  <h2 className="text-xl md:text-2xl font-semibold text-white">
+                    {w.title}
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-white/60">
+                    {w.desc}
+                  </p>
+                  <ul className="mt-5 space-y-2">
+                    {w.topics.map((t) => (
+                      <li
+                        key={t}
+                        className="flex items-start gap-3 text-sm text-white/50"
+                      >
+                        <span className="mt-1.5 block h-1 w-1 shrink-0 rounded-full bg-blue-400/30" />
+                        {t}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-5 text-sm text-white/40">
+                    <span className="text-blue-400">Deliverable:</span>{" "}
+                    {w.deliverable}
+                  </p>
+                  {(w.fresh || w.building) && (
+                    <div className="mt-4 grid gap-3 md:grid-cols-2">
+                      {w.fresh && (
+                        <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-3">
+                          <p className="text-[10px] text-white/55 uppercase tracking-wider font-medium mb-1">
+                            {activeTrack === "builder"
+                              ? "Starting fresh?"
+                              : "New to this?"}
+                          </p>
+                          <p className="text-xs text-white/55 leading-relaxed">
+                            {w.fresh}
+                          </p>
+                        </div>
+                      )}
+                      {w.building && (
+                        <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-3">
+                          <p className="text-[10px] text-white/55 uppercase tracking-wider font-medium mb-1">
+                            {activeTrack === "builder"
+                              ? "Already building?"
+                              : "Already operating?"}
+                          </p>
+                          <p className="text-xs text-white/55 leading-relaxed">
+                            {w.building}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -175,7 +451,7 @@ export default function ProgramPage() {
               href="/apply"
               className="inline-flex items-center gap-2 rounded-full bg-blue-500 px-7 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
             >
-              Join <span>→</span>
+              Join the next cohort <span>→</span>
             </Link>
             <Link
               href="/mentor"

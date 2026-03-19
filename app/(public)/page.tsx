@@ -14,7 +14,7 @@ const jsonLd = {
       url: SITE_URL,
       name: SITE_NAME,
       description:
-        "5-week builder program. Weekly sessions, daily office hours, Mentor Days. Cohort 1 starts March 22, 2026.",
+        "An open builder community where opportunities find you. Log what you ship, build your proof page, and connect with people who care.",
     },
     {
       "@type": "Organization",
@@ -26,32 +26,19 @@ const jsonLd = {
         url: `${SITE_URL}/logo.png`,
       },
       description:
-        "Builder collaboration program in Buffalo, NY. Two tracks: Builder and Operator.",
-    },
-    {
-      "@type": "EducationalOrganization",
-      "@id": `${SITE_URL}/#program`,
-      name: "Buffalo Projects",
-      url: SITE_URL,
-      description:
-        "5-week builder program. Two tracks: Builder (ship a product, get early users) and Operator (build workflow skills, land real work). Weekly sessions, daily office hours, Mentor Days.",
-      areaServed: {
-        "@type": "City",
-        name: "Buffalo",
-        addressRegion: "NY",
-      },
+        "Open builder community in Buffalo, NY. Solo builders, cohort programs, and an opportunity ecosystem for anyone building something real.",
     },
   ],
 };
 
 export const metadata: Metadata = {
-  title: "Buffalo Projects — Build Alongside People Who Are Doing It Too",
+  title: "Buffalo Projects — An Open Builder Community",
   description:
-    "5-week builder program. Weekly sessions, daily office hours, Mentor Days. Two tracks: Builder and Operator. Cohort 1 starts March 22, 2026.",
+    "An open builder community where opportunities find you. Log what you ship, build your proof page, and connect with mentors, employers, and fellow builders.",
   openGraph: {
-    title: "Buffalo Projects — Build Alongside People Who Are Doing It Too",
+    title: "Buffalo Projects — An Open Builder Community",
     description:
-      "Two tracks: Builder and Operator. 5 weeks. Weekly sessions, daily office hours, Mentor Days. Cohort 1 starts March 22, 2026.",
+      "Log what you ship. Build your proof page. Connect with people who care about what you're building.",
     url: SITE_URL,
     siteName: SITE_NAME,
     images: [
@@ -59,7 +46,7 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/og.png`,
         width: 1200,
         height: 630,
-        alt: "Buffalo Projects — Builder collaboration program in Buffalo, NY",
+        alt: "Buffalo Projects — An open builder community",
       },
     ],
     type: "website",
@@ -67,9 +54,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buffalo Projects — Build Alongside People Who Are Doing It Too",
+    title: "Buffalo Projects — An Open Builder Community",
     description:
-      "Two tracks: Builder and Operator. Cohort 1 starts March 22, 2026.",
+      "Log what you ship. Build your proof page. Connect with people who care.",
     images: [`${SITE_URL}/og.png`],
   },
   alternates: {

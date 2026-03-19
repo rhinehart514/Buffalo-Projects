@@ -78,10 +78,10 @@ export function SignInScreen() {
           </Link>
           <div className="flex items-center gap-6">
             <Link
-              href="/curriculum"
+              href="/program"
               className="text-sm text-white/50 hover:text-white transition-colors"
             >
-              Curriculum
+              Program
             </Link>
             <Link
               href="/signup"

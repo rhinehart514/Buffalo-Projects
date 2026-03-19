@@ -1,11 +1,5 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-import { OpportunitiesFeed } from "./OpportunitiesFeed";
-
-export const metadata: Metadata = {
-  title: "Opportunities — Buffalo Projects",
-};
-
-export default function OpportunitiesPage() {
-  return <OpportunitiesFeed />;
+export default function DashboardOpportunitiesRedirect() {
+  redirect("/opportunities");
 }

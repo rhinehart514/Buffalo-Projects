@@ -72,10 +72,10 @@ function TrackSelection({ onSelect }: { onSelect: (track: Track) => void }) {
         </h1>
         <div className="mt-6 flex flex-wrap items-center gap-4">
           <a
-            href="/curriculum"
+            href="/program"
             className="inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
           >
-            Not sure? Explore the curriculum first
+            Not sure? See the program first
           </a>
           <p className="text-sm text-white/55">
             Free to join. We&rsquo;ll match you with a pod of 4-6 people working

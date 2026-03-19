@@ -607,7 +607,7 @@ export function DashboardScreen() {
               </p>
               {opportunities.length > 3 && (
                 <Link
-                  href="/dashboard/opportunities"
+                  href="/opportunities"
                   className="text-[10px] text-white/50 hover:text-blue-400 transition-colors"
                 >
                   View all →
