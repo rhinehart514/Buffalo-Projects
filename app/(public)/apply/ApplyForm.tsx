@@ -252,8 +252,14 @@ function DetailsForm({
               }}
               placeholder="Your full name"
               className={inputClass("name")}
+              aria-invalid={errors["name"] || undefined}
               autoFocus
             />
+            {errors["name"] && (
+              <p className="mt-1.5 text-xs text-red-400/70">
+                Name is required.
+              </p>
+            )}
           </div>
 
           <div className="form-row">
@@ -269,7 +275,13 @@ function DetailsForm({
               }}
               placeholder="you@example.com"
               className={inputClass("email")}
+              aria-invalid={errors["email"] || undefined}
             />
+            {errors["email"] && (
+              <p className="mt-1.5 text-xs text-red-400/70">
+                Valid email is required.
+              </p>
+            )}
           </div>
 
           <div className="form-row">
@@ -352,12 +364,22 @@ function DetailsForm({
                   : "A workflow to automate, a process to fix, a tool your team needs — what's the problem?"
               }
               rows={2}
+              aria-invalid={
+                errors[
+                  track === "operator" ? "startupStatus" : "whatToBuild"
+                ] || undefined
+              }
               className={`w-full resize-none bg-transparent border-b ${
                 errors[track === "operator" ? "startupStatus" : "whatToBuild"]
                   ? "border-red-500/60"
                   : "border-white/[0.06] focus:border-blue-400/60"
               } py-3 text-white outline-none transition-colors placeholder:text-white/20`}
             />
+            {errors[track === "operator" ? "startupStatus" : "whatToBuild"] && (
+              <p className="mt-1.5 text-xs text-red-400/70">
+                This field is required.
+              </p>
+            )}
           </div>
 
           <div className="form-row">
@@ -372,12 +394,18 @@ function DetailsForm({
               }}
               placeholder="What are you hoping to get out of this?"
               rows={2}
+              aria-invalid={errors["whyBuffaloProjects"] || undefined}
               className={`w-full resize-none bg-transparent border-b ${
                 errors["whyBuffaloProjects"]
                   ? "border-red-500/60"
                   : "border-white/[0.06] focus:border-blue-400/60"
               } py-3 text-white outline-none transition-colors placeholder:text-white/20`}
             />
+            {errors["whyBuffaloProjects"] && (
+              <p className="mt-1.5 text-xs text-red-400/70">
+                This field is required.
+              </p>
+            )}
           </div>
 
           <div className="form-row">

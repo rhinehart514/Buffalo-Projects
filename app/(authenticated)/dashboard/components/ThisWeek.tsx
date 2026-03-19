@@ -26,13 +26,122 @@ export function ThisWeek({
   onSubmitMilestone,
 }: ThisWeekProps) {
   const [showForm, setShowForm] = useState(false);
-  const currentWeek = builder.currentWeek ?? 1;
+  const isSolo = builder.mode === "solo";
+  const currentWeek = isSolo
+    ? (Math.min(milestones.length + 1, 5) as Week)
+    : (builder.currentWeek ?? 1);
   const curriculum = WEEK_CURRICULUM[currentWeek][builder.track];
-  const currentMilestone = milestones.find(
-    (m) => m.week === currentWeek,
-  );
+  const currentMilestone = isSolo
+    ? null
+    : milestones.find((m) => m.week === currentWeek);
   const completedWeeks = new Set(milestones.map((m) => m.week));
   const isCompleted = builder.status === "completed" || milestones.length >= 5;
+
+  // Solo builder — freeform milestone flow
+  if (isSolo) {
+    return (
+      <div className="space-y-5">
+        {/* Milestone count header */}
+        <div className="flex items-center gap-3">
+          <span className="text-xs font-mono text-blue-400/70 uppercase tracking-wider">
+            {milestones.length} milestone{milestones.length !== 1 ? "s" : ""}{" "}
+            shipped
+          </span>
+          {milestones.length >= 5 && (
+            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] text-emerald-400 font-medium">
+              Proof page complete
+            </span>
+          )}
+        </div>
+
+        {/* Submit new milestone */}
+        {milestones.length < 5 ? (
+          <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-6 space-y-4">
+            <div>
+              <h2 className="text-xl font-semibold text-white">
+                What did you ship?
+              </h2>
+              <p className="mt-1.5 text-sm text-white/40">
+                Log what you built, what you learned, and what&apos;s next.
+              </p>
+            </div>
+            {showForm ? (
+              <MilestoneForm
+                week={currentWeek}
+                track={builder.track}
+                onSubmit={onSubmitMilestone}
+              />
+            ) : (
+              <button
+                onClick={() => setShowForm(true)}
+                className="inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white hover:brightness-110 transition-all"
+              >
+                Submit milestone #{milestones.length + 1}
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] p-6 space-y-4 text-center">
+            <p className="text-lg font-semibold text-emerald-400">
+              All milestones shipped
+            </p>
+            <p className="text-sm text-white/50">
+              Your proof page is live — share it with anyone who should see what
+              you built.
+            </p>
+            <Link
+              href={`/b/${builder.handle}`}
+              className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-6 py-3 text-sm font-medium text-white hover:brightness-110 transition-all"
+            >
+              View your proof page →
+            </Link>
+          </div>
+        )}
+
+        {/* Previous milestones */}
+        {milestones.length > 0 && (
+          <div className="space-y-2">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+              History
+            </p>
+            {milestones
+              .slice()
+              .sort((a, b) => b.week - a.week)
+              .map((m) => (
+                <div
+                  key={m.id}
+                  className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-3 space-y-1.5"
+                >
+                  <p className="text-[10px] font-mono text-blue-400/50 uppercase tracking-wider">
+                    Milestone {m.week}
+                  </p>
+                  <div>
+                    <span className="text-[10px] text-white/50 uppercase">
+                      Shipped:{" "}
+                    </span>
+                    <span className="text-xs text-white/60">{m.shipped}</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-white/50 uppercase">
+                      Learned:{" "}
+                    </span>
+                    <span className="text-xs text-white/60">{m.learned}</span>
+                  </div>
+                  {m.next && (
+                    <div>
+                      <span className="text-[10px] text-white/50 uppercase">
+                        Next:{" "}
+                      </span>
+                      <span className="text-xs text-white/60">{m.next}</span>
+                    </div>
+                  )}
+                </div>
+              ))}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   // Completed builder — celebration state
   if (isCompleted && currentMilestone) {

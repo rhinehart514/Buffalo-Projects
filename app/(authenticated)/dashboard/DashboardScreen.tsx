@@ -441,7 +441,13 @@ export function DashboardScreen() {
           Authorization: `Bearer ${idToken}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ week: builder.currentWeek ?? 1, ...data }),
+        body: JSON.stringify({
+          week:
+            builder.mode === "solo"
+              ? Math.min(milestones.length + 1, 5)
+              : (builder.currentWeek ?? 1),
+          ...data,
+        }),
       });
 
       if (!res.ok) {
@@ -454,12 +460,14 @@ export function DashboardScreen() {
       };
       if (result.completed) {
         toast.success("Program complete! Your proof page is live.");
+      } else if (builder.mode === "solo") {
+        toast.success("Milestone submitted!");
       } else {
         toast.success(`Week ${builder.currentWeek ?? 1} milestone submitted!`);
       }
       await fetchData();
     },
-    [builder, fetchData],
+    [builder, milestones.length, fetchData],
   );
 
   if (viewState === "error") {
@@ -628,30 +636,117 @@ export function DashboardScreen() {
             )}
           </div>
 
-          <div className="space-y-2">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
-              Your Pod
-            </p>
-            {builder.podId ? (
-              <Link
-                href="/dashboard/pod"
-                className="group flex items-center justify-between rounded-lg border border-white/[0.08] bg-white/[0.02] p-4 hover:border-blue-500/30 hover:bg-blue-500/[0.04] focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:outline-none transition-all"
-              >
-                <p className="text-xs text-white/50 group-hover:text-white/70 transition-colors">
-                  View pod members & milestones
+          {builder.mode === "solo" ? (
+            <>
+              <div className="space-y-2">
+                <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+                  Community
                 </p>
-                <span className="text-white/50 group-hover:text-blue-400/60 transition-colors">
-                  →
-                </span>
-              </Link>
-            ) : (
-              <div className="rounded-lg border border-dashed border-white/[0.08] bg-white/[0.01] p-4">
-                <p className="text-xs text-white/50">
-                  You&apos;ll be matched with a pod of 4-6 builders soon.
-                </p>
+                <Link
+                  href="/builders"
+                  className="group flex items-center justify-between rounded-lg border border-white/[0.08] bg-white/[0.02] p-4 hover:border-blue-500/30 hover:bg-blue-500/[0.04] focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:outline-none transition-all"
+                >
+                  <p className="text-xs text-white/50 group-hover:text-white/70 transition-colors">
+                    Browse builders and their projects
+                  </p>
+                  <span className="text-white/50 group-hover:text-blue-400/60 transition-colors">
+                    →
+                  </span>
+                </Link>
               </div>
-            )}
-          </div>
+
+              <Link
+                href="/apply"
+                className="block rounded-lg border border-white/[0.06] bg-white/[0.02] p-4 hover:border-blue-500/30 hover:bg-blue-500/[0.04] transition-all"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-500/[0.08]">
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      className="text-blue-400/60"
+                    >
+                      <path
+                        d="M8 2v12M2 8h12"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-white/60">
+                      Join a Cohort
+                    </p>
+                    <p className="text-[11px] text-white/30">
+                      Pods, mentors, and Demo Day — join the next cohort
+                    </p>
+                  </div>
+                </div>
+              </Link>
+            </>
+          ) : (
+            <>
+              <div className="space-y-2">
+                <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+                  Your Pod
+                </p>
+                {builder.podId ? (
+                  <Link
+                    href="/dashboard/pod"
+                    className="group flex items-center justify-between rounded-lg border border-white/[0.08] bg-white/[0.02] p-4 hover:border-blue-500/30 hover:bg-blue-500/[0.04] focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:outline-none transition-all"
+                  >
+                    <p className="text-xs text-white/50 group-hover:text-white/70 transition-colors">
+                      View pod members & milestones
+                    </p>
+                    <span className="text-white/50 group-hover:text-blue-400/60 transition-colors">
+                      →
+                    </span>
+                  </Link>
+                ) : (
+                  <div className="rounded-lg border border-dashed border-white/[0.08] bg-white/[0.01] p-4">
+                    <p className="text-xs text-white/50">
+                      You&apos;ll be matched with a pod of 4-6 builders soon.
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-500/[0.08]">
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      className="text-blue-400/60"
+                    >
+                      <path
+                        d="M2.5 3.5C2.5 2.67 3.17 2 4 2h8c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H5.5L2.5 14.5V3.5Z"
+                        stroke="currentColor"
+                        strokeWidth="1.2"
+                        strokeLinejoin="round"
+                      />
+                      <circle cx="5.5" cy="7" r="0.75" fill="currentColor" />
+                      <circle cx="8" cy="7" r="0.75" fill="currentColor" />
+                      <circle cx="10.5" cy="7" r="0.75" fill="currentColor" />
+                    </svg>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-white/60">
+                      Pod Chat
+                    </p>
+                    <p className="text-[11px] text-white/30">
+                      Coming soon — talk with your pod in real time
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </div>

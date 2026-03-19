@@ -81,7 +81,6 @@ const accent = {
   bgSubtle: "bg-blue-500/10",
   selection: "selection:bg-blue-400/20",
 };
-const APPS_CLOSED = new Date() > new Date("2026-03-14T23:59:59-05:00");
 const S = "py-20 md:py-28 px-6 md:px-12 lg:px-20";
 
 const layers = [
@@ -203,7 +202,7 @@ export function HomeScreen() {
           <p
             className={`font-mono text-xs tracking-[0.3em] uppercase ${accent.textMuted} mb-4`}
           >
-            Spring 2026 · Cohort 1 · Buffalo, NY
+            Open builder community · Buffalo, NY
           </p>
         </Reveal>
         <Reveal delay={80}>
@@ -225,35 +224,33 @@ export function HomeScreen() {
         <div className="mt-8 md:mt-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6 max-w-6xl">
           <Reveal delay={160}>
             <p className="text-base md:text-lg text-white/65 max-w-md leading-relaxed">
-              A free 5-week accelerator. Pick a project, ship it with a cohort
-              behind you, and present what you built at Demo Day.
+              An open builder community where opportunities find you. Log what
+              you ship, build your proof page, and connect with people who care.
             </p>
-            <p className="mt-3 text-sm text-white/50">
+            <p className="mt-3 text-sm text-white/60">
               For founders, operators, and anyone building something real.
             </p>
           </Reveal>
           <Reveal delay={240}>
             <div className="flex flex-wrap items-center gap-4 shrink-0">
               <Link
-                href={APPS_CLOSED ? "/curriculum" : "/apply"}
+                href="/signup"
                 className={`group flex items-center gap-2 text-sm font-medium text-white ${accent.bg} px-6 py-3 rounded-full hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] transition-all`}
               >
-                {APPS_CLOSED ? "Curriculum" : "Join"}
+                Start building
                 <span className="inline-block transition-transform group-hover:translate-x-0.5">
                   →
                 </span>
               </Link>
-              {!APPS_CLOSED && (
-                <Link
-                  href="/curriculum"
-                  className="text-sm text-white/50 hover:text-white/80 transition-colors"
-                >
-                  Curriculum
-                </Link>
-              )}
+              <Link
+                href="/apply"
+                className="text-sm text-white/50 hover:text-white/80 transition-colors py-3"
+              >
+                Join the next cohort →
+              </Link>
               <Link
                 href="/signin"
-                className="text-sm text-white/50 hover:text-white/65 transition-colors"
+                className="text-sm text-white/50 hover:text-white/65 transition-colors py-3"
               >
                 Sign in
               </Link>
@@ -267,22 +264,22 @@ export function HomeScreen() {
         <div className="max-w-2xl mx-auto text-center">
           <Reveal>
             <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05] text-white">
-              Started by builders.
+              Build in the open.
               <br />
-              Run by builders.
+              Get found.
             </h2>
           </Reveal>
           <Reveal delay={100}>
             <p className="mt-6 text-base md:text-lg leading-relaxed text-white/65">
-              We started meeting weekly because building alone is slow and
-              quitting is easy. The structure worked — deadlines, pods,
-              accountability. So we opened it up. Five weeks, a cohort of people
-              shipping alongside you, and Demo Day at the end.
+              Buffalo Projects connects what you&apos;re building to people who
+              care — mentors, employers, collaborators, and fellow builders.
+              Ship milestones, build your proof page, and let opportunities come
+              to you.
             </p>
           </Reveal>
           <Reveal delay={180}>
             <p className="mt-4 text-base md:text-lg text-white/65 font-medium">
-              You bring the project. The cohort brings the momentum.
+              You bring the project. The community brings the momentum.
             </p>
           </Reveal>
         </div>
@@ -304,7 +301,7 @@ export function HomeScreen() {
           >
             How it works
           </p>
-          <p className="text-sm text-white/50 max-w-sm leading-relaxed mb-12 md:mb-16">
+          <p className="text-sm text-white/60 max-w-sm leading-relaxed mb-12 md:mb-16">
             Weekly sessions. Daily office hours. Mentors when you need them.
           </p>
         </Reveal>
@@ -327,7 +324,7 @@ export function HomeScreen() {
                     </p>
                     <Link
                       href={c.link.href}
-                      className="inline-flex items-center gap-2 mt-4 text-sm text-white/40 hover:text-blue-400 transition-colors group/link"
+                      className="inline-flex items-center gap-2 mt-4 py-3 text-sm text-white/40 hover:text-blue-400 transition-colors group/link"
                     >
                       {c.link.label}
                       <span className="inline-block transition-transform group-hover/link:translate-x-0.5">
@@ -345,7 +342,7 @@ export function HomeScreen() {
       {/* Tracks */}
       <section
         id="tracks"
-        className={`${S} scroll-mt-16 border-t border-white/[0.06]`}
+        className={`${S} scroll-mt-16 border-t border-white/[0.06] bg-white/[0.01]`}
       >
         <Reveal>
           <p
@@ -492,9 +489,9 @@ export function HomeScreen() {
           <div className={`flex items-center ${S}`}>
             <Reveal>
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.1] text-white">
-                Ready to build
+                Start building
                 <br />
-                with the cohort?
+                today.
               </h2>
             </Reveal>
           </div>
@@ -504,26 +501,26 @@ export function HomeScreen() {
             <div className="max-w-md">
               <Reveal delay={80}>
                 <p className="text-base text-white/65 leading-relaxed">
-                  Five weeks, one project, a cohort pushing you forward. You
-                  leave with something you shipped — not a certificate.
+                  Sign up in 30 seconds. Log what you ship. Build your proof
+                  page. No invite needed — start whenever you&apos;re ready.
                 </p>
               </Reveal>
               <Reveal delay={160}>
                 <div className="mt-8 flex flex-wrap items-center gap-4">
                   <Link
-                    href="/apply"
+                    href="/signup"
                     className={`inline-flex items-center gap-2 text-sm font-medium text-white ${accent.bg} px-7 py-3 rounded-full hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] transition-all group`}
                   >
-                    Join
+                    Start building
                     <span className="inline-block transition-transform group-hover:translate-x-0.5">
                       →
                     </span>
                   </Link>
                   <Link
-                    href="/curriculum"
-                    className="text-sm text-white/65 hover:text-white transition-colors"
+                    href="/apply"
+                    className="text-sm text-white/65 hover:text-white transition-colors py-3"
                   >
-                    Curriculum
+                    Join the next cohort →
                   </Link>
                 </div>
               </Reveal>
@@ -539,30 +536,40 @@ export function HomeScreen() {
             <p className="text-sm font-medium text-white/40">
               Buffalo Projects
             </p>
-            <p className="mt-1 text-xs text-white/40">
-              Buffalo, NY · Spring 2026
-            </p>
+            <p className="mt-1 text-xs text-white/40">Buffalo, NY</p>
           </div>
           <div className="flex flex-col items-start md:items-end gap-3">
             <p className="text-xs text-white/25 italic">
               Built by builders, for builders.
             </p>
-            <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-white/40">
+            <div className="flex flex-wrap gap-x-6 text-xs text-white/40">
+              <Link
+                href="/builders"
+                className="hover:text-white/50 transition-colors py-3.5"
+              >
+                Builders
+              </Link>
+              <Link
+                href="/opportunities"
+                className="hover:text-white/50 transition-colors py-3.5"
+              >
+                Opportunities
+              </Link>
               <Link
                 href="/curriculum"
-                className="hover:text-white/50 transition-colors"
+                className="hover:text-white/50 transition-colors py-3.5"
               >
                 Curriculum
               </Link>
               <Link
-                href="/apply"
-                className="hover:text-white/50 transition-colors"
+                href="/signup"
+                className="hover:text-white/50 transition-colors py-3.5"
               >
-                Join
+                Start building
               </Link>
               <Link
                 href="/signin"
-                className="hover:text-white/50 transition-colors"
+                className="hover:text-white/50 transition-colors py-3.5"
               >
                 Sign in
               </Link>
@@ -570,7 +577,7 @@ export function HomeScreen() {
                 href="https://github.com/rhinehart514/Buffalo-Projects"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-white/50 transition-colors"
+                className="hover:text-white/50 transition-colors py-3.5"
               >
                 GitHub
               </a>

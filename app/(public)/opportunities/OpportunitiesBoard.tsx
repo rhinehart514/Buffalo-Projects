@@ -120,10 +120,7 @@ function SubmitForm({ onSubmitted }: { onSubmitted: () => void }) {
           />
         </div>
         <div>
-          <label
-            htmlFor="opp-org"
-            className="mb-1 block text-xs text-white/50"
-          >
+          <label htmlFor="opp-org" className="mb-1 block text-xs text-white/50">
             Organization
           </label>
           <input
@@ -138,10 +135,7 @@ function SubmitForm({ onSubmitted }: { onSubmitted: () => void }) {
         </div>
       </div>
       <div>
-        <label
-          htmlFor="opp-desc"
-          className="mb-1 block text-xs text-white/50"
-        >
+        <label htmlFor="opp-desc" className="mb-1 block text-xs text-white/50">
           Description <span className="text-red-400">*</span>
         </label>
         <textarea
@@ -167,9 +161,7 @@ function SubmitForm({ onSubmitted }: { onSubmitted: () => void }) {
           <select
             id="opp-type"
             value={type}
-            onChange={(e) =>
-              setType(e.target.value as Opportunity["type"])
-            }
+            onChange={(e) => setType(e.target.value as Opportunity["type"])}
             className={inputClass}
           >
             {TYPES.filter((t) => t !== "all").map((t) => (
@@ -212,10 +204,7 @@ function SubmitForm({ onSubmitted }: { onSubmitted: () => void }) {
         </div>
       </div>
       <div>
-        <label
-          htmlFor="opp-tags"
-          className="mb-1 block text-xs text-white/50"
-        >
+        <label htmlFor="opp-tags" className="mb-1 block text-xs text-white/50">
           Tags (comma separated)
         </label>
         <input
@@ -243,6 +232,7 @@ function SubmitForm({ onSubmitted }: { onSubmitted: () => void }) {
 export function OpportunitiesBoard() {
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchFailed, setFetchFailed] = useState(false);
   const [filter, setFilter] = useState<FilterType>("all");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -252,6 +242,7 @@ export function OpportunitiesBoard() {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
 
+    setFetchFailed(false);
     fetch("/api/opportunities/public", { signal: controller.signal })
       .then((res) => {
         if (!res.ok) {
@@ -263,7 +254,7 @@ export function OpportunitiesBoard() {
         setOpportunities(data.opportunities ?? []);
       })
       .catch(() => {
-        // empty state handles this
+        setFetchFailed(true);
       })
       .finally(() => {
         clearTimeout(timeout);
@@ -388,23 +379,40 @@ export function OpportunitiesBoard() {
           </div>
         )}
 
-        {/* Empty state */}
+        {/* Empty state — always visible when no results */}
         {!loading && filtered.length === 0 && (
           <div className="rounded-xl border border-dashed border-white/[0.08] bg-white/[0.01] p-8 text-center">
             <p className="text-sm text-white/50">
-              {opportunities.length === 0
-                ? "No opportunities posted yet."
-                : search.trim()
-                  ? `No results for "${search}".`
-                  : "No opportunities match this filter."}
+              {fetchFailed
+                ? "Couldn\u2019t load opportunities right now."
+                : opportunities.length === 0
+                  ? "No opportunities posted yet."
+                  : search.trim()
+                    ? `No results for \u201c${search}\u201d.`
+                    : "No opportunities match this filter."}
             </p>
-            {opportunities.length === 0 && (
-              <button
-                onClick={() => setShowForm(true)}
-                className="mt-3 text-sm text-blue-400 hover:text-blue-300 transition-colors"
-              >
-                Be the first — post an opportunity →
-              </button>
+            {(opportunities.length === 0 || fetchFailed) && (
+              <>
+                {!showForm && (
+                  <button
+                    onClick={() => setShowForm(true)}
+                    className="mt-3 text-sm text-blue-400 hover:text-blue-300 transition-colors"
+                  >
+                    Be the first — post an opportunity →
+                  </button>
+                )}
+                {fetchFailed && (
+                  <button
+                    onClick={() => {
+                      setLoading(true);
+                      fetchOpportunities();
+                    }}
+                    className="mt-3 ml-4 text-sm text-white/40 hover:text-white/60 transition-colors"
+                  >
+                    Retry
+                  </button>
+                )}
+              </>
             )}
           </div>
         )}

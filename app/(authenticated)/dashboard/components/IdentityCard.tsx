@@ -10,9 +10,7 @@ function computeStreak(milestones: WeeklyMilestone[]): number {
   if (milestones.length === 0) {
     return 0;
   }
-  const weeks = milestones
-    .map((m) => m.week)
-    .sort((a, b) => a - b);
+  const weeks = milestones.map((m) => m.week).sort((a, b) => a - b);
   let streak = 1;
   for (let i = weeks.length - 1; i > 0; i--) {
     if (weeks[i]! - weeks[i - 1]! === 1) {
@@ -35,24 +33,43 @@ export function IdentityCard({
   milestones,
   displayName,
 }: IdentityCardProps) {
+  const isSolo = builder.mode === "solo";
   const trackLabel =
     builder.track === "builder" ? "Startup Builder" : "Operator Builder";
-  const progress = (milestones.length / 5) * 100;
-  const remaining = 5 - milestones.length;
-  const isComplete = builder.status === "completed" || milestones.length >= 5;
+  const maxMilestones = 5;
+  const progress =
+    (Math.min(milestones.length, maxMilestones) / maxMilestones) * 100;
+  const remaining = maxMilestones - milestones.length;
+  const isComplete =
+    builder.status === "completed" || milestones.length >= maxMilestones;
   const streak = computeStreak(milestones);
   const currentWeek = builder.currentWeek;
   const motivationText =
     milestones.length === 0
       ? "Submit your first milestone to get started"
       : isComplete
-        ? "All 5 weeks complete — Demo Day ready"
-        : `${milestones.length} shipped, ${remaining} to go`;
+        ? isSolo
+          ? `${milestones.length} milestones shipped`
+          : "All 5 weeks complete — Demo Day ready"
+        : isSolo
+          ? `${milestones.length} milestone${milestones.length !== 1 ? "s" : ""} shipped`
+          : `${milestones.length} shipped, ${remaining} to go`;
 
   return (
     <div className="shrink-0 border-b border-white/[0.06]">
       {/* Full-width progress bar */}
-      <div className="h-1 bg-white/[0.04]">
+      <div
+        className="h-1 bg-white/[0.04]"
+        role="progressbar"
+        aria-valuenow={milestones.length}
+        aria-valuemin={0}
+        aria-valuemax={maxMilestones}
+        aria-label={
+          isSolo
+            ? `${milestones.length} milestones completed`
+            : `${milestones.length} of 5 milestones completed`
+        }
+      >
         <div
           className={`h-full transition-all duration-500 ${isComplete ? "bg-emerald-500/60" : "bg-blue-500/60"}`}
           style={{ width: `${progress}%` }}
@@ -71,9 +88,11 @@ export function IdentityCard({
           <span className="text-xs text-white/50">
             {builder.status === "completed"
               ? "Complete"
-              : currentWeek
-                ? `Week ${currentWeek} of 5`
-                : "Solo Builder"}
+              : isSolo
+                ? "Solo Builder"
+                : currentWeek
+                  ? `Week ${currentWeek} of 5`
+                  : "Builder"}
           </span>
         </div>
 

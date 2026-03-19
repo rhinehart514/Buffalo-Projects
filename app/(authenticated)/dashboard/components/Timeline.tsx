@@ -33,10 +33,110 @@ export function Timeline({
   milestones,
   opportunities,
 }: TimelineProps) {
+  const isSolo = builder.mode === "solo";
   const completedWeeks = new Set(milestones.map((m) => m.week));
   const milestoneMap = new Map(milestones.map((m) => [m.week, m]));
   const deadlines = opportunities.filter((o) => o.deadline);
   const [expandedWeek, setExpandedWeek] = useState<Week | null>(null);
+
+  if (isSolo) {
+    return (
+      <div className="space-y-6">
+        {/* Chronological milestone history */}
+        <div className="space-y-1">
+          <p className="mb-3 text-[10px] font-mono uppercase tracking-wider text-white/40">
+            Milestones
+          </p>
+          {milestones.length === 0 ? (
+            <p className="text-xs text-white/40 py-2">
+              No milestones yet. Submit your first one to get started.
+            </p>
+          ) : (
+            milestones
+              .slice()
+              .sort((a, b) => a.week - b.week)
+              .map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() =>
+                    setExpandedWeek(expandedWeek === m.week ? null : m.week)
+                  }
+                  className="flex w-full items-start gap-3 py-2 text-left cursor-pointer hover:bg-white/[0.02] -mx-3 px-3 rounded-lg transition-colors"
+                >
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-[10px] font-bold text-emerald-400">
+                    ✓
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-medium text-white/40">
+                      Milestone {m.week}
+                    </p>
+                    <p className="text-[10px] text-white/30 truncate">
+                      {m.shipped}
+                    </p>
+                  </div>
+                  <span className="text-[10px] text-white/50 mt-0.5">
+                    {expandedWeek === m.week ? "▾" : "▸"}
+                  </span>
+                </button>
+              ))
+          )}
+          {/* Expanded milestone content */}
+          {expandedWeek && milestoneMap.get(expandedWeek) && (
+            <div className="ml-8 mb-2 rounded-lg border border-white/[0.06] bg-white/[0.01] p-3 space-y-1.5">
+              <div>
+                <span className="text-[10px] text-white/50 uppercase">
+                  Shipped:{" "}
+                </span>
+                <span className="text-xs text-white/60">
+                  {milestoneMap.get(expandedWeek)!.shipped}
+                </span>
+              </div>
+              <div>
+                <span className="text-[10px] text-white/50 uppercase">
+                  Learned:{" "}
+                </span>
+                <span className="text-xs text-white/60">
+                  {milestoneMap.get(expandedWeek)!.learned}
+                </span>
+              </div>
+              <div>
+                <span className="text-[10px] text-white/50 uppercase">
+                  Next:{" "}
+                </span>
+                <span className="text-xs text-white/60">
+                  {milestoneMap.get(expandedWeek)!.next}
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Deadlines from opportunities */}
+        {deadlines.length > 0 && (
+          <div className="space-y-1">
+            <p className="mb-3 text-[10px] font-mono uppercase tracking-wider text-white/40">
+              Deadlines
+            </p>
+            {deadlines.map((opp) => (
+              <a
+                key={opp.id}
+                href={opp.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 rounded-lg py-1.5 hover:bg-white/[0.02] transition-colors"
+              >
+                <span className="w-20 shrink-0 text-[10px] font-mono text-white/40">
+                  {formatDeadline(opp.deadline!)}
+                </span>
+                <p className="truncate text-xs text-white/40">{opp.title}</p>
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

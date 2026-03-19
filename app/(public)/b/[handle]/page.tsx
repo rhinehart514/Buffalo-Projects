@@ -66,8 +66,29 @@ export default async function BuilderProofPage({ params }: Props) {
     getMatchedOpportunities(builder.tags),
   ]);
 
+  const isSolo = builder.mode === "solo";
   const trackLabel = builder.track === "operator" ? "Operator" : "Builder";
   const completedWeeks = milestones.length;
+
+  const latestMilestone =
+    milestones.length > 0
+      ? milestones.reduce((latest, m) => {
+          const latestTime =
+            latest.submittedAt instanceof Date
+              ? latest.submittedAt.getTime()
+              : new Date(latest.submittedAt).getTime();
+          const mTime =
+            m.submittedAt instanceof Date
+              ? m.submittedAt.getTime()
+              : new Date(m.submittedAt).getTime();
+          return mTime > latestTime ? m : latest;
+        })
+      : null;
+  const lastUpdatedDate = latestMilestone
+    ? latestMilestone.submittedAt instanceof Date
+      ? latestMilestone.submittedAt
+      : new Date(latestMilestone.submittedAt)
+    : null;
 
   // Deduplicate opportunity types
   const opportunityTypes = [...new Set(opportunities.map((o) => o.type))];
@@ -92,6 +113,8 @@ export default async function BuilderProofPage({ params }: Props) {
             <img
               src={builder.avatarUrl}
               alt={builder.name}
+              width={56}
+              height={56}
               className="h-14 w-14 rounded-full object-cover border border-white/[0.08]"
             />
           ) : (
@@ -121,8 +144,18 @@ export default async function BuilderProofPage({ params }: Props) {
             {safeHostname(builder.projectUrl) || "View project"} ↗
           </a>
         )}
-        <div className="mt-4">
+        <div className="mt-4 flex items-center gap-4">
           <ShareButton />
+          {lastUpdatedDate && (
+            <span className="text-xs text-white/40">
+              Last updated{" "}
+              {lastUpdatedDate.toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              })}
+            </span>
+          )}
         </div>
       </div>
 
@@ -133,7 +166,18 @@ export default async function BuilderProofPage({ params }: Props) {
         </p>
 
         {/* Progress bar */}
-        <div className="flex items-center gap-1">
+        <div
+          className="flex items-center gap-1"
+          role="progressbar"
+          aria-valuenow={completedWeeks}
+          aria-valuemin={0}
+          aria-valuemax={5}
+          aria-label={
+            isSolo
+              ? `${completedWeeks} milestones completed`
+              : `${completedWeeks} of 5 weeks completed`
+          }
+        >
           {([1, 2, 3, 4, 5] as const).map((week) => {
             const hasMilestone = milestones.some((m) => m.week === week);
             return (
@@ -146,14 +190,16 @@ export default async function BuilderProofPage({ params }: Props) {
                 <p
                   className={`text-[9px] text-center ${hasMilestone ? "text-blue-400/50" : "text-white/40"}`}
                 >
-                  W{week}
+                  {isSolo ? `#${week}` : `W${week}`}
                 </p>
               </div>
             );
           })}
         </div>
         <p className="text-[10px] text-white/40">
-          {completedWeeks} of 5 weeks completed
+          {isSolo
+            ? `${completedWeeks} milestone${completedWeeks !== 1 ? "s" : ""} completed`
+            : `${completedWeeks} of 5 weeks completed`}
         </p>
 
         {/* Milestone cards */}
@@ -165,7 +211,7 @@ export default async function BuilderProofPage({ params }: Props) {
                 className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-5 space-y-2"
               >
                 <p className="text-[10px] font-mono text-blue-400/50 uppercase tracking-wider">
-                  Week {m.week}
+                  {isSolo ? `Update ${m.week}` : `Week ${m.week}`}
                 </p>
                 <div>
                   <p className="text-[10px] font-medium text-white/50 uppercase">

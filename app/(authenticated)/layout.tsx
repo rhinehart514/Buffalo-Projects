@@ -37,7 +37,7 @@ export default function AuthenticatedLayout({
     return (
       <>
         <AdaptiveNav />
-        {children}
+        <main id="main-content">{children}</main>
       </>
     );
   }
@@ -46,7 +46,7 @@ export default function AuthenticatedLayout({
   return (
     <div className="min-h-screen bg-black">
       <AdaptiveNav />
-      {children}
+      <main id="main-content">{children}</main>
     </div>
   );
 }
