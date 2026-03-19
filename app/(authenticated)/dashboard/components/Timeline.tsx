@@ -10,6 +10,18 @@ import type {
 } from "@/types/accelerator";
 import { WEEK_PROMPTS } from "@/types/accelerator";
 
+function formatDeadline(raw: string): string {
+  try {
+    const date = new Date(raw);
+    if (isNaN(date.getTime())) {
+      return raw;
+    }
+    return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  } catch {
+    return raw;
+  }
+}
+
 interface TimelineProps {
   builder: Builder;
   milestones: WeeklyMilestone[];
@@ -35,7 +47,7 @@ export function Timeline({
         </p>
         {([1, 2, 3, 4, 5] as Week[]).map((week) => {
           const done = completedWeeks.has(week);
-          const isCurrent = week === builder.currentWeek;
+          const isCurrent = week === (builder.currentWeek ?? 0);
           const prompt = WEEK_PROMPTS[week][builder.track];
           const milestone = milestoneMap.get(week);
           const isExpanded = expandedWeek === week;
@@ -92,7 +104,9 @@ export function Timeline({
                 ) : (
                   <div
                     className={`flex w-full items-start gap-3 py-2 text-left ${
-                      isCurrent ? "-mx-3 rounded-lg bg-blue-500/[0.04] px-3" : ""
+                      isCurrent
+                        ? "-mx-3 rounded-lg bg-blue-500/[0.04] px-3"
+                        : ""
                     }`}
                   >
                     {inner}
@@ -148,7 +162,7 @@ export function Timeline({
               className="flex items-center gap-3 rounded-lg py-1.5 hover:bg-white/[0.02] transition-colors"
             >
               <span className="w-20 shrink-0 text-[10px] font-mono text-white/40">
-                {opp.deadline}
+                {formatDeadline(opp.deadline!)}
               </span>
               <p className="truncate text-xs text-white/40">{opp.title}</p>
             </a>

@@ -1,6 +1,6 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // BUFFALO PROJECTS — ACCELERATOR TYPES
-// 5-week cohort model with weekly milestones and opportunities
+// Open builder community with optional cohort membership
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 // ── Tracks ──────────────────────────────────────────────────────────
@@ -8,6 +8,8 @@
 export type Track = "builder" | "operator";
 
 export type BuilderRole = "builder" | "pod-lead" | "admin";
+
+export type BuilderMode = "solo" | "cohort" | "alumni";
 
 // ── Weeks ───────────────────────────────────────────────────────────
 
@@ -50,11 +52,13 @@ export interface Builder {
   email: string;
   track: Track;
   role: BuilderRole;
-  podId: string;
-  cohort: string; // "spring-2026"
-  currentWeek: Week;
+  mode: BuilderMode;
+  podId?: string;
+  cohort?: string; // "spring-2026"
+  currentWeek?: Week;
   status?: "active" | "completed";
   tags: string[];
+  seekingTypes?: string[];
   workspaceCode?: string;
   projectTitle: string;
   projectDescription: string;

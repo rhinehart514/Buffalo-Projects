@@ -26,7 +26,7 @@ export default function AuthenticatedLayout({
   // Show nothing while auth resolves or redirecting
   if (loading || !user) {
     return (
-      <div className="min-h-screen bg-[#09090b] flex items-center justify-center">
+      <div className="min-h-screen bg-black flex items-center justify-center">
         <div className="h-6 w-6 animate-spin rounded-full border-2 border-white/20 border-t-blue-400" />
       </div>
     );
@@ -44,7 +44,7 @@ export default function AuthenticatedLayout({
 
   // Standard mode: nav bar + content
   return (
-    <div className="min-h-screen bg-[#09090b]">
+    <div className="min-h-screen bg-black">
       <AdaptiveNav />
       {children}
     </div>

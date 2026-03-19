@@ -43,7 +43,10 @@ export function ProjectPreview({ builder, milestones }: ProjectPreviewProps) {
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1 min-w-0">
             <p className="text-[10px] text-white/55 uppercase tracking-wider mb-1">
-              {builder.track === "builder" ? "Startup Builder" : "Operator Builder"} Project
+              {builder.track === "builder"
+                ? "Startup Builder"
+                : "Operator Builder"}{" "}
+              Project
             </p>
             <h3 className="text-lg font-semibold text-white">
               {builder.projectTitle || "Untitled Project"}

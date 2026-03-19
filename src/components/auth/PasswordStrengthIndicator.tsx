@@ -32,10 +32,6 @@ const requirements: PasswordRequirement[] = [
     label: "Contains number",
     test: (p) => /\d/.test(p),
   },
-  {
-    label: "Contains special character",
-    test: (p) => /[!@#$%^&*(),.?":{}|<>]/.test(p),
-  },
 ];
 
 export function PasswordStrengthIndicator({
@@ -48,21 +44,17 @@ export function PasswordStrengthIndicator({
     }
 
     const passed = requirements.filter((req) => req.test(password)).length;
-    const percentage = (passed / requirements.length) * 100;
 
-    if (percentage <= 20) {
+    if (passed <= 1) {
       return 1;
-    } // Very weak
-    if (percentage <= 40) {
-      return 2;
     } // Weak
-    if (percentage <= 60) {
-      return 3;
+    if (passed <= 2) {
+      return 2;
     } // Fair
-    if (percentage <= 80) {
-      return 4;
+    if (passed <= 3) {
+      return 3;
     } // Good
-    return 5; // Strong
+    return 4; // Strong
   }, [password]);
 
   const strengthLabel = useMemo(() => {
@@ -70,15 +62,12 @@ export function PasswordStrengthIndicator({
       return "";
     }
     if (strength === 1) {
-      return "Very weak";
-    }
-    if (strength === 2) {
       return "Weak";
     }
-    if (strength === 3) {
+    if (strength === 2) {
       return "Fair";
     }
-    if (strength === 4) {
+    if (strength === 3) {
       return "Good";
     }
     return "Strong";
@@ -89,12 +78,9 @@ export function PasswordStrengthIndicator({
       return "bg-red-500";
     }
     if (strength === 2) {
-      return "bg-orange-500";
-    }
-    if (strength === 3) {
       return "bg-yellow-500";
     }
-    if (strength === 4) {
+    if (strength === 3) {
       return "bg-lime-500";
     }
     return "bg-green-500";
@@ -105,12 +91,9 @@ export function PasswordStrengthIndicator({
       return "text-red-400";
     }
     if (strength === 2) {
-      return "text-orange-400";
-    }
-    if (strength === 3) {
       return "text-yellow-400";
     }
-    if (strength === 4) {
+    if (strength === 3) {
       return "text-lime-400";
     }
     return "text-green-400";
@@ -126,7 +109,7 @@ export function PasswordStrengthIndicator({
       <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex gap-1.5 flex-1">
-            {[1, 2, 3, 4, 5].map((level) => (
+            {[1, 2, 3, 4].map((level) => (
               <div
                 key={level}
                 className={cn(

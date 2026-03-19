@@ -204,7 +204,9 @@ export function AdminDashboard() {
           const data = (await res.json()) as { applications?: Application[] };
           setAllApplications(data.applications ?? []);
         }
-      } catch { /* counts will show 0 — acceptable */ }
+      } catch {
+        /* counts will show 0 — acceptable */
+      }
     };
     if (user) {
       void loadAll();

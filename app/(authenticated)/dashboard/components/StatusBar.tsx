@@ -42,14 +42,14 @@ export function StatusBar({
             {displayName}
           </h1>
           <span className="text-xs text-white/40">·</span>
-          <span className="text-xs text-white/50">
-            {trackLabel}
-          </span>
+          <span className="text-xs text-white/50">{trackLabel}</span>
           <span className="text-xs text-white/40">·</span>
           <span className="text-xs text-white/50">
             {builder.status === "completed"
               ? "Complete"
-              : `Week ${builder.currentWeek} of 5`}
+              : builder.currentWeek
+                ? `Week ${builder.currentWeek} of 5`
+                : "Solo Builder"}
           </span>
         </div>
 
@@ -70,9 +70,11 @@ export function StatusBar({
                 : `${milestones.length} milestone${milestones.length !== 1 ? "s" : ""}`}
             </span>
           )}
-          <span className="rounded-full border border-blue-500/30 bg-blue-500/10 px-2 py-0.5 text-[10px] uppercase tracking-wider text-blue-400">
-            {builder.cohort}
-          </span>
+          {builder.cohort && (
+            <span className="rounded-full border border-blue-500/30 bg-blue-500/10 px-2 py-0.5 text-[10px] uppercase tracking-wider text-blue-400">
+              {builder.cohort}
+            </span>
+          )}
         </div>
       </div>
     </div>

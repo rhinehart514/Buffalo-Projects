@@ -8,6 +8,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "@/services/firebaseAdmin";
 import type {
   Builder,
+  BuilderMode,
   Pod,
   WeeklyMilestone,
   Opportunity,
@@ -49,8 +50,11 @@ export async function createBuilder(data: {
   email: string;
   track: Track;
   role?: BuilderRole;
-  podId: string;
+  mode?: BuilderMode;
+  podId?: string;
+  cohort?: string;
   tags?: string[];
+  seekingTypes?: string[];
   projectTitle?: string;
   projectDescription?: string;
 }): Promise<Builder> {
@@ -59,16 +63,19 @@ export async function createBuilder(data: {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
+  const mode = data.mode ?? (data.podId ? "cohort" : "solo");
+
   const builder: Omit<Builder, "uid"> = {
     name: data.name,
     handle,
     email: data.email,
     track: data.track,
     role: data.role ?? "builder",
-    podId: data.podId,
-    cohort: "spring-2026",
-    currentWeek: 1,
+    mode,
+    ...(data.podId ? { podId: data.podId } : {}),
+    ...(mode === "cohort" ? { cohort: data.cohort ?? "spring-2026", currentWeek: 1 as Week } : {}),
     tags: data.tags ?? [],
+    ...(data.seekingTypes ? { seekingTypes: data.seekingTypes } : {}),
     projectTitle: data.projectTitle ?? "",
     projectDescription: data.projectDescription ?? "",
     profilePublic: true,
@@ -101,10 +108,20 @@ export async function updateBuilder(
     });
 }
 
-export async function listBuilders(cohort = "spring-2026"): Promise<Builder[]> {
+export async function listBuilders(cohort?: string): Promise<Builder[]> {
+  const ref = adminDb.collection("builders");
+  const snap = cohort
+    ? await ref.where("cohort", "==", cohort).get()
+    : await ref.get();
+  return snap.docs.map((d) => ({ uid: d.id, ...d.data() }) as Builder);
+}
+
+export async function listPublicBuilders(): Promise<Builder[]> {
   const snap = await adminDb
     .collection("builders")
-    .where("cohort", "==", cohort)
+    .where("profilePublic", "==", true)
+    .orderBy("lastActiveAt", "desc")
+    .limit(100)
     .get();
   return snap.docs.map((d) => ({ uid: d.id, ...d.data() }) as Builder);
 }
@@ -205,6 +222,88 @@ export async function addComment(
         createdAt: new Date().toISOString(),
       }),
     });
+}
+
+/**
+ * Submit a milestone and advance the builder's week atomically.
+ * Wraps the transaction logic used by the milestones API route.
+ */
+export async function submitMilestone(
+  builderId: string,
+  data: {
+    week: Week;
+    shipped: string;
+    learned: string;
+    next: string;
+    evidenceLinks?: string[];
+    podId?: string;
+  },
+): Promise<{ milestone: WeeklyMilestone; nextWeek: Week; completed: boolean }> {
+  const docId = `${builderId}_week${data.week}`;
+  const builderRef = adminDb.collection("builders").doc(builderId);
+  const milestoneRef = adminDb.collection("submissions").doc(docId);
+
+  let nextWeek: Week = data.week;
+  let completed = false;
+
+  await adminDb.runTransaction(async (tx) => {
+    const snap = await tx.get(builderRef);
+    const builder = snap.data() as { currentWeek?: Week; mode?: string } | undefined;
+    if (!builder) {
+      throw new Error("Builder not found");
+    }
+
+    if (builder.mode === "cohort" && builder.currentWeek !== data.week) {
+      throw new Error("Week mismatch");
+    }
+
+    tx.set(milestoneRef, {
+      builderId,
+      ...(data.podId ? { podId: data.podId } : {}),
+      week: data.week,
+      shipped: data.shipped,
+      learned: data.learned,
+      next: data.next,
+      evidenceLinks: data.evidenceLinks ?? [],
+      comments: [],
+      submittedAt: new Date(),
+    }, { merge: true });
+
+    nextWeek = advanceWeek(data.week);
+    completed = data.week === 5;
+
+    if (builder.currentWeek && builder.currentWeek < 5) {
+      tx.update(builderRef, { currentWeek: nextWeek, lastActiveAt: new Date() });
+    } else if (completed) {
+      tx.update(builderRef, { status: "completed", lastActiveAt: new Date() });
+    } else {
+      tx.update(builderRef, { lastActiveAt: new Date() });
+    }
+  });
+
+  return {
+    milestone: {
+      id: docId,
+      builderId,
+      podId: data.podId ?? "",
+      week: data.week,
+      shipped: data.shipped,
+      learned: data.learned,
+      next: data.next,
+      evidenceLinks: data.evidenceLinks ?? [],
+      comments: [],
+      submittedAt: new Date(),
+    } satisfies WeeklyMilestone,
+    nextWeek,
+    completed,
+  };
+}
+
+/**
+ * Advance to the next week, capping at week 5.
+ */
+export function advanceWeek(currentWeek: Week): Week {
+  return currentWeek < 5 ? ((currentWeek + 1) as Week) : currentWeek;
 }
 
 // ── Opportunities ───────────────────────────────────────────────────

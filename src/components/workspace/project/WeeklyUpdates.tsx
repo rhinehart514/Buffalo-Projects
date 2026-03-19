@@ -74,7 +74,7 @@ export function WeeklyUpdates() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          week: builder.currentWeek,
+          week: builder.currentWeek ?? 1,
           shipped,
           learned,
           next,
@@ -118,9 +118,9 @@ export function WeeklyUpdates() {
       {([1, 2, 3, 4, 5] as Week[]).map((week) => {
         const milestone = milestones.find((m) => m.week === week);
         const isActive =
-          week === builder.currentWeek && !completedWeeks.has(week);
+          week === (builder.currentWeek ?? 0) && !completedWeeks.has(week);
         const isFuture =
-          week > builder.currentWeek && !completedWeeks.has(week);
+          week > (builder.currentWeek ?? 0) && !completedWeeks.has(week);
         const isCompleted = completedWeeks.has(week);
         const isExpanded = expandedWeek === week;
         const prompt = WEEK_PROMPTS[week][track];

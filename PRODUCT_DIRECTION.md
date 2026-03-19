@@ -12,7 +12,7 @@
 
 | Decision        | Answer                                  | Rationale                                                               |
 | --------------- | --------------------------------------- | ----------------------------------------------------------------------- |
-| Format          | Open platform + seasonal cohorts       | Platform is always available; cohorts create cadence + accountability    |
+| Format          | Open platform + seasonal cohorts        | Platform is always available; cohorts create cadence + accountability   |
 | Brand scope     | City-agnostic platform                  | "Buffalo" is the brand, not a geographic limit                          |
 | First community | Western New York                        | Where we recruit first, where the heart is                              |
 | Governance      | Independent, community-run              | No university dependency. Location is a recruitment pond, not a partner |

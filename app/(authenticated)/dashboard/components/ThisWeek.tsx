@@ -26,9 +26,10 @@ export function ThisWeek({
   onSubmitMilestone,
 }: ThisWeekProps) {
   const [showForm, setShowForm] = useState(false);
-  const curriculum = WEEK_CURRICULUM[builder.currentWeek][builder.track];
+  const currentWeek = builder.currentWeek ?? 1;
+  const curriculum = WEEK_CURRICULUM[currentWeek][builder.track];
   const currentMilestone = milestones.find(
-    (m) => m.week === builder.currentWeek,
+    (m) => m.week === currentWeek,
   );
   const completedWeeks = new Set(milestones.map((m) => m.week));
   const isCompleted = builder.status === "completed" || milestones.length >= 5;
@@ -93,7 +94,7 @@ export function ThisWeek({
       <div className="flex items-stretch gap-1">
         {([1, 2, 3, 4, 5] as Week[]).map((week) => {
           const done = completedWeeks.has(week);
-          const isCurrent = week === builder.currentWeek;
+          const isCurrent = week === currentWeek;
           const weekNames = [
             "Orient",
             "Build",
@@ -147,7 +148,7 @@ export function ThisWeek({
         {/* Title + description */}
         <div>
           <p className="text-xs font-mono text-blue-400/70 uppercase tracking-wider mb-1">
-            Week {builder.currentWeek}
+            Week {currentWeek}
           </p>
           <h2 className="text-xl font-semibold text-white">
             {curriculum.title}
@@ -207,7 +208,7 @@ export function ThisWeek({
                 ✓
               </span>
               <p className="text-sm font-medium text-emerald-400/80">
-                Week {builder.currentWeek} submitted
+                Week {currentWeek} submitted
               </p>
             </div>
             <div className="space-y-2 text-sm">
@@ -285,7 +286,7 @@ export function ThisWeek({
             {/* Collapsible milestone form */}
             {showForm && (
               <MilestoneForm
-                week={builder.currentWeek}
+                week={currentWeek}
                 track={builder.track}
                 onSubmit={onSubmitMilestone}
               />

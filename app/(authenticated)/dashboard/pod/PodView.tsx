@@ -19,6 +19,9 @@ export function PodView() {
   );
 
   const fetchPod = useCallback(async () => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+
     try {
       const { getAuth } = await import("firebase/auth");
       const currentUser = getAuth().currentUser;
@@ -29,6 +32,7 @@ export function PodView() {
       const idToken = await currentUser.getIdToken();
       const res = await fetch("/api/pod", {
         headers: { Authorization: `Bearer ${idToken}` },
+        signal: controller.signal,
       });
 
       if (!res.ok) {
@@ -46,9 +50,14 @@ export function PodView() {
       setPod(data.pod);
       setMembers(data.members);
       setMilestones(data.milestones);
-    } catch {
-      toast.error("Couldn't load your pod. Please try again.");
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        toast.error("Pod took too long to load. Please try again.");
+      } else {
+        toast.error("Couldn\u2019t load your pod. Please try again.");
+      }
     } finally {
+      clearTimeout(timeout);
       setLoading(false);
     }
   }, []);
@@ -164,11 +173,19 @@ export function PodView() {
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {members.map((member) => (
-              <div
+              <Link
                 key={member.uid}
-                className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-4"
+                href={`/b/${member.handle}`}
+                className="group rounded-xl border border-white/[0.08] bg-white/[0.02] p-4 hover:border-blue-500/30 hover:bg-blue-500/[0.04] transition-all block"
               >
-                <p className="text-sm font-medium text-white">{member.name}</p>
+                <div className="flex items-center justify-between">
+                  <p className="text-sm font-medium text-white group-hover:text-blue-400 transition-colors">
+                    {member.name}
+                  </p>
+                  <span className="text-white/30 group-hover:text-blue-400/60 transition-colors text-xs">
+                    →
+                  </span>
+                </div>
                 <p className="text-xs text-white/50 mt-0.5">
                   {member.projectTitle || "No project yet"}
                 </p>
@@ -183,7 +200,7 @@ export function PodView() {
                         className={`h-1.5 flex-1 rounded-full ${
                           hasMilestone
                             ? "bg-emerald-500/40"
-                            : w <= member.currentWeek
+                            : w <= (member.currentWeek ?? 0)
                               ? "bg-blue-500/20"
                               : "bg-white/[0.04]"
                         }`}
@@ -191,7 +208,7 @@ export function PodView() {
                     );
                   })}
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
@@ -225,9 +242,18 @@ export function PodView() {
                           className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-5 space-y-3"
                         >
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-medium text-white">
-                              {author?.name ?? "Unknown"}
-                            </span>
+                            {author?.handle ? (
+                              <Link
+                                href={`/b/${author.handle}`}
+                                className="text-sm font-medium text-white hover:text-blue-400 transition-colors"
+                              >
+                                {author.name}
+                              </Link>
+                            ) : (
+                              <span className="text-sm font-medium text-white">
+                                {author?.name ?? "Unknown"}
+                              </span>
+                            )}
                             <span className="text-[10px] text-white/50">
                               {author?.track === "operator"
                                 ? "Operator"

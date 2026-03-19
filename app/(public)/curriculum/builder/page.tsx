@@ -164,11 +164,15 @@ export default function BuilderTrackPage() {
 
                   <div className="mt-5 grid gap-4 md:grid-cols-2">
                     <div className="border-l border-white/[0.06] pl-4">
-                      <p className="text-xs text-white/45 font-medium">Starting fresh?</p>
+                      <p className="text-xs text-white/45 font-medium">
+                        Starting fresh?
+                      </p>
                       <p className="mt-1 text-sm text-white/55">{w.fresh}</p>
                     </div>
                     <div className="border-l border-white/[0.06] pl-4">
-                      <p className="text-xs text-white/45 font-medium">Already building?</p>
+                      <p className="text-xs text-white/45 font-medium">
+                        Already building?
+                      </p>
                       <p className="mt-1 text-sm text-white/55">{w.building}</p>
                     </div>
                   </div>

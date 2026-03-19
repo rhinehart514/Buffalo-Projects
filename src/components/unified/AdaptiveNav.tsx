@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { useAuthStore } from "@/stores/authStore";
@@ -21,8 +21,29 @@ export function AdaptiveNav() {
   const isAuthenticated = !!user;
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  // Close mobile menu on Escape key
+  useEffect(() => {
+    if (!mobileOpen) {
+      return;
+    }
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileOpen(false);
+      }
+    };
+    document.addEventListener("keydown", handleKey);
+    return () => document.removeEventListener("keydown", handleKey);
+  }, [mobileOpen]);
+
+  // Close mobile menu on route change
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
   const isActive = (href: string) =>
-    (pathname === href || pathname.startsWith(href + "/")) ? "text-white font-medium border-b border-blue-400" : "text-white/50 hover:text-white border-b border-transparent";
+    pathname === href || pathname.startsWith(href + "/")
+      ? "text-white font-medium border-b border-blue-400"
+      : "text-white/50 hover:text-white border-b border-transparent";
 
   const handleSignOut = useCallback(() => {
     signOut().catch(() => toast.error("Couldn't sign out. Please try again."));
@@ -91,6 +112,12 @@ export function AdaptiveNav() {
               >
                 Curriculum
               </Link>
+              <Link
+                href="/opportunities"
+                className={`hidden text-sm transition-colors sm:block ${isActive("/opportunities")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]`}
+              >
+                Opportunities
+              </Link>
               <span className="hidden text-sm text-white/40 sm:inline">
                 {user.email}
               </span>
@@ -103,7 +130,7 @@ export function AdaptiveNav() {
               {/* Mobile hamburger — authenticated */}
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
-                className="sm:hidden flex flex-col gap-1 p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+                className="sm:hidden flex flex-col gap-1 p-2.5 -m-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
                 aria-label="Menu"
               >
                 <span
@@ -126,6 +153,18 @@ export function AdaptiveNav() {
                 Curriculum
               </Link>
               <Link
+                href="/program"
+                className="hidden text-sm text-white/50 hover:text-white transition-colors sm:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+              >
+                Program
+              </Link>
+              <Link
+                href="/opportunities"
+                className="hidden text-sm text-white/50 hover:text-white transition-colors sm:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+              >
+                Opportunities
+              </Link>
+              <Link
                 href="/signin"
                 className="hidden text-sm text-white/50 hover:text-white transition-colors sm:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
               >
@@ -140,7 +179,7 @@ export function AdaptiveNav() {
               {/* Mobile hamburger */}
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
-                className="sm:hidden flex flex-col gap-1 p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+                className="sm:hidden flex flex-col gap-1 p-2.5 -m-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
                 aria-label="Menu"
               >
                 <span
@@ -197,6 +236,20 @@ export function AdaptiveNav() {
             onClick={() => setMobileOpen(false)}
           >
             Curriculum
+          </Link>
+          <Link
+            href="/program"
+            className="text-sm text-white/50 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+            onClick={() => setMobileOpen(false)}
+          >
+            Program
+          </Link>
+          <Link
+            href="/opportunities"
+            className="text-sm text-white/50 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+            onClick={() => setMobileOpen(false)}
+          >
+            Opportunities
           </Link>
           <Link
             href="/signin"

@@ -249,6 +249,38 @@ beliefs:
     feature: opportunities
     severity: warn
 
+  - id: opportunities-public-page
+    belief: "Public opportunities page exists with search capability"
+    type: file_check
+    path: "app/(public)/opportunities/OpportunitiesBoard.tsx"
+    contains: "search"
+    feature: opportunities
+    severity: warn
+
+  - id: opportunities-submit-form
+    belief: "Community members can submit opportunities"
+    type: file_check
+    path: "app/(public)/opportunities/OpportunitiesBoard.tsx"
+    contains: "SubmitForm"
+    feature: opportunities
+    severity: warn
+
+  - id: opportunities-pagination
+    belief: "Opportunities feed has pagination"
+    type: file_check
+    path: "app/(public)/opportunities/OpportunitiesBoard.tsx"
+    contains: "PAGE_SIZE"
+    feature: opportunities
+    severity: warn
+
+  - id: opportunities-public-api-rate-limit
+    belief: "Public opportunities API has rate limiting"
+    type: file_check
+    path: "app/api/opportunities/public/route.ts"
+    contains: "enforceApiRateLimit"
+    feature: opportunities
+    severity: warn
+
   # ══════════════════════════════════════════════════════════════
   # AUTH SHELL — nav, sign-out, navigation coherence (weight: 4)
   # ══════════════════════════════════════════════════════════════

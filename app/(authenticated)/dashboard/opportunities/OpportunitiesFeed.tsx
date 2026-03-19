@@ -18,6 +18,9 @@ export function OpportunitiesFeed() {
   const [filter, setFilter] = useState<FilterType>("all");
 
   const fetchOpportunities = useCallback(async () => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+
     try {
       const { getAuth } = await import("firebase/auth");
       const currentUser = getAuth().currentUser;
@@ -28,19 +31,29 @@ export function OpportunitiesFeed() {
       const idToken = await currentUser.getIdToken();
       const res = await fetch("/api/opportunities", {
         headers: { Authorization: `Bearer ${idToken}` },
+        signal: controller.signal,
       });
 
       if (!res.ok) {
+        toast.error("Couldn\u2019t load opportunities.");
         setLoading(false);
         return;
       }
 
-      const data = (await res.json()) as { opportunities: Opportunity[]; builderTags?: string[] };
+      const data = (await res.json()) as {
+        opportunities: Opportunity[];
+        builderTags?: string[];
+      };
       setOpportunities(data.opportunities ?? []);
       setBuilderTags(data.builderTags ?? []);
-    } catch {
-      toast.error("Couldn't load opportunities.");
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        toast.error("Opportunities took too long to load.");
+      } else {
+        toast.error("Couldn\u2019t load opportunities.");
+      }
     } finally {
+      clearTimeout(timeout);
       setLoading(false);
     }
   }, []);

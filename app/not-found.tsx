@@ -11,11 +11,10 @@ export default function NotFound() {
       <div className="flex min-h-[calc(100vh-64px)] flex-col items-center justify-center gap-6 px-4 text-center">
         <div className="space-y-2">
           <h1 className="text-6xl font-bold text-white">404</h1>
-          <h2 className="text-xl font-semibold text-white">
-            Page Not Found
-          </h2>
+          <h2 className="text-xl font-semibold text-white">Page Not Found</h2>
           <p className="max-w-md text-sm text-white/50">
-            The page you&apos;re looking for doesn&apos;t exist or has been moved.
+            The page you&apos;re looking for doesn&apos;t exist or has been
+            moved.
           </p>
         </div>
         <Link

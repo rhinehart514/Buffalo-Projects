@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
+import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import { getBuilder, getMilestones } from "@/services/acceleratorService";
 import { adminDb } from "@/services/firebaseAdmin";
 import type { Week } from "@/types/accelerator";
@@ -24,6 +25,11 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const rateLimit = await enforceApiRateLimit(request);
+  if (!rateLimit.allowed && rateLimit.response) {
+    return rateLimit.response;
+  }
+
   const decoded = await verifyAuth(request);
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -94,19 +100,22 @@ export async function POST(request: Request) {
       );
     }
 
-    // Only allow submitting for the current week
-    if (week !== builder.currentWeek) {
-      return NextResponse.json(
-        { error: "Can only submit milestone for your current week" },
-        { status: 400 },
-      );
+    // Solo builders can submit milestones for any week; cohort builders must follow sequence
+    if (builder.mode === "cohort" && builder.currentWeek !== undefined) {
+      if (week !== builder.currentWeek) {
+        return NextResponse.json(
+          { error: "Can only submit milestone for your current week" },
+          { status: 400 },
+        );
+      }
     }
 
     // Transaction: submit milestone + advance week atomically
+    const currentWeek = builder.currentWeek ?? (week as Week);
     const newWeek =
-      builder.currentWeek < 5
-        ? ((builder.currentWeek + 1) as Week)
-        : builder.currentWeek;
+      currentWeek < 5
+        ? ((currentWeek + 1) as Week)
+        : currentWeek;
     const docId = `${decoded.uid}_week${week}`;
 
     await adminDb.runTransaction(async (tx) => {
@@ -116,9 +125,13 @@ export async function POST(request: Request) {
       // Read builder inside transaction for consistency
       const builderSnap = await tx.get(builderRef);
       const currentBuilder = builderSnap.data() as
-        | { currentWeek: Week }
+        | { currentWeek?: Week; mode?: string }
         | undefined;
-      if (!currentBuilder || currentBuilder.currentWeek !== week) {
+      if (!currentBuilder) {
+        throw new Error("Week mismatch — builder may have already advanced");
+      }
+      // For cohort builders, enforce week sequence
+      if (currentBuilder.mode === "cohort" && currentBuilder.currentWeek !== week) {
         throw new Error("Week mismatch — builder may have already advanced");
       }
 
@@ -126,7 +139,7 @@ export async function POST(request: Request) {
         milestoneRef,
         {
           builderId: decoded.uid,
-          podId: builder.podId,
+          ...(builder.podId ? { podId: builder.podId } : {}),
           week,
           shipped,
           learned,
@@ -138,7 +151,7 @@ export async function POST(request: Request) {
         { merge: true },
       );
 
-      if (currentBuilder.currentWeek < 5) {
+      if (currentBuilder.currentWeek && currentBuilder.currentWeek < 5) {
         tx.update(builderRef, {
           currentWeek: newWeek,
           lastActiveAt: new Date(),
@@ -160,7 +173,7 @@ export async function POST(request: Request) {
         milestone: {
           id: docId,
           builderId: decoded.uid,
-          podId: builder.podId,
+          ...(builder.podId ? { podId: builder.podId } : {}),
           week,
           shipped,
           learned,
@@ -175,9 +188,15 @@ export async function POST(request: Request) {
       { status: 201 },
     );
   } catch (err) {
+    if (err instanceof Error && err.message.includes("Week mismatch")) {
+      return NextResponse.json(
+        { error: "You\u2019ve already submitted this week\u2019s milestone." },
+        { status: 409 },
+      );
+    }
     console.error("Error submitting milestone:", err);
     return NextResponse.json(
-      { error: "Failed to submit milestone" },
+      { error: "Failed to submit milestone. Please try again." },
       { status: 500 },
     );
   }

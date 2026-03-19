@@ -16,7 +16,13 @@ export function ShareButton() {
       input.value = window.location.href;
       document.body.appendChild(input);
       input.select();
-      try { document.execCommand("copy"); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* unable to copy */ }
+      try {
+        document.execCommand("copy");
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      } catch {
+        /* unable to copy */
+      }
       document.body.removeChild(input);
     }
   }, []);

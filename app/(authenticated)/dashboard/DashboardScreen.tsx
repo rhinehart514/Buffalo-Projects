@@ -6,7 +6,7 @@ import { toast } from "sonner";
 
 import { OpportunityCard } from "./components/OpportunityCard";
 import { ProjectPreview } from "./components/ProjectPreview";
-import { StatusBar } from "./components/StatusBar";
+import { IdentityCard } from "./components/IdentityCard";
 import { ThisWeek } from "./components/ThisWeek";
 import { Timeline } from "./components/Timeline";
 
@@ -16,6 +16,257 @@ import type {
   WeeklyMilestone,
   Opportunity,
 } from "@/types/accelerator";
+
+const SEEKING_OPTIONS = [
+  "internship",
+  "job",
+  "grant",
+  "mentorship",
+  "collaboration",
+  "event",
+  "resource",
+] as const;
+
+function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
+  const { user } = useAuthStore();
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [name, setName] = useState(user?.displayName ?? "");
+  const [projectTitle, setProjectTitle] = useState("");
+  const [track, setTrack] = useState<"builder" | "operator">("builder");
+  const [tags, setTags] = useState("");
+  const [seekingTypes, setSeekingTypes] = useState<string[]>([]);
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleCreate = async () => {
+    if (!name.trim()) {
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const { getAuth } = await import("firebase/auth");
+      const currentUser = getAuth().currentUser;
+      if (!currentUser) {
+        return;
+      }
+      const idToken = await currentUser.getIdToken();
+      const res = await fetch("/api/builder", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${idToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          projectTitle: projectTitle.trim(),
+          track,
+          tags: tags
+            .split(",")
+            .map((t) => t.trim())
+            .filter(Boolean),
+          seekingTypes,
+        }),
+      });
+      if (res.ok) {
+        toast.success("Welcome to Buffalo Projects!");
+        onComplete();
+      } else {
+        toast.error("Couldn\u2019t create your profile. Try again.");
+      }
+    } catch {
+      toast.error("Something went wrong.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="px-6 md:px-12 lg:px-20 py-16 max-w-2xl space-y-8 text-white">
+      <div>
+        <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
+          Welcome to Buffalo Projects
+        </h1>
+        <p className="mt-3 text-base text-white/50">
+          Set up your builder profile in 30 seconds. No invite needed.
+        </p>
+      </div>
+
+      {/* Step indicators */}
+      <div className="flex items-center gap-2">
+        {[1, 2, 3].map((s) => (
+          <div
+            key={s}
+            className={`h-1 flex-1 rounded-full transition-colors ${
+              s <= step ? "bg-blue-500" : "bg-white/[0.08]"
+            }`}
+          />
+        ))}
+      </div>
+
+      {step === 1 && (
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <label
+              htmlFor="onboard-name"
+              className="text-xs font-semibold uppercase tracking-wider text-white/55"
+            >
+              Your name
+            </label>
+            <input
+              id="onboard-name"
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Jane Doe"
+              required
+              className="h-14 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 text-base text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label
+              htmlFor="onboard-project"
+              className="text-xs font-semibold uppercase tracking-wider text-white/55"
+            >
+              What are you building?
+            </label>
+            <input
+              id="onboard-project"
+              type="text"
+              value={projectTitle}
+              onChange={(e) => setProjectTitle(e.target.value)}
+              placeholder="A tool that..."
+              className="h-14 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 text-base text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20"
+            />
+          </div>
+          <button
+            onClick={() => setStep(2)}
+            disabled={!name.trim()}
+            className="h-12 rounded-lg bg-blue-500 px-8 text-sm font-semibold text-white hover:brightness-110 transition-all disabled:opacity-50"
+          >
+            Next
+          </button>
+        </div>
+      )}
+
+      {step === 2 && (
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-white/55">
+              Your track
+            </p>
+            <div className="grid grid-cols-2 gap-3">
+              {(["builder", "operator"] as const).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setTrack(t)}
+                  className={`rounded-lg border p-4 text-left transition-all ${
+                    track === t
+                      ? "border-blue-500/40 bg-blue-500/[0.08]"
+                      : "border-white/[0.08] bg-white/[0.02] hover:border-white/20"
+                  }`}
+                >
+                  <p className="text-sm font-medium text-white">
+                    {t === "builder" ? "Startup Builder" : "Operator Builder"}
+                  </p>
+                  <p className="mt-1 text-xs text-white/40">
+                    {t === "builder"
+                      ? "Building a product or company"
+                      : "Solving problems with tools & systems"}
+                  </p>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <label
+              htmlFor="onboard-tags"
+              className="text-xs font-semibold uppercase tracking-wider text-white/55"
+            >
+              Tags (comma separated)
+            </label>
+            <input
+              id="onboard-tags"
+              type="text"
+              value={tags}
+              onChange={(e) => setTags(e.target.value)}
+              placeholder="ai, healthcare, saas"
+              className="h-14 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 text-base text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20"
+            />
+          </div>
+          <div className="flex gap-3">
+            <button
+              onClick={() => setStep(1)}
+              className="h-12 rounded-lg border border-white/[0.08] px-6 text-sm text-white/50 hover:text-white transition-colors"
+            >
+              Back
+            </button>
+            <button
+              onClick={() => setStep(3)}
+              className="h-12 rounded-lg bg-blue-500 px-8 text-sm font-semibold text-white hover:brightness-110 transition-all"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      )}
+
+      {step === 3 && (
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-white/55">
+              What are you looking for?
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {SEEKING_OPTIONS.map((type) => (
+                <button
+                  key={type}
+                  type="button"
+                  onClick={() =>
+                    setSeekingTypes((prev) =>
+                      prev.includes(type)
+                        ? prev.filter((t) => t !== type)
+                        : [...prev, type],
+                    )
+                  }
+                  className={`rounded-full border px-3 py-1.5 text-xs capitalize transition-all ${
+                    seekingTypes.includes(type)
+                      ? "border-blue-500/40 bg-blue-500/15 text-blue-400"
+                      : "border-white/[0.08] bg-white/[0.02] text-white/50 hover:border-white/20"
+                  }`}
+                >
+                  {type}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="flex gap-3">
+            <button
+              onClick={() => setStep(2)}
+              className="h-12 rounded-lg border border-white/[0.08] px-6 text-sm text-white/50 hover:text-white transition-colors"
+            >
+              Back
+            </button>
+            <button
+              onClick={() => void handleCreate()}
+              disabled={submitting || !name.trim()}
+              className="h-12 rounded-lg bg-blue-500 px-8 text-sm font-semibold text-white hover:brightness-110 transition-all disabled:opacity-50"
+            >
+              {submitting ? "Creating\u2026" : "Start building"}
+            </button>
+          </div>
+        </div>
+      )}
+
+      <p className="text-xs text-white/30">
+        Want more structure?{" "}
+        <Link href="/apply" className="text-blue-400/60 hover:text-blue-400 transition-colors">
+          Join a cohort
+        </Link>{" "}
+        for weekly sessions, pods, and Demo Day.
+      </p>
+    </div>
+  );
+}
 
 type ViewState =
   | "loading"
@@ -32,8 +283,11 @@ export function DashboardScreen() {
   const [milestones, setMilestones] = useState<WeeklyMilestone[]>([]);
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
 
-  // Fetch builder + milestones
+  // Fetch builder + milestones — with timeout to prevent infinite skeleton
   const fetchData = useCallback(async () => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+
     try {
       const { getAuth } = await import("firebase/auth");
       const firebaseAuth = getAuth();
@@ -45,8 +299,9 @@ export function DashboardScreen() {
 
       const idToken = await currentUser.getIdToken();
       const headers = { Authorization: `Bearer ${idToken}` };
+      const signal = controller.signal;
 
-      const builderRes = await fetch("/api/builder", { headers });
+      const builderRes = await fetch("/api/builder", { headers, signal });
 
       if (!builderRes.ok) {
         if (builderRes.status >= 500) {
@@ -71,8 +326,8 @@ export function DashboardScreen() {
       // Fetch milestones and opportunities independently — failures here
       // should NOT take down the entire dashboard
       const [milestonesRes, oppsRes] = await Promise.all([
-        fetch("/api/builder/milestones", { headers }).catch(() => null),
-        fetch("/api/opportunities", { headers }).catch(() => null),
+        fetch("/api/builder/milestones", { headers, signal }).catch(() => null),
+        fetch("/api/opportunities", { headers, signal }).catch(() => null),
       ]);
 
       if (milestonesRes?.ok) {
@@ -80,6 +335,8 @@ export function DashboardScreen() {
           milestones: WeeklyMilestone[];
         };
         setMilestones(milestonesData.milestones ?? []);
+      } else if (milestonesRes && !milestonesRes.ok) {
+        toast.error("Couldn\u2019t load milestones. Some data may be missing.");
       }
 
       if (oppsRes?.ok) {
@@ -87,11 +344,18 @@ export function DashboardScreen() {
           opportunities: Opportunity[];
         };
         setOpportunities(oppsData.opportunities ?? []);
+      } else if (oppsRes && !oppsRes.ok) {
+        toast.error("Couldn\u2019t load opportunities.");
       }
 
       setViewState("dashboard");
-    } catch {
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        toast.error("Dashboard took too long to load. Please try again.");
+      }
       setViewState("error");
+    } finally {
+      clearTimeout(timeout);
     }
   }, []);
 
@@ -130,7 +394,7 @@ export function DashboardScreen() {
           Authorization: `Bearer ${idToken}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ week: builder.currentWeek, ...data }),
+        body: JSON.stringify({ week: builder.currentWeek ?? 1, ...data }),
       });
 
       if (!res.ok) {
@@ -144,7 +408,7 @@ export function DashboardScreen() {
       if (result.completed) {
         toast.success("Program complete! Your proof page is live.");
       } else {
-        toast.success(`Week ${builder.currentWeek} milestone submitted!`);
+        toast.success(`Week ${builder.currentWeek ?? 1} milestone submitted!`);
       }
       await fetchData();
     },
@@ -226,36 +490,9 @@ export function DashboardScreen() {
     );
   }
 
-  // ── Not in a cohort — simple apply prompt ──────────────────────
+  // ── Not a builder yet — inline onboarding ─────────────────────
   if (viewState === "not-builder") {
-    return (
-      <div className="px-6 md:px-12 lg:px-20 py-16 max-w-3xl space-y-8 text-white">
-        <div>
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
-            Welcome to Buffalo Projects
-          </h1>
-          <p className="mt-3 text-base text-white/40">
-            A free 5-week builder accelerator. Ship something real, get
-            accountability, present at Demo Day.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-4">
-          <Link
-            href="/apply"
-            className="inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white hover:brightness-110 transition-all"
-          >
-            Apply for the next cohort
-          </Link>
-          <Link
-            href="/curriculum"
-            className="text-sm text-white/50 hover:text-blue-400 transition-colors"
-          >
-            View curriculum →
-          </Link>
-        </div>
-      </div>
-    );
+    return <SoloOnboarding onComplete={() => void fetchData()} />;
   }
 
   // ── Dashboard — guard against impossible state ────────────────
@@ -292,7 +529,7 @@ export function DashboardScreen() {
   return (
     <div className="flex flex-col text-white selection:bg-blue-400/20 md:h-[calc(100vh-62px)] md:overflow-hidden">
       {/* Status bar — always visible */}
-      <StatusBar
+      <IdentityCard
         builder={builder}
         milestones={milestones}
         displayName={displayName}

@@ -2,7 +2,7 @@
 
 import type { Opportunity } from "@/types/accelerator";
 
-const TYPE_COLORS: Record<Opportunity["type"], string> = {
+export const TYPE_COLORS: Record<Opportunity["type"], string> = {
   internship: "border-purple-500/30 bg-purple-500/10 text-purple-400",
   job: "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
   grant: "border-amber-500/30 bg-amber-500/10 text-amber-400",
@@ -53,7 +53,20 @@ export function OpportunityCard({
         </span>
         {opportunity.deadline && (
           <span className="text-[10px] text-white/40">
-            Due {opportunity.deadline}
+            Due{" "}
+            {(() => {
+              try {
+                const d = new Date(opportunity.deadline);
+                return isNaN(d.getTime())
+                  ? opportunity.deadline
+                  : d.toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                    });
+              } catch {
+                return opportunity.deadline;
+              }
+            })()}
           </span>
         )}
         {matchedTags && matchedTags.length > 0 && (

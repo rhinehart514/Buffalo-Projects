@@ -80,9 +80,11 @@ export default async function BuilderProofPage({ params }: Props) {
           <span className="rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-0.5 text-[10px] font-medium text-blue-400 uppercase tracking-wider">
             {trackLabel} Track
           </span>
-          <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-0.5 text-[10px] font-medium text-white/50 uppercase tracking-wider">
-            {builder.cohort}
-          </span>
+          {builder.cohort && (
+            <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-0.5 text-[10px] font-medium text-white/50 uppercase tracking-wider">
+              {builder.cohort}
+            </span>
+          )}
         </div>
 
         <div className="flex items-center gap-4">
@@ -320,10 +322,10 @@ export default async function BuilderProofPage({ params }: Props) {
           </Link>
         </p>
         <Link
-          href="/apply"
+          href="/signup"
           className="mt-3 inline-block text-sm text-blue-400/60 hover:text-blue-400 transition-colors"
         >
-          Join the next cohort →
+          Start building →
         </Link>
       </div>
     </div>

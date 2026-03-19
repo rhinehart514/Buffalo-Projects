@@ -69,9 +69,15 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
     return () => clearTimeout(timer);
   }, [shipped, learned, next, evidenceLinks, week]);
 
+  const MAX_EVIDENCE_LINKS = 10;
+
   const addLink = useCallback(() => {
     const trimmed = linkInput.trim();
     if (!trimmed || evidenceLinks.includes(trimmed)) {
+      return;
+    }
+    if (evidenceLinks.length >= MAX_EVIDENCE_LINKS) {
+      toast.error(`Maximum ${MAX_EVIDENCE_LINKS} evidence links allowed.`);
       return;
     }
     try {
@@ -104,7 +110,11 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
     try {
       await onSubmit({ shipped, learned, next, evidenceLinks });
       // Clear draft AFTER successful submit (not before)
-      try { localStorage.removeItem(DRAFT_KEY(week)); } catch { /* ok */ }
+      try {
+        localStorage.removeItem(DRAFT_KEY(week));
+      } catch {
+        /* ok */
+      }
     } finally {
       setSubmitting(false);
     }
@@ -137,10 +147,17 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
             placeholder="Describe what you shipped, built, or completed..."
             rows={3}
             maxLength={5000}
+            aria-required
+            aria-invalid={!shipped.trim() && confirming}
             className={`w-full rounded-lg border bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 resize-none ${!shipped.trim() && confirming ? "border-red-500/40" : "border-white/[0.08]"}`}
           />
+          {!shipped.trim() && confirming && (
+            <p className="text-[10px] text-red-400/70 mt-0.5">Required</p>
+          )}
           {shipped.length > 4500 && (
-            <p className="text-[10px] text-amber-400/60 mt-0.5">{shipped.length}/5000</p>
+            <p className="text-[10px] text-amber-400/60 mt-0.5">
+              {shipped.length}/5000
+            </p>
           )}
         </div>
 
@@ -154,10 +171,17 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
             placeholder="What surprised you? What assumption changed?"
             rows={3}
             maxLength={5000}
+            aria-required
+            aria-invalid={!learned.trim() && confirming}
             className={`w-full rounded-lg border bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 resize-none ${!learned.trim() && confirming ? "border-red-500/40" : "border-white/[0.08]"}`}
           />
+          {!learned.trim() && confirming && (
+            <p className="text-[10px] text-red-400/70 mt-0.5">Required</p>
+          )}
           {learned.length > 4500 && (
-            <p className="text-[10px] text-amber-400/60 mt-0.5">{learned.length}/5000</p>
+            <p className="text-[10px] text-amber-400/60 mt-0.5">
+              {learned.length}/5000
+            </p>
           )}
         </div>
 
@@ -171,14 +195,19 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
             placeholder="What's the plan for next week?"
             rows={2}
             maxLength={5000}
+            aria-required
+            aria-invalid={!next.trim() && confirming}
             className={`w-full rounded-lg border bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 resize-none ${!next.trim() && confirming ? "border-red-500/40" : "border-white/[0.08]"}`}
           />
+          {!next.trim() && confirming && (
+            <p className="text-[10px] text-red-400/70 mt-0.5">Required</p>
+          )}
         </div>
 
         {/* Evidence links */}
         <div>
           <label className="block text-xs font-medium text-white/50 mb-1.5">
-            Evidence links (optional)
+            Evidence links (optional, max {MAX_EVIDENCE_LINKS})
           </label>
           <div className="flex gap-2">
             <input

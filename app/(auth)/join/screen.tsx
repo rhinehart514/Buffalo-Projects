@@ -20,7 +20,10 @@ function AuthNav() {
           Buffalo, NY
         </Link>
         <div className="flex items-center gap-6">
-          <Link href="/signin" className="text-sm text-white/50 hover:text-white transition-colors">
+          <Link
+            href="/signin"
+            className="text-sm text-white/50 hover:text-white transition-colors"
+          >
             Sign in
           </Link>
         </div>
@@ -128,7 +131,10 @@ export function JoinScreen() {
     return (
       <div className="min-h-screen bg-[#09090b]">
         <AuthNav />
-        <div className="flex items-center justify-center" style={{ minHeight: "calc(100vh - 73px)" }}>
+        <div
+          className="flex items-center justify-center"
+          style={{ minHeight: "calc(100vh - 73px)" }}
+        >
           <p className="text-white/50">Validating invite...</p>
         </div>
       </div>

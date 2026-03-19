@@ -89,7 +89,11 @@ features:
     delivers: "Open opportunity ecosystem — internships, jobs, grants, mentorships matched by project tags, accessible to all builders (solo, cohort, alumni) — the retention layer that makes Buffalo worth returning to"
     for: "All builders looking for real-world outcomes from their project work"
     code:
-      ["app/(public)/opportunities/", "app/(authenticated)/dashboard/opportunities/", "app/api/opportunities/"]
+      [
+        "app/(public)/opportunities/",
+        "app/(authenticated)/dashboard/opportunities/",
+        "app/api/opportunities/",
+      ]
     status: active
     weight: 5
     maturity: building
@@ -156,10 +160,7 @@ features:
     delivers: "Solo builder onboarding — create a project and start building without joining a cohort, with access to workspace, milestones, proof page, and opportunity feed"
     for: "Builders who want to use Buffalo outside of a cohort cycle"
     code:
-      [
-        "app/(authenticated)/dashboard/DashboardScreen.tsx",
-        "app/(auth)/join/",
-      ]
+      ["app/(authenticated)/dashboard/DashboardScreen.tsx", "app/(auth)/join/"]
     status: planned
     weight: 4
     maturity: planned
