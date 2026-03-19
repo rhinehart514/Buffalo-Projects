@@ -99,6 +99,17 @@ const ProjectJourney = dynamic(
   },
 );
 
+const WeeklyUpdates = dynamic(
+  () =>
+    import("../project/WeeklyUpdates").then((mod) => ({
+      default: mod.WeeklyUpdates,
+    })),
+  {
+    loading: () => <Skeleton className="h-96 w-full rounded-3xl" />,
+    ssr: false,
+  },
+);
+
 // TrackSelector removed - users now go directly to editor without choosing Quick/Full track
 // QuickSharePanel removed - consolidated into single publishing flow
 
@@ -640,6 +651,7 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
                     onNavigateToTab={setActiveTab}
                   />
                 ) : null}
+                {activeTab === "updates" ? <WeeklyUpdates /> : null}
                 {activeTab === "canvas" ? <BusinessModelCanvas /> : null}
                 {activeTab === "journey" && currentWorkspace ? (
                   <ProjectJourney />

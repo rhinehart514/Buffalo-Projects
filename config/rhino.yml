@@ -3,77 +3,239 @@ project:
   mode: build
 
 value:
-  hypothesis: "Aspiring builders in Buffalo can go from idea to Demo Day showcase in 5 weeks through a structured cohort program with two tracks, without needing prior startup experience"
-  user: "Builders and operators in Western New York who want structured accountability and mentorship to ship something real"
+  hypothesis: "Builders who use Buffalo Projects find real opportunities through their project work — the platform connects building to outcomes, whether through a cohort or solo"
+  user: "Anyone building something — solo builders, cohort members, and alumni"
   signals:
-    - name: cohort_applications
-      description: "Number of applications submitted for Cohort 1"
-      target: "10+ applications before March 22, 2026"
+    - name: milestone_submissions
+      description: "Builders submitting weekly shipped/learned/next milestones"
+      target: "80%+ of active builders submit each week"
       measurable: true
-    - name: info_session_attendance
-      description: "People who visit the info session page and engage"
-      target: "Track via PostHog"
+    - name: pod_engagement
+      description: "Pod members commenting on each other's milestones"
+      target: "At least 1 comment per pod per week"
+      measurable: true
+    - name: week_progression
+      description: "Builders advancing through weeks 1-5"
+      target: "70%+ reach week 3"
+      measurable: true
+    - name: opportunity_engagement
+      description: "Builders clicking, saving, or applying to opportunities from the feed"
+      target: "30%+ of active builders engage with at least 1 opportunity per month"
       measurable: true
 
 # ── Features ─────────────────────────────────────────
+# Ordered by what builders interact with AFTER signing in.
+# Public pages are supporting cast, not the product.
 features:
+  dashboard:
+    delivers: "Mission control home screen — IdentityCard orientation, left panel (this-week workbench + project artifact), right panel (schedule + community + pod) — two-column viewport-locked layout so builders see everything at a glance"
+    for: "Active cohort members"
+    code:
+      [
+        "app/(authenticated)/dashboard/DashboardScreen.tsx",
+        "app/(authenticated)/dashboard/components/",
+      ]
+    status: active
+    weight: 5
+    maturity: working
+    depends_on: [auth-shell]
+
+  milestones:
+    delivers: "Weekly milestone system — builders submit what they shipped, learned, and plan next, with evidence links and auto-saved drafts, creating the artifact trail of their cohort journey"
+    for: "Active cohort members tracking weekly progress"
+    code:
+      [
+        "app/(authenticated)/dashboard/components/MilestoneForm.tsx",
+        "app/(authenticated)/dashboard/components/ThisWeek.tsx",
+        "app/api/builder/milestones/",
+      ]
+    status: active
+    weight: 5
+    maturity: building
+    depends_on: [dashboard]
+
+  week-progression:
+    delivers: "Submit milestone → advance to next week. The state machine that makes the 5-week arc real — without it every builder is stuck on Week 1 forever"
+    for: "Active cohort members progressing through the program"
+    code:
+      [
+        "app/api/builder/milestones/route.ts",
+        "src/services/acceleratorService.ts",
+      ]
+    status: active
+    weight: 5
+    maturity: working
+    depends_on: [milestones]
+
+  proof-page:
+    delivers: "Public /b/[handle] page showing builder's cohort journey — name, track, weekly milestones with evidence links — a living artifact that grows each week and becomes the shareable proof of what they built"
+    for: "Builders sharing their work with employers, mentors, and peers"
+    code: ["app/(public)/b/[handle]/page.tsx"]
+    status: active
+    weight: 4
+    maturity: working
+    depends_on: [milestones, week-progression]
+
+  pods:
+    delivers: "Pod accountability view — see your pod members, their milestone progress, and comment on their submissions to create peer pressure and support"
+    for: "Builders assigned to a pod of 4-6 peers"
+    code: ["app/(authenticated)/dashboard/pod/", "app/api/pod/"]
+    status: active
+    weight: 4
+    maturity: building
+    depends_on: [milestones]
+
+  opportunities:
+    delivers: "Open opportunity ecosystem — internships, jobs, grants, mentorships matched by project tags, accessible to all builders (solo, cohort, alumni) — the retention layer that makes Buffalo worth returning to"
+    for: "All builders looking for real-world outcomes from their project work"
+    code:
+      [
+        "app/(public)/opportunities/",
+        "app/(authenticated)/dashboard/opportunities/",
+        "app/api/opportunities/",
+      ]
+    status: active
+    weight: 5
+    maturity: building
+    depends_on: [dashboard]
+
+  auth-shell:
+    delivers: "Shared authenticated layout with consistent nav and sign-out on every page, plus floating editor pill — so builders never get trapped without navigation"
+    for: "All authenticated users"
+    code: ["app/(authenticated)/layout.tsx"]
+    status: active
+    weight: 4
+    maturity: working
+
+  join-flow:
+    delivers: "Invite-based join flow that creates a builder profile and auto-provisions a workspace when an accepted applicant claims their invite"
+    for: "Accepted applicants becoming active builders"
+    code: ["app/(auth)/join/", "app/api/auth/join/"]
+    status: active
+    weight: 4
+    maturity: building
+    depends_on: [auth-shell]
+
+  admin:
+    delivers: "Admin dashboard for reviewing applications, managing opportunities, viewing info session signups and mentors"
+    for: "Program operators (Laney)"
+    code: ["app/(authenticated)/admin/"]
+    status: active
+    weight: 3
+    maturity: building
+
+  # ── IA layer (connects public funnel to authenticated product) ──
+
+  unified-nav:
+    delivers: "Single adaptive nav component that morphs based on auth state — public visitors see Home|Curriculum|Program|Sign in|Join, signed-in builders see Home|Dashboard|Curriculum|Sign out — so the product feels like one website, not two"
+    for: "Every visitor and builder on every route"
+    code: ["src/components/unified/AdaptiveNav.tsx"]
+    status: active
+    weight: 4
+    maturity: working
+    depends_on: [auth-shell, landing]
+
+  program-hub:
+    delivers: "Single /program page consolidating program details — schedule, tracks, what to expect"
+    for: "Prospective builders evaluating whether to join"
+    code: ["app/(public)/program/page.tsx"]
+    status: active
+    weight: 2
+    maturity: working
+
+  dashboard-continuation:
+    delivers: "First-sign-in experience that continues the funnel story — shows builder's track, current week, cohort name, and seeded next action — so signing in feels like progress, not entering a different product"
+    for: "Builders signing in for the first time after joining"
+    code:
+      [
+        "app/(authenticated)/dashboard/DashboardScreen.tsx",
+        "app/(authenticated)/dashboard/components/",
+      ]
+    status: active
+    weight: 5
+    maturity: building
+    depends_on: [dashboard, join-flow]
+
+  solo-mode:
+    delivers: "Solo builder onboarding — create a project and start building without joining a cohort, with access to workspace, milestones, proof page, and opportunity feed"
+    for: "Builders who want to use Buffalo outside of a cohort cycle"
+    code:
+      ["app/(authenticated)/dashboard/DashboardScreen.tsx", "app/(auth)/join/"]
+    status: planned
+    weight: 4
+    maturity: planned
+    depends_on: [dashboard, auth]
+
+  # ── Killed routes ──
+
+  info-session:
+    delivers: "Info session signup page for Cohort 1 (Mar 13, 2026)"
+    for: "Prospective builders before cohort launch"
+    code: ["app/(public)/info-session/"]
+    status: killed
+    killed_reason: "Event is past (Mar 13). Only 1 inbound link from /apply. Content folded into /program hub."
+    killed_date: "2026-03-17"
+
+  demo-day:
+    delivers: "Demo Day showcase landing page"
+    for: "Audience for cohort demo day"
+    code: ["app/(public)/demo-day/"]
+    status: killed
+    killed_reason: "Only 1 inbound link from /p/[slug]. Content folded into /program hub timeline section."
+    killed_date: "2026-03-17"
+
+  # ── Supporting (public pages — already shipped) ──
+
   landing:
-    delivers: "Public homepage that positions Buffalo Projects as a 5-week builder program with two tracks and drives visitors to apply or attend an info session"
+    delivers: "Public homepage with sign-in link, program positioning, two tracks, and apply CTA"
     for: "Prospective builders discovering the program"
     code: ["app/(public)/home/", "app/(public)/page.tsx"]
     status: active
-    weight: 5
+    weight: 2
     maturity: working
 
   application:
-    delivers: "Application form for Cohort 1 that collects builder info for pod matching and creates commitment signal"
+    delivers: "Application form collecting builder info for track selection and pod matching"
     for: "Anyone ready to join the next cohort"
     code: ["app/(public)/apply/"]
     status: active
-    weight: 5
-    maturity: building
+    weight: 2
+    maturity: working
     depends_on: [landing]
 
   curriculum:
-    delivers: "Public curriculum pages showing the 5-week arc for Builder track (ship a product) and Operator track (portfolio project) with weekly breakdowns"
+    delivers: "Public curriculum pages showing the 5-week arc for both tracks"
     for: "Prospective builders evaluating whether to join"
     code: ["app/(public)/curriculum/"]
     status: active
-    weight: 4
+    weight: 2
     maturity: working
 
   auth:
-    delivers: "Firebase OAuth signin, signup, and join flows so builders can create accounts and access their dashboard"
+    delivers: "Firebase email/password signin, signup, and password reset"
     for: "New and returning builders"
     code: ["app/(auth)/", "src/services/firebaseAuth.ts", "src/stores/"]
     status: active
-    weight: 4
+    weight: 3
     maturity: working
 
-  dashboard:
-    delivers: "Authenticated builder dashboard — the home base after login for managing projects and tracking progress"
-    for: "Active cohort members"
-    code: ["app/(authenticated)/dashboard/"]
+  mentor-intake:
+    delivers: "Mentor application form — collects expertise, availability, and session topics so program operators can match mentors to cohort needs"
+    for: "Potential mentors interested in supporting the cohort"
+    code: ["app/(public)/mentor/", "app/api/mentor/"]
     status: active
-    weight: 4
-    maturity: building
-    depends_on: [auth]
+    weight: 2
+    maturity: working
+    depends_on: [landing]
 
-  info-session:
-    delivers: "Info session page with details about upcoming sessions so prospects can attend before committing to apply"
-    for: "Prospective builders who want to learn more before applying"
-    code: ["app/(public)/info-session/"]
+  workspace-editor:
+    delivers: "Full workspace editor for building and editing project artifacts — BMC Canvas, documents, evidence uploads"
+    for: "Active builders editing their project workspace"
+    code: ["app/(authenticated)/edit/"]
     status: active
     weight: 3
-    maturity: building
-
-  mentor:
-    delivers: "Mentor signup form for community members who want to lead Mentor Days, give feedback, or contribute to office hours"
-    for: "Experienced builders and professionals who want to give back"
-    code: ["app/(public)/mentor/"]
-    status: active
-    weight: 3
-    maturity: building
+    maturity: working
+    depends_on: [auth-shell]
 
 scoring:
   cache_ttl: 300

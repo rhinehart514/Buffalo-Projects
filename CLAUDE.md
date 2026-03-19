@@ -4,14 +4,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What is Buffalo Projects?
 
-**Buffalo is a software-first builder accelerator** — a free, open-source 10-week cohort program for anyone building something that differentiates their career. Not just startups. Not just tech.
+**Buffalo is an open builder community where opportunities find you.** The cohort gets you started. The platform keeps you connected. Free, open-source, for anyone building something that differentiates their career.
 
-Two tracks:
+Three modes:
 
-- **Startup Builder**: BMC Canvas (9 blocks), market validation, customer discovery → Demo Day pitch
-- **Operator Builder**: Impact Canvas (6 blocks: Current State, Root Causes, Stakeholders, Desired State, Your Solution, Impact Metrics) → Demo Day impact showcase
+- **Solo** (always available): Project workspace, milestones, proof page — no cohort required
+- **Cohort** (seasonal 5-week program): Pods, deadlines, Demo Day — the accelerant
+- **Community** (ongoing): Open opportunity ecosystem, alumni network — why you stay
 
-Core loop: `Apply → Join Cohort → Weekly Milestones → Pod Accountability → Demo Day`
+Two tracks: **Startup Builder** (BMC Canvas → Demo Day pitch) and **Operator Builder** (Impact Canvas → Demo Day impact showcase)
+
+Core loop: `Build → Prove → Connect → Opportunity`
 
 See `PRODUCT_DIRECTION.md` for locked decisions and `BUFFALO_ACCELERATOR_PLAN.md` for implementation plan.
 

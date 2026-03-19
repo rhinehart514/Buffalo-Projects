@@ -9,30 +9,25 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui-next";
-import {
-  FileArchive,
-  Layers3,
-  Users,
-  LayoutDashboard,
-  BookOpen,
-} from "@/icons";
+import { FileArchive, Layers3, LayoutDashboard, BookOpen } from "@/icons";
 import type { LucideIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 
-// Unified tab system - 5 tabs (Jan 2026 Pivot: removed "share", added "workspace")
+// Unified tab system — Overview, Updates, Evidence, Canvas
 export type WorkspaceTabId =
   | "overview" // Project tab
-  | "canvas" // Canvas tab
+  | "updates" // Weekly milestones
+  | "canvas" // Canvas tab (optional framework)
   | "journey" // Journey tab (learnings, interviews, decisions)
   | "documents" // Documents tab
-  | "workspace"; // Workspace association tab
+  | "workspace"; // Workspace association tab (legacy)
 
 interface WorkspaceTabsProps {
   activeTab: WorkspaceTabId;
   onTabChange: (tab: WorkspaceTabId) => void;
 }
 
-// 5-tab configuration matching WorkspaceContextPanel
+// 4-tab configuration: Overview, Updates, Evidence, Canvas (optional)
 const TAB_CONFIG: Array<{
   id: WorkspaceTabId;
   label: string;
@@ -41,33 +36,27 @@ const TAB_CONFIG: Array<{
 }> = [
   {
     id: "overview",
-    label: "Project",
-    description: "Overview & details",
+    label: "Overview",
+    description: "Project details",
     icon: LayoutDashboard,
   },
   {
-    id: "canvas",
-    label: "Canvas",
-    description: "Business model",
-    icon: Layers3,
-  },
-  {
-    id: "journey",
-    label: "Journey",
-    description: "Learnings & decisions",
+    id: "updates",
+    label: "Updates",
+    description: "Weekly milestones",
     icon: BookOpen,
   },
   {
     id: "documents",
-    label: "Documents",
-    description: "Files & evidence",
+    label: "Evidence",
+    description: "Files & links",
     icon: FileArchive,
   },
   {
-    id: "workspace",
-    label: "Workspace",
-    description: "Class association",
-    icon: Users,
+    id: "canvas",
+    label: "Canvas",
+    description: "Optional framework",
+    icon: Layers3,
   },
 ];
 
@@ -95,7 +84,7 @@ export function WorkspaceTabs({ activeTab, onTabChange }: WorkspaceTabsProps) {
 
       {/* Desktop Tabs - 5 unified tabs */}
       <nav className="hidden md:block" aria-label="Workspace tabs">
-        <div className="grid gap-2 rounded-2xl border border-white/10 bg-white/5 p-2 md:grid-cols-5">
+        <div className="grid gap-2 rounded-2xl border border-white/10 bg-white/5 p-2 md:grid-cols-4">
           {TAB_CONFIG.map((tab) => {
             const Icon = tab.icon;
             const isActive = tab.id === activeTab;

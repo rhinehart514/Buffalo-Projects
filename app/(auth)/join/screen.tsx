@@ -1,15 +1,36 @@
 "use client";
 
 import { signInWithCustomToken } from "firebase/auth";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, type FormEvent } from "react";
+import { toast } from "sonner";
 
 import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui-next";
-import { Input } from "@/components/ui-next";
 import { auth } from "@/services/firebase";
+
+function AuthNav() {
+  return (
+    <nav className="border-b border-white/[0.06] bg-[#09090b]/90 backdrop-blur-sm">
+      <div className="flex items-center justify-between px-6 md:px-12 py-5">
+        <Link
+          href="/"
+          className="text-sm font-mono text-white/50 tracking-wider hover:text-white/70 transition-colors"
+        >
+          Buffalo, NY
+        </Link>
+        <div className="flex items-center gap-6">
+          <Link
+            href="/signin"
+            className="text-sm text-white/50 hover:text-white transition-colors"
+          >
+            Sign in
+          </Link>
+        </div>
+      </div>
+    </nav>
+  );
+}
 
 interface TokenInfo {
   valid: boolean;
@@ -92,9 +113,14 @@ export function JoinScreen() {
       // Sign in with custom token
       if (auth) {
         await signInWithCustomToken(auth, customToken);
+      } else {
+        setError("Authentication not available. Please try again.");
+        setSubmitting(false);
+        return;
       }
 
-      router.replace("/");
+      toast.success("Account created! Welcome to Buffalo Projects.");
+      router.replace("/dashboard");
     } catch {
       setError("Something went wrong. Please try again.");
       setSubmitting(false);
@@ -103,73 +129,89 @@ export function JoinScreen() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <p className="text-muted-foreground">Validating invite...</p>
+      <div className="min-h-screen bg-[#09090b]">
+        <AuthNav />
+        <div
+          className="flex items-center justify-center"
+          style={{ minHeight: "calc(100vh - 73px)" }}
+        >
+          <p className="text-white/50">Validating invite...</p>
+        </div>
       </div>
     );
   }
 
   if (!tokenInfo) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-[#09090b]">
+        <AuthNav />
         <div className="mx-auto max-w-lg px-6 py-16 sm:py-24">
-          <h1 className="text-3xl font-bold tracking-tight mb-4">
+          <h1 className="text-3xl font-bold tracking-tight text-white mb-4">
             Invalid Invite
           </h1>
-          <Alert
-            variant="destructive"
-            className="border border-red-500/30 bg-red-500/10 text-red-200"
-          >
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
+          <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3">
+            <p className="text-sm text-red-300">{error}</p>
+          </div>
+          <div className="mt-6 flex gap-4">
+            <a
+              href="/apply"
+              className="text-sm text-blue-400/70 hover:text-blue-400 transition-colors"
+            >
+              Apply for the next cohort →
+            </a>
+            <a
+              href="/signin"
+              className="text-sm text-white/40 hover:text-white/60 transition-colors"
+            >
+              Already have an account? Sign in
+            </a>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[#09090b]">
+      <AuthNav />
       <div className="mx-auto max-w-lg px-6 py-16 sm:py-24">
         <div className="mb-12">
-          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight mb-3">
+          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-white mb-3">
             Welcome, {tokenInfo.name}
           </h1>
-          <p className="text-lg text-muted-foreground">
-            Set your password to join Buffalo Projects Cohort 1.
+          <p className="text-lg text-white/50">
+            Set your password to join Buffalo Projects.
           </p>
         </div>
 
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-8">
           {error && (
-            <Alert
-              variant="destructive"
-              className="border border-red-500/30 bg-red-500/10 text-red-200"
-            >
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
+            <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3">
+              <p className="text-sm text-red-300">{error}</p>
+            </div>
           )}
 
           <div className="space-y-3">
-            <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <label className="text-xs font-semibold uppercase tracking-wider text-white/55">
               Email
-            </Label>
-            <Input
+            </label>
+            <input
               type="email"
               value={tokenInfo.email}
               disabled
-              className="h-14 text-base opacity-60"
+              className="h-14 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 text-base text-white/60 disabled:opacity-60"
             />
           </div>
 
           <div className="space-y-4">
             <div className="space-y-3">
-              <Label
+              <label
                 htmlFor="password"
-                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                className="text-xs font-semibold uppercase tracking-wider text-white/55"
               >
                 Password
-              </Label>
-              <Input
+              </label>
+              <input
                 id="password"
                 type="password"
                 placeholder="••••••"
@@ -178,18 +220,18 @@ export function JoinScreen() {
                 required
                 autoComplete="new-password"
                 disabled={submitting}
-                className="h-14 text-base"
+                className="h-14 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 text-base text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 disabled:opacity-50"
               />
             </div>
 
             <div className="space-y-3">
-              <Label
+              <label
                 htmlFor="confirmPassword"
-                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                className="text-xs font-semibold uppercase tracking-wider text-white/55"
               >
                 Confirm password
-              </Label>
-              <Input
+              </label>
+              <input
                 id="confirmPassword"
                 type="password"
                 placeholder="••••••"
@@ -198,7 +240,7 @@ export function JoinScreen() {
                 required
                 autoComplete="new-password"
                 disabled={submitting}
-                className="h-14 text-base"
+                className="h-14 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 text-base text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 disabled:opacity-50"
               />
             </div>
 
@@ -209,13 +251,13 @@ export function JoinScreen() {
           </div>
 
           <div className="pt-4">
-            <Button
+            <button
               type="submit"
-              className="h-14 w-full text-base font-semibold"
+              className="h-14 w-full rounded-lg bg-blue-500 text-base font-semibold text-white hover:brightness-110 transition-all disabled:opacity-50"
               disabled={submitting}
             >
-              {submitting ? "Creating account…" : "Join Buffalo Projects"}
-            </Button>
+              {submitting ? "Creating account\u2026" : "Join Buffalo Projects"}
+            </button>
           </div>
         </form>
       </div>

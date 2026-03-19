@@ -1,0 +1,121 @@
+{
+  "url": "http://localhost:3000",
+  "timestamp": "2026-03-17T16:40:00.000Z",
+  "overall": 46,
+  "dimensions": {
+    "hierarchy": {
+      "score": 62,
+      "previous": 58,
+      "delta": 4,
+      "evidence": "Hero is strong — 'Buffalo Projects' at clamp(3.5rem,12vw,9rem) with blue accent dominates correctly. Section labels use mono text-xs at accent opacity — functional. Track cards have clear h3 headings. Problem: three CTAs in hero (Curriculum →, Sign in, Curriculum) with Curriculum appearing twice dilutes primary action.",
+      "prescription": "Remove duplicate Curriculum link from hero CTA row. Single primary CTA (Join →) + one secondary."
+    },
+    "breathing_room": {
+      "score": 58,
+      "previous": 55,
+      "delta": 3,
+      "evidence": "Hero section has generous padding. Philosophy section offsets right with md:ml-[25%] — nice asymmetric touch. But vertical gaps between sections (py-16 md:py-24) are far taller than content within sections. Ratio feels off — sections breathe but content is compressed within them.",
+      "prescription": null
+    },
+    "contrast": {
+      "score": 28,
+      "previous": 38,
+      "delta": -10,
+      "evidence": "Critical failure, worse than last eval. Body text uses text-white/35 (philosophy), text-white/25 (subtitles, descriptions), text-white/15 (step numbers, footer), text-white/20 (footer links). On bg-[#09090b], white at 25% is ~1.8:1 contrast ratio — WCAG AA requires 4.5:1. Screenshot confirms: everything below hero is black void. Even the nav links at text-white/30 are nearly invisible. This has been prescribed in 4 consecutive evals and not fixed.",
+      "prescription": "Find-replace: text-white/15 → text-white/40, text-white/20 → text-white/45, text-white/25 → text-white/50, text-white/30 → text-white/55, text-white/35 → text-white/60. Minimum readable opacity on #09090b is /40."
+    },
+    "polish": {
+      "score": 52,
+      "previous": 42,
+      "delta": 10,
+      "evidence": "Positive: rounded-full CTAs, backdrop-blur nav, hover transitions, tracking-tighter on h1, date-aware timeline that grays past events. Negative: duplicate nav (layout.tsx provides nav AND HomeScreen renders its own), zero imagery on entire homepage. Track card ghost letters ('B','O') at white/[0.03] are invisible.",
+      "prescription": "Remove duplicate nav from HomeScreen hero section. Add one visual element — photo, illustration, or logo."
+    },
+    "emotional_tone": {
+      "score": 55,
+      "previous": 62,
+      "delta": -7,
+      "evidence": "Copy remains genuinely good — 'building alone is slow and quitting is easy', 'You leave with something you shipped — not a certificate.' Real voice. But the delivery undermines it: great copy at text-white/35 on near-black is great copy nobody reads. No human elements (photos, testimonials) makes it feel like a template, not a community.",
+      "prescription": "Fix contrast first — this copy deserves to be read. Then add one community photo."
+    },
+    "information_density": {
+      "score": 45,
+      "previous": 48,
+      "delta": -3,
+      "evidence": "Underdense. ~200 words of content across a 7000px-tall page. 'How it works' has 3 items with ~15 words each in a full-width two-column grid. Timeline is the densest and most effective section. Content-to-chrome ratio is very low — massive whitespace between thin content blocks.",
+      "prescription": "Tighten section padding from py-16 md:py-24 to py-12 md:py-16 for mid-page sections."
+    },
+    "wayfinding": {
+      "score": 55,
+      "previous": 55,
+      "delta": 0,
+      "evidence": "Nav has 3 links (Curriculum, Sign in, Join) — clear. CTA 'Join →' appears 3 times. But 10 public routes exist with only 3 in nav. Info-session, mentor, demo-day are orphan pages. /apply links to /info-session which is past — link should update or be removed.",
+      "prescription": "Remove stale /info-session link from /apply. Ensure demo-day and mentor are linked from curriculum."
+    },
+    "distinctiveness": {
+      "score": 42,
+      "previous": 50,
+      "delta": -8,
+      "evidence": "Dark bg + blue accent + mono font is a recognizable system. 'Buffalo, NY' nav logo and asymmetric philosophy layout are deliberate choices. But: rounded-xl cards, border-white/[0.08], backdrop-blur — textbook shadcn/Vercel aesthetic. Zero images anywhere. Remove the copy and this could be any dark-mode SaaS page.",
+      "prescription": "Add one element only THIS product would have — live cohort counter, builder names, Buffalo imagery."
+    },
+    "scroll_experience": {
+      "score": 25,
+      "previous": 32,
+      "delta": -7,
+      "evidence": "Broken. Reveal component starts all content at opacity-0. Screenshot shows: hero visible, then ~4000px of pure black, then timeline barely visible, then footer. In full-page capture, 70% of the page is invisible. This has been the #1 or #2 issue in every eval. Fifth time prescribed.",
+      "prescription": "Remove Reveal component entirely or change initial state from opacity-0 to opacity-100. Content must be visible by default."
+    },
+    "layout_coherence": {
+      "score": 55,
+      "previous": 52,
+      "delta": 3,
+      "evidence": "Consistent padding system (px-6 md:px-12 lg:px-20) across all sections. Consistent dividers (border-t border-white/[0.06]). Both public and authenticated layouts share bg-[#09090b]. Typography scale consistent. Grid varies per section but underlying spacing holds.",
+      "prescription": null
+    },
+    "information_architecture": {
+      "score": 52,
+      "previous": 55,
+      "delta": -3,
+      "evidence": "Organizing principle is clear: funnel from Homepage → Curriculum/Apply. Apply → track select → form. But 10 public routes with only 3 in nav. Orphan pages (info-session, mentor, demo-day) accessible only via direct links. Authenticated side is a separate world with 'Sign in' as only bridge."
+    }
+  },
+  "gates": {
+    "layout_coherence": 55,
+    "information_architecture": 52,
+    "capped": false
+  },
+  "slop": {
+    "detected": true,
+    "pages": ["homepage — dark mode + rounded cards + border-white/[0.08] reads as generic dark SaaS template"],
+    "anti_slop": ["'Buffalo, NY' nav identity", "asymmetric philosophy offset", "date-aware timeline graying past events", "first-person track descriptions", "copy has real voice"]
+  },
+  "strongest": "hierarchy at 62 — hero typography is bold and clear, heading structure is proper across all pages",
+  "weakest": "scroll_experience at 25 — Reveal component renders 70% of homepage as invisible black void",
+  "would_return": "no — I'd bounce from the homepage thinking it was unfinished. Everything below the hero is a black screen.",
+  "one_thing": "Remove or fix scroll-reveal animations so content is visible by default",
+  "top_3_fixes": [
+    {
+      "element": "Reveal component (HomeScreen.tsx:125-146)",
+      "change": "Set initial state to opacity-100. Or remove component entirely. Content hidden = content that doesn't exist.",
+      "impact": "scroll_experience 25→55, information_density 45→58, hierarchy 62→70"
+    },
+    {
+      "element": "All text-white/25, text-white/15, text-white/20 across HomeScreen.tsx + layout.tsx",
+      "change": "text-white/15→/40, text-white/20→/45, text-white/25→/50, text-white/30→/55, text-white/35→/60",
+      "impact": "contrast 28→55, emotional_tone 55→65 (copy becomes readable)"
+    },
+    {
+      "element": "Hero CTA row (HomeScreen.tsx:204-227)",
+      "change": "Remove duplicate Curriculum link. Keep: Join → (primary), Sign in (secondary), Curriculum (tertiary once).",
+      "impact": "hierarchy 62→68"
+    }
+  ],
+  "routes_evaluated": 3,
+  "meta": {
+    "mode": "standard",
+    "market_research": "cached",
+    "has_past_eval": true,
+    "screenshot_note": "Only homepage full-page screenshot captured. Playwright font-loading timeout blocked curriculum and apply screenshots."
+  }
+}

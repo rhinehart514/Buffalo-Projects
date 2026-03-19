@@ -1,0 +1,18 @@
+# strategy.yml — Current bottleneck and product model
+stage: one
+bottleneck: "opportunity-ecosystem-value"
+bottleneck_reason: "The public funnel works (landing→curriculum→apply→join). The inside product has milestones, pods, and a proof page. The return trigger answer is the opportunity ecosystem — builders need a reason to come back between milestone submissions, and that reason is new opportunities matched to their project work. The /opportunities page exists (public, filterable, in nav) but has zero org-side participation, no tag matching, and no engagement tracking. Until the opportunity feed delivers real value, builders have no pull to return."
+diagnosis: "honest"
+diagnosis_detail: "Market research validates every mechanism (cohort > self-paced, pods 4-6, weekly cadence, application gate). Three dead competitors (Buildspace 70K, Polywork $13M, Read.cv) prove the demand and the failure modes. Buffalo's unique positioning (free + open-source + two-track + integrated platform) has no direct competitor. The bottleneck is no longer 'does this market exist?' — it's 'does the inside product give builders a reason to return between milestones?'"
+market_position: "unclaimed — free open-source two-track builder accelerator with integrated workspace + proof pages. Buildspace vacuum (70K builders, dead Aug 2024). Operator track serves audience no free program addresses."
+competitors_analyzed: 13
+competitors_dead: 3
+competitors_alive: 10
+white_space:
+  - "Integrated program + workspace + proof page (everyone stitches 3-5 tools)"
+  - "Buildspace 70K-builder vacuum unfilled since Aug 2024"
+  - "Operator track — zero free programs serve non-startup builders"
+  - "Program-contextualized proof pages (credential, not portfolio)"
+  - "Open-source accelerator infrastructure for universities"
+  - "Opportunity matching by project tags at cohort scale"
+updated: "2026-03-19"

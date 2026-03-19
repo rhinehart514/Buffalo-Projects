@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import { useAuthStore } from "@/stores/authStore";
 
@@ -29,7 +30,25 @@ interface Application {
   score?: number;
 }
 
-type Tab = "applications" | "info-sessions" | "mentors" | "builders" | "pods";
+type Tab =
+  | "applications"
+  | "info-sessions"
+  | "mentors"
+  | "builders"
+  | "pods"
+  | "opportunities";
+
+interface OpportunityItem {
+  id: string;
+  title: string;
+  description: string;
+  organization: string;
+  type: string;
+  tags: string[];
+  deadline?: string;
+  link: string;
+  active: boolean;
+}
 
 interface InfoSessionSignup {
   id: string;
@@ -70,13 +89,13 @@ function ApplicationCard({
       <div className="flex items-start justify-between">
         <div>
           <h3 className="text-lg font-semibold text-white">{app.name}</h3>
-          <p className="text-sm text-white/30">
+          <p className="text-sm text-white/50">
             {app.email} · {app.school || "no school"} ·{" "}
             <span className="text-[#3B82F6]">{app.track}</span>
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-white/20">diag: {diagScore}/4</span>
+          <span className="text-xs text-white/40">diag: {diagScore}/4</span>
           {app.status === "pending" ? (
             <>
               <button
@@ -118,7 +137,7 @@ function ApplicationCard({
       <div className="mt-4 space-y-3">
         {app.track === "builder" && app.whatToBuild && (
           <div>
-            <p className="text-xs uppercase tracking-[0.15em] text-white/20">
+            <p className="text-xs uppercase tracking-[0.15em] text-white/40">
               wants to build
             </p>
             <p className="mt-1 text-sm text-white/60">{app.whatToBuild}</p>
@@ -126,21 +145,21 @@ function ApplicationCard({
         )}
         {app.track === "operator" && app.startupStatus && (
           <div>
-            <p className="text-xs uppercase tracking-[0.15em] text-white/20">
+            <p className="text-xs uppercase tracking-[0.15em] text-white/40">
               startup status
             </p>
             <p className="mt-1 text-sm text-white/60">{app.startupStatus}</p>
           </div>
         )}
         <div>
-          <p className="text-xs uppercase tracking-[0.15em] text-white/20">
+          <p className="text-xs uppercase tracking-[0.15em] text-white/40">
             why buffalo projects
           </p>
           <p className="mt-1 text-sm text-white/60">{app.whyBuffaloProjects}</p>
         </div>
       </div>
 
-      <div className="mt-4 flex gap-4 text-xs text-white/20">
+      <div className="mt-4 flex gap-4 text-xs text-white/40">
         <span>idea: {app.diagnostics.hasIdea ? "✓" : "✗"}</span>
         <span>users: {app.diagnostics.talkedToUsers ? "✓" : "✗"}</span>
         <span>product: {app.diagnostics.hasProduct ? "✓" : "✗"}</span>
@@ -153,6 +172,8 @@ function ApplicationCard({
 /* ═══════════════════════════════════════════════════════════════
    MAIN DASHBOARD
    ═══════════════════════════════════════════════════════════════ */
+const ADMIN_EMAILS = ["laney@buffaloprojects.com", "laneyfraass@gmail.com"];
+
 export function AdminDashboard() {
   const { user } = useAuthStore();
   const [tab, setTab] = useState<Tab>("applications");
@@ -160,9 +181,37 @@ export function AdminDashboard() {
   const [infoSignups, setInfoSignups] = useState<InfoSessionSignup[]>([]);
   const [mentors, setMentors] = useState<Mentor[]>([]);
   const [loading, setLoading] = useState(true);
+  const isAdmin = !!user && ADMIN_EMAILS.includes(user.email ?? "");
   const [filter, setFilter] = useState<
     "all" | "pending" | "accepted" | "rejected"
   >("pending");
+  const [allApplications, setAllApplications] = useState<Application[]>([]);
+
+  // Fetch all applications once for accurate counts
+  useEffect(() => {
+    const loadAll = async () => {
+      try {
+        const { getAuth } = await import("firebase/auth");
+        const currentUser = getAuth().currentUser;
+        if (!currentUser) {
+          return;
+        }
+        const idToken = await currentUser.getIdToken();
+        const res = await fetch("/api/admin/applications?status=all", {
+          headers: { Authorization: `Bearer ${idToken}` },
+        });
+        if (res.ok) {
+          const data = (await res.json()) as { applications?: Application[] };
+          setAllApplications(data.applications ?? []);
+        }
+      } catch {
+        /* counts will show 0 — acceptable */
+      }
+    };
+    if (user) {
+      void loadAll();
+    }
+  }, [user]);
 
   useEffect(() => {
     const load = async () => {
@@ -188,7 +237,7 @@ export function AdminDashboard() {
           setApplications(data.applications ?? []);
         }
       } catch {
-        // fail silently
+        toast.error("Something went wrong. Please try again.");
       } finally {
         setLoading(false);
       }
@@ -218,7 +267,7 @@ export function AdminDashboard() {
           setInfoSignups(data.signups ?? []);
         }
       } catch {
-        // fail silently
+        toast.error("Something went wrong. Please try again.");
       }
     };
     void load();
@@ -246,16 +295,30 @@ export function AdminDashboard() {
           setMentors(data.mentors ?? []);
         }
       } catch {
-        // fail silently
+        toast.error("Something went wrong. Please try again.");
       }
     };
     void load();
   }, [tab]);
 
+  const [pendingAction, setPendingAction] = useState<{
+    id: string;
+    action: string;
+  } | null>(null);
+
   const handleDecision = async (
     appId: string,
     decision: "accepted" | "rejected",
   ) => {
+    const key = `${appId}-${decision}`;
+    if (pendingAction?.id !== key) {
+      setPendingAction({ id: key, action: decision });
+      toast(
+        `${decision === "accepted" ? "Accept" : "Reject"} this application? Click again to confirm.`,
+      );
+      return;
+    }
+    setPendingAction(null);
     try {
       // Get Firebase auth token
       const { getAuth } = await import("firebase/auth");
@@ -294,18 +357,32 @@ export function AdminDashboard() {
         );
       }
     } catch {
-      // fail silently
+      toast.error("Something went wrong. Please try again.");
     }
   };
 
   const counts = {
-    pending: applications.filter((a) => a.status === "pending").length,
-    accepted: applications.filter((a) => a.status === "accepted").length,
-    rejected: applications.filter((a) => a.status === "rejected").length,
+    pending: allApplications.filter((a) => a.status === "pending").length,
+    accepted: allApplications.filter((a) => a.status === "accepted").length,
+    rejected: allApplications.filter((a) => a.status === "rejected").length,
   };
 
+  // Client-side admin gate — server-side is authoritative, this prevents rendering
+  if (!isAdmin) {
+    return (
+      <div className="flex items-center justify-center px-6 py-32 text-white">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold">Access Denied</h1>
+          <p className="mt-3 text-sm text-white/40">
+            This page is restricted to program operators.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-black px-6 pt-28 pb-20 md:px-16 lg:px-24">
+    <div className="px-6 pt-12 pb-20 md:px-16 lg:px-24">
       <div className="mx-auto max-w-5xl">
         <p className="text-xs uppercase tracking-[0.2em] text-[#3B82F6]">
           Admin
@@ -323,6 +400,7 @@ export function AdminDashboard() {
               "mentors",
               "builders",
               "pods",
+              "opportunities",
             ] as const
           ).map((t) => (
             <button
@@ -331,7 +409,7 @@ export function AdminDashboard() {
               className={`px-4 py-3 text-sm transition-colors ${
                 tab === t
                   ? "border-b-2 border-[#3B82F6] text-white"
-                  : "text-white/30 hover:text-white/60"
+                  : "text-white/50 hover:text-white/60"
               }`}
             >
               {t}
@@ -347,7 +425,7 @@ export function AdminDashboard() {
                 <p className="text-2xl font-bold text-yellow-400">
                   {counts.pending}
                 </p>
-                <p className="text-xs uppercase tracking-[0.15em] text-white/30">
+                <p className="text-xs uppercase tracking-[0.15em] text-white/50">
                   pending
                 </p>
               </div>
@@ -355,7 +433,7 @@ export function AdminDashboard() {
                 <p className="text-2xl font-bold text-green-400">
                   {counts.accepted}
                 </p>
-                <p className="text-xs uppercase tracking-[0.15em] text-white/30">
+                <p className="text-xs uppercase tracking-[0.15em] text-white/50">
                   accepted
                 </p>
               </div>
@@ -363,7 +441,7 @@ export function AdminDashboard() {
                 <p className="text-2xl font-bold text-red-400">
                   {counts.rejected}
                 </p>
-                <p className="text-xs uppercase tracking-[0.15em] text-white/30">
+                <p className="text-xs uppercase tracking-[0.15em] text-white/50">
                   rejected
                 </p>
               </div>
@@ -379,7 +457,7 @@ export function AdminDashboard() {
                     className={`px-3 py-1 text-xs transition-all ${
                       filter === f
                         ? "bg-white/10 text-white"
-                        : "text-white/30 hover:text-white/60"
+                        : "text-white/50 hover:text-white/60"
                     }`}
                   >
                     {f}
@@ -391,9 +469,9 @@ export function AdminDashboard() {
             {/* Application list */}
             <div className="mt-6 space-y-4">
               {loading ? (
-                <p className="py-10 text-center text-white/20">Loading...</p>
+                <p className="py-10 text-center text-white/40">Loading...</p>
               ) : applications.length === 0 ? (
-                <p className="py-10 text-center text-white/20">
+                <p className="py-10 text-center text-white/40">
                   No applications yet.
                 </p>
               ) : (
@@ -411,11 +489,11 @@ export function AdminDashboard() {
 
         {tab === "info-sessions" && (
           <div className="mt-8 space-y-4">
-            <p className="text-sm text-white/30">
+            <p className="text-sm text-white/50">
               {infoSignups.length} signups
             </p>
             {infoSignups.length === 0 ? (
-              <p className="py-10 text-center text-white/20">
+              <p className="py-10 text-center text-white/40">
                 No info session signups yet.
               </p>
             ) : (
@@ -426,9 +504,9 @@ export function AdminDashboard() {
                       <h3 className="text-base font-semibold text-white">
                         {s.name}
                       </h3>
-                      <p className="text-sm text-white/30">{s.email}</p>
+                      <p className="text-sm text-white/50">{s.email}</p>
                     </div>
-                    <span className="text-xs text-white/20">
+                    <span className="text-xs text-white/40">
                       {s.submittedAt
                         ? new Date(s.submittedAt).toLocaleDateString()
                         : "—"}
@@ -436,7 +514,7 @@ export function AdminDashboard() {
                   </div>
                   {s.interest && (
                     <div className="mt-3">
-                      <p className="text-xs uppercase tracking-[0.15em] text-white/20">
+                      <p className="text-xs uppercase tracking-[0.15em] text-white/40">
                         interest
                       </p>
                       <p className="mt-1 text-sm text-white/60">{s.interest}</p>
@@ -450,9 +528,9 @@ export function AdminDashboard() {
 
         {tab === "mentors" && (
           <div className="mt-8 space-y-4">
-            <p className="text-sm text-white/30">{mentors.length} mentors</p>
+            <p className="text-sm text-white/50">{mentors.length} mentors</p>
             {mentors.length === 0 ? (
-              <p className="py-10 text-center text-white/20">
+              <p className="py-10 text-center text-white/40">
                 No mentor signups yet.
               </p>
             ) : (
@@ -463,9 +541,9 @@ export function AdminDashboard() {
                       <h3 className="text-base font-semibold text-white">
                         {m.name}
                       </h3>
-                      <p className="text-sm text-white/30">{m.email}</p>
+                      <p className="text-sm text-white/50">{m.email}</p>
                     </div>
-                    <span className="text-xs text-white/20">
+                    <span className="text-xs text-white/40">
                       {m.submittedAt
                         ? new Date(m.submittedAt).toLocaleDateString()
                         : "—"}
@@ -473,7 +551,7 @@ export function AdminDashboard() {
                   </div>
                   {m.expertise && (
                     <div className="mt-3">
-                      <p className="text-xs uppercase tracking-[0.15em] text-white/20">
+                      <p className="text-xs uppercase tracking-[0.15em] text-white/40">
                         expertise
                       </p>
                       <p className="mt-1 text-sm text-white/60">
@@ -500,16 +578,280 @@ export function AdminDashboard() {
         )}
 
         {tab === "builders" && (
-          <div className="mt-8 py-10 text-center text-white/20">
+          <div className="mt-8 py-10 text-center text-white/40">
             Builder management coming after cohort starts.
           </div>
         )}
 
         {tab === "pods" && (
-          <div className="mt-8 py-10 text-center text-white/20">
-            Pod assignment available after applications close (March 15).
+          <div className="mt-8 py-10 text-center text-white/40">
+            Pod assignment coming soon.
           </div>
         )}
+
+        {tab === "opportunities" && <OpportunitiesPanel />}
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   OPPORTUNITIES PANEL
+   ═══════════════════════════════════════════════════════════════ */
+function OpportunitiesPanel() {
+  const [opportunities, setOpportunities] = useState<OpportunityItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [form, setForm] = useState({
+    title: "",
+    description: "",
+    organization: "",
+    type: "internship",
+    tags: "",
+    deadline: "",
+    link: "",
+  });
+
+  const fetchOpportunities = async () => {
+    try {
+      const { getAuth } = await import("firebase/auth");
+      const currentUser = getAuth().currentUser;
+      if (!currentUser) {
+        return;
+      }
+      const idToken = await currentUser.getIdToken();
+
+      const res = await fetch("/api/admin/opportunities", {
+        headers: { Authorization: `Bearer ${idToken}` },
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { opportunities: OpportunityItem[] };
+        setOpportunities(data.opportunities ?? []);
+      }
+    } catch {
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void fetchOpportunities();
+  }, []);
+
+  const handleCreate = async () => {
+    try {
+      const { getAuth } = await import("firebase/auth");
+      const currentUser = getAuth().currentUser;
+      if (!currentUser) {
+        return;
+      }
+      const idToken = await currentUser.getIdToken();
+
+      const res = await fetch("/api/admin/opportunities", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${idToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          ...form,
+          tags: form.tags
+            .split(",")
+            .map((t) => t.trim())
+            .filter(Boolean),
+          deadline: form.deadline || undefined,
+        }),
+      });
+
+      if (res.ok) {
+        setForm({
+          title: "",
+          description: "",
+          organization: "",
+          type: "internship",
+          tags: "",
+          deadline: "",
+          link: "",
+        });
+        setShowForm(false);
+        await fetchOpportunities();
+      }
+    } catch {
+      toast.error("Something went wrong. Please try again.");
+    }
+  };
+
+  const [pendingDelete, setPendingDelete] = useState<string | null>(null);
+
+  const handleDelete = async (id: string) => {
+    if (pendingDelete !== id) {
+      setPendingDelete(id);
+      toast("Delete this opportunity? Click again to confirm.");
+      return;
+    }
+    setPendingDelete(null);
+    try {
+      const { getAuth } = await import("firebase/auth");
+      const currentUser = getAuth().currentUser;
+      if (!currentUser) {
+        return;
+      }
+      const idToken = await currentUser.getIdToken();
+
+      await fetch(`/api/admin/opportunities/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${idToken}` },
+      });
+      await fetchOpportunities();
+    } catch {
+      toast.error("Something went wrong. Please try again.");
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="mt-8 py-10 text-center text-white/40">Loading...</div>
+    );
+  }
+
+  return (
+    <div className="mt-8 space-y-6">
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-white/40">
+          {opportunities.length} opportunit
+          {opportunities.length === 1 ? "y" : "ies"}
+        </p>
+        <button
+          onClick={() => setShowForm(!showForm)}
+          className="rounded-full bg-blue-500 px-4 py-2 text-xs font-medium text-white hover:brightness-110 transition-all"
+        >
+          {showForm ? "Cancel" : "+ Add opportunity"}
+        </button>
+      </div>
+
+      {showForm && (
+        <div className="border border-white/10 p-6 space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <input
+              placeholder="Title"
+              value={form.title}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, title: e.target.value }))
+              }
+              className="col-span-2 border border-white/10 bg-transparent px-3 py-2 text-sm text-white placeholder:text-white/20"
+            />
+            <input
+              placeholder="Organization"
+              value={form.organization}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, organization: e.target.value }))
+              }
+              className="border border-white/10 bg-transparent px-3 py-2 text-sm text-white placeholder:text-white/20"
+            />
+            <select
+              value={form.type}
+              onChange={(e) => setForm((f) => ({ ...f, type: e.target.value }))}
+              className="border border-white/10 bg-transparent px-3 py-2 text-sm text-white"
+            >
+              {[
+                "internship",
+                "job",
+                "grant",
+                "mentorship",
+                "event",
+                "resource",
+                "collaboration",
+              ].map((t) => (
+                <option key={t} value={t} className="bg-[#09090b]">
+                  {t}
+                </option>
+              ))}
+            </select>
+            <textarea
+              placeholder="Description"
+              value={form.description}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, description: e.target.value }))
+              }
+              className="col-span-2 border border-white/10 bg-transparent px-3 py-2 text-sm text-white placeholder:text-white/20"
+              rows={2}
+            />
+            <input
+              placeholder="Tags (comma-separated)"
+              value={form.tags}
+              onChange={(e) => setForm((f) => ({ ...f, tags: e.target.value }))}
+              className="border border-white/10 bg-transparent px-3 py-2 text-sm text-white placeholder:text-white/20"
+            />
+            <input
+              placeholder="Deadline (e.g. April 15)"
+              value={form.deadline}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, deadline: e.target.value }))
+              }
+              className="border border-white/10 bg-transparent px-3 py-2 text-sm text-white placeholder:text-white/20"
+            />
+            <input
+              placeholder="Link (https://...)"
+              value={form.link}
+              onChange={(e) => setForm((f) => ({ ...f, link: e.target.value }))}
+              className="col-span-2 border border-white/10 bg-transparent px-3 py-2 text-sm text-white placeholder:text-white/20"
+            />
+          </div>
+          <button
+            onClick={() => void handleCreate()}
+            disabled={!form.title || !form.organization || !form.link}
+            className="rounded-full bg-blue-500 px-6 py-2 text-sm font-medium text-white hover:brightness-110 transition-all disabled:opacity-30"
+          >
+            Create
+          </button>
+        </div>
+      )}
+
+      {/* List */}
+      <div className="space-y-3">
+        {opportunities.map((opp) => (
+          <div
+            key={opp.id}
+            className="flex items-start justify-between border border-white/5 p-4"
+          >
+            <div className="flex-1">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium text-white">
+                  {opp.title}
+                </span>
+                <span className="text-[10px] text-white/40 uppercase">
+                  {opp.type}
+                </span>
+                {!opp.active && (
+                  <span className="text-[10px] text-red-400">inactive</span>
+                )}
+              </div>
+              <p className="text-xs text-white/50 mt-0.5">
+                {opp.organization}
+                {opp.deadline ? ` · Due ${opp.deadline}` : ""}
+              </p>
+              {opp.tags.length > 0 && (
+                <div className="mt-1 flex gap-1">
+                  {opp.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="text-[10px] text-white/40 bg-white/5 px-1.5 py-0.5 rounded"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+            <button
+              onClick={() => void handleDelete(opp.id)}
+              className={`text-xs transition-colors ml-4 ${pendingDelete === opp.id ? "text-red-400 font-medium" : "text-red-400/50 hover:text-red-400"}`}
+            >
+              {pendingDelete === opp.id ? "Confirm delete" : "Delete"}
+            </button>
+          </div>
+        ))}
       </div>
     </div>
   );

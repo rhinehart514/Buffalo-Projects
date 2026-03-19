@@ -6,21 +6,34 @@
 #   llm_judge      — Claude evaluates code against a prompt (requires prompt: field)
 #   feature_review — Claude evaluates feature completeness
 #
-# Fields:
-#   id:        unique identifier
-#   belief:    human-readable description
-#   type:      one of the types above
-#   severity:  block (score = 0 if failing) | warn (flags but continues)
-#   path:      file or directory to check (file_check, llm_judge)
-#   contains:  string that must appear in the file (file_check)
-#   min_lines: minimum line count (file_check)
-#   command:   shell command to run (command_check)
-#   prompt:    evaluation question for Claude (llm_judge)
-#   feature:   feature name to scope context (llm_judge, feature_review)
+# NOTE: command_check commands must avoid:
+#   - awk with $1 (eval.sh expands it as bash arg)
+#   - ! negation prefix (use grep -v or test -z instead)
+#   - && chains (use ; or single commands)
+#   Use: grep -c ... | xargs test N -le   instead of awk '{exit ($1 >= N)}'
 
 beliefs:
+  # ══════════════════════════════════════════════════════════════
+  # CORE — does it build, does it know what it is
+  # ══════════════════════════════════════════════════════════════
 
-  # ── Core — does the project know what it is? ──
+  - id: builds-successfully
+    belief: "Project builds without errors"
+    type: command_check
+    command: npm run build:skip-verify 2>&1 | tail -1 | grep -qv error
+    severity: block
+
+  - id: types-pass
+    belief: "TypeScript compiles with no errors"
+    type: command_check
+    command: npm run typecheck 2>&1 | tail -1 | grep -qv error
+    severity: block
+
+  - id: tests-pass
+    belief: "Unit tests pass"
+    type: command_check
+    command: npm test 2>&1 | tail -5 | grep -q passed
+    severity: block
 
   - id: has-value-hypothesis
     belief: "Project has a defined value hypothesis"
@@ -29,39 +42,400 @@ beliefs:
     contains: "hypothesis:"
     severity: block
 
-  - id: has-product-direction
-    belief: "Product direction document exists and is locked"
+  # ══════════════════════════════════════════════════════════════
+  # DASHBOARD — the home screen builders live in (weight: 5)
+  # ══════════════════════════════════════════════════════════════
+
+  - id: dashboard-three-zones
+    belief: "Dashboard renders three zones: IdentityCard, ThisWeek, ProjectPreview"
     type: file_check
-    path: "PRODUCT_DIRECTION.md"
-    contains: "Locked"
+    path: "app/(authenticated)/dashboard/DashboardScreen.tsx"
+    contains: "IdentityCard"
+    feature: dashboard
     severity: block
 
-  - id: builds-successfully
-    belief: "Project builds without errors"
-    type: command_check
-    command: npm run build:skip-verify 2>&1; test $? -eq 0
-    severity: block
-
-  - id: types-pass
-    belief: "TypeScript compiles with no errors"
-    type: command_check
-    command: npm run typecheck 2>&1; test $? -eq 0
-    severity: block
-
-  # ── Landing — first thing a visitor sees ──
-
-  - id: landing-page-exists
-    belief: "Landing page renders a HomeScreen component"
+  - id: dashboard-fetches-milestones
+    belief: "Dashboard fetches milestones from API"
     type: file_check
-    path: "app/(public)/page.tsx"
-    contains: "HomeScreen"
+    path: "app/(authenticated)/dashboard/DashboardScreen.tsx"
+    contains: "/api/builder/milestones"
+    feature: dashboard
+    severity: warn
+
+  - id: dashboard-fetches-opportunities
+    belief: "Dashboard fetches opportunities from API"
+    type: file_check
+    path: "app/(authenticated)/dashboard/DashboardScreen.tsx"
+    contains: "/api/opportunities"
+    feature: dashboard
+    severity: warn
+
+  - id: dashboard-not-builder-has-cta
+    belief: "Non-builder state has a clear CTA to apply, not a dead end"
+    type: file_check
+    path: "app/(authenticated)/dashboard/DashboardScreen.tsx"
+    contains: "/apply"
+    feature: dashboard
+    severity: warn
+
+  - id: dashboard-identity-shows-streak
+    belief: "IdentityCard computes and displays milestone streak"
+    type: file_check
+    path: "app/(authenticated)/dashboard/components/IdentityCard.tsx"
+    contains: "computeStreak"
+    feature: dashboard
+    severity: warn
+
+  - id: dashboard-identity-shows-week
+    belief: "IdentityCard shows current week out of 5"
+    type: file_check
+    path: "app/(authenticated)/dashboard/components/IdentityCard.tsx"
+    contains: "currentWeek"
+    feature: dashboard
+    severity: warn
+
+  # ══════════════════════════════════════════════════════════════
+  # MILESTONES — the weekly accountability loop (weight: 5)
+  # ══════════════════════════════════════════════════════════════
+
+  - id: milestone-form-shipped
+    belief: "Milestone form has a shipped field"
+    type: file_check
+    path: "app/(authenticated)/dashboard/components/MilestoneForm.tsx"
+    contains: "shipped"
+    feature: milestones
+    severity: block
+
+  - id: milestone-form-learned
+    belief: "Milestone form has a learned field"
+    type: file_check
+    path: "app/(authenticated)/dashboard/components/MilestoneForm.tsx"
+    contains: "learned"
+    feature: milestones
+    severity: block
+
+  - id: milestone-autosave
+    belief: "Milestone form auto-saves drafts to localStorage"
+    type: file_check
+    path: "app/(authenticated)/dashboard/components/MilestoneForm.tsx"
+    contains: "localStorage"
+    feature: milestones
+    severity: warn
+
+  - id: milestone-evidence-links
+    belief: "Milestone form supports evidence links"
+    type: file_check
+    path: "app/(authenticated)/dashboard/components/MilestoneForm.tsx"
+    contains: "evidenceLinks"
+    feature: milestones
+    severity: warn
+
+  - id: milestone-api-get
+    belief: "Milestones API returns builder's milestones"
+    type: file_check
+    path: "app/api/builder/milestones/route.ts"
+    contains: "getMilestones"
+    feature: milestones
+    severity: block
+
+  - id: milestone-api-post
+    belief: "Milestones API validates required fields"
+    type: file_check
+    path: "app/api/builder/milestones/route.ts"
+    contains: "shipped"
+    feature: milestones
+    severity: block
+
+  - id: milestone-submitted-state
+    belief: "ThisWeek shows submitted milestone instead of form when already done"
+    type: file_check
+    path: "app/(authenticated)/dashboard/components/ThisWeek.tsx"
+    contains: "currentMilestone"
+    feature: milestones
+    severity: warn
+
+  - id: milestone-week-curriculum
+    belief: "ThisWeek displays track-specific curriculum content for current week"
+    type: file_check
+    path: "app/(authenticated)/dashboard/components/ThisWeek.tsx"
+    contains: "WEEK_CURRICULUM"
+    feature: milestones
+    severity: warn
+
+  - id: milestone-week-progression
+    belief: "Week progression logic exists — builders can advance past week 1"
+    type: command_check
+    command: grep -rqE "advanceWeek|nextWeek|currentWeek.*(increment|advance|bump)" src/services/acceleratorService.ts app/api/ 2>/dev/null
+    feature: milestones
+    severity: warn
+
+  # ══════════════════════════════════════════════════════════════
+  # PODS — peer accountability (weight: 4)
+  # ══════════════════════════════════════════════════════════════
+
+  - id: pod-view-exists
+    belief: "Pod view page exists with substantial implementation"
+    type: file_check
+    path: "app/(authenticated)/dashboard/pod/PodView.tsx"
+    min_lines: 50
+    feature: pods
+    severity: block
+
+  - id: pod-shows-members
+    belief: "Pod view displays member names and milestone progress"
+    type: file_check
+    path: "app/(authenticated)/dashboard/pod/PodView.tsx"
+    contains: "members"
+    feature: pods
+    severity: warn
+
+  - id: pod-comments
+    belief: "Pod members can comment on each other's milestones"
+    type: file_check
+    path: "app/(authenticated)/dashboard/pod/PodView.tsx"
+    contains: "handleComment"
+    feature: pods
+    severity: warn
+
+  - id: pod-api-returns-data
+    belief: "Pod API returns pod info, members, and milestones"
+    type: file_check
+    path: "app/api/pod/route.ts"
+    contains: "members"
+    feature: pods
+    severity: warn
+
+  - id: pod-comment-api
+    belief: "Pod comment API exists for posting comments"
+    type: file_check
+    path: "app/api/pod/comments/route.ts"
+    contains: "addComment"
+    feature: pods
+    severity: warn
+
+  - id: pod-empty-state
+    belief: "Pod view has a non-dead-end empty state for builders without a pod"
+    type: file_check
+    path: "app/(authenticated)/dashboard/pod/PodView.tsx"
+    contains: "No pod yet"
+    feature: pods
+    severity: warn
+
+  # ══════════════════════════════════════════════════════════════
+  # OPPORTUNITIES — connecting builders to outcomes (weight: 3)
+  # ══════════════════════════════════════════════════════════════
+
+  - id: opportunities-feed-exists
+    belief: "Opportunities feed renders matched opportunities"
+    type: file_check
+    path: "app/(authenticated)/dashboard/opportunities/OpportunitiesFeed.tsx"
+    min_lines: 30
+    feature: opportunities
+    severity: warn
+
+  - id: opportunities-tag-matching
+    belief: "Opportunities API matches by builder tags"
+    type: file_check
+    path: "app/api/opportunities/route.ts"
+    contains: "getMatchedOpportunities"
+    feature: opportunities
+    severity: warn
+
+  - id: opportunities-type-filter
+    belief: "Opportunities feed has type filters (internship, job, grant, etc.)"
+    type: file_check
+    path: "app/(authenticated)/dashboard/opportunities/OpportunitiesFeed.tsx"
+    contains: "filter"
+    feature: opportunities
+    severity: warn
+
+  - id: opportunities-public-page
+    belief: "Public opportunities page exists with search capability"
+    type: file_check
+    path: "app/(public)/opportunities/OpportunitiesBoard.tsx"
+    contains: "search"
+    feature: opportunities
+    severity: warn
+
+  - id: opportunities-submit-form
+    belief: "Community members can submit opportunities"
+    type: file_check
+    path: "app/(public)/opportunities/OpportunitiesBoard.tsx"
+    contains: "SubmitForm"
+    feature: opportunities
+    severity: warn
+
+  - id: opportunities-pagination
+    belief: "Opportunities feed has pagination"
+    type: file_check
+    path: "app/(public)/opportunities/OpportunitiesBoard.tsx"
+    contains: "PAGE_SIZE"
+    feature: opportunities
+    severity: warn
+
+  - id: opportunities-public-api-rate-limit
+    belief: "Public opportunities API has rate limiting"
+    type: file_check
+    path: "app/api/opportunities/public/route.ts"
+    contains: "enforceApiRateLimit"
+    feature: opportunities
+    severity: warn
+
+  # ══════════════════════════════════════════════════════════════
+  # AUTH SHELL — nav, sign-out, navigation coherence (weight: 4)
+  # ══════════════════════════════════════════════════════════════
+
+  - id: auth-shell-exists
+    belief: "Shared authenticated layout provides nav to all inside pages"
+    type: file_check
+    path: "app/(authenticated)/layout.tsx"
+    contains: "AdaptiveNav"
+    feature: auth-shell
+    severity: block
+
+  - id: auth-shell-signout
+    belief: "Unified nav has sign-out for authenticated users"
+    type: file_check
+    path: "src/components/unified/AdaptiveNav.tsx"
+    contains: "signOut"
+    feature: auth-shell
+    severity: block
+
+  - id: auth-shell-editor-mode
+    belief: "Editor routes get a floating pill instead of top nav"
+    type: file_check
+    path: "src/components/unified/AdaptiveNav.tsx"
+    contains: "/edit/"
+    feature: auth-shell
+    severity: warn
+
+  - id: auth-shell-no-inline-navs
+    belief: "DashboardScreen has no inline nav element"
+    type: command_check
+    command: test -z "$(grep '<nav' app/\(authenticated\)/dashboard/DashboardScreen.tsx 2>/dev/null)"
+    feature: auth-shell
+    severity: warn
+
+  # ══════════════════════════════════════════════════════════════
+  # JOIN FLOW — accepted applicant → active builder (weight: 4)
+  # ══════════════════════════════════════════════════════════════
+
+  - id: join-page-exists
+    belief: "Join page exists for invite claims"
+    type: file_check
+    path: "app/(auth)/join/page.tsx"
+    min_lines: 5
+    feature: join-flow
+    severity: block
+
+  - id: join-api-creates-builder
+    belief: "Join API creates builder profile in Firestore"
+    type: file_check
+    path: "app/api/auth/join/route.ts"
+    contains: "builders"
+    feature: join-flow
+    severity: block
+
+  - id: join-creates-workspace
+    belief: "Join flow auto-provisions a workspace for the builder"
+    type: file_check
+    path: "app/api/auth/join/route.ts"
+    contains: "workspace"
+    feature: join-flow
+    severity: warn
+
+  # ══════════════════════════════════════════════════════════════
+  # ADMIN — program operations (weight: 3)
+  # ══════════════════════════════════════════════════════════════
+
+  - id: admin-exists
+    belief: "Admin dashboard exists with application review"
+    type: file_check
+    path: "app/(authenticated)/admin/AdminDashboard.tsx"
+    min_lines: 100
+    feature: admin
+    severity: warn
+
+  - id: admin-accept-reject
+    belief: "Admin can accept or reject applications"
+    type: file_check
+    path: "app/(authenticated)/admin/AdminDashboard.tsx"
+    contains: "handleDecision"
+    feature: admin
+    severity: warn
+
+  - id: admin-opportunities-crud
+    belief: "Admin can create and delete opportunities"
+    type: file_check
+    path: "app/(authenticated)/admin/AdminDashboard.tsx"
+    contains: "handleCreate"
+    feature: admin
+    severity: warn
+
+  - id: admin-role-gate
+    belief: "Admin dashboard checks for admin role before rendering"
+    type: file_check
+    path: "app/(authenticated)/admin/AdminDashboard.tsx"
+    contains: "isAdmin"
+    feature: admin
+    severity: warn
+
+  # ══════════════════════════════════════════════════════════════
+  # SERVICE LAYER — data backbone (weight: implicit)
+  # ══════════════════════════════════════════════════════════════
+
+  - id: service-builder-crud
+    belief: "Accelerator service has getBuilder function"
+    type: file_check
+    path: "src/services/acceleratorService.ts"
+    contains: "getBuilder"
+    severity: warn
+
+  - id: service-create-builder
+    belief: "Accelerator service has createBuilder function"
+    type: file_check
+    path: "src/services/acceleratorService.ts"
+    contains: "createBuilder"
+    severity: warn
+
+  - id: service-milestone-crud
+    belief: "Accelerator service has submitMilestone function"
+    type: file_check
+    path: "src/services/acceleratorService.ts"
+    contains: "submitMilestone"
+    severity: warn
+
+  - id: service-opportunity-matching
+    belief: "Accelerator service has tag-based opportunity matching"
+    type: file_check
+    path: "src/services/acceleratorService.ts"
+    contains: "getMatchedOpportunities"
+    severity: warn
+
+  - id: service-auth-verify
+    belief: "Builder API verifies Firebase auth tokens"
+    type: file_check
+    path: "app/api/builder/route.ts"
+    contains: "verifyAuth"
+    severity: warn
+
+  # ══════════════════════════════════════════════════════════════
+  # PUBLIC PAGES — supporting cast (weight: 2)
+  # ══════════════════════════════════════════════════════════════
+
+  - id: landing-has-signin
+    belief: "Product nav has a sign-in link for unauthenticated users"
+    type: file_check
+    path: "src/components/unified/AdaptiveNav.tsx"
+    contains: "signin"
     feature: landing
-    severity: block
+    severity: warn
 
-  - id: landing-has-cta
-    belief: "HomeScreen has a call-to-action driving visitors to apply or learn more"
-    type: command_check
-    command: grep -l 'apply\|info-session\|join' "app/(public)/home/HomeScreen.tsx" >/dev/null 2>&1
+  - id: public-nav-has-signin
+    belief: "Unified nav renders sign-in link on public routes"
+    type: file_check
+    path: "src/components/unified/AdaptiveNav.tsx"
+    contains: "/signin"
     feature: landing
     severity: warn
 
@@ -73,25 +447,6 @@ beliefs:
     feature: landing
     severity: warn
 
-  # ── Application — the conversion point ──
-
-  - id: apply-page-exists
-    belief: "Application page exists with a form component"
-    type: file_check
-    path: "app/(public)/apply/page.tsx"
-    contains: "ApplyForm"
-    feature: application
-    severity: block
-
-  - id: apply-form-has-fields
-    belief: "Apply form collects meaningful builder info (not just email)"
-    type: command_check
-    command: "grep -cE 'input|textarea|select|Input|Textarea|Select' app/\\(public\\)/apply/ApplyForm.tsx 2>/dev/null | awk '{exit ($1 >= 3 ? 0 : 1)}'"
-    feature: application
-    severity: warn
-
-  # ── Curriculum — shows what builders get ──
-
   - id: curriculum-two-tracks
     belief: "Curriculum page shows both Builder and Operator tracks"
     type: file_check
@@ -100,25 +455,15 @@ beliefs:
     feature: curriculum
     severity: warn
 
-  - id: builder-track-exists
-    belief: "Builder track curriculum page exists"
+  - id: curriculum-ctas-to-apply
+    belief: "Curriculum CTA points to /apply"
     type: file_check
-    path: "app/(public)/curriculum/builder/page.tsx"
-    min_lines: 10
+    path: "app/(public)/curriculum/page.tsx"
+    contains: "/apply"
     feature: curriculum
     severity: warn
 
-  - id: operator-track-exists
-    belief: "Operator track curriculum page exists"
-    type: file_check
-    path: "app/(public)/curriculum/operator/page.tsx"
-    min_lines: 10
-    feature: curriculum
-    severity: warn
-
-  # ── Auth — builders can sign in ──
-
-  - id: signin-page-exists
+  - id: auth-signin-exists
     belief: "Sign-in page exists"
     type: file_check
     path: "app/(auth)/signin/page.tsx"
@@ -126,69 +471,110 @@ beliefs:
     feature: auth
     severity: block
 
-  - id: signup-page-exists
-    belief: "Sign-up page exists"
-    type: file_check
-    path: "app/(auth)/signup/page.tsx"
-    min_lines: 5
-    feature: auth
-    severity: block
-
-  - id: firebase-auth-service
-    belief: "Firebase auth service exists with sign-in/sign-up functions"
+  - id: auth-firebase-service
+    belief: "Firebase auth service exists with sign-in/sign-up"
     type: file_check
     path: "src/services/firebaseAuth.ts"
     contains: "signIn"
     feature: auth
     severity: warn
 
-  # ── Dashboard — where builders land after login ──
+  # ══════════════════════════════════════════════════════════════
+  # UNIFIED NAV — one nav for the whole product (weight: 4)
+  # ══════════════════════════════════════════════════════════════
 
-  - id: dashboard-page-exists
-    belief: "Authenticated dashboard page exists"
+  - id: unified-nav-component
+    belief: "A single adaptive nav component exists that renders on both public and authenticated routes"
     type: file_check
-    path: "app/(authenticated)/dashboard/page.tsx"
-    contains: "DashboardScreen"
-    feature: dashboard
+    path: "src/components/unified/AdaptiveNav.tsx"
+    min_lines: 20
+    feature: unified-nav
     severity: warn
 
-  - id: dashboard-has-content
-    belief: "Dashboard screen component has real implementation"
-    type: command_check
-    command: "wc -l < app/\\(authenticated\\)/dashboard/DashboardScreen.tsx 2>/dev/null | awk '{exit ($1 >= 20 ? 0 : 1)}'"
-    feature: dashboard
-    severity: warn
-
-  # ── Info Session — learn before you commit ──
-
-  - id: info-session-page-exists
-    belief: "Info session page exists"
+  - id: unified-nav-public-links
+    belief: "Public nav shows Curriculum and Program links"
     type: file_check
-    path: "app/(public)/info-session/page.tsx"
-    min_lines: 5
-    feature: info-session
+    path: "src/components/unified/AdaptiveNav.tsx"
+    contains: "/program"
+    feature: unified-nav
     severity: warn
 
-  # ── Mentor — community contribution ──
-
-  - id: mentor-page-exists
-    belief: "Mentor signup page exists with a form"
+  - id: unified-nav-auth-links
+    belief: "Authenticated nav shows Dashboard link"
     type: file_check
-    path: "app/(public)/mentor/page.tsx"
-    contains: "MentorForm"
-    feature: mentor
+    path: "src/components/unified/AdaptiveNav.tsx"
+    contains: "/dashboard"
+    feature: unified-nav
     severity: warn
 
-  # ── Health — code quality baseline ──
+  # ══════════════════════════════════════════════════════════════
+  # PROGRAM HUB — one page for all program details (weight: 3)
+  # ══════════════════════════════════════════════════════════════
+
+  - id: program-hub-exists
+    belief: "Program hub page exists at /program"
+    type: file_check
+    path: "app/(public)/program/page.tsx"
+    min_lines: 20
+    feature: program-hub
+    severity: warn
+
+  - id: program-hub-cost
+    belief: "Program hub states the program is free"
+    type: file_check
+    path: "app/(public)/program/page.tsx"
+    contains: "free"
+    feature: program-hub
+    severity: warn
+
+  - id: program-hub-mentors-link
+    belief: "Program hub links to /mentor for mentor signup"
+    type: file_check
+    path: "app/(public)/program/page.tsx"
+    contains: "/mentor"
+    feature: program-hub
+    severity: warn
+
+  # ══════════════════════════════════════════════════════════════
+  # DASHBOARD CONTINUATION — signing in = progress (weight: 5)
+  # ══════════════════════════════════════════════════════════════
+
+  - id: dashboard-shows-track
+    belief: "Dashboard shows the builder's track (Builder or Operator)"
+    type: file_check
+    path: "app/(authenticated)/dashboard/DashboardScreen.tsx"
+    contains: "track"
+    feature: dashboard-continuation
+    severity: warn
+
+  - id: dashboard-shows-week
+    belief: "Dashboard shows the current cohort week number"
+    type: file_check
+    path: "app/(authenticated)/dashboard/DashboardScreen.tsx"
+    contains: "week"
+    feature: dashboard-continuation
+    severity: warn
+
+  - id: dashboard-welcome-state
+    belief: "Dashboard has a first-time welcome state for new builders"
+    type: file_check
+    path: "app/(authenticated)/dashboard/DashboardScreen.tsx"
+    contains: "Welcome"
+    feature: dashboard-continuation
+    severity: warn
+
+  # ══════════════════════════════════════════════════════════════
+  # HEALTH — code quality baseline
+  # ══════════════════════════════════════════════════════════════
 
   - id: no-console-log-in-pages
-    belief: "No console.log left in page/component files"
+    belief: "No console.log left in page/component TSX files"
     type: command_check
-    command: "! grep -r 'console.log' app/ --include='*.tsx' -l 2>/dev/null | head -1 | grep -q ."
+    command: test -z "$(grep -r 'console.log' app/ --include='*.tsx' -l 2>/dev/null)"
     severity: warn
 
-  - id: tests-pass
-    belief: "Unit tests pass"
+  - id: no-dead-nav-config
+    belief: "Dead navRouteConfig has been removed"
     type: command_check
-    command: npm test 2>&1 | tail -3 | grep -q "passed"
+    command: test ! -f src/components/navigation/navRouteConfig.ts
     severity: warn

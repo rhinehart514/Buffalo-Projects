@@ -1,0 +1,446 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
+
+import { OpportunityCard } from "../../(authenticated)/dashboard/components/OpportunityCard";
+import type { Opportunity } from "@/types/accelerator";
+
+type FilterType = "all" | Opportunity["type"];
+
+const TYPES: FilterType[] = [
+  "all",
+  "internship",
+  "job",
+  "grant",
+  "mentorship",
+  "event",
+  "resource",
+  "collaboration",
+];
+
+const PAGE_SIZE = 20;
+
+// ── Submit Form (auth required) ─────────────────────────────────────
+
+function SubmitForm({ onSubmitted }: { onSubmitted: () => void }) {
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [organization, setOrganization] = useState("");
+  const [type, setType] = useState<Opportunity["type"]>("internship");
+  const [tags, setTags] = useState("");
+  const [link, setLink] = useState("");
+  const [deadline, setDeadline] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async () => {
+    if (!title.trim() || !description.trim()) {
+      toast.error("Title and description are required.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const { getAuth } = await import("firebase/auth");
+      const currentUser = getAuth().currentUser;
+      if (!currentUser) {
+        toast.error("Sign in to submit an opportunity.");
+        return;
+      }
+
+      const idToken = await currentUser.getIdToken();
+      const res = await fetch("/api/opportunities", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${idToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          title: title.trim(),
+          description: description.trim(),
+          organization: organization.trim() || undefined,
+          type,
+          tags: tags
+            .split(",")
+            .map((t) => t.trim())
+            .filter(Boolean),
+          link: link.trim() || undefined,
+          deadline: deadline || undefined,
+        }),
+      });
+
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        toast.error(data.error || "Couldn\u2019t submit. Try again.");
+        return;
+      }
+
+      toast.success("Opportunity posted!");
+      setTitle("");
+      setDescription("");
+      setOrganization("");
+      setType("internship");
+      setTags("");
+      setLink("");
+      setDeadline("");
+      onSubmitted();
+    } catch {
+      toast.error("Something went wrong.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const inputClass =
+    "w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20";
+
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div>
+          <label
+            htmlFor="opp-title"
+            className="mb-1 block text-xs text-white/50"
+          >
+            Title <span className="text-red-400">*</span>
+          </label>
+          <input
+            id="opp-title"
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="UX Design Intern — Summer 2026"
+            maxLength={200}
+            required
+            aria-required="true"
+            className={inputClass}
+          />
+        </div>
+        <div>
+          <label
+            htmlFor="opp-org"
+            className="mb-1 block text-xs text-white/50"
+          >
+            Organization
+          </label>
+          <input
+            id="opp-org"
+            type="text"
+            value={organization}
+            onChange={(e) => setOrganization(e.target.value)}
+            placeholder="Tech Buffalo"
+            maxLength={100}
+            className={inputClass}
+          />
+        </div>
+      </div>
+      <div>
+        <label
+          htmlFor="opp-desc"
+          className="mb-1 block text-xs text-white/50"
+        >
+          Description <span className="text-red-400">*</span>
+        </label>
+        <textarea
+          id="opp-desc"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="What is this opportunity? Who is it for?"
+          maxLength={2000}
+          rows={3}
+          required
+          aria-required="true"
+          className={inputClass + " resize-none"}
+        />
+      </div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div>
+          <label
+            htmlFor="opp-type"
+            className="mb-1 block text-xs text-white/50"
+          >
+            Type
+          </label>
+          <select
+            id="opp-type"
+            value={type}
+            onChange={(e) =>
+              setType(e.target.value as Opportunity["type"])
+            }
+            className={inputClass}
+          >
+            {TYPES.filter((t) => t !== "all").map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label
+            htmlFor="opp-link"
+            className="mb-1 block text-xs text-white/50"
+          >
+            Link
+          </label>
+          <input
+            id="opp-link"
+            type="url"
+            value={link}
+            onChange={(e) => setLink(e.target.value)}
+            placeholder="https://..."
+            className={inputClass}
+          />
+        </div>
+        <div>
+          <label
+            htmlFor="opp-deadline"
+            className="mb-1 block text-xs text-white/50"
+          >
+            Deadline
+          </label>
+          <input
+            id="opp-deadline"
+            type="date"
+            value={deadline}
+            onChange={(e) => setDeadline(e.target.value)}
+            className={inputClass}
+          />
+        </div>
+      </div>
+      <div>
+        <label
+          htmlFor="opp-tags"
+          className="mb-1 block text-xs text-white/50"
+        >
+          Tags (comma separated)
+        </label>
+        <input
+          id="opp-tags"
+          type="text"
+          value={tags}
+          onChange={(e) => setTags(e.target.value)}
+          placeholder="design, ai, healthcare"
+          className={inputClass}
+        />
+      </div>
+      <button
+        onClick={() => void handleSubmit()}
+        disabled={submitting || !title.trim() || !description.trim()}
+        className="rounded-lg bg-blue-500 px-5 py-2.5 text-sm font-medium text-white transition-all hover:brightness-110 disabled:opacity-50"
+      >
+        {submitting ? "Posting\u2026" : "Post opportunity"}
+      </button>
+    </div>
+  );
+}
+
+// ── Main Board ──────────────────────────────────────────────────────
+
+export function OpportunitiesBoard() {
+  const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<FilterType>("all");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [showForm, setShowForm] = useState(false);
+
+  const fetchOpportunities = useCallback(() => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+
+    fetch("/api/opportunities/public", { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error("Failed to fetch");
+        }
+        return res.json();
+      })
+      .then((data: { opportunities: Opportunity[] }) => {
+        setOpportunities(data.opportunities ?? []);
+      })
+      .catch(() => {
+        // empty state handles this
+      })
+      .finally(() => {
+        clearTimeout(timeout);
+        setLoading(false);
+      });
+
+    return () => {
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, []);
+
+  useEffect(() => {
+    return fetchOpportunities();
+  }, [fetchOpportunities]);
+
+  // Reset page when filter or search changes
+  useEffect(() => {
+    setPage(1);
+  }, [filter, search]);
+
+  const filtered = useMemo(() => {
+    let result = opportunities;
+    if (filter !== "all") {
+      result = result.filter((o) => o.type === filter);
+    }
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      result = result.filter(
+        (o) =>
+          o.title.toLowerCase().includes(q) ||
+          o.description.toLowerCase().includes(q) ||
+          o.organization?.toLowerCase().includes(q) ||
+          o.tags?.some((t) => t.toLowerCase().includes(q)),
+      );
+    }
+    return result;
+  }, [opportunities, filter, search]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const paged = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  return (
+    <div className="text-white selection:bg-blue-400/20">
+      <div className="px-6 md:px-12 lg:px-20 py-12 md:py-16 max-w-4xl space-y-8">
+        {/* Header */}
+        <div>
+          <p className="text-[10px] font-mono text-blue-400/70 uppercase tracking-wider mb-2">
+            Community
+          </p>
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
+            Opportunities
+          </h1>
+          <p className="mt-3 text-base text-white/40">
+            Internships, jobs, grants, mentorships, and more from the community.
+            Sign in to see matches for your project.
+          </p>
+          <div className="mt-4 flex items-center gap-3">
+            <Link
+              href="/apply"
+              className="inline-flex items-center gap-2 rounded-full bg-blue-500 px-5 py-2.5 text-sm font-medium text-white hover:brightness-110 transition-all"
+            >
+              Join to get matched
+              <span className="text-white/70">→</span>
+            </Link>
+            <button
+              onClick={() => setShowForm(!showForm)}
+              className="text-sm text-white/50 hover:text-blue-400 transition-colors"
+            >
+              {showForm ? "Cancel" : "Post an opportunity"}
+            </button>
+          </div>
+        </div>
+
+        {/* Submit form (collapsible) */}
+        {showForm && (
+          <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-6">
+            <p className="mb-4 text-sm font-medium text-white">
+              Share an opportunity with the community
+            </p>
+            <SubmitForm
+              onSubmitted={() => {
+                setShowForm(false);
+                setLoading(true);
+                fetchOpportunities();
+              }}
+            />
+          </div>
+        )}
+
+        {/* Search + Type filter */}
+        <div className="space-y-3">
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search opportunities..."
+            aria-label="Search opportunities"
+            className="w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20"
+          />
+          <div className="flex flex-wrap gap-2">
+            {TYPES.map((type) => (
+              <button
+                key={type}
+                onClick={() => setFilter(type)}
+                className={`rounded-full border px-3 py-1 text-xs transition-colors ${
+                  filter === type
+                    ? "border-blue-500/40 bg-blue-500/10 text-blue-400"
+                    : "border-white/[0.08] bg-white/[0.02] text-white/50 hover:text-white/70"
+                }`}
+              >
+                {type === "all" ? `All (${opportunities.length})` : type}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Loading */}
+        {loading && (
+          <div className="flex items-center justify-center py-16">
+            <div className="h-6 w-6 animate-spin rounded-full border-2 border-white/20 border-t-blue-400" />
+          </div>
+        )}
+
+        {/* Empty state */}
+        {!loading && filtered.length === 0 && (
+          <div className="rounded-xl border border-dashed border-white/[0.08] bg-white/[0.01] p-8 text-center">
+            <p className="text-sm text-white/50">
+              {opportunities.length === 0
+                ? "No opportunities posted yet."
+                : search.trim()
+                  ? `No results for "${search}".`
+                  : "No opportunities match this filter."}
+            </p>
+            {opportunities.length === 0 && (
+              <button
+                onClick={() => setShowForm(true)}
+                className="mt-3 text-sm text-blue-400 hover:text-blue-300 transition-colors"
+              >
+                Be the first — post an opportunity →
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Feed */}
+        {!loading && paged.length > 0 && (
+          <div className="space-y-3">
+            {paged.map((opp) => (
+              <OpportunityCard key={opp.id} opportunity={opp} />
+            ))}
+          </div>
+        )}
+
+        {/* Pagination */}
+        {!loading && totalPages > 1 && (
+          <div className="flex items-center justify-center gap-2">
+            <button
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={page === 1}
+              className="rounded-lg border border-white/[0.08] px-3 py-1.5 text-xs text-white/50 hover:text-white transition-colors disabled:opacity-30"
+            >
+              ← Prev
+            </button>
+            <span className="text-xs text-white/40">
+              {page} of {totalPages}
+            </span>
+            <button
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              disabled={page === totalPages}
+              className="rounded-lg border border-white/[0.08] px-3 py-1.5 text-xs text-white/50 hover:text-white transition-colors disabled:opacity-30"
+            >
+              Next →
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
