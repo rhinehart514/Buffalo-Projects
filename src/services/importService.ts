@@ -1,23 +1,6 @@
-/**
- * Project Import Service
- *
- * Handles importing projects from various sources:
- * - PDF files (Business Model Canvas images/diagrams)
- * - Images (JPG, PNG of canvases or wireframes)
- * - Text files (pitch decks, business plans)
- * - JSON exports from other tools
- * - URLs (shared documents, Miro boards, etc.)
- *
- * Uses Google Gemini API for intelligent extraction and structuring.
- */
-
 import { geminiService } from "./geminiService";
 
 import type { CanvasState, Workspace } from "@/types";
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// TYPES
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export type ImportSource = "file" | "url" | "text";
 export type FileType = "pdf" | "image" | "json" | "text" | "docx";
@@ -80,10 +63,6 @@ interface GeminiExtractionResponse {
   suggestions?: string[];
 }
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CONSTANTS
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 const BMC_EXTRACTION_PROMPT = `Extract business information into Business Model Canvas JSON format.
 
 Fields: projectName, description (2-3 sentences: WHAT product does, WHO it serves - NOT website content/news), oneLiner, stage (idea|building|testing|launched), tags (max 5), valuePropositions, customerSegments, channels, customerRelationships, revenueStreams, keyResources, keyActivities, keyPartners, costStructure, confidence (0-1), fieldConfidences (per-field scores), warnings, suggestions.
@@ -130,10 +109,6 @@ const SUPPORTED_IMAGE_TYPES = [
 ];
 const SUPPORTED_TEXT_TYPES = ["text/plain", "text/markdown"];
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// FILE VALIDATION
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 function validateFile(file: File): { valid: boolean; error?: string } {
   if (file.size > MAX_FILE_SIZE) {
     return {
@@ -157,15 +132,6 @@ function validateFile(file: File): { valid: boolean; error?: string } {
   return { valid: true };
 }
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// STAGE MAPPING
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-/**
- * Maps ProjectStage values to ImportResult stage values
- * ProjectStage has 7 values: idea, research, planning, building, testing, launching, scaling
- * ImportResult stage has 4 values: idea, building, testing, launched
- */
 function mapStageToImportStage(
   stage: string | undefined,
 ): ImportResult["stage"] {
@@ -186,10 +152,6 @@ function mapStageToImportStage(
 
   return stageMap[stage.toLowerCase()];
 }
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// FILE READING
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 async function fileToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -213,10 +175,6 @@ async function fileToText(file: File): Promise<string> {
     reader.readAsText(file);
   });
 }
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// EXTRACTION FUNCTIONS
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 async function extractFromImage(file: File): Promise<ImportResult> {
   const base64Data = await fileToBase64(file);
@@ -405,10 +363,6 @@ Focus on extracting concrete information from the document. If a field is not me
   }
 }
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// RESPONSE PARSING
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 function parseGeminiResponse(
   response: string,
   file?: File,
@@ -537,13 +491,6 @@ function parseGeminiResponse(
   }
 }
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// PUBLIC API
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-/**
- * Import a project from a file
- */
 export async function importFromFile(
   file: File,
   _options: Partial<ImportOptions> = {},
@@ -575,9 +522,6 @@ export async function importFromFile(
   throw new Error(`Unsupported file type: ${file.type}`);
 }
 
-/**
- * Import a project from text content
- */
 export async function importFromText(
   text: string,
   _options: Partial<ImportOptions> = {},
@@ -589,9 +533,6 @@ export async function importFromText(
   return extractFromText(text);
 }
 
-/**
- * Import a project from a URL
- */
 export function importFromURL(
   _url: string,
   _options: Partial<ImportOptions> = {},
@@ -605,9 +546,6 @@ export function importFromURL(
   );
 }
 
-/**
- * Get supported file types for import
- */
 export function getSupportedFileTypes(): {
   types: string[];
   accept: string;

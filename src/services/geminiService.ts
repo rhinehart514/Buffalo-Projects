@@ -1,15 +1,3 @@
-/**
- * Gemini AI Service (Client-side)
- *
- * Calls server-side API route for AI suggestions.
- * Server route handles:
- * - API key protection
- * - Rate limiting (10 req/min per user)
- * - Request validation
- *
- * @deprecated Direct API key usage - now proxied through /api/ai/suggest
- */
-
 import { logger } from "../utils/logger";
 
 interface GeminiResponse {
@@ -98,9 +86,6 @@ export class GeminiService {
     return "http://localhost:3000";
   }
 
-  /**
-   * Call server-side AI API
-   */
   private static async callAI(
     prompt: string,
     type: "bmc" | "interview" | "mvp" | "advice" | "general" = "general",
@@ -192,9 +177,6 @@ export class GeminiService {
     }
   }
 
-  /**
-   * Generate content with AI (cached)
-   */
   static async generateContent(
     prompt: string,
     useCache = true,
@@ -225,9 +207,6 @@ export class GeminiService {
     }
   }
 
-  /**
-   * Business Model Canvas specific prompts
-   */
   private static buildBmcPrompt(
     section: string,
     currentContent: string,
@@ -329,9 +308,6 @@ export class GeminiService {
     }
   }
 
-  /**
-   * Customer interview questions
-   */
   static async getInterviewQuestions(
     customerSegment: string,
     projectContext?: ProjectContext,
@@ -364,9 +340,6 @@ export class GeminiService {
     }
   }
 
-  /**
-   * MVP feature suggestions
-   */
   static async getMVPSuggestions(
     projectType: string,
     projectContext?: ProjectContext,
@@ -400,9 +373,6 @@ export class GeminiService {
     }
   }
 
-  /**
-   * Business coaching and advice
-   */
   static async getBusinessAdvice(
     question: string,
     projectContext?: ProjectContext,
@@ -435,13 +405,9 @@ export class GeminiService {
     }
   }
 
-  /**
-   * Intelligent fallback when API is not available
-   */
   private static getIntelligentFallback(prompt: string): GeminiResponse {
     const promptLower = prompt.toLowerCase();
 
-    // Determine context from prompt
     if (promptLower.includes("value proposition")) {
       return {
         text: "Focus on clearly articulating the unique value you provide. Consider: What specific problem do you solve? How is your solution 10x better than alternatives? What measurable benefits do customers gain?",
@@ -486,7 +452,6 @@ export class GeminiService {
       };
     }
 
-    // Generic business advice fallback
     return {
       text: "Focus on validated learning and rapid iteration. Every assumption is a risk until proven with real customer behavior.",
       suggestions: [
@@ -501,9 +466,6 @@ export class GeminiService {
     };
   }
 
-  /**
-   * Interview questions fallback
-   */
   private static getInterviewFallback(segment: string): GeminiResponse {
     return {
       text: `Customer interview questions for: ${segment}`,
@@ -521,9 +483,6 @@ export class GeminiService {
     };
   }
 
-  /**
-   * MVP suggestions fallback
-   */
   private static getMVPFallback(): GeminiResponse {
     return {
       text: "Build the simplest version that solves the core problem.",
@@ -540,17 +499,10 @@ export class GeminiService {
     };
   }
 
-  /**
-   * Clear cache periodically
-   */
   static clearCache(): void {
     this.cache.clear();
   }
 
-  /**
-   * Analyze an image with AI (for project import)
-   * Returns structured JSON response
-   */
   static async analyzeImage(params: {
     imageData: string; // base64
     mimeType: string;
@@ -581,10 +533,6 @@ export class GeminiService {
     }
   }
 
-  /**
-   * Generate structured content (JSON) from AI
-   * Used for project import and data extraction
-   */
   static async generateStructuredContent(params: {
     prompt: string;
   }): Promise<string> {
@@ -620,9 +568,6 @@ export class GeminiService {
     }
   }
 
-  /**
-   * Check if service is available (makes GET request to health endpoint)
-   */
   static async isAvailable(): Promise<boolean> {
     try {
       const endpoint = this.resolveEndpoint(this.apiEndpoint);
@@ -645,5 +590,4 @@ export class GeminiService {
   }
 }
 
-// Alias for backwards compatibility - use GeminiService directly
 export const geminiService = GeminiService;

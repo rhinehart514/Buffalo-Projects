@@ -1,4 +1,3 @@
-// Input validation and sanitization utilities
 import {
   escapeHTML as baseEscapeHTML,
   sanitizeHTMLContent as baseSanitizeHTMLContent,
@@ -15,18 +14,12 @@ export const sanitizeURL = baseSanitizeURL;
 export const escapeHTML = baseEscapeHTML;
 export const sanitizeSearchQuery = baseSanitizeSearchQuery;
 
-/**
- * Validate project code format (BUF-XXXX)
- */
 export const validateProjectCode = (code: string): boolean => {
   // Remove any non-alphanumeric characters except hyphen
   const sanitized = code.replace(/[^A-Z0-9-]/gi, "");
   return /^BUF-[A-Z0-9]{4}$/i.test(sanitized);
 };
 
-/**
- * Sanitize project code
- */
 export const sanitizeProjectCode = (code: string): string => {
   return code
     .toUpperCase()
@@ -34,17 +27,11 @@ export const sanitizeProjectCode = (code: string): string => {
     .slice(0, 8); // BUF-XXXX format
 };
 
-/**
- * Validate email format
- */
 export const validateEmail = (email: string): boolean => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return emailRegex.test(email);
 };
 
-/**
- * Validate URL format
- */
 export const validateURL = (url: string): boolean => {
   if (!url) {
     return false;
@@ -52,17 +39,11 @@ export const validateURL = (url: string): boolean => {
   return sanitizeURLInput(url).length > 0;
 };
 
-/**
- * Validate class code format
- */
 export const validateClassCode = (code: string): boolean => {
   // Format: DEPT-###
   return /^[A-Z]{3,4}-\d{3}$/i.test(code);
 };
 
-/**
- * Sanitize class code
- */
 export const sanitizeClassCode = (code: string): string => {
   return code
     .toUpperCase()
@@ -70,9 +51,6 @@ export const sanitizeClassCode = (code: string): string => {
     .slice(0, 8);
 };
 
-/**
- * Validate project name
- */
 export const validateProjectName = (
   name: string,
 ): {
@@ -109,9 +87,6 @@ export const validateProjectName = (
   return { isValid: true };
 };
 
-/**
- * Sanitize file name for safe storage
- */
 export const sanitizeFileName = (fileName: string): string => {
   return fileName
     .replace(/[^a-z0-9.\-_]/gi, "_") // Replace invalid characters with underscore
@@ -119,9 +94,6 @@ export const sanitizeFileName = (fileName: string): string => {
     .slice(0, 255); // Limit length
 };
 
-/**
- * Validate file type for upload
- */
 export const validateFileType = (
   fileName: string,
   allowedTypes: string[],
@@ -133,9 +105,6 @@ export const validateFileType = (
   return allowedTypes.includes(extension);
 };
 
-/**
- * Validate file size (in bytes)
- */
 export const validateFileSize = (
   size: number,
   maxSizeInMB: number = 10,
@@ -144,9 +113,6 @@ export const validateFileSize = (
   return size <= maxSizeInBytes;
 };
 
-/**
- * Rate limiting helper
- */
 export class RateLimiter {
   private attempts: Map<string, number[]> = new Map();
 
@@ -177,9 +143,6 @@ export class RateLimiter {
   }
 }
 
-/**
- * Validate password strength
- */
 export const validatePassword = (
   password: string,
 ): {

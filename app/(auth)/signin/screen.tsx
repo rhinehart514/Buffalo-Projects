@@ -17,13 +17,11 @@ export function SignInScreen() {
   const [resetSent, setResetSent] = useState(false);
   const [timeoutError, setTimeoutError] = useState<string | null>(null);
 
-  // Prefetch likely next destinations for instant navigation
   useEffect(() => {
     router.prefetch("/dashboard");
     router.prefetch("/dashboard/discover");
   }, [router]);
 
-  // Redirect already-authenticated users
   useEffect(() => {
     if (user && !loading) {
       const redirect = searchParams.get("redirect");
@@ -35,7 +33,6 @@ export function SignInScreen() {
     }
   }, [user, loading, searchParams, router]);
 
-  // Add timeout for loading state (5 seconds)
   useEffect(() => {
     if (loading) {
       const timeout = setTimeout(() => {
@@ -115,7 +112,6 @@ export function SignInScreen() {
             }}
           >
             <div className="space-y-4">
-              {/* Error Alert */}
               {(error || timeoutError) && (
                 <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3">
                   <p className="text-xs text-red-300">
@@ -124,7 +120,6 @@ export function SignInScreen() {
                 </div>
               )}
 
-              {/* Email Field */}
               <div className="space-y-1.5">
                 <label
                   htmlFor="email"
@@ -145,7 +140,6 @@ export function SignInScreen() {
                 />
               </div>
 
-              {/* Password Field */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <label
@@ -202,7 +196,6 @@ export function SignInScreen() {
               </div>
             </div>
 
-            {/* Footer Actions */}
             <div className="mt-6 flex flex-col gap-4">
               <button
                 type="submit"

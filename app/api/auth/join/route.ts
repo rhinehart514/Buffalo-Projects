@@ -129,7 +129,7 @@ export async function POST(request: Request) {
 
     const track = normalizeTrack(appData.track);
 
-    // Create Firebase Auth user — normalize email to prevent case-sensitive duplicates
+    // normalize email to prevent case-sensitive duplicates
     const normalizedEmail = appData.email.trim().toLowerCase();
     const userRecord = await adminAuth.createUser({
       email: normalizedEmail,
@@ -137,7 +137,6 @@ export async function POST(request: Request) {
       displayName: appData.name,
     });
 
-    // Generate workspace code (BUF-XXXX pattern)
     const chars = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
     let workspaceCode = "BUF-";
     for (let i = 0; i < 4; i++) {
@@ -146,7 +145,6 @@ export async function POST(request: Request) {
 
     const projectTitle = appData.whatToBuild || appData.startupStatus || "";
 
-    // Generate unique handle — check for collisions
     let handle = appData.name
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
@@ -160,7 +158,6 @@ export async function POST(request: Request) {
       handle = `${handle}-${Date.now().toString(36).slice(-4)}`;
     }
 
-    // Batch write — all 3 Firestore writes atomically
     try {
       const batch = adminDb.batch();
 
@@ -245,7 +242,6 @@ export async function POST(request: Request) {
       throw batchErr;
     }
 
-    // Create custom token for auto-login
     const customToken = await adminAuth.createCustomToken(userRecord.uid);
 
     return NextResponse.json({ customToken, uid: userRecord.uid });

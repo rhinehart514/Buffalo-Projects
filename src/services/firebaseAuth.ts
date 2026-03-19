@@ -37,7 +37,6 @@ class FirebaseAuthService {
       return;
     }
 
-    // Initialize auth state listener
     onAuthStateChanged(authInstance, (firebaseUser) => {
       void this.handleAuthStateChange(firebaseUser);
     });
@@ -63,7 +62,6 @@ class FirebaseAuthService {
     return FirebaseAuthService.instance;
   }
 
-  // Subscribe to auth state changes
   onAuthStateChange(callback: (user: User | null) => void): () => void {
     this.authStateCallbacks.push(callback);
     return () => {
@@ -74,7 +72,6 @@ class FirebaseAuthService {
     };
   }
 
-  // Create user object from Firebase user + Firestore profile
   private async createUserFromFirebase(
     firebaseUser: FirebaseUser,
   ): Promise<User> {
@@ -104,7 +101,6 @@ class FirebaseAuthService {
     };
   }
 
-  // Register new user
   async register(
     email: string,
     password: string,
@@ -129,7 +125,6 @@ class FirebaseAuthService {
         password,
       );
 
-      // Update display name
       const displayName =
         profile.firstName && profile.lastName
           ? `${profile.firstName} ${profile.lastName}`
@@ -139,7 +134,6 @@ class FirebaseAuthService {
         await updateProfile(firebaseUser, { displayName });
       }
 
-      // Create user profile in Firestore
       const userProfile = {
         email: firebaseUser.email,
         displayName,
@@ -147,8 +141,6 @@ class FirebaseAuthService {
         lastName: profile.lastName,
         buffaloConnection: profile.buffaloConnection,
         entrepreneurshipExperience: profile.entrepreneurshipExperience,
-
-        // Defaults
         theme: "dark",
         notificationsEnabled: true,
         isMentor: false,
@@ -157,8 +149,6 @@ class FirebaseAuthService {
         subscriptionTier: "free",
         subscriptionStatus: "active",
         areasOfInterest: [],
-
-        // Timestamps
         createdAt: serverTimestamp(),
         lastLoginAt: serverTimestamp(),
       } satisfies Record<string, unknown>;
@@ -174,7 +164,6 @@ class FirebaseAuthService {
     }
   }
 
-  // Sign in existing user
   async signIn(email: string, password: string): Promise<User> {
     try {
       const authInstance = requireFirebaseAuth();
@@ -186,7 +175,6 @@ class FirebaseAuthService {
         password,
       );
 
-      // Update last login time
       await setDoc(
         doc(firestore, "users", firebaseUser.uid),
         { lastLoginAt: serverTimestamp() } satisfies Record<string, unknown>,
@@ -200,7 +188,6 @@ class FirebaseAuthService {
     }
   }
 
-  // Sign out
   async signOut(): Promise<void> {
     try {
       const authInstance = requireFirebaseAuth();
@@ -211,7 +198,6 @@ class FirebaseAuthService {
     }
   }
 
-  // Send password reset email
   async resetPassword(email: string): Promise<void> {
     try {
       const authInstance = requireFirebaseAuth();
@@ -222,7 +208,6 @@ class FirebaseAuthService {
     }
   }
 
-  // Update user profile
   async updateUserProfile(updates: Partial<User>): Promise<User> {
     const authInstance = requireFirebaseAuth();
     const firestore = requireFirestore();
@@ -233,12 +218,10 @@ class FirebaseAuthService {
     }
 
     try {
-      // Update Firebase Auth profile if display name changed
       if (updates.displayName !== undefined) {
         await updateProfile(currentUser, { displayName: updates.displayName });
       }
 
-      // Update Firestore profile
       await setDoc(
         doc(firestore, "users", currentUser.uid),
         {
@@ -255,7 +238,6 @@ class FirebaseAuthService {
     }
   }
 
-  // Get current user
   getCurrentUser(): User | null {
     const authInstance = auth;
     if (!authInstance || !authInstance.currentUser) {
@@ -273,12 +255,10 @@ class FirebaseAuthService {
     };
   }
 
-  // Check if user is authenticated
   isAuthenticated(): boolean {
     return !!auth && !!auth.currentUser;
   }
 
-  // Handle Firebase Auth errors
   private handleAuthError(error: AuthError): Error {
     switch (error.code) {
       case "auth/user-not-found":
@@ -299,7 +279,6 @@ class FirebaseAuthService {
     }
   }
 
-  // Utility method to wait for auth initialization
   async waitForAuthInit(): Promise<User | null> {
     const authInstance = auth;
     if (!authInstance) {
@@ -338,5 +317,4 @@ class FirebaseAuthService {
   }
 }
 
-// Export singleton instance
 export const authService = FirebaseAuthService.getInstance();

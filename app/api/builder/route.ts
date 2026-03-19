@@ -74,10 +74,7 @@ export async function POST(request: Request) {
     };
 
     if (!body.name?.trim()) {
-      return NextResponse.json(
-        { error: "name is required" },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: "name is required" }, { status: 400 });
     }
 
     const MAX_LEN = 500;
@@ -85,14 +82,10 @@ export async function POST(request: Request) {
       (body.projectTitle && body.projectTitle.length > MAX_LEN) ||
       (body.projectDescription && body.projectDescription.length > 2000)
     ) {
-      return NextResponse.json(
-        { error: "Field too long" },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: "Field too long" }, { status: 400 });
     }
 
-    const track: Track =
-      body.track === "operator" ? "operator" : "builder";
+    const track: Track = body.track === "operator" ? "operator" : "builder";
 
     const builder = await createBuilder({
       uid: decoded.uid,
@@ -100,7 +93,9 @@ export async function POST(request: Request) {
       email: decoded.email ?? "",
       track,
       mode: "solo",
-      tags: (body.tags ?? []).slice(0, 10).map((t: string) => t.trim().toLowerCase()),
+      tags: (body.tags ?? [])
+        .slice(0, 10)
+        .map((t: string) => t.trim().toLowerCase()),
       seekingTypes: (body.seekingTypes ?? []).slice(0, 7),
       projectTitle: body.projectTitle?.trim() ?? "",
       projectDescription: body.projectDescription?.trim() ?? "",

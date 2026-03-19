@@ -46,7 +46,6 @@ import { db, storage, auth } from "./firebase";
 import { userDataService } from "./userDataService";
 import { workspaceMetricsService } from "./workspaceMetricsService";
 
-// Re-export new services for gradual migration
 export { mediaUploadService } from "./mediaUploadService";
 export { userDataService } from "./userDataService";
 export { workspaceMetricsService } from "./workspaceMetricsService";
@@ -106,7 +105,6 @@ class FirebaseDatabaseService {
     return FirebaseDatabaseService.instance;
   }
 
-  // Generate unique workspace code
   generateWorkspaceCode(): string {
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     let code = "BUF-";
@@ -116,7 +114,6 @@ class FirebaseDatabaseService {
     return code;
   }
 
-  // Check if workspace code exists
   async isWorkspaceCodeUnique(code: string): Promise<boolean> {
     try {
       const firestore = db;
@@ -135,7 +132,6 @@ class FirebaseDatabaseService {
     }
   }
 
-  // Generate unique workspace code (with uniqueness check)
   async generateUniqueWorkspaceCode(): Promise<string> {
     let code = this.generateWorkspaceCode();
     let attempts = 0;
@@ -215,13 +211,11 @@ class FirebaseDatabaseService {
         evidenceLinks: {},
         contextNotes: [],
 
-        // Analytics
         views: 0,
         appreciations: 0,
         commentCount: 0,
       };
 
-      // Enrich with creator name from user profile
       try {
         const userDocRef = doc(
           firestore,
@@ -254,7 +248,6 @@ class FirebaseDatabaseService {
 
       await setDoc(projectRef, firebaseWorkspace);
 
-      // Return the workspace with converted timestamps
       return this.convertFirebaseWorkspace({
         ...firebaseWorkspace,
         createdAt: Timestamp.now(),
@@ -266,7 +259,6 @@ class FirebaseDatabaseService {
     }
   }
 
-  // Create new workspace (legacy wrapper)
   async createWorkspace(workspaceData: {
     projectName: string;
     description?: string;
@@ -305,7 +297,6 @@ class FirebaseDatabaseService {
     });
   }
 
-  // Get workspace by code
   async getWorkspace(code: string): Promise<Workspace | null> {
     try {
       const firestore = db;
@@ -324,10 +315,8 @@ class FirebaseDatabaseService {
 
       const data = workspaceDoc.data() as FirebaseWorkspace;
 
-      // Check if user has access to this workspace
       if (!this.hasWorkspaceAccess(data)) {
-        logger.warn("Access denied to workspace:", code);
-        return null; // Return null instead of throwing to allow fallback
+        return null;
       }
 
       return this.convertFirebaseWorkspace(data);
@@ -337,7 +326,6 @@ class FirebaseDatabaseService {
         return null;
       }
       logger.error("Error getting workspace:", error);
-      // Return null to allow fallback to localStorage instead of throwing
       return null;
     }
   }
@@ -377,27 +365,21 @@ class FirebaseDatabaseService {
     }
   }
 
-  // Save workspace (create or update)
   async saveWorkspace(workspace: Workspace): Promise<void> {
     try {
       const authInstance = auth;
       const firestore = db;
 
-      // Skip Firebase save if no auth
       if (!authInstance || !authInstance.currentUser) {
-        logger.debug("No authenticated user, skipping Firebase save");
         return;
       }
 
       if (!firestore) {
-        logger.warn("Firestore not initialized; skipping workspace save");
         return;
       }
 
-      // Clean workspace data to remove undefined values that Firebase doesn't accept
       const cleanWorkspace = this.cleanDataForFirebase(workspace);
 
-      // Convert regular workspace to Firebase format
       const firebaseWorkspace: Partial<FirebaseWorkspace> = {
         ...cleanWorkspace,
         createdAt: Timestamp.fromDate(new Date(workspace.createdAt)),
@@ -411,12 +393,9 @@ class FirebaseDatabaseService {
       );
     } catch (error) {
       logger.error("Error saving workspace to Firebase:", error);
-      // Don't throw - just log error to prevent blocking local saves
-      // throw error;
     }
   }
 
-  // Update workspace
   async updateWorkspace(
     code: string,
     updates: Partial<Workspace>,
@@ -433,7 +412,6 @@ class FirebaseDatabaseService {
     }
 
     try {
-      // Check if user owns this workspace
       const workspaceDoc = await getDoc(doc(firestore, "workspaces", code));
       if (!workspaceDoc.exists()) {
         throw new Error("Workspace not found");
@@ -444,13 +422,11 @@ class FirebaseDatabaseService {
         throw new Error("Access denied - you do not own this workspace");
       }
 
-      // Prepare updates with server timestamp
       const updateData = {
         ...updates,
         lastModified: serverTimestamp(),
       };
 
-      // Remove undefined values
       Object.keys(updateData).forEach((key) => {
         if (updateData[key as keyof typeof updateData] === undefined) {
           delete updateData[key as keyof typeof updateData];
@@ -459,7 +435,6 @@ class FirebaseDatabaseService {
 
       await updateDoc(doc(firestore, "workspaces", code), updateData);
 
-      // Return updated workspace
       const updatedWorkspace = await this.getWorkspace(code);
       if (!updatedWorkspace) {
         throw new Error("Workspace not found after update");
@@ -471,7 +446,6 @@ class FirebaseDatabaseService {
     }
   }
 
-  // Delete workspace
   async deleteWorkspace(code: string): Promise<void> {
     const authInstance = auth;
     const firestore = db;
@@ -486,7 +460,6 @@ class FirebaseDatabaseService {
     }
 
     try {
-      // Check ownership
       const workspaceDoc = await getDoc(doc(firestore, "workspaces", code));
       if (!workspaceDoc.exists()) {
         throw new Error("Workspace not found");
@@ -497,7 +470,6 @@ class FirebaseDatabaseService {
         throw new Error("Access denied - you do not own this workspace");
       }
 
-      // Delete associated documents from storage
       if (
         storageInstance &&
         workspace.documents &&
@@ -519,7 +491,6 @@ class FirebaseDatabaseService {
         await Promise.all(deletePromises);
       }
 
-      // Delete workspace document
       await deleteDoc(doc(firestore, "workspaces", code));
     } catch (error) {
       logger.error("Error deleting workspace:", error);
@@ -540,7 +511,6 @@ class FirebaseDatabaseService {
     }
 
     try {
-      // First, get the workspace and generate slug outside transaction
       const workspaceRef = doc(firestore, "workspaces", code);
       const workspaceSnap = await getDoc(workspaceRef);
 
@@ -557,13 +527,11 @@ class FirebaseDatabaseService {
         throw new Error("Access denied - you do not own this workspace");
       }
 
-      // Generate slug - if one exists, keep it; otherwise create new one with random suffix
       const previousSlug = data.slug ?? null;
       const slug =
         previousSlug ||
         withRandomSuffix(createSlug(data.projectName) || "project");
 
-      // Now update in a simple write operation (not transaction)
       await updateDoc(workspaceRef, {
         isPublic: true,
         slug,
@@ -571,19 +539,10 @@ class FirebaseDatabaseService {
         lastModified: serverTimestamp(),
       });
 
-      const result = { slug, previousSlug };
-
-      // Fetch updated workspace after transaction
       const updatedWorkspace = await this.getWorkspace(code);
       if (!updatedWorkspace) {
         throw new Error("Workspace not found after publish");
       }
-
-      logger.info("Workspace published successfully", {
-        code,
-        slug: result.slug,
-        ...(result.previousSlug ? { previousSlug: result.previousSlug } : {}),
-      });
 
       return updatedWorkspace;
     } catch (error) {
@@ -616,8 +575,7 @@ class FirebaseDatabaseService {
     }
 
     try {
-      // Use transaction to ensure atomic updates
-      const result = await runTransaction(firestore, async (transaction) => {
+      await runTransaction(firestore, async (transaction) => {
         const workspaceRef = doc(firestore, "workspaces", code);
         const workspaceDoc = await transaction.get(workspaceRef);
 
@@ -634,7 +592,6 @@ class FirebaseDatabaseService {
 
         const slug = data.slug;
 
-        // Atomic update: workspace document - set isPublic to false
         transaction.update(workspaceRef, {
           isPublic: false,
           publishedAt: null,
@@ -644,16 +601,10 @@ class FirebaseDatabaseService {
         return { slug };
       });
 
-      // Fetch updated workspace after transaction
       const updatedWorkspace = await this.getWorkspace(code);
       if (!updatedWorkspace) {
         throw new Error("Workspace not found after unpublish");
       }
-
-      logger.info("Workspace unpublished successfully", {
-        code,
-        ...(result.slug ? { slug: result.slug } : {}),
-      });
 
       return updatedWorkspace;
     } catch (error) {
@@ -673,7 +624,6 @@ class FirebaseDatabaseService {
     }
   }
 
-  // Query workspaces
   async queryWorkspaces(queryOptions: WorkspaceQuery = {}): Promise<{
     workspaces: Workspace[];
     lastDoc?: DocumentSnapshot;
@@ -708,7 +658,6 @@ class FirebaseDatabaseService {
 
       let q = query(collection(firestore, "workspaces"));
 
-      // Add filters
       if (category) {
         q = query(q, where("category", "==", category));
       }
@@ -737,10 +686,8 @@ class FirebaseDatabaseService {
         }
       }
 
-      // Add ordering
       q = query(q, orderBy(orderField, orderDirection));
 
-      // Add pagination
       if (startAfterDoc) {
         q = query(q, startAfter(startAfterDoc));
       }
@@ -782,7 +729,6 @@ class FirebaseDatabaseService {
     }
   }
 
-  // Get user's workspaces
   async getUserWorkspaces(userId?: string): Promise<Workspace[]> {
     const currentAuth = auth;
     const targetUserId = userId || currentAuth?.currentUser?.uid;
@@ -799,20 +745,12 @@ class FirebaseDatabaseService {
     return result.workspaces;
   }
 
-  // ============================================================
-  // User Data Operations - Delegated to userDataService
-  // ============================================================
-
-  /**
-   * @deprecated Use userDataService.getShortlistedProjects() directly
-   */
+  /** @deprecated Use userDataService.getShortlistedProjects() directly */
   async getShortlistedProjects(userId?: string): Promise<string[]> {
     return userDataService.getShortlistedProjects(userId);
   }
 
-  /**
-   * @deprecated Use userDataService.addProjectToShortlist() directly
-   */
+  /** @deprecated Use userDataService.addProjectToShortlist() directly */
   async addProjectToShortlist(
     projectCode: string,
     userId?: string,
@@ -820,9 +758,7 @@ class FirebaseDatabaseService {
     return userDataService.addProjectToShortlist(projectCode, userId);
   }
 
-  /**
-   * @deprecated Use userDataService.removeProjectFromShortlist() directly
-   */
+  /** @deprecated Use userDataService.removeProjectFromShortlist() directly */
   async removeProjectFromShortlist(
     projectCode: string,
     userId?: string,
@@ -830,7 +766,6 @@ class FirebaseDatabaseService {
     return userDataService.removeProjectFromShortlist(projectCode, userId);
   }
 
-  // Get public workspaces (legacy signature retained for compatibility)
   async getPublicWorkspaces(
     options:
       | number
@@ -866,9 +801,6 @@ class FirebaseDatabaseService {
     return result.workspaces;
   }
 
-  // Backwards-compatible wrapper for older callers expecting `{ projects }`
-  // Accepts `{ limit, orderBy, direction, stage, tags }` and maps to
-  // the newer getPublicWorkspaces/getPublicWorkspacesPage APIs.
   async getPublicProjects(
     options: {
       limit?: number;
@@ -982,7 +914,6 @@ class FirebaseDatabaseService {
     }, {});
   }
 
-  // Get users who have published at least one public project
   async getPublicCreators(
     options: {
       limit?: number;
@@ -1003,7 +934,6 @@ class FirebaseDatabaseService {
         orderDirection: "desc",
       });
 
-      // Get unique owner IDs
       const ownerIds = Array.from(
         new Set(publicWorkspaces.map((w) => w.ownerId).filter(Boolean)),
       );
@@ -1012,8 +942,6 @@ class FirebaseDatabaseService {
         return [];
       }
 
-      // Fetch user documents for these owner IDs
-      // Note: Firestore "in" queries support max 30 values, so batch if needed
       const users: User[] = [];
       const batchSize = 30;
 
@@ -1027,7 +955,6 @@ class FirebaseDatabaseService {
         const snapshot = await getDocs(usersQuery);
         snapshot.forEach((doc) => {
           const userData = doc.data() as User;
-          // Filter by buffaloConnection if specified
           if (
             !options.buffaloConnection ||
             userData.buffaloConnection === options.buffaloConnection
@@ -1037,7 +964,6 @@ class FirebaseDatabaseService {
         });
       }
 
-      // Limit results
       const limitedUsers = options.limit
         ? users.slice(0, options.limit)
         : users;
@@ -1049,7 +975,6 @@ class FirebaseDatabaseService {
     }
   }
 
-  // Upload document
   async uploadDocument(
     workspaceCode: string,
     file: File,
@@ -1076,7 +1001,6 @@ class FirebaseDatabaseService {
     }
 
     try {
-      // Verify workspace ownership
       const workspace = await this.getWorkspace(workspaceCode);
       if (!workspace) {
         throw new Error("Workspace not found");
@@ -1125,7 +1049,6 @@ class FirebaseDatabaseService {
         storageFullPath: snapshot.ref.fullPath,
       };
 
-      // Update workspace with new document
       await updateDoc(doc(firestore, "workspaces", workspaceCode), {
         documents: arrayUnion(document),
         lastModified: serverTimestamp(),
@@ -1211,7 +1134,6 @@ class FirebaseDatabaseService {
     }
   }
 
-  // Upload cover image for showcase project
   async uploadCoverImage(
     workspaceCode: string,
     file: File,
@@ -1235,19 +1157,16 @@ class FirebaseDatabaseService {
       throw new Error("Firebase Storage is not initialized");
     }
 
-    // Validate file is an image
     if (!file.type.startsWith("image/")) {
       throw new Error("File must be an image");
     }
 
-    // Validate file size (max 5MB)
     const MAX_SIZE = 5 * 1024 * 1024;
     if (file.size > MAX_SIZE) {
       throw new Error("Image must be smaller than 5MB");
     }
 
     try {
-      // Verify workspace ownership with timeout
       const workspace = await Promise.race([
         this.getWorkspace(workspaceCode),
         new Promise<null>((_, reject) =>
@@ -1271,12 +1190,10 @@ class FirebaseDatabaseService {
 
       const uploadTask = uploadBytesResumable(storageRef, file);
 
-      // Report initial progress
       if (options.onProgress) {
         options.onProgress(0);
       }
 
-      // Add timeout to upload operation (60 seconds)
       const snapshot = await Promise.race([
         new Promise<ReturnType<typeof uploadBytesResumable>["snapshot"]>(
           (resolve, reject) => {
@@ -1309,15 +1226,9 @@ class FirebaseDatabaseService {
 
       const downloadURL = await getDownloadURL(snapshot.ref);
 
-      // Update workspace with cover image URL
       await updateDoc(doc(firestore, "workspaces", workspaceCode), {
         "assets.coverImage": downloadURL,
         lastModified: serverTimestamp(),
-      });
-
-      logger.info("Cover image uploaded successfully", {
-        workspaceCode,
-        fileName,
       });
 
       return downloadURL;
@@ -1337,7 +1248,6 @@ class FirebaseDatabaseService {
     }
   }
 
-  // Delete cover image
   async deleteCoverImage(workspaceCode: string): Promise<void> {
     const authInstance = auth;
     const firestore = db;
@@ -1357,10 +1267,8 @@ class FirebaseDatabaseService {
         return; // No cover image to delete
       }
 
-      // Try to delete from storage if possible
       if (storageInstance) {
         try {
-          // Extract storage path from download URL
           const url = new URL(workspace.assets.coverImage);
           const pathMatch = url.pathname.match(/\/o\/(.+?)\?/);
           if (pathMatch) {
@@ -1376,13 +1284,10 @@ class FirebaseDatabaseService {
         }
       }
 
-      // Remove from Firestore
       await updateDoc(doc(firestore, "workspaces", workspaceCode), {
         "assets.coverImage": null,
         lastModified: serverTimestamp(),
       });
-
-      logger.info("Cover image deleted successfully", { workspaceCode });
     } catch (error) {
       logger.error("Error deleting cover image:", error);
 
@@ -1399,7 +1304,6 @@ class FirebaseDatabaseService {
     }
   }
 
-  // Upload project image
   async uploadProjectImage(
     workspaceCode: string,
     file: File,
@@ -1423,19 +1327,16 @@ class FirebaseDatabaseService {
       throw new Error("Firebase Storage is not initialized");
     }
 
-    // Validate file is an image
     if (!file.type.startsWith("image/")) {
       throw new Error("File must be an image");
     }
 
-    // Validate file size (max 5MB)
     const MAX_SIZE = 5 * 1024 * 1024;
     if (file.size > MAX_SIZE) {
       throw new Error("Image must be smaller than 5MB");
     }
 
     try {
-      // Verify workspace ownership with timeout
       const workspace = await Promise.race([
         this.getWorkspace(workspaceCode),
         new Promise<null>((_, reject) =>
@@ -1450,7 +1351,6 @@ class FirebaseDatabaseService {
         throw new Error("Workspace not found");
       }
 
-      // Check image limit (max 10 images)
       const currentImages = workspace.assets?.screenshots || [];
       if (currentImages.length >= 10) {
         throw new Error("Maximum 10 images allowed");
@@ -1465,12 +1365,10 @@ class FirebaseDatabaseService {
 
       const uploadTask = uploadBytesResumable(storageRef, file);
 
-      // Report initial progress
       if (options.onProgress) {
         options.onProgress(0);
       }
 
-      // Add timeout to upload operation (60 seconds)
       const snapshot = await Promise.race([
         new Promise<ReturnType<typeof uploadBytesResumable>["snapshot"]>(
           (resolve, reject) => {
@@ -1503,15 +1401,9 @@ class FirebaseDatabaseService {
 
       const downloadURL = await getDownloadURL(snapshot.ref);
 
-      // Update workspace with new image URL (still using screenshots field for backward compatibility)
       await updateDoc(doc(firestore, "workspaces", workspaceCode), {
         "assets.screenshots": [...currentImages, downloadURL],
         lastModified: serverTimestamp(),
-      });
-
-      logger.info("Project image uploaded successfully", {
-        workspaceCode,
-        fileName,
       });
 
       return downloadURL;
@@ -1531,7 +1423,6 @@ class FirebaseDatabaseService {
     }
   }
 
-  // Delete project image
   async deleteProjectImage(
     workspaceCode: string,
     imageUrl: string,
@@ -1554,10 +1445,8 @@ class FirebaseDatabaseService {
         return; // No images to delete
       }
 
-      // Try to delete from storage if possible
       if (storageInstance) {
         try {
-          // Extract storage path from download URL
           const url = new URL(imageUrl);
           const pathMatch = url.pathname.match(/\/o\/(.+?)\?/);
           if (pathMatch) {
@@ -1573,18 +1462,12 @@ class FirebaseDatabaseService {
         }
       }
 
-      // Remove from Firestore
       const updatedImages = workspace.assets.screenshots.filter(
         (url) => url !== imageUrl,
       );
       await updateDoc(doc(firestore, "workspaces", workspaceCode), {
         "assets.screenshots": updatedImages,
         lastModified: serverTimestamp(),
-      });
-
-      logger.info("Project image deleted successfully", {
-        workspaceCode,
-        imageUrl,
       });
     } catch (error) {
       logger.error("Error deleting project image:", error);
@@ -1602,7 +1485,6 @@ class FirebaseDatabaseService {
     }
   }
 
-  // Add journal entry
   async addJournalEntry(
     workspaceCode: string,
     entry: Omit<JournalEntry, "id" | "timestamp">,
@@ -1637,7 +1519,6 @@ class FirebaseDatabaseService {
     }
   }
 
-  // Add context note
   async addContextNote(
     workspaceCode: string,
     note: Omit<ContextNote, "id" | "createdAt">,
@@ -1672,7 +1553,6 @@ class FirebaseDatabaseService {
     }
   }
 
-  // Subscribe to workspace changes (real-time)
   subscribeToWorkspace(
     code: string,
     callback: (workspace: Workspace | null) => void,
@@ -1709,39 +1589,26 @@ class FirebaseDatabaseService {
     return unsubscribe;
   }
 
-  // ============================================================
-  // Workspace Metrics - Delegated to workspaceMetricsService
-  // ============================================================
-
-  /**
-   * @deprecated Use workspaceMetricsService.incrementViewCount() directly
-   */
+  /** @deprecated Use workspaceMetricsService.incrementViewCount() directly */
   async incrementViewCount(code: string): Promise<void> {
     return workspaceMetricsService.incrementViewCount(code);
   }
 
-  /**
-   * @deprecated Use workspaceMetricsService.incrementAppreciation() directly
-   */
+  /** @deprecated Use workspaceMetricsService.incrementAppreciation() directly */
   async incrementAppreciation(code: string): Promise<number> {
     return workspaceMetricsService.incrementAppreciation(code);
   }
 
-  /**
-   * @deprecated Use workspaceMetricsService.adjustCommentCount() directly
-   */
+  /** @deprecated Use workspaceMetricsService.adjustCommentCount() directly */
   async adjustCommentCount(code: string, delta: number): Promise<void> {
     return workspaceMetricsService.adjustCommentCount(code, delta);
   }
 
-  /**
-   * @deprecated Use userDataService.deleteUserData() directly
-   */
+  /** @deprecated Use userDataService.deleteUserData() directly */
   async deleteUserData(userId: string): Promise<void> {
     return userDataService.deleteUserData(userId);
   }
 
-  // Helper methods
   private hasWorkspaceAccess(workspace: FirebaseWorkspace): boolean {
     const authInstance = auth;
     const currentUserId = authInstance?.currentUser?.uid;
@@ -1758,7 +1625,6 @@ class FirebaseDatabaseService {
     );
   }
 
-  // Clean data for Firebase (remove undefined values)
   private cleanDataForFirebase<T>(obj: T): T {
     if (obj === undefined || obj === null) {
       return obj;
@@ -1865,5 +1731,4 @@ class FirebaseDatabaseService {
   }
 }
 
-// Export singleton instance
 export const firebaseDatabase = FirebaseDatabaseService.getInstance();

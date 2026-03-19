@@ -127,7 +127,6 @@ export function PodView() {
     );
   }
 
-  // Group milestones by week, newest first
   const milestonesByWeek = milestones.reduce(
     (acc, m) => {
       const key = m.week;
@@ -145,7 +144,6 @@ export function PodView() {
   return (
     <div className="text-white selection:bg-blue-400/20">
       <div className="px-6 md:px-12 lg:px-20 py-12 md:py-16 max-w-3xl space-y-10">
-        {/* Back to dashboard */}
         <Link
           href="/dashboard"
           className="inline-flex items-center gap-1.5 text-sm text-white/40 hover:text-blue-400 transition-colors"
@@ -153,7 +151,6 @@ export function PodView() {
           ← Dashboard
         </Link>
 
-        {/* Pod header */}
         <div>
           <p className="text-xs font-mono text-blue-400/70 uppercase tracking-wider mb-2">
             Your Pod
@@ -166,7 +163,6 @@ export function PodView() {
           </p>
         </div>
 
-        {/* Members */}
         <div className="space-y-3">
           <p className="text-xs font-mono text-white/55 uppercase tracking-wider">
             Members
@@ -213,7 +209,6 @@ export function PodView() {
           </div>
         </div>
 
-        {/* Milestone feed */}
         <div className="space-y-3">
           <p className="text-xs font-mono text-white/55 uppercase tracking-wider">
             Milestones
@@ -263,12 +258,18 @@ export function PodView() {
                               <span className="text-[10px] text-white/30">
                                 {(() => {
                                   try {
-                                    const d = milestone.submittedAt instanceof Date
-                                      ? milestone.submittedAt
-                                      : new Date(milestone.submittedAt as unknown as string);
+                                    const d =
+                                      milestone.submittedAt instanceof Date
+                                        ? milestone.submittedAt
+                                        : new Date(
+                                            milestone.submittedAt as unknown as string,
+                                          );
                                     return isNaN(d.getTime())
                                       ? ""
-                                      : d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+                                      : d.toLocaleDateString("en-US", {
+                                          month: "short",
+                                          day: "numeric",
+                                        });
                                   } catch {
                                     return "";
                                   }
@@ -304,7 +305,6 @@ export function PodView() {
                             </div>
                           </div>
 
-                          {/* Evidence links */}
                           {milestone.evidenceLinks &&
                             milestone.evidenceLinks.length > 0 && (
                               <div className="flex flex-wrap gap-2">
@@ -330,7 +330,6 @@ export function PodView() {
                               </div>
                             )}
 
-                          {/* Comments */}
                           {milestone.comments?.length > 0 && (
                             <div className="border-t border-white/[0.04] pt-3 space-y-2">
                               {milestone.comments.map((c, i) => (
@@ -356,7 +355,6 @@ export function PodView() {
                             </div>
                           )}
 
-                          {/* Comment input */}
                           <div className="flex gap-2">
                             <input
                               type="text"

@@ -5,9 +5,6 @@ import { toast } from "sonner";
 
 import { useAuthStore } from "@/stores/authStore";
 
-/* ═══════════════════════════════════════════════════════════════
-   TYPES
-   ═══════════════════════════════════════════════════════════════ */
 interface Application {
   id: string;
   name: string;
@@ -67,9 +64,6 @@ interface Mentor {
   submittedAt: string;
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   APPLICATION REVIEW CARD
-   ═══════════════════════════════════════════════════════════════ */
 function ApplicationCard({
   app,
   onDecision,
@@ -169,9 +163,6 @@ function ApplicationCard({
   );
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   MAIN DASHBOARD
-   ═══════════════════════════════════════════════════════════════ */
 const ADMIN_EMAILS = ["laney@buffaloprojects.com", "laneyfraass@gmail.com"];
 
 export function AdminDashboard() {
@@ -187,7 +178,6 @@ export function AdminDashboard() {
   >("pending");
   const [allApplications, setAllApplications] = useState<Application[]>([]);
 
-  // Fetch all applications once for accurate counts
   useEffect(() => {
     const loadAll = async () => {
       try {
@@ -245,7 +235,6 @@ export function AdminDashboard() {
     void load();
   }, [filter, user]);
 
-  // Load info session signups
   useEffect(() => {
     if (tab !== "info-sessions") {
       return;
@@ -273,7 +262,6 @@ export function AdminDashboard() {
     void load();
   }, [tab]);
 
-  // Load mentors
   useEffect(() => {
     if (tab !== "mentors") {
       return;
@@ -320,7 +308,6 @@ export function AdminDashboard() {
     }
     setPendingAction(null);
     try {
-      // Get Firebase auth token
       const { getAuth } = await import("firebase/auth");
       const firebaseAuth = getAuth();
       const currentUser = firebaseAuth.currentUser;
@@ -366,7 +353,6 @@ export function AdminDashboard() {
     rejected: allApplications.filter((a) => a.status === "rejected").length,
   };
 
-  // Client-side admin gate — server-side is authoritative, this prevents rendering
   if (!isAdmin) {
     return (
       <div className="flex items-center justify-center px-6 py-32 text-white">
@@ -390,7 +376,6 @@ export function AdminDashboard() {
           Buffalo Projects — Cohort 1
         </h1>
 
-        {/* Tabs */}
         <div className="mt-10 flex gap-1 border-b border-white/5">
           {(
             [
@@ -418,7 +403,6 @@ export function AdminDashboard() {
 
         {tab === "applications" && (
           <>
-            {/* Stats */}
             <div className="mt-8 grid grid-cols-3 gap-4">
               <div className="border border-white/5 p-4">
                 <p className="text-2xl font-bold text-yellow-400">
@@ -446,7 +430,6 @@ export function AdminDashboard() {
               </div>
             </div>
 
-            {/* Filter */}
             <div className="mt-6 flex gap-2">
               {(["all", "pending", "accepted", "rejected"] as const).map(
                 (f) => (
@@ -465,7 +448,6 @@ export function AdminDashboard() {
               )}
             </div>
 
-            {/* Application list */}
             <div className="mt-6 space-y-4">
               {loading ? (
                 <p className="py-10 text-center text-white/40">Loading...</p>
@@ -594,9 +576,6 @@ export function AdminDashboard() {
   );
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   OPPORTUNITIES PANEL
-   ═══════════════════════════════════════════════════════════════ */
 function OpportunitiesPanel() {
   const [opportunities, setOpportunities] = useState<OpportunityItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -807,7 +786,6 @@ function OpportunitiesPanel() {
         </div>
       )}
 
-      {/* List */}
       <div className="space-y-3">
         {opportunities.map((opp) => (
           <div

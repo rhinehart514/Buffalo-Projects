@@ -38,7 +38,6 @@ function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
   const [submitting, setSubmitting] = useState(false);
   const [prefilled, setPrefilled] = useState(false);
 
-  // Pre-fill from accepted application if one exists
   useEffect(() => {
     if (prefilled) {
       return;
@@ -68,7 +67,10 @@ function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
           if (data.application.name) {
             setName(data.application.name);
           }
-          if (data.application.track === "builder" || data.application.track === "operator") {
+          if (
+            data.application.track === "builder" ||
+            data.application.track === "operator"
+          ) {
             setTrack(data.application.track);
           }
           if (data.application.whatToBuild) {
@@ -137,7 +139,6 @@ function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
         </p>
       </div>
 
-      {/* Step indicators */}
       <div className="flex items-center gap-2">
         {[1, 2, 3].map((s) => (
           <div
@@ -306,7 +307,10 @@ function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
 
       <p className="text-xs text-white/30">
         Want more structure?{" "}
-        <Link href="/apply" className="text-blue-400/60 hover:text-blue-400 transition-colors">
+        <Link
+          href="/apply"
+          className="text-blue-400/60 hover:text-blue-400 transition-colors"
+        >
           Join a cohort
         </Link>{" "}
         for weekly sessions, pods, and Demo Day.
@@ -330,7 +334,6 @@ export function DashboardScreen() {
   const [milestones, setMilestones] = useState<WeeklyMilestone[]>([]);
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
 
-  // Fetch builder + milestones — with timeout to prevent infinite skeleton
   const fetchData = useCallback(async () => {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
@@ -370,8 +373,6 @@ export function DashboardScreen() {
 
       setBuilder(builderData.builder);
 
-      // Fetch milestones and opportunities independently — failures here
-      // should NOT take down the entire dashboard
       const [milestonesRes, oppsRes] = await Promise.all([
         fetch("/api/builder/milestones", { headers, signal }).catch(() => null),
         fetch("/api/opportunities", { headers, signal }).catch(() => null),
@@ -417,7 +418,6 @@ export function DashboardScreen() {
     void fetchData();
   }, [user, authLoading, fetchData]);
 
-  // Submit milestone
   const handleSubmitMilestone = useCallback(
     async (data: {
       shipped: string;
@@ -462,7 +462,6 @@ export function DashboardScreen() {
     [builder, fetchData],
   );
 
-  // ── Error ───────────────────────────────────────────────────────
   if (viewState === "error") {
     return (
       <div className="flex items-center justify-center px-6 py-32">
@@ -487,11 +486,9 @@ export function DashboardScreen() {
     );
   }
 
-  // ── Loading skeleton ────────────────────────────────────────────
   if (viewState === "loading") {
     return (
       <div className="flex flex-col text-white md:h-[calc(100vh-62px)] md:overflow-hidden">
-        {/* StatusBar skeleton */}
         <div className="shrink-0 border-b border-white/[0.06]">
           <div className="h-1 bg-white/[0.04]" />
           <div className="flex items-center justify-between px-6 py-3 md:px-8">
@@ -502,7 +499,6 @@ export function DashboardScreen() {
             <div className="h-5 w-20 animate-pulse rounded-full bg-white/[0.06]" />
           </div>
         </div>
-        {/* Two-column skeleton */}
         <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[1fr,340px]">
           <div className="space-y-6 p-6 md:p-8">
             <div className="h-48 animate-pulse rounded-xl bg-white/[0.03]" />
@@ -517,7 +513,6 @@ export function DashboardScreen() {
     );
   }
 
-  // ── Not signed in ────────────────────────────────────────────────
   if (viewState === "not-signed-in") {
     return (
       <div className="flex items-center justify-center px-6 py-32">
@@ -537,12 +532,10 @@ export function DashboardScreen() {
     );
   }
 
-  // ── Not a builder yet — inline onboarding ─────────────────────
   if (viewState === "not-builder") {
     return <SoloOnboarding onComplete={() => void fetchData()} />;
   }
 
-  // ── Dashboard — guard against impossible state ────────────────
   if (!builder) {
     return (
       <div className="flex items-center justify-center px-6 py-32">
@@ -575,38 +568,30 @@ export function DashboardScreen() {
 
   return (
     <div className="flex flex-col text-white selection:bg-blue-400/20 md:h-[calc(100vh-62px)] md:overflow-hidden">
-      {/* Status bar — always visible */}
       <IdentityCard
         builder={builder}
         milestones={milestones}
         displayName={displayName}
       />
 
-      {/* Two-column mission control */}
       <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[1fr,340px]">
-        {/* LEFT: Workbench — what you do */}
         <div className="space-y-8 overflow-y-auto p-6 md:p-8">
-          {/* This Week (the hero) */}
           <ThisWeek
             builder={builder}
             milestones={milestones}
             onSubmitMilestone={handleSubmitMilestone}
           />
 
-          {/* Your Project (the artifact) */}
           <ProjectPreview builder={builder} milestones={milestones} />
         </div>
 
-        {/* RIGHT: Context — what surrounds you */}
         <div className="space-y-8 overflow-y-auto border-t border-white/[0.06] bg-white/[0.01] p-6 md:border-l md:border-t-0 md:bg-transparent md:p-6">
-          {/* Schedule */}
           <Timeline
             builder={builder}
             milestones={milestones}
             opportunities={opportunities}
           />
 
-          {/* Community — opportunities reframed */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
@@ -643,7 +628,6 @@ export function DashboardScreen() {
             )}
           </div>
 
-          {/* Pod — compact */}
           <div className="space-y-2">
             <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
               Your Pod

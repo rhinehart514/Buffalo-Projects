@@ -1,6 +1,3 @@
-/**
- * Workspace Store - Minimal state management for workspaces
- */
 import type { StateCreator } from "zustand";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
@@ -31,12 +28,10 @@ interface WorkspaceStore {
   loading: boolean;
   error: string | null;
 
-  // Encryption state (held in memory only, never persisted)
   encryptionKey: string | null;
   encryptionEnabled: boolean;
   encryptionKeyHint: string | null;
 
-  // Actions
   loadWorkspace: (code: string) => Promise<void>;
   loadWorkspaces: () => Promise<void>;
   createWorkspace: (data: {
@@ -72,18 +67,15 @@ interface WorkspaceStore {
   linkEvidence: (documentId: string, blockId: CanvasBlockId) => void;
   unlinkEvidence: (documentId: string, blockId: CanvasBlockId) => void;
 
-  // Encryption actions
   setEncryptionKey: (key: string | null) => void;
   enableEncryption: (password: string) => Promise<void>;
   disableEncryption: () => Promise<void>;
   decryptCurrentWorkspace: (password: string) => Promise<boolean>;
 }
 
-// Initialize domain services
 const versionService = new VersionService();
 const pivotService = new PivotDetectionService();
 
-// Helper to create store with conditional persistence (only in browser)
 const createWorkspaceStore = () => {
   const baseStore: StateCreator<WorkspaceStore> = (set, get) => {
     const generateLocalSlug = (workspace: Workspace): string => {
@@ -130,10 +122,7 @@ const createWorkspaceStore = () => {
         try {
           let workspace: Workspace | null = null;
 
-          // Special handling for "new" workspace - don't fetch from Firestore
           if (code === "new") {
-            // Return null to trigger "workspace not found" and let the editor
-            // handle showing creation UI
             set({ currentWorkspace: null, loading: false, error: null });
             return;
           }
@@ -382,10 +371,8 @@ const createWorkspaceStore = () => {
             await firebaseDatabase.deleteWorkspace(workspaceCode);
           }
 
-          // Always remove from local storage
           localWorkspaceService.deleteWorkspace(workspaceCode);
 
-          // Remove from state
           set((state) => ({
             currentWorkspace:
               state.currentWorkspace?.code === workspaceCode
@@ -629,7 +616,6 @@ const createWorkspaceStore = () => {
         get().updateWorkspace({ documents, evidenceLinks: nextLinks });
       },
 
-      // Encryption actions
       setEncryptionKey: (key) => {
         if (key) {
           set({
@@ -654,10 +640,8 @@ const createWorkspaceStore = () => {
 
         set({ loading: true, error: null });
         try {
-          // Set encryption key
           get().setEncryptionKey(password);
 
-          // Mark workspace as encrypted and save
           const encryptedWorkspace = {
             ...currentWorkspace,
             isEncrypted: true,
@@ -665,7 +649,6 @@ const createWorkspaceStore = () => {
             lastModified: new Date().toISOString(),
           };
 
-          // Encrypt and save to Firebase
           const canUseFirebase =
             isFirebaseConfigured && authService.isAuthenticated();
 
@@ -677,16 +660,11 @@ const createWorkspaceStore = () => {
             await firebaseDatabase.saveWorkspace(encrypted);
           }
 
-          // Save unencrypted to local for offline access
           localWorkspaceService.saveWorkspace(encryptedWorkspace);
 
           set({
             currentWorkspace: encryptedWorkspace,
             loading: false,
-          });
-
-          logger.info("Workspace encryption enabled", {
-            code: currentWorkspace.code,
           });
         } catch (error) {
           logger.error("Failed to enable encryption", error);
@@ -707,7 +685,6 @@ const createWorkspaceStore = () => {
 
         set({ loading: true, error: null });
         try {
-          // Remove encryption markers
           const decryptedWorkspace = {
             ...currentWorkspace,
             isEncrypted: false,
@@ -715,7 +692,6 @@ const createWorkspaceStore = () => {
             lastModified: new Date().toISOString(),
           };
 
-          // Save unencrypted to Firebase
           const canUseFirebase =
             isFirebaseConfigured && authService.isAuthenticated();
 
@@ -724,17 +700,11 @@ const createWorkspaceStore = () => {
           }
 
           localWorkspaceService.saveWorkspace(decryptedWorkspace);
-
-          // Clear encryption key
           get().setEncryptionKey(null);
 
           set({
             currentWorkspace: decryptedWorkspace,
             loading: false,
-          });
-
-          logger.info("Workspace encryption disabled", {
-            code: currentWorkspace.code,
           });
         } catch (error) {
           logger.error("Failed to disable encryption", error);
@@ -752,7 +722,6 @@ const createWorkspaceStore = () => {
           return Promise.resolve(false);
         }
 
-        // Check if workspace needs decryption
         if (isEncryptedWorkspace(currentWorkspace)) {
           try {
             const decrypted = decryptWorkspace(
@@ -768,7 +737,6 @@ const createWorkspaceStore = () => {
           }
         }
 
-        // Not encrypted, just set the key for future saves
         get().setEncryptionKey(password);
         return true;
       },
@@ -828,8 +796,6 @@ const createWorkspaceStore = () => {
         try {
           const timestamp = new Date().toISOString();
 
-          // When joining a group, disable encryption so leader can view
-          // Keep project private - only visible to owner and group leader
           const updatedWorkspace: Workspace = {
             ...currentWorkspace,
             classCode: groupCode,
@@ -851,10 +817,8 @@ const createWorkspaceStore = () => {
             localWorkspaceService.saveWorkspace(updatedWorkspace);
           }
 
-          // Clear encryption key since we disabled encryption
           get().setEncryptionKey(null);
 
-          // Add user to group's memberIds for Firestore rules
           const currentUser = authService.getCurrentUser();
           if (currentUser?.uid) {
             await groupService.joinGroup(groupCode, {
@@ -869,15 +833,10 @@ const createWorkspaceStore = () => {
           set((state) => ({
             currentWorkspace: updatedWorkspace,
             workspaces: state.workspaces.map((ws) =>
-              ws.code === currentWorkspace.code ? updatedWorkspace : ws
+              ws.code === currentWorkspace.code ? updatedWorkspace : ws,
             ),
             loading: false,
           }));
-
-          logger.info("Workspace joined group", {
-            workspaceCode: currentWorkspace.code,
-            groupCode,
-          });
         } catch (error) {
           logger.error("Failed to join group", error);
           set({ error: "Failed to join group", loading: false });
@@ -918,20 +877,15 @@ const createWorkspaceStore = () => {
             localWorkspaceService.saveWorkspace(updatedWorkspace);
           }
 
-          // Remove from group's members
           await groupService.leaveGroup(groupCode, currentWorkspace.code);
 
           set((state) => ({
             currentWorkspace: updatedWorkspace,
             workspaces: state.workspaces.map((ws) =>
-              ws.code === currentWorkspace.code ? updatedWorkspace : ws
+              ws.code === currentWorkspace.code ? updatedWorkspace : ws,
             ),
             loading: false,
           }));
-
-          logger.info("Workspace left group", {
-            workspaceCode: currentWorkspace.code,
-          });
         } catch (error) {
           logger.error("Failed to leave group", error);
           set({ error: "Failed to leave group", loading: false });
@@ -941,7 +895,6 @@ const createWorkspaceStore = () => {
     };
   };
 
-  // Only use persistence in the browser (not during SSR/SSG)
   if (typeof window === "undefined") {
     return create<WorkspaceStore>()(baseStore);
   }
@@ -949,18 +902,14 @@ const createWorkspaceStore = () => {
   return create<WorkspaceStore>()(
     persist(baseStore, {
       name: "buffalo-workspace",
-      version: 3, // Increment when schema changes
+      version: 3,
       partialize: (state) => ({
         currentWorkspace: state.currentWorkspace,
         workspaces: state.workspaces,
-        // Note: encryptionKey, encryptionEnabled, encryptionKeyHint are
-        // intentionally NOT persisted for security reasons
       }),
       migrate: (persistedState: unknown, version: number) => {
-        // Handle schema migrations for backward compatibility
         const state = persistedState as Record<string, unknown>;
         if (version === 0) {
-          // v0 -> v1: Add evidenceLinks if missing
           const migratedState = { ...state };
           const currentWorkspace = migratedState["currentWorkspace"] as Record<
             string,
@@ -981,7 +930,6 @@ const createWorkspaceStore = () => {
           return migratedState as unknown as WorkspaceStore;
         }
         if (version === 1) {
-          // v1 -> v2: Remove deprecated projectType field
           const migratedState = { ...state };
           const currentWorkspace = migratedState["currentWorkspace"] as Record<
             string,
@@ -1003,13 +951,16 @@ const createWorkspaceStore = () => {
           return migratedState as unknown as WorkspaceStore;
         }
         if (version === 2) {
-          // v2 -> v3: Migrate lookingFor to asks
           const migratedState = { ...state };
           const currentWorkspace = migratedState["currentWorkspace"] as Record<
             string,
             unknown
           > | null;
-          if (currentWorkspace && currentWorkspace["lookingFor"] && !currentWorkspace["asks"]) {
+          if (
+            currentWorkspace &&
+            currentWorkspace["lookingFor"] &&
+            !currentWorkspace["asks"]
+          ) {
             currentWorkspace["asks"] = currentWorkspace["lookingFor"];
           }
           const workspaces = migratedState["workspaces"] as
@@ -1028,19 +979,9 @@ const createWorkspaceStore = () => {
         return state as unknown as WorkspaceStore;
       },
       onRehydrateStorage: () => {
-        logger.info("Workspace store hydration started");
-        return (state, error) => {
+        return (_state, error) => {
           if (error) {
             logger.error("Workspace store hydration failed:", error);
-            // Don't clear storage automatically - let user recover data
-            logger.warn(
-              "Corrupted workspace data detected. Please contact support if issues persist.",
-            );
-          } else if (state) {
-            logger.info("Workspace store hydrated successfully", {
-              workspaceCount: state.workspaces?.length || 0,
-              hasCurrentWorkspace: !!state.currentWorkspace,
-            });
           }
         };
       },

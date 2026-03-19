@@ -292,7 +292,6 @@ Be specific. Infer what's not explicit. Each field needs real content, not place
     // Parse JSON from response (handle potential markdown code fences)
     let jsonText = geminiResponse.text.trim();
 
-    // Remove markdown code fences if present
     jsonText = jsonText.replace(/^```json?\s*/i, "").replace(/\s*```$/i, "");
 
     const jsonMatch = jsonText.match(/\{[\s\S]*\}/);
@@ -367,7 +366,6 @@ export async function importFromGitHub(
     throw new Error("Failed to fetch repository data");
   }
 
-  // Extract BMC from README if available
   let bmcData: Partial<CanvasState> = {};
   let confidence = 0.5; // Default baseline confidence
 
@@ -418,7 +416,6 @@ export async function importFromGitHub(
     "open-source",
   ].filter(Boolean);
 
-  // Determine stage
   const stage = determineStage(repo);
 
   // Build warnings

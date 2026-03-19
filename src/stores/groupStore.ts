@@ -29,7 +29,6 @@ interface GroupStore {
   clearError: () => void;
 }
 
-// Helper to create store with conditional persistence (only in browser)
 const createGroupStore = () => {
   const baseStore: StateCreator<GroupStore> = (set, _get) => ({
     groups: [],

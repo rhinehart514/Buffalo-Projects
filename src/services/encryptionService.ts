@@ -199,7 +199,6 @@ export function encryptWorkspace(
   workspace: Workspace,
   password: string,
 ): EncryptedWorkspace {
-  // Extract sensitive data
   const sensitiveData: SensitiveWorkspaceData = {
     description: workspace.description,
     projectDescription: workspace.projectDescription,
@@ -219,7 +218,6 @@ export function encryptWorkspace(
   // Encrypt sensitive data
   const encryptedData = encrypt(sensitiveData, password);
 
-  // Return workspace with encrypted envelope
   return {
     id: workspace.id,
     code: workspace.code,
@@ -336,7 +334,6 @@ export function verifyPassword(password: string, storedHash: string): boolean {
  */
 export function generateKeyHint(password: string): string {
   const hash = CryptoJS.SHA256(password).toString();
-  // Return first 8 characters as a hint
   return hash.substring(0, 8);
 }
 

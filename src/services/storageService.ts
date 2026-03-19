@@ -40,7 +40,6 @@ export class StorageService {
 
       const serialized = JSON.stringify(item);
 
-      // Check if we're approaching localStorage limit
       if (this.isApproachingStorageLimit(serialized)) {
         logger.warn(`Storage item ${key} is large, may cause issues`);
         this.cleanupExpiredItems();

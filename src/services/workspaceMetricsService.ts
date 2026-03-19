@@ -78,7 +78,6 @@ class WorkspaceMetricsService {
         lastModified: serverTimestamp(),
       });
 
-      // Get updated count to return
       const workspaceSnapshot = await getDoc(workspaceRef);
       const workspaceData = workspaceSnapshot.data();
 

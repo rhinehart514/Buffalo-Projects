@@ -92,10 +92,8 @@ class FailureNotificationService {
       timestamp: new Date().toISOString(),
     });
 
-    // Determine severity
     const severity = this.determineSeverity(context);
 
-    // Check rate limit
     if (!this.shouldNotify(context.category)) {
       logger.warn(
         `Rate limit exceeded for ${context.category} failures - suppressing notification`,

@@ -93,7 +93,11 @@ export function JoinScreen() {
       return;
     }
     // Match server-side validation (route.ts requires uppercase, lowercase, digit)
-    if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/\d/.test(password)) {
+    if (
+      !/[A-Z]/.test(password) ||
+      !/[a-z]/.test(password) ||
+      !/\d/.test(password)
+    ) {
       setError("Password must include uppercase, lowercase, and a number.");
       return;
     }
@@ -118,7 +122,6 @@ export function JoinScreen() {
 
       const { customToken } = (await res.json()) as { customToken: string };
 
-      // Sign in with custom token
       if (auth) {
         await signInWithCustomToken(auth, customToken);
       } else {

@@ -47,7 +47,6 @@ const trackOptions = [
   },
 ];
 
-/* ═══ TRACK SELECTION ═══ */
 function TrackSelection({ onSelect }: { onSelect: (track: Track) => void }) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -101,7 +100,6 @@ function TrackSelection({ onSelect }: { onSelect: (track: Track) => void }) {
   );
 }
 
-/* ═══ YES/NO ═══ */
 function YesNo({
   value,
   onChange,
@@ -131,7 +129,6 @@ function YesNo({
   );
 }
 
-/* ═══ DETAILS FORM ═══ */
 function DetailsForm({
   track,
   onBack,
@@ -288,7 +285,6 @@ function DetailsForm({
             />
           </div>
 
-          {/* Diagnostics */}
           <div className="form-row space-y-8 rounded-xl border border-white/[0.06] bg-white/[0.02] p-8">
             <p className="font-mono text-xs tracking-[0.3em] uppercase text-blue-400">
               Quick diagnostic
@@ -452,7 +448,6 @@ function DetailsForm({
   );
 }
 
-/* ═══ SUCCESS ═══ */
 function Success({ track }: { track: Track }) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -495,7 +490,6 @@ function Success({ track }: { track: Track }) {
   );
 }
 
-/* ═══ MAIN ═══ */
 export function ApplyForm() {
   const [step, setStep] = useState<"track" | "details" | "success">("track");
   const [track, setTrack] = useState<Track | null>(null);

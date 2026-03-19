@@ -1,10 +1,3 @@
-/**
- * Web Scraper Service
- *
- * Scrapes and analyzes live websites to extract project information.
- * Supports metadata extraction, content analysis, and tech stack detection.
- */
-
 import * as cheerio from "cheerio";
 
 import { geminiService } from "./geminiService";
@@ -48,9 +41,6 @@ export interface WebsiteImportResult {
   warnings: string[];
 }
 
-/**
- * Fetch HTML content from URL
- */
 async function fetchHTML(url: string): Promise<string> {
   try {
     const response = await fetch(url, {
@@ -71,13 +61,9 @@ async function fetchHTML(url: string): Promise<string> {
   }
 }
 
-/**
- * Extract metadata from HTML
- */
 function extractMetadata(html: string, url: string): WebsiteMetadata {
   const $ = cheerio.load(html);
 
-  // Extract Open Graph / Twitter Card metadata
   const getMetaContent = (selectors: string[]): string | undefined => {
     for (const selector of selectors) {
       const content = $(selector).attr("content");
@@ -136,16 +122,11 @@ function extractMetadata(html: string, url: string): WebsiteMetadata {
   };
 }
 
-/**
- * Extract main content from HTML
- */
 function extractContent(html: string): ScrapedContent {
   const $ = cheerio.load(html);
 
-  // Remove script, style, nav, footer, header
   $("script, style, nav, footer, header, aside").remove();
 
-  // Extract headings
   const headings: string[] = [];
   $("h1, h2, h3").each((_i, el) => {
     const text = $(el).text().trim();
@@ -154,7 +135,6 @@ function extractContent(html: string): ScrapedContent {
     }
   });
 
-  // Extract paragraphs
   const paragraphs: string[] = [];
   $("p").each((_i, el) => {
     const text = $(el).text().trim();
@@ -163,7 +143,6 @@ function extractContent(html: string): ScrapedContent {
     }
   });
 
-  // Extract links
   const links: { text: string; href: string }[] = [];
   $("a[href]").each((_i, el) => {
     const text = $(el).text().trim();
@@ -173,7 +152,6 @@ function extractContent(html: string): ScrapedContent {
     }
   });
 
-  // Extract images
   const images: { src: string; alt: string }[] = [];
   $("img[src]").each((_i, el) => {
     const src = $(el).attr("src");
@@ -191,9 +169,6 @@ function extractContent(html: string): ScrapedContent {
   };
 }
 
-/**
- * Detect tech stack from HTML
- */
 function detectTechStack(html: string): TechStackInfo {
   const frameworks: Set<string> = new Set();
   const libraries: Set<string> = new Set();
@@ -202,7 +177,6 @@ function detectTechStack(html: string): TechStackInfo {
 
   const htmlLower = html.toLowerCase();
 
-  // Detect frameworks
   if (htmlLower.includes("next.js") || htmlLower.includes("_next")) {
     frameworks.add("Next.js");
   }
@@ -228,7 +202,6 @@ function detectTechStack(html: string): TechStackInfo {
     frameworks.add("Remix");
   }
 
-  // Detect libraries
   if (htmlLower.includes("tailwind")) {
     libraries.add("Tailwind CSS");
   }
@@ -245,7 +218,6 @@ function detectTechStack(html: string): TechStackInfo {
     libraries.add("GSAP");
   }
 
-  // Detect platforms/hosting
   if (htmlLower.includes("vercel")) {
     platforms.add("Vercel");
   }
@@ -282,9 +254,6 @@ function detectTechStack(html: string): TechStackInfo {
   };
 }
 
-/**
- * Extract BMC fields using AI analysis
- */
 async function extractBMCFromWebsite(
   metadata: WebsiteMetadata,
   content: ScrapedContent,
@@ -323,7 +292,6 @@ Return JSON only: {"valuePropositions":"...","customerSegments":"...","channels"
   try {
     const geminiResponse = await geminiService.generateContent(prompt);
 
-    // Parse JSON from response
     const jsonMatch = geminiResponse.text.match(/\{[\s\S]*\}/);
     if (!jsonMatch) {
       console.warn("Could not parse BMC JSON from Gemini response");
@@ -342,13 +310,9 @@ Return JSON only: {"valuePropositions":"...","customerSegments":"...","channels"
   }
 }
 
-/**
- * Import project data from a live website URL
- */
 export async function importFromWebsite(
   url: string,
 ): Promise<WebsiteImportResult> {
-  // Validate URL
   let parsedURL: URL;
   try {
     parsedURL = new URL(url);
@@ -360,15 +324,12 @@ export async function importFromWebsite(
     throw new Error(`Invalid URL: ${message}`);
   }
 
-  // Fetch HTML
   const html = await fetchHTML(parsedURL.href);
 
-  // Extract data
   const metadata = extractMetadata(html, parsedURL.href);
   const content = extractContent(html);
   const techStack = detectTechStack(html);
 
-  // Extract BMC using AI
   const bmcData = await extractBMCFromWebsite(metadata, content, techStack);
 
   // Calculate confidence
@@ -377,14 +338,12 @@ export async function importFromWebsite(
   ).length;
   const confidence = Math.min(0.9, 0.2 + (filledFields / 9) * 0.7);
 
-  // Build tags
   const tags = [
     ...(metadata.keywords || []).slice(0, 5),
     ...techStack.frameworks,
     ...techStack.platforms.slice(0, 2),
   ].filter(Boolean);
 
-  // Build warnings
   const warnings: string[] = [];
   if (!metadata.description) {
     warnings.push("No meta description found");
@@ -399,14 +358,11 @@ export async function importFromWebsite(
     warnings.push("Could not extract BMC fields automatically");
   }
 
-  // Generate business description using AI (not website content)
   let businessDescription = metadata.description || "";
 
-  // If we have AI-extracted BMC data, generate a proper business description
   if (Object.keys(bmcData).length > 0) {
     const descParts: string[] = [];
 
-    // Build description from extracted BMC fields
     if (bmcData.valuePropositions) {
       descParts.push(bmcData.valuePropositions);
     }
@@ -422,7 +378,6 @@ export async function importFromWebsite(
     }
   }
 
-  // Fallback: Use meta description or generic description (but NOT page content)
   if (!businessDescription) {
     businessDescription =
       metadata.description ||
@@ -443,9 +398,6 @@ export async function importFromWebsite(
   };
 }
 
-/**
- * Check if URL is a valid website (not GitHub, Product Hunt, etc.)
- */
 export function isWebsiteURL(url: string): boolean {
   try {
     const parsed = new URL(url);

@@ -65,10 +65,8 @@ VERCEL_ENV_VARS.txt
 *storybook.log
 storybook-static
 .playwright-mcp/
-.claude/rules/
-.claude/commands/
-.claude/settings.json
-.claude/knowledge/
-.claude/cache/
-.claude/plans/
-.claude/scores/
+.claude/
+agents/
+taste-*.png
+signin-page.png
+scripts/seed-*.mjs

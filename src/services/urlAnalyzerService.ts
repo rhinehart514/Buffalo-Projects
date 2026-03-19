@@ -88,7 +88,6 @@ export function normalizeURL(url: string): string {
     return trimmed;
   }
 
-  // Add https:// prefix
   return `https://${trimmed}`;
 }
 

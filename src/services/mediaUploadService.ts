@@ -165,7 +165,6 @@ class MediaUploadService {
     }
 
     try {
-      // Delete from storage
       if (storageInstance && document.storageFullPath) {
         try {
           const storageRef = ref(storageInstance, document.storageFullPath);
@@ -175,7 +174,6 @@ class MediaUploadService {
         }
       }
 
-      // Update workspace
       const workspaceRef = doc(firestore, "workspaces", workspaceCode);
       const workspaceSnapshot = await getDoc(workspaceRef);
 
@@ -421,12 +419,10 @@ class MediaUploadService {
     }
 
     try {
-      // Delete from storage
       if (storageInstance) {
         await this.deleteImageFromStorage(imageUrl);
       }
 
-      // Update workspace
       const updatedImages = currentImages.filter((url) => url !== imageUrl);
       await updateDoc(doc(firestore, "workspaces", workspaceCode), {
         "assets.screenshots": updatedImages,
