@@ -342,19 +342,18 @@ export function AdminDashboard() {
         },
       });
       if (res.ok) {
-        setApplications((prev) =>
-          prev.map((a) =>
-            a.id === appId
-              ? {
-                  ...a,
-                  status: decision,
-                  ...(decision === "accepted"
-                    ? { inviteStatus: "sent" as const }
-                    : {}),
-                }
-              : a,
-          ),
-        );
+        const updater = (a: Application) =>
+          a.id === appId
+            ? {
+                ...a,
+                status: decision,
+                ...(decision === "accepted"
+                  ? { inviteStatus: "sent" as const }
+                  : {}),
+              }
+            : a;
+        setApplications((prev) => prev.map(updater));
+        setAllApplications((prev) => prev.map(updater));
       }
     } catch {
       toast.error("Something went wrong. Please try again.");

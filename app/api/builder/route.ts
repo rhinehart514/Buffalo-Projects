@@ -13,6 +13,32 @@ export async function GET(request: Request) {
   try {
     const builder = await getBuilder(decoded.uid);
     if (!builder) {
+      // Check for accepted application to pre-fill onboarding
+      const url = new URL(request.url);
+      if (url.searchParams.get("check_application") === "1") {
+        const { adminDb } = await import("@/services/firebaseAdmin");
+        const appSnap = await adminDb
+          .collection("applications")
+          .where("email", "==", decoded.email)
+          .where("status", "==", "accepted")
+          .limit(1)
+          .get();
+        if (!appSnap.empty) {
+          const appData = appSnap.docs[0]!.data() as {
+            name?: string;
+            track?: string;
+            whatToBuild?: string;
+          };
+          return NextResponse.json({
+            builder: null,
+            application: {
+              name: appData.name ?? "",
+              track: appData.track ?? "builder",
+              whatToBuild: appData.whatToBuild ?? "",
+            },
+          });
+        }
+      }
       return NextResponse.json({ builder: null });
     }
     return NextResponse.json({ builder });

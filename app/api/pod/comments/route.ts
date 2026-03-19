@@ -1,10 +1,16 @@
 import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
+import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import { getBuilder, addComment } from "@/services/acceleratorService";
 import { adminDb } from "@/services/firebaseAdmin";
 
 export async function POST(request: Request) {
+  const rateLimit = await enforceApiRateLimit(request);
+  if (!rateLimit.allowed && rateLimit.response) {
+    return rateLimit.response;
+  }
+
   const decoded = await verifyAuth(request);
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

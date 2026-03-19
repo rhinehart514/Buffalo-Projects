@@ -92,13 +92,21 @@ export function JoinScreen() {
       setError("Password must be at least 8 characters.");
       return;
     }
+    // Match server-side validation (route.ts requires uppercase, lowercase, digit)
+    if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/\d/.test(password)) {
+      setError("Password must include uppercase, lowercase, and a number.");
+      return;
+    }
 
     setSubmitting(true);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
     try {
       const res = await fetch("/api/auth/join", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token, password }),
+        signal: controller.signal,
       });
 
       if (!res.ok) {
@@ -121,9 +129,15 @@ export function JoinScreen() {
 
       toast.success("Account created! Welcome to Buffalo Projects.");
       router.replace("/dashboard");
-    } catch {
-      setError("Something went wrong. Please try again.");
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setError("Request timed out. Please try again.");
+      } else {
+        setError("Something went wrong. Please try again.");
+      }
       setSubmitting(false);
+    } finally {
+      clearTimeout(timeout);
     }
   };
 

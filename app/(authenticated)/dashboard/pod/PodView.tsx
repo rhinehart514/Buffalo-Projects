@@ -259,6 +259,22 @@ export function PodView() {
                                 ? "Operator"
                                 : "Builder"}
                             </span>
+                            {milestone.submittedAt && (
+                              <span className="text-[10px] text-white/30">
+                                {(() => {
+                                  try {
+                                    const d = milestone.submittedAt instanceof Date
+                                      ? milestone.submittedAt
+                                      : new Date(milestone.submittedAt as unknown as string);
+                                    return isNaN(d.getTime())
+                                      ? ""
+                                      : d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+                                  } catch {
+                                    return "";
+                                  }
+                                })()}
+                              </span>
+                            )}
                           </div>
 
                           <div className="space-y-2 text-sm">

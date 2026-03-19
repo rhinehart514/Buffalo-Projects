@@ -36,6 +36,53 @@ function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
   const [tags, setTags] = useState("");
   const [seekingTypes, setSeekingTypes] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
+  const [prefilled, setPrefilled] = useState(false);
+
+  // Pre-fill from accepted application if one exists
+  useEffect(() => {
+    if (prefilled) {
+      return;
+    }
+    const prefill = async () => {
+      try {
+        const { getAuth } = await import("firebase/auth");
+        const currentUser = getAuth().currentUser;
+        if (!currentUser) {
+          return;
+        }
+        const idToken = await currentUser.getIdToken();
+        const res = await fetch("/api/builder?check_application=1", {
+          headers: { Authorization: `Bearer ${idToken}` },
+        });
+        if (!res.ok) {
+          return;
+        }
+        const data = (await res.json()) as {
+          application?: {
+            name?: string;
+            track?: string;
+            whatToBuild?: string;
+          };
+        };
+        if (data.application) {
+          if (data.application.name) {
+            setName(data.application.name);
+          }
+          if (data.application.track === "builder" || data.application.track === "operator") {
+            setTrack(data.application.track);
+          }
+          if (data.application.whatToBuild) {
+            setProjectTitle(data.application.whatToBuild);
+          }
+        }
+      } catch {
+        // Pre-fill is best-effort — don't block onboarding
+      } finally {
+        setPrefilled(true);
+      }
+    };
+    void prefill();
+  }, [prefilled]);
 
   const handleCreate = async () => {
     if (!name.trim()) {
