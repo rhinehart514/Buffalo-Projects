@@ -3,8 +3,8 @@ project:
   mode: build
 
 value:
-  hypothesis: "Builders who join a structured 5-week cohort with weekly milestones, pod accountability, and matched opportunities will ship more than builders working alone"
-  user: "Active cohort members building a project through the Buffalo Projects 5-week program"
+  hypothesis: "Builders who use Buffalo Projects find real opportunities through their project work — the platform connects building to outcomes, whether through a cohort or solo"
+  user: "Anyone building something — solo builders, cohort members, and alumni"
   signals:
     - name: milestone_submissions
       description: "Builders submitting weekly shipped/learned/next milestones"
@@ -18,13 +18,17 @@ value:
       description: "Builders advancing through weeks 1-5"
       target: "70%+ reach week 3"
       measurable: true
+    - name: opportunity_engagement
+      description: "Builders clicking, saving, or applying to opportunities from the feed"
+      target: "30%+ of active builders engage with at least 1 opportunity per month"
+      measurable: true
 
 # ── Features ─────────────────────────────────────────
 # Ordered by what builders interact with AFTER signing in.
 # Public pages are supporting cast, not the product.
 features:
   dashboard:
-    delivers: "Mission control home screen — StatusBar orientation, left panel (this-week workbench + project artifact), right panel (schedule + community + pod) — two-column viewport-locked layout so builders see everything at a glance"
+    delivers: "Mission control home screen — IdentityCard orientation, left panel (this-week workbench + project artifact), right panel (schedule + community + pod) — two-column viewport-locked layout so builders see everything at a glance"
     for: "Active cohort members"
     code:
       [
@@ -82,12 +86,12 @@ features:
     depends_on: [milestones]
 
   opportunities:
-    delivers: "Tag-matched opportunity feed — internships, jobs, grants, mentorships filtered by builder's project tags so the cohort connects to real-world outcomes"
-    for: "Builders looking for what's next after or during the cohort"
+    delivers: "Open opportunity ecosystem — internships, jobs, grants, mentorships matched by project tags, accessible to all builders (solo, cohort, alumni) — the retention layer that makes Buffalo worth returning to"
+    for: "All builders looking for real-world outcomes from their project work"
     code:
-      ["app/(authenticated)/dashboard/opportunities/", "app/api/opportunities/"]
+      ["app/(public)/opportunities/", "app/(authenticated)/dashboard/opportunities/", "app/api/opportunities/"]
     status: active
-    weight: 3
+    weight: 5
     maturity: building
     depends_on: [dashboard]
 
@@ -128,12 +132,12 @@ features:
     depends_on: [auth-shell, landing]
 
   program-hub:
-    delivers: "Single /program page consolidating program details"
+    delivers: "Single /program page consolidating program details — schedule, tracks, what to expect"
     for: "Prospective builders evaluating whether to join"
     code: ["app/(public)/program/page.tsx"]
-    status: killed
-    killed_reason: "Curriculum page already covers program info. Separate /program page would split information and create maintenance burden. Removed from nav 2026-03-18."
-    killed_date: "2026-03-18"
+    status: active
+    weight: 2
+    maturity: working
 
   dashboard-continuation:
     delivers: "First-sign-in experience that continues the funnel story — shows builder's track, current week, cohort name, and seeded next action — so signing in feels like progress, not entering a different product"
@@ -143,10 +147,23 @@ features:
         "app/(authenticated)/dashboard/DashboardScreen.tsx",
         "app/(authenticated)/dashboard/components/",
       ]
-    status: planned
+    status: active
     weight: 5
-    maturity: planned
+    maturity: building
     depends_on: [dashboard, join-flow]
+
+  solo-mode:
+    delivers: "Solo builder onboarding — create a project and start building without joining a cohort, with access to workspace, milestones, proof page, and opportunity feed"
+    for: "Builders who want to use Buffalo outside of a cohort cycle"
+    code:
+      [
+        "app/(authenticated)/dashboard/DashboardScreen.tsx",
+        "app/(auth)/join/",
+      ]
+    status: planned
+    weight: 4
+    maturity: planned
+    depends_on: [dashboard, auth]
 
   # ── Killed routes ──
 
