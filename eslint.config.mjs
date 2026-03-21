@@ -195,6 +195,7 @@ export default [
       "tools/**",
       "src/dataconnect-generated/**",
       "**/*.cjs",
+      "next-sitemap.config.js",
       "**/*.stories.ts",
       "**/*.stories.tsx",
       "src/stories/**",

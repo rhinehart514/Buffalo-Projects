@@ -2,8 +2,6 @@
   "$schema": "https://unpkg.com/knip@latest/schema.json",
   "entry": ["src/**/*.{ts,tsx}", "tests/**/*.ts"],
   "ignore": ["dist/**", "build/**", "coverage/**", "public/**"],
-  "ignoreDependencies": ["firebase-tools"],
-  "ignoreBinaries": ["firebase"],
   "rules": {
     "duplicates": "off"
   }

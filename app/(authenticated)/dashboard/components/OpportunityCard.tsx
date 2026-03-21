@@ -2,7 +2,7 @@
 
 import type { Opportunity } from "@/types/accelerator";
 
-export const TYPE_COLORS: Record<Opportunity["type"], string> = {
+const TYPE_COLORS: Record<Opportunity["type"], string> = {
   internship: "border-purple-500/30 bg-purple-500/10 text-purple-400",
   job: "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
   grant: "border-amber-500/30 bg-amber-500/10 text-amber-400",

@@ -58,6 +58,9 @@ coverage/
 test-results/
 playwright-report/
 ruthless-audit-*.png
+audit-*.png
+fix-*.png
+flows-*.png
 
 # Deployment helper files (contain template credentials)
 VERCEL_ENV_VARS.txt

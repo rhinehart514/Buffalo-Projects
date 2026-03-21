@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { IdentityCard } from "./components/IdentityCard";
 import { OpportunityCard } from "./components/OpportunityCard";
 import { ProjectPreview } from "./components/ProjectPreview";
-import { IdentityCard } from "./components/IdentityCard";
 import { ThisWeek } from "./components/ThisWeek";
 import { Timeline } from "./components/Timeline";
 
@@ -336,7 +336,7 @@ export function DashboardScreen() {
 
   const fetchData = useCallback(async () => {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 10000);
+    const timeout = setTimeout(() => controller.abort(), 20000);
 
     try {
       const { getAuth } = await import("firebase/auth");

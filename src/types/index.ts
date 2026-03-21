@@ -668,133 +668,6 @@ export interface EmbedConfig {
   copyable?: boolean; // Shows copy embed code button
 }
 
-// Class Management Types
-export interface ClassWorkspace {
-  id: string;
-  classCode: string; // "BUF-CLASS-SPRING24-ENT101"
-  teacherCode: string; // "BUF-TEACH-XXXX" for teacher access
-  name: string; // Display name (e.g., "Entrepreneurship 101")
-  instructor: string;
-  semester: string;
-  year: number;
-  isActive: boolean;
-
-  // Settings
-  allowPublicProjects: boolean;
-  requireProjectSubmission: boolean;
-  maxProjectsPerStudent?: number;
-
-  // Dates
-  startDate: string;
-  endDate: string;
-  createdAt: string;
-
-  // Teacher permissions
-  permissions: TeacherPermissions;
-
-  // Student management
-  studentWorkspaces: string[]; // Array of student BUF-XXXX codes
-  assignments: Assignment[];
-
-  // Analytics cache
-  lastAnalyticsUpdate?: string;
-  analytics?: ClassAnalytics;
-}
-
-export interface TeacherPermissions {
-  canViewAllStudentWork: boolean;
-  canEditStudentProjects: boolean;
-  canCreateAssignments: boolean;
-  canExportClassData: boolean;
-  canManageStudentAccess: boolean;
-  canViewPrivateNotes: boolean;
-}
-
-export interface ClassStudent {
-  projectCode: string; // BUF-XXXX
-  studentName?: string; // Optional, can be anonymous
-  joinedAt: string;
-  lastActive: string;
-  projectCount: number;
-  currentStage?: ProjectStage;
-  completedAssignments: string[];
-  isActive: boolean;
-}
-
-export interface Assignment {
-  id: string;
-  title: string;
-  description: string;
-  dueDate: string;
-  createdAt: string;
-  requirements: AssignmentRequirement[];
-  submissions: StudentSubmission[];
-  isRequired: boolean;
-  maxScore?: number;
-}
-
-export interface AssignmentRequirement {
-  id: string;
-  type:
-    | "canvas_completion"
-    | "journal_entry"
-    | "version_count"
-    | "pivot_analysis"
-    | "custom";
-  description: string;
-  criteria: Record<string, unknown>; // Flexible criteria based on type
-}
-
-export interface StudentSubmission {
-  studentCode: string;
-  submittedAt: string;
-  versionId?: string;
-  notes?: string;
-  status: "pending" | "completed" | "late" | "missing";
-  grade?: number;
-  feedback?: string;
-}
-
-export interface ClassAnalytics {
-  totalStudents: number;
-  activeStudents: number;
-  totalProjects: number;
-  activeProjects: number;
-  averagePivots: number;
-  averageVersions: number;
-  engagementScore: number;
-  completionRates: Record<string, number>;
-  stageDistribution: Record<ProjectStage, number>;
-  lastWeekActivity: number;
-  commonChallenges: string[];
-}
-
-// Legacy interface for backward compatibility
-export interface ClassInfo {
-  id: string;
-  code: string;
-  name: string;
-  instructor: string;
-  institution?: string; // Added for institution tracking
-  semester: string;
-  year?: number;
-  students?: ClassStudent[]; // Added for backward compatibility
-  isActive?: boolean;
-  allowPublicProjects?: boolean;
-  requireProjectSubmission?: boolean;
-  maxProjectsPerStudent?: number;
-  startDate?: string;
-  endDate?: string;
-  createdAt: string;
-  currentAssignment?: {
-    id: string;
-    title: string;
-    description: string;
-    dueDate: string;
-    requirements: string[];
-  };
-}
-
 // Group Management (Legacy - being reworked into Pods)
 export interface GroupMember {
   workspaceCode: string;
@@ -803,6 +676,23 @@ export interface GroupMember {
   joinedAt: string;
   lastActivity: string;
   status: "active" | "invited" | "archived";
+}
+
+export interface Assignment {
+  id: string;
+  title: string;
+  description: string;
+  dueDate: string;
+  createdAt: string;
+  requirements: {
+    id: string;
+    type: string;
+    description: string;
+    criteria: Record<string, unknown>;
+  }[];
+  submissions: { studentCode: string; submittedAt: string; status: string }[];
+  isRequired: boolean;
+  maxScore?: number;
 }
 
 export interface Group {
@@ -821,19 +711,6 @@ export interface Group {
   allowPublicProjects?: boolean;
   requireProjectSubmission?: boolean;
 }
-
-// ============================================
-// Educator Workspace System (Jan 2026 Pivot)
-// ============================================
-
-/**
- * Visibility setting for student projects within a workspace
- * - "private": Students only see their own project
- * - "workspace": Students can see all projects in the workspace
- */
-// WorkspaceVisibility and WorkspaceParticipant removed (accelerator pivot)
-
-// EdWorkspace removed (accelerator pivot)
 
 // Project Stages
 export type ProjectStage =
