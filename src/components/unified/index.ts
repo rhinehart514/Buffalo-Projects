@@ -132,20 +132,6 @@ export { ProjectAbout } from "../projects/ProjectAbout";
 export { ProjectBMC } from "../projects/ProjectBMC";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// MOTION - Animation components
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-export {
-  HeroGradients,
-  RevealText,
-  ScrollReveal,
-  ScrollRevealList,
-  ScrollRevealItem,
-  FloatingCard,
-  SlideIn,
-} from "../motion";
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // TOKENS - Design system tokens
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 

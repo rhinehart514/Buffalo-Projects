@@ -1,7 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@latest/schema.json",
   "entry": ["src/**/*.{ts,tsx}", "tests/**/*.ts"],
-  "ignore": ["dist/**", "build/**", "coverage/**", "public/**"],
+  "ignore": ["dist/**", "build/**", "coverage/**", "public/**", "next-sitemap.config.js"],
   "rules": {
     "duplicates": "off"
   }
