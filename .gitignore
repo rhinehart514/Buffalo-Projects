@@ -76,3 +76,7 @@ agents/
 taste-*.png
 signin-page.png
 scripts/seed-*.mjs
+
+# rhino-os (eval/config — not project code)
+config/rhino.yml
+config/evals/
