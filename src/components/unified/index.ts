@@ -1,21 +1,12 @@
 /**
  * Unified Design System - Single Import Point
- * Buffalo Projects Design System
- *
- * Import everything from here for consistency
- * Example: import { Button, Card, ProjectCard } from "@/components/unified"
+ * Import from here: import { Button, Card } from "@/components/unified"
  */
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// NAVIGATION - Adaptive nav for entire product
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
+// Navigation
 export { AdaptiveNav } from "./AdaptiveNav";
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CORE UI COMPONENTS - Enhanced shadcn primitives
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
+// Core UI (enhanced shadcn)
 export { Button } from "../ui-next";
 export { Input, Textarea } from "../ui-next";
 export {
@@ -32,7 +23,6 @@ export { FeatureCard } from "../ui/card";
 export { Progress } from "../ui/progress";
 export { Switch } from "../ui/switch";
 
-// Dialog exports
 export {
   Dialog,
   DialogContent,
@@ -43,10 +33,8 @@ export {
   DialogTrigger,
 } from "../ui/dialog";
 
-// Alert exports
 export { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 
-// Select exports
 export {
   Select,
   SelectContent,
@@ -60,7 +48,6 @@ export {
   SelectValue,
 } from "../ui/select";
 
-// DropdownMenu exports
 export {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -79,13 +66,9 @@ export {
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 
-// Avatar exports
 export { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-
-// Tabs exports
 export { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 
-// Sheet exports
 export {
   Sheet,
   SheetClose,
@@ -97,44 +80,13 @@ export {
   SheetTrigger,
 } from "../ui/sheet";
 
-// ScrollArea exports
 export { ScrollArea, ScrollBar } from "../ui/scroll-area";
-
-// Separator export
 export { Separator } from "../ui/separator";
-
-// Toaster export (Sonner)
 export { Toaster } from "../ui/sonner";
-
-// TextHoverEffect export
 export { TextHoverEffect } from "../ui/text-hover-effect";
-
-// Skeleton and other utilities
 export { Skeleton } from "../ui/Skeleton";
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// PROJECT COMPONENTS - Project/workspace display components
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-export { ProjectCard } from "../projects/ProjectCard";
-export {
-  ProjectCardSkeleton,
-  ProjectCardSkeletonGrid,
-} from "../projects/ProjectCardSkeleton";
-
-// Project Detail Page Components - Visual-first showcase
-export { ProjectDetailPage } from "../projects/ProjectDetailPage";
-export { ProjectHero } from "../projects/ProjectHero";
-export { ProjectLinks } from "../projects/ProjectLinks";
-export { ProjectGallery } from "../projects/ProjectGallery";
-export { ProjectStats } from "../projects/ProjectStats";
-export { ProjectAbout } from "../projects/ProjectAbout";
-export { ProjectBMC } from "../projects/ProjectBMC";
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// TOKENS - Design system tokens
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
+// Tokens
 export { ANIMATIONS } from "../../lib/animations";
 export {
   SPACING,
@@ -151,18 +103,9 @@ export {
   PATTERNS,
 } from "../../lib/tokens";
 
-// Workspace-specific tokens
 export {
   CANVAS_BLOCK,
   PIVOT,
   WORKSPACE_SURFACE,
   STAGE_COLORS,
 } from "../../tokens/semantic/components";
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// LEGACY SUPPORT - Keep for gradual migration
-// These will be removed in future versions
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-// Export old Button for components that still need asChild support
-export { Button as LegacyButton } from "../ui/button";
