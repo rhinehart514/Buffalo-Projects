@@ -5,60 +5,26 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { useAuthStore } from "@/stores/authStore";
 
-const accent = {
-  text: "text-blue-400",
-  textMuted: "text-blue-400/70",
-  bg: "bg-blue-500",
-  bgSubtle: "bg-blue-500/10",
-  selection: "selection:bg-blue-400/20",
+/*
+ * "Honest Work" design language
+ *
+ * - Warm dark background (#111114), not cold black
+ * - Content IS the design — real names, real milestones, real Buffalo references
+ * - Monospace for structural text (labels, dates, statuses, tags) — the voice of the system
+ * - Left-border accent cards as THE component motif (proof page DNA)
+ * - Blue primary + amber warmth for activity signals
+ * - Visible vertical structure — rule lines, left-aligned spine
+ * - "Fiercely friendly" — warm, direct, unpretentious
+ */
+
+const bg = {
+  base: "bg-[#111114]",
+  elevated: "bg-[#18181c]",
+  card: "bg-[#1a1a1f]",
 };
-const S = "py-20 md:py-28 px-6 md:px-12 lg:px-20";
-
-const layers = [
-  {
-    num: "01",
-    title: "Build something real",
-    desc: "Join a 5-week cohort. Pick your track — startup or operator. Ship milestones every week with your pod of 4-6 builders.",
-    link: { label: "See the program", href: "/program" },
-  },
-  {
-    num: "02",
-    title: "Your proof page goes live",
-    desc: "Everything you build becomes a living proof page at buffaloprojects.com/b/you. Shows your journey, your impact, your tech stack. Auto-updates from GitHub.",
-    link: { label: "Browse builders", href: "/builders" },
-  },
-  {
-    num: "03",
-    title: "Opportunities find you",
-    desc: "Your proof page connects you to internships, jobs, grants, and mentorship in the WNY ecosystem. You build. We match.",
-    link: { label: "See opportunities", href: "/opportunities" },
-  },
-];
-
-const tracks = [
-  {
-    id: "builder",
-    cols: "md:col-span-3",
-    href: "/program#curriculum",
-    letter: "B",
-    trackLabel: "Builder Track",
-    heading: "I have something I want to ship.",
-    body: "An app, a product, a company. Validate your idea, build it in public, and pitch at Demo Day.",
-    pill: "Idea \u2192 working product",
-    meta: "Demo Day pitch",
-  },
-  {
-    id: "operator",
-    cols: "md:col-span-2",
-    href: "/program#curriculum",
-    letter: "O",
-    trackLabel: "Operator Track",
-    heading: "I want to build something that changes how I work.",
-    body: "Automate a workflow, redesign a process, solve a problem your team actually has. Ship it and show the impact.",
-    pill: "Problem \u2192 measurable impact",
-    meta: "Demo Day showcase",
-  },
-];
+const border = "border-white/[0.08]";
+const rule = "border-white/[0.06]";
+const mono = "font-mono text-xs tracking-[0.2em] uppercase";
 
 function Reveal({
   children,
@@ -91,7 +57,7 @@ function Reveal({
           obs.unobserve(el);
         }
       },
-      { threshold: 0.1 },
+      { threshold: 0.12 },
     );
     obs.observe(el);
     return () => obs.disconnect();
@@ -99,543 +65,415 @@ function Reveal({
   return (
     <div
       ref={ref}
-      className={`transition-all duration-700 ease-out will-change-transform ${on ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"} ${className}`}
+      className={`transition-all duration-700 ease-out will-change-transform ${on ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"} ${className}`}
     >
       {children}
     </div>
   );
 }
 
+/* ─── Data ──────────────────────────────────────────────────────────── */
+
+const steps = [
+  {
+    num: "01",
+    title: "Build something real",
+    desc: "Join a 5-week cohort. Pick your track — startup or operator. Ship milestones every week with your pod of 4-6 builders.",
+    link: { label: "See the program", href: "/program" },
+  },
+  {
+    num: "02",
+    title: "Your proof page goes live",
+    desc: "Everything you build becomes a living proof page at buffaloprojects.com/b/you. Your journey, your impact, your tech stack — auto-updated from GitHub.",
+    link: { label: "Browse builders", href: "/builders" },
+  },
+  {
+    num: "03",
+    title: "Opportunities find you",
+    desc: "Your proof page connects you to internships, jobs, grants, and mentorship in the WNY ecosystem. You build. We match.",
+    link: { label: "See opportunities", href: "/opportunities" },
+  },
+];
+
+const tracks = [
+  {
+    id: "builder",
+    label: "Builder Track",
+    heading: "I have something I want to ship.",
+    body: "An app, a product, a company. Validate your idea, build it in public, and pitch at Demo Day.",
+    outcome: "Idea → working product",
+    href: "/program#curriculum",
+  },
+  {
+    id: "operator",
+    label: "Operator Track",
+    heading: "I want to build something that changes how I work.",
+    body: "Automate a workflow, redesign a process, solve a problem your team actually has. Ship it and show the impact.",
+    outcome: "Problem → measurable impact",
+    href: "/program#curriculum",
+  },
+];
+
+/* ─── Page ──────────────────────────────────────────────────────────── */
+
 export function HomeScreen() {
-  const [hovered, setHovered] = useState<string | null>(null);
   const { user, loading: authLoading } = useAuthStore();
   const isAuthenticated = !authLoading && !!user;
 
   return (
-    <div
-      className={`bg-[#09090b] text-white ${accent.selection} overflow-x-hidden`}
-    >
-      {/* Hero */}
-      <section className="relative min-h-[100svh] flex flex-col justify-center pt-24 md:pt-28 pb-10 md:pb-16 px-6 md:px-12 lg:px-20">
-        <Reveal>
-          <p
-            className={`font-mono text-xs tracking-[0.3em] uppercase ${accent.textMuted} mb-4`}
-          >
-            Open builder community · Buffalo, NY
-          </p>
-        </Reveal>
-        <Reveal delay={80}>
-          <h1 className="text-[clamp(3.5rem,12vw,9rem)] font-bold leading-[0.85] tracking-tighter max-w-5xl">
-            <span className="text-white">Buffalo</span>
-            <br />
-            <span className="relative">
-              <span
-                className="absolute inset-0 -inset-x-12 -inset-y-6 rounded-full opacity-40 blur-[80px] pointer-events-none"
-                style={{
-                  background:
-                    "radial-gradient(ellipse at center, rgba(59,130,246,0.4) 0%, transparent 70%)",
-                }}
-              />
-              <span className={`relative ${accent.text}`}>Projects</span>
-            </span>
-          </h1>
-        </Reveal>
-        <div className="mt-8 md:mt-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6 max-w-6xl">
-          <Reveal delay={160}>
-            <p className="text-base md:text-lg text-white/65 max-w-md leading-relaxed">
+    <div className={`${bg.base} text-white selection:bg-blue-400/20 overflow-x-hidden`}>
+
+      {/* ── Hero ─────────────────────────────────────────────────────── */}
+      <section className="relative min-h-[100svh] flex flex-col justify-end pb-16 md:pb-24 pt-24 px-6 md:px-12 lg:px-20">
+        <div className="max-w-6xl">
+          <Reveal>
+            <p className={`${mono} text-blue-400/60 mb-5`}>
+              Open builder community · Buffalo, NY
+            </p>
+          </Reveal>
+          <Reveal delay={60}>
+            <h1 className="text-[clamp(3rem,10vw,7.5rem)] font-bold leading-[0.88] tracking-[-0.04em] max-w-4xl">
+              <span className="text-[#f0ece6]">Buffalo</span>
+              <br />
+              <span className="text-blue-400">Projects</span>
+            </h1>
+          </Reveal>
+          <Reveal delay={140}>
+            <p className="mt-8 text-base md:text-lg text-white/55 max-w-lg leading-relaxed">
               Build something real over 5 weeks. Get a living proof page that
               auto-updates from your actual work. Connect to opportunities in
               WNY.
             </p>
-            <p className="mt-3 text-sm text-white/60">
-              Spring 2026 cohort starts April 7. Free and open to everyone.
-            </p>
           </Reveal>
-          <Reveal delay={240}>
-            <div className="flex flex-wrap items-center gap-4 shrink-0">
-              {isAuthenticated ? (
-                <>
-                  <Link
-                    href="/dashboard"
-                    className={`group flex items-center gap-2 text-sm font-medium text-white ${accent.bg} px-6 py-3 rounded-full hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] transition-all`}
-                  >
-                    Go to dashboard
-                    <span className="inline-block transition-transform group-hover:translate-x-0.5">
-                      →
-                    </span>
-                  </Link>
-                  <Link
-                    href="/apply"
-                    className="text-sm text-white/50 hover:text-white/80 transition-colors py-3"
-                  >
-                    Join the next cohort →
-                  </Link>
-                </>
-              ) : (
-                <>
-                  <Link
-                    href="/apply"
-                    className={`group flex items-center gap-2 text-sm font-medium text-white ${accent.bg} px-6 py-3 rounded-full hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] transition-all`}
-                  >
-                    Apply for Cohort 1
-                    <span className="inline-block transition-transform group-hover:translate-x-0.5">
-                      →
-                    </span>
-                  </Link>
-                  <Link
-                    href="/builders"
-                    className="text-sm text-white/50 hover:text-white/80 transition-colors py-3"
-                  >
-                    Browse builders
-                  </Link>
-                  <Link
-                    href="/signin"
-                    className="text-sm text-white/50 hover:text-white/65 transition-colors py-3"
-                  >
-                    Sign in
-                  </Link>
-                </>
+          <Reveal delay={200}>
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <Link
+                href={isAuthenticated ? "/dashboard" : "/apply"}
+                className="group inline-flex items-center gap-2 text-sm font-medium text-[#111114] bg-[#f0ece6] px-6 py-3 rounded hover:bg-white transition-colors"
+              >
+                {isAuthenticated ? "Go to dashboard" : "Apply for Cohort 1"}
+                <span className="inline-block transition-transform group-hover:translate-x-0.5">
+                  →
+                </span>
+              </Link>
+              <Link
+                href="/builders"
+                className="text-sm text-white/40 hover:text-white/70 transition-colors"
+              >
+                Browse builders
+              </Link>
+              {!isAuthenticated && (
+                <Link
+                  href="/signin"
+                  className="text-sm text-white/30 hover:text-white/50 transition-colors"
+                >
+                  Sign in
+                </Link>
               )}
             </div>
           </Reveal>
-        </div>
-      </section>
-
-      {/* Philosophy */}
-      <section className={`${S} border-t border-white/[0.06] bg-white/[0.01]`}>
-        <div className="max-w-2xl mx-auto text-center">
-          <Reveal>
-            <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05] text-white">
-              Show what
-              <br />
-              you ship.
-            </h2>
-          </Reveal>
-          <Reveal delay={100}>
-            <p className="mt-6 text-base md:text-lg leading-relaxed text-white/65">
-              Your proof page is a living showcase of what you&apos;ve built. It
-              auto-updates from GitHub, tracks if your site is live, and
-              connects you to opportunities in the WNY ecosystem. No manual
-              updates — you build, we prove.
-            </p>
-          </Reveal>
-          <Reveal delay={180}>
-            <p className="mt-4 text-base md:text-lg text-white/65 font-medium">
-              For founders, operators, and anyone building something real.
+          <Reveal delay={260}>
+            <p className="mt-6 font-mono text-xs text-amber-500/50">
+              Spring 2026 · Starts April 7 · Free · Open to everyone
             </p>
           </Reveal>
         </div>
       </section>
 
-      {/* How it works */}
+      {/* ── How it works — vertical spine ────────────────────────────── */}
       <section
         id="how-it-works"
-        className={`${S} scroll-mt-16 border-t border-white/[0.06]`}
-        style={{
-          backgroundImage:
-            "radial-gradient(circle, rgba(255,255,255,0.03) 1px, transparent 1px)",
-          backgroundSize: "24px 24px",
-        }}
+        className={`py-20 md:py-28 px-6 md:px-12 lg:px-20 border-t ${rule}`}
       >
-        <Reveal>
-          <p
-            className={`font-mono text-xs tracking-[0.3em] uppercase ${accent.textMuted} mb-4`}
-          >
-            How it works
-          </p>
-          <p className="text-sm text-white/60 max-w-sm leading-relaxed mb-12 md:mb-16">
-            Five weeks. One proof page. Opportunities that find you.
-          </p>
-        </Reveal>
-        <div className="max-w-2xl">
-          {layers.map((c, i) => (
-            <Reveal key={c.num} delay={i * 80}>
-              <div
-                className={`group py-8 md:py-10 ${i < layers.length - 1 ? "border-b border-white/[0.06]" : ""}`}
-              >
-                <div className="flex items-baseline gap-5 md:gap-8">
-                  <span className="font-mono text-xs text-white/40 shrink-0">
-                    {c.num}
-                  </span>
-                  <div className="flex-1">
-                    <h3 className="text-xl md:text-2xl font-semibold text-white group-hover:text-blue-400 transition-colors duration-300">
-                      {c.title}
+        <div className="max-w-5xl">
+          <Reveal>
+            <p className={`${mono} text-blue-400/60 mb-4`}>How it works</p>
+            <p className="text-sm text-white/45 max-w-sm leading-relaxed mb-14">
+              Five weeks. One proof page. Opportunities that find you.
+            </p>
+          </Reveal>
+          <div className="relative">
+            {/* Vertical spine */}
+            <div className="absolute left-[11px] top-0 bottom-0 w-px bg-white/[0.06]" />
+
+            {steps.map((s, i) => (
+              <Reveal key={s.num} delay={i * 70}>
+                <div className="relative flex gap-8 pb-12 last:pb-0">
+                  {/* Node on spine */}
+                  <div className="relative z-10 shrink-0">
+                    <div className="w-[23px] h-[23px] rounded-full border-2 border-white/20 bg-[#111114] flex items-center justify-center">
+                      <div className="w-2 h-2 rounded-full bg-blue-400/40" />
+                    </div>
+                  </div>
+                  {/* Content */}
+                  <div className="flex-1 -mt-0.5">
+                    <p className="font-mono text-[10px] text-white/30 mb-2">{s.num}</p>
+                    <h3 className="text-xl md:text-2xl font-semibold text-[#f0ece6] tracking-tight">
+                      {s.title}
                     </h3>
-                    <p className="mt-3 text-sm md:text-base text-white/65 leading-relaxed">
-                      {c.desc}
+                    <p className="mt-2 text-sm text-white/50 leading-relaxed max-w-md">
+                      {s.desc}
                     </p>
                     <Link
-                      href={c.link.href}
-                      className="inline-flex items-center gap-2 mt-4 py-3 text-sm text-white/40 hover:text-blue-400 transition-colors group/link"
+                      href={s.link.href}
+                      className="inline-flex items-center gap-1.5 mt-3 text-sm text-white/30 hover:text-blue-400 transition-colors group/link"
                     >
-                      {c.link.label}
-                      <span className="inline-block transition-transform group-hover/link:translate-x-0.5">
-                        →
-                      </span>
+                      {s.link.label}
+                      <span className="inline-block transition-transform group-hover/link:translate-x-0.5">→</span>
                     </Link>
                   </div>
                 </div>
-              </div>
-            </Reveal>
-          ))}
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* Proof page preview */}
+      {/* ── Proof page preview ───────────────────────────────────────── */}
       <section
         id="proof-page"
-        className={`${S} scroll-mt-16 border-t border-white/[0.06] relative`}
-        style={{
-          backgroundImage:
-            "radial-gradient(circle, rgba(255,255,255,0.03) 1px, transparent 1px)",
-          backgroundSize: "24px 24px",
-        }}
+        className={`py-20 md:py-28 px-6 md:px-12 lg:px-20 border-t ${rule} ${bg.elevated}`}
       >
-        {/* Warm tint overlay */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{ background: "rgba(59,130,246,0.02)" }}
-        />
-
-        <div className="relative">
+        <div className="max-w-5xl">
           <Reveal>
-            <p
-              className={`font-mono text-xs tracking-[0.3em] uppercase ${accent.textMuted} mb-4`}
-            >
-              The proof page
-            </p>
-            <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05] text-white max-w-lg">
+            <p className={`${mono} text-blue-400/60 mb-4`}>The proof page</p>
+            <h2 className="text-3xl md:text-5xl font-bold tracking-tight leading-[1.05] text-[#f0ece6] max-w-md">
               Your work, verified.
             </h2>
-            <p className="mt-4 text-sm md:text-base text-white/60 max-w-md leading-relaxed">
+            <p className="mt-4 text-sm text-white/45 max-w-md leading-relaxed">
               Every builder gets a living proof page. It updates as you ship.
             </p>
           </Reveal>
 
-          <Reveal delay={120}>
-            <div className="mt-12 md:mt-16 flex justify-center">
-              {/* Contained glow behind the card */}
-              <div className="relative max-w-xl w-full">
-                <div
-                  className="absolute -inset-8 rounded-2xl pointer-events-none opacity-40 blur-3xl"
-                  style={{
-                    background:
-                      "radial-gradient(ellipse at center, rgba(59,130,246,0.15) 0%, transparent 70%)",
-                  }}
-                />
-
-                {/* The proof page card */}
-                <div className="relative rounded-xl border border-white/[0.08] bg-white/[0.02] p-6 md:p-8 border-l-2 border-l-blue-500/30">
-                  {/* Identity row */}
-                  <div className="flex items-start gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-500/15 border border-blue-500/20 text-sm font-bold text-blue-400 shrink-0">
-                      A
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-white">
-                        Alex Chen
-                      </p>
-                      <p className="text-xs text-white/50 mt-0.5">
-                        Building a local food marketplace
-                      </p>
-                    </div>
+          <Reveal delay={100}>
+            <div className="mt-12 max-w-xl">
+              {/* The proof page card — left border accent = brand DNA */}
+              <div className={`rounded-lg border ${border} ${bg.card} p-5 md:p-7 border-l-[3px] border-l-blue-500/40`}>
+                {/* Identity */}
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-blue-500/15 border border-blue-500/20 flex items-center justify-center text-sm font-bold text-blue-400 shrink-0">
+                    A
                   </div>
-
-                  {/* Badges + activity */}
-                  <div className="flex flex-wrap items-center gap-2 mt-3">
-                    <span className="rounded-full border border-blue-500/20 bg-blue-500/10 px-2 py-0.5 text-[10px] font-medium text-blue-400">
-                      Spring 2026 · Cohort 1
-                    </span>
-                    <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-[10px] font-medium text-white/50 uppercase tracking-wider">
-                      Builder
-                    </span>
-                    <span className="text-[10px] text-white/30">
-                      Active 2d ago
-                    </span>
+                  <div>
+                    <p className="text-sm font-medium text-[#f0ece6]">Alex Chen</p>
+                    <p className="text-xs text-white/40">Building a local food marketplace</p>
                   </div>
+                </div>
 
-                  {/* Tags */}
-                  <div className="flex flex-wrap gap-1.5 mt-3">
-                    {["react", "next.js", "stripe"].map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-full bg-blue-500/10 border border-blue-500/20 px-2.5 py-0.5 text-[10px] text-blue-400"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
+                {/* Status line */}
+                <div className="flex items-center gap-3 mt-3 font-mono text-[10px]">
+                  <span className="text-blue-400/60">Spring 2026</span>
+                  <span className="text-white/15">·</span>
+                  <span className="text-white/30 uppercase tracking-wider">Builder</span>
+                  <span className="text-white/15">·</span>
+                  <span className="flex items-center gap-1 text-amber-500/60">
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500/60" />
+                    Active 2d ago
+                  </span>
+                </div>
 
-                  {/* Journey section */}
-                  <div className="mt-6">
-                    <p className="text-[10px] font-mono uppercase tracking-wider text-white/40 mb-3">
-                      The journey
+                {/* Tags */}
+                <div className="flex gap-1.5 mt-3">
+                  {["react", "next.js", "stripe"].map((tag) => (
+                    <span key={tag} className="font-mono text-[10px] text-blue-400/50 bg-blue-500/8 border border-blue-500/15 px-2 py-0.5 rounded">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                {/* Milestones */}
+                <div className="mt-5 pt-4 border-t border-white/[0.05]">
+                  <p className="font-mono text-[10px] text-white/25 uppercase tracking-wider mb-3">The journey</p>
+
+                  <div className={`rounded border ${rule} ${bg.elevated} p-3 mb-2`}>
+                    <p className="font-mono text-[10px] text-blue-400/40">
+                      WEEK 1 <span className="text-white/20 ml-1">· Orientation</span>
                     </p>
-
-                    {/* Milestone 1 */}
-                    <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-3 mb-2">
-                      <p className="text-[10px] font-mono text-blue-400/50 uppercase">
-                        Week 1
-                        <span className="text-white/30 normal-case ml-2">
-                          · Orientation + Problem Selection
-                        </span>
-                      </p>
-                      <div className="mt-2">
-                        <p className="text-[10px] text-white/50 uppercase">
-                          Shipped
-                        </p>
-                        <p className="text-xs text-white/60 leading-relaxed">
-                          Validated problem with 12 user interviews. Chose food
-                          deserts in East Side.
-                        </p>
-                      </div>
-                      <div className="mt-1.5">
-                        <p className="text-[10px] text-white/50 uppercase">
-                          Learned
-                        </p>
-                        <p className="text-xs text-white/60 leading-relaxed">
-                          Distribution &gt; features. Nobody cares about your
-                          app if they can&apos;t find it.
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Milestone 2 */}
-                    <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-3">
-                      <p className="text-[10px] font-mono text-blue-400/50 uppercase">
-                        Week 3
-                        <span className="text-white/30 normal-case ml-2">
-                          · Distribution + First Users
-                        </span>
-                      </p>
-                      <div className="mt-2">
-                        <p className="text-[10px] text-white/50 uppercase">
-                          Shipped
-                        </p>
-                        <p className="text-xs text-white/60 leading-relaxed">
-                          Landing page live, 8 signups from community board
-                          posts.
-                        </p>
-                      </div>
-                      <div className="mt-1.5">
-                        <p className="text-[10px] text-white/50 uppercase">
-                          Learned
-                        </p>
-                        <p className="text-xs text-white/60 leading-relaxed">
-                          Physical flyers in laundromats outperformed Instagram
-                          ads 3:1.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Matched opportunities */}
-                  <div className="mt-6">
-                    <p className="text-[10px] font-mono uppercase tracking-wider text-white/40 mb-3">
-                      Matched opportunities
+                    <p className="text-xs text-white/50 mt-1.5 leading-relaxed">
+                      <span className="text-white/30 font-mono text-[10px] uppercase mr-1.5">Shipped</span>
+                      Validated problem with 12 user interviews. Chose food deserts in East Side.
                     </p>
-                    <div className="flex flex-wrap gap-2">
-                      <span className="inline-flex items-center gap-2 rounded-lg border border-white/[0.06] bg-white/[0.01] px-3 py-2 text-xs text-white/70">
-                        43North Fellowship
-                        <span className="rounded-full border border-blue-500/20 bg-blue-500/10 px-2 py-0.5 text-[10px] text-blue-400">
-                          grant
-                        </span>
-                      </span>
-                      <span className="inline-flex items-center gap-2 rounded-lg border border-white/[0.06] bg-white/[0.01] px-3 py-2 text-xs text-white/70">
-                        Tech Buffalo Mentorship
-                        <span className="rounded-full border border-blue-500/20 bg-blue-500/10 px-2 py-0.5 text-[10px] text-blue-400">
-                          mentorship
-                        </span>
-                      </span>
-                    </div>
+                    <p className="text-xs text-white/50 mt-1 leading-relaxed">
+                      <span className="text-white/30 font-mono text-[10px] uppercase mr-1.5">Learned</span>
+                      Distribution &gt; features. Nobody cares about your app if they can&apos;t find it.
+                    </p>
                   </div>
 
-                  {/* Footer URL */}
-                  <div className="mt-6 pt-4 border-t border-white/[0.06]">
-                    <p className="text-[10px] font-mono text-white/25">
-                      buffaloprojects.com/b/alex-chen
+                  <div className={`rounded border ${rule} ${bg.elevated} p-3`}>
+                    <p className="font-mono text-[10px] text-blue-400/40">
+                      WEEK 3 <span className="text-white/20 ml-1">· Distribution</span>
+                    </p>
+                    <p className="text-xs text-white/50 mt-1.5 leading-relaxed">
+                      <span className="text-white/30 font-mono text-[10px] uppercase mr-1.5">Shipped</span>
+                      Landing page live, 8 signups from community board posts.
+                    </p>
+                    <p className="text-xs text-white/50 mt-1 leading-relaxed">
+                      <span className="text-white/30 font-mono text-[10px] uppercase mr-1.5">Learned</span>
+                      Physical flyers in laundromats outperformed Instagram ads 3:1.
                     </p>
                   </div>
                 </div>
+
+                {/* Opportunities */}
+                <div className="mt-5 pt-4 border-t border-white/[0.05]">
+                  <p className="font-mono text-[10px] text-white/25 uppercase tracking-wider mb-2">Matched</p>
+                  <div className="flex flex-wrap gap-2">
+                    <span className="inline-flex items-center gap-2 text-xs text-white/50 border border-white/[0.06] rounded px-2.5 py-1.5">
+                      43North Fellowship
+                      <span className="font-mono text-[9px] text-amber-500/50 uppercase">grant</span>
+                    </span>
+                    <span className="inline-flex items-center gap-2 text-xs text-white/50 border border-white/[0.06] rounded px-2.5 py-1.5">
+                      Tech Buffalo Mentorship
+                      <span className="font-mono text-[9px] text-amber-500/50 uppercase">mentorship</span>
+                    </span>
+                  </div>
+                </div>
+
+                {/* URL */}
+                <p className="mt-5 pt-3 border-t border-white/[0.04] font-mono text-[10px] text-white/15">
+                  buffaloprojects.com/b/alex-chen
+                </p>
               </div>
             </div>
           </Reveal>
         </div>
       </section>
 
-      {/* Tracks */}
+      {/* ── Two tracks ───────────────────────────────────────────────── */}
       <section
         id="tracks"
-        className={`${S} scroll-mt-16 border-t border-white/[0.06] bg-white/[0.01]`}
+        className={`py-20 md:py-28 border-t ${rule}`}
       >
-        <Reveal>
-          <p
-            className={`font-mono text-xs tracking-[0.3em] uppercase ${accent.textMuted} mb-8 md:mb-12`}
-          >
-            Two tracks
-          </p>
-        </Reveal>
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-3 md:gap-4">
-          {tracks.map((t, idx) => (
-            <Reveal key={t.id} delay={idx * 80 + 80} className={t.cols}>
-              <Link
-                href={t.href}
-                className="block h-full"
-                onMouseEnter={() => setHovered(t.id)}
-                onMouseLeave={() => setHovered(null)}
-              >
-                <div
-                  className={`relative h-full min-h-[300px] md:min-h-[420px] p-8 md:p-10 rounded-xl border transition-all duration-400 flex flex-col justify-between ${
-                    hovered === t.id
-                      ? "border-blue-500/30 bg-blue-500/[0.04] -translate-y-1 shadow-lg shadow-blue-500/5"
-                      : hovered && hovered !== t.id
-                        ? "border-white/[0.03] bg-transparent"
-                        : "border-white/[0.08] bg-white/[0.02]"
-                  }`}
-                >
-                  <div className="absolute top-6 right-8">
-                    <span className="text-[7rem] md:text-[10rem] font-black leading-none text-white/[0.03] select-none">
-                      {t.letter}
-                    </span>
-                  </div>
-                  <div>
-                    <span
-                      className={`inline-block text-xs font-mono ${accent.textMuted} mb-2`}
-                    >
-                      {t.trackLabel}
-                    </span>
-                  </div>
-                  <div className="relative z-10">
-                    <h3 className="text-2xl md:text-3xl font-bold text-white">
-                      {t.heading}
-                    </h3>
-                    <p className="mt-3 text-sm md:text-base text-white/65 max-w-sm">
-                      {t.body}
-                    </p>
-                    <div className="mt-6 flex flex-wrap items-center gap-3">
-                      <span
-                        className={`text-xs font-mono px-3 py-1 rounded-full ${accent.bgSubtle} ${accent.text}`}
-                      >
-                        {t.pill}
-                      </span>
-                      <span className="text-xs text-white/40">{t.meta}</span>
+        <div className="px-6 md:px-12 lg:px-20 max-w-5xl mb-10">
+          <Reveal>
+            <p className={`${mono} text-blue-400/60 mb-4`}>Two tracks</p>
+          </Reveal>
+        </div>
+        {/* Cards break wider than content for asymmetric layout moment */}
+        <div className="px-4 md:px-8 lg:px-16">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-6xl mx-auto">
+            {tracks.map((t, i) => (
+              <Reveal key={t.id} delay={i * 80}>
+                <Link href={t.href} className="block group">
+                  <div className={`relative h-full min-h-[280px] md:min-h-[340px] p-7 md:p-9 rounded-lg border ${border} ${bg.card} border-l-[3px] border-l-blue-500/30 group-hover:border-l-blue-400/60 group-hover:bg-[#1e1e24] transition-all duration-200 flex flex-col justify-between`}>
+                    <div>
+                      <p className="font-mono text-[10px] text-blue-400/50 uppercase tracking-wider">
+                        {t.label}
+                      </p>
+                    </div>
+                    <div>
+                      <h3 className="text-2xl md:text-3xl font-bold text-[#f0ece6] tracking-tight leading-tight">
+                        {t.heading}
+                      </h3>
+                      <p className="mt-3 text-sm text-white/45 leading-relaxed max-w-sm">
+                        {t.body}
+                      </p>
+                      <p className="mt-4 font-mono text-xs text-blue-400/50">
+                        {t.outcome} <span className="text-white/20 ml-1">→ Demo Day</span>
+                      </p>
                     </div>
                   </div>
-                </div>
-              </Link>
-            </Reveal>
-          ))}
+                </Link>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* The cohort */}
+      {/* ── Cohort ───────────────────────────────────────────────────── */}
       <section
         id="cohort"
-        className={`${S} scroll-mt-16 border-t border-white/[0.06]`}
+        className={`py-20 md:py-28 px-6 md:px-12 lg:px-20 border-t ${rule} ${bg.elevated}`}
       >
-        <Reveal>
-          <p
-            className={`font-mono text-xs tracking-[0.3em] uppercase ${accent.textMuted} mb-4`}
-          >
-            Want more structure?
-          </p>
-          <h2 className="text-2xl md:text-4xl font-bold tracking-tight text-white max-w-lg">
-            Join a cohort for pods, mentors, and Demo Day.
-          </h2>
-          <p className="mt-4 text-sm md:text-base text-white/60 max-w-lg leading-relaxed">
-            Five weeks, a pod of builders alongside you, weekly sessions, and a
-            Demo Day at the end. Same platform, more momentum.
-          </p>
-        </Reveal>
-        <Reveal delay={100}>
-          <div className="mt-8 flex items-center gap-0 max-w-xl">
-            {["Orient", "Build", "Distribute", "Iterate", "Demo Day"].map(
-              (label, i) => (
-                <div
-                  key={label}
-                  className="flex items-center flex-1 last:flex-none"
-                >
-                  <div className="flex flex-col items-center gap-2">
-                    <div className="w-5 h-5 md:w-6 md:h-6 rounded-full border-2 border-white/20 bg-transparent shrink-0" />
-                    <span className="text-[10px] md:text-xs font-mono whitespace-nowrap text-white/30">
-                      {label}
-                    </span>
-                  </div>
-                  {i < 4 && (
-                    <div className="flex-1 h-0.5 mx-1 bg-white/[0.08]" />
-                  )}
-                </div>
-              ),
-            )}
-          </div>
-        </Reveal>
-        <Reveal delay={180}>
-          <div className="mt-10 flex flex-wrap items-center gap-4">
-            <Link
-              href="/program"
-              className={`inline-flex items-center gap-2 text-sm font-medium text-white ${accent.bg} px-6 py-3 rounded-full hover:brightness-110 transition-all group`}
-            >
-              See the program
-              <span className="inline-block transition-transform group-hover:translate-x-0.5">
-                →
-              </span>
-            </Link>
-            <Link
-              href="/apply"
-              className="text-sm text-white/50 hover:text-white/80 transition-colors py-3"
-            >
-              Apply now
-            </Link>
-          </div>
-        </Reveal>
+        <div className="max-w-5xl">
+          <Reveal>
+            <p className={`${mono} text-white/25 mb-4`}>Want more structure?</p>
+            <h2 className="text-2xl md:text-4xl font-bold tracking-tight text-[#f0ece6] max-w-lg">
+              Join a cohort for pods, mentors, and Demo Day.
+            </h2>
+            <p className="mt-4 text-sm text-white/45 max-w-lg leading-relaxed">
+              Five weeks, a pod of builders alongside you, weekly sessions, and a
+              Demo Day at the end. Same platform, more momentum.
+            </p>
+          </Reveal>
+
+          {/* Timeline — horizontal with visible spine */}
+          <Reveal delay={80}>
+            <div className="mt-10 relative">
+              <div className="absolute top-[11px] left-0 right-0 h-px bg-white/[0.08]" />
+              <div className="flex justify-between max-w-xl">
+                {["Orient", "Build", "Distribute", "Iterate", "Demo Day"].map(
+                  (label, i) => (
+                    <div key={label} className="flex flex-col items-center gap-2 relative">
+                      <div className={`w-[23px] h-[23px] rounded-full border-2 ${i === 4 ? "border-amber-500/40 bg-amber-500/10" : "border-white/15 bg-[#111114]"} flex items-center justify-center`}>
+                        {i === 4 && <div className="w-2 h-2 rounded-full bg-amber-500/50" />}
+                      </div>
+                      <span className="font-mono text-[10px] text-white/25 whitespace-nowrap">
+                        {label}
+                      </span>
+                    </div>
+                  ),
+                )}
+              </div>
+            </div>
+          </Reveal>
+
+          <Reveal delay={160}>
+            <div className="mt-10 flex flex-wrap items-center gap-4">
+              <Link
+                href="/program"
+                className="group inline-flex items-center gap-2 text-sm font-medium text-[#111114] bg-[#f0ece6] px-6 py-3 rounded hover:bg-white transition-colors"
+              >
+                See the program
+                <span className="inline-block transition-transform group-hover:translate-x-0.5">→</span>
+              </Link>
+              <Link
+                href="/apply"
+                className="text-sm text-white/40 hover:text-white/65 transition-colors"
+              >
+                Apply now
+              </Link>
+            </div>
+          </Reveal>
+        </div>
       </section>
 
-      {/* CTA */}
-      <section className="relative border-t border-white/[0.06] bg-white/[0.01] overflow-hidden">
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "radial-gradient(ellipse at 30% 50%, rgba(59,130,246,0.06) 0%, transparent 60%)",
-          }}
-        />
-        <div className="grid grid-cols-1 md:grid-cols-2">
-          <div className={`flex items-center ${S}`}>
+      {/* ── CTA ──────────────────────────────────────────────────────── */}
+      <section className={`border-t ${rule}`}>
+        <div className="grid grid-cols-1 md:grid-cols-2 max-w-6xl mx-auto">
+          <div className="flex items-center py-16 md:py-24 px-6 md:px-12 lg:px-16">
             <Reveal>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.1] text-white">
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.1] text-[#f0ece6]">
                 Spring 2026
                 <br />
-                starts April 7.
+                <span className="text-white/40">starts April 7.</span>
               </h2>
             </Reveal>
           </div>
-          <div
-            className={`flex items-center ${S} md:border-l border-white/[0.06]`}
-          >
+          <div className={`flex items-center py-16 md:py-24 px-6 md:px-12 lg:px-16 md:border-l ${rule}`}>
             <div className="max-w-md">
-              <Reveal delay={80}>
-                <p className="text-base text-white/65 leading-relaxed">
+              <Reveal delay={60}>
+                <p className="text-sm text-white/50 leading-relaxed">
                   Apply in 2 minutes. Get matched with a pod. Ship milestones
                   for 5 weeks. Walk away with a living proof page that keeps
-                  working for you. Free, open to everyone.
+                  working for you.
+                </p>
+                <p className="mt-3 font-mono text-xs text-amber-500/50">
+                  Free · Open to everyone
                 </p>
               </Reveal>
-              <Reveal delay={160}>
+              <Reveal delay={120}>
                 <div className="mt-8 flex flex-wrap items-center gap-4">
                   <Link
                     href={isAuthenticated ? "/dashboard" : "/apply"}
-                    className={`inline-flex items-center gap-2 text-sm font-medium text-white ${accent.bg} px-7 py-3 rounded-full hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] transition-all group`}
+                    className="group inline-flex items-center gap-2 text-sm font-medium text-[#111114] bg-[#f0ece6] px-7 py-3 rounded hover:bg-white transition-colors"
                   >
-                    {isAuthenticated
-                      ? "Go to dashboard"
-                      : "Apply now — it's free"}
-                    <span className="inline-block transition-transform group-hover:translate-x-0.5">
-                      →
-                    </span>
+                    {isAuthenticated ? "Go to dashboard" : "Apply now — it's free"}
+                    <span className="inline-block transition-transform group-hover:translate-x-0.5">→</span>
                   </Link>
                   <Link
                     href="/builders"
-                    className="text-sm text-white/65 hover:text-white transition-colors py-3"
+                    className="text-sm text-white/45 hover:text-white/70 transition-colors"
                   >
                     Browse proof pages →
                   </Link>
@@ -646,71 +484,48 @@ export function HomeScreen() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-white/[0.06] py-10 md:py-12 px-6 md:px-12 lg:px-20">
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+      {/* ── Footer ───────────────────────────────────────────────────── */}
+      <footer className={`border-t ${rule} py-12 md:py-16 px-6 md:px-12 lg:px-20`}>
+        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-[1fr_auto_auto_auto] gap-8 md:gap-16">
+          {/* Brand */}
           <div>
-            <p className="text-sm font-medium text-white/40">
-              Buffalo Projects
-            </p>
-            <p className="mt-1 text-xs text-white/40">Buffalo, NY</p>
+            <p className="font-mono text-sm text-white/30 tracking-wider">Buffalo Projects</p>
+            <p className="mt-1 text-xs text-white/20">Buffalo, NY</p>
           </div>
-          <div className="flex flex-col items-start md:items-end gap-3">
-            <p className="text-xs text-white/25 italic">
-              Built by builders, for builders.
-            </p>
-            <div className="flex flex-wrap gap-x-6 text-xs text-white/40">
-              <Link
-                href="/builders"
-                className="hover:text-white/50 transition-colors py-3.5"
-              >
-                Builders
-              </Link>
-              <Link
-                href="/opportunities"
-                className="hover:text-white/50 transition-colors py-3.5"
-              >
-                Opportunities
-              </Link>
-              <Link
-                href="/program"
-                className="hover:text-white/50 transition-colors py-3.5"
-              >
-                Program
-              </Link>
-              {isAuthenticated ? (
-                <Link
-                  href="/dashboard"
-                  className="hover:text-white/50 transition-colors py-3.5"
-                >
-                  Dashboard
-                </Link>
-              ) : (
-                <>
-                  <Link
-                    href="/apply"
-                    className="hover:text-white/50 transition-colors py-3.5"
-                  >
-                    Apply
-                  </Link>
-                  <Link
-                    href="/signin"
-                    className="hover:text-white/50 transition-colors py-3.5"
-                  >
-                    Sign in
-                  </Link>
-                </>
-              )}
-              <a
-                href="https://github.com/rhinehart514/Buffalo-Projects"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-white/50 transition-colors py-3.5 min-w-[44px] inline-block"
-              >
-                GitHub
-              </a>
+
+          {/* Explore */}
+          <div>
+            <p className="font-mono text-[10px] text-white/15 uppercase tracking-wider mb-3">Explore</p>
+            <div className="flex flex-col gap-2">
+              <Link href="/program" className="text-xs text-white/35 hover:text-white/55 transition-colors">Program</Link>
+              <Link href="/builders" className="text-xs text-white/35 hover:text-white/55 transition-colors">Builders</Link>
+              <Link href="/opportunities" className="text-xs text-white/35 hover:text-white/55 transition-colors">Opportunities</Link>
             </div>
           </div>
+
+          {/* Join */}
+          <div>
+            <p className="font-mono text-[10px] text-white/15 uppercase tracking-wider mb-3">Join</p>
+            <div className="flex flex-col gap-2">
+              <Link href="/apply" className="text-xs text-white/35 hover:text-white/55 transition-colors">Apply</Link>
+              <Link href="/signin" className="text-xs text-white/35 hover:text-white/55 transition-colors">Sign in</Link>
+              <a href="https://github.com/rhinehart514/Buffalo-Projects" target="_blank" rel="noopener noreferrer" className="text-xs text-white/35 hover:text-white/55 transition-colors">GitHub</a>
+            </div>
+          </div>
+
+          {/* Community */}
+          <div>
+            <p className="font-mono text-[10px] text-white/15 uppercase tracking-wider mb-3">Community</p>
+            <div className="flex flex-col gap-2">
+              <Link href="/mentor" className="text-xs text-white/35 hover:text-white/55 transition-colors">Become a mentor</Link>
+            </div>
+          </div>
+        </div>
+
+        <div className="max-w-6xl mx-auto mt-10 pt-6 border-t border-white/[0.04]">
+          <p className="font-mono text-[10px] text-white/15">
+            © 2026 Buffalo Projects · Built by builders, for builders.
+          </p>
         </div>
       </footer>
     </div>

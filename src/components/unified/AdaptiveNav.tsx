@@ -112,11 +112,11 @@ export function AdaptiveNav() {
   // Don't render nav links until auth state resolves
   if (loading) {
     return (
-      <nav className="fixed left-0 right-0 top-0 z-50 border-b border-white/[0.06] bg-[#09090b]/90 backdrop-blur-sm">
+      <nav className="fixed left-0 right-0 top-0 z-50 border-b border-white/[0.06] bg-[#111114]/90 backdrop-blur-sm">
         <div className="flex items-center justify-between px-6 md:px-12 py-5">
           <Link
             href="/"
-            className="text-sm font-mono text-white/50 tracking-wider hover:text-white/70 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+            className="text-sm font-mono text-white/50 tracking-wider hover:text-white/70 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]"
           >
             Buffalo, NY
           </Link>
@@ -131,18 +131,18 @@ export function AdaptiveNav() {
     return (
       <nav
         aria-label="Editor navigation"
-        className="fixed top-4 right-4 z-50 flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#09090b]/90 backdrop-blur-sm px-4 py-2"
+        className="fixed top-4 right-4 z-50 flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#111114]/90 backdrop-blur-sm px-4 py-2"
       >
         <Link
           href="/dashboard"
-          className="text-xs text-white/40 hover:text-white/70 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+          className="text-xs text-white/40 hover:text-white/70 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]"
         >
           ← Dashboard
         </Link>
         <span className="text-white/10">|</span>
         <button
           onClick={handleSignOut}
-          className="text-xs text-white/50 hover:text-red-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+          className="text-xs text-white/50 hover:text-red-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]"
         >
           Sign out
         </button>
@@ -151,7 +151,7 @@ export function AdaptiveNav() {
   }
 
   return (
-    <header className="fixed left-0 right-0 top-0 z-50 border-b border-white/[0.06] bg-[#09090b]/90 backdrop-blur-sm">
+    <header className="fixed left-0 right-0 top-0 z-50 border-b border-white/[0.06] bg-[#111114]/90 backdrop-blur-sm">
       <nav aria-label="Main navigation">
         <a
           href="#main-content"
@@ -162,7 +162,7 @@ export function AdaptiveNav() {
         <div className="flex items-center justify-between px-6 md:px-12 py-2">
           <Link
             href="/"
-            className="text-sm font-mono text-white/50 tracking-wider hover:text-white/70 transition-colors py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+            className="text-sm font-mono text-white/50 tracking-wider hover:text-white/70 transition-colors py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]"
           >
             {isAuthenticated ? "Buffalo Projects" : "Buffalo, NY"}
           </Link>
@@ -172,25 +172,25 @@ export function AdaptiveNav() {
               <>
                 <Link
                   href="/dashboard"
-                  className={`text-sm transition-colors ${isActive("/dashboard")} hidden sm:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]`}
+                  className={`text-sm transition-colors ${isActive("/dashboard")} hidden sm:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]`}
                 >
                   Dashboard
                 </Link>
                 <Link
                   href="/builders"
-                  className={`hidden text-sm transition-colors sm:block ${isActive("/builders")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]`}
+                  className={`hidden text-sm transition-colors sm:block ${isActive("/builders")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]`}
                 >
                   Builders
                 </Link>
                 <Link
                   href="/opportunities"
-                  className={`hidden text-sm transition-colors sm:block ${isActive("/opportunities")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]`}
+                  className={`hidden text-sm transition-colors sm:block ${isActive("/opportunities")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]`}
                 >
                   Opportunities
                 </Link>
                 <Link
                   href="/dashboard"
-                  className="hidden text-sm text-white/50 hover:text-white transition-colors py-3 sm:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+                  className="hidden text-sm text-white/50 hover:text-white transition-colors py-3 sm:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]"
                 >
                   Proof Page
                 </Link>
@@ -199,13 +199,13 @@ export function AdaptiveNav() {
                 </span>
                 <Link
                   href="/dashboard/settings"
-                  className="hidden text-sm text-white/40 hover:text-white transition-colors py-3 sm:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+                  className="hidden text-sm text-white/40 hover:text-white transition-colors py-3 sm:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]"
                 >
                   Settings
                 </Link>
                 <button
                   onClick={handleSignOut}
-                  className="hidden text-sm text-white/40 hover:text-red-400 transition-colors py-3 sm:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+                  className="hidden text-sm text-white/40 hover:text-red-400 transition-colors py-3 sm:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]"
                 >
                   Sign out
                 </button>
@@ -213,7 +213,7 @@ export function AdaptiveNav() {
                 <button
                   ref={hamburgerAuthRef}
                   onClick={() => setMobileOpen(!mobileOpen)}
-                  className="sm:hidden flex flex-col items-center justify-center gap-1 min-w-[44px] min-h-[44px] p-2.5 -m-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+                  className="sm:hidden flex flex-col items-center justify-center gap-1 min-w-[44px] min-h-[44px] p-2.5 -m-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]"
                   aria-label="Menu"
                   aria-expanded={mobileOpen}
                 >
@@ -232,31 +232,31 @@ export function AdaptiveNav() {
               <>
                 <Link
                   href="/program"
-                  className={`hidden text-sm transition-colors sm:block ${isActive("/program")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]`}
+                  className={`hidden text-sm transition-colors sm:block ${isActive("/program")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]`}
                 >
                   Program
                 </Link>
                 <Link
                   href="/builders"
-                  className={`hidden text-sm transition-colors sm:block ${isActive("/builders")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]`}
+                  className={`hidden text-sm transition-colors sm:block ${isActive("/builders")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]`}
                 >
                   Builders
                 </Link>
                 <Link
                   href="/opportunities"
-                  className={`hidden text-sm transition-colors sm:block ${isActive("/opportunities")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]`}
+                  className={`hidden text-sm transition-colors sm:block ${isActive("/opportunities")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]`}
                 >
                   Opportunities
                 </Link>
                 <Link
                   href="/signin"
-                  className="hidden text-sm text-white/50 hover:text-white transition-colors py-3 sm:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+                  className="hidden text-sm text-white/50 hover:text-white transition-colors py-3 sm:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]"
                 >
                   Sign in
                 </Link>
                 <Link
                   href="/apply"
-                  className="hidden text-sm font-medium text-white bg-blue-500 px-5 py-2 rounded-full hover:brightness-110 transition-all sm:inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+                  className="hidden text-sm font-medium text-white bg-blue-500 px-5 py-2 rounded-full hover:brightness-110 transition-all sm:inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]"
                 >
                   Apply →
                 </Link>
@@ -264,7 +264,7 @@ export function AdaptiveNav() {
                 <button
                   ref={hamburgerPublicRef}
                   onClick={() => setMobileOpen(!mobileOpen)}
-                  className="sm:hidden flex flex-col items-center justify-center gap-1 min-w-[44px] min-h-[44px] p-2.5 -m-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+                  className="sm:hidden flex flex-col items-center justify-center gap-1 min-w-[44px] min-h-[44px] p-2.5 -m-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]"
                   aria-label="Menu"
                   aria-expanded={mobileOpen}
                 >
@@ -287,32 +287,32 @@ export function AdaptiveNav() {
         {mobileOpen && isAuthenticated && (
           <div
             ref={menuRef}
-            className="border-t border-white/[0.06] px-6 py-4 flex flex-col sm:hidden bg-[#09090b]"
+            className="border-t border-white/[0.06] px-6 py-4 flex flex-col sm:hidden bg-[#111114]"
           >
             <Link
               href="/dashboard"
-              className={`text-sm transition-colors ${isActive("/dashboard")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]`}
+              className={`text-sm transition-colors ${isActive("/dashboard")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]`}
               onClick={closeMobileMenu}
             >
               Dashboard
             </Link>
             <Link
               href="/builders"
-              className={`text-sm transition-colors ${isActive("/builders")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]`}
+              className={`text-sm transition-colors ${isActive("/builders")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]`}
               onClick={closeMobileMenu}
             >
               Builders
             </Link>
             <Link
               href="/opportunities"
-              className={`text-sm transition-colors ${isActive("/opportunities")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]`}
+              className={`text-sm transition-colors ${isActive("/opportunities")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]`}
               onClick={closeMobileMenu}
             >
               Opportunities
             </Link>
             <Link
               href="/dashboard"
-              className="text-sm text-white/50 hover:text-white transition-colors py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+              className="text-sm text-white/50 hover:text-white transition-colors py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]"
               onClick={closeMobileMenu}
             >
               Proof Page
@@ -322,7 +322,7 @@ export function AdaptiveNav() {
             </span>
             <Link
               href="/dashboard/settings"
-              className="text-sm text-white/40 hover:text-white transition-colors py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+              className="text-sm text-white/40 hover:text-white transition-colors py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]"
               onClick={closeMobileMenu}
             >
               Settings
@@ -332,7 +332,7 @@ export function AdaptiveNav() {
                 handleSignOut();
                 closeMobileMenu();
               }}
-              className="py-3 text-sm text-white/40 hover:text-red-400 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+              className="py-3 text-sm text-white/40 hover:text-red-400 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]"
             >
               Sign out
             </button>
@@ -343,39 +343,39 @@ export function AdaptiveNav() {
         {mobileOpen && !isAuthenticated && (
           <div
             ref={menuRef}
-            className="border-t border-white/[0.06] px-6 py-4 flex flex-col sm:hidden bg-[#09090b]"
+            className="border-t border-white/[0.06] px-6 py-4 flex flex-col sm:hidden bg-[#111114]"
           >
             <Link
               href="/program"
-              className={`text-sm transition-colors ${isActive("/program")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]`}
+              className={`text-sm transition-colors ${isActive("/program")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]`}
               onClick={closeMobileMenu}
             >
               Program
             </Link>
             <Link
               href="/builders"
-              className={`text-sm transition-colors ${isActive("/builders")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]`}
+              className={`text-sm transition-colors ${isActive("/builders")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]`}
               onClick={closeMobileMenu}
             >
               Builders
             </Link>
             <Link
               href="/opportunities"
-              className={`text-sm transition-colors ${isActive("/opportunities")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]`}
+              className={`text-sm transition-colors ${isActive("/opportunities")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]`}
               onClick={closeMobileMenu}
             >
               Opportunities
             </Link>
             <Link
               href="/signin"
-              className="text-sm text-white/50 hover:text-white transition-colors py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+              className="text-sm text-white/50 hover:text-white transition-colors py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]"
               onClick={closeMobileMenu}
             >
               Sign in
             </Link>
             <Link
               href="/apply"
-              className="text-sm font-medium text-blue-400 hover:text-blue-300 transition-colors py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+              className="text-sm font-medium text-blue-400 hover:text-blue-300 transition-colors py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]"
               onClick={closeMobileMenu}
             >
               Apply →
