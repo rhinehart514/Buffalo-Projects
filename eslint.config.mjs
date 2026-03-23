@@ -22,10 +22,7 @@ export default [
         ecmaFeatures: {
           jsx: true,
         },
-        project: "./tsconfig.json",
-        projectService: {
-          noWarnOnMultipleProjects: true,
-        },
+        projectService: true,
       },
       globals: {
         window: "readonly",

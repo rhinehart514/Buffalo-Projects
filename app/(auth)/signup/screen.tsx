@@ -1,8 +1,6 @@
 "use client";
 
-import type { Route } from "next";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -10,17 +8,30 @@ import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthInd
 import { useAuthStore } from "@/stores/authStore";
 
 export function SignUpScreen() {
-  const router = useRouter();
   const { signUp, loading, error, clearError } = useAuthStore();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [passwordError, setPasswordError] = useState<string | null>(null);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     clearError();
+    setPasswordError(null);
 
     if (!name.trim()) {
+      return;
+    }
+
+    const hasMinLength = password.length >= 8;
+    const hasUppercase = /[A-Z]/.test(password);
+    const hasLowercase = /[a-z]/.test(password);
+    const hasNumber = /\d/.test(password);
+
+    if (!hasMinLength || !hasUppercase || !hasLowercase || !hasNumber) {
+      setPasswordError(
+        "Password must be at least 8 characters with uppercase, lowercase, and a number.",
+      );
       return;
     }
 
@@ -30,7 +41,7 @@ export function SignUpScreen() {
         lastName: name.split(" ").slice(1).join(" ") || undefined,
       });
       toast.success("Account created! Welcome to Buffalo Projects.");
-      router.replace("/dashboard" as Route);
+      window.location.href = "/dashboard";
     } catch {
       // handled by store
     }
@@ -58,9 +69,11 @@ export function SignUpScreen() {
             }}
           >
             <div className="space-y-4">
-              {error && (
+              {(error || passwordError) && (
                 <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3">
-                  <p className="text-xs text-red-300">{error}</p>
+                  <p className="text-xs text-red-300">
+                    {error || passwordError}
+                  </p>
                 </div>
               )}
 

@@ -1,10 +1,10 @@
-import { redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 
 /**
  * Legacy project showcase route.
  * Proof pages now live at /b/[handle].
- * Redirect to home rather than 404.
+ * Return 404 so search engines drop stale links.
  */
 export default function LegacyProjectPage() {
-  redirect("/");
+  notFound();
 }

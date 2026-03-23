@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { CohortGrid } from "./CohortGrid";
@@ -102,11 +103,33 @@ export default async function CohortShowcasePage({ params }: Props) {
   if (allBuilders.length === 0) {
     return (
       <div className="px-6 md:px-12 lg:px-20 py-16 md:py-24 max-w-6xl mx-auto">
-        <div className="rounded-xl border border-dashed border-white/[0.08] bg-white/[0.01] p-12 text-center">
-          <p className="text-base text-white/50">
-            This cohort hasn&apos;t started yet.
-          </p>
-          <p className="mt-2 text-sm text-white/30">Check back soon.</p>
+        <div className="rounded-xl border border-dashed border-white/[0.08] bg-white/[0.01] p-12 text-center space-y-6">
+          <div>
+            <p className="text-base text-white/50">
+              This cohort hasn&apos;t started yet.
+            </p>
+            <p className="mt-2 text-sm text-white/30">Check back soon.</p>
+          </div>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Link
+              href="/apply"
+              className="inline-flex items-center gap-1.5 rounded-full bg-blue-500 text-white px-6 py-2.5 text-sm font-medium hover:bg-blue-600 transition-colors"
+            >
+              Apply for the next cohort &rarr;
+            </Link>
+            <Link
+              href="/builders"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.02] text-white/60 px-6 py-2.5 text-sm font-medium hover:text-white/80 hover:border-white/15 transition-colors"
+            >
+              View all builders
+            </Link>
+            <Link
+              href="/"
+              className="text-sm text-white/40 hover:text-white/60 transition-colors"
+            >
+              Back to home
+            </Link>
+          </div>
         </div>
       </div>
     );

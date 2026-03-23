@@ -120,11 +120,19 @@ export default async function BuilderProofPage({ params }: Props) {
     notFound();
   }
 
-  const [milestones, opportunities, vouches] = await Promise.all([
-    getMilestones(builder.uid),
-    getMatchedOpportunities(builder.tags),
-    getVouchesForBuilder(builder.uid),
-  ]);
+  let milestones: Awaited<ReturnType<typeof getMilestones>> = [];
+  let opportunities: Awaited<ReturnType<typeof getMatchedOpportunities>> = [];
+  let vouches: Awaited<ReturnType<typeof getVouchesForBuilder>> = [];
+
+  try {
+    [milestones, opportunities, vouches] = await Promise.all([
+      getMilestones(builder.uid),
+      getMatchedOpportunities(builder.tags),
+      getVouchesForBuilder(builder.uid),
+    ]);
+  } catch {
+    // Firestore indexes may not be ready yet — degrade gracefully
+  }
 
   const isSolo = builder.mode === "solo";
   const trackLabel = builder.track === "operator" ? "Operator" : "Builder";
@@ -148,9 +156,10 @@ export default async function BuilderProofPage({ params }: Props) {
   const visibleTags = builder.tags.slice(0, maxTags);
   const overflowCount = builder.tags.length - maxTags;
 
-  const lastActiveDate = builder.lastActiveAt instanceof Date
-    ? builder.lastActiveAt
-    : new Date(builder.lastActiveAt);
+  const lastActiveDate =
+    builder.lastActiveAt instanceof Date
+      ? builder.lastActiveAt
+      : new Date(builder.lastActiveAt);
 
   // Format cohort display nicely — "spring-2026" → "Spring 2026 · Cohort 1"
   const formatCohort = (raw: string): string => {
@@ -169,7 +178,6 @@ export default async function BuilderProofPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <div className="mx-auto px-6 md:px-12 lg:px-20 py-16 md:py-24 max-w-3xl space-y-10">
-
         {/* ── Section 1: Identity ──────────────────────────────────── */}
         <div className="space-y-4">
           {/* Avatar */}
@@ -189,16 +197,12 @@ export default async function BuilderProofPage({ params }: Props) {
             )}
 
             {/* Name */}
-            <h1 className="text-2xl font-bold text-white">
-              {builder.name}
-            </h1>
+            <h1 className="text-2xl font-bold text-white">{builder.name}</h1>
           </div>
 
           {/* One-liner */}
           {displayOneLiner && (
-            <p className="text-sm text-white/55">
-              Building {displayOneLiner}
-            </p>
+            <p className="text-sm text-white/55">Building {displayOneLiner}</p>
           )}
 
           {/* Badges + Activity */}
@@ -264,7 +268,9 @@ export default async function BuilderProofPage({ params }: Props) {
           <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] overflow-hidden">
             {/* Screenshot placeholder */}
             <div className="aspect-video bg-white/[0.03] flex items-center justify-center">
-              <p className="text-sm text-white/30">Auto-screenshot coming soon</p>
+              <p className="text-sm text-white/30">
+                Auto-screenshot coming soon
+              </p>
             </div>
 
             <div className="p-4 space-y-3">
@@ -469,7 +475,8 @@ export default async function BuilderProofPage({ params }: Props) {
           ) : (
             <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-4">
               <p className="text-sm text-white/40">
-                Just getting started — milestones appear here as {builder.name} ships.
+                Just getting started — milestones appear here as {builder.name}{" "}
+                ships.
               </p>
             </div>
           )}
@@ -484,7 +491,9 @@ export default async function BuilderProofPage({ params }: Props) {
             <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-4">
               <p className="text-sm text-white/70">
                 <span className="text-white/50">{builder.metricLabel}:</span>{" "}
-                <span className="font-medium text-white/80">{builder.metricValue}</span>
+                <span className="font-medium text-white/80">
+                  {builder.metricValue}
+                </span>
               </p>
               {builder.metricUpdatedAt && (
                 <p className="text-[10px] text-white/30 mt-1">
@@ -529,11 +538,12 @@ export default async function BuilderProofPage({ params }: Props) {
                 {builder.bio}
               </p>
             )}
-            {builder.projectDescription && builder.projectDescription !== builder.bio && (
-              <p className="text-sm text-white/60 leading-relaxed mt-2">
-                {builder.projectDescription}
-              </p>
-            )}
+            {builder.projectDescription &&
+              builder.projectDescription !== builder.bio && (
+                <p className="text-sm text-white/60 leading-relaxed mt-2">
+                  {builder.projectDescription}
+                </p>
+              )}
           </div>
         )}
 
@@ -604,8 +614,7 @@ export default async function BuilderProofPage({ params }: Props) {
                         rel="noopener noreferrer"
                         className="text-sm text-white/70 hover:text-blue-400 transition-colors truncate block"
                       >
-                        {opp.title}{" "}
-                        <span className="text-white/30">↗</span>
+                        {opp.title} <span className="text-white/30">↗</span>
                       </a>
                     ) : (
                       <p className="text-sm text-white/70 truncate">

@@ -2,15 +2,15 @@ pre-commit:
   parallel: true
   commands:
     eslint:
-      run: npx eslint --max-warnings=150 --ext .ts,.tsx {staged_files}
+      run: pnpm eslint --max-warnings=150 --ext .ts,.tsx {staged_files}
     prettier:
-      run: npx prettier --write --ignore-unknown {staged_files}
+      run: pnpm prettier --write --ignore-unknown {staged_files}
 pre-push:
   commands:
     typecheck:
-      run: npm run typecheck
+      run: pnpm run typecheck
     tests:
-      run: npm run test
+      run: pnpm run test
 commit-msg:
   commands:
     no-emoji:

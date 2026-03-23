@@ -1,8 +1,7 @@
 "use client";
 
-import type { Route } from "next";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useState, useEffect, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -10,7 +9,6 @@ import { authService } from "@/services/firebaseAuth";
 import { useAuthStore } from "@/stores/authStore";
 
 export function SignInScreen() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const { user, signIn, loading, error, clearError } = useAuthStore();
   const [email, setEmail] = useState("");
@@ -19,20 +17,15 @@ export function SignInScreen() {
   const [timeoutError, setTimeoutError] = useState<string | null>(null);
 
   useEffect(() => {
-    router.prefetch("/dashboard");
-    router.prefetch("/dashboard/discover");
-  }, [router]);
-
-  useEffect(() => {
     if (user && !loading) {
       const redirect = searchParams.get("redirect");
-      const destination: Route =
+      const destination =
         redirect && redirect.startsWith("/") && !redirect.startsWith("//")
-          ? (redirect as Route)
+          ? redirect
           : "/dashboard";
-      router.replace(destination);
+      window.location.href = destination;
     }
-  }, [user, loading, searchParams, router]);
+  }, [user, loading, searchParams]);
 
   useEffect(() => {
     if (loading) {
@@ -56,12 +49,9 @@ export function SignInScreen() {
     try {
       await signIn(email, password);
       const raw = searchParams.get("redirect") || "/dashboard";
-      const fallbackRoute: Route = "/dashboard";
-      const safeRoute =
-        raw.startsWith("/") && !raw.startsWith("//")
-          ? (raw as Route)
-          : fallbackRoute;
-      router.replace(safeRoute);
+      const destination =
+        raw.startsWith("/") && !raw.startsWith("//") ? raw : "/dashboard";
+      window.location.href = destination;
     } catch {
       // handled by store
     }

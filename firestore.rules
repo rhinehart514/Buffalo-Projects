@@ -82,37 +82,17 @@ service cloud.firestore {
 
     // Check if user can view a project within an EdWorkspace
     // Educator can always view; participants can view if visibility is "workspace"
+    // Note: Firestore rules don't support if/return — must be a single expression
     function canViewEdWorkspaceProject(workspace) {
-      // Owner can always view their own project
       let isProjectOwner = workspace.ownerId == request.auth.uid;
-      if (isProjectOwner) {
-        return true;
-      }
-
-      // No EdWorkspace association = owner only
       let edCode = workspace.edWorkspaceCode;
       let hasEdWorkspace = edCode != null && edCode is string && edCode.size() > 0;
-      if (!hasEdWorkspace) {
-        return false;
-      }
-
-      let edWorkspaceExists = exists(/databases/$(database)/documents/edWorkspaces/$(edCode));
-      if (!edWorkspaceExists) {
-        return false;
-      }
-
-      let edWorkspace = get(/databases/$(database)/documents/edWorkspaces/$(edCode)).data;
-
-      // Educator can always view participant projects
-      if (edWorkspace.educatorId == request.auth.uid) {
-        return true;
-      }
-
-      // Participant can view if visibility is "workspace"
-      let isParticipant = request.auth.uid in edWorkspace.participantIds;
-      let visibilityAllows = edWorkspace.studentVisibility == "workspace";
-
-      return isParticipant && visibilityAllows;
+      let edWorkspaceExists = hasEdWorkspace && exists(/databases/$(database)/documents/edWorkspaces/$(edCode));
+      return isProjectOwner ||
+             (edWorkspaceExists &&
+              (get(/databases/$(database)/documents/edWorkspaces/$(edCode)).data.educatorId == request.auth.uid ||
+               (request.auth.uid in get(/databases/$(database)/documents/edWorkspaces/$(edCode)).data.participantIds &&
+                get(/databases/$(database)/documents/edWorkspaces/$(edCode)).data.studentVisibility == "workspace")));
     }
 
     // User profiles - users can only read/write their own profile
