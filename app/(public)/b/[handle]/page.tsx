@@ -156,10 +156,25 @@ export default async function BuilderProofPage({ params }: Props) {
   const visibleTags = builder.tags.slice(0, maxTags);
   const overflowCount = builder.tags.length - maxTags;
 
-  const lastActiveDate =
-    builder.lastActiveAt instanceof Date
-      ? builder.lastActiveAt
-      : new Date(builder.lastActiveAt);
+  const lastActiveDate = (() => {
+    const v = builder.lastActiveAt;
+    if (v instanceof Date) {
+      return v;
+    }
+    if (
+      v &&
+      typeof v === "object" &&
+      "toDate" in v &&
+      typeof (v as { toDate: unknown }).toDate === "function"
+    ) {
+      return (v as { toDate: () => Date }).toDate();
+    }
+    if (v && typeof v === "object" && "seconds" in v) {
+      return new Date((v as { seconds: number }).seconds * 1000);
+    }
+    const d = new Date(v as string | number);
+    return isNaN(d.getTime()) ? new Date() : d;
+  })();
 
   // Format cohort display nicely — "spring-2026" → "Spring 2026 · Cohort 1"
   const formatCohort = (raw: string): string => {
@@ -178,6 +193,12 @@ export default async function BuilderProofPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <div className="mx-auto px-6 md:px-12 lg:px-20 py-16 md:py-24 max-w-3xl space-y-10">
+        <Link
+          href="/builders"
+          className="inline-flex items-center gap-1.5 text-xs text-white/30 hover:text-white/50 transition-colors font-mono"
+        >
+          ← Builders
+        </Link>
         {/* ── Section 1: Identity ──────────────────────────────────── */}
         <div className="space-y-4">
           {/* Avatar */}

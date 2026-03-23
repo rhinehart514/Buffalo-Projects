@@ -97,7 +97,7 @@ export function AdaptiveNav() {
     const button = isAuthenticated
       ? hamburgerAuthRef.current
       : hamburgerPublicRef.current;
-    requestAnimationFrame(() => button?.focus());
+    window.requestAnimationFrame(() => button?.focus());
   }, [isAuthenticated]);
 
   const isActive = (href: string) =>
@@ -232,19 +232,19 @@ export function AdaptiveNav() {
               <>
                 <Link
                   href="/program"
-                  className="hidden text-sm text-white/50 hover:text-white transition-colors py-3 sm:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+                  className={`hidden text-sm transition-colors sm:block ${isActive("/program")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]`}
                 >
                   Program
                 </Link>
                 <Link
                   href="/builders"
-                  className="hidden text-sm text-white/50 hover:text-white transition-colors py-3 sm:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+                  className={`hidden text-sm transition-colors sm:block ${isActive("/builders")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]`}
                 >
                   Builders
                 </Link>
                 <Link
                   href="/opportunities"
-                  className="hidden text-sm text-white/50 hover:text-white transition-colors py-3 sm:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+                  className={`hidden text-sm transition-colors sm:block ${isActive("/opportunities")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]`}
                 >
                   Opportunities
                 </Link>
@@ -347,21 +347,21 @@ export function AdaptiveNav() {
           >
             <Link
               href="/program"
-              className="text-sm text-white/50 hover:text-white transition-colors py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+              className={`text-sm transition-colors ${isActive("/program")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]`}
               onClick={closeMobileMenu}
             >
               Program
             </Link>
             <Link
               href="/builders"
-              className="text-sm text-white/50 hover:text-white transition-colors py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+              className={`text-sm transition-colors ${isActive("/builders")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]`}
               onClick={closeMobileMenu}
             >
               Builders
             </Link>
             <Link
               href="/opportunities"
-              className="text-sm text-white/50 hover:text-white transition-colors py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+              className={`text-sm transition-colors ${isActive("/opportunities")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]`}
               onClick={closeMobileMenu}
             >
               Opportunities

@@ -147,21 +147,25 @@
     font-size: clamp(2.5rem, 6vw, 4.5rem);
     letter-spacing: -0.035em;
     font-weight: 700;
+    font-feature-settings: "ss01", "cv01";
   }
 
   h2 {
     font-size: clamp(2rem, 4.5vw, 3.5rem);
     letter-spacing: -0.03em;
     font-weight: 700;
+    font-feature-settings: "ss01";
   }
 
   h3 {
     @apply text-xl md:text-2xl;
     letter-spacing: -0.02em;
+    font-feature-settings: "ss01";
   }
 
   h4 {
     @apply text-lg md:text-xl;
+    letter-spacing: -0.015em;
   }
 
   p {

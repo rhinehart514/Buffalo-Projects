@@ -71,7 +71,15 @@ function Reveal({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [on, setOn] = useState(false);
+  const prefersReducedMotion =
+    typeof window !== "undefined"
+      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      : false;
   useEffect(() => {
+    if (prefersReducedMotion) {
+      setOn(true);
+      return;
+    }
     const el = ref.current;
     if (!el) {
       return;
@@ -87,11 +95,11 @@ function Reveal({
     );
     obs.observe(el);
     return () => obs.disconnect();
-  }, [delay]);
+  }, [delay, prefersReducedMotion]);
   return (
     <div
       ref={ref}
-      className={`transition-all duration-700 ease-out ${on ? "opacity-100 translate-y-0" : "opacity-90 translate-y-1"} ${className}`}
+      className={`transition-all duration-700 ease-out will-change-transform ${on ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"} ${className}`}
     >
       {children}
     </div>
@@ -122,10 +130,10 @@ export function HomeScreen() {
             <br />
             <span className="relative">
               <span
-                className="absolute inset-0 -inset-x-8 -inset-y-4 rounded-full opacity-30 blur-3xl pointer-events-none"
+                className="absolute inset-0 -inset-x-12 -inset-y-6 rounded-full opacity-40 blur-[80px] pointer-events-none"
                 style={{
                   background:
-                    "radial-gradient(ellipse at center, rgba(59,130,246,0.35) 0%, transparent 70%)",
+                    "radial-gradient(ellipse at center, rgba(59,130,246,0.4) 0%, transparent 70%)",
                 }}
               />
               <span className={`relative ${accent.text}`}>Projects</span>
@@ -270,6 +278,188 @@ export function HomeScreen() {
               </div>
             </Reveal>
           ))}
+        </div>
+      </section>
+
+      {/* Proof page preview */}
+      <section
+        id="proof-page"
+        className={`${S} scroll-mt-16 border-t border-white/[0.06] relative`}
+        style={{
+          backgroundImage:
+            "radial-gradient(circle, rgba(255,255,255,0.03) 1px, transparent 1px)",
+          backgroundSize: "24px 24px",
+        }}
+      >
+        {/* Warm tint overlay */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{ background: "rgba(59,130,246,0.02)" }}
+        />
+
+        <div className="relative">
+          <Reveal>
+            <p
+              className={`font-mono text-xs tracking-[0.3em] uppercase ${accent.textMuted} mb-4`}
+            >
+              The proof page
+            </p>
+            <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05] text-white max-w-lg">
+              Your work, verified.
+            </h2>
+            <p className="mt-4 text-sm md:text-base text-white/60 max-w-md leading-relaxed">
+              Every builder gets a living proof page. It updates as you ship.
+            </p>
+          </Reveal>
+
+          <Reveal delay={120}>
+            <div className="mt-12 md:mt-16 flex justify-center">
+              {/* Contained glow behind the card */}
+              <div className="relative max-w-xl w-full">
+                <div
+                  className="absolute -inset-8 rounded-2xl pointer-events-none opacity-40 blur-3xl"
+                  style={{
+                    background:
+                      "radial-gradient(ellipse at center, rgba(59,130,246,0.15) 0%, transparent 70%)",
+                  }}
+                />
+
+                {/* The proof page card */}
+                <div className="relative rounded-xl border border-white/[0.08] bg-white/[0.02] p-6 md:p-8 border-l-2 border-l-blue-500/30">
+                  {/* Identity row */}
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-500/15 border border-blue-500/20 text-sm font-bold text-blue-400 shrink-0">
+                      A
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-white">
+                        Alex Chen
+                      </p>
+                      <p className="text-xs text-white/50 mt-0.5">
+                        Building a local food marketplace
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Badges + activity */}
+                  <div className="flex flex-wrap items-center gap-2 mt-3">
+                    <span className="rounded-full border border-blue-500/20 bg-blue-500/10 px-2 py-0.5 text-[10px] font-medium text-blue-400">
+                      Spring 2026 · Cohort 1
+                    </span>
+                    <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-[10px] font-medium text-white/50 uppercase tracking-wider">
+                      Builder
+                    </span>
+                    <span className="text-[10px] text-white/30">
+                      Active 2d ago
+                    </span>
+                  </div>
+
+                  {/* Tags */}
+                  <div className="flex flex-wrap gap-1.5 mt-3">
+                    {["react", "next.js", "stripe"].map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-full bg-blue-500/10 border border-blue-500/20 px-2.5 py-0.5 text-[10px] text-blue-400"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* Journey section */}
+                  <div className="mt-6">
+                    <p className="text-[10px] font-mono uppercase tracking-wider text-white/40 mb-3">
+                      The journey
+                    </p>
+
+                    {/* Milestone 1 */}
+                    <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-3 mb-2">
+                      <p className="text-[10px] font-mono text-blue-400/50 uppercase">
+                        Week 1
+                        <span className="text-white/30 normal-case ml-2">
+                          · Orientation + Problem Selection
+                        </span>
+                      </p>
+                      <div className="mt-2">
+                        <p className="text-[10px] text-white/50 uppercase">
+                          Shipped
+                        </p>
+                        <p className="text-xs text-white/60 leading-relaxed">
+                          Validated problem with 12 user interviews. Chose food
+                          deserts in East Side.
+                        </p>
+                      </div>
+                      <div className="mt-1.5">
+                        <p className="text-[10px] text-white/50 uppercase">
+                          Learned
+                        </p>
+                        <p className="text-xs text-white/60 leading-relaxed">
+                          Distribution &gt; features. Nobody cares about your
+                          app if they can&apos;t find it.
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Milestone 2 */}
+                    <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-3">
+                      <p className="text-[10px] font-mono text-blue-400/50 uppercase">
+                        Week 3
+                        <span className="text-white/30 normal-case ml-2">
+                          · Distribution + First Users
+                        </span>
+                      </p>
+                      <div className="mt-2">
+                        <p className="text-[10px] text-white/50 uppercase">
+                          Shipped
+                        </p>
+                        <p className="text-xs text-white/60 leading-relaxed">
+                          Landing page live, 8 signups from community board
+                          posts.
+                        </p>
+                      </div>
+                      <div className="mt-1.5">
+                        <p className="text-[10px] text-white/50 uppercase">
+                          Learned
+                        </p>
+                        <p className="text-xs text-white/60 leading-relaxed">
+                          Physical flyers in laundromats outperformed Instagram
+                          ads 3:1.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Matched opportunities */}
+                  <div className="mt-6">
+                    <p className="text-[10px] font-mono uppercase tracking-wider text-white/40 mb-3">
+                      Matched opportunities
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      <span className="inline-flex items-center gap-2 rounded-lg border border-white/[0.06] bg-white/[0.01] px-3 py-2 text-xs text-white/70">
+                        43North Fellowship
+                        <span className="rounded-full border border-blue-500/20 bg-blue-500/10 px-2 py-0.5 text-[10px] text-blue-400">
+                          grant
+                        </span>
+                      </span>
+                      <span className="inline-flex items-center gap-2 rounded-lg border border-white/[0.06] bg-white/[0.01] px-3 py-2 text-xs text-white/70">
+                        Tech Buffalo Mentorship
+                        <span className="rounded-full border border-blue-500/20 bg-blue-500/10 px-2 py-0.5 text-[10px] text-blue-400">
+                          mentorship
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Footer URL */}
+                  <div className="mt-6 pt-4 border-t border-white/[0.06]">
+                    <p className="text-[10px] font-mono text-white/25">
+                      buffaloprojects.com/b/alex-chen
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Reveal>
         </div>
       </section>
 

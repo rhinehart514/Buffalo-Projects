@@ -365,32 +365,34 @@ export function OpportunitiesBoard() {
           </div>
         )}
 
-        {/* Search + Type filter */}
-        <div className="space-y-3">
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search opportunities..."
-            aria-label="Search opportunities"
-            className="w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20"
-          />
-          <div className="flex flex-wrap gap-2">
-            {TYPES.map((type) => (
-              <button
-                key={type}
-                onClick={() => setFilter(type)}
-                className={`rounded-full border px-3 py-1 text-xs transition-colors ${
-                  filter === type
-                    ? "border-blue-500/40 bg-blue-500/10 text-blue-400"
-                    : "border-white/[0.08] bg-white/[0.02] text-white/50 hover:text-white/70"
-                }`}
-              >
-                {type === "all" ? `All (${opportunities.length})` : type}
-              </button>
-            ))}
+        {/* Search + Type filter — only show when there are opportunities to filter */}
+        {!loading && opportunities.length > 0 && (
+          <div className="space-y-3">
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search opportunities..."
+              aria-label="Search opportunities"
+              className="w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20"
+            />
+            <div className="flex flex-wrap gap-2">
+              {TYPES.map((type) => (
+                <button
+                  key={type}
+                  onClick={() => setFilter(type)}
+                  className={`rounded-full border px-3 py-1 text-xs transition-colors ${
+                    filter === type
+                      ? "border-blue-500/40 bg-blue-500/10 text-blue-400"
+                      : "border-white/[0.08] bg-white/[0.02] text-white/50 hover:text-white/70"
+                  }`}
+                >
+                  {type === "all" ? `All (${opportunities.length})` : type}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Loading */}
         {loading && (

@@ -189,6 +189,7 @@ const LAYERS = [
 
 export default function ProgramPage() {
   const [activeTrack, setActiveTrack] = useState<Track>("builder");
+  const [expandedWeek, setExpandedWeek] = useState<number>(1);
   const weeks = activeTrack === "builder" ? BUILDER_WEEKS : OPERATOR_WEEKS;
 
   return (
@@ -373,71 +374,100 @@ export default function ProgramPage() {
         )}
 
         <div className="max-w-3xl space-y-0">
-          {weeks.map((w, i) => (
-            <div
-              key={w.week}
-              className={`py-8 md:py-10 ${
-                i < weeks.length - 1 ? "border-b border-white/[0.06]" : ""
-              }`}
-            >
-              <div className="flex items-baseline gap-6 md:gap-10">
-                <span className="font-mono text-xs text-white/45 shrink-0 w-16">
-                  Week {w.week}
-                </span>
-                <div className="flex-1 max-w-2xl">
-                  <h2 className="text-xl md:text-2xl font-semibold text-white">
-                    {w.title}
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-white/60">
-                    {w.desc}
-                  </p>
-                  <ul className="mt-5 space-y-2">
-                    {w.topics.map((t) => (
-                      <li
-                        key={t}
-                        className="flex items-start gap-3 text-sm text-white/50"
-                      >
-                        <span className="mt-1.5 block h-1 w-1 shrink-0 rounded-full bg-blue-400/30" />
-                        {t}
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="mt-5 text-sm text-white/40">
-                    <span className="text-blue-400">Deliverable:</span>{" "}
-                    {w.deliverable}
-                  </p>
-                  {(w.fresh || w.building) && (
-                    <div className="mt-4 grid gap-3 md:grid-cols-2">
-                      {w.fresh && (
-                        <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-3">
-                          <p className="text-[10px] text-white/55 uppercase tracking-wider font-medium mb-1">
-                            {activeTrack === "builder"
-                              ? "Starting fresh?"
-                              : "New to this?"}
-                          </p>
-                          <p className="text-xs text-white/55 leading-relaxed">
-                            {w.fresh}
-                          </p>
-                        </div>
-                      )}
-                      {w.building && (
-                        <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-3">
-                          <p className="text-[10px] text-white/55 uppercase tracking-wider font-medium mb-1">
-                            {activeTrack === "builder"
-                              ? "Already building?"
-                              : "Already operating?"}
-                          </p>
-                          <p className="text-xs text-white/55 leading-relaxed">
-                            {w.building}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  )}
+          {weeks.map((w, i) => {
+            const isOpen = expandedWeek === w.week;
+            return (
+              <div
+                key={w.week}
+                className={`${
+                  i < weeks.length - 1 ? "border-b border-white/[0.06]" : ""
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => setExpandedWeek(isOpen ? -1 : w.week)}
+                  className="w-full flex items-baseline gap-6 md:gap-10 py-6 md:py-8 text-left group"
+                  aria-expanded={isOpen}
+                >
+                  <span className="font-mono text-xs text-white/45 shrink-0 w-16">
+                    Week {w.week}
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <h2
+                      className={`text-lg md:text-xl font-semibold transition-colors duration-200 ${isOpen ? "text-white" : "text-white/70 group-hover:text-white"}`}
+                    >
+                      {w.title}
+                    </h2>
+                    {!isOpen && (
+                      <p className="mt-1 text-sm text-white/40 truncate">
+                        {w.desc}
+                      </p>
+                    )}
+                  </div>
+                  <span
+                    className={`text-white/30 text-sm shrink-0 transition-transform duration-200 ${isOpen ? "rotate-45" : ""}`}
+                  >
+                    +
+                  </span>
+                </button>
+
+                <div
+                  className={`overflow-hidden transition-all duration-300 ease-out ${
+                    isOpen ? "max-h-[800px] opacity-100" : "max-h-0 opacity-0"
+                  }`}
+                >
+                  <div className="pl-[calc(4rem+1.5rem)] md:pl-[calc(4rem+2.5rem)] pb-8 md:pb-10 max-w-2xl">
+                    <p className="text-sm leading-relaxed text-white/60">
+                      {w.desc}
+                    </p>
+                    <ul className="mt-5 space-y-2">
+                      {w.topics.map((t) => (
+                        <li
+                          key={t}
+                          className="flex items-start gap-3 text-sm text-white/50"
+                        >
+                          <span className="mt-1.5 block h-1 w-1 shrink-0 rounded-full bg-blue-400/30" />
+                          {t}
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-5 text-sm text-white/40">
+                      <span className="text-blue-400">Deliverable:</span>{" "}
+                      {w.deliverable}
+                    </p>
+                    {(w.fresh || w.building) && (
+                      <div className="mt-4 grid gap-3 md:grid-cols-2">
+                        {w.fresh && (
+                          <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-3">
+                            <p className="text-[10px] text-white/55 uppercase tracking-wider font-medium mb-1">
+                              {activeTrack === "builder"
+                                ? "Starting fresh?"
+                                : "New to this?"}
+                            </p>
+                            <p className="text-xs text-white/55 leading-relaxed">
+                              {w.fresh}
+                            </p>
+                          </div>
+                        )}
+                        {w.building && (
+                          <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-3">
+                            <p className="text-[10px] text-white/55 uppercase tracking-wider font-medium mb-1">
+                              {activeTrack === "builder"
+                                ? "Already building?"
+                                : "Already operating?"}
+                            </p>
+                            <p className="text-xs text-white/55 leading-relaxed">
+                              {w.building}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
