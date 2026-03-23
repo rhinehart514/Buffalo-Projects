@@ -5,11 +5,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { IdentityCard } from "./components/IdentityCard";
+import { MetricWidget } from "./components/MetricWidget";
 import { OpportunityCard } from "./components/OpportunityCard";
+import { PostCohortDashboard } from "./components/PostCohortDashboard";
+import { PreLaunchDashboard } from "./components/PreLaunchDashboard";
 import { ProjectPreview } from "./components/ProjectPreview";
 import { ThisWeek } from "./components/ThisWeek";
 import { Timeline } from "./components/Timeline";
 
+import { celebrateMilestone } from "@/lib/celebrate";
 import { useAuthStore } from "@/stores/authStore";
 import type {
   Builder,
@@ -610,11 +614,16 @@ export function DashboardScreen() {
         setBuilder((prev) =>
           prev ? { ...prev, status: "completed" as const } : prev,
         );
-        toast.success("Program complete! Your proof page is live.");
-      } else if (builder.mode === "solo") {
-        toast.success("Milestone submitted!");
+        celebrateMilestone({
+          week,
+          handle: builder.handle,
+          isCompletion: true,
+        });
       } else {
-        toast.success(`Week ${builder.currentWeek ?? 1} milestone submitted!`);
+        celebrateMilestone({
+          week,
+          handle: builder.handle,
+        });
       }
     },
     [builder, milestones],
@@ -771,6 +780,32 @@ export function DashboardScreen() {
     user?.email?.split("@")[0] ||
     "Builder";
 
+  // Pre-launch state: cohort builder before the cohort starts
+  const isPreLaunch =
+    builder.mode === "cohort" && !builder.currentWeek;
+
+  if (isPreLaunch) {
+    return (
+      <PreLaunchDashboard builder={builder} displayName={displayName} />
+    );
+  }
+
+  // Post-cohort state: completed builders see proof page management console
+  const isPostCohort =
+    builder.status === "completed" ||
+    (builder.mode === "cohort" && milestones.length >= 5);
+
+  if (isPostCohort) {
+    return (
+      <PostCohortDashboard
+        builder={builder}
+        displayName={displayName}
+        milestones={milestones}
+        opportunities={opportunities}
+      />
+    );
+  }
+
   // Pod preview: determine current week milestone status per member
   const currentWeek = builder.currentWeek ?? 1;
   const podMembersWithStatus = podMembers.map((member) => {
@@ -845,6 +880,11 @@ export function DashboardScreen() {
             milestones={milestones}
             onSubmitMilestone={handleSubmitMilestone}
             onUpdateMilestone={handleUpdateMilestone}
+          />
+
+          <MetricWidget
+            builder={builder}
+            onBuilderUpdate={(updated) => setBuilder(updated)}
           />
 
           <ProjectPreview builder={builder} milestones={milestones} />
@@ -947,9 +987,24 @@ export function DashboardScreen() {
           ) : (
             <>
               <div className="space-y-2">
-                <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
-                  Your Pod
-                </p>
+                <div className="flex items-center gap-2">
+                  <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+                    Your Pod
+                  </p>
+                  {builder.podId && podMembers.length > 0 && (
+                    <span
+                      className={`text-[10px] ${
+                        podMembersWithStatus.every((m) => m.submitted) && podMembersWithStatus.length > 0
+                          ? "text-emerald-400"
+                          : "text-white/40"
+                      }`}
+                    >
+                      {podMembersWithStatus.every((m) => m.submitted) && podMembersWithStatus.length > 0
+                        ? `All ${podMembersWithStatus.length} submitted`
+                        : `${podMembersWithStatus.filter((m) => m.submitted).length} of ${podMembersWithStatus.length} submitted`}
+                    </span>
+                  )}
+                </div>
                 {builder.podId && podMembers.length > 0 ? (
                   <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-4 space-y-3">
                     {pod?.name && (

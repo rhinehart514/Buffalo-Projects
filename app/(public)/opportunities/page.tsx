@@ -14,5 +14,21 @@ export const metadata: Metadata = {
 };
 
 export default function OpportunitiesPage() {
-  return <OpportunitiesBoard />;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Buffalo Projects Opportunities",
+    description:
+      "Internships, jobs, grants, mentorships, and more from the Buffalo Projects community.",
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <OpportunitiesBoard />
+    </>
+  );
 }

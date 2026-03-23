@@ -72,6 +72,18 @@ export interface Builder {
     website?: string;
   };
   profilePublic: boolean;
+  oneLiner?: string;
+  metricLabel?: string;
+  metricValue?: string;
+  metricUpdatedAt?: Date;
+  githubUsername?: string;
+  githubRepoUrl?: string;
+  projectUrlStatus?: "live" | "down" | "unknown";
+  projectUrlLastChecked?: Date;
+  projectScreenshotUrl?: string;
+  cohortId?: string;
+  cohortRole?: "builder" | "mentor";
+  profileViews?: number;
   createdAt: Date;
   lastActiveAt: Date;
 }
@@ -132,6 +144,19 @@ export interface Opportunity {
   flagCount?: number;
   flaggedBy?: string[];
   createdAt: Date;
+}
+
+// ── Vouches ─────────────────────────────────────────────────────────
+
+export interface Vouch {
+  id: string;
+  builderId: string;
+  token: string;
+  authorName: string | null;
+  authorRole: string | null;
+  text: string | null;
+  createdAt: Date;
+  completedAt: Date | null;
 }
 
 // ── Week Prompts ────────────────────────────────────────────────────

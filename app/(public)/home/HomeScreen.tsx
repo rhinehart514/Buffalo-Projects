@@ -17,21 +17,21 @@ const S = "py-20 md:py-28 px-6 md:px-12 lg:px-20";
 const layers = [
   {
     num: "01",
-    title: "Weekly Sessions",
-    desc: "Once a week, the whole cohort meets via Zoom. You share what you shipped, what broke, what you learned.",
-    link: { label: "Program", href: "/program" },
+    title: "Build something real",
+    desc: "Join a 5-week cohort. Pick your track — startup or operator. Ship milestones every week with your pod of 4-6 builders.",
+    link: { label: "See the program", href: "/program" },
   },
   {
     num: "02",
-    title: "Daily Office Hours",
-    desc: "Show up when you're stuck. Ask anything.",
-    link: { label: "Join", href: "/apply" },
+    title: "Your proof page goes live",
+    desc: "Everything you build becomes a living proof page at buffaloprojects.com/b/you. Shows your journey, your impact, your tech stack. Auto-updates from GitHub.",
+    link: { label: "Browse builders", href: "/builders" },
   },
   {
     num: "03",
-    title: "Mentor Days",
-    desc: "Opt-in sessions on niche topics. Practical feedback from people who've done it.",
-    link: { label: "Program", href: "/program" },
+    title: "Opportunities find you",
+    desc: "Your proof page connects you to internships, jobs, grants, and mentorship in the WNY ecosystem. You build. We match.",
+    link: { label: "See opportunities", href: "/opportunities" },
   },
 ];
 
@@ -135,11 +135,12 @@ export function HomeScreen() {
         <div className="mt-8 md:mt-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6 max-w-6xl">
           <Reveal delay={160}>
             <p className="text-base md:text-lg text-white/65 max-w-md leading-relaxed">
-              An open builder community where opportunities find you. Log what
-              you ship, build your proof page, and connect with people who care.
+              Build something real over 5 weeks. Get a living proof page that
+              auto-updates from your actual work. Connect to opportunities in
+              WNY.
             </p>
             <p className="mt-3 text-sm text-white/60">
-              For founders, operators, and anyone building something real.
+              Spring 2026 cohort starts April 7. Free and open to everyone.
             </p>
           </Reveal>
           <Reveal delay={240}>
@@ -165,19 +166,19 @@ export function HomeScreen() {
               ) : (
                 <>
                   <Link
-                    href="/signup"
+                    href="/apply"
                     className={`group flex items-center gap-2 text-sm font-medium text-white ${accent.bg} px-6 py-3 rounded-full hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] transition-all`}
                   >
-                    Start building
+                    Apply for Cohort 1
                     <span className="inline-block transition-transform group-hover:translate-x-0.5">
                       →
                     </span>
                   </Link>
                   <Link
-                    href="/apply"
+                    href="/builders"
                     className="text-sm text-white/50 hover:text-white/80 transition-colors py-3"
                   >
-                    Join the next cohort →
+                    Browse builders
                   </Link>
                   <Link
                     href="/signin"
@@ -197,22 +198,22 @@ export function HomeScreen() {
         <div className="max-w-2xl mx-auto text-center">
           <Reveal>
             <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05] text-white">
-              Build in the open.
+              Show what
               <br />
-              Get found.
+              you ship.
             </h2>
           </Reveal>
           <Reveal delay={100}>
             <p className="mt-6 text-base md:text-lg leading-relaxed text-white/65">
-              Buffalo Projects connects what you&apos;re building to people who
-              care — mentors, employers, collaborators, and fellow builders.
-              Ship milestones, build your proof page, and let opportunities come
-              to you.
+              Your proof page is a living showcase of what you&apos;ve built. It
+              auto-updates from GitHub, tracks if your site is live, and
+              connects you to opportunities in the WNY ecosystem. No manual
+              updates — you build, we prove.
             </p>
           </Reveal>
           <Reveal delay={180}>
             <p className="mt-4 text-base md:text-lg text-white/65 font-medium">
-              You bring the project. The community brings the momentum.
+              For founders, operators, and anyone building something real.
             </p>
           </Reveal>
         </div>
@@ -235,7 +236,7 @@ export function HomeScreen() {
             How it works
           </p>
           <p className="text-sm text-white/60 max-w-sm leading-relaxed mb-12 md:mb-16">
-            Weekly sessions. Daily office hours. Mentors when you need them.
+            Five weeks. One proof page. Opportunities that find you.
           </p>
         </Reveal>
         <div className="max-w-2xl">
@@ -412,9 +413,9 @@ export function HomeScreen() {
           <div className={`flex items-center ${S}`}>
             <Reveal>
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.1] text-white">
-                Start building
+                Spring 2026
                 <br />
-                today.
+                starts April 7.
               </h2>
             </Reveal>
           </div>
@@ -424,26 +425,29 @@ export function HomeScreen() {
             <div className="max-w-md">
               <Reveal delay={80}>
                 <p className="text-base text-white/65 leading-relaxed">
-                  Sign up in 30 seconds. Log what you ship. Build your proof
-                  page. No invite needed — start whenever you&apos;re ready.
+                  Apply in 2 minutes. Get matched with a pod. Ship milestones
+                  for 5 weeks. Walk away with a living proof page that keeps
+                  working for you. Free, open to everyone.
                 </p>
               </Reveal>
               <Reveal delay={160}>
                 <div className="mt-8 flex flex-wrap items-center gap-4">
                   <Link
-                    href={isAuthenticated ? "/dashboard" : "/signup"}
+                    href={isAuthenticated ? "/dashboard" : "/apply"}
                     className={`inline-flex items-center gap-2 text-sm font-medium text-white ${accent.bg} px-7 py-3 rounded-full hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] transition-all group`}
                   >
-                    {isAuthenticated ? "Go to dashboard" : "Start building"}
+                    {isAuthenticated
+                      ? "Go to dashboard"
+                      : "Apply now — it's free"}
                     <span className="inline-block transition-transform group-hover:translate-x-0.5">
                       →
                     </span>
                   </Link>
                   <Link
-                    href="/apply"
+                    href="/builders"
                     className="text-sm text-white/65 hover:text-white transition-colors py-3"
                   >
-                    Join the next cohort →
+                    Browse proof pages →
                   </Link>
                 </div>
               </Reveal>
@@ -494,10 +498,10 @@ export function HomeScreen() {
               ) : (
                 <>
                   <Link
-                    href="/signup"
+                    href="/apply"
                     className="hover:text-white/50 transition-colors py-3.5"
                   >
-                    Start building
+                    Apply
                   </Link>
                   <Link
                     href="/signin"

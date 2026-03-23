@@ -196,7 +196,7 @@ export default function ProgramPage() {
       {/* Hero */}
       <section className="px-6 pb-16 pt-32 md:px-12 lg:px-20">
         <p className="mb-4 font-mono text-xs uppercase tracking-[0.3em] text-blue-400/70">
-          5-week cohort program
+          Spring 2026 cohort — starts April 7
         </p>
         <h1 className="max-w-3xl text-4xl font-bold leading-tight tracking-tight md:text-6xl">
           The program is free.
@@ -206,8 +206,9 @@ export default function ProgramPage() {
           </span>
         </h1>
         <p className="mt-6 max-w-xl text-base leading-relaxed text-white/60 md:text-lg">
-          Five weeks. One project. A cohort of builders pushing you forward. You
-          leave with something you shipped — not a certificate.
+          Five weeks. One project. A cohort of builders pushing you forward.
+          Over 5 weeks, you ship milestones and build a living proof page that
+          shows what you built — not a certificate.
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-4">
           <Link
@@ -227,7 +228,14 @@ export default function ProgramPage() {
 
       {/* Program details */}
       <section className="border-t border-white/[0.06] px-6 py-16 md:px-12 lg:px-20">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 max-w-4xl">
+          <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-5">
+            <p className="text-[10px] font-mono text-white/55 uppercase tracking-wider mb-1">
+              Starts
+            </p>
+            <p className="text-lg font-bold text-white">Apr 7</p>
+            <p className="text-[10px] text-white/50">Spring 2026</p>
+          </div>
           <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-5">
             <p className="text-[10px] font-mono text-white/55 uppercase tracking-wider mb-1">
               Cost
@@ -442,13 +450,15 @@ export default function ProgramPage() {
           <p className="mt-4 text-base leading-relaxed text-white/60">
             No tuition. No equity. No hidden fees. Buffalo Projects is free
             because building shouldn&apos;t cost money — it should cost effort.
+            You walk away with a proof page — a living record of your
+            milestones, your pod, and what you shipped.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Link
               href="/apply"
               className="inline-flex items-center gap-2 rounded-full bg-blue-500 px-7 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
             >
-              Join the next cohort <span>→</span>
+              Apply for Spring 2026 <span>→</span>
             </Link>
             <Link
               href="/mentor"

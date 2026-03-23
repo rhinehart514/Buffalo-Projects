@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -31,13 +32,7 @@ async function getIdToken(): Promise<string | null> {
 
 // ── Section wrapper ──────────────────────────────────────────────────
 
-function Section({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) {
+function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-6 space-y-4">
       <p className="text-xs font-mono text-blue-400/70 uppercase tracking-wider">
@@ -164,11 +159,30 @@ function TextareaField({
 
 export default function SettingsPage() {
   const { user } = useAuthStore();
+  const searchParams = useSearchParams();
+
+  // Show GitHub OAuth callback feedback
+  useEffect(() => {
+    const github = searchParams.get("github");
+    if (github === "connected") {
+      toast.success("GitHub connected! Your tags and activity will auto-sync.");
+    } else if (github === "error") {
+      const reason = searchParams.get("reason") || "unknown";
+      toast.error(`GitHub connection failed: ${reason.replace(/_/g, " ")}`);
+    }
+  }, [searchParams]);
 
   // Loading / saving state
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [originalBuilder, setOriginalBuilder] = useState<Builder | null>(null);
+
+  // Vouch state
+  const [vouchUrl, setVouchUrl] = useState("");
+  const [vouchGenerating, setVouchGenerating] = useState(false);
+  const [vouches, setVouches] = useState<
+    { authorName: string; authorRole: string; text: string }[]
+  >([]);
 
   // Form fields — profile
   const [handle, setHandle] = useState("");
@@ -258,6 +272,18 @@ export default function SettingsPage() {
           setOriginalBuilder(data.builder);
           populateForm(data.builder);
         }
+
+        // Fetch vouches in parallel
+        const vouchRes = await fetch("/api/builder/testimonials", {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal,
+        });
+        if (vouchRes.ok) {
+          const vouchData = (await vouchRes.json()) as {
+            vouches: { authorName: string; authorRole: string; text: string }[];
+          };
+          setVouches(vouchData.vouches ?? []);
+        }
       } catch (err) {
         if ((err as Error).name !== "AbortError") {
           toast.error("Failed to load your profile.");
@@ -269,6 +295,40 @@ export default function SettingsPage() {
 
     return () => controller.abort();
   }, [user, populateForm]);
+
+  // ── Generate vouch link ────────────────────────────────────────────
+
+  const generateVouchLink = async () => {
+    setVouchGenerating(true);
+    try {
+      const token = await getIdToken();
+      if (!token) {
+        toast.error("Not authenticated.");
+        setVouchGenerating(false);
+        return;
+      }
+
+      const res = await fetch("/api/builder/testimonial", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (!res.ok) {
+        toast.error("Failed to generate vouch link.");
+        setVouchGenerating(false);
+        return;
+      }
+
+      const data = (await res.json()) as { url: string };
+      const fullUrl = `${window.location.origin}${data.url}`;
+      setVouchUrl(fullUrl);
+      toast.success("Vouch link generated.");
+    } catch {
+      toast.error("Something went wrong.");
+    } finally {
+      setVouchGenerating(false);
+    }
+  };
 
   // ── Handle uniqueness check on blur ──────────────────────────────
 
@@ -556,6 +616,24 @@ export default function SettingsPage() {
           placeholder="https://github.com/you/repo"
           type="url"
         />
+        {originalBuilder?.githubUsername ? (
+          <p className="text-xs text-emerald-400 mt-1">
+            ✓ Connected as {originalBuilder.githubUsername} — tags and activity auto-sync from GitHub
+          </p>
+        ) : (
+          <div className="mt-3 rounded-lg border border-white/[0.06] bg-white/[0.01] p-4">
+            <p className="text-xs text-white/50 mb-3">
+              Connect GitHub to auto-detect your tech stack, sync activity, and keep your proof page fresh.
+            </p>
+            <a
+              href="/api/github/connect"
+              className="inline-flex items-center gap-2 rounded-full bg-white/[0.08] border border-white/[0.12] px-4 py-2 text-xs font-medium text-white hover:bg-white/[0.12] transition-colors"
+            >
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+              Connect GitHub
+            </a>
+          </div>
+        )}
       </Section>
 
       {/* ── Tags ─────────────────────────────────────────────────── */}
@@ -684,6 +762,188 @@ export default function SettingsPage() {
             />
           </button>
         </div>
+      </Section>
+
+      {/* ── Embed Badge ───────────────────────────────────────────── */}
+      {originalBuilder.handle && (
+        <Section title="Share Your Badge">
+          <p className="text-sm text-white/50">
+            Add this badge to your GitHub README, personal site, or LinkedIn to
+            show you are a Buffalo Builder.
+          </p>
+
+          {/* Preview */}
+          <div className="pt-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`/api/badge/${originalBuilder.handle}`}
+              alt="Buffalo Builder badge"
+              width={280}
+              height={32}
+            />
+          </div>
+
+          {/* Markdown snippet */}
+          <div className="space-y-1.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-white/55">
+              Markdown (GitHub README)
+            </p>
+            <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-4">
+              <code className="block font-mono text-xs text-white/70 break-all select-all">
+                {`[![Buffalo Builder](https://buffaloprojects.com/api/badge/${originalBuilder.handle})](https://buffaloprojects.com/b/${originalBuilder.handle})`}
+              </code>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                void navigator.clipboard.writeText(
+                  `[![Buffalo Builder](https://buffaloprojects.com/api/badge/${originalBuilder.handle})](https://buffaloprojects.com/b/${originalBuilder.handle})`,
+                );
+                toast.success("Markdown copied to clipboard.");
+              }}
+              className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 py-2 text-xs font-medium text-white/60 hover:text-white/80 transition-colors"
+            >
+              Copy Markdown
+            </button>
+          </div>
+
+          {/* HTML snippet */}
+          <div className="space-y-1.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-white/55">
+              HTML (websites)
+            </p>
+            <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-4">
+              <code className="block font-mono text-xs text-white/70 break-all select-all">
+                {`<a href="https://buffaloprojects.com/b/${originalBuilder.handle}"><img src="https://buffaloprojects.com/api/badge/${originalBuilder.handle}" alt="Buffalo Builder" /></a>`}
+              </code>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                void navigator.clipboard.writeText(
+                  `<a href="https://buffaloprojects.com/b/${originalBuilder.handle}"><img src="https://buffaloprojects.com/api/badge/${originalBuilder.handle}" alt="Buffalo Builder" /></a>`,
+                );
+                toast.success("HTML copied to clipboard.");
+              }}
+              className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 py-2 text-xs font-medium text-white/60 hover:text-white/80 transition-colors"
+            >
+              Copy HTML
+            </button>
+          </div>
+        </Section>
+      )}
+
+      {/* ── Built with Buffalo Badge (for live sites) ───────────────── */}
+      {originalBuilder.handle && (
+        <Section title="Built with Buffalo">
+          <p className="text-sm text-white/50">
+            Add this badge to your live project&apos;s footer or about page.
+            Creates a backlink from your deployed site to your proof page.
+          </p>
+
+          {/* Preview */}
+          <div className="pt-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`/api/badge/built-with/${originalBuilder.handle}`}
+              alt="Built with Buffalo Projects"
+              width={220}
+              height={28}
+            />
+          </div>
+
+          {/* HTML snippet */}
+          <div className="space-y-1.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-white/55">
+              HTML (for your live site)
+            </p>
+            <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-4">
+              <code className="block font-mono text-xs text-white/70 break-all select-all">
+                {`<a href="https://buffaloprojects.com/b/${originalBuilder.handle}" target="_blank"><img src="https://buffaloprojects.com/api/badge/built-with/${originalBuilder.handle}" alt="Built with Buffalo Projects" /></a>`}
+              </code>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                void navigator.clipboard.writeText(
+                  `<a href="https://buffaloprojects.com/b/${originalBuilder.handle}" target="_blank"><img src="https://buffaloprojects.com/api/badge/built-with/${originalBuilder.handle}" alt="Built with Buffalo Projects" /></a>`,
+                );
+                toast.success("HTML copied to clipboard.");
+              }}
+              className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 py-2 text-xs font-medium text-white/60 hover:text-white/80 transition-colors"
+            >
+              Copy HTML
+            </button>
+          </div>
+        </Section>
+      )}
+
+      {/* ── Vouches ────────────────────────────────────────────── */}
+      <Section title="Get Vouches">
+        <p className="text-sm text-white/50">
+          Share a link with someone who can vouch for your work. Their
+          vouch will appear on your proof page.
+        </p>
+
+        {/* Generate / display vouch link */}
+        <div className="space-y-3">
+          {vouchUrl ? (
+            <div className="flex items-center gap-2">
+              <div className="flex-1 rounded-lg border border-white/[0.06] bg-white/[0.01] px-4 py-2.5">
+                <code className="block font-mono text-xs text-white/70 break-all select-all">
+                  {vouchUrl}
+                </code>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  void navigator.clipboard.writeText(vouchUrl);
+                  toast.success("Vouch link copied.");
+                }}
+                className="shrink-0 rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 py-2.5 text-xs font-medium text-white/60 hover:text-white/80 transition-colors"
+              >
+                Copy
+              </button>
+            </div>
+          ) : null}
+
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => void generateVouchLink()}
+              disabled={vouchGenerating}
+              className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 py-2.5 text-xs font-medium text-white/60 hover:text-white/80 transition-colors disabled:opacity-50"
+            >
+              {vouchGenerating
+                ? "Generating..."
+                : vouchUrl
+                  ? "Generate new link"
+                  : "Generate vouch link"}
+            </button>
+          </div>
+        </div>
+
+        {/* Existing vouches */}
+        {vouches.length > 0 && (
+          <div className="space-y-2 pt-2">
+            <p className="text-xs font-semibold uppercase tracking-wider text-white/55">
+              Your vouches ({vouches.length})
+            </p>
+            {vouches.map((v, i) => (
+              <div
+                key={i}
+                className="rounded-lg border border-white/[0.06] bg-white/[0.01] px-4 py-3"
+              >
+                <p className="text-sm italic text-white/60">
+                  &ldquo;{v.text}&rdquo;
+                </p>
+                <p className="text-xs text-white/40 mt-1">
+                  &mdash; {v.authorName}, {v.authorRole}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
       </Section>
 
       {/* ── Save button ──────────────────────────────────────────── */}

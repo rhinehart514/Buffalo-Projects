@@ -10,8 +10,8 @@ import { useAuthStore } from "@/stores/authStore";
 /**
  * AdaptiveNav — single nav component for the entire product.
  * Morphs based on auth state:
- *   - Public: Builders | Opportunities | Sign in | [Start building]
- *   - Authenticated: Dashboard | Builders | Opportunities | user | Sign out
+ *   - Public: Program | Builders | Opportunities | Sign in | [Apply →]
+ *   - Authenticated: Dashboard | Builders | Opportunities | Proof Page | user | Settings | Sign out
  *   - Editor: floating pill (← Dashboard | Sign out)
  */
 export function AdaptiveNav() {
@@ -188,9 +188,21 @@ export function AdaptiveNav() {
                 >
                   Opportunities
                 </Link>
+                <Link
+                  href="/dashboard"
+                  className="hidden text-sm text-white/50 hover:text-white transition-colors py-3 sm:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+                >
+                  Proof Page
+                </Link>
                 <span className="hidden max-w-[150px] truncate text-sm text-white/40 sm:inline">
                   {user.email}
                 </span>
+                <Link
+                  href="/dashboard/settings"
+                  className="hidden text-sm text-white/40 hover:text-white transition-colors py-3 sm:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+                >
+                  Settings
+                </Link>
                 <button
                   onClick={handleSignOut}
                   className="hidden text-sm text-white/40 hover:text-red-400 transition-colors py-3 sm:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
@@ -219,6 +231,12 @@ export function AdaptiveNav() {
             ) : (
               <>
                 <Link
+                  href="/program"
+                  className="hidden text-sm text-white/50 hover:text-white transition-colors py-3 sm:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+                >
+                  Program
+                </Link>
+                <Link
                   href="/builders"
                   className="hidden text-sm text-white/50 hover:text-white transition-colors py-3 sm:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
                 >
@@ -237,10 +255,10 @@ export function AdaptiveNav() {
                   Sign in
                 </Link>
                 <Link
-                  href="/signup"
+                  href="/apply"
                   className="hidden text-sm font-medium text-white bg-blue-500 px-5 py-2 rounded-full hover:brightness-110 transition-all sm:inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
                 >
-                  Start building
+                  Apply →
                 </Link>
                 {/* Mobile hamburger */}
                 <button
@@ -292,9 +310,23 @@ export function AdaptiveNav() {
             >
               Opportunities
             </Link>
+            <Link
+              href="/dashboard"
+              className="text-sm text-white/50 hover:text-white transition-colors py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+              onClick={closeMobileMenu}
+            >
+              Proof Page
+            </Link>
             <span className="max-w-[150px] truncate py-3 text-sm text-white/40">
               {user?.email}
             </span>
+            <Link
+              href="/dashboard/settings"
+              className="text-sm text-white/40 hover:text-white transition-colors py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+              onClick={closeMobileMenu}
+            >
+              Settings
+            </Link>
             <button
               onClick={() => {
                 handleSignOut();
@@ -313,6 +345,13 @@ export function AdaptiveNav() {
             ref={menuRef}
             className="border-t border-white/[0.06] px-6 py-4 flex flex-col sm:hidden bg-[#09090b]"
           >
+            <Link
+              href="/program"
+              className="text-sm text-white/50 hover:text-white transition-colors py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+              onClick={closeMobileMenu}
+            >
+              Program
+            </Link>
             <Link
               href="/builders"
               className="text-sm text-white/50 hover:text-white transition-colors py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
@@ -335,11 +374,11 @@ export function AdaptiveNav() {
               Sign in
             </Link>
             <Link
-              href="/signup"
+              href="/apply"
               className="text-sm font-medium text-blue-400 hover:text-blue-300 transition-colors py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
               onClick={closeMobileMenu}
             >
-              Start building →
+              Apply →
             </Link>
           </div>
         )}

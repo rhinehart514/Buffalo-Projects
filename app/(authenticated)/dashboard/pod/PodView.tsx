@@ -282,9 +282,27 @@ export function PodView() {
           <h1 className="text-2xl md:text-3xl font-bold text-white">
             {pod.name}
           </h1>
-          <p className="mt-2 text-sm text-white/40">
-            {members.length} member{members.length !== 1 ? "s" : ""}
-          </p>
+          {(() => {
+            const submittedCount = members.filter((member) =>
+              milestones.some(
+                (m) => m.builderId === member.uid && m.week === currentWeek,
+              ),
+            ).length;
+            const totalCount = members.length;
+            const allSubmitted = submittedCount === totalCount && totalCount > 0;
+
+            return (
+              <p
+                className={`mt-2 text-sm ${
+                  allSubmitted ? "text-emerald-400" : "text-white/50"
+                }`}
+              >
+                {allSubmitted
+                  ? `All members submitted this week \u2713`
+                  : `${submittedCount} of ${totalCount} submitted this week`}
+              </p>
+            );
+          })()}
         </div>
 
         <div className="space-y-3">

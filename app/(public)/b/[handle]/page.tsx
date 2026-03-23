@@ -2,13 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { QRButton } from "./QRButton";
 import { ShareButton } from "./ShareButton";
+import { ViewTracker } from "./ViewTracker";
 
 import {
   getBuilderByHandle,
   getMatchedOpportunities,
   getMilestones,
+  getVouchesForBuilder,
 } from "@/services/acceleratorService";
+import { WEEK_PROMPTS } from "@/types/accelerator";
 import { getSiteUrl } from "@/utils/env";
 
 interface Props {
@@ -24,7 +28,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const description =
-    builder.projectDescription || `${builder.name}'s builder journey`;
+    builder.oneLiner ||
+    builder.projectDescription ||
+    `${builder.name}'s builder journey`;
 
   const siteUrl = getSiteUrl();
 
@@ -53,6 +59,59 @@ function safeHostname(url: string): string | null {
   }
 }
 
+function relativeTime(date: Date): string {
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+  const diffDays = Math.floor(diffMs / 86400000);
+  const diffWeeks = Math.floor(diffDays / 7);
+  const diffMonths = Math.floor(diffDays / 30);
+
+  if (diffMins < 1) {
+    return "Active just now";
+  }
+  if (diffMins < 60) {
+    return `Active ${diffMins}m ago`;
+  }
+  if (diffHours < 24) {
+    return `Active ${diffHours}h ago`;
+  }
+  if (diffDays === 0) {
+    return "Active today";
+  }
+  if (diffDays === 1) {
+    return "Active yesterday";
+  }
+  if (diffDays < 7) {
+    return `Active ${diffDays} days ago`;
+  }
+  if (diffWeeks < 4) {
+    return `Active ${diffWeeks} week${diffWeeks > 1 ? "s" : ""} ago`;
+  }
+  return `Active ${diffMonths} month${diffMonths !== 1 ? "s" : ""} ago`;
+}
+
+function statusDot(status?: "live" | "down" | "unknown"): string {
+  if (status === "live") {
+    return "\uD83D\uDFE2";
+  }
+  if (status === "down") {
+    return "\uD83D\uDD34";
+  }
+  return "\uD83D\uDFE1";
+}
+
+function statusLabel(status?: "live" | "down" | "unknown"): string {
+  if (status === "live") {
+    return "Live";
+  }
+  if (status === "down") {
+    return "Down";
+  }
+  return "Unknown";
+}
+
 export default async function BuilderProofPage({ params }: Props) {
   const { handle } = await params;
   const builder = await getBuilderByHandle(handle);
@@ -61,34 +120,14 @@ export default async function BuilderProofPage({ params }: Props) {
     notFound();
   }
 
-  const [milestones, opportunities] = await Promise.all([
+  const [milestones, opportunities, vouches] = await Promise.all([
     getMilestones(builder.uid),
     getMatchedOpportunities(builder.tags),
+    getVouchesForBuilder(builder.uid),
   ]);
 
   const isSolo = builder.mode === "solo";
   const trackLabel = builder.track === "operator" ? "Operator" : "Builder";
-  const completedWeeks = milestones.length;
-
-  const latestMilestone =
-    milestones.length > 0
-      ? milestones.reduce((latest, m) => {
-          const latestTime =
-            latest.submittedAt instanceof Date
-              ? latest.submittedAt.getTime()
-              : new Date(latest.submittedAt).getTime();
-          const mTime =
-            m.submittedAt instanceof Date
-              ? m.submittedAt.getTime()
-              : new Date(m.submittedAt).getTime();
-          return mTime > latestTime ? m : latest;
-        })
-      : null;
-  const lastUpdatedDate = latestMilestone
-    ? latestMilestone.submittedAt instanceof Date
-      ? latestMilestone.submittedAt
-      : new Date(latestMilestone.submittedAt)
-    : null;
 
   const siteUrl = getSiteUrl();
   const jsonLd = {
@@ -99,7 +138,28 @@ export default async function BuilderProofPage({ params }: Props) {
       name: builder.name,
       url: `${siteUrl}/b/${handle}`,
       ...(builder.bio ? { description: builder.bio } : {}),
+      ...(builder.oneLiner ? { jobTitle: builder.oneLiner } : {}),
+      ...(builder.avatarUrl ? { image: builder.avatarUrl } : {}),
     },
+  };
+
+  const displayOneLiner = builder.oneLiner || builder.projectTitle;
+  const maxTags = 6;
+  const visibleTags = builder.tags.slice(0, maxTags);
+  const overflowCount = builder.tags.length - maxTags;
+
+  const lastActiveDate = builder.lastActiveAt instanceof Date
+    ? builder.lastActiveAt
+    : new Date(builder.lastActiveAt);
+
+  // Format cohort display nicely — "spring-2026" → "Spring 2026 · Cohort 1"
+  const formatCohort = (raw: string): string => {
+    const parts = raw.split("-");
+    if (parts.length === 2 && parts[0] && parts[1]) {
+      const season = parts[0].charAt(0).toUpperCase() + parts[0].slice(1);
+      return `${season} ${parts[1]} · Cohort 1`;
+    }
+    return raw;
   };
 
   return (
@@ -108,236 +168,433 @@ export default async function BuilderProofPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="mx-auto px-6 md:px-12 lg:px-20 py-16 md:py-24 max-w-3xl space-y-12">
-        {/* Header */}
-        <div>
-          <div className="flex items-center gap-3 mb-4">
-            <span className="rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-0.5 text-[10px] font-medium text-blue-400 uppercase tracking-wider">
-              {trackLabel} Track
-            </span>
-            {builder.cohort && (
-              <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-0.5 text-[10px] font-medium text-white/50 uppercase tracking-wider">
-                {builder.cohort}
-              </span>
-            )}
-          </div>
+      <div className="mx-auto px-6 md:px-12 lg:px-20 py-16 md:py-24 max-w-3xl space-y-10">
 
-          <div className="flex items-center gap-4">
+        {/* ── Section 1: Identity ──────────────────────────────────── */}
+        <div className="space-y-4">
+          {/* Avatar */}
+          <div className="flex flex-col items-start gap-4">
             {builder.avatarUrl ? (
               <img
                 src={builder.avatarUrl}
                 alt={builder.name}
-                width={56}
-                height={56}
-                className="h-14 w-14 rounded-full object-cover border border-white/[0.08]"
+                width={80}
+                height={80}
+                className="h-20 w-20 rounded-full object-cover border border-white/[0.08]"
               />
             ) : (
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-500/15 border border-blue-500/20 text-xl font-bold text-blue-400">
+              <div className="flex h-20 w-20 items-center justify-center rounded-full bg-blue-500/15 border border-blue-500/20 text-2xl font-bold text-blue-400">
                 {builder.name.charAt(0).toUpperCase()}
               </div>
             )}
-            <h1 className="text-3xl md:text-5xl font-bold tracking-tight text-white">
+
+            {/* Name */}
+            <h1 className="text-2xl font-bold text-white">
               {builder.name}
             </h1>
           </div>
 
-          {builder.projectTitle && (
-            <p className="mt-3 text-lg text-white/60">{builder.projectTitle}</p>
+          {/* One-liner */}
+          {displayOneLiner && (
+            <p className="text-sm text-white/55">
+              Building {displayOneLiner}
+            </p>
           )}
 
-          {builder.bio && (
-            <p className="mt-2 text-sm text-white/50">{builder.bio}</p>
-          )}
-          {builder.projectUrl && (
-            <a
-              href={builder.projectUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3 inline-flex items-center gap-1.5 text-sm text-blue-400/70 hover:text-blue-400 transition-colors"
-            >
-              {safeHostname(builder.projectUrl) || "View project"} ↗
-            </a>
-          )}
-          <div className="mt-4 flex items-center gap-4">
-            <ShareButton />
-            {lastUpdatedDate && (
-              <span className="text-xs text-white/40">
-                Last updated{" "}
-                {lastUpdatedDate.toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "numeric",
-                  year: "numeric",
-                })}
+          {/* Badges + Activity */}
+          <div className="flex flex-wrap items-center gap-2">
+            {builder.cohort && (
+              <span className="rounded-full border border-blue-500/20 bg-blue-500/10 px-2.5 py-0.5 text-[10px] font-medium text-blue-400">
+                {formatCohort(builder.cohort)}
               </span>
             )}
+            <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-0.5 text-[10px] font-medium text-white/50 uppercase tracking-wider">
+              {trackLabel}
+            </span>
+            <span className="text-[10px] text-white/30">
+              {relativeTime(lastActiveDate)}
+            </span>
+          </div>
+
+          {/* Tags */}
+          {builder.tags.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {visibleTags.map((tag) => (
+                <span
+                  key={tag}
+                  className="rounded-full bg-blue-500/10 border border-blue-500/20 px-3 py-1 text-xs text-blue-400"
+                >
+                  {tag}
+                </span>
+              ))}
+              {overflowCount > 0 && (
+                <span className="rounded-full bg-white/[0.04] border border-white/[0.08] px-3 py-1 text-xs text-white/40">
+                  +{overflowCount} more
+                </span>
+              )}
+            </div>
+          )}
+
+          {/* Primary CTA + Share */}
+          <div className="flex items-center gap-3">
+            {builder.projectUrl ? (
+              <a
+                href={builder.projectUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-blue-500 text-white px-6 py-2.5 text-sm font-medium hover:bg-blue-600 transition-colors"
+              >
+                See live project ↗
+              </a>
+            ) : (
+              <a
+                href="#journey"
+                className="inline-flex items-center gap-1.5 rounded-full bg-blue-500 text-white px-6 py-2.5 text-sm font-medium hover:bg-blue-600 transition-colors"
+              >
+                View milestones ↓
+              </a>
+            )}
+            <ShareButton />
+            <QRButton url={`${siteUrl}/b/${handle}`} name={builder.name} />
           </div>
         </div>
 
-        {/* Journey */}
-        <div className="space-y-4">
-          <p className="text-xs font-mono text-white/55 uppercase tracking-wider">
-            The Journey
-          </p>
+        {/* ── Section 2: Live Project ─────────────────────────────── */}
+        {builder.projectUrl && (
+          <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] overflow-hidden">
+            {/* Screenshot placeholder */}
+            <div className="aspect-video bg-white/[0.03] flex items-center justify-center">
+              <p className="text-sm text-white/30">Auto-screenshot coming soon</p>
+            </div>
 
-          {/* Progress bar */}
-          <div
-            className="flex items-center gap-1"
-            role="progressbar"
-            aria-valuenow={completedWeeks}
-            aria-valuemin={0}
-            aria-valuemax={5}
-            aria-label={
-              isSolo
-                ? `${completedWeeks} milestones completed`
-                : `${completedWeeks} of 5 weeks completed`
-            }
-          >
-            {([1, 2, 3, 4, 5] as const).map((week) => {
-              const hasMilestone = milestones.some((m) => m.week === week);
-              return (
-                <div key={week} className="flex-1 space-y-1">
-                  <div
-                    className={`h-2 rounded-full ${
-                      hasMilestone ? "bg-blue-500/60" : "bg-white/[0.06]"
-                    }`}
-                  />
-                  <p
-                    className={`text-[9px] text-center ${hasMilestone ? "text-blue-400/50" : "text-white/40"}`}
-                  >
-                    {isSolo ? `#${week}` : `W${week}`}
-                  </p>
+            <div className="p-4 space-y-3">
+              {/* Status */}
+              <div className="flex items-center gap-2">
+                <span className="text-sm">
+                  {statusDot(builder.projectUrlStatus)}
+                </span>
+                <span className="text-xs text-white/50">
+                  {statusLabel(builder.projectUrlStatus)}
+                </span>
+              </div>
+
+              {/* Tech stack from tags — show first few relevant ones */}
+              {builder.tags.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-white/40 self-center mr-1">
+                    Tech stack
+                  </span>
+                  {builder.tags.slice(0, 4).map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full bg-white/[0.04] border border-white/[0.08] px-2 py-0.5 text-[10px] text-white/50"
+                    >
+                      {tag}
+                    </span>
+                  ))}
                 </div>
-              );
-            })}
-          </div>
-          <p className="text-[10px] text-white/40">
-            {isSolo
-              ? `${completedWeeks} milestone${completedWeeks !== 1 ? "s" : ""} completed`
-              : `${completedWeeks} of 5 weeks completed`}
-          </p>
+              )}
 
-          {/* Milestone cards */}
+              {/* Action links */}
+              <div className="flex items-center gap-4">
+                <a
+                  href={builder.projectUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm text-blue-400/70 hover:text-blue-400 transition-colors"
+                >
+                  Try it ↗
+                </a>
+                {builder.githubRepoUrl && (
+                  <a
+                    href={builder.githubRepoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm text-blue-400/70 hover:text-blue-400 transition-colors"
+                  >
+                    View on GitHub ↗
+                  </a>
+                )}
+                <Link
+                  href={`/b/${handle}/project`}
+                  className="text-sm text-blue-400/70 hover:text-blue-400 transition-colors"
+                >
+                  View full project →
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── Section 3: Vouches ──────────────────────────────────── */}
+        {vouches.length > 0 && (
+          <div className="space-y-3">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+              VOUCHES
+            </p>
+            {vouches.slice(0, 2).map((v) => (
+              <div
+                key={v.id}
+                className="rounded-lg border border-white/[0.06] bg-white/[0.01] px-4 py-3 space-y-1"
+              >
+                <p className="text-sm italic text-white/60">
+                  &ldquo;{v.text}&rdquo;
+                </p>
+                <p className="text-xs text-white/40">
+                  &mdash; {v.authorName}, {v.authorRole}
+                </p>
+              </div>
+            ))}
+            {vouches.length > 2 && (
+              <p className="text-xs text-white/40">
+                See all {vouches.length} vouches
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* ── Section 4: The Journey ──────────────────────────────── */}
+        <div id="journey" className="space-y-4">
+          <div className="flex items-center justify-between mb-4">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+              THE JOURNEY
+            </p>
+            <Link
+              href={`/b/${handle}/project`}
+              className="text-xs text-blue-400/60 hover:text-blue-400 transition-colors"
+            >
+              View full project &rarr;
+            </Link>
+          </div>
+
           {milestones.length > 0 ? (
             <div className="space-y-3">
-              {milestones.map((m) => (
-                <div
-                  key={m.id}
-                  className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-5 space-y-2"
-                >
-                  <div className="flex items-center gap-2">
-                    <p className="text-[10px] font-mono text-blue-400/50 uppercase tracking-wider">
-                      {isSolo ? `Update ${m.week}` : `Week ${m.week}`}
-                    </p>
-                    {m.submittedAt && (
-                      <span className="text-[10px] text-white/30">
-                        {(() => {
-                          try {
-                            const d =
-                              m.submittedAt instanceof Date
-                                ? m.submittedAt
-                                : new Date(m.submittedAt as unknown as string);
-                            return isNaN(d.getTime())
-                              ? ""
-                              : d.toLocaleDateString("en-US", {
-                                  month: "short",
-                                  day: "numeric",
-                                  year: "numeric",
-                                });
-                          } catch {
-                            return "";
-                          }
-                        })()}
-                      </span>
-                    )}
-                  </div>
-                  <div>
-                    <p className="text-[10px] font-medium text-white/50 uppercase">
-                      Shipped
-                    </p>
-                    <p className="text-sm text-white/60">{m.shipped}</p>
-                  </div>
-                  <div>
-                    <p className="text-[10px] font-medium text-white/50 uppercase">
-                      Learned
-                    </p>
-                    <p className="text-sm text-white/60">{m.learned}</p>
-                  </div>
-                  {m.next && (
-                    <div>
-                      <p className="text-[10px] font-medium text-white/50 uppercase">
-                        Next
-                      </p>
-                      <p className="text-sm text-white/60">{m.next}</p>
+              {milestones
+                .sort((a, b) => a.week - b.week)
+                .map((m) => {
+                  const weekPrompt =
+                    WEEK_PROMPTS[m.week]?.[builder.track] ?? null;
+                  return (
+                    <div
+                      key={m.id}
+                      className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-4 mb-3 space-y-2"
+                    >
+                      {/* Week label + curriculum title */}
+                      <div className="space-y-0.5">
+                        <p className="text-xs font-mono text-blue-400/50 uppercase">
+                          {isSolo ? `Update ${m.week}` : `Week ${m.week}`}
+                          {weekPrompt && (
+                            <span className="text-white/30 normal-case ml-2">
+                              · {weekPrompt.title}
+                            </span>
+                          )}
+                        </p>
+                        {m.submittedAt && (
+                          <span className="text-[10px] text-white/30 block">
+                            {(() => {
+                              try {
+                                const d =
+                                  m.submittedAt instanceof Date
+                                    ? m.submittedAt
+                                    : new Date(
+                                        m.submittedAt as unknown as string,
+                                      );
+                                return isNaN(d.getTime())
+                                  ? ""
+                                  : d.toLocaleDateString("en-US", {
+                                      month: "short",
+                                      day: "numeric",
+                                      year: "numeric",
+                                    });
+                              } catch {
+                                return "";
+                              }
+                            })()}
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Shipped */}
+                      <div>
+                        <p className="text-[10px] text-white/50 uppercase">
+                          Shipped
+                        </p>
+                        <p className="text-sm text-white/60">{m.shipped}</p>
+                      </div>
+
+                      {/* Learned */}
+                      <div>
+                        <p className="text-[10px] text-white/50 uppercase">
+                          Learned
+                        </p>
+                        <p className="text-sm text-white/60">{m.learned}</p>
+                      </div>
+
+                      {/* Next */}
+                      {m.next && (
+                        <div>
+                          <p className="text-[10px] text-white/50 uppercase">
+                            Next
+                          </p>
+                          <p className="text-sm text-white/60">{m.next}</p>
+                        </div>
+                      )}
+
+                      {/* Evidence — inline pills, never modals */}
+                      {m.evidenceLinks && m.evidenceLinks.length > 0 && (
+                        <div className="flex flex-wrap gap-2 pt-1">
+                          {m.evidenceLinks.map((url) => {
+                            const host = safeHostname(url);
+                            if (!host) {
+                              return null;
+                            }
+                            return (
+                              <a
+                                key={url}
+                                href={url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 rounded-full bg-blue-500/10 border border-blue-500/20 px-2.5 py-0.5 text-[10px] text-blue-400/70 hover:text-blue-400 transition-colors"
+                              >
+                                {host} ↗
+                              </a>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
-                  )}
-                  {m.evidenceLinks && m.evidenceLinks.length > 0 && (
-                    <div className="flex flex-wrap gap-2 pt-1">
-                      {m.evidenceLinks.map((url) => {
-                        const host = safeHostname(url);
-                        if (!host) {
-                          return null;
-                        }
-                        return (
-                          <a
-                            key={url}
-                            href={url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-xs text-blue-400/60 hover:text-blue-400 transition-colors"
-                          >
-                            {host} ↗
-                          </a>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              ))}
+                  );
+                })}
             </div>
           ) : (
-            <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-5">
-              <p className="text-sm text-white/50">Just getting started</p>
+            <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-4">
+              <p className="text-sm text-white/40">
+                Just getting started — milestones appear here as {builder.name} ships.
+              </p>
             </div>
           )}
         </div>
 
-        {/* About */}
-        {builder.projectDescription && (
+        {/* ── Section 5: Metrics ──────────────────────────────────── */}
+        {builder.metricLabel && builder.metricValue && (
+          <div className="space-y-2">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+              IMPACT
+            </p>
+            <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-4">
+              <p className="text-sm text-white/70">
+                <span className="text-white/50">{builder.metricLabel}:</span>{" "}
+                <span className="font-medium text-white/80">{builder.metricValue}</span>
+              </p>
+              {builder.metricUpdatedAt && (
+                <p className="text-[10px] text-white/30 mt-1">
+                  Updated{" "}
+                  {relativeTime(
+                    builder.metricUpdatedAt instanceof Date
+                      ? builder.metricUpdatedAt
+                      : new Date(builder.metricUpdatedAt as unknown as string),
+                  ).replace("Active ", "")}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ── Section 6: Body of Work (placeholder — hidden for now) ── */}
+        {/*
+          BODY OF WORK SECTION — future implementation
+          When multi-venture support is built, render here:
+          - List of ventures/projects by this builder
+          - Each with title, status, and link to its own proof page
+          Condition: only show if builder has multiple ventures
+        */}
+
+        {/* ── Section 7: Mentored (placeholder — hidden for now) ── */}
+        {/*
+          MENTORED SECTION — future implementation
+          When mentorship tracking is built, render here:
+          - Builders this person has mentored
+          - Mentor testimonials
+          Condition: only show if builder.cohortRole === 'mentor' and has mentored builders
+        */}
+
+        {/* ── About ───────────────────────────────────────────────── */}
+        {(builder.bio || builder.projectDescription) && (
           <div>
-            <p className="text-xs font-mono text-white/55 uppercase tracking-wider mb-3">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-white/40 mb-3">
               About
             </p>
-            <p className="text-sm text-white/60 leading-relaxed">
-              {builder.projectDescription}
-            </p>
+            {builder.bio && (
+              <p className="text-sm text-white/60 leading-relaxed">
+                {builder.bio}
+              </p>
+            )}
+            {builder.projectDescription && builder.projectDescription !== builder.bio && (
+              <p className="text-sm text-white/60 leading-relaxed mt-2">
+                {builder.projectDescription}
+              </p>
+            )}
           </div>
         )}
 
-        {/* Tags */}
-        {builder.tags.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {builder.tags.map((tag) => (
-              <span
-                key={tag}
-                className="rounded-full bg-white/[0.06] border border-white/[0.12] px-3 py-1 text-xs text-white/60"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        )}
+        {/* ── Social Links ────────────────────────────────────────── */}
+        {builder.socialLinks &&
+          Object.values(builder.socialLinks).some(Boolean) && (
+            <div className="flex flex-wrap gap-4">
+              {builder.socialLinks.website && (
+                <a
+                  href={builder.socialLinks.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.02] px-3 py-1.5 text-xs text-white/50 hover:text-white/70 hover:border-white/15 transition-colors"
+                >
+                  Website ↗
+                </a>
+              )}
+              {builder.socialLinks.github && (
+                <a
+                  href={builder.socialLinks.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.02] px-3 py-1.5 text-xs text-white/50 hover:text-white/70 hover:border-white/15 transition-colors"
+                >
+                  GitHub ↗
+                </a>
+              )}
+              {builder.socialLinks.linkedin && (
+                <a
+                  href={builder.socialLinks.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.02] px-3 py-1.5 text-xs text-white/50 hover:text-white/70 hover:border-white/15 transition-colors"
+                >
+                  LinkedIn ↗
+                </a>
+              )}
+              {builder.socialLinks.twitter && (
+                <a
+                  href={builder.socialLinks.twitter}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.02] px-3 py-1.5 text-xs text-white/50 hover:text-white/70 hover:border-white/15 transition-colors"
+                >
+                  Twitter ↗
+                </a>
+              )}
+            </div>
+          )}
 
-        {/* Matched Opportunities */}
+        {/* ── Matched Opportunities ───────────────────────────────── */}
         {opportunities.length > 0 && (
           <div>
-            <p className="text-xs font-mono text-white/55 uppercase tracking-wider mb-3">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-white/40 mb-3">
               Matched Opportunities
             </p>
             <div className="space-y-2">
               {opportunities.map((opp) => (
                 <div
                   key={opp.id}
-                  className="flex items-center justify-between rounded-lg border border-white/[0.08] bg-white/[0.02] px-4 py-3"
+                  className="flex items-center justify-between rounded-lg border border-white/[0.06] bg-white/[0.01] px-4 py-3"
                 >
                   <div className="min-w-0 flex-1">
                     {opp.link ? (
@@ -347,7 +604,8 @@ export default async function BuilderProofPage({ params }: Props) {
                         rel="noopener noreferrer"
                         className="text-sm text-white/70 hover:text-blue-400 transition-colors truncate block"
                       >
-                        {opp.title} <span className="text-white/30">↗</span>
+                        {opp.title}{" "}
+                        <span className="text-white/30">↗</span>
                       </a>
                     ) : (
                       <p className="text-sm text-white/70 truncate">
@@ -360,7 +618,7 @@ export default async function BuilderProofPage({ params }: Props) {
                       </p>
                     )}
                   </div>
-                  <span className="ml-3 shrink-0 rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-0.5 text-[10px] text-blue-400 capitalize">
+                  <span className="ml-3 shrink-0 rounded-full border border-blue-500/20 bg-blue-500/10 px-2.5 py-0.5 text-[10px] text-blue-400 capitalize">
                     {opp.type}
                   </span>
                 </div>
@@ -369,55 +627,8 @@ export default async function BuilderProofPage({ params }: Props) {
           </div>
         )}
 
-        {/* Social Links */}
-        {builder.socialLinks &&
-          Object.values(builder.socialLinks).some(Boolean) && (
-            <div className="flex flex-wrap gap-3">
-              {builder.socialLinks.website && (
-                <a
-                  href={builder.socialLinks.website}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm text-white/50 hover:text-blue-400 transition-colors"
-                >
-                  Website ↗
-                </a>
-              )}
-              {builder.socialLinks.github && (
-                <a
-                  href={builder.socialLinks.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm text-white/50 hover:text-blue-400 transition-colors"
-                >
-                  GitHub ↗
-                </a>
-              )}
-              {builder.socialLinks.linkedin && (
-                <a
-                  href={builder.socialLinks.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm text-white/50 hover:text-blue-400 transition-colors"
-                >
-                  LinkedIn ↗
-                </a>
-              )}
-              {builder.socialLinks.twitter && (
-                <a
-                  href={builder.socialLinks.twitter}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm text-white/50 hover:text-blue-400 transition-colors"
-                >
-                  Twitter ↗
-                </a>
-              )}
-            </div>
-          )}
-
-        {/* Footer */}
-        <div className="border-t border-white/[0.06] pt-10 text-center">
+        {/* ── Footer ──────────────────────────────────────────────── */}
+        <div className="border-t border-white/[0.06] pt-10 text-center space-y-3">
           <p className="text-xs text-white/40">
             Built with{" "}
             <Link
@@ -427,14 +638,26 @@ export default async function BuilderProofPage({ params }: Props) {
               Buffalo Projects
             </Link>
           </p>
-          <Link
-            href="/signup"
-            className="mt-3 inline-block text-sm text-blue-400/60 hover:text-blue-400 transition-colors"
-          >
-            Start building →
-          </Link>
+          <div className="flex items-center justify-center gap-4">
+            {builder.cohort && (
+              <Link
+                href="/cohort"
+                className="text-sm text-blue-400/60 hover:text-blue-400 transition-colors"
+              >
+                View cohort →
+              </Link>
+            )}
+            <Link
+              href="/signup"
+              className="text-sm text-blue-400/60 hover:text-blue-400 transition-colors"
+            >
+              Start building →
+            </Link>
+          </div>
         </div>
       </div>
+
+      <ViewTracker handle={handle} />
     </>
   );
 }

@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
-import { getBuilder, createBuilder } from "@/services/acceleratorService";
+import {
+  getBuilder,
+  createBuilder,
+  updateBuilder,
+} from "@/services/acceleratorService";
+import { adminDb } from "@/services/firebaseAdmin";
 import type { Track } from "@/types/accelerator";
 
 export async function GET(request: Request) {
@@ -112,6 +117,207 @@ export async function POST(request: Request) {
     console.error("Error creating builder:", err);
     return NextResponse.json(
       { error: "Failed to create builder profile" },
+      { status: 500 },
+    );
+  }
+}
+
+// ── Allowed fields for PUT updates ────────────────────────────────
+
+const ALLOWED_STRING_FIELDS = [
+  "name",
+  "oneLiner",
+  "bio",
+  "projectTitle",
+  "projectDescription",
+  "projectUrl",
+  "githubUsername",
+  "githubRepoUrl",
+  "avatarUrl",
+  "metricLabel",
+  "metricValue",
+] as const;
+
+const MAX_TAGS = 10;
+const MAX_SEEKING = 7;
+const HANDLE_REGEX = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/;
+
+function sanitizeHandle(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "-")
+    .replace(/[^a-z0-9-]/g, "")
+    .replace(/-{2,}/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+export async function PUT(request: Request) {
+  const decoded = await verifyAuth(request);
+  if (!decoded) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const existing = await getBuilder(decoded.uid);
+    if (!existing) {
+      return NextResponse.json(
+        { error: "Builder profile not found" },
+        { status: 404 },
+      );
+    }
+
+    const body = (await request.json()) as Record<string, unknown>;
+    const updates: Record<string, unknown> = {};
+
+    // ── String fields ───────────────────────────────────────────────
+    for (const field of ALLOWED_STRING_FIELDS) {
+      if (field in body) {
+        const val = body[field];
+        if (val !== undefined && val !== null) {
+          if (typeof val !== "string") {
+            return NextResponse.json(
+              { error: `${field} must be a string` },
+              { status: 400 },
+            );
+          }
+          const trimmed = val.trim();
+          if (field === "projectDescription" && trimmed.length > 2000) {
+            return NextResponse.json(
+              { error: "projectDescription must be under 2000 characters" },
+              { status: 400 },
+            );
+          }
+          if (field !== "projectDescription" && trimmed.length > 500) {
+            return NextResponse.json(
+              { error: `${field} must be under 500 characters` },
+              { status: 400 },
+            );
+          }
+          updates[field] = trimmed;
+        }
+      }
+    }
+
+    // ── Handle (with uniqueness check) ──────────────────────────────
+    if ("handle" in body && body["handle"] !== undefined) {
+      if (typeof body["handle"] !== "string") {
+        return NextResponse.json(
+          { error: "handle must be a string" },
+          { status: 400 },
+        );
+      }
+      const handle = sanitizeHandle(body["handle"]);
+      if (!HANDLE_REGEX.test(handle)) {
+        return NextResponse.json(
+          {
+            error:
+              "handle must be 3-30 characters, lowercase alphanumeric and hyphens only",
+          },
+          { status: 400 },
+        );
+      }
+      if (handle !== existing.handle) {
+        const snap = await adminDb
+          .collection("builders")
+          .where("handle", "==", handle)
+          .limit(1)
+          .get();
+        if (!snap.empty && snap.docs[0]!.id !== decoded.uid) {
+          return NextResponse.json(
+            { error: "Handle is already taken" },
+            { status: 409 },
+          );
+        }
+        updates["handle"] = handle;
+      }
+    }
+
+    // ── Tags (string array, max 10) ─────────────────────────────────
+    if ("tags" in body) {
+      if (!Array.isArray(body["tags"])) {
+        return NextResponse.json(
+          { error: "tags must be an array" },
+          { status: 400 },
+        );
+      }
+      updates["tags"] = (body["tags"] as unknown[])
+        .filter((t): t is string => typeof t === "string")
+        .map((t) => t.trim().toLowerCase())
+        .filter((t) => t.length > 0)
+        .slice(0, MAX_TAGS);
+    }
+
+    // ── Seeking types (string array, max 7) ─────────────────────────
+    if ("seekingTypes" in body) {
+      if (!Array.isArray(body["seekingTypes"])) {
+        return NextResponse.json(
+          { error: "seekingTypes must be an array" },
+          { status: 400 },
+        );
+      }
+      updates["seekingTypes"] = (body["seekingTypes"] as unknown[])
+        .filter((t): t is string => typeof t === "string")
+        .map((t) => t.trim())
+        .filter((t) => t.length > 0)
+        .slice(0, MAX_SEEKING);
+    }
+
+    // ── Social links (object) ───────────────────────────────────────
+    if ("socialLinks" in body && body["socialLinks"] !== undefined) {
+      if (
+        typeof body["socialLinks"] !== "object" ||
+        Array.isArray(body["socialLinks"])
+      ) {
+        return NextResponse.json(
+          { error: "socialLinks must be an object" },
+          { status: 400 },
+        );
+      }
+      const raw = body["socialLinks"] as Record<string, unknown>;
+      const allowed = ["twitter", "linkedin", "github", "website"] as const;
+      const links: Record<string, string> = {};
+      for (const key of allowed) {
+        if (key in raw) {
+          const v = raw[key];
+          if (typeof v === "string") {
+            links[key] = v.trim().slice(0, 500);
+          }
+        }
+      }
+      updates["socialLinks"] = links;
+    }
+
+    // ── Profile public (boolean) ────────────────────────────────────
+    if ("profilePublic" in body) {
+      if (typeof body["profilePublic"] !== "boolean") {
+        return NextResponse.json(
+          { error: "profilePublic must be a boolean" },
+          { status: 400 },
+        );
+      }
+      updates["profilePublic"] = body["profilePublic"];
+    }
+
+    // ── Metric timestamp ────────────────────────────────────────────
+    if (
+      updates["metricLabel"] !== undefined ||
+      updates["metricValue"] !== undefined
+    ) {
+      updates["metricUpdatedAt"] = new Date();
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return NextResponse.json({ builder: existing });
+    }
+
+    await updateBuilder(decoded.uid, updates);
+    const updated = await getBuilder(decoded.uid);
+    return NextResponse.json({ builder: updated });
+  } catch (err) {
+    console.error("Error updating builder:", err);
+    return NextResponse.json(
+      { error: "Failed to update builder profile" },
       { status: 500 },
     );
   }

@@ -38,5 +38,28 @@ export default async function BuildersPage() {
     // Firestore index may not exist yet — render empty state
   }
 
-  return <BuilderDirectory initialBuilders={publicBuilders} />;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Buffalo Projects Builders",
+    description:
+      "Builders and their projects in the Buffalo Projects community.",
+    numberOfItems: publicBuilders.length,
+    itemListElement: publicBuilders.map((b, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      url: `https://buffaloprojects.com/b/${b.handle}`,
+      name: b.name,
+    })),
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <BuilderDirectory initialBuilders={publicBuilders} />
+    </>
+  );
 }

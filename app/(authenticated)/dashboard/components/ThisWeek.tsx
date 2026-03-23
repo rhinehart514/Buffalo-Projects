@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { MilestoneForm } from "./MilestoneForm";
+import { WeeklyPlan } from "./WeeklyPlan";
 
 import { cn } from "@/lib/utils";
 import type { Builder, Week, WeeklyMilestone } from "@/types/accelerator";
@@ -118,6 +119,15 @@ export function ThisWeek({
               />
             );
           })()}
+
+        {/* Implementation intention prompt */}
+        {editingWeek === null && milestones.length < 5 && (
+          <WeeklyPlan
+            builderId={builder.uid}
+            currentWeek={currentWeek}
+            hasSubmittedMilestone={false}
+          />
+        )}
 
         {/* Submit new milestone */}
         {editingWeek === null && milestones.length < 5 ? (
@@ -395,6 +405,13 @@ export function ThisWeek({
           <span className="text-blue-400/70">Deliverable:</span>{" "}
           {curriculum.deliverable}
         </p>
+
+        {/* Implementation intention prompt */}
+        <WeeklyPlan
+          builderId={builder.uid}
+          currentWeek={currentWeek}
+          hasSubmittedMilestone={!!currentMilestone}
+        />
 
         {/* Primary CTA or Submitted state */}
         {editingWeek === currentWeek ? (

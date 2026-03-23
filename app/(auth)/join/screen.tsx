@@ -1,13 +1,76 @@
 "use client";
 
-import { signInWithCustomToken } from "firebase/auth";
+import { gsap } from "gsap";
+import { signInWithCustomToken, getAuth } from "firebase/auth";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, useEffect, type FormEvent } from "react";
+import {
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+  type FormEvent,
+} from "react";
 import { toast } from "sonner";
 
 import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
 import { auth } from "@/services/firebase";
+
+// ── Types ──────────────────────────────────────────────────────────────
+
+interface TokenInfo {
+  valid: boolean;
+  email: string;
+  name: string;
+}
+
+type SetupStep = "handle" | "details" | "done";
+
+// ── Shared styles (matching ApplyForm) ─────────────────────────────────
+
+const inputClass =
+  "w-full bg-transparent border-b border-white/[0.06] focus:border-blue-400/60 py-3 text-white outline-none transition-colors placeholder:text-white/35 focus-visible:ring-1 focus-visible:ring-blue-500/20";
+
+const labelClass =
+  "mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70";
+
+const labelOptionalClass =
+  "mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-white/55";
+
+// ── Helpers ────────────────────────────────────────────────────────────
+
+function suggestHandle(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "-")
+    .replace(/[^a-z0-9-]/g, "")
+    .replace(/-{2,}/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 30);
+}
+
+const HANDLE_REGEX = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/;
+
+function validateHandle(handle: string): string | null {
+  if (handle.length < 3) return "Must be at least 3 characters";
+  if (handle.length > 30) return "Must be 30 characters or fewer";
+  if (!HANDLE_REGEX.test(handle))
+    return "Lowercase letters, numbers, and hyphens only";
+  return null;
+}
+
+async function getIdToken(): Promise<string | null> {
+  try {
+    const currentUser = getAuth().currentUser;
+    if (!currentUser) return null;
+    return await currentUser.getIdToken();
+  } catch {
+    return null;
+  }
+}
+
+// ── Nav ────────────────────────────────────────────────────────────────
 
 function AuthNav() {
   return (
@@ -32,23 +95,341 @@ function AuthNav() {
   );
 }
 
-interface TokenInfo {
-  valid: boolean;
-  email: string;
+// ── Step 1: Claim Handle ───────────────────────────────────────────────
+
+function ClaimHandle({
+  name,
+  onContinue,
+}: {
   name: string;
+  onContinue: (handle: string) => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [handle, setHandle] = useState(() => suggestHandle(name));
+  const [error, setError] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [available, setAvailable] = useState<boolean | null>(null);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  useEffect(() => {
+    if (!ref.current) return;
+    gsap.fromTo(
+      ref.current.querySelectorAll(".setup-row"),
+      { opacity: 0, y: 20 },
+      { opacity: 1, y: 0, stagger: 0.08, duration: 0.5, ease: "power3.out" },
+    );
+  }, []);
+
+  const checkAvailability = useCallback(async (h: string) => {
+    const validationError = validateHandle(h);
+    if (validationError) {
+      setError(validationError);
+      setAvailable(null);
+      setChecking(false);
+      return;
+    }
+
+    setChecking(true);
+    setError(null);
+    try {
+      const res = await fetch(
+        `/api/builder/handle-check?handle=${encodeURIComponent(h)}`,
+      );
+      const data = (await res.json()) as {
+        available: boolean;
+        error?: string;
+      };
+      if (data.available) {
+        setAvailable(true);
+        setError(null);
+      } else {
+        setAvailable(false);
+        setError(data.error ?? "This handle is taken");
+      }
+    } catch {
+      setError("Could not check availability");
+      setAvailable(null);
+    } finally {
+      setChecking(false);
+    }
+  }, []);
+
+  // Check suggested handle on mount
+  useEffect(() => {
+    if (handle.length >= 3) {
+      void checkAvailability(handle);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleChange = (value: string) => {
+    const sanitized = value
+      .toLowerCase()
+      .replace(/[^a-z0-9-]/g, "")
+      .replace(/-{2,}/g, "-")
+      .slice(0, 30);
+    setHandle(sanitized);
+    setAvailable(null);
+    setError(null);
+
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (sanitized.length >= 3) {
+      debounceRef.current = setTimeout(() => {
+        void checkAvailability(sanitized);
+      }, 400);
+    }
+  };
+
+  const handleSubmit = () => {
+    if (available && !error) {
+      onContinue(handle);
+    }
+  };
+
+  return (
+    <div className="min-h-screen px-6 md:px-12 lg:px-20 pb-32 pt-32">
+      <div ref={ref} className="max-w-2xl">
+        <p className="setup-row font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
+          Step 1 of 2
+        </p>
+        <h1 className="setup-row mt-4 text-4xl md:text-5xl font-bold tracking-tight text-white">
+          Claim your proof page URL.
+        </h1>
+        <p className="setup-row mt-4 text-base text-white/50">
+          This is permanent and public — choose something you&rsquo;d put on a
+          business card.
+        </p>
+
+        <div className="setup-row mt-12 space-y-3">
+          <label className={labelClass}>Your handle</label>
+          <div className="flex items-baseline gap-0">
+            <span className="text-white/35 text-base font-mono shrink-0">
+              buffaloprojects.com/b/
+            </span>
+            <input
+              type="text"
+              value={handle}
+              onChange={(e) => handleChange(e.target.value)}
+              placeholder="yourhandle"
+              className={`${inputClass} font-mono`}
+              autoFocus
+              maxLength={30}
+              aria-invalid={!!error || undefined}
+              aria-describedby="handle-feedback"
+            />
+          </div>
+          <div id="handle-feedback" className="h-6 flex items-center">
+            {checking && (
+              <p className="text-xs text-white/35">Checking...</p>
+            )}
+            {!checking && error && (
+              <p className="text-xs text-red-400/70">{error}</p>
+            )}
+            {!checking && available && !error && (
+              <p className="text-xs text-green-400/70">
+                buffaloprojects.com/b/{handle} is yours
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="setup-row mt-12">
+          <button
+            onClick={handleSubmit}
+            disabled={!available || !!error || checking}
+            className="bg-blue-500 text-white px-8 py-3 rounded-full text-sm font-medium hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            Continue
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
-export function JoinScreen() {
+// ── Step 2: Profile Details ────────────────────────────────────────────
+
+function ProfileDetails({
+  applicationData,
+  onFinish,
+}: {
+  applicationData: { whatToBuild?: string } | null;
+  onFinish: (data: {
+    oneLiner: string;
+    projectUrl: string;
+    avatarUrl: string;
+  }) => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [oneLiner, setOneLiner] = useState(
+    applicationData?.whatToBuild ?? "",
+  );
+  const [projectUrl, setProjectUrl] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState("");
+
+  useEffect(() => {
+    if (!ref.current) return;
+    gsap.fromTo(
+      ref.current.querySelectorAll(".setup-row"),
+      { opacity: 0, y: 20 },
+      { opacity: 1, y: 0, stagger: 0.08, duration: 0.5, ease: "power3.out" },
+    );
+  }, []);
+
+  const handleSubmit = () => {
+    onFinish({
+      oneLiner: oneLiner.trim(),
+      projectUrl: projectUrl.trim(),
+      avatarUrl: avatarUrl.trim(),
+    });
+  };
+
+  return (
+    <div className="min-h-screen px-6 md:px-12 lg:px-20 pb-32 pt-32">
+      <div ref={ref} className="max-w-2xl">
+        <p className="setup-row font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
+          Step 2 of 2
+        </p>
+        <h1 className="setup-row mt-4 text-4xl md:text-5xl font-bold tracking-tight text-white">
+          Tell us about you.
+        </h1>
+
+        <div className="setup-row mt-12 space-y-8">
+          <div>
+            <label className={labelClass}>
+              One-liner{" "}
+              <span className="normal-case tracking-normal text-white/35">
+                — what are you building?
+              </span>
+            </label>
+            <input
+              type="text"
+              value={oneLiner}
+              onChange={(e) => setOneLiner(e.target.value.slice(0, 100))}
+              placeholder={`"Building a patient scheduling tool" or "Redesigning our team's workflow"`}
+              className={inputClass}
+              maxLength={100}
+              autoFocus
+            />
+            <p className="mt-1.5 text-xs text-white/25">
+              {oneLiner.length}/100
+            </p>
+          </div>
+
+          <div>
+            <label className={labelOptionalClass}>
+              Project URL{" "}
+              <span className="normal-case tracking-normal text-white/25">
+                — if you have something live
+              </span>
+            </label>
+            <input
+              type="url"
+              value={projectUrl}
+              onChange={(e) => setProjectUrl(e.target.value)}
+              placeholder="https://myproject.com"
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label className={labelOptionalClass}>
+              Photo URL{" "}
+              <span className="normal-case tracking-normal text-white/25">
+                — or skip and add one later
+              </span>
+            </label>
+            <input
+              type="url"
+              value={avatarUrl}
+              onChange={(e) => setAvatarUrl(e.target.value)}
+              placeholder="https://example.com/photo.jpg"
+              className={inputClass}
+            />
+          </div>
+        </div>
+
+        <div className="setup-row mt-12">
+          <button
+            onClick={handleSubmit}
+            className="bg-blue-500 text-white px-8 py-3 rounded-full text-sm font-medium hover:brightness-110 transition-all"
+          >
+            Finish setup
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Step 3: Done ───────────────────────────────────────────────────────
+
+function SetupDone({ handle }: { handle: string }) {
+  const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
+
+  useEffect(() => {
+    if (!ref.current) return;
+    gsap.fromTo(
+      ref.current.querySelectorAll(".setup-row"),
+      { opacity: 0, y: 20 },
+      { opacity: 1, y: 0, stagger: 0.1, duration: 0.6, ease: "power3.out" },
+    );
+  }, []);
+
+  return (
+    <div className="flex min-h-screen items-center px-6 md:px-12 lg:px-20">
+      <div ref={ref} className="max-w-2xl">
+        <p className="setup-row font-mono text-xs tracking-[0.3em] uppercase text-blue-400">
+          You&rsquo;re set
+        </p>
+        <h1 className="setup-row mt-6 text-4xl md:text-6xl font-bold tracking-tight text-white">
+          Your proof page is live.
+        </h1>
+        <p className="setup-row mt-8 text-base md:text-lg leading-relaxed text-white/55 font-mono">
+          buffaloprojects.com/b/{handle}
+        </p>
+        <div className="setup-row mt-12 flex flex-wrap items-center gap-4">
+          <Link
+            href={`/b/${handle}`}
+            className="inline-flex items-center gap-2 rounded-full bg-blue-500 px-8 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
+          >
+            View your proof page
+          </Link>
+          <button
+            onClick={() => router.replace("/dashboard")}
+            className="text-sm text-white/45 hover:text-white/70 transition-colors"
+          >
+            Go to dashboard
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Main Screen ────────────────────────────────────────────────────────
+
+export function JoinScreen() {
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
 
+  // Account creation state
   const [tokenInfo, setTokenInfo] = useState<TokenInfo | null>(null);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+
+  // Setup wizard state
+  const [setupStep, setSetupStep] = useState<SetupStep | null>(null);
+  const [handle, setHandle] = useState("");
+  const [applicationData, setApplicationData] = useState<{
+    name?: string;
+    track?: string;
+    whatToBuild?: string;
+  } | null>(null);
 
   useEffect(() => {
     if (!token) {
@@ -80,7 +461,7 @@ export function JoinScreen() {
     void validate();
   }, [token]);
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const handleAccountSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
 
@@ -92,7 +473,6 @@ export function JoinScreen() {
       setError("Password must be at least 8 characters.");
       return;
     }
-    // Match server-side validation (route.ts requires uppercase, lowercase, digit)
     if (
       !/[A-Z]/.test(password) ||
       !/[a-z]/.test(password) ||
@@ -124,7 +504,6 @@ export function JoinScreen() {
 
       if (auth) {
         await signInWithCustomToken(auth, customToken);
-        // Set session cookie for middleware auth guard
         document.cookie = `buffalo-auth=1; path=/; max-age=${60 * 60 * 24 * 30}; SameSite=Lax; Secure`;
       } else {
         setError("Authentication not available. Please try again.");
@@ -132,8 +511,32 @@ export function JoinScreen() {
         return;
       }
 
-      toast.success("Account created! Welcome to Buffalo Projects.");
-      router.replace("/dashboard");
+      // Fetch application data to pre-fill the setup wizard
+      const idToken = await getIdToken();
+      if (idToken) {
+        try {
+          const appRes = await fetch("/api/builder?check_application=1", {
+            headers: { Authorization: `Bearer ${idToken}` },
+          });
+          if (appRes.ok) {
+            const appData = (await appRes.json()) as {
+              application?: {
+                name?: string;
+                track?: string;
+                whatToBuild?: string;
+              };
+            };
+            if (appData.application) {
+              setApplicationData(appData.application);
+            }
+          }
+        } catch {
+          // Best-effort pre-fill
+        }
+      }
+
+      toast.success("Account created! Now let's set up your profile.");
+      setSetupStep("handle");
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") {
         setError("Request timed out. Please try again.");
@@ -145,6 +548,122 @@ export function JoinScreen() {
       clearTimeout(timeout);
     }
   };
+
+  const handleHandleClaimed = async (claimedHandle: string) => {
+    setHandle(claimedHandle);
+
+    // Create builder profile first (POST), then set handle (PUT)
+    const idToken = await getIdToken();
+    if (!idToken) {
+      toast.error("Authentication error. Please refresh and try again.");
+      return;
+    }
+
+    try {
+      // Create builder profile
+      const name =
+        applicationData?.name ?? tokenInfo?.name ?? "Builder";
+      const track = applicationData?.track ?? "builder";
+
+      await fetch("/api/builder", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${idToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name,
+          track,
+          projectTitle: applicationData?.whatToBuild ?? "",
+          mode: "cohort",
+        }),
+      });
+
+      // Set handle
+      const putRes = await fetch("/api/builder", {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${idToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ handle: claimedHandle }),
+      });
+
+      if (!putRes.ok) {
+        const data = (await putRes.json()) as { error?: string };
+        toast.error(data.error ?? "Could not set handle. Try again.");
+        return;
+      }
+
+      setSetupStep("details");
+      window.scrollTo(0, 0);
+    } catch {
+      toast.error("Something went wrong. Please try again.");
+    }
+  };
+
+  const handleDetailsFinished = async (data: {
+    oneLiner: string;
+    projectUrl: string;
+    avatarUrl: string;
+  }) => {
+    const idToken = await getIdToken();
+    if (!idToken) {
+      toast.error("Authentication error. Please refresh and try again.");
+      return;
+    }
+
+    try {
+      const updates: Record<string, string> = {};
+      if (data.oneLiner) updates["oneLiner"] = data.oneLiner;
+      if (data.projectUrl) updates["projectUrl"] = data.projectUrl;
+      if (data.avatarUrl) updates["avatarUrl"] = data.avatarUrl;
+
+      if (Object.keys(updates).length > 0) {
+        await fetch("/api/builder", {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${idToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(updates),
+        });
+      }
+
+      setSetupStep("done");
+      window.scrollTo(0, 0);
+    } catch {
+      // Even if the PUT fails, move forward — they can edit from settings
+      setSetupStep("done");
+      window.scrollTo(0, 0);
+    }
+  };
+
+  // ── Render setup wizard steps ──────────────────────────────────────
+
+  if (setupStep === "handle") {
+    return (
+      <ClaimHandle
+        name={applicationData?.name ?? tokenInfo?.name ?? ""}
+        onContinue={(h) => void handleHandleClaimed(h)}
+      />
+    );
+  }
+
+  if (setupStep === "details") {
+    return (
+      <ProfileDetails
+        applicationData={applicationData}
+        onFinish={(data) => void handleDetailsFinished(data)}
+      />
+    );
+  }
+
+  if (setupStep === "done") {
+    return <SetupDone handle={handle} />;
+  }
+
+  // ── Render account creation ────────────────────────────────────────
 
   if (loading) {
     return (
@@ -176,7 +695,7 @@ export function JoinScreen() {
               href="/apply"
               className="text-sm text-blue-400/70 hover:text-blue-400 transition-colors"
             >
-              Apply for the next cohort →
+              Apply for the next cohort
             </a>
             <a
               href="/signin"
@@ -191,19 +710,24 @@ export function JoinScreen() {
   }
 
   return (
-    <div className="min-h-screen bg-[#09090b]">
-      <AuthNav />
-      <div className="mx-auto max-w-lg px-6 py-16 sm:py-24">
+    <div className="min-h-screen px-6 md:px-12 lg:px-20 pb-32 pt-32">
+      <div className="max-w-lg">
         <div className="mb-12">
-          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-white mb-3">
-            Welcome, {tokenInfo.name}
+          <p className="font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
+            Join — Spring 2026
+          </p>
+          <h1 className="mt-4 text-4xl sm:text-5xl font-bold tracking-tight text-white">
+            Welcome, {tokenInfo.name}.
           </h1>
-          <p className="text-lg text-white/50">
-            Set your password to join Buffalo Projects.
+          <p className="mt-4 text-base text-white/50">
+            Set your password to create your account.
           </p>
         </div>
 
-        <form onSubmit={(e) => void handleSubmit(e)} className="space-y-8">
+        <form
+          onSubmit={(e) => void handleAccountSubmit(e)}
+          className="space-y-8"
+        >
           {error && (
             <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3">
               <p id="join-error" className="text-sm text-red-300">
@@ -212,30 +736,25 @@ export function JoinScreen() {
             </div>
           )}
 
-          <div className="space-y-3">
-            <label className="text-xs font-semibold uppercase tracking-wider text-white/55">
-              Email
-            </label>
+          <div>
+            <label className={labelOptionalClass}>Email</label>
             <input
               type="email"
               value={tokenInfo.email}
               disabled
-              className="h-14 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 text-base text-white/60 disabled:opacity-60"
+              className={`${inputClass} opacity-60`}
             />
           </div>
 
-          <div className="space-y-4">
-            <div className="space-y-3">
-              <label
-                htmlFor="password"
-                className="text-xs font-semibold uppercase tracking-wider text-white/55"
-              >
+          <div className="space-y-6">
+            <div>
+              <label htmlFor="password" className={labelClass}>
                 Password
               </label>
               <input
                 id="password"
                 type="password"
-                placeholder="••••••"
+                placeholder="Choose a strong password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -243,21 +762,18 @@ export function JoinScreen() {
                 disabled={submitting}
                 aria-invalid={!!error}
                 aria-describedby={error ? "join-error" : undefined}
-                className="h-14 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 text-base text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 disabled:opacity-50"
+                className={inputClass}
               />
             </div>
 
-            <div className="space-y-3">
-              <label
-                htmlFor="confirmPassword"
-                className="text-xs font-semibold uppercase tracking-wider text-white/55"
-              >
+            <div>
+              <label htmlFor="confirmPassword" className={labelClass}>
                 Confirm password
               </label>
               <input
                 id="confirmPassword"
                 type="password"
-                placeholder="••••••"
+                placeholder="Type it again"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
@@ -265,7 +781,7 @@ export function JoinScreen() {
                 disabled={submitting}
                 aria-invalid={!!error}
                 aria-describedby={error ? "join-error" : undefined}
-                className="h-14 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 text-base text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 disabled:opacity-50"
+                className={inputClass}
               />
             </div>
 
@@ -278,10 +794,10 @@ export function JoinScreen() {
           <div className="pt-4">
             <button
               type="submit"
-              className="h-14 w-full rounded-lg bg-blue-500 text-base font-semibold text-white hover:brightness-110 transition-all disabled:opacity-50"
+              className="bg-blue-500 text-white px-10 py-3.5 rounded-full text-sm font-medium hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
               disabled={submitting}
             >
-              {submitting ? "Creating account\u2026" : "Join Buffalo Projects"}
+              {submitting ? "Creating account..." : "Create account"}
             </button>
           </div>
         </form>

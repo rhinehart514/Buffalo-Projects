@@ -1,0 +1,216 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import type { Builder } from "@/types/accelerator";
+
+// ── Helpers ──────────────────────────────────────────────────────────
+
+function relativeTime(date: Date | string | undefined): string {
+  if (!date) {
+    return "";
+  }
+  const ms = Date.now() - new Date(date).getTime();
+  const seconds = Math.floor(ms / 1000);
+  if (seconds < 60) {
+    return "just now";
+  }
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) {
+    return `${minutes}m ago`;
+  }
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) {
+    return `${hours}h ago`;
+  }
+  const days = Math.floor(hours / 24);
+  if (days === 1) {
+    return "1 day ago";
+  }
+  return `${days} days ago`;
+}
+
+async function getIdToken(): Promise<string | null> {
+  const { getAuth } = await import("firebase/auth");
+  const currentUser = getAuth().currentUser;
+  if (!currentUser) {
+    return null;
+  }
+  return currentUser.getIdToken();
+}
+
+// ── Component ────────────────────────────────────────────────────────
+
+export function MetricWidget({
+  builder,
+  onBuilderUpdate,
+}: {
+  builder: Builder;
+  onBuilderUpdate?: (builder: Builder) => void;
+}) {
+  const hasMetric = !!builder.metricLabel && !!builder.metricValue;
+
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState(builder.metricValue ?? "");
+  const [saving, setSaving] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const confirmTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Sync value when builder prop changes
+  useEffect(() => {
+    setValue(builder.metricValue ?? "");
+  }, [builder.metricValue]);
+
+  // Focus input when entering edit mode
+  useEffect(() => {
+    if (editing && inputRef.current) {
+      inputRef.current.focus();
+      inputRef.current.select();
+    }
+  }, [editing]);
+
+  // Cleanup confirm timer
+  useEffect(() => {
+    return () => {
+      if (confirmTimer.current) {
+        clearTimeout(confirmTimer.current);
+      }
+    };
+  }, []);
+
+  const handleSave = useCallback(async () => {
+    const trimmed = value.trim();
+    if (!trimmed || trimmed === builder.metricValue) {
+      setEditing(false);
+      setValue(builder.metricValue ?? "");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const token = await getIdToken();
+      if (!token) {
+        return;
+      }
+
+      const res = await fetch("/api/builder", {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          metricValue: trimmed,
+          metricUpdatedAt: new Date().toISOString(),
+        }),
+      });
+
+      if (res.ok) {
+        const data = (await res.json()) as { builder: Builder };
+        if (data.builder && onBuilderUpdate) {
+          onBuilderUpdate(data.builder);
+        }
+        setEditing(false);
+        setShowConfirm(true);
+        confirmTimer.current = setTimeout(() => setShowConfirm(false), 2000);
+      }
+    } catch {
+      // Silently fail — the value stays in the input for retry
+    } finally {
+      setSaving(false);
+    }
+  }, [value, builder.metricValue, onBuilderUpdate]);
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") {
+      void handleSave();
+    }
+    if (e.key === "Escape") {
+      setEditing(false);
+      setValue(builder.metricValue ?? "");
+    }
+  };
+
+  // ── No metric set ──────────────────────────────────────────────────
+
+  if (!hasMetric) {
+    return (
+      <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-4">
+        <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+          Track Your Impact
+        </p>
+        <p className="mt-2 text-xs text-white/50">
+          Track a number that shows your impact.
+        </p>
+        <Link
+          href="/dashboard/settings"
+          className="mt-2 inline-block text-xs text-blue-400 hover:text-blue-300 transition-colors"
+        >
+          Set one up in settings →
+        </Link>
+      </div>
+    );
+  }
+
+  // ── Metric exists ──────────────────────────────────────────────────
+
+  return (
+    <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-4">
+      <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+        Track Your Impact
+      </p>
+
+      <div className="mt-2 flex items-center gap-2">
+        <span className="text-xs text-white/50 shrink-0">
+          {builder.metricLabel}:
+        </span>
+
+        {editing ? (
+          <input
+            ref={inputRef}
+            type="text"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            onKeyDown={handleKeyDown}
+            onBlur={() => void handleSave()}
+            disabled={saving}
+            className="min-w-0 flex-1 bg-transparent text-lg font-semibold text-white outline-none border-b border-blue-500/40 pb-0.5"
+          />
+        ) : (
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            className="min-w-0 text-left text-lg font-semibold text-white hover:text-blue-400 transition-colors cursor-text"
+          >
+            {builder.metricValue}
+          </button>
+        )}
+
+        {editing ? (
+          <button
+            type="button"
+            onClick={() => void handleSave()}
+            disabled={saving}
+            className="shrink-0 text-xs text-blue-400 hover:text-blue-300 transition-colors disabled:opacity-50"
+          >
+            {saving ? "..." : "Update"}
+          </button>
+        ) : showConfirm ? (
+          <span className="shrink-0 text-xs text-emerald-400 animate-pulse">
+            Updated
+          </span>
+        ) : null}
+      </div>
+
+      <div className="mt-1.5 flex items-center gap-2">
+        {builder.metricUpdatedAt && (
+          <p className="text-[10px] text-white/25">
+            Last updated: {relativeTime(builder.metricUpdatedAt)}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}

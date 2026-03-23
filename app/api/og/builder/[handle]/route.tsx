@@ -49,7 +49,12 @@ export async function GET(
     }
 
     const trackLabel = builder.track === "operator" ? "Operator" : "Builder";
-    const weekText = builder.currentWeek ? `Week ${builder.currentWeek} of 5` : "Solo Builder";
+    const cohortText = builder.cohort
+      ? builder.cohort.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
+      : builder.currentWeek
+        ? `Week ${builder.currentWeek} of 5`
+        : "Solo Builder";
+    const subtitle = builder.oneLiner || builder.projectTitle;
     const tags = builder.tags.slice(0, 3);
 
     return new ImageResponse(
@@ -106,7 +111,7 @@ export async function GET(
             >
               {builder.name.slice(0, 40)}
             </h1>
-            {builder.projectTitle && (
+            {subtitle && (
               <p
                 style={{
                   fontSize: 32,
@@ -114,7 +119,7 @@ export async function GET(
                   margin: 0,
                 }}
               >
-                {builder.projectTitle.slice(0, 80)}
+                {subtitle.slice(0, 80)}
               </p>
             )}
 
@@ -128,7 +133,7 @@ export async function GET(
                   color: "rgba(96, 165, 250, 1)",
                 }}
               >
-                {weekText}
+                {cohortText}
               </span>
               {tags.map((tag) => (
                 <span
@@ -155,7 +160,7 @@ export async function GET(
               fontSize: 24,
             }}
           >
-            <span>Builder Journey</span>
+            <span>Proof Page</span>
             <span>{baseUrl.replace(/^https?:\/\//, "")}</span>
           </div>
         </div>

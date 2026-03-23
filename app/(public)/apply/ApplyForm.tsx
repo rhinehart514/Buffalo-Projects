@@ -467,7 +467,7 @@ function DetailsForm({
               {submitting ? "Submitting..." : "Sign me up"}
             </button>
             <p className="mt-4 text-sm text-white/45">
-              We&rsquo;ll be in touch before March 22.
+              We&rsquo;ll be in touch before April 7.
             </p>
           </div>
         </div>
@@ -501,9 +501,9 @@ function Success({ track }: { track: Track }) {
         </h1>
         <p className="mt-8 text-base md:text-lg leading-relaxed text-white/55">
           You&rsquo;re in for the <span className="text-blue-400">{track}</span>{" "}
-          track. We&rsquo;re putting pods together the week of March 17 — expect
-          to hear from us before kickoff on March 22. In the meantime, start
-          thinking about what you want to ship.
+          track. We&rsquo;re putting pods together now — expect to hear from
+          us before kickoff on April 7. In the meantime, start thinking about
+          what you want to ship.
         </p>
         <div className="mt-16">
           <Link
