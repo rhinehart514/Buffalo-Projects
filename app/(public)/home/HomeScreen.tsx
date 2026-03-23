@@ -57,7 +57,6 @@ export function HomeScreen() {
 
   return (
     <div className="bg-[#111114] text-white selection:bg-blue-400/20 overflow-x-hidden">
-
       {/* ────────────────────────────────────────────────────────────────
           The entire above-fold: name + one sentence + apply.
           No explaining. No hero paragraph. Trust the reader.
@@ -66,13 +65,16 @@ export function HomeScreen() {
         <div className="flex-1 flex items-end pb-[12vh]">
           <div>
             <Reveal>
-              <h1 className="text-[clamp(3.2rem,9vw,7rem)] font-bold leading-[0.88] tracking-[-0.045em]">
-                Buffalo<br />Projects
+              <h1 className="text-[clamp(3.2rem,9vw,7rem)] font-bold leading-[0.88] tracking-[-0.045em] text-white/[0.08]">
+                Buffalo
+                <br />
+                Projects
               </h1>
             </Reveal>
             <Reveal delay={120}>
               <p className="mt-6 text-lg md:text-xl text-white/50 max-w-md leading-relaxed">
-                Five weeks building something real. A proof page that follows you after.
+                Five weeks building something real. A proof page that follows
+                you after.
               </p>
             </Reveal>
             <Reveal delay={200}>
@@ -123,8 +125,12 @@ export function HomeScreen() {
                     A
                   </div>
                   <div>
-                    <p className="text-base font-semibold text-white">Alex Chen</p>
-                    <p className="text-sm text-white/40">Building a local food marketplace</p>
+                    <p className="text-base font-semibold text-white">
+                      Alex Chen
+                    </p>
+                    <p className="text-sm text-white/40">
+                      Building a local food marketplace
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 mt-4 text-xs">
@@ -139,7 +145,10 @@ export function HomeScreen() {
                 </div>
                 <div className="flex gap-2 mt-3">
                   {["react", "next.js", "stripe"].map((t) => (
-                    <span key={t} className="text-[11px] text-white/30 border border-white/[0.08] px-2 py-0.5 rounded">
+                    <span
+                      key={t}
+                      className="text-[11px] text-white/30 border border-white/[0.08] px-2 py-0.5 rounded"
+                    >
                       {t}
                     </span>
                   ))}
@@ -155,31 +164,49 @@ export function HomeScreen() {
                 <div className="space-y-4">
                   <div className="border-l-2 border-blue-500/30 pl-4">
                     <div className="flex items-baseline justify-between">
-                      <p className="text-xs font-medium text-white/60">Week 1 — Orientation</p>
-                      <span className="text-[10px] text-white/15 font-mono">Mar 10</span>
+                      <p className="text-xs font-medium text-white/60">
+                        Week 1 — Orientation
+                      </p>
+                      <span className="text-[10px] text-white/15 font-mono">
+                        Mar 10
+                      </span>
                     </div>
                     <p className="text-sm text-white/45 mt-1 leading-relaxed">
-                      Validated problem with 12 user interviews. Food deserts in East Side — 3 corner stores, zero fresh produce within walking distance.
+                      Validated problem with 12 user interviews. Food deserts in
+                      East Side — 3 corner stores, zero fresh produce within
+                      walking distance.
                     </p>
                   </div>
 
                   <div className="border-l-2 border-blue-500/30 pl-4">
                     <div className="flex items-baseline justify-between">
-                      <p className="text-xs font-medium text-white/60">Week 2 — Build Sprint</p>
-                      <span className="text-[10px] text-white/15 font-mono">Mar 17</span>
+                      <p className="text-xs font-medium text-white/60">
+                        Week 2 — Build Sprint
+                      </p>
+                      <span className="text-[10px] text-white/15 font-mono">
+                        Mar 17
+                      </span>
                     </div>
                     <p className="text-sm text-white/45 mt-1 leading-relaxed">
-                      MVP live at freshbflo.com. Next.js + Stripe. 4 local farms onboarded. First order placed by someone I don&apos;t know.
+                      MVP live at freshbflo.com. Next.js + Stripe. 4 local farms
+                      onboarded. First order placed by someone I don&apos;t
+                      know.
                     </p>
                   </div>
 
                   <div className="border-l-2 border-blue-500/20 pl-4">
                     <div className="flex items-baseline justify-between">
-                      <p className="text-xs font-medium text-white/60">Week 3 — Distribution</p>
-                      <span className="text-[10px] text-white/15 font-mono">Mar 24</span>
+                      <p className="text-xs font-medium text-white/60">
+                        Week 3 — Distribution
+                      </p>
+                      <span className="text-[10px] text-white/15 font-mono">
+                        Mar 24
+                      </span>
                     </div>
                     <p className="text-sm text-white/45 mt-1 leading-relaxed">
-                      Flyers in laundromats outperformed Instagram ads 3:1. 23 signups this week. Physical distribution in a digital world — who knew.
+                      Flyers in laundromats outperformed Instagram ads 3:1. 23
+                      signups this week. Physical distribution in a digital
+                      world — who knew.
                     </p>
                   </div>
                 </div>
@@ -191,9 +218,13 @@ export function HomeScreen() {
                   Matched opportunities
                 </p>
                 <div className="flex gap-3">
-                  <span className="text-xs text-white/40">43North Fellowship</span>
+                  <span className="text-xs text-white/40">
+                    43North Fellowship
+                  </span>
                   <span className="text-white/10">·</span>
-                  <span className="text-xs text-white/40">Tech Buffalo Mentorship</span>
+                  <span className="text-xs text-white/40">
+                    Tech Buffalo Mentorship
+                  </span>
                 </div>
               </div>
 
@@ -217,36 +248,51 @@ export function HomeScreen() {
           <div className="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-x-16 gap-y-12">
             {/* Left: section anchor */}
             <Reveal>
-              <p className="text-sm text-white/25 md:sticky md:top-24">How it works</p>
+              <p className="text-sm text-white/25 md:sticky md:top-24">
+                How it works
+              </p>
             </Reveal>
 
             {/* Right: the three things */}
             <div className="space-y-10">
               <Reveal delay={40}>
                 <div>
-                  <p className="text-xl font-semibold text-white">Pick a track</p>
+                  <p className="text-xl font-semibold text-white">
+                    Pick a track
+                  </p>
                   <p className="mt-2 text-sm text-white/40 leading-relaxed max-w-lg">
-                    <strong className="text-white/60">Builder</strong> — you have an idea, you want to ship it and pitch at Demo Day.
+                    <strong className="text-white/60">Builder</strong> — you
+                    have an idea, you want to ship it and pitch at Demo Day.
                     <br />
-                    <strong className="text-white/60">Operator</strong> — you want to build something that changes how you work. Automate, redesign, prove impact.
+                    <strong className="text-white/60">Operator</strong> — you
+                    want to build something that changes how you work. Automate,
+                    redesign, prove impact.
                   </p>
                 </div>
               </Reveal>
 
               <Reveal delay={80}>
                 <div>
-                  <p className="text-xl font-semibold text-white">Ship for 5 weeks</p>
+                  <p className="text-xl font-semibold text-white">
+                    Ship for 5 weeks
+                  </p>
                   <p className="mt-2 text-sm text-white/40 leading-relaxed max-w-lg">
-                    Weekly milestones with your pod of 4-6 builders. Office hours when you&apos;re stuck. Mentors who&apos;ve done it. Everything you ship goes on your proof page automatically.
+                    Weekly milestones with your pod of 4-6 builders. Office
+                    hours when you&apos;re stuck. Mentors who&apos;ve done it.
+                    Everything you ship goes on your proof page automatically.
                   </p>
                 </div>
               </Reveal>
 
               <Reveal delay={120}>
                 <div>
-                  <p className="text-xl font-semibold text-white">Opportunities find you</p>
+                  <p className="text-xl font-semibold text-white">
+                    Opportunities find you
+                  </p>
                   <p className="mt-2 text-sm text-white/40 leading-relaxed max-w-lg">
-                    Your proof page connects to internships, jobs, grants, and mentorship in the WNY ecosystem. 43North. Tech Buffalo. UB. You build, the ecosystem sees it.
+                    Your proof page connects to internships, jobs, grants, and
+                    mentorship in the WNY ecosystem. 43North. Tech Buffalo. UB.
+                    You build, the ecosystem sees it.
                   </p>
                 </div>
               </Reveal>
@@ -270,7 +316,9 @@ export function HomeScreen() {
                   Starts April 7.
                 </p>
                 <p className="mt-4 text-sm text-white/40 max-w-md leading-relaxed">
-                  Apply in 2 minutes. Free, open to everyone. You walk away with a proof page that keeps working for you long after the cohort ends.
+                  Apply in 2 minutes. Free, open to everyone. You walk away with
+                  a proof page that keeps working for you long after the cohort
+                  ends.
                 </p>
               </Reveal>
               <Reveal delay={100}>
@@ -303,11 +351,38 @@ export function HomeScreen() {
             Buffalo Projects · Buffalo, NY
           </p>
           <div className="flex flex-wrap gap-6 text-xs text-white/20">
-            <Link href="/program" className="hover:text-white/40 transition-colors">Program</Link>
-            <Link href="/builders" className="hover:text-white/40 transition-colors">Builders</Link>
-            <Link href="/opportunities" className="hover:text-white/40 transition-colors">Opportunities</Link>
-            <Link href="/apply" className="hover:text-white/40 transition-colors">Apply</Link>
-            <a href="https://github.com/rhinehart514/Buffalo-Projects" target="_blank" rel="noopener noreferrer" className="hover:text-white/40 transition-colors">GitHub</a>
+            <Link
+              href="/program"
+              className="hover:text-white/40 transition-colors"
+            >
+              Program
+            </Link>
+            <Link
+              href="/builders"
+              className="hover:text-white/40 transition-colors"
+            >
+              Builders
+            </Link>
+            <Link
+              href="/opportunities"
+              className="hover:text-white/40 transition-colors"
+            >
+              Opportunities
+            </Link>
+            <Link
+              href="/apply"
+              className="hover:text-white/40 transition-colors"
+            >
+              Apply
+            </Link>
+            <a
+              href="https://github.com/rhinehart514/Buffalo-Projects"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-white/40 transition-colors"
+            >
+              GitHub
+            </a>
           </div>
         </div>
       </footer>
