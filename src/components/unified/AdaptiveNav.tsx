@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { useAuthStore } from "@/stores/authStore";
@@ -20,6 +20,9 @@ export function AdaptiveNav() {
   const isEditor = pathname.startsWith("/edit/");
   const isAuthenticated = !!user;
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const hamburgerAuthRef = useRef<HTMLButtonElement>(null);
+  const hamburgerPublicRef = useRef<HTMLButtonElement>(null);
 
   // Close mobile menu on Escape key
   useEffect(() => {
@@ -39,6 +42,63 @@ export function AdaptiveNav() {
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
+
+  // Focus trap: cycle Tab through menu items only when open
+  useEffect(() => {
+    if (!mobileOpen || !menuRef.current) {
+      return;
+    }
+
+    const menu = menuRef.current;
+    const focusableSelector =
+      'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    const handleTrap = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") {
+        return;
+      }
+
+      const focusable = Array.from(
+        menu.querySelectorAll<HTMLElement>(focusableSelector),
+      );
+      if (focusable.length === 0) {
+        return;
+      }
+
+      const first = focusable[0]!;
+      const last = focusable[focusable.length - 1]!;
+
+      if (e.shiftKey) {
+        if (document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else {
+        if (document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    // Focus first menu item on open
+    const focusable = menu.querySelectorAll<HTMLElement>(focusableSelector);
+    if (focusable.length > 0) {
+      focusable[0]!.focus();
+    }
+
+    document.addEventListener("keydown", handleTrap);
+    return () => document.removeEventListener("keydown", handleTrap);
+  }, [mobileOpen]);
+
+  // Return focus to hamburger button on close
+  const closeMobileMenu = useCallback(() => {
+    setMobileOpen(false);
+    const button = isAuthenticated
+      ? hamburgerAuthRef.current
+      : hamburgerPublicRef.current;
+    requestAnimationFrame(() => button?.focus());
+  }, [isAuthenticated]);
 
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(href + "/")
@@ -69,7 +129,10 @@ export function AdaptiveNav() {
   // Editor mode: floating pill in top-right
   if (isEditor) {
     return (
-      <div className="fixed top-4 right-4 z-50 flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#09090b]/90 backdrop-blur-sm px-4 py-2">
+      <nav
+        aria-label="Editor navigation"
+        className="fixed top-4 right-4 z-50 flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#09090b]/90 backdrop-blur-sm px-4 py-2"
+      >
         <Link
           href="/dashboard"
           className="text-xs text-white/40 hover:text-white/70 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
@@ -83,7 +146,7 @@ export function AdaptiveNav() {
         >
           Sign out
         </button>
-      </div>
+      </nav>
     );
   }
 
@@ -125,7 +188,7 @@ export function AdaptiveNav() {
                 >
                   Opportunities
                 </Link>
-                <span className="hidden text-sm text-white/40 sm:inline">
+                <span className="hidden max-w-[150px] truncate text-sm text-white/40 sm:inline">
                   {user.email}
                 </span>
                 <button
@@ -136,6 +199,7 @@ export function AdaptiveNav() {
                 </button>
                 {/* Mobile hamburger — authenticated */}
                 <button
+                  ref={hamburgerAuthRef}
                   onClick={() => setMobileOpen(!mobileOpen)}
                   className="sm:hidden flex flex-col items-center justify-center gap-1 min-w-[44px] min-h-[44px] p-2.5 -m-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
                   aria-label="Menu"
@@ -180,6 +244,7 @@ export function AdaptiveNav() {
                 </Link>
                 {/* Mobile hamburger */}
                 <button
+                  ref={hamburgerPublicRef}
                   onClick={() => setMobileOpen(!mobileOpen)}
                   className="sm:hidden flex flex-col items-center justify-center gap-1 min-w-[44px] min-h-[44px] p-2.5 -m-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
                   aria-label="Menu"
@@ -202,33 +267,38 @@ export function AdaptiveNav() {
 
         {/* Mobile menu — authenticated */}
         {mobileOpen && isAuthenticated && (
-          <div className="border-t border-white/[0.06] px-6 py-4 flex flex-col sm:hidden">
+          <div
+            ref={menuRef}
+            className="border-t border-white/[0.06] px-6 py-4 flex flex-col sm:hidden bg-[#09090b]"
+          >
             <Link
               href="/dashboard"
               className={`text-sm transition-colors ${isActive("/dashboard")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]`}
-              onClick={() => setMobileOpen(false)}
+              onClick={closeMobileMenu}
             >
               Dashboard
             </Link>
             <Link
               href="/builders"
               className={`text-sm transition-colors ${isActive("/builders")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]`}
-              onClick={() => setMobileOpen(false)}
+              onClick={closeMobileMenu}
             >
               Builders
             </Link>
             <Link
               href="/opportunities"
               className={`text-sm transition-colors ${isActive("/opportunities")} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]`}
-              onClick={() => setMobileOpen(false)}
+              onClick={closeMobileMenu}
             >
               Opportunities
             </Link>
-            <span className="py-3 text-sm text-white/40">{user?.email}</span>
+            <span className="max-w-[150px] truncate py-3 text-sm text-white/40">
+              {user?.email}
+            </span>
             <button
               onClick={() => {
                 handleSignOut();
-                setMobileOpen(false);
+                closeMobileMenu();
               }}
               className="py-3 text-sm text-white/40 hover:text-red-400 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
             >
@@ -239,32 +309,35 @@ export function AdaptiveNav() {
 
         {/* Mobile menu — public */}
         {mobileOpen && !isAuthenticated && (
-          <div className="border-t border-white/[0.06] px-6 py-4 flex flex-col sm:hidden">
+          <div
+            ref={menuRef}
+            className="border-t border-white/[0.06] px-6 py-4 flex flex-col sm:hidden bg-[#09090b]"
+          >
             <Link
               href="/builders"
               className="text-sm text-white/50 hover:text-white transition-colors py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
-              onClick={() => setMobileOpen(false)}
+              onClick={closeMobileMenu}
             >
               Builders
             </Link>
             <Link
               href="/opportunities"
               className="text-sm text-white/50 hover:text-white transition-colors py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
-              onClick={() => setMobileOpen(false)}
+              onClick={closeMobileMenu}
             >
               Opportunities
             </Link>
             <Link
               href="/signin"
               className="text-sm text-white/50 hover:text-white transition-colors py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
-              onClick={() => setMobileOpen(false)}
+              onClick={closeMobileMenu}
             >
               Sign in
             </Link>
             <Link
               href="/signup"
               className="text-sm font-medium text-blue-400 hover:text-blue-300 transition-colors py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
-              onClick={() => setMobileOpen(false)}
+              onClick={closeMobileMenu}
             >
               Start building →
             </Link>

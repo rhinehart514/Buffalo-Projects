@@ -1,11 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { useAuthStore } from "@/stores/authStore";
-import type { Builder, Pod, WeeklyMilestone, Week } from "@/types/accelerator";
+import type {
+  Builder,
+  Comment,
+  Pod,
+  WeeklyMilestone,
+  Week,
+} from "@/types/accelerator";
 
 export function PodView() {
   const { user, loading: authLoading } = useAuthStore();
@@ -17,6 +23,19 @@ export function PodView() {
   const [submittingComment, setSubmittingComment] = useState<string | null>(
     null,
   );
+  const [lastSeenTs, setLastSeenTs] = useState<number>(0);
+
+  const currentWeek = useMemo(() => {
+    if (!user) {
+      return 1 as Week;
+    }
+    const me = members.find((m) => m.uid === user.uid);
+    if (me?.currentWeek) {
+      return me.currentWeek;
+    }
+    const weeks = milestones.map((m) => m.week);
+    return weeks.length > 0 ? (Math.max(...weeks) as Week) : (1 as Week);
+  }, [members, milestones, user]);
 
   const fetchPod = useCallback(async () => {
     const controller = new AbortController();
@@ -69,41 +88,115 @@ export function PodView() {
     void fetchPod();
   }, [user, authLoading, fetchPod]);
 
+  // Read last-seen timestamp from localStorage on mount
+  useEffect(() => {
+    if (!pod) {
+      return;
+    }
+    const key = `buffalo-pod-seen-${pod.id}`;
+    const stored = localStorage.getItem(key);
+    if (stored) {
+      setLastSeenTs(Number(stored));
+    }
+    // Update last-seen after 3 seconds on page
+    const timer = setTimeout(() => {
+      const now = Date.now();
+      localStorage.setItem(key, String(now));
+      // Clear the new-comments count shown on the dashboard
+      localStorage.setItem("buffalo-pod-new-comments", "0");
+      setLastSeenTs(now);
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [pod]);
+
+  // Sync total new-comment count to localStorage for dashboard badge
+  useEffect(() => {
+    if (!pod || !lastSeenTs || milestones.length === 0) {
+      return;
+    }
+    let total = 0;
+    for (const m of milestones) {
+      if (!m.comments) {
+        continue;
+      }
+      for (const c of m.comments) {
+        if (!c.createdAt) {
+          continue;
+        }
+        const ts =
+          c.createdAt instanceof Date
+            ? c.createdAt.getTime()
+            : new Date(String(c.createdAt)).getTime();
+        if (!isNaN(ts) && ts > lastSeenTs) {
+          total++;
+        }
+      }
+    }
+    localStorage.setItem("buffalo-pod-new-comments", String(total));
+  }, [pod, milestones, lastSeenTs]);
+
   const handleComment = useCallback(
     async (submissionId: string) => {
       const text = commentText[submissionId]?.trim();
-      if (!text) {
+      if (!text || !user) {
         return;
       }
 
+      const optimisticComment: Comment = {
+        authorId: user.uid,
+        authorName: user.displayName ?? user.email ?? "You",
+        text,
+        createdAt: new Date().toISOString(),
+      };
+
+      setMilestones((prev) =>
+        prev.map((m) =>
+          m.id === submissionId
+            ? { ...m, comments: [...m.comments, optimisticComment] }
+            : m,
+        ),
+      );
+      setCommentText((prev) => ({ ...prev, [submissionId]: "" }));
       setSubmittingComment(submissionId);
-      const { getAuth } = await import("firebase/auth");
-      const currentUser = getAuth().currentUser;
-      if (!currentUser) {
-        setSubmittingComment(null);
-        toast.error("You need to be signed in to comment.");
-        return;
-      }
 
-      const idToken = await currentUser.getIdToken();
-      const res = await fetch("/api/pod/comments", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${idToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ submissionId, text }),
-      });
+      try {
+        const { getAuth } = await import("firebase/auth");
+        const currentUser = getAuth().currentUser;
+        if (!currentUser) {
+          throw new Error("Not signed in");
+        }
 
-      if (res.ok) {
-        setCommentText((prev) => ({ ...prev, [submissionId]: "" }));
-        await fetchPod();
-      } else {
+        const idToken = await currentUser.getIdToken();
+        const res = await fetch("/api/pod/comments", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${idToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ submissionId, text }),
+        });
+
+        if (!res.ok) {
+          throw new Error("Failed");
+        }
+      } catch {
+        setMilestones((prev) =>
+          prev.map((m) =>
+            m.id === submissionId
+              ? {
+                  ...m,
+                  comments: m.comments.filter((c) => c !== optimisticComment),
+                }
+              : m,
+          ),
+        );
+        setCommentText((prev) => ({ ...prev, [submissionId]: text }));
         toast.error("Couldn't post your comment. Please try again.");
+      } finally {
+        setSubmittingComment(null);
       }
-      setSubmittingComment(null);
     },
-    [commentText, fetchPod],
+    [commentText, user],
   );
 
   if (loading) {
@@ -117,15 +210,46 @@ export function PodView() {
   if (!pod) {
     return (
       <div className="flex items-center justify-center px-6 py-32 text-white">
-        <div className="text-center">
+        <div className="max-w-sm text-center">
           <h1 className="text-2xl font-bold text-white">No pod yet</h1>
           <p className="mt-3 text-sm text-white/40">
-            Your pod hasn&apos;t been assigned yet. Check back soon.
+            Your pod hasn&apos;t been assigned yet. Pods are matched when the
+            next cohort begins.
           </p>
+          <div className="mt-6 flex flex-col items-center gap-3">
+            <Link
+              href="/apply"
+              className="inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white hover:brightness-110 transition-all"
+            >
+              Join the next cohort →
+            </Link>
+            <Link
+              href="/dashboard"
+              className="text-sm text-white/40 hover:text-white/60 transition-colors"
+            >
+              ← Back to dashboard
+            </Link>
+          </div>
         </div>
       </div>
     );
   }
+
+  const getNewCommentCount = (milestone: WeeklyMilestone): number => {
+    if (!lastSeenTs || !milestone.comments) {
+      return 0;
+    }
+    return milestone.comments.filter((c) => {
+      if (!c.createdAt) {
+        return false;
+      }
+      const ts =
+        c.createdAt instanceof Date
+          ? c.createdAt.getTime()
+          : new Date(String(c.createdAt)).getTime();
+      return !isNaN(ts) && ts > lastSeenTs;
+    }).length;
+  };
 
   const milestonesByWeek = milestones.reduce(
     (acc, m) => {
@@ -224,174 +348,200 @@ export function PodView() {
             <div className="space-y-4">
               {([5, 4, 3, 2, 1] as Week[])
                 .filter((w) => milestonesByWeek[w])
-                .map((week) => (
-                  <div key={week} className="space-y-3">
-                    <p className="text-[10px] font-mono text-white/55 uppercase tracking-wider">
-                      Week {week}
-                    </p>
-                    {milestonesByWeek[week]!.map((milestone) => {
-                      const author = memberMap.get(milestone.builderId);
-                      return (
-                        <div
-                          key={milestone.id}
-                          className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-5 space-y-3"
-                        >
-                          <div className="flex items-center gap-2">
-                            {author?.handle ? (
-                              <Link
-                                href={`/b/${author.handle}`}
-                                className="text-sm font-medium text-white hover:text-blue-400 transition-colors"
-                              >
-                                {author.name}
-                              </Link>
-                            ) : (
-                              <span className="text-sm font-medium text-white">
-                                {author?.name ?? "Unknown"}
+                .map((week) => {
+                  const isCurrentWeek = week === currentWeek;
+                  return (
+                    <div key={week} className="space-y-3">
+                      <div className="flex items-center gap-2">
+                        <p className="text-[10px] font-mono text-white/55 uppercase tracking-wider">
+                          Week {week}
+                        </p>
+                        {isCurrentWeek && (
+                          <span className="rounded-full bg-blue-500/15 border border-blue-500/30 px-2 py-0.5 text-[9px] font-medium text-blue-400 uppercase tracking-wider">
+                            This Week
+                          </span>
+                        )}
+                      </div>
+                      {milestonesByWeek[week]!.map((milestone) => {
+                        const author = memberMap.get(milestone.builderId);
+                        const newCount = getNewCommentCount(milestone);
+                        return (
+                          <div
+                            key={milestone.id}
+                            className={`rounded-xl p-5 space-y-3 ${
+                              isCurrentWeek
+                                ? "border border-blue-500/20 bg-blue-500/[0.03]"
+                                : "border border-white/[0.08] bg-white/[0.02]"
+                            }`}
+                          >
+                            <div className="flex items-center gap-2">
+                              {author?.handle ? (
+                                <Link
+                                  href={`/b/${author.handle}`}
+                                  className="text-sm font-medium text-white hover:text-blue-400 transition-colors"
+                                >
+                                  {author.name}
+                                </Link>
+                              ) : (
+                                <span className="text-sm font-medium text-white">
+                                  {author?.name ?? "Unknown"}
+                                </span>
+                              )}
+                              <span className="text-[10px] text-white/50">
+                                {author?.track === "operator"
+                                  ? "Operator"
+                                  : "Builder"}
                               </span>
-                            )}
-                            <span className="text-[10px] text-white/50">
-                              {author?.track === "operator"
-                                ? "Operator"
-                                : "Builder"}
-                            </span>
-                            {milestone.submittedAt && (
-                              <span className="text-[10px] text-white/30">
-                                {(() => {
-                                  try {
-                                    const d =
-                                      milestone.submittedAt instanceof Date
-                                        ? milestone.submittedAt
-                                        : new Date(
-                                            milestone.submittedAt as unknown as string,
-                                          );
-                                    return isNaN(d.getTime())
-                                      ? ""
-                                      : d.toLocaleDateString("en-US", {
-                                          month: "short",
-                                          day: "numeric",
-                                        });
-                                  } catch {
-                                    return "";
-                                  }
-                                })()}
-                              </span>
-                            )}
-                          </div>
+                              {milestone.submittedAt && (
+                                <span className="text-[10px] text-white/30">
+                                  {(() => {
+                                    try {
+                                      const d =
+                                        milestone.submittedAt instanceof Date
+                                          ? milestone.submittedAt
+                                          : new Date(
+                                              milestone.submittedAt as unknown as string,
+                                            );
+                                      return isNaN(d.getTime())
+                                        ? ""
+                                        : d.toLocaleDateString("en-US", {
+                                            month: "short",
+                                            day: "numeric",
+                                          });
+                                    } catch {
+                                      return "";
+                                    }
+                                  })()}
+                                </span>
+                              )}
+                              {newCount > 0 && (
+                                <span className="rounded-full bg-blue-500/20 border border-blue-500/30 px-1.5 py-0.5 text-[9px] font-medium text-blue-400">
+                                  {newCount} new
+                                </span>
+                              )}
+                            </div>
 
-                          <div className="space-y-2 text-sm">
-                            <div>
-                              <span className="text-[10px] font-medium text-white/50 uppercase">
-                                Shipped:{" "}
-                              </span>
-                              <span className="text-white/60">
-                                {milestone.shipped}
-                              </span>
+                            <div className="space-y-2 text-sm">
+                              <div>
+                                <span className="text-[10px] font-medium text-white/50 uppercase">
+                                  Shipped:{" "}
+                                </span>
+                                <span className="text-white/60">
+                                  {milestone.shipped}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="text-[10px] font-medium text-white/50 uppercase">
+                                  Learned:{" "}
+                                </span>
+                                <span className="text-white/60">
+                                  {milestone.learned}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="text-[10px] font-medium text-white/50 uppercase">
+                                  Next:{" "}
+                                </span>
+                                <span className="text-white/60">
+                                  {milestone.next}
+                                </span>
+                              </div>
                             </div>
-                            <div>
-                              <span className="text-[10px] font-medium text-white/50 uppercase">
-                                Learned:{" "}
-                              </span>
-                              <span className="text-white/60">
-                                {milestone.learned}
-                              </span>
-                            </div>
-                            <div>
-                              <span className="text-[10px] font-medium text-white/50 uppercase">
-                                Next:{" "}
-                              </span>
-                              <span className="text-white/60">
-                                {milestone.next}
-                              </span>
-                            </div>
-                          </div>
 
-                          {milestone.evidenceLinks &&
-                            milestone.evidenceLinks.length > 0 && (
-                              <div className="flex flex-wrap gap-2">
-                                {milestone.evidenceLinks.map((url) => {
-                                  let hostname: string;
-                                  try {
-                                    hostname = new URL(url).hostname;
-                                  } catch {
-                                    hostname = url;
-                                  }
-                                  return (
-                                    <a
-                                      key={url}
-                                      href={url}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="inline-flex items-center gap-1 rounded-full bg-white/[0.04] border border-white/[0.08] px-2.5 py-1 text-xs text-blue-400/70 hover:text-blue-400 transition-colors"
-                                    >
-                                      {hostname} ↗
-                                    </a>
-                                  );
-                                })}
+                            {milestone.evidenceLinks &&
+                              milestone.evidenceLinks.length > 0 && (
+                                <div className="flex flex-wrap gap-2">
+                                  {milestone.evidenceLinks.map((url) => {
+                                    let hostname: string;
+                                    try {
+                                      hostname = new URL(url).hostname;
+                                    } catch {
+                                      hostname = url;
+                                    }
+                                    return (
+                                      <a
+                                        key={url}
+                                        href={url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 rounded-full bg-white/[0.04] border border-white/[0.08] px-2.5 py-1 text-xs text-blue-400/70 hover:text-blue-400 transition-colors"
+                                      >
+                                        {hostname} ↗
+                                      </a>
+                                    );
+                                  })}
+                                </div>
+                              )}
+
+                            {milestone.comments?.length > 0 && (
+                              <div className="border-t border-white/[0.04] pt-3 space-y-2">
+                                {milestone.comments.map((c, i) => (
+                                  <div
+                                    key={i}
+                                    className="text-xs flex items-baseline gap-2"
+                                  >
+                                    <span className="font-medium text-white/50 shrink-0">
+                                      {c.authorName}
+                                    </span>
+                                    <span className="text-white/50 flex-1">
+                                      {c.text}
+                                    </span>
+                                    {c.createdAt && (
+                                      <span className="text-[10px] text-white/50 shrink-0">
+                                        {new Date(
+                                          String(c.createdAt),
+                                        ).toLocaleDateString()}
+                                      </span>
+                                    )}
+                                  </div>
+                                ))}
                               </div>
                             )}
 
-                          {milestone.comments?.length > 0 && (
-                            <div className="border-t border-white/[0.04] pt-3 space-y-2">
-                              {milestone.comments.map((c, i) => (
-                                <div
-                                  key={i}
-                                  className="text-xs flex items-baseline gap-2"
+                            {isCurrentWeek && (
+                              <div className="flex gap-2">
+                                <input
+                                  type="text"
+                                  value={commentText[milestone.id] ?? ""}
+                                  onChange={(e) =>
+                                    setCommentText((prev) => ({
+                                      ...prev,
+                                      [milestone.id]: e.target.value,
+                                    }))
+                                  }
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter") {
+                                      e.preventDefault();
+                                      void handleComment(milestone.id);
+                                    }
+                                  }}
+                                  placeholder="Add a comment..."
+                                  aria-label="Add a comment on this milestone"
+                                  className="flex-1 rounded-lg border border-white/[0.10] bg-white/[0.04] px-3 py-1.5 text-xs text-white placeholder:text-white/35 focus:border-blue-500/30 focus:outline-none"
+                                />
+                                <button
+                                  onClick={() =>
+                                    void handleComment(milestone.id)
+                                  }
+                                  disabled={
+                                    submittingComment === milestone.id ||
+                                    !commentText[milestone.id]?.trim()
+                                  }
+                                  aria-label="Submit comment"
+                                  className="rounded-lg border border-white/[0.10] bg-white/[0.04] px-3 py-1.5 text-xs text-white/40 hover:text-white/60 transition-colors disabled:opacity-30"
                                 >
-                                  <span className="font-medium text-white/50 shrink-0">
-                                    {c.authorName}
-                                  </span>
-                                  <span className="text-white/50 flex-1">
-                                    {c.text}
-                                  </span>
-                                  {c.createdAt && (
-                                    <span className="text-[10px] text-white/50 shrink-0">
-                                      {new Date(
-                                        String(c.createdAt),
-                                      ).toLocaleDateString()}
-                                    </span>
-                                  )}
-                                </div>
-                              ))}
-                            </div>
-                          )}
-
-                          <div className="flex gap-2">
-                            <input
-                              type="text"
-                              value={commentText[milestone.id] ?? ""}
-                              onChange={(e) =>
-                                setCommentText((prev) => ({
-                                  ...prev,
-                                  [milestone.id]: e.target.value,
-                                }))
-                              }
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter") {
-                                  e.preventDefault();
-                                  void handleComment(milestone.id);
-                                }
-                              }}
-                              placeholder="Add a comment..."
-                              className="flex-1 rounded-lg border border-white/[0.10] bg-white/[0.04] px-3 py-1.5 text-xs text-white placeholder:text-white/35 focus:border-blue-500/30 focus:outline-none"
-                            />
-                            <button
-                              onClick={() => void handleComment(milestone.id)}
-                              disabled={
-                                submittingComment === milestone.id ||
-                                !commentText[milestone.id]?.trim()
-                              }
-                              className="rounded-lg border border-white/[0.10] bg-white/[0.04] px-3 py-1.5 text-xs text-white/40 hover:text-white/60 transition-colors disabled:opacity-30"
-                            >
-                              {submittingComment === milestone.id
-                                ? "..."
-                                : "Reply"}
-                            </button>
+                                  {submittingComment === milestone.id
+                                    ? "..."
+                                    : "Reply"}
+                                </button>
+                              </div>
+                            )}
                           </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ))}
+                        );
+                      })}
+                    </div>
+                  );
+                })}
             </div>
           )}
         </div>

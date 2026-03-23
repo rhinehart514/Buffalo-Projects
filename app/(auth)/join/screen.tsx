@@ -124,6 +124,8 @@ export function JoinScreen() {
 
       if (auth) {
         await signInWithCustomToken(auth, customToken);
+        // Set session cookie for middleware auth guard
+        document.cookie = `buffalo-auth=1; path=/; max-age=${60 * 60 * 24 * 30}; SameSite=Lax; Secure`;
       } else {
         setError("Authentication not available. Please try again.");
         setSubmitting(false);
@@ -204,7 +206,9 @@ export function JoinScreen() {
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-8">
           {error && (
             <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3">
-              <p className="text-sm text-red-300">{error}</p>
+              <p id="join-error" className="text-sm text-red-300">
+                {error}
+              </p>
             </div>
           )}
 
@@ -237,6 +241,8 @@ export function JoinScreen() {
                 required
                 autoComplete="new-password"
                 disabled={submitting}
+                aria-invalid={!!error}
+                aria-describedby={error ? "join-error" : undefined}
                 className="h-14 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 text-base text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 disabled:opacity-50"
               />
             </div>
@@ -257,6 +263,8 @@ export function JoinScreen() {
                 required
                 autoComplete="new-password"
                 disabled={submitting}
+                aria-invalid={!!error}
+                aria-describedby={error ? "join-error" : undefined}
                 className="h-14 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 text-base text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 disabled:opacity-50"
               />
             </div>

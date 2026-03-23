@@ -157,6 +157,9 @@ class FirebaseAuthService {
         merge: true,
       });
 
+      // Set session cookie for middleware auth guard
+      document.cookie = `buffalo-auth=1; path=/; max-age=${60 * 60 * 24 * 30}; SameSite=Lax; Secure`;
+
       return await this.createUserFromFirebase(firebaseUser);
     } catch (error) {
       logger.error("Registration error:", error);
@@ -181,6 +184,9 @@ class FirebaseAuthService {
         { merge: true },
       );
 
+      // Set session cookie for middleware auth guard
+      document.cookie = `buffalo-auth=1; path=/; max-age=${60 * 60 * 24 * 30}; SameSite=Lax; Secure`;
+
       return await this.createUserFromFirebase(firebaseUser);
     } catch (error) {
       logger.error("Sign in error:", error);
@@ -191,6 +197,8 @@ class FirebaseAuthService {
   async signOut(): Promise<void> {
     try {
       const authInstance = requireFirebaseAuth();
+      // Clear session cookie
+      document.cookie = "buffalo-auth=; path=/; max-age=0";
       await signOut(authInstance);
     } catch (error) {
       logger.error("Sign out error:", error);
@@ -263,6 +271,7 @@ class FirebaseAuthService {
     switch (error.code) {
       case "auth/user-not-found":
       case "auth/wrong-password":
+      case "auth/invalid-credential":
         return new Error("Invalid email or password");
       case "auth/email-already-in-use":
         return new Error("Email address is already registered");
@@ -274,6 +283,10 @@ class FirebaseAuthService {
         return new Error("Too many failed attempts. Please try again later");
       case "auth/network-request-failed":
         return new Error("Network error. Please check your connection");
+      case "auth/user-disabled":
+        return new Error("This account has been disabled.");
+      case "auth/operation-not-allowed":
+        return new Error("This sign-in method is not enabled.");
       default:
         return new Error(error.message || "Authentication failed");
     }

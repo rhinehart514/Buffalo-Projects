@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
+import { useAuthStore } from "@/stores/authStore";
 
 const accent = {
   text: "text-blue-400",
@@ -97,9 +98,10 @@ function Reveal({
   );
 }
 
-
 export function HomeScreen() {
   const [hovered, setHovered] = useState<string | null>(null);
+  const { user, loading: authLoading } = useAuthStore();
+  const isAuthenticated = !authLoading && !!user;
 
   return (
     <div
@@ -142,27 +144,49 @@ export function HomeScreen() {
           </Reveal>
           <Reveal delay={240}>
             <div className="flex flex-wrap items-center gap-4 shrink-0">
-              <Link
-                href="/signup"
-                className={`group flex items-center gap-2 text-sm font-medium text-white ${accent.bg} px-6 py-3 rounded-full hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] transition-all`}
-              >
-                Start building
-                <span className="inline-block transition-transform group-hover:translate-x-0.5">
-                  →
-                </span>
-              </Link>
-              <Link
-                href="/apply"
-                className="text-sm text-white/50 hover:text-white/80 transition-colors py-3"
-              >
-                Join the next cohort →
-              </Link>
-              <Link
-                href="/signin"
-                className="text-sm text-white/50 hover:text-white/65 transition-colors py-3"
-              >
-                Sign in
-              </Link>
+              {isAuthenticated ? (
+                <>
+                  <Link
+                    href="/dashboard"
+                    className={`group flex items-center gap-2 text-sm font-medium text-white ${accent.bg} px-6 py-3 rounded-full hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] transition-all`}
+                  >
+                    Go to dashboard
+                    <span className="inline-block transition-transform group-hover:translate-x-0.5">
+                      →
+                    </span>
+                  </Link>
+                  <Link
+                    href="/apply"
+                    className="text-sm text-white/50 hover:text-white/80 transition-colors py-3"
+                  >
+                    Join the next cohort →
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/signup"
+                    className={`group flex items-center gap-2 text-sm font-medium text-white ${accent.bg} px-6 py-3 rounded-full hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] transition-all`}
+                  >
+                    Start building
+                    <span className="inline-block transition-transform group-hover:translate-x-0.5">
+                      →
+                    </span>
+                  </Link>
+                  <Link
+                    href="/apply"
+                    className="text-sm text-white/50 hover:text-white/80 transition-colors py-3"
+                  >
+                    Join the next cohort →
+                  </Link>
+                  <Link
+                    href="/signin"
+                    className="text-sm text-white/50 hover:text-white/65 transition-colors py-3"
+                  >
+                    Sign in
+                  </Link>
+                </>
+              )}
             </div>
           </Reveal>
         </div>
@@ -407,10 +431,10 @@ export function HomeScreen() {
               <Reveal delay={160}>
                 <div className="mt-8 flex flex-wrap items-center gap-4">
                   <Link
-                    href="/signup"
+                    href={isAuthenticated ? "/dashboard" : "/signup"}
                     className={`inline-flex items-center gap-2 text-sm font-medium text-white ${accent.bg} px-7 py-3 rounded-full hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] transition-all group`}
                   >
-                    Start building
+                    {isAuthenticated ? "Go to dashboard" : "Start building"}
                     <span className="inline-block transition-transform group-hover:translate-x-0.5">
                       →
                     </span>
@@ -460,23 +484,34 @@ export function HomeScreen() {
               >
                 Program
               </Link>
-              <Link
-                href="/signup"
-                className="hover:text-white/50 transition-colors py-3.5"
-              >
-                Start building
-              </Link>
-              <Link
-                href="/signin"
-                className="hover:text-white/50 transition-colors py-3.5"
-              >
-                Sign in
-              </Link>
+              {isAuthenticated ? (
+                <Link
+                  href="/dashboard"
+                  className="hover:text-white/50 transition-colors py-3.5"
+                >
+                  Dashboard
+                </Link>
+              ) : (
+                <>
+                  <Link
+                    href="/signup"
+                    className="hover:text-white/50 transition-colors py-3.5"
+                  >
+                    Start building
+                  </Link>
+                  <Link
+                    href="/signin"
+                    className="hover:text-white/50 transition-colors py-3.5"
+                  >
+                    Sign in
+                  </Link>
+                </>
+              )}
               <a
                 href="https://github.com/rhinehart514/Buffalo-Projects"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-white/50 transition-colors py-3.5"
+                className="hover:text-white/50 transition-colors py-3.5 min-w-[44px] inline-block"
               >
                 GitHub
               </a>

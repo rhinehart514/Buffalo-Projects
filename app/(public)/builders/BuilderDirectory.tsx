@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import { useAuthStore } from "@/stores/authStore";
 import type { BuilderMode, Track } from "@/types/accelerator";
 
 interface PublicBuilder {
@@ -22,6 +23,8 @@ interface BuilderDirectoryProps {
 }
 
 export function BuilderDirectory({ initialBuilders }: BuilderDirectoryProps) {
+  const { user } = useAuthStore();
+  const isAuthenticated = !!user;
   const [filter, setFilter] = useState<FilterTrack>("all");
   const [search, setSearch] = useState("");
 
@@ -143,18 +146,20 @@ export function BuilderDirectory({ initialBuilders }: BuilderDirectoryProps) {
         <div className="rounded-xl border border-dashed border-white/[0.08] bg-white/[0.01] p-12 text-center">
           {initialBuilders.length === 0 ? (
             <>
-              <p className="text-base text-white/50">
-                Builder directory coming soon.
-              </p>
+              <p className="text-base text-white/50">No builders here yet.</p>
               <p className="mt-2 text-sm text-white/30">
-                Sign up now to be one of the first.
+                {isAuthenticated
+                  ? "Builders will appear here once the first cohort starts."
+                  : "Sign up now to be one of the first."}
               </p>
-              <Link
-                href="/signup"
-                className="mt-4 inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white hover:brightness-110 transition-all"
-              >
-                Start building →
-              </Link>
+              {!isAuthenticated && (
+                <Link
+                  href="/signup"
+                  className="mt-4 inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white hover:brightness-110 transition-all"
+                >
+                  Start building →
+                </Link>
+              )}
             </>
           ) : (
             <p className="text-sm text-white/50">

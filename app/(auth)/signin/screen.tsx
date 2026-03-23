@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { authService } from "@/services/firebaseAuth";
 import { useAuthStore } from "@/stores/authStore";
 
 export function SignInScreen() {
@@ -67,31 +68,7 @@ export function SignInScreen() {
   };
 
   return (
-    <div className="min-h-screen bg-[#09090b]">
-      <nav className="border-b border-white/[0.06] bg-[#09090b]/90 backdrop-blur-sm">
-        <div className="flex items-center justify-between px-6 md:px-12 py-5">
-          <Link
-            href="/"
-            className="text-sm font-mono text-white/50 tracking-wider hover:text-white/70 transition-colors"
-          >
-            Buffalo, NY
-          </Link>
-          <div className="flex items-center gap-6">
-            <Link
-              href="/program"
-              className="text-sm text-white/50 hover:text-white transition-colors"
-            >
-              Program
-            </Link>
-            <Link
-              href="/signup"
-              className="text-sm font-medium text-white bg-blue-500 px-5 py-2 rounded-full hover:brightness-110 transition-all"
-            >
-              Sign up
-            </Link>
-          </div>
-        </div>
-      </nav>
+    <div className="pt-16">
       <div
         className="flex items-center justify-center px-4"
         style={{ minHeight: "calc(100vh - 73px)" }}
@@ -114,7 +91,7 @@ export function SignInScreen() {
             <div className="space-y-4">
               {(error || timeoutError) && (
                 <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3">
-                  <p className="text-xs text-red-300">
+                  <p id="signin-error" className="text-xs text-red-300">
                     {error || timeoutError}
                   </p>
                 </div>
@@ -136,6 +113,10 @@ export function SignInScreen() {
                   required
                   autoComplete="email"
                   disabled={loading}
+                  aria-invalid={!!(error || timeoutError)}
+                  aria-describedby={
+                    error || timeoutError ? "signin-error" : undefined
+                  }
                   className="h-14 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 text-base text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 disabled:opacity-50"
                 />
               </div>
@@ -159,17 +140,11 @@ export function SignInScreen() {
                           return;
                         }
                         try {
-                          const { sendPasswordResetEmail } = await import(
-                            "firebase/auth"
+                          await authService.resetPassword(email);
+                          setResetSent(true);
+                          toast.success(
+                            "Password reset email sent. Check your inbox.",
                           );
-                          const { auth } = await import("@/services/firebase");
-                          if (auth) {
-                            await sendPasswordResetEmail(auth, email);
-                            setResetSent(true);
-                            toast.success(
-                              "Password reset email sent. Check your inbox.",
-                            );
-                          }
                         } catch {
                           toast.error(
                             "Couldn't send reset email. Check the address and try again.",
@@ -191,6 +166,10 @@ export function SignInScreen() {
                   required
                   autoComplete="current-password"
                   disabled={loading}
+                  aria-invalid={!!(error || timeoutError)}
+                  aria-describedby={
+                    error || timeoutError ? "signin-error" : undefined
+                  }
                   className="h-14 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 text-base text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 disabled:opacity-50"
                 />
               </div>

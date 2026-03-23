@@ -37,26 +37,7 @@ export function SignUpScreen() {
   };
 
   return (
-    <div className="min-h-screen bg-[#09090b]">
-      <nav className="border-b border-white/[0.06] bg-[#09090b]/90 backdrop-blur-sm">
-        <div className="flex items-center justify-between px-6 md:px-12 py-5">
-          <Link
-            href="/"
-            className="text-sm font-mono text-white/50 tracking-wider hover:text-white/70 transition-colors"
-          >
-            Buffalo, NY
-          </Link>
-          <div className="flex items-center gap-6">
-            <Link
-              href="/signin"
-              className="text-sm text-white/50 hover:text-white transition-colors"
-            >
-              Sign in
-            </Link>
-          </div>
-        </div>
-      </nav>
-
+    <div className="pt-16">
       <div
         className="flex items-center justify-center px-4"
         style={{ minHeight: "calc(100vh - 73px)" }}

@@ -14,9 +14,10 @@ export async function GET(request: Request) {
     return NextResponse.json({ opportunities });
   } catch (err) {
     console.error("Error fetching public opportunities:", err);
-    return NextResponse.json(
-      { error: "Failed to fetch opportunities" },
-      { status: 500 },
-    );
+    const message =
+      process.env.NODE_ENV === "development" && err instanceof Error
+        ? err.message
+        : "Failed to fetch opportunities";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

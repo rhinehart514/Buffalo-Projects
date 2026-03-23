@@ -1,0 +1,289 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+
+// Mock dependencies before importing the route
+vi.mock("@/lib/auth", () => ({
+  verifyAuth: vi.fn(),
+}));
+
+vi.mock("@/services/acceleratorService", () => ({
+  getBuilder: vi.fn(),
+  createBuilder: vi.fn(),
+}));
+
+// Dynamic import of firebaseAdmin in the route (for check_application)
+const mockWhere = vi.fn().mockReturnThis();
+const mockLimit = vi.fn().mockReturnThis();
+const mockGet = vi.fn().mockResolvedValue({ empty: true, docs: [] });
+const mockAppCollection = vi.fn().mockReturnValue({
+  where: mockWhere,
+  limit: mockLimit,
+  get: mockGet,
+});
+
+vi.mock("@/services/firebaseAdmin", () => ({
+  adminDb: { collection: mockAppCollection },
+  adminAuth: { verifyIdToken: vi.fn() },
+}));
+
+import { GET, POST } from "../route";
+import { verifyAuth } from "@/lib/auth";
+import { getBuilder, createBuilder } from "@/services/acceleratorService";
+
+const mockUser = { uid: "user-1", email: "test@example.com" };
+
+function makeGetRequest(params = ""): Request {
+  return new Request(`http://localhost/api/builder${params}`, {
+    method: "GET",
+    headers: { Authorization: "Bearer mock-token" },
+  });
+}
+
+function makePostRequest(body: Record<string, unknown>): Request {
+  return new Request("http://localhost/api/builder", {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer mock-token",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+}
+
+describe("GET /api/builder", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    // Reset chainable query mock
+    mockWhere.mockReturnThis();
+    mockLimit.mockReturnThis();
+    mockGet.mockResolvedValue({ empty: true, docs: [] });
+  });
+
+  it("returns 401 when not authenticated", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(null);
+
+    const res = await GET(makeGetRequest());
+    const data = await res.json();
+
+    expect(res.status).toBe(401);
+    expect(data.error).toBe("Unauthorized");
+  });
+
+  it("returns builder when it exists", async () => {
+    const builder = { uid: "user-1", name: "Jane", track: "builder" };
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder).mockResolvedValue(builder as any);
+
+    const res = await GET(makeGetRequest());
+    const data = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(data.builder).toEqual(builder);
+  });
+
+  it("returns { builder: null } when builder does not exist", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder).mockResolvedValue(null);
+
+    const res = await GET(makeGetRequest());
+    const data = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(data.builder).toBeNull();
+  });
+
+  it("checks accepted application when check_application=1 and no builder", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder).mockResolvedValue(null);
+
+    const appDoc = {
+      data: () => ({
+        name: "Jane",
+        track: "builder",
+        whatToBuild: "A platform",
+      }),
+    };
+    mockGet.mockResolvedValue({ empty: false, docs: [appDoc] });
+
+    const res = await GET(makeGetRequest("?check_application=1"));
+    const data = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(data.builder).toBeNull();
+    expect(data.application).toEqual({
+      name: "Jane",
+      track: "builder",
+      whatToBuild: "A platform",
+    });
+  });
+
+  it("returns { builder: null } for check_application when no accepted app exists", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder).mockResolvedValue(null);
+    mockGet.mockResolvedValue({ empty: true, docs: [] });
+
+    const res = await GET(makeGetRequest("?check_application=1"));
+    const data = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(data.builder).toBeNull();
+    expect(data.application).toBeUndefined();
+  });
+
+  it("returns 500 when service throws", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder).mockRejectedValue(new Error("DB error"));
+
+    const res = await GET(makeGetRequest());
+    const data = await res.json();
+
+    expect(res.status).toBe(500);
+    expect(data.error).toBe("Failed to fetch builder");
+  });
+});
+
+describe("POST /api/builder", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("returns 401 when not authenticated", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(null);
+
+    const res = await POST(makePostRequest({ name: "Jane" }));
+    expect(res.status).toBe(401);
+  });
+
+  it("creates a builder and returns 201", async () => {
+    const created = { uid: "user-1", name: "Jane", track: "builder" };
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder).mockResolvedValue(null);
+    vi.mocked(createBuilder).mockResolvedValue(created as any);
+
+    const res = await POST(makePostRequest({ name: "Jane", track: "builder" }));
+    const data = await res.json();
+
+    expect(res.status).toBe(201);
+    expect(data.builder).toEqual(created);
+    expect(vi.mocked(createBuilder)).toHaveBeenCalledWith(
+      expect.objectContaining({
+        uid: "user-1",
+        name: "Jane",
+        email: "test@example.com",
+        track: "builder",
+        mode: "solo",
+      }),
+    );
+  });
+
+  it("returns existing builder without creating a new one", async () => {
+    const existing = { uid: "user-1", name: "Jane" };
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder).mockResolvedValue(existing as any);
+
+    const res = await POST(makePostRequest({ name: "Jane" }));
+    const data = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(data.builder).toEqual(existing);
+    expect(vi.mocked(createBuilder)).not.toHaveBeenCalled();
+  });
+
+  it("returns 400 when name is missing", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder).mockResolvedValue(null);
+
+    const res = await POST(makePostRequest({}));
+    const data = await res.json();
+
+    expect(res.status).toBe(400);
+    expect(data.error).toBe("name is required");
+  });
+
+  it("returns 400 when name is empty", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder).mockResolvedValue(null);
+
+    const res = await POST(makePostRequest({ name: "   " }));
+    expect(res.status).toBe(400);
+  });
+
+  it("returns 400 when projectTitle exceeds 500 chars", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder).mockResolvedValue(null);
+
+    const res = await POST(
+      makePostRequest({ name: "Jane", projectTitle: "x".repeat(501) }),
+    );
+    const data = await res.json();
+
+    expect(res.status).toBe(400);
+    expect(data.error).toBe("Field too long");
+  });
+
+  it("returns 400 when projectDescription exceeds 2000 chars", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder).mockResolvedValue(null);
+
+    const res = await POST(
+      makePostRequest({
+        name: "Jane",
+        projectDescription: "x".repeat(2001),
+      }),
+    );
+    expect(res.status).toBe(400);
+  });
+
+  it("sanitizes tags: trims, lowercases, limits to 10", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder).mockResolvedValue(null);
+    vi.mocked(createBuilder).mockResolvedValue({ uid: "user-1" } as any);
+
+    const tags = Array.from({ length: 15 }, (_, i) => `  Tag${i}  `);
+    await POST(makePostRequest({ name: "Jane", tags }));
+
+    expect(vi.mocked(createBuilder)).toHaveBeenCalledWith(
+      expect.objectContaining({
+        tags: expect.arrayContaining(["tag0", "tag1"]),
+      }),
+    );
+    const callTags = vi.mocked(createBuilder).mock.calls[0]![0].tags!;
+    expect(callTags).toHaveLength(10);
+    expect(callTags[0]).toBe("tag0");
+  });
+
+  it("defaults track to builder when invalid", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder).mockResolvedValue(null);
+    vi.mocked(createBuilder).mockResolvedValue({ uid: "user-1" } as any);
+
+    await POST(makePostRequest({ name: "Jane", track: "unknown" }));
+
+    expect(vi.mocked(createBuilder)).toHaveBeenCalledWith(
+      expect.objectContaining({ track: "builder" }),
+    );
+  });
+
+  it("sets mode to cohort when podId is provided", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder).mockResolvedValue(null);
+    vi.mocked(createBuilder).mockResolvedValue({ uid: "user-1" } as any);
+
+    await POST(makePostRequest({ name: "Jane", podId: "pod-1" }));
+
+    expect(vi.mocked(createBuilder)).toHaveBeenCalledWith(
+      expect.objectContaining({ mode: "cohort", podId: "pod-1" }),
+    );
+  });
+
+  it("returns 500 when createBuilder throws", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder).mockResolvedValue(null);
+    vi.mocked(createBuilder).mockRejectedValue(new Error("DB error"));
+
+    const res = await POST(makePostRequest({ name: "Jane" }));
+    const data = await res.json();
+
+    expect(res.status).toBe(500);
+    expect(data.error).toBe("Failed to create builder profile");
+  });
+});

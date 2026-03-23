@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   register: vi.fn(),
   updateUserProfile: vi.fn(),
   onAuthStateChange: vi.fn(),
+  isFirebaseConfigured: true,
 }));
 
 vi.mock("@/services/firebaseAuth", () => ({
@@ -29,14 +30,31 @@ vi.mock("@/services/firebaseAuth", () => ({
   },
 }));
 
+vi.mock("@/services/firebase", () => ({
+  isFirebaseConfigured: true,
+}));
+
 import { useAuthStore } from "../authStore";
 
 beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
+  // Reset store state between tests
+  useAuthStore.setState({ user: null, loading: false, error: null });
 });
 
 describe("authStore", () => {
+  // ─── Initial State ──────────────────────────────────────────────
+
+  it("has correct initial state", () => {
+    const state = useAuthStore.getState();
+    expect(state.user).toBeNull();
+    expect(state.loading).toBe(false);
+    expect(state.error).toBeNull();
+  });
+
+  // ─── Initialize ─────────────────────────────────────────────────
+
   it("initializes with waitForAuthInit and subscribes to changes", async () => {
     mocks.waitForAuthInit.mockResolvedValueOnce(null);
     const { initialize } = useAuthStore.getState();
@@ -49,23 +67,96 @@ describe("authStore", () => {
       return;
     });
 
-    // Simulate auth change
     useAuthStore.getState();
     expect(typeof cb).toBe("function");
   });
+
+  it("sets loading to true during initialization", async () => {
+    let resolveInit: ((v: null) => void) | undefined;
+    mocks.waitForAuthInit.mockImplementation(
+      () =>
+        new Promise((r) => {
+          resolveInit = r;
+        }),
+    );
+
+    const promise = useAuthStore.getState().initialize();
+    expect(useAuthStore.getState().loading).toBe(true);
+
+    resolveInit!(null);
+    await promise;
+    expect(useAuthStore.getState().loading).toBe(false);
+  });
+
+  // ─── Sign In ────────────────────────────────────────────────────
 
   it("signs in and updates state", async () => {
     mocks.signIn.mockResolvedValueOnce(mockUser);
     const store = useAuthStore.getState();
     await store.signIn("user@example.com", "pass");
     expect(useAuthStore.getState().user?.uid).toBe("user-abc");
+    expect(useAuthStore.getState().loading).toBe(false);
+    expect(useAuthStore.getState().error).toBeNull();
   });
+
+  it("sets error and re-throws on sign in failure", async () => {
+    mocks.signIn.mockRejectedValueOnce(new Error("Invalid email or password"));
+    await expect(
+      useAuthStore.getState().signIn("bad@email.com", "wrong"),
+    ).rejects.toThrow("Invalid email or password");
+    expect(useAuthStore.getState().error).toBe("Invalid email or password");
+    expect(useAuthStore.getState().loading).toBe(false);
+    expect(useAuthStore.getState().user).toBeNull();
+  });
+
+  it("handles non-Error rejection on sign in", async () => {
+    mocks.signIn.mockRejectedValueOnce("string error");
+    await expect(useAuthStore.getState().signIn("a@b.com", "pw")).rejects.toBe(
+      "string error",
+    );
+    expect(useAuthStore.getState().error).toBe("Sign in failed");
+  });
+
+  // ─── Sign Up ────────────────────────────────────────────────────
 
   it("signs up and sets user", async () => {
     mocks.register.mockResolvedValueOnce(mockUser);
     await useAuthStore.getState().signUp("email", "pw", {});
     expect(useAuthStore.getState().user?.email).toBe("user@example.com");
   });
+
+  it("sets error and re-throws on sign up failure", async () => {
+    mocks.register.mockRejectedValueOnce(
+      new Error("Email address is already registered"),
+    );
+    await expect(
+      useAuthStore.getState().signUp("dup@email.com", "pw", {}),
+    ).rejects.toThrow("Email address is already registered");
+    expect(useAuthStore.getState().error).toBe(
+      "Email address is already registered",
+    );
+  });
+
+  // ─── Sign Out ───────────────────────────────────────────────────
+
+  it("signs out and clears user", async () => {
+    // First set a user
+    useAuthStore.setState({ user: mockUser as any });
+    mocks.signOut.mockResolvedValueOnce(undefined);
+    await useAuthStore.getState().signOut();
+    expect(useAuthStore.getState().user).toBeNull();
+    expect(useAuthStore.getState().loading).toBe(false);
+  });
+
+  it("sets error on sign out failure", async () => {
+    mocks.signOut.mockRejectedValueOnce(new Error("Network error"));
+    await expect(useAuthStore.getState().signOut()).rejects.toThrow(
+      "Network error",
+    );
+    expect(useAuthStore.getState().error).toBe("Network error");
+  });
+
+  // ─── Update Profile ─────────────────────────────────────────────
 
   it("updates profile and persists", async () => {
     mocks.updateUserProfile.mockResolvedValueOnce({
@@ -76,9 +167,33 @@ describe("authStore", () => {
     expect(useAuthStore.getState().user?.displayName).toBe("New Name");
   });
 
-  it("signs out and clears user", async () => {
-    mocks.signOut.mockResolvedValueOnce(undefined);
-    await useAuthStore.getState().signOut();
-    expect(useAuthStore.getState().user).toBeNull();
+  it("sets error on profile update failure", async () => {
+    mocks.updateUserProfile.mockRejectedValueOnce(
+      new Error("No authenticated user"),
+    );
+    await expect(
+      useAuthStore.getState().updateProfile({ displayName: "X" }),
+    ).rejects.toThrow("No authenticated user");
+    expect(useAuthStore.getState().error).toBe("No authenticated user");
+  });
+
+  // ─── Clear Error ────────────────────────────────────────────────
+
+  it("clears error", () => {
+    useAuthStore.setState({ error: "some error" });
+    useAuthStore.getState().clearError();
+    expect(useAuthStore.getState().error).toBeNull();
+  });
+
+  // ─── Persistence ────────────────────────────────────────────────
+
+  it("persists user to localStorage via zustand persist", async () => {
+    mocks.signIn.mockResolvedValueOnce(mockUser);
+    await useAuthStore.getState().signIn("user@example.com", "pass");
+
+    const stored = localStorage.getItem("auth-storage");
+    expect(stored).toBeTruthy();
+    const parsed = JSON.parse(stored!);
+    expect(parsed.state.user.uid).toBe("user-abc");
   });
 });

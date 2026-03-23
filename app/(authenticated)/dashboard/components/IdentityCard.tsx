@@ -61,14 +61,10 @@ export function IdentityCard({
       <div
         className="h-1 bg-white/[0.04]"
         role="progressbar"
-        aria-valuenow={milestones.length}
+        aria-valuenow={currentWeek ?? milestones.length}
         aria-valuemin={0}
-        aria-valuemax={maxMilestones}
-        aria-label={
-          isSolo
-            ? `${milestones.length} milestones completed`
-            : `${milestones.length} of 5 milestones completed`
-        }
+        aria-valuemax={5}
+        aria-label="Program progress"
       >
         <div
           className={`h-full transition-all duration-500 ${isComplete ? "bg-emerald-500/60" : "bg-blue-500/60"}`}

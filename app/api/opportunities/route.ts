@@ -1,3 +1,4 @@
+import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
@@ -7,6 +8,7 @@ import {
   getBuilder,
   getMatchedOpportunities,
 } from "@/services/acceleratorService";
+import { adminDb } from "@/services/firebaseAdmin";
 import type { Opportunity } from "@/types/accelerator";
 
 export async function GET(request: Request) {
@@ -16,10 +18,31 @@ export async function GET(request: Request) {
   }
 
   try {
+    const url = new URL(request.url);
+    const page = Math.max(
+      1,
+      parseInt(url.searchParams.get("page") ?? "1", 10) || 1,
+    );
+    const limit = Math.min(
+      100,
+      Math.max(1, parseInt(url.searchParams.get("limit") ?? "20", 10) || 20),
+    );
+
     const builder = await getBuilder(decoded.uid);
     const tags = builder?.tags ?? [];
-    const opportunities = await getMatchedOpportunities(tags);
-    return NextResponse.json({ opportunities, builderTags: tags });
+    const all = await getMatchedOpportunities(tags);
+    const total = all.length;
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const start = (page - 1) * limit;
+    const opportunities = all.slice(start, start + limit);
+
+    return NextResponse.json({
+      opportunities,
+      builderTags: tags,
+      total,
+      page,
+      totalPages,
+    });
   } catch (err) {
     console.error("Error fetching opportunities:", err);
     return NextResponse.json(
@@ -117,6 +140,8 @@ export async function POST(request: Request) {
       link: sanitizedLink,
       addedBy: decoded.uid,
       active: true,
+      flagCount: 0,
+      flaggedBy: [],
     });
 
     return NextResponse.json({ opportunity }, { status: 201 });
@@ -124,6 +149,74 @@ export async function POST(request: Request) {
     console.error("Error creating opportunity:", err);
     return NextResponse.json(
       { error: "Failed to create opportunity" },
+      { status: 500 },
+    );
+  }
+}
+
+export async function PATCH(request: Request) {
+  const rateLimit = await enforceApiRateLimit(request);
+  if (!rateLimit.allowed && rateLimit.response) {
+    return rateLimit.response;
+  }
+
+  const decoded = await verifyAuth(request);
+  if (!decoded) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const body = (await request.json()) as { opportunityId?: string };
+    const { opportunityId } = body;
+
+    if (!opportunityId?.trim()) {
+      return NextResponse.json(
+        { error: "opportunityId is required" },
+        { status: 400 },
+      );
+    }
+
+    const ref = adminDb.collection("opportunities").doc(opportunityId);
+    const snap = await ref.get();
+
+    if (!snap.exists) {
+      return NextResponse.json(
+        { error: "Opportunity not found" },
+        { status: 404 },
+      );
+    }
+
+    const data = snap.data() as {
+      flaggedBy?: string[];
+      flagCount?: number;
+    };
+    const flaggedBy = data.flaggedBy ?? [];
+
+    if (flaggedBy.includes(decoded.uid)) {
+      return NextResponse.json(
+        { error: "You have already flagged this opportunity" },
+        { status: 409 },
+      );
+    }
+
+    const newFlagCount = (data.flagCount ?? 0) + 1;
+    const update: Record<string, unknown> = {
+      flagCount: FieldValue.increment(1),
+      flaggedBy: FieldValue.arrayUnion(decoded.uid),
+    };
+
+    // Auto-hide at 3 flags
+    if (newFlagCount >= 3) {
+      update["active"] = false;
+    }
+
+    await ref.update(update);
+
+    return NextResponse.json({ flagged: true, flagCount: newFlagCount });
+  } catch (err) {
+    console.error("Error flagging opportunity:", err);
+    return NextResponse.json(
+      { error: "Failed to flag opportunity" },
       { status: 500 },
     );
   }

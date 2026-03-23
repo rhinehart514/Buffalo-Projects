@@ -73,7 +73,9 @@ export async function createBuilder(data: {
     role: data.role ?? "builder",
     mode,
     ...(data.podId ? { podId: data.podId } : {}),
-    ...(mode === "cohort" ? { cohort: data.cohort ?? "spring-2026", currentWeek: 1 as Week } : {}),
+    ...(mode === "cohort"
+      ? { cohort: data.cohort ?? "spring-2026", currentWeek: 1 as Week }
+      : { currentWeek: 1 as Week }),
     tags: data.tags ?? [],
     ...(data.seekingTypes ? { seekingTypes: data.seekingTypes } : {}),
     projectTitle: data.projectTitle ?? "",
@@ -224,104 +226,32 @@ export async function addComment(
     });
 }
 
-/**
- * Submit a milestone and advance the builder's week atomically.
- * Wraps the transaction logic used by the milestones API route.
- */
-export async function submitMilestone(
-  builderId: string,
-  data: {
-    week: Week;
-    shipped: string;
-    learned: string;
-    next: string;
-    evidenceLinks?: string[];
-    podId?: string;
-  },
-): Promise<{ milestone: WeeklyMilestone; nextWeek: Week; completed: boolean }> {
-  const docId = `${builderId}_week${data.week}`;
-  const builderRef = adminDb.collection("builders").doc(builderId);
-  const milestoneRef = adminDb.collection("submissions").doc(docId);
-
-  let nextWeek: Week = data.week;
-  let completed = false;
-
-  await adminDb.runTransaction(async (tx) => {
-    const snap = await tx.get(builderRef);
-    const builder = snap.data() as { currentWeek?: Week; mode?: string } | undefined;
-    if (!builder) {
-      throw new Error("Builder not found");
-    }
-
-    if (builder.mode === "cohort" && builder.currentWeek !== data.week) {
-      throw new Error("Week mismatch");
-    }
-
-    tx.set(milestoneRef, {
-      builderId,
-      ...(data.podId ? { podId: data.podId } : {}),
-      week: data.week,
-      shipped: data.shipped,
-      learned: data.learned,
-      next: data.next,
-      evidenceLinks: data.evidenceLinks ?? [],
-      comments: [],
-      submittedAt: new Date(),
-    }, { merge: true });
-
-    nextWeek = advanceWeek(data.week);
-    completed = data.week === 5;
-
-    if (builder.currentWeek && builder.currentWeek < 5) {
-      tx.update(builderRef, { currentWeek: nextWeek, lastActiveAt: new Date() });
-    } else if (completed) {
-      tx.update(builderRef, { status: "completed", lastActiveAt: new Date() });
-    } else {
-      tx.update(builderRef, { lastActiveAt: new Date() });
-    }
-  });
-
-  return {
-    milestone: {
-      id: docId,
-      builderId,
-      podId: data.podId ?? "",
-      week: data.week,
-      shipped: data.shipped,
-      learned: data.learned,
-      next: data.next,
-      evidenceLinks: data.evidenceLinks ?? [],
-      comments: [],
-      submittedAt: new Date(),
-    } satisfies WeeklyMilestone,
-    nextWeek,
-    completed,
-  };
-}
-
-/**
- * Advance to the next week, capping at week 5.
- */
-export function advanceWeek(currentWeek: Week): Week {
-  return currentWeek < 5 ? ((currentWeek + 1) as Week) : currentWeek;
-}
-
 // ── Opportunities ───────────────────────────────────────────────────
 
 export async function listOpportunities(
   active?: boolean,
 ): Promise<Opportunity[]> {
-  let q;
-  if (active !== undefined) {
-    q = adminDb
-      .collection("opportunities")
-      .where("active", "==", active)
-      .orderBy("createdAt", "desc");
-  } else {
-    q = adminDb.collection("opportunities").orderBy("createdAt", "desc");
-  }
+  const ref = adminDb.collection("opportunities");
+  const q =
+    active !== undefined
+      ? ref.where("active", "==", active)
+      : ref.orderBy("createdAt", "desc");
   const snap = await q.get();
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Opportunity);
+  const docs = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Opportunity);
+  if (active !== undefined) {
+    docs.sort((a, b) => {
+      const aTime =
+        a.createdAt instanceof Date
+          ? a.createdAt.getTime()
+          : Number(a.createdAt ?? 0);
+      const bTime =
+        b.createdAt instanceof Date
+          ? b.createdAt.getTime()
+          : Number(b.createdAt ?? 0);
+      return bTime - aTime;
+    });
+  }
+  return docs;
 }
 
 export async function createOpportunity(
@@ -345,6 +275,48 @@ export async function deleteOpportunity(id: string): Promise<void> {
   await adminDb.collection("opportunities").doc(id).delete();
 }
 
+function getTimestamp(d: unknown): number {
+  if (d instanceof Date) {
+    return d.getTime();
+  }
+  if (d && typeof d === "object" && "toDate" in d) {
+    return (d as { toDate: () => Date }).toDate().getTime();
+  }
+  if (typeof d === "string") {
+    return new Date(d).getTime() || 0;
+  }
+  return Number(d ?? 0);
+}
+
+function scoreOpportunity(opp: Opportunity, tags: string[]): number {
+  let score = 0;
+  // Case-insensitive tag matching with partial match support
+  for (const oppTag of opp.tags ?? []) {
+    const oppTagLower = oppTag.toLowerCase();
+    for (const builderTag of tags) {
+      const builderTagLower = builderTag.toLowerCase();
+      if (oppTagLower === builderTagLower) {
+        score += 10; // exact match (case-insensitive)
+      } else if (
+        oppTagLower.includes(builderTagLower) ||
+        builderTagLower.includes(oppTagLower)
+      ) {
+        score += 5; // partial match (e.g. "AI" matches "AI/ML")
+      }
+    }
+  }
+  // +5 for recency (posted within last 7 days)
+  const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  if (getTimestamp(opp.createdAt) > sevenDaysAgo) {
+    score += 5;
+  }
+  // +3 for having a deadline
+  if (opp.deadline) {
+    score += 3;
+  }
+  return score;
+}
+
 export async function getMatchedOpportunities(
   tags: string[],
 ): Promise<Opportunity[]> {
@@ -352,15 +324,25 @@ export async function getMatchedOpportunities(
     return listOpportunities(true);
   }
   // Firestore array-contains-any supports up to 30 values
-  const queryTags = tags.slice(0, 30);
+  // Normalize to lowercase so "AI" matches opportunities tagged "ai"
+  const queryTags = tags.slice(0, 30).map((t) => t.toLowerCase());
   const snap = await adminDb
     .collection("opportunities")
     .where("active", "==", true)
     .where("tags", "array-contains-any", queryTags)
-    .orderBy("createdAt", "desc")
-    .limit(20)
     .get();
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Opportunity);
+  const docs = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Opportunity);
+  // Relevance scoring: tag matches, recency, deadline presence
+  docs.sort((a, b) => {
+    const scoreA = scoreOpportunity(a, tags);
+    const scoreB = scoreOpportunity(b, tags);
+    if (scoreB !== scoreA) {
+      return scoreB - scoreA;
+    }
+    // Tiebreaker: newest first
+    return getTimestamp(b.createdAt) - getTimestamp(a.createdAt);
+  });
+  return docs;
 }
 
 // ── Applications (Admin) ────────────────────────────────────────────

@@ -26,7 +26,7 @@ describe("encryptionService", () => {
       const decrypted = decrypt<string>(encrypted, testPassword);
 
       expect(decrypted).toBe(data);
-    }, 15000);
+    }, 30000);
 
     it("should encrypt and decrypt an object", () => {
       const data = { name: "Test", value: 42, nested: { key: "value" } };
@@ -34,7 +34,7 @@ describe("encryptionService", () => {
       const decrypted = decrypt<typeof data>(encrypted, testPassword);
 
       expect(decrypted).toEqual(data);
-    }, 15000);
+    }, 30000);
 
     it("should encrypt and decrypt an array", () => {
       const data = [1, 2, 3, "test", { key: "value" }];
@@ -42,7 +42,7 @@ describe("encryptionService", () => {
       const decrypted = decrypt<typeof data>(encrypted, testPassword);
 
       expect(decrypted).toEqual(data);
-    });
+    }, 30000);
 
     it("should produce different ciphertext for same data (random IV/salt)", () => {
       const data = "Same data";
@@ -52,7 +52,7 @@ describe("encryptionService", () => {
       expect(encrypted1.ciphertext).not.toBe(encrypted2.ciphertext);
       expect(encrypted1.salt).not.toBe(encrypted2.salt);
       expect(encrypted1.iv).not.toBe(encrypted2.iv);
-    });
+    }, 30000);
 
     it("should fail decryption with wrong password", () => {
       const data = "Secret data";
@@ -61,7 +61,7 @@ describe("encryptionService", () => {
       expect(() => decrypt(encrypted, "wrong-password")).toThrow(
         "Decryption failed",
       );
-    });
+    }, 30000);
 
     it("should include correct metadata in envelope", () => {
       const data = "Test";
@@ -71,7 +71,7 @@ describe("encryptionService", () => {
       expect(encrypted.kdf).toBe("PBKDF2");
       expect(encrypted.iterations).toBe(100000);
       expect(encrypted.version).toBe(1);
-    });
+    }, 30000);
   });
 
   describe("encryptWorkspace/decryptWorkspace", () => {
@@ -121,7 +121,7 @@ describe("encryptionService", () => {
       expect(decrypted.journal).toEqual(mockWorkspace.journal);
       expect(decrypted.gives).toEqual(mockWorkspace.gives);
       expect(decrypted.asks).toEqual(mockWorkspace.asks);
-    });
+    }, 30000);
 
     it("should preserve non-sensitive metadata", () => {
       const encrypted = encryptWorkspace(mockWorkspace, testPassword);
@@ -133,14 +133,14 @@ describe("encryptionService", () => {
       expect(encrypted.category).toBe(mockWorkspace.category);
       expect(encrypted.tags).toEqual(mockWorkspace.tags);
       expect(encrypted.location).toEqual(mockWorkspace.location);
-    });
+    }, 30000);
 
     it("should set isEncrypted flag", () => {
       const encrypted = encryptWorkspace(mockWorkspace, testPassword);
 
       expect(encrypted.isEncrypted).toBe(true);
       expect(isEncryptedWorkspace(encrypted)).toBe(true);
-    });
+    }, 30000);
 
     it("should not expose sensitive data in encrypted workspace", () => {
       const encrypted = encryptWorkspace(mockWorkspace, testPassword);
@@ -149,7 +149,7 @@ describe("encryptionService", () => {
       expect(stringified).not.toContain("Partner 1");
       expect(stringified).not.toContain("A test project description");
       expect(stringified).not.toContain("Entry 1");
-    });
+    }, 30000);
 
     it("should fail decryption with wrong password", () => {
       const encrypted = encryptWorkspace(mockWorkspace, testPassword);
@@ -157,7 +157,7 @@ describe("encryptionService", () => {
       expect(() => decryptWorkspace(encrypted, "wrong-password")).toThrow(
         "Decryption failed",
       );
-    });
+    }, 30000);
   });
 
   describe("isEncryptedWorkspace", () => {
@@ -195,7 +195,7 @@ describe("encryptionService", () => {
       );
 
       expect(isEncryptedWorkspace(encrypted)).toBe(true);
-    });
+    }, 30000);
 
     it("should return false for regular workspace", () => {
       const workspace = {

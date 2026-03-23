@@ -87,7 +87,7 @@ const SIZE_STYLES: Record<ButtonSize, string> = {
   default: "h-9 px-4 text-sm gap-2 [&_svg]:size-4",
   icon: "h-9 w-9 px-0 rounded-full [&_svg]:size-4",
   "icon-sm": "h-8 w-8 px-0 rounded-full [&_svg]:size-4",
-  "icon-lg": "h-10 w-10 px-0 rounded-full [&_svg]:size-5",
+  "icon-lg": "h-11 w-11 px-0 rounded-full [&_svg]:size-5",
 };
 
 const BUTTON_VARIANT_MAP: Record<ButtonVariant, CoreButtonVariant> = {

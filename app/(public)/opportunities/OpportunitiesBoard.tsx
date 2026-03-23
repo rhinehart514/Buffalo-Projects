@@ -5,6 +5,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { OpportunityCard } from "../../(authenticated)/dashboard/components/OpportunityCard";
+
+import { useAuthStore } from "@/stores/authStore";
 import type { Opportunity } from "@/types/accelerator";
 
 type FilterType = "all" | Opportunity["type"];
@@ -230,6 +232,8 @@ function SubmitForm({ onSubmitted }: { onSubmitted: () => void }) {
 // ── Main Board ──────────────────────────────────────────────────────
 
 export function OpportunitiesBoard() {
+  const { user } = useAuthStore();
+  const isAuthenticated = !!user;
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [loading, setLoading] = useState(true);
   const [fetchFailed, setFetchFailed] = useState(false);
@@ -310,7 +314,7 @@ export function OpportunitiesBoard() {
           </h1>
           <p className="mt-3 text-base text-white/40">
             Internships, jobs, grants, mentorships, and more from the community.
-            Sign in to see matches for your project.
+            {!isAuthenticated && " Sign in to see matches for your project."}
           </p>
           <div className="mt-4 flex items-center gap-3">
             <Link
@@ -329,19 +333,35 @@ export function OpportunitiesBoard() {
           </div>
         </div>
 
-        {/* Submit form (collapsible) */}
+        {/* Submit form (collapsible, auth-gated) */}
         {showForm && (
           <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-6">
-            <p className="mb-4 text-sm font-medium text-white">
-              Share an opportunity with the community
-            </p>
-            <SubmitForm
-              onSubmitted={() => {
-                setShowForm(false);
-                setLoading(true);
-                fetchOpportunities();
-              }}
-            />
+            {isAuthenticated ? (
+              <>
+                <p className="mb-4 text-sm font-medium text-white">
+                  Share an opportunity with the community
+                </p>
+                <SubmitForm
+                  onSubmitted={() => {
+                    setShowForm(false);
+                    setLoading(true);
+                    fetchOpportunities();
+                  }}
+                />
+              </>
+            ) : (
+              <div className="text-center py-4">
+                <p className="text-sm text-white/50">
+                  Sign in to post an opportunity.
+                </p>
+                <Link
+                  href="/signin"
+                  className="mt-3 inline-block rounded-lg bg-blue-500/10 px-4 py-2 text-xs text-blue-400 hover:bg-blue-500/20 transition-colors"
+                >
+                  Sign in
+                </Link>
+              </div>
+            )}
           </div>
         )}
 

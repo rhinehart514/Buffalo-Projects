@@ -313,9 +313,7 @@ export default function ProgramPage() {
                 : "border-white/[0.08] bg-white/[0.02] hover:border-blue-500/20"
             }`}
           >
-            <p className="font-mono text-xs text-blue-400/70">
-              Operator Track
-            </p>
+            <p className="font-mono text-xs text-blue-400/70">Operator Track</p>
             <h3 className="mt-2 text-xl font-bold text-white">
               Solve a real problem
             </h3>
@@ -345,8 +343,7 @@ export default function ProgramPage() {
             }
             className="text-xs text-white/40 hover:text-blue-400 transition-colors"
           >
-            Switch to{" "}
-            {activeTrack === "builder" ? "operator" : "builder"} →
+            Switch to {activeTrack === "builder" ? "operator" : "builder"} →
           </button>
         </div>
 

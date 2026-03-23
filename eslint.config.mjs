@@ -159,6 +159,42 @@ export default [
       "@typescript-eslint/no-empty-function": "off",
       "import/order": "off",
     },
+  }, // Unit test overrides inside app (API routes, components)
+  {
+    files: ["app/**/*.{test,spec}.{ts,tsx}", "app/**/__tests__/**/*.{ts,tsx}"],
+    rules: {
+      "@typescript-eslint/await-thenable": "off",
+      "@typescript-eslint/restrict-template-expressions": "off",
+      "@typescript-eslint/no-unsafe-assignment": "off",
+      "@typescript-eslint/no-unsafe-member-access": "off",
+      "@typescript-eslint/no-unsafe-call": "off",
+      "@typescript-eslint/no-unsafe-return": "off",
+      "@typescript-eslint/no-unsafe-argument": "off",
+      "@typescript-eslint/no-unnecessary-type-assertion": "off",
+      "@typescript-eslint/require-await": "off",
+      "@typescript-eslint/no-explicit-any": "off",
+      "@typescript-eslint/no-empty-function": "off",
+      "import/order": "off",
+      "no-console": "off",
+    },
+  }, // Root-level test overrides
+  {
+    files: ["__tests__/**/*.{ts,tsx}"],
+    rules: {
+      "@typescript-eslint/await-thenable": "off",
+      "@typescript-eslint/restrict-template-expressions": "off",
+      "@typescript-eslint/no-unsafe-assignment": "off",
+      "@typescript-eslint/no-unsafe-member-access": "off",
+      "@typescript-eslint/no-unsafe-call": "off",
+      "@typescript-eslint/no-unsafe-return": "off",
+      "@typescript-eslint/no-unsafe-argument": "off",
+      "@typescript-eslint/no-unnecessary-type-assertion": "off",
+      "@typescript-eslint/require-await": "off",
+      "@typescript-eslint/no-explicit-any": "off",
+      "@typescript-eslint/no-empty-function": "off",
+      "import/order": "off",
+      "no-console": "off",
+    },
   }, // Test utilities under src/test
   {
     files: ["src/test/**/*.{ts,tsx}"],

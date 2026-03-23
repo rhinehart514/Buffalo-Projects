@@ -58,6 +58,21 @@ export function middleware(request: NextRequest) {
   // URL REDIRECTS - Legacy routes → Clean unified IA
   // ============================================
 
+  // Curriculum routes → Program page (server-side 301)
+  if (pathname === "/curriculum") {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL("/program", request.url), 301),
+    );
+  }
+  if (
+    pathname === "/curriculum/builder" ||
+    pathname === "/curriculum/operator"
+  ) {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL("/program#curriculum", request.url), 301),
+    );
+  }
+
   // Legacy profile route → Dashboard
   if (pathname === "/profile") {
     return applySecurityHeaders(
@@ -65,17 +80,17 @@ export function middleware(request: NextRequest) {
     );
   }
 
-  // Legacy public gallery → Auth-only discover
+  // Legacy public gallery → Dashboard
   if (pathname === "/gallery" || pathname.startsWith("/gallery/")) {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/dashboard/discover", request.url), 301),
+      NextResponse.redirect(new URL("/dashboard", request.url), 301),
     );
   }
 
-  // Legacy projects list → Discover
+  // Legacy projects list → Dashboard
   if (pathname === "/projects") {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/dashboard/discover", request.url), 301),
+      NextResponse.redirect(new URL("/dashboard", request.url), 301),
     );
   }
 
@@ -138,13 +153,14 @@ export function middleware(request: NextRequest) {
 
   // Standard Firebase auth cookie (preferred)
   const PRIMARY_AUTH_COOKIE = "__session";
+  // Presence-based session cookie set on sign-in (no token validation needed)
+  const SESSION_COOKIE = "buffalo-auth";
   // Legacy cookies for backward compatibility (to be phased out)
-  const LEGACY_AUTH_COOKIES = ["buffalo-auth", "buffalo-auth-token"];
+  const LEGACY_AUTH_COOKIES = ["buffalo-auth-token"];
 
-  // Safe toggle behavior:
-  // - Production: enabled by default unless explicitly set to "false"
-  // - Non-production: disabled by default unless explicitly set to "true"
-  const guardEnabled = false; // Temporarily disabled: no signin/middleware gating on public launch pages
+  // Auth guard enabled — sign-in/register/join flows set the buffalo-auth cookie.
+  // This is a UX guard only; Firestore security rules are the real auth boundary.
+  const guardEnabled = true;
 
   const isProtectedPath = (pathname: string): boolean => {
     return PROTECTED_PATHS.some((prefix) => pathname.startsWith(prefix));
@@ -163,10 +179,15 @@ export function middleware(request: NextRequest) {
    * 3. Not a security boundary (Firestore rules are)
    */
   const hasAuthCookie = (request: NextRequest): boolean => {
-    // Check primary auth cookie first
+    // Check presence-based session cookie (set on sign-in, value is "1")
+    const sessionCookie = request.cookies.get(SESSION_COOKIE)?.value;
+    if (sessionCookie) {
+      return true;
+    }
+
+    // Check primary Firebase session cookie
     const primaryCookie = request.cookies.get(PRIMARY_AUTH_COOKIE)?.value;
     if (primaryCookie && primaryCookie.length > 20) {
-      // Basic length check to filter out invalid tokens
       return true;
     }
 

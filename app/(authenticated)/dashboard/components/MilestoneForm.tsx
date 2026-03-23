@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import type { Track, Week } from "@/types/accelerator";
@@ -15,22 +15,64 @@ interface MilestoneFormProps {
     next: string;
     evidenceLinks: string[];
   }) => Promise<void>;
+  /** When provided, the form pre-fills with these values and shows "Update" instead of "Submit". */
+  initialValues?: {
+    shipped: string;
+    learned: string;
+    next: string;
+    evidenceLinks: string[];
+  };
+  /** Label override for the submit button (e.g. "Update milestone"). */
+  submitLabel?: string;
+  /** Called when the user cancels an edit. */
+  onCancelEdit?: () => void;
 }
 
+const MAX_FIELD_LENGTH = 5000;
 const DRAFT_KEY = (week: Week) => `buffalo-milestone-draft-w${week}`;
 
-export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
+export function MilestoneForm({
+  week,
+  track,
+  onSubmit,
+  initialValues,
+  submitLabel,
+  onCancelEdit,
+}: MilestoneFormProps) {
   const prompt = WEEK_PROMPTS[week][track];
-  const [shipped, setShipped] = useState("");
-  const [learned, setLearned] = useState("");
-  const [next, setNext] = useState("");
+  const [shipped, setShipped] = useState(initialValues?.shipped ?? "");
+  const [learned, setLearned] = useState(initialValues?.learned ?? "");
+  const [next, setNext] = useState(initialValues?.next ?? "");
   const [linkInput, setLinkInput] = useState("");
-  const [evidenceLinks, setEvidenceLinks] = useState<string[]>([]);
+  const [evidenceLinks, setEvidenceLinks] = useState<string[]>(
+    initialValues?.evidenceLinks ?? [],
+  );
   const [submitting, setSubmitting] = useState(false);
   const [confirming, setConfirming] = useState(false);
 
-  // Load draft from localStorage
+  const isEditMode = !!initialValues;
+  const formRef = useRef<HTMLDivElement>(null);
+
+  // Cmd+Enter / Ctrl+Enter to submit
   useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+        // Only handle if focus is within the form
+        if (formRef.current?.contains(document.activeElement)) {
+          e.preventDefault();
+          void handleSubmit();
+        }
+      }
+    };
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
+  });
+
+  // Load draft from localStorage (only when NOT editing an existing milestone)
+  useEffect(() => {
+    if (isEditMode) {
+      return;
+    }
     try {
       const raw = localStorage.getItem(DRAFT_KEY(week));
       if (raw) {
@@ -56,10 +98,13 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
     } catch {
       // ignore parse errors
     }
-  }, [week]);
+  }, [week, isEditMode]);
 
-  // Auto-save draft
+  // Auto-save draft (only when NOT editing)
   useEffect(() => {
+    if (isEditMode) {
+      return;
+    }
     const timer = setTimeout(() => {
       localStorage.setItem(
         DRAFT_KEY(week),
@@ -67,7 +112,7 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
       );
     }, 1000);
     return () => clearTimeout(timer);
-  }, [shipped, learned, next, evidenceLinks, week]);
+  }, [shipped, learned, next, evidenceLinks, week, isEditMode]);
 
   const MAX_EVIDENCE_LINKS = 10;
 
@@ -108,12 +153,19 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
     setSubmitting(true);
     setConfirming(false);
     try {
-      await onSubmit({ shipped, learned, next, evidenceLinks });
+      await onSubmit({
+        shipped: shipped.trim(),
+        learned: learned.trim(),
+        next: next.trim(),
+        evidenceLinks,
+      });
       // Clear draft AFTER successful submit (not before)
-      try {
-        localStorage.removeItem(DRAFT_KEY(week));
-      } catch {
-        /* ok */
+      if (!isEditMode) {
+        try {
+          localStorage.removeItem(DRAFT_KEY(week));
+        } catch {
+          /* ok */
+        }
       }
     } finally {
       setSubmitting(false);
@@ -122,8 +174,16 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
 
   const isValid = shipped.trim() && learned.trim() && next.trim();
 
+  const defaultLabel = isEditMode
+    ? `Update Week ${week} Milestone`
+    : `Submit Week ${week} Milestone`;
+
   return (
-    <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-6 space-y-5">
+    <div
+      ref={formRef}
+      id="milestone-form"
+      className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-6 space-y-5"
+    >
       {/* Prompt */}
       <div className="space-y-1">
         <p className="text-xs font-mono text-blue-400/70 uppercase tracking-wider">
@@ -138,79 +198,110 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
       {/* Fields */}
       <div className="space-y-4">
         <div>
-          <label className="block text-xs font-medium text-white/50 mb-1.5">
+          <label
+            htmlFor={`milestone-shipped-w${week}`}
+            className="block text-xs font-medium text-white/50 mb-1.5"
+          >
             What did you ship this week?
           </label>
           <textarea
+            id={`milestone-shipped-w${week}`}
             value={shipped}
-            onChange={(e) => setShipped(e.target.value.slice(0, 5000))}
+            onChange={(e) =>
+              setShipped(e.target.value.slice(0, MAX_FIELD_LENGTH))
+            }
             placeholder="Describe what you shipped, built, or completed..."
             rows={3}
-            maxLength={5000}
+            maxLength={MAX_FIELD_LENGTH}
             aria-required
             aria-invalid={!shipped.trim() && confirming}
             className={`w-full rounded-lg border bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 resize-none ${!shipped.trim() && confirming ? "border-red-500/40" : "border-white/[0.08]"}`}
           />
-          {!shipped.trim() && confirming && (
-            <p className="text-[10px] text-red-400/70 mt-0.5">Required</p>
-          )}
-          {shipped.length > 4500 && (
-            <p className="text-[10px] text-amber-400/60 mt-0.5">
-              {shipped.length}/5000
+          <div className="flex items-center justify-between mt-0.5">
+            {!shipped.trim() && confirming ? (
+              <p className="text-[10px] text-red-400/70">Required</p>
+            ) : (
+              <span />
+            )}
+            <p className="text-[10px] text-white/30">
+              {shipped.length} / {MAX_FIELD_LENGTH}
             </p>
-          )}
+          </div>
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-white/50 mb-1.5">
+          <label
+            htmlFor={`milestone-learned-w${week}`}
+            className="block text-xs font-medium text-white/50 mb-1.5"
+          >
             What did you learn?
           </label>
           <textarea
+            id={`milestone-learned-w${week}`}
             value={learned}
-            onChange={(e) => setLearned(e.target.value.slice(0, 5000))}
+            onChange={(e) =>
+              setLearned(e.target.value.slice(0, MAX_FIELD_LENGTH))
+            }
             placeholder="What surprised you? What assumption changed?"
             rows={3}
-            maxLength={5000}
+            maxLength={MAX_FIELD_LENGTH}
             aria-required
             aria-invalid={!learned.trim() && confirming}
             className={`w-full rounded-lg border bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 resize-none ${!learned.trim() && confirming ? "border-red-500/40" : "border-white/[0.08]"}`}
           />
-          {!learned.trim() && confirming && (
-            <p className="text-[10px] text-red-400/70 mt-0.5">Required</p>
-          )}
-          {learned.length > 4500 && (
-            <p className="text-[10px] text-amber-400/60 mt-0.5">
-              {learned.length}/5000
+          <div className="flex items-center justify-between mt-0.5">
+            {!learned.trim() && confirming ? (
+              <p className="text-[10px] text-red-400/70">Required</p>
+            ) : (
+              <span />
+            )}
+            <p className="text-[10px] text-white/30">
+              {learned.length} / {MAX_FIELD_LENGTH}
             </p>
-          )}
+          </div>
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-white/50 mb-1.5">
+          <label
+            htmlFor={`milestone-next-w${week}`}
+            className="block text-xs font-medium text-white/50 mb-1.5"
+          >
             What&apos;s next?
           </label>
           <textarea
+            id={`milestone-next-w${week}`}
             value={next}
-            onChange={(e) => setNext(e.target.value.slice(0, 5000))}
+            onChange={(e) => setNext(e.target.value.slice(0, MAX_FIELD_LENGTH))}
             placeholder="What's the plan for next week?"
             rows={2}
-            maxLength={5000}
+            maxLength={MAX_FIELD_LENGTH}
             aria-required
             aria-invalid={!next.trim() && confirming}
             className={`w-full rounded-lg border bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 resize-none ${!next.trim() && confirming ? "border-red-500/40" : "border-white/[0.08]"}`}
           />
-          {!next.trim() && confirming && (
-            <p className="text-[10px] text-red-400/70 mt-0.5">Required</p>
-          )}
+          <div className="flex items-center justify-between mt-0.5">
+            {!next.trim() && confirming ? (
+              <p className="text-[10px] text-red-400/70">Required</p>
+            ) : (
+              <span />
+            )}
+            <p className="text-[10px] text-white/30">
+              {next.length} / {MAX_FIELD_LENGTH}
+            </p>
+          </div>
         </div>
 
         {/* Evidence links */}
         <div>
-          <label className="block text-xs font-medium text-white/50 mb-1.5">
+          <label
+            htmlFor={`milestone-evidence-w${week}`}
+            className="block text-xs font-medium text-white/50 mb-1.5"
+          >
             Evidence links (optional, max {MAX_EVIDENCE_LINKS})
           </label>
           <div className="flex gap-2">
             <input
+              id={`milestone-evidence-w${week}`}
               type="url"
               value={linkInput}
               onChange={(e) => setLinkInput(e.target.value)}
@@ -257,17 +348,30 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
 
       {/* Submit */}
       <div className="space-y-2">
-        {confirming && (
+        {confirming && !isEditMode && (
           <p className="text-xs text-amber-400/70 text-center">
             This will advance you to{" "}
             {week < 5 ? `Week ${week + 1}` : "program completion"}. Click again
             to confirm.
           </p>
         )}
+        {confirming && isEditMode && (
+          <p className="text-xs text-amber-400/70 text-center">
+            Click again to confirm your changes.
+          </p>
+        )}
         <div className="flex gap-2">
           {confirming && (
             <button
               onClick={() => setConfirming(false)}
+              className="flex-1 rounded-full border border-white/[0.08] bg-white/[0.02] px-6 py-3 text-sm text-white/40 hover:text-white/60 transition-colors"
+            >
+              Cancel
+            </button>
+          )}
+          {!confirming && onCancelEdit && (
+            <button
+              onClick={onCancelEdit}
               className="flex-1 rounded-full border border-white/[0.08] bg-white/[0.02] px-6 py-3 text-sm text-white/40 hover:text-white/60 transition-colors"
             >
               Cancel
@@ -281,12 +385,26 @@ export function MilestoneForm({ week, track, onSubmit }: MilestoneFormProps) {
             }`}
           >
             {submitting
-              ? "Submitting..."
+              ? isEditMode
+                ? "Updating..."
+                : "Submitting..."
               : confirming
-                ? "Confirm & Submit"
-                : `Submit Week ${week} Milestone`}
+                ? isEditMode
+                  ? "Confirm & Update"
+                  : "Confirm & Submit"
+                : (submitLabel ?? defaultLabel)}
           </button>
         </div>
+        {!confirming && !submitting && isValid && (
+          <p className="text-[10px] text-white/25 text-center">
+            Press{" "}
+            {typeof navigator !== "undefined" &&
+            /Mac/i.test(navigator.userAgent)
+              ? "Cmd"
+              : "Ctrl"}
+            +Enter to submit
+          </p>
+        )}
       </div>
     </div>
   );

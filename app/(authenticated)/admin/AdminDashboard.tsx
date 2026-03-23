@@ -35,6 +35,29 @@ type Tab =
   | "pods"
   | "opportunities";
 
+interface BuilderItem {
+  uid: string;
+  name: string;
+  handle: string;
+  email: string;
+  track: string;
+  role: string;
+  mode: string;
+  podId?: string;
+  currentWeek?: number;
+  status?: string;
+  tags: string[];
+  projectTitle: string;
+}
+
+interface PodItem {
+  id: string;
+  name: string;
+  leadId: string;
+  memberIds: string[];
+  cohort: string;
+}
+
 interface OpportunityItem {
   id: string;
   title: string;
@@ -171,6 +194,10 @@ export function AdminDashboard() {
   const [applications, setApplications] = useState<Application[]>([]);
   const [infoSignups, setInfoSignups] = useState<InfoSessionSignup[]>([]);
   const [mentors, setMentors] = useState<Mentor[]>([]);
+  const [builders, setBuilders] = useState<BuilderItem[]>([]);
+  const [buildersLoading, setBuildersLoading] = useState(false);
+  const [pods, setPods] = useState<PodItem[]>([]);
+  const [podsLoading, setPodsLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const isAdmin = !!user && ADMIN_EMAILS.includes(user.email ?? "");
   const [filter, setFilter] = useState<
@@ -284,6 +311,75 @@ export function AdminDashboard() {
         }
       } catch {
         toast.error("Something went wrong. Please try again.");
+      }
+    };
+    void load();
+  }, [tab]);
+
+  useEffect(() => {
+    if (tab !== "builders") {
+      return;
+    }
+    const load = async () => {
+      setBuildersLoading(true);
+      try {
+        const { getAuth } = await import("firebase/auth");
+        const currentUser = getAuth().currentUser;
+        if (!currentUser) {
+          return;
+        }
+        const idToken = await currentUser.getIdToken();
+        const res = await fetch("/api/admin/builders", {
+          headers: { Authorization: `Bearer ${idToken}` },
+        });
+        if (res.ok) {
+          const data = (await res.json()) as BuilderItem[];
+          setBuilders(data);
+        }
+      } catch {
+        toast.error("Something went wrong. Please try again.");
+      } finally {
+        setBuildersLoading(false);
+      }
+    };
+    void load();
+  }, [tab]);
+
+  useEffect(() => {
+    if (tab !== "pods") {
+      return;
+    }
+    const load = async () => {
+      setPodsLoading(true);
+      try {
+        const { getAuth } = await import("firebase/auth");
+        const currentUser = getAuth().currentUser;
+        if (!currentUser) {
+          return;
+        }
+        const idToken = await currentUser.getIdToken();
+
+        const [podsRes, buildersRes] = await Promise.all([
+          fetch("/api/admin/pods", {
+            headers: { Authorization: `Bearer ${idToken}` },
+          }),
+          fetch("/api/admin/builders", {
+            headers: { Authorization: `Bearer ${idToken}` },
+          }),
+        ]);
+
+        if (podsRes.ok) {
+          const podsData = (await podsRes.json()) as PodItem[];
+          setPods(podsData);
+        }
+        if (buildersRes.ok) {
+          const buildersData = (await buildersRes.json()) as BuilderItem[];
+          setBuilders(buildersData);
+        }
+      } catch {
+        toast.error("Something went wrong. Please try again.");
+      } finally {
+        setPodsLoading(false);
       }
     };
     void load();
@@ -559,19 +655,238 @@ export function AdminDashboard() {
         )}
 
         {tab === "builders" && (
-          <div className="mt-8 py-10 text-center text-white/40">
-            Builder management coming after cohort starts.
+          <div className="mt-8 space-y-4">
+            <p className="text-sm text-white/50">
+              {builders.length} builder{builders.length === 1 ? "" : "s"}
+            </p>
+            {buildersLoading ? (
+              <p className="py-10 text-center text-white/40">Loading...</p>
+            ) : builders.length === 0 ? (
+              <p className="py-10 text-center text-white/40">
+                No builders yet.
+              </p>
+            ) : (
+              <div className="grid gap-4 md:grid-cols-2">
+                {builders.map((b) => (
+                  <a
+                    key={b.uid}
+                    href={`/b/${b.handle}`}
+                    className="block border border-white/5 p-5 transition-colors hover:border-white/10"
+                  >
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <h3 className="text-base font-semibold text-white">
+                          {b.name}
+                        </h3>
+                        <p className="text-sm text-white/50">{b.email}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="rounded-full bg-[#3B82F6]/10 px-2 py-0.5 text-[10px] font-medium text-[#3B82F6]">
+                          {b.track}
+                        </span>
+                        <span className="rounded-full bg-white/5 px-2 py-0.5 text-[10px] text-white/40">
+                          {b.mode}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/40">
+                      {b.podId && (
+                        <span>
+                          pod:{" "}
+                          {pods.find((p) => p.id === b.podId)?.name ?? b.podId}
+                        </span>
+                      )}
+                      {b.currentWeek && <span>week {b.currentWeek}</span>}
+                      <span>{b.status ?? "active"}</span>
+                    </div>
+                    {b.projectTitle && (
+                      <p className="mt-2 text-xs text-white/50 truncate">
+                        {b.projectTitle}
+                      </p>
+                    )}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
         {tab === "pods" && (
-          <div className="mt-8 py-10 text-center text-white/40">
-            Pod assignment coming soon.
-          </div>
+          <PodsPanel
+            pods={pods}
+            builders={builders}
+            loading={podsLoading}
+            onRefresh={() => setTab("pods")}
+          />
         )}
 
         {tab === "opportunities" && <OpportunitiesPanel />}
       </div>
+    </div>
+  );
+}
+
+function PodsPanel({
+  pods,
+  builders,
+  loading,
+  onRefresh,
+}: {
+  pods: PodItem[];
+  builders: BuilderItem[];
+  loading: boolean;
+  onRefresh: () => void;
+}) {
+  const [showForm, setShowForm] = useState(false);
+  const [podName, setPodName] = useState("");
+  const [creating, setCreating] = useState(false);
+
+  const handleCreate = async () => {
+    if (!podName.trim()) {
+      return;
+    }
+    setCreating(true);
+    try {
+      const { getAuth } = await import("firebase/auth");
+      const currentUser = getAuth().currentUser;
+      if (!currentUser) {
+        return;
+      }
+      const idToken = await currentUser.getIdToken();
+
+      const res = await fetch("/api/admin/pods", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${idToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: podName.trim(),
+          leadId: currentUser.uid,
+          memberIds: [],
+        }),
+      });
+
+      if (res.ok) {
+        setPodName("");
+        setShowForm(false);
+        onRefresh();
+      }
+    } catch {
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const getMemberMilestoneProgress = (memberId: string) => {
+    const builder = builders.find((b) => b.uid === memberId);
+    return builder?.currentWeek ?? 0;
+  };
+
+  if (loading) {
+    return (
+      <div className="mt-8 py-10 text-center text-white/40">Loading...</div>
+    );
+  }
+
+  return (
+    <div className="mt-8 space-y-6">
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-white/40">
+          {pods.length} pod{pods.length === 1 ? "" : "s"}
+        </p>
+        <button
+          onClick={() => setShowForm(!showForm)}
+          className="rounded-full bg-blue-500 px-4 py-2 text-xs font-medium text-white hover:brightness-110 transition-all"
+        >
+          {showForm ? "Cancel" : "+ Create pod"}
+        </button>
+      </div>
+
+      {showForm && (
+        <div className="border border-white/10 p-6 space-y-4">
+          <input
+            placeholder="Pod name"
+            value={podName}
+            onChange={(e) => setPodName(e.target.value)}
+            className="w-full border border-white/10 bg-transparent px-3 py-2 text-sm text-white placeholder:text-white/20"
+          />
+          <button
+            onClick={() => void handleCreate()}
+            disabled={!podName.trim() || creating}
+            className="rounded-full bg-blue-500 px-6 py-2 text-sm font-medium text-white hover:brightness-110 transition-all disabled:opacity-30"
+          >
+            {creating ? "Creating..." : "Create"}
+          </button>
+        </div>
+      )}
+
+      {pods.length === 0 ? (
+        <p className="py-10 text-center text-white/40">No pods yet.</p>
+      ) : (
+        <div className="space-y-4">
+          {pods.map((pod) => (
+            <div key={pod.id} className="border border-white/5 p-6">
+              <div className="flex items-start justify-between">
+                <div>
+                  <h3 className="text-base font-semibold text-white">
+                    {pod.name}
+                  </h3>
+                  <p className="text-sm text-white/50">
+                    {pod.memberIds.length} member
+                    {pod.memberIds.length === 1 ? "" : "s"}
+                  </p>
+                </div>
+                <span className="text-xs text-white/40">{pod.cohort}</span>
+              </div>
+
+              {pod.memberIds.length > 0 ? (
+                <div className="mt-4 space-y-2">
+                  {pod.memberIds.map((memberId) => {
+                    const member = builders.find((b) => b.uid === memberId);
+                    const week = getMemberMilestoneProgress(memberId);
+                    return (
+                      <div
+                        key={memberId}
+                        className="flex items-center justify-between"
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="text-sm text-white/70">
+                            {member?.name ?? memberId}
+                          </span>
+                          {member?.track && (
+                            <span className="text-[10px] text-[#3B82F6]">
+                              {member.track}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-1">
+                          {[1, 2, 3, 4, 5].map((w) => (
+                            <div
+                              key={w}
+                              className={`h-2 w-4 ${
+                                w <= week ? "bg-[#3B82F6]" : "bg-white/10"
+                              }`}
+                            />
+                          ))}
+                          <span className="ml-2 text-[10px] text-white/40">
+                            {week}/5
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="mt-4 text-xs text-white/30">
+                  No members assigned yet.
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

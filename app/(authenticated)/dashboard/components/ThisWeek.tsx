@@ -18,14 +18,25 @@ interface ThisWeekProps {
     next: string;
     evidenceLinks: string[];
   }) => Promise<void>;
+  onUpdateMilestone?: (
+    week: Week,
+    data: {
+      shipped: string;
+      learned: string;
+      next: string;
+      evidenceLinks: string[];
+    },
+  ) => Promise<void>;
 }
 
 export function ThisWeek({
   builder,
   milestones,
   onSubmitMilestone,
+  onUpdateMilestone,
 }: ThisWeekProps) {
   const [showForm, setShowForm] = useState(false);
+  const [editingWeek, setEditingWeek] = useState<Week | null>(null);
   const isSolo = builder.mode === "solo";
   const currentWeek = isSolo
     ? (Math.min(milestones.length + 1, 5) as Week)
@@ -36,6 +47,34 @@ export function ThisWeek({
     : milestones.find((m) => m.week === currentWeek);
   const completedWeeks = new Set(milestones.map((m) => m.week));
   const isCompleted = builder.status === "completed" || milestones.length >= 5;
+
+  // Previously submitted milestones (excluding the one being edited)
+  const pastMilestones = milestones
+    .filter((m) => (isSolo ? true : m.week !== currentWeek))
+    .slice()
+    .sort((a, b) => b.week - a.week);
+
+  const handleStartEdit = (week: Week) => {
+    setEditingWeek(week);
+    setShowForm(false);
+  };
+
+  const handleCancelEdit = () => {
+    setEditingWeek(null);
+  };
+
+  const handleUpdateMilestone = async (data: {
+    shipped: string;
+    learned: string;
+    next: string;
+    evidenceLinks: string[];
+  }) => {
+    if (!editingWeek || !onUpdateMilestone) {
+      return;
+    }
+    await onUpdateMilestone(editingWeek, data);
+    setEditingWeek(null);
+  };
 
   // Solo builder — freeform milestone flow
   if (isSolo) {
@@ -54,8 +93,34 @@ export function ThisWeek({
           )}
         </div>
 
+        {/* Editing a past milestone */}
+        {editingWeek !== null &&
+          (() => {
+            const editMilestone = milestones.find(
+              (m) => m.week === editingWeek,
+            );
+            if (!editMilestone) {
+              return null;
+            }
+            return (
+              <MilestoneForm
+                week={editingWeek}
+                track={builder.track}
+                onSubmit={handleUpdateMilestone}
+                initialValues={{
+                  shipped: editMilestone.shipped,
+                  learned: editMilestone.learned,
+                  next: editMilestone.next,
+                  evidenceLinks: editMilestone.evidenceLinks ?? [],
+                }}
+                submitLabel="Update milestone"
+                onCancelEdit={handleCancelEdit}
+              />
+            );
+          })()}
+
         {/* Submit new milestone */}
-        {milestones.length < 5 ? (
+        {editingWeek === null && milestones.length < 5 ? (
           <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-6 space-y-4">
             <div>
               <h2 className="text-xl font-semibold text-white">
@@ -80,7 +145,7 @@ export function ThisWeek({
               </button>
             )}
           </div>
-        ) : (
+        ) : editingWeek === null && milestones.length >= 5 ? (
           <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] p-6 space-y-4 text-center">
             <p className="text-lg font-semibold text-emerald-400">
               All milestones shipped
@@ -96,10 +161,10 @@ export function ThisWeek({
               View your proof page →
             </Link>
           </div>
-        )}
+        ) : null}
 
         {/* Previous milestones */}
-        {milestones.length > 0 && (
+        {milestones.length > 0 && editingWeek === null && (
           <div className="space-y-2">
             <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
               History
@@ -112,9 +177,19 @@ export function ThisWeek({
                   key={m.id}
                   className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-3 space-y-1.5"
                 >
-                  <p className="text-[10px] font-mono text-blue-400/50 uppercase tracking-wider">
-                    Milestone {m.week}
-                  </p>
+                  <div className="flex items-center justify-between">
+                    <p className="text-[10px] font-mono text-blue-400/50 uppercase tracking-wider">
+                      Milestone {m.week}
+                    </p>
+                    {onUpdateMilestone && (
+                      <button
+                        onClick={() => handleStartEdit(m.week)}
+                        className="text-[10px] text-white/40 hover:text-blue-400 transition-colors"
+                      >
+                        Edit
+                      </button>
+                    )}
+                  </div>
                   <div>
                     <span className="text-[10px] text-white/50 uppercase">
                       Shipped:{" "}
@@ -193,6 +268,18 @@ export function ThisWeek({
             )}
           </div>
         </div>
+
+        {/* Completed milestones with edit */}
+        {pastMilestones.length > 0 && (
+          <MilestoneHistory
+            milestones={pastMilestones}
+            editingWeek={editingWeek}
+            onStartEdit={onUpdateMilestone ? handleStartEdit : undefined}
+            onCancelEdit={handleCancelEdit}
+            onUpdate={handleUpdateMilestone}
+            track={builder.track}
+          />
+        )}
       </div>
     );
   }
@@ -310,15 +397,49 @@ export function ThisWeek({
         </p>
 
         {/* Primary CTA or Submitted state */}
-        {currentMilestone ? (
+        {editingWeek === currentWeek ? (
+          (() => {
+            const editMilestone = milestones.find(
+              (m) => m.week === editingWeek,
+            );
+            if (!editMilestone) {
+              return null;
+            }
+            return (
+              <MilestoneForm
+                week={editingWeek}
+                track={builder.track}
+                onSubmit={handleUpdateMilestone}
+                initialValues={{
+                  shipped: editMilestone.shipped,
+                  learned: editMilestone.learned,
+                  next: editMilestone.next,
+                  evidenceLinks: editMilestone.evidenceLinks ?? [],
+                }}
+                submitLabel="Update milestone"
+                onCancelEdit={handleCancelEdit}
+              />
+            );
+          })()
+        ) : currentMilestone ? (
           <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/[0.04] p-4 space-y-3">
-            <div className="flex items-center gap-2">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500/20 text-[10px] text-emerald-400 font-bold">
-                ✓
-              </span>
-              <p className="text-sm font-medium text-emerald-400/80">
-                Week {currentWeek} submitted
-              </p>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500/20 text-[10px] text-emerald-400 font-bold">
+                  ✓
+                </span>
+                <p className="text-sm font-medium text-emerald-400/80">
+                  Week {currentWeek} submitted
+                </p>
+              </div>
+              {onUpdateMilestone && (
+                <button
+                  onClick={() => handleStartEdit(currentWeek)}
+                  className="text-xs text-white/40 hover:text-blue-400 transition-colors"
+                >
+                  Edit
+                </button>
+              )}
             </div>
             <div className="space-y-2 text-sm">
               <div>
@@ -403,6 +524,103 @@ export function ThisWeek({
           </div>
         )}
       </div>
+
+      {/* Completed milestones summary */}
+      {pastMilestones.length > 0 && editingWeek === null && (
+        <MilestoneHistory
+          milestones={pastMilestones}
+          editingWeek={editingWeek}
+          onStartEdit={onUpdateMilestone ? handleStartEdit : undefined}
+          onCancelEdit={handleCancelEdit}
+          onUpdate={handleUpdateMilestone}
+          track={builder.track}
+        />
+      )}
+
+      {/* Editing a past milestone (not the current week) */}
+      {editingWeek !== null &&
+        editingWeek !== currentWeek &&
+        (() => {
+          const editMilestone = milestones.find((m) => m.week === editingWeek);
+          if (!editMilestone) {
+            return null;
+          }
+          return (
+            <MilestoneForm
+              week={editingWeek}
+              track={builder.track}
+              onSubmit={handleUpdateMilestone}
+              initialValues={{
+                shipped: editMilestone.shipped,
+                learned: editMilestone.learned,
+                next: editMilestone.next,
+                evidenceLinks: editMilestone.evidenceLinks ?? [],
+              }}
+              submitLabel="Update milestone"
+              onCancelEdit={handleCancelEdit}
+            />
+          );
+        })()}
+    </div>
+  );
+}
+
+/** Compact list of previously submitted milestones with edit buttons */
+function MilestoneHistory({
+  milestones,
+  editingWeek,
+  onStartEdit,
+  onCancelEdit: _onCancelEdit,
+  onUpdate: _onUpdate,
+  track: _track,
+}: {
+  milestones: WeeklyMilestone[];
+  editingWeek: Week | null;
+  onStartEdit?: (week: Week) => void;
+  onCancelEdit: () => void;
+  onUpdate: (data: {
+    shipped: string;
+    learned: string;
+    next: string;
+    evidenceLinks: string[];
+  }) => Promise<void>;
+  track: string;
+}) {
+  if (editingWeek !== null) {
+    return null;
+  }
+
+  return (
+    <div className="space-y-2">
+      <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+        Previous milestones
+      </p>
+      {milestones.map((m) => (
+        <div
+          key={m.id}
+          className="flex items-center gap-3 rounded-lg border border-white/[0.06] bg-white/[0.01] px-3 py-2.5"
+        >
+          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-[10px] text-emerald-400 font-bold">
+            ✓
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs text-white/60 truncate">
+              <span className="text-white/40">Week {m.week}:</span>{" "}
+              {m.shipped.length > 60
+                ? `${m.shipped.slice(0, 60)}...`
+                : m.shipped}
+            </p>
+          </div>
+          {onStartEdit && (
+            <button
+              onClick={() => onStartEdit(m.week)}
+              className="shrink-0 text-[10px] text-white/40 hover:text-blue-400 transition-colors"
+            >
+              Edit
+            </button>
+          )}
+        </div>
+      ))}
     </div>
   );
 }

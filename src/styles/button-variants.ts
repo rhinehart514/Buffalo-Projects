@@ -87,7 +87,7 @@ export const buttonVariants = cva(
         xl: "h-12 px-6 text-base rounded-lg gap-2.5 [&_svg]:size-5",
         icon: "h-9 w-9 rounded-md p-0 [&_svg]:size-4",
         "icon-sm": "h-8 w-8 rounded-md p-0 [&_svg]:size-4",
-        "icon-lg": "h-10 w-10 rounded-lg p-0 [&_svg]:size-5",
+        "icon-lg": "h-11 w-11 rounded-lg p-0 [&_svg]:size-5",
         default: "h-9 px-4 text-sm rounded-md gap-2 [&_svg]:size-4",
       },
 

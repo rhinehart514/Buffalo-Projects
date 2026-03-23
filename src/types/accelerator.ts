@@ -129,6 +129,8 @@ export interface Opportunity {
   link: string;
   addedBy: string;
   active: boolean;
+  flagCount?: number;
+  flaggedBy?: string[];
   createdAt: Date;
 }
 

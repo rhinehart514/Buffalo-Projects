@@ -1,3 +1,4 @@
+import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
@@ -110,19 +111,14 @@ export async function POST(request: Request) {
       }
     }
 
-    // Transaction: submit milestone + advance week atomically
-    const currentWeek = builder.currentWeek ?? (week as Week);
-    const newWeek =
-      currentWeek < 5
-        ? ((currentWeek + 1) as Week)
-        : currentWeek;
     const docId = `${decoded.uid}_week${week}`;
+    let newWeek: Week = week as Week;
+    let completed = false;
 
     await adminDb.runTransaction(async (tx) => {
       const builderRef = adminDb.collection("builders").doc(decoded.uid);
       const milestoneRef = adminDb.collection("submissions").doc(docId);
 
-      // Read builder inside transaction for consistency
       const builderSnap = await tx.get(builderRef);
       const currentBuilder = builderSnap.data() as
         | { currentWeek?: Week; mode?: string }
@@ -130,8 +126,10 @@ export async function POST(request: Request) {
       if (!currentBuilder) {
         throw new Error("Week mismatch — builder may have already advanced");
       }
-      // For cohort builders, enforce week sequence
-      if (currentBuilder.mode === "cohort" && currentBuilder.currentWeek !== week) {
+      if (
+        currentBuilder.mode === "cohort" &&
+        currentBuilder.currentWeek !== week
+      ) {
         throw new Error("Week mismatch — builder may have already advanced");
       }
 
@@ -146,24 +144,28 @@ export async function POST(request: Request) {
           next,
           evidenceLinks: sanitizedLinks,
           comments: [],
-          submittedAt: new Date(),
+          submittedAt: FieldValue.serverTimestamp(),
         },
         { merge: true },
       );
 
+      const txWeek = currentBuilder.currentWeek ?? (week as Week);
+      newWeek = txWeek < 5 ? ((txWeek + 1) as Week) : txWeek;
+      completed = week === 5;
+
       if (currentBuilder.currentWeek && currentBuilder.currentWeek < 5) {
         tx.update(builderRef, {
           currentWeek: newWeek,
-          lastActiveAt: new Date(),
+          lastActiveAt: FieldValue.serverTimestamp(),
         });
-      } else if (week === 5) {
+      } else if (completed) {
         tx.update(builderRef, {
           status: "completed",
-          lastActiveAt: new Date(),
+          lastActiveAt: FieldValue.serverTimestamp(),
         });
       } else {
         tx.update(builderRef, {
-          lastActiveAt: new Date(),
+          lastActiveAt: FieldValue.serverTimestamp(),
         });
       }
     });
@@ -180,10 +182,10 @@ export async function POST(request: Request) {
           next,
           evidenceLinks: sanitizedLinks,
           comments: [],
-          submittedAt: new Date(),
+          submittedAt: new Date().toISOString(),
         },
         currentWeek: newWeek,
-        completed: week === 5,
+        completed,
       },
       { status: 201 },
     );
@@ -197,6 +199,127 @@ export async function POST(request: Request) {
     console.error("Error submitting milestone:", err);
     return NextResponse.json(
       { error: "Failed to submit milestone. Please try again." },
+      { status: 500 },
+    );
+  }
+}
+
+export async function PUT(request: Request) {
+  const rateLimit = await enforceApiRateLimit(request);
+  if (!rateLimit.allowed && rateLimit.response) {
+    return rateLimit.response;
+  }
+
+  const decoded = await verifyAuth(request);
+  if (!decoded) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const body = (await request.json()) as {
+      week?: number;
+      shipped?: string;
+      learned?: string;
+      next?: string;
+      evidenceLinks?: string[];
+    };
+
+    const { week, shipped, learned, next, evidenceLinks } = body;
+
+    if (!week || !shipped || !learned || !next) {
+      return NextResponse.json(
+        { error: "week, shipped, learned, and next are required" },
+        { status: 400 },
+      );
+    }
+
+    const MAX_FIELD_LENGTH = 5000;
+    if (
+      shipped.length > MAX_FIELD_LENGTH ||
+      learned.length > MAX_FIELD_LENGTH ||
+      next.length > MAX_FIELD_LENGTH
+    ) {
+      return NextResponse.json(
+        { error: "Fields cannot exceed 5000 characters" },
+        { status: 400 },
+      );
+    }
+
+    const MAX_EVIDENCE_LINKS = 10;
+    const sanitizedLinks: string[] = [];
+    if (evidenceLinks && Array.isArray(evidenceLinks)) {
+      for (const link of evidenceLinks.slice(0, MAX_EVIDENCE_LINKS)) {
+        if (typeof link !== "string") {
+          continue;
+        }
+        try {
+          const url = new URL(link);
+          if (url.protocol === "http:" || url.protocol === "https:") {
+            sanitizedLinks.push(url.href);
+          }
+        } catch {
+          // Skip invalid URLs
+        }
+      }
+    }
+
+    if (week < 1 || week > 5) {
+      return NextResponse.json(
+        { error: "week must be between 1 and 5" },
+        { status: 400 },
+      );
+    }
+
+    const docId = `${decoded.uid}_week${week}`;
+
+    const updated = await adminDb.runTransaction(async (tx) => {
+      const milestoneRef = adminDb.collection("submissions").doc(docId);
+      const milestoneSnap = await tx.get(milestoneRef);
+
+      if (!milestoneSnap.exists) {
+        throw new Error("Milestone not found");
+      }
+
+      const existing = milestoneSnap.data() as { builderId?: string };
+      if (existing.builderId !== decoded.uid) {
+        throw new Error("Not authorized to edit this milestone");
+      }
+
+      const updates = {
+        shipped,
+        learned,
+        next,
+        evidenceLinks: sanitizedLinks,
+        updatedAt: FieldValue.serverTimestamp(),
+      };
+
+      tx.update(milestoneRef, updates);
+
+      return {
+        id: docId,
+        ...milestoneSnap.data(),
+        ...updates,
+        updatedAt: new Date().toISOString(),
+      };
+    });
+
+    return NextResponse.json({ milestone: updated });
+  } catch (err) {
+    if (err instanceof Error && err.message === "Milestone not found") {
+      return NextResponse.json(
+        { error: "Milestone not found" },
+        { status: 404 },
+      );
+    }
+    if (err instanceof Error && err.message.includes("Not authorized")) {
+      return NextResponse.json(
+        { error: "Not authorized to edit this milestone" },
+        { status: 403 },
+      );
+    }
+    console.error("Error updating milestone:", err);
+    return NextResponse.json(
+      { error: "Failed to update milestone. Please try again." },
       { status: 500 },
     );
   }

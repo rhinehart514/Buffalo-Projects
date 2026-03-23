@@ -69,6 +69,9 @@ export async function POST(request: Request) {
       projectTitle?: string;
       projectDescription?: string;
       track?: string;
+      mode?: string;
+      podId?: string;
+      cohort?: string;
       tags?: string[];
       seekingTypes?: string[];
     };
@@ -86,13 +89,16 @@ export async function POST(request: Request) {
     }
 
     const track: Track = body.track === "operator" ? "operator" : "builder";
+    const mode = body.mode === "cohort" || body.podId ? "cohort" : "solo";
 
     const builder = await createBuilder({
       uid: decoded.uid,
       name: body.name.trim(),
       email: decoded.email ?? "",
       track,
-      mode: "solo",
+      mode,
+      ...(body.podId ? { podId: body.podId } : {}),
+      ...(body.cohort ? { cohort: body.cohort } : {}),
       tags: (body.tags ?? [])
         .slice(0, 10)
         .map((t: string) => t.trim().toLowerCase()),

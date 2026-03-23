@@ -62,6 +62,10 @@ const createAuthStore = () => {
         set({ user, loading: false });
 
         authService.onAuthStateChange((user) => {
+          // Safety net: clear session cookie when auth state becomes null
+          if (!user && typeof document !== "undefined") {
+            document.cookie = "buffalo-auth=; path=/; max-age=0";
+          }
           set({ user, loading: false });
         });
       } catch (error) {
@@ -108,6 +112,10 @@ const createAuthStore = () => {
         }
 
         await authService.signOut();
+        // Clear session cookie (also cleared in firebaseAuth.ts, but belt-and-suspenders)
+        if (typeof document !== "undefined") {
+          document.cookie = "buffalo-auth=; path=/; max-age=0";
+        }
         set({ user: null, loading: false });
       } catch (error: unknown) {
         const message =

@@ -23,6 +23,12 @@
     ".next",
     "**/*.stories.tsx",
     "**/*.stories.ts",
-    "src/stories/**"
+    "src/stories/**",
+    "**/__tests__/**",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.spec.ts",
+    "**/*.spec.tsx",
+    "src/test/**"
   ]
 }

@@ -2,7 +2,7 @@ pre-commit:
   parallel: true
   commands:
     eslint:
-      run: npx eslint --ext .ts,.tsx {staged_files}
+      run: npx eslint --max-warnings=150 --ext .ts,.tsx {staged_files}
     prettier:
       run: npx prettier --write --ignore-unknown {staged_files}
 pre-push:

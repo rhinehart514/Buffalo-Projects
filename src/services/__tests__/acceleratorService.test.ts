@@ -1,0 +1,661 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+
+// ── Hoisted mocks ────────────────────────────────────────────────────
+// vi.mock factories are hoisted above imports, so they can only reference
+// values returned by vi.hoisted().
+const {
+  mockFieldValue,
+  mockDocRef,
+  collectionSpy,
+  whereSpy,
+  orderBySpy,
+  limitSpy,
+  getSpy,
+  addSpy,
+  docSpy,
+  setSnap,
+} = vi.hoisted(() => {
+  const _mockFieldValue = {
+    serverTimestamp: () => "SERVER_TIMESTAMP",
+    arrayUnion: (...args: unknown[]) => ({ _arrayUnion: args }),
+  };
+
+  const _mockDocRef: Record<string, any> = {
+    get: async () => ({ exists: false }),
+    set: async () => {},
+    update: async () => {},
+    delete: async () => {},
+  };
+
+  // Shared mutable snap that get() returns — tests set this via setSnap
+  let _snap: any = { docs: [], empty: true };
+
+  // Chainable query — every method returns the same object
+  const _q: Record<string, any> = {};
+
+  const _whereSpy = (...args: any[]) => {
+    _whereSpy._calls.push(args);
+    return _q;
+  };
+  _whereSpy._calls = [] as any[][];
+  _whereSpy.mockClear = () => {
+    _whereSpy._calls = [];
+  };
+
+  const _orderBySpy = (...args: any[]) => {
+    _orderBySpy._calls.push(args);
+    return _q;
+  };
+  _orderBySpy._calls = [] as any[][];
+  _orderBySpy.mockClear = () => {
+    _orderBySpy._calls = [];
+  };
+
+  const _limitSpy = (...args: any[]) => {
+    _limitSpy._calls.push(args);
+    return _q;
+  };
+  _limitSpy._calls = [] as any[][];
+  _limitSpy.mockClear = () => {
+    _limitSpy._calls = [];
+  };
+
+  const _getSpy = async () => _snap;
+  const _addSpy = async (data: any) => ({ id: "new-doc-id", ...data });
+  const _docSpy = (..._args: any[]) => _mockDocRef;
+
+  _q.where = _whereSpy;
+  _q.orderBy = _orderBySpy;
+  _q.limit = _limitSpy;
+  _q.get = _getSpy;
+  _q.add = _addSpy;
+  _q.doc = _docSpy;
+
+  const _collectionSpy = (..._args: any[]) => {
+    _collectionSpy._calls.push(_args);
+    return _q;
+  };
+  _collectionSpy._calls = [] as any[][];
+  _collectionSpy.mockClear = () => {
+    _collectionSpy._calls = [];
+  };
+
+  const _mockAdminDb = { collection: _collectionSpy };
+
+  return {
+    mockFieldValue: _mockFieldValue,
+    mockDocRef: _mockDocRef,
+    mockAdminDb: _mockAdminDb,
+    collectionSpy: _collectionSpy,
+    whereSpy: _whereSpy,
+    orderBySpy: _orderBySpy,
+    limitSpy: _limitSpy,
+    getSpy: _getSpy,
+    addSpy: _addSpy,
+    docSpy: _docSpy,
+    setSnap: (s: any) => {
+      _snap = s;
+    },
+  };
+});
+
+vi.mock("firebase-admin/firestore", () => ({
+  FieldValue: mockFieldValue,
+}));
+
+vi.mock("@/services/firebaseAdmin", () => ({
+  adminDb: { collection: collectionSpy },
+}));
+
+// ── Import under test ────────────────────────────────────────────────
+import {
+  getBuilder,
+  getBuilderByHandle,
+  createBuilder,
+  updateBuilder,
+  listBuilders,
+  listPublicBuilders,
+  getMilestones,
+  getPodMilestones,
+  addComment,
+  listOpportunities,
+  createOpportunity,
+  getMatchedOpportunities,
+  listApplications,
+  updateApplicationStatus,
+} from "../acceleratorService";
+
+// ── Helpers ──────────────────────────────────────────────────────────
+function makeDocSnap(id: string, data: Record<string, any>) {
+  return { id, data: () => data };
+}
+
+function wasCalledWith(spy: { _calls: any[][] }, ...expected: any[]) {
+  return spy._calls.some((call) =>
+    expected.every((arg, i) => {
+      if (typeof arg === "object") {
+        return JSON.stringify(call[i]) === JSON.stringify(arg);
+      }
+      return call[i] === arg;
+    }),
+  );
+}
+
+beforeEach(() => {
+  setSnap({ docs: [], empty: true });
+  collectionSpy.mockClear();
+  whereSpy.mockClear();
+  orderBySpy.mockClear();
+  limitSpy.mockClear();
+  mockDocRef.get = vi.fn(async () => ({ exists: false }));
+  mockDocRef.set = vi.fn(async () => {});
+  mockDocRef.update = vi.fn(async () => {});
+  mockDocRef.delete = vi.fn(async () => {});
+});
+
+// =====================================================================
+// getBuilder
+// =====================================================================
+describe("getBuilder", () => {
+  it("returns builder when document exists", async () => {
+    mockDocRef.get = vi.fn(async () => ({
+      exists: true,
+      id: "uid-1",
+      data: () => ({ name: "Alice", track: "builder" }),
+    }));
+
+    const result = await getBuilder("uid-1");
+    expect(result).toEqual({ uid: "uid-1", name: "Alice", track: "builder" });
+    expect(wasCalledWith(collectionSpy, "builders")).toBe(true);
+  });
+
+  it("returns null when document does not exist", async () => {
+    mockDocRef.get = vi.fn(async () => ({ exists: false }));
+    const result = await getBuilder("uid-missing");
+    expect(result).toBeNull();
+  });
+});
+
+// =====================================================================
+// getBuilderByHandle
+// =====================================================================
+describe("getBuilderByHandle", () => {
+  it("returns builder when handle matches a public profile", async () => {
+    setSnap({
+      empty: false,
+      docs: [makeDocSnap("uid-2", { name: "Bob", handle: "bob" })],
+    });
+
+    const result = await getBuilderByHandle("bob");
+    expect(result).toEqual({ uid: "uid-2", name: "Bob", handle: "bob" });
+    expect(wasCalledWith(whereSpy, "handle", "==", "bob")).toBe(true);
+    expect(wasCalledWith(whereSpy, "profilePublic", "==", true)).toBe(true);
+  });
+
+  it("returns null when no matching handle found", async () => {
+    setSnap({ empty: true, docs: [] });
+    const result = await getBuilderByHandle("nonexistent");
+    expect(result).toBeNull();
+  });
+});
+
+// =====================================================================
+// createBuilder
+// =====================================================================
+describe("createBuilder", () => {
+  it("generates a handle from the name", async () => {
+    const result = await createBuilder({
+      uid: "uid-3",
+      name: "Jane Doe",
+      email: "jane@example.com",
+      track: "builder",
+    });
+    expect(result.handle).toBe("jane-doe");
+    expect(result.uid).toBe("uid-3");
+  });
+
+  it("strips leading/trailing hyphens from handle", async () => {
+    const result = await createBuilder({
+      uid: "uid-4",
+      name: "---Test---",
+      email: "t@example.com",
+      track: "operator",
+    });
+    expect(result.handle).toBe("test");
+  });
+
+  it("defaults to solo mode when no podId", async () => {
+    const result = await createBuilder({
+      uid: "uid-5",
+      name: "Solo Sam",
+      email: "sam@example.com",
+      track: "builder",
+    });
+    expect(result.mode).toBe("solo");
+    expect(result).not.toHaveProperty("podId");
+  });
+
+  it("defaults to cohort mode when podId is provided", async () => {
+    const result = await createBuilder({
+      uid: "uid-6",
+      name: "Cohort Chris",
+      email: "chris@example.com",
+      track: "builder",
+      podId: "pod-1",
+    });
+    expect(result.mode).toBe("cohort");
+    expect(result.podId).toBe("pod-1");
+    expect(result.cohort).toBe("spring-2026");
+  });
+
+  it("respects explicit mode override", async () => {
+    const result = await createBuilder({
+      uid: "uid-7",
+      name: "Alumni Alex",
+      email: "alex@example.com",
+      track: "operator",
+      mode: "alumni",
+    });
+    expect(result.mode).toBe("alumni");
+  });
+
+  it("sets default values for tags, projectTitle, projectDescription", async () => {
+    const result = await createBuilder({
+      uid: "uid-8",
+      name: "Default Dave",
+      email: "dave@example.com",
+      track: "builder",
+    });
+    expect(result.tags).toEqual([]);
+    expect(result.projectTitle).toBe("");
+    expect(result.projectDescription).toBe("");
+    expect(result.profilePublic).toBe(true);
+    expect(result.role).toBe("builder");
+  });
+
+  it("passes provided tags and seekingTypes through", async () => {
+    const result = await createBuilder({
+      uid: "uid-9",
+      name: "Tag Tina",
+      email: "tina@example.com",
+      track: "builder",
+      tags: ["react", "ai"],
+      seekingTypes: ["mentorship"],
+    });
+    expect(result.tags).toEqual(["react", "ai"]);
+    expect(result.seekingTypes).toEqual(["mentorship"]);
+  });
+
+  it("calls adminDb.set with FieldValue.serverTimestamp", async () => {
+    await createBuilder({
+      uid: "uid-10",
+      name: "Timestamp Tom",
+      email: "tom@example.com",
+      track: "builder",
+    });
+    expect(mockDocRef.set).toHaveBeenCalledWith(
+      expect.objectContaining({
+        createdAt: "SERVER_TIMESTAMP",
+        lastActiveAt: "SERVER_TIMESTAMP",
+      }),
+    );
+  });
+});
+
+// =====================================================================
+// updateBuilder
+// =====================================================================
+describe("updateBuilder", () => {
+  it("calls update with data and serverTimestamp for lastActiveAt", async () => {
+    await updateBuilder("uid-1", { name: "Updated" });
+    expect(mockDocRef.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "Updated",
+        lastActiveAt: "SERVER_TIMESTAMP",
+      }),
+    );
+  });
+});
+
+// =====================================================================
+// listBuilders
+// =====================================================================
+describe("listBuilders", () => {
+  it("lists all builders when no cohort filter", async () => {
+    setSnap({
+      docs: [makeDocSnap("a", { name: "A" }), makeDocSnap("b", { name: "B" })],
+    });
+    const result = await listBuilders();
+    expect(result).toHaveLength(2);
+    expect(result[0]).toEqual({ uid: "a", name: "A" });
+  });
+
+  it("filters by cohort when provided", async () => {
+    setSnap({ docs: [makeDocSnap("c", { name: "C" })] });
+    const result = await listBuilders("spring-2026");
+    expect(result).toHaveLength(1);
+    expect(wasCalledWith(whereSpy, "cohort", "==", "spring-2026")).toBe(true);
+  });
+});
+
+// =====================================================================
+// listPublicBuilders
+// =====================================================================
+describe("listPublicBuilders", () => {
+  it("queries for public profiles ordered by lastActiveAt desc with limit 100", async () => {
+    setSnap({ docs: [makeDocSnap("p1", { name: "Public" })] });
+    const result = await listPublicBuilders();
+    expect(result).toHaveLength(1);
+    expect(wasCalledWith(whereSpy, "profilePublic", "==", true)).toBe(true);
+    expect(wasCalledWith(orderBySpy, "lastActiveAt", "desc")).toBe(true);
+    expect(wasCalledWith(limitSpy, 100)).toBe(true);
+  });
+});
+
+// =====================================================================
+// getMilestones
+// =====================================================================
+describe("getMilestones", () => {
+  it("returns milestones for a builder, ordered by week", async () => {
+    setSnap({
+      docs: [
+        makeDocSnap("m1", { builderId: "b1", week: 1, shipped: "MVP" }),
+        makeDocSnap("m2", { builderId: "b1", week: 2, shipped: "Feature" }),
+      ],
+    });
+    const result = await getMilestones("b1");
+    expect(result).toHaveLength(2);
+    expect(wasCalledWith(collectionSpy, "submissions")).toBe(true);
+    expect(wasCalledWith(whereSpy, "builderId", "==", "b1")).toBe(true);
+    expect(wasCalledWith(orderBySpy, "week", "asc")).toBe(true);
+  });
+
+  it("returns empty array when no milestones exist", async () => {
+    setSnap({ docs: [] });
+    const result = await getMilestones("b-none");
+    expect(result).toEqual([]);
+  });
+});
+
+// =====================================================================
+// getPodMilestones
+// =====================================================================
+describe("getPodMilestones", () => {
+  it("returns all pod milestones when no week filter", async () => {
+    setSnap({ docs: [makeDocSnap("pm1", { podId: "pod-1", week: 1 })] });
+    const result = await getPodMilestones("pod-1");
+    expect(result).toHaveLength(1);
+    expect(wasCalledWith(whereSpy, "podId", "==", "pod-1")).toBe(true);
+    expect(wasCalledWith(orderBySpy, "week", "asc")).toBe(true);
+  });
+
+  it("filters by week when provided", async () => {
+    setSnap({ docs: [makeDocSnap("pm2", { podId: "pod-1", week: 3 })] });
+    const result = await getPodMilestones("pod-1", 3);
+    expect(result).toHaveLength(1);
+    expect(wasCalledWith(whereSpy, "week", "==", 3)).toBe(true);
+    expect(wasCalledWith(orderBySpy, "submittedAt", "desc")).toBe(true);
+  });
+});
+
+// =====================================================================
+// addComment
+// =====================================================================
+describe("addComment", () => {
+  it("appends comment with arrayUnion and ISO timestamp", async () => {
+    const comment = {
+      authorId: "a1",
+      authorName: "Alice",
+      text: "Great work!",
+      createdAt: "",
+    };
+    await addComment("sub-1", comment);
+    expect(wasCalledWith(collectionSpy, "submissions")).toBe(true);
+    expect(mockDocRef.update).toHaveBeenCalledWith({
+      comments: expect.objectContaining({
+        _arrayUnion: [
+          expect.objectContaining({
+            authorId: "a1",
+            authorName: "Alice",
+            text: "Great work!",
+            createdAt: expect.any(String),
+          }),
+        ],
+      }),
+    });
+  });
+});
+
+// =====================================================================
+// listOpportunities
+// =====================================================================
+describe("listOpportunities", () => {
+  it("filters by active flag when provided", async () => {
+    setSnap({
+      docs: [
+        makeDocSnap("o1", {
+          title: "Opp1",
+          active: true,
+          createdAt: new Date(),
+        }),
+      ],
+    });
+    const result = await listOpportunities(true);
+    expect(result).toHaveLength(1);
+    expect(wasCalledWith(whereSpy, "active", "==", true)).toBe(true);
+  });
+
+  it("orders by createdAt desc when no active filter", async () => {
+    setSnap({ docs: [makeDocSnap("o2", { title: "Opp2" })] });
+    await listOpportunities();
+    expect(wasCalledWith(orderBySpy, "createdAt", "desc")).toBe(true);
+  });
+
+  it("sorts results by createdAt descending when active filter is set", async () => {
+    const older = new Date("2026-01-01");
+    const newer = new Date("2026-03-01");
+    setSnap({
+      docs: [
+        makeDocSnap("o-old", { title: "Old", createdAt: older, active: true }),
+        makeDocSnap("o-new", { title: "New", createdAt: newer, active: true }),
+      ],
+    });
+    const result = await listOpportunities(true);
+    expect(result[0]!.title).toBe("New");
+    expect(result[1]!.title).toBe("Old");
+  });
+});
+
+// =====================================================================
+// createOpportunity
+// =====================================================================
+describe("createOpportunity", () => {
+  it("creates opportunity and returns it with generated id", async () => {
+    const data = {
+      title: "Test Opp",
+      description: "Desc",
+      organization: "Org",
+      type: "job" as const,
+      tags: ["react"],
+      link: "https://example.com",
+      addedBy: "admin-1",
+      active: true,
+    };
+    const result = await createOpportunity(data);
+    expect(result.id).toBe("new-doc-id");
+    expect(result.title).toBe("Test Opp");
+    expect(result.createdAt).toBeInstanceOf(Date);
+    expect(wasCalledWith(collectionSpy, "opportunities")).toBe(true);
+  });
+});
+
+// =====================================================================
+// getMatchedOpportunities
+// =====================================================================
+describe("getMatchedOpportunities", () => {
+  it("falls back to listOpportunities(true) when tags are empty", async () => {
+    setSnap({
+      docs: [
+        makeDocSnap("o-all", {
+          title: "All",
+          active: true,
+          createdAt: new Date(),
+        }),
+      ],
+    });
+    const result = await getMatchedOpportunities([]);
+    expect(result).toHaveLength(1);
+    expect(wasCalledWith(whereSpy, "active", "==", true)).toBe(true);
+  });
+
+  it("uses array-contains-any for tag matching", async () => {
+    setSnap({
+      docs: [
+        makeDocSnap("o-match", {
+          title: "Match",
+          tags: ["react"],
+          active: true,
+          createdAt: new Date(),
+        }),
+      ],
+    });
+    await getMatchedOpportunities(["react", "nextjs"]);
+    expect(wasCalledWith(whereSpy, "active", "==", true)).toBe(true);
+    expect(
+      whereSpy._calls.some(
+        (c: any[]) => c[0] === "tags" && c[1] === "array-contains-any",
+      ),
+    ).toBe(true);
+  });
+
+  it("scores higher for more tag matches", async () => {
+    const now = new Date();
+    setSnap({
+      docs: [
+        makeDocSnap("o-1tag", {
+          title: "One Tag",
+          tags: ["react"],
+          active: true,
+          createdAt: now,
+        }),
+        makeDocSnap("o-2tags", {
+          title: "Two Tags",
+          tags: ["react", "nextjs"],
+          active: true,
+          createdAt: now,
+        }),
+      ],
+    });
+    const result = await getMatchedOpportunities(["react", "nextjs"]);
+    expect(result[0]!.title).toBe("Two Tags");
+    expect(result[1]!.title).toBe("One Tag");
+  });
+
+  it("gives recency bonus for opportunities within 7 days", async () => {
+    const recent = new Date();
+    const old = new Date("2020-01-01");
+    setSnap({
+      docs: [
+        makeDocSnap("o-old", {
+          title: "Old",
+          tags: ["react"],
+          active: true,
+          createdAt: old,
+        }),
+        makeDocSnap("o-recent", {
+          title: "Recent",
+          tags: ["react"],
+          active: true,
+          createdAt: recent,
+        }),
+      ],
+    });
+    const result = await getMatchedOpportunities(["react"]);
+    expect(result[0]!.title).toBe("Recent");
+  });
+
+  it("gives deadline bonus", async () => {
+    const now = new Date();
+    setSnap({
+      docs: [
+        makeDocSnap("o-nod", {
+          title: "No Deadline",
+          tags: ["react"],
+          active: true,
+          createdAt: now,
+        }),
+        makeDocSnap("o-dl", {
+          title: "Has Deadline",
+          tags: ["react"],
+          active: true,
+          createdAt: now,
+          deadline: "2026-04-01",
+        }),
+      ],
+    });
+    const result = await getMatchedOpportunities(["react"]);
+    expect(result[0]!.title).toBe("Has Deadline");
+  });
+
+  it("truncates tags to 30 for Firestore limit", async () => {
+    const manyTags = Array.from({ length: 40 }, (_, i) => `tag-${i}`);
+    setSnap({ docs: [] });
+    await getMatchedOpportunities(manyTags);
+    const arrayContainsCall = whereSpy._calls.find(
+      (c: any[]) => c[1] === "array-contains-any",
+    );
+    expect(arrayContainsCall![2]).toHaveLength(30);
+  });
+});
+
+// =====================================================================
+// listApplications
+// =====================================================================
+describe("listApplications", () => {
+  it("returns all applications when no status filter", async () => {
+    setSnap({
+      docs: [makeDocSnap("app-1", { name: "App1", status: "pending" })],
+    });
+    const result = await listApplications();
+    expect(result).toHaveLength(1);
+    expect(wasCalledWith(collectionSpy, "applications")).toBe(true);
+    expect(wasCalledWith(orderBySpy, "createdAt", "desc")).toBe(true);
+  });
+
+  it("filters by status when provided", async () => {
+    setSnap({
+      docs: [makeDocSnap("app-2", { name: "App2", status: "accepted" })],
+    });
+    const result = await listApplications("accepted");
+    expect(result).toHaveLength(1);
+    expect(wasCalledWith(whereSpy, "status", "==", "accepted")).toBe(true);
+  });
+});
+
+// =====================================================================
+// updateApplicationStatus
+// =====================================================================
+describe("updateApplicationStatus", () => {
+  it("updates status and reviewer info", async () => {
+    await updateApplicationStatus("app-1", "accepted", "admin-1");
+    expect(mockDocRef.update).toHaveBeenCalledWith({
+      status: "accepted",
+      reviewedBy: "admin-1",
+      reviewedAt: "SERVER_TIMESTAMP",
+    });
+  });
+
+  it("includes podId when provided", async () => {
+    await updateApplicationStatus("app-2", "accepted", "admin-1", "pod-5");
+    expect(mockDocRef.update).toHaveBeenCalledWith(
+      expect.objectContaining({ podId: "pod-5" }),
+    );
+  });
+
+  it("does not include podId when not provided", async () => {
+    await updateApplicationStatus("app-3", "rejected", "admin-2");
+    const updateArg = (mockDocRef.update as ReturnType<typeof vi.fn>).mock
+      .calls[0]![0];
+    expect(updateArg).not.toHaveProperty("podId");
+  });
+});
