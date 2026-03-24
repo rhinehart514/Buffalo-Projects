@@ -4,7 +4,7 @@ import { AdaptiveNav } from "@/components/unified/AdaptiveNav";
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="relative min-h-screen bg-[#111114] text-white selection:bg-blue-400/20">
+    <div className="dark relative min-h-screen bg-background text-foreground selection:bg-primary/20">
       <AdaptiveNav />
       <main
         id="main-content"

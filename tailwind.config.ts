@@ -61,14 +61,12 @@ const config = {
           DEFAULT: "hsl(var(--popover))",
           foreground: "hsl(var(--popover-foreground))",
         },
-        "elevation-1": "hsl(var(--elevation-1))",
-        "elevation-2": "hsl(var(--elevation-2))",
-        "elevation-3": "hsl(var(--elevation-3))",
+
       },
       fontFamily: {
         sans: ["var(--font-geist-sans)", "system-ui", "sans-serif"],
         mono: ["var(--font-geist-mono)", "Consolas", "monospace"],
-        display: ["var(--font-geist-sans)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "system-ui", "sans-serif"],
       },
       boxShadow: {
         sm: "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
