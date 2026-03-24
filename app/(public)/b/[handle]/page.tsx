@@ -369,7 +369,7 @@ export default async function BuilderProofPage({ params }: Props) {
             <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
               VOUCHES
             </p>
-            {vouches.slice(0, 2).map((v) => (
+            {vouches.map((v) => (
               <div
                 key={v.id}
                 className="rounded-lg border border-border bg-card px-4 py-3 space-y-1"
@@ -382,11 +382,6 @@ export default async function BuilderProofPage({ params }: Props) {
                 </p>
               </div>
             ))}
-            {vouches.length > 2 && (
-              <p className="text-xs text-muted-foreground">
-                See all {vouches.length} vouches
-              </p>
-            )}
           </div>
         )}
 

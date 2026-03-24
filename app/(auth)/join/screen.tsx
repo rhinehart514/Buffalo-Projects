@@ -26,7 +26,7 @@ interface TokenInfo {
 
 type SetupStep = "handle" | "details" | "done";
 
-// ── Shared styles (matching ApplyForm) ─────────────────────────────────
+// ── Shared styles ──────────────────────────────────────────────────────
 
 const inputClass =
   "w-full bg-transparent border-b border-border focus:border-ring/40 py-3 text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring/20";

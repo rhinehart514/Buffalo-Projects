@@ -35,8 +35,6 @@ import { cn } from "@/lib/utils";
 import { urlAnalyzerService } from "@/services/urlAnalyzerService";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
 import type { Workspace, CanvasBlockId, ProjectDocument } from "@/types";
-// import { calculateWorkspaceCompletion } from "@/utils/workspaceCompletion";
-
 // Code-split workspace components - only load active tab
 const WorkspaceContextPanel = dynamic(
   () =>
@@ -116,16 +114,6 @@ const WeeklyUpdates = dynamic(
 interface WorkspaceEditorProps {
   workspaceId: string;
 }
-
-// const STAGE_LABELS: Record<string, string> = {
-//   idea: "Idea",
-//   research: "Research",
-//   planning: "Planning",
-//   building: "Building",
-//   testing: "Testing",
-//   launching: "Launching",
-//   scaling: "Scaling",
-// };
 
 const AUTOSAVE_INTERVAL = 10_000;
 
@@ -540,13 +528,13 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
         <div className="flex gap-3">
           <Button
             variant="outline"
-            onClick={() => router.push("/workspace/new")}
+            onClick={() => router.push("/dashboard")}
             className="rounded-full px-4 text-sm border-white/20 bg-white/5 text-white hover:bg-white/10"
           >
             Create new project
           </Button>
           <Button
-            onClick={() => router.push("/profile")}
+            onClick={() => router.push("/dashboard")}
             className="rounded-full px-4 text-sm bg-white text-black hover:bg-neutral-200"
           >
             Back to profile
@@ -663,7 +651,6 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
                     workspaceCode={currentWorkspace.code}
                   />
                 ) : null}
-                {activeTab === "workspace" && currentWorkspace ? <div /> : null}
               </section>
             </WorkspaceErrorBoundary>
           )}
