@@ -11,13 +11,16 @@ vi.mock("@/services/acceleratorService", () => ({
 }));
 
 // Dynamic import of firebaseAdmin in the route (for check_application)
-const mockWhere = vi.fn().mockReturnThis();
-const mockLimit = vi.fn().mockReturnThis();
-const mockGet = vi.fn().mockResolvedValue({ empty: true, docs: [] });
-const mockAppCollection = vi.fn().mockReturnValue({
-  where: mockWhere,
-  limit: mockLimit,
-  get: mockGet,
+const { mockWhere, mockLimit, mockGet, mockAppCollection } = vi.hoisted(() => {
+  const mockWhere = vi.fn().mockReturnThis();
+  const mockLimit = vi.fn().mockReturnThis();
+  const mockGet = vi.fn().mockResolvedValue({ empty: true, docs: [] });
+  const mockAppCollection = vi.fn().mockReturnValue({
+    where: mockWhere,
+    limit: mockLimit,
+    get: mockGet,
+  });
+  return { mockWhere, mockLimit, mockGet, mockAppCollection };
 });
 
 vi.mock("@/services/firebaseAdmin", () => ({
