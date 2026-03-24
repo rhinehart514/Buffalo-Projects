@@ -42,7 +42,7 @@ export function QRButton({ url, name }: QRButtonProps) {
       <button
         onClick={() => setOpen(true)}
         aria-label="Show QR code"
-        className="flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.02] text-white/40 hover:text-white hover:border-white/[0.15] transition-colors"
+        className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground hover:text-foreground hover:border-border-hover transition-colors"
       >
         {/* QR code icon — inline SVG */}
         <svg
@@ -53,11 +53,35 @@ export function QRButton({ url, name }: QRButtonProps) {
           xmlns="http://www.w3.org/2000/svg"
           aria-hidden="true"
         >
-          <rect x="1" y="1" width="6" height="6" rx="0.5" stroke="currentColor" strokeWidth="1.2" />
+          <rect
+            x="1"
+            y="1"
+            width="6"
+            height="6"
+            rx="0.5"
+            stroke="currentColor"
+            strokeWidth="1.2"
+          />
           <rect x="3" y="3" width="2" height="2" fill="currentColor" />
-          <rect x="9" y="1" width="6" height="6" rx="0.5" stroke="currentColor" strokeWidth="1.2" />
+          <rect
+            x="9"
+            y="1"
+            width="6"
+            height="6"
+            rx="0.5"
+            stroke="currentColor"
+            strokeWidth="1.2"
+          />
           <rect x="11" y="3" width="2" height="2" fill="currentColor" />
-          <rect x="1" y="9" width="6" height="6" rx="0.5" stroke="currentColor" strokeWidth="1.2" />
+          <rect
+            x="1"
+            y="9"
+            width="6"
+            height="6"
+            rx="0.5"
+            stroke="currentColor"
+            strokeWidth="1.2"
+          />
           <rect x="3" y="11" width="2" height="2" fill="currentColor" />
           <rect x="9" y="9" width="2" height="2" fill="currentColor" />
           <rect x="13" y="9" width="2" height="2" fill="currentColor" />
@@ -78,15 +102,27 @@ export function QRButton({ url, name }: QRButtonProps) {
           aria-modal="true"
           aria-label={`QR code for ${name}'s proof page`}
         >
-          <div className="relative rounded-xl border border-white/[0.08] bg-[#0a0a0a] p-8 text-center max-w-sm w-full mx-4">
+          <div className="relative rounded-xl border border-border bg-[#0a0a0a] p-8 text-center max-w-sm w-full mx-4">
             {/* Close button */}
             <button
               onClick={close}
               aria-label="Close"
-              className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full text-white/40 hover:text-white transition-colors"
+              className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:text-foreground transition-colors"
             >
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <path d="M1 1L13 13M13 1L1 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 14 14"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <path
+                  d="M1 1L13 13M13 1L1 13"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
               </svg>
             </button>
 
@@ -102,12 +138,10 @@ export function QRButton({ url, name }: QRButtonProps) {
             </div>
 
             {/* Label */}
-            <p className="text-sm text-white/60 mb-1">
+            <p className="text-sm text-muted-foreground mb-1">
               Scan to view {name}&apos;s proof page
             </p>
-            <p className="text-xs text-white/30 font-mono">
-              {displayUrl}
-            </p>
+            <p className="text-xs text-foreground/30 font-mono">{displayUrl}</p>
           </div>
         </div>
       )}

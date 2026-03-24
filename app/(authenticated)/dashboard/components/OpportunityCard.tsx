@@ -45,7 +45,7 @@ export function OpportunityCard({
   return (
     <Wrapper
       {...wrapperProps}
-      className="group relative block rounded-xl border border-white/[0.08] bg-white/[0.02] p-5 hover:border-blue-500/30 hover:bg-blue-500/[0.04] focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:outline-none transition-all"
+      className="group relative block rounded-xl border border-border bg-card p-5 hover:border-primary/30 hover:bg-primary/[0.04] focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none transition-all"
     >
       {onToggleSave && (
         <button
@@ -56,7 +56,7 @@ export function OpportunityCard({
             e.stopPropagation();
             onToggleSave(opportunity.id);
           }}
-          className="absolute top-3 right-3 z-10 flex h-7 w-7 items-center justify-center rounded-md hover:bg-white/[0.08] transition-colors"
+          className="absolute top-3 right-3 z-10 flex h-7 w-7 items-center justify-center rounded-md hover:bg-muted transition-colors"
         >
           <svg
             width="14"
@@ -65,8 +65,8 @@ export function OpportunityCard({
             fill={isSaved ? "currentColor" : "none"}
             className={
               isSaved
-                ? "text-blue-400"
-                : "text-white/30 hover:text-white/60 transition-colors"
+                ? "text-primary"
+                : "text-foreground/30 hover:text-muted-foreground transition-colors"
             }
           >
             <path
@@ -80,19 +80,19 @@ export function OpportunityCard({
       )}
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
-          <p className="text-[10px] text-white/50 mb-1">
+          <p className="text-[10px] text-muted-foreground mb-1">
             {opportunity.organization}
           </p>
-          <p className="text-sm font-medium text-white group-hover:text-blue-400 transition-colors">
+          <p className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">
             {opportunity.title}
           </p>
-          <p className="mt-1 text-xs text-white/40 line-clamp-2">
+          <p className="mt-1 text-xs text-muted-foreground line-clamp-2">
             {opportunity.description}
           </p>
         </div>
         {hasLink && (
           <span
-            className={`text-white/50 group-hover:text-blue-400/60 transition-colors shrink-0 ${onToggleSave ? "mr-6" : ""}`}
+            className={`text-muted-foreground group-hover:text-primary/60 transition-colors shrink-0 ${onToggleSave ? "mr-6" : ""}`}
           >
             ↗
           </span>
@@ -106,7 +106,7 @@ export function OpportunityCard({
           {opportunity.type}
         </span>
         {opportunity.deadline && (
-          <span className="text-[10px] text-white/40">
+          <span className="text-[10px] text-muted-foreground">
             Due{" "}
             {(() => {
               try {
@@ -128,7 +128,7 @@ export function OpportunityCard({
             {matchedTags.map((tag) => (
               <span
                 key={tag}
-                className="rounded-full bg-blue-500/10 border border-blue-500/20 px-2 py-0.5 text-[10px] text-blue-400/70"
+                className="rounded-full bg-primary/10 border border-primary/20 px-2 py-0.5 text-[10px] text-primary/70"
               >
                 {tag}
               </span>
@@ -141,7 +141,7 @@ export function OpportunityCard({
           <span className="ml-auto">
             {confirmingFlag ? (
               <span className="flex items-center gap-1.5">
-                <span className="text-[10px] text-white/40">
+                <span className="text-[10px] text-muted-foreground">
                   Report this opportunity?
                 </span>
                 <button
@@ -152,7 +152,7 @@ export function OpportunityCard({
                     onFlag(opportunity.id);
                     setConfirmingFlag(false);
                   }}
-                  className="rounded bg-red-500/10 border border-red-500/30 px-2 py-0.5 text-[10px] text-red-400 hover:bg-red-500/20 transition-colors"
+                  className="rounded bg-destructive/10 border border-destructive/30 px-2 py-0.5 text-[10px] text-destructive hover:bg-destructive/20 transition-colors"
                 >
                   Yes
                 </button>
@@ -163,7 +163,7 @@ export function OpportunityCard({
                     e.stopPropagation();
                     setConfirmingFlag(false);
                   }}
-                  className="rounded bg-white/[0.04] border border-white/[0.08] px-2 py-0.5 text-[10px] text-white/40 hover:text-white/60 transition-colors"
+                  className="rounded bg-secondary border border-border px-2 py-0.5 text-[10px] text-muted-foreground hover:text-muted-foreground transition-colors"
                 >
                   No
                 </button>
@@ -177,14 +177,14 @@ export function OpportunityCard({
                   e.stopPropagation();
                   setConfirmingFlag(true);
                 }}
-                className="flex h-5 w-5 items-center justify-center rounded hover:bg-white/[0.06] transition-colors"
+                className="flex h-5 w-5 items-center justify-center rounded hover:bg-secondary transition-colors"
               >
                 <svg
                   width="12"
                   height="12"
                   viewBox="0 0 12 12"
                   fill="none"
-                  className="text-white/20 hover:text-white/40 transition-colors"
+                  className="text-foreground/20 hover:text-muted-foreground transition-colors"
                 >
                   <path
                     d="M2 1v11M2 1h7l-2 3 2 3H2"
@@ -199,7 +199,9 @@ export function OpportunityCard({
           </span>
         )}
         {isFlagged && (
-          <span className="ml-auto text-[10px] text-white/30">Reported</span>
+          <span className="ml-auto text-[10px] text-foreground/30">
+            Reported
+          </span>
         )}
       </div>
     </Wrapper>

@@ -137,16 +137,16 @@ export function MetricWidget({
 
   if (!hasMetric) {
     return (
-      <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-4">
-        <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+      <div className="rounded-lg border border-border bg-card p-4">
+        <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
           Track Your Impact
         </p>
-        <p className="mt-2 text-xs text-white/50">
+        <p className="mt-2 text-xs text-muted-foreground">
           Track a number that shows your impact.
         </p>
         <Link
           href="/dashboard/settings"
-          className="mt-2 inline-block text-xs text-blue-400 hover:text-blue-300 transition-colors"
+          className="mt-2 inline-block text-xs text-primary hover:text-primary transition-colors"
         >
           Set one up in settings →
         </Link>
@@ -157,13 +157,13 @@ export function MetricWidget({
   // ── Metric exists ──────────────────────────────────────────────────
 
   return (
-    <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-4">
+    <div className="rounded-lg border border-border bg-card p-4">
       <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
         Track Your Impact
       </p>
 
       <div className="mt-2 flex items-center gap-2">
-        <span className="text-xs text-white/50 shrink-0">
+        <span className="text-xs text-muted-foreground shrink-0">
           {builder.metricLabel}:
         </span>
 
@@ -176,13 +176,13 @@ export function MetricWidget({
             onKeyDown={handleKeyDown}
             onBlur={() => void handleSave()}
             disabled={saving}
-            className="min-w-0 flex-1 bg-transparent text-lg font-semibold text-white outline-none border-b border-blue-500/40 pb-0.5"
+            className="min-w-0 flex-1 bg-transparent text-lg font-semibold text-foreground outline-none border-b border-ring/40 pb-0.5"
           />
         ) : (
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="min-w-0 text-left text-lg font-semibold text-white hover:text-blue-400 transition-colors cursor-text"
+            className="min-w-0 text-left text-lg font-semibold text-foreground hover:text-primary transition-colors cursor-text"
           >
             {builder.metricValue}
           </button>
@@ -193,12 +193,12 @@ export function MetricWidget({
             type="button"
             onClick={() => void handleSave()}
             disabled={saving}
-            className="shrink-0 text-xs text-blue-400 hover:text-blue-300 transition-colors disabled:opacity-50"
+            className="shrink-0 text-xs text-primary hover:text-primary transition-colors disabled:opacity-50"
           >
             {saving ? "..." : "Update"}
           </button>
         ) : showConfirm ? (
-          <span className="shrink-0 text-xs text-emerald-400 animate-pulse">
+          <span className="shrink-0 text-xs text-success animate-pulse">
             Updated
           </span>
         ) : null}
@@ -206,7 +206,7 @@ export function MetricWidget({
 
       <div className="mt-1.5 flex items-center gap-2">
         {builder.metricUpdatedAt && (
-          <p className="text-[10px] text-white/25">
+          <p className="text-[10px] text-foreground/25">
             Last updated: {relativeTime(builder.metricUpdatedAt)}
           </p>
         )}

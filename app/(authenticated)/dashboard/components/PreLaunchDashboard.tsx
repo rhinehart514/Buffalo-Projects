@@ -33,7 +33,7 @@ export function PreLaunchDashboard({
   const weeks: Week[] = [1, 2, 3, 4, 5];
 
   return (
-    <div className="flex flex-col text-white selection:bg-blue-400/20 md:h-[calc(100vh-62px)] md:overflow-hidden">
+    <div className="flex flex-col text-foreground selection:bg-primary/20 md:h-[calc(100vh-62px)] md:overflow-hidden">
       <div className="flex-1 overflow-y-auto">
         <div className="mx-auto max-w-2xl space-y-8 px-6 py-12 md:px-8 md:py-16">
           {/* Header */}
@@ -42,14 +42,14 @@ export function PreLaunchDashboard({
               <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
                 Welcome back, {displayName}.
               </h1>
-              <p className="mt-1 text-sm text-white/50">
+              <p className="mt-1 text-sm text-muted-foreground">
                 {COHORT_LABEL} cohort starts April 7.
               </p>
             </div>
             {daysToGo > 0 && (
               <div className="shrink-0 text-right">
-                <p className="text-2xl font-bold text-white">{daysToGo}</p>
-                <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+                <p className="text-2xl font-bold text-foreground">{daysToGo}</p>
+                <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
                   days to go
                 </p>
               </div>
@@ -57,22 +57,24 @@ export function PreLaunchDashboard({
           </div>
 
           {/* Setup Checklist */}
-          <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-6 space-y-4">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+          <div className="rounded-xl border border-border bg-card p-6 space-y-4">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
               Set up your proof page
             </p>
 
             <div className="space-y-3">
               {/* Completed items from onboarding */}
               <div className="flex items-center gap-3">
-                <span className="text-emerald-400 text-sm">&#10003;</span>
-                <span className="text-sm text-white/60">
+                <span className="text-success text-sm">&#10003;</span>
+                <span className="text-sm text-muted-foreground">
                   Choose your track
                 </span>
               </div>
               <div className="flex items-center gap-3">
-                <span className="text-emerald-400 text-sm">&#10003;</span>
-                <span className="text-sm text-white/60">Add your tags</span>
+                <span className="text-success text-sm">&#10003;</span>
+                <span className="text-sm text-muted-foreground">
+                  Add your tags
+                </span>
               </div>
 
               {/* Dynamic items */}
@@ -94,16 +96,16 @@ export function PreLaunchDashboard({
             </div>
 
             {/* Proof page link */}
-            <div className="flex items-center justify-between pt-2 border-t border-white/[0.06]">
-              <p className="text-xs text-white/40">
+            <div className="flex items-center justify-between pt-2 border-t border-border">
+              <p className="text-xs text-muted-foreground">
                 Your proof page:{" "}
-                <span className="text-white/60">
+                <span className="text-muted-foreground">
                   buffaloprojects.com/b/{builder.handle}
                 </span>
               </p>
               <Link
                 href={`/b/${builder.handle}`}
-                className="text-xs text-blue-400 hover:text-blue-300 transition-colors"
+                className="text-xs text-primary hover:text-primary transition-colors"
               >
                 Preview →
               </Link>
@@ -111,8 +113,8 @@ export function PreLaunchDashboard({
           </div>
 
           {/* Curriculum Preview */}
-          <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-6 space-y-4">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+          <div className="rounded-xl border border-border bg-card p-6 space-y-4">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
               Preview your curriculum
             </p>
 
@@ -122,13 +124,13 @@ export function PreLaunchDashboard({
                 return (
                   <div
                     key={week}
-                    className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-4"
+                    className="rounded-lg border border-border bg-card p-4"
                   >
-                    <p className="text-xs font-medium text-white/70">
-                      <span className="text-white/30">Week {week}:</span>{" "}
+                    <p className="text-xs font-medium text-foreground/70">
+                      <span className="text-foreground/30">Week {week}:</span>{" "}
                       {entry.title}
                     </p>
-                    <p className="mt-1 text-xs text-white/40">
+                    <p className="mt-1 text-xs text-muted-foreground">
                       {entry.description}
                     </p>
                   </div>
@@ -138,14 +140,14 @@ export function PreLaunchDashboard({
           </div>
 
           {/* Pod Section */}
-          <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-6 space-y-3">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+          <div className="rounded-xl border border-border bg-card p-6 space-y-3">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
               Your pod
             </p>
-            <p className="text-sm text-white/50">
+            <p className="text-sm text-muted-foreground">
               Pod assignments go out before kickoff.
             </p>
-            <p className="text-sm text-white/50">
+            <p className="text-sm text-muted-foreground">
               You&apos;ll be matched with 4-6 builders working on similar
               things.
             </p>
@@ -169,12 +171,12 @@ function ChecklistItem({
     <div className="flex items-center justify-between gap-3">
       <div className="flex items-center gap-3 min-w-0">
         {done ? (
-          <span className="text-emerald-400 text-sm">&#10003;</span>
+          <span className="text-success text-sm">&#10003;</span>
         ) : (
-          <span className="text-white/40 text-sm">&#9675;</span>
+          <span className="text-muted-foreground text-sm">&#9675;</span>
         )}
         <span
-          className={`text-sm ${done ? "text-white/60" : "text-white/40"}`}
+          className={`text-sm ${done ? "text-muted-foreground" : "text-muted-foreground"}`}
         >
           {label}
         </span>
@@ -182,7 +184,7 @@ function ChecklistItem({
       {!done && (
         <Link
           href={href}
-          className="shrink-0 text-xs text-blue-400 hover:text-blue-300 transition-colors"
+          className="shrink-0 text-xs text-primary hover:text-primary transition-colors"
         >
           Edit in settings →
         </Link>

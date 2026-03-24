@@ -63,7 +63,9 @@ export function PostCohortDashboard({
       }
     }
     void fetchViews();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [builder.handle]);
   const fullProofUrl = `https://buffaloprojects.com/b/${builder.handle}`;
 
@@ -97,7 +99,7 @@ export function PostCohortDashboard({
   };
 
   return (
-    <div className="flex flex-col text-white selection:bg-blue-400/20 md:h-[calc(100vh-62px)] md:overflow-hidden">
+    <div className="flex flex-col text-foreground selection:bg-primary/20 md:h-[calc(100vh-62px)] md:overflow-hidden">
       <div className="flex-1 overflow-y-auto">
         <div className="mx-auto max-w-2xl space-y-8 px-6 py-12 md:px-8 md:py-16">
           {/* Header */}
@@ -105,18 +107,19 @@ export function PostCohortDashboard({
             <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
               Your proof page is live.
             </h1>
-            <p className="mt-1 text-sm text-white/50">
-              {milestones.length} milestones shipped. Keep building, {displayName}.
+            <p className="mt-1 text-sm text-muted-foreground">
+              {milestones.length} milestones shipped. Keep building,{" "}
+              {displayName}.
             </p>
           </div>
 
           {/* Proof Page Hero Card */}
-          <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] overflow-hidden">
+          <div className="rounded-xl border border-border bg-card overflow-hidden">
             {/* Preview area */}
-            <div className="relative bg-gradient-to-br from-blue-500/[0.06] to-white/[0.02] p-8 md:p-10">
+            <div className="relative bg-gradient-to-br from-primary/[0.06] to-card p-8 md:p-10">
               <div className="space-y-3">
                 {builder.avatarUrl && (
-                  <div className="h-12 w-12 rounded-full bg-white/[0.08] overflow-hidden">
+                  <div className="h-12 w-12 rounded-full bg-muted overflow-hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={builder.avatarUrl}
@@ -126,11 +129,11 @@ export function PostCohortDashboard({
                   </div>
                 )}
                 <div>
-                  <p className="text-lg font-semibold text-white">
+                  <p className="text-lg font-semibold text-foreground">
                     {builder.name}
                   </p>
                   {builder.oneLiner && (
-                    <p className="mt-1 text-sm text-white/50">
+                    <p className="mt-1 text-sm text-muted-foreground">
                       {builder.oneLiner}
                     </p>
                   )}
@@ -140,7 +143,7 @@ export function PostCohortDashboard({
                     {builder.tags.slice(0, 5).map((tag) => (
                       <span
                         key={tag}
-                        className="rounded-full bg-white/[0.06] border border-white/[0.08] px-2 py-0.5 text-[10px] text-white/40"
+                        className="rounded-full bg-secondary border border-border px-2 py-0.5 text-[10px] text-muted-foreground"
                       >
                         {tag}
                       </span>
@@ -149,10 +152,10 @@ export function PostCohortDashboard({
                 )}
                 {builder.metricLabel && builder.metricValue && (
                   <div className="pt-2">
-                    <p className="text-xl font-bold text-white">
+                    <p className="text-xl font-bold text-foreground">
                       {builder.metricValue}
                     </p>
-                    <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+                    <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
                       {builder.metricLabel}
                     </p>
                   </div>
@@ -161,24 +164,26 @@ export function PostCohortDashboard({
             </div>
 
             {/* URL + Actions */}
-            <div className="flex flex-col gap-3 border-t border-white/[0.06] px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-xs text-white/50 font-mono">{proofUrl}</p>
+            <div className="flex flex-col gap-3 border-t border-border px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-xs text-muted-foreground font-mono">
+                {proofUrl}
+              </p>
               <div className="flex items-center gap-2">
                 <Link
                   href={`/b/${builder.handle}`}
-                  className="rounded-lg bg-blue-500 px-4 py-2 text-xs font-medium text-white hover:brightness-110 transition-all"
+                  className="rounded-lg bg-primary px-4 py-2 text-xs font-medium text-foreground hover:brightness-110 transition-all"
                 >
                   View proof page
                 </Link>
                 <button
                   onClick={() => void handleShare()}
-                  className="rounded-lg border border-white/[0.08] bg-white/[0.02] px-4 py-2 text-xs text-white/60 hover:text-white hover:border-white/20 transition-all"
+                  className="rounded-lg border border-border bg-card px-4 py-2 text-xs text-muted-foreground hover:text-foreground hover:border-border-hover transition-all"
                 >
                   {copied ? "Copied!" : "Share"}
                 </button>
                 <button
                   onClick={() => void handleEmbed()}
-                  className="rounded-lg border border-white/[0.08] bg-white/[0.02] px-4 py-2 text-xs text-white/60 hover:text-white hover:border-white/20 transition-all"
+                  className="rounded-lg border border-border bg-card px-4 py-2 text-xs text-muted-foreground hover:text-foreground hover:border-border-hover transition-all"
                 >
                   {embedCopied ? "Copied!" : "Get embed"}
                 </button>
@@ -187,21 +192,21 @@ export function PostCohortDashboard({
           </div>
 
           {/* Proof Page Views */}
-          <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-6 space-y-3">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+          <div className="rounded-xl border border-border bg-card p-6 space-y-3">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
               Proof page views
             </p>
             {viewStats ? (
               <>
-                <p className="text-2xl font-bold text-white">
+                <p className="text-2xl font-bold text-foreground">
                   {viewStats.totalViews}
-                  <span className="ml-2 text-sm font-normal text-white/50">
+                  <span className="ml-2 text-sm font-normal text-muted-foreground">
                     {viewStats.totalViews === 1 ? "view" : "views"} this week
                   </span>
                 </p>
                 {Object.keys(viewStats.topReferrers).length > 0 && (
                   <div className="pt-1">
-                    <p className="text-[10px] font-mono uppercase tracking-wider text-white/30 mb-1.5">
+                    <p className="text-[10px] font-mono uppercase tracking-wider text-foreground/30 mb-1.5">
                       Top referrers
                     </p>
                     <div className="flex flex-wrap gap-2">
@@ -209,10 +214,12 @@ export function PostCohortDashboard({
                         ([domain, count]) => (
                           <span
                             key={domain}
-                            className="rounded-full bg-white/[0.04] border border-white/[0.08] px-2.5 py-0.5 text-xs text-white/50"
+                            className="rounded-full bg-secondary border border-border px-2.5 py-0.5 text-xs text-muted-foreground"
                           >
                             {domain}{" "}
-                            <span className="text-white/30">({count})</span>
+                            <span className="text-foreground/30">
+                              ({count})
+                            </span>
                           </span>
                         ),
                       )}
@@ -221,16 +228,18 @@ export function PostCohortDashboard({
                 )}
               </>
             ) : (
-              <p className="text-sm text-white/40">Loading view stats...</p>
+              <p className="text-sm text-muted-foreground">
+                Loading view stats...
+              </p>
             )}
           </div>
 
           {/* Keep It Alive */}
-          <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-6 space-y-4">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+          <div className="rounded-xl border border-border bg-card p-6 space-y-4">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
               Keep it alive
             </p>
-            <p className="text-xs text-white/50">
+            <p className="text-xs text-muted-foreground">
               Connect integrations to auto-update your proof page.
             </p>
 
@@ -239,18 +248,20 @@ export function PostCohortDashboard({
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   {hasGithub ? (
-                    <span className="text-emerald-400 text-sm">&#10003;</span>
+                    <span className="text-success text-sm">&#10003;</span>
                   ) : (
-                    <span className="text-white/40 text-sm">&#9675;</span>
+                    <span className="text-muted-foreground text-sm">
+                      &#9675;
+                    </span>
                   )}
                   <span
-                    className={`text-sm ${hasGithub ? "text-white/60" : "text-white/40"}`}
+                    className={`text-sm ${hasGithub ? "text-muted-foreground" : "text-muted-foreground"}`}
                   >
                     Connect GitHub — auto-updates tech stack and activity
                   </span>
                 </div>
                 {!hasGithub && (
-                  <span className="shrink-0 text-[10px] text-white/30">
+                  <span className="shrink-0 text-[10px] text-foreground/30">
                     Coming soon
                   </span>
                 )}
@@ -260,19 +271,21 @@ export function PostCohortDashboard({
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   {hasMonitoredUrl ? (
-                    <span className="text-emerald-400 text-sm">&#10003;</span>
+                    <span className="text-success text-sm">&#10003;</span>
                   ) : (
-                    <span className="text-white/40 text-sm">&#9675;</span>
+                    <span className="text-muted-foreground text-sm">
+                      &#9675;
+                    </span>
                   )}
                   <span
-                    className={`text-sm ${hasMonitoredUrl ? "text-white/60" : "text-white/40"}`}
+                    className={`text-sm ${hasMonitoredUrl ? "text-muted-foreground" : "text-muted-foreground"}`}
                   >
                     Set a URL to monitor — we&apos;ll check if your site is live
                   </span>
                 </div>
                 <Link
                   href="/dashboard/settings"
-                  className="shrink-0 text-xs text-blue-400 hover:text-blue-300 transition-colors"
+                  className="shrink-0 text-xs text-primary hover:text-primary transition-colors"
                 >
                   {hasMonitoredUrl ? "Change" : "Edit in settings"} →
                 </Link>
@@ -282,12 +295,14 @@ export function PostCohortDashboard({
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   {hasMetric ? (
-                    <span className="text-emerald-400 text-sm">&#10003;</span>
+                    <span className="text-success text-sm">&#10003;</span>
                   ) : (
-                    <span className="text-white/40 text-sm">&#9675;</span>
+                    <span className="text-muted-foreground text-sm">
+                      &#9675;
+                    </span>
                   )}
                   <span
-                    className={`text-sm ${hasMetric ? "text-white/60" : "text-white/40"}`}
+                    className={`text-sm ${hasMetric ? "text-muted-foreground" : "text-muted-foreground"}`}
                   >
                     {hasMetric
                       ? `Update your metric — ${builder.metricLabel}: ${builder.metricValue ?? "not set"}`
@@ -296,7 +311,7 @@ export function PostCohortDashboard({
                 </div>
                 <Link
                   href="/dashboard/settings"
-                  className="shrink-0 text-xs text-blue-400 hover:text-blue-300 transition-colors"
+                  className="shrink-0 text-xs text-primary hover:text-primary transition-colors"
                 >
                   {hasMetric ? "Update" : "Edit in settings"} →
                 </Link>
@@ -307,13 +322,13 @@ export function PostCohortDashboard({
           {/* Matched Opportunities */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+              <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
                 Matched opportunities
               </p>
               {opportunities.length > 3 && (
                 <Link
                   href="/opportunities"
-                  className="text-[10px] text-white/50 hover:text-blue-400 transition-colors"
+                  className="text-[10px] text-muted-foreground hover:text-primary transition-colors"
                 >
                   Browse all →
                 </Link>
@@ -333,14 +348,14 @@ export function PostCohortDashboard({
                 ))}
               </div>
             ) : (
-              <div className="rounded-lg border border-dashed border-white/[0.08] bg-white/[0.01] p-4">
-                <p className="text-xs text-white/50">
+              <div className="rounded-lg border border-dashed border-border bg-card p-4">
+                <p className="text-xs text-muted-foreground">
                   No opportunities matched your tags yet. New ones are posted
                   regularly.
                 </p>
                 <Link
                   href="/opportunities"
-                  className="mt-2 inline-block text-xs text-blue-400 hover:text-blue-300 transition-colors"
+                  className="mt-2 inline-block text-xs text-primary hover:text-primary transition-colors"
                 >
                   Browse all opportunities →
                 </Link>
@@ -349,35 +364,35 @@ export function PostCohortDashboard({
           </div>
 
           {/* Community Stats */}
-          <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-6 space-y-3">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+          <div className="rounded-xl border border-border bg-card p-6 space-y-3">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
               Community
             </p>
-            <p className="text-sm text-white/50">
+            <p className="text-sm text-muted-foreground">
               This week across Buffalo builders:
             </p>
             <div className="flex items-center gap-6">
               <div>
-                <p className="text-lg font-bold text-white">
+                <p className="text-lg font-bold text-foreground">
                   {milestones.length}
                 </p>
-                <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+                <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
                   milestones shipped
                 </p>
               </div>
-              <div className="h-8 w-px bg-white/[0.06]" />
+              <div className="h-8 w-px bg-secondary" />
               <div>
-                <p className="text-lg font-bold text-white">
+                <p className="text-lg font-bold text-foreground">
                   {opportunities.length}
                 </p>
-                <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+                <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
                   opportunities posted
                 </p>
               </div>
             </div>
             <Link
               href="/builders"
-              className="inline-block text-xs text-blue-400 hover:text-blue-300 transition-colors pt-1"
+              className="inline-block text-xs text-primary hover:text-primary transition-colors pt-1"
             >
               See all builders →
             </Link>

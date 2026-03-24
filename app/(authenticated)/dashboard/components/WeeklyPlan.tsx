@@ -87,14 +87,14 @@ export function WeeklyPlan({
   // Saved state — compact reminder
   if (plan && !editing) {
     return (
-      <div className="flex items-center justify-between rounded-lg border border-white/[0.06] bg-white/[0.01] px-4 py-3">
-        <p className="text-xs text-white/40">
-          <span className="text-white/60">Your plan:</span> {plan.what}{" "}
-          <span className="text-white/30">on</span> {plan.when}
+      <div className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3">
+        <p className="text-xs text-muted-foreground">
+          <span className="text-muted-foreground">Your plan:</span> {plan.what}{" "}
+          <span className="text-foreground/30">on</span> {plan.when}
         </p>
         <button
           onClick={handleEdit}
-          className="shrink-0 text-[10px] text-white/40 hover:text-blue-400 transition-colors ml-3"
+          className="shrink-0 text-[10px] text-muted-foreground hover:text-primary transition-colors ml-3"
         >
           Edit
         </button>
@@ -104,8 +104,8 @@ export function WeeklyPlan({
 
   // Form state — input fields
   return (
-    <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-4 space-y-3">
-      <p className="text-[10px] font-mono uppercase tracking-wider text-blue-400/70">
+    <div className="rounded-lg border border-border bg-card p-4 space-y-3">
+      <p className="text-[10px] font-mono uppercase tracking-wider text-primary/70">
         Plan your week
       </p>
 
@@ -113,7 +113,7 @@ export function WeeklyPlan({
         <div>
           <label
             htmlFor="plan-what"
-            className="block text-xs text-white/40 mb-1"
+            className="block text-xs text-muted-foreground mb-1"
           >
             What will you ship this week?
           </label>
@@ -123,14 +123,14 @@ export function WeeklyPlan({
             value={what}
             onChange={(e) => setWhat(e.target.value)}
             placeholder="e.g. Landing page with signup flow"
-            className="w-full bg-transparent border-b border-white/[0.06] py-2 text-sm text-white placeholder:text-white/20 outline-none focus:border-blue-400/40 transition-colors"
+            className="w-full bg-transparent border-b border-border py-2 text-sm text-foreground placeholder:text-muted-foreground/30 outline-none focus:border-primary/40 transition-colors"
           />
         </div>
 
         <div>
           <label
             htmlFor="plan-when"
-            className="block text-xs text-white/40 mb-1"
+            className="block text-xs text-muted-foreground mb-1"
           >
             When specifically will you work on it?
           </label>
@@ -140,7 +140,7 @@ export function WeeklyPlan({
             value={when}
             onChange={(e) => setWhen(e.target.value)}
             placeholder="e.g. Tuesday and Thursday evenings"
-            className="w-full bg-transparent border-b border-white/[0.06] py-2 text-sm text-white placeholder:text-white/20 outline-none focus:border-blue-400/40 transition-colors"
+            className="w-full bg-transparent border-b border-border py-2 text-sm text-foreground placeholder:text-muted-foreground/30 outline-none focus:border-primary/40 transition-colors"
           />
         </div>
       </div>
@@ -148,7 +148,7 @@ export function WeeklyPlan({
       <button
         onClick={handleSave}
         disabled={!what.trim() || !when.trim()}
-        className="text-sm text-blue-400 hover:text-blue-300 disabled:text-white/20 disabled:cursor-not-allowed transition-colors"
+        className="text-sm text-primary hover:text-primary disabled:text-foreground/20 disabled:cursor-not-allowed transition-colors"
       >
         Save plan
       </button>

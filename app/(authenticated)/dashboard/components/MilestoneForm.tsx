@@ -182,15 +182,15 @@ export function MilestoneForm({
     <div
       ref={formRef}
       id="milestone-form"
-      className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-6 space-y-5"
+      className="rounded-xl border border-border bg-card p-6 space-y-5"
     >
       {/* Prompt */}
       <div className="space-y-1">
-        <p className="text-xs font-mono text-blue-400/70 uppercase tracking-wider">
+        <p className="text-xs font-mono text-primary/70 uppercase tracking-wider">
           Week {week} — {prompt.title}
         </p>
-        <p className="text-sm text-white/40">{prompt.prompt}</p>
-        <p className="text-xs text-white/40">
+        <p className="text-sm text-muted-foreground">{prompt.prompt}</p>
+        <p className="text-xs text-muted-foreground">
           Deliverable: {prompt.deliverable}
         </p>
       </div>
@@ -200,7 +200,7 @@ export function MilestoneForm({
         <div>
           <label
             htmlFor={`milestone-shipped-w${week}`}
-            className="block text-xs font-medium text-white/50 mb-1.5"
+            className="block text-xs font-medium text-muted-foreground mb-1.5"
           >
             What did you ship this week?
           </label>
@@ -215,15 +215,15 @@ export function MilestoneForm({
             maxLength={MAX_FIELD_LENGTH}
             aria-required
             aria-invalid={!shipped.trim() && confirming}
-            className={`w-full rounded-lg border bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 resize-none ${!shipped.trim() && confirming ? "border-red-500/40" : "border-white/[0.08]"}`}
+            className={`w-full rounded-lg border bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/50 focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20 resize-none ${!shipped.trim() && confirming ? "border-destructive/40" : "border-border"}`}
           />
           <div className="flex items-center justify-between mt-0.5">
             {!shipped.trim() && confirming ? (
-              <p className="text-[10px] text-red-400/70">Required</p>
+              <p className="text-[10px] text-destructive/70">Required</p>
             ) : (
               <span />
             )}
-            <p className="text-[10px] text-white/30">
+            <p className="text-[10px] text-foreground/30">
               {shipped.length} / {MAX_FIELD_LENGTH}
             </p>
           </div>
@@ -232,7 +232,7 @@ export function MilestoneForm({
         <div>
           <label
             htmlFor={`milestone-learned-w${week}`}
-            className="block text-xs font-medium text-white/50 mb-1.5"
+            className="block text-xs font-medium text-muted-foreground mb-1.5"
           >
             What did you learn?
           </label>
@@ -247,15 +247,15 @@ export function MilestoneForm({
             maxLength={MAX_FIELD_LENGTH}
             aria-required
             aria-invalid={!learned.trim() && confirming}
-            className={`w-full rounded-lg border bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 resize-none ${!learned.trim() && confirming ? "border-red-500/40" : "border-white/[0.08]"}`}
+            className={`w-full rounded-lg border bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/50 focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20 resize-none ${!learned.trim() && confirming ? "border-destructive/40" : "border-border"}`}
           />
           <div className="flex items-center justify-between mt-0.5">
             {!learned.trim() && confirming ? (
-              <p className="text-[10px] text-red-400/70">Required</p>
+              <p className="text-[10px] text-destructive/70">Required</p>
             ) : (
               <span />
             )}
-            <p className="text-[10px] text-white/30">
+            <p className="text-[10px] text-foreground/30">
               {learned.length} / {MAX_FIELD_LENGTH}
             </p>
           </div>
@@ -264,7 +264,7 @@ export function MilestoneForm({
         <div>
           <label
             htmlFor={`milestone-next-w${week}`}
-            className="block text-xs font-medium text-white/50 mb-1.5"
+            className="block text-xs font-medium text-muted-foreground mb-1.5"
           >
             What&apos;s next?
           </label>
@@ -277,15 +277,15 @@ export function MilestoneForm({
             maxLength={MAX_FIELD_LENGTH}
             aria-required
             aria-invalid={!next.trim() && confirming}
-            className={`w-full rounded-lg border bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 resize-none ${!next.trim() && confirming ? "border-red-500/40" : "border-white/[0.08]"}`}
+            className={`w-full rounded-lg border bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/50 focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20 resize-none ${!next.trim() && confirming ? "border-destructive/40" : "border-border"}`}
           />
           <div className="flex items-center justify-between mt-0.5">
             {!next.trim() && confirming ? (
-              <p className="text-[10px] text-red-400/70">Required</p>
+              <p className="text-[10px] text-destructive/70">Required</p>
             ) : (
               <span />
             )}
-            <p className="text-[10px] text-white/30">
+            <p className="text-[10px] text-foreground/30">
               {next.length} / {MAX_FIELD_LENGTH}
             </p>
           </div>
@@ -295,7 +295,7 @@ export function MilestoneForm({
         <div>
           <label
             htmlFor={`milestone-evidence-w${week}`}
-            className="block text-xs font-medium text-white/50 mb-1.5"
+            className="block text-xs font-medium text-muted-foreground mb-1.5"
           >
             Evidence links (optional, max {MAX_EVIDENCE_LINKS})
           </label>
@@ -309,12 +309,12 @@ export function MilestoneForm({
                 e.key === "Enter" && (e.preventDefault(), addLink())
               }
               placeholder="https://..."
-              className="flex-1 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20"
+              className="flex-1 rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/50 focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20"
             />
             <button
               type="button"
               onClick={addLink}
-              className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-xs text-white/40 hover:text-white/60 hover:border-white/15 transition-colors"
+              className="rounded-lg border border-border bg-input px-3 py-2 text-xs text-muted-foreground hover:text-muted-foreground hover:border-border-hover transition-colors"
             >
               Add
             </button>
@@ -324,7 +324,7 @@ export function MilestoneForm({
               {evidenceLinks.map((url) => (
                 <span
                   key={url}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] px-2.5 py-1 text-xs text-white/50"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-secondary border border-border px-2.5 py-1 text-xs text-muted-foreground"
                 >
                   {(() => {
                     try {
@@ -335,7 +335,7 @@ export function MilestoneForm({
                   })()}
                   <button
                     onClick={() => removeLink(url)}
-                    className="text-white/40 hover:text-white/60"
+                    className="text-muted-foreground hover:text-muted-foreground"
                   >
                     ×
                   </button>
@@ -349,14 +349,14 @@ export function MilestoneForm({
       {/* Submit */}
       <div className="space-y-2">
         {confirming && !isEditMode && (
-          <p className="text-xs text-amber-400/70 text-center">
+          <p className="text-xs text-warning/70 text-center">
             This will advance you to{" "}
             {week < 5 ? `Week ${week + 1}` : "program completion"}. Click again
             to confirm.
           </p>
         )}
         {confirming && isEditMode && (
-          <p className="text-xs text-amber-400/70 text-center">
+          <p className="text-xs text-warning/70 text-center">
             Click again to confirm your changes.
           </p>
         )}
@@ -364,7 +364,7 @@ export function MilestoneForm({
           {confirming && (
             <button
               onClick={() => setConfirming(false)}
-              className="flex-1 rounded-full border border-white/[0.08] bg-white/[0.02] px-6 py-3 text-sm text-white/40 hover:text-white/60 transition-colors"
+              className="flex-1 rounded-full border border-border bg-card px-6 py-3 text-sm text-muted-foreground hover:text-muted-foreground transition-colors"
             >
               Cancel
             </button>
@@ -372,7 +372,7 @@ export function MilestoneForm({
           {!confirming && onCancelEdit && (
             <button
               onClick={onCancelEdit}
-              className="flex-1 rounded-full border border-white/[0.08] bg-white/[0.02] px-6 py-3 text-sm text-white/40 hover:text-white/60 transition-colors"
+              className="flex-1 rounded-full border border-border bg-card px-6 py-3 text-sm text-muted-foreground hover:text-muted-foreground transition-colors"
             >
               Cancel
             </button>
@@ -380,8 +380,8 @@ export function MilestoneForm({
           <button
             onClick={() => void handleSubmit()}
             disabled={!isValid || submitting}
-            className={`flex-1 rounded-full px-6 py-3 text-sm font-medium text-white hover:brightness-110 transition-all disabled:opacity-30 disabled:cursor-not-allowed ${
-              confirming ? "bg-amber-500" : "bg-blue-500"
+            className={`flex-1 rounded-full px-6 py-3 text-sm font-medium text-foreground hover:brightness-110 transition-all disabled:opacity-30 disabled:cursor-not-allowed ${
+              confirming ? "bg-warning" : "bg-primary"
             }`}
           >
             {submitting
@@ -396,7 +396,7 @@ export function MilestoneForm({
           </button>
         </div>
         {!confirming && !submitting && isValid && (
-          <p className="text-[10px] text-white/25 text-center">
+          <p className="text-[10px] text-foreground/25 text-center">
             Press{" "}
             {typeof navigator !== "undefined" &&
             /Mac/i.test(navigator.userAgent)

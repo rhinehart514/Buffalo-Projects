@@ -56,10 +56,10 @@ export function IdentityCard({
           : `${milestones.length} shipped, ${remaining} to go`;
 
   return (
-    <div className="shrink-0 border-b border-white/[0.06]">
+    <div className="shrink-0 border-b border-border">
       {/* Full-width progress bar */}
       <div
-        className="h-1 bg-white/[0.04]"
+        className="h-1 bg-secondary"
         role="progressbar"
         aria-valuenow={currentWeek ?? milestones.length}
         aria-valuemin={0}
@@ -67,7 +67,7 @@ export function IdentityCard({
         aria-label="Program progress"
       >
         <div
-          className={`h-full transition-all duration-500 ${isComplete ? "bg-emerald-500/60" : "bg-blue-500/60"}`}
+          className={`h-full transition-all duration-500 ${isComplete ? "bg-success/60" : "bg-primary/60"}`}
           style={{ width: `${progress}%` }}
         />
       </div>
@@ -75,13 +75,13 @@ export function IdentityCard({
       {/* Identity line */}
       <div className="flex items-center justify-between px-6 py-3 md:px-8">
         <div className="flex items-center gap-3 min-w-0">
-          <h1 className="truncate text-sm font-semibold text-white">
+          <h1 className="truncate text-sm font-semibold text-foreground">
             {displayName}
           </h1>
-          <span className="text-xs text-white/40">&middot;</span>
-          <span className="text-xs text-white/50">{trackLabel}</span>
-          <span className="text-xs text-white/40">&middot;</span>
-          <span className="text-xs text-white/50">
+          <span className="text-xs text-muted-foreground">&middot;</span>
+          <span className="text-xs text-muted-foreground">{trackLabel}</span>
+          <span className="text-xs text-muted-foreground">&middot;</span>
+          <span className="text-xs text-muted-foreground">
             {builder.status === "completed"
               ? "Complete"
               : isSolo
@@ -94,19 +94,19 @@ export function IdentityCard({
 
         <div className="flex items-center gap-2">
           {streak > 1 && (
-            <span className="hidden rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] text-amber-400 md:inline">
+            <span className="hidden rounded-full border border-warning/30 bg-warning/10 px-2 py-0.5 text-[10px] text-warning md:inline">
               {streak}-week streak
             </span>
           )}
-          <span className="hidden text-xs text-white/50 md:inline">
+          <span className="hidden text-xs text-muted-foreground md:inline">
             {motivationText}
           </span>
           {milestones.length > 0 && (
             <span
               className={`rounded-full border px-2 py-0.5 text-[10px] ${
                 isComplete
-                  ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400 font-medium"
-                  : "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                  ? "border-success/40 bg-success/15 text-success font-medium"
+                  : "border-success/30 bg-success/10 text-success"
               }`}
             >
               {isComplete
@@ -115,7 +115,7 @@ export function IdentityCard({
             </span>
           )}
           {builder.cohort && (
-            <span className="rounded-full border border-blue-500/30 bg-blue-500/10 px-2 py-0.5 text-[10px] uppercase tracking-wider text-blue-400">
+            <span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] uppercase tracking-wider text-primary">
               {builder.cohort}
             </span>
           )}

@@ -44,11 +44,11 @@ export function Timeline({
       <div className="space-y-6">
         {/* Chronological milestone history */}
         <div className="space-y-1">
-          <p className="mb-3 text-[10px] font-mono uppercase tracking-wider text-white/40">
+          <p className="mb-3 text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
             Milestones
           </p>
           {milestones.length === 0 ? (
-            <p className="text-xs text-white/40 py-2">
+            <p className="text-xs text-muted-foreground py-2">
               No milestones yet. Submit your first one to get started.
             </p>
           ) : (
@@ -62,20 +62,20 @@ export function Timeline({
                   onClick={() =>
                     setExpandedWeek(expandedWeek === m.week ? null : m.week)
                   }
-                  className="flex w-full items-start gap-3 py-2 text-left cursor-pointer hover:bg-white/[0.02] -mx-3 px-3 rounded-lg transition-colors"
+                  className="flex w-full items-start gap-3 py-2 text-left cursor-pointer hover:bg-secondary -mx-3 px-3 rounded-lg transition-colors"
                 >
                   <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-[10px] font-bold text-emerald-400">
                     ✓
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-medium text-white/40">
+                    <p className="text-xs font-medium text-muted-foreground">
                       Milestone {m.week}
                     </p>
-                    <p className="text-[10px] text-white/30 truncate">
+                    <p className="text-[10px] text-foreground/30 truncate">
                       {m.shipped}
                     </p>
                   </div>
-                  <span className="text-[10px] text-white/50 mt-0.5">
+                  <span className="text-[10px] text-muted-foreground mt-0.5">
                     {expandedWeek === m.week ? "▾" : "▸"}
                   </span>
                 </button>
@@ -83,28 +83,28 @@ export function Timeline({
           )}
           {/* Expanded milestone content */}
           {expandedWeek && milestoneMap.get(expandedWeek) && (
-            <div className="ml-8 mb-2 rounded-lg border border-white/[0.06] bg-white/[0.01] p-3 space-y-1.5">
+            <div className="ml-8 mb-2 rounded-lg border border-border bg-card p-3 space-y-1.5">
               <div>
-                <span className="text-[10px] text-white/50 uppercase">
+                <span className="text-[10px] text-muted-foreground uppercase">
                   Shipped:{" "}
                 </span>
-                <span className="text-xs text-white/60">
+                <span className="text-xs text-muted-foreground">
                   {milestoneMap.get(expandedWeek)!.shipped}
                 </span>
               </div>
               <div>
-                <span className="text-[10px] text-white/50 uppercase">
+                <span className="text-[10px] text-muted-foreground uppercase">
                   Learned:{" "}
                 </span>
-                <span className="text-xs text-white/60">
+                <span className="text-xs text-muted-foreground">
                   {milestoneMap.get(expandedWeek)!.learned}
                 </span>
               </div>
               <div>
-                <span className="text-[10px] text-white/50 uppercase">
+                <span className="text-[10px] text-muted-foreground uppercase">
                   Next:{" "}
                 </span>
-                <span className="text-xs text-white/60">
+                <span className="text-xs text-muted-foreground">
                   {milestoneMap.get(expandedWeek)!.next}
                 </span>
               </div>
@@ -115,7 +115,7 @@ export function Timeline({
         {/* Deadlines from opportunities */}
         {deadlines.length > 0 && (
           <div className="space-y-1">
-            <p className="mb-3 text-[10px] font-mono uppercase tracking-wider text-white/40">
+            <p className="mb-3 text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
               Deadlines
             </p>
             {deadlines.map((opp) => (
@@ -124,12 +124,14 @@ export function Timeline({
                 href={opp.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-3 rounded-lg py-1.5 hover:bg-white/[0.02] transition-colors"
+                className="flex items-center gap-3 rounded-lg py-1.5 hover:bg-secondary transition-colors"
               >
-                <span className="w-20 shrink-0 text-[10px] font-mono text-white/40">
+                <span className="w-20 shrink-0 text-[10px] font-mono text-muted-foreground">
                   {formatDeadline(opp.deadline!)}
                 </span>
-                <p className="truncate text-xs text-white/40">{opp.title}</p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {opp.title}
+                </p>
               </a>
             ))}
           </div>
@@ -142,7 +144,7 @@ export function Timeline({
     <div className="space-y-6">
       {/* Week schedule */}
       <div className="space-y-1">
-        <p className="mb-3 text-[10px] font-mono uppercase tracking-wider text-white/40">
+        <p className="mb-3 text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
           Schedule
         </p>
         {([1, 2, 3, 4, 5] as Week[]).map((week) => {
@@ -160,10 +162,10 @@ export function Timeline({
                     <span
                       className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
                         done
-                          ? "bg-emerald-500/20 text-emerald-400"
+                          ? "bg-success/20 text-success"
                           : isCurrent
-                            ? "bg-blue-500/20 text-blue-400 ring-1 ring-blue-500/30"
-                            : "bg-white/[0.04] text-white/40"
+                            ? "bg-primary/20 text-primary ring-1 ring-ring/30"
+                            : "bg-secondary text-muted-foreground"
                       }`}
                     >
                       {done ? "\u2713" : week}
@@ -172,22 +174,22 @@ export function Timeline({
                       <p
                         className={`text-xs font-medium ${
                           done
-                            ? "text-white/40"
+                            ? "text-muted-foreground"
                             : isCurrent
-                              ? "text-white/70"
-                              : "text-white/40"
+                              ? "text-foreground/70"
+                              : "text-muted-foreground"
                         }`}
                       >
                         {prompt.title}
                       </p>
                       {isCurrent && (
-                        <p className="mt-0.5 text-[10px] text-blue-400/50">
+                        <p className="mt-0.5 text-[10px] text-primary/50">
                           This week
                         </p>
                       )}
                     </div>
                     {done && (
-                      <span className="text-[10px] text-white/50 mt-0.5">
+                      <span className="text-[10px] text-muted-foreground mt-0.5">
                         {isExpanded ? "▾" : "▸"}
                       </span>
                     )}
@@ -197,16 +199,14 @@ export function Timeline({
                   <button
                     type="button"
                     onClick={() => setExpandedWeek(isExpanded ? null : week)}
-                    className="flex w-full items-start gap-3 py-2 text-left cursor-pointer hover:bg-white/[0.02] -mx-3 px-3 rounded-lg transition-colors"
+                    className="flex w-full items-start gap-3 py-2 text-left cursor-pointer hover:bg-secondary -mx-3 px-3 rounded-lg transition-colors"
                   >
                     {inner}
                   </button>
                 ) : (
                   <div
                     className={`flex w-full items-start gap-3 py-2 text-left ${
-                      isCurrent
-                        ? "-mx-3 rounded-lg bg-blue-500/[0.04] px-3"
-                        : ""
+                      isCurrent ? "-mx-3 rounded-lg bg-primary/[0.04] px-3" : ""
                     }`}
                   >
                     {inner}
@@ -215,28 +215,28 @@ export function Timeline({
               })()}
               {/* Expanded milestone content */}
               {isExpanded && milestone && (
-                <div className="ml-8 mb-2 rounded-lg border border-white/[0.06] bg-white/[0.01] p-3 space-y-1.5">
+                <div className="ml-8 mb-2 rounded-lg border border-border bg-card p-3 space-y-1.5">
                   <div>
-                    <span className="text-[10px] text-white/50 uppercase">
+                    <span className="text-[10px] text-muted-foreground uppercase">
                       Shipped:{" "}
                     </span>
-                    <span className="text-xs text-white/60">
+                    <span className="text-xs text-muted-foreground">
                       {milestone.shipped}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-white/50 uppercase">
+                    <span className="text-[10px] text-muted-foreground uppercase">
                       Learned:{" "}
                     </span>
-                    <span className="text-xs text-white/60">
+                    <span className="text-xs text-muted-foreground">
                       {milestone.learned}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-white/50 uppercase">
+                    <span className="text-[10px] text-muted-foreground uppercase">
                       Next:{" "}
                     </span>
-                    <span className="text-xs text-white/60">
+                    <span className="text-xs text-muted-foreground">
                       {milestone.next}
                     </span>
                   </div>
@@ -250,7 +250,7 @@ export function Timeline({
       {/* Deadlines from opportunities */}
       {deadlines.length > 0 && (
         <div className="space-y-1">
-          <p className="mb-3 text-[10px] font-mono uppercase tracking-wider text-white/40">
+          <p className="mb-3 text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
             Deadlines
           </p>
           {deadlines.map((opp) => (
@@ -259,12 +259,14 @@ export function Timeline({
               href={opp.link}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-3 rounded-lg py-1.5 hover:bg-white/[0.02] transition-colors"
+              className="flex items-center gap-3 rounded-lg py-1.5 hover:bg-secondary transition-colors"
             >
-              <span className="w-20 shrink-0 text-[10px] font-mono text-white/40">
+              <span className="w-20 shrink-0 text-[10px] font-mono text-muted-foreground">
                 {formatDeadline(opp.deadline!)}
               </span>
-              <p className="truncate text-xs text-white/40">{opp.title}</p>
+              <p className="truncate text-xs text-muted-foreground">
+                {opp.title}
+              </p>
             </a>
           ))}
         </div>
