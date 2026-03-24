@@ -31,7 +31,6 @@ export function HomeScreen() {
 
   return (
     <div className="bg-background text-foreground">
-
       {/* ── Hero block ─────────────────────────────────────────────── */}
       <div className="container pt-32 md:pt-40 pb-20 md:pb-28">
         <h1
@@ -47,10 +46,10 @@ export function HomeScreen() {
           Spring 2026 · Starts April 7
         </p>
         <Link
-          href="/apply"
+          href="/signup"
           className="mt-8 inline-flex items-center bg-primary text-primary-foreground hover:bg-primary-hover transition-colors rounded-button px-6 text-sm font-medium min-h-[44px]"
         >
-          Apply now
+          Join now
         </Link>
       </div>
 
@@ -95,14 +94,14 @@ export function HomeScreen() {
           April 7 is the start.
         </h2>
         <p className="text-sm text-muted-foreground mt-4">
-          Free. Takes 2 minutes to apply.
+          Free. Takes 2 minutes to sign up.
         </p>
         <div className="mt-8 flex flex-col sm:flex-row items-start sm:items-center gap-4">
           <Link
-            href="/apply"
+            href="/signup"
             className="inline-flex items-center bg-primary text-primary-foreground hover:bg-primary-hover transition-colors rounded-button px-6 text-sm font-medium min-h-[44px]"
           >
-            Apply now
+            Join now
           </Link>
           <Link
             href="/signin"
@@ -125,10 +124,10 @@ export function HomeScreen() {
               Program
             </Link>
             <Link
-              href="/apply"
+              href="/signup"
               className="hover:text-foreground transition-colors"
             >
-              Apply
+              Join
             </Link>
             <a
               href="https://github.com/rhinehart514/Buffalo-Projects"
@@ -141,7 +140,6 @@ export function HomeScreen() {
           </div>
         </div>
       </div>
-
     </div>
   );
 }

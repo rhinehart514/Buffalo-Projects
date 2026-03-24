@@ -73,6 +73,13 @@ export function middleware(request: NextRequest) {
     );
   }
 
+  // Apply → Signup (Phase 3 — no application process, direct sign-up)
+  if (pathname === "/apply") {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL("/signup", request.url), 301),
+    );
+  }
+
   // Legacy profile route → Dashboard
   if (pathname === "/profile") {
     return applySecurityHeaders(
