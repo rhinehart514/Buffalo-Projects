@@ -19,9 +19,9 @@ export function QRButton({ url, name }: QRButtonProps) {
 
   // Close on Escape
   useEffect(() => {
-    if (!open) return;
+    if (!open) { return; }
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
+      if (e.key === "Escape") { close(); }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -29,7 +29,7 @@ export function QRButton({ url, name }: QRButtonProps) {
 
   // Lock body scroll when open
   useEffect(() => {
-    if (!open) return;
+    if (!open) { return; }
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = "";
@@ -96,7 +96,7 @@ export function QRButton({ url, name }: QRButtonProps) {
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm"
           onClick={(e) => {
-            if (e.target === e.currentTarget) close();
+            if (e.target === e.currentTarget) { close(); }
           }}
           role="dialog"
           aria-modal="true"

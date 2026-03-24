@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 
 import { verifyAdmin } from "@/lib/adminAuth";
-import { adminDb } from "@/services/firebaseAdmin";
 import type { DigestData } from "@/lib/digestEmail";
+import { adminDb } from "@/services/firebaseAdmin";
 
 /**
  * GET /api/digest — Generate weekly digest data

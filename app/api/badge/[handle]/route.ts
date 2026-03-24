@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { getBuilderByHandle } from "@/services/acceleratorService";
 
 function formatCohort(cohort?: string): string {
-  if (!cohort) return "Builder";
+  if (!cohort) { return "Builder"; }
   // "spring-2026" → "Cohort 1 · 2026" (first cohort is spring 2026)
   const parts = cohort.split("-");
   const year = parts[1] ?? "2026";

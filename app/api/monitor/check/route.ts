@@ -15,7 +15,7 @@ import {
 
 function normalizeUrl(raw: string): string | null {
   let url = raw.trim();
-  if (!url) return null;
+  if (!url) { return null; }
 
   // Auto-add https:// if no protocol
   if (!/^https?:\/\//i.test(url)) {
@@ -165,8 +165,8 @@ export async function POST(request: Request) {
             projectUrlStatus: result.status,
             projectUrlLastChecked: new Date(),
           });
-          if (result.status === "live") live++;
-          else down++;
+          if (result.status === "live") { live++; }
+          else { down++; }
         } catch (err) {
           console.error(
             `Failed to update builder ${result.uid} status:`,

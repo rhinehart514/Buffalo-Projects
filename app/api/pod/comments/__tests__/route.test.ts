@@ -13,11 +13,11 @@ vi.mock("@/services/acceleratorService", () => ({
   addComment: vi.fn(),
 }));
 
-const { mockSubmissionGet, mockDoc, mockCollection } = vi.hoisted(() => {
+const { mockSubmissionGet, _mockDoc, mockCollection } = vi.hoisted(() => {
   const mockSubmissionGet = vi.fn();
-  const mockDoc = vi.fn().mockReturnValue({ get: mockSubmissionGet });
-  const mockCollection = vi.fn().mockReturnValue({ doc: mockDoc });
-  return { mockSubmissionGet, mockDoc, mockCollection };
+  const _mockDoc = vi.fn().mockReturnValue({ get: mockSubmissionGet });
+  const mockCollection = vi.fn().mockReturnValue({ doc: _mockDoc });
+  return { mockSubmissionGet, _mockDoc, mockCollection };
 });
 
 vi.mock("@/services/firebaseAdmin", () => ({

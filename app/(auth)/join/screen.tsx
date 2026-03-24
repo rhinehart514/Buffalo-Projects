@@ -14,8 +14,8 @@ import {
 import { toast } from "sonner";
 
 import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
-import { suggestHandle, validateHandle } from "@/lib/handle";
 import { getIdToken } from "@/lib/getIdToken";
+import { suggestHandle, validateHandle } from "@/lib/handle";
 import { auth } from "@/services/firebase";
 
 // ── Types ──────────────────────────────────────────────────────────────

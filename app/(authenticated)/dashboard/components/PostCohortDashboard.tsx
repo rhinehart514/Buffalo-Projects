@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { OpportunityCard } from "./OpportunityCard";
+
 import type {
   Builder,
   Opportunity,
   WeeklyMilestone,
 } from "@/types/accelerator";
-import { OpportunityCard } from "./OpportunityCard";
 
 interface ViewStats {
   totalViews: number;
@@ -122,7 +123,6 @@ export function PostCohortDashboard({
               <div className="space-y-3">
                 {builder.avatarUrl && (
                   <div className="h-12 w-12 rounded-full bg-muted overflow-hidden">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={builder.avatarUrl}
                       alt=""

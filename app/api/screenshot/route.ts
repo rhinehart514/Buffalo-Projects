@@ -53,8 +53,8 @@ export async function POST(request: Request) {
       );
 
       for (const r of results) {
-        if (r.status === "fulfilled" && r.value === "ok") captured++;
-        else failed++;
+        if (r.status === "fulfilled" && r.value === "ok") { captured++; }
+        else { failed++; }
       }
     }
 
@@ -119,15 +119,15 @@ async function captureScreenshot(projectUrl: string): Promise<string | null> {
     });
     clearTimeout(timeout);
 
-    if (!res.ok) return null;
+    if (!res.ok) { return null; }
 
-    const data = await res.json();
+    const data = await res.json() as { data?: { screenshot?: { url?: string } }; screenshot?: { url?: string } };
 
     // Microlink with embed=screenshot.url redirects to the image
     // But when called with Accept: application/json, it returns JSON
     // The screenshot URL is in data.screenshot.url
     const screenshotUrl =
-      data?.data?.screenshot?.url || data?.screenshot?.url || null;
+      data?.data?.screenshot?.url ?? data?.screenshot?.url ?? null;
 
     return screenshotUrl;
   } catch {

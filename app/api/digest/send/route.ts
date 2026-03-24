@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 
 import { verifyAdmin } from "@/lib/adminAuth";
-import { adminDb } from "@/services/firebaseAdmin";
 import { generateDigestEmail } from "@/lib/digestEmail";
 import type { DigestData } from "@/lib/digestEmail";
+import { adminDb } from "@/services/firebaseAdmin";
 import { isEmailConfigured, getEmailConfig, getSiteUrl } from "@/utils/env";
 
 /**
@@ -104,11 +104,11 @@ export async function POST(request: Request) {
         }
       } else {
         // No email provider configured — log the email for development/testing
-        console.log(
+        console.warn(
           `[Digest] Would send to ${builder.email} (${builder.name})`,
         );
-        console.log(`[Digest] Subject: Buffalo Projects - Week of ${data.weekOf}`);
-        console.log(`[Digest] HTML length: ${html.length} bytes`);
+        console.warn(`[Digest] Subject: Buffalo Projects - Week of ${data.weekOf}`);
+        console.warn(`[Digest] HTML length: ${html.length} bytes`);
         sent++;
       }
     }

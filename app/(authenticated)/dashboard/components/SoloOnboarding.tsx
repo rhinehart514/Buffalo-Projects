@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-
-import { useSearchParams } from "next/navigation";
 
 import { celebrateMilestone } from "@/lib/celebrate";
 import { useAuthStore } from "@/stores/authStore";

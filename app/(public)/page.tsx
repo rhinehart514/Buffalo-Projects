@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 
-import { COHORT_START_LABEL } from "@/constants/cohort";
 import { HomeScreen } from "./home/HomeScreen";
+
+import { COHORT_START_LABEL } from "@/constants/cohort";
 
 const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";

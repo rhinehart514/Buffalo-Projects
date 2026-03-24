@@ -8,16 +8,16 @@ vi.mock("@/middleware/rateLimit", () => ({
   enforceApiRateLimit: vi.fn().mockResolvedValue({ allowed: true }),
 }));
 
-const { mockUpdate, mockDocGet, mockDocRef, mockCollection } = vi.hoisted(
+const { mockUpdate, mockDocGet, _mockDocRef, mockCollection } = vi.hoisted(
   () => {
     const mockUpdate = vi.fn().mockResolvedValue(undefined);
     const mockDocGet = vi.fn();
-    const mockDocRef = vi.fn().mockReturnValue({
+    const _mockDocRef = vi.fn().mockReturnValue({
       get: mockDocGet,
       update: mockUpdate,
     });
-    const mockCollection = vi.fn().mockReturnValue({ doc: mockDocRef });
-    return { mockUpdate, mockDocGet, mockDocRef, mockCollection };
+    const mockCollection = vi.fn().mockReturnValue({ doc: _mockDocRef });
+    return { mockUpdate, mockDocGet, _mockDocRef, mockCollection };
   },
 );
 

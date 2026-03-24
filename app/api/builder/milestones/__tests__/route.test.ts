@@ -6,7 +6,7 @@ const {
   mockTxSet,
   mockTxUpdate,
   mockBuilderDoc,
-  mockSubmissionDoc,
+  _mockSubmissionDoc,
   mockSubmissionGetDoc,
   mockRunTransaction,
   mockCollectionFn,
@@ -15,7 +15,7 @@ const {
   const mockTxSet = vi.fn();
   const mockTxUpdate = vi.fn();
   const mockBuilderDoc = vi.fn();
-  const mockSubmissionDoc = vi.fn();
+  const _mockSubmissionDoc = vi.fn();
   const mockSubmissionGetDoc = vi.fn();
   const mockRunTransaction = vi.fn(async (fn: (tx: any) => Promise<any>) => {
     const tx = { get: mockTxGet, set: mockTxSet, update: mockTxUpdate };
@@ -28,7 +28,7 @@ const {
     if (name === "submissions") {
       return {
         doc: (...args: any[]) => {
-          mockSubmissionDoc(...args);
+          _mockSubmissionDoc(...args);
           return {
             _type: "submissionRef",
             get: mockSubmissionGetDoc,
@@ -43,7 +43,7 @@ const {
     mockTxSet,
     mockTxUpdate,
     mockBuilderDoc,
-    mockSubmissionDoc,
+    _mockSubmissionDoc,
     mockSubmissionGetDoc,
     mockRunTransaction,
     mockCollectionFn,

@@ -67,7 +67,7 @@ export function SignUpScreen() {
       const suggested = suggestHandle(value);
       setHandle(suggested);
       setHandleAvailable(null);
-      if (debounceRef.current) clearTimeout(debounceRef.current);
+      if (debounceRef.current) { clearTimeout(debounceRef.current); }
       if (suggested.length >= 3) {
         debounceRef.current = setTimeout(
           () => void checkHandleAvailability(suggested),
@@ -89,7 +89,7 @@ export function SignUpScreen() {
     setHandleTouched(true);
     setHandleAvailable(null);
     setHandleError(null);
-    if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (debounceRef.current) { clearTimeout(debounceRef.current); }
     if (sanitized.length >= 3) {
       debounceRef.current = setTimeout(
         () => void checkHandleAvailability(sanitized),
@@ -105,7 +105,7 @@ export function SignUpScreen() {
     clearError();
     setPasswordError(null);
 
-    if (!name.trim()) return;
+    if (!name.trim()) { return; }
 
     // Password validation
     const hasMinLength = password.length >= 8;

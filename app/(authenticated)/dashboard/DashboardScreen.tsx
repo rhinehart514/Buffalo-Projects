@@ -12,12 +12,11 @@ import { ProjectPreview } from "./components/ProjectPreview";
 import { SoloOnboarding } from "./components/SoloOnboarding";
 import { ThisWeek } from "./components/ThisWeek";
 import { Timeline } from "./components/Timeline";
+import { useDashboardData } from "./hooks/useDashboardData";
 
 import { useAuthStore } from "@/stores/authStore";
 import type { Week } from "@/types/accelerator";
 import { WEEK_CURRICULUM } from "@/types/accelerator";
-
-import { useDashboardData } from "./hooks/useDashboardData";
 
 export function DashboardScreen() {
   const { user } = useAuthStore();

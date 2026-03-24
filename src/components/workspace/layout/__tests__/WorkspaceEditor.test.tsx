@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // ─── Mocks ──────────────────────────────────────────────────────────
@@ -13,8 +13,8 @@ vi.mock("next/navigation", () => ({
 // Mock next/dynamic — resolve all dynamic imports as simple stubs
 vi.mock("next/dynamic", () => ({
   default: (
-    loader: () => Promise<{ default: React.ComponentType }>,
-    opts?: { loading?: () => React.ReactNode },
+    _loader: () => Promise<{ default: React.ComponentType }>,
+    _opts?: { loading?: () => React.ReactNode },
   ) => {
     // Return a stub component that renders something identifiable
     const DynamicStub = (props: Record<string, unknown>) => {
@@ -101,7 +101,7 @@ vi.mock("@/components/unified", () => ({
     children,
     onClick,
     disabled,
-    className,
+    className: _className,
     variant,
     ...rest
   }: {
@@ -123,7 +123,7 @@ vi.mock("@/components/unified", () => ({
   Dialog: ({
     children,
     open,
-    onOpenChange,
+    onOpenChange: _onOpenChange,
   }: {
     children: React.ReactNode;
     open: boolean;
@@ -400,7 +400,7 @@ describe("WorkspaceEditor", () => {
     render(<WorkspaceEditor workspaceId="test-workspace-id" />);
 
     // Should not have the loading grid of 6 skeletons
-    const skeletons = screen.queryAllByTestId("skeleton");
+    const _skeletons = screen.queryAllByTestId("skeleton");
     // There may be skeletons from dynamic loading stubs, but not the 6-grid
     // The key indicator is the status bar is present (not shown during loading)
     expect(screen.getByTestId("editor-status-bar")).toBeInTheDocument();

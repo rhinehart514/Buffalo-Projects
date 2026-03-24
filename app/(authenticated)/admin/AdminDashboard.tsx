@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { getIdToken } from "@/lib/getIdToken";
-import { useAuthStore } from "@/stores/authStore";
-
+import { ApplicationCard } from "./components/ApplicationCard";
+import { OpportunitiesPanel } from "./components/OpportunitiesPanel";
+import { PodsPanel } from "./components/PodsPanel";
 import type {
   Application,
   BuilderItem,
@@ -14,9 +14,9 @@ import type {
   PodItem,
   Tab,
 } from "./types";
-import { ApplicationCard } from "./components/ApplicationCard";
-import { PodsPanel } from "./components/PodsPanel";
-import { OpportunitiesPanel } from "./components/OpportunitiesPanel";
+
+import { getIdToken } from "@/lib/getIdToken";
+import { useAuthStore } from "@/stores/authStore";
 
 export function AdminDashboard() {
   const { user } = useAuthStore();
@@ -65,7 +65,7 @@ export function AdminDashboard() {
     const loadAll = async () => {
       try {
         const idToken = await getIdToken();
-        if (!idToken) return;
+        if (!idToken) { return; }
         const res = await fetch("/api/admin/applications?status=all", {
           headers: { Authorization: `Bearer ${idToken}` },
         });
@@ -118,7 +118,7 @@ export function AdminDashboard() {
     const load = async () => {
       try {
         const idToken = await getIdToken();
-        if (!idToken) return;
+        if (!idToken) { return; }
         const res = await fetch("/api/admin/info-sessions", {
           headers: { Authorization: `Bearer ${idToken}` },
         });
@@ -140,7 +140,7 @@ export function AdminDashboard() {
     const load = async () => {
       try {
         const idToken = await getIdToken();
-        if (!idToken) return;
+        if (!idToken) { return; }
         const res = await fetch("/api/admin/mentors", {
           headers: { Authorization: `Bearer ${idToken}` },
         });
@@ -163,7 +163,7 @@ export function AdminDashboard() {
       setBuildersLoading(true);
       try {
         const idToken = await getIdToken();
-        if (!idToken) return;
+        if (!idToken) { return; }
         const res = await fetch("/api/admin/builders", {
           headers: { Authorization: `Bearer ${idToken}` },
         });
@@ -188,7 +188,7 @@ export function AdminDashboard() {
       setPodsLoading(true);
       try {
         const idToken = await getIdToken();
-        if (!idToken) return;
+        if (!idToken) { return; }
 
         const [podsRes, buildersRes] = await Promise.all([
           fetch("/api/admin/pods", {
@@ -236,7 +236,7 @@ export function AdminDashboard() {
     setPendingAction(null);
     try {
       const idToken = await getIdToken();
-      if (!idToken) return;
+      if (!idToken) { return; }
 
       const endpoint =
         decision === "accepted"

@@ -1,16 +1,16 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 // Use vi.hoisted so mock variables are available in hoisted vi.mock factories
-const { mockDocGet, mockDocUpdate, mockDocRef, mockCollection } = vi.hoisted(
+const { mockDocGet, mockDocUpdate, _mockDocRef, mockCollection } = vi.hoisted(
   () => {
     const mockDocGet = vi.fn();
     const mockDocUpdate = vi.fn().mockResolvedValue(undefined);
-    const mockDocRef = vi.fn().mockReturnValue({
+    const _mockDocRef = vi.fn().mockReturnValue({
       get: mockDocGet,
       update: mockDocUpdate,
     });
-    const mockCollection = vi.fn().mockReturnValue({ doc: mockDocRef });
-    return { mockDocGet, mockDocUpdate, mockDocRef, mockCollection };
+    const mockCollection = vi.fn().mockReturnValue({ doc: _mockDocRef });
+    return { mockDocGet, mockDocUpdate, _mockDocRef, mockCollection };
   },
 );
 

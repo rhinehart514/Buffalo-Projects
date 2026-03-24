@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { CurriculumSection } from "./CurriculumSection";
+
 import {
   COHORT,
   COHORT_START_LABEL,
   COHORT_START_SHORT,
 } from "@/constants/cohort";
-
-import { CurriculumSection } from "./CurriculumSection";
 
 export const metadata: Metadata = {
   title: "Program — Buffalo Projects",

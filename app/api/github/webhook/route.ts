@@ -21,7 +21,7 @@ export async function POST(request: Request) {
 
   let payload: WebhookPayload;
   try {
-    payload = await request.json();
+    payload = await request.json() as WebhookPayload;
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }

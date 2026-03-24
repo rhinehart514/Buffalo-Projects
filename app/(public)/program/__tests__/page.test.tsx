@@ -17,14 +17,14 @@ vi.mock("framer-motion", () => {
         return React.forwardRef(
           (props: Record<string, unknown>, ref: unknown) => {
             const {
-              variants,
-              initial,
-              animate,
-              whileHover,
-              whileTap,
-              whileInView,
-              exit,
-              transition,
+              variants: _variants,
+              initial: _initial,
+              animate: _animate,
+              whileHover: _whileHover,
+              whileTap: _whileTap,
+              whileInView: _whileInView,
+              exit: _exit,
+              transition: _transition,
               ...rest
             } = props;
             return React.createElement(prop, { ...rest, ref });

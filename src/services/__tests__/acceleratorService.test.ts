@@ -10,9 +10,9 @@ const {
   whereSpy,
   orderBySpy,
   limitSpy,
-  getSpy,
-  addSpy,
-  docSpy,
+  _getSpy,
+  _addSpy,
+  _docSpy,
   setSnap,
 } = vi.hoisted(() => {
   const _mockFieldValue = {
@@ -90,9 +90,9 @@ const {
     whereSpy: _whereSpy,
     orderBySpy: _orderBySpy,
     limitSpy: _limitSpy,
-    getSpy: _getSpy,
-    addSpy: _addSpy,
-    docSpy: _docSpy,
+    _getSpy: _getSpy,
+    _addSpy: _addSpy,
+    _docSpy: _docSpy,
     setSnap: (s: any) => {
       _snap = s;
     },

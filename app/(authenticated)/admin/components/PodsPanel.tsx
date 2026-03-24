@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { getIdToken } from "@/lib/getIdToken";
-
 import type { BuilderItem, PodItem } from "../types";
+
+import { getIdToken } from "@/lib/getIdToken";
 
 interface PodsPanelProps {
   pods: PodItem[];
@@ -31,7 +31,7 @@ export function PodsPanel({
     setCreating(true);
     try {
       const idToken = await getIdToken();
-      if (!idToken) return;
+      if (!idToken) { return; }
 
       const { getAuth } = await import("firebase/auth");
       const uid = getAuth().currentUser?.uid;

@@ -22,7 +22,7 @@ export async function GET(request: Request) {
 
   let uid: string;
   try {
-    const decoded = JSON.parse(Buffer.from(state, "base64url").toString("utf8"));
+    const decoded = JSON.parse(Buffer.from(state, "base64url").toString("utf8")) as { uid: string; ts: number };
     uid = decoded.uid;
     if (Date.now() - decoded.ts > 10 * 60 * 1000) {
       return NextResponse.redirect(
@@ -84,8 +84,7 @@ export async function GET(request: Request) {
       topics?: string[];
     }>;
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const builder = await getBuilder(uid) as any;
+    const builder = await getBuilder(uid) as { socialLinks?: Record<string, string>; avatarUrl?: string; bio?: string; githubRepoUrl?: string; tags?: string[] } | null;
     if (!builder) {
       return NextResponse.redirect(
         `${siteUrl}/dashboard/settings?github=error&reason=builder_not_found`,
@@ -97,22 +96,22 @@ export async function GET(request: Request) {
       socialLinks: { ...builder.socialLinks, github: `https://github.com/${githubUser.login}` },
     };
 
-    if (!builder["avatarUrl"] && githubUser.avatar_url) {
+    if (!builder.avatarUrl && githubUser.avatar_url) {
       updates["avatarUrl"] = githubUser.avatar_url;
     }
-    if (!builder["bio"] && githubUser.bio) {
+    if (!builder.bio && githubUser.bio) {
       updates["bio"] = githubUser.bio;
     }
 
     if (Array.isArray(repos) && repos.length > 0) {
-      if (!builder["githubRepoUrl"] && repos[0]?.html_url) {
+      if (!builder.githubRepoUrl && repos[0]?.html_url) {
         updates["githubRepoUrl"] = repos[0].html_url;
       }
 
       // Auto-detect tags from repo languages + topics
-      const detectedTags = new Set<string>(builder["tags"] || []);
+      const detectedTags = new Set<string>(builder.tags ?? []);
       for (const repo of repos.slice(0, 5)) {
-        if (repo.language) detectedTags.add(repo.language.toLowerCase());
+        if (repo.language) { detectedTags.add(repo.language.toLowerCase()); }
         if (Array.isArray(repo.topics)) {
           for (const topic of repo.topics.slice(0, 5)) {
             detectedTags.add(topic.toLowerCase());

@@ -1,6 +1,5 @@
-import type React from "react";
-
 import Link from "next/link";
+import type React from "react";
 
 import type { Builder, Week, WeeklyMilestone } from "@/types/accelerator";
 

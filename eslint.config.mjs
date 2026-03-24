@@ -22,7 +22,7 @@ export default [
         ecmaFeatures: {
           jsx: true,
         },
-        projectService: true,
+        project: "./tsconfig.eslint.json",
       },
       globals: {
         window: "readonly",
@@ -118,7 +118,7 @@ export default [
       parser: typescriptParser,
       parserOptions: {
         ecmaFeatures: { jsx: true },
-        project: "./tsconfig.json",
+        project: "./tsconfig.eslint.json",
       },
       globals: {
         window: "readonly",
@@ -138,6 +138,11 @@ export default [
       "@typescript-eslint/no-unsafe-call": "off",
       "@typescript-eslint/no-unsafe-return": "off",
       "@typescript-eslint/require-await": "off",
+      "no-undef": "off",
+      "@typescript-eslint/unbound-method": "off",
+      "@typescript-eslint/no-base-to-string": "off",
+      "@typescript-eslint/no-require-imports": "off",
+      "react/display-name": "off",
     },
   }, // Unit test overrides inside src
   {
@@ -155,6 +160,11 @@ export default [
       "@typescript-eslint/no-explicit-any": "off",
       "@typescript-eslint/no-empty-function": "off",
       "import/order": "off",
+      "no-undef": "off",
+      "@typescript-eslint/unbound-method": "off",
+      "@typescript-eslint/no-base-to-string": "off",
+      "@typescript-eslint/no-require-imports": "off",
+      "react/display-name": "off",
     },
   }, // Unit test overrides inside app (API routes, components)
   {
@@ -173,6 +183,11 @@ export default [
       "@typescript-eslint/no-empty-function": "off",
       "import/order": "off",
       "no-console": "off",
+      "no-undef": "off",
+      "@typescript-eslint/unbound-method": "off",
+      "@typescript-eslint/no-base-to-string": "off",
+      "@typescript-eslint/no-require-imports": "off",
+      "react/display-name": "off",
     },
   }, // Root-level test overrides
   {
@@ -191,6 +206,11 @@ export default [
       "@typescript-eslint/no-empty-function": "off",
       "import/order": "off",
       "no-console": "off",
+      "no-undef": "off",
+      "@typescript-eslint/unbound-method": "off",
+      "@typescript-eslint/no-base-to-string": "off",
+      "@typescript-eslint/no-require-imports": "off",
+      "react/display-name": "off",
     },
   }, // Test utilities under src/test
   {
@@ -208,6 +228,11 @@ export default [
       "@typescript-eslint/no-unsafe-argument": "off",
       "@typescript-eslint/no-unnecessary-type-assertion": "off",
       "import/order": "off",
+      "no-undef": "off",
+      "@typescript-eslint/unbound-method": "off",
+      "@typescript-eslint/no-base-to-string": "off",
+      "@typescript-eslint/no-require-imports": "off",
+      "react/display-name": "off",
     },
   },
   {

@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import type { Comment, Week, WeeklyMilestone } from "@/types/accelerator";
-
 import { MemberCards } from "./components/MemberCards";
 import { MilestonesSection } from "./components/MilestonesSection";
 import { useFetchPod } from "./hooks/useFetchPod";
+
+import type { Comment, Week, WeeklyMilestone } from "@/types/accelerator";
 
 export function PodView() {
   const { user, pod, members, milestones, setMilestones, loading } =
