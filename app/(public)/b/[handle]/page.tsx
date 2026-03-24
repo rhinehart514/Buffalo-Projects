@@ -195,7 +195,7 @@ export default async function BuilderProofPage({ params }: Props) {
       <div className="mx-auto px-6 md:px-12 lg:px-20 py-16 md:py-24 max-w-3xl space-y-10">
         <Link
           href="/builders"
-          className="inline-flex items-center gap-1.5 text-xs text-white/30 hover:text-white/50 transition-colors font-mono"
+          className="inline-flex items-center gap-1.5 text-xs text-foreground/30 hover:text-muted-foreground transition-colors font-mono"
         >
           ← Builders
         </Link>
@@ -209,34 +209,38 @@ export default async function BuilderProofPage({ params }: Props) {
                 alt={builder.name}
                 width={80}
                 height={80}
-                className="h-20 w-20 rounded-full object-cover border border-white/[0.08]"
+                className="h-20 w-20 rounded-full object-cover border border-border"
               />
             ) : (
-              <div className="flex h-20 w-20 items-center justify-center rounded-full bg-blue-500/15 border border-blue-500/20 text-2xl font-bold text-blue-400">
+              <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary/15 border border-primary/20 text-2xl font-bold text-primary">
                 {builder.name.charAt(0).toUpperCase()}
               </div>
             )}
 
             {/* Name */}
-            <h1 className="text-2xl font-bold text-white">{builder.name}</h1>
+            <h1 className="text-2xl font-bold text-foreground font-display">
+              {builder.name}
+            </h1>
           </div>
 
           {/* One-liner */}
           {displayOneLiner && (
-            <p className="text-sm text-white/55">Building {displayOneLiner}</p>
+            <p className="text-sm text-muted-foreground">
+              Building {displayOneLiner}
+            </p>
           )}
 
           {/* Badges + Activity */}
           <div className="flex flex-wrap items-center gap-2">
             {builder.cohort && (
-              <span className="rounded-full border border-blue-500/20 bg-blue-500/10 px-2.5 py-0.5 text-[10px] font-medium text-blue-400">
+              <span className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-[10px] font-medium text-primary">
                 {formatCohort(builder.cohort)}
               </span>
             )}
-            <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-0.5 text-[10px] font-medium text-white/50 uppercase tracking-wider">
+            <span className="rounded-full border border-border bg-input px-2.5 py-0.5 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
               {trackLabel}
             </span>
-            <span className="text-[10px] text-white/30">
+            <span className="text-[10px] text-foreground/30">
               {relativeTime(lastActiveDate)}
             </span>
           </div>
@@ -247,13 +251,13 @@ export default async function BuilderProofPage({ params }: Props) {
               {visibleTags.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-full bg-blue-500/10 border border-blue-500/20 px-3 py-1 text-xs text-blue-400"
+                  className="rounded-full bg-primary/10 border border-primary/20 px-3 py-1 text-xs text-primary"
                 >
                   {tag}
                 </span>
               ))}
               {overflowCount > 0 && (
-                <span className="rounded-full bg-white/[0.04] border border-white/[0.08] px-3 py-1 text-xs text-white/40">
+                <span className="rounded-full bg-secondary border border-border px-3 py-1 text-xs text-muted-foreground">
                   +{overflowCount} more
                 </span>
               )}
@@ -267,14 +271,14 @@ export default async function BuilderProofPage({ params }: Props) {
                 href={builder.projectUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full bg-blue-500 text-white px-6 py-2.5 text-sm font-medium hover:bg-blue-600 transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-full bg-primary text-foreground px-6 py-2.5 text-sm font-medium hover:bg-primary-hover transition-colors"
               >
                 See live project ↗
               </a>
             ) : (
               <a
                 href="#journey"
-                className="inline-flex items-center gap-1.5 rounded-full bg-blue-500 text-white px-6 py-2.5 text-sm font-medium hover:bg-blue-600 transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-full bg-primary text-foreground px-6 py-2.5 text-sm font-medium hover:bg-primary-hover transition-colors"
               >
                 View milestones ↓
               </a>
@@ -286,10 +290,10 @@ export default async function BuilderProofPage({ params }: Props) {
 
         {/* ── Section 2: Live Project ─────────────────────────────── */}
         {builder.projectUrl && (
-          <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] overflow-hidden">
+          <div className="rounded-xl border border-border bg-card overflow-hidden">
             {/* Screenshot placeholder */}
-            <div className="aspect-video bg-white/[0.03] flex items-center justify-center">
-              <p className="text-sm text-white/30">
+            <div className="aspect-video bg-input flex items-center justify-center">
+              <p className="text-sm text-foreground/30">
                 Auto-screenshot coming soon
               </p>
             </div>
@@ -300,7 +304,7 @@ export default async function BuilderProofPage({ params }: Props) {
                 <span className="text-sm">
                   {statusDot(builder.projectUrlStatus)}
                 </span>
-                <span className="text-xs text-white/50">
+                <span className="text-xs text-muted-foreground">
                   {statusLabel(builder.projectUrlStatus)}
                 </span>
               </div>
@@ -308,13 +312,13 @@ export default async function BuilderProofPage({ params }: Props) {
               {/* Tech stack from tags — show first few relevant ones */}
               {builder.tags.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-white/40 self-center mr-1">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground self-center mr-1">
                     Tech stack
                   </span>
                   {builder.tags.slice(0, 4).map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full bg-white/[0.04] border border-white/[0.08] px-2 py-0.5 text-[10px] text-white/50"
+                      className="rounded-full bg-secondary border border-border px-2 py-0.5 text-[10px] text-muted-foreground"
                     >
                       {tag}
                     </span>
@@ -328,7 +332,7 @@ export default async function BuilderProofPage({ params }: Props) {
                   href={builder.projectUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm text-blue-400/70 hover:text-blue-400 transition-colors"
+                  className="text-sm text-primary/70 hover:text-primary transition-colors"
                 >
                   Try it ↗
                 </a>
@@ -337,14 +341,14 @@ export default async function BuilderProofPage({ params }: Props) {
                     href={builder.githubRepoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm text-blue-400/70 hover:text-blue-400 transition-colors"
+                    className="text-sm text-primary/70 hover:text-primary transition-colors"
                   >
                     View on GitHub ↗
                   </a>
                 )}
                 <Link
                   href={`/b/${handle}/project`}
-                  className="text-sm text-blue-400/70 hover:text-blue-400 transition-colors"
+                  className="text-sm text-primary/70 hover:text-primary transition-colors"
                 >
                   View full project →
                 </Link>
@@ -356,24 +360,24 @@ export default async function BuilderProofPage({ params }: Props) {
         {/* ── Section 3: Vouches ──────────────────────────────────── */}
         {vouches.length > 0 && (
           <div className="space-y-3">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
               VOUCHES
             </p>
             {vouches.slice(0, 2).map((v) => (
               <div
                 key={v.id}
-                className="rounded-lg border border-white/[0.06] bg-white/[0.01] px-4 py-3 space-y-1"
+                className="rounded-lg border border-border bg-card px-4 py-3 space-y-1"
               >
-                <p className="text-sm italic text-white/60">
+                <p className="text-sm italic text-muted-foreground">
                   &ldquo;{v.text}&rdquo;
                 </p>
-                <p className="text-xs text-white/40">
+                <p className="text-xs text-muted-foreground">
                   &mdash; {v.authorName}, {v.authorRole}
                 </p>
               </div>
             ))}
             {vouches.length > 2 && (
-              <p className="text-xs text-white/40">
+              <p className="text-xs text-muted-foreground">
                 See all {vouches.length} vouches
               </p>
             )}
@@ -383,12 +387,12 @@ export default async function BuilderProofPage({ params }: Props) {
         {/* ── Section 4: The Journey ──────────────────────────────── */}
         <div id="journey" className="space-y-4">
           <div className="flex items-center justify-between mb-4">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
               THE JOURNEY
             </p>
             <Link
               href={`/b/${handle}/project`}
-              className="text-xs text-blue-400/60 hover:text-blue-400 transition-colors"
+              className="text-xs text-primary/60 hover:text-primary transition-colors"
             >
               View full project &rarr;
             </Link>
@@ -404,20 +408,20 @@ export default async function BuilderProofPage({ params }: Props) {
                   return (
                     <div
                       key={m.id}
-                      className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-4 mb-3 space-y-2"
+                      className="rounded-lg border border-border bg-card p-4 mb-3 space-y-2"
                     >
                       {/* Week label + curriculum title */}
                       <div className="space-y-0.5">
-                        <p className="text-xs font-mono text-blue-400/50 uppercase">
+                        <p className="text-xs font-mono text-primary/50 uppercase">
                           {isSolo ? `Update ${m.week}` : `Week ${m.week}`}
                           {weekPrompt && (
-                            <span className="text-white/30 normal-case ml-2">
+                            <span className="text-foreground/30 normal-case ml-2">
                               · {weekPrompt.title}
                             </span>
                           )}
                         </p>
                         {m.submittedAt && (
-                          <span className="text-[10px] text-white/30 block">
+                          <span className="text-[10px] text-foreground/30 block">
                             {(() => {
                               try {
                                 const d =
@@ -443,27 +447,33 @@ export default async function BuilderProofPage({ params }: Props) {
 
                       {/* Shipped */}
                       <div>
-                        <p className="text-[10px] text-white/50 uppercase">
+                        <p className="text-[10px] text-muted-foreground uppercase">
                           Shipped
                         </p>
-                        <p className="text-sm text-white/60">{m.shipped}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {m.shipped}
+                        </p>
                       </div>
 
                       {/* Learned */}
                       <div>
-                        <p className="text-[10px] text-white/50 uppercase">
+                        <p className="text-[10px] text-muted-foreground uppercase">
                           Learned
                         </p>
-                        <p className="text-sm text-white/60">{m.learned}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {m.learned}
+                        </p>
                       </div>
 
                       {/* Next */}
                       {m.next && (
                         <div>
-                          <p className="text-[10px] text-white/50 uppercase">
+                          <p className="text-[10px] text-muted-foreground uppercase">
                             Next
                           </p>
-                          <p className="text-sm text-white/60">{m.next}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {m.next}
+                          </p>
                         </div>
                       )}
 
@@ -481,7 +491,7 @@ export default async function BuilderProofPage({ params }: Props) {
                                 href={url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 rounded-full bg-blue-500/10 border border-blue-500/20 px-2.5 py-0.5 text-[10px] text-blue-400/70 hover:text-blue-400 transition-colors"
+                                className="inline-flex items-center gap-1 rounded-full bg-primary/10 border border-primary/20 px-2.5 py-0.5 text-[10px] text-primary/70 hover:text-primary transition-colors"
                               >
                                 {host} ↗
                               </a>
@@ -494,8 +504,8 @@ export default async function BuilderProofPage({ params }: Props) {
                 })}
             </div>
           ) : (
-            <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-4">
-              <p className="text-sm text-white/40">
+            <div className="rounded-lg border border-border bg-card p-4">
+              <p className="text-sm text-muted-foreground">
                 Just getting started — milestones appear here as {builder.name}{" "}
                 ships.
               </p>
@@ -506,18 +516,20 @@ export default async function BuilderProofPage({ params }: Props) {
         {/* ── Section 5: Metrics ──────────────────────────────────── */}
         {builder.metricLabel && builder.metricValue && (
           <div className="space-y-2">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
               IMPACT
             </p>
-            <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-4">
-              <p className="text-sm text-white/70">
-                <span className="text-white/50">{builder.metricLabel}:</span>{" "}
-                <span className="font-medium text-white/80">
+            <div className="rounded-lg border border-border bg-card p-4">
+              <p className="text-sm text-foreground/70">
+                <span className="text-muted-foreground">
+                  {builder.metricLabel}:
+                </span>{" "}
+                <span className="font-medium text-foreground/80">
                   {builder.metricValue}
                 </span>
               </p>
               {builder.metricUpdatedAt && (
-                <p className="text-[10px] text-white/30 mt-1">
+                <p className="text-[10px] text-foreground/30 mt-1">
                   Updated{" "}
                   {relativeTime(
                     builder.metricUpdatedAt instanceof Date
@@ -551,17 +563,17 @@ export default async function BuilderProofPage({ params }: Props) {
         {/* ── About ───────────────────────────────────────────────── */}
         {(builder.bio || builder.projectDescription) && (
           <div>
-            <p className="text-[10px] font-mono uppercase tracking-wider text-white/40 mb-3">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-3">
               About
             </p>
             {builder.bio && (
-              <p className="text-sm text-white/60 leading-relaxed">
+              <p className="text-sm text-muted-foreground leading-relaxed">
                 {builder.bio}
               </p>
             )}
             {builder.projectDescription &&
               builder.projectDescription !== builder.bio && (
-                <p className="text-sm text-white/60 leading-relaxed mt-2">
+                <p className="text-sm text-muted-foreground leading-relaxed mt-2">
                   {builder.projectDescription}
                 </p>
               )}
@@ -577,7 +589,7 @@ export default async function BuilderProofPage({ params }: Props) {
                   href={builder.socialLinks.website}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.02] px-3 py-1.5 text-xs text-white/50 hover:text-white/70 hover:border-white/15 transition-colors"
+                  className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
                 >
                   Website ↗
                 </a>
@@ -587,7 +599,7 @@ export default async function BuilderProofPage({ params }: Props) {
                   href={builder.socialLinks.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.02] px-3 py-1.5 text-xs text-white/50 hover:text-white/70 hover:border-white/15 transition-colors"
+                  className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
                 >
                   GitHub ↗
                 </a>
@@ -597,7 +609,7 @@ export default async function BuilderProofPage({ params }: Props) {
                   href={builder.socialLinks.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.02] px-3 py-1.5 text-xs text-white/50 hover:text-white/70 hover:border-white/15 transition-colors"
+                  className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
                 >
                   LinkedIn ↗
                 </a>
@@ -607,7 +619,7 @@ export default async function BuilderProofPage({ params }: Props) {
                   href={builder.socialLinks.twitter}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.02] px-3 py-1.5 text-xs text-white/50 hover:text-white/70 hover:border-white/15 transition-colors"
+                  className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
                 >
                   Twitter ↗
                 </a>
@@ -618,14 +630,14 @@ export default async function BuilderProofPage({ params }: Props) {
         {/* ── Matched Opportunities ───────────────────────────────── */}
         {opportunities.length > 0 && (
           <div>
-            <p className="text-[10px] font-mono uppercase tracking-wider text-white/40 mb-3">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-3">
               Matched Opportunities
             </p>
             <div className="space-y-2">
               {opportunities.map((opp) => (
                 <div
                   key={opp.id}
-                  className="flex items-center justify-between rounded-lg border border-white/[0.06] bg-white/[0.01] px-4 py-3"
+                  className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3"
                 >
                   <div className="min-w-0 flex-1">
                     {opp.link ? (
@@ -633,22 +645,23 @@ export default async function BuilderProofPage({ params }: Props) {
                         href={opp.link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-sm text-white/70 hover:text-blue-400 transition-colors truncate block"
+                        className="text-sm text-foreground/70 hover:text-primary transition-colors truncate block"
                       >
-                        {opp.title} <span className="text-white/30">↗</span>
+                        {opp.title}{" "}
+                        <span className="text-foreground/30">↗</span>
                       </a>
                     ) : (
-                      <p className="text-sm text-white/70 truncate">
+                      <p className="text-sm text-foreground/70 truncate">
                         {opp.title}
                       </p>
                     )}
                     {opp.organization && (
-                      <p className="text-xs text-white/40 mt-0.5">
+                      <p className="text-xs text-muted-foreground mt-0.5">
                         {opp.organization}
                       </p>
                     )}
                   </div>
-                  <span className="ml-3 shrink-0 rounded-full border border-blue-500/20 bg-blue-500/10 px-2.5 py-0.5 text-[10px] text-blue-400 capitalize">
+                  <span className="ml-3 shrink-0 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-[10px] text-primary capitalize">
                     {opp.type}
                   </span>
                 </div>
@@ -658,12 +671,12 @@ export default async function BuilderProofPage({ params }: Props) {
         )}
 
         {/* ── Footer ──────────────────────────────────────────────── */}
-        <div className="border-t border-white/[0.06] pt-10 text-center space-y-3">
-          <p className="text-xs text-white/40">
+        <div className="border-t border-border pt-10 text-center space-y-3">
+          <p className="text-xs text-muted-foreground">
             Built with{" "}
             <Link
               href="/"
-              className="text-white/50 hover:text-blue-400 transition-colors"
+              className="text-muted-foreground hover:text-primary transition-colors"
             >
               Buffalo Projects
             </Link>
@@ -672,14 +685,14 @@ export default async function BuilderProofPage({ params }: Props) {
             {builder.cohort && (
               <Link
                 href="/cohort"
-                className="text-sm text-blue-400/60 hover:text-blue-400 transition-colors"
+                className="text-sm text-primary/60 hover:text-primary transition-colors"
               >
                 View cohort →
               </Link>
             )}
             <Link
               href="/signup"
-              className="text-sm text-blue-400/60 hover:text-blue-400 transition-colors"
+              className="text-sm text-primary/60 hover:text-primary transition-colors"
             >
               Start building →
             </Link>

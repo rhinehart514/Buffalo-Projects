@@ -147,12 +147,12 @@ function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
   };
 
   return (
-    <div className="px-6 md:px-12 lg:px-20 py-16 max-w-2xl space-y-8 text-white">
+    <div className="px-6 md:px-12 lg:px-20 py-16 max-w-2xl space-y-8 text-foreground">
       <div>
-        <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
+        <h1 className="font-display text-3xl md:text-4xl font-bold tracking-tight">
           Welcome to Buffalo Projects
         </h1>
-        <p className="mt-3 text-base text-white/50">
+        <p className="mt-3 text-base text-muted-foreground">
           Set up your builder profile in 30 seconds. No invite needed.
         </p>
       </div>
@@ -162,7 +162,7 @@ function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
           <div
             key={s}
             className={`h-1 flex-1 rounded-full transition-colors ${
-              s <= step ? "bg-blue-500" : "bg-white/[0.08]"
+              s <= step ? "bg-primary" : "bg-muted"
             }`}
           />
         ))}
@@ -173,7 +173,7 @@ function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
           <div className="space-y-1.5">
             <label
               htmlFor="onboard-name"
-              className="text-xs font-semibold uppercase tracking-wider text-white/55"
+              className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
             >
               Your name
             </label>
@@ -184,13 +184,13 @@ function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
               onChange={(e) => setName(e.target.value)}
               placeholder="Jane Doe"
               required
-              className="h-14 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 text-base text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20"
+              className="h-14 w-full rounded-lg border border-border bg-input px-4 text-base text-foreground placeholder:text-muted-foreground/50 focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20"
             />
           </div>
           <div className="space-y-1.5">
             <label
               htmlFor="onboard-project"
-              className="text-xs font-semibold uppercase tracking-wider text-white/55"
+              className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
             >
               What are you building?
             </label>
@@ -200,13 +200,13 @@ function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
               value={projectTitle}
               onChange={(e) => setProjectTitle(e.target.value)}
               placeholder="A tool that..."
-              className="h-14 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 text-base text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20"
+              className="h-14 w-full rounded-lg border border-border bg-input px-4 text-base text-foreground placeholder:text-muted-foreground/50 focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20"
             />
           </div>
           <button
             onClick={() => setStep(2)}
             disabled={!name.trim()}
-            className="h-12 rounded-lg bg-blue-500 px-8 text-sm font-semibold text-white hover:brightness-110 transition-all disabled:opacity-50"
+            className="h-12 rounded-lg bg-primary px-8 text-sm font-semibold text-foreground hover:brightness-110 transition-all disabled:opacity-50"
           >
             Next
           </button>
@@ -216,7 +216,7 @@ function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
       {step === 2 && (
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-white/55">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Your track
             </p>
             <div className="grid grid-cols-2 gap-3">
@@ -227,14 +227,14 @@ function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
                   onClick={() => setTrack(t)}
                   className={`rounded-lg border p-4 text-left transition-all ${
                     track === t
-                      ? "border-blue-500/40 bg-blue-500/[0.08]"
-                      : "border-white/[0.08] bg-white/[0.02] hover:border-white/20"
+                      ? "border-primary/40 bg-primary/[0.08]"
+                      : "border-border bg-card hover:border-border-hover"
                   }`}
                 >
-                  <p className="text-sm font-medium text-white">
+                  <p className="text-sm font-medium text-foreground">
                     {t === "builder" ? "Startup Builder" : "Operator Builder"}
                   </p>
-                  <p className="mt-1 text-xs text-white/40">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     {t === "builder"
                       ? "Building a product or company"
                       : "Solving problems with tools & systems"}
@@ -246,7 +246,7 @@ function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
           <div className="space-y-1.5">
             <label
               htmlFor="onboard-tags"
-              className="text-xs font-semibold uppercase tracking-wider text-white/55"
+              className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
             >
               Tags (comma separated)
             </label>
@@ -256,19 +256,19 @@ function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
               value={tags}
               onChange={(e) => setTags(e.target.value)}
               placeholder="ai, healthcare, saas"
-              className="h-14 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 text-base text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20"
+              className="h-14 w-full rounded-lg border border-border bg-input px-4 text-base text-foreground placeholder:text-muted-foreground/50 focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20"
             />
           </div>
           <div className="flex gap-3">
             <button
               onClick={() => setStep(1)}
-              className="h-12 rounded-lg border border-white/[0.08] px-6 text-sm text-white/50 hover:text-white transition-colors"
+              className="h-12 rounded-lg border border-border px-6 text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
               Back
             </button>
             <button
               onClick={() => setStep(3)}
-              className="h-12 rounded-lg bg-blue-500 px-8 text-sm font-semibold text-white hover:brightness-110 transition-all"
+              className="h-12 rounded-lg bg-primary px-8 text-sm font-semibold text-foreground hover:brightness-110 transition-all"
             >
               Next
             </button>
@@ -279,7 +279,7 @@ function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
       {step === 3 && (
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-white/55">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               What are you looking for?
             </p>
             <div className="flex flex-wrap gap-2">
@@ -296,8 +296,8 @@ function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
                   }
                   className={`rounded-full border px-3 py-1.5 text-xs capitalize transition-all ${
                     seekingTypes.includes(type)
-                      ? "border-blue-500/40 bg-blue-500/15 text-blue-400"
-                      : "border-white/[0.08] bg-white/[0.02] text-white/50 hover:border-white/20"
+                      ? "border-primary/40 bg-primary/15 text-primary"
+                      : "border-border bg-card text-muted-foreground hover:border-border-hover"
                   }`}
                 >
                   {type}
@@ -308,14 +308,14 @@ function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
           <div className="flex gap-3">
             <button
               onClick={() => setStep(2)}
-              className="h-12 rounded-lg border border-white/[0.08] px-6 text-sm text-white/50 hover:text-white transition-colors"
+              className="h-12 rounded-lg border border-border px-6 text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
               Back
             </button>
             <button
               onClick={() => void handleCreate()}
               disabled={submitting || !name.trim()}
-              className="h-12 rounded-lg bg-blue-500 px-8 text-sm font-semibold text-white hover:brightness-110 transition-all disabled:opacity-50"
+              className="h-12 rounded-lg bg-primary px-8 text-sm font-semibold text-foreground hover:brightness-110 transition-all disabled:opacity-50"
             >
               {submitting ? "Creating\u2026" : "Start building"}
             </button>
@@ -323,11 +323,11 @@ function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
         </div>
       )}
 
-      <p className="text-xs text-white/30">
+      <p className="text-xs text-foreground/30">
         Want more structure?{" "}
         <Link
           href="/apply"
-          className="text-blue-400/60 hover:text-blue-400 transition-colors"
+          className="text-primary/60 hover:text-primary transition-colors"
         >
           Join a cohort
         </Link>{" "}
@@ -680,10 +680,10 @@ export function DashboardScreen() {
     return (
       <div className="flex items-center justify-center px-6 py-32">
         <div className="max-w-md text-center">
-          <h1 className="text-2xl font-bold text-white">
+          <h1 className="text-2xl font-bold text-foreground">
             Something went wrong
           </h1>
-          <p className="mt-3 text-sm text-white/40">
+          <p className="mt-3 text-sm text-muted-foreground">
             We couldn&apos;t load your dashboard. Please try again.
           </p>
           <button
@@ -691,7 +691,7 @@ export function DashboardScreen() {
               setViewState("loading");
               void fetchData();
             }}
-            className="mt-6 inline-block rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white hover:brightness-110 transition-all"
+            className="mt-6 inline-block rounded-full bg-primary px-6 py-3 text-sm font-medium text-foreground hover:brightness-110 transition-all"
           >
             Retry
           </button>
@@ -702,25 +702,25 @@ export function DashboardScreen() {
 
   if (viewState === "loading") {
     return (
-      <div className="flex flex-col text-white md:h-[calc(100vh-62px)] md:overflow-hidden">
-        <div className="shrink-0 border-b border-white/[0.06]">
-          <div className="h-1 bg-white/[0.04]" />
+      <div className="flex flex-col text-foreground md:h-[calc(100vh-62px)] md:overflow-hidden">
+        <div className="shrink-0 border-b border-border">
+          <div className="h-1 bg-secondary" />
           <div className="flex items-center justify-between px-6 py-3 md:px-8">
             <div className="flex items-center gap-3">
-              <div className="h-4 w-24 animate-pulse rounded bg-white/[0.06]" />
-              <div className="h-4 w-16 animate-pulse rounded bg-white/[0.06]" />
+              <div className="h-4 w-24 animate-pulse rounded bg-secondary" />
+              <div className="h-4 w-16 animate-pulse rounded bg-secondary" />
             </div>
-            <div className="h-5 w-20 animate-pulse rounded-full bg-white/[0.06]" />
+            <div className="h-5 w-20 animate-pulse rounded-full bg-secondary" />
           </div>
         </div>
         <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[1fr,340px]">
           <div className="space-y-6 p-6 md:p-8">
-            <div className="h-48 animate-pulse rounded-xl bg-white/[0.03]" />
-            <div className="h-32 animate-pulse rounded-xl bg-white/[0.03]" />
+            <div className="h-48 animate-pulse rounded-xl bg-input" />
+            <div className="h-32 animate-pulse rounded-xl bg-input" />
           </div>
-          <div className="space-y-6 border-t border-white/[0.06] p-6 md:border-l md:border-t-0">
-            <div className="h-24 animate-pulse rounded-xl bg-white/[0.03]" />
-            <div className="h-24 animate-pulse rounded-xl bg-white/[0.03]" />
+          <div className="space-y-6 border-t border-border p-6 md:border-l md:border-t-0">
+            <div className="h-24 animate-pulse rounded-xl bg-input" />
+            <div className="h-24 animate-pulse rounded-xl bg-input" />
           </div>
         </div>
       </div>
@@ -731,13 +731,15 @@ export function DashboardScreen() {
     return (
       <div className="flex items-center justify-center px-6 py-32">
         <div className="max-w-md text-center">
-          <h1 className="text-2xl font-bold text-white">Sign in required</h1>
-          <p className="mt-3 text-sm text-white/40">
+          <h1 className="text-2xl font-bold text-foreground">
+            Sign in required
+          </h1>
+          <p className="mt-3 text-sm text-muted-foreground">
             You need to be signed in to access your dashboard.
           </p>
           <Link
             href="/signin"
-            className="mt-6 inline-block rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white hover:brightness-110 transition-all"
+            className="mt-6 inline-block rounded-full bg-primary px-6 py-3 text-sm font-medium text-foreground hover:brightness-110 transition-all"
           >
             Sign in
           </Link>
@@ -754,10 +756,10 @@ export function DashboardScreen() {
     return (
       <div className="flex items-center justify-center px-6 py-32">
         <div className="max-w-md text-center">
-          <h1 className="text-2xl font-bold text-white">
+          <h1 className="text-2xl font-bold text-foreground">
             Something went wrong
           </h1>
-          <p className="mt-3 text-sm text-white/40">
+          <p className="mt-3 text-sm text-muted-foreground">
             Your builder profile couldn&apos;t be loaded.
           </p>
           <button
@@ -765,7 +767,7 @@ export function DashboardScreen() {
               setViewState("loading");
               void fetchData();
             }}
-            className="mt-6 inline-block rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white hover:brightness-110 transition-all"
+            className="mt-6 inline-block rounded-full bg-primary px-6 py-3 text-sm font-medium text-foreground hover:brightness-110 transition-all"
           >
             Retry
           </button>
@@ -781,13 +783,10 @@ export function DashboardScreen() {
     "Builder";
 
   // Pre-launch state: cohort builder before the cohort starts
-  const isPreLaunch =
-    builder.mode === "cohort" && !builder.currentWeek;
+  const isPreLaunch = builder.mode === "cohort" && !builder.currentWeek;
 
   if (isPreLaunch) {
-    return (
-      <PreLaunchDashboard builder={builder} displayName={displayName} />
-    );
+    return <PreLaunchDashboard builder={builder} displayName={displayName} />;
   }
 
   // Post-cohort state: completed builders see proof page management console
@@ -816,7 +815,7 @@ export function DashboardScreen() {
   });
 
   return (
-    <div className="flex flex-col text-white selection:bg-blue-400/20 md:h-[calc(100vh-62px)] md:overflow-hidden">
+    <div className="flex flex-col text-foreground selection:bg-primary/20 md:h-[calc(100vh-62px)] md:overflow-hidden">
       <IdentityCard
         builder={builder}
         milestones={milestones}
@@ -833,28 +832,28 @@ export function DashboardScreen() {
                 ? WEEK_CURRICULUM[welcomeWeek][builder.track]
                 : null;
               return (
-                <div className="rounded-xl border border-blue-500/20 bg-blue-500/[0.04] p-6">
-                  <h2 className="text-lg font-semibold text-white">
+                <div className="rounded-xl border border-primary/20 bg-primary/[0.04] p-6">
+                  <h2 className="font-display text-lg font-semibold text-foreground">
                     {isCohort
                       ? `Welcome to ${builder.cohort ?? "your cohort"}!`
                       : `Welcome, ${displayName}!`}
                   </h2>
                   {isCohort && curriculum ? (
                     <>
-                      <p className="mt-2 text-sm text-white/50">
+                      <p className="mt-2 text-sm text-muted-foreground">
                         You&apos;re in Week {welcomeWeek} of 5.
                       </p>
-                      <div className="mt-3 rounded-lg border border-white/[0.06] bg-white/[0.02] p-3">
-                        <p className="text-xs font-mono text-blue-400/70 uppercase tracking-wider">
+                      <div className="mt-3 rounded-lg border border-border bg-card p-3">
+                        <p className="text-xs font-mono text-primary/70 uppercase tracking-wider">
                           {curriculum.title}
                         </p>
-                        <p className="mt-1 text-xs text-white/40">
+                        <p className="mt-1 text-xs text-muted-foreground">
                           {curriculum.description}
                         </p>
                       </div>
                     </>
                   ) : (
-                    <p className="mt-2 text-sm text-white/50">
+                    <p className="mt-2 text-sm text-muted-foreground">
                       Submit your first milestone to start building your proof
                       page.
                     </p>
@@ -866,7 +865,7 @@ export function DashboardScreen() {
                         form.scrollIntoView({ behavior: "smooth" });
                       }
                     }}
-                    className="mt-4 rounded-lg bg-blue-500 px-5 py-2.5 text-sm font-medium text-white hover:brightness-110 transition-all"
+                    className="mt-4 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-foreground hover:brightness-110 transition-all"
                   >
                     {isCohort
                       ? `Submit your Week ${welcomeWeek} milestone`
@@ -890,7 +889,7 @@ export function DashboardScreen() {
           <ProjectPreview builder={builder} milestones={milestones} />
         </div>
 
-        <div className="space-y-8 overflow-y-auto border-t border-white/[0.06] bg-white/[0.01] p-6 md:border-l md:border-t-0 md:bg-transparent md:p-6">
+        <div className="space-y-8 overflow-y-auto border-t border-border bg-card p-6 md:border-l md:border-t-0 md:bg-transparent md:p-6">
           <Timeline
             builder={builder}
             milestones={milestones}
@@ -899,13 +898,13 @@ export function DashboardScreen() {
 
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+              <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
                 Around You
               </p>
               {opportunities.length > 3 && (
                 <Link
                   href="/opportunities"
-                  className="text-[10px] text-white/50 hover:text-blue-400 transition-colors"
+                  className="text-[10px] text-muted-foreground hover:text-primary transition-colors"
                 >
                   View all →
                 </Link>
@@ -924,8 +923,8 @@ export function DashboardScreen() {
                 ))}
               </div>
             ) : (
-              <div className="rounded-lg border border-dashed border-white/[0.08] bg-white/[0.01] p-4">
-                <p className="text-xs text-white/50">
+              <div className="rounded-lg border border-dashed border-border bg-card p-4">
+                <p className="text-xs text-muted-foreground">
                   No opportunities matched yet. Check back as new ones are
                   posted.
                 </p>
@@ -936,17 +935,17 @@ export function DashboardScreen() {
           {builder.mode === "solo" ? (
             <>
               <div className="space-y-2">
-                <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+                <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
                   Community
                 </p>
                 <Link
                   href="/builders"
-                  className="group flex items-center justify-between rounded-lg border border-white/[0.08] bg-white/[0.02] p-4 hover:border-blue-500/30 hover:bg-blue-500/[0.04] focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:outline-none transition-all"
+                  className="group flex items-center justify-between rounded-lg border border-border bg-card p-4 hover:border-primary/30 hover:bg-primary/[0.04] focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none transition-all"
                 >
-                  <p className="text-xs text-white/50 group-hover:text-white/70 transition-colors">
+                  <p className="text-xs text-muted-foreground group-hover:text-foreground/70 transition-colors">
                     Browse builders and their projects
                   </p>
-                  <span className="text-white/50 group-hover:text-blue-400/60 transition-colors">
+                  <span className="text-muted-foreground group-hover:text-primary/60 transition-colors">
                     →
                   </span>
                 </Link>
@@ -954,16 +953,16 @@ export function DashboardScreen() {
 
               <Link
                 href="/apply"
-                className="block rounded-lg border border-white/[0.06] bg-white/[0.02] p-4 hover:border-blue-500/30 hover:bg-blue-500/[0.04] transition-all"
+                className="block rounded-lg border border-border bg-card p-4 hover:border-primary/30 hover:bg-primary/[0.04] transition-all"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-500/[0.08]">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/[0.08]">
                     <svg
                       width="16"
                       height="16"
                       viewBox="0 0 16 16"
                       fill="none"
-                      className="text-blue-400/60"
+                      className="text-primary/60"
                     >
                       <path
                         d="M8 2v12M2 8h12"
@@ -974,10 +973,10 @@ export function DashboardScreen() {
                     </svg>
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-medium text-white/60">
+                    <p className="text-xs font-medium text-muted-foreground">
                       Join a Cohort
                     </p>
-                    <p className="text-[11px] text-white/30">
+                    <p className="text-[11px] text-foreground/30">
                       Pods, mentors, and Demo Day — join the next cohort
                     </p>
                   </div>
@@ -988,27 +987,29 @@ export function DashboardScreen() {
             <>
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+                  <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
                     Your Pod
                   </p>
                   {builder.podId && podMembers.length > 0 && (
                     <span
                       className={`text-[10px] ${
-                        podMembersWithStatus.every((m) => m.submitted) && podMembersWithStatus.length > 0
-                          ? "text-emerald-400"
-                          : "text-white/40"
+                        podMembersWithStatus.every((m) => m.submitted) &&
+                        podMembersWithStatus.length > 0
+                          ? "text-success"
+                          : "text-muted-foreground"
                       }`}
                     >
-                      {podMembersWithStatus.every((m) => m.submitted) && podMembersWithStatus.length > 0
+                      {podMembersWithStatus.every((m) => m.submitted) &&
+                      podMembersWithStatus.length > 0
                         ? `All ${podMembersWithStatus.length} submitted`
                         : `${podMembersWithStatus.filter((m) => m.submitted).length} of ${podMembersWithStatus.length} submitted`}
                     </span>
                   )}
                 </div>
                 {builder.podId && podMembers.length > 0 ? (
-                  <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-4 space-y-3">
+                  <div className="rounded-lg border border-border bg-card p-4 space-y-3">
                     {pod?.name && (
-                      <p className="text-xs font-medium text-white/70">
+                      <p className="text-xs font-medium text-foreground/70">
                         {pod.name}
                       </p>
                     )}
@@ -1018,14 +1019,14 @@ export function DashboardScreen() {
                           key={member.uid}
                           className="flex items-center justify-between"
                         >
-                          <span className="text-xs text-white/60 truncate">
+                          <span className="text-xs text-muted-foreground truncate">
                             {member.name.split(" ")[0]}
                           </span>
                           <span
                             className={`text-[10px] rounded-full px-2 py-0.5 ${
                               member.submitted
-                                ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-                                : "bg-white/[0.04] text-white/30 border border-white/[0.06]"
+                                ? "bg-success/10 text-success border border-success/20"
+                                : "bg-secondary text-foreground/30 border border-border"
                             }`}
                           >
                             {member.submitted
@@ -1037,7 +1038,7 @@ export function DashboardScreen() {
                     </div>
                     <Link
                       href="/dashboard/pod"
-                      className="block text-center text-[11px] text-white/40 hover:text-blue-400 transition-colors pt-1 border-t border-white/[0.06]"
+                      className="block text-center text-[11px] text-muted-foreground hover:text-primary transition-colors pt-1 border-t border-border"
                     >
                       View pod
                       {podNewComments > 0
@@ -1049,33 +1050,33 @@ export function DashboardScreen() {
                 ) : builder.podId ? (
                   <Link
                     href="/dashboard/pod"
-                    className="group flex items-center justify-between rounded-lg border border-white/[0.08] bg-white/[0.02] p-4 hover:border-blue-500/30 hover:bg-blue-500/[0.04] focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:outline-none transition-all"
+                    className="group flex items-center justify-between rounded-lg border border-border bg-card p-4 hover:border-primary/30 hover:bg-primary/[0.04] focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none transition-all"
                   >
-                    <p className="text-xs text-white/50 group-hover:text-white/70 transition-colors">
+                    <p className="text-xs text-muted-foreground group-hover:text-foreground/70 transition-colors">
                       View pod members & milestones
                     </p>
-                    <span className="text-white/50 group-hover:text-blue-400/60 transition-colors">
+                    <span className="text-muted-foreground group-hover:text-primary/60 transition-colors">
                       →
                     </span>
                   </Link>
                 ) : (
-                  <div className="rounded-lg border border-dashed border-white/[0.08] bg-white/[0.01] p-4">
-                    <p className="text-xs text-white/50">
+                  <div className="rounded-lg border border-dashed border-border bg-card p-4">
+                    <p className="text-xs text-muted-foreground">
                       You&apos;ll be matched with a pod of 4-6 builders soon.
                     </p>
                   </div>
                 )}
               </div>
 
-              <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-4">
+              <div className="rounded-lg border border-border bg-card p-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-500/[0.08]">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/[0.08]">
                     <svg
                       width="16"
                       height="16"
                       viewBox="0 0 16 16"
                       fill="none"
-                      className="text-blue-400/60"
+                      className="text-primary/60"
                     >
                       <path
                         d="M2.5 3.5C2.5 2.67 3.17 2 4 2h8c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H5.5L2.5 14.5V3.5Z"
@@ -1089,10 +1090,10 @@ export function DashboardScreen() {
                     </svg>
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-medium text-white/60">
+                    <p className="text-xs font-medium text-muted-foreground">
                       Pod Chat
                     </p>
-                    <p className="text-[11px] text-white/30">
+                    <p className="text-[11px] text-foreground/30">
                       Coming soon — talk with your pod in real time
                     </p>
                   </div>
@@ -1105,8 +1106,8 @@ export function DashboardScreen() {
 
       {/* Refresh indicator */}
       {refreshAgo && (
-        <div className="shrink-0 border-t border-white/[0.04] px-6 py-1.5 text-center">
-          <p className="text-[10px] text-white/20">{refreshAgo}</p>
+        <div className="shrink-0 border-t border-border/40 px-6 py-1.5 text-center">
+          <p className="text-[10px] text-foreground/20">{refreshAgo}</p>
         </div>
       )}
     </div>

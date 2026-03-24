@@ -202,30 +202,30 @@ export function PodView() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-32">
-        <div className="h-6 w-6 animate-spin rounded-full border-2 border-white/20 border-t-blue-400" />
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-border border-t-primary" />
       </div>
     );
   }
 
   if (!pod) {
     return (
-      <div className="flex items-center justify-center px-6 py-32 text-white">
+      <div className="flex items-center justify-center px-6 py-32 text-foreground">
         <div className="max-w-sm text-center">
-          <h1 className="text-2xl font-bold text-white">No pod yet</h1>
-          <p className="mt-3 text-sm text-white/40">
+          <h1 className="text-2xl font-bold text-foreground">No pod yet</h1>
+          <p className="mt-3 text-sm text-muted-foreground">
             Your pod hasn&apos;t been assigned yet. Pods are matched when the
             next cohort begins.
           </p>
           <div className="mt-6 flex flex-col items-center gap-3">
             <Link
               href="/apply"
-              className="inline-flex items-center gap-2 rounded-full bg-blue-500 px-6 py-3 text-sm font-medium text-white hover:brightness-110 transition-all"
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-white hover:brightness-110 transition-all"
             >
               Join the next cohort →
             </Link>
             <Link
               href="/dashboard"
-              className="text-sm text-white/40 hover:text-white/60 transition-colors"
+              className="text-sm text-muted-foreground hover:text-foreground/70 transition-colors"
             >
               ← Back to dashboard
             </Link>
@@ -266,20 +266,20 @@ export function PodView() {
   const memberMap = new Map(members.map((m) => [m.uid, m]));
 
   return (
-    <div className="text-white selection:bg-blue-400/20">
+    <div className="text-foreground selection:bg-primary/20">
       <div className="px-6 md:px-12 lg:px-20 py-12 md:py-16 max-w-3xl space-y-10">
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-1.5 text-sm text-white/40 hover:text-blue-400 transition-colors"
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors"
         >
           ← Dashboard
         </Link>
 
         <div>
-          <p className="text-xs font-mono text-blue-400/70 uppercase tracking-wider mb-2">
+          <p className="text-xs font-mono text-primary/70 uppercase tracking-wider mb-2">
             Your Pod
           </p>
-          <h1 className="text-2xl md:text-3xl font-bold text-white">
+          <h1 className="text-2xl md:text-3xl font-bold text-foreground">
             {pod.name}
           </h1>
           {(() => {
@@ -289,12 +289,13 @@ export function PodView() {
               ),
             ).length;
             const totalCount = members.length;
-            const allSubmitted = submittedCount === totalCount && totalCount > 0;
+            const allSubmitted =
+              submittedCount === totalCount && totalCount > 0;
 
             return (
               <p
                 className={`mt-2 text-sm ${
-                  allSubmitted ? "text-emerald-400" : "text-white/50"
+                  allSubmitted ? "text-success" : "text-muted-foreground"
                 }`}
               >
                 {allSubmitted
@@ -306,7 +307,7 @@ export function PodView() {
         </div>
 
         <div className="space-y-3">
-          <p className="text-xs font-mono text-white/55 uppercase tracking-wider">
+          <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
             Members
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -314,17 +315,17 @@ export function PodView() {
               <Link
                 key={member.uid}
                 href={`/b/${member.handle}`}
-                className="group rounded-xl border border-white/[0.08] bg-white/[0.02] p-4 hover:border-blue-500/30 hover:bg-blue-500/[0.04] transition-all block"
+                className="group rounded-xl border border-border bg-card p-4 hover:border-primary/30 hover:bg-primary/[0.04] transition-all block"
               >
                 <div className="flex items-center justify-between">
-                  <p className="text-sm font-medium text-white group-hover:text-blue-400 transition-colors">
+                  <p className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">
                     {member.name}
                   </p>
-                  <span className="text-white/30 group-hover:text-blue-400/60 transition-colors text-xs">
+                  <span className="text-foreground/30 group-hover:text-primary/60 transition-colors text-xs">
                     →
                   </span>
                 </div>
-                <p className="text-xs text-white/50 mt-0.5">
+                <p className="text-xs text-muted-foreground mt-0.5">
                   {member.projectTitle || "No project yet"}
                 </p>
                 <div className="mt-2 flex items-center gap-1">
@@ -337,10 +338,10 @@ export function PodView() {
                         key={w}
                         className={`h-1.5 flex-1 rounded-full ${
                           hasMilestone
-                            ? "bg-emerald-500/40"
+                            ? "bg-success/40"
                             : w <= (member.currentWeek ?? 0)
-                              ? "bg-blue-500/20"
-                              : "bg-white/[0.04]"
+                              ? "bg-primary/20"
+                              : "bg-secondary"
                         }`}
                       />
                     );
@@ -352,13 +353,13 @@ export function PodView() {
         </div>
 
         <div className="space-y-3">
-          <p className="text-xs font-mono text-white/55 uppercase tracking-wider">
+          <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
             Milestones
           </p>
 
           {Object.keys(milestonesByWeek).length === 0 ? (
-            <div className="rounded-xl border border-dashed border-white/[0.08] bg-white/[0.01] p-6 text-center">
-              <p className="text-sm text-white/50">
+            <div className="rounded-xl border border-dashed border-border bg-card p-6 text-center">
+              <p className="text-sm text-muted-foreground">
                 No milestones submitted yet
               </p>
             </div>
@@ -371,11 +372,11 @@ export function PodView() {
                   return (
                     <div key={week} className="space-y-3">
                       <div className="flex items-center gap-2">
-                        <p className="text-[10px] font-mono text-white/55 uppercase tracking-wider">
+                        <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
                           Week {week}
                         </p>
                         {isCurrentWeek && (
-                          <span className="rounded-full bg-blue-500/15 border border-blue-500/30 px-2 py-0.5 text-[9px] font-medium text-blue-400 uppercase tracking-wider">
+                          <span className="rounded-full bg-primary/15 border border-primary/30 px-2 py-0.5 text-[9px] font-medium text-primary uppercase tracking-wider">
                             This Week
                           </span>
                         )}
@@ -388,30 +389,30 @@ export function PodView() {
                             key={milestone.id}
                             className={`rounded-xl p-5 space-y-3 ${
                               isCurrentWeek
-                                ? "border border-blue-500/20 bg-blue-500/[0.03]"
-                                : "border border-white/[0.08] bg-white/[0.02]"
+                                ? "border border-primary/20 bg-primary/[0.03]"
+                                : "border border-border bg-card"
                             }`}
                           >
                             <div className="flex items-center gap-2">
                               {author?.handle ? (
                                 <Link
                                   href={`/b/${author.handle}`}
-                                  className="text-sm font-medium text-white hover:text-blue-400 transition-colors"
+                                  className="text-sm font-medium text-foreground hover:text-primary transition-colors"
                                 >
                                   {author.name}
                                 </Link>
                               ) : (
-                                <span className="text-sm font-medium text-white">
+                                <span className="text-sm font-medium text-foreground">
                                   {author?.name ?? "Unknown"}
                                 </span>
                               )}
-                              <span className="text-[10px] text-white/50">
+                              <span className="text-[10px] text-muted-foreground">
                                 {author?.track === "operator"
                                   ? "Operator"
                                   : "Builder"}
                               </span>
                               {milestone.submittedAt && (
-                                <span className="text-[10px] text-white/30">
+                                <span className="text-[10px] text-foreground/30">
                                   {(() => {
                                     try {
                                       const d =
@@ -433,7 +434,7 @@ export function PodView() {
                                 </span>
                               )}
                               {newCount > 0 && (
-                                <span className="rounded-full bg-blue-500/20 border border-blue-500/30 px-1.5 py-0.5 text-[9px] font-medium text-blue-400">
+                                <span className="rounded-full bg-primary/20 border border-primary/30 px-1.5 py-0.5 text-[9px] font-medium text-primary">
                                   {newCount} new
                                 </span>
                               )}
@@ -441,26 +442,26 @@ export function PodView() {
 
                             <div className="space-y-2 text-sm">
                               <div>
-                                <span className="text-[10px] font-medium text-white/50 uppercase">
+                                <span className="text-[10px] font-medium text-muted-foreground uppercase">
                                   Shipped:{" "}
                                 </span>
-                                <span className="text-white/60">
+                                <span className="text-muted-foreground">
                                   {milestone.shipped}
                                 </span>
                               </div>
                               <div>
-                                <span className="text-[10px] font-medium text-white/50 uppercase">
+                                <span className="text-[10px] font-medium text-muted-foreground uppercase">
                                   Learned:{" "}
                                 </span>
-                                <span className="text-white/60">
+                                <span className="text-muted-foreground">
                                   {milestone.learned}
                                 </span>
                               </div>
                               <div>
-                                <span className="text-[10px] font-medium text-white/50 uppercase">
+                                <span className="text-[10px] font-medium text-muted-foreground uppercase">
                                   Next:{" "}
                                 </span>
-                                <span className="text-white/60">
+                                <span className="text-muted-foreground">
                                   {milestone.next}
                                 </span>
                               </div>
@@ -482,7 +483,7 @@ export function PodView() {
                                         href={url}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-1 rounded-full bg-white/[0.04] border border-white/[0.08] px-2.5 py-1 text-xs text-blue-400/70 hover:text-blue-400 transition-colors"
+                                        className="inline-flex items-center gap-1 rounded-full bg-secondary border border-border px-2.5 py-1 text-xs text-primary/70 hover:text-primary transition-colors"
                                       >
                                         {hostname} ↗
                                       </a>
@@ -492,20 +493,20 @@ export function PodView() {
                               )}
 
                             {milestone.comments?.length > 0 && (
-                              <div className="border-t border-white/[0.04] pt-3 space-y-2">
+                              <div className="border-t border-border pt-3 space-y-2">
                                 {milestone.comments.map((c, i) => (
                                   <div
                                     key={i}
                                     className="text-xs flex items-baseline gap-2"
                                   >
-                                    <span className="font-medium text-white/50 shrink-0">
+                                    <span className="font-medium text-muted-foreground shrink-0">
                                       {c.authorName}
                                     </span>
-                                    <span className="text-white/50 flex-1">
+                                    <span className="text-muted-foreground flex-1">
                                       {c.text}
                                     </span>
                                     {c.createdAt && (
-                                      <span className="text-[10px] text-white/50 shrink-0">
+                                      <span className="text-[10px] text-muted-foreground shrink-0">
                                         {new Date(
                                           String(c.createdAt),
                                         ).toLocaleDateString()}
@@ -535,7 +536,7 @@ export function PodView() {
                                   }}
                                   placeholder="Add a comment..."
                                   aria-label="Add a comment on this milestone"
-                                  className="flex-1 rounded-lg border border-white/[0.10] bg-white/[0.04] px-3 py-1.5 text-xs text-white placeholder:text-white/35 focus:border-blue-500/30 focus:outline-none"
+                                  className="flex-1 rounded-lg border border-border bg-secondary px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-ring/40 focus:outline-none"
                                 />
                                 <button
                                   onClick={() =>
@@ -546,7 +547,7 @@ export function PodView() {
                                     !commentText[milestone.id]?.trim()
                                   }
                                   aria-label="Submit comment"
-                                  className="rounded-lg border border-white/[0.10] bg-white/[0.04] px-3 py-1.5 text-xs text-white/40 hover:text-white/60 transition-colors disabled:opacity-30"
+                                  className="rounded-lg border border-white/[0.10] bg-white/[0.04] px-3 py-1.5 text-xs text-white/40 hover:text-muted-foreground transition-colors disabled:opacity-30"
                                 >
                                   {submittingComment === milestone.id
                                     ? "..."

@@ -1,5 +1,7 @@
 "use client";
 
+import type React from "react";
+
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -158,7 +160,7 @@ export function MetricWidget({
 
   return (
     <div className="rounded-lg border border-border bg-card p-4">
-      <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+      <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
         Track Your Impact
       </p>
 
