@@ -1,0 +1,311 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+
+import { useAuthStore } from "@/stores/authStore";
+
+const SEEKING_OPTIONS = [
+  "internship",
+  "job",
+  "grant",
+  "mentorship",
+  "collaboration",
+  "event",
+  "resource",
+] as const;
+
+export function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
+  const { user } = useAuthStore();
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [name, setName] = useState(user?.displayName ?? "");
+  const [projectTitle, setProjectTitle] = useState("");
+  const [track, setTrack] = useState<"builder" | "operator">("builder");
+  const [tags, setTags] = useState("");
+  const [seekingTypes, setSeekingTypes] = useState<string[]>([]);
+  const [submitting, setSubmitting] = useState(false);
+  const [prefilled, setPrefilled] = useState(false);
+
+  useEffect(() => {
+    if (prefilled) {
+      return;
+    }
+    const prefill = async () => {
+      try {
+        const { getAuth } = await import("firebase/auth");
+        const currentUser = getAuth().currentUser;
+        if (!currentUser) {
+          return;
+        }
+        const idToken = await currentUser.getIdToken();
+        const res = await fetch("/api/builder?check_application=1", {
+          headers: { Authorization: `Bearer ${idToken}` },
+        });
+        if (!res.ok) {
+          return;
+        }
+        const data = (await res.json()) as {
+          application?: {
+            name?: string;
+            track?: string;
+            whatToBuild?: string;
+          };
+        };
+        if (data.application) {
+          if (data.application.name) {
+            setName(data.application.name);
+          }
+          if (
+            data.application.track === "builder" ||
+            data.application.track === "operator"
+          ) {
+            setTrack(data.application.track);
+          }
+          if (data.application.whatToBuild) {
+            setProjectTitle(data.application.whatToBuild);
+          }
+        }
+      } catch {
+        // Pre-fill is best-effort — don't block onboarding
+      } finally {
+        setPrefilled(true);
+      }
+    };
+    void prefill();
+  }, [prefilled]);
+
+  const handleCreate = async () => {
+    if (!name.trim()) {
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const { getAuth } = await import("firebase/auth");
+      const currentUser = getAuth().currentUser;
+      if (!currentUser) {
+        return;
+      }
+      const idToken = await currentUser.getIdToken();
+      const res = await fetch("/api/builder", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${idToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          projectTitle: projectTitle.trim(),
+          track,
+          tags: tags
+            .split(",")
+            .map((t) => t.trim())
+            .filter(Boolean),
+          seekingTypes,
+        }),
+      });
+      if (res.ok) {
+        toast.success(
+          "Profile created! Submit your first milestone to get started.",
+        );
+        onComplete();
+      } else {
+        toast.error("Couldn\u2019t create your profile. Try again.");
+      }
+    } catch {
+      toast.error("Something went wrong.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="px-6 md:px-12 lg:px-20 py-16 max-w-2xl space-y-8 text-foreground">
+      <div>
+        <h1 className="font-display text-3xl md:text-4xl font-bold tracking-tight">
+          Welcome to Buffalo Projects
+        </h1>
+        <p className="mt-3 text-base text-muted-foreground">
+          Set up your builder profile in 30 seconds. No invite needed.
+        </p>
+      </div>
+
+      <div className="flex items-center gap-2">
+        {[1, 2, 3].map((s) => (
+          <div
+            key={s}
+            className={`h-1 flex-1 rounded-full transition-colors ${
+              s <= step ? "bg-primary" : "bg-muted"
+            }`}
+          />
+        ))}
+      </div>
+
+      {step === 1 && (
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <label
+              htmlFor="onboard-name"
+              className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+            >
+              Your name
+            </label>
+            <input
+              id="onboard-name"
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Jane Doe"
+              required
+              className="h-14 w-full rounded-lg border border-border bg-input px-4 text-base text-foreground placeholder:text-muted-foreground/50 focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label
+              htmlFor="onboard-project"
+              className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+            >
+              What are you building?
+            </label>
+            <input
+              id="onboard-project"
+              type="text"
+              value={projectTitle}
+              onChange={(e) => setProjectTitle(e.target.value)}
+              placeholder="A tool that..."
+              className="h-14 w-full rounded-lg border border-border bg-input px-4 text-base text-foreground placeholder:text-muted-foreground/50 focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20"
+            />
+          </div>
+          <button
+            onClick={() => setStep(2)}
+            disabled={!name.trim()}
+            className="h-12 rounded-lg bg-primary px-8 text-sm font-semibold text-foreground hover:brightness-110 transition-all disabled:opacity-50"
+          >
+            Next
+          </button>
+        </div>
+      )}
+
+      {step === 2 && (
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Your track
+            </p>
+            <div className="grid grid-cols-2 gap-3">
+              {(["builder", "operator"] as const).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setTrack(t)}
+                  className={`rounded-lg border p-4 text-left transition-all ${
+                    track === t
+                      ? "border-primary/40 bg-primary/[0.08]"
+                      : "border-border bg-card hover:border-border-hover"
+                  }`}
+                >
+                  <p className="text-sm font-medium text-foreground">
+                    {t === "builder" ? "Startup Builder" : "Operator Builder"}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {t === "builder"
+                      ? "Building a product or company"
+                      : "Solving problems with tools & systems"}
+                  </p>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <label
+              htmlFor="onboard-tags"
+              className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+            >
+              Tags (comma separated)
+            </label>
+            <input
+              id="onboard-tags"
+              type="text"
+              value={tags}
+              onChange={(e) => setTags(e.target.value)}
+              placeholder="ai, healthcare, saas"
+              className="h-14 w-full rounded-lg border border-border bg-input px-4 text-base text-foreground placeholder:text-muted-foreground/50 focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20"
+            />
+          </div>
+          <div className="flex gap-3">
+            <button
+              onClick={() => setStep(1)}
+              className="h-12 rounded-lg border border-border px-6 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Back
+            </button>
+            <button
+              onClick={() => setStep(3)}
+              className="h-12 rounded-lg bg-primary px-8 text-sm font-semibold text-foreground hover:brightness-110 transition-all"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      )}
+
+      {step === 3 && (
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              What are you looking for?
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {SEEKING_OPTIONS.map((type) => (
+                <button
+                  key={type}
+                  type="button"
+                  onClick={() =>
+                    setSeekingTypes((prev) =>
+                      prev.includes(type)
+                        ? prev.filter((t) => t !== type)
+                        : [...prev, type],
+                    )
+                  }
+                  className={`rounded-full border px-3 py-1.5 text-xs capitalize transition-all ${
+                    seekingTypes.includes(type)
+                      ? "border-primary/40 bg-primary/15 text-primary"
+                      : "border-border bg-card text-muted-foreground hover:border-border-hover"
+                  }`}
+                >
+                  {type}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="flex gap-3">
+            <button
+              onClick={() => setStep(2)}
+              className="h-12 rounded-lg border border-border px-6 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Back
+            </button>
+            <button
+              onClick={() => void handleCreate()}
+              disabled={submitting || !name.trim()}
+              className="h-12 rounded-lg bg-primary px-8 text-sm font-semibold text-foreground hover:brightness-110 transition-all disabled:opacity-50"
+            >
+              {submitting ? "Creating\u2026" : "Start building"}
+            </button>
+          </div>
+        </div>
+      )}
+
+      <p className="text-xs text-foreground/30">
+        Want more structure?{" "}
+        <Link
+          href="/signup"
+          className="text-primary/60 hover:text-primary transition-colors"
+        >
+          Sign up for a cohort
+        </Link>{" "}
+        for weekly sessions, pods, and Demo Day.
+      </p>
+    </div>
+  );
+}
