@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { ActivityHeatmapWrapper } from "./ActivityHeatmapWrapper";
 import {
   AnimatedMilestoneCard,
   AnimatedMilestoneList,
@@ -11,15 +11,6 @@ import { QRButton } from "./QRButton";
 import { ScrollReveal } from "./ScrollReveal";
 import { ShareButton } from "./ShareButton";
 import { ViewTracker } from "./ViewTracker";
-
-const ActivityHeatmap = dynamic(
-  () =>
-    import("./ActivityHeatmap").then((m) => ({ default: m.ActivityHeatmap })),
-  {
-    ssr: false,
-    loading: () => <div className="h-16 animate-pulse rounded-lg bg-muted" />,
-  },
-);
 
 import {
   getBuilderByHandle,
@@ -414,7 +405,7 @@ export default async function BuilderProofPage({ params }: Props) {
               </Link>
             </div>
 
-            <ActivityHeatmap
+            <ActivityHeatmapWrapper
               milestones={milestones.map((m) => ({
                 week: m.week,
                 submittedAt:

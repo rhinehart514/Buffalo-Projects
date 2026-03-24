@@ -1,0 +1,20 @@
+"use client";
+
+import dynamic from "next/dynamic";
+
+const ActivityHeatmap = dynamic(
+  () =>
+    import("./ActivityHeatmap").then((m) => ({ default: m.ActivityHeatmap })),
+  {
+    ssr: false,
+    loading: () => <div className="h-16 animate-pulse rounded-lg bg-muted" />,
+  },
+);
+
+interface Props {
+  milestones: Array<{ week: 1 | 2 | 3 | 4 | 5; submittedAt: Date }>;
+}
+
+export function ActivityHeatmapWrapper({ milestones }: Props) {
+  return <ActivityHeatmap milestones={milestones} />;
+}
