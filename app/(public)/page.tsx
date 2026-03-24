@@ -14,7 +14,7 @@ const jsonLd = {
       url: SITE_URL,
       name: SITE_NAME,
       description:
-        "An open builder community where opportunities find you. Log what you ship, build your proof page, and connect with people who care.",
+        "Build something real. Get seen for it. A 5-week builder program with a proof page that shows what you shipped.",
     },
     {
       "@type": "Organization",
@@ -26,19 +26,19 @@ const jsonLd = {
         url: `${SITE_URL}/logo.png`,
       },
       description:
-        "Open builder community in Buffalo, NY. Solo builders, cohort programs, and an opportunity ecosystem for anyone building something real.",
+        "An open builder community. Five weeks, a group of builders, and a proof page that proves what you shipped.",
     },
   ],
 };
 
 export const metadata: Metadata = {
-  title: "Buffalo Projects — An Open Builder Community",
+  title: "Buffalo Projects — Build Something Real",
   description:
-    "An open builder community where opportunities find you. Log what you ship, build your proof page, and connect with mentors, employers, and fellow builders.",
+    "Five weeks building something real. A proof page that shows what you shipped. Free, starts April 7.",
   openGraph: {
-    title: "Buffalo Projects — An Open Builder Community",
+    title: "Buffalo Projects — Build Something Real",
     description:
-      "Log what you ship. Build your proof page. Connect with people who care about what you're building.",
+      "Five weeks building something real. A proof page that shows what you shipped. Free, starts April 7.",
     url: SITE_URL,
     siteName: SITE_NAME,
     images: [
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/og.png`,
         width: 1200,
         height: 630,
-        alt: "Buffalo Projects — An open builder community",
+        alt: "Buffalo Projects — Build Something Real",
       },
     ],
     type: "website",
@@ -54,9 +54,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buffalo Projects — An Open Builder Community",
+    title: "Buffalo Projects — Build Something Real",
     description:
-      "Log what you ship. Build your proof page. Connect with people who care.",
+      "Five weeks building something real. A proof page that shows what you shipped. Free, starts April 7.",
     images: [`${SITE_URL}/og.png`],
   },
   alternates: {
