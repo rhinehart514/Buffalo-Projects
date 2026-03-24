@@ -62,6 +62,11 @@ const createAuthStore = () => {
         }
 
         const user = await authService.waitForAuthInit();
+        // If user has a persisted session (IndexedDB), ensure the middleware
+        // cookie exists so /dashboard doesn't bounce to /signin.
+        if (user && typeof document !== "undefined") {
+          fetch("/api/auth/session", { method: "POST" }).catch(() => undefined);
+        }
         set({ user, loading: false });
 
         // Track whether we've seen a real auth resolution after init.
