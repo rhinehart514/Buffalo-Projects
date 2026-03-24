@@ -64,8 +64,22 @@ const createAuthStore = () => {
         const user = await authService.waitForAuthInit();
         set({ user, loading: false });
 
+        // Track whether we've seen a real auth resolution after init.
+        // Firebase's onAuthStateChange fires null briefly before resolving
+        // the persisted session — clearing the cookie on that transient null
+        // causes a redirect loop (middleware sees no cookie → sends to signin).
+        let initialAuthResolved = false;
+
         authService.onAuthStateChange((user) => {
-          // Safety net: clear session cookie when auth state becomes null
+          if (!initialAuthResolved) {
+            initialAuthResolved = true;
+            // Skip cookie clear on the first callback — waitForAuthInit
+            // already gave us the real state above.
+            set({ user, loading: false });
+            return;
+          }
+
+          // After init, clear cookie only on genuine sign-out (user → null)
           if (!user && typeof document !== "undefined") {
             document.cookie = "buffalo-auth=; path=/; max-age=0";
           }

@@ -5,7 +5,7 @@ import { AdaptiveNav } from "@/components/unified/AdaptiveNav";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="dark relative min-h-screen bg-background text-foreground selection:bg-primary/20">
+    <div className="relative min-h-screen bg-background text-foreground selection:bg-primary/20">
       <AdaptiveNav />
       <ErrorBoundary
         fallback={

@@ -158,9 +158,11 @@ export default async function BuilderProofPage({ params }: Props) {
   };
 
   const displayOneLiner = builder.oneLiner || builder.projectTitle;
+  // Deduplicate tags — Firestore can return duplicates, causing React key warnings
+  const uniqueTags = [...new Set(builder.tags)];
   const maxTags = 6;
-  const visibleTags = builder.tags.slice(0, maxTags);
-  const overflowCount = builder.tags.length - maxTags;
+  const visibleTags = uniqueTags.slice(0, maxTags);
+  const overflowCount = uniqueTags.length - maxTags;
 
   const lastActiveDate = (() => {
     const v = builder.lastActiveAt;
@@ -252,7 +254,7 @@ export default async function BuilderProofPage({ params }: Props) {
           </div>
 
           {/* Tags */}
-          {builder.tags.length > 0 && (
+          {uniqueTags.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {visibleTags.map((tag) => (
                 <span
@@ -316,12 +318,12 @@ export default async function BuilderProofPage({ params }: Props) {
               </div>
 
               {/* Tech stack from tags — show first few relevant ones */}
-              {builder.tags.length > 0 && (
+              {uniqueTags.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
                   <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground self-center mr-1">
                     Tech stack
                   </span>
-                  {builder.tags.slice(0, 4).map((tag) => (
+                  {uniqueTags.slice(0, 4).map((tag) => (
                     <span
                       key={tag}
                       className="rounded-full bg-secondary border border-border px-2 py-0.5 text-[10px] text-muted-foreground"
@@ -490,14 +492,14 @@ export default async function BuilderProofPage({ params }: Props) {
                           {/* Evidence — inline pills, never modals */}
                           {m.evidenceLinks && m.evidenceLinks.length > 0 && (
                             <div className="flex flex-wrap gap-2 pt-1">
-                              {m.evidenceLinks.map((url) => {
+                              {[...new Set(m.evidenceLinks)].map((url, idx) => {
                                 const host = safeHostname(url);
                                 if (!host) {
                                   return null;
                                 }
                                 return (
                                   <a
-                                    key={url}
+                                    key={`${m.id}-evidence-${idx}`}
                                     href={url}
                                     target="_blank"
                                     rel="noopener noreferrer"

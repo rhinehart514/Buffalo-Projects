@@ -76,7 +76,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`bg-background ${clashDisplay.variable}`}>
+    <html lang="en" className={`dark bg-background ${clashDisplay.variable}`}>
       <body
         className={`${GeistSans.variable} ${GeistMono.variable} font-sans antialiased`}
       >

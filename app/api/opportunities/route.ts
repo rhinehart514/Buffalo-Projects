@@ -44,9 +44,21 @@ export async function GET(request: Request) {
       totalPages,
     });
   } catch (err) {
-    console.error("Error fetching opportunities:", err);
+    const message = err instanceof Error ? err.message : String(err);
+    console.error("Error fetching opportunities:", message, err);
+
+    // Surface actionable detail: missing index, permission denied, etc.
+    const isFirestoreIndex = message.includes("index");
+    const isPermission = message.includes("PERMISSION_DENIED");
     return NextResponse.json(
-      { error: "Failed to fetch opportunities" },
+      {
+        error: "Failed to fetch opportunities",
+        detail: isFirestoreIndex
+          ? "Firestore composite index required — check console for creation link"
+          : isPermission
+            ? "Firestore security rules denied the query"
+            : message,
+      },
       { status: 500 },
     );
   }
