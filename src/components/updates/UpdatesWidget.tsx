@@ -130,7 +130,7 @@ export function UpdatesWidget() {
                   Built in public by the Buffalo community
                 </p>
                 <a
-                  href="/apply"
+                  href="/signup"
                   className="inline-flex items-center text-xs font-medium text-blue-300 hover:text-blue-200 transition-colors"
                 >
                   Leave your thoughts →

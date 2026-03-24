@@ -10,7 +10,14 @@ import { WorkspaceErrorBoundary } from "../common/WorkspaceErrorBoundary";
 import { useEditorShortcuts } from "../hooks/useEditorShortcuts";
 
 import { EditorStatusBar } from "./EditorStatusBar";
+import { SnapshotDialog } from "./SnapshotDialog";
+import { getStatusLabel } from "./statusUtils";
 import { VersionHistoryPanel } from "./VersionHistoryPanel";
+import {
+  mergeFileImportFields,
+  mergeUrlImportResult,
+  reconcileDocumentsWithLinks,
+} from "./workspaceImportUtils";
 import type { WorkspaceTabId } from "./WorkspaceTabs";
 
 import { UnifiedImportDialog } from "@/components/import";
@@ -20,21 +27,15 @@ import {
   AlertDescription,
   AlertTitle,
   Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
   Skeleton,
-  Textarea,
 } from "@/components/unified";
 import { useAutosave } from "@/hooks/useAutosave";
-import { AlertCircle, Loader2 } from "@/icons";
+import { AlertCircle } from "@/icons";
 import { cn } from "@/lib/utils";
 import { urlAnalyzerService } from "@/services/urlAnalyzerService";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
-import type { Workspace, CanvasBlockId, ProjectDocument } from "@/types";
+import type { Workspace } from "@/types";
+import { logger } from "@/utils/logger";
 // Code-split workspace components - only load active tab
 const WorkspaceContextPanel = dynamic(
   () =>
@@ -80,12 +81,6 @@ const DocumentManager = dynamic(
   },
 );
 
-// VersionHistory is now inside VersionHistoryPanel component
-
-// Publishing components removed in Jan 2026 Pivot - all projects are private
-
-// WorkspaceAssociationPanel removed (accelerator pivot)
-
 const ProjectJourney = dynamic(
   () =>
     import("../project/ProjectJourney").then((mod) => ({
@@ -107,9 +102,6 @@ const WeeklyUpdates = dynamic(
     ssr: false,
   },
 );
-
-// TrackSelector removed - users now go directly to editor without choosing Quick/Full track
-// QuickSharePanel removed - consolidated into single publishing flow
 
 interface WorkspaceEditorProps {
   workspaceId: string;
@@ -168,7 +160,7 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
       }, 2000);
     },
     onError: (error) => {
-      console.error("Autosave failed after retries:", error);
+      logger.error("Autosave failed after retries:", error);
       // Error toast is handled by the hook
     },
   });
@@ -226,6 +218,19 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
       }
     };
   }, []);
+
+  // Warn user about unsaved changes before leaving the page
+  useEffect(() => {
+    if (!dirty) {
+      return;
+    }
+    const handler = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [dirty]);
 
   const workspaceCode = currentWorkspace?.code;
   const workspaceLastModified = currentWorkspace?.lastModified ?? "no-ts";
@@ -323,7 +328,7 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
       }
       setSnapshotDialogOpen(false);
     } catch (snapshotError) {
-      console.error("Snapshot save failed", snapshotError);
+      logger.error("Snapshot save failed", snapshotError);
       toast.error("Unable to save snapshot right now.");
     } finally {
       setIsSnapshotSaving(false);
@@ -332,48 +337,13 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
 
   const handleDocumentsChange = (documents: Workspace["documents"]) => {
     const current = useWorkspaceStore.getState().currentWorkspace;
-    const existingLinks = current?.evidenceLinks ?? {};
-    const validDocumentIds = new Set(documents.map((doc) => doc.id));
-
-    const filteredLinks = Object.entries(existingLinks).reduce<
-      Record<CanvasBlockId, string[]>
-    >(
-      (acc, [field, docIds]) => {
-        const filtered =
-          docIds?.filter((docId) => validDocumentIds.has(docId)) ?? [];
-        if (filtered.length > 0) {
-          acc[field as CanvasBlockId] = filtered;
-        }
-        return acc;
-      },
-      {} as Record<CanvasBlockId, string[]>,
+    const result = reconcileDocumentsWithLinks(
+      documents,
+      current?.evidenceLinks,
     );
-
-    const documentsWithLinks = documents.map((doc) => {
-      const linkedFields = Object.entries(filteredLinks)
-        .filter(([, docIds]) => docIds?.includes(doc.id))
-        .map(([field]) => field as CanvasBlockId);
-
-      if (linkedFields.length > 0) {
-        return { ...doc, linkedFields };
-      }
-
-      if (doc.linkedFields && doc.linkedFields.length > 0) {
-        const { linkedFields: _removed, ...rest } = doc;
-        return rest as ProjectDocument;
-      }
-
-      return doc;
-    });
-
-    updateWorkspace({
-      documents: documentsWithLinks,
-      evidenceLinks: filteredLinks,
-    });
+    updateWorkspace(result);
   };
 
-  // Handle URL import and merge into current workspace
-  // Accepts URL from UnifiedImportDialog callback
   const handleUrlImport = useCallback(
     async (url: string) => {
       if (!currentWorkspace || !url.trim()) {
@@ -389,82 +359,16 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
       try {
         const importResult =
           await urlAnalyzerService.importFromURL(normalizedUrl);
+        const updates = mergeUrlImportResult(currentWorkspace, importResult);
 
-        // Merge imported data with current workspace
-        const updates: Partial<Workspace> = {};
-
-        // Only update empty fields
-        if (importResult.projectName && !currentWorkspace.projectName) {
-          updates.projectName = importResult.projectName;
-        }
-        if (importResult.description && !currentWorkspace.description) {
-          updates.description = importResult.description;
-        }
-        if (importResult.oneLiner && !currentWorkspace.oneLiner) {
-          updates.oneLiner = importResult.oneLiner;
-        }
-        if (importResult.tags && importResult.tags.length > 0) {
-          const existingTags = currentWorkspace.tags ?? [];
-          const newTags = [...new Set([...existingTags, ...importResult.tags])];
-          updates.tags = newTags;
-        }
-
-        // Handle embeds
-        const currentEmbeds = currentWorkspace.embeds ?? {};
-        const newEmbeds = { ...currentEmbeds };
-        let embedsUpdated = false;
-
-        if (
-          importResult.embeds?.github?.repoUrl &&
-          !currentEmbeds.github?.repoUrl
-        ) {
-          newEmbeds.github = {
-            repoUrl: importResult.embeds.github.repoUrl,
-            readmeUrl: importResult.embeds.github.readmeUrl,
-          };
-          embedsUpdated = true;
-        }
-        if (importResult.embeds?.website && !currentEmbeds.website) {
-          newEmbeds.website = importResult.embeds.website;
-          embedsUpdated = true;
-        }
-        if (importResult.embeds?.demo && !currentEmbeds.demo) {
-          newEmbeds.demo = importResult.embeds.demo;
-          embedsUpdated = true;
-        }
-        if (embedsUpdated) {
-          updates.embeds = newEmbeds;
-        }
-
-        // Handle BMC data
-        if (
-          importResult.bmcData &&
-          Object.keys(importResult.bmcData).length > 0
-        ) {
-          const currentBmc: Partial<Record<CanvasBlockId, string>> =
-            currentWorkspace.bmcData ?? {};
-          const mergedBmc: Partial<Record<CanvasBlockId, string>> = {
-            ...currentBmc,
-          };
-          for (const [key, value] of Object.entries(importResult.bmcData)) {
-            const bmcKey = key as CanvasBlockId;
-            if (typeof value === "string" && value && !currentBmc[bmcKey]) {
-              mergedBmc[bmcKey] = value;
-            }
-          }
-          if (Object.keys(mergedBmc).length > Object.keys(currentBmc).length) {
-            updates.bmcData = mergedBmc as Record<CanvasBlockId, string>;
-          }
-        }
-
-        if (Object.keys(updates).length > 0) {
+        if (updates) {
           updateWorkspace(updates);
           toast.success("Data imported and merged into project");
         } else {
           toast.info("No new data to import - all fields already filled");
         }
       } catch (err) {
-        console.error("Import failed:", err);
+        logger.error("Import failed:", err);
         toast.error("Failed to import from URL");
       }
     },
@@ -488,25 +392,13 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
     }
   }
 
-  const statusLabel = (() => {
-    if (isSaving) {
-      return "Saving…";
-    }
-    if (isAutosaving) {
-      return "Autosaving…";
-    }
-    if (dirty) {
-      return "Unsaved changes";
-    }
-    if (saveStatus === "saved") {
-      return "All changes saved";
-    }
-    return resolvedLastSavedTimestamp
-      ? `Last saved ${lastSavedLabel}`
-      : "Never saved";
-  })();
-
-  // (computed labels and completion moved out; not needed in this component)
+  const statusLabel = getStatusLabel({
+    isSaving,
+    isAutosaving,
+    isDirty: dirty,
+    saveStatus,
+    lastSavedLabel: resolvedLastSavedTimestamp ? lastSavedLabel : null,
+  });
 
   const showLoadingState =
     loading && (!currentWorkspace || currentWorkspace.code !== workspaceId);
@@ -654,53 +546,16 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
               </section>
             </WorkspaceErrorBoundary>
           )}
-          <Dialog
+          <SnapshotDialog
             open={isSnapshotDialogOpen}
             onOpenChange={setSnapshotDialogOpen}
-          >
-            <DialogContent className="max-w-md border-white/10 bg-[#0b0d0f]/95 backdrop-blur-xl">
-              <DialogHeader>
-                <DialogTitle className="font-display text-xl text-white">
-                  Save snapshot & journal entry
-                </DialogTitle>
-                <DialogDescription className="text-sm text-neutral-400">
-                  Capture this moment in your project&apos;s history. Your note
-                  will be saved to both the version snapshot and your journal.
-                </DialogDescription>
-              </DialogHeader>
-              <Textarea
-                value={snapshotNote}
-                onChange={(event) => setSnapshotNote(event.target.value)}
-                placeholder="Example: Added evidence from customer interviews and updated revenue streams. Realized our target audience is actually small businesses, not consumers."
-                rows={5}
-              />
-              <DialogFooter className="gap-2">
-                <Button
-                  variant="ghost"
-                  onClick={() => setSnapshotDialogOpen(false)}
-                  className="rounded-full px-4 text-xs uppercase tracking-[0.24em] text-neutral-400 hover:text-white hover:bg-white/10"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  onClick={() => {
-                    void handleSnapshotSave();
-                  }}
-                  disabled={isSnapshotSaving}
-                  className="flex items-center gap-2 rounded-full px-4 text-xs uppercase tracking-[0.24em]"
-                >
-                  {isSnapshotSaving ? (
-                    <>
-                      <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
-                      <span className="whitespace-nowrap">Saving…</span>
-                    </>
-                  ) : (
-                    <span className="whitespace-nowrap">Save snapshot</span>
-                  )}
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+            snapshotNote={snapshotNote}
+            onSnapshotNoteChange={setSnapshotNote}
+            onSave={() => {
+              void handleSnapshotSave();
+            }}
+            isSaving={isSnapshotSaving}
+          />
 
           {/* Unified Import Dialog - URL + File tabs */}
           <UnifiedImportDialog
@@ -708,30 +563,13 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
             onOpenChange={setIsImportDialogOpen}
             onUrlImport={handleUrlImport}
             onImportComplete={(result) => {
-              // Handle file import result - merge extracted fields into workspace
-              if (currentWorkspace && result.extractedFields) {
-                const currentBmc = currentWorkspace.bmcData ?? {};
-                const mergedBmc = { ...currentBmc };
-                let hasUpdates = false;
-
-                for (const [key, value] of Object.entries(
-                  result.extractedFields,
-                )) {
-                  const bmcKey = key as CanvasBlockId;
-                  if (
-                    typeof value === "string" &&
-                    value &&
-                    !currentBmc[bmcKey]
-                  ) {
-                    mergedBmc[bmcKey] = value;
-                    hasUpdates = true;
-                  }
-                }
-
-                if (hasUpdates) {
-                  updateWorkspace({
-                    bmcData: mergedBmc as Record<CanvasBlockId, string>,
-                  });
+              if (currentWorkspace && result.bmcData) {
+                const mergedBmc = mergeFileImportFields(
+                  currentWorkspace.bmcData,
+                  result.bmcData as Record<string, unknown>,
+                );
+                if (mergedBmc) {
+                  updateWorkspace({ bmcData: mergedBmc });
                   toast.success("File imported and merged into project");
                 } else {
                   toast.info("No new data to import from file");

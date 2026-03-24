@@ -140,6 +140,7 @@ export async function POST(request: Request) {
       link: sanitizedLink,
       addedBy: decoded.uid,
       active: true,
+      status: "pending",
       flagCount: 0,
       flaggedBy: [],
     });

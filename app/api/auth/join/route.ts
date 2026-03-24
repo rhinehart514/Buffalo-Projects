@@ -16,6 +16,37 @@ interface ApplicationData {
   whatToBuild?: string;
   startupStatus?: string;
   inviteStatus?: string;
+  createdAt?: { _seconds?: number; toDate?: () => Date } | Date | string;
+  submittedAt?: { _seconds?: number; toDate?: () => Date } | Date | string;
+}
+
+const INVITE_EXPIRY_DAYS = 7;
+
+function isInviteExpired(appData: ApplicationData): boolean {
+  const raw = appData.createdAt ?? appData.submittedAt;
+  if (!raw) {
+    return false; // No timestamp — allow through
+  }
+
+  let createdDate: Date;
+  if (raw instanceof Date) {
+    createdDate = raw;
+  } else if (typeof raw === "string") {
+    createdDate = new Date(raw);
+  } else if (typeof raw === "object" && typeof raw._seconds === "number") {
+    createdDate = new Date(raw._seconds * 1000);
+  } else if (typeof raw === "object" && typeof raw.toDate === "function") {
+    createdDate = raw.toDate();
+  } else {
+    return false; // Unknown format — allow through
+  }
+
+  if (isNaN(createdDate.getTime())) {
+    return false;
+  }
+
+  const expiryMs = INVITE_EXPIRY_DAYS * 24 * 60 * 60 * 1000;
+  return Date.now() > createdDate.getTime() + expiryMs;
 }
 
 function normalizeTrack(track: string): "builder" | "operator" {
@@ -56,6 +87,10 @@ export async function GET(request: Request) {
 
   if (appData.inviteStatus === "claimed") {
     return NextResponse.json({ error: "Token already used" }, { status: 400 });
+  }
+
+  if (isInviteExpired(appData)) {
+    return NextResponse.json({ error: "Invite has expired" }, { status: 400 });
   }
 
   return NextResponse.json({
@@ -123,6 +158,13 @@ export async function POST(request: Request) {
     if (appData.inviteStatus === "claimed") {
       return NextResponse.json(
         { error: "Token already used" },
+        { status: 400 },
+      );
+    }
+
+    if (isInviteExpired(appData)) {
+      return NextResponse.json(
+        { error: "Invite has expired" },
         { status: 400 },
       );
     }

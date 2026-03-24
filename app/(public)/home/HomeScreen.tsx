@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 
-import { COHORT_START_LABEL } from "@/constants/cohort";
+import { COHORT, COHORT_START_LABEL } from "@/constants/cohort";
 import { useAuthStore } from "@/stores/authStore";
 
 /**
@@ -31,7 +31,7 @@ export function HomeScreen() {
   }
 
   return (
-    <div className="bg-background text-foreground">
+    <main id="main-content" className="bg-background text-foreground">
       {/* ── Hero block ─────────────────────────────────────────────── */}
       <div className="container pt-32 md:pt-40 pb-20 md:pb-28">
         <h1
@@ -50,8 +50,15 @@ export function HomeScreen() {
           href="/signup"
           className="mt-8 inline-flex items-center bg-primary text-primary-foreground hover:bg-primary-hover transition-colors rounded-button px-6 text-sm font-medium min-h-[44px]"
         >
-          Join now
+          {COHORT.status === "pre-launch"
+            ? `Join now — starts ${COHORT_START_LABEL}`
+            : COHORT.status === "active"
+              ? "Cohort in progress — join the waitlist"
+              : "Applications open for next cohort"}
         </Link>
+        <p className="text-xs text-muted-foreground mt-12">
+          Based in Buffalo, NY · First cohort starts {COHORT_START_LABEL}
+        </p>
       </div>
 
       {/* ── Narrative flow block ───────────────────────────────────── */}
@@ -102,7 +109,11 @@ export function HomeScreen() {
             href="/signup"
             className="inline-flex items-center bg-primary text-primary-foreground hover:bg-primary-hover transition-colors rounded-button px-6 text-sm font-medium min-h-[44px]"
           >
-            Join now
+            {COHORT.status === "pre-launch"
+              ? `Join now — starts ${COHORT_START_LABEL}`
+              : COHORT.status === "active"
+                ? "Cohort in progress — join the waitlist"
+                : "Applications open for next cohort"}
           </Link>
           <Link
             href="/signin"
@@ -141,6 +152,6 @@ export function HomeScreen() {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

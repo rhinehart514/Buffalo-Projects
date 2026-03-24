@@ -45,7 +45,7 @@ async function sendConfirmationEmail(
           </p>
         </td></tr>
         <tr><td style="border-top:1px solid rgba(255,255,255,0.06);padding-top:32px;">
-          <p style="margin:0;font-size:14px;color:rgba(255,255,255,0.3);">— Jacob, Buffalo Projects</p>
+          <p style="margin:0;font-size:14px;color:rgba(255,255,255,0.3);">— Laney, Buffalo Projects</p>
         </td></tr>
       </table>
     </td></tr>

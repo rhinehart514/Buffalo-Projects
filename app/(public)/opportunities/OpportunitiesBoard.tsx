@@ -329,7 +329,7 @@ export function OpportunitiesBoard() {
           </p>
           <div className="mt-4 flex items-center gap-3">
             <Link
-              href="/apply"
+              href="/signup"
               className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-foreground hover:brightness-110 transition-all"
             >
               Join to get matched

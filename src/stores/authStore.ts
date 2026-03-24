@@ -10,6 +10,7 @@ interface AuthState {
   user: User | null;
   loading: boolean;
   error: string | null;
+  builderHandle: string | null;
 
   initialize: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
@@ -29,6 +30,7 @@ interface AuthState {
   ) => Promise<void>;
   signOut: () => Promise<void>;
   updateProfile: (updates: Partial<User>) => Promise<void>;
+  setBuilderHandle: (handle: string) => void;
   clearError: () => void;
 }
 
@@ -45,6 +47,7 @@ const createAuthStore = () => {
     user: null,
     loading: false,
     error: null,
+    builderHandle: null,
 
     initialize: async () => {
       try {
@@ -107,7 +110,7 @@ const createAuthStore = () => {
         set({ loading: true, error: null });
 
         if (!isFirebaseConfigured) {
-          set({ user: null, loading: false });
+          set({ user: null, loading: false, builderHandle: null });
           return;
         }
 
@@ -116,7 +119,7 @@ const createAuthStore = () => {
         if (typeof document !== "undefined") {
           document.cookie = "buffalo-auth=; path=/; max-age=0";
         }
-        set({ user: null, loading: false });
+        set({ user: null, loading: false, builderHandle: null });
       } catch (error: unknown) {
         const message =
           error instanceof Error ? error.message : "Sign out failed";
@@ -139,6 +142,8 @@ const createAuthStore = () => {
       }
     },
 
+    setBuilderHandle: (handle) => set({ builderHandle: handle }),
+
     clearError: () => set({ error: null }),
   });
 
@@ -149,7 +154,10 @@ const createAuthStore = () => {
   return create<AuthState>()(
     persist(baseStore, {
       name: "auth-storage",
-      partialize: (state) => ({ user: state.user }),
+      partialize: (state) => ({
+        user: state.user,
+        builderHandle: state.builderHandle,
+      }),
     }),
   );
 };

@@ -49,7 +49,9 @@ export function PostCohortDashboard({
     async function fetchViews() {
       try {
         const token = await getIdToken();
-        if (!token || cancelled) return;
+        if (!token || cancelled) {
+          return;
+        }
         const res = await fetch(
           `/api/analytics/views?handle=${encodeURIComponent(builder.handle)}`,
           { headers: { Authorization: `Bearer ${token}` } },
@@ -368,16 +370,13 @@ export function PostCohortDashboard({
             <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
               Community
             </p>
-            <p className="text-sm text-muted-foreground">
-              This week across Buffalo builders:
-            </p>
             <div className="flex items-center gap-6">
               <div>
                 <p className="text-lg font-bold text-foreground">
                   {milestones.length}
                 </p>
                 <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                  milestones shipped
+                  Your milestones
                 </p>
               </div>
               <div className="h-8 w-px bg-secondary" />

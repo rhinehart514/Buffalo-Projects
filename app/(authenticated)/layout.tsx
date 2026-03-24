@@ -29,7 +29,11 @@ export default function AuthenticatedLayout({
   // Auth guard — redirect unauthenticated users to sign in
   useEffect(() => {
     if (!loading && !user) {
-      router.replace(`/signin?redirect=${encodeURIComponent(pathname)}`);
+      try {
+        router.replace(`/signin?redirect=${encodeURIComponent(pathname)}`);
+      } catch {
+        // Suppress navigation error during unmount
+      }
     }
   }, [user, loading, pathname, router]);
 

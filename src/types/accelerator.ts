@@ -141,6 +141,7 @@ export interface Opportunity {
   link: string;
   addedBy: string;
   active: boolean;
+  status?: "pending" | "approved" | "rejected";
   flagCount?: number;
   flaggedBy?: string[];
   createdAt: Date;

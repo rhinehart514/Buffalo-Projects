@@ -321,26 +321,28 @@ function scoreOpportunity(opp: Opportunity, tags: string[]): number {
 export async function getMatchedOpportunities(
   tags: string[],
 ): Promise<Opportunity[]> {
-  if (tags.length === 0) {
-    return listOpportunities(true);
-  }
-  // Firestore array-contains-any supports up to 30 values
-  // Normalize to lowercase so "AI" matches opportunities tagged "ai"
-  const queryTags = tags.slice(0, 30).map((t) => t.toLowerCase());
+  // Fetch ALL active opportunities — don't exclude by tags
+  // Backward compatible: show active opportunities that are either approved or
+  // have no status field (pre-moderation records). Exclude pending/rejected.
   const snap = await adminDb
     .collection("opportunities")
     .where("active", "==", true)
-    .where("tags", "array-contains-any", queryTags)
+    .orderBy("createdAt", "desc")
+    .limit(50)
     .get();
-  const docs = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Opportunity);
-  // Relevance scoring: tag matches, recency, deadline presence
+  const docs = snap.docs
+    .map((d) => ({ id: d.id, ...d.data() }) as Opportunity)
+    .filter((o) => !o.status || o.status === "approved");
+  if (tags.length === 0) {
+    return docs;
+  }
+  // Score by relevance: matched opps first, then chronological
   docs.sort((a, b) => {
     const scoreA = scoreOpportunity(a, tags);
     const scoreB = scoreOpportunity(b, tags);
     if (scoreB !== scoreA) {
       return scoreB - scoreA;
     }
-    // Tiebreaker: newest first
     return getTimestamp(b.createdAt) - getTimestamp(a.createdAt);
   });
   return docs;
@@ -384,7 +386,7 @@ export async function updateApplicationStatus(
 // ── Vouches ─────────────────────────────────────────────────────────
 
 export async function createVouch(builderId: string): Promise<Vouch> {
-  const token = crypto.randomUUID();
+  const token = globalThis.crypto.randomUUID();
   const vouch: Omit<Vouch, "id"> = {
     builderId,
     token,

@@ -3,198 +3,20 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { getIdToken } from "@/lib/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 
-interface Application {
-  id: string;
-  name: string;
-  email: string;
-  school?: string;
-  track: string;
-  diagnostics: {
-    hasIdea: boolean | null;
-    talkedToUsers: boolean | null;
-    hasProduct: boolean | null;
-    hasRealUsers: boolean | null;
-  };
-  whatToBuild?: string;
-  startupStatus?: string;
-  whyBuffaloProjects: string;
-  heardAbout?: string;
-  status: "pending" | "accepted" | "rejected";
-  inviteStatus?: "sent" | "claimed";
-  submittedAt: string;
-  score?: number;
-}
-
-type Tab =
-  | "applications"
-  | "info-sessions"
-  | "mentors"
-  | "builders"
-  | "pods"
-  | "opportunities";
-
-interface BuilderItem {
-  uid: string;
-  name: string;
-  handle: string;
-  email: string;
-  track: string;
-  role: string;
-  mode: string;
-  podId?: string;
-  currentWeek?: number;
-  status?: string;
-  tags: string[];
-  projectTitle: string;
-}
-
-interface PodItem {
-  id: string;
-  name: string;
-  leadId: string;
-  memberIds: string[];
-  cohort: string;
-}
-
-interface OpportunityItem {
-  id: string;
-  title: string;
-  description: string;
-  organization: string;
-  type: string;
-  tags: string[];
-  deadline?: string;
-  link: string;
-  active: boolean;
-}
-
-interface InfoSessionSignup {
-  id: string;
-  name: string;
-  email: string;
-  interest?: string;
-  submittedAt: string;
-}
-
-interface Mentor {
-  id: string;
-  name: string;
-  email: string;
-  expertise?: string;
-  contributionTypes?: string[];
-  submittedAt: string;
-}
-
-function ApplicationCard({
-  app,
-  onDecision,
-}: {
-  app: Application;
-  onDecision: (id: string, decision: "accepted" | "rejected") => void;
-}) {
-  const diagScore = [
-    app.diagnostics.hasIdea,
-    app.diagnostics.talkedToUsers,
-    app.diagnostics.hasProduct,
-    app.diagnostics.hasRealUsers,
-  ].filter(Boolean).length;
-
-  return (
-    <div className="border border-border p-6">
-      <div className="flex items-start justify-between">
-        <div>
-          <h3 className="text-lg font-semibold text-foreground">{app.name}</h3>
-          <p className="text-sm text-muted-foreground">
-            {app.email} · {app.school || "no school"} ·{" "}
-            <span className="text-[#3B82F6]">{app.track}</span>
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground">
-            diag: {diagScore}/4
-          </span>
-          {app.status === "pending" ? (
-            <>
-              <button
-                onClick={() => onDecision(app.id, "accepted")}
-                className="rounded bg-green-600 px-3 py-1 text-xs text-foreground hover:bg-green-500"
-              >
-                accept
-              </button>
-              <button
-                onClick={() => onDecision(app.id, "rejected")}
-                className="rounded bg-red-600/50 px-3 py-1 text-xs text-foreground hover:bg-red-500"
-              >
-                reject
-              </button>
-            </>
-          ) : (
-            <div className="flex items-center gap-2">
-              <span
-                className={`text-xs ${app.status === "accepted" ? "text-green-400" : "text-red-400"}`}
-              >
-                {app.status}
-              </span>
-              {app.status === "accepted" && app.inviteStatus && (
-                <span
-                  className={`text-xs px-2 py-0.5 rounded ${
-                    app.inviteStatus === "claimed"
-                      ? "bg-primary/20 text-primary"
-                      : "bg-yellow-500/20 text-yellow-400"
-                  }`}
-                >
-                  {app.inviteStatus === "claimed" ? "joined" : "invite sent"}
-                </span>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-
-      <div className="mt-4 space-y-3">
-        {app.track === "builder" && app.whatToBuild && (
-          <div>
-            <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
-              wants to build
-            </p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {app.whatToBuild}
-            </p>
-          </div>
-        )}
-        {app.track === "operator" && app.startupStatus && (
-          <div>
-            <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
-              startup status
-            </p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {app.startupStatus}
-            </p>
-          </div>
-        )}
-        <div>
-          <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
-            why buffalo projects
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {app.whyBuffaloProjects}
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-4 flex gap-4 text-xs text-muted-foreground">
-        <span>idea: {app.diagnostics.hasIdea ? "✓" : "✗"}</span>
-        <span>users: {app.diagnostics.talkedToUsers ? "✓" : "✗"}</span>
-        <span>product: {app.diagnostics.hasProduct ? "✓" : "✗"}</span>
-        <span>real users: {app.diagnostics.hasRealUsers ? "✓" : "✗"}</span>
-      </div>
-    </div>
-  );
-}
-
-const ADMIN_EMAILS = ["laney@buffaloprojects.com", "laneyfraass@gmail.com"];
+import type {
+  Application,
+  BuilderItem,
+  InfoSessionSignup,
+  Mentor,
+  PodItem,
+  Tab,
+} from "./types";
+import { ApplicationCard } from "./components/ApplicationCard";
+import { PodsPanel } from "./components/PodsPanel";
+import { OpportunitiesPanel } from "./components/OpportunitiesPanel";
 
 export function AdminDashboard() {
   const { user } = useAuthStore();
@@ -207,7 +29,33 @@ export function AdminDashboard() {
   const [pods, setPods] = useState<PodItem[]>([]);
   const [podsLoading, setPodsLoading] = useState(false);
   const [loading, setLoading] = useState(true);
-  const isAdmin = !!user && ADMIN_EMAILS.includes(user.email ?? "");
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const checkAdmin = async () => {
+      try {
+        const idToken = await getIdToken();
+        if (!idToken) {
+          setIsAdmin(false);
+          return;
+        }
+        const res = await fetch("/api/admin/verify", {
+          headers: { Authorization: `Bearer ${idToken}` },
+        });
+        if (res.ok) {
+          const data = (await res.json()) as { isAdmin: boolean };
+          setIsAdmin(data.isAdmin);
+        } else {
+          setIsAdmin(false);
+        }
+      } catch {
+        setIsAdmin(false);
+      }
+    };
+    if (user) {
+      void checkAdmin();
+    }
+  }, [user]);
   const [filter, setFilter] = useState<
     "all" | "pending" | "accepted" | "rejected"
   >("pending");
@@ -216,12 +64,8 @@ export function AdminDashboard() {
   useEffect(() => {
     const loadAll = async () => {
       try {
-        const { getAuth } = await import("firebase/auth");
-        const currentUser = getAuth().currentUser;
-        if (!currentUser) {
-          return;
-        }
-        const idToken = await currentUser.getIdToken();
+        const idToken = await getIdToken();
+        if (!idToken) return;
         const res = await fetch("/api/admin/applications?status=all", {
           headers: { Authorization: `Bearer ${idToken}` },
         });
@@ -241,14 +85,11 @@ export function AdminDashboard() {
   useEffect(() => {
     const load = async () => {
       try {
-        const { getAuth } = await import("firebase/auth");
-        const firebaseAuth = getAuth();
-        const currentUser = firebaseAuth.currentUser;
-        if (!currentUser) {
+        const idToken = await getIdToken();
+        if (!idToken) {
           setApplications([]);
           return;
         }
-        const idToken = await currentUser.getIdToken();
 
         const res = await fetch(`/api/admin/applications?status=${filter}`, {
           headers: {
@@ -276,13 +117,8 @@ export function AdminDashboard() {
     }
     const load = async () => {
       try {
-        const { getAuth } = await import("firebase/auth");
-        const firebaseAuth = getAuth();
-        const currentUser = firebaseAuth.currentUser;
-        if (!currentUser) {
-          return;
-        }
-        const idToken = await currentUser.getIdToken();
+        const idToken = await getIdToken();
+        if (!idToken) return;
         const res = await fetch("/api/admin/info-sessions", {
           headers: { Authorization: `Bearer ${idToken}` },
         });
@@ -303,13 +139,8 @@ export function AdminDashboard() {
     }
     const load = async () => {
       try {
-        const { getAuth } = await import("firebase/auth");
-        const firebaseAuth = getAuth();
-        const currentUser = firebaseAuth.currentUser;
-        if (!currentUser) {
-          return;
-        }
-        const idToken = await currentUser.getIdToken();
+        const idToken = await getIdToken();
+        if (!idToken) return;
         const res = await fetch("/api/admin/mentors", {
           headers: { Authorization: `Bearer ${idToken}` },
         });
@@ -331,12 +162,8 @@ export function AdminDashboard() {
     const load = async () => {
       setBuildersLoading(true);
       try {
-        const { getAuth } = await import("firebase/auth");
-        const currentUser = getAuth().currentUser;
-        if (!currentUser) {
-          return;
-        }
-        const idToken = await currentUser.getIdToken();
+        const idToken = await getIdToken();
+        if (!idToken) return;
         const res = await fetch("/api/admin/builders", {
           headers: { Authorization: `Bearer ${idToken}` },
         });
@@ -360,12 +187,8 @@ export function AdminDashboard() {
     const load = async () => {
       setPodsLoading(true);
       try {
-        const { getAuth } = await import("firebase/auth");
-        const currentUser = getAuth().currentUser;
-        if (!currentUser) {
-          return;
-        }
-        const idToken = await currentUser.getIdToken();
+        const idToken = await getIdToken();
+        if (!idToken) return;
 
         const [podsRes, buildersRes] = await Promise.all([
           fetch("/api/admin/pods", {
@@ -412,13 +235,8 @@ export function AdminDashboard() {
     }
     setPendingAction(null);
     try {
-      const { getAuth } = await import("firebase/auth");
-      const firebaseAuth = getAuth();
-      const currentUser = firebaseAuth.currentUser;
-      if (!currentUser) {
-        return;
-      }
-      const idToken = await currentUser.getIdToken();
+      const idToken = await getIdToken();
+      if (!idToken) return;
 
       const endpoint =
         decision === "accepted"
@@ -457,6 +275,14 @@ export function AdminDashboard() {
     rejected: allApplications.filter((a) => a.status === "rejected").length,
   };
 
+  if (isAdmin === null) {
+    return (
+      <div className="flex items-center justify-center px-6 py-32 text-foreground">
+        <p className="text-sm text-muted-foreground">Checking access...</p>
+      </div>
+    );
+  }
+
   if (!isAdmin) {
     return (
       <div className="flex items-center justify-center px-6 py-32 text-foreground">
@@ -473,14 +299,12 @@ export function AdminDashboard() {
   return (
     <div className="px-6 pt-12 pb-20 md:px-16 lg:px-24">
       <div className="mx-auto max-w-5xl">
-        <p className="text-xs uppercase tracking-[0.2em] text-[#3B82F6]">
-          Admin
-        </p>
+        <p className="text-xs uppercase tracking-[0.2em] text-primary">Admin</p>
         <h1 className="mt-4 text-3xl font-bold text-foreground">
           Buffalo Projects — Cohort 1
         </h1>
 
-        <div className="mt-10 flex gap-1 border-b border-border">
+        <div role="tablist" className="mt-10 flex gap-1 border-b border-border">
           {(
             [
               "applications",
@@ -493,6 +317,8 @@ export function AdminDashboard() {
           ).map((t) => (
             <button
               key={t}
+              role="tab"
+              aria-selected={tab === t}
               onClick={() => setTab(t)}
               className={`px-4 py-3 text-sm transition-colors ${
                 tab === t
@@ -699,7 +525,7 @@ export function AdminDashboard() {
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="rounded-full bg-[#3B82F6]/10 px-2 py-0.5 text-[10px] font-medium text-[#3B82F6]">
+                        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
                           {b.track}
                         </span>
                         <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] text-muted-foreground">
@@ -739,435 +565,6 @@ export function AdminDashboard() {
         )}
 
         {tab === "opportunities" && <OpportunitiesPanel />}
-      </div>
-    </div>
-  );
-}
-
-function PodsPanel({
-  pods,
-  builders,
-  loading,
-  onRefresh,
-}: {
-  pods: PodItem[];
-  builders: BuilderItem[];
-  loading: boolean;
-  onRefresh: () => void;
-}) {
-  const [showForm, setShowForm] = useState(false);
-  const [podName, setPodName] = useState("");
-  const [creating, setCreating] = useState(false);
-
-  const handleCreate = async () => {
-    if (!podName.trim()) {
-      return;
-    }
-    setCreating(true);
-    try {
-      const { getAuth } = await import("firebase/auth");
-      const currentUser = getAuth().currentUser;
-      if (!currentUser) {
-        return;
-      }
-      const idToken = await currentUser.getIdToken();
-
-      const res = await fetch("/api/admin/pods", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${idToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name: podName.trim(),
-          leadId: currentUser.uid,
-          memberIds: [],
-        }),
-      });
-
-      if (res.ok) {
-        setPodName("");
-        setShowForm(false);
-        onRefresh();
-      }
-    } catch {
-      toast.error("Something went wrong. Please try again.");
-    } finally {
-      setCreating(false);
-    }
-  };
-
-  const getMemberMilestoneProgress = (memberId: string) => {
-    const builder = builders.find((b) => b.uid === memberId);
-    return builder?.currentWeek ?? 0;
-  };
-
-  if (loading) {
-    return (
-      <div className="mt-8 py-10 text-center text-muted-foreground">
-        Loading...
-      </div>
-    );
-  }
-
-  return (
-    <div className="mt-8 space-y-6">
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">
-          {pods.length} pod{pods.length === 1 ? "" : "s"}
-        </p>
-        <button
-          onClick={() => setShowForm(!showForm)}
-          className="rounded-full bg-primary px-4 py-2 text-xs font-medium text-foreground hover:brightness-110 transition-all"
-        >
-          {showForm ? "Cancel" : "+ Create pod"}
-        </button>
-      </div>
-
-      {showForm && (
-        <div className="border border-border p-6 space-y-4">
-          <input
-            placeholder="Pod name"
-            value={podName}
-            onChange={(e) => setPodName(e.target.value)}
-            className="w-full border border-border bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
-          />
-          <button
-            onClick={() => void handleCreate()}
-            disabled={!podName.trim() || creating}
-            className="rounded-full bg-primary px-6 py-2 text-sm font-medium text-foreground hover:brightness-110 transition-all disabled:opacity-30"
-          >
-            {creating ? "Creating..." : "Create"}
-          </button>
-        </div>
-      )}
-
-      {pods.length === 0 ? (
-        <p className="py-10 text-center text-muted-foreground">No pods yet.</p>
-      ) : (
-        <div className="space-y-4">
-          {pods.map((pod) => (
-            <div key={pod.id} className="border border-border p-6">
-              <div className="flex items-start justify-between">
-                <div>
-                  <h3 className="text-base font-semibold text-foreground">
-                    {pod.name}
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    {pod.memberIds.length} member
-                    {pod.memberIds.length === 1 ? "" : "s"}
-                  </p>
-                </div>
-                <span className="text-xs text-muted-foreground">
-                  {pod.cohort}
-                </span>
-              </div>
-
-              {pod.memberIds.length > 0 ? (
-                <div className="mt-4 space-y-2">
-                  {pod.memberIds.map((memberId) => {
-                    const member = builders.find((b) => b.uid === memberId);
-                    const week = getMemberMilestoneProgress(memberId);
-                    return (
-                      <div
-                        key={memberId}
-                        className="flex items-center justify-between"
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className="text-sm text-foreground/70">
-                            {member?.name ?? memberId}
-                          </span>
-                          {member?.track && (
-                            <span className="text-[10px] text-[#3B82F6]">
-                              {member.track}
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-1">
-                          {[1, 2, 3, 4, 5].map((w) => (
-                            <div
-                              key={w}
-                              className={`h-2 w-4 ${
-                                w <= week ? "bg-[#3B82F6]" : "bg-secondary"
-                              }`}
-                            />
-                          ))}
-                          <span className="ml-2 text-[10px] text-muted-foreground">
-                            {week}/5
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className="mt-4 text-xs text-foreground/30">
-                  No members assigned yet.
-                </p>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function OpportunitiesPanel() {
-  const [opportunities, setOpportunities] = useState<OpportunityItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({
-    title: "",
-    description: "",
-    organization: "",
-    type: "internship",
-    tags: "",
-    deadline: "",
-    link: "",
-  });
-
-  const fetchOpportunities = async () => {
-    try {
-      const { getAuth } = await import("firebase/auth");
-      const currentUser = getAuth().currentUser;
-      if (!currentUser) {
-        return;
-      }
-      const idToken = await currentUser.getIdToken();
-
-      const res = await fetch("/api/admin/opportunities", {
-        headers: { Authorization: `Bearer ${idToken}` },
-      });
-      if (res.ok) {
-        const data = (await res.json()) as { opportunities: OpportunityItem[] };
-        setOpportunities(data.opportunities ?? []);
-      }
-    } catch {
-      toast.error("Something went wrong. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    void fetchOpportunities();
-  }, []);
-
-  const handleCreate = async () => {
-    try {
-      const { getAuth } = await import("firebase/auth");
-      const currentUser = getAuth().currentUser;
-      if (!currentUser) {
-        return;
-      }
-      const idToken = await currentUser.getIdToken();
-
-      const res = await fetch("/api/admin/opportunities", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${idToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          ...form,
-          tags: form.tags
-            .split(",")
-            .map((t) => t.trim())
-            .filter(Boolean),
-          deadline: form.deadline || undefined,
-        }),
-      });
-
-      if (res.ok) {
-        setForm({
-          title: "",
-          description: "",
-          organization: "",
-          type: "internship",
-          tags: "",
-          deadline: "",
-          link: "",
-        });
-        setShowForm(false);
-        await fetchOpportunities();
-      }
-    } catch {
-      toast.error("Something went wrong. Please try again.");
-    }
-  };
-
-  const [pendingDelete, setPendingDelete] = useState<string | null>(null);
-
-  const handleDelete = async (id: string) => {
-    if (pendingDelete !== id) {
-      setPendingDelete(id);
-      toast("Delete this opportunity? Click again to confirm.");
-      return;
-    }
-    setPendingDelete(null);
-    try {
-      const { getAuth } = await import("firebase/auth");
-      const currentUser = getAuth().currentUser;
-      if (!currentUser) {
-        return;
-      }
-      const idToken = await currentUser.getIdToken();
-
-      await fetch(`/api/admin/opportunities/${id}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${idToken}` },
-      });
-      await fetchOpportunities();
-    } catch {
-      toast.error("Something went wrong. Please try again.");
-    }
-  };
-
-  if (loading) {
-    return (
-      <div className="mt-8 py-10 text-center text-muted-foreground">
-        Loading...
-      </div>
-    );
-  }
-
-  return (
-    <div className="mt-8 space-y-6">
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">
-          {opportunities.length} opportunit
-          {opportunities.length === 1 ? "y" : "ies"}
-        </p>
-        <button
-          onClick={() => setShowForm(!showForm)}
-          className="rounded-full bg-primary px-4 py-2 text-xs font-medium text-foreground hover:brightness-110 transition-all"
-        >
-          {showForm ? "Cancel" : "+ Add opportunity"}
-        </button>
-      </div>
-
-      {showForm && (
-        <div className="border border-border p-6 space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <input
-              placeholder="Title"
-              value={form.title}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, title: e.target.value }))
-              }
-              className="col-span-2 border border-border bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
-            />
-            <input
-              placeholder="Organization"
-              value={form.organization}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, organization: e.target.value }))
-              }
-              className="border border-border bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
-            />
-            <select
-              value={form.type}
-              onChange={(e) => setForm((f) => ({ ...f, type: e.target.value }))}
-              className="border border-border bg-transparent px-3 py-2 text-sm text-foreground"
-            >
-              {[
-                "internship",
-                "job",
-                "grant",
-                "mentorship",
-                "event",
-                "resource",
-                "collaboration",
-              ].map((t) => (
-                <option key={t} value={t} className="bg-background">
-                  {t}
-                </option>
-              ))}
-            </select>
-            <textarea
-              placeholder="Description"
-              value={form.description}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, description: e.target.value }))
-              }
-              className="col-span-2 border border-border bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
-              rows={2}
-            />
-            <input
-              placeholder="Tags (comma-separated)"
-              value={form.tags}
-              onChange={(e) => setForm((f) => ({ ...f, tags: e.target.value }))}
-              className="border border-border bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
-            />
-            <input
-              placeholder="Deadline (e.g. April 15)"
-              value={form.deadline}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, deadline: e.target.value }))
-              }
-              className="border border-border bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
-            />
-            <input
-              placeholder="Link (https://...)"
-              value={form.link}
-              onChange={(e) => setForm((f) => ({ ...f, link: e.target.value }))}
-              className="col-span-2 border border-border bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
-            />
-          </div>
-          <button
-            onClick={() => void handleCreate()}
-            disabled={!form.title || !form.organization || !form.link}
-            className="rounded-full bg-primary px-6 py-2 text-sm font-medium text-foreground hover:brightness-110 transition-all disabled:opacity-30"
-          >
-            Create
-          </button>
-        </div>
-      )}
-
-      <div className="space-y-3">
-        {opportunities.map((opp) => (
-          <div
-            key={opp.id}
-            className="flex items-start justify-between border border-border p-4"
-          >
-            <div className="flex-1">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-foreground">
-                  {opp.title}
-                </span>
-                <span className="text-[10px] text-muted-foreground uppercase">
-                  {opp.type}
-                </span>
-                {!opp.active && (
-                  <span className="text-[10px] text-red-400">inactive</span>
-                )}
-              </div>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                {opp.organization}
-                {opp.deadline ? ` · Due ${opp.deadline}` : ""}
-              </p>
-              {opp.tags.length > 0 && (
-                <div className="mt-1 flex gap-1">
-                  {opp.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="text-[10px] text-muted-foreground bg-secondary px-1.5 py-0.5 rounded"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-            <button
-              onClick={() => void handleDelete(opp.id)}
-              className={`text-xs transition-colors ml-4 ${pendingDelete === opp.id ? "text-red-400 font-medium" : "text-red-400/50 hover:text-red-400"}`}
-            >
-              {pendingDelete === opp.id ? "Confirm delete" : "Delete"}
-            </button>
-          </div>
-        ))}
       </div>
     </div>
   );

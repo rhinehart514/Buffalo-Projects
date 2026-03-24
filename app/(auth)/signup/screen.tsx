@@ -6,30 +6,8 @@ import { useState, useRef, useCallback, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
+import { suggestHandle, validateHandle } from "@/lib/handle";
 import { useAuthStore } from "@/stores/authStore";
-
-// ── Handle helpers (extracted from app/(auth)/join/screen.tsx) ──────────
-
-const HANDLE_REGEX = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/;
-
-function suggestHandle(name: string): string {
-  return name
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, "-")
-    .replace(/[^a-z0-9-]/g, "")
-    .replace(/-{2,}/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 30);
-}
-
-function validateHandle(handle: string): string | null {
-  if (handle.length < 3) return "Must be at least 3 characters";
-  if (handle.length > 30) return "Must be 30 characters or fewer";
-  if (!HANDLE_REGEX.test(handle))
-    return "Lowercase letters, numbers, and hyphens only";
-  return null;
-}
 
 // ── SignUpScreen ────────────────────────────────────────────────────────
 
@@ -213,7 +191,10 @@ export function SignUpScreen() {
           >
             <div className="space-y-4">
               {(error || passwordError) && (
-                <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3">
+                <div
+                  id="signup-error"
+                  className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3"
+                >
                   <p className="text-xs text-destructive">
                     {error || passwordError}
                   </p>
@@ -259,6 +240,9 @@ export function SignUpScreen() {
                   required
                   autoComplete="email"
                   disabled={loading}
+                  aria-describedby={
+                    error || passwordError ? "signup-error" : undefined
+                  }
                   className="h-14 w-full rounded-input border border-border bg-input px-4 text-base text-foreground placeholder:text-muted-foreground/50 focus:border-ring focus:outline-none focus:ring-[3px] focus:ring-ring/30 disabled:opacity-50"
                 />
               </div>
@@ -280,6 +264,9 @@ export function SignUpScreen() {
                   required
                   autoComplete="new-password"
                   disabled={loading}
+                  aria-describedby={
+                    error || passwordError ? "signup-error" : undefined
+                  }
                   className="h-14 w-full rounded-input border border-border bg-input px-4 text-base text-foreground placeholder:text-muted-foreground/50 focus:border-ring focus:outline-none focus:ring-[3px] focus:ring-ring/30 disabled:opacity-50"
                 />
                 <PasswordStrengthIndicator
@@ -324,11 +311,13 @@ export function SignUpScreen() {
                   {!handleChecking && handleError && (
                     <p className="text-xs text-destructive">{handleError}</p>
                   )}
-                  {!handleChecking && handleAvailable === true && !handleError && (
-                    <p className="text-xs text-success">
-                      Available — buffaloprojects.com/b/{handle}
-                    </p>
-                  )}
+                  {!handleChecking &&
+                    handleAvailable === true &&
+                    !handleError && (
+                      <p className="text-xs text-success">
+                        Available — buffaloprojects.com/b/{handle}
+                      </p>
+                    )}
                 </div>
               </div>
             </div>

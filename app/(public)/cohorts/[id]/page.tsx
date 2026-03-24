@@ -112,7 +112,7 @@ export default async function CohortShowcasePage({ params }: Props) {
           </div>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
-              href="/apply"
+              href="/signup"
               className="inline-flex items-center gap-1.5 rounded-full bg-primary text-foreground px-6 py-2.5 text-sm font-medium hover:bg-primary-hover transition-colors"
             >
               Apply for the next cohort &rarr;

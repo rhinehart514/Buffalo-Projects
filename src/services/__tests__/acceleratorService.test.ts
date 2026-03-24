@@ -508,7 +508,7 @@ describe("getMatchedOpportunities", () => {
     expect(wasCalledWith(whereSpy, "active", "==", true)).toBe(true);
   });
 
-  it("uses array-contains-any for tag matching", async () => {
+  it("fetches all active opportunities and scores by tag relevance", async () => {
     setSnap({
       docs: [
         makeDocSnap("o-match", {
@@ -517,15 +517,23 @@ describe("getMatchedOpportunities", () => {
           active: true,
           createdAt: new Date(),
         }),
+        makeDocSnap("o-nomatch", {
+          title: "No Match",
+          tags: ["python"],
+          active: true,
+          createdAt: new Date(),
+        }),
       ],
     });
-    await getMatchedOpportunities(["react", "nextjs"]);
+    const result = await getMatchedOpportunities(["react", "nextjs"]);
     expect(wasCalledWith(whereSpy, "active", "==", true)).toBe(true);
+    // No array-contains-any — we fetch all and score client-side
     expect(
-      whereSpy._calls.some(
-        (c: any[]) => c[0] === "tags" && c[1] === "array-contains-any",
-      ),
-    ).toBe(true);
+      whereSpy._calls.some((c: any[]) => c[1] === "array-contains-any"),
+    ).toBe(false);
+    // Both opps returned, matched one first
+    expect(result).toHaveLength(2);
+    expect(result[0]!.title).toBe("Match");
   });
 
   it("scores higher for more tag matches", async () => {
@@ -597,14 +605,13 @@ describe("getMatchedOpportunities", () => {
     expect(result[0]!.title).toBe("Has Deadline");
   });
 
-  it("truncates tags to 30 for Firestore limit", async () => {
+  it("returns all active opportunities even with many tags", async () => {
     const manyTags = Array.from({ length: 40 }, (_, i) => `tag-${i}`);
     setSnap({ docs: [] });
-    await getMatchedOpportunities(manyTags);
-    const arrayContainsCall = whereSpy._calls.find(
-      (c: any[]) => c[1] === "array-contains-any",
-    );
-    expect(arrayContainsCall![2]).toHaveLength(30);
+    const result = await getMatchedOpportunities(manyTags);
+    // No array-contains-any filter — all active opps fetched
+    expect(wasCalledWith(whereSpy, "active", "==", true)).toBe(true);
+    expect(result).toHaveLength(0);
   });
 });
 

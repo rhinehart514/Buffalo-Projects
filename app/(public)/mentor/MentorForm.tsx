@@ -156,6 +156,7 @@ export function MentorForm() {
               }}
               placeholder="Your full name"
               className={inputClass("name")}
+              aria-invalid={!!errors["name"]}
               autoFocus
             />
           </div>
@@ -173,6 +174,7 @@ export function MentorForm() {
               }}
               placeholder="you@example.com"
               className={inputClass("email")}
+              aria-invalid={!!errors["email"]}
             />
           </div>
 

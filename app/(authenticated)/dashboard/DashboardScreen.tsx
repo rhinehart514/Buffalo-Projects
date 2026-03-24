@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 
 import { IdentityCard } from "./components/IdentityCard";
 import { MetricWidget } from "./components/MetricWidget";
@@ -37,6 +38,10 @@ export function DashboardScreen() {
     handleSubmitMilestone,
     handleUpdateMilestone,
   } = useDashboardData();
+
+  // Email verification banner state — must be before any early returns (Rules of Hooks)
+  const [bannerDismissed, setBannerDismissed] = useState(false);
+  const [emailSent, setEmailSent] = useState(false);
 
   if (viewState === "error") {
     return (
@@ -144,6 +149,19 @@ export function DashboardScreen() {
     user?.email?.split("@")[0] ||
     "Builder";
 
+  const handleSendVerification = async () => {
+    try {
+      const { getAuth, sendEmailVerification } = await import("firebase/auth");
+      const currentUser = getAuth().currentUser;
+      if (currentUser) {
+        await sendEmailVerification(currentUser);
+        setEmailSent(true);
+      }
+    } catch {
+      // Silently fail — non-critical
+    }
+  };
+
   // Pre-launch state: cohort builder before the cohort starts
   const isPreLaunch = builder.mode === "cohort" && !builder.currentWeek;
 
@@ -178,6 +196,32 @@ export function DashboardScreen() {
 
   return (
     <div className="flex flex-col text-foreground selection:bg-primary/20 md:h-[calc(100vh-62px)] md:overflow-hidden">
+      {user?.emailVerified === false && !bannerDismissed && (
+        <div className="flex items-center justify-between gap-3 border-b border-border bg-card px-6 py-2.5">
+          <p className="text-xs text-muted-foreground">
+            {emailSent
+              ? "Verification email sent — check your inbox."
+              : "Verify your email to secure your account."}
+          </p>
+          <div className="flex items-center gap-2">
+            {!emailSent && (
+              <button
+                onClick={() => void handleSendVerification()}
+                className="text-xs font-medium text-primary hover:text-primary transition-colors"
+              >
+                Send verification email
+              </button>
+            )}
+            <button
+              onClick={() => setBannerDismissed(true)}
+              className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+              aria-label="Dismiss"
+            >
+              &times;
+            </button>
+          </div>
+        </div>
+      )}
       <IdentityCard
         builder={builder}
         milestones={milestones}

@@ -7,6 +7,86 @@ import { getBuilder, getMilestones } from "@/services/acceleratorService";
 import { adminDb } from "@/services/firebaseAdmin";
 import type { Week } from "@/types/accelerator";
 
+interface FirestoreTimestamp {
+  toDate: () => Date;
+}
+
+const MAX_FIELD_LENGTH = 5000;
+const MAX_EVIDENCE_LINKS = 10;
+
+function validateMilestoneInput(body: {
+  week?: number;
+  shipped?: string;
+  learned?: string;
+  next?: string;
+  evidenceLinks?: string[];
+}): {
+  error?: string;
+  week: number;
+  shipped: string;
+  learned: string;
+  next: string;
+  sanitizedLinks: string[];
+} {
+  const { week, shipped, learned, next, evidenceLinks } = body;
+
+  if (!week || !shipped || !learned || !next) {
+    return {
+      error: "week, shipped, learned, and next are required",
+      week: 0,
+      shipped: "",
+      learned: "",
+      next: "",
+      sanitizedLinks: [],
+    };
+  }
+
+  if (
+    shipped.length > MAX_FIELD_LENGTH ||
+    learned.length > MAX_FIELD_LENGTH ||
+    next.length > MAX_FIELD_LENGTH
+  ) {
+    return {
+      error: "Fields cannot exceed 5000 characters",
+      week,
+      shipped,
+      learned,
+      next,
+      sanitizedLinks: [],
+    };
+  }
+
+  const sanitizedLinks: string[] = [];
+  if (evidenceLinks && Array.isArray(evidenceLinks)) {
+    for (const link of evidenceLinks.slice(0, MAX_EVIDENCE_LINKS)) {
+      if (typeof link !== "string") {
+        continue;
+      }
+      try {
+        const url = new URL(link);
+        if (url.protocol === "http:" || url.protocol === "https:") {
+          sanitizedLinks.push(url.href);
+        }
+      } catch {
+        // Skip invalid URLs
+      }
+    }
+  }
+
+  if (week < 1 || week > 5) {
+    return {
+      error: "week must be between 1 and 5",
+      week,
+      shipped,
+      learned,
+      next,
+      sanitizedLinks,
+    };
+  }
+
+  return { week, shipped, learned, next, sanitizedLinks };
+}
+
 export async function GET(request: Request) {
   const decoded = await verifyAuth(request);
   if (!decoded) {
@@ -53,59 +133,37 @@ export async function POST(request: Request) {
       evidenceLinks?: string[];
     };
 
-    const { week, shipped, learned, next, evidenceLinks } = body;
-
-    if (!week || !shipped || !learned || !next) {
-      return NextResponse.json(
-        { error: "week, shipped, learned, and next are required" },
-        { status: 400 },
-      );
+    const validated = validateMilestoneInput(body);
+    if (validated.error) {
+      return NextResponse.json({ error: validated.error }, { status: 400 });
     }
 
-    // String length limits
-    const MAX_FIELD_LENGTH = 5000;
-    if (
-      shipped.length > MAX_FIELD_LENGTH ||
-      learned.length > MAX_FIELD_LENGTH ||
-      next.length > MAX_FIELD_LENGTH
-    ) {
-      return NextResponse.json(
-        { error: "Fields cannot exceed 5000 characters" },
-        { status: 400 },
-      );
-    }
+    const { week, shipped, learned, next, sanitizedLinks } = validated;
 
-    // Evidence links validation — only allow http/https URLs
-    const MAX_EVIDENCE_LINKS = 10;
-    const sanitizedLinks: string[] = [];
-    if (evidenceLinks && Array.isArray(evidenceLinks)) {
-      for (const link of evidenceLinks.slice(0, MAX_EVIDENCE_LINKS)) {
-        if (typeof link !== "string") {
-          continue;
-        }
-        try {
-          const url = new URL(link);
-          if (url.protocol === "http:" || url.protocol === "https:") {
-            sanitizedLinks.push(url.href);
-          }
-        } catch {
-          // Skip invalid URLs
-        }
-      }
-    }
-
-    if (week < 1 || week > 5) {
-      return NextResponse.json(
-        { error: "week must be between 1 and 5" },
-        { status: 400 },
-      );
-    }
-
-    // Solo builders can submit milestones for any week; cohort builders must follow sequence
+    // Cohort builders must follow sequence
     if (builder.mode === "cohort" && builder.currentWeek !== undefined) {
       if (week !== builder.currentWeek) {
         return NextResponse.json(
           { error: "Can only submit milestone for your current week" },
+          { status: 400 },
+        );
+      }
+    }
+
+    // Solo builders must submit sequentially: week N+1 requires week N
+    if (builder.mode === "solo") {
+      const existingMilestones = await getMilestones(decoded.uid);
+      const submittedWeeks = existingMilestones.map((m) => m.week);
+      const nextExpectedWeek =
+        submittedWeeks.length === 0 ? 1 : Math.max(...submittedWeeks) + 1;
+      if (week !== nextExpectedWeek) {
+        return NextResponse.json(
+          {
+            error:
+              week > nextExpectedWeek
+                ? `Complete week ${nextExpectedWeek} before submitting week ${week}`
+                : `Week ${week} has already been submitted`,
+          },
           { status: 400 },
         );
       }
@@ -170,6 +228,21 @@ export async function POST(request: Request) {
       }
     });
 
+    // Read back the milestone doc to get the real server timestamp
+    const savedDoc = await adminDb.collection("submissions").doc(docId).get();
+    const savedData = savedDoc.data() as
+      | (Record<string, unknown> & {
+          submittedAt?: FirestoreTimestamp | string;
+        })
+      | undefined;
+    const rawSubmittedAt = savedData?.submittedAt;
+    const submittedAt =
+      rawSubmittedAt &&
+      typeof rawSubmittedAt === "object" &&
+      "toDate" in rawSubmittedAt
+        ? rawSubmittedAt.toDate().toISOString()
+        : new Date().toISOString();
+
     return NextResponse.json(
       {
         milestone: {
@@ -182,7 +255,7 @@ export async function POST(request: Request) {
           next,
           evidenceLinks: sanitizedLinks,
           comments: [],
-          submittedAt: new Date().toISOString(),
+          submittedAt,
         },
         currentWeek: newWeek,
         completed,
@@ -224,55 +297,16 @@ export async function PUT(request: Request) {
       evidenceLinks?: string[];
     };
 
-    const { week, shipped, learned, next, evidenceLinks } = body;
-
-    if (!week || !shipped || !learned || !next) {
-      return NextResponse.json(
-        { error: "week, shipped, learned, and next are required" },
-        { status: 400 },
-      );
+    const validated = validateMilestoneInput(body);
+    if (validated.error) {
+      return NextResponse.json({ error: validated.error }, { status: 400 });
     }
 
-    const MAX_FIELD_LENGTH = 5000;
-    if (
-      shipped.length > MAX_FIELD_LENGTH ||
-      learned.length > MAX_FIELD_LENGTH ||
-      next.length > MAX_FIELD_LENGTH
-    ) {
-      return NextResponse.json(
-        { error: "Fields cannot exceed 5000 characters" },
-        { status: 400 },
-      );
-    }
-
-    const MAX_EVIDENCE_LINKS = 10;
-    const sanitizedLinks: string[] = [];
-    if (evidenceLinks && Array.isArray(evidenceLinks)) {
-      for (const link of evidenceLinks.slice(0, MAX_EVIDENCE_LINKS)) {
-        if (typeof link !== "string") {
-          continue;
-        }
-        try {
-          const url = new URL(link);
-          if (url.protocol === "http:" || url.protocol === "https:") {
-            sanitizedLinks.push(url.href);
-          }
-        } catch {
-          // Skip invalid URLs
-        }
-      }
-    }
-
-    if (week < 1 || week > 5) {
-      return NextResponse.json(
-        { error: "week must be between 1 and 5" },
-        { status: 400 },
-      );
-    }
+    const { week, shipped, learned, next, sanitizedLinks } = validated;
 
     const docId = `${decoded.uid}_week${week}`;
 
-    const updated = await adminDb.runTransaction(async (tx) => {
+    await adminDb.runTransaction(async (tx) => {
       const milestoneRef = adminDb.collection("submissions").doc(docId);
       const milestoneSnap = await tx.get(milestoneRef);
 
@@ -285,25 +319,41 @@ export async function PUT(request: Request) {
         throw new Error("Not authorized to edit this milestone");
       }
 
-      const updates = {
+      tx.update(milestoneRef, {
         shipped,
         learned,
         next,
         evidenceLinks: sanitizedLinks,
         updatedAt: FieldValue.serverTimestamp(),
-      };
-
-      tx.update(milestoneRef, updates);
-
-      return {
-        id: docId,
-        ...milestoneSnap.data(),
-        ...updates,
-        updatedAt: new Date().toISOString(),
-      };
+      });
     });
 
-    return NextResponse.json({ milestone: updated });
+    // Read back the milestone doc to get the real server timestamps
+    const updatedDoc = await adminDb.collection("submissions").doc(docId).get();
+    const updatedData = updatedDoc.data() as
+      | (Record<string, unknown> & {
+          updatedAt?: FirestoreTimestamp;
+          submittedAt?: FirestoreTimestamp | string;
+        })
+      | undefined;
+    const rawUpdatedAt = updatedData?.updatedAt;
+    const rawSubmittedAt = updatedData?.submittedAt;
+    const milestone = {
+      id: docId,
+      ...updatedData,
+      updatedAt:
+        rawUpdatedAt && typeof rawUpdatedAt.toDate === "function"
+          ? rawUpdatedAt.toDate().toISOString()
+          : new Date().toISOString(),
+      submittedAt:
+        rawSubmittedAt &&
+        typeof rawSubmittedAt === "object" &&
+        "toDate" in rawSubmittedAt
+          ? rawSubmittedAt.toDate().toISOString()
+          : rawSubmittedAt,
+    };
+
+    return NextResponse.json({ milestone });
   } catch (err) {
     if (err instanceof Error && err.message === "Milestone not found") {
       return NextResponse.json(

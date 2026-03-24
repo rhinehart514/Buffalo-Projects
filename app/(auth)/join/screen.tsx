@@ -1,6 +1,6 @@
 "use client";
 
-import { signInWithCustomToken, getAuth } from "firebase/auth";
+import { signInWithCustomToken } from "firebase/auth";
 import { gsap } from "gsap";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -14,6 +14,8 @@ import {
 import { toast } from "sonner";
 
 import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
+import { suggestHandle, validateHandle } from "@/lib/handle";
+import { getIdToken } from "@/lib/getIdToken";
 import { auth } from "@/services/firebase";
 
 // ── Types ──────────────────────────────────────────────────────────────
@@ -36,46 +38,6 @@ const labelClass =
 
 const labelOptionalClass =
   "mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-muted-foreground";
-
-// ── Helpers ────────────────────────────────────────────────────────────
-
-function suggestHandle(name: string): string {
-  return name
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, "-")
-    .replace(/[^a-z0-9-]/g, "")
-    .replace(/-{2,}/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 30);
-}
-
-const HANDLE_REGEX = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/;
-
-function validateHandle(handle: string): string | null {
-  if (handle.length < 3) {
-    return "Must be at least 3 characters";
-  }
-  if (handle.length > 30) {
-    return "Must be 30 characters or fewer";
-  }
-  if (!HANDLE_REGEX.test(handle)) {
-    return "Lowercase letters, numbers, and hyphens only";
-  }
-  return null;
-}
-
-async function getIdToken(): Promise<string | null> {
-  try {
-    const currentUser = getAuth().currentUser;
-    if (!currentUser) {
-      return null;
-    }
-    return await currentUser.getIdToken();
-  } catch {
-    return null;
-  }
-}
 
 // ── Nav ────────────────────────────────────────────────────────────────
 
@@ -239,7 +201,7 @@ function ClaimHandle({
               <p className="text-xs text-destructive/70">{error}</p>
             )}
             {!checking && available && !error && (
-              <p className="text-xs text-green-400/70">
+              <p className="text-xs text-success/70">
                 buffaloprojects.com/b/{handle} is yours
               </p>
             )}
@@ -712,7 +674,7 @@ export function JoinScreen() {
           </div>
           <div className="mt-6 flex gap-4">
             <a
-              href="/apply"
+              href="/signup"
               className="text-sm text-primary/70 hover:text-primary transition-colors"
             >
               Apply for the next cohort

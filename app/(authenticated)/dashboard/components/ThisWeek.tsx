@@ -80,7 +80,7 @@ export function ThisWeek({
   // Solo builder — freeform milestone flow
   if (isSolo) {
     return (
-      <div className="space-y-5">
+      <div id="milestone-form" className="space-y-5">
         {/* Milestone count header */}
         <div className="flex items-center gap-3">
           <span className="text-xs font-mono text-primary/70 uppercase tracking-wider">
@@ -299,7 +299,7 @@ export function ThisWeek({
   }
 
   return (
-    <div className="space-y-5">
+    <div id="milestone-form" className="space-y-5">
       {/* Week arc — the 5-week journey */}
       <div className="flex items-stretch gap-1">
         {([1, 2, 3, 4, 5] as Week[]).map((week) => {

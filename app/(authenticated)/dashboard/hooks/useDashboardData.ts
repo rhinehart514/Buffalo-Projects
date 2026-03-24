@@ -336,6 +336,14 @@ export function useDashboardData() {
         return;
       }
 
+      // Optimistic update: replace existing milestone data locally
+      const previousMilestones = milestones;
+      setMilestones((prev) =>
+        prev.map((m) =>
+          m.week === week ? { ...m, ...data, updatedAt: new Date() } : m,
+        ),
+      );
+
       const idToken = await currentUser.getIdToken();
       const res = await fetch("/api/builder/milestones", {
         method: "PUT",
@@ -347,6 +355,8 @@ export function useDashboardData() {
       });
 
       if (!res.ok) {
+        // Revert optimistic update
+        setMilestones(previousMilestones);
         const errorData: { error?: string } | null = await res
           .json()
           .then((d: { error?: string }) => d)
@@ -359,9 +369,8 @@ export function useDashboardData() {
       }
 
       toast.success(`Week ${week} milestone updated!`);
-      await fetchData();
     },
-    [builder, fetchData],
+    [builder, milestones],
   );
 
   return {

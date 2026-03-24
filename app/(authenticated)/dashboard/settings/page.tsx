@@ -647,14 +647,115 @@ export default function SettingsPage() {
 
       {/* ── Tags ─────────────────────────────────────────────────── */}
       <Section title="Tags">
-        <Field
-          label="Tags"
-          id="settings-tags"
-          value={tagsInput}
-          onChange={setTagsInput}
-          placeholder="ai, healthcare, saas"
-          helpText="Comma-separated, max 10."
-        />
+        <div className="space-y-1.5">
+          <label
+            htmlFor="settings-tag-input"
+            className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+          >
+            Tags
+          </label>
+          {/* Current tags as removable chips */}
+          {(() => {
+            const currentTags = tagsInput
+              .split(",")
+              .map((t) => t.trim())
+              .filter(Boolean);
+            return currentTags.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {currentTags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs text-primary"
+                  >
+                    {tag}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const updated = currentTags
+                          .filter((t) => t !== tag)
+                          .join(", ");
+                        setTagsInput(updated);
+                      }}
+                      className="ml-0.5 text-primary/60 hover:text-primary transition-colors"
+                      aria-label={`Remove tag ${tag}`}
+                    >
+                      &times;
+                    </button>
+                  </span>
+                ))}
+              </div>
+            ) : null;
+          })()}
+          {/* Add tag input */}
+          <div className="flex gap-2">
+            <input
+              id="settings-tag-input"
+              type="text"
+              placeholder="Type a tag and press Add"
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  const input = e.currentTarget;
+                  const newTag = input.value.trim().toLowerCase();
+                  if (!newTag) {
+                    return;
+                  }
+                  const currentTags = tagsInput
+                    .split(",")
+                    .map((t) => t.trim())
+                    .filter(Boolean);
+                  if (currentTags.length >= 10) {
+                    toast.error("Maximum 10 tags allowed.");
+                    return;
+                  }
+                  if (currentTags.includes(newTag)) {
+                    toast.error("Tag already added.");
+                    return;
+                  }
+                  setTagsInput([...currentTags, newTag].join(", "));
+                  input.value = "";
+                }
+              }}
+              className="h-11 flex-1 rounded-lg border border-border bg-input px-4 text-sm text-foreground placeholder:text-foreground/30 focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                const input = document.getElementById(
+                  "settings-tag-input",
+                ) as HTMLInputElement | null;
+                if (!input) {
+                  return;
+                }
+                const newTag = input.value.trim().toLowerCase();
+                if (!newTag) {
+                  return;
+                }
+                const currentTags = tagsInput
+                  .split(",")
+                  .map((t) => t.trim())
+                  .filter(Boolean);
+                if (currentTags.length >= 10) {
+                  toast.error("Maximum 10 tags allowed.");
+                  return;
+                }
+                if (currentTags.includes(newTag)) {
+                  toast.error("Tag already added.");
+                  return;
+                }
+                setTagsInput([...currentTags, newTag].join(", "));
+                input.value = "";
+                input.focus();
+              }}
+              className="h-11 rounded-lg border border-border bg-input px-4 text-xs font-medium text-muted-foreground hover:text-foreground/80 transition-colors"
+            >
+              Add
+            </button>
+          </div>
+          <p className="text-xs text-foreground/30">
+            Max 10. Used for opportunity matching.
+          </p>
+        </div>
         <div className="space-y-1.5">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             What are you looking for?

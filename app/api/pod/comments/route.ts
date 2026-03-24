@@ -34,6 +34,13 @@ export async function POST(request: Request) {
       );
     }
 
+    if (text.length > 2000) {
+      return NextResponse.json(
+        { error: "Comment too long (max 2000 characters)" },
+        { status: 400 },
+      );
+    }
+
     // Verify pod membership — builder can only comment on their pod's submissions
     const submissionSnap = await adminDb
       .collection("submissions")

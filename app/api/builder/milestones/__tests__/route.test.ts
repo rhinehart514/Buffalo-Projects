@@ -7,6 +7,7 @@ const {
   mockTxUpdate,
   mockBuilderDoc,
   mockSubmissionDoc,
+  mockSubmissionGetDoc,
   mockRunTransaction,
   mockCollectionFn,
 } = vi.hoisted(() => {
@@ -15,6 +16,7 @@ const {
   const mockTxUpdate = vi.fn();
   const mockBuilderDoc = vi.fn();
   const mockSubmissionDoc = vi.fn();
+  const mockSubmissionGetDoc = vi.fn();
   const mockRunTransaction = vi.fn(async (fn: (tx: any) => Promise<any>) => {
     const tx = { get: mockTxGet, set: mockTxSet, update: mockTxUpdate };
     return fn(tx);
@@ -24,7 +26,15 @@ const {
       return { doc: mockBuilderDoc };
     }
     if (name === "submissions") {
-      return { doc: mockSubmissionDoc };
+      return {
+        doc: (...args: any[]) => {
+          mockSubmissionDoc(...args);
+          return {
+            _type: "submissionRef",
+            get: mockSubmissionGetDoc,
+          };
+        },
+      };
     }
     return { doc: vi.fn() };
   });
@@ -34,6 +44,7 @@ const {
     mockTxUpdate,
     mockBuilderDoc,
     mockSubmissionDoc,
+    mockSubmissionGetDoc,
     mockRunTransaction,
     mockCollectionFn,
   };
@@ -150,7 +161,6 @@ describe("GET /api/builder/milestones", () => {
 
 describe("POST /api/builder/milestones", () => {
   const builderRef = { _type: "builderRef" };
-  const submissionRef = { _type: "submissionRef" };
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -161,9 +171,17 @@ describe("POST /api/builder/milestones", () => {
       mode: "solo",
       currentWeek: 1,
     } as any);
+    // Solo builders need getMilestones for sequential enforcement
+    vi.mocked(getMilestones).mockResolvedValue([]);
 
     mockBuilderDoc.mockReturnValue(builderRef);
-    mockSubmissionDoc.mockReturnValue(submissionRef);
+
+    // Default read-back mock for post-transaction doc read
+    mockSubmissionGetDoc.mockResolvedValue({
+      data: () => ({
+        submittedAt: { toDate: () => new Date("2026-03-19T00:00:00Z") },
+      }),
+    });
 
     mockRunTransaction.mockImplementation(
       async (fn: (tx: any) => Promise<any>) => {
@@ -322,15 +340,20 @@ describe("POST /api/builder/milestones", () => {
     expect(data.error).toContain("current week");
   });
 
-  it("allows solo builder to submit any week", async () => {
+  it("rejects solo builder skipping ahead (sequential enforcement)", async () => {
     vi.mocked(getBuilder).mockResolvedValue({
       uid: "user-1",
       mode: "solo",
       currentWeek: 1,
     } as any);
+    // No milestones submitted yet — next expected is week 1
+    vi.mocked(getMilestones).mockResolvedValue([]);
 
     const res = await POST(makePostRequest({ ...validMilestone, week: 3 }));
-    expect(res.status).toBe(201);
+    const data = await res.json();
+
+    expect(res.status).toBe(400);
+    expect(data.error).toContain("Complete week 1 before submitting week 3");
   });
 
   it("returns 201 with milestone data on success", async () => {
@@ -366,14 +389,25 @@ describe("POST /api/builder/milestones", () => {
 // ── PUT ────────────────────────────────────────────────────────────
 
 describe("PUT /api/builder/milestones", () => {
-  const submissionRef = { _type: "submissionRef" };
-
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(enforceApiRateLimit).mockResolvedValue({ allowed: true });
     vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
 
-    mockSubmissionDoc.mockReturnValue(submissionRef);
+    // Default read-back mock for post-transaction doc read
+    mockSubmissionGetDoc.mockResolvedValue({
+      data: () => ({
+        builderId: "user-1",
+        week: 1,
+        shipped: "Built the landing page",
+        learned: "Users care about speed",
+        next: "Add auth flow",
+        evidenceLinks: [],
+        comments: [],
+        submittedAt: { toDate: () => new Date("2026-03-19T00:00:00Z") },
+        updatedAt: { toDate: () => new Date("2026-03-19T01:00:00Z") },
+      }),
+    });
 
     mockRunTransaction.mockImplementation(
       async (fn: (tx: any) => Promise<any>) => {

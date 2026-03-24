@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { useSearchParams } from "next/navigation";
+
+import { celebrateMilestone } from "@/lib/celebrate";
 import { useAuthStore } from "@/stores/authStore";
 
 const SEEKING_OPTIONS = [
@@ -18,6 +21,9 @@ const SEEKING_OPTIONS = [
 
 export function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
   const { user } = useAuthStore();
+  const searchParams = useSearchParams();
+  const fromJoin = searchParams.get("from") === "join";
+
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [name, setName] = useState(user?.displayName ?? "");
   const [projectTitle, setProjectTitle] = useState("");
@@ -26,6 +32,7 @@ export function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
   const [seekingTypes, setSeekingTypes] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [prefilled, setPrefilled] = useState(false);
+  const [hasApplicationData, setHasApplicationData] = useState(false);
 
   useEffect(() => {
     if (prefilled) {
@@ -53,6 +60,7 @@ export function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
           };
         };
         if (data.application) {
+          setHasApplicationData(true);
           if (data.application.name) {
             setName(data.application.name);
           }
@@ -74,6 +82,9 @@ export function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
     };
     void prefill();
   }, [prefilled]);
+
+  // If the user came from the join flow or has application data, skip track selection (step 2)
+  const skipTrackSelection = fromJoin || hasApplicationData;
 
   const handleCreate = async () => {
     if (!name.trim()) {
@@ -105,9 +116,18 @@ export function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
         }),
       });
       if (res.ok) {
-        toast.success(
-          "Profile created! Submit your first milestone to get started.",
-        );
+        const data = (await res.json()) as {
+          builder?: { handle?: string };
+        };
+        celebrateMilestone({
+          week: 0,
+          handle:
+            data.builder?.handle ??
+            name
+              .trim()
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, "-"),
+        });
         onComplete();
       } else {
         toast.error("Couldn\u2019t create your profile. Try again.");
@@ -123,15 +143,19 @@ export function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
     <div className="px-6 md:px-12 lg:px-20 py-16 max-w-2xl space-y-8 text-foreground">
       <div>
         <h1 className="font-display text-3xl md:text-4xl font-bold tracking-tight">
-          Welcome to Buffalo Projects
+          {fromJoin || hasApplicationData
+            ? "Welcome back — let\u2019s finish setup"
+            : "Welcome to Buffalo Projects"}
         </h1>
         <p className="mt-3 text-base text-muted-foreground">
-          Set up your builder profile in 30 seconds. No invite needed.
+          {fromJoin || hasApplicationData
+            ? "Your application was accepted. Confirm a few details and you\u2019re in."
+            : "Set up your builder profile in 30 seconds. No invite needed."}
         </p>
       </div>
 
       <div className="flex items-center gap-2">
-        {[1, 2, 3].map((s) => (
+        {(skipTrackSelection ? [1, 3] : [1, 2, 3]).map((s) => (
           <div
             key={s}
             className={`h-1 flex-1 rounded-full transition-colors ${
@@ -177,7 +201,7 @@ export function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
             />
           </div>
           <button
-            onClick={() => setStep(2)}
+            onClick={() => setStep(skipTrackSelection ? 3 : 2)}
             disabled={!name.trim()}
             className="h-12 rounded-lg bg-primary px-8 text-sm font-semibold text-foreground hover:brightness-110 transition-all disabled:opacity-50"
           >
@@ -280,7 +304,7 @@ export function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
           </div>
           <div className="flex gap-3">
             <button
-              onClick={() => setStep(2)}
+              onClick={() => setStep(skipTrackSelection ? 1 : 2)}
               className="h-12 rounded-lg border border-border px-6 text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
               Back
