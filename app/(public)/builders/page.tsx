@@ -21,6 +21,7 @@ export default async function BuildersPage() {
     tags: string[];
     avatarUrl: string | null;
     mode: "solo" | "cohort" | "alumni";
+    lastActiveAt: string | null;
   }[] = [];
 
   try {
@@ -33,6 +34,7 @@ export default async function BuildersPage() {
       tags: b.tags,
       avatarUrl: b.avatarUrl ?? null,
       mode: b.mode,
+      lastActiveAt: b.lastActiveAt ? b.lastActiveAt.toISOString() : null,
     }));
   } catch {
     // Firestore index may not exist yet — render empty state

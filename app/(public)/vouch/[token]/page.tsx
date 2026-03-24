@@ -19,7 +19,9 @@ export default function VouchPage() {
 
   // Fetch vouch info
   useEffect(() => {
-    if (!token) return;
+    if (!token) {
+      return;
+    }
 
     const controller = new AbortController();
 
@@ -96,7 +98,7 @@ export default function VouchPage() {
         <div
           role="status"
           aria-label="Loading"
-          className="h-6 w-6 animate-spin rounded-full border-2 border-white/20 border-t-blue-400"
+          className="h-6 w-6 animate-spin rounded-full border-2 border-foreground/20 border-t-primary"
         />
       </div>
     );
@@ -106,15 +108,15 @@ export default function VouchPage() {
   if (status === "error") {
     return (
       <div className="mx-auto max-w-lg px-6 py-32 text-center space-y-4">
-        <h1 className="text-xl font-bold text-white">
+        <h1 className="text-xl font-bold text-foreground">
           This vouch link is no longer active
         </h1>
-        <p className="text-sm text-white/50">
+        <p className="text-sm text-muted-foreground">
           It may have already been submitted, or the link is invalid.
         </p>
         <Link
           href="/"
-          className="inline-block text-sm text-blue-400 hover:text-blue-300 transition-colors"
+          className="inline-block text-sm text-primary hover:text-primary/80 transition-colors"
         >
           Go to Buffalo Projects
         </Link>
@@ -126,15 +128,15 @@ export default function VouchPage() {
   if (status === "done") {
     return (
       <div className="mx-auto max-w-lg px-6 py-32 text-center space-y-4">
-        <h1 className="text-xl font-bold text-white">
+        <h1 className="text-xl font-bold text-foreground">
           Thanks for your vouch!
         </h1>
-        <p className="text-sm text-white/50">
+        <p className="text-sm text-muted-foreground">
           Your vouch will appear on {builderName}&apos;s proof page.
         </p>
         <Link
           href="/"
-          className="inline-block text-sm text-blue-400 hover:text-blue-300 transition-colors"
+          className="inline-block text-sm text-primary hover:text-primary/80 transition-colors"
         >
           Learn about Buffalo Projects
         </Link>
@@ -146,15 +148,15 @@ export default function VouchPage() {
   return (
     <div className="mx-auto max-w-lg px-6 py-16 md:py-24 space-y-8">
       <div className="space-y-2">
-        <p className="text-xs font-mono text-blue-400/70 uppercase tracking-wider">
+        <p className="text-xs font-mono text-primary/70 uppercase tracking-wider">
           Vouch
         </p>
-        <h1 className="text-2xl font-bold text-white">
+        <h1 className="text-2xl font-bold text-foreground">
           Vouch for {builderName}
         </h1>
-        <p className="text-sm text-white/50">
-          Write 1-2 sentences about their work. This will appear on their
-          public proof page.
+        <p className="text-sm text-muted-foreground">
+          Write 1-2 sentences about their work. This will appear on their public
+          proof page.
         </p>
       </div>
 
@@ -163,7 +165,7 @@ export default function VouchPage() {
         <div className="space-y-1.5">
           <label
             htmlFor="vouch-name"
-            className="text-xs font-semibold uppercase tracking-wider text-white/55"
+            className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
           >
             Your name
           </label>
@@ -173,7 +175,7 @@ export default function VouchPage() {
             value={authorName}
             onChange={(e) => setAuthorName(e.target.value)}
             placeholder="Jane Doe"
-            className="h-11 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20"
+            className="h-11 w-full rounded-lg border border-border bg-input px-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20"
           />
         </div>
 
@@ -181,7 +183,7 @@ export default function VouchPage() {
         <div className="space-y-1.5">
           <label
             htmlFor="vouch-role"
-            className="text-xs font-semibold uppercase tracking-wider text-white/55"
+            className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
           >
             Your role
           </label>
@@ -191,7 +193,7 @@ export default function VouchPage() {
             value={authorRole}
             onChange={(e) => setAuthorRole(e.target.value)}
             placeholder='e.g., "Cohort 1 Mentor", "Department Head"'
-            className="h-11 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20"
+            className="h-11 w-full rounded-lg border border-border bg-input px-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20"
           />
         </div>
 
@@ -199,7 +201,7 @@ export default function VouchPage() {
         <div className="space-y-1.5">
           <label
             htmlFor="vouch-text"
-            className="text-xs font-semibold uppercase tracking-wider text-white/55"
+            className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
           >
             Your vouch
           </label>
@@ -210,23 +212,21 @@ export default function VouchPage() {
             placeholder="What did they build? What impressed you?"
             maxLength={500}
             rows={4}
-            className="w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 resize-none"
+            className="w-full rounded-lg border border-border bg-input px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20 resize-none"
           />
-          <p className="text-[10px] text-white/20 text-right">
+          <p className="text-[10px] text-foreground/20 text-right">
             {text.length}/500
           </p>
         </div>
 
         {/* Error */}
-        {fieldError && (
-          <p className="text-xs text-red-400">{fieldError}</p>
-        )}
+        {fieldError && <p className="text-xs text-destructive">{fieldError}</p>}
 
         {/* Submit */}
         <button
           onClick={() => void handleSubmit()}
           disabled={status === "submitting"}
-          className="h-12 w-full rounded-lg bg-blue-500 text-sm font-semibold text-white hover:brightness-110 transition-all disabled:opacity-50"
+          className="h-12 w-full rounded-lg bg-primary text-sm font-semibold text-foreground hover:brightness-110 transition-all disabled:opacity-50"
         >
           {status === "submitting" ? "Submitting..." : "Submit vouch"}
         </button>

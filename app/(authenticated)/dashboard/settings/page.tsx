@@ -34,8 +34,8 @@ async function getIdToken(): Promise<string | null> {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-6 space-y-4">
-      <p className="text-xs font-mono text-blue-400/70 uppercase tracking-wider">
+    <div className="rounded-xl border border-border bg-card p-6 space-y-4">
+      <p className="text-xs font-mono text-primary/70 uppercase tracking-wider">
         {title}
       </p>
       {children}
@@ -74,7 +74,7 @@ function Field({
     <div className="space-y-1.5">
       <label
         htmlFor={id}
-        className="text-xs font-semibold uppercase tracking-wider text-white/55"
+        className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
       >
         {label}
       </label>
@@ -90,21 +90,21 @@ function Field({
         aria-describedby={
           error ? `${id}-error` : helpText ? `${id}-help` : undefined
         }
-        className="h-11 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20"
+        className="h-11 w-full rounded-lg border border-border bg-input px-4 text-sm text-foreground placeholder:text-foreground/30 focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20"
       />
       {error && (
-        <p id={`${id}-error`} className="text-xs text-red-400">
+        <p id={`${id}-error`} className="text-xs text-destructive">
           {error}
         </p>
       )}
       {!error && helpText && (
-        <p id={`${id}-help`} className="text-xs text-white/30">
+        <p id={`${id}-help`} className="text-xs text-foreground/30">
           {helpText}
         </p>
       )}
       {!error && preview}
       {maxLength && (
-        <p className="text-[10px] text-white/20 text-right">
+        <p className="text-[10px] text-foreground/20 text-right">
           {value.length}/{maxLength}
         </p>
       )}
@@ -133,7 +133,7 @@ function TextareaField({
     <div className="space-y-1.5">
       <label
         htmlFor={id}
-        className="text-xs font-semibold uppercase tracking-wider text-white/55"
+        className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
       >
         {label}
       </label>
@@ -144,10 +144,10 @@ function TextareaField({
         placeholder={placeholder}
         maxLength={maxLength}
         rows={rows}
-        className="w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 resize-none"
+        className="w-full rounded-lg border border-border bg-input px-4 py-3 text-sm text-foreground placeholder:text-foreground/30 focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20 resize-none"
       />
       {maxLength && (
-        <p className="text-[10px] text-white/20 text-right">
+        <p className="text-[10px] text-foreground/20 text-right">
           {value.length}/{maxLength}
         </p>
       )}
@@ -475,7 +475,7 @@ export default function SettingsPage() {
         <div
           role="status"
           aria-label="Loading settings"
-          className="h-6 w-6 animate-spin rounded-full border-2 border-white/20 border-t-blue-400"
+          className="h-6 w-6 animate-spin rounded-full border-2 border-foreground/20 border-t-primary"
         />
       </div>
     );
@@ -484,11 +484,11 @@ export default function SettingsPage() {
   if (!originalBuilder) {
     return (
       <div className="px-6 md:px-12 lg:px-20 py-16 max-w-2xl">
-        <p className="text-sm text-white/50">
+        <p className="text-sm text-muted-foreground">
           No builder profile found.{" "}
           <Link
             href="/dashboard"
-            className="text-blue-400 hover:text-blue-300 transition-colors"
+            className="text-primary hover:text-primary transition-colors"
           >
             Go to dashboard
           </Link>{" "}
@@ -505,17 +505,17 @@ export default function SettingsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
             Settings
           </h1>
-          <p className="mt-1 text-sm text-white/40">
+          <p className="mt-1 text-sm text-muted-foreground">
             Manage your proof page and builder profile.
           </p>
         </div>
         {originalBuilder.handle && (
           <Link
             href={`/b/${originalBuilder.handle}`}
-            className="text-sm text-blue-400 hover:text-blue-300 transition-colors"
+            className="text-sm text-primary hover:text-primary transition-colors"
           >
             View your proof page →
           </Link>
@@ -539,7 +539,7 @@ export default function SettingsPage() {
           error={handleError}
           preview={
             handle.trim() ? (
-              <p className="text-xs text-white/30">
+              <p className="text-xs text-foreground/30">
                 buffaloprojects.com/b/{handle.trim().toLowerCase()}
               </p>
             ) : null
@@ -617,19 +617,28 @@ export default function SettingsPage() {
           type="url"
         />
         {originalBuilder?.githubUsername ? (
-          <p className="text-xs text-emerald-400 mt-1">
-            ✓ Connected as {originalBuilder.githubUsername} — tags and activity auto-sync from GitHub
+          <p className="text-xs text-success mt-1">
+            ✓ Connected as {originalBuilder.githubUsername} — tags and activity
+            auto-sync from GitHub
           </p>
         ) : (
-          <div className="mt-3 rounded-lg border border-white/[0.06] bg-white/[0.01] p-4">
-            <p className="text-xs text-white/50 mb-3">
-              Connect GitHub to auto-detect your tech stack, sync activity, and keep your proof page fresh.
+          <div className="mt-3 rounded-lg border border-border bg-card p-4">
+            <p className="text-xs text-muted-foreground mb-3">
+              Connect GitHub to auto-detect your tech stack, sync activity, and
+              keep your proof page fresh.
             </p>
             <a
               href="/api/github/connect"
-              className="inline-flex items-center gap-2 rounded-full bg-white/[0.08] border border-white/[0.12] px-4 py-2 text-xs font-medium text-white hover:bg-white/[0.12] transition-colors"
+              className="inline-flex items-center gap-2 rounded-full bg-secondary border border-border px-4 py-2 text-xs font-medium text-foreground hover:bg-secondary transition-colors"
             >
-              <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+              <svg
+                viewBox="0 0 16 16"
+                width="14"
+                height="14"
+                fill="currentColor"
+              >
+                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+              </svg>
               Connect GitHub
             </a>
           </div>
@@ -647,7 +656,7 @@ export default function SettingsPage() {
           helpText="Comma-separated, max 10."
         />
         <div className="space-y-1.5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-white/55">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             What are you looking for?
           </p>
           <div className="flex flex-wrap gap-2">
@@ -666,15 +675,15 @@ export default function SettingsPage() {
                 }
                 className={`rounded-full border px-3 py-1.5 text-xs capitalize transition-all ${
                   seekingTypes.includes(type)
-                    ? "border-blue-500/40 bg-blue-500/15 text-blue-400"
-                    : "border-white/[0.08] bg-white/[0.02] text-white/50 hover:border-white/20"
+                    ? "border-primary/40 bg-primary/15 text-primary"
+                    : "border-border bg-card text-muted-foreground hover:border-border-hover"
                 }`}
               >
                 {type}
               </button>
             ))}
           </div>
-          <p className="text-xs text-white/30">
+          <p className="text-xs text-foreground/30">
             Select up to 7. These help match you with opportunities.
           </p>
         </div>
@@ -696,7 +705,7 @@ export default function SettingsPage() {
           onChange={setMetricValue}
           placeholder="47/month"
         />
-        <p className="text-xs text-white/30">
+        <p className="text-xs text-foreground/30">
           One number that shows your impact. Updates your proof page instantly.
         </p>
       </Section>
@@ -741,8 +750,8 @@ export default function SettingsPage() {
       <Section title="Visibility">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm text-white">Profile public</p>
-            <p className="text-xs text-white/30">
+            <p className="text-sm text-foreground">Profile public</p>
+            <p className="text-xs text-foreground/30">
               When off, your proof page is hidden from the public directory.
             </p>
           </div>
@@ -751,8 +760,8 @@ export default function SettingsPage() {
             role="switch"
             aria-checked={profilePublic}
             onClick={() => setProfilePublic(!profilePublic)}
-            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 ${
-              profilePublic ? "bg-blue-500" : "bg-white/[0.12]"
+            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${
+              profilePublic ? "bg-primary" : "bg-secondary"
             }`}
           >
             <span
@@ -767,14 +776,13 @@ export default function SettingsPage() {
       {/* ── Embed Badge ───────────────────────────────────────────── */}
       {originalBuilder.handle && (
         <Section title="Share Your Badge">
-          <p className="text-sm text-white/50">
+          <p className="text-sm text-muted-foreground">
             Add this badge to your GitHub README, personal site, or LinkedIn to
             show you are a Buffalo Builder.
           </p>
 
           {/* Preview */}
           <div className="pt-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`/api/badge/${originalBuilder.handle}`}
               alt="Buffalo Builder badge"
@@ -785,11 +793,11 @@ export default function SettingsPage() {
 
           {/* Markdown snippet */}
           <div className="space-y-1.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-white/55">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Markdown (GitHub README)
             </p>
-            <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-4">
-              <code className="block font-mono text-xs text-white/70 break-all select-all">
+            <div className="rounded-lg border border-border bg-card p-4">
+              <code className="block font-mono text-xs text-foreground/70 break-all select-all">
                 {`[![Buffalo Builder](https://buffaloprojects.com/api/badge/${originalBuilder.handle})](https://buffaloprojects.com/b/${originalBuilder.handle})`}
               </code>
             </div>
@@ -801,7 +809,7 @@ export default function SettingsPage() {
                 );
                 toast.success("Markdown copied to clipboard.");
               }}
-              className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 py-2 text-xs font-medium text-white/60 hover:text-white/80 transition-colors"
+              className="rounded-lg border border-border bg-input px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground/80 transition-colors"
             >
               Copy Markdown
             </button>
@@ -809,11 +817,11 @@ export default function SettingsPage() {
 
           {/* HTML snippet */}
           <div className="space-y-1.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-white/55">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               HTML (websites)
             </p>
-            <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-4">
-              <code className="block font-mono text-xs text-white/70 break-all select-all">
+            <div className="rounded-lg border border-border bg-card p-4">
+              <code className="block font-mono text-xs text-foreground/70 break-all select-all">
                 {`<a href="https://buffaloprojects.com/b/${originalBuilder.handle}"><img src="https://buffaloprojects.com/api/badge/${originalBuilder.handle}" alt="Buffalo Builder" /></a>`}
               </code>
             </div>
@@ -825,7 +833,7 @@ export default function SettingsPage() {
                 );
                 toast.success("HTML copied to clipboard.");
               }}
-              className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 py-2 text-xs font-medium text-white/60 hover:text-white/80 transition-colors"
+              className="rounded-lg border border-border bg-input px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground/80 transition-colors"
             >
               Copy HTML
             </button>
@@ -836,14 +844,13 @@ export default function SettingsPage() {
       {/* ── Built with Buffalo Badge (for live sites) ───────────────── */}
       {originalBuilder.handle && (
         <Section title="Built with Buffalo">
-          <p className="text-sm text-white/50">
+          <p className="text-sm text-muted-foreground">
             Add this badge to your live project&apos;s footer or about page.
             Creates a backlink from your deployed site to your proof page.
           </p>
 
           {/* Preview */}
           <div className="pt-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`/api/badge/built-with/${originalBuilder.handle}`}
               alt="Built with Buffalo Projects"
@@ -854,11 +861,11 @@ export default function SettingsPage() {
 
           {/* HTML snippet */}
           <div className="space-y-1.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-white/55">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               HTML (for your live site)
             </p>
-            <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-4">
-              <code className="block font-mono text-xs text-white/70 break-all select-all">
+            <div className="rounded-lg border border-border bg-card p-4">
+              <code className="block font-mono text-xs text-foreground/70 break-all select-all">
                 {`<a href="https://buffaloprojects.com/b/${originalBuilder.handle}" target="_blank"><img src="https://buffaloprojects.com/api/badge/built-with/${originalBuilder.handle}" alt="Built with Buffalo Projects" /></a>`}
               </code>
             </div>
@@ -870,7 +877,7 @@ export default function SettingsPage() {
                 );
                 toast.success("HTML copied to clipboard.");
               }}
-              className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 py-2 text-xs font-medium text-white/60 hover:text-white/80 transition-colors"
+              className="rounded-lg border border-border bg-input px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground/80 transition-colors"
             >
               Copy HTML
             </button>
@@ -880,17 +887,17 @@ export default function SettingsPage() {
 
       {/* ── Vouches ────────────────────────────────────────────── */}
       <Section title="Get Vouches">
-        <p className="text-sm text-white/50">
-          Share a link with someone who can vouch for your work. Their
-          vouch will appear on your proof page.
+        <p className="text-sm text-muted-foreground">
+          Share a link with someone who can vouch for your work. Their vouch
+          will appear on your proof page.
         </p>
 
         {/* Generate / display vouch link */}
         <div className="space-y-3">
           {vouchUrl ? (
             <div className="flex items-center gap-2">
-              <div className="flex-1 rounded-lg border border-white/[0.06] bg-white/[0.01] px-4 py-2.5">
-                <code className="block font-mono text-xs text-white/70 break-all select-all">
+              <div className="flex-1 rounded-lg border border-border bg-card px-4 py-2.5">
+                <code className="block font-mono text-xs text-foreground/70 break-all select-all">
                   {vouchUrl}
                 </code>
               </div>
@@ -900,7 +907,7 @@ export default function SettingsPage() {
                   void navigator.clipboard.writeText(vouchUrl);
                   toast.success("Vouch link copied.");
                 }}
-                className="shrink-0 rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 py-2.5 text-xs font-medium text-white/60 hover:text-white/80 transition-colors"
+                className="shrink-0 rounded-lg border border-border bg-input px-4 py-2.5 text-xs font-medium text-muted-foreground hover:text-foreground/80 transition-colors"
               >
                 Copy
               </button>
@@ -912,7 +919,7 @@ export default function SettingsPage() {
               type="button"
               onClick={() => void generateVouchLink()}
               disabled={vouchGenerating}
-              className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 py-2.5 text-xs font-medium text-white/60 hover:text-white/80 transition-colors disabled:opacity-50"
+              className="rounded-lg border border-border bg-input px-4 py-2.5 text-xs font-medium text-muted-foreground hover:text-foreground/80 transition-colors disabled:opacity-50"
             >
               {vouchGenerating
                 ? "Generating..."
@@ -926,18 +933,18 @@ export default function SettingsPage() {
         {/* Existing vouches */}
         {vouches.length > 0 && (
           <div className="space-y-2 pt-2">
-            <p className="text-xs font-semibold uppercase tracking-wider text-white/55">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Your vouches ({vouches.length})
             </p>
             {vouches.map((v, i) => (
               <div
                 key={i}
-                className="rounded-lg border border-white/[0.06] bg-white/[0.01] px-4 py-3"
+                className="rounded-lg border border-border bg-card px-4 py-3"
               >
-                <p className="text-sm italic text-white/60">
+                <p className="text-sm italic text-muted-foreground">
                   &ldquo;{v.text}&rdquo;
                 </p>
-                <p className="text-xs text-white/40 mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   &mdash; {v.authorName}, {v.authorRole}
                 </p>
               </div>
@@ -951,13 +958,13 @@ export default function SettingsPage() {
         <button
           onClick={() => void handleSave()}
           disabled={saving || !!handleError}
-          className="h-12 rounded-lg bg-blue-500 px-8 text-sm font-semibold text-white hover:brightness-110 transition-all disabled:opacity-50"
+          className="h-12 rounded-lg bg-primary px-8 text-sm font-semibold text-foreground hover:bg-primary-hover transition-all disabled:opacity-50"
         >
           {saving ? "Saving..." : "Save changes"}
         </button>
         <Link
           href="/dashboard"
-          className="text-sm text-white/40 hover:text-white/60 transition-colors"
+          className="text-sm text-muted-foreground hover:text-foreground/60 transition-colors"
         >
           Back to dashboard
         </Link>

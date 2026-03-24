@@ -22,7 +22,7 @@ function safeHostname(url: string): string | null {
   }
 }
 
-function formatDate(date: Date | string | unknown): string {
+function formatDate(date: unknown): string {
   try {
     const d = date instanceof Date ? date : new Date(date as string);
     return isNaN(d.getTime())
@@ -125,17 +125,17 @@ export default async function ProjectPage({ params }: Props) {
         {/* ── Back Link ─────────────────────────────────────────── */}
         <Link
           href={`/b/${handle}`}
-          className="inline-flex items-center gap-1.5 text-sm text-white/50 hover:text-white/70 transition-colors"
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground/70 transition-colors"
         >
           &larr; Back to {builder.name}&apos;s proof page
         </Link>
 
         {/* ── Project Header ────────────────────────────────────── */}
         <div className="space-y-4">
-          <h1 className="text-2xl font-bold text-white">{projectTitle}</h1>
+          <h1 className="text-2xl font-bold text-foreground">{projectTitle}</h1>
 
           {builder.projectDescription && (
-            <p className="text-sm text-white/60 leading-relaxed">
+            <p className="text-sm text-muted-foreground leading-relaxed">
               {builder.projectDescription}
             </p>
           )}
@@ -146,7 +146,7 @@ export default async function ProjectPage({ params }: Props) {
               {builder.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-full bg-blue-500/10 border border-blue-500/20 px-3 py-1 text-xs text-blue-400"
+                  className="rounded-full bg-primary/10 border border-primary/20 px-3 py-1 text-xs text-primary"
                 >
                   {tag}
                 </span>
@@ -157,10 +157,10 @@ export default async function ProjectPage({ params }: Props) {
 
         {/* ── Live Site Section ──────────────────────────────────── */}
         {builder.projectUrl && (
-          <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] overflow-hidden">
+          <div className="rounded-xl border border-border bg-card overflow-hidden">
             {/* Screenshot placeholder — full width */}
-            <div className="aspect-video bg-white/[0.03] flex items-center justify-center">
-              <p className="text-sm text-white/30">
+            <div className="aspect-video bg-input flex items-center justify-center">
+              <p className="text-sm text-foreground/30">
                 Auto-screenshot coming soon
               </p>
             </div>
@@ -175,7 +175,7 @@ export default async function ProjectPage({ params }: Props) {
                       ? "\uD83D\uDD34"
                       : "\uD83D\uDFE1"}
                 </span>
-                <span className="text-xs text-white/50">
+                <span className="text-xs text-muted-foreground">
                   {builder.projectUrlStatus === "live"
                     ? "Live"
                     : builder.projectUrlStatus === "down"
@@ -190,7 +190,7 @@ export default async function ProjectPage({ params }: Props) {
                   href={builder.projectUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm text-blue-400/70 hover:text-blue-400 transition-colors"
+                  className="text-sm text-primary/70 hover:text-primary transition-colors"
                 >
                   Visit site &rarr;
                 </a>
@@ -199,7 +199,7 @@ export default async function ProjectPage({ params }: Props) {
                     href={builder.githubRepoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm text-blue-400/70 hover:text-blue-400 transition-colors"
+                    className="text-sm text-primary/70 hover:text-primary transition-colors"
                   >
                     View on GitHub &rarr;
                   </a>
@@ -211,7 +211,7 @@ export default async function ProjectPage({ params }: Props) {
 
         {/* ── The Full Story ────────────────────────────────────── */}
         <div className="space-y-5">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+          <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
             THE FULL STORY
           </p>
 
@@ -225,20 +225,20 @@ export default async function ProjectPage({ params }: Props) {
                 return (
                   <div
                     key={m.id}
-                    className="rounded-xl border border-white/[0.06] bg-white/[0.01] p-5 space-y-4"
+                    className="rounded-xl border border-border bg-card p-5 space-y-4"
                   >
                     {/* Week label + curriculum title + date */}
                     <div className="space-y-1">
-                      <p className="text-xs font-mono text-blue-400/50 uppercase">
+                      <p className="text-xs font-mono text-primary/50 uppercase">
                         {isSolo ? `Update ${m.week}` : `Week ${m.week}`}
                         {weekPrompt && (
-                          <span className="text-white/30 normal-case ml-2">
+                          <span className="text-foreground/30 normal-case ml-2">
                             &middot; {weekPrompt.title}
                           </span>
                         )}
                       </p>
                       {dateStr && (
-                        <span className="text-[10px] text-white/30 block">
+                        <span className="text-[10px] text-foreground/30 block">
                           {dateStr}
                         </span>
                       )}
@@ -246,20 +246,20 @@ export default async function ProjectPage({ params }: Props) {
 
                     {/* Shipped */}
                     <div>
-                      <p className="text-[10px] text-white/50 uppercase mb-1">
+                      <p className="text-[10px] text-muted-foreground uppercase mb-1">
                         Shipped
                       </p>
-                      <p className="text-sm text-white/70 leading-relaxed">
+                      <p className="text-sm text-foreground/70 leading-relaxed">
                         {m.shipped}
                       </p>
                     </div>
 
                     {/* Learned */}
                     <div>
-                      <p className="text-[10px] text-white/50 uppercase mb-1">
+                      <p className="text-[10px] text-muted-foreground uppercase mb-1">
                         Learned
                       </p>
-                      <p className="text-sm text-white/70 leading-relaxed">
+                      <p className="text-sm text-foreground/70 leading-relaxed">
                         {m.learned}
                       </p>
                     </div>
@@ -267,10 +267,10 @@ export default async function ProjectPage({ params }: Props) {
                     {/* Next */}
                     {m.next && (
                       <div>
-                        <p className="text-[10px] text-white/50 uppercase mb-1">
+                        <p className="text-[10px] text-muted-foreground uppercase mb-1">
                           Next
                         </p>
-                        <p className="text-sm text-white/70 leading-relaxed">
+                        <p className="text-sm text-foreground/70 leading-relaxed">
                           {m.next}
                         </p>
                       </div>
@@ -279,13 +279,15 @@ export default async function ProjectPage({ params }: Props) {
                     {/* Evidence — larger display with full link text */}
                     {m.evidenceLinks && m.evidenceLinks.length > 0 && (
                       <div className="space-y-2 pt-1">
-                        <p className="text-[10px] text-white/40 uppercase">
+                        <p className="text-[10px] text-muted-foreground uppercase">
                           Evidence
                         </p>
                         <div className="flex flex-wrap gap-2">
                           {m.evidenceLinks.map((url) => {
                             const host = safeHostname(url);
-                            if (!host) return null;
+                            if (!host) {
+                              return null;
+                            }
                             return (
                               <a
                                 key={url}
@@ -306,8 +308,8 @@ export default async function ProjectPage({ params }: Props) {
               })}
             </div>
           ) : (
-            <div className="rounded-xl border border-white/[0.06] bg-white/[0.01] p-5">
-              <p className="text-sm text-white/40">
+            <div className="rounded-xl border border-border bg-card p-5">
+              <p className="text-sm text-muted-foreground">
                 Just getting started — milestones appear here as {builder.name}{" "}
                 ships.
               </p>
@@ -318,18 +320,20 @@ export default async function ProjectPage({ params }: Props) {
         {/* ── Impact ────────────────────────────────────────────── */}
         {builder.metricLabel && builder.metricValue && (
           <div className="space-y-3">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
               IMPACT
             </p>
-            <div className="rounded-xl border border-white/[0.06] bg-white/[0.01] p-5">
-              <p className="text-sm text-white/70">
-                <span className="text-white/50">{builder.metricLabel}:</span>{" "}
-                <span className="font-medium text-white/80">
+            <div className="rounded-xl border border-border bg-card p-5">
+              <p className="text-sm text-foreground/70">
+                <span className="text-muted-foreground">
+                  {builder.metricLabel}:
+                </span>{" "}
+                <span className="font-medium text-foreground/80">
                   {builder.metricValue}
                 </span>
               </p>
               {builder.metricUpdatedAt && (
-                <p className="text-[10px] text-white/30 mt-1">
+                <p className="text-[10px] text-foreground/30 mt-1">
                   Updated {formatDate(builder.metricUpdatedAt)}
                 </p>
               )}
@@ -339,12 +343,12 @@ export default async function ProjectPage({ params }: Props) {
 
         {/* ── Built By ──────────────────────────────────────────── */}
         <div className="space-y-3">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+          <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
             BUILT BY
           </p>
           <Link
             href={`/b/${handle}`}
-            className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.01] p-4 hover:border-white/[0.12] transition-colors group"
+            className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 hover:border-border-hover transition-colors group"
           >
             {builder.avatarUrl ? (
               <img
@@ -352,7 +356,7 @@ export default async function ProjectPage({ params }: Props) {
                 alt={builder.name}
                 width={48}
                 height={48}
-                className="h-12 w-12 rounded-full object-cover border border-white/[0.08]"
+                className="h-12 w-12 rounded-full object-cover border border-border"
               />
             ) : (
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-500/15 border border-blue-500/20 text-lg font-bold text-blue-400">
@@ -360,11 +364,13 @@ export default async function ProjectPage({ params }: Props) {
               </div>
             )}
             <div>
-              <p className="text-sm font-medium text-white/80 group-hover:text-white transition-colors">
+              <p className="text-sm font-medium text-foreground/80 group-hover:text-foreground transition-colors">
                 {builder.name}
               </p>
               {builder.oneLiner && (
-                <p className="text-xs text-white/40">{builder.oneLiner}</p>
+                <p className="text-xs text-muted-foreground">
+                  {builder.oneLiner}
+                </p>
               )}
             </div>
           </Link>
@@ -373,18 +379,18 @@ export default async function ProjectPage({ params }: Props) {
         {/* ── Vouches (all of them) ─────────────────────────────── */}
         {vouches.length > 0 && (
           <div className="space-y-3">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-white/40">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
               VOUCHES
             </p>
             {vouches.map((v) => (
               <div
                 key={v.id}
-                className="rounded-xl border border-white/[0.06] bg-white/[0.01] px-5 py-4 space-y-2"
+                className="rounded-xl border border-border bg-card px-5 py-4 space-y-2"
               >
-                <p className="text-sm italic text-white/60 leading-relaxed">
+                <p className="text-sm italic text-muted-foreground leading-relaxed">
                   &ldquo;{v.text}&rdquo;
                 </p>
-                <p className="text-xs text-white/40">
+                <p className="text-xs text-muted-foreground">
                   &mdash; {v.authorName}, {v.authorRole}
                 </p>
               </div>
@@ -393,12 +399,12 @@ export default async function ProjectPage({ params }: Props) {
         )}
 
         {/* ── Footer ────────────────────────────────────────────── */}
-        <div className="border-t border-white/[0.06] pt-10 text-center space-y-3">
-          <p className="text-xs text-white/40">
+        <div className="border-t border-border pt-10 text-center space-y-3">
+          <p className="text-xs text-muted-foreground">
             Built with{" "}
             <Link
               href="/"
-              className="text-white/50 hover:text-blue-400 transition-colors"
+              className="text-muted-foreground hover:text-blue-400 transition-colors"
             >
               Buffalo Projects
             </Link>

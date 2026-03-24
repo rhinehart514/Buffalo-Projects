@@ -1,7 +1,10 @@
 "use client";
 
+import { m } from "framer-motion";
 import Link from "next/link";
 import { useState } from "react";
+
+import { fadeInUp, staggerContainer, staggerItem } from "@/lib/motion";
 
 type Track = "builder" | "operator";
 
@@ -193,20 +196,25 @@ export default function ProgramPage() {
   const weeks = activeTrack === "builder" ? BUILDER_WEEKS : OPERATOR_WEEKS;
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-white selection:bg-blue-400/20">
+    <m.div
+      className="min-h-screen bg-background text-foreground selection:bg-primary/20"
+      variants={fadeInUp}
+      initial="initial"
+      animate="animate"
+    >
       {/* Hero */}
       <section className="px-6 pb-16 pt-32 md:px-12 lg:px-20">
-        <p className="mb-4 font-mono text-xs uppercase tracking-[0.3em] text-blue-400/70">
+        <p className="mb-4 font-mono text-xs uppercase tracking-[0.3em] text-primary/70">
           Spring 2026 cohort — starts April 7
         </p>
         <h1 className="max-w-3xl text-4xl font-bold leading-tight tracking-tight md:text-6xl">
           The program is free.
           <br />
-          <span className="text-white/50">
+          <span className="text-muted-foreground">
             The momentum isn&apos;t optional.
           </span>
         </h1>
-        <p className="mt-6 max-w-xl text-base leading-relaxed text-white/60 md:text-lg">
+        <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
           Five weeks. One project. A cohort of builders pushing you forward.
           Over 5 weeks, you ship milestones and build a living proof page that
           shows what you built — not a certificate.
@@ -214,13 +222,13 @@ export default function ProgramPage() {
         <div className="mt-8 flex flex-wrap items-center gap-4">
           <Link
             href="/apply"
-            className="inline-flex items-center gap-2 rounded-full bg-blue-500 px-7 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
+            className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-medium text-foreground transition-all hover:brightness-110"
           >
             Join the next cohort <span>→</span>
           </Link>
           <Link
             href="/signup"
-            className="text-sm text-white/50 transition-colors hover:text-white/80"
+            className="text-sm text-muted-foreground transition-colors hover:text-foreground/80"
           >
             Or start building solo
           </Link>
@@ -228,58 +236,58 @@ export default function ProgramPage() {
       </section>
 
       {/* Program details */}
-      <section className="border-t border-white/[0.06] px-6 py-16 md:px-12 lg:px-20">
+      <section className="border-t border-border px-6 py-16 md:px-12 lg:px-20">
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 max-w-4xl">
-          <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-5">
-            <p className="text-[10px] font-mono text-white/55 uppercase tracking-wider mb-1">
+          <div className="rounded-lg border border-border bg-card p-5">
+            <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">
               Starts
             </p>
-            <p className="text-lg font-bold text-white">Apr 7</p>
-            <p className="text-[10px] text-white/50">Spring 2026</p>
+            <p className="text-lg font-bold text-foreground">Apr 7</p>
+            <p className="text-[10px] text-muted-foreground">Spring 2026</p>
           </div>
-          <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-5">
-            <p className="text-[10px] font-mono text-white/55 uppercase tracking-wider mb-1">
+          <div className="rounded-lg border border-border bg-card p-5">
+            <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">
               Cost
             </p>
-            <p className="text-lg font-bold text-white">Free</p>
+            <p className="text-lg font-bold text-foreground">Free</p>
           </div>
-          <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-5">
-            <p className="text-[10px] font-mono text-white/55 uppercase tracking-wider mb-1">
+          <div className="rounded-lg border border-border bg-card p-5">
+            <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">
               Duration
             </p>
-            <p className="text-lg font-bold text-white">5 weeks</p>
+            <p className="text-lg font-bold text-foreground">5 weeks</p>
           </div>
-          <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-5">
-            <p className="text-[10px] font-mono text-white/55 uppercase tracking-wider mb-1">
+          <div className="rounded-lg border border-border bg-card p-5">
+            <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">
               Time
             </p>
-            <p className="text-lg font-bold text-white">3-5 hrs/wk</p>
+            <p className="text-lg font-bold text-foreground">3-5 hrs/wk</p>
           </div>
-          <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-5">
-            <p className="text-[10px] font-mono text-white/55 uppercase tracking-wider mb-1">
+          <div className="rounded-lg border border-border bg-card p-5">
+            <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">
               Format
             </p>
-            <p className="text-lg font-bold text-white">Hybrid</p>
-            <p className="text-[10px] text-white/50">Zoom + async</p>
+            <p className="text-lg font-bold text-foreground">Hybrid</p>
+            <p className="text-[10px] text-muted-foreground">Zoom + async</p>
           </div>
         </div>
       </section>
 
       {/* How it works */}
-      <section className="border-t border-white/[0.06] px-6 py-20 md:px-12 md:py-28 lg:px-20">
-        <p className="mb-10 font-mono text-xs uppercase tracking-[0.3em] text-blue-400/70">
+      <section className="border-t border-border px-6 py-20 md:px-12 md:py-28 lg:px-20">
+        <p className="mb-10 font-mono text-xs uppercase tracking-[0.3em] text-primary/70">
           How it works
         </p>
         <div className="max-w-2xl space-y-0">
           {LAYERS.map((layer, i) => (
             <div
               key={layer.label}
-              className={`py-8 ${i < LAYERS.length - 1 ? "border-b border-white/[0.06]" : ""}`}
+              className={`py-8 ${i < LAYERS.length - 1 ? "border-b border-border" : ""}`}
             >
-              <h3 className="text-xl font-semibold text-white md:text-2xl">
+              <h3 className="text-xl font-semibold text-foreground md:text-2xl">
                 {layer.label}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-white/60 md:text-base">
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground md:text-base">
                 {layer.desc}
               </p>
             </div>
@@ -288,8 +296,8 @@ export default function ProgramPage() {
       </section>
 
       {/* Two tracks */}
-      <section className="border-t border-white/[0.06] px-6 py-20 md:px-12 md:py-28 lg:px-20">
-        <p className="mb-10 font-mono text-xs uppercase tracking-[0.3em] text-blue-400/70">
+      <section className="border-t border-border px-6 py-20 md:px-12 md:py-28 lg:px-20">
+        <p className="mb-10 font-mono text-xs uppercase tracking-[0.3em] text-primary/70">
           Two tracks
         </p>
         <div className="grid max-w-3xl grid-cols-1 gap-4 md:grid-cols-2">
@@ -298,18 +306,18 @@ export default function ProgramPage() {
             onClick={() => setActiveTrack("builder")}
             className={`group rounded-xl border p-8 text-left transition-all ${
               activeTrack === "builder"
-                ? "border-blue-500/40 bg-blue-500/[0.08]"
-                : "border-white/[0.08] bg-white/[0.02] hover:border-blue-500/20"
+                ? "border-primary/40 bg-primary/[0.08]"
+                : "border-border bg-card hover:border-border-hover"
             }`}
           >
-            <p className="font-mono text-xs text-blue-400/70">Builder Track</p>
-            <h3 className="mt-2 text-xl font-bold text-white">
+            <p className="font-mono text-xs text-primary/70">Builder Track</p>
+            <h3 className="mt-2 text-xl font-bold text-foreground">
               Ship a product
             </h3>
-            <p className="mt-2 text-sm text-white/50">
+            <p className="mt-2 text-sm text-muted-foreground">
               Validate your idea, build in public, pitch at Demo Day.
             </p>
-            <span className="mt-3 inline-block text-xs font-mono px-3 py-1 rounded-full bg-blue-500/10 text-blue-400">
+            <span className="mt-3 inline-block text-xs font-mono px-3 py-1 rounded-full bg-primary/10 text-primary">
               Idea → working product
             </span>
           </button>
@@ -318,18 +326,18 @@ export default function ProgramPage() {
             onClick={() => setActiveTrack("operator")}
             className={`group rounded-xl border p-8 text-left transition-all ${
               activeTrack === "operator"
-                ? "border-blue-500/40 bg-blue-500/[0.08]"
-                : "border-white/[0.08] bg-white/[0.02] hover:border-blue-500/20"
+                ? "border-primary/40 bg-primary/[0.08]"
+                : "border-border bg-card hover:border-border-hover"
             }`}
           >
-            <p className="font-mono text-xs text-blue-400/70">Operator Track</p>
-            <h3 className="mt-2 text-xl font-bold text-white">
+            <p className="font-mono text-xs text-primary/70">Operator Track</p>
+            <h3 className="mt-2 text-xl font-bold text-foreground">
               Solve a real problem
             </h3>
-            <p className="mt-2 text-sm text-white/50">
+            <p className="mt-2 text-sm text-muted-foreground">
               Automate a workflow, redesign a process, show the impact.
             </p>
-            <span className="mt-3 inline-block text-xs font-mono px-3 py-1 rounded-full bg-blue-500/10 text-blue-400">
+            <span className="mt-3 inline-block text-xs font-mono px-3 py-1 rounded-full bg-primary/10 text-primary">
               Problem → measurable impact
             </span>
           </button>
@@ -339,10 +347,10 @@ export default function ProgramPage() {
       {/* Week-by-week curriculum */}
       <section
         id="curriculum"
-        className="scroll-mt-16 border-t border-white/[0.06] px-6 py-20 md:px-12 md:py-28 lg:px-20"
+        className="scroll-mt-16 border-t border-border px-6 py-20 md:px-12 md:py-28 lg:px-20"
       >
         <div className="flex items-center gap-4 mb-10">
-          <p className="font-mono text-xs uppercase tracking-[0.3em] text-blue-400/70">
+          <p className="font-mono text-xs uppercase tracking-[0.3em] text-primary/70">
             {activeTrack === "builder" ? "Builder" : "Operator"} curriculum
           </p>
           <button
@@ -350,7 +358,7 @@ export default function ProgramPage() {
             onClick={() =>
               setActiveTrack((t) => (t === "builder" ? "operator" : "builder"))
             }
-            className="text-xs text-white/40 hover:text-blue-400 transition-colors"
+            className="text-xs text-muted-foreground hover:text-primary transition-colors"
           >
             Switch to {activeTrack === "builder" ? "operator" : "builder"} →
           </button>
@@ -358,14 +366,14 @@ export default function ProgramPage() {
 
         {activeTrack === "builder" && (
           <div className="mb-10 grid gap-4 md:grid-cols-2 max-w-2xl">
-            <div className="border-l-2 border-white/[0.06] pl-4">
-              <p className="text-sm text-white/55">
+            <div className="border-l-2 border-border pl-4">
+              <p className="text-sm text-muted-foreground">
                 Starting fresh? Have an idea, exploring, haven&apos;t built yet
                 — each week has guidance for you.
               </p>
             </div>
-            <div className="border-l-2 border-blue-500/20 pl-4">
-              <p className="text-sm text-white/55">
+            <div className="border-l-2 border-primary/20 pl-4">
+              <p className="text-sm text-muted-foreground">
                 Already building? Have a product, have users (or close) — each
                 week has guidance for you too.
               </p>
@@ -373,14 +381,21 @@ export default function ProgramPage() {
           </div>
         )}
 
-        <div className="max-w-3xl space-y-0">
+        <m.div
+          className="max-w-3xl space-y-0"
+          variants={staggerContainer}
+          initial="hidden"
+          animate="show"
+          key={activeTrack}
+        >
           {weeks.map((w, i) => {
             const isOpen = expandedWeek === w.week;
             return (
-              <div
+              <m.div
                 key={w.week}
+                variants={staggerItem}
                 className={`${
-                  i < weeks.length - 1 ? "border-b border-white/[0.06]" : ""
+                  i < weeks.length - 1 ? "border-b border-border" : ""
                 }`}
               >
                 <button
@@ -389,23 +404,23 @@ export default function ProgramPage() {
                   className="w-full flex items-baseline gap-6 md:gap-10 py-6 md:py-8 text-left group"
                   aria-expanded={isOpen}
                 >
-                  <span className="font-mono text-xs text-white/45 shrink-0 w-16">
+                  <span className="font-mono text-xs text-muted-foreground shrink-0 w-16">
                     Week {w.week}
                   </span>
                   <div className="flex-1 min-w-0">
                     <h2
-                      className={`text-lg md:text-xl font-semibold transition-colors duration-200 ${isOpen ? "text-white" : "text-white/70 group-hover:text-white"}`}
+                      className={`text-lg md:text-xl font-semibold transition-colors duration-200 ${isOpen ? "text-foreground" : "text-foreground/70 group-hover:text-foreground"}`}
                     >
                       {w.title}
                     </h2>
                     {!isOpen && (
-                      <p className="mt-1 text-sm text-white/40 truncate">
+                      <p className="mt-1 text-sm text-muted-foreground truncate">
                         {w.desc}
                       </p>
                     )}
                   </div>
                   <span
-                    className={`text-white/30 text-sm shrink-0 transition-transform duration-200 ${isOpen ? "rotate-45" : ""}`}
+                    className={`text-foreground/30 text-sm shrink-0 transition-transform duration-200 ${isOpen ? "rotate-45" : ""}`}
                   >
                     +
                   </span>
@@ -417,46 +432,46 @@ export default function ProgramPage() {
                   }`}
                 >
                   <div className="pl-[calc(4rem+1.5rem)] md:pl-[calc(4rem+2.5rem)] pb-8 md:pb-10 max-w-2xl">
-                    <p className="text-sm leading-relaxed text-white/60">
+                    <p className="text-sm leading-relaxed text-muted-foreground">
                       {w.desc}
                     </p>
                     <ul className="mt-5 space-y-2">
                       {w.topics.map((t) => (
                         <li
                           key={t}
-                          className="flex items-start gap-3 text-sm text-white/50"
+                          className="flex items-start gap-3 text-sm text-muted-foreground"
                         >
-                          <span className="mt-1.5 block h-1 w-1 shrink-0 rounded-full bg-blue-400/30" />
+                          <span className="mt-1.5 block h-1 w-1 shrink-0 rounded-full bg-primary/30" />
                           {t}
                         </li>
                       ))}
                     </ul>
-                    <p className="mt-5 text-sm text-white/40">
-                      <span className="text-blue-400">Deliverable:</span>{" "}
+                    <p className="mt-5 text-sm text-muted-foreground">
+                      <span className="text-primary">Deliverable:</span>{" "}
                       {w.deliverable}
                     </p>
                     {(w.fresh || w.building) && (
                       <div className="mt-4 grid gap-3 md:grid-cols-2">
                         {w.fresh && (
-                          <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-3">
-                            <p className="text-[10px] text-white/55 uppercase tracking-wider font-medium mb-1">
+                          <div className="rounded-lg border border-border bg-card p-3">
+                            <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium mb-1">
                               {activeTrack === "builder"
                                 ? "Starting fresh?"
                                 : "New to this?"}
                             </p>
-                            <p className="text-xs text-white/55 leading-relaxed">
+                            <p className="text-xs text-muted-foreground leading-relaxed">
                               {w.fresh}
                             </p>
                           </div>
                         )}
                         {w.building && (
-                          <div className="rounded-lg border border-white/[0.06] bg-white/[0.01] p-3">
-                            <p className="text-[10px] text-white/55 uppercase tracking-wider font-medium mb-1">
+                          <div className="rounded-lg border border-border bg-card p-3">
+                            <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium mb-1">
                               {activeTrack === "builder"
                                 ? "Already building?"
                                 : "Already operating?"}
                             </p>
-                            <p className="text-xs text-white/55 leading-relaxed">
+                            <p className="text-xs text-muted-foreground leading-relaxed">
                               {w.building}
                             </p>
                           </div>
@@ -465,19 +480,19 @@ export default function ProgramPage() {
                     )}
                   </div>
                 </div>
-              </div>
+              </m.div>
             );
           })}
-        </div>
+        </m.div>
       </section>
 
       {/* Cost + CTA */}
-      <section className="border-t border-white/[0.06] bg-white/[0.01] px-6 py-20 md:px-12 md:py-28 lg:px-20">
+      <section className="border-t border-border bg-card px-6 py-20 md:px-12 md:py-28 lg:px-20">
         <div className="max-w-2xl">
-          <h2 className="text-3xl font-bold tracking-tight text-white md:text-4xl">
+          <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
             Completely free. No catch.
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-white/60">
+          <p className="mt-4 text-base leading-relaxed text-muted-foreground">
             No tuition. No equity. No hidden fees. Buffalo Projects is free
             because building shouldn&apos;t cost money — it should cost effort.
             You walk away with a proof page — a living record of your
@@ -486,19 +501,19 @@ export default function ProgramPage() {
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Link
               href="/apply"
-              className="inline-flex items-center gap-2 rounded-full bg-blue-500 px-7 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-medium text-foreground transition-all hover:brightness-110"
             >
               Apply for Spring 2026 <span>→</span>
             </Link>
             <Link
               href="/mentor"
-              className="text-sm text-white/50 transition-colors hover:text-white/80"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground/80"
             >
               Become a mentor
             </Link>
           </div>
         </div>
       </section>
-    </div>
+    </m.div>
   );
 }

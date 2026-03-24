@@ -103,29 +103,29 @@ export default async function CohortShowcasePage({ params }: Props) {
   if (allBuilders.length === 0) {
     return (
       <div className="px-6 md:px-12 lg:px-20 py-16 md:py-24 max-w-6xl mx-auto">
-        <div className="rounded-xl border border-dashed border-white/[0.08] bg-white/[0.01] p-12 text-center space-y-6">
+        <div className="rounded-xl border border-dashed border-border bg-card p-12 text-center space-y-6">
           <div>
-            <p className="text-base text-white/50">
+            <p className="text-base text-muted-foreground">
               This cohort hasn&apos;t started yet.
             </p>
-            <p className="mt-2 text-sm text-white/30">Check back soon.</p>
+            <p className="mt-2 text-sm text-foreground/30">Check back soon.</p>
           </div>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
               href="/apply"
-              className="inline-flex items-center gap-1.5 rounded-full bg-blue-500 text-white px-6 py-2.5 text-sm font-medium hover:bg-blue-600 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full bg-primary text-foreground px-6 py-2.5 text-sm font-medium hover:bg-primary-hover transition-colors"
             >
               Apply for the next cohort &rarr;
             </Link>
             <Link
               href="/builders"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.02] text-white/60 px-6 py-2.5 text-sm font-medium hover:text-white/80 hover:border-white/15 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card text-muted-foreground px-6 py-2.5 text-sm font-medium hover:text-foreground/80 hover:border-border-hover transition-colors"
             >
               View all builders
             </Link>
             <Link
               href="/"
-              className="text-sm text-white/40 hover:text-white/60 transition-colors"
+              className="text-sm text-muted-foreground hover:text-muted-foreground transition-colors"
             >
               Back to home
             </Link>
@@ -162,25 +162,25 @@ export default async function CohortShowcasePage({ params }: Props) {
       <div className="px-6 md:px-12 lg:px-20 py-16 md:py-24 max-w-6xl mx-auto space-y-8">
         {/* Header */}
         <div>
-          <p className="text-[10px] font-mono uppercase tracking-wider text-blue-400/60 mb-2">
+          <p className="text-[10px] font-mono uppercase tracking-wider text-primary/60 mb-2">
             {parsed.label.toUpperCase()} &middot; COHORT 1
           </p>
-          <h1 className="text-3xl md:text-5xl font-bold tracking-tight text-white">
+          <h1 className="text-3xl md:text-5xl font-bold tracking-tight text-foreground">
             Meet the Builders
           </h1>
-          <p className="mt-3 text-base text-white/50">
-            <span className="text-white/30">
+          <p className="mt-3 text-base text-muted-foreground">
+            <span className="text-foreground/30">
               {allBuilders.length} builder
               {allBuilders.length !== 1 ? "s" : ""}
             </span>
             {startupCount > 0 && (
-              <span className="text-white/30">
+              <span className="text-foreground/30">
                 {" "}
                 &middot; {startupCount} startup
               </span>
             )}
             {operatorCount > 0 && (
-              <span className="text-white/30">
+              <span className="text-foreground/30">
                 {" "}
                 &middot; {operatorCount} operator
               </span>

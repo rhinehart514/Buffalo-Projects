@@ -39,12 +39,12 @@ export default function AuthenticatedLayout({
       <div className="min-h-screen bg-black flex items-center justify-center">
         {timedOut ? (
           <div className="text-center">
-            <p className="text-sm text-white/60">
+            <p className="text-sm text-muted-foreground">
               Taking too long to load. Try refreshing.
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="mt-4 rounded-lg bg-blue-500 px-5 py-2.5 text-sm font-medium text-white hover:brightness-110 transition-all"
+              className="mt-4 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-foreground hover:brightness-110 transition-all"
             >
               Refresh
             </button>
@@ -53,7 +53,7 @@ export default function AuthenticatedLayout({
           <div
             role="status"
             aria-label="Loading"
-            className="h-6 w-6 animate-spin rounded-full border-2 border-white/20 border-t-blue-400"
+            className="h-6 w-6 animate-spin rounded-full border-2 border-foreground/20 border-t-primary"
           />
         )}
       </div>

@@ -102,10 +102,8 @@ export function MentorForm() {
 
   const inputClass = (field: string) =>
     `w-full bg-transparent border-b ${
-      errors[field]
-        ? "border-red-500/60"
-        : "border-white/[0.06] focus:border-blue-400/60"
-    } py-3 text-white outline-none transition-colors placeholder:text-white/20`;
+      errors[field] ? "border-red-500/60" : "border-border focus:border-ring/60"
+    } py-3 text-foreground outline-none transition-colors placeholder:text-muted-foreground`;
 
   if (submitted) {
     return (
@@ -114,16 +112,16 @@ export function MentorForm() {
           <p className="font-mono text-xs tracking-[0.3em] uppercase text-blue-400">
             Mentor signup
           </p>
-          <h1 className="mt-6 text-4xl md:text-6xl font-bold tracking-tight text-white">
+          <h1 className="mt-6 text-4xl md:text-6xl font-bold tracking-tight text-foreground">
             You&rsquo;re in.
           </h1>
-          <p className="mt-8 text-base md:text-lg leading-relaxed text-white/55">
+          <p className="mt-8 text-base md:text-lg leading-relaxed text-muted-foreground">
             We&rsquo;ll reach out to figure out the best way to plug you in.
           </p>
           <div className="mt-16">
             <Link
               href="/"
-              className="text-sm text-white/45 hover:text-blue-400 transition-colors"
+              className="text-sm text-muted-foreground hover:text-primary transition-colors"
             >
               ← Back to home
             </Link>
@@ -136,10 +134,10 @@ export function MentorForm() {
   return (
     <div className="min-h-screen px-6 md:px-12 lg:px-20 pb-32 pt-32">
       <div className="max-w-2xl">
-        <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-white">
+        <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-foreground">
           Get involved.
         </h1>
-        <p className="mt-4 text-base md:text-lg leading-relaxed text-white/55">
+        <p className="mt-4 text-base md:text-lg leading-relaxed text-muted-foreground">
           Lead a Mentor Day, give async feedback, make intros, or just show up
           to office hours. You decide how you want to contribute.
         </p>
@@ -179,7 +177,7 @@ export function MentorForm() {
           </div>
 
           <div className="form-row">
-            <label className="mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-white/40">
+            <label className="mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-muted-foreground">
               LinkedIn URL
             </label>
             <input
@@ -200,7 +198,7 @@ export function MentorForm() {
               onChange={(e) => setForm({ ...form, expertise: e.target.value })}
               placeholder="What would your Mentor Day be about? (e.g. VC day, international student adapting, OpenClaw setups)"
               rows={4}
-              className="w-full resize-none bg-transparent border-b border-white/[0.06] py-3 text-white outline-none transition-colors placeholder:text-white/20 focus:border-blue-400/60"
+              className="w-full resize-none bg-transparent border-b border-border py-3 text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-ring/60"
             />
           </div>
 
@@ -215,8 +213,8 @@ export function MentorForm() {
                   onClick={() => toggleSessionType(type)}
                   className={`rounded-full border px-5 py-2 text-sm transition-all ${
                     form.sessionTypes.includes(type)
-                      ? "border-blue-500 bg-blue-500 text-white"
-                      : "border-white/[0.06] text-white/55 hover:border-white/[0.12]"
+                      ? "border-primary bg-primary text-foreground"
+                      : "border-border text-muted-foreground hover:border-border-hover"
                   }`}
                 >
                   {type}
@@ -226,7 +224,7 @@ export function MentorForm() {
           </div>
 
           <div className="form-row">
-            <label className="mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-white/40">
+            <label className="mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-muted-foreground">
               Anything else?
             </label>
             <textarea
@@ -234,7 +232,7 @@ export function MentorForm() {
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
               placeholder="Optional"
               rows={3}
-              className="w-full resize-none bg-transparent border-b border-white/[0.06] py-3 text-white outline-none transition-colors placeholder:text-white/20 focus:border-blue-400/60"
+              className="w-full resize-none bg-transparent border-b border-border py-3 text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-ring/60"
             />
           </div>
 
@@ -242,7 +240,7 @@ export function MentorForm() {
             <button
               onClick={() => void handleSubmit()}
               disabled={submitting}
-              className="bg-blue-500 text-white px-10 py-3.5 rounded-full text-sm font-medium hover:brightness-110 transition-all disabled:opacity-50"
+              className="bg-primary text-foreground px-10 py-3.5 rounded-full text-sm font-medium hover:bg-primary-hover transition-all disabled:opacity-50"
             >
               {submitting ? "Submitting..." : "Sign Up as Mentor"}
             </button>

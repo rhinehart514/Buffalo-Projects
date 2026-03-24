@@ -10,8 +10,8 @@ export default function EditPage() {
 
   if (!code) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#09090b]">
-        <p className="text-sm text-white/40">Invalid workspace code</p>
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <p className="text-sm text-muted-foreground">Invalid workspace code</p>
       </div>
     );
   }

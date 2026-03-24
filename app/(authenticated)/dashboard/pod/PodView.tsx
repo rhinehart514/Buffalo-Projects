@@ -219,7 +219,7 @@ export function PodView() {
           <div className="mt-6 flex flex-col items-center gap-3">
             <Link
               href="/apply"
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-white hover:brightness-110 transition-all"
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-foreground hover:bg-primary-hover transition-all"
             >
               Join the next cohort →
             </Link>
@@ -547,7 +547,7 @@ export function PodView() {
                                     !commentText[milestone.id]?.trim()
                                   }
                                   aria-label="Submit comment"
-                                  className="rounded-lg border border-white/[0.10] bg-white/[0.04] px-3 py-1.5 text-xs text-white/40 hover:text-muted-foreground transition-colors disabled:opacity-30"
+                                  className="rounded-lg border border-border bg-secondary px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 transition-colors disabled:opacity-30"
                                 >
                                   {submittingComment === milestone.id
                                     ? "..."

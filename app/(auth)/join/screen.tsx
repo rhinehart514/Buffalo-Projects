@@ -1,7 +1,7 @@
 "use client";
 
-import { gsap } from "gsap";
 import { signInWithCustomToken, getAuth } from "firebase/auth";
+import { gsap } from "gsap";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -29,13 +29,13 @@ type SetupStep = "handle" | "details" | "done";
 // ── Shared styles (matching ApplyForm) ─────────────────────────────────
 
 const inputClass =
-  "w-full bg-transparent border-b border-white/[0.06] focus:border-blue-400/60 py-3 text-white outline-none transition-colors placeholder:text-white/35 focus-visible:ring-1 focus-visible:ring-blue-500/20";
+  "w-full bg-transparent border-b border-border focus:border-ring/40 py-3 text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring/20";
 
 const labelClass =
-  "mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70";
+  "mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-primary/70";
 
 const labelOptionalClass =
-  "mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-white/55";
+  "mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-muted-foreground";
 
 // ── Helpers ────────────────────────────────────────────────────────────
 
@@ -53,17 +53,24 @@ function suggestHandle(name: string): string {
 const HANDLE_REGEX = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/;
 
 function validateHandle(handle: string): string | null {
-  if (handle.length < 3) return "Must be at least 3 characters";
-  if (handle.length > 30) return "Must be 30 characters or fewer";
-  if (!HANDLE_REGEX.test(handle))
+  if (handle.length < 3) {
+    return "Must be at least 3 characters";
+  }
+  if (handle.length > 30) {
+    return "Must be 30 characters or fewer";
+  }
+  if (!HANDLE_REGEX.test(handle)) {
     return "Lowercase letters, numbers, and hyphens only";
+  }
   return null;
 }
 
 async function getIdToken(): Promise<string | null> {
   try {
     const currentUser = getAuth().currentUser;
-    if (!currentUser) return null;
+    if (!currentUser) {
+      return null;
+    }
     return await currentUser.getIdToken();
   } catch {
     return null;
@@ -74,18 +81,18 @@ async function getIdToken(): Promise<string | null> {
 
 function AuthNav() {
   return (
-    <nav className="border-b border-white/[0.06] bg-[#09090b]/90 backdrop-blur-sm">
+    <nav className="border-b border-border bg-background/90 backdrop-blur-sm">
       <div className="flex items-center justify-between px-6 md:px-12 py-5">
         <Link
           href="/"
-          className="text-sm font-mono text-white/50 tracking-wider hover:text-white/70 transition-colors"
+          className="text-sm font-mono text-muted-foreground tracking-wider hover:text-foreground/70 transition-colors"
         >
           Buffalo, NY
         </Link>
         <div className="flex items-center gap-6">
           <Link
             href="/signin"
-            className="text-sm text-white/50 hover:text-white transition-colors"
+            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
             Sign in
           </Link>
@@ -109,10 +116,14 @@ function ClaimHandle({
   const [error, setError] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
   const [available, setAvailable] = useState<boolean | null>(null);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
 
   useEffect(() => {
-    if (!ref.current) return;
+    if (!ref.current) {
+      return;
+    }
     gsap.fromTo(
       ref.current.querySelectorAll(".setup-row"),
       { opacity: 0, y: 20 },
@@ -172,7 +183,9 @@ function ClaimHandle({
     setAvailable(null);
     setError(null);
 
-    if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current);
+    }
     if (sanitized.length >= 3) {
       debounceRef.current = setTimeout(() => {
         void checkAvailability(sanitized);
@@ -189,13 +202,13 @@ function ClaimHandle({
   return (
     <div className="min-h-screen px-6 md:px-12 lg:px-20 pb-32 pt-32">
       <div ref={ref} className="max-w-2xl">
-        <p className="setup-row font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
+        <p className="setup-row font-mono text-xs tracking-[0.3em] uppercase text-primary/70">
           Step 1 of 2
         </p>
-        <h1 className="setup-row mt-4 text-4xl md:text-5xl font-bold tracking-tight text-white">
+        <h1 className="setup-row mt-4 text-4xl md:text-5xl font-bold tracking-tight text-foreground">
           Claim your proof page URL.
         </h1>
-        <p className="setup-row mt-4 text-base text-white/50">
+        <p className="setup-row mt-4 text-base text-muted-foreground">
           This is permanent and public — choose something you&rsquo;d put on a
           business card.
         </p>
@@ -203,7 +216,7 @@ function ClaimHandle({
         <div className="setup-row mt-12 space-y-3">
           <label className={labelClass}>Your handle</label>
           <div className="flex items-baseline gap-0">
-            <span className="text-white/35 text-base font-mono shrink-0">
+            <span className="text-muted-foreground text-base font-mono shrink-0">
               buffaloprojects.com/b/
             </span>
             <input
@@ -220,10 +233,10 @@ function ClaimHandle({
           </div>
           <div id="handle-feedback" className="h-6 flex items-center">
             {checking && (
-              <p className="text-xs text-white/35">Checking...</p>
+              <p className="text-xs text-muted-foreground">Checking...</p>
             )}
             {!checking && error && (
-              <p className="text-xs text-red-400/70">{error}</p>
+              <p className="text-xs text-destructive/70">{error}</p>
             )}
             {!checking && available && !error && (
               <p className="text-xs text-green-400/70">
@@ -237,7 +250,7 @@ function ClaimHandle({
           <button
             onClick={handleSubmit}
             disabled={!available || !!error || checking}
-            className="bg-blue-500 text-white px-8 py-3 rounded-full text-sm font-medium hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            className="bg-primary text-foreground px-8 py-3 rounded-full text-sm font-medium hover:bg-primary-hover transition-all disabled:opacity-40 disabled:cursor-not-allowed"
           >
             Continue
           </button>
@@ -261,14 +274,14 @@ function ProfileDetails({
   }) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [oneLiner, setOneLiner] = useState(
-    applicationData?.whatToBuild ?? "",
-  );
+  const [oneLiner, setOneLiner] = useState(applicationData?.whatToBuild ?? "");
   const [projectUrl, setProjectUrl] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
 
   useEffect(() => {
-    if (!ref.current) return;
+    if (!ref.current) {
+      return;
+    }
     gsap.fromTo(
       ref.current.querySelectorAll(".setup-row"),
       { opacity: 0, y: 20 },
@@ -287,10 +300,10 @@ function ProfileDetails({
   return (
     <div className="min-h-screen px-6 md:px-12 lg:px-20 pb-32 pt-32">
       <div ref={ref} className="max-w-2xl">
-        <p className="setup-row font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
+        <p className="setup-row font-mono text-xs tracking-[0.3em] uppercase text-primary/70">
           Step 2 of 2
         </p>
-        <h1 className="setup-row mt-4 text-4xl md:text-5xl font-bold tracking-tight text-white">
+        <h1 className="setup-row mt-4 text-4xl md:text-5xl font-bold tracking-tight text-foreground">
           Tell us about you.
         </h1>
 
@@ -298,7 +311,7 @@ function ProfileDetails({
           <div>
             <label className={labelClass}>
               One-liner{" "}
-              <span className="normal-case tracking-normal text-white/35">
+              <span className="normal-case tracking-normal text-muted-foreground">
                 — what are you building?
               </span>
             </label>
@@ -311,7 +324,7 @@ function ProfileDetails({
               maxLength={100}
               autoFocus
             />
-            <p className="mt-1.5 text-xs text-white/25">
+            <p className="mt-1.5 text-xs text-foreground/25">
               {oneLiner.length}/100
             </p>
           </div>
@@ -319,7 +332,7 @@ function ProfileDetails({
           <div>
             <label className={labelOptionalClass}>
               Project URL{" "}
-              <span className="normal-case tracking-normal text-white/25">
+              <span className="normal-case tracking-normal text-foreground/25">
                 — if you have something live
               </span>
             </label>
@@ -335,7 +348,7 @@ function ProfileDetails({
           <div>
             <label className={labelOptionalClass}>
               Photo URL{" "}
-              <span className="normal-case tracking-normal text-white/25">
+              <span className="normal-case tracking-normal text-foreground/25">
                 — or skip and add one later
               </span>
             </label>
@@ -352,7 +365,7 @@ function ProfileDetails({
         <div className="setup-row mt-12">
           <button
             onClick={handleSubmit}
-            className="bg-blue-500 text-white px-8 py-3 rounded-full text-sm font-medium hover:brightness-110 transition-all"
+            className="bg-primary text-foreground px-8 py-3 rounded-full text-sm font-medium hover:bg-primary-hover transition-all"
           >
             Finish setup
           </button>
@@ -369,7 +382,9 @@ function SetupDone({ handle }: { handle: string }) {
   const router = useRouter();
 
   useEffect(() => {
-    if (!ref.current) return;
+    if (!ref.current) {
+      return;
+    }
     gsap.fromTo(
       ref.current.querySelectorAll(".setup-row"),
       { opacity: 0, y: 20 },
@@ -380,25 +395,25 @@ function SetupDone({ handle }: { handle: string }) {
   return (
     <div className="flex min-h-screen items-center px-6 md:px-12 lg:px-20">
       <div ref={ref} className="max-w-2xl">
-        <p className="setup-row font-mono text-xs tracking-[0.3em] uppercase text-blue-400">
+        <p className="setup-row font-mono text-xs tracking-[0.3em] uppercase text-primary">
           You&rsquo;re set
         </p>
-        <h1 className="setup-row mt-6 text-4xl md:text-6xl font-bold tracking-tight text-white">
+        <h1 className="setup-row mt-6 text-4xl md:text-6xl font-bold tracking-tight text-foreground">
           Your proof page is live.
         </h1>
-        <p className="setup-row mt-8 text-base md:text-lg leading-relaxed text-white/55 font-mono">
+        <p className="setup-row mt-8 text-base md:text-lg leading-relaxed text-muted-foreground font-mono">
           buffaloprojects.com/b/{handle}
         </p>
         <div className="setup-row mt-12 flex flex-wrap items-center gap-4">
           <Link
             href={`/b/${handle}`}
-            className="inline-flex items-center gap-2 rounded-full bg-blue-500 px-8 py-3 text-sm font-medium text-white transition-all hover:brightness-110"
+            className="inline-flex items-center gap-2 rounded-full bg-primary px-8 py-3 text-sm font-medium text-foreground transition-all hover:bg-primary-hover"
           >
             View your proof page
           </Link>
           <button
             onClick={() => router.replace("/dashboard")}
-            className="text-sm text-white/45 hover:text-white/70 transition-colors"
+            className="text-sm text-muted-foreground hover:text-foreground/70 transition-colors"
           >
             Go to dashboard
           </button>
@@ -561,8 +576,7 @@ export function JoinScreen() {
 
     try {
       // Create builder profile
-      const name =
-        applicationData?.name ?? tokenInfo?.name ?? "Builder";
+      const name = applicationData?.name ?? tokenInfo?.name ?? "Builder";
       const track = applicationData?.track ?? "builder";
 
       await fetch("/api/builder", {
@@ -615,9 +629,15 @@ export function JoinScreen() {
 
     try {
       const updates: Record<string, string> = {};
-      if (data.oneLiner) updates["oneLiner"] = data.oneLiner;
-      if (data.projectUrl) updates["projectUrl"] = data.projectUrl;
-      if (data.avatarUrl) updates["avatarUrl"] = data.avatarUrl;
+      if (data.oneLiner) {
+        updates["oneLiner"] = data.oneLiner;
+      }
+      if (data.projectUrl) {
+        updates["projectUrl"] = data.projectUrl;
+      }
+      if (data.avatarUrl) {
+        updates["avatarUrl"] = data.avatarUrl;
+      }
 
       if (Object.keys(updates).length > 0) {
         await fetch("/api/builder", {
@@ -667,13 +687,13 @@ export function JoinScreen() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#09090b]">
+      <div className="min-h-screen bg-background">
         <AuthNav />
         <div
           className="flex items-center justify-center"
           style={{ minHeight: "calc(100vh - 73px)" }}
         >
-          <p className="text-white/50">Validating invite...</p>
+          <p className="text-muted-foreground">Validating invite...</p>
         </div>
       </div>
     );
@@ -681,10 +701,10 @@ export function JoinScreen() {
 
   if (!tokenInfo) {
     return (
-      <div className="min-h-screen bg-[#09090b]">
+      <div className="min-h-screen bg-background">
         <AuthNav />
         <div className="mx-auto max-w-lg px-6 py-16 sm:py-24">
-          <h1 className="text-3xl font-bold tracking-tight text-white mb-4">
+          <h1 className="text-3xl font-bold tracking-tight text-foreground mb-4">
             Invalid Invite
           </h1>
           <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3">
@@ -693,13 +713,13 @@ export function JoinScreen() {
           <div className="mt-6 flex gap-4">
             <a
               href="/apply"
-              className="text-sm text-blue-400/70 hover:text-blue-400 transition-colors"
+              className="text-sm text-primary/70 hover:text-primary transition-colors"
             >
               Apply for the next cohort
             </a>
             <a
               href="/signin"
-              className="text-sm text-white/40 hover:text-white/60 transition-colors"
+              className="text-sm text-muted-foreground hover:text-muted-foreground transition-colors"
             >
               Already have an account? Sign in
             </a>
@@ -713,13 +733,13 @@ export function JoinScreen() {
     <div className="min-h-screen px-6 md:px-12 lg:px-20 pb-32 pt-32">
       <div className="max-w-lg">
         <div className="mb-12">
-          <p className="font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
+          <p className="font-mono text-xs tracking-[0.3em] uppercase text-primary/70">
             Join — Spring 2026
           </p>
-          <h1 className="mt-4 text-4xl sm:text-5xl font-bold tracking-tight text-white">
+          <h1 className="mt-4 text-4xl sm:text-5xl font-bold tracking-tight text-foreground">
             Welcome, {tokenInfo.name}.
           </h1>
-          <p className="mt-4 text-base text-white/50">
+          <p className="mt-4 text-base text-muted-foreground">
             Set your password to create your account.
           </p>
         </div>
@@ -794,7 +814,7 @@ export function JoinScreen() {
           <div className="pt-4">
             <button
               type="submit"
-              className="bg-blue-500 text-white px-10 py-3.5 rounded-full text-sm font-medium hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+              className="bg-primary text-foreground px-10 py-3.5 rounded-full text-sm font-medium hover:bg-primary-hover transition-all disabled:opacity-40 disabled:cursor-not-allowed"
               disabled={submitting}
             >
               {submitting ? "Creating account..." : "Create account"}

@@ -102,28 +102,30 @@ function ApplicationCard({
   ].filter(Boolean).length;
 
   return (
-    <div className="border border-white/5 p-6">
+    <div className="border border-border p-6">
       <div className="flex items-start justify-between">
         <div>
-          <h3 className="text-lg font-semibold text-white">{app.name}</h3>
-          <p className="text-sm text-white/50">
+          <h3 className="text-lg font-semibold text-foreground">{app.name}</h3>
+          <p className="text-sm text-muted-foreground">
             {app.email} · {app.school || "no school"} ·{" "}
             <span className="text-[#3B82F6]">{app.track}</span>
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-white/40">diag: {diagScore}/4</span>
+          <span className="text-xs text-muted-foreground">
+            diag: {diagScore}/4
+          </span>
           {app.status === "pending" ? (
             <>
               <button
                 onClick={() => onDecision(app.id, "accepted")}
-                className="rounded bg-green-600 px-3 py-1 text-xs text-white hover:bg-green-500"
+                className="rounded bg-green-600 px-3 py-1 text-xs text-foreground hover:bg-green-500"
               >
                 accept
               </button>
               <button
                 onClick={() => onDecision(app.id, "rejected")}
-                className="rounded bg-red-600/50 px-3 py-1 text-xs text-white hover:bg-red-500"
+                className="rounded bg-red-600/50 px-3 py-1 text-xs text-foreground hover:bg-red-500"
               >
                 reject
               </button>
@@ -139,7 +141,7 @@ function ApplicationCard({
                 <span
                   className={`text-xs px-2 py-0.5 rounded ${
                     app.inviteStatus === "claimed"
-                      ? "bg-blue-500/20 text-blue-400"
+                      ? "bg-primary/20 text-primary"
                       : "bg-yellow-500/20 text-yellow-400"
                   }`}
                 >
@@ -154,29 +156,35 @@ function ApplicationCard({
       <div className="mt-4 space-y-3">
         {app.track === "builder" && app.whatToBuild && (
           <div>
-            <p className="text-xs uppercase tracking-[0.15em] text-white/40">
+            <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
               wants to build
             </p>
-            <p className="mt-1 text-sm text-white/60">{app.whatToBuild}</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {app.whatToBuild}
+            </p>
           </div>
         )}
         {app.track === "operator" && app.startupStatus && (
           <div>
-            <p className="text-xs uppercase tracking-[0.15em] text-white/40">
+            <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
               startup status
             </p>
-            <p className="mt-1 text-sm text-white/60">{app.startupStatus}</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {app.startupStatus}
+            </p>
           </div>
         )}
         <div>
-          <p className="text-xs uppercase tracking-[0.15em] text-white/40">
+          <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
             why buffalo projects
           </p>
-          <p className="mt-1 text-sm text-white/60">{app.whyBuffaloProjects}</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {app.whyBuffaloProjects}
+          </p>
         </div>
       </div>
 
-      <div className="mt-4 flex gap-4 text-xs text-white/40">
+      <div className="mt-4 flex gap-4 text-xs text-muted-foreground">
         <span>idea: {app.diagnostics.hasIdea ? "✓" : "✗"}</span>
         <span>users: {app.diagnostics.talkedToUsers ? "✓" : "✗"}</span>
         <span>product: {app.diagnostics.hasProduct ? "✓" : "✗"}</span>
@@ -451,10 +459,10 @@ export function AdminDashboard() {
 
   if (!isAdmin) {
     return (
-      <div className="flex items-center justify-center px-6 py-32 text-white">
+      <div className="flex items-center justify-center px-6 py-32 text-foreground">
         <div className="text-center">
           <h1 className="text-2xl font-bold">Access Denied</h1>
-          <p className="mt-3 text-sm text-white/40">
+          <p className="mt-3 text-sm text-muted-foreground">
             This page is restricted to program operators.
           </p>
         </div>
@@ -468,11 +476,11 @@ export function AdminDashboard() {
         <p className="text-xs uppercase tracking-[0.2em] text-[#3B82F6]">
           Admin
         </p>
-        <h1 className="mt-4 text-3xl font-bold text-white">
+        <h1 className="mt-4 text-3xl font-bold text-foreground">
           Buffalo Projects — Cohort 1
         </h1>
 
-        <div className="mt-10 flex gap-1 border-b border-white/5">
+        <div className="mt-10 flex gap-1 border-b border-border">
           {(
             [
               "applications",
@@ -488,8 +496,8 @@ export function AdminDashboard() {
               onClick={() => setTab(t)}
               className={`px-4 py-3 text-sm transition-colors ${
                 tab === t
-                  ? "border-b-2 border-[#3B82F6] text-white"
-                  : "text-white/50 hover:text-white/60"
+                  ? "border-b-2 border-primary text-foreground"
+                  : "text-muted-foreground hover:text-muted-foreground"
               }`}
             >
               {t}
@@ -500,27 +508,27 @@ export function AdminDashboard() {
         {tab === "applications" && (
           <>
             <div className="mt-8 grid grid-cols-3 gap-4">
-              <div className="border border-white/5 p-4">
+              <div className="border border-border p-4">
                 <p className="text-2xl font-bold text-yellow-400">
                   {counts.pending}
                 </p>
-                <p className="text-xs uppercase tracking-[0.15em] text-white/50">
+                <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
                   pending
                 </p>
               </div>
-              <div className="border border-white/5 p-4">
+              <div className="border border-border p-4">
                 <p className="text-2xl font-bold text-green-400">
                   {counts.accepted}
                 </p>
-                <p className="text-xs uppercase tracking-[0.15em] text-white/50">
+                <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
                   accepted
                 </p>
               </div>
-              <div className="border border-white/5 p-4">
+              <div className="border border-border p-4">
                 <p className="text-2xl font-bold text-red-400">
                   {counts.rejected}
                 </p>
-                <p className="text-xs uppercase tracking-[0.15em] text-white/50">
+                <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
                   rejected
                 </p>
               </div>
@@ -534,8 +542,8 @@ export function AdminDashboard() {
                     onClick={() => setFilter(f)}
                     className={`px-3 py-1 text-xs transition-all ${
                       filter === f
-                        ? "bg-white/10 text-white"
-                        : "text-white/50 hover:text-white/60"
+                        ? "bg-secondary text-foreground"
+                        : "text-muted-foreground hover:text-muted-foreground"
                     }`}
                   >
                     {f}
@@ -546,9 +554,11 @@ export function AdminDashboard() {
 
             <div className="mt-6 space-y-4">
               {loading ? (
-                <p className="py-10 text-center text-white/40">Loading...</p>
+                <p className="py-10 text-center text-muted-foreground">
+                  Loading...
+                </p>
               ) : applications.length === 0 ? (
-                <p className="py-10 text-center text-white/40">
+                <p className="py-10 text-center text-muted-foreground">
                   No applications yet.
                 </p>
               ) : (
@@ -566,24 +576,24 @@ export function AdminDashboard() {
 
         {tab === "info-sessions" && (
           <div className="mt-8 space-y-4">
-            <p className="text-sm text-white/50">
+            <p className="text-sm text-muted-foreground">
               {infoSignups.length} signups
             </p>
             {infoSignups.length === 0 ? (
-              <p className="py-10 text-center text-white/40">
+              <p className="py-10 text-center text-muted-foreground">
                 No info session signups yet.
               </p>
             ) : (
               infoSignups.map((s) => (
-                <div key={s.id} className="border border-white/5 p-5">
+                <div key={s.id} className="border border-border p-5">
                   <div className="flex items-start justify-between">
                     <div>
-                      <h3 className="text-base font-semibold text-white">
+                      <h3 className="text-base font-semibold text-foreground">
                         {s.name}
                       </h3>
-                      <p className="text-sm text-white/50">{s.email}</p>
+                      <p className="text-sm text-muted-foreground">{s.email}</p>
                     </div>
-                    <span className="text-xs text-white/40">
+                    <span className="text-xs text-muted-foreground">
                       {s.submittedAt
                         ? new Date(s.submittedAt).toLocaleDateString()
                         : "—"}
@@ -591,10 +601,12 @@ export function AdminDashboard() {
                   </div>
                   {s.interest && (
                     <div className="mt-3">
-                      <p className="text-xs uppercase tracking-[0.15em] text-white/40">
+                      <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
                         interest
                       </p>
-                      <p className="mt-1 text-sm text-white/60">{s.interest}</p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {s.interest}
+                      </p>
                     </div>
                   )}
                 </div>
@@ -605,22 +617,24 @@ export function AdminDashboard() {
 
         {tab === "mentors" && (
           <div className="mt-8 space-y-4">
-            <p className="text-sm text-white/50">{mentors.length} mentors</p>
+            <p className="text-sm text-muted-foreground">
+              {mentors.length} mentors
+            </p>
             {mentors.length === 0 ? (
-              <p className="py-10 text-center text-white/40">
+              <p className="py-10 text-center text-muted-foreground">
                 No mentor signups yet.
               </p>
             ) : (
               mentors.map((m) => (
-                <div key={m.id} className="border border-white/5 p-5">
+                <div key={m.id} className="border border-border p-5">
                   <div className="flex items-start justify-between">
                     <div>
-                      <h3 className="text-base font-semibold text-white">
+                      <h3 className="text-base font-semibold text-foreground">
                         {m.name}
                       </h3>
-                      <p className="text-sm text-white/50">{m.email}</p>
+                      <p className="text-sm text-muted-foreground">{m.email}</p>
                     </div>
-                    <span className="text-xs text-white/40">
+                    <span className="text-xs text-muted-foreground">
                       {m.submittedAt
                         ? new Date(m.submittedAt).toLocaleDateString()
                         : "—"}
@@ -628,10 +642,10 @@ export function AdminDashboard() {
                   </div>
                   {m.expertise && (
                     <div className="mt-3">
-                      <p className="text-xs uppercase tracking-[0.15em] text-white/40">
+                      <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
                         expertise
                       </p>
-                      <p className="mt-1 text-sm text-white/60">
+                      <p className="mt-1 text-sm text-muted-foreground">
                         {m.expertise}
                       </p>
                     </div>
@@ -641,7 +655,7 @@ export function AdminDashboard() {
                       {m.contributionTypes.map((ct) => (
                         <span
                           key={ct}
-                          className="rounded-full bg-white/5 px-3 py-1 text-xs text-white/40"
+                          className="rounded-full bg-secondary px-3 py-1 text-xs text-muted-foreground"
                         >
                           {ct}
                         </span>
@@ -656,13 +670,15 @@ export function AdminDashboard() {
 
         {tab === "builders" && (
           <div className="mt-8 space-y-4">
-            <p className="text-sm text-white/50">
+            <p className="text-sm text-muted-foreground">
               {builders.length} builder{builders.length === 1 ? "" : "s"}
             </p>
             {buildersLoading ? (
-              <p className="py-10 text-center text-white/40">Loading...</p>
+              <p className="py-10 text-center text-muted-foreground">
+                Loading...
+              </p>
             ) : builders.length === 0 ? (
-              <p className="py-10 text-center text-white/40">
+              <p className="py-10 text-center text-muted-foreground">
                 No builders yet.
               </p>
             ) : (
@@ -671,25 +687,27 @@ export function AdminDashboard() {
                   <a
                     key={b.uid}
                     href={`/b/${b.handle}`}
-                    className="block border border-white/5 p-5 transition-colors hover:border-white/10"
+                    className="block border border-border p-5 transition-colors hover:border-border"
                   >
                     <div className="flex items-start justify-between">
                       <div>
-                        <h3 className="text-base font-semibold text-white">
+                        <h3 className="text-base font-semibold text-foreground">
                           {b.name}
                         </h3>
-                        <p className="text-sm text-white/50">{b.email}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {b.email}
+                        </p>
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="rounded-full bg-[#3B82F6]/10 px-2 py-0.5 text-[10px] font-medium text-[#3B82F6]">
                           {b.track}
                         </span>
-                        <span className="rounded-full bg-white/5 px-2 py-0.5 text-[10px] text-white/40">
+                        <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] text-muted-foreground">
                           {b.mode}
                         </span>
                       </div>
                     </div>
-                    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/40">
+                    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                       {b.podId && (
                         <span>
                           pod:{" "}
@@ -700,7 +718,7 @@ export function AdminDashboard() {
                       <span>{b.status ?? "active"}</span>
                     </div>
                     {b.projectTitle && (
-                      <p className="mt-2 text-xs text-white/50 truncate">
+                      <p className="mt-2 text-xs text-muted-foreground truncate">
                         {b.projectTitle}
                       </p>
                     )}
@@ -786,36 +804,38 @@ function PodsPanel({
 
   if (loading) {
     return (
-      <div className="mt-8 py-10 text-center text-white/40">Loading...</div>
+      <div className="mt-8 py-10 text-center text-muted-foreground">
+        Loading...
+      </div>
     );
   }
 
   return (
     <div className="mt-8 space-y-6">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-white/40">
+        <p className="text-sm text-muted-foreground">
           {pods.length} pod{pods.length === 1 ? "" : "s"}
         </p>
         <button
           onClick={() => setShowForm(!showForm)}
-          className="rounded-full bg-blue-500 px-4 py-2 text-xs font-medium text-white hover:brightness-110 transition-all"
+          className="rounded-full bg-primary px-4 py-2 text-xs font-medium text-foreground hover:brightness-110 transition-all"
         >
           {showForm ? "Cancel" : "+ Create pod"}
         </button>
       </div>
 
       {showForm && (
-        <div className="border border-white/10 p-6 space-y-4">
+        <div className="border border-border p-6 space-y-4">
           <input
             placeholder="Pod name"
             value={podName}
             onChange={(e) => setPodName(e.target.value)}
-            className="w-full border border-white/10 bg-transparent px-3 py-2 text-sm text-white placeholder:text-white/20"
+            className="w-full border border-border bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
           />
           <button
             onClick={() => void handleCreate()}
             disabled={!podName.trim() || creating}
-            className="rounded-full bg-blue-500 px-6 py-2 text-sm font-medium text-white hover:brightness-110 transition-all disabled:opacity-30"
+            className="rounded-full bg-primary px-6 py-2 text-sm font-medium text-foreground hover:brightness-110 transition-all disabled:opacity-30"
           >
             {creating ? "Creating..." : "Create"}
           </button>
@@ -823,22 +843,24 @@ function PodsPanel({
       )}
 
       {pods.length === 0 ? (
-        <p className="py-10 text-center text-white/40">No pods yet.</p>
+        <p className="py-10 text-center text-muted-foreground">No pods yet.</p>
       ) : (
         <div className="space-y-4">
           {pods.map((pod) => (
-            <div key={pod.id} className="border border-white/5 p-6">
+            <div key={pod.id} className="border border-border p-6">
               <div className="flex items-start justify-between">
                 <div>
-                  <h3 className="text-base font-semibold text-white">
+                  <h3 className="text-base font-semibold text-foreground">
                     {pod.name}
                   </h3>
-                  <p className="text-sm text-white/50">
+                  <p className="text-sm text-muted-foreground">
                     {pod.memberIds.length} member
                     {pod.memberIds.length === 1 ? "" : "s"}
                   </p>
                 </div>
-                <span className="text-xs text-white/40">{pod.cohort}</span>
+                <span className="text-xs text-muted-foreground">
+                  {pod.cohort}
+                </span>
               </div>
 
               {pod.memberIds.length > 0 ? (
@@ -852,7 +874,7 @@ function PodsPanel({
                         className="flex items-center justify-between"
                       >
                         <div className="flex items-center gap-3">
-                          <span className="text-sm text-white/70">
+                          <span className="text-sm text-foreground/70">
                             {member?.name ?? memberId}
                           </span>
                           {member?.track && (
@@ -866,11 +888,11 @@ function PodsPanel({
                             <div
                               key={w}
                               className={`h-2 w-4 ${
-                                w <= week ? "bg-[#3B82F6]" : "bg-white/10"
+                                w <= week ? "bg-[#3B82F6]" : "bg-secondary"
                               }`}
                             />
                           ))}
-                          <span className="ml-2 text-[10px] text-white/40">
+                          <span className="ml-2 text-[10px] text-muted-foreground">
                             {week}/5
                           </span>
                         </div>
@@ -879,7 +901,7 @@ function PodsPanel({
                   })}
                 </div>
               ) : (
-                <p className="mt-4 text-xs text-white/30">
+                <p className="mt-4 text-xs text-foreground/30">
                   No members assigned yet.
                 </p>
               )}
@@ -1004,27 +1026,29 @@ function OpportunitiesPanel() {
 
   if (loading) {
     return (
-      <div className="mt-8 py-10 text-center text-white/40">Loading...</div>
+      <div className="mt-8 py-10 text-center text-muted-foreground">
+        Loading...
+      </div>
     );
   }
 
   return (
     <div className="mt-8 space-y-6">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-white/40">
+        <p className="text-sm text-muted-foreground">
           {opportunities.length} opportunit
           {opportunities.length === 1 ? "y" : "ies"}
         </p>
         <button
           onClick={() => setShowForm(!showForm)}
-          className="rounded-full bg-blue-500 px-4 py-2 text-xs font-medium text-white hover:brightness-110 transition-all"
+          className="rounded-full bg-primary px-4 py-2 text-xs font-medium text-foreground hover:brightness-110 transition-all"
         >
           {showForm ? "Cancel" : "+ Add opportunity"}
         </button>
       </div>
 
       {showForm && (
-        <div className="border border-white/10 p-6 space-y-4">
+        <div className="border border-border p-6 space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <input
               placeholder="Title"
@@ -1032,7 +1056,7 @@ function OpportunitiesPanel() {
               onChange={(e) =>
                 setForm((f) => ({ ...f, title: e.target.value }))
               }
-              className="col-span-2 border border-white/10 bg-transparent px-3 py-2 text-sm text-white placeholder:text-white/20"
+              className="col-span-2 border border-border bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
             />
             <input
               placeholder="Organization"
@@ -1040,12 +1064,12 @@ function OpportunitiesPanel() {
               onChange={(e) =>
                 setForm((f) => ({ ...f, organization: e.target.value }))
               }
-              className="border border-white/10 bg-transparent px-3 py-2 text-sm text-white placeholder:text-white/20"
+              className="border border-border bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
             />
             <select
               value={form.type}
               onChange={(e) => setForm((f) => ({ ...f, type: e.target.value }))}
-              className="border border-white/10 bg-transparent px-3 py-2 text-sm text-white"
+              className="border border-border bg-transparent px-3 py-2 text-sm text-foreground"
             >
               {[
                 "internship",
@@ -1056,7 +1080,7 @@ function OpportunitiesPanel() {
                 "resource",
                 "collaboration",
               ].map((t) => (
-                <option key={t} value={t} className="bg-[#09090b]">
+                <option key={t} value={t} className="bg-background">
                   {t}
                 </option>
               ))}
@@ -1067,14 +1091,14 @@ function OpportunitiesPanel() {
               onChange={(e) =>
                 setForm((f) => ({ ...f, description: e.target.value }))
               }
-              className="col-span-2 border border-white/10 bg-transparent px-3 py-2 text-sm text-white placeholder:text-white/20"
+              className="col-span-2 border border-border bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
               rows={2}
             />
             <input
               placeholder="Tags (comma-separated)"
               value={form.tags}
               onChange={(e) => setForm((f) => ({ ...f, tags: e.target.value }))}
-              className="border border-white/10 bg-transparent px-3 py-2 text-sm text-white placeholder:text-white/20"
+              className="border border-border bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
             />
             <input
               placeholder="Deadline (e.g. April 15)"
@@ -1082,19 +1106,19 @@ function OpportunitiesPanel() {
               onChange={(e) =>
                 setForm((f) => ({ ...f, deadline: e.target.value }))
               }
-              className="border border-white/10 bg-transparent px-3 py-2 text-sm text-white placeholder:text-white/20"
+              className="border border-border bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
             />
             <input
               placeholder="Link (https://...)"
               value={form.link}
               onChange={(e) => setForm((f) => ({ ...f, link: e.target.value }))}
-              className="col-span-2 border border-white/10 bg-transparent px-3 py-2 text-sm text-white placeholder:text-white/20"
+              className="col-span-2 border border-border bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
             />
           </div>
           <button
             onClick={() => void handleCreate()}
             disabled={!form.title || !form.organization || !form.link}
-            className="rounded-full bg-blue-500 px-6 py-2 text-sm font-medium text-white hover:brightness-110 transition-all disabled:opacity-30"
+            className="rounded-full bg-primary px-6 py-2 text-sm font-medium text-foreground hover:brightness-110 transition-all disabled:opacity-30"
           >
             Create
           </button>
@@ -1105,21 +1129,21 @@ function OpportunitiesPanel() {
         {opportunities.map((opp) => (
           <div
             key={opp.id}
-            className="flex items-start justify-between border border-white/5 p-4"
+            className="flex items-start justify-between border border-border p-4"
           >
             <div className="flex-1">
               <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-white">
+                <span className="text-sm font-medium text-foreground">
                   {opp.title}
                 </span>
-                <span className="text-[10px] text-white/40 uppercase">
+                <span className="text-[10px] text-muted-foreground uppercase">
                   {opp.type}
                 </span>
                 {!opp.active && (
                   <span className="text-[10px] text-red-400">inactive</span>
                 )}
               </div>
-              <p className="text-xs text-white/50 mt-0.5">
+              <p className="text-xs text-muted-foreground mt-0.5">
                 {opp.organization}
                 {opp.deadline ? ` · Due ${opp.deadline}` : ""}
               </p>
@@ -1128,7 +1152,7 @@ function OpportunitiesPanel() {
                   {opp.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="text-[10px] text-white/40 bg-white/5 px-1.5 py-0.5 rounded"
+                      className="text-[10px] text-muted-foreground bg-secondary px-1.5 py-0.5 rounded"
                     >
                       {tag}
                     </span>

@@ -1,11 +1,13 @@
 "use client";
 
+import { m } from "framer-motion";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { OpportunityCard } from "../../(authenticated)/dashboard/components/OpportunityCard";
 
+import { staggerContainer, staggerItem } from "@/lib/motion";
 import { useAuthStore } from "@/stores/authStore";
 import type { Opportunity } from "@/types/accelerator";
 
@@ -97,7 +99,7 @@ function SubmitForm({ onSubmitted }: { onSubmitted: () => void }) {
   };
 
   const inputClass =
-    "w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20";
+    "w-full rounded-lg border border-border bg-input px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/30 focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20";
 
   return (
     <div className="space-y-3">
@@ -105,9 +107,9 @@ function SubmitForm({ onSubmitted }: { onSubmitted: () => void }) {
         <div>
           <label
             htmlFor="opp-title"
-            className="mb-1 block text-xs text-white/50"
+            className="mb-1 block text-xs text-muted-foreground"
           >
-            Title <span className="text-red-400">*</span>
+            Title <span className="text-destructive">*</span>
           </label>
           <input
             id="opp-title"
@@ -122,7 +124,10 @@ function SubmitForm({ onSubmitted }: { onSubmitted: () => void }) {
           />
         </div>
         <div>
-          <label htmlFor="opp-org" className="mb-1 block text-xs text-white/50">
+          <label
+            htmlFor="opp-org"
+            className="mb-1 block text-xs text-muted-foreground"
+          >
             Organization
           </label>
           <input
@@ -137,8 +142,11 @@ function SubmitForm({ onSubmitted }: { onSubmitted: () => void }) {
         </div>
       </div>
       <div>
-        <label htmlFor="opp-desc" className="mb-1 block text-xs text-white/50">
-          Description <span className="text-red-400">*</span>
+        <label
+          htmlFor="opp-desc"
+          className="mb-1 block text-xs text-muted-foreground"
+        >
+          Description <span className="text-destructive">*</span>
         </label>
         <textarea
           id="opp-desc"
@@ -156,7 +164,7 @@ function SubmitForm({ onSubmitted }: { onSubmitted: () => void }) {
         <div>
           <label
             htmlFor="opp-type"
-            className="mb-1 block text-xs text-white/50"
+            className="mb-1 block text-xs text-muted-foreground"
           >
             Type
           </label>
@@ -176,7 +184,7 @@ function SubmitForm({ onSubmitted }: { onSubmitted: () => void }) {
         <div>
           <label
             htmlFor="opp-link"
-            className="mb-1 block text-xs text-white/50"
+            className="mb-1 block text-xs text-muted-foreground"
           >
             Link
           </label>
@@ -192,7 +200,7 @@ function SubmitForm({ onSubmitted }: { onSubmitted: () => void }) {
         <div>
           <label
             htmlFor="opp-deadline"
-            className="mb-1 block text-xs text-white/50"
+            className="mb-1 block text-xs text-muted-foreground"
           >
             Deadline
           </label>
@@ -206,7 +214,10 @@ function SubmitForm({ onSubmitted }: { onSubmitted: () => void }) {
         </div>
       </div>
       <div>
-        <label htmlFor="opp-tags" className="mb-1 block text-xs text-white/50">
+        <label
+          htmlFor="opp-tags"
+          className="mb-1 block text-xs text-muted-foreground"
+        >
           Tags (comma separated)
         </label>
         <input
@@ -221,7 +232,7 @@ function SubmitForm({ onSubmitted }: { onSubmitted: () => void }) {
       <button
         onClick={() => void handleSubmit()}
         disabled={submitting || !title.trim() || !description.trim()}
-        className="rounded-lg bg-blue-500 px-5 py-2.5 text-sm font-medium text-white transition-all hover:brightness-110 disabled:opacity-50"
+        className="rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-foreground transition-all hover:brightness-110 disabled:opacity-50"
       >
         {submitting ? "Posting\u2026" : "Post opportunity"}
       </button>
@@ -302,31 +313,31 @@ export function OpportunitiesBoard() {
   const paged = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   return (
-    <div className="text-white selection:bg-blue-400/20">
+    <div className="text-foreground selection:bg-primary/20">
       <div className="px-6 md:px-12 lg:px-20 py-12 md:py-16 max-w-4xl space-y-8">
         {/* Header */}
         <div>
-          <p className="text-[10px] font-mono text-blue-400/70 uppercase tracking-wider mb-2">
+          <p className="text-[10px] font-mono text-primary/70 uppercase tracking-wider mb-2">
             Community
           </p>
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
             Opportunities
           </h1>
-          <p className="mt-3 text-base text-white/40">
+          <p className="mt-3 text-base text-muted-foreground">
             Internships, jobs, grants, mentorships, and more from the community.
             {!isAuthenticated && " Sign in to see matches for your project."}
           </p>
           <div className="mt-4 flex items-center gap-3">
             <Link
               href="/apply"
-              className="inline-flex items-center gap-2 rounded-full bg-blue-500 px-5 py-2.5 text-sm font-medium text-white hover:brightness-110 transition-all"
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-foreground hover:brightness-110 transition-all"
             >
               Join to get matched
-              <span className="text-white/70">→</span>
+              <span className="text-foreground/70">→</span>
             </Link>
             <button
               onClick={() => setShowForm(!showForm)}
-              className="text-sm text-white/50 hover:text-blue-400 transition-colors"
+              className="text-sm text-muted-foreground hover:text-primary transition-colors"
             >
               {showForm ? "Cancel" : "Post an opportunity"}
             </button>
@@ -335,10 +346,10 @@ export function OpportunitiesBoard() {
 
         {/* Submit form (collapsible, auth-gated) */}
         {showForm && (
-          <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-6">
+          <div className="rounded-xl border border-border bg-card p-6">
             {isAuthenticated ? (
               <>
-                <p className="mb-4 text-sm font-medium text-white">
+                <p className="mb-4 text-sm font-medium text-foreground">
                   Share an opportunity with the community
                 </p>
                 <SubmitForm
@@ -351,12 +362,12 @@ export function OpportunitiesBoard() {
               </>
             ) : (
               <div className="text-center py-4">
-                <p className="text-sm text-white/50">
+                <p className="text-sm text-muted-foreground">
                   Sign in to post an opportunity.
                 </p>
                 <Link
                   href="/signin"
-                  className="mt-3 inline-block rounded-lg bg-blue-500/10 px-4 py-2 text-xs text-blue-400 hover:bg-blue-500/20 transition-colors"
+                  className="mt-3 inline-block rounded-lg bg-primary/10 px-4 py-2 text-xs text-primary hover:bg-primary/20 transition-colors"
                 >
                   Sign in
                 </Link>
@@ -374,7 +385,7 @@ export function OpportunitiesBoard() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search opportunities..."
               aria-label="Search opportunities"
-              className="w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20"
+              className="w-full rounded-lg border border-border bg-input px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/30 focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20"
             />
             <div className="flex flex-wrap gap-2">
               {TYPES.map((type) => (
@@ -383,8 +394,8 @@ export function OpportunitiesBoard() {
                   onClick={() => setFilter(type)}
                   className={`rounded-full border px-3 py-1 text-xs transition-colors ${
                     filter === type
-                      ? "border-blue-500/40 bg-blue-500/10 text-blue-400"
-                      : "border-white/[0.08] bg-white/[0.02] text-white/50 hover:text-white/70"
+                      ? "border-primary/40 bg-primary/10 text-primary"
+                      : "border-border bg-card text-muted-foreground hover:text-foreground/70"
                   }`}
                 >
                   {type === "all" ? `All (${opportunities.length})` : type}
@@ -397,14 +408,14 @@ export function OpportunitiesBoard() {
         {/* Loading */}
         {loading && (
           <div className="flex items-center justify-center py-16">
-            <div className="h-6 w-6 animate-spin rounded-full border-2 border-white/20 border-t-blue-400" />
+            <div className="h-6 w-6 animate-spin rounded-full border-2 border-foreground/20 border-t-primary" />
           </div>
         )}
 
         {/* Empty state — always visible when no results */}
         {!loading && filtered.length === 0 && (
-          <div className="rounded-xl border border-dashed border-white/[0.08] bg-white/[0.01] p-8 text-center">
-            <p className="text-sm text-white/50">
+          <div className="rounded-xl border border-dashed border-border bg-card p-8 text-center">
+            <p className="text-sm text-muted-foreground">
               {fetchFailed
                 ? "Couldn\u2019t load opportunities right now."
                 : opportunities.length === 0
@@ -418,7 +429,7 @@ export function OpportunitiesBoard() {
                 {!showForm && (
                   <button
                     onClick={() => setShowForm(true)}
-                    className="mt-3 text-sm text-blue-400 hover:text-blue-300 transition-colors"
+                    className="mt-3 text-sm text-primary hover:text-primary transition-colors"
                   >
                     Be the first — post an opportunity →
                   </button>
@@ -429,7 +440,7 @@ export function OpportunitiesBoard() {
                       setLoading(true);
                       fetchOpportunities();
                     }}
-                    className="mt-3 ml-4 text-sm text-white/40 hover:text-white/60 transition-colors"
+                    className="mt-3 ml-4 text-sm text-muted-foreground hover:text-muted-foreground transition-colors"
                   >
                     Retry
                   </button>
@@ -441,11 +452,23 @@ export function OpportunitiesBoard() {
 
         {/* Feed */}
         {!loading && paged.length > 0 && (
-          <div className="space-y-3">
+          <m.div
+            className="space-y-3"
+            variants={staggerContainer}
+            initial="hidden"
+            animate="show"
+          >
             {paged.map((opp) => (
-              <OpportunityCard key={opp.id} opportunity={opp} />
+              <m.div
+                key={opp.id}
+                variants={staggerItem}
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                <OpportunityCard opportunity={opp} />
+              </m.div>
             ))}
-          </div>
+          </m.div>
         )}
 
         {/* Pagination */}
@@ -454,17 +477,17 @@ export function OpportunitiesBoard() {
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page === 1}
-              className="rounded-lg border border-white/[0.08] px-3 py-1.5 text-xs text-white/50 hover:text-white transition-colors disabled:opacity-30"
+              className="rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors disabled:opacity-30"
             >
               ← Prev
             </button>
-            <span className="text-xs text-white/40">
+            <span className="text-xs text-muted-foreground">
               {page} of {totalPages}
             </span>
             <button
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page === totalPages}
-              className="rounded-lg border border-white/[0.08] px-3 py-1.5 text-xs text-white/50 hover:text-white transition-colors disabled:opacity-30"
+              className="rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors disabled:opacity-30"
             >
               Next →
             </button>

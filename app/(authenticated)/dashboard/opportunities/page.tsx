@@ -264,7 +264,7 @@ export default function DashboardOpportunities() {
           {Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
-              className="h-24 animate-pulse rounded-xl border border-white/[0.06] bg-white/[0.02]"
+              className="h-24 animate-pulse rounded-xl border border-border bg-card"
             />
           ))}
         </div>
@@ -275,7 +275,7 @@ export default function DashboardOpportunities() {
   if (error) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-12 text-center">
-        <p className="text-sm text-white/50">
+        <p className="text-sm text-muted-foreground">
           Couldn&apos;t load opportunities.
         </p>
         <button
@@ -284,7 +284,7 @@ export default function DashboardOpportunities() {
             setLoading(true);
             void fetchOpportunities();
           }}
-          className="mt-3 rounded-lg bg-blue-500/10 px-4 py-2 text-xs text-blue-400 hover:bg-blue-500/20 transition-colors"
+          className="mt-3 rounded-lg bg-primary/10 px-4 py-2 text-xs text-primary hover:bg-primary/20 transition-colors"
         >
           Try again
         </button>
@@ -296,21 +296,23 @@ export default function DashboardOpportunities() {
     <div className="mx-auto max-w-3xl px-4 py-8">
       <div className="mb-6 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <h1 className="text-lg font-semibold text-white">Opportunities</h1>
+          <h1 className="text-lg font-semibold text-foreground">
+            Opportunities
+          </h1>
           {newCount > 0 && (
-            <span className="rounded-full bg-blue-500/20 border border-blue-500/30 px-2 py-0.5 text-[10px] font-medium text-blue-400">
+            <span className="rounded-full bg-primary/20 border border-primary/30 px-2 py-0.5 text-[10px] font-medium text-primary">
               {newCount} new
             </span>
           )}
           {builderTags.length > 0 && matchedCount > 0 && (
-            <p className="text-xs text-white/40">
+            <p className="text-xs text-muted-foreground">
               {matchedCount} matched to your tags
             </p>
           )}
         </div>
         <Link
           href="/opportunities"
-          className="text-xs text-white/40 hover:text-blue-400 transition-colors"
+          className="text-xs text-muted-foreground hover:text-primary transition-colors"
         >
           Browse all →
         </Link>
@@ -324,7 +326,7 @@ export default function DashboardOpportunities() {
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search opportunities..."
           aria-label="Search opportunities"
-          className="w-full rounded-lg border border-white/[0.08] bg-white/[0.02] px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-blue-500/30 focus:outline-none"
+          className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring/40 focus:outline-none"
         />
         <div className="flex flex-wrap gap-1.5">
           {TYPES.map((t) => (
@@ -333,8 +335,8 @@ export default function DashboardOpportunities() {
               onClick={() => setFilter(t)}
               className={`rounded-full px-3 py-1 text-[11px] transition-colors ${
                 filter === t
-                  ? "bg-blue-500/20 text-blue-400 border border-blue-500/30"
-                  : "bg-white/[0.04] text-white/50 border border-white/[0.06] hover:text-white/70"
+                  ? "bg-primary/20 text-primary border border-primary/30"
+                  : "bg-secondary text-muted-foreground border border-border hover:text-foreground/70"
               }`}
             >
               {t === "all"
@@ -350,11 +352,11 @@ export default function DashboardOpportunities() {
       {/* Builder tags */}
       {builderTags.length > 0 && (
         <div className="mb-4 flex items-center gap-2 flex-wrap">
-          <span className="text-[10px] text-white/30">Your tags:</span>
+          <span className="text-[10px] text-foreground/30">Your tags:</span>
           {builderTags.map((tag) => (
             <span
               key={tag}
-              className="rounded-full bg-blue-500/10 border border-blue-500/20 px-2 py-0.5 text-[10px] text-blue-400/70"
+              className="rounded-full bg-primary/10 border border-primary/20 px-2 py-0.5 text-[10px] text-primary/70"
             >
               {tag}
             </span>
@@ -380,34 +382,36 @@ export default function DashboardOpportunities() {
           ))}
         </div>
       ) : filter === "saved" && savedIds.size === 0 ? (
-        <div className="rounded-xl border border-dashed border-white/[0.08] bg-white/[0.01] p-8 text-center">
-          <p className="text-sm text-white/50">No saved opportunities yet.</p>
-          <p className="mt-1 text-xs text-white/30">
+        <div className="rounded-xl border border-dashed border-border bg-card p-8 text-center">
+          <p className="text-sm text-muted-foreground">
+            No saved opportunities yet.
+          </p>
+          <p className="mt-1 text-xs text-foreground/30">
             Bookmark opportunities to find them quickly later.
           </p>
           <button
             onClick={() => setFilter("all")}
-            className="mt-3 rounded-lg bg-blue-500/10 px-4 py-2 text-xs text-blue-400 hover:bg-blue-500/20 transition-colors"
+            className="mt-3 rounded-lg bg-primary/10 px-4 py-2 text-xs text-primary hover:bg-primary/20 transition-colors"
           >
             Browse all opportunities
           </button>
         </div>
       ) : opportunities.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-white/[0.08] bg-white/[0.01] p-8 text-center">
-          <p className="text-sm text-white/50">No opportunities yet.</p>
-          <p className="mt-1 text-xs text-white/30">
+        <div className="rounded-xl border border-dashed border-border bg-card p-8 text-center">
+          <p className="text-sm text-muted-foreground">No opportunities yet.</p>
+          <p className="mt-1 text-xs text-foreground/30">
             Check back as the community posts new ones.
           </p>
           <Link
             href="/opportunities"
-            className="mt-3 inline-block rounded-lg bg-blue-500/10 px-4 py-2 text-xs text-blue-400 hover:bg-blue-500/20 transition-colors"
+            className="mt-3 inline-block rounded-lg bg-primary/10 px-4 py-2 text-xs text-primary hover:bg-primary/20 transition-colors"
           >
             Browse public board
           </Link>
         </div>
       ) : (
-        <div className="rounded-xl border border-dashed border-white/[0.08] bg-white/[0.01] p-6 text-center">
-          <p className="text-sm text-white/50">
+        <div className="rounded-xl border border-dashed border-border bg-card p-6 text-center">
+          <p className="text-sm text-muted-foreground">
             No opportunities match your filters.
           </p>
           <button
@@ -415,7 +419,7 @@ export default function DashboardOpportunities() {
               setFilter("all");
               setSearch("");
             }}
-            className="mt-2 text-xs text-blue-400 hover:text-blue-300"
+            className="mt-2 text-xs text-primary hover:text-primary"
           >
             Clear filters
           </button>
@@ -428,17 +432,17 @@ export default function DashboardOpportunities() {
           <button
             onClick={() => handlePageChange(page - 1)}
             disabled={page <= 1}
-            className="rounded-lg border border-white/[0.08] bg-white/[0.02] px-4 py-2 text-xs text-white/60 hover:bg-white/[0.06] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+            className="rounded-lg border border-border bg-card px-4 py-2 text-xs text-muted-foreground hover:bg-secondary transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
           >
             Previous
           </button>
-          <span className="text-xs text-white/40">
+          <span className="text-xs text-muted-foreground">
             Page {page} of {totalPages}
           </span>
           <button
             onClick={() => handlePageChange(page + 1)}
             disabled={page >= totalPages}
-            className="rounded-lg border border-white/[0.08] bg-white/[0.02] px-4 py-2 text-xs text-white/60 hover:bg-white/[0.06] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+            className="rounded-lg border border-border bg-card px-4 py-2 text-xs text-muted-foreground hover:bg-secondary transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
           >
             Next
           </button>

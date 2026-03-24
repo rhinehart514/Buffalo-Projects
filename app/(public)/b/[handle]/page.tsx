@@ -1,10 +1,25 @@
 import type { Metadata } from "next";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import {
+  AnimatedMilestoneCard,
+  AnimatedMilestoneList,
+} from "./AnimatedMilestones";
 import { QRButton } from "./QRButton";
+import { ScrollReveal } from "./ScrollReveal";
 import { ShareButton } from "./ShareButton";
 import { ViewTracker } from "./ViewTracker";
+
+const ActivityHeatmap = dynamic(
+  () =>
+    import("./ActivityHeatmap").then((m) => ({ default: m.ActivityHeatmap })),
+  {
+    ssr: false,
+    loading: () => <div className="h-16 animate-pulse rounded-lg bg-muted" />,
+  },
+);
 
 import {
   getBuilderByHandle,
@@ -385,161 +400,176 @@ export default async function BuilderProofPage({ params }: Props) {
         )}
 
         {/* ── Section 4: The Journey ──────────────────────────────── */}
-        <div id="journey" className="space-y-4">
-          <div className="flex items-center justify-between mb-4">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-              THE JOURNEY
-            </p>
-            <Link
-              href={`/b/${handle}/project`}
-              className="text-xs text-primary/60 hover:text-primary transition-colors"
-            >
-              View full project &rarr;
-            </Link>
-          </div>
-
-          {milestones.length > 0 ? (
-            <div className="space-y-3">
-              {milestones
-                .sort((a, b) => a.week - b.week)
-                .map((m) => {
-                  const weekPrompt =
-                    WEEK_PROMPTS[m.week]?.[builder.track] ?? null;
-                  return (
-                    <div
-                      key={m.id}
-                      className="rounded-lg border border-border bg-card p-4 mb-3 space-y-2"
-                    >
-                      {/* Week label + curriculum title */}
-                      <div className="space-y-0.5">
-                        <p className="text-xs font-mono text-primary/50 uppercase">
-                          {isSolo ? `Update ${m.week}` : `Week ${m.week}`}
-                          {weekPrompt && (
-                            <span className="text-foreground/30 normal-case ml-2">
-                              · {weekPrompt.title}
-                            </span>
-                          )}
-                        </p>
-                        {m.submittedAt && (
-                          <span className="text-[10px] text-foreground/30 block">
-                            {(() => {
-                              try {
-                                const d =
-                                  m.submittedAt instanceof Date
-                                    ? m.submittedAt
-                                    : new Date(
-                                        m.submittedAt as unknown as string,
-                                      );
-                                return isNaN(d.getTime())
-                                  ? ""
-                                  : d.toLocaleDateString("en-US", {
-                                      month: "short",
-                                      day: "numeric",
-                                      year: "numeric",
-                                    });
-                              } catch {
-                                return "";
-                              }
-                            })()}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Shipped */}
-                      <div>
-                        <p className="text-[10px] text-muted-foreground uppercase">
-                          Shipped
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                          {m.shipped}
-                        </p>
-                      </div>
-
-                      {/* Learned */}
-                      <div>
-                        <p className="text-[10px] text-muted-foreground uppercase">
-                          Learned
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                          {m.learned}
-                        </p>
-                      </div>
-
-                      {/* Next */}
-                      {m.next && (
-                        <div>
-                          <p className="text-[10px] text-muted-foreground uppercase">
-                            Next
-                          </p>
-                          <p className="text-sm text-muted-foreground">
-                            {m.next}
-                          </p>
-                        </div>
-                      )}
-
-                      {/* Evidence — inline pills, never modals */}
-                      {m.evidenceLinks && m.evidenceLinks.length > 0 && (
-                        <div className="flex flex-wrap gap-2 pt-1">
-                          {m.evidenceLinks.map((url) => {
-                            const host = safeHostname(url);
-                            if (!host) {
-                              return null;
-                            }
-                            return (
-                              <a
-                                key={url}
-                                href={url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 rounded-full bg-primary/10 border border-primary/20 px-2.5 py-0.5 text-[10px] text-primary/70 hover:text-primary transition-colors"
-                              >
-                                {host} ↗
-                              </a>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-            </div>
-          ) : (
-            <div className="rounded-lg border border-border bg-card p-4">
-              <p className="text-sm text-muted-foreground">
-                Just getting started — milestones appear here as {builder.name}{" "}
-                ships.
+        <ScrollReveal>
+          <div id="journey" className="space-y-4">
+            <div className="flex items-center justify-between mb-4">
+              <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                THE JOURNEY
               </p>
+              <Link
+                href={`/b/${handle}/project`}
+                className="text-xs text-primary/60 hover:text-primary transition-colors"
+              >
+                View full project &rarr;
+              </Link>
             </div>
-          )}
-        </div>
+
+            <ActivityHeatmap
+              milestones={milestones.map((m) => ({
+                week: m.week,
+                submittedAt:
+                  m.submittedAt instanceof Date
+                    ? m.submittedAt
+                    : new Date(m.submittedAt as unknown as string),
+              }))}
+            />
+
+            {milestones.length > 0 ? (
+              <AnimatedMilestoneList>
+                {milestones
+                  .sort((a, b) => a.week - b.week)
+                  .map((m) => {
+                    const weekPrompt =
+                      WEEK_PROMPTS[m.week]?.[builder.track] ?? null;
+                    return (
+                      <AnimatedMilestoneCard key={m.id}>
+                        <div className="rounded-lg border border-border bg-card p-4 mb-3 space-y-2">
+                          {/* Week label + curriculum title */}
+                          <div className="space-y-0.5">
+                            <p className="text-xs font-mono text-primary/50 uppercase">
+                              {isSolo ? `Update ${m.week}` : `Week ${m.week}`}
+                              {weekPrompt && (
+                                <span className="text-foreground/30 normal-case ml-2">
+                                  · {weekPrompt.title}
+                                </span>
+                              )}
+                            </p>
+                            {m.submittedAt && (
+                              <span className="text-[10px] text-foreground/30 block">
+                                {(() => {
+                                  try {
+                                    const d =
+                                      m.submittedAt instanceof Date
+                                        ? m.submittedAt
+                                        : new Date(
+                                            m.submittedAt as unknown as string,
+                                          );
+                                    return isNaN(d.getTime())
+                                      ? ""
+                                      : d.toLocaleDateString("en-US", {
+                                          month: "short",
+                                          day: "numeric",
+                                          year: "numeric",
+                                        });
+                                  } catch {
+                                    return "";
+                                  }
+                                })()}
+                              </span>
+                            )}
+                          </div>
+
+                          {/* Shipped */}
+                          <div>
+                            <p className="text-[10px] text-muted-foreground uppercase">
+                              Shipped
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                              {m.shipped}
+                            </p>
+                          </div>
+
+                          {/* Learned */}
+                          <div>
+                            <p className="text-[10px] text-muted-foreground uppercase">
+                              Learned
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                              {m.learned}
+                            </p>
+                          </div>
+
+                          {/* Next */}
+                          {m.next && (
+                            <div>
+                              <p className="text-[10px] text-muted-foreground uppercase">
+                                Next
+                              </p>
+                              <p className="text-sm text-muted-foreground">
+                                {m.next}
+                              </p>
+                            </div>
+                          )}
+
+                          {/* Evidence — inline pills, never modals */}
+                          {m.evidenceLinks && m.evidenceLinks.length > 0 && (
+                            <div className="flex flex-wrap gap-2 pt-1">
+                              {m.evidenceLinks.map((url) => {
+                                const host = safeHostname(url);
+                                if (!host) {
+                                  return null;
+                                }
+                                return (
+                                  <a
+                                    key={url}
+                                    href={url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 rounded-full bg-primary/10 border border-primary/20 px-2.5 py-0.5 text-[10px] text-primary/70 hover:text-primary transition-colors"
+                                  >
+                                    {host} ↗
+                                  </a>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      </AnimatedMilestoneCard>
+                    );
+                  })}
+              </AnimatedMilestoneList>
+            ) : (
+              <div className="rounded-lg border border-border bg-card p-4">
+                <p className="text-sm text-muted-foreground">
+                  Just getting started — milestones appear here as{" "}
+                  {builder.name} ships.
+                </p>
+              </div>
+            )}
+          </div>
+        </ScrollReveal>
 
         {/* ── Section 5: Metrics ──────────────────────────────────── */}
         {builder.metricLabel && builder.metricValue && (
-          <div className="space-y-2">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-              IMPACT
-            </p>
-            <div className="rounded-lg border border-border bg-card p-4">
-              <p className="text-sm text-foreground/70">
-                <span className="text-muted-foreground">
-                  {builder.metricLabel}:
-                </span>{" "}
-                <span className="font-medium text-foreground/80">
-                  {builder.metricValue}
-                </span>
+          <ScrollReveal>
+            <div className="space-y-2">
+              <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                IMPACT
               </p>
-              {builder.metricUpdatedAt && (
-                <p className="text-[10px] text-foreground/30 mt-1">
-                  Updated{" "}
-                  {relativeTime(
-                    builder.metricUpdatedAt instanceof Date
-                      ? builder.metricUpdatedAt
-                      : new Date(builder.metricUpdatedAt as unknown as string),
-                  ).replace("Active ", "")}
+              <div className="rounded-lg border border-border bg-card p-4">
+                <p className="text-sm text-foreground/70">
+                  <span className="text-muted-foreground">
+                    {builder.metricLabel}:
+                  </span>{" "}
+                  <span className="font-medium text-foreground/80">
+                    {builder.metricValue}
+                  </span>
                 </p>
-              )}
+                {builder.metricUpdatedAt && (
+                  <p className="text-[10px] text-foreground/30 mt-1">
+                    Updated{" "}
+                    {relativeTime(
+                      builder.metricUpdatedAt instanceof Date
+                        ? builder.metricUpdatedAt
+                        : new Date(
+                            builder.metricUpdatedAt as unknown as string,
+                          ),
+                    ).replace("Active ", "")}
+                  </p>
+                )}
+              </div>
             </div>
-          </div>
+          </ScrollReveal>
         )}
 
         {/* ── Section 6: Body of Work (placeholder — hidden for now) ── */}
@@ -562,112 +592,118 @@ export default async function BuilderProofPage({ params }: Props) {
 
         {/* ── About ───────────────────────────────────────────────── */}
         {(builder.bio || builder.projectDescription) && (
-          <div>
-            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-3">
-              About
-            </p>
-            {builder.bio && (
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                {builder.bio}
+          <ScrollReveal>
+            <div>
+              <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-3">
+                About
               </p>
-            )}
-            {builder.projectDescription &&
-              builder.projectDescription !== builder.bio && (
-                <p className="text-sm text-muted-foreground leading-relaxed mt-2">
-                  {builder.projectDescription}
+              {builder.bio && (
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {builder.bio}
                 </p>
               )}
-          </div>
+              {builder.projectDescription &&
+                builder.projectDescription !== builder.bio && (
+                  <p className="text-sm text-muted-foreground leading-relaxed mt-2">
+                    {builder.projectDescription}
+                  </p>
+                )}
+            </div>
+          </ScrollReveal>
         )}
 
         {/* ── Social Links ────────────────────────────────────────── */}
         {builder.socialLinks &&
           Object.values(builder.socialLinks).some(Boolean) && (
-            <div className="flex flex-wrap gap-4">
-              {builder.socialLinks.website && (
-                <a
-                  href={builder.socialLinks.website}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
-                >
-                  Website ↗
-                </a>
-              )}
-              {builder.socialLinks.github && (
-                <a
-                  href={builder.socialLinks.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
-                >
-                  GitHub ↗
-                </a>
-              )}
-              {builder.socialLinks.linkedin && (
-                <a
-                  href={builder.socialLinks.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
-                >
-                  LinkedIn ↗
-                </a>
-              )}
-              {builder.socialLinks.twitter && (
-                <a
-                  href={builder.socialLinks.twitter}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
-                >
-                  Twitter ↗
-                </a>
-              )}
-            </div>
+            <ScrollReveal>
+              <div className="flex flex-wrap gap-4">
+                {builder.socialLinks.website && (
+                  <a
+                    href={builder.socialLinks.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
+                  >
+                    Website ↗
+                  </a>
+                )}
+                {builder.socialLinks.github && (
+                  <a
+                    href={builder.socialLinks.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
+                  >
+                    GitHub ↗
+                  </a>
+                )}
+                {builder.socialLinks.linkedin && (
+                  <a
+                    href={builder.socialLinks.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
+                  >
+                    LinkedIn ↗
+                  </a>
+                )}
+                {builder.socialLinks.twitter && (
+                  <a
+                    href={builder.socialLinks.twitter}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
+                  >
+                    Twitter ↗
+                  </a>
+                )}
+              </div>
+            </ScrollReveal>
           )}
 
         {/* ── Matched Opportunities ───────────────────────────────── */}
         {opportunities.length > 0 && (
-          <div>
-            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-3">
-              Matched Opportunities
-            </p>
-            <div className="space-y-2">
-              {opportunities.map((opp) => (
-                <div
-                  key={opp.id}
-                  className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3"
-                >
-                  <div className="min-w-0 flex-1">
-                    {opp.link ? (
-                      <a
-                        href={opp.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-sm text-foreground/70 hover:text-primary transition-colors truncate block"
-                      >
-                        {opp.title}{" "}
-                        <span className="text-foreground/30">↗</span>
-                      </a>
-                    ) : (
-                      <p className="text-sm text-foreground/70 truncate">
-                        {opp.title}
-                      </p>
-                    )}
-                    {opp.organization && (
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        {opp.organization}
-                      </p>
-                    )}
+          <ScrollReveal>
+            <div>
+              <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-3">
+                Matched Opportunities
+              </p>
+              <div className="space-y-2">
+                {opportunities.map((opp) => (
+                  <div
+                    key={opp.id}
+                    className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3"
+                  >
+                    <div className="min-w-0 flex-1">
+                      {opp.link ? (
+                        <a
+                          href={opp.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-sm text-foreground/70 hover:text-primary transition-colors truncate block"
+                        >
+                          {opp.title}{" "}
+                          <span className="text-foreground/30">↗</span>
+                        </a>
+                      ) : (
+                        <p className="text-sm text-foreground/70 truncate">
+                          {opp.title}
+                        </p>
+                      )}
+                      {opp.organization && (
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                          {opp.organization}
+                        </p>
+                      )}
+                    </div>
+                    <span className="ml-3 shrink-0 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-[10px] text-primary capitalize">
+                      {opp.type}
+                    </span>
                   </div>
-                  <span className="ml-3 shrink-0 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-[10px] text-primary capitalize">
-                    {opp.type}
-                  </span>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
+          </ScrollReveal>
         )}
 
         {/* ── Footer ──────────────────────────────────────────────── */}
