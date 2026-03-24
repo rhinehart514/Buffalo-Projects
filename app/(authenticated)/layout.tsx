@@ -13,7 +13,7 @@ export default function AuthenticatedLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, loading } = useAuthStore();
+  const { user, loading, initialized } = useAuthStore();
   const isEditor = pathname.startsWith("/edit/");
   const [timedOut, setTimedOut] = useState(false);
 
@@ -27,18 +27,19 @@ export default function AuthenticatedLayout({
   }, [loading]);
 
   // Auth guard — redirect unauthenticated users to sign in
+  // Only redirect after auth has fully initialized (not during hydration)
   useEffect(() => {
-    if (!loading && !user) {
+    if (initialized && !loading && !user) {
       try {
         router.replace(`/signin?redirect=${encodeURIComponent(pathname)}`);
       } catch {
         // Suppress navigation error during unmount
       }
     }
-  }, [user, loading, pathname, router]);
+  }, [user, loading, initialized, pathname, router]);
 
   // Show nothing while auth resolves or redirecting
-  if (loading || !user) {
+  if (loading || !initialized || !user) {
     return (
       <div className="min-h-screen bg-black flex items-center justify-center">
         {timedOut ? (

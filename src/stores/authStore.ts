@@ -9,6 +9,7 @@ import { logger } from "../utils/logger";
 interface AuthState {
   user: User | null;
   loading: boolean;
+  initialized: boolean;
   error: string | null;
   builderHandle: string | null;
 
@@ -45,7 +46,8 @@ function requireFirebase() {
 const createAuthStore = () => {
   const baseStore: StateCreator<AuthState> = (set) => ({
     user: null,
-    loading: false,
+    loading: true,
+    initialized: false,
     error: null,
     builderHandle: null,
 
@@ -69,7 +71,7 @@ const createAuthStore = () => {
             () => undefined,
           );
         }
-        set({ user, loading: false });
+        set({ user, loading: false, initialized: true });
 
         // Track whether we've seen a real auth resolution after init.
         // Firebase's onAuthStateChange fires null briefly before resolving
