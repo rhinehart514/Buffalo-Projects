@@ -60,19 +60,19 @@ async function sendConfirmationEmail(
         </td></tr>
         <tr><td style="padding-top:32px;padding-bottom:32px;">
           <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:rgba(255,255,255,0.6);">
-            Your application for the <strong style="color:#fff;">${trackLabel} Track</strong> is in. Pods get assigned the week of March 17 — you'll hear from us before kickoff on March 22.
+            Your application for the <strong style="color:#fff;">${trackLabel} Track</strong> is in. We'll reach out with next steps before the cohort kicks off.
           </p>
           <p style="margin:0;font-size:16px;line-height:1.6;color:rgba(255,255,255,0.6);">
-            In the meantime, check out the curriculum if you haven't:
+            In the meantime, check out the program:
           </p>
         </td></tr>
         <tr><td style="padding-bottom:40px;">
-          <a href="https://buffaloprojects.com/curriculum/${track}" style="display:inline-block;background:#3b82f6;color:#fff;text-decoration:none;padding:12px 24px;border-radius:100px;font-size:14px;font-weight:500;">
-            See the ${trackLabel} Track →
+          <a href="https://buffaloprojects.com/program" style="display:inline-block;background:#3b82f6;color:#fff;text-decoration:none;padding:12px 24px;border-radius:100px;font-size:14px;font-weight:500;">
+            See the Program →
           </a>
         </td></tr>
         <tr><td style="border-top:1px solid rgba(255,255,255,0.06);padding-top:32px;">
-          <p style="margin:0;font-size:14px;color:rgba(255,255,255,0.3);">— Jacob, Buffalo Projects</p>
+          <p style="margin:0;font-size:14px;color:rgba(255,255,255,0.3);">— Laney, Buffalo Projects</p>
         </td></tr>
       </table>
     </td></tr>

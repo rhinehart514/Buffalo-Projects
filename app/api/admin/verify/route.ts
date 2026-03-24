@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { adminAuth } from "@/services/firebaseAdmin";
 
-const ADMIN_EMAILS = ["laney@buffaloprojects.com", "laneyfraass@gmail.com"];
+const ADMIN_EMAILS = (process.env["ADMIN_EMAILS"] ?? "").split(",").filter(Boolean);
 
 export async function GET(request: Request) {
   const authHeader = request.headers.get("Authorization");

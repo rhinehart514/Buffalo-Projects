@@ -481,7 +481,8 @@ export function JoinScreen() {
 
       if (auth) {
         await signInWithCustomToken(auth, customToken);
-        document.cookie = `buffalo-auth=1; path=/; max-age=${60 * 60 * 24 * 30}; SameSite=Lax; Secure`;
+        // Set session cookie server-side for middleware reliability
+        await fetch("/api/auth/session", { method: "POST" });
       } else {
         setError("Authentication not available. Please try again.");
         setSubmitting(false);

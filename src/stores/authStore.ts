@@ -81,7 +81,12 @@ const createAuthStore = () => {
 
           // After init, clear cookie only on genuine sign-out (user → null)
           if (!user && typeof document !== "undefined") {
+            // Use client-side clear here (fire-and-forget, no await in callback)
             document.cookie = "buffalo-auth=; path=/; max-age=0";
+            fetch("/api/auth/session", { method: "DELETE" }).catch(
+              /* intentional no-op: best-effort server-side cookie clear */
+              () => undefined,
+            );
           }
           set({ user, loading: false });
         });
@@ -129,10 +134,7 @@ const createAuthStore = () => {
         }
 
         await authService.signOut();
-        // Clear session cookie (also cleared in firebaseAuth.ts, but belt-and-suspenders)
-        if (typeof document !== "undefined") {
-          document.cookie = "buffalo-auth=; path=/; max-age=0";
-        }
+        // Cookie already cleared in firebaseAuth.signOut() via API route
         set({ user: null, loading: false, builderHandle: null });
       } catch (error: unknown) {
         const message =

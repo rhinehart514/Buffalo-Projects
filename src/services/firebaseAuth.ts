@@ -23,6 +23,25 @@ export interface AuthState {
 
 export type { User };
 
+/**
+ * Set or clear the buffalo-auth session cookie via server-side Set-Cookie header.
+ * This is more reliable than document.cookie for Next.js Edge Middleware on Vercel.
+ */
+async function setSessionCookie(active: boolean): Promise<void> {
+  try {
+    await fetch("/api/auth/session", {
+      method: active ? "POST" : "DELETE",
+    });
+  } catch {
+    // Fallback to client-side cookie if API route fails
+    if (active) {
+      document.cookie = `buffalo-auth=1; path=/; max-age=${60 * 60 * 24 * 30}; SameSite=Lax; Secure`;
+    } else {
+      document.cookie = "buffalo-auth=; path=/; max-age=0";
+    }
+  }
+}
+
 class FirebaseAuthService {
   private static instance: FirebaseAuthService;
   private authStateCallbacks: ((user: User | null) => void)[] = [];
@@ -157,8 +176,8 @@ class FirebaseAuthService {
         merge: true,
       });
 
-      // Set session cookie for middleware auth guard
-      document.cookie = `buffalo-auth=1; path=/; max-age=${60 * 60 * 24 * 30}; SameSite=Lax; Secure`;
+      // Set session cookie for middleware auth guard (server-side for reliability)
+      await setSessionCookie(true);
 
       return await this.createUserFromFirebase(firebaseUser);
     } catch (error) {
@@ -184,8 +203,8 @@ class FirebaseAuthService {
         { merge: true },
       );
 
-      // Set session cookie for middleware auth guard
-      document.cookie = `buffalo-auth=1; path=/; max-age=${60 * 60 * 24 * 30}; SameSite=Lax; Secure`;
+      // Set session cookie for middleware auth guard (server-side for reliability)
+      await setSessionCookie(true);
 
       return await this.createUserFromFirebase(firebaseUser);
     } catch (error) {
@@ -197,8 +216,8 @@ class FirebaseAuthService {
   async signOut(): Promise<void> {
     try {
       const authInstance = requireFirebaseAuth();
-      // Clear session cookie
-      document.cookie = "buffalo-auth=; path=/; max-age=0";
+      // Clear session cookie (server-side for reliability)
+      await setSessionCookie(false);
       await signOut(authInstance);
     } catch (error) {
       logger.error("Sign out error:", error);
