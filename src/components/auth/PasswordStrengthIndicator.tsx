@@ -75,28 +75,28 @@ export function PasswordStrengthIndicator({
 
   const strengthColor = useMemo(() => {
     if (strength === 1) {
-      return "bg-red-500";
+      return "bg-destructive";
     }
     if (strength === 2) {
-      return "bg-yellow-500";
+      return "bg-warning";
     }
     if (strength === 3) {
-      return "bg-lime-500";
+      return "bg-success";
     }
-    return "bg-green-500";
+    return "bg-success";
   }, [strength]);
 
   const strengthTextColor = useMemo(() => {
     if (strength === 1) {
-      return "text-red-400";
+      return "text-destructive";
     }
     if (strength === 2) {
-      return "text-yellow-400";
+      return "text-warning";
     }
     if (strength === 3) {
-      return "text-lime-400";
+      return "text-success";
     }
-    return "text-green-400";
+    return "text-success";
   }, [strength]);
 
   if (!password) {
@@ -116,7 +116,7 @@ export function PasswordStrengthIndicator({
                   "h-1.5 flex-1 rounded-full transition-all duration-300",
                   level <= strength
                     ? strengthColor
-                    : "bg-white/5 dark:bg-neutral-800",
+                    : "bg-muted",
                 )}
               />
             ))}
@@ -146,8 +146,8 @@ export function PasswordStrengthIndicator({
                   className={cn(
                     "flex-shrink-0 w-4 h-4 rounded-full flex items-center justify-center transition-all duration-200",
                     passed
-                      ? "bg-green-500/20 text-green-400"
-                      : "bg-white/5 text-neutral-600",
+                      ? "bg-success/20 text-success"
+                      : "bg-muted text-muted-foreground",
                   )}
                 >
                   {passed ? (
@@ -159,7 +159,7 @@ export function PasswordStrengthIndicator({
                 <span
                   className={cn(
                     "transition-colors duration-200",
-                    passed ? "text-neutral-300" : "text-neutral-500",
+                    passed ? "text-foreground/70" : "text-muted-foreground",
                   )}
                 >
                   {req.label}
