@@ -9,150 +9,139 @@ import { useAuthStore } from "@/stores/authStore";
  * Landing page — two states:
  *
  * Authenticated: redirect to dashboard (handled in useEffect)
- * New visitor: warm welcome + direct path to apply
+ * New visitor: single continuous scroll narrative → apply
  *
- * No showcasing, no proof page previews, no "browse builders."
- * Pre-launch, an empty community shown is worse than no community shown.
- * The landing page does ONE thing: make someone want to join.
+ * One story: what this is → what you get → why now → apply.
+ * No section borders. Spacing creates rhythm. Design system tokens only.
  */
 
 export function HomeScreen() {
   const { user, loading: authLoading } = useAuthStore();
   const isAuthenticated = !authLoading && !!user;
 
-  // Authenticated users go straight to dashboard
   useEffect(() => {
     if (isAuthenticated) {
       window.location.href = "/dashboard";
     }
   }, [isAuthenticated]);
 
-  // While auth resolves or redirecting, show nothing jarring
   if (authLoading || isAuthenticated) {
-    return <div className="min-h-screen bg-[#111114]" />;
+    return <div className="min-h-screen bg-background" />;
   }
 
   return (
-    <div className="bg-[#111114] text-white selection:bg-blue-400/20">
+    <div className="bg-background text-foreground">
 
-      {/* ── Full viewport. Name as texture. Pitch + apply. ─────────── */}
-      <section className="min-h-[100svh] flex flex-col px-6 md:px-12 lg:px-20 relative">
+      {/* ── Hero block ─────────────────────────────────────────────── */}
+      <div className="container pt-32 md:pt-40 pb-20 md:pb-28">
+        <h1
+          className="font-display font-semibold tracking-[-0.04em] leading-none text-foreground"
+          style={{ fontSize: "clamp(2.5rem, 6vw, 4.5rem)" }}
+        >
+          Buffalo Projects
+        </h1>
+        <p className="text-xl md:text-2xl text-foreground font-sans leading-relaxed mt-6 max-w-lg">
+          Build something real. Get seen for it.
+        </p>
+        <p className="text-sm text-muted-foreground mt-4">
+          Spring 2026 · Starts April 7
+        </p>
+        <Link
+          href="/apply"
+          className="mt-8 inline-flex items-center bg-primary text-primary-foreground hover:bg-primary-hover transition-colors rounded-button px-6 text-sm font-medium min-h-[44px]"
+        >
+          Apply now
+        </Link>
+      </div>
 
-        {/* Ghost name — massive, barely visible, fills the space */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden" aria-hidden="true">
-          <h1 className="text-[clamp(6rem,20vw,16rem)] font-bold leading-[0.85] tracking-[-0.05em] text-white/[0.04] whitespace-nowrap select-none">
-            Buffalo
-            <br />
-            Projects
-          </h1>
-        </div>
-
-        {/* Actual content — lower third */}
-        <div className="flex-1" />
-        <div className="relative pb-[10vh] max-w-xl">
-          <p className="text-xl md:text-2xl text-white/60 leading-relaxed">
-            Five weeks building something real. A proof page that shows what you shipped — not a certificate. Free, open to everyone in Buffalo.
+      {/* ── Narrative flow block ───────────────────────────────────── */}
+      <div className="container pb-20 md:pb-28">
+        <div className="max-w-2xl space-y-6 font-sans text-base leading-relaxed">
+          <p className="text-foreground">
+            Five weeks. A project that matters to you. A group of builders
+            working on their own things alongside you.
           </p>
-          <div className="mt-8 flex items-center gap-6">
-            <Link
-              href="/apply"
-              className="text-sm font-medium text-black bg-white px-6 py-3 rounded-md hover:bg-white/90 transition-colors"
-            >
-              Apply for Spring 2026
-            </Link>
+          <p className="text-muted-foreground">
+            At the end, you have a proof page — not a certificate. A live page
+            at buffaloprojects.com/b/you that shows what you actually shipped,
+            updated as you go. Something you can send to anyone who asks what
+            you&apos;ve been working on.
+          </p>
+          <p className="text-foreground">
+            Two tracks: build a product or prove your impact.
+          </p>
+          <p className="text-muted-foreground">
+            Both are five weeks. Both end with something real. The difference is
+            what you&apos;re building toward — a product you can ship, or a
+            project that changes how you work.
+          </p>
+          <p className="text-muted-foreground">
+            After the program, you stay connected. The ecosystem — the people,
+            the organizations, the opportunities — can see what you built. Real
+            connections because of real work.
+          </p>
+          <p className="text-foreground">
+            Free. No application fee. No experience required.
+          </p>
+        </div>
+      </div>
+
+      {/* ── Final CTA block ────────────────────────────────────────── */}
+      <div className="container pb-20 md:pb-28">
+        <h2
+          className="font-display font-semibold text-foreground"
+          style={{ fontSize: "clamp(2rem, 4.5vw, 3.5rem)" }}
+        >
+          April 7 is the start.
+        </h2>
+        <p className="text-sm text-muted-foreground mt-4">
+          Free. Takes 2 minutes to apply.
+        </p>
+        <div className="mt-8 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <Link
+            href="/apply"
+            className="inline-flex items-center bg-primary text-primary-foreground hover:bg-primary-hover transition-colors rounded-button px-6 text-sm font-medium min-h-[44px]"
+          >
+            Apply now
+          </Link>
+          <Link
+            href="/signin"
+            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+          >
+            Already have an account? Sign in
+          </Link>
+        </div>
+      </div>
+
+      {/* ── Footer ─────────────────────────────────────────────────── */}
+      <div className="container pb-8 pt-16">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <p className="text-xs text-muted-foreground">Buffalo Projects</p>
+          <div className="flex gap-6 text-xs text-muted-foreground">
             <Link
               href="/program"
-              className="text-sm text-white/30 hover:text-white/55 transition-colors"
+              className="hover:text-foreground transition-colors"
             >
-              How it works
+              Program
             </Link>
-          </div>
-          <p className="mt-6 text-xs text-white/20">
-            Starts April 7 · 3-5 hrs/week · Cohort 1
-          </p>
-        </div>
-      </section>
-
-      {/* ── What you get — three lines, not three sections ────────── */}
-      <section className="px-6 md:px-12 lg:px-20 py-20 border-t border-white/[0.06]">
-        <div className="max-w-3xl space-y-8">
-          <div>
-            <p className="text-lg font-medium text-white">A pod of builders alongside you.</p>
-            <p className="mt-1 text-sm text-white/35">4-6 people working on similar things. Weekly sessions, office hours, mentors who&apos;ve done it.</p>
-          </div>
-          <div>
-            <p className="text-lg font-medium text-white">A proof page that updates as you ship.</p>
-            <p className="mt-1 text-sm text-white/35">Your milestones, your tech stack, your impact — auto-updated at buffaloprojects.com/b/you.</p>
-          </div>
-          <div>
-            <p className="text-lg font-medium text-white">Opportunities that find you after.</p>
-            <p className="mt-1 text-sm text-white/35">Internships, jobs, grants, mentorship from 43North, Tech Buffalo, UB, and the WNY ecosystem.</p>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Two tracks — pick before you apply ────────────────────── */}
-      <section className="px-6 md:px-12 lg:px-20 py-20 border-t border-white/[0.06]">
-        <div className="max-w-3xl">
-          <p className="text-sm text-white/25 mb-6">Two tracks</p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Link href="/apply" className="group block">
-              <div className="border border-white/[0.08] rounded-lg p-6 hover:border-white/[0.15] hover:bg-white/[0.02] transition-all">
-                <p className="text-base font-semibold text-white">Builder</p>
-                <p className="mt-2 text-sm text-white/35 leading-relaxed">
-                  You have an idea. Ship it in 5 weeks and pitch at Demo Day.
-                </p>
-              </div>
-            </Link>
-            <Link href="/apply" className="group block">
-              <div className="border border-white/[0.08] rounded-lg p-6 hover:border-white/[0.15] hover:bg-white/[0.02] transition-all">
-                <p className="text-base font-semibold text-white">Operator</p>
-                <p className="mt-2 text-sm text-white/35 leading-relaxed">
-                  Build something that changes how you work. Prove the impact.
-                </p>
-              </div>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Final CTA ────────────────────────────────────────────── */}
-      <section className="px-6 md:px-12 lg:px-20 py-20 border-t border-white/[0.06]">
-        <div className="max-w-3xl">
-          <p className="text-2xl md:text-3xl font-bold text-white tracking-tight">
-            Spring 2026 starts April 7.
-          </p>
-          <p className="mt-3 text-sm text-white/35">
-            Free. 2 minutes to apply. You&apos;ll hear back within a week.
-          </p>
-          <div className="mt-6 flex items-center gap-6">
             <Link
               href="/apply"
-              className="text-sm font-medium text-black bg-white px-6 py-3 rounded-md hover:bg-white/90 transition-colors"
+              className="hover:text-foreground transition-colors"
             >
-              Apply now
+              Apply
             </Link>
-            <Link
-              href="/signin"
-              className="text-sm text-white/25 hover:text-white/45 transition-colors"
+            <a
+              href="https://github.com/rhinehart514/Buffalo-Projects"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-foreground transition-colors"
             >
-              Already have an account? Sign in
-            </Link>
+              GitHub
+            </a>
           </div>
         </div>
-      </section>
+      </div>
 
-      {/* ── Footer ───────────────────────────────────────────────── */}
-      <footer className="px-6 md:px-12 lg:px-20 py-8 border-t border-white/[0.04]">
-        <div className="max-w-3xl flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-          <p className="text-xs text-white/15">Buffalo Projects · Buffalo, NY</p>
-          <div className="flex gap-6 text-xs text-white/15">
-            <Link href="/program" className="hover:text-white/30 transition-colors">Program</Link>
-            <Link href="/apply" className="hover:text-white/30 transition-colors">Apply</Link>
-            <a href="https://github.com/rhinehart514/Buffalo-Projects" target="_blank" rel="noopener noreferrer" className="hover:text-white/30 transition-colors">GitHub</a>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }
