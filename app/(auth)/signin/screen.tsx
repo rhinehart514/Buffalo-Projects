@@ -63,12 +63,12 @@ export function SignInScreen() {
         className="flex items-center justify-center px-4"
         style={{ minHeight: "calc(100vh - 73px)" }}
       >
-        <div className="w-full max-w-lg rounded-xl border border-white/[0.08] bg-white/[0.02] p-8 md:p-10">
+        <div className="w-full max-w-lg rounded-card border border-border bg-card p-8 md:p-10">
           <div className="space-y-1 mb-6">
-            <h3 className="font-display text-4xl font-bold tracking-tight text-white">
+            <h3 className="font-display text-4xl font-bold tracking-tight text-foreground">
               Sign in
             </h3>
-            <p className="text-sm text-white/50">
+            <p className="text-sm text-muted-foreground">
               Continue building your project.
             </p>
           </div>
@@ -80,8 +80,8 @@ export function SignInScreen() {
           >
             <div className="space-y-4">
               {(error || timeoutError) && (
-                <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3">
-                  <p id="signin-error" className="text-xs text-red-300">
+                <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3">
+                  <p id="signin-error" className="text-xs text-destructive">
                     {error || timeoutError}
                   </p>
                 </div>
@@ -90,7 +90,7 @@ export function SignInScreen() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="email"
-                  className="text-xs font-semibold uppercase tracking-wider text-white/55"
+                  className="text-sm font-medium text-foreground"
                 >
                   Email
                 </label>
@@ -107,7 +107,7 @@ export function SignInScreen() {
                   aria-describedby={
                     error || timeoutError ? "signin-error" : undefined
                   }
-                  className="h-14 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 text-base text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 disabled:opacity-50"
+                  className="h-14 w-full rounded-input border border-border bg-input px-4 text-base text-foreground placeholder:text-muted-foreground/50 focus:border-ring focus:outline-none focus:ring-[3px] focus:ring-ring/30 disabled:opacity-50"
                 />
               </div>
 
@@ -115,7 +115,7 @@ export function SignInScreen() {
                 <div className="flex items-center justify-between">
                   <label
                     htmlFor="password"
-                    className="text-xs font-semibold uppercase tracking-wider text-white/55"
+                    className="text-sm font-medium text-foreground"
                   >
                     Password
                   </label>
@@ -142,7 +142,7 @@ export function SignInScreen() {
                         }
                       })()
                     }
-                    className="text-xs font-medium text-blue-400 transition-colors hover:text-blue-300"
+                    className="text-xs font-medium text-primary transition-colors hover:text-primary/80"
                   >
                     {resetSent ? "Reset email sent ✓" : "Forgot password?"}
                   </button>
@@ -160,7 +160,7 @@ export function SignInScreen() {
                   aria-describedby={
                     error || timeoutError ? "signin-error" : undefined
                   }
-                  className="h-14 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] px-4 text-base text-white placeholder:text-white/30 focus:border-blue-500/40 focus:outline-none focus:ring-1 focus:ring-blue-500/20 disabled:opacity-50"
+                  className="h-14 w-full rounded-input border border-border bg-input px-4 text-base text-foreground placeholder:text-muted-foreground/50 focus:border-ring focus:outline-none focus:ring-[3px] focus:ring-ring/30 disabled:opacity-50"
                 />
               </div>
             </div>
@@ -168,17 +168,17 @@ export function SignInScreen() {
             <div className="mt-6 flex flex-col gap-4">
               <button
                 type="submit"
-                className="h-12 w-full rounded-lg bg-blue-500 text-base font-semibold text-white hover:brightness-110 transition-all disabled:opacity-50"
+                className="h-12 w-full rounded-button bg-primary text-base font-medium text-primary-foreground hover:bg-primary-hover transition-all disabled:opacity-50 min-h-[44px]"
                 disabled={loading}
               >
                 {loading ? "Signing in\u2026" : "Sign in"}
               </button>
 
-              <p className="text-center text-sm text-white/40">
+              <p className="text-center text-sm text-muted-foreground">
                 Don&apos;t have an account?{" "}
                 <Link
                   href="/signup"
-                  className="text-blue-400 hover:text-blue-300 transition-colors"
+                  className="text-primary hover:text-primary/80 transition-colors"
                 >
                   Sign up free
                 </Link>
