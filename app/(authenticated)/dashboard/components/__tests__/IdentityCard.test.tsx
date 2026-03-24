@@ -166,7 +166,7 @@ describe("IdentityCard", () => {
 
       const progressBar = screen.getByRole("progressbar");
       const inner = progressBar.querySelector("div");
-      expect(inner?.className).toContain("bg-emerald");
+      expect(inner?.className).toContain("bg-success");
     });
 
     it("uses blue color when in progress", () => {
@@ -180,7 +180,7 @@ describe("IdentityCard", () => {
 
       const progressBar = screen.getByRole("progressbar");
       const inner = progressBar.querySelector("div");
-      expect(inner?.className).toContain("bg-blue");
+      expect(inner?.className).toContain("bg-primary");
     });
   });
 
