@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { COHORT, COHORT_START_LABEL } from "@/constants/cohort";
 import type { Builder, Week } from "@/types/accelerator";
 import { WEEK_CURRICULUM } from "@/types/accelerator";
 
@@ -9,9 +10,6 @@ interface PreLaunchDashboardProps {
   builder: Builder;
   displayName: string;
 }
-
-const COHORT_START_DATE = new Date("2026-04-07T00:00:00");
-const COHORT_LABEL = "Spring 2026";
 
 function daysUntil(target: Date): number {
   const now = new Date();
@@ -23,7 +21,7 @@ export function PreLaunchDashboard({
   builder,
   displayName,
 }: PreLaunchDashboardProps) {
-  const daysToGo = daysUntil(COHORT_START_DATE);
+  const daysToGo = daysUntil(COHORT.startDate);
   const track = builder.track;
 
   const hasOneLiner = !!builder.oneLiner?.trim();
@@ -43,7 +41,7 @@ export function PreLaunchDashboard({
                 Welcome back, {displayName}.
               </h1>
               <p className="mt-1 text-sm text-muted-foreground">
-                {COHORT_LABEL} cohort starts April 7.
+                {COHORT.name} cohort starts {COHORT_START_LABEL}.
               </p>
             </div>
             {daysToGo > 0 && (

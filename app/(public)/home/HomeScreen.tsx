@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 
+import { COHORT_START_LABEL } from "@/constants/cohort";
 import { useAuthStore } from "@/stores/authStore";
 
 /**
@@ -43,7 +44,7 @@ export function HomeScreen() {
           Build something real. Get seen for it.
         </p>
         <p className="text-sm text-muted-foreground mt-4">
-          Spring 2026 · Starts April 7
+          Spring 2026 · Starts {COHORT_START_LABEL}
         </p>
         <Link
           href="/signup"
@@ -91,7 +92,7 @@ export function HomeScreen() {
           className="font-display font-semibold text-foreground"
           style={{ fontSize: "clamp(2rem, 4.5vw, 3.5rem)" }}
         >
-          April 7 is the start.
+          {COHORT_START_LABEL} is the start.
         </h2>
         <p className="text-sm text-muted-foreground mt-4">
           Free. Takes 2 minutes to sign up.

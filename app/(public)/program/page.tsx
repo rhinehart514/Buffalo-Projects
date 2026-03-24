@@ -4,6 +4,7 @@ import { m } from "framer-motion";
 import Link from "next/link";
 import { useState } from "react";
 
+import { COHORT, COHORT_START_LABEL, COHORT_START_SHORT } from "@/constants/cohort";
 import { fadeInUp, staggerContainer, staggerItem } from "@/lib/motion";
 
 type Track = "builder" | "operator";
@@ -205,7 +206,7 @@ export default function ProgramPage() {
       {/* Hero */}
       <section className="px-6 pb-16 pt-32 md:px-12 lg:px-20">
         <p className="mb-4 font-mono text-xs uppercase tracking-[0.3em] text-primary/70">
-          Spring 2026 cohort — starts April 7
+          {COHORT.name} cohort — starts {COHORT_START_LABEL}
         </p>
         <h1 className="max-w-3xl text-4xl font-bold leading-tight tracking-tight md:text-6xl">
           The program is free.
@@ -242,8 +243,8 @@ export default function ProgramPage() {
             <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">
               Starts
             </p>
-            <p className="text-lg font-bold text-foreground">Apr 7</p>
-            <p className="text-[10px] text-muted-foreground">Spring 2026</p>
+            <p className="text-lg font-bold text-foreground">{COHORT_START_SHORT}</p>
+            <p className="text-[10px] text-muted-foreground">{COHORT.name}</p>
           </div>
           <div className="rounded-lg border border-border bg-card p-5">
             <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">

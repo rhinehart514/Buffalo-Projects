@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { COHORT_START_LABEL } from "@/constants/cohort";
 import { HomeScreen } from "./home/HomeScreen";
 
 const SITE_URL = "https://buffaloprojects.com";
@@ -34,11 +35,11 @@ const jsonLd = {
 export const metadata: Metadata = {
   title: "Buffalo Projects — Build Something Real",
   description:
-    "Five weeks building something real. A proof page that shows what you shipped. Free, starts April 7.",
+    `Five weeks building something real. A proof page that shows what you shipped. Free, starts ${COHORT_START_LABEL}.`,
   openGraph: {
     title: "Buffalo Projects — Build Something Real",
     description:
-      "Five weeks building something real. A proof page that shows what you shipped. Free, starts April 7.",
+      `Five weeks building something real. A proof page that shows what you shipped. Free, starts ${COHORT_START_LABEL}.`,
     url: SITE_URL,
     siteName: SITE_NAME,
     images: [
@@ -56,7 +57,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Buffalo Projects — Build Something Real",
     description:
-      "Five weeks building something real. A proof page that shows what you shipped. Free, starts April 7.",
+      `Five weeks building something real. A proof page that shows what you shipped. Free, starts ${COHORT_START_LABEL}.`,
     images: [`${SITE_URL}/og.png`],
   },
   alternates: {
