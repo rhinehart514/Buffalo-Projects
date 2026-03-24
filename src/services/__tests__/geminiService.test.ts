@@ -19,6 +19,8 @@ describe("GeminiService", () => {
   });
 
   it("returns an intelligent fallback response when no API key is configured", async () => {
+    // Mock fetch to reject immediately so the fallback path triggers without waiting for a real server
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("No server")));
     const { GeminiService } = await import("../geminiService");
 
     const prompt =
@@ -36,6 +38,7 @@ describe("GeminiService", () => {
   });
 
   it("caches responses for identical prompts", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("No server")));
     const { GeminiService } = await import("../geminiService");
 
     const prompt = "Share MVP launch advice.";
