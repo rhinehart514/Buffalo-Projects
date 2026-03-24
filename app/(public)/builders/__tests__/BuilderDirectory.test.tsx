@@ -35,6 +35,7 @@ interface PublicBuilder {
   tags: string[];
   avatarUrl: string | null;
   mode: BuilderMode;
+  lastActiveAt: Date | string | null;
 }
 
 function makeBuilder(overrides: Partial<PublicBuilder> = {}): PublicBuilder {
@@ -46,6 +47,7 @@ function makeBuilder(overrides: Partial<PublicBuilder> = {}): PublicBuilder {
     tags: ["react", "saas"],
     avatarUrl: null,
     mode: "cohort",
+    lastActiveAt: new Date().toISOString(),
     ...overrides,
   };
 }
