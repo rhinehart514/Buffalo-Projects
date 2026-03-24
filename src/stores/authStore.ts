@@ -63,9 +63,11 @@ const createAuthStore = () => {
 
         const user = await authService.waitForAuthInit();
         // If user has a persisted session (IndexedDB), ensure the middleware
-        // cookie exists so /dashboard doesn't bounce to /signin.
+        // cookie exists BEFORE setting loading=false (which triggers redirects).
         if (user && typeof document !== "undefined") {
-          fetch("/api/auth/session", { method: "POST" }).catch(() => undefined);
+          await fetch("/api/auth/session", { method: "POST" }).catch(
+            () => undefined,
+          );
         }
         set({ user, loading: false });
 
