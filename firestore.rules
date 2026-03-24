@@ -414,6 +414,72 @@ service cloud.firestore {
       allow update, delete: if false; // Will be updated when admin roles are implemented
     }
 
+    // ── Builders ──────────────────────────────────────────────────
+    match /builders/{uid} {
+      // Public profiles readable by anyone (for /builders directory + proof pages)
+      allow read: if true;
+      // Only the builder can write their own profile
+      allow create, update: if isAuthenticated() && request.auth.uid == uid;
+      allow delete: if false;
+    }
+
+    // ── Opportunities ───────────────────────────────────────────
+    match /opportunities/{opportunityId} {
+      // Active opportunities readable by anyone (public feed)
+      allow read: if true;
+      // Authenticated users can create opportunities
+      allow create: if isAuthenticated();
+      // Only the creator can update their own opportunity
+      allow update: if isAuthenticated() &&
+                       resource.data.createdBy == request.auth.uid;
+      allow delete: if false;
+    }
+
+    // ── Applications ────────────────────────────────────────────
+    match /applications/{applicationId} {
+      // Applicants can read their own application
+      allow read: if isAuthenticated() &&
+                     resource.data.email == request.auth.token.email;
+      // Anyone can create (public application form)
+      allow create: if true;
+      allow update, delete: if false;
+    }
+
+    // ── Cohorts ─────────────────────────────────────────────────
+    match /cohorts/{cohortId} {
+      allow read: if true;
+      allow write: if false; // Admin-only via Admin SDK
+    }
+
+    // ── Pods ────────────────────────────────────────────────────
+    match /pods/{podId} {
+      allow read: if isAuthenticated();
+      allow write: if false; // Admin-only via Admin SDK
+
+      match /comments/{commentId} {
+        allow read: if isAuthenticated();
+        allow create: if isAuthenticated();
+        allow update, delete: if false;
+      }
+    }
+
+    // ── Milestones ──────────────────────────────────────────────
+    match /milestones/{milestoneId} {
+      // Builders can read their own milestones; public for proof pages
+      allow read: if true;
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() &&
+                       resource.data.userId == request.auth.uid;
+      allow delete: if false;
+    }
+
+    // ── Vouches ─────────────────────────────────────────────────
+    match /vouches/{vouchId} {
+      allow read: if true;
+      allow create: if true; // Vouch links are public
+      allow update, delete: if false;
+    }
+
     // Catch-all deny rule
     match /{document=**} {
       allow read, write: if false;

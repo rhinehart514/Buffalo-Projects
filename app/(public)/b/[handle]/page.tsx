@@ -708,7 +708,7 @@ export default async function BuilderProofPage({ params }: Props) {
           <div className="flex items-center justify-center gap-4">
             {builder.cohort && (
               <Link
-                href="/cohort"
+                href="/program"
                 className="text-sm text-primary/60 hover:text-primary transition-colors"
               >
                 View cohort →

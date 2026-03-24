@@ -357,7 +357,7 @@ export function DashboardScreen() {
               </div>
 
               <Link
-                href="/signup"
+                href="/program"
                 className="block rounded-lg border border-border bg-card p-4 hover:border-primary/30 hover:bg-primary/[0.04] transition-all"
               >
                 <div className="flex items-center gap-3">

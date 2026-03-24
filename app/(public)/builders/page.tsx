@@ -36,8 +36,9 @@ export default async function BuildersPage() {
       mode: b.mode,
       lastActiveAt: b.lastActiveAt ? b.lastActiveAt.toISOString() : null,
     }));
-  } catch {
-    // Firestore index may not exist yet — render empty state
+  } catch (err) {
+    // Log the actual error — silent failures mask missing Firestore indexes
+    console.error("Failed to load builders:", err);
   }
 
   const jsonLd = {

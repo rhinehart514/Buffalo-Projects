@@ -31,7 +31,7 @@ export function HomeScreen() {
   }
 
   return (
-    <main id="main-content" className="bg-background text-foreground">
+    <div className="bg-background text-foreground">
       {/* ── Hero block ─────────────────────────────────────────────── */}
       <div className="container pt-32 md:pt-40 pb-20 md:pb-28">
         <h1
@@ -152,6 +152,6 @@ export function HomeScreen() {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }
