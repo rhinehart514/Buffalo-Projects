@@ -200,8 +200,8 @@ export function ForOrganizationsScreen() {
             viewport={{ once: true }}
             custom={0.1}
           >
-            We&apos;re onboarding organizations individually during early access.
-            No cost, no commitment — just real builders matched to your
+            We&apos;re onboarding organizations individually during early
+            access. No cost, no commitment — just real builders matched to your
             opportunities. Reach out and we&apos;ll have you set up in a day.
           </m.p>
           <m.div

@@ -4,7 +4,6 @@ import { IconEye } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import { ResponsiveContainer, AreaChart, Area, Tooltip, XAxis } from "recharts";
 
-
 interface ViewStats {
   totalViews: number;
   viewsByDay: Record<string, number>;
@@ -161,7 +160,6 @@ export function DashboardViewsCard({ handle }: DashboardViewsCardProps) {
           No view data yet. Share your proof page to start tracking.
         </p>
       )}
-
     </div>
   );
 }

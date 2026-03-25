@@ -43,7 +43,7 @@ function makeMilestone(week: Week): WeeklyMilestone {
 // =====================================================================
 describe("IdentityCard", () => {
   describe("rendering", () => {
-    it("renders solo builder correctly", () => {
+    it("renders builder with name and track", () => {
       render(
         <IdentityCard
           builder={makeBuilder({ mode: "solo" })}
@@ -53,11 +53,11 @@ describe("IdentityCard", () => {
       );
 
       expect(screen.getByText("Alice Solo")).toBeInTheDocument();
-      expect(screen.getByText("Startup Builder")).toBeInTheDocument();
-      expect(screen.getByText("Solo Builder")).toBeInTheDocument();
+      // "Builder" appears as both track label and status
+      expect(screen.getAllByText("Builder").length).toBeGreaterThanOrEqual(1);
     });
 
-    it("renders cohort builder with week info", () => {
+    it("renders cohort builder with cohort as status", () => {
       render(
         <IdentityCard
           builder={makeBuilder({
@@ -71,11 +71,11 @@ describe("IdentityCard", () => {
       );
 
       expect(screen.getByText("Bob Cohort")).toBeInTheDocument();
-      expect(screen.getByText("Week 3 of 5")).toBeInTheDocument();
-      expect(screen.getByText("spring-2026")).toBeInTheDocument();
+      // Cohort name shown as status text (not "Week X of 5")
+      expect(screen.getAllByText("spring-2026").length).toBeGreaterThanOrEqual(1);
     });
 
-    it("renders operator track label", () => {
+    it("renders impact builder track label", () => {
       render(
         <IdentityCard
           builder={makeBuilder({ track: "operator" })}
@@ -84,25 +84,7 @@ describe("IdentityCard", () => {
         />,
       );
 
-      expect(screen.getByText("Operator Builder")).toBeInTheDocument();
-    });
-
-    it("renders completed builder status", () => {
-      render(
-        <IdentityCard
-          builder={makeBuilder({ status: "completed" })}
-          milestones={[
-            makeMilestone(1),
-            makeMilestone(2),
-            makeMilestone(3),
-            makeMilestone(4),
-            makeMilestone(5),
-          ]}
-          displayName="Done Diana"
-        />,
-      );
-
-      expect(screen.getByText("Complete")).toBeInTheDocument();
+      expect(screen.getByText("Impact Builder")).toBeInTheDocument();
     });
   });
 
@@ -256,68 +238,41 @@ describe("IdentityCard", () => {
       ).toBeInTheDocument();
     });
 
-    it("shows shipped count for solo in-progress builder", () => {
+    it("shows shipped count for in-progress builder", () => {
       render(
         <IdentityCard
-          builder={makeBuilder({ mode: "solo" })}
+          builder={makeBuilder()}
           milestones={[makeMilestone(1), makeMilestone(2)]}
-          displayName="SoloProgress"
+          displayName="Progress"
         />,
       );
 
       expect(screen.getByText("2 milestones shipped")).toBeInTheDocument();
     });
 
-    it("uses singular 'milestone' for 1 shipped (solo)", () => {
+    it("uses singular 'milestone' for 1 shipped", () => {
       render(
         <IdentityCard
-          builder={makeBuilder({ mode: "solo" })}
+          builder={makeBuilder()}
           milestones={[makeMilestone(1)]}
-          displayName="SoloOne"
+          displayName="OneShipped"
         />,
       );
 
       expect(screen.getByText("1 milestone shipped")).toBeInTheDocument();
     });
 
-    it("shows 'shipped, N to go' for cohort in-progress", () => {
-      render(
-        <IdentityCard
-          builder={makeBuilder({ mode: "cohort" })}
-          milestones={[makeMilestone(1), makeMilestone(2)]}
-          displayName="CohortProgress"
-        />,
-      );
-
-      expect(screen.getByText("2 shipped, 3 to go")).toBeInTheDocument();
-    });
-
-    it("shows complete text for solo builder when done", () => {
+    it("shows milestone count for completed builder", () => {
       const milestones = [1, 2, 3, 4, 5].map((w) => makeMilestone(w as Week));
       render(
         <IdentityCard
-          builder={makeBuilder({ mode: "solo" })}
+          builder={makeBuilder()}
           milestones={milestones}
-          displayName="SoloDone"
+          displayName="Done"
         />,
       );
 
       expect(screen.getByText("5 milestones shipped")).toBeInTheDocument();
-    });
-
-    it("shows Demo Day ready for cohort builder when complete", () => {
-      const milestones = [1, 2, 3, 4, 5].map((w) => makeMilestone(w as Week));
-      render(
-        <IdentityCard
-          builder={makeBuilder({ mode: "cohort" })}
-          milestones={milestones}
-          displayName="CohortDone"
-        />,
-      );
-
-      expect(
-        screen.getByText("All 5 weeks complete — Demo Day ready"),
-      ).toBeInTheDocument();
     });
   });
 
@@ -351,7 +306,7 @@ describe("IdentityCard", () => {
       expect(screen.getByText("2 milestones")).toBeInTheDocument();
     });
 
-    it("shows complete check badge when all milestones done", () => {
+    it("shows milestone count badge when all milestones done", () => {
       const milestones = [1, 2, 3, 4, 5].map((w) => makeMilestone(w as Week));
       render(
         <IdentityCard
@@ -361,11 +316,7 @@ describe("IdentityCard", () => {
         />,
       );
 
-      // The actual text content includes the checkmark symbol
-      const completeEl = screen.getByText((content) =>
-        content.includes("Complete"),
-      );
-      expect(completeEl).toBeInTheDocument();
+      expect(screen.getByText("5 milestones")).toBeInTheDocument();
     });
   });
 
@@ -382,7 +333,8 @@ describe("IdentityCard", () => {
         />,
       );
 
-      expect(screen.getByText("spring-2026")).toBeInTheDocument();
+      // Cohort appears in both the status line and the badge
+      expect(screen.getAllByText("spring-2026").length).toBeGreaterThanOrEqual(1);
     });
 
     it("does not show cohort badge when no cohort", () => {

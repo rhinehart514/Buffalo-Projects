@@ -151,7 +151,9 @@ export function useDashboardData() {
         fetch("/api/opportunities", { headers, signal }).catch(() => null),
         fetch("/api/builder/projects", { headers, signal }).catch(() => null),
         fetch("/api/builder/vouches", { headers, signal }).catch(() => null),
-        fetch("/api/builder/organizations", { headers, signal }).catch(() => null),
+        fetch("/api/builder/organizations", { headers, signal }).catch(
+          () => null,
+        ),
       ];
 
       // Fetch pod data if builder has a pod

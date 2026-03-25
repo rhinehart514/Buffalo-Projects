@@ -33,27 +33,14 @@ export function IdentityCard({
   milestones,
   displayName,
 }: IdentityCardProps) {
-  const isSolo = builder.mode === "solo";
   const trackLabel =
-    builder.track === "builder" ? "Startup Builder" : "Operator Builder";
-  const maxMilestones = 5;
-  const progress =
-    (Math.min(milestones.length, maxMilestones) / maxMilestones) * 100;
-  const remaining = maxMilestones - milestones.length;
-  const isComplete =
-    builder.status === "completed" || milestones.length >= maxMilestones;
+    builder.track === "builder" ? "Builder" : "Impact Builder";
+  const progress = Math.min(milestones.length * 20, 100);
   const streak = computeStreak(milestones);
-  const currentWeek = builder.currentWeek;
   const motivationText =
     milestones.length === 0
       ? "Submit your first milestone to get started"
-      : isComplete
-        ? isSolo
-          ? `${milestones.length} milestones shipped`
-          : "All 5 weeks complete — Demo Day ready"
-        : isSolo
-          ? `${milestones.length} milestone${milestones.length !== 1 ? "s" : ""} shipped`
-          : `${milestones.length} shipped, ${remaining} to go`;
+      : `${milestones.length} milestone${milestones.length !== 1 ? "s" : ""} shipped`;
 
   return (
     <div className="shrink-0 border-b border-border">
@@ -61,13 +48,13 @@ export function IdentityCard({
       <div
         className="h-1 bg-secondary"
         role="progressbar"
-        aria-valuenow={currentWeek ?? milestones.length}
+        aria-valuenow={milestones.length}
         aria-valuemin={0}
         aria-valuemax={5}
-        aria-label="Program progress"
+        aria-label="Milestone progress"
       >
         <div
-          className={`h-full transition-all duration-500 ${isComplete ? "bg-success/60" : "bg-primary/60"}`}
+          className={`h-full transition-all duration-500 ${progress >= 100 ? "bg-success/60" : "bg-primary/60"}`}
           style={{ width: `${progress}%` }}
         />
       </div>
@@ -82,13 +69,7 @@ export function IdentityCard({
           <span className="text-xs text-muted-foreground">{trackLabel}</span>
           <span className="text-xs text-muted-foreground">&middot;</span>
           <span className="text-xs text-muted-foreground">
-            {builder.status === "completed"
-              ? "Complete"
-              : isSolo
-                ? "Solo Builder"
-                : currentWeek
-                  ? `Week ${currentWeek} of 5`
-                  : "Builder"}
+            {builder.cohort ?? "Builder"}
           </span>
         </div>
 
@@ -102,16 +83,8 @@ export function IdentityCard({
             {motivationText}
           </span>
           {milestones.length > 0 && (
-            <span
-              className={`rounded-full border px-2 py-0.5 text-[10px] ${
-                isComplete
-                  ? "border-success/40 bg-success/15 text-success font-medium"
-                  : "border-success/30 bg-success/10 text-success"
-              }`}
-            >
-              {isComplete
-                ? "✓ Complete"
-                : `${milestones.length} milestone${milestones.length !== 1 ? "s" : ""}`}
+            <span className="rounded-full border border-success/30 bg-success/10 px-2 py-0.5 text-[10px] text-success">
+              {milestones.length} milestone{milestones.length !== 1 ? "s" : ""}
             </span>
           )}
           {builder.cohort && (

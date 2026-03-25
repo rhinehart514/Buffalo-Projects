@@ -3,7 +3,6 @@
 import { IconBriefcase } from "@tabler/icons-react";
 import Link from "next/link";
 
-
 import type { Builder, Opportunity } from "@/types/accelerator";
 
 interface DashboardOpportunitiesCardProps {
@@ -64,7 +63,6 @@ export function DashboardOpportunitiesCard({
           We&apos;ll notify you when opportunities match your tags.
         </p>
       )}
-
     </div>
   );
 }

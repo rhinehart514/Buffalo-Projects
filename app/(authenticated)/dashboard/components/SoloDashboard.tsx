@@ -198,7 +198,10 @@ export function SoloDashboard({
               builder={builder}
               opportunities={opportunities}
             />
-            <DashboardVouchCard handle={builder.handle} vouchCount={vouches.length} />
+            <DashboardVouchCard
+              handle={builder.handle}
+              vouchCount={vouches.length}
+            />
             <DashboardExportCard handle={builder.handle} />
 
             {/* Org dashboard link — shown only if user belongs to an org */}

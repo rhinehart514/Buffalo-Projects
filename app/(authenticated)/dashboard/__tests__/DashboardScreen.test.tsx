@@ -416,7 +416,7 @@ describe("DashboardScreen", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("shows cohort dashboard content for a returning cohort builder", async () => {
+  it("shows SoloDashboard for a returning cohort builder (unified dashboard)", async () => {
     setSignedIn();
     const cohortBuilder = {
       ...mockBuilder,
@@ -430,35 +430,14 @@ describe("DashboardScreen", () => {
           status: 200,
           headers: { "Content-Type": "application/json" },
         }),
-      "/api/builder/milestones": () =>
-        new Response(
-          JSON.stringify({
-            milestones: [
-              {
-                id: "m1",
-                builderId: "builder-1",
-                week: 1,
-                shipped: "Built the landing page",
-                learned: "Tailwind is fast",
-                nextWeek: "Add auth",
-                submittedAt: new Date().toISOString(),
-              },
-            ],
-          }),
-          { status: 200, headers: { "Content-Type": "application/json" } },
-        ),
     });
 
     render(<DashboardScreen />);
 
-    // Should render the cohort dashboard child components
+    // All builders now route to the unified SoloDashboard
     await waitFor(() => {
-      expect(screen.getByTestId("identity-card")).toBeInTheDocument();
+      expect(screen.getByTestId("solo-dashboard")).toBeInTheDocument();
     });
-    expect(screen.getByTestId("this-week")).toBeInTheDocument();
-    expect(screen.getByTestId("metric-widget")).toBeInTheDocument();
-    expect(screen.getByTestId("project-preview")).toBeInTheDocument();
-    expect(screen.getByTestId("timeline")).toBeInTheDocument();
   });
 
   // ── Error State ───────────────────────────────────────────────────

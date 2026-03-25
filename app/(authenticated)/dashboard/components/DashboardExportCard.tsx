@@ -3,7 +3,6 @@
 import { IconDownload, IconCopy, IconCheck } from "@tabler/icons-react";
 import { useState } from "react";
 
-
 interface DashboardExportCardProps {
   handle: string;
 }
@@ -39,7 +38,6 @@ export function DashboardExportCard({ handle }: DashboardExportCardProps) {
         {badgeCopied ? <IconCheck size={14} /> : <IconCopy size={14} />}
         {badgeCopied ? "Copied!" : 'Copy "Built with Buffalo" badge'}
       </button>
-
     </div>
   );
 }

@@ -3,7 +3,6 @@
 import { IconHeart } from "@tabler/icons-react";
 import { useState } from "react";
 
-
 interface DashboardVouchCardProps {
   handle: string;
   vouchCount: number;
@@ -47,7 +46,6 @@ export function DashboardVouchCard({
       >
         {copied ? "Link copied!" : "Copy vouch link to share"}
       </button>
-
     </div>
   );
 }

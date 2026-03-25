@@ -10,7 +10,6 @@ import {
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-
 import type { Builder } from "@/types/accelerator";
 
 interface DashboardIntegrationsCardProps {
@@ -88,7 +87,6 @@ export function DashboardIntegrationsCard({
           }
         />
       </div>
-
     </div>
   );
 }

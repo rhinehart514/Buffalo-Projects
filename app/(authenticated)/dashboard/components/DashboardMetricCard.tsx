@@ -3,7 +3,6 @@
 import { IconChartBar } from "@tabler/icons-react";
 import Link from "next/link";
 
-
 import type { Builder } from "@/types/accelerator";
 
 interface DashboardMetricCardProps {
@@ -42,7 +41,6 @@ export function DashboardMetricCard({ builder }: DashboardMetricCardProps) {
           </Link>
         </div>
       )}
-
     </div>
   );
 }
