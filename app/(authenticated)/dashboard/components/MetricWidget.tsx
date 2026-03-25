@@ -8,30 +8,6 @@ import type { Builder } from "@/types/accelerator";
 
 // ── Helpers ──────────────────────────────────────────────────────────
 
-function relativeTime(date: Date | string | undefined): string {
-  if (!date) {
-    return "";
-  }
-  const ms = Date.now() - new Date(date).getTime();
-  const seconds = Math.floor(ms / 1000);
-  if (seconds < 60) {
-    return "just now";
-  }
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) {
-    return `${minutes}m ago`;
-  }
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) {
-    return `${hours}h ago`;
-  }
-  const days = Math.floor(hours / 24);
-  if (days === 1) {
-    return "1 day ago";
-  }
-  return `${days} days ago`;
-}
-
 async function getIdToken(): Promise<string | null> {
   const { getAuth } = await import("firebase/auth");
   const currentUser = getAuth().currentUser;
@@ -206,11 +182,30 @@ export function MetricWidget({
       </div>
 
       <div className="mt-1.5 flex items-center gap-2">
-        {builder.metricUpdatedAt && (
-          <p className="text-[10px] text-foreground/25">
-            Last updated: {relativeTime(builder.metricUpdatedAt)}
-          </p>
-        )}
+        {builder.metricUpdatedAt &&
+          (() => {
+            const d =
+              builder.metricUpdatedAt instanceof Date
+                ? builder.metricUpdatedAt
+                : new Date(builder.metricUpdatedAt as unknown as string);
+            if (isNaN(d.getTime())) {
+              return null;
+            }
+            const days = Math.floor((Date.now() - d.getTime()) / 86400000);
+            const label =
+              days === 0
+                ? "today"
+                : days === 1
+                  ? "yesterday"
+                  : days < 30
+                    ? `${days}d ago`
+                    : `${Math.floor(days / 30)}mo ago`;
+            return (
+              <p className="text-[10px] text-foreground/25">
+                Last updated: {label}
+              </p>
+            );
+          })()}
       </div>
     </div>
   );

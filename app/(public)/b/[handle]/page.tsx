@@ -233,9 +233,7 @@ export default async function BuilderProofPage({ params }: Props) {
 
           {/* One-liner */}
           {displayOneLiner && (
-            <p className="text-sm text-muted-foreground">
-              Building {displayOneLiner}
-            </p>
+            <p className="text-sm text-muted-foreground">{displayOneLiner}</p>
           )}
 
           {/* Badges + Activity */}
@@ -299,23 +297,33 @@ export default async function BuilderProofPage({ params }: Props) {
         {/* ── Section 2: Live Project ─────────────────────────────── */}
         {builder.projectUrl && (
           <div className="rounded-xl border border-border bg-card overflow-hidden">
-            {/* Screenshot placeholder */}
-            <div className="aspect-video bg-input flex items-center justify-center">
-              <p className="text-sm text-foreground/30">
-                Auto-screenshot coming soon
-              </p>
+            {/* Project preview */}
+            <div className="aspect-video bg-input overflow-hidden relative">
+              <iframe
+                src={builder.projectUrl}
+                title={`${builder.projectTitle || "Project"} preview`}
+                className="w-full h-full border-0 pointer-events-none"
+                sandbox="allow-scripts allow-same-origin"
+                loading="lazy"
+                tabIndex={-1}
+                aria-hidden="true"
+              />
+              <div className="absolute inset-0" aria-hidden="true" />
             </div>
 
             <div className="p-4 space-y-3">
-              {/* Status */}
-              <div className="flex items-center gap-2">
-                <span className="text-sm">
-                  {statusDot(builder.projectUrlStatus)}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  {statusLabel(builder.projectUrlStatus)}
-                </span>
-              </div>
+              {/* Status — only show when monitoring has a definitive result */}
+              {builder.projectUrlStatus &&
+                builder.projectUrlStatus !== "unknown" && (
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm">
+                      {statusDot(builder.projectUrlStatus)}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {statusLabel(builder.projectUrlStatus)}
+                    </span>
+                  </div>
+                )}
 
               {/* Tech stack from tags — show first few relevant ones */}
               {uniqueTags.length > 0 && (
@@ -543,18 +551,34 @@ export default async function BuilderProofPage({ params }: Props) {
                     {builder.metricValue}
                   </span>
                 </p>
-                {builder.metricUpdatedAt && (
-                  <p className="text-[10px] text-foreground/30 mt-1">
-                    Updated{" "}
-                    {relativeTime(
+                {builder.metricUpdatedAt &&
+                  (() => {
+                    const d =
                       builder.metricUpdatedAt instanceof Date
                         ? builder.metricUpdatedAt
                         : new Date(
                             builder.metricUpdatedAt as unknown as string,
-                          ),
-                    ).replace("Active ", "")}
-                  </p>
-                )}
+                          );
+                    if (isNaN(d.getTime())) {
+                      return null;
+                    }
+                    const days = Math.floor(
+                      (Date.now() - d.getTime()) / 86400000,
+                    );
+                    const label =
+                      days === 0
+                        ? "today"
+                        : days === 1
+                          ? "yesterday"
+                          : days < 30
+                            ? `${days}d ago`
+                            : `${Math.floor(days / 30)}mo ago`;
+                    return (
+                      <p className="text-[10px] text-foreground/20">
+                        Updated {label}
+                      </p>
+                    );
+                  })()}
               </div>
             </div>
           </ScrollReveal>
