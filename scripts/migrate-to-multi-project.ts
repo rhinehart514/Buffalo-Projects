@@ -74,8 +74,11 @@ async function migrate() {
       // Build project data from flat fields
       const projectTitle = (data["projectTitle"] as string) || "My Project";
       const projectDescription = (data["projectDescription"] as string) || "";
-      const profilePublic = data["profilePublic"] === true;
-      const privacy = profilePublic ? "public" : "private";
+      const handle = (data["handle"] as string) ?? "";
+
+      // Only whitelisted handles get public — everyone else starts private
+      const PUBLIC_HANDLES = ["jacob"];
+      const privacy = PUBLIC_HANDLES.includes(handle) ? "public" : "private";
 
       const projectData = {
         title: projectTitle,
@@ -110,10 +113,11 @@ async function migrate() {
 
       await projectRef.set(projectData);
 
-      // Update builder with new fields
+      // Update builder with new fields — sync profilePublic with privacy
       await db.collection("builders").doc(uid).update({
         defaultProjectId: projectRef.id,
         privacy,
+        profilePublic: privacy === "public",
         lastActiveAt: FieldValue.serverTimestamp(),
       });
 
