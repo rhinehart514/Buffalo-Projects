@@ -72,7 +72,7 @@ export function SignUpScreen() {
       );
     }
 
-    toast.success("Welcome to Buffalo Projects. Let's build.");
+    toast.success("You're in. We'll let you know when it's time to build.");
     window.location.href = "/dashboard";
   };
 
@@ -81,10 +81,10 @@ export function SignUpScreen() {
       <div className="w-full max-w-md rounded-card border border-border bg-surface p-8 md:p-10">
         <div className="space-y-1 mb-6">
           <h3 className="font-display text-3xl font-semibold tracking-tight text-foreground">
-            Start building
+            Get early access
           </h3>
           <p className="text-sm text-muted-foreground">
-            Create your free account. No invite needed.
+            We&apos;re building in public. Create your account and be first in line.
           </p>
         </div>
 

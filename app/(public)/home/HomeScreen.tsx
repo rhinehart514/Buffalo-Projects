@@ -54,7 +54,7 @@ export function HomeScreen() {
           animate="visible"
           custom={0.15}
         >
-          A proof page that builds itself as you work. Open source. Always.
+          A proof page that builds itself as you work. Launching soon.
         </m.p>
 
         <m.div
@@ -64,20 +64,23 @@ export function HomeScreen() {
           animate="visible"
           custom={0.3}
         >
+          <Link
+            href="/b/jacob-rhinehart"
+            className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-foreground hover:brightness-110 transition-all no-underline"
+          >
+            See what it looks like &rarr;
+          </Link>
+
           <div className="w-full max-w-xs">
-            <LinkedInButton />
+            <LinkedInButton label="Sign up for early access" />
           </div>
 
           <Link
-            href="/dashboard"
+            href="/signup"
             className="text-sm text-muted-foreground transition-colors hover:text-foreground no-underline"
           >
-            Or start from scratch &rarr;
+            Or sign up with email &rarr;
           </Link>
-
-          <p className="text-xs text-muted-foreground/60">
-            30 seconds to set up. No application.
-          </p>
         </m.div>
       </div>
     </div>

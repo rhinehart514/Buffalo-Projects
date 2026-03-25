@@ -305,7 +305,7 @@ export function AdaptiveNav() {
                   href="/signup"
                   className={`hidden text-sm font-medium text-foreground bg-primary px-5 py-2 rounded-full hover:brightness-110 transition-all sm:inline-flex ${focusRing}`}
                 >
-                  Sign up
+                  Early access
                 </Link>
 
                 {/* Mobile hamburger */}
@@ -392,7 +392,7 @@ export function AdaptiveNav() {
               className={`text-sm font-medium text-primary hover:text-primary transition-colors py-3 ${focusRing}`}
               onClick={closeMobileMenu}
             >
-              Sign up
+              Early access
             </Link>
           </div>
         )}

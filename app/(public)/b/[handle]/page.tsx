@@ -397,7 +397,7 @@ export default async function BuilderProofPage({
               href="/signup"
               className="text-sm text-primary/60 hover:text-primary transition-colors"
             >
-              Start building →
+              Get early access →
             </Link>
           </div>
         </div>

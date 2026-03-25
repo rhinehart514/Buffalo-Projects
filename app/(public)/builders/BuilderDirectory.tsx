@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useQueryState } from "nuqs";
 import { useMemo } from "react";
 
-import { COHORT_START_LABEL } from "@/constants/cohort";
 import { staggerContainer, staggerItem } from "@/lib/motion";
 import { useAuthStore } from "@/stores/authStore";
 import type { BuilderMode, Track } from "@/types/accelerator";
@@ -147,11 +146,9 @@ export function BuilderDirectory({ initialBuilders }: BuilderDirectoryProps) {
             </p>
           </div>
 
-          {/* Cohort CTA */}
+          {/* Preview CTA */}
           <div className="rounded-xl border border-dashed border-border bg-card p-8 text-center">
-            <p className="text-base text-foreground">
-              Cohort 1 starts {COHORT_START_LABEL}.
-            </p>
+            <p className="text-base text-foreground">Launching soon.</p>
             <p className="mt-2 text-sm text-muted-foreground">
               This page will fill up with builders and their proof pages.
             </p>
@@ -159,7 +156,7 @@ export function BuilderDirectory({ initialBuilders }: BuilderDirectoryProps) {
               href="/signup"
               className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-foreground hover:brightness-110 transition-all"
             >
-              Be one of the first →
+              Get early access &rarr;
             </Link>
           </div>
         </div>
@@ -288,15 +285,15 @@ export function BuilderDirectory({ initialBuilders }: BuilderDirectoryProps) {
         <div className="rounded-xl border border-dashed border-border bg-card p-12 text-center">
           <p className="text-sm text-muted-foreground">
             {initialBuilders.length === 0
-              ? "Be the first builder."
+              ? "Proof pages are coming soon."
               : "No builders match your search."}
           </p>
           {initialBuilders.length === 0 && (
             <Link
-              href="/dashboard"
+              href="/signup"
               className="mt-4 inline-flex items-center rounded-full bg-primary px-5 py-2 text-xs font-medium text-primary-foreground hover:bg-primary-hover transition-colors no-underline"
             >
-              Start your proof page &rarr;
+              Get early access &rarr;
             </Link>
           )}
         </div>

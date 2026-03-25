@@ -317,7 +317,7 @@ describe("BuilderDirectory", () => {
       screen.getByText("Every builder gets a proof page"),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: /Be one of the first/ }),
+      screen.getByRole("link", { name: /Get early access/ }),
     ).toBeInTheDocument();
   });
 
@@ -325,7 +325,7 @@ describe("BuilderDirectory", () => {
     mockAuthStore.user = { uid: "u1" } as any;
     render(<BuilderDirectory initialBuilders={[]} />);
 
-    expect(screen.getByText("Be the first builder.")).toBeInTheDocument();
+    expect(screen.getByText("Proof pages are coming soon.")).toBeInTheDocument();
   });
 
   it("shows no-match empty state when search has no results", () => {
