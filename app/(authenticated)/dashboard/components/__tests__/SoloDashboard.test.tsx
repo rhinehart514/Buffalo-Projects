@@ -353,9 +353,7 @@ describe("SoloDashboard", () => {
     );
 
     // GitHub "Connect in settings" link should NOT appear when connected
-    expect(
-      screen.queryByText("Connect in settings →"),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText("Connect in settings →")).not.toBeInTheDocument();
   });
 
   // ─── Opportunities ────────────────────────────────────────────
@@ -373,9 +371,7 @@ describe("SoloDashboard", () => {
 
     expect(screen.getByText("Matched opportunities")).toBeInTheDocument();
     expect(
-      screen.getByText(
-        /notify you when new opportunities match your tags/,
-      ),
+      screen.getByText(/notify you when new opportunities match your tags/),
     ).toBeInTheDocument();
   });
 

@@ -38,7 +38,7 @@ export function ThisWeek({
 }: ThisWeekProps) {
   const [showForm, setShowForm] = useState(false);
   const [editingWeek, setEditingWeek] = useState<Week | null>(null);
-  const currentWeek = (builder.currentWeek ?? 1);
+  const currentWeek = builder.currentWeek ?? 1;
   const curriculum = WEEK_CURRICULUM[currentWeek][builder.track];
   const currentMilestone = milestones.find((m) => m.week === currentWeek);
   const completedWeeks = new Set(milestones.map((m) => m.week));

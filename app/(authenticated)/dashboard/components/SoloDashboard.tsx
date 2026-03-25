@@ -287,8 +287,8 @@ export function SoloDashboard({
           <div id="milestone-form" className="space-y-5">
             <div className="flex items-center gap-3">
               <span className="text-xs font-mono text-primary/70 uppercase tracking-wider">
-                {milestones.length} milestone{milestones.length !== 1 ? "s" : ""}{" "}
-                shipped
+                {milestones.length} milestone
+                {milestones.length !== 1 ? "s" : ""} shipped
               </span>
             </div>
 

@@ -245,5 +245,4 @@ describe("ThisWeek", () => {
     expect(screen.getByText(/Week one work/)).toBeInTheDocument();
     expect(screen.getByText(/Week two work/)).toBeInTheDocument();
   });
-
 });

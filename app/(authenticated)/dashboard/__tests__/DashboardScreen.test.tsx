@@ -85,9 +85,7 @@ vi.mock("../components/PreLaunchDashboard", () => ({
   ),
 }));
 vi.mock("../components/SoloDashboard", () => ({
-  SoloDashboard: () => (
-    <div data-testid="solo-dashboard">SoloDashboard</div>
-  ),
+  SoloDashboard: () => <div data-testid="solo-dashboard">SoloDashboard</div>,
 }));
 
 import { toast } from "sonner";
