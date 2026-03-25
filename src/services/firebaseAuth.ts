@@ -201,19 +201,26 @@ class FirebaseAuthService {
         password,
       );
 
-      // Run independent operations in parallel — don't block sign-in on
-      // lastLoginAt update or session cookie (both are fire-and-forget)
-      const [user] = await Promise.all([
-        this.createUserFromFirebase(firebaseUser),
-        setDoc(
-          doc(firestore, "users", firebaseUser.uid),
-          { lastLoginAt: serverTimestamp() } satisfies Record<string, unknown>,
-          { merge: true },
-        ).catch(() => undefined),
-        setSessionCookie(true).catch(() => undefined),
-      ]);
+      // Return basic user immediately — don't block on Firestore profile read
+      // or lastLoginAt. The full profile will be picked up by onAuthStateChanged.
+      // Session cookie MUST be awaited — middleware needs it before /dashboard loads.
+      const basicUser: User = {
+        uid: firebaseUser.uid,
+        email: firebaseUser.email,
+        displayName: firebaseUser.displayName,
+        photoURL: firebaseUser.photoURL,
+        emailVerified: firebaseUser.emailVerified,
+      };
 
-      return user;
+      // Await session cookie (middleware needs it), fire-and-forget lastLoginAt
+      await setSessionCookie(true);
+      void setDoc(
+        doc(firestore, "users", firebaseUser.uid),
+        { lastLoginAt: serverTimestamp() } satisfies Record<string, unknown>,
+        { merge: true },
+      ).catch(() => undefined);
+
+      return basicUser;
     } catch (error) {
       logger.error("Sign in error:", error);
       throw this.handleAuthError(error as AuthError);
