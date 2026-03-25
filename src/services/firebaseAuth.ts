@@ -172,14 +172,18 @@ class FirebaseAuthService {
         lastLoginAt: serverTimestamp(),
       } satisfies Record<string, unknown>;
 
+      // Write profile first (createUserFromFirebase reads it), but don't
+      // block on session cookie — that's fire-and-forget
       await setDoc(doc(firestore, "users", firebaseUser.uid), userProfile, {
         merge: true,
       });
 
-      // Set session cookie for middleware auth guard (server-side for reliability)
-      await setSessionCookie(true);
+      const [user] = await Promise.all([
+        this.createUserFromFirebase(firebaseUser),
+        setSessionCookie(true).catch(() => undefined),
+      ]);
 
-      return await this.createUserFromFirebase(firebaseUser);
+      return user;
     } catch (error) {
       logger.error("Registration error:", error);
       throw this.handleAuthError(error as AuthError);
@@ -197,16 +201,19 @@ class FirebaseAuthService {
         password,
       );
 
-      await setDoc(
-        doc(firestore, "users", firebaseUser.uid),
-        { lastLoginAt: serverTimestamp() } satisfies Record<string, unknown>,
-        { merge: true },
-      );
+      // Run independent operations in parallel — don't block sign-in on
+      // lastLoginAt update or session cookie (both are fire-and-forget)
+      const [user] = await Promise.all([
+        this.createUserFromFirebase(firebaseUser),
+        setDoc(
+          doc(firestore, "users", firebaseUser.uid),
+          { lastLoginAt: serverTimestamp() } satisfies Record<string, unknown>,
+          { merge: true },
+        ).catch(() => undefined),
+        setSessionCookie(true).catch(() => undefined),
+      ]);
 
-      // Set session cookie for middleware auth guard (server-side for reliability)
-      await setSessionCookie(true);
-
-      return await this.createUserFromFirebase(firebaseUser);
+      return user;
     } catch (error) {
       logger.error("Sign in error:", error);
       throw this.handleAuthError(error as AuthError);
