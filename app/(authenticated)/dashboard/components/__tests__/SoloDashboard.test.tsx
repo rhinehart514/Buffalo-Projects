@@ -372,7 +372,7 @@ describe("SoloDashboard", () => {
       <SoloDashboard
         builder={makeBuilder()}
         displayName="Test"
-        milestones={[]}
+        milestones={[makeMilestone()]}
         opportunities={[]}
         onSubmitMilestone={onSubmitMilestone}
       />,
@@ -387,7 +387,7 @@ describe("SoloDashboard", () => {
       <SoloDashboard
         builder={makeBuilder({ githubUsername: "testuser" })}
         displayName="Test"
-        milestones={[]}
+        milestones={[makeMilestone()]}
         opportunities={[]}
         onSubmitMilestone={onSubmitMilestone}
       />,
@@ -403,7 +403,7 @@ describe("SoloDashboard", () => {
       <SoloDashboard
         builder={makeBuilder()}
         displayName="Test"
-        milestones={[]}
+        milestones={[makeMilestone()]}
         opportunities={[]}
         onSubmitMilestone={onSubmitMilestone}
       />,
@@ -422,7 +422,7 @@ describe("SoloDashboard", () => {
       <SoloDashboard
         builder={makeBuilder()}
         displayName="Test"
-        milestones={[]}
+        milestones={[makeMilestone()]}
         opportunities={[]}
         onSubmitMilestone={onSubmitMilestone}
       />,
