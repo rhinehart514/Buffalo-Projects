@@ -12,7 +12,9 @@ export function ViewTracker({ handle }: { handle: string }) {
         handle,
         referrer: document.referrer || null,
       }),
-    }).catch(() => { /* analytics fire-and-forget */ });
+    }).catch(() => {
+      /* analytics fire-and-forget */
+    });
   }, [handle]);
 
   return null; // Renders nothing

@@ -65,7 +65,9 @@ export function AdminDashboard() {
     const loadAll = async () => {
       try {
         const idToken = await getIdToken();
-        if (!idToken) { return; }
+        if (!idToken) {
+          return;
+        }
         const res = await fetch("/api/admin/applications?status=all", {
           headers: { Authorization: `Bearer ${idToken}` },
         });
@@ -118,7 +120,9 @@ export function AdminDashboard() {
     const load = async () => {
       try {
         const idToken = await getIdToken();
-        if (!idToken) { return; }
+        if (!idToken) {
+          return;
+        }
         const res = await fetch("/api/admin/info-sessions", {
           headers: { Authorization: `Bearer ${idToken}` },
         });
@@ -140,7 +144,9 @@ export function AdminDashboard() {
     const load = async () => {
       try {
         const idToken = await getIdToken();
-        if (!idToken) { return; }
+        if (!idToken) {
+          return;
+        }
         const res = await fetch("/api/admin/mentors", {
           headers: { Authorization: `Bearer ${idToken}` },
         });
@@ -163,7 +169,9 @@ export function AdminDashboard() {
       setBuildersLoading(true);
       try {
         const idToken = await getIdToken();
-        if (!idToken) { return; }
+        if (!idToken) {
+          return;
+        }
         const res = await fetch("/api/admin/builders", {
           headers: { Authorization: `Bearer ${idToken}` },
         });
@@ -188,7 +196,9 @@ export function AdminDashboard() {
       setPodsLoading(true);
       try {
         const idToken = await getIdToken();
-        if (!idToken) { return; }
+        if (!idToken) {
+          return;
+        }
 
         const [podsRes, buildersRes] = await Promise.all([
           fetch("/api/admin/pods", {
@@ -236,7 +246,9 @@ export function AdminDashboard() {
     setPendingAction(null);
     try {
       const idToken = await getIdToken();
-      if (!idToken) { return; }
+      if (!idToken) {
+        return;
+      }
 
       const endpoint =
         decision === "accepted"

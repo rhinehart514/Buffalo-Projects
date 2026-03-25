@@ -158,11 +158,18 @@ export default async function ProjectPage({ params }: Props) {
         {/* ── Live Site Section ──────────────────────────────────── */}
         {builder.projectUrl && (
           <div className="rounded-xl border border-border bg-card overflow-hidden">
-            {/* Screenshot placeholder — full width */}
-            <div className="aspect-video bg-input flex items-center justify-center">
-              <p className="text-sm text-foreground/30">
-                Auto-screenshot coming soon
-              </p>
+            {/* Live site preview */}
+            <div className="aspect-video bg-input overflow-hidden relative">
+              <iframe
+                src={builder.projectUrl}
+                title={`${projectTitle} preview`}
+                className="w-full h-full border-0 pointer-events-none"
+                sandbox="allow-scripts allow-same-origin"
+                loading="lazy"
+                tabIndex={-1}
+                aria-hidden="true"
+              />
+              <div className="absolute inset-0" aria-hidden="true" />
             </div>
 
             <div className="p-5 space-y-3">

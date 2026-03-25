@@ -24,6 +24,11 @@ vi.mock("@/stores/authStore", () => ({
   useAuthStore: () => mockAuthStore,
 }));
 
+// Mock cohort constants
+vi.mock("@/constants/cohort", () => ({
+  COHORT_START_LABEL: "April 7",
+}));
+
 import { BuilderDirectory } from "../BuilderDirectory";
 import type { Track, BuilderMode } from "@/types/accelerator";
 
@@ -290,15 +295,14 @@ describe("BuilderDirectory", () => {
 
   // ─── Empty State ────────────────────────────────────────────────
 
-  it("shows empty state when no builders exist (unauthenticated)", () => {
+  it("shows pre-launch teaser when no builders exist (unauthenticated)", () => {
     render(<BuilderDirectory initialBuilders={[]} />);
 
-    expect(screen.getByText("No builders here yet.")).toBeInTheDocument();
     expect(
-      screen.getByText("Sign up now to be one of the first."),
+      screen.getByText("Every builder gets a proof page"),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: /Start building/ }),
+      screen.getByRole("link", { name: /Be one of the first/ }),
     ).toBeInTheDocument();
   });
 
@@ -306,16 +310,11 @@ describe("BuilderDirectory", () => {
     mockAuthStore.user = { uid: "u1" } as any;
     render(<BuilderDirectory initialBuilders={[]} />);
 
-    expect(screen.getByText("No builders here yet.")).toBeInTheDocument();
     expect(
       screen.getByText(
         "Builders will appear here once the first cohort starts.",
       ),
     ).toBeInTheDocument();
-    // No signup CTA for authenticated users
-    expect(
-      screen.queryByRole("link", { name: /Start building/ }),
-    ).not.toBeInTheDocument();
   });
 
   it("shows no-match empty state when search has no results", () => {

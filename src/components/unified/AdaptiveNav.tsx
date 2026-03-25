@@ -13,8 +13,8 @@ const focusRing =
 /**
  * AdaptiveNav — single nav component for the entire product.
  * Morphs based on auth state:
- *   - Public: Program | Builders | Opportunities | Sign in | [Sign up →]
- *   - Authenticated: Dashboard | Builders | Opportunities | [user dropdown]
+ *   - Public: Program | Sign in | [Sign up →]
+ *   - Authenticated: Dashboard | [user dropdown]
  *   - Editor: floating pill (← Dashboard | Sign out)
  */
 export function AdaptiveNav() {
@@ -219,24 +219,12 @@ export function AdaptiveNav() {
           <div className="flex items-center gap-6">
             {isAuthenticated ? (
               <>
-                {/* Core nav — 3 items */}
+                {/* Core nav — Dashboard only (Builders/Opportunities hidden until 10+ builders) */}
                 <Link
                   href="/dashboard"
                   className={`text-sm transition-colors ${isActive("/dashboard")} hidden sm:block ${focusRing}`}
                 >
                   Dashboard
-                </Link>
-                <Link
-                  href="/builders"
-                  className={`hidden text-sm transition-colors sm:block ${isActive("/builders")} ${focusRing}`}
-                >
-                  Builders
-                </Link>
-                <Link
-                  href="/opportunities"
-                  className={`hidden text-sm transition-colors sm:block ${isActive("/opportunities")} ${focusRing}`}
-                >
-                  Opportunities
                 </Link>
 
                 {/* User avatar dropdown */}
@@ -263,9 +251,7 @@ export function AdaptiveNav() {
 
                       <Link
                         href={
-                          builderHandle
-                            ? `/b/${builderHandle}`
-                            : "/dashboard"
+                          builderHandle ? `/b/${builderHandle}` : "/dashboard"
                         }
                         className={`block px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors ${focusRing}`}
                       >
@@ -302,24 +288,12 @@ export function AdaptiveNav() {
               </>
             ) : (
               <>
-                {/* Public nav */}
+                {/* Public nav — pre-launch: only show pages with content */}
                 <Link
                   href="/program"
                   className={`hidden text-sm transition-colors sm:block ${isActive("/program")} ${focusRing}`}
                 >
                   Program
-                </Link>
-                <Link
-                  href="/builders"
-                  className={`hidden text-sm transition-colors sm:block ${isActive("/builders")} ${focusRing}`}
-                >
-                  Builders
-                </Link>
-                <Link
-                  href="/opportunities"
-                  className={`hidden text-sm transition-colors sm:block ${isActive("/opportunities")} ${focusRing}`}
-                >
-                  Opportunities
                 </Link>
                 <Link
                   href="/signin"
@@ -361,20 +335,6 @@ export function AdaptiveNav() {
               onClick={closeMobileMenu}
             >
               Dashboard
-            </Link>
-            <Link
-              href="/builders"
-              className={`text-sm transition-colors ${isActive("/builders")} ${focusRing}`}
-              onClick={closeMobileMenu}
-            >
-              Builders
-            </Link>
-            <Link
-              href="/opportunities"
-              className={`text-sm transition-colors ${isActive("/opportunities")} ${focusRing}`}
-              onClick={closeMobileMenu}
-            >
-              Opportunities
             </Link>
             <Link
               href={builderHandle ? `/b/${builderHandle}` : "/dashboard"}
@@ -419,20 +379,6 @@ export function AdaptiveNav() {
               onClick={closeMobileMenu}
             >
               Program
-            </Link>
-            <Link
-              href="/builders"
-              className={`text-sm transition-colors ${isActive("/builders")} ${focusRing}`}
-              onClick={closeMobileMenu}
-            >
-              Builders
-            </Link>
-            <Link
-              href="/opportunities"
-              className={`text-sm transition-colors ${isActive("/opportunities")} ${focusRing}`}
-              onClick={closeMobileMenu}
-            >
-              Opportunities
             </Link>
             <Link
               href="/signin"

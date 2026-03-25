@@ -96,6 +96,8 @@ export async function POST(request: Request) {
     const track: Track = body.track === "operator" ? "operator" : "builder";
     const mode = body.mode === "cohort" || body.podId ? "cohort" : "solo";
 
+    const projectTitle = body.projectTitle?.trim() ?? "";
+
     const builder = await createBuilder({
       uid: decoded.uid,
       name: body.name.trim(),
@@ -108,9 +110,84 @@ export async function POST(request: Request) {
         .slice(0, 10)
         .map((t: string) => t.trim().toLowerCase()),
       seekingTypes: (body.seekingTypes ?? []).slice(0, 7),
-      projectTitle: body.projectTitle?.trim() ?? "",
+      projectTitle,
       projectDescription: body.projectDescription?.trim() ?? "",
     });
+
+    // Create workspace for solo builders (cohort builders get theirs via /api/auth/join)
+    if (mode === "solo") {
+      const chars = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+      let workspaceCode = "BUF-";
+      for (let i = 0; i < 4; i++) {
+        workspaceCode += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+
+      const bmcData =
+        track === "builder"
+          ? {
+              keyPartners: { items: [] },
+              keyActivities: { items: [] },
+              keyResources: { items: [] },
+              valuePropositions: {
+                items: projectTitle ? [projectTitle] : [],
+              },
+              customerRelationships: { items: [] },
+              channels: { items: [] },
+              customerSegments: { items: [] },
+              costStructure: { items: [] },
+              revenueStreams: { items: [] },
+            }
+          : {
+              currentState: { items: [] },
+              rootCauses: { items: [] },
+              stakeholders: { items: [] },
+              desiredState: { items: [] },
+              yourSolution: {
+                items: projectTitle ? [projectTitle] : [],
+              },
+              impactMetrics: { items: [] },
+            };
+
+      await adminDb
+        .collection("workspaces")
+        .doc(workspaceCode)
+        .set({
+          code: workspaceCode,
+          projectName: projectTitle || "My Project",
+          description: projectTitle,
+          projectDescription: projectTitle,
+          oneLiner: "",
+          slug: builder.handle,
+          creator: body.name.trim(),
+          userId: decoded.uid,
+          tags: builder.tags,
+          stage: "idea",
+          category: track === "builder" ? "startup" : "other",
+          isPublic: false,
+          visibility: "private",
+          bmcData,
+          journal: [],
+          versions: [],
+          pivots: [],
+          chatMessages: [],
+          documents: [],
+          contextNotes: [],
+          gives: [],
+          asks: [],
+          assets: [],
+          embeds: [],
+          createdAt: new Date().toISOString(),
+          lastModified: new Date().toISOString(),
+        });
+
+      await updateBuilder(decoded.uid, { workspaceCode });
+      // Re-fetch to include workspaceCode in response
+      const updatedBuilder = await getBuilder(decoded.uid);
+      return NextResponse.json(
+        { builder: updatedBuilder ?? builder },
+        { status: 201 },
+      );
+    }
 
     return NextResponse.json({ builder }, { status: 201 });
   } catch (err) {

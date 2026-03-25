@@ -12,7 +12,9 @@ vi.mock("@/services/acceleratorService", () => ({
 const { mockUpdate, mockGet, _mockDoc, mockCollection } = vi.hoisted(() => {
   const mockUpdate = vi.fn().mockResolvedValue(undefined);
   const mockGet = vi.fn();
-  const _mockDoc = vi.fn().mockReturnValue({ get: mockGet, update: mockUpdate });
+  const _mockDoc = vi
+    .fn()
+    .mockReturnValue({ get: mockGet, update: mockUpdate });
   const mockCollection = vi.fn().mockReturnValue({ doc: _mockDoc });
   return { mockUpdate, mockGet, _mockDoc, mockCollection };
 });

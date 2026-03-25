@@ -4,6 +4,7 @@ import { m } from "framer-motion";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import { COHORT_START_LABEL } from "@/constants/cohort";
 import { staggerContainer, staggerItem } from "@/lib/motion";
 import { useAuthStore } from "@/stores/authStore";
 import type { BuilderMode, Track } from "@/types/accelerator";
@@ -84,6 +85,85 @@ export function BuilderDirectory({ initialBuilders }: BuilderDirectoryProps) {
     return result;
   }, [initialBuilders, filter, search]);
 
+  // Pre-launch: show teaser instead of empty directory
+  if (initialBuilders.length === 0 && !isAuthenticated) {
+    return (
+      <div className="px-6 md:px-12 lg:px-20 py-16 md:py-24 max-w-3xl mx-auto">
+        <h1 className="text-3xl md:text-5xl font-bold tracking-tight text-foreground">
+          Builders
+        </h1>
+        <p className="mt-3 text-base text-muted-foreground max-w-lg">
+          People building things that matter.
+        </p>
+
+        <div className="mt-12 space-y-8">
+          {/* What a proof page looks like */}
+          <div className="rounded-xl border border-border bg-card p-8">
+            <p className="text-[10px] font-mono text-primary/70 uppercase tracking-wider mb-4">
+              What you get
+            </p>
+            <h2 className="text-xl font-semibold text-foreground">
+              Every builder gets a proof page
+            </h2>
+            <p className="mt-3 text-sm text-muted-foreground leading-relaxed max-w-lg">
+              A live page at buffaloprojects.com/b/you that shows what you
+              shipped — your project, your milestones, vouches from people who
+              witnessed your work. It builds itself as you go.
+            </p>
+            <div className="mt-6 rounded-lg border border-border bg-background p-5 space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/15 border border-primary/20 text-sm font-bold text-primary">
+                  A
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-foreground">
+                    Alex Chen
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Building: Local delivery platform
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] text-primary uppercase tracking-wider">
+                  Startup
+                </span>
+                <span className="rounded-full bg-secondary border border-border px-2 py-0.5 text-[10px] text-muted-foreground">
+                  React
+                </span>
+                <span className="rounded-full bg-secondary border border-border px-2 py-0.5 text-[10px] text-muted-foreground">
+                  logistics
+                </span>
+              </div>
+              <p className="text-xs text-foreground/30">
+                3 milestones · 2 vouches · Live project
+              </p>
+            </div>
+            <p className="mt-4 text-xs text-muted-foreground">
+              Example proof page preview. Yours will be real.
+            </p>
+          </div>
+
+          {/* Cohort CTA */}
+          <div className="rounded-xl border border-dashed border-border bg-card p-8 text-center">
+            <p className="text-base text-foreground">
+              Cohort 1 starts {COHORT_START_LABEL}.
+            </p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              This page will fill up with builders and their proof pages.
+            </p>
+            <Link
+              href="/signup"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-foreground hover:brightness-110 transition-all"
+            >
+              Be one of the first →
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="px-6 md:px-12 lg:px-20 py-16 md:py-24 max-w-6xl mx-auto space-y-8">
       <div>
@@ -92,38 +172,42 @@ export function BuilderDirectory({ initialBuilders }: BuilderDirectoryProps) {
         </h1>
         <p className="mt-3 text-base text-muted-foreground">
           People building things that matter.{" "}
-          <span className="text-foreground/30">
-            {initialBuilders.length} builder
-            {initialBuilders.length !== 1 ? "s" : ""}
-          </span>
+          {initialBuilders.length > 0 && (
+            <span className="text-foreground/30">
+              {initialBuilders.length} builder
+              {initialBuilders.length !== 1 ? "s" : ""}
+            </span>
+          )}
         </p>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="flex gap-2">
-          {(["all", "builder", "operator"] as FilterTrack[]).map((t) => (
-            <button
-              key={t}
-              onClick={() => setFilter(t)}
-              className={`rounded-full border px-3 py-1.5 text-xs capitalize transition-all ${
-                filter === t
-                  ? "border-primary/40 bg-primary/15 text-primary"
-                  : "border-border bg-card text-muted-foreground hover:border-border-hover"
-              }`}
-            >
-              {t === "all" ? "All" : t === "builder" ? "Startup" : "Operator"}
-            </button>
-          ))}
+      {/* Filters — only show when there are builders */}
+      {initialBuilders.length > 0 && (
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="flex gap-2">
+            {(["all", "builder", "operator"] as FilterTrack[]).map((t) => (
+              <button
+                key={t}
+                onClick={() => setFilter(t)}
+                className={`rounded-full border px-3 py-1.5 text-xs capitalize transition-all ${
+                  filter === t
+                    ? "border-primary/40 bg-primary/15 text-primary"
+                    : "border-border bg-card text-muted-foreground hover:border-border-hover"
+                }`}
+              >
+                {t === "all" ? "All" : t === "builder" ? "Startup" : "Operator"}
+              </button>
+            ))}
+          </div>
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by name, project, or tag..."
+            className="h-9 rounded-lg border border-border bg-input px-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20 sm:max-w-xs"
+          />
         </div>
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search by name, project, or tag..."
-          className="h-9 rounded-lg border border-border bg-input px-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20 sm:max-w-xs"
-        />
-      </div>
+      )}
 
       {/* Grid */}
       {filtered.length > 0 ? (
@@ -199,24 +283,9 @@ export function BuilderDirectory({ initialBuilders }: BuilderDirectoryProps) {
       ) : (
         <div className="rounded-xl border border-dashed border-border bg-card p-12 text-center">
           {initialBuilders.length === 0 ? (
-            <>
-              <p className="text-base text-muted-foreground">
-                No builders here yet.
-              </p>
-              <p className="mt-2 text-sm text-foreground/30">
-                {isAuthenticated
-                  ? "Builders will appear here once the first cohort starts."
-                  : "Sign up now to be one of the first."}
-              </p>
-              {!isAuthenticated && (
-                <Link
-                  href="/signup"
-                  className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-foreground hover:brightness-110 transition-all"
-                >
-                  Start building →
-                </Link>
-              )}
-            </>
+            <p className="text-sm text-muted-foreground">
+              Builders will appear here once the first cohort starts.
+            </p>
           ) : (
             <p className="text-sm text-muted-foreground">
               No builders match your search.

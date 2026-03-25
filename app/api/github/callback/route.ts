@@ -12,7 +12,8 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
-  const siteUrl = process.env["NEXT_PUBLIC_SITE_URL"] || "http://localhost:3000";
+  const siteUrl =
+    process.env["NEXT_PUBLIC_SITE_URL"] || "http://localhost:3000";
 
   if (!code || !state) {
     return NextResponse.redirect(
@@ -22,7 +23,9 @@ export async function GET(request: Request) {
 
   let uid: string;
   try {
-    const decoded = JSON.parse(Buffer.from(state, "base64url").toString("utf8")) as { uid: string; ts: number };
+    const decoded = JSON.parse(
+      Buffer.from(state, "base64url").toString("utf8"),
+    ) as { uid: string; ts: number };
     uid = decoded.uid;
     if (Date.now() - decoded.ts > 10 * 60 * 1000) {
       return NextResponse.redirect(
@@ -46,11 +49,21 @@ export async function GET(request: Request) {
   // Exchange code for access token
   let accessToken: string;
   try {
-    const tokenRes = await fetch("https://github.com/login/oauth/access_token", {
-      method: "POST",
-      headers: { Accept: "application/json", "Content-Type": "application/json" },
-      body: JSON.stringify({ client_id: clientId, client_secret: clientSecret, code }),
-    });
+    const tokenRes = await fetch(
+      "https://github.com/login/oauth/access_token",
+      {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          client_id: clientId,
+          client_secret: clientSecret,
+          code,
+        }),
+      },
+    );
     const tokenData = (await tokenRes.json()) as { access_token?: string };
     if (!tokenData.access_token) {
       return NextResponse.redirect(
@@ -70,7 +83,10 @@ export async function GET(request: Request) {
 
     const [userRes, reposRes] = await Promise.all([
       fetch("https://api.github.com/user", { headers }),
-      fetch("https://api.github.com/user/repos?sort=pushed&per_page=10&type=owner", { headers }),
+      fetch(
+        "https://api.github.com/user/repos?sort=pushed&per_page=10&type=owner",
+        { headers },
+      ),
     ]);
 
     const githubUser = (await userRes.json()) as {
@@ -84,7 +100,13 @@ export async function GET(request: Request) {
       topics?: string[];
     }>;
 
-    const builder = await getBuilder(uid) as { socialLinks?: Record<string, string>; avatarUrl?: string; bio?: string; githubRepoUrl?: string; tags?: string[] } | null;
+    const builder = (await getBuilder(uid)) as {
+      socialLinks?: Record<string, string>;
+      avatarUrl?: string;
+      bio?: string;
+      githubRepoUrl?: string;
+      tags?: string[];
+    } | null;
     if (!builder) {
       return NextResponse.redirect(
         `${siteUrl}/dashboard/settings?github=error&reason=builder_not_found`,
@@ -93,7 +115,10 @@ export async function GET(request: Request) {
 
     const updates: Record<string, unknown> = {
       githubUsername: githubUser.login,
-      socialLinks: { ...builder.socialLinks, github: `https://github.com/${githubUser.login}` },
+      socialLinks: {
+        ...builder.socialLinks,
+        github: `https://github.com/${githubUser.login}`,
+      },
     };
 
     if (!builder.avatarUrl && githubUser.avatar_url) {
@@ -111,7 +136,9 @@ export async function GET(request: Request) {
       // Auto-detect tags from repo languages + topics
       const detectedTags = new Set<string>(builder.tags ?? []);
       for (const repo of repos.slice(0, 5)) {
-        if (repo.language) { detectedTags.add(repo.language.toLowerCase()); }
+        if (repo.language) {
+          detectedTags.add(repo.language.toLowerCase());
+        }
         if (Array.isArray(repo.topics)) {
           for (const topic of repo.topics.slice(0, 5)) {
             detectedTags.add(topic.toLowerCase());
@@ -123,7 +150,9 @@ export async function GET(request: Request) {
 
     await updateBuilder(uid, updates);
 
-    return NextResponse.redirect(`${siteUrl}/dashboard/settings?github=connected`);
+    return NextResponse.redirect(
+      `${siteUrl}/dashboard/settings?github=connected`,
+    );
   } catch {
     return NextResponse.redirect(
       `${siteUrl}/dashboard/settings?github=error&reason=fetch_failed`,

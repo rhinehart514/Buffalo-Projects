@@ -8,20 +8,32 @@ vi.mock("@/lib/auth", () => ({
 vi.mock("@/services/acceleratorService", () => ({
   getBuilder: vi.fn(),
   createBuilder: vi.fn(),
+  updateBuilder: vi.fn(),
 }));
 
-// Dynamic import of firebaseAdmin in the route (for check_application)
-const { mockWhere, mockLimit, mockGet, mockAppCollection } = vi.hoisted(() => {
-  const mockWhere = vi.fn().mockReturnThis();
-  const mockLimit = vi.fn().mockReturnThis();
-  const mockGet = vi.fn().mockResolvedValue({ empty: true, docs: [] });
-  const mockAppCollection = vi.fn().mockReturnValue({
-    where: mockWhere,
-    limit: mockLimit,
-    get: mockGet,
+// Dynamic import of firebaseAdmin in the route (for check_application + workspace creation)
+const { mockWhere, mockLimit, mockGet, mockDoc, mockSet, mockAppCollection } =
+  vi.hoisted(() => {
+    const mockWhere = vi.fn().mockReturnThis();
+    const mockLimit = vi.fn().mockReturnThis();
+    const mockGet = vi.fn().mockResolvedValue({ empty: true, docs: [] });
+    const mockSet = vi.fn().mockResolvedValue(undefined);
+    const mockDoc = vi.fn().mockReturnValue({ set: mockSet });
+    const mockAppCollection = vi.fn().mockReturnValue({
+      where: mockWhere,
+      limit: mockLimit,
+      get: mockGet,
+      doc: mockDoc,
+    });
+    return {
+      mockWhere,
+      mockLimit,
+      mockGet,
+      mockDoc,
+      mockSet,
+      mockAppCollection,
+    };
   });
-  return { mockWhere, mockLimit, mockGet, mockAppCollection };
-});
 
 vi.mock("@/services/firebaseAdmin", () => ({
   adminDb: { collection: mockAppCollection },
@@ -30,7 +42,11 @@ vi.mock("@/services/firebaseAdmin", () => ({
 
 import { GET, POST } from "../route";
 import { verifyAuth } from "@/lib/auth";
-import { getBuilder, createBuilder } from "@/services/acceleratorService";
+import {
+  getBuilder,
+  createBuilder,
+  updateBuilder,
+} from "@/services/acceleratorService";
 
 const mockUser = { uid: "user-1", email: "test@example.com" };
 
@@ -147,6 +163,9 @@ describe("GET /api/builder", () => {
 describe("POST /api/builder", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // Reset workspace creation mocks
+    mockSet.mockResolvedValue(undefined);
+    mockDoc.mockReturnValue({ set: mockSet });
   });
 
   it("returns 401 when not authenticated", async () => {
@@ -157,16 +176,26 @@ describe("POST /api/builder", () => {
   });
 
   it("creates a builder and returns 201", async () => {
-    const created = { uid: "user-1", name: "Jane", track: "builder" };
+    const created = {
+      uid: "user-1",
+      name: "Jane",
+      handle: "jane",
+      track: "builder",
+      tags: [],
+    };
+    const updatedWithWorkspace = { ...created, workspaceCode: "BUF-XXXX" };
     vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
-    vi.mocked(getBuilder).mockResolvedValue(null);
+    vi.mocked(getBuilder)
+      .mockResolvedValueOnce(null) // first call: check if exists
+      .mockResolvedValueOnce(updatedWithWorkspace as any); // second call: after workspace creation
     vi.mocked(createBuilder).mockResolvedValue(created as any);
+    vi.mocked(updateBuilder).mockResolvedValue(undefined);
 
     const res = await POST(makePostRequest({ name: "Jane", track: "builder" }));
     const data = await res.json();
 
     expect(res.status).toBe(201);
-    expect(data.builder).toEqual(created);
+    expect(data.builder).toEqual(updatedWithWorkspace);
     expect(vi.mocked(createBuilder)).toHaveBeenCalledWith(
       expect.objectContaining({
         uid: "user-1",
@@ -174,6 +203,20 @@ describe("POST /api/builder", () => {
         email: "test@example.com",
         track: "builder",
         mode: "solo",
+      }),
+    );
+    // Verify workspace was created in Firestore
+    expect(mockSet).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: "user-1",
+        projectName: "My Project",
+      }),
+    );
+    // Verify builder was updated with workspaceCode
+    expect(vi.mocked(updateBuilder)).toHaveBeenCalledWith(
+      "user-1",
+      expect.objectContaining({
+        workspaceCode: expect.stringMatching(/^BUF-/),
       }),
     );
   });
@@ -238,8 +281,15 @@ describe("POST /api/builder", () => {
 
   it("sanitizes tags: trims, lowercases, limits to 10", async () => {
     vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
-    vi.mocked(getBuilder).mockResolvedValue(null);
-    vi.mocked(createBuilder).mockResolvedValue({ uid: "user-1" } as any);
+    vi.mocked(getBuilder)
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ uid: "user-1", tags: [] } as any);
+    vi.mocked(createBuilder).mockResolvedValue({
+      uid: "user-1",
+      handle: "jane",
+      tags: [],
+    } as any);
+    vi.mocked(updateBuilder).mockResolvedValue(undefined);
 
     const tags = Array.from({ length: 15 }, (_, i) => `  Tag${i}  `);
     await POST(makePostRequest({ name: "Jane", tags }));
@@ -256,8 +306,15 @@ describe("POST /api/builder", () => {
 
   it("defaults track to builder when invalid", async () => {
     vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
-    vi.mocked(getBuilder).mockResolvedValue(null);
-    vi.mocked(createBuilder).mockResolvedValue({ uid: "user-1" } as any);
+    vi.mocked(getBuilder)
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ uid: "user-1" } as any);
+    vi.mocked(createBuilder).mockResolvedValue({
+      uid: "user-1",
+      handle: "jane",
+      tags: [],
+    } as any);
+    vi.mocked(updateBuilder).mockResolvedValue(undefined);
 
     await POST(makePostRequest({ name: "Jane", track: "unknown" }));
 

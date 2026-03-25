@@ -83,10 +83,7 @@ async function buildDigestData(): Promise<DigestData> {
       .where("createdAt", ">=", sevenDaysAgo)
       .orderBy("createdAt", "desc")
       .get(),
-    adminDb
-      .collection("builders")
-      .where("profilePublic", "==", true)
-      .get(),
+    adminDb.collection("builders").where("profilePublic", "==", true).get(),
   ]);
 
   // Extract milestone data — need builder names for display
@@ -106,9 +103,7 @@ async function buildDigestData(): Promise<DigestData> {
 
   // Batch fetch builder profiles (Firestore getAll supports up to 500 refs)
   if (builderIds.length > 0) {
-    const refs = builderIds.map((id) =>
-      adminDb.collection("builders").doc(id),
-    );
+    const refs = builderIds.map((id) => adminDb.collection("builders").doc(id));
     const builderDocs = await adminDb.getAll(...refs);
     for (const doc of builderDocs) {
       if (doc.exists) {

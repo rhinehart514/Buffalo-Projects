@@ -24,7 +24,9 @@ export function OpportunitiesPanel() {
   const fetchOpportunities = async () => {
     try {
       const idToken = await getIdToken();
-      if (!idToken) { return; }
+      if (!idToken) {
+        return;
+      }
 
       const res = await fetch("/api/admin/opportunities", {
         headers: { Authorization: `Bearer ${idToken}` },
@@ -47,7 +49,9 @@ export function OpportunitiesPanel() {
   const handleCreate = async () => {
     try {
       const idToken = await getIdToken();
-      if (!idToken) { return; }
+      if (!idToken) {
+        return;
+      }
 
       const res = await fetch("/api/admin/opportunities", {
         method: "POST",
@@ -94,7 +98,9 @@ export function OpportunitiesPanel() {
     setPendingDelete(null);
     try {
       const idToken = await getIdToken();
-      if (!idToken) { return; }
+      if (!idToken) {
+        return;
+      }
 
       await fetch(`/api/admin/opportunities/${id}`, {
         method: "DELETE",

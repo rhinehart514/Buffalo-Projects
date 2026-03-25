@@ -576,7 +576,7 @@ export default function SettingsPage() {
           value={avatarUrl}
           onChange={setAvatarUrl}
           placeholder="https://..."
-          helpText="Paste a URL to your photo. Avatar upload coming soon."
+          helpText="Paste a URL to your photo."
           type="url"
         />
       </Section>

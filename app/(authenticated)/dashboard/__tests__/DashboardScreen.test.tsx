@@ -407,7 +407,25 @@ describe("DashboardScreen", () => {
 
   it("shows dashboard content for a returning builder", async () => {
     setSignedIn();
-    mockFetchResponses();
+    mockFetchResponses({
+      "/api/builder/milestones": () =>
+        new Response(
+          JSON.stringify({
+            milestones: [
+              {
+                id: "m1",
+                builderId: "builder-1",
+                week: 1,
+                shipped: "Built the landing page",
+                learned: "Tailwind is fast",
+                nextWeek: "Add auth",
+                submittedAt: new Date().toISOString(),
+              },
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+    });
 
     render(<DashboardScreen />);
 

@@ -263,9 +263,12 @@ export function PostCohortDashboard({
                   </span>
                 </div>
                 {!hasGithub && (
-                  <span className="shrink-0 text-[10px] text-foreground/30">
-                    Coming soon
-                  </span>
+                  <Link
+                    href="/dashboard/settings"
+                    className="shrink-0 text-xs text-primary hover:text-primary transition-colors"
+                  >
+                    Connect in settings →
+                  </Link>
                 )}
               </div>
 
@@ -323,19 +326,9 @@ export function PostCohortDashboard({
 
           {/* Matched Opportunities */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                Matched opportunities
-              </p>
-              {opportunities.length > 3 && (
-                <Link
-                  href="/opportunities"
-                  className="text-[10px] text-muted-foreground hover:text-primary transition-colors"
-                >
-                  Browse all →
-                </Link>
-              )}
-            </div>
+            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+              Matched opportunities
+            </p>
 
             {matchedOpportunities.length > 0 ? (
               <div className="space-y-2">
@@ -352,49 +345,31 @@ export function PostCohortDashboard({
             ) : (
               <div className="rounded-lg border border-dashed border-border bg-card p-4">
                 <p className="text-xs text-muted-foreground">
-                  No opportunities matched your tags yet. New ones are posted
-                  regularly.
+                  We&apos;ll notify you when new opportunities match your tags.
                 </p>
-                <Link
-                  href="/opportunities"
-                  className="mt-2 inline-block text-xs text-primary hover:text-primary transition-colors"
-                >
-                  Browse all opportunities →
-                </Link>
               </div>
             )}
           </div>
 
-          {/* Community Stats */}
+          {/* Your Progress */}
           <div className="rounded-xl border border-border bg-card p-6 space-y-3">
             <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-              Community
+              Your progress
             </p>
-            <div className="flex items-center gap-6">
-              <div>
-                <p className="text-lg font-bold text-foreground">
-                  {milestones.length}
-                </p>
-                <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                  Your milestones
-                </p>
-              </div>
-              <div className="h-8 w-px bg-secondary" />
-              <div>
-                <p className="text-lg font-bold text-foreground">
-                  {opportunities.length}
-                </p>
-                <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                  opportunities posted
-                </p>
-              </div>
+            <div>
+              <p className="text-lg font-bold text-foreground">
+                {milestones.length}
+              </p>
+              <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                milestones shipped
+              </p>
             </div>
-            <Link
-              href="/builders"
-              className="inline-block text-xs text-primary hover:text-primary transition-colors pt-1"
+            <button
+              onClick={() => void handleShare()}
+              className="text-xs text-primary hover:text-primary transition-colors pt-1"
             >
-              See all builders →
-            </Link>
+              {copied ? "Copied!" : "Share your proof page →"}
+            </button>
           </div>
         </div>
       </div>

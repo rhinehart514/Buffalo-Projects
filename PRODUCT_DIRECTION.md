@@ -1,150 +1,190 @@
 # Buffalo Product Direction
 
 > Documented: February 2026
-> Updated: March 2026 — Thesis 3 (ecosystem reframe)
-> Status: Active — all decisions locked, ready for implementation
+> Updated: March 2026 — Thesis 4 (the modern guild)
+> Status: Active — thesis locked, implementation evolving
 
 ## One-Liner
 
-**Buffalo is an open builder community where opportunities find you.** The cohort gets you started. The platform keeps you connected. Free, open-source, for anyone building something that differentiates their career.
+**You built something. We make sure it counts.** Buffalo is the modern guild for people who build things — a proof page that builds itself as you work, verified by people who witnessed it.
+
+## The Thesis
+
+The craft guild is dead. It used to provide apprenticeship, peer recognition, masterpiece review, membership, and a seal on your work. The degree replaced it 200 years ago. The degree is dying now (85% of employers claim skills-based hiring; 0.14% actually do it). Nothing has replaced it.
+
+Buffalo is the replacement. Not a portfolio tool (stale in 3 months). Not a community (needs critical mass). Not a program (3-6% self-paced completion). A **recognition engine** — where your work is witnessed, verified, and made permanent.
+
+## The Job
+
+The job is not "build a portfolio." The job is:
+
+**"Have my work — and therefore myself — confirmed as real and legitimate by someone whose opinion I respect."**
+
+Three layers:
+
+- **Functional:** A proof page that builds itself as you work. Not a portfolio you'll never update.
+- **Emotional:** Your work is real. Someone who gets what you did confirms it matters.
+- **Social:** Be found for what you build. Not who you know. Not how you perform online.
 
 ## Core Decisions (Locked)
 
-| Decision        | Answer                                  | Rationale                                                               |
-| --------------- | --------------------------------------- | ----------------------------------------------------------------------- |
-| Format          | Open platform + seasonal cohorts        | Platform is always available; cohorts create cadence + accountability   |
-| Brand scope     | City-agnostic platform                  | "Buffalo" is the brand, not a geographic limit                          |
-| First community | Western New York                        | Where we recruit first, where the heart is                              |
-| Governance      | Independent, community-run              | No university dependency. Location is a recruitment pond, not a partner |
-| Approach        | Software-first                          | The platform IS the accelerator experience                              |
-| Post-program    | Community + workspace + opportunities   | You never leave Buffalo — the opportunity ecosystem is why you stay     |
-| Builder tracks  | Two: Startup Builder & Operator Builder | For anyone building — not just founders                                 |
-| Codebase        | Full teardown is on the table           | Existing code serves the new direction, not the other way around        |
+| Decision       | Answer                                 | Rationale                                                          |
+| -------------- | -------------------------------------- | ------------------------------------------------------------------ |
+| Format         | Solo-first platform + optional cohorts | Proof page works with 1 user. Cohort amplifies but isn't required. |
+| Brand scope    | City-agnostic platform                 | "Buffalo" is the brand, not a geographic limit                     |
+| First market   | Western New York                       | Where we recruit first, where the ecosystem relationships are      |
+| Governance     | Independent, community-run             | No university dependency                                           |
+| Approach       | Software-first                         | The platform IS the guild infrastructure                           |
+| Revenue        | Free. Always.                          | Open-source. Funded by org partnerships, never extraction.         |
+| Builder tracks | Two: Builder + Impact Builder          | For anyone building — startup founders AND operators/PMs/makers    |
+| Core product   | The proof page                         | Everything else feeds the proof page or amplifies it               |
 
 ## Two Tracks
 
-### Startup Builder Track
+### Builder Track
 
-"Build your company."
+"Show what you shipped."
 
-Traditional accelerator framing. You have an idea or early-stage company. Over 5 weeks you validate, build, and ship.
+You're building a product, a project, a tool. The workspace helps you structure your thinking. The proof page shows what you shipped with evidence.
 
-- BMC Canvas is the core workspace tool (exists today)
-- Market validation, customer discovery, revenue modeling
-- Milestones oriented around shipping to real customers
-- Demo Day = pitch your company
+- Project Context workspace (evolved BMC — structured, AI-exportable, living document)
+- Evidence links, screenshots, deploy tracking
+- Work logs oriented around shipping
+- Proof page shows: what you built, how it evolved, what impact it had
 
-### Operator Builder Track
+### Impact Builder Track
 
-"Build something that changes how you work."
+"Show what you changed."
 
-Not starting a company — creating impact where you already are. A nurse redesigning patient onboarding. A marketer building a campaign system. A manager creating a workflow that saves their team 10 hours a week. A teacher rethinking their curriculum.
+You're not shipping a product — you're creating impact where you already are. A nurse redesigning patient intake. A PM automating a workflow. A teacher rebuilding curriculum.
 
-- Impact Canvas (6 blocks: Current State, Root Causes, Stakeholders, Desired State, Your Solution, Impact Metrics)
+- Impact Canvas (What was broken → What you changed → Who was affected → Measurable result → Evidence)
 - Oriented around problem → solution → measurable impact
-- Milestones oriented around delivering real results to your team/org/community
-- Demo Day = show what you built and the impact it had
+- Work logs oriented around outcomes
+- Proof page shows: what you changed, the before/after, the metric that proves it
 
 ### Shared Across Both Tracks
 
-- Evidence uploads (prove what you built)
-- Peer feedback from cohort
-- Progress tracking (week-by-week)
-- Publishing/showcase (portfolio of work)
-- Community access
-- Builder profile
+- Work logging (flexible, not milestone-gated)
+- Evidence uploads and links
+- Proof page (/b/[handle]) — auto-populated, shareable, permanent
+- Project Context export (markdown for AI agents, JSON for machines, PDF for humans)
+- Vouches from qualified peers
+- "Built with Buffalo" badge for deployed projects
+- Optional weekly prompts for structure
+- Tag-based opportunity matching
 
 ## Three Product Layers
 
-### Layer 1: Builder Platform (Solo Mode)
+### Layer 1: Proof Engine (Solo — Day 1 Value)
 
-The always-available workspace. No cohort required.
+The always-available core. Works with 1 user, zero community.
 
-- Project workspace with milestones and evidence uploads
-- Builder profile and proof page (/b/[handle])
-- Track selection (Startup or Operator)
-- Progress tracking and build logs
-- Available to anyone, anytime — the foundation everything else builds on
+- Project Context workspace (Builder Canvas or Impact Canvas)
+- Work logging — "What did you do? Link? Result?"
+- Proof page at /b/[handle] — auto-populates from work logs
+- GitHub activity sync, deploy detection, live site monitoring
+- Auto-narrative generation from work log entries
+- Structured vouches from anyone
+- Context export for AI agents (Claude, ChatGPT, etc.)
+- Badge embed codes for GitHub README, deployed projects
+- Proof page view notifications ("Your work was seen")
 
-### Layer 2: Cohort Engine (Seasonal Program)
+### Layer 2: Guild Structure (Cohort — Amplifier)
 
-What makes it an accelerator, not just a tool. 5-week seasonal program.
+Optional 5-week program that accelerates the proof page journey. The guild apprenticeship.
 
-- Application flow (apply → accepted → join cohort)
-- Cohort identity ("Spring 2026 Cohort" — name, members, timeline)
-- Week-by-week progression (5 weekly milestones with prompts/deliverables)
-- Pod accountability (auto-assigned groups of 4-6)
-- Cohort dashboard (see peers, their progress, your week)
-- Demo Day showcase (end-of-cohort publishing event)
+- Cohort identity ("Spring 2026 Cohort")
+- Weekly prompts with track-specific deliverables
+- Pod accountability (groups of 4-6 who witness each other's work)
+- Pod attestation — pod members vouch for what they saw
+- Demo Day — public showcase of proof pages
+- Mentor sessions — structured, not lectures
+- Cohort completion as institutional credential
 
-### Layer 3: Opportunity Ecosystem (Retention Layer)
+### Layer 3: Trust Network (Evaluation — Why You're Found)
 
-Why you stay. The open feed that connects building to outcomes.
+The layer that connects builders to opportunities. Not a job board — a trust-verified talent pipeline.
 
 - Opportunity feed (internships, jobs, grants, mentorships, events)
-- Org contexts (employers/orgs post opportunities, builders opt in)
-- Tag matching (opportunities matched to builder's project tags)
-- Community feed (updates, wins, asks from all builders)
-- Alumni network (past cohort members keep access, mentor future cohorts)
-- Open to all builders — cohort alumni and solo builders alike
+- Org contexts (any evaluator — employers, investors, grant committees, collaborators)
+- Matching by work (what you built + your tags → relevant opportunities)
+- "Open to" signals on proof page (job, freelance, mentorship, collaboration, investment)
+- Proof page as structured data API (/api/b/[handle].json)
+- Mentor attribution (mentors get proof of their impact too)
+- Local ecosystem trust (WNY orgs know the cohort organizers, verify the process)
+
+## The Guild Mapping
+
+| Guild Function         | Buffalo's Version                                       |
+| ---------------------- | ------------------------------------------------------- |
+| Apprenticeship         | Cohort (optional) or solo work logs with weekly prompts |
+| Journeyman recognition | First proof page with shipped work + vouch              |
+| Masterpiece review     | Proof page + vouches + impact metrics                   |
+| Guild membership       | "Buffalo Builder" — ongoing, present-tense identity     |
+| Guild seal             | "Built with Buffalo" badge on deployed projects         |
+
+## Project Context Engine
+
+The workspace is a living, structured document that serves every audience:
+
+**For the builder:** Think through your project progressively. Problem → Solution → Evidence → Stack → Users → Metrics → Learnings → What's Next.
+
+**For AI agents:** Export as `buffalo-context.md`. Drop into Claude/ChatGPT for instant project context. No more "let me explain my project..." every session.
+
+**For evaluators:** Structured, verifiable, timestamped project data. Investors, hiring managers, mentors, collaborators, grant committees all read from the same source.
+
+**For applications:** Auto-fill accelerator applications, grant applications, job applications from one source of truth.
+
+One input. Multiple outputs. The workspace that works for you across every context.
+
+## Who Needs This (Trigger Moments)
+
+1. **Structural Exclusion** — "The system rejected me" (bootcamp grads, international students, career changers)
+2. **Forced Restart** — "Laid off, nothing portable" (5+ years in-house work trapped behind a corporate firewall)
+3. **Application Black Hole** — "127 apps, 3 rejections" (job seekers doing everything right, getting nothing back)
+4. **First Client Problem** — "Zero reviews = zero visibility" (new freelancers, consultants)
+5. **Pivot Proof Gap** — "Years of work, no artifact" (operators, PMs, career changers with invisible impact)
+6. **Confidence Crisis** — "Can I call myself a builder?" (self-taught, students, imposter syndrome)
+7. **Pitch Moment** — "I need someone to believe" (founders, grant applicants)
+
+## Language Guide
+
+**Use:** "nothing to show for it", "nobody noticed", "your work counts", "make it real", "be found for what you build", "your proof page builds itself"
+
+**Avoid:** "proof of work" (crypto association), "operator builder" (internal jargon — say "impact builder"), "portfolio" alone (implies maintenance burden), "community" as primary pitch (needs critical mass)
 
 ## What Exists vs. What's Needed
 
-### Keep
+### Keep + Evolve
 
-- Auth system (works)
-- BMC Canvas (startup track core)
-- Profile system (becomes builder profile)
-- Version history (shows builder journey)
-- Evidence uploads (proves work)
-- Opportunity feed (public, filterable, in nav)
-- Dashboard with milestone submission
-- Proof pages (/b/[handle])
-
-### Reshape
-
-- Workspace editor → add track logic, solo mode support
-- Publishing/gallery → Demo Day showcase
-- Give/Ask matching → cohort peer matching
-- Onboarding modals → solo builder onboarding (no cohort required)
-- TwentySix routes (`app/26/`) → cohort infrastructure
-- Dashboard → support both cohort members and solo builders
-
-### Cut
-
-- EdWorkspace (doesn't fit new direction)
-- Landing page (complete rebuild for ecosystem positioning)
+- Auth system → works, session cookie fix deployed
+- BMC Canvas → evolve to Project Context Engine (Builder Canvas)
+- Profile system → builder profile feeding proof page
+- Evidence uploads → expand to auto-screenshot, deploy detection
+- Opportunity feed → expand to trust network with org contexts
+- Dashboard → reframe around work logging, not milestones
+- Proof pages → add auto-narrative, metric hero, structured vouches, AI export
 
 ### Build New
 
-- Solo builder onboarding (project without cohort)
-- Impact Canvas (6-block operator track workspace)
-- Org-side opportunity creation (contexts, not just listings)
-- Tag-to-opportunity matching engine
-- Community layer (feed, alumni, mentoring)
-- Demo Day showcase (public gallery, voting)
-- Landing page (complete rebuild for ecosystem positioning)
-- Mentor profiles page (content in codebase)
+- Impact Canvas (Impact Builder track workspace)
+- Project Context export (markdown, JSON, PDF)
+- GitHub activity sync (webhook → proof page)
+- Deploy detection + live site monitoring
+- Structured vouches (relationship, contribution, outcome)
+- Auto-narrative generation from work logs
+- Proof page view notifications
+- Evaluator rubric view (Outcome, Constraints, Reproducibility, Communication)
+- "Built with Buffalo" badge distribution mechanic
+- Weekly self-digest email
 
-## Resolved Questions (from 10-agent brainstorm)
+### Cut
 
-1. **Operator track workspace** → **Impact Canvas** (6 blocks: Current State, Root Causes, Stakeholders, Desired State, Your Solution, Impact Metrics)
-2. **5-week curriculum arc** → Orientation (W1), Build (W2), Distribute (W3), Iterate (W4), Demo Day (W5) with weekly milestones
-3. **Cohort size** → **Unlimited enrollment**, personal experience via auto-assigned pods of 4-6
-4. **Facilitator model** → **Platform delivers curriculum** (not a person). Mentors do office hours, not teaching
-5. **Feature set for Cohort 1 MVP** → See `BUFFALO_ACCELERATOR_PLAN.md` Phase 1
-
-## Resolved Questions (Final 3 — Feb 2026)
-
-1. **Revenue model** → **Free. Always.** Open-source accelerator. No paid tiers, no freemium. Funded by community sponsorship if needed, never extraction.
-2. **Application filter** → **Minimal.** Everyone gets in. Application exists to collect data for pod matching and create commitment signal, not to gatekeep.
-3. **Mission/Governance docs** → **Rewrite now.** MISSION.md and GOVERNANCE.md updated for accelerator direction.
-
-## Resolved Questions (Mar 2026 — Thesis 3)
-
-1. **What's the return trigger?** → **Opportunity ecosystem.** Builders come back for new opportunities matched to their project work, not just milestone deadlines.
-2. **Do you need a cohort to use Buffalo?** → **No.** Solo mode is always available. The cohort is an accelerant, not a gate.
-3. **What's the moat?** → **Local ecosystem knowledge.** Tech Buffalo, 43North, UB — curated opportunities that generic job boards don't have.
+- EdWorkspace (doesn't fit direction)
+- "Milestones" as rigid weekly gates (replace with flexible work logs)
+- Application as gatekeeping (sign up directly, application is optional data collection)
+- "Community feed" as launch feature (defer until critical mass)
 
 ## Non-Goals (For Now)
 
@@ -153,3 +193,13 @@ Why you stay. The open feed that connects building to outcomes.
 - Platform-as-a-service (don't build for other accelerator operators yet)
 - Mobile app
 - AI-powered curriculum
+- Paid tiers (free always)
+
+## Thesis Evolution
+
+| Version | Date     | Thesis                                                | Why It Changed                                                             |
+| ------- | -------- | ----------------------------------------------------- | -------------------------------------------------------------------------- |
+| v1      | Feb 2026 | "5-week cohort helps builders ship"                   | Too narrow — only serves active cohort members                             |
+| v2      | Feb 2026 | "Software-first accelerator with two tracks"          | Still cohort-dependent, linear growth                                      |
+| v3      | Mar 2026 | "Open builder community where opportunities find you" | Community-first needs critical mass; no Day 1 solo value                   |
+| v4      | Mar 2026 | "You built something. We make sure it counts."        | Solo-first. Recognition > portfolio. Guild > community. Works with 1 user. |

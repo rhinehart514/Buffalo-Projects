@@ -21,9 +21,7 @@ export default function ComingSoonPage() {
         <p className="text-lg text-white/60">Coming Soon</p>
 
         {/* Date */}
-        <p className="text-sm text-white/30">
-          {COHORT.name} · Starts April 7
-        </p>
+        <p className="text-sm text-white/30">{COHORT.name} · Starts April 7</p>
 
         {/* CTA — mailto since /signup redirects back here in coming-soon mode */}
         <a

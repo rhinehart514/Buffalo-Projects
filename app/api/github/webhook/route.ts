@@ -16,12 +16,15 @@ interface WebhookPayload {
 export async function POST(request: Request) {
   const event = request.headers.get("x-github-event");
   if (!event) {
-    return NextResponse.json({ error: "Missing event header" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Missing event header" },
+      { status: 400 },
+    );
   }
 
   let payload: WebhookPayload;
   try {
-    payload = await request.json() as WebhookPayload;
+    payload = (await request.json()) as WebhookPayload;
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
@@ -62,7 +65,11 @@ export async function POST(request: Request) {
         projectUrlLastChecked: new Date(),
       });
     }
-    return NextResponse.json({ ok: true, event: "deployment_status", builder: builderId });
+    return NextResponse.json({
+      ok: true,
+      event: "deployment_status",
+      builder: builderId,
+    });
   }
 
   return NextResponse.json({ ok: true, event, skipped: "unhandled event" });

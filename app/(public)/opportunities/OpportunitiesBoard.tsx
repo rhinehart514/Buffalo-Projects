@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { OpportunityCard } from "../../(authenticated)/dashboard/components/OpportunityCard";
 
+import { COHORT_START_LABEL } from "@/constants/cohort";
 import { staggerContainer, staggerItem } from "@/lib/motion";
 import { useAuthStore } from "@/stores/authStore";
 import type { Opportunity } from "@/types/accelerator";
@@ -412,21 +413,108 @@ export function OpportunitiesBoard() {
           </div>
         )}
 
-        {/* Empty state — always visible when no results */}
+        {/* Empty state */}
         {!loading && filtered.length === 0 && (
-          <div className="rounded-xl border border-dashed border-border bg-card p-8 text-center">
-            <p className="text-sm text-muted-foreground">
-              {fetchFailed
-                ? "Couldn\u2019t load opportunities right now."
-                : opportunities.length === 0
-                  ? "No opportunities posted yet."
-                  : search.trim()
-                    ? `No results for \u201c${search}\u201d.`
-                    : "No opportunities match this filter."}
-            </p>
-            {(opportunities.length === 0 || fetchFailed) && (
-              <>
-                {!showForm && (
+          <>
+            {fetchFailed ? (
+              <div className="rounded-xl border border-dashed border-border bg-card p-8 text-center">
+                <p className="text-sm text-muted-foreground">
+                  Couldn&apos;t load opportunities right now.
+                </p>
+                <button
+                  onClick={() => {
+                    setLoading(true);
+                    fetchOpportunities();
+                  }}
+                  className="mt-3 text-sm text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  Retry
+                </button>
+              </div>
+            ) : opportunities.length === 0 && !isAuthenticated ? (
+              /* Pre-launch teaser for public visitors */
+              <div className="space-y-6">
+                <div className="rounded-xl border border-border bg-card p-8">
+                  <p className="text-[10px] font-mono text-primary/70 uppercase tracking-wider mb-4">
+                    Coming {COHORT_START_LABEL}
+                  </p>
+                  <h2 className="text-xl font-semibold text-foreground">
+                    Opportunities matched to what you build
+                  </h2>
+                  <p className="mt-3 text-sm text-muted-foreground leading-relaxed max-w-lg">
+                    Internships, jobs, grants, mentorships, and collaborations
+                    from organizations in the Buffalo ecosystem and beyond.
+                    Matched to your proof page — what you built, not just what
+                    you claim.
+                  </p>
+                  <div className="mt-6 space-y-2">
+                    {[
+                      {
+                        type: "Internship",
+                        org: "Tech Buffalo",
+                        title: "UX Design Intern — Summer 2026",
+                      },
+                      {
+                        type: "Grant",
+                        org: "43North",
+                        title: "Startup Builder Grant",
+                      },
+                      {
+                        type: "Mentorship",
+                        org: "Community",
+                        title: "Senior dev offering office hours",
+                      },
+                    ].map((example) => (
+                      <div
+                        key={example.title}
+                        className="flex items-center gap-3 rounded-lg border border-border bg-background p-3"
+                      >
+                        <span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] text-primary">
+                          {example.type}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-sm text-foreground truncate">
+                            {example.title}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {example.org}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="mt-4 text-xs text-muted-foreground">
+                    Example opportunities. Real listings will come from local
+                    organizations and the builder community.
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-dashed border-border bg-card p-8 text-center">
+                  <p className="text-base text-foreground">
+                    The opportunity board opens with Cohort 1.
+                  </p>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    Builders and organizations will post real opportunities
+                    here.
+                  </p>
+                  <Link
+                    href="/signup"
+                    className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-foreground hover:brightness-110 transition-all"
+                  >
+                    Join to get matched →
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-xl border border-dashed border-border bg-card p-8 text-center">
+                <p className="text-sm text-muted-foreground">
+                  {opportunities.length === 0
+                    ? "No opportunities posted yet."
+                    : search.trim()
+                      ? `No results for \u201c${search}\u201d.`
+                      : "No opportunities match this filter."}
+                </p>
+                {opportunities.length === 0 && !showForm && (
                   <button
                     onClick={() => setShowForm(true)}
                     className="mt-3 text-sm text-primary hover:text-primary transition-colors"
@@ -434,20 +522,9 @@ export function OpportunitiesBoard() {
                     Be the first — post an opportunity →
                   </button>
                 )}
-                {fetchFailed && (
-                  <button
-                    onClick={() => {
-                      setLoading(true);
-                      fetchOpportunities();
-                    }}
-                    className="mt-3 ml-4 text-sm text-muted-foreground hover:text-muted-foreground transition-colors"
-                  >
-                    Retry
-                  </button>
-                )}
-              </>
+              </div>
             )}
-          </div>
+          </>
         )}
 
         {/* Feed */}

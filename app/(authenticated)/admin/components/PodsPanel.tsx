@@ -31,7 +31,9 @@ export function PodsPanel({
     setCreating(true);
     try {
       const idToken = await getIdToken();
-      if (!idToken) { return; }
+      if (!idToken) {
+        return;
+      }
 
       const { getAuth } = await import("firebase/auth");
       const uid = getAuth().currentUser?.uid;

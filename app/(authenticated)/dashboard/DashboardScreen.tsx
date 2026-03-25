@@ -286,10 +286,13 @@ export function DashboardScreen() {
             onUpdateMilestone={handleUpdateMilestone}
           />
 
-          <MetricWidget
-            builder={builder}
-            onBuilderUpdate={(updated) => setBuilder(updated)}
-          />
+          {/* Show metric widget only after first milestone — not first-session energy */}
+          {milestones.length > 0 && (
+            <MetricWidget
+              builder={builder}
+              onBuilderUpdate={(updated) => setBuilder(updated)}
+            />
+          )}
 
           <ProjectPreview builder={builder} milestones={milestones} />
         </div>
@@ -301,91 +304,74 @@ export function DashboardScreen() {
             opportunities={opportunities}
           />
 
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
+          {/* Around You — only show after first milestone */}
+          {milestones.length > 0 && (
+            <div className="space-y-3">
               <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
                 Around You
               </p>
-              {opportunities.length > 3 && (
-                <Link
-                  href="/opportunities"
-                  className="text-[10px] text-muted-foreground hover:text-primary transition-colors"
-                >
-                  View all →
-                </Link>
+              {opportunities.length > 0 ? (
+                <div className="space-y-2">
+                  {opportunities.slice(0, 3).map((opp) => (
+                    <OpportunityCard
+                      key={opp.id}
+                      opportunity={opp}
+                      matchedTags={builder.tags.filter((t) =>
+                        opp.tags.includes(t),
+                      )}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="rounded-lg border border-dashed border-border bg-card p-4">
+                  <p className="text-xs text-muted-foreground">
+                    Opportunities will appear here as your proof page grows.
+                  </p>
+                </div>
               )}
             </div>
-            {opportunities.length > 0 ? (
-              <div className="space-y-2">
-                {opportunities.slice(0, 3).map((opp) => (
-                  <OpportunityCard
-                    key={opp.id}
-                    opportunity={opp}
-                    matchedTags={builder.tags.filter((t) =>
-                      opp.tags.includes(t),
-                    )}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="rounded-lg border border-dashed border-border bg-card p-4">
-                <p className="text-xs text-muted-foreground">
-                  No opportunities matched yet. Check back as new ones are
-                  posted.
-                </p>
-              </div>
-            )}
-          </div>
+          )}
 
           {builder.mode === "solo" ? (
             <>
+              {/* Proof page card */}
               <div className="space-y-2">
                 <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                  Community
+                  Your Proof Page
                 </p>
-                <Link
-                  href="/builders"
-                  className="group flex items-center justify-between rounded-lg border border-border bg-card p-4 hover:border-primary/30 hover:bg-primary/[0.04] focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none transition-all"
-                >
-                  <p className="text-xs text-muted-foreground group-hover:text-foreground/70 transition-colors">
-                    Browse builders and their projects
-                  </p>
-                  <span className="text-muted-foreground group-hover:text-primary/60 transition-colors">
-                    →
-                  </span>
-                </Link>
+                <div className="rounded-lg border border-border bg-card p-4 space-y-3">
+                  <Link
+                    href={`/b/${builder.handle}`}
+                    className="group flex items-center justify-between"
+                  >
+                    <p className="text-xs text-muted-foreground group-hover:text-foreground/70 transition-colors">
+                      View your proof page
+                    </p>
+                    <span className="text-muted-foreground group-hover:text-primary/60 transition-colors">
+                      →
+                    </span>
+                  </Link>
+                  {builder.workspaceCode && (
+                    <Link
+                      href={`/edit/${builder.workspaceCode}`}
+                      className="group flex items-center justify-between"
+                    >
+                      <p className="text-xs text-muted-foreground group-hover:text-foreground/70 transition-colors">
+                        Edit workspace
+                      </p>
+                      <span className="text-muted-foreground group-hover:text-primary/60 transition-colors">
+                        →
+                      </span>
+                    </Link>
+                  )}
+                </div>
               </div>
 
               <Link
                 href="/program"
-                className="block rounded-lg border border-border bg-card p-4 hover:border-primary/30 hover:bg-primary/[0.04] transition-all"
+                className="text-xs text-muted-foreground hover:text-primary transition-colors"
               >
-                <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/[0.08]">
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 16 16"
-                      fill="none"
-                      className="text-primary/60"
-                    >
-                      <path
-                        d="M8 2v12M2 8h12"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-medium text-muted-foreground">
-                      Join a Cohort
-                    </p>
-                    <p className="text-[11px] text-foreground/30">
-                      Pods, mentors, and Demo Day — join the next cohort
-                    </p>
-                  </div>
-                </div>
+                Learn about the cohort program →
               </Link>
             </>
           ) : (
@@ -467,43 +453,14 @@ export function DashboardScreen() {
                 ) : (
                   <div className="rounded-lg border border-dashed border-border bg-card p-4">
                     <p className="text-xs text-muted-foreground">
-                      You&apos;ll be matched with a pod of 4-6 builders soon.
+                      Pod assignments go out before kickoff. You&apos;ll be
+                      matched with 4-6 builders working on similar things.
                     </p>
                   </div>
                 )}
               </div>
 
-              <div className="rounded-lg border border-border bg-card p-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/[0.08]">
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 16 16"
-                      fill="none"
-                      className="text-primary/60"
-                    >
-                      <path
-                        d="M2.5 3.5C2.5 2.67 3.17 2 4 2h8c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5H5.5L2.5 14.5V3.5Z"
-                        stroke="currentColor"
-                        strokeWidth="1.2"
-                        strokeLinejoin="round"
-                      />
-                      <circle cx="5.5" cy="7" r="0.75" fill="currentColor" />
-                      <circle cx="8" cy="7" r="0.75" fill="currentColor" />
-                      <circle cx="10.5" cy="7" r="0.75" fill="currentColor" />
-                    </svg>
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-medium text-muted-foreground">
-                      Pod Chat
-                    </p>
-                    <p className="text-[11px] text-foreground/30">
-                      Coming soon — talk with your pod in real time
-                    </p>
-                  </div>
-                </div>
-              </div>
+              {/* Pod Chat — hidden until feature is built */}
             </>
           )}
         </div>

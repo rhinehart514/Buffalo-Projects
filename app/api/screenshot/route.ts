@@ -27,7 +27,10 @@ export async function POST(request: Request) {
     const builders = buildersSnap.docs
       .map((doc) => {
         const data = doc.data() as Record<string, unknown>;
-        return { uid: doc.id, projectUrl: (data["projectUrl"] as string) || "" };
+        return {
+          uid: doc.id,
+          projectUrl: (data["projectUrl"] as string) || "",
+        };
       })
       .filter((b) => b.projectUrl.length > 0);
 
@@ -42,7 +45,9 @@ export async function POST(request: Request) {
           try {
             const screenshotUrl = await captureScreenshot(builder.projectUrl);
             if (screenshotUrl) {
-              await updateBuilder(builder.uid, { projectScreenshotUrl: screenshotUrl });
+              await updateBuilder(builder.uid, {
+                projectScreenshotUrl: screenshotUrl,
+              });
               return "ok";
             }
             return "failed";
@@ -53,8 +58,11 @@ export async function POST(request: Request) {
       );
 
       for (const r of results) {
-        if (r.status === "fulfilled" && r.value === "ok") { captured++; }
-        else { failed++; }
+        if (r.status === "fulfilled" && r.value === "ok") {
+          captured++;
+        } else {
+          failed++;
+        }
       }
     }
 
@@ -119,9 +127,14 @@ async function captureScreenshot(projectUrl: string): Promise<string | null> {
     });
     clearTimeout(timeout);
 
-    if (!res.ok) { return null; }
+    if (!res.ok) {
+      return null;
+    }
 
-    const data = await res.json() as { data?: { screenshot?: { url?: string } }; screenshot?: { url?: string } };
+    const data = (await res.json()) as {
+      data?: { screenshot?: { url?: string } };
+      screenshot?: { url?: string };
+    };
 
     // Microlink with embed=screenshot.url redirects to the image
     // But when called with Accept: application/json, it returns JSON

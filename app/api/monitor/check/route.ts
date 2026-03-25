@@ -15,7 +15,9 @@ import {
 
 function normalizeUrl(raw: string): string | null {
   let url = raw.trim();
-  if (!url) { return null; }
+  if (!url) {
+    return null;
+  }
 
   // Auto-add https:// if no protocol
   if (!/^https?:\/\//i.test(url)) {
@@ -76,10 +78,7 @@ export async function GET(request: Request) {
   try {
     const builder = await getBuilderByHandle(handle);
     if (!builder) {
-      return NextResponse.json(
-        { error: "Builder not found" },
-        { status: 404 },
-      );
+      return NextResponse.json({ error: "Builder not found" }, { status: 404 });
     }
 
     if (!builder.projectUrl) {
@@ -119,10 +118,7 @@ export async function GET(request: Request) {
     });
   } catch (err) {
     console.error("Monitor check error:", err);
-    return NextResponse.json(
-      { error: "Failed to check URL" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "Failed to check URL" }, { status: 500 });
   }
 }
 
@@ -165,13 +161,13 @@ export async function POST(request: Request) {
             projectUrlStatus: result.status,
             projectUrlLastChecked: new Date(),
           });
-          if (result.status === "live") { live++; }
-          else { down++; }
+          if (result.status === "live") {
+            live++;
+          } else {
+            down++;
+          }
         } catch (err) {
-          console.error(
-            `Failed to update builder ${result.uid} status:`,
-            err,
-          );
+          console.error(`Failed to update builder ${result.uid} status:`, err);
           down++;
         }
       }

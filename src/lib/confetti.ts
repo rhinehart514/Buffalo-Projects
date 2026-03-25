@@ -17,7 +17,9 @@ const DURATION_MS = 2800;
 let styleInjected = false;
 
 function injectStyles() {
-  if (styleInjected) { return; }
+  if (styleInjected) {
+    return;
+  }
   const style = document.createElement("style");
   style.textContent = `
     @keyframes buffalo-confetti-fall {

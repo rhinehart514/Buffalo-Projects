@@ -107,7 +107,9 @@ export async function POST(request: Request) {
         console.warn(
           `[Digest] Would send to ${builder.email} (${builder.name})`,
         );
-        console.warn(`[Digest] Subject: Buffalo Projects - Week of ${data.weekOf}`);
+        console.warn(
+          `[Digest] Subject: Buffalo Projects - Week of ${data.weekOf}`,
+        );
         console.warn(`[Digest] HTML length: ${html.length} bytes`);
         sent++;
       }

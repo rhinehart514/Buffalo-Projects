@@ -74,6 +74,12 @@ export function HomeScreen() {
             updated as you go. Something you can send to anyone who asks what
             you&apos;ve been working on.
           </p>
+          <Link
+            href="/builders"
+            className="inline-flex text-sm text-primary hover:text-primary/80 transition-colors"
+          >
+            See what a proof page looks like →
+          </Link>
           <p className="text-foreground">
             Two tracks: build a product or prove your impact.
           </p>
