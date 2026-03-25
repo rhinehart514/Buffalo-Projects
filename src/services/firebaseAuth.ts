@@ -212,8 +212,12 @@ class FirebaseAuthService {
         emailVerified: firebaseUser.emailVerified,
       };
 
-      // Await session cookie (middleware needs it), fire-and-forget lastLoginAt
-      await setSessionCookie(true);
+      // Set cookie synchronously (instant, available for next navigation)
+      // then fire server-side cookie in background for reliability
+      if (typeof document !== "undefined") {
+        document.cookie = `buffalo-auth=1; path=/; max-age=${60 * 60 * 24 * 30}; SameSite=Lax; Secure`;
+      }
+      void setSessionCookie(true);
       void setDoc(
         doc(firestore, "users", firebaseUser.uid),
         { lastLoginAt: serverTimestamp() } satisfies Record<string, unknown>,
