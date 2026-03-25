@@ -34,9 +34,13 @@ vi.mock("sonner", () => ({
   },
 }));
 
-// Mock celebrate (fires confetti, not needed in tests)
+// Mock celebrate and confetti (fires confetti, not needed in tests)
 vi.mock("@/lib/celebrate", () => ({
   celebrateMilestone: vi.fn(),
+}));
+vi.mock("@/lib/confetti", () => ({
+  fireConfetti: vi.fn(),
+  fireBurst: vi.fn(),
 }));
 
 // Mock authStore — hoisted so we can mutate before render
@@ -252,7 +256,7 @@ describe("DashboardScreen", () => {
 
   // ── Wizard Step Progression ───────────────────────────────────────
 
-  it("progresses through wizard steps 1 → 2 → 3", async () => {
+  it("progresses through wizard steps (auto-advances past name when displayName set)", async () => {
     setSignedIn();
     mockFetchResponses({
       "/api/builder": () =>
@@ -270,20 +274,7 @@ describe("DashboardScreen", () => {
       ).toBeInTheDocument();
     });
 
-    // Step 1: name + project title
-    const nameInput = screen.getByLabelText(/Your name/i);
-    expect(nameInput).toBeInTheDocument();
-    fireEvent.change(nameInput, { target: { value: "Jane Doe" } });
-
-    const projectInput = screen.getByLabelText(/What are you building/i);
-    fireEvent.change(projectInput, {
-      target: { value: "A cool project" },
-    });
-
-    // Click Next to go to step 2
-    fireEvent.click(screen.getByRole("button", { name: /Next/ }));
-
-    // Step 2: track selection + tags
+    // With displayName set, wizard auto-advances past step 1 to step 2 (track selection)
     await waitFor(() => {
       expect(screen.getByText("Startup Builder")).toBeInTheDocument();
     });
@@ -625,16 +616,7 @@ describe("DashboardScreen", () => {
 
     render(<DashboardScreen />);
 
-    await waitFor(() => {
-      expect(screen.getByLabelText(/Your name/i)).toBeInTheDocument();
-    });
-
-    // Go to step 2
-    fireEvent.change(screen.getByLabelText(/Your name/i), {
-      target: { value: "Test" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: /Next/ }));
-
+    // With displayName set, auto-advances to step 2 (track selection)
     await waitFor(() => {
       expect(screen.getByText("Startup Builder")).toBeInTheDocument();
     });
@@ -645,14 +627,27 @@ describe("DashboardScreen", () => {
     await waitFor(() => {
       expect(screen.getByLabelText(/Your name/i)).toBeInTheDocument();
     });
-    // Name should be preserved
-    expect(screen.getByDisplayValue("Test")).toBeInTheDocument();
+    // Name should be preserved from displayName
+    expect(screen.getByDisplayValue("Test User")).toBeInTheDocument();
   });
 
   // ── Wizard Disables Next When Name Empty ──────────────────────────
 
   it("disables Next button on step 1 when name is empty", async () => {
-    setSignedIn();
+    // Use a user with no displayName to test step 1 directly
+    mockAuthState.user = {
+      uid: "test-user-id",
+      email: "test@example.com",
+      displayName: "",
+    };
+    mockAuthState.loading = false;
+    mockAuth.currentUser = {
+      uid: "test-user-id",
+      email: "test@example.com",
+      displayName: "",
+      getIdToken: vi.fn().mockResolvedValue("mock-id-token"),
+    };
+
     mockFetchResponses({
       "/api/builder": () =>
         new Response(JSON.stringify({}), {
@@ -667,11 +662,7 @@ describe("DashboardScreen", () => {
       expect(screen.getByLabelText(/Your name/i)).toBeInTheDocument();
     });
 
-    // Clear the name (may be prefilled from displayName)
-    fireEvent.change(screen.getByLabelText(/Your name/i), {
-      target: { value: "" },
-    });
-
+    // Name is empty (no displayName), Next should be disabled
     const nextButton = screen.getByRole("button", { name: /Next/ });
     expect(nextButton).toBeDisabled();
   });

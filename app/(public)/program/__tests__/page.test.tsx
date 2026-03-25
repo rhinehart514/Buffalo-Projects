@@ -167,13 +167,13 @@ describe("ProgramPage", () => {
   it("renders apply and signup CTAs", () => {
     render(<ProgramPage />);
 
-    const applyLinks = screen.getAllByRole("link", {
-      name: /Join the next cohort|Apply for/,
+    const proofPageLinks = screen.getAllByRole("link", {
+      name: /Start your proof page/,
     });
-    expect(applyLinks.length).toBeGreaterThan(0);
+    expect(proofPageLinks.length).toBeGreaterThan(0);
 
     expect(
-      screen.getByRole("link", { name: /start building solo/i }),
+      screen.getByRole("link", { name: /create an account first/i }),
     ).toBeInTheDocument();
   });
 });

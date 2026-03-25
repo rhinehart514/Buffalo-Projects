@@ -1,8 +1,10 @@
 "use client";
 
+import { useAutoAnimate } from "@formkit/auto-animate/react";
 import { m } from "framer-motion";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useQueryState } from "nuqs";
+import { useMemo } from "react";
 
 import { COHORT_START_LABEL } from "@/constants/cohort";
 import { staggerContainer, staggerItem } from "@/lib/motion";
@@ -62,8 +64,9 @@ interface BuilderDirectoryProps {
 export function BuilderDirectory({ initialBuilders }: BuilderDirectoryProps) {
   const { user } = useAuthStore();
   const isAuthenticated = !!user;
-  const [filter, setFilter] = useState<FilterTrack>("all");
-  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useQueryState("track", { defaultValue: "all" });
+  const [search, setSearch] = useQueryState("q", { defaultValue: "" });
+  const [gridParent] = useAutoAnimate();
 
   const filtered = useMemo(() => {
     let result = initialBuilders;
@@ -188,7 +191,7 @@ export function BuilderDirectory({ initialBuilders }: BuilderDirectoryProps) {
             {(["all", "builder", "operator"] as FilterTrack[]).map((t) => (
               <button
                 key={t}
-                onClick={() => setFilter(t)}
+                onClick={() => void setFilter(t)}
                 className={`rounded-full border px-3 py-1.5 text-xs capitalize transition-all ${
                   filter === t
                     ? "border-primary/40 bg-primary/15 text-primary"
@@ -202,7 +205,7 @@ export function BuilderDirectory({ initialBuilders }: BuilderDirectoryProps) {
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => void setSearch(e.target.value)}
             placeholder="Search by name, project, or tag..."
             className="h-9 rounded-lg border border-border bg-input px-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20 sm:max-w-xs"
           />
@@ -212,7 +215,8 @@ export function BuilderDirectory({ initialBuilders }: BuilderDirectoryProps) {
       {/* Grid */}
       {filtered.length > 0 ? (
         <m.div
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"
+          ref={gridParent}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
           variants={staggerContainer}
           initial="hidden"
           animate="show"
@@ -282,14 +286,18 @@ export function BuilderDirectory({ initialBuilders }: BuilderDirectoryProps) {
         </m.div>
       ) : (
         <div className="rounded-xl border border-dashed border-border bg-card p-12 text-center">
-          {initialBuilders.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Builders will appear here once the first cohort starts.
-            </p>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              No builders match your search.
-            </p>
+          <p className="text-sm text-muted-foreground">
+            {initialBuilders.length === 0
+              ? "Be the first builder."
+              : "No builders match your search."}
+          </p>
+          {initialBuilders.length === 0 && (
+            <Link
+              href="/dashboard"
+              className="mt-4 inline-flex items-center rounded-full bg-primary px-5 py-2 text-xs font-medium text-primary-foreground hover:bg-primary-hover transition-colors no-underline"
+            >
+              Start your proof page &rarr;
+            </Link>
           )}
         </div>
       )}

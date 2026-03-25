@@ -2,6 +2,7 @@
 
 import { m } from "framer-motion";
 import Link from "next/link";
+import { useQueryState } from "nuqs";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -249,8 +250,8 @@ export function OpportunitiesBoard() {
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [loading, setLoading] = useState(true);
   const [fetchFailed, setFetchFailed] = useState(false);
-  const [filter, setFilter] = useState<FilterType>("all");
-  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useQueryState("type", { defaultValue: "all" });
+  const [search, setSearch] = useQueryState("q", { defaultValue: "" });
   const [page, setPage] = useState(1);
   const [showForm, setShowForm] = useState(false);
 
@@ -383,7 +384,7 @@ export function OpportunitiesBoard() {
             <input
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => void setSearch(e.target.value)}
               placeholder="Search opportunities..."
               aria-label="Search opportunities"
               className="w-full rounded-lg border border-border bg-input px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/30 focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20"
@@ -392,7 +393,7 @@ export function OpportunitiesBoard() {
               {TYPES.map((type) => (
                 <button
                   key={type}
-                  onClick={() => setFilter(type)}
+                  onClick={() => void setFilter(type)}
                   className={`rounded-full border px-3 py-1 text-xs transition-colors ${
                     filter === type
                       ? "border-primary/40 bg-primary/10 text-primary"

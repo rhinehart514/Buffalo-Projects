@@ -522,7 +522,7 @@ src/content/
 | Advanced pod matching      | L          | ML-based matching on skills, personality |
 | Content library            | M          | Recorded mentor sessions, searchable     |
 | Analytics dashboard        | L          | Cohort-level metrics, completion rates   |
-| Cross-cohort networking    | M          | Alumni ↔ active builder connections     |
+| Cross-cohort networking    | M          | Alumni ↔ active builder connections      |
 | API for external tools     | L          | Webhook integrations, Zapier             |
 | Self-serve cohort creation | XL         | Others can run Buffalo-format cohorts    |
 

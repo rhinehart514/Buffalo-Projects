@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { celebrateMilestone } from "@/lib/celebrate";
+import { fireBurst } from "@/lib/confetti";
 import { useAuthStore } from "@/stores/authStore";
 
 const SEEKING_OPTIONS = [
@@ -23,8 +23,10 @@ export function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
   const searchParams = useSearchParams();
   const fromJoin = searchParams.get("from") === "join";
 
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const hasLinkedInName = !!user?.displayName?.trim();
+  const [step, setStep] = useState<1 | 2 | 3>(hasLinkedInName ? 2 : 1);
   const [name, setName] = useState(user?.displayName ?? "");
+  const avatarUrl = user?.photoURL ?? null;
   const [projectTitle, setProjectTitle] = useState("");
   const [track, setTrack] = useState<"builder" | "operator">("builder");
   const [tags, setTags] = useState("");
@@ -112,21 +114,11 @@ export function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
             .map((t) => t.trim())
             .filter(Boolean),
           seekingTypes,
+          avatarUrl: avatarUrl || undefined,
         }),
       });
       if (res.ok) {
-        const data = (await res.json()) as {
-          builder?: { handle?: string };
-        };
-        celebrateMilestone({
-          week: 0,
-          handle:
-            data.builder?.handle ??
-            name
-              .trim()
-              .toLowerCase()
-              .replace(/[^a-z0-9]+/g, "-"),
-        });
+        fireBurst();
         onComplete();
       } else {
         toast.error("Couldn\u2019t create your profile. Try again.");
@@ -166,6 +158,18 @@ export function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
 
       {step === 1 && (
         <div className="space-y-4">
+          {avatarUrl && (
+            <div className="flex items-center gap-3">
+              <img
+                src={avatarUrl}
+                alt=""
+                className="h-12 w-12 rounded-full object-cover border border-border"
+              />
+              <p className="text-sm text-muted-foreground">
+                Signed in via LinkedIn
+              </p>
+            </div>
+          )}
           <div className="space-y-1.5">
             <label
               htmlFor="onboard-name"

@@ -207,41 +207,42 @@ export default async function BuilderProofPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="mx-auto px-6 md:px-12 lg:px-20 py-16 md:py-24 max-w-3xl space-y-10">
+      <div className="mx-auto px-6 md:px-8 py-20 md:py-28 max-w-2xl space-y-12">
         <Link
           href="/builders"
-          className="inline-flex items-center gap-1.5 text-xs text-foreground/30 hover:text-muted-foreground transition-colors font-mono"
+          className="inline-flex items-center gap-1.5 text-xs text-muted-foreground/50 hover:text-muted-foreground transition-colors font-mono"
         >
-          ← Builders
+          &larr; Builders
         </Link>
         {/* ── Section 1: Identity ──────────────────────────────────── */}
-        <div className="space-y-4">
-          {/* Avatar */}
-          <div className="flex flex-col items-start gap-4">
+        <div className="space-y-5">
+          {/* Avatar + Name — Apple-style identity block */}
+          <div className="flex items-center gap-5">
             {builder.avatarUrl ? (
               <img
                 src={builder.avatarUrl}
                 alt={builder.name}
-                width={80}
-                height={80}
-                className="h-20 w-20 rounded-full object-cover border border-border"
+                width={96}
+                height={96}
+                className="h-24 w-24 rounded-full object-cover border border-border shrink-0"
               />
             ) : (
-              <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary/15 border border-primary/20 text-2xl font-bold text-primary">
+              <div className="flex h-24 w-24 items-center justify-center rounded-full bg-primary/15 border border-primary/20 text-3xl font-bold text-primary shrink-0">
                 {builder.name.charAt(0).toUpperCase()}
               </div>
             )}
 
-            {/* Name */}
-            <h1 className="text-2xl font-bold text-foreground font-display">
-              {builder.name}
-            </h1>
+            <div>
+              <h1 className="text-3xl md:text-4xl font-semibold text-foreground font-display tracking-tight">
+                {builder.name}
+              </h1>
+              {displayOneLiner && (
+                <p className="mt-1 text-base text-foreground-secondary">
+                  {displayOneLiner}
+                </p>
+              )}
+            </div>
           </div>
-
-          {/* One-liner */}
-          {displayOneLiner && (
-            <p className="text-sm text-muted-foreground">{displayOneLiner}</p>
-          )}
 
           {/* Badges + Activity */}
           <div className="flex flex-wrap items-center gap-2">
@@ -632,14 +633,12 @@ export default async function BuilderProofPage({ params }: Props) {
               <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
                 IMPACT
               </p>
-              <div className="rounded-lg border border-border bg-card p-4">
-                <p className="text-sm text-foreground/70">
-                  <span className="text-muted-foreground">
-                    {builder.metricLabel}:
-                  </span>{" "}
-                  <span className="font-medium text-foreground/80">
-                    {builder.metricValue}
-                  </span>
+              <div className="rounded-xl border border-border bg-card p-6">
+                <p className="text-3xl font-bold text-foreground">
+                  {builder.metricValue}
+                </p>
+                <p className="mt-1 text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                  {builder.metricLabel}
                 </p>
                 {builder.metricUpdatedAt &&
                   (() => {

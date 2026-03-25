@@ -146,7 +146,7 @@ export function AdaptiveNav() {
   // Loading state — minimal nav
   if (loading) {
     return (
-      <nav className="fixed left-0 right-0 top-0 z-50 border-b border-border bg-background/90 backdrop-blur-sm">
+      <nav className="fixed left-0 right-0 top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-md">
         <div className="flex items-center justify-between px-6 md:px-12 py-5">
           <Link
             href="/"
@@ -200,7 +200,7 @@ export function AdaptiveNav() {
   );
 
   return (
-    <header className="fixed left-0 right-0 top-0 z-50 border-b border-border bg-background/90 backdrop-blur-sm">
+    <header className="fixed left-0 right-0 top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-md">
       <nav aria-label="Main navigation">
         <a
           href="#main-content"
@@ -208,7 +208,7 @@ export function AdaptiveNav() {
         >
           Skip to content
         </a>
-        <div className="flex items-center justify-between px-6 md:px-12 py-2">
+        <div className="flex items-center justify-between px-6 md:px-10 py-1.5">
           <Link
             href="/"
             className={`text-sm font-mono text-muted-foreground tracking-wider hover:text-foreground transition-colors py-3 ${focusRing}`}

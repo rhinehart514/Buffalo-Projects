@@ -29,6 +29,21 @@ vi.mock("@/constants/cohort", () => ({
   COHORT_START_LABEL: "April 7",
 }));
 
+// Mock nuqs — use React.useState under the hood
+vi.mock("nuqs", async () => {
+  const React = await import("react");
+  return {
+    useQueryState: (_key: string, opts?: { defaultValue: string }) => {
+      return React.useState(opts?.defaultValue ?? "");
+    },
+  };
+});
+
+// Mock auto-animate
+vi.mock("@formkit/auto-animate/react", () => ({
+  useAutoAnimate: () => [null],
+}));
+
 import { BuilderDirectory } from "../BuilderDirectory";
 import type { Track, BuilderMode } from "@/types/accelerator";
 
@@ -310,11 +325,7 @@ describe("BuilderDirectory", () => {
     mockAuthStore.user = { uid: "u1" } as any;
     render(<BuilderDirectory initialBuilders={[]} />);
 
-    expect(
-      screen.getByText(
-        "Builders will appear here once the first cohort starts.",
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Be the first builder.")).toBeInTheDocument();
   });
 
   it("shows no-match empty state when search has no results", () => {

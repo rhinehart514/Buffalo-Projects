@@ -1,5 +1,6 @@
 "use client";
 
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { useEffect } from "react";
 import type { ReactNode } from "react";
 
@@ -22,14 +23,16 @@ export function Providers({ children }: ProvidersProps) {
   }, [initialize]);
 
   return (
-    <AccessibilityProvider>
-      <LazyMotionProvider>
-        <MotionProvider>
-          <ConsentBanner />
-          {children}
-          <Toaster />
-        </MotionProvider>
-      </LazyMotionProvider>
-    </AccessibilityProvider>
+    <NuqsAdapter>
+      <AccessibilityProvider>
+        <LazyMotionProvider>
+          <MotionProvider>
+            <ConsentBanner />
+            {children}
+            <Toaster />
+          </MotionProvider>
+        </LazyMotionProvider>
+      </AccessibilityProvider>
+    </NuqsAdapter>
   );
 }

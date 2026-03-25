@@ -46,11 +46,41 @@ vi.mock("../MilestoneForm", () => ({
   ),
 }));
 
-// Mock OpportunityCard
-vi.mock("../OpportunityCard", () => ({
-  OpportunityCard: ({ opportunity }: { opportunity: { title: string } }) => (
-    <div data-testid="opportunity-card">{opportunity.title}</div>
+// Mock auto-animate
+vi.mock("@formkit/auto-animate/react", () => ({
+  useAutoAnimate: () => [null],
+}));
+
+// Mock recharts
+vi.mock("recharts", () => ({
+  ResponsiveContainer: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
   ),
+  AreaChart: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
+  Area: () => null,
+  Tooltip: () => null,
+  XAxis: () => null,
+}));
+
+// Mock @tabler/icons-react
+vi.mock("@tabler/icons-react", () => ({
+  IconCopy: () => <span>copy-icon</span>,
+  IconCheck: () => <span>check-icon</span>,
+  IconExternalLink: () => <span>link-icon</span>,
+  IconCode: () => <span>code-icon</span>,
+  IconEye: () => <span>eye-icon</span>,
+  IconBrandGithub: () => <span>github-icon</span>,
+  IconBrandLinkedin: () => <span>linkedin-icon</span>,
+  IconWorld: () => <span>world-icon</span>,
+  IconCircleDashed: () => <span>circle-icon</span>,
+  IconChartBar: () => <span>chart-icon</span>,
+  IconBriefcase: () => <span>briefcase-icon</span>,
+  IconHeart: () => <span>heart-icon</span>,
+  IconDownload: () => <span>download-icon</span>,
+  IconUsers: () => <span>users-icon</span>,
+  IconClock: () => <span>clock-icon</span>,
 }));
 
 import { SoloDashboard } from "../SoloDashboard";
@@ -116,7 +146,7 @@ describe("SoloDashboard", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows 'Your proof page is live' header when milestones exist", () => {
+  it("shows personalized greeting when milestones exist", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
@@ -127,10 +157,10 @@ describe("SoloDashboard", () => {
       />,
     );
 
-    expect(screen.getByText("Your proof page is live.")).toBeInTheDocument();
+    expect(screen.getByText("Hey, Test")).toBeInTheDocument();
   });
 
-  // ─── Proof Page Hero Card ──────────────────────────────────────
+  // ─── Proof Page Card ──────────────────────────────────────────
 
   it("shows builder name and proof page URL", () => {
     render(
@@ -149,7 +179,7 @@ describe("SoloDashboard", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows View proof page, Share, and Get embed buttons", () => {
+  it("shows View, Share, and Embed buttons in proof card", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
@@ -160,9 +190,9 @@ describe("SoloDashboard", () => {
       />,
     );
 
-    expect(screen.getByText("View proof page")).toBeInTheDocument();
+    expect(screen.getByText("View")).toBeInTheDocument();
     expect(screen.getByText("Share")).toBeInTheDocument();
-    expect(screen.getByText("Get embed")).toBeInTheDocument();
+    expect(screen.getByText("Embed")).toBeInTheDocument();
   });
 
   it("shows builder tags", () => {
@@ -181,7 +211,7 @@ describe("SoloDashboard", () => {
     expect(screen.getByText("design")).toBeInTheDocument();
   });
 
-  // ─── Milestone Form ────────────────────────────────────────────
+  // ─── Log Work Card ────────────────────────────────────────────
 
   it("shows form expanded by default for 0-milestone builders", () => {
     render(
@@ -197,7 +227,7 @@ describe("SoloDashboard", () => {
     expect(screen.getByTestId("milestone-form-w1")).toBeInTheDocument();
   });
 
-  it("shows submit button (collapsed) for builders with milestones", () => {
+  it("shows + Milestone button for builders with milestones", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
@@ -208,11 +238,11 @@ describe("SoloDashboard", () => {
       />,
     );
 
-    const btn = screen.getByRole("button", { name: /Submit milestone #2/ });
+    const btn = screen.getByRole("button", { name: /Milestone/ });
     expect(btn).toBeInTheDocument();
   });
 
-  it("reveals form when submit button is clicked", () => {
+  it("reveals form when + Milestone button is clicked", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
@@ -223,15 +253,13 @@ describe("SoloDashboard", () => {
       />,
     );
 
-    fireEvent.click(
-      screen.getByRole("button", { name: /Submit milestone #2/ }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: /Milestone/ }));
     expect(screen.getByTestId("milestone-form-w2")).toBeInTheDocument();
   });
 
   // ─── Milestone Count ──────────────────────────────────────────
 
-  it("shows milestone count in multiple locations", () => {
+  it("shows milestone count", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
@@ -242,8 +270,7 @@ describe("SoloDashboard", () => {
       />,
     );
 
-    // Count appears in both header and log work section
-    const matches = screen.getAllByText(/1 milestone shipped/);
+    const matches = screen.getAllByText(/1 milestone/);
     expect(matches.length).toBeGreaterThanOrEqual(1);
   });
 
@@ -261,13 +288,13 @@ describe("SoloDashboard", () => {
       />,
     );
 
-    const matches = screen.getAllByText(/2 milestones shipped/);
+    const matches = screen.getAllByText(/2 milestones/);
     expect(matches.length).toBeGreaterThanOrEqual(1);
   });
 
   // ─── Milestone History ────────────────────────────────────────
 
-  it("shows History section with milestone details", () => {
+  it("shows milestone history with shipped text", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
@@ -280,7 +307,6 @@ describe("SoloDashboard", () => {
       />,
     );
 
-    expect(screen.getByText("History")).toBeInTheDocument();
     expect(screen.getByText("First thing")).toBeInTheDocument();
   });
 
@@ -313,9 +339,9 @@ describe("SoloDashboard", () => {
     expect(screen.queryByText("Edit")).not.toBeInTheDocument();
   });
 
-  // ─── Integration Checklist ────────────────────────────────────
+  // ─── Dashboard Cards ────────────────────────────────────────
 
-  it("shows Keep It Alive section with integration items", () => {
+  it("shows Integrations card with integration status", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
@@ -326,25 +352,14 @@ describe("SoloDashboard", () => {
       />,
     );
 
-    expect(screen.getByText("Keep it alive")).toBeInTheDocument();
-    expect(
-      screen.getByText(/Connect GitHub.*auto-updates/),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/Set a URL to monitor/)).toBeInTheDocument();
-    expect(
-      screen.getByText("Add a key metric to your proof page"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Integrations")).toBeInTheDocument();
+    expect(screen.getByText("Connect GitHub")).toBeInTheDocument();
   });
 
-  it("shows checkmarks for connected integrations", () => {
+  it("shows connected GitHub when username set", () => {
     render(
       <SoloDashboard
-        builder={makeBuilder({
-          githubUsername: "testuser",
-          projectUrl: "https://example.com",
-          metricLabel: "Users",
-          metricValue: "42",
-        })}
+        builder={makeBuilder({ githubUsername: "testuser" })}
         displayName="Test"
         milestones={[]}
         opportunities={[]}
@@ -352,13 +367,12 @@ describe("SoloDashboard", () => {
       />,
     );
 
-    // GitHub "Connect in settings" link should NOT appear when connected
-    expect(screen.queryByText("Connect in settings →")).not.toBeInTheDocument();
+    expect(screen.getByText("GitHub connected")).toBeInTheDocument();
   });
 
   // ─── Opportunities ────────────────────────────────────────────
 
-  it("shows matched opportunities section", () => {
+  it("shows Opportunities card", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
@@ -369,40 +383,15 @@ describe("SoloDashboard", () => {
       />,
     );
 
-    expect(screen.getByText("Matched opportunities")).toBeInTheDocument();
+    expect(screen.getByText("Opportunities")).toBeInTheDocument();
     expect(
-      screen.getByText(/notify you when new opportunities match your tags/),
+      screen.getByText(/notify you when opportunities match your tags/),
     ).toBeInTheDocument();
   });
 
-  it("renders matching opportunities by tag", () => {
-    render(
-      <SoloDashboard
-        builder={makeBuilder({ tags: ["ai"] })}
-        displayName="Test"
-        milestones={[]}
-        opportunities={[
-          {
-            id: "opp1",
-            title: "AI Internship",
-            organization: "TechCo",
-            type: "internship",
-            tags: ["ai"],
-            link: "https://example.com",
-            postedBy: "admin",
-            createdAt: new Date(),
-          } as never,
-        ]}
-        onSubmitMilestone={onSubmitMilestone}
-      />,
-    );
+  // ─── Views Card ──────────────────────────────────────────────
 
-    expect(screen.getByText("AI Internship")).toBeInTheDocument();
-  });
-
-  // ─── View Stats ───────────────────────────────────────────────
-
-  it("shows loading state for view stats", () => {
+  it("shows Views & Discovery card", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
@@ -413,7 +402,22 @@ describe("SoloDashboard", () => {
       />,
     );
 
-    expect(screen.getByText("Proof page views")).toBeInTheDocument();
-    expect(screen.getByText("Loading view stats...")).toBeInTheDocument();
+    expect(screen.getByText("Views & Discovery")).toBeInTheDocument();
+  });
+
+  // ─── Network Card ─────────────────────────────────────────────
+
+  it("shows coming-soon Network card", () => {
+    render(
+      <SoloDashboard
+        builder={makeBuilder()}
+        displayName="Test"
+        milestones={[]}
+        opportunities={[]}
+        onSubmitMilestone={onSubmitMilestone}
+      />,
+    );
+
+    expect(screen.getByText("Your Network")).toBeInTheDocument();
   });
 });

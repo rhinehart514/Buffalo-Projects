@@ -22,50 +22,50 @@ Buffalo is a living proof page that auto-updates from your actual work — the 5
 
 ### Public Pages (indexed, schema markup)
 
-| Route | Purpose | Status | Schema |
-|---|---|---|---|
-| `/` | Landing page | RESHAPE — proof-page-forward framing | WebSite + Organization |
-| `/program` | 5-week overview | RESHAPE — update dates/copy | — |
-| `/curriculum/builder` | Builder track week-by-week | KEEP — update dates | — |
-| `/curriculum/operator` | Operator track week-by-week | KEEP — update dates | — |
-| `/apply` | Application form | RESHAPE — update dates, copy | — |
-| `/opportunities` | Opportunity feed | KEEP | JobPosting per item |
-| `/builders` | Builder directory | RESHAPE — add activity pulse, filters | ItemList |
-| `/b/[handle]` | Proof page hub | RESHAPE — major layout revision | ProfilePage + Person |
-| `/b/[handle]/[project]` | Individual project page | **NEW** | CreativeWork |
-| `/cohorts/[id]` | Cohort showcase | **NEW** | ItemList |
-| `/mentor` | Mentor profiles | KEEP | — |
+| Route                   | Purpose                     | Status                                | Schema                 |
+| ----------------------- | --------------------------- | ------------------------------------- | ---------------------- |
+| `/`                     | Landing page                | RESHAPE — proof-page-forward framing  | WebSite + Organization |
+| `/program`              | 5-week overview             | RESHAPE — update dates/copy           | —                      |
+| `/curriculum/builder`   | Builder track week-by-week  | KEEP — update dates                   | —                      |
+| `/curriculum/operator`  | Operator track week-by-week | KEEP — update dates                   | —                      |
+| `/apply`                | Application form            | RESHAPE — update dates, copy          | —                      |
+| `/opportunities`        | Opportunity feed            | KEEP                                  | JobPosting per item    |
+| `/builders`             | Builder directory           | RESHAPE — add activity pulse, filters | ItemList               |
+| `/b/[handle]`           | Proof page hub              | RESHAPE — major layout revision       | ProfilePage + Person   |
+| `/b/[handle]/[project]` | Individual project page     | **NEW**                               | CreativeWork           |
+| `/cohorts/[id]`         | Cohort showcase             | **NEW**                               | ItemList               |
+| `/mentor`               | Mentor profiles             | KEEP                                  | —                      |
 
 ### Auth Pages
 
-| Route | Purpose | Status |
-|---|---|---|
-| `/signin` | Sign in | KEEP |
-| `/signup` | Sign up | KEEP |
-| `/join` | Post-acceptance account creation | RESHAPE — add handle claim, GitHub connect, photo |
+| Route     | Purpose                          | Status                                            |
+| --------- | -------------------------------- | ------------------------------------------------- |
+| `/signin` | Sign in                          | KEEP                                              |
+| `/signup` | Sign up                          | KEEP                                              |
+| `/join`   | Post-acceptance account creation | RESHAPE — add handle claim, GitHub connect, photo |
 
 ### Authenticated Pages (not indexed)
 
-| Route | Purpose | Status |
-|---|---|---|
-| `/dashboard` | Builder home (3 states) | RESHAPE — pre-launch / active / post-cohort |
-| `/dashboard/pod` | Pod view | RESHAPE — add effort signals |
-| `/dashboard/settings` | Profile + integrations | **NEW** |
-| `/edit/[code]` | Workspace editor | KEEP |
-| `/admin` | Admin panel | KEEP |
+| Route                 | Purpose                 | Status                                      |
+| --------------------- | ----------------------- | ------------------------------------------- |
+| `/dashboard`          | Builder home (3 states) | RESHAPE — pre-launch / active / post-cohort |
+| `/dashboard/pod`      | Pod view                | RESHAPE — add effort signals                |
+| `/dashboard/settings` | Profile + integrations  | **NEW**                                     |
+| `/edit/[code]`        | Workspace editor        | KEEP                                        |
+| `/admin`              | Admin panel             | KEEP                                        |
 
 ### New API Routes
 
-| Route | Purpose | Priority |
-|---|---|---|
-| `/api/github/connect` | GitHub OAuth flow | During cohort |
-| `/api/github/webhook` | Receive push events | During cohort |
-| `/api/monitor/check` | CRON: ping builder URLs | During cohort |
-| `/api/builder/metric` | Update single metric field | During cohort |
+| Route                      | Purpose                            | Priority      |
+| -------------------------- | ---------------------------------- | ------------- |
+| `/api/github/connect`      | GitHub OAuth flow                  | During cohort |
+| `/api/github/webhook`      | Receive push events                | During cohort |
+| `/api/monitor/check`       | CRON: ping builder URLs            | During cohort |
+| `/api/builder/metric`      | Update single metric field         | During cohort |
 | `/api/builder/testimonial` | Generate vouch link, receive vouch | During cohort |
-| `/api/cohorts/[id]` | Public cohort data | Launch |
-| `/api/analytics/views` | Track proof page views | Post-launch |
-| `/api/builder/projects` | CRUD for individual projects | Launch |
+| `/api/cohorts/[id]`        | Public cohort data                 | Launch        |
+| `/api/analytics/views`     | Track proof page views             | Post-launch   |
+| `/api/builder/projects`    | CRUD for individual projects       | Launch        |
 
 ---
 
@@ -95,6 +95,7 @@ Active 3 days ago                          [See live project ↗]
 ### Section 2: Live Project / Impact Evidence
 
 **For code builders (has URL):**
+
 ```
 ┌──────────────────────────────────┐
 │  [Auto-screenshot of live site]  │  🟢 Live
@@ -105,6 +106,7 @@ Tech stack: Next.js · Firebase · Tailwind
 ```
 
 **For operators (no URL):**
+
 ```
 ┌────────────────┐  ┌────────────────┐
 │  [Before photo] │  │  [After photo]  │
@@ -208,6 +210,7 @@ MENTORED
 ### OG Image (auto-generated)
 
 1200x630px. Contents:
+
 - Builder photo (left)
 - Name + one-liner (center)
 - Cohort badge (top right)
@@ -331,21 +334,25 @@ COMMUNITY
 ## Navigation Spec
 
 ### Public (not signed in)
+
 ```
 [Buffalo]   Program   Builders   Opportunities   [Sign in]   [Apply →]
 ```
 
 ### Authenticated (during cohort)
+
 ```
 [Buffalo]   Dashboard   Builders   Opportunities   [/b/handle]   [▾ User]
 ```
 
 ### Authenticated (post-cohort)
+
 ```
 [Buffalo]   Proof Page   Builders   Opportunities   [▾ User]
 ```
 
 ### Editor mode
+
 ```
 [← Dashboard]   [Sign out]     (floating pill)
 ```
@@ -409,6 +416,7 @@ COMMUNITY
 ## Data Model Changes Needed
 
 ### Builder (existing — extend)
+
 ```
 + handle: string (unique, URL-safe)
 + oneLiner: string
@@ -429,6 +437,7 @@ COMMUNITY
 ```
 
 ### Project (new collection)
+
 ```
 id: string
 builderId: string
@@ -447,6 +456,7 @@ updatedAt: timestamp
 ```
 
 ### Vouch (new collection)
+
 ```
 id: string
 builderId: string (who receives the vouch)
@@ -459,6 +469,7 @@ createdAt: timestamp
 ```
 
 ### Cohort (new or extend existing)
+
 ```
 id: string
 name: string (e.g., "Spring 2026")

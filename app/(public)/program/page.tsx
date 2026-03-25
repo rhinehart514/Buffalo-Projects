@@ -64,16 +64,16 @@ export default function ProgramPage() {
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-4">
           <Link
-            href="/signup"
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-medium text-foreground transition-all hover:brightness-110"
+            href="/dashboard"
+            className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-medium text-primary-foreground transition-all hover:bg-primary-hover"
           >
-            Join the next cohort <span>&rarr;</span>
+            Start your proof page &rarr;
           </Link>
           <Link
             href="/signup"
             className="text-sm text-muted-foreground transition-colors hover:text-foreground/80"
           >
-            Or start building solo
+            Or create an account first
           </Link>
         </div>
       </section>
@@ -157,10 +157,10 @@ export default function ProgramPage() {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Link
-              href="/signup"
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-medium text-foreground transition-all hover:brightness-110"
+              href="/dashboard"
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-medium text-primary-foreground transition-all hover:bg-primary-hover"
             >
-              Apply for Spring 2026 <span>&rarr;</span>
+              Start your proof page &rarr;
             </Link>
             <Link
               href="/mentor"
