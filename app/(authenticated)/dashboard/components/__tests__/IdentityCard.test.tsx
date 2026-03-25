@@ -72,7 +72,9 @@ describe("IdentityCard", () => {
 
       expect(screen.getByText("Bob Cohort")).toBeInTheDocument();
       // Cohort name shown as status text (not "Week X of 5")
-      expect(screen.getAllByText("spring-2026").length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText("spring-2026").length).toBeGreaterThanOrEqual(
+        1,
+      );
     });
 
     it("renders impact builder track label", () => {
@@ -334,7 +336,9 @@ describe("IdentityCard", () => {
       );
 
       // Cohort appears in both the status line and the badge
-      expect(screen.getAllByText("spring-2026").length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText("spring-2026").length).toBeGreaterThanOrEqual(
+        1,
+      );
     });
 
     it("does not show cohort badge when no cohort", () => {

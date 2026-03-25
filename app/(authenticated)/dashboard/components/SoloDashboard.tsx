@@ -103,24 +103,39 @@ export function SoloDashboard({
                 : `Hey, ${displayName}`}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              {milestones.length} milestone{milestones.length !== 1 ? "s" : ""}{" "}
-              shipped &middot; {projects.length} project
-              {projects.length !== 1 ? "s" : ""} &middot;{" "}
-              <Link
-                href={`/b/${builder.handle}`}
-                className="text-primary hover:text-primary/80 transition-colors no-underline"
-              >
-                View proof page &rarr;
-              </Link>
+              {milestones.length === 0 && projects.length === 0 ? (
+                "Submit your first milestone to start building your proof page."
+              ) : (
+                <>
+                  {milestones.length} milestone
+                  {milestones.length !== 1 ? "s" : ""} shipped &middot;{" "}
+                  {projects.length} project
+                  {projects.length !== 1 ? "s" : ""} &middot;{" "}
+                  <Link
+                    href={`/b/${builder.handle}`}
+                    className="text-primary hover:text-primary/80 transition-colors no-underline"
+                  >
+                    View proof page &rarr;
+                  </Link>
+                </>
+              )}
             </p>
           </div>
 
-          {/* Intent-organized layout */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {/* ── Row 1: Proof Page (wide) ── */}
-            <div className="lg:col-span-2 space-y-3">
-              <DashboardProofCard builder={builder} />
-              <div className="flex items-center gap-4 flex-wrap">
+          {/* Layout: focused onboarding for new users, full grid for returning */}
+          {milestones.length === 0 && projects.length === 0 ? (
+            <div className="max-w-2xl space-y-6">
+              <DashboardLogWork
+                builder={builder}
+                milestones={milestones}
+                onSubmitMilestone={onSubmitMilestone}
+                onUpdateMilestone={onUpdateMilestone}
+              />
+              <div className="rounded-xl border border-border bg-card p-4">
+                <PageStrengthIndicator score={score} nextAction={nextAction} />
+              </div>
+              <div className="space-y-3">
+                <DashboardProofCard builder={builder} />
                 <PrivacyControl
                   currentPrivacy={currentPrivacy}
                   handle={builder.handle}
@@ -128,104 +143,124 @@ export function SoloDashboard({
                 />
               </div>
             </div>
-
-            {/* Page Strength */}
-            <div className="rounded-xl border border-border bg-card p-4">
-              <PageStrengthIndicator score={score} nextAction={nextAction} />
-            </div>
-
-            {/* ── Row 2: Log Work + Views ── */}
-            <div className="lg:col-span-2">
-              <DashboardLogWork
-                builder={builder}
-                milestones={milestones}
-                onSubmitMilestone={onSubmitMilestone}
-                onUpdateMilestone={onUpdateMilestone}
-              />
-            </div>
-
-            <DashboardViewsCard handle={builder.handle} />
-
-            {/* ── Row 3: Projects + Quick Settings ── */}
-            <div className="rounded-xl border border-border bg-card p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-medium text-foreground">Projects</p>
-                <span className="text-[10px] text-muted-foreground">
-                  {projects.length} project{projects.length !== 1 ? "s" : ""}
-                </span>
-              </div>
-              {projects.length > 0 ? (
-                <div className="space-y-2">
-                  {projects.map((p) => (
-                    <div
-                      key={p.id}
-                      className="rounded-lg border border-border bg-input px-3 py-2"
-                    >
-                      <p className="text-sm font-medium text-foreground truncate">
-                        {p.title}
-                      </p>
-                      {p.description && (
-                        <p className="text-xs text-muted-foreground truncate">
-                          {p.description}
-                        </p>
-                      )}
-                    </div>
-                  ))}
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {/* ── Row 1: Proof Page (wide) ── */}
+              <div className="lg:col-span-2 space-y-3">
+                <DashboardProofCard builder={builder} />
+                <div className="flex items-center gap-4 flex-wrap">
+                  <PrivacyControl
+                    currentPrivacy={currentPrivacy}
+                    handle={builder.handle}
+                    onPrivacyChange={handlePrivacyChange}
+                  />
                 </div>
-              ) : (
-                <>
-                  <p className="text-xs text-muted-foreground">
-                    No projects yet. Add one to get started.
+              </div>
+
+              {/* Page Strength */}
+              <div className="rounded-xl border border-border bg-card p-4">
+                <PageStrengthIndicator score={score} nextAction={nextAction} />
+              </div>
+
+              {/* ── Row 2: Log Work + Views ── */}
+              <div className="lg:col-span-2">
+                <DashboardLogWork
+                  builder={builder}
+                  milestones={milestones}
+                  onSubmitMilestone={onSubmitMilestone}
+                  onUpdateMilestone={onUpdateMilestone}
+                />
+              </div>
+
+              <DashboardViewsCard handle={builder.handle} />
+
+              {/* ── Row 3: Projects + Quick Settings ── */}
+              <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-medium text-foreground">
+                    Projects
                   </p>
-                  <Link
-                    href="/dashboard/settings"
-                    className="inline-block mt-2 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs text-primary hover:text-primary/80 hover:border-border-hover transition-all no-underline"
-                  >
-                    Add project in settings
-                  </Link>
-                </>
-              )}
-            </div>
-
-            <InlineSettings builder={builder} onUpdate={handleSettingsUpdate} />
-
-            {/* ── Row 4: Integrations + Metric ── */}
-            <DashboardIntegrationsCard builder={builder} />
-            <DashboardMetricCard builder={builder} />
-
-            {/* ── Row 5: Opportunities + Vouches + Export ── */}
-            <DashboardOpportunitiesCard
-              builder={builder}
-              opportunities={opportunities}
-            />
-            <DashboardVouchCard
-              handle={builder.handle}
-              vouchCount={vouches.length}
-            />
-            <DashboardExportCard handle={builder.handle} />
-
-            {/* Org dashboard link — shown only if user belongs to an org */}
-            {organizations.length > 0 &&
-              organizations.map((org) => (
-                <Link
-                  key={org.id}
-                  href={`/org/${org.slug}`}
-                  className="rounded-xl border border-border bg-card p-5 space-y-2 hover:border-primary/30 hover:bg-primary/[0.04] transition-all no-underline block"
-                >
-                  <p className="text-sm font-semibold text-foreground">
-                    {org.name}
-                  </p>
-                  {org.description && (
-                    <p className="text-xs text-muted-foreground line-clamp-2">
-                      {org.description}
+                  <span className="text-[10px] text-muted-foreground">
+                    {projects.length} project
+                    {projects.length !== 1 ? "s" : ""}
+                  </span>
+                </div>
+                {projects.length > 0 ? (
+                  <div className="space-y-2">
+                    {projects.map((p) => (
+                      <div
+                        key={p.id}
+                        className="rounded-lg border border-border bg-input px-3 py-2"
+                      >
+                        <p className="text-sm font-medium text-foreground truncate">
+                          {p.title}
+                        </p>
+                        {p.description && (
+                          <p className="text-xs text-muted-foreground truncate">
+                            {p.description}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <>
+                    <p className="text-xs text-muted-foreground">
+                      No projects yet. Add one to get started.
                     </p>
-                  )}
-                  <p className="text-[10px] text-primary">
-                    View org dashboard &rarr;
-                  </p>
-                </Link>
-              ))}
-          </div>
+                    <Link
+                      href="/dashboard/settings"
+                      className="inline-block mt-2 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs text-primary hover:text-primary/80 hover:border-border-hover transition-all no-underline"
+                    >
+                      Add a project &rarr;
+                    </Link>
+                  </>
+                )}
+              </div>
+
+              <InlineSettings
+                builder={builder}
+                onUpdate={handleSettingsUpdate}
+              />
+
+              {/* ── Row 4: Integrations + Metric ── */}
+              <DashboardIntegrationsCard builder={builder} />
+              <DashboardMetricCard builder={builder} />
+
+              {/* ── Row 5: Opportunities + Vouches + Export ── */}
+              <DashboardOpportunitiesCard
+                builder={builder}
+                opportunities={opportunities}
+              />
+              <DashboardVouchCard
+                handle={builder.handle}
+                vouchCount={vouches.length}
+              />
+              <DashboardExportCard handle={builder.handle} />
+
+              {/* Org dashboard link — shown only if user belongs to an org */}
+              {organizations.length > 0 &&
+                organizations.map((org) => (
+                  <Link
+                    key={org.id}
+                    href={`/org/${org.slug}`}
+                    className="rounded-xl border border-border bg-card p-5 space-y-2 hover:border-primary/30 hover:bg-primary/[0.04] transition-all no-underline block"
+                  >
+                    <p className="text-sm font-semibold text-foreground">
+                      {org.name}
+                    </p>
+                    {org.description && (
+                      <p className="text-xs text-muted-foreground line-clamp-2">
+                        {org.description}
+                      </p>
+                    )}
+                    <p className="text-[10px] text-primary">
+                      View org dashboard &rarr;
+                    </p>
+                  </Link>
+                ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

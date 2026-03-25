@@ -108,6 +108,102 @@ export function HomeScreen() {
         </div>
       </div>
 
+      {/* How it works */}
+      <section
+        id="how-it-works"
+        className="scroll-mt-20 border-t border-border px-6 py-20 md:px-12 md:py-28 lg:px-20"
+      >
+        <div className="mx-auto max-w-3xl">
+          <m.p
+            className="mb-4 font-mono text-xs uppercase tracking-[0.3em] text-primary/70"
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            custom={0}
+          >
+            How it works
+          </m.p>
+          <m.h2
+            className="font-display text-3xl font-bold tracking-tight text-foreground md:text-4xl"
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            custom={0.1}
+          >
+            A proof page that builds itself.
+          </m.h2>
+          <m.p
+            className="mt-4 text-base text-muted-foreground md:text-lg"
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            custom={0.2}
+          >
+            Log what you ship each week. Your proof page updates automatically
+            — projects, milestones, metrics, all in one link.
+          </m.p>
+
+          <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-3">
+            {[
+              {
+                step: "01",
+                title: "Log your work",
+                desc: "Ship something? Write what you built, what you learned, and what\u2019s next. Takes 2 minutes.",
+              },
+              {
+                step: "02",
+                title: "Your page builds itself",
+                desc: "Projects, milestones, metrics, and vouches — organized into one proof page automatically.",
+              },
+              {
+                step: "03",
+                title: "Share one link",
+                desc: "Send your proof page to employers, investors, or collaborators. Your work speaks for itself.",
+              },
+            ].map((item, i) => (
+              <m.div
+                key={item.step}
+                className="rounded-xl border border-border bg-card p-6 space-y-3"
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true }}
+                custom={0.25 + i * 0.1}
+              >
+                <p className="font-mono text-xs text-primary/50">
+                  {item.step}
+                </p>
+                <h3 className="text-lg font-semibold text-foreground">
+                  {item.title}
+                </h3>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {item.desc}
+                </p>
+              </m.div>
+            ))}
+          </div>
+
+          <m.div
+            className="mt-8"
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            custom={0.55}
+          >
+            <Link
+              href="/b/jacob-rhinehart"
+              className="text-sm text-primary hover:text-primary/80 transition-colors no-underline"
+            >
+              See a real proof page &rarr;
+            </Link>
+          </m.div>
+        </div>
+      </section>
+
       {/* Support builders */}
       <section className="border-t border-border px-6 py-20 md:px-12 md:py-28 lg:px-20">
         <div className="mx-auto max-w-3xl">

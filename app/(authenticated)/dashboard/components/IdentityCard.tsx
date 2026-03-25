@@ -33,8 +33,7 @@ export function IdentityCard({
   milestones,
   displayName,
 }: IdentityCardProps) {
-  const trackLabel =
-    builder.track === "builder" ? "Builder" : "Impact Builder";
+  const trackLabel = builder.track === "builder" ? "Builder" : "Impact Builder";
   const progress = Math.min(milestones.length * 20, 100);
   const streak = computeStreak(milestones);
   const motivationText =

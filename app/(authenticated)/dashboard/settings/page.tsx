@@ -502,6 +502,13 @@ export default function SettingsPage() {
 
   return (
     <div className="px-6 md:px-12 lg:px-20 py-10 max-w-2xl space-y-8">
+      <Link
+        href="/dashboard"
+        className="inline-flex items-center gap-1.5 text-xs text-muted-foreground/50 hover:text-muted-foreground transition-colors font-mono"
+      >
+        &larr; Dashboard
+      </Link>
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>

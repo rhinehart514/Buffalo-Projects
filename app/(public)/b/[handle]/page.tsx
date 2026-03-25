@@ -123,10 +123,10 @@ export default async function BuilderProofPage({
       />
       <div className="mx-auto px-6 md:px-8 py-20 md:py-28 max-w-2xl space-y-12">
         <Link
-          href="/builders"
+          href="/"
           className="inline-flex items-center gap-1.5 text-xs text-muted-foreground/50 hover:text-muted-foreground transition-colors font-mono"
         >
-          &larr; Builders
+          &larr; Buffalo Projects
         </Link>
 
         {/* ── Section 1: Identity ──────────────────────────────────── */}

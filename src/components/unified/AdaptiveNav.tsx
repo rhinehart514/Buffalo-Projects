@@ -168,10 +168,10 @@ export function AdaptiveNav() {
         className="fixed top-4 right-4 z-50 flex items-center gap-2 rounded-full border border-border bg-background/90 backdrop-blur-sm px-4 py-2"
       >
         <Link
-          href="/dashboard"
+          href={builderHandle ? `/b/${builderHandle}` : "/dashboard"}
           className={`text-xs text-muted-foreground/80 hover:text-foreground transition-colors ${focusRing}`}
         >
-          ← Dashboard
+          ← My Proof Page
         </Link>
         <span className="text-border">|</span>
         <button
@@ -219,7 +219,13 @@ export function AdaptiveNav() {
           <div className="flex items-center gap-6">
             {isAuthenticated ? (
               <>
-                {/* Core nav — Dashboard only (Builders/Opportunities hidden until 10+ builders) */}
+                {/* Core nav — Proof Page primary, Dashboard secondary */}
+                <Link
+                  href={builderHandle ? `/b/${builderHandle}` : "/dashboard"}
+                  className={`text-sm transition-colors ${isActive("/b")} hidden sm:block ${focusRing}`}
+                >
+                  My Proof Page
+                </Link>
                 <Link
                   href="/dashboard"
                   className={`text-sm transition-colors ${isActive("/dashboard")} hidden sm:block ${focusRing}`}
@@ -249,14 +255,6 @@ export function AdaptiveNav() {
                         </p>
                       </div>
 
-                      <Link
-                        href={
-                          builderHandle ? `/b/${builderHandle}` : "/dashboard"
-                        }
-                        className={`block px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors ${focusRing}`}
-                      >
-                        Proof Page
-                      </Link>
                       <Link
                         href="/dashboard/settings"
                         className={`block px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors ${focusRing}`}
@@ -288,18 +286,12 @@ export function AdaptiveNav() {
               </>
             ) : (
               <>
-                {/* Public nav — pre-launch: only show pages with content */}
+                {/* Public nav */}
                 <Link
-                  href="/program"
-                  className={`hidden text-sm transition-colors sm:block ${isActive("/program")} ${focusRing}`}
+                  href="/#how-it-works"
+                  className={`hidden text-sm text-muted-foreground hover:text-foreground transition-colors py-3 sm:block ${focusRing}`}
                 >
-                  Program
-                </Link>
-                <Link
-                  href="/opportunities"
-                  className={`hidden text-sm transition-colors sm:block ${isActive("/opportunities")} ${focusRing}`}
-                >
-                  Opportunities
+                  How it works
                 </Link>
                 <Link
                   href="/signin"
@@ -311,7 +303,7 @@ export function AdaptiveNav() {
                   href="/signup"
                   className={`hidden text-sm font-medium text-foreground bg-primary px-5 py-2 rounded-full hover:brightness-110 transition-all sm:inline-flex ${focusRing}`}
                 >
-                  Early access
+                  Get your proof page
                 </Link>
 
                 {/* Mobile hamburger */}
@@ -336,18 +328,18 @@ export function AdaptiveNav() {
             className="border-t border-border px-6 py-4 flex flex-col sm:hidden bg-background"
           >
             <Link
-              href="/dashboard"
-              className={`text-sm transition-colors ${isActive("/dashboard")} ${focusRing}`}
+              href={builderHandle ? `/b/${builderHandle}` : "/dashboard"}
+              className={`text-sm transition-colors ${isActive("/b")} ${focusRing}`}
               onClick={closeMobileMenu}
             >
-              Dashboard
+              My Proof Page
             </Link>
             <Link
-              href={builderHandle ? `/b/${builderHandle}` : "/dashboard"}
+              href="/dashboard"
               className={`text-sm text-muted-foreground hover:text-foreground transition-colors py-3 ${focusRing}`}
               onClick={closeMobileMenu}
             >
-              Proof Page
+              Dashboard
             </Link>
             <Link
               href="/dashboard/settings"
@@ -380,18 +372,11 @@ export function AdaptiveNav() {
             className="border-t border-border px-6 py-4 flex flex-col sm:hidden bg-background"
           >
             <Link
-              href="/program"
-              className={`text-sm transition-colors ${isActive("/program")} ${focusRing}`}
+              href="/#how-it-works"
+              className={`text-sm text-muted-foreground hover:text-foreground transition-colors py-3 ${focusRing}`}
               onClick={closeMobileMenu}
             >
-              Program
-            </Link>
-            <Link
-              href="/opportunities"
-              className={`text-sm transition-colors ${isActive("/opportunities")} ${focusRing}`}
-              onClick={closeMobileMenu}
-            >
-              Opportunities
+              How it works
             </Link>
             <Link
               href="/signin"
@@ -405,7 +390,7 @@ export function AdaptiveNav() {
               className={`text-sm font-medium text-primary hover:text-primary transition-colors py-3 ${focusRing}`}
               onClick={closeMobileMenu}
             >
-              Early access
+              Get your proof page
             </Link>
           </div>
         )}
