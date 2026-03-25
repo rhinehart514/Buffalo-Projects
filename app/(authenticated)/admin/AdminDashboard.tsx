@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { ApplicationCard } from "./components/ApplicationCard";
 import { OpportunitiesPanel } from "./components/OpportunitiesPanel";
+import { OrgsPanel } from "./components/OrgsPanel";
 import { PodsPanel } from "./components/PodsPanel";
 import type {
   Application,
@@ -325,6 +326,7 @@ export function AdminDashboard() {
               "builders",
               "pods",
               "opportunities",
+              "orgs",
             ] as const
           ).map((t) => (
             <button
@@ -577,6 +579,8 @@ export function AdminDashboard() {
         )}
 
         {tab === "opportunities" && <OpportunitiesPanel />}
+
+        {tab === "orgs" && <OrgsPanel />}
       </div>
     </div>
   );

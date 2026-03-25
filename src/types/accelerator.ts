@@ -159,6 +159,7 @@ export interface Opportunity {
   title: string;
   description: string;
   organization: string;
+  orgId?: string; // Links to organizations collection — auto-set for org members
   type:
     | "internship"
     | "job"
@@ -189,6 +190,20 @@ export interface Vouch {
   text: string | null;
   createdAt: Date;
   completedAt: Date | null;
+}
+
+// ── Organizations ───────────────────────────────────────────────────
+
+export interface Organization {
+  id: string;
+  name: string;
+  slug: string; // URL-safe identifier, e.g. "tech-buffalo"
+  logoUrl?: string;
+  linkedinUrl?: string; // Company LinkedIn page — instant credibility
+  description?: string;
+  memberUids: string[]; // Firebase UIDs of people who can post as this org
+  createdBy: string; // Admin who created it
+  createdAt: Date;
 }
 
 // ── Week Prompts ────────────────────────────────────────────────────

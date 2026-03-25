@@ -7,6 +7,7 @@ import {
   createOpportunity,
   getBuilder,
   getMatchedOpportunities,
+  getOrganizationsForUser,
 } from "@/services/acceleratorService";
 import { adminDb } from "@/services/firebaseAdmin";
 import type { Opportunity } from "@/types/accelerator";
@@ -142,17 +143,23 @@ export async function POST(request: Request) {
       .map((t) => t.trim().toLowerCase())
       .slice(0, 10);
 
+    // Auto-link to org if the user is a member of one
+    const userOrgs = await getOrganizationsForUser(decoded.uid);
+    const primaryOrg = userOrgs[0]; // Use first org if member of multiple
+
     const opportunity = await createOpportunity({
       title: title.trim(),
       description: description.trim(),
-      organization: organization?.trim() || "Community",
+      organization: organization?.trim() || primaryOrg?.name || "Community",
+      ...(primaryOrg ? { orgId: primaryOrg.id } : {}),
       type: type as Opportunity["type"],
       tags: sanitizedTags,
       deadline: deadline?.trim() || undefined,
       link: sanitizedLink,
       addedBy: decoded.uid,
       active: true,
-      status: "pending",
+      // Org members' opportunities skip moderation
+      status: primaryOrg ? "approved" : "pending",
       flagCount: 0,
       flaggedBy: [],
     });

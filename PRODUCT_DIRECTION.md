@@ -74,6 +74,7 @@ You're not shipping a product — you're creating impact where you already are. 
 **Builders have permanent, living proof of what they built — and get found for it.**
 
 Two measurable behaviors:
+
 1. A builder shares their proof page URL with someone who matters
 2. An evaluator finds a builder through the platform
 
@@ -89,50 +90,50 @@ The core product. Everything else feeds the proof page or amplifies it.
 
 A single-scroll public page that presents a builder's work professionally. Sections hide when empty for external viewers; builders see guidance.
 
-| Micro-feature | Status | Description |
-|---|---|---|
-| Identity block (name, photo, one-liner, tags, track) | Built | Above-the-fold first impression |
-| Live project preview (iframe + status dot) | Built | Shows the actual deployed project |
-| Activity heatmap | Built | Visual proof of consistent work |
-| Animated milestone journey | Built | Week-by-week story of what was built |
-| Vouch display cards | Built | Endorsements shown inline |
-| Impact/metrics section | Built | Quantified outcomes |
-| About + social links | Built | Builder context |
-| Matched opportunities | Built | Relevant opportunities shown on proof page |
-| QR code generation | Built | Physical sharing affordance |
-| Share button | Built | Social sharing |
-| Adaptive section hiding | Built | Empty sections invisible to visitors |
-| OG image (dynamic, auto-generated) | Built | Social preview card |
-| Schema markup (JSON-LD) | Built | SEO discoverability |
-| View tracking | Built | Records page views with referrer data |
-| Skill tag auto-detection from GitHub | Built | Tags populated from repo languages/topics |
-| Cohort badge | Built | Trust signal (expandable) |
-| Before/after transformation card | Not built | Visual storytelling for Impact track |
-| Project sub-pages (`/b/[handle]/[project]`) | Not built | Deep dive into individual projects |
-| Body of Work section (repeat builders) | Not built | Multiple ventures displayed |
-| Mentored section (ecosystem leaders) | Not built | Mentor impact visualization |
+| Micro-feature                                        | Status    | Description                                |
+| ---------------------------------------------------- | --------- | ------------------------------------------ |
+| Identity block (name, photo, one-liner, tags, track) | Built     | Above-the-fold first impression            |
+| Live project preview (iframe + status dot)           | Built     | Shows the actual deployed project          |
+| Activity heatmap                                     | Built     | Visual proof of consistent work            |
+| Animated milestone journey                           | Built     | Week-by-week story of what was built       |
+| Vouch display cards                                  | Built     | Endorsements shown inline                  |
+| Impact/metrics section                               | Built     | Quantified outcomes                        |
+| About + social links                                 | Built     | Builder context                            |
+| Matched opportunities                                | Built     | Relevant opportunities shown on proof page |
+| QR code generation                                   | Built     | Physical sharing affordance                |
+| Share button                                         | Built     | Social sharing                             |
+| Adaptive section hiding                              | Built     | Empty sections invisible to visitors       |
+| OG image (dynamic, auto-generated)                   | Built     | Social preview card                        |
+| Schema markup (JSON-LD)                              | Built     | SEO discoverability                        |
+| View tracking                                        | Built     | Records page views with referrer data      |
+| Skill tag auto-detection from GitHub                 | Built     | Tags populated from repo languages/topics  |
+| Cohort badge                                         | Built     | Trust signal (expandable)                  |
+| Before/after transformation card                     | Not built | Visual storytelling for Impact track       |
+| Project sub-pages (`/b/[handle]/[project]`)          | Not built | Deep dive into individual projects         |
+| Body of Work section (repeat builders)               | Not built | Multiple ventures displayed                |
+| Mentored section (ecosystem leaders)                 | Not built | Mentor impact visualization                |
 
 #### Feature: View Analytics — BUILT
 
 Builder sees who's looking at their proof page.
 
-| Micro-feature | Status | Description |
-|---|---|---|
-| Total view count | Built | Lifetime + 7-day rolling |
-| Views by day (chart data) | Built | Daily breakdown |
-| Top referrers | Built | Where visitors come from (top 5) |
-| Dashboard views card | Built | At-a-glance on dashboard |
-| View notifications ("Your work was seen") | Not built | Push/email when someone views |
+| Micro-feature                             | Status    | Description                      |
+| ----------------------------------------- | --------- | -------------------------------- |
+| Total view count                          | Built     | Lifetime + 7-day rolling         |
+| Views by day (chart data)                 | Built     | Daily breakdown                  |
+| Top referrers                             | Built     | Where visitors come from (top 5) |
+| Dashboard views card                      | Built     | At-a-glance on dashboard         |
+| View notifications ("Your work was seen") | Not built | Push/email when someone views    |
 
 #### Feature: Badge Distribution — BUILT
 
 Embeddable badges for deployed projects and GitHub READMEs.
 
-| Micro-feature | Status | Description |
-|---|---|---|
-| "Buffalo Builder" SVG badge | Built | Per-handle, cached 24h |
-| "Built with Buffalo" badge | Built | For live project sites |
-| Embed code copy (dashboard) | Built | One-click copy |
+| Micro-feature               | Status | Description            |
+| --------------------------- | ------ | ---------------------- |
+| "Buffalo Builder" SVG badge | Built  | Per-handle, cached 24h |
+| "Built with Buffalo" badge  | Built  | For live project sites |
+| Embed code copy (dashboard) | Built  | One-click copy         |
 
 ---
 
@@ -144,49 +145,49 @@ How builders record what they did, shipped, and learned.
 
 Structured weekly entries: shipped / learned / next + evidence links.
 
-| Micro-feature | Status | Description |
-|---|---|---|
-| Three-field form (shipped, learned, next) | Built | Core input |
-| Evidence link attachments | Built | URLs inline with milestones |
-| Track-specific weekly prompts | Built | Builder vs. Impact Builder prompts |
-| Draft auto-save (localStorage) | Built | Never lose work |
-| Keyboard shortcut submit (Cmd+Enter) | Built | Power user affordance |
-| Edit mode for past milestones | Built | Correct mistakes |
-| Validation (5000 char limit) | Built | Prevents abuse |
+| Micro-feature                             | Status | Description                        |
+| ----------------------------------------- | ------ | ---------------------------------- |
+| Three-field form (shipped, learned, next) | Built  | Core input                         |
+| Evidence link attachments                 | Built  | URLs inline with milestones        |
+| Track-specific weekly prompts             | Built  | Builder vs. Impact Builder prompts |
+| Draft auto-save (localStorage)            | Built  | Never lose work                    |
+| Keyboard shortcut submit (Cmd+Enter)      | Built  | Power user affordance              |
+| Edit mode for past milestones             | Built  | Correct mistakes                   |
+| Validation (5000 char limit)              | Built  | Prevents abuse                     |
 
 #### Feature: Project Context Workspace — BUILT
 
 Structured thinking tool: Business Model Canvas, documents, journey, weekly updates.
 
-| Micro-feature | Status | Description |
-|---|---|---|
-| Business Model Canvas | Built | 9-block structured canvas |
-| Document Manager | Built | File/link organization |
-| Project Journey view | Built | Timeline of project evolution |
-| Weekly Updates | Built | Structured periodic reflection |
-| Version History | Built | Track workspace changes |
-| Autosave | Built | Fire-and-forget persistence |
-| Import | Built | Bring in external data |
+| Micro-feature         | Status | Description                    |
+| --------------------- | ------ | ------------------------------ |
+| Business Model Canvas | Built  | 9-block structured canvas      |
+| Document Manager      | Built  | File/link organization         |
+| Project Journey view  | Built  | Timeline of project evolution  |
+| Weekly Updates        | Built  | Structured periodic reflection |
+| Version History       | Built  | Track workspace changes        |
+| Autosave              | Built  | Fire-and-forget persistence    |
+| Import                | Built  | Bring in external data         |
 
 #### Feature: Context Export — BUILT
 
 Export project context as markdown for AI agents, evaluators, applications.
 
-| Micro-feature | Status | Description |
-|---|---|---|
-| Markdown export (canvas + milestones + links) | Built | Full project context |
-| JSON export | Not built | Machine-readable format |
-| PDF export | Not built | Human-readable for applications |
+| Micro-feature                                 | Status    | Description                     |
+| --------------------------------------------- | --------- | ------------------------------- |
+| Markdown export (canvas + milestones + links) | Built     | Full project context            |
+| JSON export                                   | Not built | Machine-readable format         |
+| PDF export                                    | Not built | Human-readable for applications |
 
 #### Feature: Impact Canvas — NOT BUILT
 
 Dedicated workspace for Impact Builder track (non-code builders).
 
-| Micro-feature | Status | Description |
-|---|---|---|
-| What was broken → What you changed → Who affected → Result → Evidence | Not built | Impact-specific structure |
-| Before/after framing | Not built | Visual comparison |
-| Metric-oriented prompts | Not built | Quantified impact guidance |
+| Micro-feature                                                         | Status    | Description                |
+| --------------------------------------------------------------------- | --------- | -------------------------- |
+| What was broken → What you changed → Who affected → Result → Evidence | Not built | Impact-specific structure  |
+| Before/after framing                                                  | Not built | Visual comparison          |
+| Metric-oriented prompts                                               | Not built | Quantified impact guidance |
 
 ---
 
@@ -198,30 +199,30 @@ How builders get witnessed, endorsed, and found.
 
 Structured endorsements from people who witnessed the work. No auth required to vouch.
 
-| Micro-feature | Status | Description |
-|---|---|---|
-| Token-based vouch links (builder sends, anyone submits) | Built | Frictionless endorsement |
-| Vouch form (name, role, text) | Built | 500 char limit |
-| Vouch display on proof page | Built | Quote + attribution cards |
-| Dashboard vouch card (send links) | Built | Easy access to share |
-| Invalid/completed token handling | Built | Error states |
-| Structured vouch fields (relationship, contribution, outcome) | Not built | Richer endorsement data |
+| Micro-feature                                                 | Status    | Description               |
+| ------------------------------------------------------------- | --------- | ------------------------- |
+| Token-based vouch links (builder sends, anyone submits)       | Built     | Frictionless endorsement  |
+| Vouch form (name, role, text)                                 | Built     | 500 char limit            |
+| Vouch display on proof page                                   | Built     | Quote + attribution cards |
+| Dashboard vouch card (send links)                             | Built     | Easy access to share      |
+| Invalid/completed token handling                              | Built     | Error states              |
+| Structured vouch fields (relationship, contribution, outcome) | Not built | Richer endorsement data   |
 
 #### Feature: Opportunity Feed — BUILT
 
 Public opportunity board matched to builder skills. No auth required to browse.
 
-| Micro-feature | Status | Description |
-|---|---|---|
-| Type filters (job, internship, grant, mentorship, etc.) | Built | Category browsing |
-| Search | Built | Text search |
-| Tag-based matching (builder tags ↔ opportunity tags) | Built | Relevance matching |
-| Saved opportunities (authenticated) | Built | Personal bookmarks |
-| Community POST (any auth user can submit) | Built | Crowdsourced opportunities |
-| Dashboard opportunity card | Built | At-a-glance matches |
-| Proof page matched opportunities | Built | Shown on public page |
-| Evaluator rubric view | Not built | Evaluator-facing structured assessment |
-| Org contexts (employer-side creation) | Not built | Forage-style opt-in model |
+| Micro-feature                                           | Status    | Description                            |
+| ------------------------------------------------------- | --------- | -------------------------------------- |
+| Type filters (job, internship, grant, mentorship, etc.) | Built     | Category browsing                      |
+| Search                                                  | Built     | Text search                            |
+| Tag-based matching (builder tags ↔ opportunity tags)    | Built     | Relevance matching                     |
+| Saved opportunities (authenticated)                     | Built     | Personal bookmarks                     |
+| Community POST (any auth user can submit)               | Built     | Crowdsourced opportunities             |
+| Dashboard opportunity card                              | Built     | At-a-glance matches                    |
+| Proof page matched opportunities                        | Built     | Shown on public page                   |
+| Evaluator rubric view                                   | Not built | Evaluator-facing structured assessment |
+| Org contexts (employer-side creation)                   | Not built | Forage-style opt-in model              |
 
 ---
 
@@ -233,36 +234,36 @@ Platform intelligence that makes the proof page self-updating.
 
 Connect GitHub once, proof page auto-updates from code activity.
 
-| Micro-feature | Status | Description |
-|---|---|---|
-| GitHub OAuth flow | Built | One-click connect |
-| Auto-populate profile (username, avatar, bio, repo URL) | Built | Zero-effort setup |
-| Tag detection from repo languages + topics | Built | Auto-skill-tagging |
-| Webhook: push events → update lastActiveAt | Built | Activity freshness |
-| Webhook: deployment_status → project status | Built | Deploy detection |
+| Micro-feature                                           | Status | Description        |
+| ------------------------------------------------------- | ------ | ------------------ |
+| GitHub OAuth flow                                       | Built  | One-click connect  |
+| Auto-populate profile (username, avatar, bio, repo URL) | Built  | Zero-effort setup  |
+| Tag detection from repo languages + topics              | Built  | Auto-skill-tagging |
+| Webhook: push events → update lastActiveAt              | Built  | Activity freshness |
+| Webhook: deployment_status → project status             | Built  | Deploy detection   |
 
 #### Feature: URL Health Monitoring — BUILT
 
 Platform checks if builder's live project is still up.
 
-| Micro-feature | Status | Description |
-|---|---|---|
-| HEAD request with 5s timeout | Built | Status check |
-| Live/down status dot on proof page | Built | Visual indicator |
-| Batch processing (groups of 5) | Built | Scalable |
-| CRON-triggered checks | Built | Automated |
-| Auto-screenshot of live project | Partial | Uses external API, not self-hosted |
+| Micro-feature                      | Status  | Description                        |
+| ---------------------------------- | ------- | ---------------------------------- |
+| HEAD request with 5s timeout       | Built   | Status check                       |
+| Live/down status dot on proof page | Built   | Visual indicator                   |
+| Batch processing (groups of 5)     | Built   | Scalable                           |
+| CRON-triggered checks              | Built   | Automated                          |
+| Auto-screenshot of live project    | Partial | Uses external API, not self-hosted |
 
 #### Feature: Weekly Digest — BUILT
 
 Passive engagement: what happened this week across the platform.
 
-| Micro-feature | Status | Description |
-|---|---|---|
-| Digest data generation (milestones, opportunities, counts) | Built | Content assembly |
-| Personalized HTML email | Built | Per-builder content |
-| Email opt-out respect | Built | `emailNotifications` flag |
-| Resend integration | Built | Email provider (needs env config) |
+| Micro-feature                                              | Status | Description                       |
+| ---------------------------------------------------------- | ------ | --------------------------------- |
+| Digest data generation (milestones, opportunities, counts) | Built  | Content assembly                  |
+| Personalized HTML email                                    | Built  | Per-builder content               |
+| Email opt-out respect                                      | Built  | `emailNotifications` flag         |
+| Resend integration                                         | Built  | Email provider (needs env config) |
 
 ---
 
@@ -274,61 +275,61 @@ The 5-week program that accelerates proof page creation. Amplifier, not core.
 
 Builder's home base. Six states: loading, error, not-signed-in, not-builder, ready, solo.
 
-| Micro-feature | Status | Description |
-|---|---|---|
-| Pre-launch state (setup prompts, countdown, curriculum preview) | Built | Before cohort starts |
-| Active state (week context, milestone form, pod status) | Built | During cohort |
-| Post-cohort state (proof page preview, share, keep-alive prompts) | Built | After cohort ends |
-| Solo state (non-cohort builders) | Built | Solo onboarding |
-| Identity card | Built | Name, one-liner, tags, track |
-| Timeline (past milestones) | Built | Scrollable history |
-| Project preview card | Built | Live site iframe |
-| Network card (pod members) | Built | Social accountability |
-| Integrations card (GitHub, settings) | Built | Connection management |
-| Export card | Built | Context export access |
-| Metric widget | Built | Custom metric tracking |
-| Pod effort signals ("3 of 5 submitted") | Not built | Social proof nudge |
-| Goal gradient progress bar | Not built | Motivation mechanic |
-| "You shipped" celebration moment | Not built | Confetti/animation on submit |
-| Implementation intention prompt ("what + when") | Not built | Commitment device |
+| Micro-feature                                                     | Status    | Description                  |
+| ----------------------------------------------------------------- | --------- | ---------------------------- |
+| Pre-launch state (setup prompts, countdown, curriculum preview)   | Built     | Before cohort starts         |
+| Active state (week context, milestone form, pod status)           | Built     | During cohort                |
+| Post-cohort state (proof page preview, share, keep-alive prompts) | Built     | After cohort ends            |
+| Solo state (non-cohort builders)                                  | Built     | Solo onboarding              |
+| Identity card                                                     | Built     | Name, one-liner, tags, track |
+| Timeline (past milestones)                                        | Built     | Scrollable history           |
+| Project preview card                                              | Built     | Live site iframe             |
+| Network card (pod members)                                        | Built     | Social accountability        |
+| Integrations card (GitHub, settings)                              | Built     | Connection management        |
+| Export card                                                       | Built     | Context export access        |
+| Metric widget                                                     | Built     | Custom metric tracking       |
+| Pod effort signals ("3 of 5 submitted")                           | Not built | Social proof nudge           |
+| Goal gradient progress bar                                        | Not built | Motivation mechanic          |
+| "You shipped" celebration moment                                  | Not built | Confetti/animation on submit |
+| Implementation intention prompt ("what + when")                   | Not built | Commitment device            |
 
 #### Feature: Cohort Showcase — BUILT
 
 Public page showing all builders in a cohort.
 
-| Micro-feature | Status | Description |
-|---|---|---|
-| Builder grid with cards | Built | Name, handle, one-liner, avatar, tags |
-| Season/year URL scheme | Built | `/cohorts/spring-2026` |
-| SEO metadata | Built | Discoverable |
-| CTA to join | Built | Recruitment |
+| Micro-feature           | Status | Description                           |
+| ----------------------- | ------ | ------------------------------------- |
+| Builder grid with cards | Built  | Name, handle, one-liner, avatar, tags |
+| Season/year URL scheme  | Built  | `/cohorts/spring-2026`                |
+| SEO metadata            | Built  | Discoverable                          |
+| CTA to join             | Built  | Recruitment                           |
 
 #### Feature: Pod Management — BUILT
 
 Small groups (4-6) for accountability during cohort.
 
-| Micro-feature | Status | Description |
-|---|---|---|
-| Pod view with member cards | Built | See your pod |
-| Pod comments | Built | Async communication |
-| Member → proof page links | Built | Cross-linking |
-| Pod attestation (members vouch for witnessed work) | Not built | Peer verification |
+| Micro-feature                                      | Status    | Description         |
+| -------------------------------------------------- | --------- | ------------------- |
+| Pod view with member cards                         | Built     | See your pod        |
+| Pod comments                                       | Built     | Async communication |
+| Member → proof page links                          | Built     | Cross-linking       |
+| Pod attestation (members vouch for witnessed work) | Not built | Peer verification   |
 
 ---
 
 ### System 6: Identity & Auth — BUILT
 
-| Feature | Status |
-|---|---|
-| LinkedIn OAuth (primary) | Built |
-| Email/password auth | Built |
-| Session cookie (server-side, Vercel Edge compatible) | Built |
-| Builder profile | Built |
-| Handle system (`/b/[handle]`) | Built |
-| Photo upload | Built |
-| Admin panel (16+ endpoints) | Built |
-| Mentor profiles + application | Built |
-| Builders directory (search, filter by cohort/track) | Built |
+| Feature                                              | Status |
+| ---------------------------------------------------- | ------ |
+| LinkedIn OAuth (primary)                             | Built  |
+| Email/password auth                                  | Built  |
+| Session cookie (server-side, Vercel Edge compatible) | Built  |
+| Builder profile                                      | Built  |
+| Handle system (`/b/[handle]`)                        | Built  |
+| Photo upload                                         | Built  |
+| Admin panel (16+ endpoints)                          | Built  |
+| Mentor profiles + application                        | Built  |
+| Builders directory (search, filter by cohort/track)  | Built  |
 
 ---
 
@@ -336,31 +337,31 @@ Small groups (4-6) for accountability during cohort.
 
 Only listing actual features — things a builder would notice and use deliberately.
 
-| Feature | System | User Goal | Priority Signal |
-|---|---|---|---|
-| **Impact Canvas** | Work Logging | "Structure my non-code impact work" | Blocks Impact Builder track |
-| **View Notifications** | Proof Engine | "Know when someone looks at my work" | Solo retention mechanic |
-| **Project Sub-Pages** | Proof Engine | "Deep dive into individual projects" | Repeat/accomplished builders |
-| **Structured Vouches** | Recognition | "Richer endorsements (relationship, contribution, outcome)" | Trust depth |
-| **Org Contexts** | Recognition | "Employers create contexts, builders opt in" | Forage model / Layer 3 |
-| **Evaluator Rubric** | Recognition | "Structured assessment for hiring/grants" | Layer 3 |
+| Feature                | System       | User Goal                                                   | Priority Signal              |
+| ---------------------- | ------------ | ----------------------------------------------------------- | ---------------------------- |
+| **Impact Canvas**      | Work Logging | "Structure my non-code impact work"                         | Blocks Impact Builder track  |
+| **View Notifications** | Proof Engine | "Know when someone looks at my work"                        | Solo retention mechanic      |
+| **Project Sub-Pages**  | Proof Engine | "Deep dive into individual projects"                        | Repeat/accomplished builders |
+| **Structured Vouches** | Recognition  | "Richer endorsements (relationship, contribution, outcome)" | Trust depth                  |
+| **Org Contexts**       | Recognition  | "Employers create contexts, builders opt in"                | Forage model / Layer 3       |
+| **Evaluator Rubric**   | Recognition  | "Structured assessment for hiring/grants"                   | Layer 3                      |
 
 ## Micro-features Not Built (grouped by parent)
 
-| Parent Feature | Micro-feature | Impact |
-|---|---|---|
-| Proof Page | Before/after transformation card | Impact Builder visual storytelling |
-| Proof Page | Project sub-pages | Depth for accomplished builders |
-| Proof Page | Body of Work section | Multiple ventures |
-| Proof Page | Mentored section | Mentor impact viz |
-| Context Export | JSON export | Machine-readable |
-| Context Export | PDF export | Application-ready |
-| Dashboard | Pod effort signals | Social proof nudge |
-| Dashboard | Goal gradient | Motivation mechanic |
-| Dashboard | Celebration moment | Dopamine on submit |
-| Dashboard | Implementation intention prompt | Commitment device |
-| Pod | Pod attestation | Peer verification |
-| URL Monitor | Self-hosted screenshot | Remove external dependency |
+| Parent Feature | Micro-feature                    | Impact                             |
+| -------------- | -------------------------------- | ---------------------------------- |
+| Proof Page     | Before/after transformation card | Impact Builder visual storytelling |
+| Proof Page     | Project sub-pages                | Depth for accomplished builders    |
+| Proof Page     | Body of Work section             | Multiple ventures                  |
+| Proof Page     | Mentored section                 | Mentor impact viz                  |
+| Context Export | JSON export                      | Machine-readable                   |
+| Context Export | PDF export                       | Application-ready                  |
+| Dashboard      | Pod effort signals               | Social proof nudge                 |
+| Dashboard      | Goal gradient                    | Motivation mechanic                |
+| Dashboard      | Celebration moment               | Dopamine on submit                 |
+| Dashboard      | Implementation intention prompt  | Commitment device                  |
+| Pod            | Pod attestation                  | Peer verification                  |
+| URL Monitor    | Self-hosted screenshot           | Remove external dependency         |
 
 ---
 

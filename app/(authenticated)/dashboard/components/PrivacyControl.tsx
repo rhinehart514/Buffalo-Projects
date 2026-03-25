@@ -9,7 +9,6 @@ import { getIdToken } from "@/lib/getIdToken";
 import { privacyLabel, privacyDescription } from "@/lib/privacy";
 import type { ProjectPrivacy } from "@/types/accelerator";
 
-
 interface PrivacyControlProps {
   currentPrivacy: ProjectPrivacy;
   handle: string;

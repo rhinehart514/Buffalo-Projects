@@ -84,7 +84,8 @@ export function SignUpScreen() {
             Get early access
           </h3>
           <p className="text-sm text-muted-foreground">
-            We&apos;re building in public. Create your account and be first in line.
+            We&apos;re building in public. Create your account and be first in
+            line.
           </p>
         </div>
 

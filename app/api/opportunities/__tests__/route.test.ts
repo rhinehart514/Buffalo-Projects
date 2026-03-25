@@ -26,6 +26,7 @@ vi.mock("@/services/acceleratorService", () => ({
   getBuilder: vi.fn(),
   getMatchedOpportunities: vi.fn(),
   createOpportunity: vi.fn(),
+  getOrganizationsForUser: vi.fn().mockResolvedValue([]),
 }));
 
 vi.mock("@/services/firebaseAdmin", () => ({

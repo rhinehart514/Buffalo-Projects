@@ -26,7 +26,19 @@ export type Tab =
   | "mentors"
   | "builders"
   | "pods"
-  | "opportunities";
+  | "opportunities"
+  | "orgs";
+
+export interface OrgItem {
+  id: string;
+  name: string;
+  slug: string;
+  logoUrl?: string;
+  linkedinUrl?: string;
+  description?: string;
+  memberUids: string[];
+  createdBy: string;
+}
 
 export interface BuilderItem {
   uid: string;

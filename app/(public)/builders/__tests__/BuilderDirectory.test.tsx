@@ -325,7 +325,9 @@ describe("BuilderDirectory", () => {
     mockAuthStore.user = { uid: "u1" } as any;
     render(<BuilderDirectory initialBuilders={[]} />);
 
-    expect(screen.getByText("Proof pages are coming soon.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Proof pages are coming soon."),
+    ).toBeInTheDocument();
   });
 
   it("shows no-match empty state when search has no results", () => {

@@ -473,6 +473,15 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ── Organizations ─────────────────────────────────────────────
+    match /organizations/{orgId} {
+      // Members can read their own org
+      allow read: if isAuthenticated() &&
+                     request.auth.uid in resource.data.memberUids;
+      // All writes via Admin SDK only (admin panel)
+      allow create, update, delete: if false;
+    }
+
     // ── Vouches ─────────────────────────────────────────────────
     match /vouches/{vouchId} {
       allow read: if true;
