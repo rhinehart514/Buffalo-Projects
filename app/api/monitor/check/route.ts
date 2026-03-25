@@ -52,6 +52,12 @@ async function checkUrl(url: string): Promise<"live" | "down"> {
  * Check auth: either x-api-key matches MONITOR_API_KEY env var, or admin auth.
  */
 async function isAuthorized(request: Request): Promise<boolean> {
+  const cronSecret = process.env["CRON_SECRET"];
+  const authHeader = request.headers.get("authorization");
+  if (cronSecret && authHeader === `Bearer ${cronSecret}`) {
+    return true;
+  }
+
   const apiKey = request.headers.get("x-api-key");
   const monitorKey = process.env["MONITOR_API_KEY"];
   if (monitorKey && apiKey === monitorKey) {
@@ -62,17 +68,80 @@ async function isAuthorized(request: Request): Promise<boolean> {
   return admin !== null;
 }
 
-// ── GET: Single URL check ────────────────────────────────────────────
+// ── Batch check (shared by GET cron + POST) ─────────────────────────
+
+async function runBatchCheck() {
+  try {
+    const allBuilders = await listBuilders();
+    const withUrls = allBuilders.filter(
+      (b) => b.projectUrl && b.projectUrl.trim().length > 0,
+    );
+
+    let live = 0;
+    let down = 0;
+
+    const BATCH_SIZE = 5;
+    for (let i = 0; i < withUrls.length; i += BATCH_SIZE) {
+      const batch = withUrls.slice(i, i + BATCH_SIZE);
+      const results = await Promise.all(
+        batch.map(async (builder) => {
+          const normalized = normalizeUrl(builder.projectUrl!);
+          if (!normalized) {
+            return { uid: builder.uid, status: "down" as const };
+          }
+          const status = await checkUrl(normalized);
+          return { uid: builder.uid, status };
+        }),
+      );
+
+      for (const result of results) {
+        try {
+          await updateBuilder(result.uid, {
+            projectUrlStatus: result.status,
+            projectUrlLastChecked: new Date(),
+          });
+          if (result.status === "live") {
+            live++;
+          } else {
+            down++;
+          }
+        } catch (err) {
+          console.error(`Failed to update builder ${result.uid} status:`, err);
+          down++;
+        }
+      }
+    }
+
+    return NextResponse.json({
+      checked: withUrls.length,
+      live,
+      down,
+    });
+  } catch (err) {
+    console.error("Batch monitor check error:", err);
+    return NextResponse.json(
+      { error: "Failed to run batch check" },
+      { status: 500 },
+    );
+  }
+}
+
+// ── GET: Single URL check (or cron-triggered batch) ─────────────────
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const handle = url.searchParams.get("handle");
 
+  // Cron-triggered batch check: no handle param + valid cron auth
   if (!handle) {
-    return NextResponse.json(
-      { error: "handle query parameter is required" },
-      { status: 400 },
-    );
+    const authorized = await isAuthorized(request);
+    if (!authorized) {
+      return NextResponse.json(
+        { error: "handle query parameter is required" },
+        { status: 400 },
+      );
+    }
+    return runBatchCheck();
   }
 
   try {
@@ -130,59 +199,5 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  try {
-    const allBuilders = await listBuilders();
-    const withUrls = allBuilders.filter(
-      (b) => b.projectUrl && b.projectUrl.trim().length > 0,
-    );
-
-    let live = 0;
-    let down = 0;
-
-    // Process in batches of 5 to avoid overwhelming the server
-    const BATCH_SIZE = 5;
-    for (let i = 0; i < withUrls.length; i += BATCH_SIZE) {
-      const batch = withUrls.slice(i, i + BATCH_SIZE);
-      const results = await Promise.all(
-        batch.map(async (builder) => {
-          const normalized = normalizeUrl(builder.projectUrl!);
-          if (!normalized) {
-            return { uid: builder.uid, status: "down" as const };
-          }
-          const status = await checkUrl(normalized);
-          return { uid: builder.uid, status };
-        }),
-      );
-
-      // Update each builder
-      for (const result of results) {
-        try {
-          await updateBuilder(result.uid, {
-            projectUrlStatus: result.status,
-            projectUrlLastChecked: new Date(),
-          });
-          if (result.status === "live") {
-            live++;
-          } else {
-            down++;
-          }
-        } catch (err) {
-          console.error(`Failed to update builder ${result.uid} status:`, err);
-          down++;
-        }
-      }
-    }
-
-    return NextResponse.json({
-      checked: withUrls.length,
-      live,
-      down,
-    });
-  } catch (err) {
-    console.error("Batch monitor check error:", err);
-    return NextResponse.json(
-      { error: "Failed to run batch check" },
-      { status: 500 },
-    );
-  }
+  return runBatchCheck();
 }

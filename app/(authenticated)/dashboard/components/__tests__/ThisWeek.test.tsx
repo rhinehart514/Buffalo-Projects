@@ -105,35 +105,6 @@ describe("ThisWeek", () => {
     expect(screen.getByText("Demo Day")).toBeInTheDocument();
   });
 
-  // ─── Solo vs Cohort Mode ─────────────────────────────────────────
-
-  it("renders solo mode with milestone count header", () => {
-    render(
-      <ThisWeek
-        builder={makeBuilder({ mode: "solo" })}
-        milestones={[makeMilestone({ week: 1 })]}
-        onSubmitMilestone={onSubmitMilestone}
-      />,
-    );
-
-    expect(screen.getByText(/1 milestone shipped/i)).toBeInTheDocument();
-  });
-
-  it("renders solo mode plural for multiple milestones", () => {
-    render(
-      <ThisWeek
-        builder={makeBuilder({ mode: "solo" })}
-        milestones={[
-          makeMilestone({ id: "m1", week: 1 }),
-          makeMilestone({ id: "m2", week: 2 }),
-        ]}
-        onSubmitMilestone={onSubmitMilestone}
-      />,
-    );
-
-    expect(screen.getByText(/2 milestones shipped/i)).toBeInTheDocument();
-  });
-
   // ─── Curriculum Display ──────────────────────────────────────────
 
   it("shows curriculum title and deliverable for current week", () => {
@@ -191,54 +162,6 @@ describe("ThisWeek", () => {
 
     fireEvent.click(screen.getByText("Submit milestone"));
     expect(screen.getByTestId("milestone-form-w1")).toBeInTheDocument();
-  });
-
-  // ─── Solo Mode: Form & Complete ─────────────────────────────────
-
-  it("shows submit button in solo mode with label including milestone number", () => {
-    render(
-      <ThisWeek
-        builder={makeBuilder({ mode: "solo" })}
-        milestones={[makeMilestone({ week: 1 })]}
-        onSubmitMilestone={onSubmitMilestone}
-      />,
-    );
-
-    const btn = screen.getByRole("button", { name: /Submit milestone #2/ });
-    expect(btn).toBeInTheDocument();
-  });
-
-  it("shows 'Proof page complete' badge in solo mode with 5 milestones", () => {
-    const fiveMilestones = [1, 2, 3, 4, 5].map((w) =>
-      makeMilestone({ id: `m${w}`, week: w as Week }),
-    );
-
-    render(
-      <ThisWeek
-        builder={makeBuilder({ mode: "solo" })}
-        milestones={fiveMilestones}
-        onSubmitMilestone={onSubmitMilestone}
-      />,
-    );
-
-    expect(screen.getByText("Proof page complete")).toBeInTheDocument();
-  });
-
-  it("shows 'All milestones shipped' celebration in solo mode with 5 milestones", () => {
-    const fiveMilestones = [1, 2, 3, 4, 5].map((w) =>
-      makeMilestone({ id: `m${w}`, week: w as Week }),
-    );
-
-    render(
-      <ThisWeek
-        builder={makeBuilder({ mode: "solo" })}
-        milestones={fiveMilestones}
-        onSubmitMilestone={onSubmitMilestone}
-      />,
-    );
-
-    expect(screen.getByText("All milestones shipped")).toBeInTheDocument();
-    expect(screen.getByText(/View your proof page/)).toBeInTheDocument();
   });
 
   // ─── Edit Button ────────────────────────────────────────────────
@@ -323,35 +246,4 @@ describe("ThisWeek", () => {
     expect(screen.getByText(/Week two work/)).toBeInTheDocument();
   });
 
-  // ─── Solo Mode: History ─────────────────────────────────────────
-
-  it("shows History section in solo mode", () => {
-    render(
-      <ThisWeek
-        builder={makeBuilder({ mode: "solo" })}
-        milestones={[
-          makeMilestone({ id: "m1", week: 1, shipped: "First milestone" }),
-        ]}
-        onSubmitMilestone={onSubmitMilestone}
-      />,
-    );
-
-    expect(screen.getByText("History")).toBeInTheDocument();
-    expect(screen.getByText(/First milestone/)).toBeInTheDocument();
-  });
-
-  // ─── Solo Mode: Edit History ────────────────────────────────────
-
-  it("shows edit buttons in solo mode history when onUpdateMilestone provided", () => {
-    render(
-      <ThisWeek
-        builder={makeBuilder({ mode: "solo" })}
-        milestones={[makeMilestone({ id: "m1", week: 1 })]}
-        onSubmitMilestone={onSubmitMilestone}
-        onUpdateMilestone={onUpdateMilestone}
-      />,
-    );
-
-    expect(screen.getByText("Edit")).toBeInTheDocument();
-  });
 });

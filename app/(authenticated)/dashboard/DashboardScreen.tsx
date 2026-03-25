@@ -9,6 +9,7 @@ import { OpportunityCard } from "./components/OpportunityCard";
 import { PostCohortDashboard } from "./components/PostCohortDashboard";
 import { PreLaunchDashboard } from "./components/PreLaunchDashboard";
 import { ProjectPreview } from "./components/ProjectPreview";
+import { SoloDashboard } from "./components/SoloDashboard";
 import { SoloOnboarding } from "./components/SoloOnboarding";
 import { ThisWeek } from "./components/ThisWeek";
 import { Timeline } from "./components/Timeline";
@@ -168,7 +169,21 @@ export function DashboardScreen() {
     return <PreLaunchDashboard builder={builder} displayName={displayName} />;
   }
 
-  // Post-cohort state: completed builders see proof page management console
+  // Solo builders see proof page cockpit
+  if (builder.mode === "solo") {
+    return (
+      <SoloDashboard
+        builder={builder}
+        displayName={displayName}
+        milestones={milestones}
+        opportunities={opportunities}
+        onSubmitMilestone={handleSubmitMilestone}
+        onUpdateMilestone={handleUpdateMilestone}
+      />
+    );
+  }
+
+  // Post-cohort state: completed cohort builders see proof page management console
   const isPostCohort =
     builder.status === "completed" ||
     (builder.mode === "cohort" && milestones.length >= 5);
@@ -231,38 +246,24 @@ export function DashboardScreen() {
         <div className="space-y-8 overflow-y-auto p-6 md:p-8">
           {milestones.length === 0 &&
             (() => {
-              const isCohort = builder.mode === "cohort";
               const welcomeWeek = builder.currentWeek ?? (1 as Week);
-              const curriculum = isCohort
-                ? WEEK_CURRICULUM[welcomeWeek][builder.track]
-                : null;
+              const curriculum = WEEK_CURRICULUM[welcomeWeek][builder.track];
               return (
                 <div className="rounded-xl border border-primary/20 bg-primary/[0.04] p-6">
                   <h2 className="font-display text-lg font-semibold text-foreground">
-                    {isCohort
-                      ? `Welcome to ${builder.cohort ?? "your cohort"}!`
-                      : `Welcome, ${displayName}!`}
+                    Welcome to {builder.cohort ?? "your cohort"}!
                   </h2>
-                  {isCohort && curriculum ? (
-                    <>
-                      <p className="mt-2 text-sm text-muted-foreground">
-                        You&apos;re in Week {welcomeWeek} of 5.
-                      </p>
-                      <div className="mt-3 rounded-lg border border-border bg-card p-3">
-                        <p className="text-xs font-mono text-primary/70 uppercase tracking-wider">
-                          {curriculum.title}
-                        </p>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          {curriculum.description}
-                        </p>
-                      </div>
-                    </>
-                  ) : (
-                    <p className="mt-2 text-sm text-muted-foreground">
-                      Submit your first milestone to start building your proof
-                      page.
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    You&apos;re in Week {welcomeWeek} of 5.
+                  </p>
+                  <div className="mt-3 rounded-lg border border-border bg-card p-3">
+                    <p className="text-xs font-mono text-primary/70 uppercase tracking-wider">
+                      {curriculum.title}
                     </p>
-                  )}
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {curriculum.description}
+                    </p>
+                  </div>
                   <button
                     onClick={() => {
                       const form = document.getElementById("milestone-form");
@@ -272,9 +273,7 @@ export function DashboardScreen() {
                     }}
                     className="mt-4 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-foreground hover:brightness-110 transition-all"
                   >
-                    {isCohort
-                      ? `Submit your Week ${welcomeWeek} milestone`
-                      : "Submit your first milestone"}
+                    Submit your Week {welcomeWeek} milestone
                   </button>
                 </div>
               );
@@ -332,137 +331,89 @@ export function DashboardScreen() {
             </div>
           )}
 
-          {builder.mode === "solo" ? (
-            <>
-              {/* Proof page card */}
-              <div className="space-y-2">
-                <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                  Your Proof Page
-                </p>
-                <div className="rounded-lg border border-border bg-card p-4 space-y-3">
-                  <Link
-                    href={`/b/${builder.handle}`}
-                    className="group flex items-center justify-between"
-                  >
-                    <p className="text-xs text-muted-foreground group-hover:text-foreground/70 transition-colors">
-                      View your proof page
-                    </p>
-                    <span className="text-muted-foreground group-hover:text-primary/60 transition-colors">
-                      →
-                    </span>
-                  </Link>
-                  {builder.workspaceCode && (
-                    <Link
-                      href={`/edit/${builder.workspaceCode}`}
-                      className="group flex items-center justify-between"
-                    >
-                      <p className="text-xs text-muted-foreground group-hover:text-foreground/70 transition-colors">
-                        Edit workspace
-                      </p>
-                      <span className="text-muted-foreground group-hover:text-primary/60 transition-colors">
-                        →
-                      </span>
-                    </Link>
-                  )}
-                </div>
-              </div>
-
-              <Link
-                href="/program"
-                className="text-xs text-muted-foreground hover:text-primary transition-colors"
-              >
-                Learn about the cohort program →
-              </Link>
-            </>
-          ) : (
-            <>
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                    Your Pod
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                Your Pod
+              </p>
+              {builder.podId && podMembers.length > 0 && (
+                <span
+                  className={`text-[10px] ${
+                    podMembersWithStatus.every((m) => m.submitted) &&
+                    podMembersWithStatus.length > 0
+                      ? "text-success"
+                      : "text-muted-foreground"
+                  }`}
+                >
+                  {podMembersWithStatus.every((m) => m.submitted) &&
+                  podMembersWithStatus.length > 0
+                    ? `All ${podMembersWithStatus.length} submitted`
+                    : `${podMembersWithStatus.filter((m) => m.submitted).length} of ${podMembersWithStatus.length} submitted`}
+                </span>
+              )}
+            </div>
+            {builder.podId && podMembers.length > 0 ? (
+              <div className="rounded-lg border border-border bg-card p-4 space-y-3">
+                {pod?.name && (
+                  <p className="text-xs font-medium text-foreground/70">
+                    {pod.name}
                   </p>
-                  {builder.podId && podMembers.length > 0 && (
-                    <span
-                      className={`text-[10px] ${
-                        podMembersWithStatus.every((m) => m.submitted) &&
-                        podMembersWithStatus.length > 0
-                          ? "text-success"
-                          : "text-muted-foreground"
-                      }`}
-                    >
-                      {podMembersWithStatus.every((m) => m.submitted) &&
-                      podMembersWithStatus.length > 0
-                        ? `All ${podMembersWithStatus.length} submitted`
-                        : `${podMembersWithStatus.filter((m) => m.submitted).length} of ${podMembersWithStatus.length} submitted`}
-                    </span>
-                  )}
-                </div>
-                {builder.podId && podMembers.length > 0 ? (
-                  <div className="rounded-lg border border-border bg-card p-4 space-y-3">
-                    {pod?.name && (
-                      <p className="text-xs font-medium text-foreground/70">
-                        {pod.name}
-                      </p>
-                    )}
-                    <div className="space-y-2">
-                      {podMembersWithStatus.map((member) => (
-                        <div
-                          key={member.uid}
-                          className="flex items-center justify-between"
-                        >
-                          <span className="text-xs text-muted-foreground truncate">
-                            {member.name.split(" ")[0]}
-                          </span>
-                          <span
-                            className={`text-[10px] rounded-full px-2 py-0.5 ${
-                              member.submitted
-                                ? "bg-success/10 text-success border border-success/20"
-                                : "bg-secondary text-foreground/30 border border-border"
-                            }`}
-                          >
-                            {member.submitted
-                              ? "W" + currentWeek + " submitted"
-                              : "Not yet"}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                    <Link
-                      href="/dashboard/pod"
-                      className="block text-center text-[11px] text-muted-foreground hover:text-primary transition-colors pt-1 border-t border-border"
-                    >
-                      View pod
-                      {podNewComments > 0
-                        ? ` (${podNewComments} new comments)`
-                        : ""}{" "}
-                      →
-                    </Link>
-                  </div>
-                ) : builder.podId ? (
-                  <Link
-                    href="/dashboard/pod"
-                    className="group flex items-center justify-between rounded-lg border border-border bg-card p-4 hover:border-primary/30 hover:bg-primary/[0.04] focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none transition-all"
-                  >
-                    <p className="text-xs text-muted-foreground group-hover:text-foreground/70 transition-colors">
-                      View pod members & milestones
-                    </p>
-                    <span className="text-muted-foreground group-hover:text-primary/60 transition-colors">
-                      →
-                    </span>
-                  </Link>
-                ) : (
-                  <div className="rounded-lg border border-dashed border-border bg-card p-4">
-                    <p className="text-xs text-muted-foreground">
-                      Pod assignments go out before kickoff. You&apos;ll be
-                      matched with 4-6 builders working on similar things.
-                    </p>
-                  </div>
                 )}
+                <div className="space-y-2">
+                  {podMembersWithStatus.map((member) => (
+                    <div
+                      key={member.uid}
+                      className="flex items-center justify-between"
+                    >
+                      <span className="text-xs text-muted-foreground truncate">
+                        {member.name.split(" ")[0]}
+                      </span>
+                      <span
+                        className={`text-[10px] rounded-full px-2 py-0.5 ${
+                          member.submitted
+                            ? "bg-success/10 text-success border border-success/20"
+                            : "bg-secondary text-foreground/30 border border-border"
+                        }`}
+                      >
+                        {member.submitted
+                          ? "W" + currentWeek + " submitted"
+                          : "Not yet"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <Link
+                  href="/dashboard/pod"
+                  className="block text-center text-[11px] text-muted-foreground hover:text-primary transition-colors pt-1 border-t border-border"
+                >
+                  View pod
+                  {podNewComments > 0
+                    ? ` (${podNewComments} new comments)`
+                    : ""}{" "}
+                  →
+                </Link>
               </div>
-
-              {/* Pod Chat — hidden until feature is built */}
-            </>
-          )}
+            ) : builder.podId ? (
+              <Link
+                href="/dashboard/pod"
+                className="group flex items-center justify-between rounded-lg border border-border bg-card p-4 hover:border-primary/30 hover:bg-primary/[0.04] focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none transition-all"
+              >
+                <p className="text-xs text-muted-foreground group-hover:text-foreground/70 transition-colors">
+                  View pod members & milestones
+                </p>
+                <span className="text-muted-foreground group-hover:text-primary/60 transition-colors">
+                  →
+                </span>
+              </Link>
+            ) : (
+              <div className="rounded-lg border border-dashed border-border bg-card p-4">
+                <p className="text-xs text-muted-foreground">
+                  Pod assignments go out before kickoff. You&apos;ll be matched
+                  with 4-6 builders working on similar things.
+                </p>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

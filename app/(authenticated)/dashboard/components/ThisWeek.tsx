@@ -38,20 +38,15 @@ export function ThisWeek({
 }: ThisWeekProps) {
   const [showForm, setShowForm] = useState(false);
   const [editingWeek, setEditingWeek] = useState<Week | null>(null);
-  const isSolo = builder.mode === "solo";
-  const currentWeek = isSolo
-    ? (Math.min(milestones.length + 1, 5) as Week)
-    : (builder.currentWeek ?? 1);
+  const currentWeek = (builder.currentWeek ?? 1);
   const curriculum = WEEK_CURRICULUM[currentWeek][builder.track];
-  const currentMilestone = isSolo
-    ? null
-    : milestones.find((m) => m.week === currentWeek);
+  const currentMilestone = milestones.find((m) => m.week === currentWeek);
   const completedWeeks = new Set(milestones.map((m) => m.week));
   const isCompleted = builder.status === "completed" || milestones.length >= 5;
 
   // Previously submitted milestones (excluding the one being edited)
   const pastMilestones = milestones
-    .filter((m) => (isSolo ? true : m.week !== currentWeek))
+    .filter((m) => m.week !== currentWeek)
     .slice()
     .sort((a, b) => b.week - a.week);
 
@@ -76,163 +71,6 @@ export function ThisWeek({
     await onUpdateMilestone(editingWeek, data);
     setEditingWeek(null);
   };
-
-  // Solo builder — freeform milestone flow
-  if (isSolo) {
-    return (
-      <div id="milestone-form" className="space-y-5">
-        {/* Milestone count header */}
-        <div className="flex items-center gap-3">
-          <span className="text-xs font-mono text-primary/70 uppercase tracking-wider">
-            {milestones.length} milestone{milestones.length !== 1 ? "s" : ""}{" "}
-            shipped
-          </span>
-          {milestones.length >= 5 && (
-            <span className="rounded-full border border-success/30 bg-success/10 px-2 py-0.5 text-[10px] text-success font-medium">
-              Proof page complete
-            </span>
-          )}
-        </div>
-
-        {/* Editing a past milestone */}
-        {editingWeek !== null &&
-          (() => {
-            const editMilestone = milestones.find(
-              (m) => m.week === editingWeek,
-            );
-            if (!editMilestone) {
-              return null;
-            }
-            return (
-              <MilestoneForm
-                week={editingWeek}
-                track={builder.track}
-                onSubmit={handleUpdateMilestone}
-                initialValues={{
-                  shipped: editMilestone.shipped,
-                  learned: editMilestone.learned,
-                  next: editMilestone.next,
-                  evidenceLinks: editMilestone.evidenceLinks ?? [],
-                }}
-                submitLabel="Update milestone"
-                onCancelEdit={handleCancelEdit}
-              />
-            );
-          })()}
-
-        {/* Implementation intention prompt */}
-        {editingWeek === null && milestones.length < 5 && (
-          <WeeklyPlan
-            builderId={builder.uid}
-            currentWeek={currentWeek}
-            hasSubmittedMilestone={false}
-          />
-        )}
-
-        {/* Submit new milestone */}
-        {editingWeek === null && milestones.length < 5 ? (
-          <div className="rounded-xl border border-border bg-card p-6 space-y-4">
-            <div>
-              <h2 className="text-xl font-semibold text-foreground">
-                What did you ship?
-              </h2>
-              <p className="mt-1.5 text-sm text-muted-foreground">
-                Log what you built, what you learned, and what&apos;s next.
-              </p>
-            </div>
-            {showForm ? (
-              <MilestoneForm
-                week={currentWeek}
-                track={builder.track}
-                onSubmit={onSubmitMilestone}
-              />
-            ) : (
-              <button
-                onClick={() => setShowForm(true)}
-                className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-foreground hover:brightness-110 transition-all"
-              >
-                Submit milestone #{milestones.length + 1}
-              </button>
-            )}
-          </div>
-        ) : editingWeek === null && milestones.length >= 5 ? (
-          <div className="rounded-xl border border-success/20 bg-success/[0.04] p-6 space-y-4 text-center">
-            <p className="text-lg font-semibold text-success">
-              All milestones shipped
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Your proof page is live — share it with anyone who should see what
-              you built.
-            </p>
-            <Link
-              href={`/b/${builder.handle}`}
-              className="inline-flex items-center gap-2 rounded-full bg-success px-6 py-3 text-sm font-medium text-foreground hover:brightness-110 transition-all"
-            >
-              View your proof page →
-            </Link>
-          </div>
-        ) : null}
-
-        {/* Previous milestones */}
-        {milestones.length > 0 && editingWeek === null && (
-          <div className="space-y-2">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-              History
-            </p>
-            {milestones
-              .slice()
-              .sort((a, b) => b.week - a.week)
-              .map((m) => (
-                <div
-                  key={m.id}
-                  className="rounded-lg border border-border bg-card p-3 space-y-1.5"
-                >
-                  <div className="flex items-center justify-between">
-                    <p className="text-[10px] font-mono text-primary/50 uppercase tracking-wider">
-                      Milestone {m.week}
-                    </p>
-                    {onUpdateMilestone && (
-                      <button
-                        onClick={() => handleStartEdit(m.week)}
-                        className="text-[10px] text-muted-foreground hover:text-primary transition-colors"
-                      >
-                        Edit
-                      </button>
-                    )}
-                  </div>
-                  <div>
-                    <span className="text-[10px] text-muted-foreground uppercase">
-                      Shipped:{" "}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {m.shipped}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-[10px] text-muted-foreground uppercase">
-                      Learned:{" "}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {m.learned}
-                    </span>
-                  </div>
-                  {m.next && (
-                    <div>
-                      <span className="text-[10px] text-muted-foreground uppercase">
-                        Next:{" "}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        {m.next}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              ))}
-          </div>
-        )}
-      </div>
-    );
-  }
 
   // Completed builder — celebration state
   if (isCompleted && currentMilestone) {

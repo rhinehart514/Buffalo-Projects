@@ -84,6 +84,11 @@ vi.mock("../components/PreLaunchDashboard", () => ({
     <div data-testid="pre-launch-dashboard">PreLaunchDashboard</div>
   ),
 }));
+vi.mock("../components/SoloDashboard", () => ({
+  SoloDashboard: () => (
+    <div data-testid="solo-dashboard">SoloDashboard</div>
+  ),
+}));
 
 import { toast } from "sonner";
 import { mockAuth } from "@/test/setup/firebase-mocks";
@@ -405,9 +410,37 @@ describe("DashboardScreen", () => {
 
   // ── Returning Builder → Dashboard ─────────────────────────────────
 
-  it("shows dashboard content for a returning builder", async () => {
+  it("shows SoloDashboard for a returning solo builder", async () => {
     setSignedIn();
+    mockFetchResponses();
+
+    render(<DashboardScreen />);
+
+    // Solo builder routes to SoloDashboard
+    await waitFor(() => {
+      expect(screen.getByTestId("solo-dashboard")).toBeInTheDocument();
+    });
+
+    // Should NOT show onboarding
+    expect(
+      screen.queryByText("Welcome to Buffalo Projects"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows cohort dashboard content for a returning cohort builder", async () => {
+    setSignedIn();
+    const cohortBuilder = {
+      ...mockBuilder,
+      mode: "cohort" as const,
+      currentWeek: 1,
+      cohort: "spring-2026",
+    };
     mockFetchResponses({
+      "/api/builder": () =>
+        new Response(JSON.stringify({ builder: cohortBuilder }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
       "/api/builder/milestones": () =>
         new Response(
           JSON.stringify({
@@ -429,7 +462,7 @@ describe("DashboardScreen", () => {
 
     render(<DashboardScreen />);
 
-    // Should render the dashboard child components, not the wizard
+    // Should render the cohort dashboard child components
     await waitFor(() => {
       expect(screen.getByTestId("identity-card")).toBeInTheDocument();
     });
@@ -437,11 +470,6 @@ describe("DashboardScreen", () => {
     expect(screen.getByTestId("metric-widget")).toBeInTheDocument();
     expect(screen.getByTestId("project-preview")).toBeInTheDocument();
     expect(screen.getByTestId("timeline")).toBeInTheDocument();
-
-    // Should NOT show onboarding
-    expect(
-      screen.queryByText("Welcome to Buffalo Projects"),
-    ).not.toBeInTheDocument();
   });
 
   // ── Error State ───────────────────────────────────────────────────
@@ -532,9 +560,9 @@ describe("DashboardScreen", () => {
     // Click retry
     fireEvent.click(screen.getByRole("button", { name: /Retry/ }));
 
-    // Should now show dashboard
+    // Should now show solo dashboard (mockBuilder has mode: "solo")
     await waitFor(() => {
-      expect(screen.getByTestId("identity-card")).toBeInTheDocument();
+      expect(screen.getByTestId("solo-dashboard")).toBeInTheDocument();
     });
   });
 

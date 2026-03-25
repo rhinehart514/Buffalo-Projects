@@ -113,6 +113,9 @@ export async function POST(request: Request) {
         console.warn(`[Digest] HTML length: ${html.length} bytes`);
         sent++;
       }
+
+      // Rate limit: 100ms between sends to avoid Resend throttling
+      await new Promise((resolve) => setTimeout(resolve, 100));
     }
 
     return NextResponse.json({
@@ -136,6 +139,12 @@ export async function POST(request: Request) {
 // ── Auth ──────────────────────────────────────────────────────────────
 
 async function authorizeRequest(request: Request): Promise<boolean> {
+  const cronSecret = process.env["CRON_SECRET"];
+  const authHeader = request.headers.get("authorization");
+  if (cronSecret && authHeader === `Bearer ${cronSecret}`) {
+    return true;
+  }
+
   const apiKey = request.headers.get("x-api-key");
   const digestKey = process.env["DIGEST_API_KEY"];
   if (digestKey && apiKey === digestKey) {
