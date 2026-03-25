@@ -32,57 +32,154 @@ export function HomeScreen() {
     return <div className="min-h-screen bg-background" />;
   }
 
+  const INVOLVEMENT_PATHS = [
+    {
+      title: "Post opportunities",
+      desc: "Organizations post jobs, grants, mentorships, and events — auto-matched to builders by what they actually ship.",
+      cta: "Post an opportunity",
+      href: "/opportunities",
+    },
+    {
+      title: "Back a builder",
+      desc: "Vouch for someone whose work you've witnessed. Your name on their proof page carries weight.",
+      cta: "Browse builders",
+      href: "/builders",
+    },
+    {
+      title: "Get involved",
+      desc: "Lead a session, give feedback, or make intros. You decide the commitment level.",
+      cta: "Sign up",
+      href: "/mentor",
+    },
+  ];
+
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-background px-6">
-      <div className="w-full max-w-xl space-y-8 text-center">
-        <m.h1
-          className="font-display text-4xl font-semibold tracking-[-0.04em] text-foreground md:text-5xl lg:text-6xl"
-          variants={fadeUp}
-          initial="hidden"
-          animate="visible"
-          custom={0}
-        >
-          You built something.
-          <br />
-          <span className="text-muted-foreground">Nobody saw it.</span>
-        </m.h1>
-
-        <m.p
-          className="mx-auto max-w-md text-base text-foreground-secondary md:text-lg"
-          variants={fadeUp}
-          initial="hidden"
-          animate="visible"
-          custom={0.15}
-        >
-          A proof page that builds itself as you work. Launching soon.
-        </m.p>
-
-        <m.div
-          className="flex flex-col items-center gap-4"
-          variants={fadeUp}
-          initial="hidden"
-          animate="visible"
-          custom={0.3}
-        >
-          <Link
-            href="/b/jacob-rhinehart"
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-foreground hover:brightness-110 transition-all no-underline"
+    <div className="min-h-[100dvh] bg-background">
+      {/* Hero */}
+      <div className="flex min-h-[100dvh] items-center justify-center px-6">
+        <div className="w-full max-w-xl space-y-8 text-center">
+          <m.h1
+            className="font-display text-4xl font-semibold tracking-[-0.04em] text-foreground md:text-5xl lg:text-6xl"
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            custom={0}
           >
-            See what it looks like &rarr;
-          </Link>
+            You built something.
+            <br />
+            <span className="text-muted-foreground">Nobody saw it.</span>
+          </m.h1>
 
-          <div className="w-full max-w-xs">
-            <LinkedInButton label="Sign up for early access" />
+          <m.p
+            className="mx-auto max-w-md text-base text-foreground-secondary md:text-lg"
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            custom={0.15}
+          >
+            A proof page that builds itself as you work. Launching soon.
+          </m.p>
+
+          <m.div
+            className="flex flex-col items-center gap-4"
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            custom={0.3}
+          >
+            <Link
+              href="/b/jacob-rhinehart"
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-foreground hover:brightness-110 transition-all no-underline"
+            >
+              See what it looks like &rarr;
+            </Link>
+
+            <div className="w-full max-w-xs">
+              <LinkedInButton label="Sign up for early access" />
+            </div>
+
+            <Link
+              href="/signup"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground no-underline"
+            >
+              Or sign up with email &rarr;
+            </Link>
+          </m.div>
+        </div>
+      </div>
+
+      {/* Support builders */}
+      <section className="border-t border-border px-6 py-20 md:px-12 md:py-28 lg:px-20">
+        <div className="mx-auto max-w-3xl">
+          <m.p
+            className="mb-4 font-mono text-xs uppercase tracking-[0.3em] text-primary/70"
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            custom={0}
+          >
+            Support builders
+          </m.p>
+          <m.h2
+            className="font-display text-3xl font-bold tracking-tight text-foreground md:text-4xl"
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            custom={0.1}
+          >
+            Know someone building?
+            <br />
+            <span className="text-muted-foreground">Make sure it counts.</span>
+          </m.h2>
+
+          <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-3">
+            {INVOLVEMENT_PATHS.map((path, i) => (
+              <m.div
+                key={path.title}
+                className="rounded-xl border border-border bg-card p-6 space-y-3"
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true }}
+                custom={0.15 + i * 0.1}
+              >
+                <h3 className="text-lg font-semibold text-foreground">
+                  {path.title}
+                </h3>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {path.desc}
+                </p>
+                <Link
+                  href={path.href}
+                  className="inline-block text-sm text-primary hover:text-primary/80 transition-colors no-underline"
+                >
+                  {path.cta} &rarr;
+                </Link>
+              </m.div>
+            ))}
           </div>
 
-          <Link
-            href="/signup"
-            className="text-sm text-muted-foreground transition-colors hover:text-foreground no-underline"
+          <m.p
+            className="mt-8 text-sm text-muted-foreground"
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            custom={0.5}
           >
-            Or sign up with email &rarr;
-          </Link>
-        </m.div>
-      </div>
+            Organizations can also{" "}
+            <Link
+              href="/for-organizations"
+              className="text-primary hover:text-primary/80 transition-colors no-underline"
+            >
+              set up an org dashboard
+            </Link>{" "}
+            to post opportunities and see matched builders.
+          </m.p>
+        </div>
+      </section>
     </div>
   );
 }

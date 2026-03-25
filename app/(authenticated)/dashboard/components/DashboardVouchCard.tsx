@@ -3,7 +3,6 @@
 import { IconHeart } from "@tabler/icons-react";
 import { useState } from "react";
 
-import { ComingSoon } from "@/components/ui-next/ComingSoon";
 
 interface DashboardVouchCardProps {
   handle: string;
@@ -49,7 +48,6 @@ export function DashboardVouchCard({
         {copied ? "Link copied!" : "Copy vouch link to share"}
       </button>
 
-      <ComingSoon label="Vouch display on proof page" />
     </div>
   );
 }

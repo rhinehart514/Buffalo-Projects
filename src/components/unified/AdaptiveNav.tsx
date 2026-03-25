@@ -296,6 +296,12 @@ export function AdaptiveNav() {
                   Program
                 </Link>
                 <Link
+                  href="/opportunities"
+                  className={`hidden text-sm transition-colors sm:block ${isActive("/opportunities")} ${focusRing}`}
+                >
+                  Opportunities
+                </Link>
+                <Link
                   href="/signin"
                   className={`hidden text-sm text-muted-foreground hover:text-foreground transition-colors py-3 sm:block ${focusRing}`}
                 >
@@ -379,6 +385,13 @@ export function AdaptiveNav() {
               onClick={closeMobileMenu}
             >
               Program
+            </Link>
+            <Link
+              href="/opportunities"
+              className={`text-sm transition-colors ${isActive("/opportunities")} ${focusRing}`}
+              onClick={closeMobileMenu}
+            >
+              Opportunities
             </Link>
             <Link
               href="/signin"

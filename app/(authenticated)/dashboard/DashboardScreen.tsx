@@ -30,6 +30,8 @@ export function DashboardScreen() {
     projects,
     milestones,
     opportunities,
+    vouches,
+    organizations,
     podMembers,
     podMilestones,
     pod,
@@ -70,25 +72,20 @@ export function DashboardScreen() {
 
   if (viewState === "loading") {
     return (
-      <div className="flex flex-col text-foreground md:h-[calc(100vh-62px)] md:overflow-hidden">
-        <div className="shrink-0 border-b border-border">
-          <div className="h-1 bg-secondary" />
-          <div className="flex items-center justify-between px-6 py-3 md:px-8">
-            <div className="flex items-center gap-3">
-              <div className="h-4 w-24 animate-pulse rounded bg-secondary" />
-              <div className="h-4 w-16 animate-pulse rounded bg-secondary" />
-            </div>
-            <div className="h-5 w-20 animate-pulse rounded-full bg-secondary" />
+      <div className="flex flex-col text-foreground">
+        <div className="mx-auto max-w-6xl w-full px-6 py-10 md:px-8 md:py-14">
+          <div className="mb-8 space-y-2">
+            <div className="h-7 w-48 animate-pulse rounded bg-secondary" />
+            <div className="h-4 w-64 animate-pulse rounded bg-secondary" />
           </div>
-        </div>
-        <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[1fr,340px]">
-          <div className="space-y-6 p-6 md:p-8">
-            <div className="h-48 animate-pulse rounded-xl bg-input" />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="lg:col-span-2 h-40 animate-pulse rounded-xl bg-input" />
+            <div className="h-40 animate-pulse rounded-xl bg-input" />
+            <div className="lg:col-span-2 h-48 animate-pulse rounded-xl bg-input" />
+            <div className="h-36 animate-pulse rounded-xl bg-input" />
             <div className="h-32 animate-pulse rounded-xl bg-input" />
-          </div>
-          <div className="space-y-6 border-t border-border p-6 md:border-l md:border-t-0">
-            <div className="h-24 animate-pulse rounded-xl bg-input" />
-            <div className="h-24 animate-pulse rounded-xl bg-input" />
+            <div className="h-32 animate-pulse rounded-xl bg-input" />
+            <div className="h-32 animate-pulse rounded-xl bg-input" />
           </div>
         </div>
       </div>
@@ -179,6 +176,8 @@ export function DashboardScreen() {
         milestones={milestones}
         opportunities={opportunities}
         projects={projects}
+        vouches={vouches}
+        organizations={organizations}
         onSubmitMilestone={handleSubmitMilestone}
         onUpdateMilestone={handleUpdateMilestone}
         onBuilderUpdate={(updates) =>

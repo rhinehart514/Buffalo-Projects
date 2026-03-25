@@ -10,7 +10,7 @@ import {
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { ComingSoon } from "@/components/ui-next/ComingSoon";
+
 import type { Builder } from "@/types/accelerator";
 
 interface DashboardIntegrationsCardProps {
@@ -89,10 +89,6 @@ export function DashboardIntegrationsCard({
         />
       </div>
 
-      <div className="space-y-1">
-        <ComingSoon label="Deploy detection" />
-        <ComingSoon label="Auto-narrative generation" />
-      </div>
     </div>
   );
 }

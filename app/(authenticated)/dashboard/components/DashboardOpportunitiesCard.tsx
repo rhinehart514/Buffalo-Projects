@@ -3,7 +3,7 @@
 import { IconBriefcase } from "@tabler/icons-react";
 import Link from "next/link";
 
-import { ComingSoon } from "@/components/ui-next/ComingSoon";
+
 import type { Builder, Opportunity } from "@/types/accelerator";
 
 interface DashboardOpportunitiesCardProps {
@@ -65,10 +65,6 @@ export function DashboardOpportunitiesCard({
         </p>
       )}
 
-      <div className="space-y-1">
-        <ComingSoon label="Open-to signals" />
-        <ComingSoon label="Org contexts" />
-      </div>
     </div>
   );
 }

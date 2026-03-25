@@ -3,7 +3,7 @@
 import { IconChartBar } from "@tabler/icons-react";
 import Link from "next/link";
 
-import { ComingSoon } from "@/components/ui-next/ComingSoon";
+
 import type { Builder } from "@/types/accelerator";
 
 interface DashboardMetricCardProps {
@@ -43,7 +43,6 @@ export function DashboardMetricCard({ builder }: DashboardMetricCardProps) {
         </div>
       )}
 
-      <ComingSoon label="Metric history chart" />
     </div>
   );
 }

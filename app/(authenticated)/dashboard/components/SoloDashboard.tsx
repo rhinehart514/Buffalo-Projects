@@ -19,8 +19,10 @@ import { resolvePrivacy } from "@/lib/privacy";
 import type {
   Builder,
   Opportunity,
+  Organization,
   Project,
   ProjectPrivacy,
+  Vouch,
   Week,
   WeeklyMilestone,
 } from "@/types/accelerator";
@@ -32,6 +34,8 @@ interface SoloDashboardProps {
   milestones: WeeklyMilestone[];
   opportunities: Opportunity[];
   projects?: Project[];
+  vouches?: Vouch[];
+  organizations?: Organization[];
   onSubmitMilestone: (data: {
     shipped: string;
     learned: string;
@@ -56,6 +60,8 @@ export function SoloDashboard({
   milestones,
   opportunities,
   projects = [],
+  vouches = [],
+  organizations = [],
   onSubmitMilestone,
   onUpdateMilestone,
   onBuilderUpdate,
@@ -167,9 +173,17 @@ export function SoloDashboard({
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-muted-foreground">
-                  No projects yet. Add one to get started.
-                </p>
+                <>
+                  <p className="text-xs text-muted-foreground">
+                    No projects yet. Add one to get started.
+                  </p>
+                  <Link
+                    href="/dashboard/settings"
+                    className="inline-block mt-2 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs text-primary hover:text-primary/80 hover:border-border-hover transition-all no-underline"
+                  >
+                    Add project in settings
+                  </Link>
+                </>
               )}
             </div>
 
@@ -184,8 +198,30 @@ export function SoloDashboard({
               builder={builder}
               opportunities={opportunities}
             />
-            <DashboardVouchCard handle={builder.handle} vouchCount={0} />
+            <DashboardVouchCard handle={builder.handle} vouchCount={vouches.length} />
             <DashboardExportCard handle={builder.handle} />
+
+            {/* Org dashboard link — shown only if user belongs to an org */}
+            {organizations.length > 0 &&
+              organizations.map((org) => (
+                <Link
+                  key={org.id}
+                  href={`/org/${org.slug}`}
+                  className="rounded-xl border border-border bg-card p-5 space-y-2 hover:border-primary/30 hover:bg-primary/[0.04] transition-all no-underline block"
+                >
+                  <p className="text-sm font-semibold text-foreground">
+                    {org.name}
+                  </p>
+                  {org.description && (
+                    <p className="text-xs text-muted-foreground line-clamp-2">
+                      {org.description}
+                    </p>
+                  )}
+                  <p className="text-[10px] text-primary">
+                    View org dashboard &rarr;
+                  </p>
+                </Link>
+              ))}
           </div>
         </div>
       </div>

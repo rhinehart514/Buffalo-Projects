@@ -4,7 +4,6 @@ import { IconEye } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import { ResponsiveContainer, AreaChart, Area, Tooltip, XAxis } from "recharts";
 
-import { ComingSoon } from "@/components/ui-next/ComingSoon";
 
 interface ViewStats {
   totalViews: number;
@@ -163,7 +162,6 @@ export function DashboardViewsCard({ handle }: DashboardViewsCardProps) {
         </p>
       )}
 
-      <ComingSoon label="Weekly trends chart" />
     </div>
   );
 }

@@ -3,7 +3,6 @@
 import { IconDownload, IconCopy, IconCheck } from "@tabler/icons-react";
 import { useState } from "react";
 
-import { ComingSoon } from "@/components/ui-next/ComingSoon";
 
 interface DashboardExportCardProps {
   handle: string;
@@ -41,10 +40,6 @@ export function DashboardExportCard({ handle }: DashboardExportCardProps) {
         {badgeCopied ? "Copied!" : 'Copy "Built with Buffalo" badge'}
       </button>
 
-      <div className="space-y-1">
-        <ComingSoon label="PDF export" />
-        <ComingSoon label="AI context export" />
-      </div>
     </div>
   );
 }

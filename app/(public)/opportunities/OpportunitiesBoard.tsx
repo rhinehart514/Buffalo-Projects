@@ -571,6 +571,58 @@ export function OpportunitiesBoard() {
             </button>
           </div>
         )}
+
+        {/* Get involved — mentors + orgs */}
+        <div className="rounded-xl border border-border bg-card p-8 space-y-6">
+          <div>
+            <p className="text-[10px] font-mono text-primary/70 uppercase tracking-wider mb-2">
+              Get involved
+            </p>
+            <h2 className="text-xl font-semibold text-foreground">
+              Support the builders here
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground max-w-lg">
+              You don&apos;t have to be building something to make an impact.
+              Post opportunities, vouch for builders you know, or share your
+              expertise.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <Link
+              href="/mentor"
+              className="rounded-lg border border-border bg-surface p-4 hover:border-primary/30 transition-colors no-underline"
+            >
+              <p className="text-sm font-medium text-foreground">
+                Give feedback or mentor
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Office hours, intros, async feedback — you choose.
+              </p>
+            </Link>
+            <Link
+              href="/for-organizations"
+              className="rounded-lg border border-border bg-surface p-4 hover:border-primary/30 transition-colors no-underline"
+            >
+              <p className="text-sm font-medium text-foreground">
+                Set up your organization
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Private dashboard, auto-matched builders, LinkedIn linked.
+              </p>
+            </Link>
+            <Link
+              href="/builders"
+              className="rounded-lg border border-border bg-surface p-4 hover:border-primary/30 transition-colors no-underline"
+            >
+              <p className="text-sm font-medium text-foreground">
+                Browse builders
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                See who&apos;s building, vouch for someone you know.
+              </p>
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );

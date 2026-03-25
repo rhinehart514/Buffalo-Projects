@@ -7,8 +7,10 @@ import { celebrateMilestone } from "@/lib/celebrate";
 import { useAuthStore } from "@/stores/authStore";
 import type {
   Builder,
+  Organization,
   Pod,
   Project,
+  Vouch,
   Week,
   WeeklyMilestone,
   Opportunity,
@@ -41,6 +43,8 @@ export function useDashboardData() {
   const [podMembers, setPodMembers] = useState<PodMember[]>([]);
   const [podMilestones, setPodMilestones] = useState<WeeklyMilestone[]>([]);
   const [pod, setPod] = useState<Pod | null>(null);
+  const [vouches, setVouches] = useState<Vouch[]>([]);
+  const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [podNewComments, setPodNewComments] = useState(0);
   const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(
     null,
@@ -146,6 +150,8 @@ export function useDashboardData() {
         fetch("/api/builder/milestones", { headers, signal }).catch(() => null),
         fetch("/api/opportunities", { headers, signal }).catch(() => null),
         fetch("/api/builder/projects", { headers, signal }).catch(() => null),
+        fetch("/api/builder/vouches", { headers, signal }).catch(() => null),
+        fetch("/api/builder/organizations", { headers, signal }).catch(() => null),
       ];
 
       // Fetch pod data if builder has a pod
@@ -155,7 +161,7 @@ export function useDashboardData() {
         );
       }
 
-      const [milestonesRes, oppsRes, projectsRes, podRes] =
+      const [milestonesRes, oppsRes, projectsRes, vouchesRes, orgsRes, podRes] =
         await Promise.all(parallelFetches);
 
       if (milestonesRes?.ok) {
@@ -181,6 +187,20 @@ export function useDashboardData() {
           projects: Project[];
         };
         setProjects(projectsData.projects ?? []);
+      }
+
+      if (vouchesRes?.ok) {
+        const vouchesData = (await vouchesRes.json()) as {
+          vouches: Vouch[];
+        };
+        setVouches(vouchesData.vouches ?? []);
+      }
+
+      if (orgsRes?.ok) {
+        const orgsData = (await orgsRes.json()) as {
+          organizations: Organization[];
+        };
+        setOrganizations(orgsData.organizations ?? []);
       }
 
       if (podRes?.ok) {
@@ -393,6 +413,8 @@ export function useDashboardData() {
     milestones,
     setMilestones,
     opportunities,
+    vouches,
+    organizations,
     podMembers,
     podMilestones,
     pod,
