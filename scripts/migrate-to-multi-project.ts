@@ -77,7 +77,7 @@ async function migrate() {
       const handle = (data["handle"] as string) ?? "";
 
       // Only whitelisted handles get public — everyone else starts private
-      const PUBLIC_HANDLES = ["jacob"];
+      const PUBLIC_HANDLES = ["jacob-rhinehart"];
       const privacy = PUBLIC_HANDLES.includes(handle) ? "public" : "private";
 
       const projectData = {
@@ -114,12 +114,15 @@ async function migrate() {
       await projectRef.set(projectData);
 
       // Update builder with new fields — sync profilePublic with privacy
-      await db.collection("builders").doc(uid).update({
-        defaultProjectId: projectRef.id,
-        privacy,
-        profilePublic: privacy === "public",
-        lastActiveAt: FieldValue.serverTimestamp(),
-      });
+      await db
+        .collection("builders")
+        .doc(uid)
+        .update({
+          defaultProjectId: projectRef.id,
+          privacy,
+          profilePublic: privacy === "public",
+          lastActiveAt: FieldValue.serverTimestamp(),
+        });
 
       console.log(
         `  OK    ${name} (${uid}) → project ${projectRef.id} [${privacy}]`,
