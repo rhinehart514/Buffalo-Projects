@@ -15,6 +15,7 @@ export function SignInScreen() {
   const [password, setPassword] = useState("");
   const [resetSent, setResetSent] = useState(false);
   const [timeoutError, setTimeoutError] = useState<string | null>(null);
+  const [hasSubmitted, setHasSubmitted] = useState(false);
 
   useEffect(() => {
     if (user && !loading) {
@@ -28,7 +29,7 @@ export function SignInScreen() {
   }, [user, loading, searchParams]);
 
   useEffect(() => {
-    if (loading) {
+    if (loading && hasSubmitted) {
       const timeout = setTimeout(() => {
         setTimeoutError(
           "Authentication is taking longer than expected. Please check your internet connection and try again.",
@@ -39,12 +40,13 @@ export function SignInScreen() {
       setTimeoutError(null);
       return undefined;
     }
-  }, [loading]);
+  }, [loading, hasSubmitted]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     clearError();
     setTimeoutError(null);
+    setHasSubmitted(true);
 
     try {
       await signIn(email, password);
