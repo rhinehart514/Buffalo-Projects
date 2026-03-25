@@ -14,12 +14,15 @@ interface FirestoreTimestamp {
 const MAX_FIELD_LENGTH = 5000;
 const MAX_EVIDENCE_LINKS = 10;
 
+const MAX_PHOTOS = 5;
+
 function validateMilestoneInput(body: {
   week?: number;
   shipped?: string;
   learned?: string;
   next?: string;
   evidenceLinks?: string[];
+  photos?: string[];
 }): {
   error?: string;
   week: number;
@@ -27,8 +30,9 @@ function validateMilestoneInput(body: {
   learned: string;
   next: string;
   sanitizedLinks: string[];
+  sanitizedPhotos: string[];
 } {
-  const { week, shipped, learned, next, evidenceLinks } = body;
+  const { week, shipped, learned, next, evidenceLinks, photos } = body;
 
   if (!week || !shipped || !learned || !next) {
     return {
@@ -38,6 +42,7 @@ function validateMilestoneInput(body: {
       learned: "",
       next: "",
       sanitizedLinks: [],
+      sanitizedPhotos: [],
     };
   }
 
@@ -53,6 +58,7 @@ function validateMilestoneInput(body: {
       learned,
       next,
       sanitizedLinks: [],
+      sanitizedPhotos: [],
     };
   }
 
@@ -73,6 +79,24 @@ function validateMilestoneInput(body: {
     }
   }
 
+  // Sanitize photo URLs (must be valid Firebase Storage URLs or image URLs)
+  const sanitizedPhotos: string[] = [];
+  if (photos && Array.isArray(photos)) {
+    for (const photo of photos.slice(0, MAX_PHOTOS)) {
+      if (typeof photo !== "string") {
+        continue;
+      }
+      try {
+        const url = new URL(photo);
+        if (url.protocol === "http:" || url.protocol === "https:") {
+          sanitizedPhotos.push(url.href);
+        }
+      } catch {
+        // Skip invalid URLs
+      }
+    }
+  }
+
   if (week < 1 || week > 5) {
     return {
       error: "week must be between 1 and 5",
@@ -81,10 +105,11 @@ function validateMilestoneInput(body: {
       learned,
       next,
       sanitizedLinks,
+      sanitizedPhotos,
     };
   }
 
-  return { week, shipped, learned, next, sanitizedLinks };
+  return { week, shipped, learned, next, sanitizedLinks, sanitizedPhotos };
 }
 
 export async function GET(request: Request) {
@@ -131,6 +156,7 @@ export async function POST(request: Request) {
       learned?: string;
       next?: string;
       evidenceLinks?: string[];
+      photos?: string[];
     };
 
     const validated = validateMilestoneInput(body);
@@ -138,7 +164,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: validated.error }, { status: 400 });
     }
 
-    const { week, shipped, learned, next, sanitizedLinks } = validated;
+    const { week, shipped, learned, next, sanitizedLinks, sanitizedPhotos } =
+      validated;
 
     // Cohort builders must follow sequence
     if (builder.mode === "cohort" && builder.currentWeek !== undefined) {
@@ -201,6 +228,7 @@ export async function POST(request: Request) {
           learned,
           next,
           evidenceLinks: sanitizedLinks,
+          photos: sanitizedPhotos,
           comments: [],
           submittedAt: FieldValue.serverTimestamp(),
         },
@@ -254,6 +282,7 @@ export async function POST(request: Request) {
           learned,
           next,
           evidenceLinks: sanitizedLinks,
+          photos: sanitizedPhotos,
           comments: [],
           submittedAt,
         },
@@ -295,6 +324,7 @@ export async function PUT(request: Request) {
       learned?: string;
       next?: string;
       evidenceLinks?: string[];
+      photos?: string[];
     };
 
     const validated = validateMilestoneInput(body);
@@ -302,7 +332,8 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: validated.error }, { status: 400 });
     }
 
-    const { week, shipped, learned, next, sanitizedLinks } = validated;
+    const { week, shipped, learned, next, sanitizedLinks, sanitizedPhotos } =
+      validated;
 
     const docId = `${decoded.uid}_week${week}`;
 
@@ -324,6 +355,7 @@ export async function PUT(request: Request) {
         learned,
         next,
         evidenceLinks: sanitizedLinks,
+        photos: sanitizedPhotos,
         updatedAt: FieldValue.serverTimestamp(),
       });
     });

@@ -11,6 +11,13 @@ vi.mock("@/services/acceleratorService", () => ({
   updateBuilder: vi.fn(),
 }));
 
+vi.mock("@/services/projectService", () => ({
+  createProject: vi
+    .fn()
+    .mockResolvedValue({ id: "proj-1", title: "My Project" }),
+  updateProject: vi.fn().mockResolvedValue(undefined),
+}));
+
 // Dynamic import of firebaseAdmin in the route (for check_application + workspace creation)
 const { mockWhere, mockLimit, mockGet, mockDoc, mockSet, mockAppCollection } =
   vi.hoisted(() => {
@@ -212,7 +219,13 @@ describe("POST /api/builder", () => {
         projectName: "My Project",
       }),
     );
-    // Verify builder was updated with workspaceCode
+    // Verify builder was updated with defaultProjectId and workspaceCode
+    expect(vi.mocked(updateBuilder)).toHaveBeenCalledWith(
+      "user-1",
+      expect.objectContaining({
+        defaultProjectId: "proj-1",
+      }),
+    );
     expect(vi.mocked(updateBuilder)).toHaveBeenCalledWith(
       "user-1",
       expect.objectContaining({

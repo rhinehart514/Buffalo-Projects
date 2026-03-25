@@ -7,6 +7,7 @@ import {
   updateBuilder,
 } from "@/services/acceleratorService";
 import { adminDb } from "@/services/firebaseAdmin";
+import { createProject } from "@/services/projectService";
 import type { Track } from "@/types/accelerator";
 
 export async function GET(request: Request) {
@@ -114,6 +115,14 @@ export async function POST(request: Request) {
       projectDescription: body.projectDescription?.trim() ?? "",
     });
 
+    // Create default project in subcollection
+    const defaultProject = await createProject(decoded.uid, {
+      title: projectTitle || "My Project",
+      description: body.projectDescription?.trim(),
+      privacy: "private",
+    });
+    await updateBuilder(decoded.uid, { defaultProjectId: defaultProject.id });
+
     // Create workspace for solo builders (cohort builders get theirs via /api/auth/join)
     if (mode === "solo") {
       const chars = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
@@ -181,6 +190,9 @@ export async function POST(request: Request) {
         });
 
       await updateBuilder(decoded.uid, { workspaceCode });
+      // Link workspace to the default project
+      const { updateProject } = await import("@/services/projectService");
+      await updateProject(decoded.uid, defaultProject.id, { workspaceCode });
       // Re-fetch to include workspaceCode in response
       const updatedBuilder = await getBuilder(decoded.uid);
       return NextResponse.json(
@@ -365,7 +377,7 @@ export async function PUT(request: Request) {
       updates["socialLinks"] = links;
     }
 
-    // ── Profile public (boolean) ────────────────────────────────────
+    // ── Profile public (boolean — legacy, kept for backward compat) ──
     if ("profilePublic" in body) {
       if (typeof body["profilePublic"] !== "boolean") {
         return NextResponse.json(
@@ -374,6 +386,25 @@ export async function PUT(request: Request) {
         );
       }
       updates["profilePublic"] = body["profilePublic"];
+      // Sync to new privacy field
+      updates["privacy"] = body["profilePublic"] ? "public" : "private";
+    }
+
+    // ── Privacy (new three-state field) ───────────────────────────────
+    if ("privacy" in body) {
+      const validPrivacy = ["private", "link", "public"];
+      if (
+        typeof body["privacy"] !== "string" ||
+        !validPrivacy.includes(body["privacy"])
+      ) {
+        return NextResponse.json(
+          { error: "privacy must be private, link, or public" },
+          { status: 400 },
+        );
+      }
+      updates["privacy"] = body["privacy"];
+      // Sync legacy field
+      updates["profilePublic"] = body["privacy"] === "public";
     }
 
     // ── Metric timestamp ────────────────────────────────────────────

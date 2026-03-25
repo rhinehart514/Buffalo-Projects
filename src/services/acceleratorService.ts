@@ -10,6 +10,7 @@ import type {
   Builder,
   BuilderMode,
   Pod,
+  Project,
   WeeklyMilestone,
   Opportunity,
   Application,
@@ -32,17 +33,77 @@ export async function getBuilder(uid: string): Promise<Builder | null> {
 
 export async function getBuilderByHandle(
   handle: string,
+  options?: { includePrivate?: boolean; shareToken?: string },
 ): Promise<Builder | null> {
+  // First try by handle without privacy filter (we check privacy in-app)
   const snap = await adminDb
     .collection("builders")
     .where("handle", "==", handle)
-    .where("profilePublic", "==", true)
+    .limit(1)
     .get();
   if (snap.empty) {
     return null;
   }
   const d = snap.docs[0]!;
-  return { uid: d.id, ...d.data() } as Builder;
+  const builder = { uid: d.id, ...d.data() } as Builder;
+
+  // If caller wants all results regardless of privacy (e.g. owner viewing own page)
+  if (options?.includePrivate) {
+    return builder;
+  }
+
+  // Check new privacy field first, fall back to legacy profilePublic
+  const privacy =
+    builder.privacy ?? (builder.profilePublic ? "public" : "private");
+
+  if (privacy === "public") {
+    return builder;
+  }
+
+  // Link-sharing: allow access with valid share token
+  if (privacy === "link" && options?.shareToken) {
+    // Check if any of builder's projects have this share token
+    const projSnap = await adminDb
+      .collection("builders")
+      .doc(builder.uid)
+      .collection("projects")
+      .where("shareToken", "==", options.shareToken)
+      .limit(1)
+      .get();
+    if (!projSnap.empty) {
+      return builder;
+    }
+  }
+
+  // Private or invalid token — not accessible
+  return null;
+}
+
+export async function getBuilderProjects(
+  builderId: string,
+): Promise<Project[]> {
+  const snap = await adminDb
+    .collection("builders")
+    .doc(builderId)
+    .collection("projects")
+    .orderBy("order", "asc")
+    .get();
+  return snap.docs.map((d) => {
+    const raw = d.data() as Record<string, unknown>;
+    const createdAtField = raw["createdAt"] as
+      | { toDate?: () => Date }
+      | undefined;
+    const lastActiveField = raw["lastActiveAt"] as
+      | { toDate?: () => Date }
+      | undefined;
+    return {
+      id: d.id,
+      builderId,
+      ...raw,
+      createdAt: createdAtField?.toDate?.() ?? new Date(),
+      lastActiveAt: lastActiveField?.toDate?.() ?? new Date(),
+    } as Project;
+  });
 }
 
 export async function createBuilder(data: {
@@ -81,7 +142,8 @@ export async function createBuilder(data: {
     ...(data.seekingTypes ? { seekingTypes: data.seekingTypes } : {}),
     projectTitle: data.projectTitle ?? "",
     projectDescription: data.projectDescription ?? "",
-    profilePublic: true,
+    profilePublic: false,
+    privacy: "private",
     createdAt: new Date(),
     lastActiveAt: new Date(),
   };
@@ -120,13 +182,39 @@ export async function listBuilders(cohort?: string): Promise<Builder[]> {
 }
 
 export async function listPublicBuilders(): Promise<Builder[]> {
-  const snap = await adminDb
-    .collection("builders")
-    .where("profilePublic", "==", true)
-    .orderBy("lastActiveAt", "desc")
-    .limit(100)
-    .get();
-  return snap.docs.map((d) => ({ uid: d.id, ...d.data() }) as Builder);
+  // Query both new privacy field and legacy profilePublic for backward compat
+  const [newSnap, legacySnap] = await Promise.all([
+    adminDb
+      .collection("builders")
+      .where("privacy", "==", "public")
+      .orderBy("lastActiveAt", "desc")
+      .limit(100)
+      .get(),
+    adminDb
+      .collection("builders")
+      .where("profilePublic", "==", true)
+      .orderBy("lastActiveAt", "desc")
+      .limit(100)
+      .get(),
+  ]);
+  // Deduplicate by uid
+  const seen = new Set<string>();
+  const builders: Builder[] = [];
+  for (const snap of [newSnap, legacySnap]) {
+    for (const d of snap.docs) {
+      if (!seen.has(d.id)) {
+        seen.add(d.id);
+        builders.push({ uid: d.id, ...d.data() } as Builder);
+      }
+    }
+  }
+  // Sort by lastActiveAt descending
+  builders.sort((a, b) => {
+    const aTime = getTimestamp(a.lastActiveAt);
+    const bTime = getTimestamp(b.lastActiveAt);
+    return bTime - aTime;
+  });
+  return builders.slice(0, 100);
 }
 
 export async function listBuildersByPod(podId: string): Promise<Builder[]> {

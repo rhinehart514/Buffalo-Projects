@@ -183,13 +183,56 @@ describe("getBuilderByHandle", () => {
   it("returns builder when handle matches a public profile", async () => {
     setSnap({
       empty: false,
-      docs: [makeDocSnap("uid-2", { name: "Bob", handle: "bob" })],
+      docs: [
+        makeDocSnap("uid-2", { name: "Bob", handle: "bob", privacy: "public" }),
+      ],
     });
 
     const result = await getBuilderByHandle("bob");
-    expect(result).toEqual({ uid: "uid-2", name: "Bob", handle: "bob" });
+    expect(result).toEqual({
+      uid: "uid-2",
+      name: "Bob",
+      handle: "bob",
+      privacy: "public",
+    });
     expect(wasCalledWith(whereSpy, "handle", "==", "bob")).toBe(true);
-    expect(wasCalledWith(whereSpy, "profilePublic", "==", true)).toBe(true);
+  });
+
+  it("returns builder for legacy profilePublic:true profiles", async () => {
+    setSnap({
+      empty: false,
+      docs: [
+        makeDocSnap("uid-2b", {
+          name: "Bob2",
+          handle: "bob2",
+          profilePublic: true,
+        }),
+      ],
+    });
+
+    const result = await getBuilderByHandle("bob2");
+    expect(result).toEqual({
+      uid: "uid-2b",
+      name: "Bob2",
+      handle: "bob2",
+      profilePublic: true,
+    });
+  });
+
+  it("returns null when profile is private", async () => {
+    setSnap({
+      empty: false,
+      docs: [
+        makeDocSnap("uid-priv", {
+          name: "Private",
+          handle: "priv",
+          privacy: "private",
+        }),
+      ],
+    });
+
+    const result = await getBuilderByHandle("priv");
+    expect(result).toBeNull();
   });
 
   it("returns null when no matching handle found", async () => {
@@ -269,7 +312,8 @@ describe("createBuilder", () => {
     expect(result.tags).toEqual([]);
     expect(result.projectTitle).toBe("");
     expect(result.projectDescription).toBe("");
-    expect(result.profilePublic).toBe(true);
+    expect(result.profilePublic).toBe(false);
+    expect(result.privacy).toBe("private");
     expect(result.role).toBe("builder");
   });
 
@@ -342,13 +386,18 @@ describe("listBuilders", () => {
 // listPublicBuilders
 // =====================================================================
 describe("listPublicBuilders", () => {
-  it("queries for public profiles ordered by lastActiveAt desc with limit 100", async () => {
-    setSnap({ docs: [makeDocSnap("p1", { name: "Public" })] });
+  it("queries for public profiles and deduplicates results", async () => {
+    setSnap({
+      docs: [makeDocSnap("p1", { name: "Public", lastActiveAt: new Date() })],
+    });
     const result = await listPublicBuilders();
-    expect(result).toHaveLength(1);
+    // Now queries both privacy:"public" and profilePublic:true
+    expect(wasCalledWith(whereSpy, "privacy", "==", "public")).toBe(true);
     expect(wasCalledWith(whereSpy, "profilePublic", "==", true)).toBe(true);
     expect(wasCalledWith(orderBySpy, "lastActiveAt", "desc")).toBe(true);
     expect(wasCalledWith(limitSpy, 100)).toBe(true);
+    // Same doc returned from both queries, should be deduplicated
+    expect(result).toHaveLength(1);
   });
 });
 

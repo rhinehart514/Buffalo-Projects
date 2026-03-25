@@ -3,6 +3,10 @@
 // Open builder community with optional cohort membership
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+// ── Privacy ─────────────────────────────────────────────────────────
+
+export type ProjectPrivacy = "private" | "link" | "public";
+
 // ── Tracks ──────────────────────────────────────────────────────────
 
 export type Track = "builder" | "operator";
@@ -43,6 +47,27 @@ export interface Application {
   reviewedBy?: string;
 }
 
+// ── Project (subcollection: builders/{uid}/projects/{projectId}) ────
+
+export interface Project {
+  id: string;
+  builderId: string;
+  title: string;
+  description: string;
+  privacy: ProjectPrivacy;
+  shareToken?: string; // nanoid(21) for link-sharing
+  workspaceCode?: string; // optional link to BMC workspace
+  projectUrl?: string;
+  githubRepoUrl?: string;
+  projectUrlStatus?: "live" | "down" | "unknown";
+  coverImageUrl?: string;
+  metricLabel?: string;
+  metricValue?: string;
+  order: number;
+  createdAt: Date;
+  lastActiveAt: Date;
+}
+
 // ── Builder ─────────────────────────────────────────────────────────
 
 export interface Builder {
@@ -60,7 +85,9 @@ export interface Builder {
   tags: string[];
   seekingTypes?: string[];
   workspaceCode?: string;
+  /** @deprecated Use projects subcollection instead */
   projectTitle: string;
+  /** @deprecated Use projects subcollection instead */
   projectDescription: string;
   projectUrl?: string;
   avatarUrl?: string;
@@ -71,7 +98,10 @@ export interface Builder {
     github?: string;
     website?: string;
   };
+  /** @deprecated Use privacy: ProjectPrivacy instead */
   profilePublic: boolean;
+  privacy: ProjectPrivacy;
+  defaultProjectId?: string;
   oneLiner?: string;
   metricLabel?: string;
   metricValue?: string;
@@ -117,6 +147,7 @@ export interface WeeklyMilestone {
   learned: string;
   next: string;
   evidenceLinks?: string[];
+  photos?: string[];
   comments: Comment[];
   submittedAt: Date;
 }

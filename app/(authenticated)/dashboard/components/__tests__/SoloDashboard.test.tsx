@@ -46,6 +46,32 @@ vi.mock("../MilestoneForm", () => ({
   ),
 }));
 
+// Mock new dashboard components
+vi.mock("../PrivacyControl", () => ({
+  PrivacyControl: () => (
+    <div data-testid="privacy-control">Privacy Control</div>
+  ),
+}));
+vi.mock("../PageStrengthIndicator", () => ({
+  PageStrengthIndicator: ({
+    score,
+    nextAction,
+  }: {
+    score: number;
+    nextAction: string;
+  }) => (
+    <div data-testid="page-strength">
+      Score: {score} - {nextAction}
+    </div>
+  ),
+}));
+vi.mock("../InlineSettings", () => ({
+  InlineSettings: () => <div data-testid="inline-settings">Settings</div>,
+}));
+vi.mock("../GoPublicModal", () => ({
+  GoPublicModal: () => null,
+}));
+
 // Mock auto-animate
 vi.mock("@formkit/auto-animate/react", () => ({
   useAutoAnimate: () => [null],
@@ -407,7 +433,7 @@ describe("SoloDashboard", () => {
 
   // ─── Network Card ─────────────────────────────────────────────
 
-  it("shows coming-soon Network card", () => {
+  it("shows page strength indicator", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
@@ -418,6 +444,6 @@ describe("SoloDashboard", () => {
       />,
     );
 
-    expect(screen.getByText("Your Network")).toBeInTheDocument();
+    expect(screen.getByTestId("page-strength")).toBeInTheDocument();
   });
 });

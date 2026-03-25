@@ -1,0 +1,223 @@
+import type { Builder } from "@/types/accelerator";
+
+function relativeTime(date: Date): string {
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+  const diffDays = Math.floor(diffMs / 86400000);
+  const diffWeeks = Math.floor(diffDays / 7);
+  const diffMonths = Math.floor(diffDays / 30);
+
+  if (diffMins < 1) {
+    return "Active just now";
+  }
+  if (diffMins < 60) {
+    return `Active ${diffMins}m ago`;
+  }
+  if (diffHours < 24) {
+    return `Active ${diffHours}h ago`;
+  }
+  if (diffDays === 0) {
+    return "Active today";
+  }
+  if (diffDays === 1) {
+    return "Active yesterday";
+  }
+  if (diffDays < 7) {
+    return `Active ${diffDays} days ago`;
+  }
+  if (diffWeeks < 4) {
+    return `Active ${diffWeeks} week${diffWeeks > 1 ? "s" : ""} ago`;
+  }
+  return `Active ${diffMonths} month${diffMonths !== 1 ? "s" : ""} ago`;
+}
+
+function formatCohort(raw: string): string {
+  const parts = raw.split("-");
+  if (parts.length === 2 && parts[0] && parts[1]) {
+    const season = parts[0].charAt(0).toUpperCase() + parts[0].slice(1);
+    return `${season} ${parts[1]} · Cohort 1`;
+  }
+  return raw;
+}
+
+function toDate(v: unknown): Date {
+  if (v instanceof Date) {
+    return v;
+  }
+  if (v && typeof v === "object" && "toDate" in v) {
+    return (v as { toDate: () => Date }).toDate();
+  }
+  if (v && typeof v === "object" && "seconds" in v) {
+    return new Date((v as { seconds: number }).seconds * 1000);
+  }
+  const d = new Date(v as string | number);
+  return isNaN(d.getTime()) ? new Date() : d;
+}
+
+interface Props {
+  builder: Builder;
+  siteUrl: string;
+}
+
+export function ProofPageIdentity({ builder }: Props) {
+  const displayOneLiner = builder.oneLiner || builder.projectTitle;
+  const uniqueTags = [...new Set(builder.tags)];
+  const maxTags = 6;
+  const visibleTags = uniqueTags.slice(0, maxTags);
+  const overflowCount = uniqueTags.length - maxTags;
+  const lastActiveDate = toDate(builder.lastActiveAt);
+  const trackLabel = builder.track === "operator" ? "Operator" : "Builder";
+
+  return (
+    <div className="space-y-5">
+      {/* Avatar + Name */}
+      <div className="flex items-center gap-5">
+        {builder.avatarUrl ? (
+          <img
+            src={builder.avatarUrl}
+            alt={builder.name}
+            width={96}
+            height={96}
+            className="h-24 w-24 rounded-full object-cover border border-border shrink-0"
+          />
+        ) : (
+          <div className="flex h-24 w-24 items-center justify-center rounded-full bg-primary/15 border border-primary/20 text-3xl font-bold text-primary shrink-0">
+            {builder.name.charAt(0).toUpperCase()}
+          </div>
+        )}
+        <div>
+          <h1 className="text-3xl md:text-4xl font-semibold text-foreground font-display tracking-tight">
+            {builder.name}
+          </h1>
+          {displayOneLiner && (
+            <p className="mt-1 text-base text-foreground-secondary">
+              {displayOneLiner}
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Badges + Activity */}
+      <div className="flex flex-wrap items-center gap-2">
+        {builder.cohort && (
+          <span className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-[10px] font-medium text-primary">
+            {formatCohort(builder.cohort)}
+          </span>
+        )}
+        <span className="rounded-full border border-border bg-input px-2.5 py-0.5 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
+          {trackLabel}
+        </span>
+        <span className="text-[10px] text-foreground/30">
+          {relativeTime(lastActiveDate)}
+        </span>
+      </div>
+
+      {/* Tags */}
+      {uniqueTags.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {visibleTags.map((tag) => (
+            <span
+              key={tag}
+              className="rounded-full bg-primary/10 border border-primary/20 px-3 py-1 text-xs text-primary"
+            >
+              {tag}
+            </span>
+          ))}
+          {overflowCount > 0 && (
+            <span className="rounded-full bg-secondary border border-border px-3 py-1 text-xs text-muted-foreground">
+              +{overflowCount} more
+            </span>
+          )}
+        </div>
+      )}
+
+      {/* Bio + About */}
+      {(builder.bio || builder.projectDescription) && (
+        <div>
+          {builder.bio && (
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              {builder.bio}
+            </p>
+          )}
+          {builder.projectDescription &&
+            builder.projectDescription !== builder.bio && (
+              <p className="text-sm text-muted-foreground leading-relaxed mt-2">
+                {builder.projectDescription}
+              </p>
+            )}
+        </div>
+      )}
+
+      {/* Social Links */}
+      {builder.socialLinks &&
+        Object.values(builder.socialLinks).some(Boolean) && (
+          <div className="flex flex-wrap gap-3">
+            {builder.socialLinks.website && (
+              <a
+                href={builder.socialLinks.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
+              >
+                Website ↗
+              </a>
+            )}
+            {builder.socialLinks.github && (
+              <a
+                href={builder.socialLinks.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
+              >
+                GitHub ↗
+              </a>
+            )}
+            {builder.socialLinks.linkedin && (
+              <a
+                href={builder.socialLinks.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
+              >
+                LinkedIn ↗
+              </a>
+            )}
+            {builder.socialLinks.twitter && (
+              <a
+                href={builder.socialLinks.twitter}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
+              >
+                Twitter ↗
+              </a>
+            )}
+          </div>
+        )}
+
+      {/* CTA */}
+      <div className="flex items-center gap-3">
+        {builder.projectUrl ? (
+          <a
+            href={builder.projectUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-full bg-primary text-foreground px-6 py-2.5 text-sm font-medium hover:bg-primary-hover transition-colors"
+          >
+            See live project ↗
+          </a>
+        ) : (
+          <a
+            href="#journey"
+            className="inline-flex items-center gap-1.5 rounded-full bg-primary text-foreground px-6 py-2.5 text-sm font-medium hover:bg-primary-hover transition-colors"
+          >
+            View milestones ↓
+          </a>
+        )}
+        {/* ShareButton and QRButton are client components — rendered by parent */}
+      </div>
+    </div>
+  );
+}

@@ -27,6 +27,7 @@ export function DashboardScreen() {
     setViewState,
     builder,
     setBuilder,
+    projects,
     milestones,
     opportunities,
     podMembers,
@@ -177,8 +178,12 @@ export function DashboardScreen() {
         displayName={displayName}
         milestones={milestones}
         opportunities={opportunities}
+        projects={projects}
         onSubmitMilestone={handleSubmitMilestone}
         onUpdateMilestone={handleUpdateMilestone}
+        onBuilderUpdate={(updates) =>
+          setBuilder((prev) => (prev ? { ...prev, ...updates } : prev))
+        }
       />
     );
   }

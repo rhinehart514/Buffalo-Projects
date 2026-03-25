@@ -8,6 +8,7 @@ import { useAuthStore } from "@/stores/authStore";
 import type {
   Builder,
   Pod,
+  Project,
   Week,
   WeeklyMilestone,
   Opportunity,
@@ -34,6 +35,7 @@ export function useDashboardData() {
 
   const [viewState, setViewState] = useState<ViewState>("loading");
   const [builder, setBuilder] = useState<Builder | null>(null);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [milestones, setMilestones] = useState<WeeklyMilestone[]>([]);
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [podMembers, setPodMembers] = useState<PodMember[]>([]);
@@ -143,6 +145,7 @@ export function useDashboardData() {
       const parallelFetches: Promise<Response | null>[] = [
         fetch("/api/builder/milestones", { headers, signal }).catch(() => null),
         fetch("/api/opportunities", { headers, signal }).catch(() => null),
+        fetch("/api/builder/projects", { headers, signal }).catch(() => null),
       ];
 
       // Fetch pod data if builder has a pod
@@ -152,7 +155,7 @@ export function useDashboardData() {
         );
       }
 
-      const [milestonesRes, oppsRes, podRes] =
+      const [milestonesRes, oppsRes, projectsRes, podRes] =
         await Promise.all(parallelFetches);
 
       if (milestonesRes?.ok) {
@@ -171,6 +174,13 @@ export function useDashboardData() {
         setOpportunities(oppsData.opportunities ?? []);
       } else if (oppsRes && !oppsRes.ok) {
         toast.error("Couldn\u2019t load opportunities.");
+      }
+
+      if (projectsRes?.ok) {
+        const projectsData = (await projectsRes.json()) as {
+          projects: Project[];
+        };
+        setProjects(projectsData.projects ?? []);
       }
 
       if (podRes?.ok) {
@@ -378,6 +388,8 @@ export function useDashboardData() {
     setViewState,
     builder,
     setBuilder,
+    projects,
+    setProjects,
     milestones,
     setMilestones,
     opportunities,

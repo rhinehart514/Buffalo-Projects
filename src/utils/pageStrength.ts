@@ -1,0 +1,109 @@
+/**
+ * Page Strength scoring.
+ *
+ * Measures how "complete" a builder's proof page is.
+ * Returns a 0-100 score, a breakdown of what's done,
+ * and a suggested next action.
+ *
+ * Weights:
+ * - has project (20%)
+ * - has milestone (20%)
+ * - has photo evidence (15%)
+ * - has bio (10%)
+ * - has metric (10%)
+ * - has vouch (15%)
+ * - is public (10%)
+ */
+
+import type {
+  Builder,
+  Project,
+  WeeklyMilestone,
+  Vouch,
+} from "@/types/accelerator";
+
+export interface PageStrengthResult {
+  score: number;
+  nextAction: string;
+  breakdown: {
+    hasProject: boolean;
+    hasMilestone: boolean;
+    hasPhoto: boolean;
+    hasBio: boolean;
+    hasMetric: boolean;
+    hasVouch: boolean;
+    isPublic: boolean;
+  };
+}
+
+export function calculatePageStrength(
+  builder: Builder,
+  projects: Project[],
+  milestones: WeeklyMilestone[],
+  vouches?: Vouch[],
+): PageStrengthResult {
+  const hasProject = (projects ?? []).length > 0 || !!builder.projectTitle;
+  const hasMilestone = milestones.length > 0;
+  const hasPhoto = milestones.some((m) => m.photos && m.photos.length > 0);
+  const hasBio = !!(builder.bio || builder.oneLiner);
+  const hasMetric =
+    projects.some((p) => p.metricLabel && p.metricValue) ||
+    !!(builder.metricLabel && builder.metricValue);
+  const hasVouch = (vouches?.length ?? 0) > 0;
+  const isPublic =
+    builder.privacy === "public" || builder.profilePublic === true;
+
+  const breakdown = {
+    hasProject,
+    hasMilestone,
+    hasPhoto,
+    hasBio,
+    hasMetric,
+    hasVouch,
+    isPublic,
+  };
+
+  // Weighted score
+  let score = 0;
+  if (hasProject) {
+    score += 20;
+  }
+  if (hasMilestone) {
+    score += 20;
+  }
+  if (hasPhoto) {
+    score += 15;
+  }
+  if (hasBio) {
+    score += 10;
+  }
+  if (hasMetric) {
+    score += 10;
+  }
+  if (hasVouch) {
+    score += 15;
+  }
+  if (isPublic) {
+    score += 10;
+  }
+
+  // Determine next action — pick the highest-value missing item
+  let nextAction = "Your page is complete!";
+  if (!hasProject) {
+    nextAction = "Add your first project";
+  } else if (!hasMilestone) {
+    nextAction = "Log what you shipped this week";
+  } else if (!hasBio) {
+    nextAction = "Add a one-liner or bio";
+  } else if (!hasPhoto) {
+    nextAction = "Add a photo to your latest milestone";
+  } else if (!hasMetric) {
+    nextAction = "Add an impact metric";
+  } else if (!hasVouch) {
+    nextAction = "Request a vouch from someone";
+  } else if (!isPublic) {
+    nextAction = "Make your page public";
+  }
+
+  return { score, nextAction, breakdown };
+}
