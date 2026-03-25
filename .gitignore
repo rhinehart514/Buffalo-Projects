@@ -74,8 +74,15 @@ pnpm-lock.yaml
 .claude/
 agents/
 taste-*.png
+taste-audit/
 signin-page.png
 scripts/seed-*.mjs
+
+# Screenshots (from taste audits, design iterations, debugging)
+*.png
+!app/**/*.png
+!public/**/*.png
+!src/**/*.png
 
 # rhino-os (eval/config — not project code)
 config/rhino.yml
