@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, useRef, useCallback, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { LinkedInButton } from "@/components/auth/LinkedInButton";
 import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
 import { suggestHandle, validateHandle } from "@/lib/handle";
 import { useAuthStore } from "@/stores/authStore";
@@ -188,6 +189,21 @@ export function SignUpScreen() {
             <p className="text-sm text-muted-foreground">
               Create your free account. No invite needed.
             </p>
+          </div>
+
+          <div className="mb-6">
+            <LinkedInButton label="Sign up with LinkedIn" />
+          </div>
+
+          <div className="relative mb-6">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-border" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-card px-2 text-muted-foreground">
+                or create account with email
+              </span>
+            </div>
           </div>
 
           <form

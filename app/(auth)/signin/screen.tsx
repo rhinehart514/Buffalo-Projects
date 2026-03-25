@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useState, useEffect, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { LinkedInButton } from "@/components/auth/LinkedInButton";
 import { authService } from "@/services/firebaseAuth";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -16,6 +17,14 @@ export function SignInScreen() {
   const [resetSent, setResetSent] = useState(false);
   const [timeoutError, setTimeoutError] = useState<string | null>(null);
   const [hasSubmitted, setHasSubmitted] = useState(false);
+
+  // Show LinkedIn OAuth errors via toast
+  const oauthError = searchParams.get("error");
+  useEffect(() => {
+    if (oauthError) {
+      toast.error(oauthError);
+    }
+  }, [oauthError]);
 
   useEffect(() => {
     if (user && !loading) {
@@ -73,6 +82,21 @@ export function SignInScreen() {
             <p className="text-sm text-muted-foreground">
               Continue building your project.
             </p>
+          </div>
+
+          <div className="mb-6">
+            <LinkedInButton />
+          </div>
+
+          <div className="relative mb-6">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-border" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-card px-2 text-muted-foreground">
+                or sign in with email
+              </span>
+            </div>
           </div>
 
           <form
