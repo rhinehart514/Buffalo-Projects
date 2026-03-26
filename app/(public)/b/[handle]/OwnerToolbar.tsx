@@ -60,6 +60,13 @@ export function OwnerToolbar({ builderUid }: Props) {
         {/* Nav row */}
         <div className="flex items-center gap-2">
           <Link
+            href={`/b/${window.location.pathname.split("/b/")[1]}/edit`}
+            className="bg-primary text-primary-foreground px-4 py-1.5 rounded-full text-xs font-medium hover:bg-primary-hover transition-colors no-underline"
+          >
+            Edit page
+          </Link>
+          <span className="text-border">|</span>
+          <Link
             href="/dashboard"
             className="text-xs text-muted-foreground hover:text-foreground transition-colors no-underline"
           >
