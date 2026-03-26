@@ -150,20 +150,17 @@ export async function GET(request: Request) {
       updates["tags"] = Array.from(detectedTags).slice(0, 10);
     }
 
+    // Fetch full GitHub stats before redirecting so dashboard has data on load
+    try {
+      const stats = await fetchGitHubStats(accessToken, githubUser.login);
+      updates["githubStats"] = stats;
+    } catch {
+      // Stats fetch failed — still save the connection, user can re-sync later
+    }
+
     await updateBuilder(uid, updates);
 
-    // Fire-and-forget: fetch full GitHub stats in background
-    fetchGitHubStats(accessToken, githubUser.login)
-      .then((stats) =>
-        updateBuilder(uid, { githubStats: stats } as Record<string, unknown>),
-      )
-      .catch(() => {
-        // Stats fetch failed — non-blocking, user can re-sync later
-      });
-
-    return NextResponse.redirect(
-      `${siteUrl}/dashboard?github=connected`,
-    );
+    return NextResponse.redirect(`${siteUrl}/dashboard?github=connected`);
   } catch {
     return NextResponse.redirect(
       `${siteUrl}/dashboard?github=error&reason=fetch_failed`,

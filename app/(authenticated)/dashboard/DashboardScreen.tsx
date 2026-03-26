@@ -47,6 +47,7 @@ export function DashboardScreen() {
     setViewState,
     builder,
     projects,
+    setProjects,
     milestones,
     opportunities,
     vouches,
@@ -177,6 +178,10 @@ export function DashboardScreen() {
           workEntries={workEntries}
           organizations={organizations}
           legacyWorkspaces={legacyWorkspaces}
+          justConnectedGithub={searchParams.get("github") === "connected"}
+          onProjectsUpdated={(imported) =>
+            setProjects((prev) => [...prev, ...imported])
+          }
         />
       </m.div>
     </AnimatePresence>

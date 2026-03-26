@@ -14,6 +14,7 @@ import type { LegacyWorkspace } from "../hooks/useDashboardData";
 
 import { BuilderPulse } from "./BuilderPulse";
 import { CohortCountdownCard } from "./CohortCountdownCard";
+import { GitHubImportPicker } from "./GitHubImportPicker";
 import { RecentActivityStrip } from "./RecentActivityStrip";
 
 import { PageShell } from "@/components/page-shell";
@@ -45,6 +46,8 @@ interface SoloDashboardProps {
   workEntries?: WorkEntry[];
   organizations?: Organization[];
   legacyWorkspaces?: LegacyWorkspace[];
+  justConnectedGithub?: boolean;
+  onProjectsUpdated?: (projects: Project[]) => void;
 }
 
 // ── Stat Card ────────────────────────────────────────────────────────
@@ -531,10 +534,16 @@ export function SoloDashboard({
   workEntries = [],
   organizations = [],
   legacyWorkspaces = [],
+  justConnectedGithub = false,
+  onProjectsUpdated,
 }: SoloDashboardProps) {
-  const hasGithub = !!builder.githubUsername && !!builder.githubStats;
+  const hasGithub = !!builder.githubUsername;
+  const hasGithubStats = hasGithub && !!builder.githubStats;
   const hasProjects = projects.length > 0 || legacyWorkspaces.length > 0;
   const isNew = !hasGithub && !hasProjects && workEntries.length === 0;
+  const [showImportPicker, setShowImportPicker] = useState(
+    justConnectedGithub && hasGithub,
+  );
 
   const workEntryDetail = useMemo(() => {
     const now = new Date();
@@ -569,7 +578,7 @@ export function SoloDashboard({
     <>
       {projectCount} project{projectCount !== 1 ? "s" : ""} &middot;{" "}
       {workEntries.length} entr{workEntries.length !== 1 ? "ies" : "y"}
-      {hasGithub && builder.githubStats
+      {hasGithubStats && builder.githubStats
         ? ` \u00b7 ${builder.githubStats.repoCount} repos`
         : ""}
     </>
@@ -596,15 +605,40 @@ export function SoloDashboard({
 
         {/* GitHub: connect CTA or activity overview */}
         <m.div variants={staggerItem} className="mb-6">
-          {hasGithub && builder.githubStats ? (
+          {hasGithubStats && builder.githubStats ? (
             <GitHubSection
               stats={builder.githubStats}
               username={builder.githubUsername!}
             />
+          ) : hasGithub ? (
+            <div className="rounded-xl border border-border bg-card p-5">
+              <div className="flex items-center gap-2">
+                <IconBrandGithub size={16} className="text-primary" />
+                <p className="text-sm font-semibold text-foreground">
+                  GitHub connected as @{builder.githubUsername}
+                </p>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">
+                Syncing your activity data... Refresh in a moment.
+              </p>
+            </div>
           ) : (
             <ConnectGitHubCard />
           )}
         </m.div>
+
+        {/* Import picker — shown after GitHub OAuth connect */}
+        {showImportPicker && hasGithub && (
+          <m.div variants={staggerItem} className="mb-6">
+            <GitHubImportPicker
+              onClose={() => setShowImportPicker(false)}
+              onImported={(imported) => {
+                setShowImportPicker(false);
+                onProjectsUpdated?.(imported);
+              }}
+            />
+          </m.div>
+        )}
 
         {/* Stats row (only if they have data) */}
         {!isNew && (
