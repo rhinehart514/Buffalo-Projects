@@ -2,7 +2,6 @@
 
 import { useParams } from "next/navigation";
 
-import { CohortGate } from "@/components/cohort/CohortGate";
 import { WorkspaceEditor } from "@/components/workspace/layout/WorkspaceEditor";
 
 export default function EditPage() {
@@ -17,9 +16,5 @@ export default function EditPage() {
     );
   }
 
-  return (
-    <CohortGate>
-      <WorkspaceEditor workspaceId={code} />
-    </CohortGate>
-  );
+  return <WorkspaceEditor workspaceId={code} />;
 }

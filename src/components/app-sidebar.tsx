@@ -9,13 +9,7 @@ import {
   IconFolders,
   IconSettings,
   IconLogout,
-  IconUsers,
   IconPlugConnected,
-  IconHome,
-  IconTool,
-  IconUsersGroup,
-  IconBook,
-  IconArrowRight,
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
@@ -25,7 +19,6 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuBadge,
@@ -36,7 +29,6 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { useAuthStore } from "@/stores/authStore";
-import type { BuilderMode } from "@/types/accelerator";
 
 interface NavItem {
   title: string;
@@ -77,39 +69,9 @@ function getNavItems(): NavItem[] {
   ];
 }
 
-function getCohortNavItems(): NavItem[] {
-  return [
-    {
-      title: "Cohort Home",
-      href: "/dashboard/cohort",
-      icon: IconHome,
-      match: "/dashboard/cohort",
-      exactMatch: true,
-    },
-    {
-      title: "Tools",
-      href: "/dashboard/cohort/tools",
-      icon: IconTool,
-      match: "/dashboard/cohort/tools",
-    },
-    {
-      title: "My Pod",
-      href: "/dashboard/cohort/pod",
-      icon: IconUsersGroup,
-      match: "/dashboard/cohort/pod",
-    },
-    {
-      title: "Resources",
-      href: "/dashboard/cohort/resources",
-      icon: IconBook,
-      match: "/dashboard/cohort/resources",
-    },
-  ];
-}
-
 export function AppSidebar() {
   const pathname = usePathname();
-  const { user, signOut, builderMode } = useAuthStore();
+  const { user, signOut } = useAuthStore();
   const { isMobile, setOpenMobile } = useSidebar();
 
   const handleSignOut = useCallback(() => {
@@ -126,9 +88,6 @@ export function AppSidebar() {
     pathname === href || pathname.startsWith(href + "/");
 
   const navItems = getNavItems();
-  const mode: BuilderMode = builderMode ?? "solo";
-  const isCohort = mode === "cohort";
-
   const userInitial = user?.email?.charAt(0).toUpperCase() ?? "?";
 
   return (
@@ -175,63 +134,6 @@ export function AppSidebar() {
                   </SidebarMenuItem>
                 );
               })}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        {/* ── Cohort section ── */}
-        <SidebarSeparator />
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground group-data-[collapsible=icon]:hidden">
-            {isCohort ? "Cohort" : "Spring 2026"}
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {isCohort ? (
-                getCohortNavItems().map((item) => {
-                  const active = item.exactMatch
-                    ? pathname === item.href
-                    : isActive(item.match);
-                  return (
-                    <SidebarMenuItem key={item.title}>
-                      <SidebarMenuButton
-                        asChild
-                        isActive={active}
-                        tooltip={item.title}
-                      >
-                        <Link href={item.href} onClick={closeMobileOnNav}>
-                          <item.icon
-                            size={18}
-                            stroke={1.5}
-                            className="text-primary"
-                          />
-                          <span>{item.title}</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  );
-                })
-              ) : (
-                <SidebarMenuItem>
-                  <SidebarMenuButton asChild tooltip="Join the Cohort">
-                    <Link href="/program" onClick={closeMobileOnNav}>
-                      <IconUsers
-                        size={18}
-                        stroke={1.5}
-                        className="text-primary"
-                      />
-                      <span className="flex items-center gap-1">
-                        Join the Cohort
-                        <IconArrowRight
-                          size={14}
-                          stroke={1.5}
-                          className="text-primary"
-                        />
-                      </span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              )}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

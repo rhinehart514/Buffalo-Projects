@@ -13,7 +13,6 @@ import { toast } from "sonner";
 import type { LegacyWorkspace } from "../hooks/useDashboardData";
 
 import { BuilderPulse } from "./BuilderPulse";
-import { CohortCountdownCard } from "./CohortCountdownCard";
 import { GitHubImportPicker } from "./GitHubImportPicker";
 import { RecentActivityStrip } from "./RecentActivityStrip";
 
@@ -587,11 +586,6 @@ export function SoloDashboard({
   return (
     <PageShell title={`Hey, ${displayName}`} subtitle={subtitle}>
       <m.div variants={dashboardStagger} initial="initial" animate="animate">
-        {/* Cohort countdown */}
-        <m.div variants={staggerItem} className="mb-8">
-          <CohortCountdownCard />
-        </m.div>
-
         {/* Onboarding for new users */}
         {isNew && (
           <m.div variants={staggerItem} className="mb-8">

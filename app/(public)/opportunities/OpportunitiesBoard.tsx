@@ -8,7 +8,6 @@ import { toast } from "sonner";
 
 import { OpportunityCard } from "../../(authenticated)/dashboard/components/OpportunityCard";
 
-import { COHORT_START_LABEL } from "@/constants/cohort";
 import { staggerContainer, staggerItem } from "@/lib/motion";
 import { useAuthStore } from "@/stores/authStore";
 import type { Opportunity } from "@/types/accelerator";
@@ -437,7 +436,7 @@ export function OpportunitiesBoard() {
               <div className="space-y-6">
                 <div className="rounded-xl border border-border bg-card p-8">
                   <p className="text-[10px] font-mono text-primary/70 uppercase tracking-wider mb-4">
-                    Coming {COHORT_START_LABEL}
+                    Coming soon
                   </p>
                   <h2 className="text-xl font-semibold text-foreground">
                     Opportunities matched to what you build
@@ -492,7 +491,7 @@ export function OpportunitiesBoard() {
 
                 <div className="rounded-xl border border-dashed border-border bg-card p-8 text-center">
                   <p className="text-base text-foreground">
-                    The opportunity board opens with Cohort 1.
+                    The opportunity board is coming soon.
                   </p>
                   <p className="mt-2 text-sm text-muted-foreground">
                     Builders and organizations will post real opportunities

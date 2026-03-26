@@ -2,7 +2,6 @@
 
 import { m } from "framer-motion";
 
-import { COHORT_START_LABEL } from "@/constants/cohort";
 import { staggerItem } from "@/lib/animations";
 
 interface OpportunityPreviewCardProps {
@@ -25,10 +24,13 @@ export function OpportunityPreviewCard({
   return (
     <m.div
       variants={staggerItem}
-      className="relative rounded-xl border border-border bg-card p-5 overflow-hidden"
+      className="relative rounded-xl border border-border bg-card p-5 overflow-hidden hover:border-foreground/10 transition-colors"
     >
       {/* Blurred content */}
-      <div className="blur-[4px] select-none pointer-events-none">
+      <div
+        className="blur-[4px] select-none pointer-events-none"
+        aria-hidden="true"
+      >
         <div className="flex items-start justify-between gap-2 mb-2">
           <div>
             <h3 className="text-sm font-semibold text-foreground">{title}</h3>
@@ -51,9 +53,13 @@ export function OpportunityPreviewCard({
       </div>
 
       {/* Overlay */}
-      <div className="absolute inset-0 flex items-center justify-center bg-background/20">
+      <div
+        className="absolute inset-0 flex items-center justify-center bg-background/20"
+        role="status"
+        aria-label={`${title} opportunity — coming soon`}
+      >
         <span className="rounded-full bg-card border border-border px-3 py-1.5 text-[10px] font-medium text-muted-foreground shadow-sm">
-          Live {COHORT_START_LABEL}
+          Coming soon
         </span>
       </div>
     </m.div>
