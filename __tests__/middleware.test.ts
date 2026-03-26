@@ -165,12 +165,14 @@ describe("middleware — public paths", () => {
     expect(response.type).toBe("next");
   });
 
-  it("allows access to /program without auth", async () => {
+  it("redirects /program to /dashboard", async () => {
     const middleware = await getMiddleware();
     const request = createMockRequest("http://localhost:3000/program");
     const response = middleware(request as any);
 
-    expect(response.type).toBe("next");
+    expect(response.type).toBe("redirect");
+    expect(response.redirectUrl).toContain("/dashboard");
+    expect(response.status).toBe(301);
   });
 });
 
@@ -263,17 +265,17 @@ describe("middleware — auth cookie check", () => {
 // Legacy redirects (301)
 // =====================================================================
 describe("middleware — legacy redirects", () => {
-  it("redirects /curriculum to /program with 301", async () => {
+  it("redirects /curriculum to /dashboard with 301", async () => {
     const middleware = await getMiddleware();
     const request = createMockRequest("http://localhost:3000/curriculum");
     const response = middleware(request as any);
 
     expect(response.type).toBe("redirect");
-    expect(response.redirectUrl).toContain("/program");
+    expect(response.redirectUrl).toContain("/dashboard");
     expect(response.status).toBe(301);
   });
 
-  it("redirects /curriculum/builder to /program#curriculum with 301", async () => {
+  it("redirects /curriculum/builder to /dashboard with 301", async () => {
     const middleware = await getMiddleware();
     const request = createMockRequest(
       "http://localhost:3000/curriculum/builder",
@@ -281,7 +283,7 @@ describe("middleware — legacy redirects", () => {
     const response = middleware(request as any);
 
     expect(response.type).toBe("redirect");
-    expect(response.redirectUrl).toContain("/program#curriculum");
+    expect(response.redirectUrl).toContain("/dashboard");
     expect(response.status).toBe(301);
   });
 
