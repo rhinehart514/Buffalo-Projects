@@ -492,73 +492,77 @@ function ProjectCard({
     : null;
 
   return (
-    <m.div
-      variants={staggerItem}
-      {...liftHover}
-      className="group rounded-xl border border-border bg-card p-5 space-y-3 hover:border-foreground/10 transition-all"
-    >
-      {/* Title + Privacy */}
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="font-semibold text-foreground tracking-tight">
-          {project.title}
-        </h3>
-        <span
-          className={`inline-flex items-center gap-1 shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium ${privacy.className}`}
-        >
-          <PrivacyIcon size={10} />
-          {privacy.label}
-        </span>
-      </div>
-
-      {/* Description */}
-      {project.description && (
-        <p className="text-sm text-muted-foreground line-clamp-3 leading-relaxed">
-          {project.description}
-        </p>
-      )}
-
-      {/* Meta row */}
-      <div className="flex items-center gap-3 text-[10px] text-muted-foreground/60">
-        {lastActive && (
-          <span className="flex items-center gap-1">
-            <IconClock size={10} />
-            {lastActive}
+    <m.div variants={staggerItem} {...liftHover}>
+      <Link
+        href={`/dashboard/projects/${project.id}`}
+        className="block rounded-xl border border-border bg-card p-5 space-y-3 hover:border-foreground/10 transition-all no-underline cursor-pointer"
+      >
+        {/* Title + Privacy */}
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="font-semibold text-foreground tracking-tight">
+            {project.title}
+          </h3>
+          <span
+            className={`inline-flex items-center gap-1 shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium ${privacy.className}`}
+          >
+            <PrivacyIcon size={10} />
+            {privacy.label}
           </span>
-        )}
-        {entryCount > 0 && (
-          <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] text-muted-foreground">
-            {entryCount} entr{entryCount !== 1 ? "ies" : "y"}
-          </span>
-        )}
-      </div>
+        </div>
 
-      {/* Links */}
-      {(project.projectUrl || project.githubRepoUrl) && (
-        <div className="flex items-center gap-3 pt-1">
-          {project.projectUrl && (
-            <a
-              href={project.projectUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1.5 rounded-full bg-primary/5 border border-primary/15 px-3 py-1 text-xs text-primary/80 hover:text-primary hover:border-primary/30 transition-all"
-            >
-              <IconExternalLink size={12} />
-              <span>Site</span>
-            </a>
+        {/* Description */}
+        {project.description && (
+          <p className="text-sm text-muted-foreground line-clamp-3 leading-relaxed">
+            {project.description}
+          </p>
+        )}
+
+        {/* Meta row */}
+        <div className="flex items-center gap-3 text-[10px] text-muted-foreground/60">
+          {lastActive && (
+            <span className="flex items-center gap-1">
+              <IconClock size={10} />
+              {lastActive}
+            </span>
           )}
-          {project.githubRepoUrl && (
-            <a
-              href={project.githubRepoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1.5 rounded-full bg-secondary border border-border px-3 py-1 text-xs text-muted-foreground hover:text-foreground hover:border-foreground/20 transition-all"
-            >
-              <IconBrandGithub size={12} />
-              <span>GitHub</span>
-            </a>
+          {entryCount > 0 && (
+            <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] text-muted-foreground">
+              {entryCount} entr{entryCount !== 1 ? "ies" : "y"}
+            </span>
           )}
         </div>
-      )}
+
+        {/* Links */}
+        {(project.projectUrl || project.githubRepoUrl) && (
+          <div
+            className="flex items-center gap-3 pt-1"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {project.projectUrl && (
+              <a
+                href={project.projectUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 rounded-full bg-primary/5 border border-primary/15 px-3 py-1 text-xs text-primary/80 hover:text-primary hover:border-primary/30 transition-all"
+              >
+                <IconExternalLink size={12} />
+                <span>Site</span>
+              </a>
+            )}
+            {project.githubRepoUrl && (
+              <a
+                href={project.githubRepoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 rounded-full bg-secondary border border-border px-3 py-1 text-xs text-muted-foreground hover:text-foreground hover:border-foreground/20 transition-all"
+              >
+                <IconBrandGithub size={12} />
+                <span>GitHub</span>
+              </a>
+            )}
+          </div>
+        )}
+      </Link>
     </m.div>
   );
 }
