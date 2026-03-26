@@ -14,7 +14,9 @@ import type { WorkEntry } from "@/types/accelerator";
 async function getIdToken(): Promise<string | null> {
   const { getAuth } = await import("firebase/auth");
   const currentUser = getAuth().currentUser;
-  if (!currentUser) {return null;}
+  if (!currentUser) {
+    return null;
+  }
   return currentUser.getIdToken();
 }
 
@@ -32,7 +34,9 @@ export function LogWorkScreen() {
   // Fetch work entries
   const fetchEntries = useCallback(async () => {
     const token = await getIdToken();
-    if (!token) {return;}
+    if (!token) {
+      return;
+    }
 
     const [entriesRes, builderRes] = await Promise.all([
       fetch("/api/builder/work-entries?limit=100", {
@@ -57,7 +61,9 @@ export function LogWorkScreen() {
   }, []);
 
   useEffect(() => {
-    if (authLoading) {return;}
+    if (authLoading) {
+      return;
+    }
     if (!user) {
       setLoading(false);
       return;
@@ -67,7 +73,9 @@ export function LogWorkScreen() {
 
   // Add manual entry
   const handleAddEntry = useCallback(async () => {
-    if (!newTitle.trim()) {return;}
+    if (!newTitle.trim()) {
+      return;
+    }
     setSubmitting(true);
     const token = await getIdToken();
     if (!token) {
@@ -102,7 +110,9 @@ export function LogWorkScreen() {
       data: { annotation?: string; visibility?: "public" | "private" },
     ) => {
       const token = await getIdToken();
-      if (!token) {return;}
+      if (!token) {
+        return;
+      }
 
       const res = await fetch(`/api/builder/work-entries/${entryId}`, {
         method: "PUT",
@@ -202,7 +212,9 @@ export function LogWorkScreen() {
             className="flex-1 rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary transition-colors"
             maxLength={200}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && !submitting) {void handleAddEntry();}
+              if (e.key === "Enter" && !submitting) {
+                void handleAddEntry();
+              }
             }}
           />
           <button

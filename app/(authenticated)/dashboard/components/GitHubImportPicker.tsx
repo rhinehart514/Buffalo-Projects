@@ -19,7 +19,9 @@ interface GitHubRepo {
 async function getIdToken(): Promise<string | null> {
   const { getAuth } = await import("firebase/auth");
   const currentUser = getAuth().currentUser;
-  if (!currentUser) {return null;}
+  if (!currentUser) {
+    return null;
+  }
   return currentUser.getIdToken();
 }
 
@@ -69,7 +71,9 @@ export function GitHubImportPicker({
   }, []);
 
   const handleImport = useCallback(async () => {
-    if (selected.size === 0) {return;}
+    if (selected.size === 0) {
+      return;
+    }
     setImporting(true);
 
     const token = await getIdToken();

@@ -43,20 +43,26 @@ export async function createWorkEntriesFromCommits(
   }>,
   projects: Project[],
 ): Promise<number> {
-  if (commits.length === 0) {return 0;}
+  if (commits.length === 0) {
+    return 0;
+  }
 
   const ref = workEntriesRef(builderId);
   let created = 0;
 
   for (const commit of commits) {
-    if (!commit.sha) {continue;}
+    if (!commit.sha) {
+      continue;
+    }
 
     // Dedup by SHA
     const existing = await ref
       .where("githubData.sha", "==", commit.sha.slice(0, 7))
       .limit(1)
       .get();
-    if (!existing.empty) {continue;}
+    if (!existing.empty) {
+      continue;
+    }
 
     const repoUrl = commit.repoUrl || `https://github.com/${commit.repo}`;
     const occurredAt = new Date(commit.date);
@@ -103,7 +109,9 @@ export async function createWorkEntriesFromReleases(
   }>,
   projects: Project[],
 ): Promise<number> {
-  if (releases.length === 0) {return 0;}
+  if (releases.length === 0) {
+    return 0;
+  }
 
   const ref = workEntriesRef(builderId);
   let created = 0;
@@ -115,7 +123,9 @@ export async function createWorkEntriesFromReleases(
       .where("githubData.repoName", "==", release.repo)
       .limit(1)
       .get();
-    if (!existing.empty) {continue;}
+    if (!existing.empty) {
+      continue;
+    }
 
     const repoUrl = release.repoUrl || `https://github.com/${release.repo}`;
     const occurredAt = new Date(release.date);
@@ -155,10 +165,7 @@ export async function getWorkEntries(
   builderId: string,
   opts?: { limit?: number; projectId?: string; publicOnly?: boolean },
 ): Promise<WorkEntry[]> {
-  let q = workEntriesRef(builderId).orderBy(
-    "createdAt",
-    "desc",
-  );
+  let q = workEntriesRef(builderId).orderBy("createdAt", "desc");
 
   if (opts?.publicOnly) {
     q = q.where("visibility", "==", "public");
