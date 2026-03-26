@@ -5,23 +5,16 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import {
+  COHORT,
+  COHORT_START_LABEL,
+  COHORT_OFFERINGS,
+} from "@/constants/cohort";
+import {
   liftHover,
   numberFlip,
   staggerContainer,
   staggerItem,
 } from "@/lib/animations";
-import { COHORT, COHORT_START_LABEL } from "@/constants/cohort";
-
-const COHORT_OFFERINGS = [
-  { label: "5-Week Shipping Cycles", ready: true },
-  { label: "Accountability Partner", ready: false },
-  { label: "Startup Match Finder", ready: false },
-  { label: "AI Tool Training", ready: false },
-  { label: "Buffalo Resources", ready: false },
-  { label: "Demo Day", ready: false },
-  { label: "Sounding Board", ready: false },
-  { label: "Tools", ready: false },
-] as const;
 
 function computeTimeLeft(target: Date) {
   const now = new Date();

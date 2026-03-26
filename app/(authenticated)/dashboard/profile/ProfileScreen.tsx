@@ -1,5 +1,6 @@
 "use client";
 
+import { IconCopy, IconCheck } from "@tabler/icons-react";
 import { m } from "framer-motion";
 import Link from "next/link";
 import { useState, useCallback } from "react";
@@ -7,8 +8,11 @@ import { toast } from "sonner";
 
 import { DashboardProofCard } from "../components/DashboardProofCard";
 import { DashboardViewsCard } from "../components/DashboardViewsCard";
+import { PageStrengthBreakdown } from "../components/PageStrengthBreakdown";
 import { PageStrengthIndicator } from "../components/PageStrengthIndicator";
 import { PrivacyControl } from "../components/PrivacyControl";
+import { ShareCard } from "../components/ShareCard";
+
 import { useProfileData } from "./hooks/useProfileData";
 
 import { PageShell } from "@/components/page-shell";
@@ -112,7 +116,7 @@ export function ProfileScreen() {
     );
   }
 
-  const { score, nextAction } = calculatePageStrength(
+  const strengthResult = calculatePageStrength(
     { ...builder, privacy: currentPrivacy },
     projects,
     milestones,
@@ -120,10 +124,34 @@ export function ProfileScreen() {
     workEntries,
   );
 
+  const badgeMarkdown = builder.handle
+    ? `[![Buffalo Projects](https://buffaloprojects.com/api/badge/${builder.handle})](https://buffaloprojects.com/b/${builder.handle})`
+    : "";
+
   return (
     <PageShell
-      title="Profile"
-      subtitle="Manage your project page, privacy, and sharing."
+      title="Your Project Page"
+      subtitle={
+        builder.handle ? (
+          <span className="font-mono text-xs">
+            buffaloprojects.com/b/{builder.handle}
+          </span>
+        ) : (
+          "Set up your project page handle to get started."
+        )
+      }
+      action={
+        builder.handle ? (
+          <a
+            href={`/b/${builder.handle}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm text-primary hover:text-primary/80 transition-colors no-underline"
+          >
+            Preview &rarr;
+          </a>
+        ) : undefined
+      }
     >
       <m.div variants={dashboardStagger} initial="initial" animate="animate">
         {/* Project page card */}
@@ -145,8 +173,16 @@ export function ProfileScreen() {
           </div>
 
           <div className="rounded-xl border border-border bg-card p-4">
-            <PageStrengthIndicator score={score} nextAction={nextAction} />
+            <PageStrengthIndicator
+              score={strengthResult.score}
+              nextAction={strengthResult.nextAction}
+            />
           </div>
+        </m.div>
+
+        {/* Page Strength Breakdown */}
+        <m.div variants={staggerItem} className="mt-6">
+          <PageStrengthBreakdown result={strengthResult} />
         </m.div>
 
         {/* Views card */}
@@ -154,28 +190,59 @@ export function ProfileScreen() {
           <DashboardViewsCard handle={builder.handle} />
         </m.div>
 
-        {/* Link to public page */}
+        {/* Share Card */}
         <m.div variants={staggerItem} className="mt-6">
-          <Link
-            href={`/b/${builder.handle}`}
-            className="block rounded-xl border border-border bg-card p-5 hover:border-foreground/10 transition-all no-underline group"
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-semibold text-foreground">
-                  View your public project page
-                </p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  buffaloprojects.com/b/{builder.handle}
-                </p>
-              </div>
-              <span className="text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-all text-lg">
-                &rarr;
-              </span>
-            </div>
-          </Link>
+          <ShareCard
+            handle={builder.handle}
+            views={builder.profileViews ?? 0}
+          />
         </m.div>
+
+        {/* Badge Embed */}
+        {builder.handle && (
+          <m.div variants={staggerItem} className="mt-6">
+            <BadgeEmbed markdown={badgeMarkdown} />
+          </m.div>
+        )}
       </m.div>
     </PageShell>
+  );
+}
+
+function BadgeEmbed({ markdown }: { markdown: string }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = useCallback(() => {
+    void navigator.clipboard.writeText(markdown).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  }, [markdown]);
+
+  return (
+    <div className="rounded-xl border border-border bg-card p-5 space-y-3">
+      <h3 className="text-sm font-semibold text-foreground">
+        GitHub README Badge
+      </h3>
+      <p className="text-xs text-muted-foreground">
+        Add a badge to your GitHub README that links to your project page.
+      </p>
+      <div className="relative">
+        <pre className="text-[11px] text-muted-foreground bg-secondary/50 rounded-lg p-3 pr-10 overflow-x-auto">
+          {markdown}
+        </pre>
+        <button
+          onClick={handleCopy}
+          className="absolute top-2 right-2 p-1.5 rounded-md hover:bg-secondary transition-colors text-muted-foreground hover:text-foreground"
+          aria-label="Copy badge code"
+        >
+          {copied ? (
+            <IconCheck size={14} className="text-emerald-500" />
+          ) : (
+            <IconCopy size={14} />
+          )}
+        </button>
+      </div>
+    </div>
   );
 }

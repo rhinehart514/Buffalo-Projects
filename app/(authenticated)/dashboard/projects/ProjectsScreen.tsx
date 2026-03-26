@@ -2,6 +2,7 @@
 
 import {
   IconBrandGithub,
+  IconClock,
   IconDownload,
   IconExternalLink,
   IconFolders,
@@ -10,6 +11,7 @@ import {
   IconShare,
   IconWorld,
 } from "@tabler/icons-react";
+import { m } from "framer-motion";
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
@@ -18,14 +20,22 @@ import { GitHubImportPicker } from "../components/GitHubImportPicker";
 import { useDashboardData } from "../hooks/useDashboardData";
 
 import { PageShell } from "@/components/page-shell";
+import { staggerContainer, staggerItem, liftHover } from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
-import type { Project } from "@/types/accelerator";
+import type { Project, WorkEntry } from "@/types/accelerator";
 
 export function ProjectsScreen() {
   const { user } = useAuthStore();
 
-  const { viewState, setViewState, builder, projects, setProjects, fetchData } =
-    useDashboardData();
+  const {
+    viewState,
+    setViewState,
+    builder,
+    projects,
+    setProjects,
+    workEntries,
+    fetchData,
+  } = useDashboardData();
 
   const [showForm, setShowForm] = useState(false);
   const [showImport, setShowImport] = useState(false);
@@ -329,25 +339,74 @@ export function ProjectsScreen() {
           />
         )}
 
+        {/* ── Stats Bar ── */}
+        {projects.length > 0 && (
+          <div className="flex items-center gap-6 rounded-xl border border-border bg-card px-5 py-3 mb-6">
+            <div>
+              <p className="text-lg font-bold text-foreground tabular-nums">
+                {projects.length}
+              </p>
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                Projects
+              </p>
+            </div>
+            <div className="h-8 w-px bg-border" />
+            <div>
+              <p className="text-lg font-bold text-foreground tabular-nums">
+                {projects.filter((p) => p.privacy === "public").length}
+              </p>
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                Public
+              </p>
+            </div>
+            <div className="h-8 w-px bg-border" />
+            <div>
+              <p className="text-lg font-bold text-foreground tabular-nums">
+                {workEntries.length}
+              </p>
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                Work Entries
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* ── Empty State ──────────────────────────────────────── */}
         {projects.length === 0 && !showForm && !showImport && (
-          <div className="rounded-xl border border-dashed border-border bg-card/50 p-16 text-center">
-            <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-secondary mb-4">
+          <m.div
+            variants={staggerContainer}
+            initial="initial"
+            animate="animate"
+            className="rounded-xl border border-dashed border-border bg-card/50 p-16 text-center"
+          >
+            <m.div
+              variants={staggerItem}
+              className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-secondary mb-4"
+            >
               <IconFolders
                 size={24}
                 className="text-muted-foreground"
                 stroke={1.5}
               />
-            </div>
-            <p className="text-sm font-medium text-foreground">
+            </m.div>
+            <m.p
+              variants={staggerItem}
+              className="text-sm font-medium text-foreground"
+            >
               No projects yet
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground max-w-xs mx-auto">
+            </m.p>
+            <m.p
+              variants={staggerItem}
+              className="mt-1 text-xs text-muted-foreground max-w-xs mx-auto"
+            >
               Projects show up on your project page. Add what you&apos;re
               working on — side projects, class work, anything you&apos;re
               building.
-            </p>
-            <div className="mt-5 flex items-center justify-center gap-3">
+            </m.p>
+            <m.div
+              variants={staggerItem}
+              className="mt-5 flex items-center justify-center gap-3"
+            >
               {builder.githubUsername && (
                 <button
                   onClick={() => setShowImport(true)}
@@ -363,17 +422,26 @@ export function ProjectsScreen() {
               >
                 Add manually
               </button>
-            </div>
-          </div>
+            </m.div>
+          </m.div>
         )}
 
         {/* ── Project Grid ─────────────────────────────────────── */}
         {projects.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <m.div
+            variants={staggerContainer}
+            initial="initial"
+            animate="animate"
+            className="grid grid-cols-1 md:grid-cols-2 gap-5"
+          >
             {projects.map((project) => (
-              <ProjectCard key={project.id} project={project} />
+              <ProjectCard
+                key={project.id}
+                project={project}
+                workEntries={workEntries}
+              />
             ))}
-          </div>
+          </m.div>
         )}
       </div>
     </PageShell>
@@ -382,7 +450,13 @@ export function ProjectsScreen() {
 
 // ── Project Card ────────────────────────────────────────────────────
 
-function ProjectCard({ project }: { project: Project }) {
+function ProjectCard({
+  project,
+  workEntries = [],
+}: {
+  project: Project;
+  workEntries?: WorkEntry[];
+}) {
   const privacyConfig = {
     public: {
       icon: IconWorld,
@@ -404,8 +478,25 @@ function ProjectCard({ project }: { project: Project }) {
   const privacy = privacyConfig[project.privacy];
   const PrivacyIcon = privacy.icon;
 
+  // Count work entries linked to this project
+  const entryCount = workEntries.filter(
+    (e) => e.projectId === project.id,
+  ).length;
+
+  // Format last active
+  const lastActive = project.lastActiveAt
+    ? new Date(project.lastActiveAt).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+      })
+    : null;
+
   return (
-    <div className="group rounded-xl border border-border bg-card p-5 space-y-3 hover:border-foreground/10 transition-all">
+    <m.div
+      variants={staggerItem}
+      {...liftHover}
+      className="group rounded-xl border border-border bg-card p-5 space-y-3 hover:border-foreground/10 transition-all"
+    >
       {/* Title + Privacy */}
       <div className="flex items-start justify-between gap-3">
         <h3 className="font-semibold text-foreground tracking-tight">
@@ -425,6 +516,21 @@ function ProjectCard({ project }: { project: Project }) {
           {project.description}
         </p>
       )}
+
+      {/* Meta row */}
+      <div className="flex items-center gap-3 text-[10px] text-muted-foreground/60">
+        {lastActive && (
+          <span className="flex items-center gap-1">
+            <IconClock size={10} />
+            {lastActive}
+          </span>
+        )}
+        {entryCount > 0 && (
+          <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] text-muted-foreground">
+            {entryCount} entr{entryCount !== 1 ? "ies" : "y"}
+          </span>
+        )}
+      </div>
 
       {/* Links */}
       {(project.projectUrl || project.githubRepoUrl) && (
@@ -453,6 +559,6 @@ function ProjectCard({ project }: { project: Project }) {
           )}
         </div>
       )}
-    </div>
+    </m.div>
   );
 }

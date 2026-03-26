@@ -1,15 +1,14 @@
 "use client";
 
-import { AnimatePresence, m } from "framer-motion";
-import Link from "next/link";
-import { useState } from "react";
-
 import {
   IconCopy,
   IconCheck,
   IconExternalLink,
   IconCode,
 } from "@tabler/icons-react";
+import { AnimatePresence, m } from "framer-motion";
+import Link from "next/link";
+import { useState } from "react";
 
 import { liftHover, bounceIn } from "@/lib/animations";
 import type { Builder } from "@/types/accelerator";
@@ -108,11 +107,20 @@ export function DashboardProofCard({ builder }: DashboardProofCardProps) {
         >
           <AnimatePresence mode="wait" initial={false}>
             {copied ? (
-              <m.span key="check" variants={bounceIn} initial="initial" animate="animate">
+              <m.span
+                key="check"
+                variants={bounceIn}
+                initial="initial"
+                animate="animate"
+              >
                 <IconCheck size={14} />
               </m.span>
             ) : (
-              <m.span key="copy" initial={{ scale: 1, opacity: 1 }} exit={{ scale: 0, opacity: 0 }}>
+              <m.span
+                key="copy"
+                initial={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0, opacity: 0 }}
+              >
                 <IconCopy size={14} />
               </m.span>
             )}
@@ -125,11 +133,20 @@ export function DashboardProofCard({ builder }: DashboardProofCardProps) {
         >
           <AnimatePresence mode="wait" initial={false}>
             {embedCopied ? (
-              <m.span key="check" variants={bounceIn} initial="initial" animate="animate">
+              <m.span
+                key="check"
+                variants={bounceIn}
+                initial="initial"
+                animate="animate"
+              >
                 <IconCheck size={14} />
               </m.span>
             ) : (
-              <m.span key="code" initial={{ scale: 1, opacity: 1 }} exit={{ scale: 0, opacity: 0 }}>
+              <m.span
+                key="code"
+                initial={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0, opacity: 0 }}
+              >
                 <IconCode size={14} />
               </m.span>
             )}

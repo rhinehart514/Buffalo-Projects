@@ -1,12 +1,12 @@
 "use client";
 
-import { IconCopy, IconCheck, IconWorldWww } from "@tabler/icons-react";
+import { IconWorldWww } from "@tabler/icons-react";
 import { m } from "framer-motion";
 import Link from "next/link";
-import { useState, useCallback } from "react";
 
 import { DashboardIntegrationsCard } from "../components/DashboardIntegrationsCard";
 
+import { GitHubOverview } from "./components/GitHubOverview";
 import { useIntegrationsData } from "./hooks/useIntegrationsData";
 
 import { PageShell } from "@/components/page-shell";
@@ -58,21 +58,6 @@ function StatusDot({ status }: { status: "live" | "down" | "unknown" }) {
 
 export function IntegrationsScreen() {
   const { viewState, builder } = useIntegrationsData();
-  const [copied, setCopied] = useState(false);
-
-  const badgeMarkdown = builder?.handle
-    ? `[![Buffalo Projects](https://buffaloprojects.com/api/badge/${builder.handle})](https://buffaloprojects.com/b/${builder.handle})`
-    : "";
-
-  const handleCopyBadge = useCallback(() => {
-    if (!badgeMarkdown) {
-      return;
-    }
-    void navigator.clipboard.writeText(badgeMarkdown).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
-  }, [badgeMarkdown]);
 
   if (viewState === "loading") {
     return (
@@ -128,15 +113,7 @@ export function IntegrationsScreen() {
   return (
     <PageShell
       title="Integrations"
-      subtitle="Connect GitHub, badges, and monitoring."
-      action={
-        <Link
-          href="/dashboard"
-          className="text-sm text-muted-foreground hover:text-foreground transition-colors no-underline"
-        >
-          &larr; Dashboard
-        </Link>
-      }
+      subtitle={`${builder.githubUsername ? "GitHub connected" : "Connect services"} · monitoring and automation.`}
     >
       <m.div
         variants={dashboardStagger}
@@ -144,6 +121,16 @@ export function IntegrationsScreen() {
         animate="animate"
         className="space-y-6"
       >
+        {/* ── GitHub Overview (when connected) ── */}
+        {builder.githubUsername && builder.githubStats && (
+          <m.div variants={staggerItem}>
+            <GitHubOverview
+              stats={builder.githubStats}
+              username={builder.githubUsername}
+            />
+          </m.div>
+        )}
+
         {/* ── Connected Services ── */}
         <m.div variants={staggerItem}>
           <DashboardIntegrationsCard builder={builder} />
@@ -186,54 +173,34 @@ export function IntegrationsScreen() {
           </div>
         </m.div>
 
-        {/* ── Badge Embed ── */}
+        {/* ── Weekly Digest (Coming Soon — with blurred preview) ── */}
         <m.div variants={staggerItem}>
-          <div className="rounded-xl border border-border bg-card p-5 space-y-3">
-            <h3 className="text-sm font-semibold text-foreground">
-              GitHub README Badge
-            </h3>
-            <p className="text-xs text-muted-foreground">
-              Add a badge to your GitHub README that links to your project page.
-            </p>
-
-            {builder.handle ? (
-              <div className="relative">
-                <pre className="text-[11px] text-muted-foreground bg-secondary/50 rounded-lg p-3 pr-10 overflow-x-auto">
-                  {badgeMarkdown}
-                </pre>
-                <button
-                  onClick={handleCopyBadge}
-                  className="absolute top-2 right-2 p-1.5 rounded-md hover:bg-secondary transition-colors text-muted-foreground hover:text-foreground"
-                  aria-label="Copy badge code"
-                >
-                  {copied ? (
-                    <IconCheck size={14} className="text-emerald-500" />
-                  ) : (
-                    <IconCopy size={14} />
-                  )}
-                </button>
-              </div>
-            ) : (
-              <p className="text-xs text-muted-foreground/60">
-                Set up your handle to get a badge.
-              </p>
-            )}
-          </div>
-        </m.div>
-
-        {/* ── Weekly Digest (Coming Soon) ── */}
-        <m.div variants={staggerItem}>
-          <div className="rounded-xl border border-border bg-card p-5">
+          <div className="rounded-xl border border-border bg-card p-5 space-y-3 relative overflow-hidden">
             <h3 className="text-sm font-semibold text-foreground">
               Weekly Digest
             </h3>
-            <p className="text-xs text-muted-foreground mt-1">
-              Get a weekly email summary of your activity, page views, and new
-              vouches.
-            </p>
-            <p className="text-[10px] text-muted-foreground/60 mt-3 border-t border-border/50 pt-3">
-              Coming soon
-            </p>
+            {/* Blurred mockup */}
+            <div className="relative">
+              <div className="blur-[3px] select-none pointer-events-none space-y-2 opacity-50">
+                <div className="rounded-lg bg-secondary/50 p-3 space-y-1.5">
+                  <p className="text-xs text-foreground font-medium">
+                    Your Week in Review
+                  </p>
+                  <p className="text-[10px] text-muted-foreground">
+                    12 commits · 3 projects · 2 new views
+                  </p>
+                  <div className="flex gap-2 mt-2">
+                    <div className="h-6 w-16 rounded bg-primary/10" />
+                    <div className="h-6 w-20 rounded bg-secondary" />
+                  </div>
+                </div>
+              </div>
+              <div className="absolute inset-0 flex items-center justify-center">
+                <span className="rounded-full bg-card border border-border px-3 py-1.5 text-[10px] font-medium text-muted-foreground shadow-sm">
+                  Coming week 2
+                </span>
+              </div>
+            </div>
           </div>
         </m.div>
       </m.div>

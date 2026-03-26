@@ -5,6 +5,7 @@ import { persist } from "zustand/middleware";
 import { isFirebaseConfigured } from "../services/firebase";
 import { authService, type User } from "../services/firebaseAuth";
 import { logger } from "../utils/logger";
+
 import type { BuilderMode } from "@/types/accelerator";
 
 interface AuthState {
@@ -142,13 +143,23 @@ const createAuthStore = () => {
         set({ loading: true, error: null });
 
         if (!isFirebaseConfigured) {
-          set({ user: null, loading: false, builderHandle: null, builderMode: null });
+          set({
+            user: null,
+            loading: false,
+            builderHandle: null,
+            builderMode: null,
+          });
           return;
         }
 
         await authService.signOut();
         // Cookie already cleared in firebaseAuth.signOut() via API route
-        set({ user: null, loading: false, builderHandle: null, builderMode: null });
+        set({
+          user: null,
+          loading: false,
+          builderHandle: null,
+          builderMode: null,
+        });
       } catch (error: unknown) {
         const message =
           error instanceof Error ? error.message : "Sign out failed";

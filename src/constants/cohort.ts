@@ -17,3 +17,14 @@ export const COHORT_START_SHORT = COHORT.startDate.toLocaleDateString("en-US", {
   month: "short",
   day: "numeric",
 });
+
+export const COHORT_OFFERINGS = [
+  { label: "5-Week Shipping Cycles", ready: true },
+  { label: "Accountability Partner", ready: false },
+  { label: "Startup Match Finder", ready: false },
+  { label: "AI Tool Training", ready: false },
+  { label: "Buffalo Resources", ready: false },
+  { label: "Demo Day", ready: false },
+  { label: "Sounding Board", ready: false },
+  { label: "Tools", ready: false },
+] as const;

@@ -147,7 +147,9 @@ export function useDashboardData() {
       if (builderData.builder.handle) {
         useAuthStore.getState().setBuilderHandle(builderData.builder.handle);
       }
-      useAuthStore.getState().setBuilderMode(builderData.builder.mode ?? "solo");
+      useAuthStore
+        .getState()
+        .setBuilderMode(builderData.builder.mode ?? "solo");
 
       const parallelFetches: Promise<Response | null>[] = [
         fetch("/api/builder/milestones", { headers, signal }).catch(() => null),

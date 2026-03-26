@@ -80,9 +80,10 @@ export function useProfileData(): ProfileData {
             () => null,
           ),
           fetch("/api/builder/vouches", { headers, signal }).catch(() => null),
-          fetch("/api/builder/work-entries?limit=50", { headers, signal }).catch(
-            () => null,
-          ),
+          fetch("/api/builder/work-entries?limit=50", {
+            headers,
+            signal,
+          }).catch(() => null),
         ]);
 
       if (projectsRes?.ok) {
@@ -131,5 +132,13 @@ export function useProfileData(): ProfileData {
     void fetchData();
   }, [user, authLoading, fetchData]);
 
-  return { builder, projects, milestones, vouches, workEntries, loading, error };
+  return {
+    builder,
+    projects,
+    milestones,
+    vouches,
+    workEntries,
+    loading,
+    error,
+  };
 }

@@ -2,14 +2,19 @@
 
 import { m } from "framer-motion";
 import Link from "next/link";
+import { useMemo } from "react";
 
+import { BuilderPulse } from "./BuilderPulse";
 import { CohortCountdownCard } from "./CohortCountdownCard";
+import { QuickActionGrid } from "./QuickActionGrid";
+import { RecentActivityStrip } from "./RecentActivityStrip";
 
 import { PageShell } from "@/components/page-shell";
 import { useCountUp } from "@/hooks/useCountUp";
 import {
   dashboardStagger,
   staggerItem,
+  staggerContainer,
   liftHover,
 } from "@/lib/animations";
 import type {
@@ -33,7 +38,15 @@ interface SoloDashboardProps {
   organizations?: Organization[];
 }
 
-function StatCard({ label, value }: { label: string; value: number }) {
+function StatCard({
+  label,
+  value,
+  detail,
+}: {
+  label: string;
+  value: number;
+  detail?: string;
+}) {
   const animatedValue = useCountUp(value);
   return (
     <m.div
@@ -47,6 +60,86 @@ function StatCard({ label, value }: { label: string; value: number }) {
       <p className="text-[10px] text-muted-foreground uppercase tracking-wider mt-1.5 font-medium">
         {label}
       </p>
+      {detail && (
+        <p className="text-[10px] text-muted-foreground/60 mt-1">{detail}</p>
+      )}
+    </m.div>
+  );
+}
+
+function OnboardingChecklist({
+  hasGithub,
+  hasProject,
+  hasWorkEntry,
+}: {
+  hasGithub: boolean;
+  hasProject: boolean;
+  hasWorkEntry: boolean;
+}) {
+  const steps = [
+    {
+      done: hasGithub,
+      label: "Connect GitHub",
+      href: "/dashboard/integrations",
+    },
+    { done: hasProject, label: "Add a project", href: "/dashboard/projects" },
+    {
+      done: hasWorkEntry,
+      label: "Log your first entry",
+      href: "/dashboard/log",
+    },
+  ];
+
+  const completedCount = steps.filter((s) => s.done).length;
+
+  return (
+    <m.div
+      variants={staggerItem}
+      className="rounded-xl border border-primary/20 bg-primary/[0.03] p-6"
+    >
+      <p className="text-sm font-semibold text-foreground mb-1">Get started</p>
+      <p className="text-xs text-muted-foreground mb-4">
+        {completedCount}/3 complete — finish these to build your project page.
+      </p>
+      <m.div
+        variants={staggerContainer}
+        initial="initial"
+        animate="animate"
+        className="space-y-3"
+      >
+        {steps.map((step) => (
+          <m.div key={step.label} variants={staggerItem}>
+            <Link
+              href={step.href}
+              className="flex items-center gap-3 no-underline group"
+            >
+              <span
+                className={`flex h-5 w-5 items-center justify-center rounded-full border text-[10px] font-bold ${
+                  step.done
+                    ? "border-emerald-500 bg-emerald-500/10 text-emerald-500"
+                    : "border-border text-muted-foreground/40"
+                }`}
+              >
+                {step.done ? "\u2713" : ""}
+              </span>
+              <span
+                className={`text-sm ${
+                  step.done
+                    ? "text-muted-foreground line-through"
+                    : "text-foreground group-hover:text-primary"
+                } transition-colors`}
+              >
+                {step.label}
+              </span>
+              {!step.done && (
+                <span className="text-primary text-xs ml-auto group-hover:translate-x-0.5 transition-transform">
+                  &rarr;
+                </span>
+              )}
+            </Link>
+          </m.div>
+        ))}
+      </m.div>
     </m.div>
   );
 }
@@ -60,13 +153,60 @@ export function SoloDashboard({
   workEntries = [],
   organizations = [],
 }: SoloDashboardProps) {
-  const isNew = milestones.length === 0 && projects.length === 0;
+  const isNew =
+    milestones.length === 0 &&
+    projects.length === 0 &&
+    workEntries.length === 0;
+
+  const workEntryDetail = useMemo(() => {
+    const now = new Date();
+    const last7 = new Date(now);
+    last7.setDate(last7.getDate() - 7);
+    const prior7 = new Date(now);
+    prior7.setDate(prior7.getDate() - 14);
+
+    const last7Key = last7.toISOString().slice(0, 10);
+    const prior7Key = prior7.toISOString().slice(0, 10);
+    const nowKey = now.toISOString().slice(0, 10);
+
+    const recentCount = workEntries.filter(
+      (e) => e.dateKey >= last7Key && e.dateKey <= nowKey,
+    ).length;
+    const priorCount = workEntries.filter(
+      (e) => e.dateKey >= prior7Key && e.dateKey < last7Key,
+    ).length;
+
+    if (recentCount > priorCount) {
+      return `\u2191 ${recentCount} this week`;
+    }
+    if (recentCount < priorCount) {
+      return `\u2193 ${recentCount} this week`;
+    }
+    return `${recentCount} this week`;
+  }, [workEntries]);
+
+  const projectDetail = useMemo(() => {
+    const pubCount = projects.filter((p) => p.privacy === "public").length;
+    const privCount = projects.length - pubCount;
+    if (projects.length === 0) {
+      return undefined;
+    }
+    return `${pubCount} public \u00b7 ${privCount} private`;
+  }, [projects]);
+
+  const vouchDetail = useMemo(() => {
+    if (vouches.length === 0) {
+      return undefined;
+    }
+    const latest = vouches[vouches.length - 1];
+    return latest?.authorName ? `Latest: ${latest.authorName}` : undefined;
+  }, [vouches]);
 
   const subtitle = isNew ? (
-    "Your project page is empty. Log your first milestone to get started."
+    "Your project page is empty. Complete the steps below to get started."
   ) : (
     <>
-      {milestones.length} milestone{milestones.length !== 1 ? "s" : ""} shipped
+      {workEntries.length} entr{workEntries.length !== 1 ? "ies" : "y"} logged
       &middot; {projects.length} project{projects.length !== 1 ? "s" : ""}{" "}
       &middot;{" "}
       <Link
@@ -80,88 +220,59 @@ export function SoloDashboard({
 
   return (
     <PageShell title={`Hey, ${displayName}`} subtitle={subtitle}>
-      <m.div
-        variants={dashboardStagger}
-        initial="initial"
-        animate="animate"
-      >
-        {/* ── Cohort countdown ── */}
+      <m.div variants={dashboardStagger} initial="initial" animate="animate">
         <m.div variants={staggerItem} className="mb-8">
           <CohortCountdownCard />
         </m.div>
 
-        {/* ── Quick stats ── */}
-        <m.div variants={staggerItem} className="grid grid-cols-3 gap-4 mb-8">
-          <StatCard label="Work Entries" value={workEntries.length} />
-          <StatCard label="Projects" value={projects.length} />
-          <StatCard label="Vouches" value={vouches.length} />
-        </m.div>
+        {isNew ? (
+          <OnboardingChecklist
+            hasGithub={!!builder.githubUsername}
+            hasProject={projects.length > 0}
+            hasWorkEntry={workEntries.length > 0}
+          />
+        ) : (
+          <>
+            <m.div variants={staggerItem}>
+              <BuilderPulse workEntries={workEntries} />
+            </m.div>
 
-        {/* ── Primary CTA ── */}
-        <m.div variants={staggerItem}>
-          <Link
-            href="/dashboard/log"
-            className="block rounded-xl border border-primary/20 bg-primary/[0.04] p-5 hover:bg-primary/[0.08] transition-all no-underline group"
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-semibold text-foreground">
-                  View Activity
-                </p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  {workEntries.length === 0
-                    ? "Connect GitHub or add your first work entry."
-                    : `${workEntries.length} entr${workEntries.length !== 1 ? "ies" : "y"} logged`}
-                </p>
-              </div>
-              <span className="text-primary group-hover:translate-x-0.5 transition-transform text-lg">
-                &rarr;
-              </span>
-            </div>
-          </Link>
-        </m.div>
+            <m.div
+              variants={staggerItem}
+              className="grid grid-cols-3 gap-4 mb-8"
+            >
+              <StatCard
+                label="Work Entries"
+                value={workEntries.length}
+                detail={workEntryDetail}
+              />
+              <StatCard
+                label="Projects"
+                value={projects.length}
+                detail={projectDetail}
+              />
+              <StatCard
+                label="Vouches"
+                value={vouches.length}
+                detail={vouchDetail}
+              />
+            </m.div>
 
-        {/* ── Profile summary ── */}
-        <m.div variants={staggerItem} className="mt-6">
-          <Link
-            href="/dashboard/profile"
-            className="block rounded-xl border border-border bg-card p-5 hover:border-foreground/10 transition-all no-underline group"
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-semibold text-foreground">Profile</p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  {builder.handle ? `buffaloprojects.com/b/${builder.handle}` : "Set up your project page"}
-                </p>
-              </div>
-              <span className="text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-all text-lg">
-                &rarr;
-              </span>
-            </div>
-          </Link>
-        </m.div>
+            <m.div variants={staggerItem}>
+              <QuickActionGrid
+                workEntryCount={workEntries.length}
+                projectCount={projects.length}
+                handle={builder.handle}
+                githubConnected={!!builder.githubUsername}
+              />
+            </m.div>
 
-        {/* ── Integrations summary ── */}
-        <m.div variants={staggerItem} className="mt-6">
-          <Link
-            href="/dashboard/integrations"
-            className="block rounded-xl border border-border bg-card p-5 hover:border-foreground/10 transition-all no-underline group"
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-semibold text-foreground">Integrations</p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  {builder.githubUsername ? `GitHub: ${builder.githubUsername}` : "Connect GitHub to auto-log work"}
-                </p>
-              </div>
-              <span className="text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-all text-lg">
-                &rarr;
-              </span>
-            </div>
-          </Link>
-        </m.div>
+            <m.div variants={staggerItem}>
+              <RecentActivityStrip workEntries={workEntries} />
+            </m.div>
+          </>
+        )}
 
-        {/* ── Org links (if any) ── */}
         {organizations.length > 0 && (
           <m.div
             variants={staggerItem}
