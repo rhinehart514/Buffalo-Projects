@@ -13,8 +13,8 @@ const clashDisplay = localFont({
 import { Providers } from "./providers";
 
 import "@/styles/globals.css";
+import { AIChatWidget } from "@/components/chat/AIChatWidget";
 import ErrorBoundary from "@/components/ErrorBoundary";
-import { UpdatesWidget } from "@/components/updates/UpdatesWidget";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://buffaloprojects.com"),
@@ -83,7 +83,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ErrorBoundary>
           <Providers>
             {children}
-            <UpdatesWidget />
+            <AIChatWidget />
           </Providers>
         </ErrorBoundary>
       </body>
