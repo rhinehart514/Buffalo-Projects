@@ -11,9 +11,8 @@ test.describe("Responsive — Mobile Viewport", () => {
     const h1 = page.locator("h1").first();
     await expect(h1).toBeVisible();
 
-    // CTAs accessible
-    const cta = page.getByRole("link", { name: /start building/i }).first();
-    await expect(cta).toBeVisible();
+    // Path cards accessible
+    await expect(page.getByText("I build things")).toBeVisible();
 
     // No horizontal overflow
     const scrollWidth = await page.evaluate(

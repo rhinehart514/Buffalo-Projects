@@ -288,10 +288,10 @@ export function AdaptiveNav() {
               <>
                 {/* Public nav */}
                 <Link
-                  href="/#how-it-works"
+                  href="/builders"
                   className={`hidden text-sm text-muted-foreground hover:text-foreground transition-colors py-3 sm:block ${focusRing}`}
                 >
-                  How it works
+                  Builders
                 </Link>
                 <Link
                   href="/for-organizations"
@@ -378,11 +378,11 @@ export function AdaptiveNav() {
             className="border-t border-border px-6 py-4 flex flex-col sm:hidden bg-background"
           >
             <Link
-              href="/#how-it-works"
+              href="/builders"
               className={`text-sm text-muted-foreground hover:text-foreground transition-colors py-3 ${focusRing}`}
               onClick={closeMobileMenu}
             >
-              How it works
+              Builders
             </Link>
             <Link
               href="/for-organizations"

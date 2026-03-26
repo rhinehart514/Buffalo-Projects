@@ -11,22 +11,12 @@ test.describe("Public Pages — Home", () => {
     // Has h1 heading
     const h1 = page.locator("h1").first();
     await expect(h1).toBeVisible();
+    await expect(h1).toContainText("Buffalo is a builder culture");
 
-    // Has signup/apply CTAs
-    const startBuilding = page.getByRole("link", { name: /start building/i });
-    await expect(startBuilding.first()).toBeVisible();
-
-    // Has track overview (Builder + Operator)
-    await expect(page.getByText("Builder Track").first()).toBeVisible();
-    await expect(page.getByText("Operator Track").first()).toBeVisible();
-
-    // Has cohort timeline section
-    await expect(page.getByText("Orient").first()).toBeVisible();
-    await expect(page.getByText("Demo Day", { exact: true })).toBeVisible();
-
-    // Footer with nav links
-    const footer = page.locator("footer");
-    await expect(footer).toBeVisible();
+    // Three path cards present
+    await expect(page.getByText("I build things")).toBeVisible();
+    await expect(page.getByText("I support builders")).toBeVisible();
+    await expect(page.getByText("I do both")).toBeVisible();
 
     // No console errors
     expect(errors).toEqual([]);
