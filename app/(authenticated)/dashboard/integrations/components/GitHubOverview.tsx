@@ -34,11 +34,21 @@ function relativeTime(dateStr: string): string {
   const diffHours = Math.floor(diffMs / 3600000);
   const diffDays = Math.floor(diffMs / 86400000);
 
-  if (diffMins < 1) {return "just now";}
-  if (diffMins < 60) {return `${diffMins}m ago`;}
-  if (diffHours < 24) {return `${diffHours}h ago`;}
-  if (diffDays === 1) {return "yesterday";}
-  if (diffDays < 30) {return `${diffDays}d ago`;}
+  if (diffMins < 1) {
+    return "just now";
+  }
+  if (diffMins < 60) {
+    return `${diffMins}m ago`;
+  }
+  if (diffHours < 24) {
+    return `${diffHours}h ago`;
+  }
+  if (diffDays === 1) {
+    return "yesterday";
+  }
+  if (diffDays < 30) {
+    return `${diffDays}d ago`;
+  }
   return `${Math.floor(diffDays / 30)}mo ago`;
 }
 

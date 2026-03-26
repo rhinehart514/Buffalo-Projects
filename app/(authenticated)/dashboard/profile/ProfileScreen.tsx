@@ -48,7 +48,9 @@ export function ProfileScreen() {
       try {
         const { getAuth } = await import("firebase/auth");
         const currentUser = getAuth().currentUser;
-        if (!currentUser) {return;}
+        if (!currentUser) {
+          return;
+        }
 
         const idToken = await currentUser.getIdToken();
         const res = await fetch("/api/builder", {

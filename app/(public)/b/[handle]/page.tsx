@@ -229,7 +229,9 @@ export default async function BuilderProofPage({
           const filledBlocks = blocks.filter(
             ([, v]) => v.items && v.items.length > 0,
           );
-          if (filledBlocks.length === 0) {return null;}
+          if (filledBlocks.length === 0) {
+            return null;
+          }
 
           const valueProp = workspace.bmcData["valuePropositions"]?.items;
           const customers = workspace.bmcData["customerSegments"]?.items;
@@ -435,7 +437,9 @@ export default async function BuilderProofPage({
         {/* ── Ordered sections ──────────────────────────────────────── */}
         {sectionOrder.map((sectionId) => {
           const node = sectionRegistry[sectionId];
-          if (!node) {return null;}
+          if (!node) {
+            return null;
+          }
           return <div key={sectionId}>{node}</div>;
         })}
 

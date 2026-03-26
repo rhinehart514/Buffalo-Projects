@@ -246,34 +246,41 @@ function GitHubStatsRow({ stats }: { stats: GitHubStats }) {
 
   const pills: Array<{ icon: string; value: string; label: string }> = [];
 
-  if (totalCommits > 0)
-    {pills.push({
+  if (totalCommits > 0) {
+    pills.push({
       icon: "//",
       value: totalCommits.toLocaleString(),
       label: "commits",
-    });}
-  if (streak > 0)
-    {pills.push({
+    });
+  }
+  if (streak > 0) {
+    pills.push({
       icon: ">>",
       value: `${streak}`,
       label: `wk streak`,
-    });}
-  if (avgWeekly > 0)
-    {pills.push({ icon: "~", value: `${avgWeekly}`, label: "/wk" });}
-  if (stats.totalStars > 0)
-    {pills.push({
+    });
+  }
+  if (avgWeekly > 0) {
+    pills.push({ icon: "~", value: `${avgWeekly}`, label: "/wk" });
+  }
+  if (stats.totalStars > 0) {
+    pills.push({
       icon: "*",
       value: `${stats.totalStars}`,
       label: "stars",
-    });}
-  if (stats.repoCount > 0)
-    {pills.push({
+    });
+  }
+  if (stats.repoCount > 0) {
+    pills.push({
       icon: "#",
       value: `${stats.repoCount}`,
       label: "repos",
-    });}
+    });
+  }
 
-  if (pills.length === 0) {return null;}
+  if (pills.length === 0) {
+    return null;
+  }
 
   return (
     <div className="flex flex-wrap items-center gap-2">

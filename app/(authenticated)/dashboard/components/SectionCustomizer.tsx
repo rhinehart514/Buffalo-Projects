@@ -52,7 +52,9 @@ export function SectionCustomizer({ initialOrder, onSave }: Props) {
 
   const persist = useCallback(
     (newItems: typeof items) => {
-      if (debounceRef.current) {clearTimeout(debounceRef.current);}
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+      }
       debounceRef.current = setTimeout(() => {
         const order = newItems.map((item) =>
           item.visible ? item.id : `-${item.id}`,
@@ -65,7 +67,9 @@ export function SectionCustomizer({ initialOrder, onSave }: Props) {
 
   useEffect(() => {
     return () => {
-      if (debounceRef.current) {clearTimeout(debounceRef.current);}
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+      }
     };
   }, []);
 

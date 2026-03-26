@@ -145,7 +145,9 @@ export function CommitHeatmap({ commitActivity }: CommitHeatmapProps) {
     <div className="w-full">
       <ParentSize>
         {({ width }: { width: number }) => {
-          if (width <= 0) {return null;}
+          if (width <= 0) {
+            return null;
+          }
           return (
             <CommitHeatmapInner commitActivity={commitActivity} width={width} />
           );

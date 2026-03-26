@@ -33,11 +33,21 @@ function relativeTime(dateStr: string): string {
   const diffMs = now - then;
   const diffDays = Math.floor(diffMs / 86400000);
 
-  if (diffDays === 0) {return "today";}
-  if (diffDays === 1) {return "yesterday";}
-  if (diffDays < 7) {return `${diffDays}d ago`;}
-  if (diffDays < 30) {return `${Math.floor(diffDays / 7)}w ago`;}
-  if (diffDays < 365) {return `${Math.floor(diffDays / 30)}mo ago`;}
+  if (diffDays === 0) {
+    return "today";
+  }
+  if (diffDays === 1) {
+    return "yesterday";
+  }
+  if (diffDays < 7) {
+    return `${diffDays}d ago`;
+  }
+  if (diffDays < 30) {
+    return `${Math.floor(diffDays / 7)}w ago`;
+  }
+  if (diffDays < 365) {
+    return `${Math.floor(diffDays / 30)}mo ago`;
+  }
   return `${Math.floor(diffDays / 365)}y ago`;
 }
 
@@ -54,7 +64,9 @@ interface Props {
 }
 
 export function TopRepos({ topRepos }: Props) {
-  if (topRepos.length === 0) {return null;}
+  if (topRepos.length === 0) {
+    return null;
+  }
 
   return (
     <div className="space-y-3">
