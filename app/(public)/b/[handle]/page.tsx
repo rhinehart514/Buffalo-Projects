@@ -2,17 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { GitHubActivity } from "./components/GitHubActivity";
-import { LanguageBar } from "./components/LanguageBar";
+import EvaluatorBanner from "./EvaluatorBanner";
 import { OwnerToolbar } from "./OwnerToolbar";
-import { ProofPageBodyOfWork } from "./components/ProofPageBodyOfWork";
-import { ProofPageIdentity } from "./components/ProofPageIdentity";
-import { ProofPageJourney } from "./components/ProofPageJourney";
-import { ProofPageProject } from "./components/ProofPageProject";
 import { QRButton } from "./QRButton";
 import { ScrollReveal } from "./ScrollReveal";
 import { ShareButton } from "./ShareButton";
 import { ViewTracker } from "./ViewTracker";
+import { GitHubActivity } from "./components/GitHubActivity";
+import { LanguageBar } from "./components/LanguageBar";
+import { ProofPageBodyOfWork } from "./components/ProofPageBodyOfWork";
+import { ProofPageIdentity } from "./components/ProofPageIdentity";
+import { ProofPageJourney } from "./components/ProofPageJourney";
+import { ProofPageProject } from "./components/ProofPageProject";
 
 import {
   getBuilderByHandle,
@@ -23,6 +24,8 @@ import {
   getWorkspaceByCode,
 } from "@/services/acceleratorService";
 import type { WorkspaceData } from "@/services/acceleratorService";
+import { getWorkEntries } from "@/services/workEntryService";
+import type { WorkEntry } from "@/types/accelerator";
 import { getSiteUrl } from "@/utils/env";
 
 interface Props {
@@ -83,14 +86,17 @@ export default async function BuilderProofPage({
   let vouches: Awaited<ReturnType<typeof getVouchesForBuilder>> = [];
   let workspace: WorkspaceData | null = null;
   let projects: Awaited<ReturnType<typeof getBuilderProjects>> = [];
+  let workEntries: WorkEntry[] = [];
 
   try {
-    [milestones, opportunities, vouches, projects] = await Promise.all([
-      getMilestones(builder.uid),
-      getMatchedOpportunities(builder.tags),
-      getVouchesForBuilder(builder.uid),
-      getBuilderProjects(builder.uid),
-    ]);
+    [milestones, opportunities, vouches, projects, workEntries] =
+      await Promise.all([
+        getMilestones(builder.uid),
+        getMatchedOpportunities(builder.tags),
+        getVouchesForBuilder(builder.uid),
+        getBuilderProjects(builder.uid),
+        getWorkEntries(builder.uid, { publicOnly: true, limit: 50 }),
+      ]);
     // Fetch workspace data if builder has one (for canvas → project page sync)
     if (builder.workspaceCode) {
       workspace = await getWorkspaceByCode(builder.workspaceCode);
@@ -124,6 +130,7 @@ export default async function BuilderProofPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      <EvaluatorBanner />
       <div className="mx-auto px-6 md:px-8 py-20 md:py-28 max-w-2xl space-y-12">
         <Link
           href="/"
@@ -313,6 +320,7 @@ export default async function BuilderProofPage({
         <ProofPageJourney
           builder={builder}
           milestones={milestones}
+          workEntries={workEntries}
           handle={handle}
           commitActivity={builder.githubStats?.commitActivity}
         />
@@ -400,6 +408,14 @@ export default async function BuilderProofPage({
               className="text-muted-foreground hover:text-primary transition-colors"
             >
               Buffalo Projects
+            </Link>
+          </p>
+          <p className="text-[10px] text-muted-foreground/40">
+            <Link
+              href="/for-organizations"
+              className="text-muted-foreground/40 hover:text-muted-foreground transition-colors"
+            >
+              What&apos;s a project page?
             </Link>
           </p>
           <div className="flex items-center justify-center gap-4">

@@ -213,6 +213,20 @@ export interface Opportunity {
   createdAt: Date;
 }
 
+// ── Opportunity Applications ────────────────────────────────────────
+
+export interface OpportunityApplication {
+  id: string;
+  opportunityId: string;
+  builderId: string;
+  builderHandle: string;
+  builderName: string;
+  message?: string; // optional note from builder
+  status: "pending" | "viewed" | "interested" | "passed";
+  createdAt: Date;
+  viewedAt?: Date;
+}
+
 // ── Vouches ─────────────────────────────────────────────────────────
 
 export interface Vouch {
@@ -238,6 +252,35 @@ export interface Organization {
   memberUids: string[]; // Firebase UIDs of people who can post as this org
   createdBy: string; // Admin who created it
   createdAt: Date;
+}
+
+// ── Work Entries ──────────────────────────────────────────────────
+
+export type WorkEntrySource = "github_commit" | "github_release" | "manual";
+
+export interface WorkEntry {
+  id: string;
+  builderId: string;
+  projectId?: string; // linked via repo URL → Project.githubRepoUrl match
+
+  source: WorkEntrySource;
+
+  githubData?: {
+    sha?: string; // first 7 chars
+    repoName: string;
+    repoUrl: string;
+    message?: string; // first line, 120 chars
+    releaseTag?: string;
+    releaseName?: string;
+  };
+
+  annotation?: string; // optional builder note
+  title: string; // commit message, release name, or manual text
+  visibility: "public" | "private";
+  dateKey: string; // "2026-03-25" for render-time grouping
+
+  occurredAt: Date; // when work happened
+  createdAt: Date; // when captured in our system
 }
 
 // ── Week Prompts ────────────────────────────────────────────────────

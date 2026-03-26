@@ -3,6 +3,7 @@
 import {
   IconBrandLinkedin,
   IconBriefcase,
+  IconFileText,
   IconUsers,
 } from "@tabler/icons-react";
 import Link from "next/link";
@@ -42,6 +43,18 @@ export default function OrgDashboardPage() {
   const [data, setData] = useState<OrgData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [applications, setApplications] = useState<
+    Array<{
+      id: string;
+      opportunityId: string;
+      builderId: string;
+      builderHandle: string;
+      builderName: string;
+      message?: string;
+      status: string;
+      createdAt: string;
+    }>
+  >([]);
 
   useEffect(() => {
     async function load() {
@@ -62,6 +75,26 @@ export default function OrgDashboardPage() {
           return;
         }
         setData((await res.json()) as OrgData);
+
+        // Fetch applications (non-critical)
+        fetch(`/api/org/${encodeURIComponent(slug)}/applications`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+          .then((res) => (res.ok ? res.json() : null))
+          .then(
+            (
+              appData: {
+                applications?: typeof applications;
+              } | null,
+            ) => {
+              if (appData?.applications) {
+                setApplications(appData.applications);
+              }
+            },
+          )
+          .catch(() => {
+            // Non-critical — applications section just won't populate
+          });
       } catch {
         setError("Something went wrong");
       } finally {
@@ -122,7 +155,7 @@ export default function OrgDashboardPage() {
       maxWidth="5xl"
     >
       {/* Stats */}
-      <div className="mt-8 grid grid-cols-3 gap-4">
+      <div className="mt-8 grid grid-cols-4 gap-4">
         <div className="rounded-xl border border-border bg-card p-5 hover:border-foreground/10 transition-colors">
           <div className="flex items-center gap-2 mb-3">
             <IconBriefcase size={14} className="text-muted-foreground" />
@@ -165,7 +198,73 @@ export default function OrgDashboardPage() {
             can post as {org.name}
           </p>
         </div>
+        <div className="rounded-xl border border-border bg-card p-5 hover:border-foreground/10 transition-colors">
+          <div className="flex items-center gap-2 mb-3">
+            <IconFileText size={14} className="text-muted-foreground" />
+            <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+              Applications
+            </span>
+          </div>
+          <p className="text-3xl font-bold text-foreground tabular-nums tracking-tight">
+            {applications.length}
+          </p>
+          <p className="text-[10px] text-muted-foreground mt-1">
+            via project pages
+          </p>
+        </div>
       </div>
+
+      {/* Applications */}
+      {applications.length > 0 && (
+        <div className="mt-10 space-y-4">
+          <h2 className="text-lg font-semibold text-foreground">
+            Applications
+          </h2>
+          <p className="text-xs text-muted-foreground">
+            Builders who applied with their project page instead of a resume.
+          </p>
+          <div className="space-y-2">
+            {applications.map((app) => {
+              const opp = data?.opportunities.find(
+                (o) => o.id === app.opportunityId,
+              );
+              return (
+                <Link
+                  key={app.id}
+                  href={`/b/${app.builderHandle}`}
+                  className="flex items-center justify-between rounded-xl border border-border bg-card p-4 hover:border-primary/30 transition-colors no-underline"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/15 text-xs font-bold text-primary shrink-0">
+                      {app.builderName.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-foreground">
+                        {app.builderName}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground truncate">
+                        Applied to: {opp?.title || "Unknown opportunity"}
+                        {app.message && ` \u00B7 "${app.message}"`}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 ml-3 shrink-0">
+                    <span className="text-[10px] text-muted-foreground">
+                      {new Date(app.createdAt).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                      })}
+                    </span>
+                    <span className="text-primary/60 text-xs">
+                      View page &rarr;
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Opportunities + Matches */}
       <div className="mt-10 space-y-6">

@@ -142,8 +142,8 @@ export function HomeScreen() {
             viewport={{ once: true }}
             custom={0.2}
           >
-            Log what you ship each week. Your project page updates automatically —
-            projects, milestones, metrics, all in one link.
+            Log what you ship each week. Your project page updates automatically
+            — projects, milestones, metrics, all in one link.
           </m.p>
 
           <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -160,8 +160,8 @@ export function HomeScreen() {
               },
               {
                 step: "03",
-                title: "Share one link",
-                desc: "Send your project page to employers, investors, or collaborators. Your work speaks for itself.",
+                title: "Send it instead of a resume",
+                desc: "One link replaces your resume, portfolio, and cover letter. Evaluators see verified work, not bullet points.",
               },
             ].map((item, i) => (
               <m.div
@@ -263,14 +263,14 @@ export function HomeScreen() {
             viewport={{ once: true }}
             custom={0.5}
           >
-            Organizations can also{" "}
+            Organizations can also see verified project pages instead of resumes
+            — no cost, no middleman.{" "}
             <Link
               href="/for-organizations"
               className="text-primary hover:text-primary/80 transition-colors no-underline"
             >
-              set up an org dashboard
-            </Link>{" "}
-            to post opportunities and see matched builders.
+              Learn more
+            </Link>
           </m.p>
         </div>
       </section>

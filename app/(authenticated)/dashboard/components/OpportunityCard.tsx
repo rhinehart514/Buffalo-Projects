@@ -21,6 +21,8 @@ interface OpportunityCardProps {
   onToggleSave?: (id: string) => void;
   onFlag?: (id: string) => void;
   isFlagged?: boolean;
+  onApply?: (id: string) => void;
+  hasApplied?: boolean;
 }
 
 export function OpportunityCard({
@@ -30,6 +32,8 @@ export function OpportunityCard({
   onToggleSave,
   onFlag,
   isFlagged,
+  onApply,
+  hasApplied,
 }: OpportunityCardProps) {
   const [confirmingFlag, setConfirmingFlag] = useState(false);
   const hasLink = Boolean(opportunity.link?.trim());
@@ -134,6 +138,28 @@ export function OpportunityCard({
               </span>
             ))}
           </>
+        )}
+
+        {/* Apply */}
+        {onApply && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              if (!hasApplied) {
+                onApply(opportunity.id);
+              }
+            }}
+            disabled={hasApplied}
+            className={`rounded-full px-3 py-0.5 text-[10px] font-medium transition-colors ${
+              hasApplied
+                ? "border border-primary/20 bg-primary/5 text-primary/50 cursor-default"
+                : "border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20"
+            }`}
+          >
+            {hasApplied ? "Applied" : "Apply with project page"}
+          </button>
         )}
 
         {/* Flag / Report */}

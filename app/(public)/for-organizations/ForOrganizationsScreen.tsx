@@ -14,44 +14,44 @@ const fadeUp = {
   }),
 };
 
-const WHAT_YOU_GET = [
+const WHAT_YOU_SEE = [
   {
-    title: "Post opportunities",
-    desc: "Jobs, grants, mentorships, events, collaborations — all in one place, visible to active builders.",
+    title: "Live projects, not screenshots",
+    desc: "A builder\u2019s deployed project, embedded and running. Click through it yourself \u2014 no demo needed.",
   },
   {
-    title: "Auto-matched by skill tags",
-    desc: "Every opportunity is matched to builders by what they actually build. No keyword spam, no manual filtering.",
+    title: "Verified activity, not claims",
+    desc: "GitHub commits, deployment history, and weekly milestones \u2014 timestamped and real. See if they shipped last week or last year.",
   },
   {
-    title: "See project pages, not resumes",
-    desc: "Builder project pages show shipped work, logged milestones, and verified contributions. Real output, not self-reported bullet points.",
+    title: "Peer endorsements, not self-assessments",
+    desc: "Named individuals who witnessed the work vouch for specific contributions. Not \u2018endorsed for JavaScript\u2019 \u2014 real statements from real people.",
   },
   {
-    title: "Your LinkedIn company page linked",
-    desc: "Every opportunity carries your org's LinkedIn for credibility. Builders know exactly who's behind it.",
+    title: "Skills from code, not keywords",
+    desc: "Languages and frameworks auto-detected from actual repositories. No keyword stuffing. No \u2018proficient in Microsoft Office.\u2019",
   },
   {
-    title: "Private org dashboard",
-    desc: "See which builders match your opportunities, track engagement, and manage your postings from one view.",
+    title: "The full journey, not a highlight reel",
+    desc: "Week-by-week story of what they built, what they learned, and what broke. You see the thinking, not just the result.",
   },
 ];
 
 const STEPS = [
   {
     number: "01",
-    title: "We create your org",
-    desc: "Reach out and we'll set up your organization. Admin access, branding, LinkedIn link — ready in a day.",
+    title: "Browse or receive a link",
+    desc: "Builders send their Buffalo URL instead of a resume. Or search the builder directory yourself.",
   },
   {
     number: "02",
-    title: "Your team posts opportunities",
-    desc: "Add jobs, grants, events, or mentorships. Tag skills, set deadlines, and publish. Takes two minutes.",
+    title: "See everything, verified",
+    desc: "Live project, GitHub activity, milestones, vouches, metrics \u2014 all on one page. No scheduling a technical screen to figure out if they can actually build.",
   },
   {
     number: "03",
-    title: "Builders find you",
-    desc: "Matched builders see your opportunities on their dashboard. You see their project pages — what they shipped, not what they claim.",
+    title: "Reach out directly",
+    desc: "Found someone? Contact them through their linked profiles, or post an opportunity and let matched builders come to you.",
   },
 ];
 
@@ -76,9 +76,11 @@ export function ForOrganizationsScreen() {
           animate="visible"
           custom={0.1}
         >
-          Your builders are already here.
+          Stop reading resumes.
           <br />
-          <span className="text-muted-foreground">Connect with them.</span>
+          <span className="text-muted-foreground">
+            See what people actually built.
+          </span>
         </m.h1>
         <m.p
           className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg"
@@ -87,10 +89,10 @@ export function ForOrganizationsScreen() {
           animate="visible"
           custom={0.2}
         >
-          Buffalo Projects is a project page platform where work is logged,
-          verified, and visible. As an organization, you post opportunities and
-          get matched to builders by what they actually ship — not what they put
-          on a resume.
+          Buffalo project pages replace self-reported bullet points with
+          verified work &mdash; live projects, timestamped milestones, GitHub
+          commits, and peer endorsements. One link tells you more than a stack
+          of resumes.
         </m.p>
         <m.div
           className="mt-8"
@@ -108,7 +110,7 @@ export function ForOrganizationsScreen() {
         </m.div>
       </section>
 
-      {/* What you get */}
+      {/* What you see */}
       <section className="border-t border-border px-6 py-20 md:px-12 md:py-28 lg:px-20">
         <m.p
           className="mb-10 font-mono text-xs uppercase tracking-[0.3em] text-primary/70"
@@ -118,13 +120,13 @@ export function ForOrganizationsScreen() {
           viewport={{ once: true }}
           custom={0}
         >
-          What your organization gets
+          What you see
         </m.p>
         <div className="max-w-2xl space-y-0">
-          {WHAT_YOU_GET.map((item, i) => (
+          {WHAT_YOU_SEE.map((item, i) => (
             <m.div
               key={item.title}
-              className={`py-8 ${i < WHAT_YOU_GET.length - 1 ? "border-b border-border" : ""}`}
+              className={`py-8 ${i < WHAT_YOU_SEE.length - 1 ? "border-b border-border" : ""}`}
               variants={fadeUp}
               initial="hidden"
               whileInView="visible"
@@ -190,7 +192,7 @@ export function ForOrganizationsScreen() {
             viewport={{ once: true }}
             custom={0}
           >
-            Free. By invitation.
+            Free. No catch.
           </m.h2>
           <m.p
             className="mt-4 text-base leading-relaxed text-muted-foreground"
@@ -200,9 +202,9 @@ export function ForOrganizationsScreen() {
             viewport={{ once: true }}
             custom={0.1}
           >
-            We&apos;re onboarding organizations individually during early
-            access. No cost, no commitment — just real builders matched to your
-            opportunities. Reach out and we&apos;ll have you set up in a day.
+            No platform fee, no middleman, no paywall. We&apos;re onboarding
+            organizations individually during early access. Reach out and see
+            your first project pages in a day.
           </m.p>
           <m.div
             className="mt-8 flex flex-wrap items-center gap-4"
