@@ -10,6 +10,7 @@ import {
   IconPhoto,
   IconRocket,
   IconShare,
+  IconShieldLock,
   IconSparkles,
   IconTrash,
   IconWorld,
@@ -180,6 +181,46 @@ export function ProjectDetailScreen() {
     }
   }, [projectId, router]);
 
+  const handlePrivacyChange = useCallback(
+    async (privacy: ProjectPrivacy) => {
+      if (!project || privacy === project.privacy) {
+        return;
+      }
+
+      try {
+        const idToken = await getIdToken();
+        if (!idToken) {
+          return;
+        }
+
+        const res = await fetch(`/api/builder/projects/${projectId}`, {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${idToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ privacy }),
+        });
+
+        if (!res.ok) {
+          toast.error("Failed to update visibility");
+          return;
+        }
+
+        const data = (await res.json()) as { project: Project };
+        setProject(data.project);
+        toast.success(
+          privacy === "encrypted"
+            ? "Project encrypted"
+            : `Visibility set to ${privacy}`,
+        );
+      } catch {
+        toast.error("Failed to update visibility");
+      }
+    },
+    [project, projectId],
+  );
+
   if (loading) {
     return (
       <PageShell title="Project">
@@ -229,10 +270,15 @@ export function ProjectDetailScreen() {
       desc: "Visible on your project page",
       color: "text-emerald-400",
     },
+    encrypted: {
+      icon: IconShieldLock,
+      label: "Encrypted",
+      desc: "End-to-end encrypted — not even we can read it",
+      color: "text-amber-400",
+    },
   };
 
   const currentPrivacy = privacyConfig[project.privacy];
-  const PrivacyIcon = currentPrivacy.icon;
 
   return (
     <PageShell
@@ -357,46 +403,66 @@ export function ProjectDetailScreen() {
         >
           <h3 className="text-sm font-semibold text-foreground">Visibility</h3>
 
-          <div className="flex items-center gap-3 rounded-lg bg-secondary/50 px-4 py-3">
-            <PrivacyIcon
-              size={16}
-              stroke={1.5}
-              className={currentPrivacy.color}
-            />
-            <div>
-              <p className="text-sm font-medium text-foreground">
-                {currentPrivacy.label}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {currentPrivacy.desc}
-              </p>
-            </div>
+          <div className="grid grid-cols-2 gap-2">
+            {(
+              ["private", "link", "public", "encrypted"] as const
+            ).map((option) => {
+              const config = privacyConfig[option];
+              const Icon = config.icon;
+              const isActive = project.privacy === option;
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  onClick={() => void handlePrivacyChange(option)}
+                  className={`flex items-center gap-2.5 rounded-lg border p-3 text-left transition-all ${
+                    isActive
+                      ? "border-primary/40 bg-primary/[0.08]"
+                      : "border-border bg-card hover:border-border-hover"
+                  }`}
+                >
+                  <Icon
+                    size={16}
+                    stroke={1.5}
+                    className={isActive ? config.color : "text-muted-foreground"}
+                  />
+                  <div>
+                    <p className="text-xs font-medium text-foreground">
+                      {config.label}
+                    </p>
+                    <p className="text-[10px] text-muted-foreground leading-tight">
+                      {config.desc}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Public teaser */}
-          <div className="rounded-lg border border-dashed border-primary/20 bg-primary/5 px-4 py-4 space-y-2">
-            <div className="flex items-center gap-2">
-              <IconRocket size={16} className="text-primary" />
-              <p className="text-sm font-medium text-foreground">
-                Ready to show your work?
+          {project.privacy !== "public" && (
+            <div className="rounded-lg border border-dashed border-primary/20 bg-primary/5 px-4 py-4 space-y-2">
+              <div className="flex items-center gap-2">
+                <IconRocket size={16} className="text-primary" />
+                <p className="text-sm font-medium text-foreground">
+                  Ready to show your work?
+                </p>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                When you&apos;re ready to go public, this project will appear on
+                your project page for anyone to see — employers, collaborators,
+                investors.
               </p>
+              <div className="flex items-center gap-2 pt-1">
+                <Link
+                  href="/dashboard/profile"
+                  className="flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/20 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/15 transition-colors"
+                >
+                  <IconSparkles size={12} />
+                  Preview your page
+                </Link>
+              </div>
             </div>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              When you&apos;re ready to go public, this project will appear on
-              your project page for anyone to see — employers, collaborators,
-              investors. Fill in the details above so it looks great when you
-              flip the switch.
-            </p>
-            <div className="flex items-center gap-2 pt-1">
-              <Link
-                href="/dashboard/profile"
-                className="flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/20 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/15 transition-colors"
-              >
-                <IconSparkles size={12} />
-                Preview your page
-              </Link>
-            </div>
-          </div>
+          )}
         </m.div>
 
         {/* ── Links Preview ────────────────────────────────────────── */}
