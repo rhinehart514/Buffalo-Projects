@@ -137,7 +137,7 @@ export function AppSidebar() {
           className="flex items-center gap-2 no-underline hover:no-underline group-data-[collapsible=icon]:justify-center"
         >
           <Image
-            src="/favicon.svg"
+            src="/logo.png"
             alt="Buffalo Projects"
             width={28}
             height={28}
@@ -197,7 +197,7 @@ export function AppSidebar() {
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Program">
-                  <Link href="/program" onClick={closeMobileOnNav}>
+                  <Link href="/dashboard/pod" onClick={closeMobileOnNav}>
                     <IconUsers
                       size={18}
                       stroke={1.5}
