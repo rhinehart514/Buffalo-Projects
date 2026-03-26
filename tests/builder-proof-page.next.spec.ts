@@ -19,7 +19,9 @@ test.describe("Builder project page — /b/[handle]", () => {
     expect(hasNotFound).toBe(true);
   });
 
-  test("Project page is accessible without authentication", async ({ page }) => {
+  test("Project page is accessible without authentication", async ({
+    page,
+  }) => {
     await page.goto("/b/nonexistent-handle-xyz-999", {
       waitUntil: "networkidle",
     });

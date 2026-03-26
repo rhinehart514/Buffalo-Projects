@@ -311,271 +311,271 @@ export function AdminDashboard() {
   }
 
   return (
-    <PageShell title="Buffalo Projects — Cohort 1" subtitle="Admin panel" maxWidth="5xl">
-        <div role="tablist" className="flex gap-1 border-b border-border">
-          {(
-            [
-              "applications",
-              "info-sessions",
-              "mentors",
-              "builders",
-              "pods",
-              "opportunities",
-              "orgs",
-            ] as const
-          ).map((t) => (
-            <button
-              key={t}
-              role="tab"
-              aria-selected={tab === t}
-              onClick={() => setTab(t)}
-              className={`px-4 py-3 text-sm transition-colors ${
-                tab === t
-                  ? "border-b-2 border-primary text-foreground"
-                  : "text-muted-foreground hover:text-muted-foreground"
-              }`}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
+    <PageShell
+      title="Buffalo Projects — Cohort 1"
+      subtitle="Admin panel"
+      maxWidth="5xl"
+    >
+      <div role="tablist" className="flex gap-1 border-b border-border">
+        {(
+          [
+            "applications",
+            "info-sessions",
+            "mentors",
+            "builders",
+            "pods",
+            "opportunities",
+            "orgs",
+          ] as const
+        ).map((t) => (
+          <button
+            key={t}
+            role="tab"
+            aria-selected={tab === t}
+            onClick={() => setTab(t)}
+            className={`px-4 py-3 text-sm transition-colors ${
+              tab === t
+                ? "border-b-2 border-primary text-foreground"
+                : "text-muted-foreground hover:text-muted-foreground"
+            }`}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
 
-        {tab === "applications" && (
-          <>
-            <div className="mt-8 grid grid-cols-3 gap-4">
-              <div className="border border-border p-4">
-                <p className="text-2xl font-bold text-yellow-400">
-                  {counts.pending}
-                </p>
-                <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
-                  pending
-                </p>
-              </div>
-              <div className="border border-border p-4">
-                <p className="text-2xl font-bold text-green-400">
-                  {counts.accepted}
-                </p>
-                <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
-                  accepted
-                </p>
-              </div>
-              <div className="border border-border p-4">
-                <p className="text-2xl font-bold text-red-400">
-                  {counts.rejected}
-                </p>
-                <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
-                  rejected
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-6 flex gap-2">
-              {(["all", "pending", "accepted", "rejected"] as const).map(
-                (f) => (
-                  <button
-                    key={f}
-                    onClick={() => setFilter(f)}
-                    className={`px-3 py-1 text-xs transition-all ${
-                      filter === f
-                        ? "bg-secondary text-foreground"
-                        : "text-muted-foreground hover:text-muted-foreground"
-                    }`}
-                  >
-                    {f}
-                  </button>
-                ),
-              )}
-            </div>
-
-            <div className="mt-6 space-y-4">
-              {loading ? (
-                <p className="py-10 text-center text-muted-foreground">
-                  Loading...
-                </p>
-              ) : applications.length === 0 ? (
-                <p className="py-10 text-center text-muted-foreground">
-                  No applications yet.
-                </p>
-              ) : (
-                applications.map((app) => (
-                  <ApplicationCard
-                    key={app.id}
-                    app={app}
-                    onDecision={(id, d) => void handleDecision(id, d)}
-                  />
-                ))
-              )}
-            </div>
-          </>
-        )}
-
-        {tab === "info-sessions" && (
-          <div className="mt-8 space-y-4">
-            <p className="text-sm text-muted-foreground">
-              {infoSignups.length} signups
-            </p>
-            {infoSignups.length === 0 ? (
-              <p className="py-10 text-center text-muted-foreground">
-                No info session signups yet.
+      {tab === "applications" && (
+        <>
+          <div className="mt-8 grid grid-cols-3 gap-4">
+            <div className="border border-border p-4">
+              <p className="text-2xl font-bold text-yellow-400">
+                {counts.pending}
               </p>
-            ) : (
-              infoSignups.map((s) => (
-                <div key={s.id} className="border border-border p-5">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <h3 className="text-base font-semibold text-foreground">
-                        {s.name}
-                      </h3>
-                      <p className="text-sm text-muted-foreground">{s.email}</p>
-                    </div>
-                    <span className="text-xs text-muted-foreground">
-                      {s.submittedAt
-                        ? new Date(s.submittedAt).toLocaleDateString()
-                        : "—"}
-                    </span>
-                  </div>
-                  {s.interest && (
-                    <div className="mt-3">
-                      <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
-                        interest
-                      </p>
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        {s.interest}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              ))
-            )}
-          </div>
-        )}
-
-        {tab === "mentors" && (
-          <div className="mt-8 space-y-4">
-            <p className="text-sm text-muted-foreground">
-              {mentors.length} mentors
-            </p>
-            {mentors.length === 0 ? (
-              <p className="py-10 text-center text-muted-foreground">
-                No mentor signups yet.
+              <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
+                pending
               </p>
-            ) : (
-              mentors.map((m) => (
-                <div key={m.id} className="border border-border p-5">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <h3 className="text-base font-semibold text-foreground">
-                        {m.name}
-                      </h3>
-                      <p className="text-sm text-muted-foreground">{m.email}</p>
-                    </div>
-                    <span className="text-xs text-muted-foreground">
-                      {m.submittedAt
-                        ? new Date(m.submittedAt).toLocaleDateString()
-                        : "—"}
-                    </span>
-                  </div>
-                  {m.expertise && (
-                    <div className="mt-3">
-                      <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
-                        expertise
-                      </p>
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        {m.expertise}
-                      </p>
-                    </div>
-                  )}
-                  {m.contributionTypes && m.contributionTypes.length > 0 && (
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {m.contributionTypes.map((ct) => (
-                        <span
-                          key={ct}
-                          className="rounded-full bg-secondary px-3 py-1 text-xs text-muted-foreground"
-                        >
-                          {ct}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))
-            )}
+            </div>
+            <div className="border border-border p-4">
+              <p className="text-2xl font-bold text-green-400">
+                {counts.accepted}
+              </p>
+              <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
+                accepted
+              </p>
+            </div>
+            <div className="border border-border p-4">
+              <p className="text-2xl font-bold text-red-400">
+                {counts.rejected}
+              </p>
+              <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
+                rejected
+              </p>
+            </div>
           </div>
-        )}
 
-        {tab === "builders" && (
-          <div className="mt-8 space-y-4">
-            <p className="text-sm text-muted-foreground">
-              {builders.length} builder{builders.length === 1 ? "" : "s"}
-            </p>
-            {buildersLoading ? (
+          <div className="mt-6 flex gap-2">
+            {(["all", "pending", "accepted", "rejected"] as const).map((f) => (
+              <button
+                key={f}
+                onClick={() => setFilter(f)}
+                className={`px-3 py-1 text-xs transition-all ${
+                  filter === f
+                    ? "bg-secondary text-foreground"
+                    : "text-muted-foreground hover:text-muted-foreground"
+                }`}
+              >
+                {f}
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-6 space-y-4">
+            {loading ? (
               <p className="py-10 text-center text-muted-foreground">
                 Loading...
               </p>
-            ) : builders.length === 0 ? (
+            ) : applications.length === 0 ? (
               <p className="py-10 text-center text-muted-foreground">
-                No builders yet.
+                No applications yet.
               </p>
             ) : (
-              <div className="grid gap-4 md:grid-cols-2">
-                {builders.map((b) => (
-                  <a
-                    key={b.uid}
-                    href={`/b/${b.handle}`}
-                    className="block border border-border p-5 transition-colors hover:border-border"
-                  >
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <h3 className="text-base font-semibold text-foreground">
-                          {b.name}
-                        </h3>
-                        <p className="text-sm text-muted-foreground">
-                          {b.email}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
-                          {b.track}
-                        </span>
-                        <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] text-muted-foreground">
-                          {b.mode}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                      {b.podId && (
-                        <span>
-                          pod:{" "}
-                          {pods.find((p) => p.id === b.podId)?.name ?? b.podId}
-                        </span>
-                      )}
-                      {b.currentWeek && <span>week {b.currentWeek}</span>}
-                      <span>{b.status ?? "active"}</span>
-                    </div>
-                    {b.projectTitle && (
-                      <p className="mt-2 text-xs text-muted-foreground truncate">
-                        {b.projectTitle}
-                      </p>
-                    )}
-                  </a>
-                ))}
-              </div>
+              applications.map((app) => (
+                <ApplicationCard
+                  key={app.id}
+                  app={app}
+                  onDecision={(id, d) => void handleDecision(id, d)}
+                />
+              ))
             )}
           </div>
-        )}
+        </>
+      )}
 
-        {tab === "pods" && (
-          <PodsPanel
-            pods={pods}
-            builders={builders}
-            loading={podsLoading}
-            onRefresh={() => setTab("pods")}
-          />
-        )}
+      {tab === "info-sessions" && (
+        <div className="mt-8 space-y-4">
+          <p className="text-sm text-muted-foreground">
+            {infoSignups.length} signups
+          </p>
+          {infoSignups.length === 0 ? (
+            <p className="py-10 text-center text-muted-foreground">
+              No info session signups yet.
+            </p>
+          ) : (
+            infoSignups.map((s) => (
+              <div key={s.id} className="border border-border p-5">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <h3 className="text-base font-semibold text-foreground">
+                      {s.name}
+                    </h3>
+                    <p className="text-sm text-muted-foreground">{s.email}</p>
+                  </div>
+                  <span className="text-xs text-muted-foreground">
+                    {s.submittedAt
+                      ? new Date(s.submittedAt).toLocaleDateString()
+                      : "—"}
+                  </span>
+                </div>
+                {s.interest && (
+                  <div className="mt-3">
+                    <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
+                      interest
+                    </p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {s.interest}
+                    </p>
+                  </div>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+      )}
 
-        {tab === "opportunities" && <OpportunitiesPanel />}
+      {tab === "mentors" && (
+        <div className="mt-8 space-y-4">
+          <p className="text-sm text-muted-foreground">
+            {mentors.length} mentors
+          </p>
+          {mentors.length === 0 ? (
+            <p className="py-10 text-center text-muted-foreground">
+              No mentor signups yet.
+            </p>
+          ) : (
+            mentors.map((m) => (
+              <div key={m.id} className="border border-border p-5">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <h3 className="text-base font-semibold text-foreground">
+                      {m.name}
+                    </h3>
+                    <p className="text-sm text-muted-foreground">{m.email}</p>
+                  </div>
+                  <span className="text-xs text-muted-foreground">
+                    {m.submittedAt
+                      ? new Date(m.submittedAt).toLocaleDateString()
+                      : "—"}
+                  </span>
+                </div>
+                {m.expertise && (
+                  <div className="mt-3">
+                    <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
+                      expertise
+                    </p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {m.expertise}
+                    </p>
+                  </div>
+                )}
+                {m.contributionTypes && m.contributionTypes.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {m.contributionTypes.map((ct) => (
+                      <span
+                        key={ct}
+                        className="rounded-full bg-secondary px-3 py-1 text-xs text-muted-foreground"
+                      >
+                        {ct}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+      )}
 
-        {tab === "orgs" && <OrgsPanel />}
+      {tab === "builders" && (
+        <div className="mt-8 space-y-4">
+          <p className="text-sm text-muted-foreground">
+            {builders.length} builder{builders.length === 1 ? "" : "s"}
+          </p>
+          {buildersLoading ? (
+            <p className="py-10 text-center text-muted-foreground">
+              Loading...
+            </p>
+          ) : builders.length === 0 ? (
+            <p className="py-10 text-center text-muted-foreground">
+              No builders yet.
+            </p>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2">
+              {builders.map((b) => (
+                <a
+                  key={b.uid}
+                  href={`/b/${b.handle}`}
+                  className="block border border-border p-5 transition-colors hover:border-border"
+                >
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <h3 className="text-base font-semibold text-foreground">
+                        {b.name}
+                      </h3>
+                      <p className="text-sm text-muted-foreground">{b.email}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
+                        {b.track}
+                      </span>
+                      <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] text-muted-foreground">
+                        {b.mode}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                    {b.podId && (
+                      <span>
+                        pod:{" "}
+                        {pods.find((p) => p.id === b.podId)?.name ?? b.podId}
+                      </span>
+                    )}
+                    {b.currentWeek && <span>week {b.currentWeek}</span>}
+                    <span>{b.status ?? "active"}</span>
+                  </div>
+                  {b.projectTitle && (
+                    <p className="mt-2 text-xs text-muted-foreground truncate">
+                      {b.projectTitle}
+                    </p>
+                  )}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {tab === "pods" && (
+        <PodsPanel
+          pods={pods}
+          builders={builders}
+          loading={podsLoading}
+          onRefresh={() => setTab("pods")}
+        />
+      )}
+
+      {tab === "opportunities" && <OpportunitiesPanel />}
+
+      {tab === "orgs" && <OrgsPanel />}
     </PageShell>
   );
 }

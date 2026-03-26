@@ -4,9 +4,14 @@ import { verifyAuth } from "@/lib/auth";
 import { decryptToken } from "@/lib/tokenEncryption";
 import {
   getBuilderWithToken,
+  getBuilderProjects,
   updateBuilder,
 } from "@/services/acceleratorService";
 import { fetchGitHubStats } from "@/services/githubStatsService";
+import {
+  createWorkEntriesFromCommits,
+  createWorkEntriesFromReleases,
+} from "@/services/workEntryService";
 
 /**
  * POST /api/github/sync
@@ -60,6 +65,20 @@ export async function POST(request: Request) {
       string,
       unknown
     >);
+
+    // Backfill WorkEntries from synced stats (dedup handles overlap)
+    const projects = await getBuilderProjects(decoded.uid);
+    if (stats.recentCommits?.length) {
+      void createWorkEntriesFromCommits(
+        decoded.uid,
+        stats.recentCommits,
+        projects,
+      );
+    }
+    if (stats.releases?.length) {
+      void createWorkEntriesFromReleases(decoded.uid, stats.releases, projects);
+    }
+
     return NextResponse.json({ ok: true, syncedAt: stats.syncedAt });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error";

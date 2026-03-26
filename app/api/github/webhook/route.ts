@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 
-import { updateBuilder } from "@/services/acceleratorService";
+import {
+  updateBuilder,
+  getBuilderProjects,
+} from "@/services/acceleratorService";
 import { adminDb } from "@/services/firebaseAdmin";
+import { createWorkEntriesFromCommits } from "@/services/workEntryService";
 import type { GitHubStats } from "@/types/accelerator";
 
 interface WebhookPayload {
@@ -101,6 +105,23 @@ export async function POST(request: Request) {
     }
 
     await updateBuilder(builderId, updates);
+
+    // Fire-and-forget: create WorkEntry docs from push commits
+    if (payload.commits && payload.commits.length > 0) {
+      const repoUrl = payload.repository?.html_url ?? "";
+      const repoName = payload.repository?.name ?? "";
+      const projects = await getBuilderProjects(builderId);
+      const commits = payload.commits.map((c) => ({
+        message: (c.message ?? "").split("\n")[0]!.slice(0, 120),
+        date: c.timestamp ?? new Date().toISOString(),
+        repo: repoName,
+        sha: c.id ?? "",
+        repoUrl,
+      }));
+      // Don't await — non-blocking
+      void createWorkEntriesFromCommits(builderId, commits, projects);
+    }
+
     return NextResponse.json({ ok: true, event: "push", builder: builderId });
   }
 

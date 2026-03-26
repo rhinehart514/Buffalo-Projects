@@ -7,7 +7,7 @@
  *
  * Weights:
  * - has project (20%)
- * - has milestone (15%)
+ * - has work entries (15%)
  * - has photo evidence (10%)
  * - has bio (10%)
  * - has metric (10%)
@@ -20,6 +20,7 @@ import type {
   Builder,
   Project,
   WeeklyMilestone,
+  WorkEntry,
   Vouch,
 } from "@/types/accelerator";
 
@@ -28,7 +29,7 @@ export interface PageStrengthResult {
   nextAction: string;
   breakdown: {
     hasProject: boolean;
-    hasMilestone: boolean;
+    hasWorkEntries: boolean;
     hasPhoto: boolean;
     hasBio: boolean;
     hasMetric: boolean;
@@ -43,9 +44,11 @@ export function calculatePageStrength(
   projects: Project[],
   milestones: WeeklyMilestone[],
   vouches?: Vouch[],
+  workEntries?: WorkEntry[],
 ): PageStrengthResult {
   const hasProject = (projects ?? []).length > 0 || !!builder.projectTitle;
-  const hasMilestone = milestones.length > 0;
+  const hasWorkEntries =
+    (workEntries?.length ?? 0) > 0 || milestones.length > 0;
   const hasPhoto = milestones.some((m) => m.photos && m.photos.length > 0);
   const hasBio = !!(builder.bio || builder.oneLiner);
   const hasMetric =
@@ -58,7 +61,7 @@ export function calculatePageStrength(
 
   const breakdown = {
     hasProject,
-    hasMilestone,
+    hasWorkEntries,
     hasPhoto,
     hasBio,
     hasMetric,
@@ -72,7 +75,7 @@ export function calculatePageStrength(
   if (hasProject) {
     score += 20;
   }
-  if (hasMilestone) {
+  if (hasWorkEntries) {
     score += 15;
   }
   if (hasPhoto) {
@@ -98,14 +101,14 @@ export function calculatePageStrength(
   let nextAction = "Your page is complete!";
   if (!hasProject) {
     nextAction = "Add your first project";
-  } else if (!hasMilestone) {
-    nextAction = "Log what you shipped this week";
+  } else if (!hasWorkEntries) {
+    nextAction = "Connect GitHub or add a work entry";
   } else if (!hasGithub) {
     nextAction = "Connect GitHub to show your work";
   } else if (!hasBio) {
     nextAction = "Add a one-liner or bio";
   } else if (!hasPhoto) {
-    nextAction = "Add a photo to your latest milestone";
+    nextAction = "Add a photo to a milestone";
   } else if (!hasMetric) {
     nextAction = "Add an impact metric";
   } else if (!hasVouch) {

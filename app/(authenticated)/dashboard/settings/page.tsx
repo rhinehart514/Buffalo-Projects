@@ -802,7 +802,8 @@ export default function SettingsPage() {
           placeholder="47/month"
         />
         <p className="text-xs text-foreground/30">
-          One number that shows your impact. Updates your project page instantly.
+          One number that shows your impact. Updates your project page
+          instantly.
         </p>
       </Section>
 

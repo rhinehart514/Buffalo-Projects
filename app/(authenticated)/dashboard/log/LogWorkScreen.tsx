@@ -1,44 +1,157 @@
 "use client";
 
-import { useState } from "react";
+import { IconPlus } from "@tabler/icons-react";
 import Link from "next/link";
-import { IconExternalLink, IconPencil } from "@tabler/icons-react";
+import { useState, useCallback, useEffect } from "react";
+import { toast } from "sonner";
 
-import { MilestoneForm } from "../components/MilestoneForm";
-import { useDashboardData } from "../hooks/useDashboardData";
+import { ActivityFeed } from "../components/ActivityFeed";
 
 import { PageShell } from "@/components/page-shell";
+import { useAuthStore } from "@/stores/authStore";
+import type { WorkEntry } from "@/types/accelerator";
 
-import type { Week, WeeklyMilestone } from "@/types/accelerator";
+async function getIdToken(): Promise<string | null> {
+  const { getAuth } = await import("firebase/auth");
+  const currentUser = getAuth().currentUser;
+  if (!currentUser) {return null;}
+  return currentUser.getIdToken();
+}
 
 export function LogWorkScreen() {
-  const {
-    viewState,
-    setViewState,
-    builder,
-    milestones,
-    fetchData,
-    handleSubmitMilestone,
-    handleUpdateMilestone,
-  } = useDashboardData();
+  const { user, loading: authLoading } = useAuthStore();
+  const [entries, setEntries] = useState<WorkEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [hasGithub, setHasGithub] = useState(false);
+  const [connectingGithub, setConnectingGithub] = useState(false);
 
-  const [editingWeek, setEditingWeek] = useState<Week | null>(null);
+  // Manual entry input
+  const [newTitle, setNewTitle] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  // ── Loading ──────────────────────────────────────────────────────
-  if (viewState === "loading") {
-    return (
-      <PageShell title="Log Work" maxWidth="3xl">
-        <div className="space-y-4">
-          <div className="h-64 animate-pulse rounded-xl bg-input" />
-          <div className="h-32 animate-pulse rounded-xl bg-input" />
-          <div className="h-32 animate-pulse rounded-xl bg-input" />
-        </div>
-      </PageShell>
-    );
-  }
+  // Fetch work entries
+  const fetchEntries = useCallback(async () => {
+    const token = await getIdToken();
+    if (!token) {return;}
 
-  // ── Not signed in ────────────────────────────────────────────────
-  if (viewState === "not-signed-in") {
+    const [entriesRes, builderRes] = await Promise.all([
+      fetch("/api/builder/work-entries?limit=100", {
+        headers: { Authorization: `Bearer ${token}` },
+      }),
+      fetch("/api/builder", {
+        headers: { Authorization: `Bearer ${token}` },
+      }),
+    ]);
+
+    if (entriesRes.ok) {
+      const data = (await entriesRes.json()) as { entries: WorkEntry[] };
+      setEntries(data.entries ?? []);
+    }
+    if (builderRes.ok) {
+      const data = (await builderRes.json()) as {
+        builder: { githubUsername?: string } | null;
+      };
+      setHasGithub(!!data.builder?.githubUsername);
+    }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    if (authLoading) {return;}
+    if (!user) {
+      setLoading(false);
+      return;
+    }
+    void fetchEntries();
+  }, [user, authLoading, fetchEntries]);
+
+  // Add manual entry
+  const handleAddEntry = useCallback(async () => {
+    if (!newTitle.trim()) {return;}
+    setSubmitting(true);
+    const token = await getIdToken();
+    if (!token) {
+      setSubmitting(false);
+      return;
+    }
+
+    const res = await fetch("/api/builder/work-entries", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ title: newTitle.trim() }),
+    });
+
+    if (res.ok) {
+      const data = (await res.json()) as { entry: WorkEntry };
+      setEntries((prev) => [data.entry, ...prev]);
+      setNewTitle("");
+      toast.success("Entry added");
+    } else {
+      toast.error("Failed to add entry");
+    }
+    setSubmitting(false);
+  }, [newTitle]);
+
+  // Update entry (annotation or visibility)
+  const handleUpdate = useCallback(
+    async (
+      entryId: string,
+      data: { annotation?: string; visibility?: "public" | "private" },
+    ) => {
+      const token = await getIdToken();
+      if (!token) {return;}
+
+      const res = await fetch(`/api/builder/work-entries/${entryId}`, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+
+      if (res.ok) {
+        setEntries((prev) =>
+          prev.map((e) => (e.id === entryId ? { ...e, ...data } : e)),
+        );
+      } else {
+        toast.error("Failed to update entry");
+      }
+    },
+    [],
+  );
+
+  // Connect GitHub
+  const handleConnectGithub = useCallback(() => {
+    setConnectingGithub(true);
+    getIdToken()
+      .then(async (token) => {
+        if (!token) {
+          setConnectingGithub(false);
+          return;
+        }
+        const res = await fetch("/api/github/connect", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const data = (await res.json()) as { url?: string };
+        if (data.url) {
+          window.location.href = data.url;
+          return;
+        }
+        toast.error("Could not connect GitHub");
+        setConnectingGithub(false);
+      })
+      .catch(() => {
+        toast.error("Connection failed");
+        setConnectingGithub(false);
+      });
+  }, []);
+
+  // ── Not signed in ──────────────────────────────────────────────
+  if (!authLoading && !user) {
     return (
       <div className="flex items-center justify-center px-6 py-32">
         <div className="max-w-md text-center">
@@ -46,7 +159,7 @@ export function LogWorkScreen() {
             Sign in required
           </h1>
           <p className="mt-3 text-sm text-muted-foreground">
-            You need to be signed in to log work.
+            You need to be signed in to view your activity.
           </p>
           <Link
             href="/signin"
@@ -59,276 +172,58 @@ export function LogWorkScreen() {
     );
   }
 
-  // ── Error ────────────────────────────────────────────────────────
-  if (viewState === "error" || !builder) {
+  // ── Loading ────────────────────────────────────────────────────
+  if (loading) {
     return (
-      <div className="flex items-center justify-center px-6 py-32">
-        <div className="max-w-md text-center">
-          <h1 className="text-2xl font-bold text-foreground">
-            Something went wrong
-          </h1>
-          <p className="mt-3 text-sm text-muted-foreground">
-            We couldn&apos;t load your data. Please try again.
-          </p>
-          <button
-            onClick={() => {
-              setViewState("loading");
-              void fetchData();
+      <PageShell title="Activity" maxWidth="3xl">
+        <div className="space-y-4">
+          <div className="h-12 animate-pulse rounded-xl bg-input" />
+          <div className="h-64 animate-pulse rounded-xl bg-input" />
+        </div>
+      </PageShell>
+    );
+  }
+
+  const subtitle =
+    entries.length === 0
+      ? "Start logging what you build."
+      : `${entries.length} entr${entries.length !== 1 ? "ies" : "y"} logged`;
+
+  return (
+    <PageShell title="Activity" subtitle={subtitle} maxWidth="3xl">
+      <div className="space-y-8">
+        {/* ── Add entry input ─────────────────────────────────────── */}
+        <div className="flex items-center gap-3">
+          <input
+            type="text"
+            value={newTitle}
+            onChange={(e) => setNewTitle(e.target.value)}
+            placeholder="What did you ship?"
+            className="flex-1 rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary transition-colors"
+            maxLength={200}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !submitting) {void handleAddEntry();}
             }}
-            className="mt-6 inline-block rounded-full bg-primary px-6 py-3 text-sm font-medium text-foreground hover:brightness-110 transition-all"
+          />
+          <button
+            onClick={() => void handleAddEntry()}
+            disabled={submitting || !newTitle.trim()}
+            className="flex items-center gap-1.5 rounded-xl bg-primary/10 border border-primary/20 px-4 py-3 text-sm text-primary hover:bg-primary/20 transition-colors disabled:opacity-50"
           >
-            Retry
+            <IconPlus size={16} />
+            Add
           </button>
         </div>
-      </div>
-    );
-  }
 
-  // ── Not a builder (shouldn't happen if routed correctly) ─────────
-  if (viewState === "not-builder") {
-    return (
-      <div className="flex items-center justify-center px-6 py-32">
-        <div className="max-w-md text-center">
-          <h1 className="text-2xl font-bold text-foreground">
-            No builder profile
-          </h1>
-          <p className="mt-3 text-sm text-muted-foreground">
-            You need to create a builder profile first.
-          </p>
-          <Link
-            href="/dashboard"
-            className="mt-6 inline-block rounded-full bg-primary px-6 py-3 text-sm font-medium text-foreground hover:brightness-110 transition-all"
-          >
-            Go to Dashboard
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
-  const currentWeek = (
-    builder.mode === "solo"
-      ? Math.min(milestones.length + 1, 5)
-      : (builder.currentWeek ?? 1)
-  ) as Week;
-
-  const sortedMilestones = [...milestones].sort((a, b) => b.week - a.week);
-  const allWeeksComplete = milestones.length >= 5;
-
-  const milestoneSubtitle =
-    milestones.length === 0
-      ? "Start building your project page with your first entry."
-      : `${milestones.length} milestone${milestones.length !== 1 ? "s" : ""} logged`;
-
-  return (
-    <PageShell title="Log Work" subtitle={milestoneSubtitle} maxWidth="3xl">
-      <div className="space-y-8">
-        {/* ── Streak indicator ────────────────────────────────────── */}
-        {milestones.length > 0 && (
-          <div className="flex items-center gap-3">
-            <div className="flex gap-1">
-              {Array.from({ length: Math.min(milestones.length, 10) }).map(
-                (_, i) => (
-                  <div key={i} className="h-2 w-6 rounded-full bg-primary" />
-                ),
-              )}
-              {milestones.length < 10 &&
-                Array.from({ length: 10 - milestones.length }).map((_, i) => (
-                  <div
-                    key={`empty-${i}`}
-                    className="h-2 w-6 rounded-full bg-border"
-                  />
-                ))}
-            </div>
-            <span className="text-xs text-muted-foreground font-medium">
-              {milestones.length} of 10
-            </span>
-          </div>
-        )}
-
-        {/* ── Hero: Milestone Form ────────────────────────────────── */}
-        {!allWeeksComplete && (
-          <MilestoneForm
-            week={currentWeek}
-            track={builder.track}
-            onSubmit={handleSubmitMilestone}
-          />
-        )}
-
-        {allWeeksComplete && (
-          <div className="rounded-xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/5 to-green-500/5 p-6 text-center">
-            <p className="text-sm font-semibold text-foreground">
-              All 5 milestones complete
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Your project page is building itself. Edit past entries below.
-            </p>
-          </div>
-        )}
-
-        {/* ── Milestone History ────────────────────────────────────── */}
-        {sortedMilestones.length > 0 && (
-          <div className="space-y-4">
-            <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
-              Your Timeline
-            </h2>
-
-            <div className="relative space-y-4">
-              {/* Timeline connector line */}
-              {sortedMilestones.length > 1 && (
-                <div className="absolute left-[19px] top-6 bottom-6 w-px bg-gradient-to-b from-border to-transparent" />
-              )}
-
-              {sortedMilestones.map((milestone, index) => (
-                <div key={milestone.id} className="relative flex gap-4">
-                  {/* Timeline dot */}
-                  <div className="relative z-10 mt-5 flex h-[10px] w-[10px] shrink-0 items-center justify-center">
-                    <div
-                      className={`h-2.5 w-2.5 rounded-full ${
-                        index === 0
-                          ? "bg-primary ring-4 ring-primary/10"
-                          : "bg-muted-foreground/30"
-                      }`}
-                    />
-                  </div>
-
-                  {/* Card */}
-                  <div className="flex-1">
-                    <MilestoneCard
-                      milestone={milestone}
-                      isEditing={editingWeek === milestone.week}
-                      track={builder.track}
-                      onStartEdit={() => setEditingWeek(milestone.week)}
-                      onCancelEdit={() => setEditingWeek(null)}
-                      onUpdate={async (data) => {
-                        await handleUpdateMilestone(milestone.week, data);
-                        setEditingWeek(null);
-                      }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+        {/* ── Activity feed ───────────────────────────────────────── */}
+        <ActivityFeed
+          entries={entries}
+          onUpdate={handleUpdate}
+          hasGithub={hasGithub}
+          onConnectGithub={handleConnectGithub}
+          connectingGithub={connectingGithub}
+        />
       </div>
     </PageShell>
-  );
-}
-
-// ── Milestone Card ──────────────────────────────────────────────────
-
-interface MilestoneCardProps {
-  milestone: WeeklyMilestone;
-  isEditing: boolean;
-  track: "builder" | "operator";
-  onStartEdit: () => void;
-  onCancelEdit: () => void;
-  onUpdate: (data: {
-    shipped: string;
-    learned: string;
-    next: string;
-    evidenceLinks: string[];
-  }) => Promise<void>;
-}
-
-function MilestoneCard({
-  milestone,
-  isEditing,
-  track,
-  onStartEdit,
-  onCancelEdit,
-  onUpdate,
-}: MilestoneCardProps) {
-  if (isEditing) {
-    return (
-      <MilestoneForm
-        week={milestone.week}
-        track={track}
-        onSubmit={onUpdate}
-        initialValues={{
-          shipped: milestone.shipped,
-          learned: milestone.learned,
-          next: milestone.next,
-          evidenceLinks: milestone.evidenceLinks ?? [],
-        }}
-        submitLabel={`Update Week ${milestone.week}`}
-        onCancelEdit={onCancelEdit}
-      />
-    );
-  }
-
-  return (
-    <div className="rounded-xl border border-border bg-card p-5 space-y-3 hover:border-foreground/10 transition-colors">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-          Milestone {milestone.week}
-        </span>
-        <button
-          onClick={onStartEdit}
-          className="flex items-center gap-1 rounded-full border border-transparent px-3 py-1 text-xs text-muted-foreground hover:text-foreground hover:bg-secondary transition-all"
-        >
-          <IconPencil size={12} />
-          Edit
-        </button>
-      </div>
-
-      {/* Shipped */}
-      <div>
-        <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest mb-1">
-          Shipped
-        </p>
-        <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">
-          {milestone.shipped}
-        </p>
-      </div>
-
-      {/* Learned */}
-      <div>
-        <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest mb-1">
-          Learned
-        </p>
-        <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">
-          {milestone.learned}
-        </p>
-      </div>
-
-      {/* What's next */}
-      <div>
-        <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest mb-1">
-          Next
-        </p>
-        <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">
-          {milestone.next}
-        </p>
-      </div>
-
-      {/* Evidence links */}
-      {milestone.evidenceLinks && milestone.evidenceLinks.length > 0 && (
-        <div className="pt-1">
-          <div className="flex flex-wrap gap-2">
-            {milestone.evidenceLinks.map((url) => (
-              <a
-                key={url}
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full bg-primary/5 border border-primary/15 px-3 py-1 text-xs text-primary/80 hover:text-primary hover:border-primary/30 transition-all"
-              >
-                {(() => {
-                  try {
-                    return new URL(url).hostname;
-                  } catch {
-                    return url;
-                  }
-                })()}
-                <IconExternalLink size={10} />
-              </a>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
   );
 }

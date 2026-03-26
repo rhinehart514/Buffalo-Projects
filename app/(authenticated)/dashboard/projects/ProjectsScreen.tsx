@@ -1,9 +1,8 @@
 "use client";
 
-import { useCallback, useState } from "react";
-import Link from "next/link";
 import {
   IconBrandGithub,
+  IconDownload,
   IconExternalLink,
   IconFolders,
   IconLock,
@@ -11,8 +10,11 @@ import {
   IconShare,
   IconWorld,
 } from "@tabler/icons-react";
+import Link from "next/link";
+import { useCallback, useState } from "react";
 import { toast } from "sonner";
 
+import { GitHubImportPicker } from "../components/GitHubImportPicker";
 import { useDashboardData } from "../hooks/useDashboardData";
 
 import { PageShell } from "@/components/page-shell";
@@ -26,6 +28,7 @@ export function ProjectsScreen() {
     useDashboardData();
 
   const [showForm, setShowForm] = useState(false);
+  const [showImport, setShowImport] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     title: "",
@@ -184,13 +187,30 @@ export function ProjectsScreen() {
       subtitle={`${displayName}'s projects`}
       maxWidth="4xl"
       action={
-        <button
-          onClick={() => setShowForm((v) => !v)}
-          className="flex items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground hover:brightness-110 transition-all"
-        >
-          <IconPlus size={14} />
-          Add project
-        </button>
+        <div className="flex items-center gap-2">
+          {builder.githubUsername && (
+            <button
+              onClick={() => {
+                setShowImport((v) => !v);
+                setShowForm(false);
+              }}
+              className="flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-1.5 text-xs font-medium text-foreground hover:bg-secondary transition-all"
+            >
+              <IconDownload size={14} />
+              Import from GitHub
+            </button>
+          )}
+          <button
+            onClick={() => {
+              setShowForm((v) => !v);
+              setShowImport(false);
+            }}
+            className="flex items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground hover:brightness-110 transition-all"
+          >
+            <IconPlus size={14} />
+            Add project
+          </button>
+        </div>
       }
     >
       <div className="space-y-6">
@@ -299,8 +319,18 @@ export function ProjectsScreen() {
           </div>
         )}
 
+        {/* ── GitHub Import Picker ────────────────────────────── */}
+        {showImport && (
+          <GitHubImportPicker
+            onClose={() => setShowImport(false)}
+            onImported={(imported) => {
+              setProjects((prev) => [...prev, ...imported]);
+            }}
+          />
+        )}
+
         {/* ── Empty State ──────────────────────────────────────── */}
-        {projects.length === 0 && !showForm && (
+        {projects.length === 0 && !showForm && !showImport && (
           <div className="rounded-xl border border-dashed border-border bg-card/50 p-16 text-center">
             <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-secondary mb-4">
               <IconFolders
@@ -313,15 +343,27 @@ export function ProjectsScreen() {
               No projects yet
             </p>
             <p className="mt-1 text-xs text-muted-foreground max-w-xs mx-auto">
-              Projects show up on your project page. Add what you&apos;re working
-              on — side projects, class work, anything you&apos;re building.
+              Projects show up on your project page. Add what you&apos;re
+              working on — side projects, class work, anything you&apos;re
+              building.
             </p>
-            <button
-              onClick={() => setShowForm(true)}
-              className="mt-5 rounded-full bg-primary px-5 py-2 text-xs font-medium text-primary-foreground hover:brightness-110 transition-all"
-            >
-              Add your first project
-            </button>
+            <div className="mt-5 flex items-center justify-center gap-3">
+              {builder.githubUsername && (
+                <button
+                  onClick={() => setShowImport(true)}
+                  className="flex items-center gap-1.5 rounded-full border border-border bg-card px-5 py-2 text-xs font-medium text-foreground hover:bg-secondary transition-all"
+                >
+                  <IconDownload size={14} />
+                  Import from GitHub
+                </button>
+              )}
+              <button
+                onClick={() => setShowForm(true)}
+                className="rounded-full bg-primary px-5 py-2 text-xs font-medium text-primary-foreground hover:brightness-110 transition-all"
+              >
+                Add manually
+              </button>
+            </div>
           </div>
         )}
 

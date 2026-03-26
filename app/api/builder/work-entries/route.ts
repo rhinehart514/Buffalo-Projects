@@ -1,0 +1,52 @@
+import { NextResponse } from "next/server";
+
+import { verifyAuth } from "@/lib/auth";
+import {
+  getWorkEntries,
+  createManualWorkEntry,
+} from "@/services/workEntryService";
+
+/**
+ * GET /api/builder/work-entries
+ * Returns paginated work entries for the authenticated builder.
+ */
+export async function GET(request: Request) {
+  const decoded = await verifyAuth(request);
+  if (!decoded) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const url = new URL(request.url);
+  const limit = Math.min(parseInt(url.searchParams.get("limit") ?? "50"), 100);
+  const projectId = url.searchParams.get("projectId") ?? undefined;
+
+  const entries = await getWorkEntries(decoded.uid, { limit, projectId });
+  return NextResponse.json({ entries });
+}
+
+/**
+ * POST /api/builder/work-entries
+ * Create a manual work entry.
+ */
+export async function POST(request: Request) {
+  const decoded = await verifyAuth(request);
+  if (!decoded) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const body = (await request.json()) as {
+    title?: string;
+    projectId?: string;
+  };
+
+  if (!body.title?.trim()) {
+    return NextResponse.json({ error: "Title is required" }, { status: 400 });
+  }
+
+  const entry = await createManualWorkEntry(decoded.uid, {
+    title: body.title.trim().slice(0, 200),
+    projectId: body.projectId,
+  });
+
+  return NextResponse.json({ entry }, { status: 201 });
+}

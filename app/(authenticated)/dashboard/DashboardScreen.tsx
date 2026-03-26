@@ -21,6 +21,7 @@ export function DashboardScreen() {
     opportunities,
     vouches,
     organizations,
+    workEntries,
     fetchData,
   } = useDashboardData();
 
@@ -135,6 +136,7 @@ export function DashboardScreen() {
       opportunities={opportunities}
       projects={projects}
       vouches={vouches}
+      workEntries={workEntries}
       organizations={organizations}
       onBuilderUpdate={(updates) =>
         setBuilder((prev) => (prev ? { ...prev, ...updates } : prev))

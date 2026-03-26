@@ -23,10 +23,7 @@ export async function POST(request: Request) {
 
     const handle = body.handle.trim().toLowerCase();
     if (handle.length === 0 || handle.length > 60) {
-      return NextResponse.json(
-        { error: "Invalid handle" },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: "Invalid handle" }, { status: 400 });
     }
 
     // Extract referrer domain (strip to just hostname)
@@ -102,10 +99,7 @@ export async function GET(request: Request) {
       .get();
 
     if (builderSnap.empty) {
-      return NextResponse.json(
-        { error: "Builder not found" },
-        { status: 404 },
-      );
+      return NextResponse.json({ error: "Builder not found" }, { status: 404 });
     }
 
     const builderDoc = builderSnap.docs[0]!;

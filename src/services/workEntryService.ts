@@ -1,0 +1,222 @@
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// WORK ENTRY SERVICE
+// CRUD for auto-logged (GitHub) and manual work entries
+// Storage: builders/{uid}/workEntries/{entryId}
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+import { FieldValue } from "firebase-admin/firestore";
+
+import { adminDb } from "@/services/firebaseAdmin";
+import type { Project, WorkEntry } from "@/types/accelerator";
+
+function workEntriesRef(builderId: string) {
+  return adminDb
+    .collection("builders")
+    .doc(builderId)
+    .collection("workEntries");
+}
+
+function toDateKey(d: Date): string {
+  return d.toISOString().slice(0, 10);
+}
+
+function matchProject(
+  repoUrl: string,
+  projects: Project[],
+): string | undefined {
+  const normalized = repoUrl.replace(/\/$/, "").toLowerCase();
+  return projects.find(
+    (p) => p.githubRepoUrl?.replace(/\/$/, "").toLowerCase() === normalized,
+  )?.id;
+}
+
+// ── Create from GitHub commits ────────────────────────────────────
+
+export async function createWorkEntriesFromCommits(
+  builderId: string,
+  commits: Array<{
+    message: string;
+    date: string;
+    repo: string;
+    sha: string;
+    repoUrl?: string;
+  }>,
+  projects: Project[],
+): Promise<number> {
+  if (commits.length === 0) {return 0;}
+
+  const ref = workEntriesRef(builderId);
+  let created = 0;
+
+  for (const commit of commits) {
+    if (!commit.sha) {continue;}
+
+    // Dedup by SHA
+    const existing = await ref
+      .where("githubData.sha", "==", commit.sha.slice(0, 7))
+      .limit(1)
+      .get();
+    if (!existing.empty) {continue;}
+
+    const repoUrl = commit.repoUrl || `https://github.com/${commit.repo}`;
+    const occurredAt = new Date(commit.date);
+    const title = (commit.message || "").split("\n")[0]!.slice(0, 120);
+
+    const entry: Omit<WorkEntry, "id"> = {
+      builderId,
+      source: "github_commit",
+      projectId: matchProject(repoUrl, projects),
+      githubData: {
+        sha: commit.sha.slice(0, 7),
+        repoName: commit.repo,
+        repoUrl,
+        message: title,
+      },
+      title,
+      visibility: "public",
+      dateKey: toDateKey(occurredAt),
+      occurredAt,
+      createdAt: new Date(),
+    };
+
+    await ref.add({
+      ...entry,
+      occurredAt: FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    created++;
+  }
+
+  return created;
+}
+
+// ── Create from GitHub releases ───────────────────────────────────
+
+export async function createWorkEntriesFromReleases(
+  builderId: string,
+  releases: Array<{
+    tag: string;
+    name: string;
+    date: string;
+    repo: string;
+    repoUrl?: string;
+  }>,
+  projects: Project[],
+): Promise<number> {
+  if (releases.length === 0) {return 0;}
+
+  const ref = workEntriesRef(builderId);
+  let created = 0;
+
+  for (const release of releases) {
+    // Dedup by tag + repo
+    const existing = await ref
+      .where("githubData.releaseTag", "==", release.tag)
+      .where("githubData.repoName", "==", release.repo)
+      .limit(1)
+      .get();
+    if (!existing.empty) {continue;}
+
+    const repoUrl = release.repoUrl || `https://github.com/${release.repo}`;
+    const occurredAt = new Date(release.date);
+    const title = release.name || `Release ${release.tag}`;
+
+    const entry: Omit<WorkEntry, "id"> = {
+      builderId,
+      source: "github_release",
+      projectId: matchProject(repoUrl, projects),
+      githubData: {
+        repoName: release.repo,
+        repoUrl,
+        releaseTag: release.tag,
+        releaseName: release.name,
+      },
+      title,
+      visibility: "public",
+      dateKey: toDateKey(occurredAt),
+      occurredAt,
+      createdAt: new Date(),
+    };
+
+    await ref.add({
+      ...entry,
+      occurredAt: FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    created++;
+  }
+
+  return created;
+}
+
+// ── Query work entries ────────────────────────────────────────────
+
+export async function getWorkEntries(
+  builderId: string,
+  opts?: { limit?: number; projectId?: string; publicOnly?: boolean },
+): Promise<WorkEntry[]> {
+  let q = workEntriesRef(builderId).orderBy(
+    "createdAt",
+    "desc",
+  );
+
+  if (opts?.publicOnly) {
+    q = q.where("visibility", "==", "public");
+  }
+  if (opts?.projectId) {
+    q = q.where("projectId", "==", opts.projectId);
+  }
+  if (opts?.limit) {
+    q = q.limit(opts.limit);
+  }
+
+  const snap = await q.get();
+  return snap.docs.map((d) => {
+    const raw = d.data() as Record<string, unknown>;
+    const occurredAt = raw["occurredAt"] as { toDate?: () => Date } | undefined;
+    const createdAt = raw["createdAt"] as { toDate?: () => Date } | undefined;
+    return {
+      id: d.id,
+      ...raw,
+      occurredAt: occurredAt?.toDate?.() ?? new Date(),
+      createdAt: createdAt?.toDate?.() ?? new Date(),
+    } as WorkEntry;
+  });
+}
+
+// ── Update work entry ─────────────────────────────────────────────
+
+export async function updateWorkEntry(
+  builderId: string,
+  entryId: string,
+  data: { annotation?: string; visibility?: "public" | "private" },
+): Promise<void> {
+  await workEntriesRef(builderId).doc(entryId).update(data);
+}
+
+// ── Create manual work entry ──────────────────────────────────────
+
+export async function createManualWorkEntry(
+  builderId: string,
+  data: { title: string; projectId?: string },
+): Promise<WorkEntry> {
+  const now = new Date();
+  const entry: Omit<WorkEntry, "id"> = {
+    builderId,
+    source: "manual",
+    projectId: data.projectId,
+    title: data.title,
+    visibility: "public",
+    dateKey: toDateKey(now),
+    occurredAt: now,
+    createdAt: now,
+  };
+
+  const ref = await workEntriesRef(builderId).add({
+    ...entry,
+    occurredAt: FieldValue.serverTimestamp(),
+    createdAt: FieldValue.serverTimestamp(),
+  });
+
+  return { id: ref.id, ...entry };
+}

@@ -13,6 +13,7 @@ import type {
   Vouch,
   Week,
   WeeklyMilestone,
+  WorkEntry,
   Opportunity,
 } from "@/types/accelerator";
 
@@ -45,6 +46,7 @@ export function useDashboardData() {
   const [pod, setPod] = useState<Pod | null>(null);
   const [vouches, setVouches] = useState<Vouch[]>([]);
   const [organizations, setOrganizations] = useState<Organization[]>([]);
+  const [workEntries, setWorkEntries] = useState<WorkEntry[]>([]);
   const [podNewComments, setPodNewComments] = useState(0);
   const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(
     null,
@@ -154,6 +156,9 @@ export function useDashboardData() {
         fetch("/api/builder/organizations", { headers, signal }).catch(
           () => null,
         ),
+        fetch("/api/builder/work-entries?limit=50", { headers, signal }).catch(
+          () => null,
+        ),
       ];
 
       // Fetch pod data if builder has a pod
@@ -163,8 +168,15 @@ export function useDashboardData() {
         );
       }
 
-      const [milestonesRes, oppsRes, projectsRes, vouchesRes, orgsRes, podRes] =
-        await Promise.all(parallelFetches);
+      const [
+        milestonesRes,
+        oppsRes,
+        projectsRes,
+        vouchesRes,
+        orgsRes,
+        workEntriesRes,
+        podRes,
+      ] = await Promise.all(parallelFetches);
 
       if (milestonesRes?.ok) {
         const milestonesData = (await milestonesRes.json()) as {
@@ -203,6 +215,13 @@ export function useDashboardData() {
           organizations: Organization[];
         };
         setOrganizations(orgsData.organizations ?? []);
+      }
+
+      if (workEntriesRes?.ok) {
+        const workEntriesData = (await workEntriesRes.json()) as {
+          entries: WorkEntry[];
+        };
+        setWorkEntries(workEntriesData.entries ?? []);
       }
 
       if (podRes?.ok) {
@@ -417,6 +436,7 @@ export function useDashboardData() {
     opportunities,
     vouches,
     organizations,
+    workEntries,
     podMembers,
     podMilestones,
     pod,

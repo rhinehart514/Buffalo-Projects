@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useState, useCallback } from "react";
 
+import { DashboardIntegrationsCard } from "./DashboardIntegrationsCard";
 import { DashboardProofCard } from "./DashboardProofCard";
 import { DashboardViewsCard } from "./DashboardViewsCard";
-import { GitHubHeartbeatCard } from "./GitHubHeartbeatCard";
 import { PageStrengthIndicator } from "./PageStrengthIndicator";
 import { PrivacyControl } from "./PrivacyControl";
 
@@ -19,6 +19,7 @@ import type {
   ProjectPrivacy,
   Vouch,
   WeeklyMilestone,
+  WorkEntry,
 } from "@/types/accelerator";
 import { calculatePageStrength } from "@/utils/pageStrength";
 
@@ -29,6 +30,7 @@ interface SoloDashboardProps {
   opportunities: Opportunity[];
   projects?: Project[];
   vouches?: Vouch[];
+  workEntries?: WorkEntry[];
   organizations?: Organization[];
   onBuilderUpdate?: (updates: Partial<Builder>) => void;
 }
@@ -52,6 +54,7 @@ export function SoloDashboard({
   milestones,
   projects = [],
   vouches = [],
+  workEntries = [],
   organizations = [],
   onBuilderUpdate,
 }: SoloDashboardProps) {
@@ -63,6 +66,8 @@ export function SoloDashboard({
     { ...builder, privacy: currentPrivacy },
     projects,
     milestones,
+    vouches,
+    workEntries,
   );
 
   const handlePrivacyChange = useCallback(
@@ -95,7 +100,7 @@ export function SoloDashboard({
     <PageShell title={`Hey, ${displayName}`} subtitle={subtitle}>
       {/* ── Quick stats ── */}
       <div className="grid grid-cols-3 gap-4 mb-8">
-        <StatCard label="Milestones" value={milestones.length} />
+        <StatCard label="Work Entries" value={workEntries.length} />
         <StatCard label="Projects" value={projects.length} />
         <StatCard label="Vouches" value={vouches.length} />
       </div>
@@ -108,12 +113,12 @@ export function SoloDashboard({
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm font-semibold text-foreground">
-              Log this week&apos;s work
+              View Activity
             </p>
             <p className="text-xs text-muted-foreground mt-0.5">
-              {isNew
-                ? "Submit your first milestone to start your project page."
-                : "What did you ship this week?"}
+              {workEntries.length === 0
+                ? "Connect GitHub or add your first work entry."
+                : `${workEntries.length} entr${workEntries.length !== 1 ? "ies" : "y"} logged`}
             </p>
           </div>
           <span className="text-primary group-hover:translate-x-0.5 transition-transform text-lg">
@@ -122,9 +127,9 @@ export function SoloDashboard({
         </div>
       </Link>
 
-      {/* ── GitHub Heartbeat ── */}
+      {/* ── Integrations Hub ── */}
       <div className="mt-6">
-        <GitHubHeartbeatCard builder={builder} />
+        <DashboardIntegrationsCard builder={builder} />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-8">

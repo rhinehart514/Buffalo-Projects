@@ -8,7 +8,7 @@ import {
 import { ScrollReveal } from "../ScrollReveal";
 
 import { WEEK_PROMPTS } from "@/types/accelerator";
-import type { Builder, WeeklyMilestone } from "@/types/accelerator";
+import type { Builder, WeeklyMilestone, WorkEntry } from "@/types/accelerator";
 
 function safeHostname(url: string): string | null {
   try {
@@ -20,16 +20,36 @@ function safeHostname(url: string): string | null {
 
 function isImageUrl(url: string): boolean {
   const lower = url.toLowerCase();
-  // Check for common image extensions or Firebase Storage URLs
   return (
     /\.(jpg|jpeg|png|webp|gif)(\?|$)/.test(lower) ||
     lower.includes("firebasestorage.googleapis.com")
   );
 }
 
+function formatDateKey(dateKey: string): string {
+  return new Date(dateKey + "T12:00:00").toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+  });
+}
+
+function groupEntriesByDate(entries: WorkEntry[]): Map<string, WorkEntry[]> {
+  const groups = new Map<string, WorkEntry[]>();
+  for (const entry of entries) {
+    const existing = groups.get(entry.dateKey);
+    if (existing) {
+      existing.push(entry);
+    } else {
+      groups.set(entry.dateKey, [entry]);
+    }
+  }
+  return groups;
+}
+
 interface Props {
   builder: Builder;
   milestones: WeeklyMilestone[];
+  workEntries?: WorkEntry[];
   handle: string;
   commitActivity?: number[];
 }
@@ -37,10 +57,16 @@ interface Props {
 export function ProofPageJourney({
   builder,
   milestones,
+  workEntries = [],
   handle,
   commitActivity,
 }: Props) {
   const isSolo = builder.mode === "solo";
+  const hasWorkEntries = workEntries.length > 0;
+  const entryGroups = groupEntriesByDate(workEntries);
+  const sortedDates = [...entryGroups.keys()].sort((a, b) =>
+    b.localeCompare(a),
+  );
 
   return (
     <ScrollReveal>
@@ -68,6 +94,60 @@ export function ProofPageJourney({
           commitActivity={commitActivity}
         />
 
+        {/* ── Work Entries (auto-logged activity) ────────────────── */}
+        {hasWorkEntries && (
+          <div className="space-y-3">
+            {sortedDates.map((dateKey) => {
+              const dayEntries = entryGroups.get(dateKey)!;
+              const commitCount = dayEntries.filter(
+                (e) => e.source === "github_commit",
+              ).length;
+              const repoSet = new Set(
+                dayEntries
+                  .filter((e) => e.githubData?.repoName)
+                  .map((e) => e.githubData!.repoName),
+              );
+
+              return (
+                <div
+                  key={dateKey}
+                  className="rounded-lg border border-border bg-card p-4 space-y-2"
+                >
+                  <div className="flex items-center gap-2">
+                    <p className="text-xs font-mono text-primary/50 uppercase">
+                      {formatDateKey(dateKey)}
+                    </p>
+                    {commitCount > 0 && (
+                      <span className="text-[10px] text-foreground/30">
+                        {commitCount} commit{commitCount !== 1 ? "s" : ""}
+                        {repoSet.size > 0 && ` to ${[...repoSet].join(", ")}`}
+                      </span>
+                    )}
+                  </div>
+                  <div className="space-y-1">
+                    {dayEntries.map((entry) => (
+                      <div key={entry.id} className="flex items-start gap-2">
+                        <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-muted-foreground/30 shrink-0" />
+                        <div className="min-w-0">
+                          <p className="text-sm text-muted-foreground leading-snug">
+                            {entry.title}
+                          </p>
+                          {entry.annotation && (
+                            <p className="text-xs text-muted-foreground/60 italic mt-0.5">
+                              {entry.annotation}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* ── Legacy Milestones ──────────────────────────────────── */}
         {milestones.length > 0 ? (
           <AnimatedMilestoneList>
             {milestones
@@ -218,14 +298,16 @@ export function ProofPageJourney({
               })}
           </AnimatedMilestoneList>
         ) : (
-          <div className="rounded-lg border border-dashed border-border bg-card p-6 text-center">
-            <p className="text-sm text-muted-foreground">
-              {builder.name} is just getting started.
-            </p>
-            <p className="mt-1 text-xs text-foreground/30">
-              Milestones will appear here as they ship.
-            </p>
-          </div>
+          !hasWorkEntries && (
+            <div className="rounded-lg border border-dashed border-border bg-card p-6 text-center">
+              <p className="text-sm text-muted-foreground">
+                {builder.name} is just getting started.
+              </p>
+              <p className="mt-1 text-xs text-foreground/30">
+                Activity will appear here as they ship.
+              </p>
+            </div>
+          )
         )}
       </div>
     </ScrollReveal>

@@ -242,9 +242,7 @@ describe("SoloDashboard", () => {
     );
 
     expect(
-      screen.getByText(
-        "Connect GitHub or add your first work entry.",
-      ),
+      screen.getByText("Connect GitHub or add your first work entry."),
     ).toBeInTheDocument();
   });
 

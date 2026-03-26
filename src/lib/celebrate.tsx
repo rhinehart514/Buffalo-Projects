@@ -24,9 +24,7 @@ export function celebrateMilestone({
   );
   const linkedInUrl = encodeURIComponent(proofUrl);
 
-  const title = isCompletion
-    ? "Program complete!"
-    : "Milestone shipped!";
+  const title = isCompletion ? "Program complete!" : "Milestone shipped!";
   const description = isCompletion
     ? `You shipped all 5 milestones. Your project page is live.`
     : `Week ${week} milestone submitted. Your project page has been updated.`;
