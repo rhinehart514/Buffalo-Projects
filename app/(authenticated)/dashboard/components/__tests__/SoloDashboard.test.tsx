@@ -83,6 +83,9 @@ vi.mock("@tabler/icons-react", () => ({
   IconDownload: () => <span>download-icon</span>,
   IconUsers: () => <span>users-icon</span>,
   IconClock: () => <span>clock-icon</span>,
+  IconBrandVercel: () => <span>vercel-icon</span>,
+  IconBrandMedium: () => <span>medium-icon</span>,
+  IconPackage: () => <span>package-icon</span>,
 }));
 
 import { SoloDashboard } from "../SoloDashboard";
@@ -187,7 +190,7 @@ describe("SoloDashboard", () => {
       />,
     );
 
-    expect(screen.getByText("Milestones")).toBeInTheDocument();
+    expect(screen.getByText("Work Entries")).toBeInTheDocument();
     expect(screen.getByText("Projects")).toBeInTheDocument();
     expect(screen.getByText("Vouches")).toBeInTheDocument();
   });
@@ -221,7 +224,7 @@ describe("SoloDashboard", () => {
       />,
     );
 
-    const cta = screen.getByText("Log this week's work");
+    const cta = screen.getByText("View Activity");
     expect(cta).toBeInTheDocument();
     // The CTA is wrapped in a Link to /dashboard/log
     const link = cta.closest("a");
@@ -239,7 +242,9 @@ describe("SoloDashboard", () => {
     );
 
     expect(
-      screen.getByText("Submit your first milestone to start your project page."),
+      screen.getByText(
+        "Connect GitHub or add your first work entry.",
+      ),
     ).toBeInTheDocument();
   });
 
