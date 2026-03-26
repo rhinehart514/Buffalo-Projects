@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useCallback } from "react";
 
+import { CohortCountdownCard } from "./CohortCountdownCard";
 import { DashboardIntegrationsCard } from "./DashboardIntegrationsCard";
 import { DashboardProofCard } from "./DashboardProofCard";
 import { DashboardViewsCard } from "./DashboardViewsCard";
@@ -98,6 +99,11 @@ export function SoloDashboard({
 
   return (
     <PageShell title={`Hey, ${displayName}`} subtitle={subtitle}>
+      {/* ── Cohort countdown ── */}
+      <div className="mb-8">
+        <CohortCountdownCard />
+      </div>
+
       {/* ── Quick stats ── */}
       <div className="grid grid-cols-3 gap-4 mb-8">
         <StatCard label="Work Entries" value={workEntries.length} />
