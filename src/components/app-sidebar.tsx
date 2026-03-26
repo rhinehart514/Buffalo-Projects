@@ -90,9 +90,9 @@ function getNavItems(builderHandle: string | null): NavItem[] {
     },
     {
       title: "Opportunities",
-      href: "/opportunities",
+      href: "/dashboard/opportunities",
       icon: IconBriefcase,
-      match: "/opportunities",
+      match: "/dashboard/opportunities",
     },
   ];
 }
