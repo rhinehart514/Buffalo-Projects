@@ -68,7 +68,7 @@ export interface Project {
   lastActiveAt: Date;
 }
 
-// ── GitHub Stats ──────────────────────────────────────────────────
+// ── Integration Stats ────────────────────────────────────────────
 
 export interface GitHubStats {
   commitActivity: number[]; // 52 weeks, most recent last
@@ -98,6 +98,71 @@ export interface GitHubStats {
     repo: string;
   }>;
   syncedAt: string; // ISO string (Firestore-safe)
+}
+
+export interface GBPReview {
+  reviewId: string;
+  reviewerName: string;
+  starRating: number; // 1-5
+  comment: string;
+  createTime: string; // ISO
+  hasReply: boolean;
+}
+
+export interface GBPStats {
+  businessName: string;
+  businessCategory: string; // e.g., "Bakery", "Restaurant"
+  address?: string;
+  phone?: string;
+  websiteUrl?: string;
+  averageRating: number; // 1-5 float
+  totalReviews: number;
+  recentReviews: GBPReview[]; // last 10
+  // Performance metrics (from Performance API)
+  performance: {
+    websiteClicks: number;
+    directionRequests: number;
+    callClicks: number;
+    searchImpressions: number;
+    mapsImpressions: number;
+    bookings: number;
+    foodOrders: number;
+    period: "last_30_days"; // always 30-day window
+  };
+  // Weekly engagement activity (parallel to GitHub's commitActivity)
+  weeklyEngagement: number[]; // 12 weeks of total interactions
+  syncedAt: string; // ISO
+}
+
+export interface LinkedInProfile {
+  vanityHandle: string; // parsed from URL, e.g. "jacob-rhinehart"
+  profileUrl: string; // full URL
+  // From zip import (optional — only if user uploaded)
+  importedData?: {
+    headline?: string;
+    positions: Array<{
+      title: string;
+      company: string;
+      startDate?: string;
+      endDate?: string;
+      description?: string;
+    }>;
+    skills: string[];
+    education: Array<{
+      school: string;
+      degree?: string;
+      field?: string;
+      startDate?: string;
+      endDate?: string;
+    }>;
+    recommendations: Array<{
+      recommenderName: string;
+      text: string;
+      relationship?: string;
+    }>;
+    importedAt: string; // ISO
+  };
+  syncedAt: string; // ISO
 }
 
 // ── Builder ─────────────────────────────────────────────────────────
@@ -150,6 +215,13 @@ export interface Builder {
   profileViews?: number;
   githubAccessToken?: string; // encrypted, server-only
   githubStats?: GitHubStats;
+  // Google Business Profile integration
+  gbpAccessToken?: string; // encrypted, server-only
+  gbpRefreshToken?: string; // encrypted, server-only
+  gbpLocationId?: string; // accounts/{id}/locations/{id}
+  gbpStats?: GBPStats;
+  // LinkedIn integration (beyond auth — profile enrichment)
+  linkedinProfile?: LinkedInProfile;
   createdAt: Date;
   lastActiveAt: Date;
 }
@@ -276,7 +348,14 @@ export interface Organization {
 
 // ── Work Entries ──────────────────────────────────────────────────
 
-export type WorkEntrySource = "github_commit" | "github_release" | "manual";
+export type WorkEntrySource =
+  | "github_commit"
+  | "github_release"
+  | "gbp_review"
+  | "gbp_milestone"
+  | "linkedin_import"
+  | "linkedin_post"
+  | "manual";
 
 export interface WorkEntry {
   id: string;
@@ -292,6 +371,19 @@ export interface WorkEntry {
     message?: string; // first line, 120 chars
     releaseTag?: string;
     releaseName?: string;
+  };
+
+  gbpData?: {
+    reviewId?: string;
+    reviewerName?: string;
+    starRating?: number;
+    milestoneType?: "review_count" | "rating_change" | "performance";
+    milestoneValue?: string; // e.g., "50 reviews", "4.8 stars"
+  };
+
+  linkedinData?: {
+    postUrl?: string;
+    importSource?: "zip" | "manual";
   };
 
   annotation?: string; // optional builder note

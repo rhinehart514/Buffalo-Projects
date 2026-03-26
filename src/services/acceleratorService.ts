@@ -28,7 +28,7 @@ import type {
 
 /** Strip server-only fields (encrypted tokens) from builder objects */
 function stripSensitiveFields(builder: Builder): Builder {
-  const { githubAccessToken: _, ...safe } = builder;
+  const { githubAccessToken: _, gbpAccessToken: _a, gbpRefreshToken: _b, ...safe } = builder;
   return safe as Builder;
 }
 

@@ -6,7 +6,11 @@ import Link from "next/link";
 import { useState, useCallback } from "react";
 import { toast } from "sonner";
 
+import { ConnectGBPCard } from "./components/ConnectGBPCard";
+import { GBPOverview } from "./components/GBPOverview";
 import { GitHubOverview } from "./components/GitHubOverview";
+import { LinkedInEnrichCard } from "./components/LinkedInEnrichCard";
+import { LinkedInOverview } from "./components/LinkedInOverview";
 import { useIntegrationsData } from "./hooks/useIntegrationsData";
 
 import { PageShell } from "@/components/page-shell";
@@ -95,7 +99,7 @@ function ConnectGitHubCard() {
 }
 
 export function IntegrationsScreen() {
-  const { viewState, builder } = useIntegrationsData();
+  const { viewState, builder, refetch } = useIntegrationsData();
 
   if (viewState === "loading") {
     return (
@@ -105,6 +109,8 @@ export function IntegrationsScreen() {
       >
         <div className="space-y-6">
           <SkeletonBlock className="h-64 p-5" />
+          <SkeletonBlock className="h-48 p-5" />
+          <SkeletonBlock className="h-48 p-5" />
         </div>
       </PageShell>
     );
@@ -144,13 +150,26 @@ export function IntegrationsScreen() {
   }
 
   const hasGithub = !!builder.githubUsername && !!builder.githubStats;
+  const hasGBP = !!builder.gbpStats;
+  const hasLinkedIn = !!builder.linkedinProfile;
+
+  const subtitleParts: string[] = [];
+  if (hasGithub) {
+    subtitleParts.push(`GitHub @${builder.githubUsername}`);
+  }
+  if (hasGBP) {
+    subtitleParts.push("GBP connected");
+  }
+  if (hasLinkedIn) {
+    subtitleParts.push("LinkedIn enriched");
+  }
 
   return (
     <PageShell
       title="Integrations"
       subtitle={
-        hasGithub
-          ? `GitHub connected as @${builder.githubUsername}`
+        subtitleParts.length > 0
+          ? subtitleParts.join(" · ")
           : "Connect tools to auto-build your dashboard."
       }
     >
@@ -172,13 +191,29 @@ export function IntegrationsScreen() {
           )}
         </m.div>
 
-        {/* More integrations coming */}
+        {/* GBP: overview or connect CTA */}
         <m.div variants={staggerItem}>
-          <div className="rounded-xl border border-dashed border-border bg-card/50 p-5 text-center">
-            <p className="text-xs text-muted-foreground">
-              More integrations coming soon — Vercel, Figma, and more.
-            </p>
-          </div>
+          {hasGBP && builder.gbpStats ? (
+            <GBPOverview
+              stats={builder.gbpStats}
+              businessName={builder.gbpStats.businessName}
+            />
+          ) : (
+            <ConnectGBPCard />
+          )}
+        </m.div>
+
+        {/* LinkedIn: overview or enrich CTA */}
+        <m.div variants={staggerItem}>
+          {hasLinkedIn && builder.linkedinProfile ? (
+            <LinkedInOverview
+              profile={builder.linkedinProfile}
+              handle={builder.handle}
+              siteUrl="https://buffaloprojects.com"
+            />
+          ) : (
+            <LinkedInEnrichCard builder={builder} onRefresh={() => void refetch()} />
+          )}
         </m.div>
       </m.div>
     </PageShell>

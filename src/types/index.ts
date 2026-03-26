@@ -730,6 +730,11 @@ export type ProjectCategory =
   | "indie"
   | "open-source"
   | "creative"
+  | "small-business"
+  | "food-bev"
+  | "retail"
+  | "services"
+  | "nonprofit"
   | "other";
 
 // User/Session Types

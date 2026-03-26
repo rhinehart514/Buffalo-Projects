@@ -48,13 +48,46 @@ export function ShareButton() {
     }
   }, [copy]);
 
+  const handleLinkedInShare = useCallback(() => {
+    const url = encodeURIComponent(window.location.href);
+    window.open(
+      `https://www.linkedin.com/sharing/share-offsite/?url=${url}`,
+      "_blank",
+      "noopener,noreferrer,width=600,height=600",
+    );
+  }, []);
+
+  const handleTwitterShare = useCallback(() => {
+    const url = encodeURIComponent(window.location.href);
+    const text = encodeURIComponent(
+      "Check out my project page — your work is the resume.",
+    );
+    window.open(
+      `https://twitter.com/intent/tweet?url=${url}&text=${text}`,
+      "_blank",
+      "noopener,noreferrer,width=600,height=400",
+    );
+  }, []);
+
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2 flex-wrap">
       <button
         onClick={() => void handleShare()}
         className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
       >
         {shareCopied ? "Copied!" : "Share"}
+      </button>
+      <button
+        onClick={handleLinkedInShare}
+        className="inline-flex items-center gap-1.5 rounded-full border border-[#0A66C2]/20 bg-[#0A66C2]/5 px-4 py-1.5 text-xs text-[#0A66C2]/70 hover:text-[#0A66C2] hover:border-[#0A66C2]/30 transition-colors"
+      >
+        LinkedIn
+      </button>
+      <button
+        onClick={handleTwitterShare}
+        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
+      >
+        X / Twitter
       </button>
       <button
         onClick={() => void handleApplication()}
