@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import type { Builder, WeeklyMilestone, WorkEntry } from "@/types/accelerator";
+import type { Builder, WorkEntry } from "@/types/accelerator";
 
 // Mock next/link
 vi.mock("next/link", () => ({
@@ -20,7 +20,7 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-// Mock firebase/auth (for getIdToken in view stats)
+// Mock firebase/auth (for getIdToken in connect flow)
 vi.mock("firebase/auth", () => ({
   getAuth: () => ({ currentUser: null }),
 }));
@@ -77,27 +77,9 @@ function makeBuilder(overrides: Partial<Builder> = {}): Builder {
     projectTitle: "Test Project",
     projectDescription: "A test project",
     profilePublic: true,
-    privacy: "public",
+    privacy: "private",
     createdAt: new Date(),
     lastActiveAt: new Date(),
-    ...overrides,
-  };
-}
-
-function makeMilestone(
-  overrides: Partial<WeeklyMilestone> = {},
-): WeeklyMilestone {
-  return {
-    id: "m1",
-    builderId: "b1",
-    podId: "pod1",
-    week: 1,
-    shipped: "Built the landing page",
-    learned: "Users prefer simple UIs",
-    next: "Add payment integration",
-    evidenceLinks: [],
-    comments: [],
-    submittedAt: new Date(),
     ...overrides,
   };
 }
@@ -117,9 +99,7 @@ function makeWorkEntry(overrides: Partial<WorkEntry> = {}): WorkEntry {
 }
 
 describe("SoloDashboard", () => {
-  // ─── Header ─────────────────────────────────────────────────
-
-  it("shows personalized greeting for all users", () => {
+  it("shows personalized greeting", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
@@ -132,7 +112,7 @@ describe("SoloDashboard", () => {
     expect(screen.getByText("Hey, Test")).toBeInTheDocument();
   });
 
-  it("shows new-user subtitle when no milestones, projects, or entries", () => {
+  it("shows auto-building subtitle for new users", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
@@ -144,12 +124,25 @@ describe("SoloDashboard", () => {
 
     expect(
       screen.getByText(
-        "Your project page is empty. Complete the steps below to get started.",
+        "Your dashboard builds itself as you connect tools.",
       ),
     ).toBeInTheDocument();
   });
 
-  // ─── Onboarding Checklist (new users) ────────────────────────
+  it("shows Connect GitHub CTA when not connected", () => {
+    render(
+      <SoloDashboard
+        builder={makeBuilder()}
+        displayName="Test"
+        milestones={[]}
+        opportunities={[]}
+        projects={[]}
+        workEntries={[]}
+      />,
+    );
+
+    expect(screen.getAllByText("Connect GitHub").length).toBeGreaterThanOrEqual(1);
+  });
 
   it("shows onboarding checklist for new users", () => {
     render(
@@ -164,142 +157,70 @@ describe("SoloDashboard", () => {
     );
 
     expect(screen.getByText("Get started")).toBeInTheDocument();
-    expect(screen.getByText("Connect GitHub")).toBeInTheDocument();
+    // Two onboarding steps: Connect GitHub + Add a project
     expect(screen.getByText("Add a project")).toBeInTheDocument();
-    expect(screen.getByText("Log your first entry")).toBeInTheDocument();
   });
 
-  // ─── Quick Stats (returning users) ────────────────────────────
-
-  it("shows stat cards with correct labels for returning users", () => {
+  it("shows stat cards for returning users with work entries", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
         displayName="Test"
-        milestones={[makeMilestone()]}
+        milestones={[]}
         opportunities={[]}
         projects={[]}
         vouches={[]}
-        workEntries={[]}
+        workEntries={[makeWorkEntry()]}
       />,
     );
 
     expect(screen.getByText("Work Entries")).toBeInTheDocument();
-    // "Projects" appears in both stat card and QuickActionGrid
-    expect(screen.getAllByText("Projects").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("Vouches")).toBeInTheDocument();
   });
 
-  // ─── Quick Action Grid ──────────────────────────────────────
-
-  it("shows quick action grid with Log Work linking to /dashboard/log", () => {
+  it("shows empty projects state with link to add", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
         displayName="Test"
-        milestones={[makeMilestone()]}
+        milestones={[]}
         opportunities={[]}
+        projects={[]}
         workEntries={[makeWorkEntry()]}
       />,
     );
 
-    expect(screen.getByText("Log Work")).toBeInTheDocument();
-    const link = screen.getByText("Log Work").closest("a");
-    expect(link).toHaveAttribute("href", "/dashboard/log");
-  });
-
-  it("shows Profile in quick action grid linking to /dashboard/profile", () => {
-    render(
-      <SoloDashboard
-        builder={makeBuilder()}
-        displayName="Test"
-        milestones={[makeMilestone()]}
-        opportunities={[]}
-        workEntries={[makeWorkEntry()]}
-      />,
-    );
-
-    expect(screen.getByText("Profile")).toBeInTheDocument();
-    const profileLink = screen.getByText("Profile").closest("a");
-    expect(profileLink).toHaveAttribute("href", "/dashboard/profile");
-  });
-
-  it("shows Integrations in quick action grid linking to /dashboard/integrations", () => {
-    render(
-      <SoloDashboard
-        builder={makeBuilder()}
-        displayName="Test"
-        milestones={[makeMilestone()]}
-        opportunities={[]}
-        workEntries={[makeWorkEntry()]}
-      />,
-    );
-
-    expect(screen.getByText("Integrations")).toBeInTheDocument();
-    const intLink = screen.getByText("Integrations").closest("a");
-    expect(intLink).toHaveAttribute("href", "/dashboard/integrations");
-  });
-
-  it("shows GitHub connected status when username present", () => {
-    render(
-      <SoloDashboard
-        builder={makeBuilder({ githubUsername: "octocat" })}
-        displayName="Test"
-        milestones={[makeMilestone()]}
-        opportunities={[]}
-        workEntries={[makeWorkEntry()]}
-      />,
-    );
-
-    expect(screen.getByText("GitHub connected")).toBeInTheDocument();
-  });
-
-  it("shows connect prompt when no GitHub", () => {
-    render(
-      <SoloDashboard
-        builder={makeBuilder()}
-        displayName="Test"
-        milestones={[makeMilestone()]}
-        opportunities={[]}
-        workEntries={[makeWorkEntry()]}
-      />,
-    );
-
-    expect(screen.getByText("Connect GitHub to auto-log")).toBeInTheDocument();
-  });
-
-  it("shows handle URL in Profile quick action", () => {
-    render(
-      <SoloDashboard
-        builder={makeBuilder()}
-        displayName="Test"
-        milestones={[makeMilestone()]}
-        opportunities={[]}
-        workEntries={[makeWorkEntry()]}
-      />,
-    );
-
+    expect(screen.getByText("No projects yet.")).toBeInTheDocument();
     expect(
-      screen.getByText("buffaloprojects.com/b/testbuilder"),
+      screen.getByText("Add your first project →"),
     ).toBeInTheDocument();
   });
 
-  // ─── Subtitle for returning users ───────────────────────────
-
-  it("shows entry count in subtitle for returning users", () => {
+  it("shows legacy workspaces as project cards", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
         displayName="Test"
-        milestones={[makeMilestone()]}
+        milestones={[]}
         opportunities={[]}
+        projects={[]}
         workEntries={[makeWorkEntry()]}
+        legacyWorkspaces={[
+          {
+            id: "ws1",
+            projectName: "Old Project",
+            description: "From months ago",
+            oneLiner: "My old pitch",
+            stage: "prototype",
+            lastModified: null,
+            createdAt: null,
+          },
+        ]}
       />,
     );
 
-    // "1 entry logged" appears in both subtitle and QuickActionGrid
-    expect(screen.getAllByText(/1 entry logged/).length).toBeGreaterThanOrEqual(
-      1,
-    );
+    expect(screen.getByText("Old Project")).toBeInTheDocument();
+    expect(screen.getByText("My old pitch")).toBeInTheDocument();
+    expect(screen.getByText("prototype")).toBeInTheDocument();
   });
 });
