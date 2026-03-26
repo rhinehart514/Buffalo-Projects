@@ -17,6 +17,21 @@ import type {
   Opportunity,
 } from "@/types/accelerator";
 
+export interface LegacyWorkspace {
+  id: string;
+  code?: string;
+  projectName?: string;
+  description?: string;
+  oneLiner?: string;
+  stage?: string;
+  category?: string;
+  isPublic?: boolean;
+  projectUrl?: string;
+  valueProposition?: string;
+  lastModified: string | null;
+  createdAt: string | null;
+}
+
 export interface PodMember {
   uid: string;
   name: string;
@@ -47,6 +62,9 @@ export function useDashboardData() {
   const [vouches, setVouches] = useState<Vouch[]>([]);
   const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [workEntries, setWorkEntries] = useState<WorkEntry[]>([]);
+  const [legacyWorkspaces, setLegacyWorkspaces] = useState<LegacyWorkspace[]>(
+    [],
+  );
   const [podNewComments, setPodNewComments] = useState(0);
   const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(
     null,
@@ -162,6 +180,9 @@ export function useDashboardData() {
         fetch("/api/builder/work-entries?limit=50", { headers, signal }).catch(
           () => null,
         ),
+        fetch("/api/builder/workspaces", { headers, signal }).catch(
+          () => null,
+        ),
       ];
 
       // Fetch pod data if builder has a pod
@@ -178,6 +199,7 @@ export function useDashboardData() {
         vouchesRes,
         orgsRes,
         workEntriesRes,
+        workspacesRes,
         podRes,
       ] = await Promise.all(parallelFetches);
 
@@ -225,6 +247,13 @@ export function useDashboardData() {
           entries: WorkEntry[];
         };
         setWorkEntries(workEntriesData.entries ?? []);
+      }
+
+      if (workspacesRes?.ok) {
+        const workspacesData = (await workspacesRes.json()) as {
+          workspaces: LegacyWorkspace[];
+        };
+        setLegacyWorkspaces(workspacesData.workspaces ?? []);
       }
 
       if (podRes?.ok) {
@@ -440,6 +469,7 @@ export function useDashboardData() {
     vouches,
     organizations,
     workEntries,
+    legacyWorkspaces,
     podMembers,
     podMilestones,
     pod,

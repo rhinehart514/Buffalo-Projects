@@ -23,6 +23,7 @@ export function DashboardScreen() {
     vouches,
     organizations,
     workEntries,
+    legacyWorkspaces,
     fetchData,
   } = useDashboardData();
 
@@ -146,6 +147,7 @@ export function DashboardScreen() {
           vouches={vouches}
           workEntries={workEntries}
           organizations={organizations}
+          legacyWorkspaces={legacyWorkspaces}
         />
       </m.div>
     </AnimatePresence>

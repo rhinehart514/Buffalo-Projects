@@ -377,34 +377,11 @@ export async function PUT(request: Request) {
       updates["socialLinks"] = links;
     }
 
-    // ── Profile public (boolean — legacy, kept for backward compat) ──
-    if ("profilePublic" in body) {
-      if (typeof body["profilePublic"] !== "boolean") {
-        return NextResponse.json(
-          { error: "profilePublic must be a boolean" },
-          { status: 400 },
-        );
-      }
-      updates["profilePublic"] = body["profilePublic"];
-      // Sync to new privacy field
-      updates["privacy"] = body["profilePublic"] ? "public" : "private";
-    }
-
-    // ── Privacy (new three-state field) ───────────────────────────────
-    if ("privacy" in body) {
-      const validPrivacy = ["private", "link", "public"];
-      if (
-        typeof body["privacy"] !== "string" ||
-        !validPrivacy.includes(body["privacy"])
-      ) {
-        return NextResponse.json(
-          { error: "privacy must be private, link, or public" },
-          { status: 400 },
-        );
-      }
-      updates["privacy"] = body["privacy"];
-      // Sync legacy field
-      updates["profilePublic"] = body["privacy"] === "public";
+    // ── Privacy — forced to private for now ──────────────────────────
+    // Going public is disabled. All profiles stay private.
+    if ("profilePublic" in body || "privacy" in body) {
+      updates["privacy"] = "private";
+      updates["profilePublic"] = false;
     }
 
     // ── Metric timestamp ────────────────────────────────────────────

@@ -10,7 +10,6 @@ import {
   IconSettings,
   IconLogout,
   IconUsers,
-  IconUser,
   IconPlugConnected,
   IconHome,
   IconTool,
@@ -56,12 +55,6 @@ function getNavItems(): NavItem[] {
       icon: IconLayoutDashboard,
       match: "/dashboard",
       exactMatch: true,
-    },
-    {
-      title: "Profile",
-      href: "/dashboard/profile",
-      icon: IconUser,
-      match: "/dashboard/profile",
     },
     {
       title: "Projects",

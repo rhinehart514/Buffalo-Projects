@@ -32,7 +32,7 @@ const STRENGTH_ITEMS: Array<{
     key: "hasVouch",
     label: "Has a vouch",
     weight: 15,
-    href: "/dashboard/profile",
+    href: "/dashboard/settings",
   },
   {
     key: "hasBio",
@@ -44,7 +44,7 @@ const STRENGTH_ITEMS: Array<{
     key: "hasPhoto",
     label: "Has photo evidence",
     weight: 10,
-    href: "/dashboard/profile",
+    href: "/dashboard/settings",
   },
   {
     key: "hasMetric",
@@ -56,7 +56,7 @@ const STRENGTH_ITEMS: Array<{
     key: "isPublic",
     label: "Page is public",
     weight: 10,
-    href: "/dashboard/profile",
+    href: "/dashboard/settings",
   },
   {
     key: "hasGithub",
@@ -94,8 +94,9 @@ export function PageStrengthBreakdown({ result }: PageStrengthBreakdownProps) {
                       ? "border-emerald-500 bg-emerald-500/10 text-emerald-500"
                       : "border-border text-transparent"
                   }`}
+                  aria-label={done ? "Complete" : "Incomplete"}
                 >
-                  &#10003;
+                  <span aria-hidden="true">&#10003;</span>
                 </span>
                 <span
                   className={`text-xs flex-1 ${

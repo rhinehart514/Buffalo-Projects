@@ -2,7 +2,6 @@
 
 import {
   IconActivity,
-  IconUser,
   IconFolders,
   IconPlug,
 } from "@tabler/icons-react";
@@ -14,7 +13,6 @@ import { staggerItem, liftHover, glowHover } from "@/lib/animations";
 interface QuickActionGridProps {
   workEntryCount: number;
   projectCount: number;
-  handle?: string;
   githubConnected: boolean;
 }
 
@@ -24,12 +22,6 @@ const actions = [
     icon: IconActivity,
     title: "Log Work",
     primary: true,
-  },
-  {
-    href: "/dashboard/profile",
-    icon: IconUser,
-    title: "Profile",
-    primary: false,
   },
   {
     href: "/dashboard/projects",
@@ -48,7 +40,6 @@ const actions = [
 export function QuickActionGrid({
   workEntryCount,
   projectCount,
-  handle,
   githubConnected,
 }: QuickActionGridProps) {
   const details: Record<string, string> = {
@@ -56,9 +47,6 @@ export function QuickActionGrid({
       workEntryCount === 0
         ? "Start logging what you build"
         : `${workEntryCount} entr${workEntryCount !== 1 ? "ies" : "y"} logged`,
-    Profile: handle
-      ? `buffaloprojects.com/b/${handle}`
-      : "Set up your project page",
     Projects:
       projectCount === 0
         ? "Add your first project"
@@ -69,7 +57,7 @@ export function QuickActionGrid({
   };
 
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-3 gap-3">
       {actions.map((action) => {
         const Icon = action.icon;
         const hover = action.primary
@@ -94,14 +82,14 @@ export function QuickActionGrid({
                       action.primary ? "text-primary" : "text-muted-foreground"
                     }
                   />
-                  <span className="text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-all text-sm">
+                  <span className="text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-all text-sm" aria-hidden="true">
                     &rarr;
                   </span>
                 </div>
                 <p className="text-sm font-semibold text-foreground">
                   {action.title}
                 </p>
-                <p className="text-[11px] text-muted-foreground mt-0.5 truncate">
+                <p className="text-xs text-muted-foreground mt-0.5 truncate">
                   {details[action.title]}
                 </p>
               </m.div>
