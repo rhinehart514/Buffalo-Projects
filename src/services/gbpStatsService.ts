@@ -52,7 +52,9 @@ async function gbpFetch(
   }
 
   if (!res.ok) {
-    throw new Error(`GBP API error: ${res.status} ${res.statusText} for ${url}`);
+    throw new Error(
+      `GBP API error: ${res.status} ${res.statusText} for ${url}`,
+    );
   }
 
   const data: unknown = await res.json();
@@ -86,7 +88,11 @@ function daysAgo(n: number): Date {
 interface GBPLocationResponse {
   title?: string;
   categories?: { primaryCategory?: { displayName?: string } };
-  storefrontAddress?: { addressLines?: string[]; locality?: string; administrativeArea?: string };
+  storefrontAddress?: {
+    addressLines?: string[];
+    locality?: string;
+    administrativeArea?: string;
+  };
   phoneNumbers?: { primaryPhone?: string };
   websiteUri?: string;
 }

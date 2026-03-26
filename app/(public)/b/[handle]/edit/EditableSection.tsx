@@ -30,7 +30,9 @@ export function EditableSection({
   const [isHovered, setIsHovered] = useState(false);
 
   if (disabled) {
-    if (!visible) { return null; }
+    if (!visible) {
+      return null;
+    }
     return <div>{children}</div>;
   }
 

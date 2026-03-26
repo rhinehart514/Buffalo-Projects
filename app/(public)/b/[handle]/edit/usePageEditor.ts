@@ -94,7 +94,9 @@ export function usePageEditor(handle: string): PageEditorReturn {
         }
 
         const data = (await res.json()) as { builder: Builder | null };
-        if (cancelled) { return; }
+        if (cancelled) {
+          return;
+        }
 
         if (!data.builder || data.builder.handle !== handle) {
           setIsAuthorized(false);

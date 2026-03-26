@@ -47,9 +47,7 @@ test.describe("Landing Page — Builder Culture", () => {
   });
 
   test("community note visible", async ({ page }) => {
-    await expect(
-      page.getByText("Free. Open source. No catch."),
-    ).toBeVisible();
+    await expect(page.getByText("Free. Open source. No catch.")).toBeVisible();
   });
 
   test("no console errors", async ({ page }) => {

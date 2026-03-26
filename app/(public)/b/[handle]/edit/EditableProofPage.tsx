@@ -28,7 +28,9 @@ function eff<K extends keyof Builder>(
   draft: Partial<Builder>,
   key: K,
 ): Builder[K] | undefined {
-  if (key in draft) { return draft[key] as Builder[K]; }
+  if (key in draft) {
+    return draft[key] as Builder[K];
+  }
   return builder?.[key];
 }
 
@@ -95,15 +97,11 @@ export function EditableProofPage({ handle }: Props) {
   const bio = (eff(builder, draft, "bio") as string) ?? builder.bio ?? "";
   const tags = (eff(builder, draft, "tags") as string[]) ?? builder.tags ?? [];
   const metricLabel =
-    (eff(builder, draft, "metricLabel") as string) ??
-    builder.metricLabel ??
-    "";
+    (eff(builder, draft, "metricLabel") as string) ?? builder.metricLabel ?? "";
   const metricValue =
-    (eff(builder, draft, "metricValue") as string) ??
-    builder.metricValue ??
-    "";
-  const socialLinks = eff(builder, draft, "socialLinks") ??
-    builder.socialLinks ?? {};
+    (eff(builder, draft, "metricValue") as string) ?? builder.metricValue ?? "";
+  const socialLinks =
+    eff(builder, draft, "socialLinks") ?? builder.socialLinks ?? {};
 
   return (
     <>
@@ -208,51 +206,50 @@ export function EditableProofPage({ handle }: Props) {
           />
 
           {/* Social Links (read-only display — editable via dashboard) */}
-          {socialLinks &&
-            Object.values(socialLinks).some(Boolean) && (
-              <div className="flex flex-wrap gap-3">
-                {socialLinks.website && (
-                  <a
-                    href={socialLinks.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
-                  >
-                    Website &#8599;
-                  </a>
-                )}
-                {socialLinks.github && (
-                  <a
-                    href={socialLinks.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
-                  >
-                    GitHub &#8599;
-                  </a>
-                )}
-                {socialLinks.linkedin && (
-                  <a
-                    href={socialLinks.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
-                  >
-                    LinkedIn &#8599;
-                  </a>
-                )}
-                {socialLinks.twitter && (
-                  <a
-                    href={socialLinks.twitter}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
-                  >
-                    Twitter &#8599;
-                  </a>
-                )}
-              </div>
-            )}
+          {socialLinks && Object.values(socialLinks).some(Boolean) && (
+            <div className="flex flex-wrap gap-3">
+              {socialLinks.website && (
+                <a
+                  href={socialLinks.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
+                >
+                  Website &#8599;
+                </a>
+              )}
+              {socialLinks.github && (
+                <a
+                  href={socialLinks.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
+                >
+                  GitHub &#8599;
+                </a>
+              )}
+              {socialLinks.linkedin && (
+                <a
+                  href={socialLinks.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
+                >
+                  LinkedIn &#8599;
+                </a>
+              )}
+              {socialLinks.twitter && (
+                <a
+                  href={socialLinks.twitter}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
+                >
+                  Twitter &#8599;
+                </a>
+              )}
+            </div>
+          )}
 
           {/* CTA */}
           <div className="flex items-center gap-3">
@@ -412,8 +409,7 @@ function sectionHasContent(sectionId: string, builder: Builder): boolean {
       );
     case "top-repos":
       return !!(
-        builder.githubStats?.topRepos &&
-        builder.githubStats.topRepos.length > 0
+        builder.githubStats?.topRepos && builder.githubStats.topRepos.length > 0
       );
     case "projects":
       return !!builder.projectUrl;
@@ -560,14 +556,17 @@ function SectionContent({
             Journey timeline is rendered from milestones and work entries.
             <br />
             <span className="text-[10px] text-muted-foreground/50">
-              Add milestones and log work from the dashboard to populate this section.
+              Add milestones and log work from the dashboard to populate this
+              section.
             </span>
           </div>
         </div>
       );
 
     case "github-activity":
-      if (!builder.githubStats) { return null; }
+      if (!builder.githubStats) {
+        return null;
+      }
       return (
         <div className="space-y-2">
           <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
@@ -620,7 +619,9 @@ function SectionContent({
             {builder.workspaceCode ? (
               <span>
                 Linked to workspace{" "}
-                <span className="font-mono text-xs">{builder.workspaceCode}</span>
+                <span className="font-mono text-xs">
+                  {builder.workspaceCode}
+                </span>
               </span>
             ) : (
               <span className="text-muted-foreground/50">

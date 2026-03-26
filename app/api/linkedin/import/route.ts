@@ -11,7 +11,9 @@ import type { LinkedInProfile } from "@/types/accelerator";
 
 function parseCSV(raw: string): Record<string, string>[] {
   const lines = raw.trim().split("\n");
-  if (lines.length < 2) {return [];}
+  if (lines.length < 2) {
+    return [];
+  }
 
   const headers = parseLine(lines[0]!);
   const rows: Record<string, string>[] = [];
@@ -91,10 +93,7 @@ export async function POST(request: Request) {
   try {
     body = (await request.json()) as ImportBody;
   } catch {
-    return NextResponse.json(
-      { error: "Invalid JSON body" },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
   // ── Parse each CSV section ──────────────────────────────────────
@@ -102,7 +101,8 @@ export async function POST(request: Request) {
   // Profile
   const profileRows = body.profile ? parseCSV(body.profile) : [];
   const profileRow = profileRows[0];
-  const headline = profileRow?.["Headline"] ?? profileRow?.["Summary"] ?? undefined;
+  const headline =
+    profileRow?.["Headline"] ?? profileRow?.["Summary"] ?? undefined;
 
   // Determine LinkedIn URL from existing socialLinks or Profile.csv websites
   let profileUrl = builder.socialLinks?.linkedin ?? "";
@@ -111,7 +111,9 @@ export async function POST(request: Request) {
     // Websites field may contain multiple URLs; find the LinkedIn one
     const urls = websitesField.split(",").map((u) => u.trim());
     const linkedinUrl = urls.find((u) => u.includes("linkedin.com"));
-    if (linkedinUrl) {profileUrl = linkedinUrl;}
+    if (linkedinUrl) {
+      profileUrl = linkedinUrl;
+    }
   }
 
   // Extract vanity handle from URL
@@ -191,7 +193,9 @@ export async function POST(request: Request) {
 
   const batch = adminDb.batch();
   for (const pos of positions) {
-    if (!pos.title && !pos.company) {continue;}
+    if (!pos.title && !pos.company) {
+      continue;
+    }
 
     const entryRef = adminDb
       .collection("builders")
@@ -203,9 +207,7 @@ export async function POST(request: Request) {
       builderId: decoded.uid,
       source: "linkedin_import",
       linkedinData: { importSource: "zip" },
-      title: pos.title
-        ? `${pos.title} at ${pos.company}`
-        : pos.company,
+      title: pos.title ? `${pos.title} at ${pos.company}` : pos.company,
       visibility: "public",
       dateKey: pos.startDate ?? new Date().toISOString().slice(0, 10),
       occurredAt: pos.startDate ? new Date(pos.startDate) : new Date(),

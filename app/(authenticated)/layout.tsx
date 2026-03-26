@@ -91,9 +91,6 @@ export default function AuthenticatedLayout({
         {/* Thin top bar with sidebar toggle */}
         <header className="flex h-12 items-center gap-2 border-b border-sidebar-border/50 px-4">
           <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
-          <span className="text-[10px] text-muted-foreground/40 font-mono tracking-wider hidden md:block">
-            ⌘B
-          </span>
         </header>
         <m.main
           id="main-content"

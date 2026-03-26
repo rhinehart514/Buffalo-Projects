@@ -42,8 +42,8 @@ export function LinkedInOverview({
             Import your LinkedIn data to enrich your project page
           </p>
           <p className="text-[10px] text-muted-foreground/60 leading-relaxed">
-            Go to LinkedIn &rarr; Settings &rarr; Get a copy of your data
-            &rarr; Download the .zip and upload it here.
+            Go to LinkedIn &rarr; Settings &rarr; Get a copy of your data &rarr;
+            Download the .zip and upload it here.
           </p>
         </div>
 

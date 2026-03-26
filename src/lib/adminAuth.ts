@@ -33,7 +33,10 @@ export async function verifyAdmin(request: Request) {
     if (data?.["role"] === "admin") {
       return decoded;
     }
-    const builderDoc = await adminDb.collection("builders").doc(decoded.uid).get();
+    const builderDoc = await adminDb
+      .collection("builders")
+      .doc(decoded.uid)
+      .get();
     const builderData = builderDoc.data();
     if (builderData?.["role"] === "admin") {
       return decoded;

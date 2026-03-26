@@ -28,13 +28,14 @@ export async function POST(request: Request) {
   try {
     body = (await request.json()) as ShareBody;
   } catch {
-    return NextResponse.json(
-      { error: "Invalid JSON body" },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  if (!body.text || typeof body.text !== "string" || body.text.trim().length === 0) {
+  if (
+    !body.text ||
+    typeof body.text !== "string" ||
+    body.text.trim().length === 0
+  ) {
     return NextResponse.json(
       { error: "Post text is required" },
       { status: 400 },
@@ -64,7 +65,8 @@ export async function POST(request: Request) {
   if (!encryptedToken) {
     return NextResponse.json(
       {
-        error: "LinkedIn sharing not connected. Connect via /api/linkedin/share/connect first.",
+        error:
+          "LinkedIn sharing not connected. Connect via /api/linkedin/share/connect first.",
         code: "LINKEDIN_SHARE_NOT_CONNECTED",
       },
       { status: 403 },
@@ -86,17 +88,15 @@ export async function POST(request: Request) {
 
   // ── Get linkedinSub from users collection ─────────────────────────
 
-  const userDoc = await adminDb
-    .collection("users")
-    .doc(decoded.uid)
-    .get();
+  const userDoc = await adminDb.collection("users").doc(decoded.uid).get();
   const userData = userDoc.data() as Record<string, unknown> | undefined;
   const linkedinSub = userData?.["linkedinSub"] as string | undefined;
 
   if (!linkedinSub) {
     return NextResponse.json(
       {
-        error: "LinkedIn identity not found. Please sign in with LinkedIn first.",
+        error:
+          "LinkedIn identity not found. Please sign in with LinkedIn first.",
         code: "LINKEDIN_SUB_MISSING",
       },
       { status: 403 },
@@ -122,7 +122,8 @@ export async function POST(request: Request) {
             originalUrl: profileUrl,
             title: { text: `${builder.name}'s Project Page` },
             description: {
-              text: builder.oneLiner ?? "Building something on Buffalo Projects",
+              text:
+                builder.oneLiner ?? "Building something on Buffalo Projects",
             },
           },
         ],
@@ -137,18 +138,15 @@ export async function POST(request: Request) {
 
   let postId: string | undefined;
   try {
-    const linkedinRes = await fetch(
-      "https://api.linkedin.com/v2/ugcPosts",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          "Content-Type": "application/json",
-          "X-Restli-Protocol-Version": "2.0.0",
-        },
-        body: JSON.stringify(ugcPayload),
+    const linkedinRes = await fetch("https://api.linkedin.com/v2/ugcPosts", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+        "X-Restli-Protocol-Version": "2.0.0",
       },
-    );
+      body: JSON.stringify(ugcPayload),
+    });
 
     if (!linkedinRes.ok) {
       const errText = await linkedinRes.text();

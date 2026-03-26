@@ -45,7 +45,9 @@ export function EditableField({
   }, [value, isEditing]);
 
   const startEditing = useCallback(() => {
-    if (disabled) { return; }
+    if (disabled) {
+      return;
+    }
     setIsEditing(true);
     originalValue.current = value;
     // Focus at end of content after render
@@ -64,7 +66,9 @@ export function EditableField({
   }, [disabled, value]);
 
   const finishEditing = useCallback(() => {
-    if (!editRef.current) { return; }
+    if (!editRef.current) {
+      return;
+    }
     const newValue = (editRef.current.textContent ?? "").slice(0, maxLength);
     setIsEditing(false);
     if (newValue !== originalValue.current) {
@@ -94,7 +98,14 @@ export function EditableField({
         maxLength &&
         editRef.current &&
         (editRef.current.textContent?.length ?? 0) >= maxLength &&
-        !["Backspace", "Delete", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key) &&
+        ![
+          "Backspace",
+          "Delete",
+          "ArrowLeft",
+          "ArrowRight",
+          "ArrowUp",
+          "ArrowDown",
+        ].includes(e.key) &&
         !e.metaKey &&
         !e.ctrlKey
       ) {
@@ -107,7 +118,9 @@ export function EditableField({
   const handleBlur = useCallback(
     (e: FocusEvent) => {
       // Don't finish if clicking within the same field
-      if (editRef.current?.contains(e.relatedTarget as Node)) { return; }
+      if (editRef.current?.contains(e.relatedTarget as Node)) {
+        return;
+      }
       finishEditing();
     },
     [finishEditing],
@@ -148,7 +161,9 @@ export function EditableField({
         tabIndex={!disabled ? 0 : undefined}
         aria-label={placeholder}
         onFocus={() => {
-          if (!disabled && !isEditing) { startEditing(); }
+          if (!disabled && !isEditing) {
+            startEditing();
+          }
         }}
       >
         {isEmpty && !isEditing ? placeholder : undefined}

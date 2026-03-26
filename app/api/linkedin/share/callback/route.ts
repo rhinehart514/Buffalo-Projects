@@ -20,7 +20,8 @@ export async function GET(request: Request) {
   // LinkedIn returned an error (user denied, etc.)
   if (error) {
     const description =
-      url.searchParams.get("error_description") || "LinkedIn sharing was denied";
+      url.searchParams.get("error_description") ||
+      "LinkedIn sharing was denied";
     return NextResponse.redirect(
       `${siteUrl}/dashboard?linkedin_share=error&reason=${encodeURIComponent(description)}`,
     );

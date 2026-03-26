@@ -212,7 +212,10 @@ export function IntegrationsScreen() {
               siteUrl="https://buffaloprojects.com"
             />
           ) : (
-            <LinkedInEnrichCard builder={builder} onRefresh={() => void refetch()} />
+            <LinkedInEnrichCard
+              builder={builder}
+              onRefresh={() => void refetch()}
+            />
           )}
         </m.div>
       </m.div>

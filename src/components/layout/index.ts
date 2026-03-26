@@ -12,13 +12,3 @@ export {
   Center,
   Cluster,
 } from "./Container";
-
-export { PageLayout, PageLayoutContent } from "./PageLayout";
-export type {
-  PageLayoutVariant,
-  BackgroundIntensity,
-  SpacingDensity,
-  NavigationMode,
-} from "./PageLayout";
-
-export { BackgroundComposer } from "./backgrounds/BackgroundComposer";

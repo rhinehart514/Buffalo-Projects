@@ -48,8 +48,7 @@ export async function GET(request: Request) {
   }
 
   const redirectUri =
-    process.env["GBP_REDIRECT_URI"] ||
-    `${siteUrl}/api/gbp/callback`;
+    process.env["GBP_REDIRECT_URI"] || `${siteUrl}/api/gbp/callback`;
 
   // Exchange code for access + refresh tokens
   let accessToken: string;

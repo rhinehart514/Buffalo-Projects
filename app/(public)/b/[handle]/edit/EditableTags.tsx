@@ -22,7 +22,9 @@ export function EditableTags({
 
   const removeTag = useCallback(
     (index: number) => {
-      if (disabled) { return; }
+      if (disabled) {
+        return;
+      }
       onChange(tags.filter((_, i) => i !== index));
     },
     [tags, onChange, disabled],
@@ -41,7 +43,9 @@ export function EditableTags({
   }, [newTag, tags, onChange, maxTags]);
 
   const startAdding = useCallback(() => {
-    if (disabled || tags.length >= maxTags) { return; }
+    if (disabled || tags.length >= maxTags) {
+      return;
+    }
     setIsAdding(true);
     window.requestAnimationFrame(() => inputRef.current?.focus());
   }, [disabled, tags.length, maxTags]);

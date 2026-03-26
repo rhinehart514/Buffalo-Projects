@@ -10,10 +10,10 @@ import {
   IconUsers,
   IconArrowRight,
   IconHeart,
-  IconMessageCircle,
-  IconEye,
   IconUser,
   IconChevronUp,
+  IconExternalLink,
+  IconActivity,
 } from "@tabler/icons-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -55,8 +55,14 @@ interface NavItem {
   exactMatch?: boolean;
 }
 
-function getNavItems(): NavItem[] {
+function getNavItems(builderHandle: string | null): NavItem[] {
   return [
+    {
+      title: "My Project Page",
+      href: builderHandle ? `/b/${builderHandle}` : "/dashboard",
+      icon: IconExternalLink,
+      match: builderHandle ? `/b/${builderHandle}` : "__never__",
+    },
     {
       title: "Dashboard",
       href: "/dashboard",
@@ -71,6 +77,12 @@ function getNavItems(): NavItem[] {
       match: "/dashboard/projects",
     },
     {
+      title: "Activity",
+      href: "/dashboard/log",
+      icon: IconActivity,
+      match: "/dashboard/log",
+    },
+    {
       title: "Integrations",
       href: "/dashboard/integrations",
       icon: IconPlugConnected,
@@ -78,16 +90,17 @@ function getNavItems(): NavItem[] {
     },
     {
       title: "Opportunities",
-      href: "/dashboard/opportunities",
+      href: "/opportunities",
       icon: IconBriefcase,
-      match: "/dashboard/opportunities",
+      match: "/opportunities",
     },
   ];
 }
 
 export function AppSidebar() {
   const pathname = usePathname();
-  const { user, signOut, mentorMode, setMentorMode } = useAuthStore();
+  const { user, signOut, mentorMode, setMentorMode, builderHandle } =
+    useAuthStore();
   const { isMobile, setOpenMobile } = useSidebar();
 
   const handleSignOut = useCallback(() => {
@@ -109,7 +122,7 @@ export function AppSidebar() {
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(href + "/");
 
-  const navItems = getNavItems();
+  const navItems = getNavItems(builderHandle);
   const userInitial = user?.email?.charAt(0).toUpperCase() ?? "?";
   const displayName =
     user?.displayName || user?.email?.split("@")[0] || "Builder";
@@ -147,6 +160,7 @@ export function AppSidebar() {
                 const active = item.exactMatch
                   ? pathname === item.href
                   : isActive(item.match);
+                const isExternal = item.title === "My Project Page" && builderHandle;
                 return (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
@@ -154,7 +168,11 @@ export function AppSidebar() {
                       isActive={active}
                       tooltip={item.title}
                     >
-                      <Link href={item.href} onClick={closeMobileOnNav}>
+                      <Link
+                        href={item.href}
+                        onClick={closeMobileOnNav}
+                        {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      >
                         <item.icon size={18} stroke={1.5} />
                         <span>{item.title}</span>
                       </Link>
@@ -197,51 +215,6 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* ── Mentor section (visible when mentor mode is on) ── */}
-        {mentorMode && (
-          <>
-            <SidebarSeparator />
-            <SidebarGroup>
-              <SidebarGroupLabel className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground group-data-[collapsible=icon]:hidden">
-                Mentor
-              </SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton tooltip="Give Feedback — coming soon">
-                      <IconMessageCircle
-                        size={18}
-                        stroke={1.5}
-                        className="text-amber-400/50"
-                      />
-                      <span className="flex items-center gap-2 text-muted-foreground">
-                        Give Feedback
-                        <span className="rounded-full bg-secondary px-1.5 py-0.5 text-[8px] font-medium uppercase tracking-wider">
-                          soon
-                        </span>
-                      </span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton tooltip="Review Builders — coming soon">
-                      <IconEye
-                        size={18}
-                        stroke={1.5}
-                        className="text-amber-400/50"
-                      />
-                      <span className="flex items-center gap-2 text-muted-foreground">
-                        Review Builders
-                        <span className="rounded-full bg-secondary px-1.5 py-0.5 text-[8px] font-medium uppercase tracking-wider">
-                          soon
-                        </span>
-                      </span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          </>
-        )}
       </SidebarContent>
 
       {/* ── Footer: settings + user ── */}

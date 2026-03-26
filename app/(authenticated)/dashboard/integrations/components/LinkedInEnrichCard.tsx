@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  IconBrandLinkedin,
-  IconCheck,
-  IconUpload,
-} from "@tabler/icons-react";
+import { IconBrandLinkedin, IconCheck, IconUpload } from "@tabler/icons-react";
 import type { ChangeEvent } from "react";
 import { useCallback, useRef, useState } from "react";
 import { toast } from "sonner";

@@ -423,7 +423,9 @@ export async function PUT(request: Request) {
       ];
       const order = (body["sectionOrder"] as unknown[]).filter(
         (s): s is string => {
-          if (typeof s !== "string") { return false; }
+          if (typeof s !== "string") {
+            return false;
+          }
           // Allow both "section" and "-section" (hidden marker)
           const id = s.startsWith("-") ? s.slice(1) : s;
           return validSections.includes(id);
