@@ -1,7 +1,6 @@
 "use client";
 
 import { IconBrandGithub } from "@tabler/icons-react";
-import Link from "next/link";
 import { useState, useCallback } from "react";
 
 import type { Builder } from "@/types/accelerator";
@@ -85,25 +84,60 @@ export function GitHubHeartbeatCard({ builder }: Props) {
       });
   }, []);
 
+  const [connecting, setConnecting] = useState(false);
+
+  const handleConnect = useCallback(() => {
+    setConnecting(true);
+    getIdToken()
+      .then(async (token) => {
+        if (!token) {
+          setSyncError("Not authenticated");
+          setConnecting(false);
+          return;
+        }
+        const res = await fetch("/api/github/connect", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const data = (await res.json()) as {
+          url?: string;
+          error?: string;
+        };
+        if (data.url) {
+          window.location.href = data.url;
+          return;
+        }
+        setSyncError(data.error ?? "Could not connect");
+        setConnecting(false);
+      })
+      .catch(() => {
+        setSyncError("Connection failed");
+        setConnecting(false);
+      });
+  }, []);
+
   // Not connected — show CTA
   if (!isConnected) {
     return (
-      <Link
-        href="/api/github/connect"
-        className="block rounded-xl border border-border bg-card p-5 hover:border-foreground/10 transition-colors no-underline"
+      <button
+        onClick={handleConnect}
+        disabled={connecting}
+        className="block w-full rounded-xl border border-border bg-card p-5 hover:border-foreground/10 transition-colors text-left disabled:opacity-50"
       >
         <div className="flex items-center gap-3">
           <IconBrandGithub size={20} className="text-muted-foreground" />
           <div>
             <p className="text-sm font-medium text-foreground">
-              Connect GitHub
+              {connecting ? "Connecting..." : "Connect GitHub"}
             </p>
             <p className="text-xs text-muted-foreground mt-0.5">
               Auto-populate your proof page from your git history
             </p>
+            {syncError && (
+              <p className="text-xs text-red-500 mt-0.5">{syncError}</p>
+            )}
           </div>
         </div>
-      </Link>
+      </button>
     );
   }
 

@@ -35,7 +35,17 @@ export async function GET(request: Request) {
     state,
   });
 
-  return NextResponse.redirect(
-    `https://github.com/login/oauth/authorize?${params.toString()}`,
-  );
+  const githubUrl = `https://github.com/login/oauth/authorize?${params.toString()}`;
+
+  // If called via fetch (AJAX), return URL as JSON so client can navigate
+  const accept = request.headers.get("Accept") ?? "";
+  if (
+    accept.includes("application/json") ||
+    request.headers.get("Authorization")
+  ) {
+    return NextResponse.json({ url: githubUrl });
+  }
+
+  // Direct browser navigation fallback
+  return NextResponse.redirect(githubUrl);
 }

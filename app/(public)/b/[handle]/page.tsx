@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { GitHubActivity } from "./components/GitHubActivity";
 import { LanguageBar } from "./components/LanguageBar";
+import { OwnerToolbar } from "./OwnerToolbar";
 import { ProofPageBodyOfWork } from "./components/ProofPageBodyOfWork";
 import { ProofPageIdentity } from "./components/ProofPageIdentity";
 import { ProofPageJourney } from "./components/ProofPageJourney";
@@ -421,6 +422,7 @@ export default async function BuilderProofPage({
       </div>
 
       <ViewTracker handle={handle} />
+      <OwnerToolbar builderUid={builder.uid} />
     </>
   );
 }
