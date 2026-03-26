@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { GitHubActivity } from "./components/GitHubActivity";
+import { LanguageBar } from "./components/LanguageBar";
 import { ProofPageBodyOfWork } from "./components/ProofPageBodyOfWork";
 import { ProofPageIdentity } from "./components/ProofPageIdentity";
 import { ProofPageJourney } from "./components/ProofPageJourney";
@@ -137,6 +139,12 @@ export default async function BuilderProofPage({
             <QRButton url={`${siteUrl}/b/${handle}`} name={builder.name} />
           </div>
         </div>
+
+        {/* ── Section 1b: Language Bar (GitHub) ──────────────────── */}
+        {builder.githubStats?.languages &&
+          Object.keys(builder.githubStats.languages).length > 0 && (
+            <LanguageBar languages={builder.githubStats.languages} />
+          )}
 
         {/* ── Section 2: Projects ──────────────────────────────────── */}
         {visibleProjects.length > 0 && visibleProjects.length < 3 && (
@@ -305,7 +313,16 @@ export default async function BuilderProofPage({
           builder={builder}
           milestones={milestones}
           handle={handle}
+          commitActivity={builder.githubStats?.commitActivity}
         />
+
+        {/* ── Section 5b: GitHub Activity ──────────────────────────── */}
+        {builder.githubStats && (
+          <GitHubActivity
+            recentCommits={builder.githubStats.recentCommits}
+            releases={builder.githubStats.releases}
+          />
+        )}
 
         {/* ── Section 6: Metrics (legacy — from builder flat fields) ── */}
         {builder.metricLabel &&

@@ -1,4 +1,4 @@
-import type { Builder } from "@/types/accelerator";
+import type { Builder, GitHubStats } from "@/types/accelerator";
 
 function relativeTime(date: Date): string {
   const now = new Date();
@@ -114,6 +114,11 @@ export function ProofPageIdentity({ builder }: Props) {
         </span>
       </div>
 
+      {/* GitHub Stats Row */}
+      {builder.githubStats && (
+        <GitHubStatsRow stats={builder.githubStats} />
+      )}
+
       {/* Tags */}
       {uniqueTags.length > 0 && (
         <div className="flex flex-wrap gap-2">
@@ -218,6 +223,29 @@ export function ProofPageIdentity({ builder }: Props) {
         )}
         {/* ShareButton and QRButton are client components — rendered by parent */}
       </div>
+    </div>
+  );
+}
+
+function GitHubStatsRow({ stats }: { stats: GitHubStats }) {
+  const totalCommits = stats.commitActivity.reduce((a, b) => a + b, 0);
+
+  const items = [
+    totalCommits > 0 && `${totalCommits.toLocaleString()} commits`,
+    stats.totalStars > 0 && `${stats.totalStars} stars`,
+    stats.totalForks > 0 && `${stats.totalForks} forks`,
+    stats.repoCount > 0 && `${stats.repoCount} repos`,
+  ].filter(Boolean) as string[];
+
+  if (items.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-3 text-[10px] text-foreground/30">
+      {items.map((item, i) => (
+        <span key={i}>{item}</span>
+      ))}
     </div>
   );
 }

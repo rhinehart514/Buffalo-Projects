@@ -68,6 +68,38 @@ export interface Project {
   lastActiveAt: Date;
 }
 
+// ── GitHub Stats ──────────────────────────────────────────────────
+
+export interface GitHubStats {
+  commitActivity: number[]; // 52 weeks, most recent last
+  languages: Record<string, number>; // language -> bytes across repos
+  totalStars: number;
+  totalForks: number;
+  repoCount: number;
+  topRepos: Array<{
+    name: string;
+    url: string;
+    stars: number;
+    forks: number;
+    language: string | null;
+    description: string | null;
+    updatedAt: string;
+  }>;
+  recentCommits: Array<{
+    message: string;
+    date: string;
+    repo: string;
+    sha: string;
+  }>;
+  releases: Array<{
+    tag: string;
+    name: string;
+    date: string;
+    repo: string;
+  }>;
+  syncedAt: string; // ISO string (Firestore-safe)
+}
+
 // ── Builder ─────────────────────────────────────────────────────────
 
 export interface Builder {
@@ -114,6 +146,8 @@ export interface Builder {
   cohortId?: string;
   cohortRole?: "builder" | "mentor";
   profileViews?: number;
+  githubAccessToken?: string; // encrypted, server-only
+  githubStats?: GitHubStats;
   createdAt: Date;
   lastActiveAt: Date;
 }

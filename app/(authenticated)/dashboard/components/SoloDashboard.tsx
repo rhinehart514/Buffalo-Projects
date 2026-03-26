@@ -5,6 +5,7 @@ import { useState, useCallback } from "react";
 
 import { DashboardProofCard } from "./DashboardProofCard";
 import { DashboardViewsCard } from "./DashboardViewsCard";
+import { GitHubHeartbeatCard } from "./GitHubHeartbeatCard";
 import { PageStrengthIndicator } from "./PageStrengthIndicator";
 import { PrivacyControl } from "./PrivacyControl";
 
@@ -120,6 +121,11 @@ export function SoloDashboard({
           </span>
         </div>
       </Link>
+
+      {/* ── GitHub Heartbeat ── */}
+      <div className="mt-6">
+        <GitHubHeartbeatCard builder={builder} />
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-8">
         {/* Proof page card + privacy */}

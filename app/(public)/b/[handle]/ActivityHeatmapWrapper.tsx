@@ -13,8 +13,11 @@ const ActivityHeatmap = dynamic(
 
 interface Props {
   milestones: Array<{ week: 1 | 2 | 3 | 4 | 5; submittedAt: Date }>;
+  commitActivity?: number[];
 }
 
-export function ActivityHeatmapWrapper({ milestones }: Props) {
-  return <ActivityHeatmap milestones={milestones} />;
+export function ActivityHeatmapWrapper({ milestones, commitActivity }: Props) {
+  return (
+    <ActivityHeatmap milestones={milestones} commitActivity={commitActivity} />
+  );
 }

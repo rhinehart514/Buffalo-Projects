@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 
+import { encryptToken } from "@/lib/tokenEncryption";
 import { getBuilder, updateBuilder } from "@/services/acceleratorService";
-// Builder type used via getBuilder return type
+import { fetchGitHubStats } from "@/services/githubStatsService";
 
 /**
  * GET /api/github/callback
@@ -115,6 +116,7 @@ export async function GET(request: Request) {
 
     const updates: Record<string, unknown> = {
       githubUsername: githubUser.login,
+      githubAccessToken: encryptToken(accessToken),
       socialLinks: {
         ...builder.socialLinks,
         github: `https://github.com/${githubUser.login}`,
@@ -149,6 +151,13 @@ export async function GET(request: Request) {
     }
 
     await updateBuilder(uid, updates);
+
+    // Fire-and-forget: fetch full GitHub stats in background
+    fetchGitHubStats(accessToken, githubUser.login)
+      .then((stats) => updateBuilder(uid, { githubStats: stats } as Record<string, unknown>))
+      .catch(() => {
+        // Stats fetch failed — non-blocking, user can re-sync later
+      });
 
     return NextResponse.redirect(
       `${siteUrl}/dashboard/settings?github=connected`,

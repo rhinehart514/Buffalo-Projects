@@ -31,9 +31,10 @@ interface Props {
   builder: Builder;
   milestones: WeeklyMilestone[];
   handle: string;
+  commitActivity?: number[];
 }
 
-export function ProofPageJourney({ builder, milestones, handle }: Props) {
+export function ProofPageJourney({ builder, milestones, handle, commitActivity }: Props) {
   const isSolo = builder.mode === "solo";
 
   return (
@@ -59,6 +60,7 @@ export function ProofPageJourney({ builder, milestones, handle }: Props) {
                 ? m.submittedAt
                 : new Date(m.submittedAt as unknown as string),
           }))}
+          commitActivity={commitActivity}
         />
 
         {milestones.length > 0 ? (

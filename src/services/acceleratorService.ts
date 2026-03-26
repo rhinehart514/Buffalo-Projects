@@ -22,9 +22,28 @@ import type {
   Vouch,
 } from "@/types/accelerator";
 
+// ── Helpers ─────────────────────────────────────────────────────────
+
+/** Strip server-only fields (encrypted tokens) from builder objects */
+function stripSensitiveFields(builder: Builder): Builder {
+  const { githubAccessToken: _, ...safe } = builder;
+  return safe as Builder;
+}
+
 // ── Builders ────────────────────────────────────────────────────────
 
 export async function getBuilder(uid: string): Promise<Builder | null> {
+  const snap = await adminDb.collection("builders").doc(uid).get();
+  if (!snap.exists) {
+    return null;
+  }
+  return stripSensitiveFields({ uid: snap.id, ...snap.data() } as Builder);
+}
+
+/** Server-only: returns builder WITH sensitive fields (for token decryption) */
+export async function getBuilderWithToken(
+  uid: string,
+): Promise<Builder | null> {
   const snap = await adminDb.collection("builders").doc(uid).get();
   if (!snap.exists) {
     return null;
@@ -46,7 +65,7 @@ export async function getBuilderByHandle(
     return null;
   }
   const d = snap.docs[0]!;
-  const builder = { uid: d.id, ...d.data() } as Builder;
+  const builder = stripSensitiveFields({ uid: d.id, ...d.data() } as Builder);
 
   // If caller wants all results regardless of privacy (e.g. owner viewing own page)
   if (options?.includePrivate) {
@@ -179,7 +198,9 @@ export async function listBuilders(cohort?: string): Promise<Builder[]> {
   const snap = cohort
     ? await ref.where("cohort", "==", cohort).get()
     : await ref.get();
-  return snap.docs.map((d) => ({ uid: d.id, ...d.data() }) as Builder);
+  return snap.docs.map((d) =>
+    stripSensitiveFields({ uid: d.id, ...d.data() } as Builder),
+  );
 }
 
 export async function listPublicBuilders(): Promise<Builder[]> {
@@ -205,7 +226,9 @@ export async function listPublicBuilders(): Promise<Builder[]> {
     for (const d of snap.docs) {
       if (!seen.has(d.id)) {
         seen.add(d.id);
-        builders.push({ uid: d.id, ...d.data() } as Builder);
+        builders.push(
+          stripSensitiveFields({ uid: d.id, ...d.data() } as Builder),
+        );
       }
     }
   }
@@ -223,7 +246,9 @@ export async function listBuildersByPod(podId: string): Promise<Builder[]> {
     .collection("builders")
     .where("podId", "==", podId)
     .get();
-  return snap.docs.map((d) => ({ uid: d.id, ...d.data() }) as Builder);
+  return snap.docs.map((d) =>
+    stripSensitiveFields({ uid: d.id, ...d.data() } as Builder),
+  );
 }
 
 // ── Workspaces (server-side read for proof page sync) ───────────────

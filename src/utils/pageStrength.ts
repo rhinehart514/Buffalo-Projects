@@ -7,12 +7,13 @@
  *
  * Weights:
  * - has project (20%)
- * - has milestone (20%)
- * - has photo evidence (15%)
+ * - has milestone (15%)
+ * - has photo evidence (10%)
  * - has bio (10%)
  * - has metric (10%)
  * - has vouch (15%)
  * - is public (10%)
+ * - has github (10%)
  */
 
 import type {
@@ -33,6 +34,7 @@ export interface PageStrengthResult {
     hasMetric: boolean;
     hasVouch: boolean;
     isPublic: boolean;
+    hasGithub: boolean;
   };
 }
 
@@ -52,6 +54,7 @@ export function calculatePageStrength(
   const hasVouch = (vouches?.length ?? 0) > 0;
   const isPublic =
     builder.privacy === "public" || builder.profilePublic === true;
+  const hasGithub = !!builder.githubStats?.syncedAt;
 
   const breakdown = {
     hasProject,
@@ -61,18 +64,19 @@ export function calculatePageStrength(
     hasMetric,
     hasVouch,
     isPublic,
+    hasGithub,
   };
 
-  // Weighted score
+  // Weighted score (adds to 100)
   let score = 0;
   if (hasProject) {
     score += 20;
   }
   if (hasMilestone) {
-    score += 20;
+    score += 15;
   }
   if (hasPhoto) {
-    score += 15;
+    score += 10;
   }
   if (hasBio) {
     score += 10;
@@ -86,6 +90,9 @@ export function calculatePageStrength(
   if (isPublic) {
     score += 10;
   }
+  if (hasGithub) {
+    score += 10;
+  }
 
   // Determine next action — pick the highest-value missing item
   let nextAction = "Your page is complete!";
@@ -93,6 +100,8 @@ export function calculatePageStrength(
     nextAction = "Add your first project";
   } else if (!hasMilestone) {
     nextAction = "Log what you shipped this week";
+  } else if (!hasGithub) {
+    nextAction = "Connect GitHub to show your work";
   } else if (!hasBio) {
     nextAction = "Add a one-liner or bio";
   } else if (!hasPhoto) {

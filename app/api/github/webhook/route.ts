@@ -2,16 +2,23 @@ import { NextResponse } from "next/server";
 
 import { updateBuilder } from "@/services/acceleratorService";
 import { adminDb } from "@/services/firebaseAdmin";
+import type { GitHubStats } from "@/types/accelerator";
 
 interface WebhookPayload {
   sender?: { login?: string };
-  repository?: { html_url?: string };
+  repository?: { html_url?: string; name?: string };
   deployment_status?: { state?: string };
+  commits?: Array<{
+    message?: string;
+    timestamp?: string;
+    id?: string;
+  }>;
 }
 
 /**
  * POST /api/github/webhook
  * Receives GitHub webhook events and updates builder proof page data.
+ * On push events, incrementally updates githubStats without a full re-sync.
  */
 export async function POST(request: Request) {
   const event = request.headers.get("x-github-event");
@@ -45,7 +52,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, skipped: "builder not found" });
   }
 
-  const builderId = buildersSnap.docs[0]!.id;
+  const builderDoc = buildersSnap.docs[0]!;
+  const builderId = builderDoc.id;
 
   if (event === "push") {
     const updates: Record<string, unknown> = { lastActiveAt: new Date() };
@@ -53,6 +61,45 @@ export async function POST(request: Request) {
     if (repoUrl) {
       updates["githubRepoUrl"] = repoUrl;
     }
+
+    // Incrementally update githubStats if it exists
+    const existingStats = builderDoc.data()["githubStats"] as
+      | GitHubStats
+      | undefined;
+    if (existingStats?.commitActivity) {
+      const pushCommitCount = payload.commits?.length ?? 1;
+
+      // Increment current week's commit count
+      const updatedActivity = [...existingStats.commitActivity];
+      updatedActivity[51] = (updatedActivity[51] ?? 0) + pushCommitCount;
+
+      // Prepend push commits to recentCommits
+      const newCommits: GitHubStats["recentCommits"] = [];
+      const repoName = payload.repository?.name ?? "";
+      if (payload.commits) {
+        for (const c of payload.commits.slice(0, 5)) {
+          newCommits.push({
+            message: (c.message ?? "").split("\n")[0]!.slice(0, 120),
+            date: c.timestamp ?? new Date().toISOString(),
+            repo: repoName,
+            sha: (c.id ?? "").slice(0, 7),
+          });
+        }
+      }
+
+      const updatedRecentCommits = [
+        ...newCommits,
+        ...(existingStats.recentCommits ?? []),
+      ].slice(0, 20);
+
+      updates["githubStats"] = {
+        ...existingStats,
+        commitActivity: updatedActivity,
+        recentCommits: updatedRecentCommits,
+        syncedAt: new Date().toISOString(),
+      };
+    }
+
     await updateBuilder(builderId, updates);
     return NextResponse.json({ ok: true, event: "push", builder: builderId });
   }
