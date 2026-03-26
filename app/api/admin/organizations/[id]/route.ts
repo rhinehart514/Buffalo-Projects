@@ -54,6 +54,12 @@ export async function PUT(
       logoUrl?: string;
       linkedinUrl?: string;
       description?: string;
+      status?: string;
+      type?: string;
+      websiteUrl?: string;
+      contactEmail?: string;
+      contactName?: string;
+      howToWork?: string;
       addMemberUid?: string;
       removeMemberUid?: string;
     };
@@ -82,6 +88,24 @@ export async function PUT(
     }
     if (body.description !== undefined) {
       updates["description"] = body.description.trim() || null;
+    }
+    if (body.status !== undefined) {
+      updates["status"] = body.status;
+    }
+    if (body.type !== undefined) {
+      updates["type"] = body.type;
+    }
+    if (body.websiteUrl !== undefined) {
+      updates["websiteUrl"] = body.websiteUrl.trim() || null;
+    }
+    if (body.contactEmail !== undefined) {
+      updates["contactEmail"] = body.contactEmail.trim() || null;
+    }
+    if (body.contactName !== undefined) {
+      updates["contactName"] = body.contactName.trim() || null;
+    }
+    if (body.howToWork !== undefined) {
+      updates["howToWork"] = body.howToWork.trim() || null;
     }
 
     if (Object.keys(updates).length > 0) {

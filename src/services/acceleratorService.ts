@@ -10,6 +10,8 @@ import type {
   Builder,
   BuilderMode,
   Organization,
+  OrgType,
+  OrgStatus,
   Pod,
   Project,
   WeeklyMilestone,
@@ -432,7 +434,11 @@ function getTimestamp(d: unknown): number {
   return Number(d ?? 0);
 }
 
-function scoreOpportunity(opp: Opportunity, tags: string[]): number {
+function scoreOpportunity(
+  opp: Opportunity,
+  tags: string[],
+  seekingTypes?: string[],
+): number {
   let score = 0;
   // Case-insensitive tag matching with partial match support
   for (const oppTag of opp.tags ?? []) {
@@ -449,6 +455,10 @@ function scoreOpportunity(opp: Opportunity, tags: string[]): number {
       }
     }
   }
+  // +15 when opportunity type matches builder's seekingTypes
+  if (seekingTypes?.length && seekingTypes.includes(opp.type)) {
+    score += 15;
+  }
   // +5 for recency (posted within last 7 days)
   const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
   if (getTimestamp(opp.createdAt) > sevenDaysAgo) {
@@ -463,6 +473,7 @@ function scoreOpportunity(opp: Opportunity, tags: string[]): number {
 
 export async function getMatchedOpportunities(
   tags: string[],
+  seekingTypes?: string[],
 ): Promise<Opportunity[]> {
   // Fetch ALL active opportunities — don't exclude by tags
   // Backward compatible: show active opportunities that are either approved or
@@ -481,8 +492,8 @@ export async function getMatchedOpportunities(
   }
   // Score by relevance: matched opps first, then chronological
   docs.sort((a, b) => {
-    const scoreA = scoreOpportunity(a, tags);
-    const scoreB = scoreOpportunity(b, tags);
+    const scoreA = scoreOpportunity(a, tags, seekingTypes);
+    const scoreB = scoreOpportunity(b, tags, seekingTypes);
     if (scoreB !== scoreA) {
       return scoreB - scoreA;
     }
@@ -594,9 +605,15 @@ export async function getVouchesForBuilder(
 export async function createOrganization(data: {
   name: string;
   slug: string;
+  type?: OrgType;
   logoUrl?: string;
+  websiteUrl?: string;
+  contactEmail?: string;
+  contactName?: string;
   linkedinUrl?: string;
   description?: string;
+  howToWork?: string;
+  status?: OrgStatus;
   memberUids: string[];
   createdBy: string;
 }): Promise<Organization> {
@@ -649,6 +666,11 @@ export async function listOrganizations(): Promise<Organization[]> {
     .orderBy("createdAt", "desc")
     .get();
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Organization);
+}
+
+export async function listApprovedOrganizations(): Promise<Organization[]> {
+  const all = await listOrganizations();
+  return all.filter((o) => o.status !== "pending");
 }
 
 export async function updateOrganization(

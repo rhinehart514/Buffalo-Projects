@@ -209,6 +209,8 @@ export interface Opportunity {
   link: string;
   addedBy: string;
   active: boolean;
+  featured?: boolean;
+  source?: "seed" | "admin" | "community";
   status?: "pending" | "approved" | "rejected";
   flagCount?: number;
   flaggedBy?: string[];
@@ -244,13 +246,29 @@ export interface Vouch {
 
 // ── Organizations ───────────────────────────────────────────────────
 
+export type OrgType =
+  | "accelerator"
+  | "vc"
+  | "employer"
+  | "nonprofit"
+  | "community"
+  | "government";
+
+export type OrgStatus = "pending" | "approved" | "active";
+
 export interface Organization {
   id: string;
   name: string;
   slug: string; // URL-safe identifier, e.g. "tech-buffalo"
+  type?: OrgType;
   logoUrl?: string;
+  websiteUrl?: string;
+  contactEmail?: string;
+  contactName?: string;
   linkedinUrl?: string; // Company LinkedIn page — instant credibility
   description?: string;
+  howToWork?: string; // How builders/orgs can work together
+  status?: OrgStatus; // undefined = active for legacy docs
   memberUids: string[]; // Firebase UIDs of people who can post as this org
   createdBy: string; // Admin who created it
   createdAt: Date;
