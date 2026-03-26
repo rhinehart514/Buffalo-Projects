@@ -1,5 +1,9 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { type ComponentType, useCallback } from "react";
 import {
   IconLayoutDashboard,
   IconBriefcase,
@@ -7,11 +11,12 @@ import {
   IconSettings,
   IconLogout,
   IconPlugConnected,
+  IconUsers,
+  IconArrowRight,
+  IconHeart,
+  IconMessageCircle,
+  IconEye,
 } from "@tabler/icons-react";
-import Image from "next/image";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { type ComponentType, useCallback } from "react";
 import { toast } from "sonner";
 
 import {
@@ -20,6 +25,7 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuBadge,
@@ -70,9 +76,26 @@ function getNavItems(): NavItem[] {
   ];
 }
 
+function getMentorNavItems(): NavItem[] {
+  return [
+    {
+      title: "Give Feedback",
+      href: "/dashboard/mentor/feedback",
+      icon: IconMessageCircle,
+      match: "/dashboard/mentor/feedback",
+    },
+    {
+      title: "Review Builders",
+      href: "/dashboard/mentor/builders",
+      icon: IconEye,
+      match: "/dashboard/mentor/builders",
+    },
+  ];
+}
+
 export function AppSidebar() {
   const pathname = usePathname();
-  const { user, signOut } = useAuthStore();
+  const { user, signOut, mentorMode, setMentorMode } = useAuthStore();
   const { isMobile, setOpenMobile } = useSidebar();
 
   const handleSignOut = useCallback(() => {
@@ -85,10 +108,17 @@ export function AppSidebar() {
     }
   }, [isMobile, setOpenMobile]);
 
+  const toggleMentorMode = useCallback(() => {
+    const next = !mentorMode;
+    setMentorMode(next);
+    toast.success(next ? "Mentor mode on" : "Mentor mode off");
+  }, [mentorMode, setMentorMode]);
+
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(href + "/");
 
   const navItems = getNavItems();
+  const mentorItems = getMentorNavItems();
   const userInitial = user?.email?.charAt(0).toUpperCase() ?? "?";
 
   return (
@@ -142,6 +172,74 @@ export function AppSidebar() {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+
+        {/* ── Cohort section ── */}
+        <SidebarSeparator />
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground group-data-[collapsible=icon]:hidden">
+            Cohort
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Program">
+                  <Link href="/program" onClick={closeMobileOnNav}>
+                    <IconUsers
+                      size={18}
+                      stroke={1.5}
+                      className="text-primary"
+                    />
+                    <span className="flex items-center gap-1">
+                      Program
+                      <IconArrowRight
+                        size={14}
+                        stroke={1.5}
+                        className="text-primary"
+                      />
+                    </span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        {/* ── Mentor section (visible when mentor mode is on) ── */}
+        {mentorMode && (
+          <>
+            <SidebarSeparator />
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground group-data-[collapsible=icon]:hidden">
+                Mentor
+              </SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {mentorItems.map((item) => {
+                    const active = isActive(item.match);
+                    return (
+                      <SidebarMenuItem key={item.title}>
+                        <SidebarMenuButton
+                          asChild
+                          isActive={active}
+                          tooltip={item.title}
+                        >
+                          <Link href={item.href} onClick={closeMobileOnNav}>
+                            <item.icon
+                              size={18}
+                              stroke={1.5}
+                              className="text-amber-400"
+                            />
+                            <span>{item.title}</span>
+                          </Link>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    );
+                  })}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </>
+        )}
       </SidebarContent>
 
       {/* ── Footer: settings + user ── */}
@@ -163,7 +261,7 @@ export function AppSidebar() {
 
         <SidebarSeparator />
 
-        {/* User section */}
+        {/* User section with mentor toggle */}
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton tooltip={user?.email ?? "Account"} size="lg">
@@ -180,6 +278,17 @@ export function AppSidebar() {
               </div>
             </SidebarMenuButton>
             <SidebarMenuBadge>
+              <button
+                onClick={toggleMentorMode}
+                className={`p-1 transition-colors ${
+                  mentorMode
+                    ? "text-amber-400 hover:text-amber-300"
+                    : "text-sidebar-foreground/40 hover:text-amber-400"
+                }`}
+                title={mentorMode ? "Mentor mode on" : "Turn on mentor mode"}
+              >
+                <IconHeart size={14} stroke={1.5} />
+              </button>
               <button
                 onClick={handleSignOut}
                 className="text-sidebar-foreground/40 hover:text-red-400 transition-colors p-1"

@@ -15,6 +15,7 @@ interface AuthState {
   error: string | null;
   builderHandle: string | null;
   builderMode: BuilderMode | null;
+  mentorMode: boolean;
 
   initialize: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
@@ -36,6 +37,7 @@ interface AuthState {
   updateProfile: (updates: Partial<User>) => Promise<void>;
   setBuilderHandle: (handle: string) => void;
   setBuilderMode: (mode: BuilderMode) => void;
+  setMentorMode: (on: boolean) => void;
   clearError: () => void;
 }
 
@@ -55,6 +57,7 @@ const createAuthStore = () => {
     error: null,
     builderHandle: null,
     builderMode: null,
+    mentorMode: false,
 
     initialize: async () => {
       try {
@@ -159,6 +162,7 @@ const createAuthStore = () => {
           loading: false,
           builderHandle: null,
           builderMode: null,
+          mentorMode: false,
         });
       } catch (error: unknown) {
         const message =
@@ -184,6 +188,7 @@ const createAuthStore = () => {
 
     setBuilderHandle: (handle) => set({ builderHandle: handle }),
     setBuilderMode: (mode) => set({ builderMode: mode }),
+    setMentorMode: (on) => set({ mentorMode: on }),
 
     clearError: () => set({ error: null }),
   });
@@ -199,6 +204,7 @@ const createAuthStore = () => {
         user: state.user,
         builderHandle: state.builderHandle,
         builderMode: state.builderMode,
+        mentorMode: state.mentorMode,
       }),
     }),
   );
