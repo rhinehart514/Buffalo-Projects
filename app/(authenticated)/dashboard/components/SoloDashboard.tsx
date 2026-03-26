@@ -678,6 +678,44 @@ export function SoloDashboard({
           <RecentActivityStrip workEntries={workEntries} />
         </m.div>
 
+        {/* Cohort teaser */}
+        <m.div variants={staggerItem} className="mt-8">
+          <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-primary/[0.04] to-transparent p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div className="space-y-2">
+                <p className="text-[10px] font-mono uppercase tracking-wider text-primary/70">
+                  Coming soon
+                </p>
+                <h3 className="text-base font-semibold text-foreground">
+                  Buffalo Projects Cohort
+                </h3>
+                <p className="text-sm text-muted-foreground max-w-md">
+                  5 weeks. A pod of builders. Weekly milestones, accountability,
+                  and real feedback on what you&apos;re building.
+                </p>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {["Pod groups", "Weekly check-ins", "Mentorship", "Demo day"].map(
+                    (tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-full border border-primary/20 bg-primary/[0.06] px-2.5 py-0.5 text-[10px] text-primary"
+                      >
+                        {tag}
+                      </span>
+                    ),
+                  )}
+                </div>
+              </div>
+              <Link
+                href="/program"
+                className="shrink-0 rounded-lg bg-primary px-4 py-2 text-xs font-medium text-foreground hover:brightness-110 transition-all no-underline"
+              >
+                Learn more
+              </Link>
+            </div>
+          </div>
+        </m.div>
+
         {/* Organizations */}
         {organizations.length > 0 && (
           <m.div
