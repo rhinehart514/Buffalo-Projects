@@ -142,8 +142,8 @@ export function HomeScreen() {
             viewport={{ once: true }}
             custom={0.2}
           >
-            Log what you ship each week. Your proof page updates automatically
-            — projects, milestones, metrics, all in one link.
+            Log what you ship each week. Your proof page updates automatically —
+            projects, milestones, metrics, all in one link.
           </m.p>
 
           <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -173,9 +173,7 @@ export function HomeScreen() {
                 viewport={{ once: true }}
                 custom={0.25 + i * 0.1}
               >
-                <p className="font-mono text-xs text-primary/50">
-                  {item.step}
-                </p>
+                <p className="font-mono text-xs text-primary/50">{item.step}</p>
                 <h3 className="text-lg font-semibold text-foreground">
                   {item.title}
                 </h3>

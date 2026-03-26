@@ -3,7 +3,13 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
+import { AppSidebar } from "@/components/app-sidebar";
 import { AdaptiveNav } from "@/components/unified/AdaptiveNav";
+import {
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
 import { useAuthStore } from "@/stores/authStore";
 
 export default function AuthenticatedLayout({
@@ -65,7 +71,7 @@ export default function AuthenticatedLayout({
     );
   }
 
-  // Editor mode: AdaptiveNav renders its own floating pill
+  // Editor mode: AdaptiveNav renders its own floating pill — no sidebar
   if (isEditor) {
     return (
       <>
@@ -75,11 +81,22 @@ export default function AuthenticatedLayout({
     );
   }
 
-  // Standard mode: nav bar + content
+  // Standard authenticated mode: sidebar shell
   return (
-    <div className="min-h-screen bg-black">
-      <AdaptiveNav />
-      <main id="main-content">{children}</main>
-    </div>
+    <SidebarProvider>
+      <AppSidebar />
+      <SidebarInset>
+        {/* Thin top bar with sidebar toggle */}
+        <header className="flex h-12 items-center gap-2 border-b border-sidebar-border/50 px-4">
+          <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
+          <span className="text-[10px] text-muted-foreground/40 font-mono tracking-wider hidden md:block">
+            ⌘B
+          </span>
+        </header>
+        <main id="main-content" className="flex-1">
+          {children}
+        </main>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

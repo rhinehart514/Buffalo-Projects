@@ -1,111 +1,57 @@
-import { Slot } from "@radix-ui/react-slot";
-import { m } from "framer-motion";
 import * as React from "react";
+import { Slot } from "@radix-ui/react-slot";
+import { cva, type VariantProps } from "class-variance-authority";
 
-import { Loader2 } from "@/icons";
 import { cn } from "@/lib/utils";
-import {
-  buttonVariants,
-  type ButtonVariantProps,
-} from "@/styles/button-variants";
 
-type ButtonProps = React.ComponentProps<"button"> &
-  ButtonVariantProps & {
-    asChild?: boolean;
-    /**
-     * Enable micro-interactions (scale on hover/tap)
-     * @default true
-     */
-    animated?: boolean;
-    /**
-     * Show loading spinner and disable button
-     */
-    loading?: boolean;
-    /**
-     * Icon to display before button text
-     */
-    leftIcon?: React.ReactNode;
-    /**
-     * Icon to display after button text
-     */
-    rightIcon?: React.ReactNode;
-  };
+const buttonVariants = cva(
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  {
+    variants: {
+      variant: {
+        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        destructive:
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+        outline:
+          "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
+        secondary:
+          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        ghost: "hover:bg-accent hover:text-accent-foreground",
+        link: "text-primary underline-offset-4 hover:underline",
+      },
+      size: {
+        default: "h-10 px-4 py-2",
+        sm: "h-9 rounded-md px-3",
+        lg: "h-11 rounded-md px-8",
+        icon: "h-10 w-10",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
+  },
+);
 
-function Button({
-  className,
-  variant,
-  size,
-  block,
-  asChild = false,
-  animated = true,
-  loading = false,
-  leftIcon,
-  rightIcon,
-  disabled,
-  children,
-  ...props
-}: ButtonProps) {
-  const Comp = asChild ? Slot : "button";
+export interface ButtonProps
+  extends
+    React.ButtonHTMLAttributes<HTMLButtonElement>,
+    VariantProps<typeof buttonVariants> {
+  asChild?: boolean;
+}
 
-  // Enhanced micro-interactions using Framer Motion
-  // Different animations based on variant for premium feel
-  const isPrimary = variant === "primary" || variant === "default";
-  const isSecondary = variant === "secondary" || variant === "outline";
-
-  const motionProps = animated
-    ? {
-        whileHover: isPrimary
-          ? { scale: 1.02, y: -2 } // Lift effect for primary
-          : isSecondary
-            ? { scale: 1.01, y: -1 } // Subtle lift for secondary
-            : { scale: 1.03 }, // Default for others
-        whileTap: { scale: 0.98, y: 0 },
-        transition: {
-          type: "spring",
-          stiffness: 400,
-          damping: 30,
-        },
-      }
-    : {};
-
-  const content = (
-    <>
-      {loading && <Loader2 className="shrink-0" />}
-      {!loading && leftIcon && (
-        <span className="inline-flex shrink-0">{leftIcon}</span>
-      )}
-      {children && <span className="inline-flex">{children}</span>}
-      {rightIcon && <span className="inline-flex shrink-0">{rightIcon}</span>}
-    </>
-  );
-
-  if (asChild) {
-    // Can't wrap Slot with motion, so just use regular button
+const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ className, variant, size, asChild = false, ...props }, ref) => {
+    const Comp = asChild ? Slot : "button";
     return (
       <Comp
-        data-slot="button"
-        className={cn(buttonVariants({ variant, size, block, className }))}
-        disabled={disabled || loading}
+        className={cn(buttonVariants({ variant, size, className }))}
+        ref={ref}
         {...props}
-      >
-        {content}
-      </Comp>
+      />
     );
-  }
-
-  return (
-    // @ts-expect-error - Framer Motion types conflict with React HTMLAttributes for drag events
-    <m.button
-      data-slot="button"
-      className={cn(buttonVariants({ variant, size, block, className }))}
-      style={{ willChange: "transform, opacity" }}
-      disabled={disabled || loading}
-      {...motionProps}
-      {...(props as React.ButtonHTMLAttributes<HTMLButtonElement>)}
-    >
-      {content}
-    </m.button>
-  );
-}
+  },
+);
+Button.displayName = "Button";
 
 export { Button, buttonVariants };
