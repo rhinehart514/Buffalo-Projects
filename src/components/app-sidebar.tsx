@@ -255,18 +255,26 @@ export function AppSidebar() {
         {/* User section with mentor toggle */}
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton tooltip={user?.email ?? "Account"} size="lg">
-              <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sidebar-primary/15 border border-sidebar-primary/20 text-[10px] font-medium text-sidebar-primary">
-                {userInitial}
-              </div>
-              <div className="flex flex-col gap-0.5 leading-none">
-                <span className="text-xs font-medium truncate max-w-[140px]">
-                  {user?.displayName || user?.email?.split("@")[0] || "Builder"}
-                </span>
-                <span className="text-[10px] text-sidebar-foreground/50 truncate max-w-[140px]">
-                  {user?.email}
-                </span>
-              </div>
+            <SidebarMenuButton
+              asChild
+              tooltip={user?.email ?? "Account"}
+              size="lg"
+            >
+              <Link href="/dashboard/profile" onClick={closeMobileOnNav}>
+                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sidebar-primary/15 border border-sidebar-primary/20 text-[10px] font-medium text-sidebar-primary">
+                  {userInitial}
+                </div>
+                <div className="flex flex-col gap-0.5 leading-none">
+                  <span className="text-xs font-medium truncate max-w-[140px]">
+                    {user?.displayName ||
+                      user?.email?.split("@")[0] ||
+                      "Builder"}
+                  </span>
+                  <span className="text-[10px] text-sidebar-foreground/50 truncate max-w-[140px]">
+                    {user?.email}
+                  </span>
+                </div>
+              </Link>
             </SidebarMenuButton>
             <SidebarMenuBadge>
               <button
