@@ -10,7 +10,10 @@ import { adminDb } from "@/services/firebaseAdmin";
  * Rate limited to 3 requests per hour per user (stored in Firestore).
  */
 
-const GEMINI_API_KEY = process.env["GEMINI_API_KEY"] ?? "";
+const GEMINI_API_KEY =
+  process.env["GEMINI_API_KEY"] ??
+  process.env["NEXT_PUBLIC_GEMINI_API_KEY"] ??
+  "";
 const RATE_LIMIT_MAX = 3;
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 hour
 
@@ -116,7 +119,7 @@ export async function POST(request: Request) {
   let body: ChatRequestBody;
   try {
     body = (await request.json()) as ChatRequestBody;
-  } catch {
+  } catch (_err) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
