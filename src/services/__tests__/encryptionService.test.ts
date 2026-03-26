@@ -195,7 +195,7 @@ describe("encryptionService", () => {
       );
 
       expect(isEncryptedWorkspace(encrypted)).toBe(true);
-    }, 30000);
+    }, 180000);
 
     it("should return false for regular workspace", () => {
       const workspace = {

@@ -291,7 +291,7 @@ describe("DashboardScreen", () => {
       expect(screen.getByText("What are you looking for?")).toBeInTheDocument();
     });
     expect(
-      screen.getByRole("button", { name: /Start building/ }),
+      screen.getByRole("button", { name: /Let.s go/ }),
     ).toBeInTheDocument();
   });
 
@@ -380,13 +380,13 @@ describe("DashboardScreen", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /Next/ }));
 
-    // Step 3 — click "Start building"
+    // Step 3 — click "Let's go"
     await waitFor(() => {
       expect(
-        screen.getByRole("button", { name: /Start building/ }),
+        screen.getByRole("button", { name: /Let.s go/ }),
       ).toBeInTheDocument();
     });
-    fireEvent.click(screen.getByRole("button", { name: /Start building/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Let.s go/ }));
 
     // Verify the POST was called and success toast fired
     await waitFor(() => {
