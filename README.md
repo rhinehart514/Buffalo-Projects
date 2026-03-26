@@ -131,11 +131,11 @@ This is a **community project**, not a company product. Here's what that means:
 
 ✅ **Transparent decisions** - Community input shapes the roadmap. See [GOVERNANCE.md](./GOVERNANCE.md).
 
-✅ **Open source** - Code is public. Anyone can audit, fork, or run their own instance.
+✅ **Open source** - MIT licensed. Anyone can audit, fork, or run their own instance.
 
 ✅ **No monetization** - We're funded by community members who believe in this.
 
-For contribution guidelines, see [CONTRIBUTING.md](./CONTRIBUTING.md).
+For contribution guidelines, see [CONTRIBUTING.md](./CONTRIBUTING.md). For community standards, see [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md).
 
 ---
 
@@ -145,6 +145,7 @@ For contribution guidelines, see [CONTRIBUTING.md](./CONTRIBUTING.md).
 - Offline-first architecture means your canvas works without internet
 - Firestore rules enforce data privacy (only you see private workspaces)
 - All exports are available; deletion is permanent
+- See [SECURITY.md](./SECURITY.md) for reporting vulnerabilities
 - See [docs/SECURITY_VERIFICATION.md](./docs/SECURITY_VERIFICATION.md) for audit details
 
 ---
@@ -161,15 +162,11 @@ TL;DR:
 
 ---
 
-## License & Attribution
+## License
 
-Buffalo Projects is a **community-owned initiative**.
+MIT License. See [LICENSE](./LICENSE) for details.
 
-- Code: Open for audit and self-hosting
-- Data: Owned by creators, managed by community governance
-- Governance: Transparent, community-driven decisions
-
-Contact the Buffalo Projects team for partnership inquiries.
+Buffalo Projects is community-owned. Your data belongs to you.
 
 ---
 

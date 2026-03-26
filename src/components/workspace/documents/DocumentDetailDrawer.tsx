@@ -84,7 +84,6 @@ export function DocumentDetailDrawer({
       onDelete(document);
       onClose();
     } catch (error) {
-      console.error("Delete error:", error);
       toast.error("Failed to delete document");
       setIsDeleting(false);
     }

@@ -181,7 +181,7 @@ export async function fetchGBPStats(
     phone = loc.phoneNumbers?.primaryPhone;
     websiteUrl = loc.websiteUri;
   } catch (err) {
-    console.error("GBP: Failed to fetch business info:", err);
+    // Business info fetch failed — continue with defaults
   }
 
   // 2. Fetch reviews
@@ -214,7 +214,7 @@ export async function fetchGBPStats(
       }
     }
   } catch (err) {
-    console.error("GBP: Failed to fetch reviews:", err);
+    // Reviews fetch failed — continue with defaults
   }
 
   // 3. Fetch performance metrics (graceful — may not be available for all accounts)
@@ -309,7 +309,7 @@ export async function fetchGBPStats(
       }
     }
   } catch (err) {
-    console.error("GBP: Failed to fetch performance metrics:", err);
+    // Performance metrics fetch failed — continue with defaults
   }
 
   // Build 12-week engagement array (most recent last, matching GitHub commitActivity pattern)

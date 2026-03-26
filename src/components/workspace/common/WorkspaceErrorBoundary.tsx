@@ -182,7 +182,6 @@ export class WorkspaceErrorBoundary extends Component<
       // If save succeeds, show success message and navigate
       window.location.href = "/workspace";
     } catch (saveError) {
-      console.error("Failed to save workspace:", saveError);
       // Show non-blocking error and navigate to safety
       toast.error("Failed to save changes. Navigating back to Workspace.");
       window.location.href = "/workspace";

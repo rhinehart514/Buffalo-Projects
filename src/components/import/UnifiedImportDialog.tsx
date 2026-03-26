@@ -98,7 +98,6 @@ export function UnifiedImportDialog({
       onOpenChange(false);
       setTimeout(resetDialog, 300);
     } catch (error) {
-      console.error("URL import error:", error);
       // Error toast is handled by the parent
     } finally {
       setIsImportingUrl(false);
@@ -123,7 +122,6 @@ export function UnifiedImportDialog({
         onOpenChange(false);
         setTimeout(resetDialog, 300);
       } catch (error) {
-        console.error("File import error:", error);
         toast.error("Failed to process file. Please try again.");
         setSelectedFile(null);
       } finally {

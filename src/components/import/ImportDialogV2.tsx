@@ -115,7 +115,6 @@ export function ImportDialogV2({
       setStatusMessage("Extraction complete!");
       setIsExtracting(false);
     } catch (error) {
-      console.error("Import failed:", error);
       setIsExtracting(false);
       toast.error(
         error instanceof Error
@@ -153,7 +152,6 @@ export function ImportDialogV2({
       setStatusMessage("Extraction complete!");
       setIsExtracting(false);
     } catch (error) {
-      console.error("Text import failed:", error);
       setIsExtracting(false);
       toast.error(
         error instanceof Error

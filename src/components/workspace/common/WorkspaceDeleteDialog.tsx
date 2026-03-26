@@ -58,7 +58,6 @@ export function WorkspaceDeleteDialog({
       onClose();
       router.push("/dashboard");
     } catch (error) {
-      console.error("Delete failed:", error);
       toast.error(
         error instanceof Error ? error.message : "Failed to delete project",
       );

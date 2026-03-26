@@ -656,7 +656,6 @@ export function BusinessModelCanvasRefactored() {
                         description: `Saved as ${a.download}`,
                       });
                     } catch (error) {
-                      console.error("Export failed:", error);
                       toast.error("Failed to export canvas");
                     }
                   }}
@@ -696,7 +695,6 @@ export function BusinessModelCanvasRefactored() {
                           window.dispatchEvent(event);
                         }, 500);
                       } catch (error) {
-                        console.error("Snapshot failed:", error);
                         toast.error("Failed to create snapshot");
                       }
                     })();

@@ -526,7 +526,6 @@ export function DocumentManager({
 
         removeFromQueue(uploadId);
       } catch (error) {
-        console.error("Upload failed", error);
         updateQueue(uploadId, {
           status: "error",
           error: "Upload failed",
@@ -604,7 +603,6 @@ export function DocumentManager({
         }
         toast.success(`${document.name} removed.`);
       } catch (error) {
-        console.error("Failed to delete document", error);
         toast.error("Could not delete document right now.");
       }
     },

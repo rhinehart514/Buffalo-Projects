@@ -294,7 +294,6 @@ Return JSON only: {"valuePropositions":"...","customerSegments":"...","channels"
 
     const jsonMatch = geminiResponse.text.match(/\{[\s\S]*\}/);
     if (!jsonMatch) {
-      console.warn("Could not parse BMC JSON from Gemini response");
       return {};
     }
 
@@ -305,7 +304,6 @@ Return JSON only: {"valuePropositions":"...","customerSegments":"...","channels"
     }
     return parsed as Partial<CanvasState>;
   } catch (error) {
-    console.error("Failed to extract BMC from website:", error);
     return {};
   }
 }

@@ -198,8 +198,6 @@ async function extractFromImage(file: File): Promise<ImportResult> {
 
     return parseGeminiResponse(response, file);
   } catch (error) {
-    console.error("Image extraction failed:", error);
-
     if (error instanceof Error && error.message.includes("timed out")) {
       throw new Error(
         "Image analysis is taking too long. Please try a smaller image or try again later.",
@@ -223,7 +221,6 @@ async function extractFromText(
 
     return parseGeminiResponse(response, file, content);
   } catch (error) {
-    console.error("Text extraction failed:", error);
     throw new Error(
       `Failed to extract information from text: ${error instanceof Error ? error.message : "Unknown error"}`,
     );
@@ -342,8 +339,6 @@ Focus on extracting concrete information from the document. If a field is not me
     const geminiResponse = await geminiService.generateContent(prompt);
     return parseGeminiResponse(geminiResponse.text, file);
   } catch (error) {
-    console.error("PDF extraction failed:", error);
-
     // Provide helpful error messages
     if (error instanceof Error) {
       if (error.message.includes("pdf-parse")) {
@@ -482,9 +477,6 @@ function parseGeminiResponse(
       originalText,
     };
   } catch (error) {
-    console.error("Failed to parse Gemini response:", error);
-    console.error("Response was:", response);
-
     throw new Error(
       `Failed to parse AI response. The AI may have returned unexpected format. Please try again or use manual entry.`,
     );

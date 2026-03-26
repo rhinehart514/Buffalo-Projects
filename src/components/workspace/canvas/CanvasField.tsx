@@ -125,7 +125,6 @@ export const CanvasField = memo(
           );
         }
       } catch (error) {
-        console.error(error);
         toast.error(
           "Unable to fetch AI support right now. Try again in a minute.",
         );

@@ -160,7 +160,8 @@ export function AppSidebar() {
                 const active = item.exactMatch
                   ? pathname === item.href
                   : isActive(item.match);
-                const isExternal = item.title === "My Project Page" && builderHandle;
+                const isExternal =
+                  item.title === "My Project Page" && builderHandle;
                 return (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
@@ -171,7 +172,9 @@ export function AppSidebar() {
                       <Link
                         href={item.href}
                         onClick={closeMobileOnNav}
-                        {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                        {...(isExternal
+                          ? { target: "_blank", rel: "noopener noreferrer" }
+                          : {})}
                       >
                         <item.icon size={18} stroke={1.5} />
                         <span>{item.title}</span>
@@ -214,7 +217,6 @@ export function AppSidebar() {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-
       </SidebarContent>
 
       {/* ── Footer: settings + user ── */}

@@ -145,8 +145,6 @@ export function BMCFieldDialog({
         });
       }
     } catch (error) {
-      console.error("AI request failed:", error);
-
       // Show fallback suggestions
       setAiSuggestions([
         "Start by clearly defining the problem you're solving",

@@ -160,7 +160,7 @@ export async function fetchGitHubRepo(
         });
         readme = readmeData as unknown as string; // Raw format returns string
       } catch {
-        console.warn("README not found for repo:", parsed.repo);
+        // README not found — non-critical, continue without it
       }
 
       return {
@@ -185,21 +185,6 @@ export async function fetchGitHubRepo(
       const status = getErrorStatus(error);
       const message = getErrorMessage(error);
 
-      // Log full error details for debugging
-      console.error(
-        `GitHub API error (attempt ${attempt + 1}/${maxRetries + 1}):`,
-        {
-          owner: parsed.owner,
-          repo: parsed.repo,
-          status,
-          message,
-          error:
-            error instanceof Error
-              ? { name: error.name, message: error.message, stack: error.stack }
-              : error,
-        },
-      );
-
       // Don't retry 404s or client errors (4xx)
       if (status === 404) {
         throw new Error(
@@ -215,9 +200,6 @@ export async function fetchGitHubRepo(
 
       // Retry on server errors (5xx) or network errors
       if (attempt < maxRetries && (!status || status >= 500)) {
-        console.warn(
-          `Retrying GitHub request in ${500 * Math.pow(2, attempt)}ms...`,
-        );
         // Exponential backoff: 500ms, 1000ms
         await new Promise((resolve) =>
           setTimeout(resolve, 500 * Math.pow(2, attempt)),
@@ -296,7 +278,6 @@ Be specific. Infer what's not explicit. Each field needs real content, not place
 
     const jsonMatch = jsonText.match(/\{[\s\S]*\}/);
     if (!jsonMatch) {
-      console.warn("Could not parse BMC JSON from Gemini response");
       return {};
     }
 
@@ -307,7 +288,6 @@ Be specific. Infer what's not explicit. Each field needs real content, not place
     }
     return parsed as Partial<CanvasState>;
   } catch (error) {
-    console.error("Failed to extract BMC from README:", error);
     return {};
   }
 }
@@ -524,7 +504,6 @@ export async function importMultipleRepos(
       const result = await importFromGitHub(url);
       results.push(result);
     } catch (error: unknown) {
-      console.error(`Failed to import ${url}:`, error);
       // Continue with next repo instead of failing entire batch
     }
 

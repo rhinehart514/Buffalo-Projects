@@ -286,7 +286,6 @@ export async function importMultipleURLs(
         onProgress(i + 1, urls.length, url, "success");
       }
     } catch (error: unknown) {
-      console.error(`Failed to import ${url}:`, error);
       const message = error instanceof Error ? error.message : "Unknown error";
       failed.push({ url, error: message });
 

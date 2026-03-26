@@ -16,6 +16,7 @@ const SEEKING_OPTIONS = [
   "collaboration",
   "event",
   "resource",
+  "just looking",
 ] as const;
 
 export function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
@@ -141,7 +142,7 @@ export function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
         <p className="mt-3 text-base text-muted-foreground">
           {fromJoin || hasApplicationData
             ? "Your application was accepted. Confirm a few details and you\u2019re in."
-            : "Set up your builder profile in 30 seconds. No invite needed."}
+            : "Set up your profile in 30 seconds. Add projects whenever you\u2019re ready."}
         </p>
       </div>
 
@@ -192,14 +193,17 @@ export function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
               htmlFor="onboard-project"
               className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
             >
-              What are you building?
+              What are you working on?{" "}
+              <span className="normal-case font-normal tracking-normal text-muted-foreground/50">
+                optional
+              </span>
             </label>
             <input
               id="onboard-project"
               type="text"
               value={projectTitle}
               onChange={(e) => setProjectTitle(e.target.value)}
-              placeholder="A tool that..."
+              placeholder="A side project, class assignment, startup idea..."
               className="h-14 w-full rounded-lg border border-border bg-input px-4 text-base text-foreground placeholder:text-muted-foreground/50 focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20"
             />
           </div>
@@ -317,7 +321,7 @@ export function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
               disabled={submitting || !name.trim()}
               className="h-12 rounded-lg bg-primary px-8 text-sm font-semibold text-foreground hover:brightness-110 transition-all disabled:opacity-50"
             >
-              {submitting ? "Creating\u2026" : "Start building"}
+              {submitting ? "Creating\u2026" : "Let\u2019s go"}
             </button>
           </div>
         </div>

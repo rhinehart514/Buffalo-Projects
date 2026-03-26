@@ -148,8 +148,6 @@ export function ImportDialog({
         // Store result and move to review
         setImportResult(result);
       } catch (error) {
-        console.error("Import failed:", error);
-
         // Find current stage and mark as error
         const currentStage = stages.findIndex((s) => s.status === "processing");
         if (currentStage >= 0) {
@@ -241,8 +239,6 @@ export function ImportDialog({
 
         setImportResult(result);
       } catch (error) {
-        console.error("Text import failed:", error);
-
         const currentStage = stages.findIndex((s) => s.status === "processing");
         if (currentStage >= 0) {
           updateStage(

@@ -87,3 +87,18 @@ scripts/seed-*.mjs
 # rhino-os (eval/config — not project code)
 config/rhino.yml
 config/evals/
+
+# Internal operations (not for public distribution)
+PRODUCT_DIRECTION.md
+scripts/outreach-emails.md
+scripts/send-outreach-*.ts
+scripts/audit-all-users.ts
+scripts/audit-legacy-users.ts
+scripts/fix-legacy-to-solo.ts
+scripts/migrate-activate-all.ts
+scripts/migrate-to-multi-project.ts
+scripts/verify-cohort.ts
+scripts/set-privacy.ts
+
+# Planning artifacts
+.planning/

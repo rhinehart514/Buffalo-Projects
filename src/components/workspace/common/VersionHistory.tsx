@@ -81,7 +81,6 @@ export function VersionHistory({ onRestoreComplete }: VersionHistoryProps) {
       toast.success("Canvas restored to the selected snapshot.");
       setRestoreOpen(false);
     } catch (restoreError) {
-      console.error("Failed to restore version", restoreError);
       toast.error("Unable to restore this snapshot right now.");
     } finally {
       setRestoring(false);

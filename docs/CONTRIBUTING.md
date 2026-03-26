@@ -365,7 +365,9 @@ Buffalo Projects is committed to fostering a welcoming, respectful community.
 - Doxxing or privacy violations
 - Spam or bad-faith disruption
 
-**Report incidents to:** conduct@buffaloproject.io
+**Report incidents to:** conduct@buffaloprojects.com
+
+For the full Code of Conduct, see [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md).
 
 All reports are confidential. We take them seriously and respond within 48 hours.
 
@@ -375,8 +377,8 @@ All reports are confidential. We take them seriously and respond within 48 hours
 
 - **Setup problems?** Post in GitHub Discussions
 - **Want to contribute but unsure how?** Pick an issue and comment—we'll help
-- **Have an idea?** Open an issue or email hello@buffaloproject.io
-- **Found a security issue?** Email security@buffaloproject.io (don't post publicly)
+- **Have an idea?** Open an issue or email hello@buffaloprojects.com
+- **Found a security issue?** Email security@buffaloprojects.com (don't post publicly)
 
 ---
 
