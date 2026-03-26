@@ -123,9 +123,7 @@ describe("SoloDashboard", () => {
     );
 
     expect(
-      screen.getByText(
-        "Your dashboard builds itself as you connect tools.",
-      ),
+      screen.getByText("Your dashboard builds itself as you connect tools."),
     ).toBeInTheDocument();
   });
 
@@ -141,7 +139,9 @@ describe("SoloDashboard", () => {
       />,
     );
 
-    expect(screen.getAllByText("Connect GitHub").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("Connect GitHub").length).toBeGreaterThanOrEqual(
+      1,
+    );
   });
 
   it("shows onboarding checklist for new users", () => {
@@ -191,9 +191,7 @@ describe("SoloDashboard", () => {
     );
 
     expect(screen.getByText("No projects yet.")).toBeInTheDocument();
-    expect(
-      screen.getByText("Add your first project →"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Add your first project →")).toBeInTheDocument();
   });
 
   it("shows legacy workspaces as project cards", () => {

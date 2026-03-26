@@ -133,6 +133,8 @@ export interface Builder {
   /** @deprecated Use privacy: ProjectPrivacy instead */
   profilePublic: boolean;
   privacy: ProjectPrivacy;
+  sectionOrder?: string[];
+  shareToken?: string;
   defaultProjectId?: string;
   oneLiner?: string;
   metricLabel?: string;

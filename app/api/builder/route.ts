@@ -377,11 +377,54 @@ export async function PUT(request: Request) {
       updates["socialLinks"] = links;
     }
 
-    // ── Privacy — forced to private for now ──────────────────────────
-    // Going public is disabled. All profiles stay private.
-    if ("profilePublic" in body || "privacy" in body) {
-      updates["privacy"] = "private";
-      updates["profilePublic"] = false;
+    // ── Privacy ────────────────────────────────────────────────────────
+    if ("privacy" in body || "profilePublic" in body) {
+      const validPrivacy = ["private", "link", "public"] as const;
+      const requestedPrivacy = body["privacy"];
+
+      if (
+        typeof requestedPrivacy === "string" &&
+        validPrivacy.includes(requestedPrivacy as (typeof validPrivacy)[number])
+      ) {
+        updates["privacy"] = requestedPrivacy;
+        updates["profilePublic"] = requestedPrivacy === "public";
+
+        // Auto-generate share token for link-sharing if not already set
+        if (requestedPrivacy === "link" && !existing.shareToken) {
+          const { generateShareToken } = await import("@/lib/privacy");
+          updates["shareToken"] = generateShareToken();
+        }
+      } else if ("profilePublic" in body) {
+        // Legacy boolean support
+        const isPublic = body["profilePublic"] === true;
+        updates["privacy"] = isPublic ? "public" : "private";
+        updates["profilePublic"] = isPublic;
+      }
+    }
+
+    // ── Section order ────────────────────────────────────────────────
+    if ("sectionOrder" in body) {
+      if (!Array.isArray(body["sectionOrder"])) {
+        return NextResponse.json(
+          { error: "sectionOrder must be an array" },
+          { status: 400 },
+        );
+      }
+      const validSections = [
+        "languages",
+        "top-repos",
+        "projects",
+        "project-thinking",
+        "vouches",
+        "journey",
+        "github-activity",
+        "metrics",
+        "opportunities",
+      ];
+      const order = (body["sectionOrder"] as unknown[]).filter(
+        (s): s is string => typeof s === "string" && validSections.includes(s),
+      );
+      updates["sectionOrder"] = order;
     }
 
     // ── Metric timestamp ────────────────────────────────────────────

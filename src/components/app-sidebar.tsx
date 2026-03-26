@@ -1,8 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { type ComponentType, useCallback } from "react";
 import {
   IconLayoutDashboard,
   IconBriefcase,
@@ -11,6 +8,10 @@ import {
   IconLogout,
   IconPlugConnected,
 } from "@tabler/icons-react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { type ComponentType, useCallback } from "react";
 import { toast } from "sonner";
 
 import {
@@ -99,9 +100,13 @@ export function AppSidebar() {
           onClick={closeMobileOnNav}
           className="flex items-center gap-2 no-underline hover:no-underline group-data-[collapsible=icon]:justify-center"
         >
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-[10px] font-bold text-sidebar-primary-foreground">
-            BP
-          </div>
+          <Image
+            src="/favicon.svg"
+            alt="Buffalo Projects"
+            width={28}
+            height={28}
+            className="shrink-0 rounded-md"
+          />
           <span className="text-sm font-medium text-sidebar-foreground tracking-tight group-data-[collapsible=icon]:hidden">
             Buffalo Projects
           </span>

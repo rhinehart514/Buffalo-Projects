@@ -225,24 +225,69 @@ export function ProofPageIdentity({ builder }: Props) {
   );
 }
 
+function computeStreak(commitActivity: number[]): number {
+  let streak = 0;
+  for (let i = commitActivity.length - 1; i >= 0; i--) {
+    if (commitActivity[i]! > 0) {
+      streak++;
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
+
 function GitHubStatsRow({ stats }: { stats: GitHubStats }) {
   const totalCommits = stats.commitActivity.reduce((a, b) => a + b, 0);
+  const streak = computeStreak(stats.commitActivity);
+  const activeWeeks = stats.commitActivity.filter((c) => c > 0).length;
+  const avgWeekly =
+    activeWeeks > 0 ? Math.round(totalCommits / activeWeeks) : 0;
 
-  const items = [
-    totalCommits > 0 && `${totalCommits.toLocaleString()} commits`,
-    stats.totalStars > 0 && `${stats.totalStars} stars`,
-    stats.totalForks > 0 && `${stats.totalForks} forks`,
-    stats.repoCount > 0 && `${stats.repoCount} repos`,
-  ].filter(Boolean) as string[];
+  const pills: Array<{ icon: string; value: string; label: string }> = [];
 
-  if (items.length === 0) {
-    return null;
-  }
+  if (totalCommits > 0)
+    {pills.push({
+      icon: "//",
+      value: totalCommits.toLocaleString(),
+      label: "commits",
+    });}
+  if (streak > 0)
+    {pills.push({
+      icon: ">>",
+      value: `${streak}`,
+      label: `wk streak`,
+    });}
+  if (avgWeekly > 0)
+    {pills.push({ icon: "~", value: `${avgWeekly}`, label: "/wk" });}
+  if (stats.totalStars > 0)
+    {pills.push({
+      icon: "*",
+      value: `${stats.totalStars}`,
+      label: "stars",
+    });}
+  if (stats.repoCount > 0)
+    {pills.push({
+      icon: "#",
+      value: `${stats.repoCount}`,
+      label: "repos",
+    });}
+
+  if (pills.length === 0) {return null;}
 
   return (
-    <div className="flex flex-wrap items-center gap-3 text-[10px] text-foreground/30">
-      {items.map((item, i) => (
-        <span key={i}>{item}</span>
+    <div className="flex flex-wrap items-center gap-2">
+      {pills.map((pill, i) => (
+        <span
+          key={i}
+          className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-0.5 text-xs text-foreground/50"
+        >
+          <span className="font-mono text-[10px] text-foreground/30">
+            {pill.icon}
+          </span>
+          <span className="font-medium text-foreground/70">{pill.value}</span>
+          <span className="text-foreground/40">{pill.label}</span>
+        </span>
       ))}
     </div>
   );

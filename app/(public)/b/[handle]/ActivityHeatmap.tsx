@@ -4,7 +4,9 @@ import { HeatmapRect } from "@visx/heatmap";
 import { ParentSize } from "@visx/responsive";
 import { scaleLinear } from "@visx/scale";
 import { useTooltip, TooltipWithBounds } from "@visx/tooltip";
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback } from "react";
+
+import { CommitHeatmap } from "@/components/github/CommitHeatmap";
 
 interface Milestone {
   week: 1 | 2 | 3 | 4 | 5;
@@ -29,142 +31,7 @@ interface BinData {
   bins: BinDatum[];
 }
 
-// ── 52-week GitHub Commit Heatmap ─────────────────────────────────
-
-function CommitHeatmapInner({
-  commitActivity,
-  width,
-}: {
-  commitActivity: number[];
-  width: number;
-}) {
-  const {
-    tooltipOpen,
-    tooltipLeft,
-    tooltipTop,
-    tooltipData,
-    showTooltip,
-    hideTooltip,
-  } = useTooltip<{ commits: number; weekLabel: string }>();
-
-  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
-
-  const gap = 2;
-  const cellSize = Math.min(12, (width - gap * 51) / 52);
-  const gridWidth = cellSize * 52 + gap * 51;
-
-  // Month labels derived from current date
-  const monthLabels = useMemo(() => {
-    const labels: Array<{ label: string; x: number }> = [];
-    const now = new Date();
-    for (let i = 0; i < 52; i++) {
-      const weekDate = new Date(now.getTime() - (51 - i) * 7 * 86400000);
-      if (i === 0 || weekDate.getDate() <= 7) {
-        labels.push({
-          label: weekDate.toLocaleDateString("en-US", { month: "short" }),
-          x: i * (cellSize + gap),
-        });
-      }
-    }
-    return labels;
-  }, [cellSize, gap]);
-
-  const getColor = (count: number, hovered: boolean) => {
-    if (count === 0) {
-      return `hsl(var(--muted)${hovered ? " / 0.7" : ""})`;
-    }
-    if (count <= 3) {
-      return `hsl(var(--primary) / ${hovered ? "0.35" : "0.25"})`;
-    }
-    if (count <= 9) {
-      return `hsl(var(--primary) / ${hovered ? "0.6" : "0.5"})`;
-    }
-    return `hsl(var(--primary)${hovered ? " / 0.85" : ""})`;
-  };
-
-  const getWeekLabel = (idx: number) => {
-    const now = new Date();
-    const weekStart = new Date(now.getTime() - (51 - idx) * 7 * 86400000);
-    return `week of ${weekStart.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
-  };
-
-  return (
-    <div className="relative w-full">
-      {/* Month labels */}
-      <div className="relative h-4 mb-1" style={{ width: gridWidth }}>
-        {monthLabels.map((m, i) => (
-          <span
-            key={i}
-            className="absolute text-[9px] font-mono text-foreground/30"
-            style={{ left: m.x }}
-          >
-            {m.label}
-          </span>
-        ))}
-      </div>
-
-      {/* Cells */}
-      <div className="flex" style={{ gap: `${gap}px`, width: gridWidth }}>
-        {commitActivity.map((count, idx) => (
-          <div
-            key={idx}
-            style={{
-              width: cellSize,
-              height: cellSize,
-              borderRadius: 2,
-              backgroundColor: getColor(count, hoveredIdx === idx),
-              transition: "background-color 150ms ease",
-              cursor: "pointer",
-            }}
-            onMouseEnter={(e) => {
-              setHoveredIdx(idx);
-              const rect = e.currentTarget.getBoundingClientRect();
-              const parent = e.currentTarget
-                .closest(".relative")
-                ?.getBoundingClientRect();
-              if (parent) {
-                showTooltip({
-                  tooltipData: { commits: count, weekLabel: getWeekLabel(idx) },
-                  tooltipLeft: rect.left - parent.left + rect.width / 2,
-                  tooltipTop: rect.top - parent.top - 8,
-                });
-              }
-            }}
-            onMouseLeave={() => {
-              setHoveredIdx(null);
-              hideTooltip();
-            }}
-          />
-        ))}
-      </div>
-
-      {/* Tooltip */}
-      {tooltipOpen && tooltipData && (
-        <TooltipWithBounds
-          left={tooltipLeft}
-          top={tooltipTop}
-          style={{
-            position: "absolute",
-            backgroundColor: "hsl(var(--card))",
-            border: "1px solid hsl(var(--border))",
-            borderRadius: "6px",
-            padding: "6px 10px",
-            fontSize: "11px",
-            color: "hsl(var(--foreground))",
-            pointerEvents: "none",
-            whiteSpace: "nowrap",
-            zIndex: 1070,
-          }}
-        >
-          {tooltipData.commits} commit{tooltipData.commits !== 1 ? "s" : ""} ·{" "}
-          {tooltipData.weekLabel}
-        </TooltipWithBounds>
-      )}
-    </div>
-  );
-}
-
-// ── 5-week Milestone Heatmap (existing) ───────────────────────────
+// ── 5-week Milestone Heatmap ───────────────────────────────────
 
 function MilestoneHeatmapInner({
   milestones,
@@ -358,12 +225,7 @@ export function ActivityHeatmap(props: ActivityHeatmapProps) {
             return null;
           }
           if (hasCommitActivity) {
-            return (
-              <CommitHeatmapInner
-                commitActivity={props.commitActivity!}
-                width={width}
-              />
-            );
+            return <CommitHeatmap commitActivity={props.commitActivity!} />;
           }
           return (
             <MilestoneHeatmapInner

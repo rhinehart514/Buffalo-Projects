@@ -11,6 +11,7 @@ import {
   IconBook,
 } from "@tabler/icons-react";
 import { m } from "framer-motion";
+import Link from "next/link";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 
@@ -150,7 +151,8 @@ export default function DashboardOpportunities() {
                   key={option.id}
                   onClick={() => toggleInterest(option.id)}
                   whileTap={{ scale: 0.95 }}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm transition-all ${
+                  aria-pressed={isSelected}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2.5 text-sm transition-all ${
                     isSelected
                       ? "border-primary/30 bg-primary/10 text-foreground"
                       : "border-border bg-card text-muted-foreground hover:border-foreground/15 hover:text-foreground"
@@ -198,11 +200,19 @@ export default function DashboardOpportunities() {
           </button>
 
           {saved && (
-            <p className="text-xs text-muted-foreground">
-              We&apos;ll email{" "}
-              <span className="text-foreground">{user?.email}</span> when
-              opportunities go live.
-            </p>
+            <div className="space-y-1.5">
+              <p className="text-xs text-muted-foreground">
+                We&apos;ll email{" "}
+                <span className="text-foreground">{user?.email}</span> when
+                opportunities go live.
+              </p>
+              <Link
+                href="/dashboard"
+                className="text-xs text-primary hover:text-primary/80 transition-colors no-underline inline-block"
+              >
+                Back to dashboard &rarr;
+              </Link>
+            </div>
           )}
         </div>
       </div>

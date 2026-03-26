@@ -43,9 +43,15 @@ export function ActivityStreak({ workEntries }: ActivityStreakProps) {
   }
 
   function getIntensity(count: number): string {
-    if (count === 0) {return "bg-muted-foreground/10";}
-    if (count === 1) {return "bg-emerald-500/40";}
-    if (count <= 3) {return "bg-emerald-500/70";}
+    if (count === 0) {
+      return "bg-muted-foreground/10";
+    }
+    if (count === 1) {
+      return "bg-emerald-500/40";
+    }
+    if (count <= 3) {
+      return "bg-emerald-500/70";
+    }
     return "bg-emerald-500";
   }
 
@@ -56,6 +62,7 @@ export function ActivityStreak({ workEntries }: ActivityStreakProps) {
         initial="initial"
         animate="animate"
         className="flex items-center gap-1 mb-3"
+        aria-label={`Activity over 30 days: current streak ${currentStreak} day${currentStreak !== 1 ? "s" : ""}, longest streak ${longestStreak} day${longestStreak !== 1 ? "s" : ""}`}
       >
         {days.map((day) => (
           <m.div

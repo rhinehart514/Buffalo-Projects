@@ -180,9 +180,7 @@ export function useDashboardData() {
         fetch("/api/builder/work-entries?limit=50", { headers, signal }).catch(
           () => null,
         ),
-        fetch("/api/builder/workspaces", { headers, signal }).catch(
-          () => null,
-        ),
+        fetch("/api/builder/workspaces", { headers, signal }).catch(() => null),
       ];
 
       // Fetch pod data if builder has a pod

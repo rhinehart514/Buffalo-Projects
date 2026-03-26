@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  IconActivity,
-  IconFolders,
-  IconPlug,
-} from "@tabler/icons-react";
+import { IconActivity, IconFolders, IconPlug } from "@tabler/icons-react";
 import { m } from "framer-motion";
 import Link from "next/link";
 
@@ -82,7 +78,10 @@ export function QuickActionGrid({
                       action.primary ? "text-primary" : "text-muted-foreground"
                     }
                   />
-                  <span className="text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-all text-sm" aria-hidden="true">
+                  <span
+                    className="text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-all text-sm"
+                    aria-hidden="true"
+                  >
                     &rarr;
                   </span>
                 </div>

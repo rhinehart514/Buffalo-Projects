@@ -11,6 +11,7 @@ import { DashboardViewsCard } from "../components/DashboardViewsCard";
 import { PageStrengthBreakdown } from "../components/PageStrengthBreakdown";
 import { PageStrengthIndicator } from "../components/PageStrengthIndicator";
 import { PrivacyControl } from "../components/PrivacyControl";
+import { SectionCustomizer } from "../components/SectionCustomizer";
 import { ShareCard } from "../components/ShareCard";
 
 import { useProfileData } from "./hooks/useProfileData";
@@ -41,6 +42,32 @@ export function ProfileScreen() {
     setCurrentPrivacy(resolvePrivacy(builder.privacy, builder.profilePublic));
     setPrivacyInitialized(true);
   }
+
+  const handleSectionOrderSave = useCallback((order: string[]) => {
+    void (async () => {
+      try {
+        const { getAuth } = await import("firebase/auth");
+        const currentUser = getAuth().currentUser;
+        if (!currentUser) {return;}
+
+        const idToken = await currentUser.getIdToken();
+        const res = await fetch("/api/builder", {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${idToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ sectionOrder: order }),
+        });
+
+        if (!res.ok) {
+          toast.error("Failed to save layout");
+        }
+      } catch {
+        toast.error("Failed to save layout");
+      }
+    })();
+  }, []);
 
   const handlePrivacyChange = useCallback((privacy: ProjectPrivacy) => {
     setCurrentPrivacy(privacy);
@@ -137,7 +164,15 @@ export function ProfileScreen() {
             buffaloprojects.com/b/{builder.handle}
           </span>
         ) : (
-          "Set up your project page handle to get started."
+          <span>
+            Set up your project page handle to get started.{" "}
+            <Link
+              href="/dashboard/settings"
+              className="text-primary hover:text-primary/80 transition-colors no-underline"
+            >
+              Set up your handle &rarr;
+            </Link>
+          </span>
         )
       }
       action={
@@ -178,6 +213,14 @@ export function ProfileScreen() {
               nextAction={strengthResult.nextAction}
             />
           </div>
+        </m.div>
+
+        {/* Section Customizer */}
+        <m.div variants={staggerItem} className="mt-6">
+          <SectionCustomizer
+            initialOrder={builder.sectionOrder}
+            onSave={handleSectionOrderSave}
+          />
         </m.div>
 
         {/* Page Strength Breakdown */}

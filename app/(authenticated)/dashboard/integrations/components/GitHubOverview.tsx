@@ -1,9 +1,46 @@
 "use client";
 
-import { m } from "framer-motion";
-
-import { staggerContainer } from "@/lib/animations";
+import { CommitHeatmap } from "@/components/github/CommitHeatmap";
 import type { GitHubStats } from "@/types/accelerator";
+
+const LANGUAGE_COLORS: Record<string, string> = {
+  TypeScript: "#3178c6",
+  JavaScript: "#f1e05a",
+  Python: "#3572A5",
+  Java: "#b07219",
+  Go: "#00ADD8",
+  Rust: "#dea584",
+  Ruby: "#701516",
+  PHP: "#4F5D95",
+  "C++": "#f34b7d",
+  C: "#555555",
+  "C#": "#178600",
+  Swift: "#F05138",
+  Kotlin: "#A97BFF",
+  Dart: "#00B4AB",
+  Shell: "#89e051",
+  HTML: "#e34c26",
+  CSS: "#563d7c",
+  SCSS: "#c6538c",
+  Vue: "#41b883",
+  Svelte: "#ff3e00",
+};
+
+function relativeTime(dateStr: string): string {
+  const now = Date.now();
+  const then = new Date(dateStr).getTime();
+  const diffMs = now - then;
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+  const diffDays = Math.floor(diffMs / 86400000);
+
+  if (diffMins < 1) {return "just now";}
+  if (diffMins < 60) {return `${diffMins}m ago`;}
+  if (diffHours < 24) {return `${diffHours}h ago`;}
+  if (diffDays === 1) {return "yesterday";}
+  if (diffDays < 30) {return `${diffDays}d ago`;}
+  return `${Math.floor(diffDays / 30)}mo ago`;
+}
 
 interface GitHubOverviewProps {
   stats: GitHubStats;
@@ -11,44 +48,13 @@ interface GitHubOverviewProps {
 }
 
 export function GitHubOverview({ stats, username }: GitHubOverviewProps) {
-  // 52-week contribution heatmap
-  const maxCommits = Math.max(...stats.commitActivity, 1);
-
-  function getHeatColor(count: number): string {
-    if (count === 0) {
-      return "bg-muted-foreground/10";
-    }
-    const ratio = count / maxCommits;
-    if (ratio < 0.25) {
-      return "bg-emerald-500/30";
-    }
-    if (ratio < 0.5) {
-      return "bg-emerald-500/50";
-    }
-    if (ratio < 0.75) {
-      return "bg-emerald-500/70";
-    }
-    return "bg-emerald-500";
-  }
+  const totalCommits = stats.commitActivity.reduce((a, b) => a + b, 0);
 
   // Top languages by bytes
   const totalBytes = Object.values(stats.languages).reduce((a, b) => a + b, 0);
   const topLangs = Object.entries(stats.languages)
     .sort(([, a], [, b]) => b - a)
     .slice(0, 5);
-
-  const langColors: Record<string, string> = {
-    TypeScript: "bg-blue-500",
-    JavaScript: "bg-yellow-500",
-    Python: "bg-green-500",
-    Go: "bg-cyan-500",
-    Rust: "bg-orange-500",
-    Java: "bg-red-500",
-    Ruby: "bg-rose-500",
-    CSS: "bg-purple-500",
-    HTML: "bg-amber-500",
-    Shell: "bg-lime-500",
-  };
 
   return (
     <div className="rounded-xl border border-border bg-card p-5 space-y-5">
@@ -66,32 +72,27 @@ export function GitHubOverview({ stats, username }: GitHubOverviewProps) {
         </a>
       </div>
 
-      {/* 52-week heatmap */}
-      <div>
-        <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-2">
-          Contributions · 52 weeks
-        </p>
-        <m.div
-          variants={staggerContainer}
-          initial="initial"
-          animate="animate"
-          className="flex items-end gap-[2px]"
-        >
-          {stats.commitActivity.map((count, i) => (
-            <m.div
-              key={i}
-              variants={{
-                initial: { opacity: 0, scaleY: 0 },
-                animate: { opacity: 1, scaleY: 1 },
-              }}
-              transition={{ duration: 0.1, delay: i * 0.01 }}
-              className={`flex-1 rounded-sm ${getHeatColor(count)}`}
-              style={{ height: `${Math.max(4, (count / maxCommits) * 32)}px` }}
-              title={`Week ${i + 1}: ${count} commits`}
-            />
-          ))}
-        </m.div>
-      </div>
+      {/* Total commits stat */}
+      {totalCommits > 0 && (
+        <div className="flex items-baseline gap-2">
+          <span className="text-2xl font-bold text-foreground">
+            {totalCommits.toLocaleString()}
+          </span>
+          <span className="text-xs text-muted-foreground">
+            commits this year
+          </span>
+        </div>
+      )}
+
+      {/* 52-week heatmap — shared visx grid */}
+      {stats.commitActivity.some((c) => c > 0) && (
+        <div>
+          <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-2">
+            Contributions · 52 weeks
+          </p>
+          <CommitHeatmap commitActivity={stats.commitActivity} />
+        </div>
+      )}
 
       {/* Top languages */}
       {topLangs.length > 0 && (
@@ -104,8 +105,11 @@ export function GitHubOverview({ stats, username }: GitHubOverviewProps) {
             {topLangs.map(([lang, bytes]) => (
               <div
                 key={lang}
-                className={`${langColors[lang] ?? "bg-muted-foreground/40"}`}
-                style={{ width: `${(bytes / totalBytes) * 100}%` }}
+                style={{
+                  width: `${(bytes / totalBytes) * 100}%`,
+                  backgroundColor: LANGUAGE_COLORS[lang] ?? "#8b8b8b",
+                }}
+                aria-label={`${lang}: ${Math.round((bytes / totalBytes) * 100)}%`}
               />
             ))}
           </div>
@@ -117,7 +121,10 @@ export function GitHubOverview({ stats, username }: GitHubOverviewProps) {
                 className="flex items-center gap-1.5 text-[10px] text-muted-foreground"
               >
                 <span
-                  className={`inline-block h-2 w-2 rounded-full ${langColors[lang] ?? "bg-muted-foreground/40"}`}
+                  className="inline-block h-2 w-2 rounded-full"
+                  style={{
+                    backgroundColor: LANGUAGE_COLORS[lang] ?? "#8b8b8b",
+                  }}
                 />
                 {lang} · {Math.round((bytes / totalBytes) * 100)}%
               </span>
@@ -135,16 +142,62 @@ export function GitHubOverview({ stats, username }: GitHubOverviewProps) {
           <div className="space-y-1.5">
             {stats.recentCommits.slice(0, 5).map((commit) => (
               <div key={commit.sha} className="flex items-center gap-2">
-                <span className="text-[10px] text-muted-foreground/50 font-mono shrink-0">
+                <a
+                  href={`https://github.com/${username}/${commit.repo}/commit/${commit.sha}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[10px] text-primary/50 hover:text-primary font-mono shrink-0 transition-colors no-underline"
+                >
                   {commit.sha.slice(0, 7)}
-                </span>
+                </a>
                 <p className="text-xs text-foreground truncate flex-1">
                   {commit.message}
                 </p>
                 <span className="text-[10px] text-muted-foreground/40 shrink-0">
-                  {commit.repo}
+                  {relativeTime(commit.date)}
                 </span>
               </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Top Repos */}
+      {stats.topRepos.length > 0 && (
+        <div>
+          <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-2">
+            Top repos
+          </p>
+          <div className="space-y-1.5">
+            {stats.topRepos.slice(0, 3).map((repo) => (
+              <a
+                key={repo.name}
+                href={repo.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 group no-underline"
+              >
+                <span className="text-xs text-foreground group-hover:text-primary transition-colors truncate flex-1">
+                  {repo.name}
+                </span>
+                {repo.language && (
+                  <span className="flex items-center gap-1 text-[10px] text-muted-foreground/50 shrink-0">
+                    <span
+                      className="inline-block h-1.5 w-1.5 rounded-full"
+                      style={{
+                        backgroundColor:
+                          LANGUAGE_COLORS[repo.language] ?? "#8b8b8b",
+                      }}
+                    />
+                    {repo.language}
+                  </span>
+                )}
+                {repo.stars > 0 && (
+                  <span className="text-[10px] text-muted-foreground/40 shrink-0">
+                    {repo.stars} stars
+                  </span>
+                )}
+              </a>
             ))}
           </div>
         </div>

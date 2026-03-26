@@ -28,7 +28,17 @@ export function RecentActivityStrip({ workEntries }: RecentActivityStripProps) {
   const recent = workEntries.slice(0, 3);
 
   if (recent.length === 0) {
-    return null;
+    return (
+      <div className="mt-6 rounded-xl border border-border bg-card p-4">
+        <p className="text-xs text-muted-foreground">No recent activity yet.</p>
+        <Link
+          href="/dashboard/log"
+          className="text-xs text-primary hover:text-primary/80 transition-colors no-underline mt-1 inline-block"
+        >
+          Log your first entry &rarr;
+        </Link>
+      </div>
+    );
   }
 
   return (

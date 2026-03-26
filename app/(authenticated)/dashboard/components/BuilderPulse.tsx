@@ -18,6 +18,7 @@ export function BuilderPulse({ workEntries }: BuilderPulseProps) {
   });
 
   const entryDates = new Set(workEntries.map((e) => e.dateKey));
+  const activeDays = days.filter((day) => entryDates.has(day)).length;
 
   return (
     <div className="mb-6">
@@ -29,6 +30,7 @@ export function BuilderPulse({ workEntries }: BuilderPulseProps) {
         initial="initial"
         animate="animate"
         className="flex items-center gap-1.5"
+        aria-label={`Builder activity: ${activeDays} of 14 days active`}
       >
         {days.map((day) => {
           const hasEntry = entryDates.has(day);
@@ -43,7 +45,6 @@ export function BuilderPulse({ workEntries }: BuilderPulseProps) {
               className={`h-3 w-3 rounded-full ${
                 hasEntry ? "bg-emerald-500" : "bg-muted-foreground/15"
               }`}
-              title={day}
             />
           );
         })}

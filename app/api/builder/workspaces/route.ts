@@ -24,15 +24,11 @@ export async function GET(request: Request) {
 
     const workspaces = snapshot.docs.map((doc) => {
       const data = doc.data();
-      const bmcData = data["bmcData"] as
-        | Record<string, string>
-        | undefined;
+      const bmcData = data["bmcData"] as Record<string, string> | undefined;
       const lastMod = data["lastModified"] as
         | { toDate?: () => Date }
         | undefined;
-      const created = data["createdAt"] as
-        | { toDate?: () => Date }
-        | undefined;
+      const created = data["createdAt"] as { toDate?: () => Date } | undefined;
 
       return {
         id: doc.id,

@@ -47,11 +47,11 @@ export function ShareCard({ handle, views }: ShareCardProps) {
         </div>
       ) : (
         <div className="space-y-2">
-          <div className="relative rounded-lg bg-secondary/50 p-3">
-            <p className="text-xs text-muted-foreground pr-8">{shareText}</p>
+          <div className="flex items-start gap-2 rounded-lg bg-secondary/50 p-3">
+            <p className="text-xs text-muted-foreground flex-1">{shareText}</p>
             <button
               onClick={handleCopy}
-              className="absolute top-2 right-2 p-1.5 rounded-md hover:bg-secondary transition-colors text-muted-foreground hover:text-foreground"
+              className="shrink-0 p-1.5 rounded-md hover:bg-secondary transition-colors text-muted-foreground hover:text-foreground"
               aria-label="Copy share text"
             >
               {copied ? (
