@@ -117,7 +117,7 @@ export function LogWorkScreen() {
 
   const milestoneSubtitle =
     milestones.length === 0
-      ? "Start building your proof page with your first entry."
+      ? "Start building your project page with your first entry."
       : `${milestones.length} milestone${milestones.length !== 1 ? "s" : ""} logged`;
 
   return (
@@ -129,10 +129,7 @@ export function LogWorkScreen() {
             <div className="flex gap-1">
               {Array.from({ length: Math.min(milestones.length, 10) }).map(
                 (_, i) => (
-                  <div
-                    key={i}
-                    className="h-2 w-6 rounded-full bg-primary"
-                  />
+                  <div key={i} className="h-2 w-6 rounded-full bg-primary" />
                 ),
               )}
               {milestones.length < 10 &&
@@ -164,7 +161,7 @@ export function LogWorkScreen() {
               All 5 milestones complete
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Your proof page is building itself. Edit past entries below.
+              Your project page is building itself. Edit past entries below.
             </p>
           </div>
         )}

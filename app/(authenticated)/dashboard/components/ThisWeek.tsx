@@ -100,7 +100,7 @@ export function ThisWeek({
         <div className="rounded-xl border border-success/20 bg-success/[0.04] p-6 space-y-4 text-center">
           <p className="text-lg font-semibold text-success">Program complete</p>
           <p className="text-sm text-muted-foreground">
-            You shipped 5 milestones. Your proof page is live — share it with
+            You shipped 5 milestones. Your project page is live — share it with
             employers, mentors, and anyone who should see what you built.
           </p>
           <div className="flex items-center justify-center gap-3 pt-2">
@@ -108,7 +108,7 @@ export function ThisWeek({
               href={`/b/${builder.handle}`}
               className="inline-flex items-center gap-2 rounded-full bg-success px-6 py-3 text-sm font-medium text-foreground hover:brightness-110 transition-all"
             >
-              View your proof page →
+              View your project page →
             </Link>
             {builder.workspaceCode && (
               <Link

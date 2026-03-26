@@ -66,7 +66,7 @@ function renderMilestones(
         <span style="color: #9ca3af;"> shipped:</span>
         <span style="color: #d1d5db;"> &ldquo;${escapeHtml(truncate(m.shipped, 120))}&rdquo;</span>
         <br/>
-        <a href="${siteUrl}/b/${encodeURIComponent(m.handle)}" style="color: #3b82f6; font-size: 13px; text-decoration: none;">View proof page &rarr;</a>
+        <a href="${siteUrl}/b/${encodeURIComponent(m.handle)}" style="color: #3b82f6; font-size: 13px; text-decoration: none;">View project page &rarr;</a>
       </td>
     </tr>`,
     )
@@ -182,7 +182,7 @@ export function generateDigestEmail(
           <tr>
             <td style="padding: 0 0 32px 0;">
               <p style="margin: 0 0 12px 0; font-size: 14px; color: #9ca3af;">
-                Your proof page: <a href="${siteUrl}/b/${encodeURIComponent(builder.handle)}" style="color: #3b82f6; text-decoration: none;">${escapeHtml(siteUrl)}/b/${escapeHtml(builder.handle)}</a>
+                Your project page: <a href="${siteUrl}/b/${encodeURIComponent(builder.handle)}" style="color: #3b82f6; text-decoration: none;">${escapeHtml(siteUrl)}/b/${escapeHtml(builder.handle)}</a>
               </p>
               <a href="${siteUrl}/dashboard" style="display: inline-block; padding: 12px 24px; background: #3b82f6; color: #ffffff; font-size: 14px; font-weight: 600; text-decoration: none; border-radius: 6px;">View your dashboard</a>
             </td>

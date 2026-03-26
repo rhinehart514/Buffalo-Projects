@@ -57,7 +57,7 @@ export function PreLaunchDashboard({
           {/* Setup Checklist */}
           <div className="rounded-xl border border-border bg-card p-6 space-y-4">
             <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-              Set up your proof page
+              Set up your project page
             </p>
 
             <div className="space-y-3">
@@ -93,10 +93,10 @@ export function PreLaunchDashboard({
               />
             </div>
 
-            {/* Proof page link */}
+            {/* Project page link */}
             <div className="flex items-center justify-between pt-2 border-t border-border">
               <p className="text-xs text-muted-foreground">
-                Your proof page:{" "}
+                Your project page:{" "}
                 <span className="text-muted-foreground">
                   buffaloprojects.com/b/{builder.handle}
                 </span>

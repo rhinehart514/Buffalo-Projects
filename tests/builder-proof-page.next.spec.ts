@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("Builder proof page — /b/[handle]", () => {
+test.describe("Builder project page — /b/[handle]", () => {
   test("Nonexistent handle shows not-found state without crashing", async ({
     page,
   }) => {
@@ -19,11 +19,11 @@ test.describe("Builder proof page — /b/[handle]", () => {
     expect(hasNotFound).toBe(true);
   });
 
-  test("Proof page is accessible without authentication", async ({ page }) => {
+  test("Project page is accessible without authentication", async ({ page }) => {
     await page.goto("/b/nonexistent-handle-xyz-999", {
       waitUntil: "networkidle",
     });
-    // Should NOT redirect to /signin — proof pages are public
+    // Should NOT redirect to /signin — project pages are public
     expect(page.url()).not.toContain("/signin");
   });
 
@@ -37,7 +37,7 @@ test.describe("Builder proof page — /b/[handle]", () => {
   });
 });
 
-test.describe("Builder proof page — content structure (if builders exist)", () => {
+test.describe("Builder project page — content structure (if builders exist)", () => {
   /**
    * Discover a valid handle from the public API, then verify the page
    * actually loads successfully (not an error boundary). Returns the handle

@@ -42,7 +42,7 @@ export function GoPublicModal({
   };
 
   const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-    "I just published my proof page on Buffalo Projects! Check it out:",
+    "I just published my project page on Buffalo Projects! Check it out:",
   )}&url=${encodeURIComponent(pageUrl)}`;
 
   const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(pageUrl)}`;

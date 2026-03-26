@@ -130,7 +130,7 @@ export function GitHubHeartbeatCard({ builder }: Props) {
               {connecting ? "Connecting..." : "Connect GitHub"}
             </p>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Auto-populate your proof page from your git history
+              Auto-populate your project page from your git history
             </p>
             {syncError && (
               <p className="text-xs text-red-500 mt-0.5">{syncError}</p>

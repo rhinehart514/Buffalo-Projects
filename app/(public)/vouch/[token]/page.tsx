@@ -132,7 +132,7 @@ export default function VouchPage() {
           Thanks for your vouch!
         </h1>
         <p className="text-sm text-muted-foreground">
-          Your vouch will appear on {builderName}&apos;s proof page.
+          Your vouch will appear on {builderName}&apos;s project page.
         </p>
         <Link
           href="/"
@@ -156,7 +156,7 @@ export default function VouchPage() {
         </h1>
         <p className="text-sm text-muted-foreground">
           Write 1-2 sentences about their work. This will appear on their public
-          proof page.
+          project page.
         </p>
       </div>
 

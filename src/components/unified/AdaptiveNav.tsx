@@ -171,7 +171,7 @@ export function AdaptiveNav() {
           href={builderHandle ? `/b/${builderHandle}` : "/dashboard"}
           className={`text-xs text-muted-foreground/80 hover:text-foreground transition-colors ${focusRing}`}
         >
-          ← My Proof Page
+          ← My Project Page
         </Link>
         <span className="text-border">|</span>
         <button
@@ -219,12 +219,12 @@ export function AdaptiveNav() {
           <div className="flex items-center gap-6">
             {isAuthenticated ? (
               <>
-                {/* Core nav — Proof Page primary, Dashboard secondary */}
+                {/* Core nav — Project Page primary, Dashboard secondary */}
                 <Link
                   href={builderHandle ? `/b/${builderHandle}` : "/dashboard"}
                   className={`text-sm transition-colors ${isActive("/b")} hidden sm:block ${focusRing}`}
                 >
-                  My Proof Page
+                  My Project Page
                 </Link>
                 <Link
                   href="/dashboard"
@@ -303,7 +303,7 @@ export function AdaptiveNav() {
                   href="/signup"
                   className={`hidden text-sm font-medium text-foreground bg-primary px-5 py-2 rounded-full hover:brightness-110 transition-all sm:inline-flex ${focusRing}`}
                 >
-                  Get your proof page
+                  Get your project page
                 </Link>
 
                 {/* Mobile hamburger */}
@@ -332,7 +332,7 @@ export function AdaptiveNav() {
               className={`text-sm transition-colors ${isActive("/b")} ${focusRing}`}
               onClick={closeMobileMenu}
             >
-              My Proof Page
+              My Project Page
             </Link>
             <Link
               href="/dashboard"
@@ -390,7 +390,7 @@ export function AdaptiveNav() {
               className={`text-sm font-medium text-primary hover:text-primary transition-colors py-3 ${focusRing}`}
               onClick={closeMobileMenu}
             >
-              Get your proof page
+              Get your project page
             </Link>
           </div>
         )}

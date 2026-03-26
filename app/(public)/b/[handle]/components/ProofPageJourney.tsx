@@ -34,7 +34,12 @@ interface Props {
   commitActivity?: number[];
 }
 
-export function ProofPageJourney({ builder, milestones, handle, commitActivity }: Props) {
+export function ProofPageJourney({
+  builder,
+  milestones,
+  handle,
+  commitActivity,
+}: Props) {
   const isSolo = builder.mode === "solo";
 
   return (

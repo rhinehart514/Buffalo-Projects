@@ -303,13 +303,17 @@ export function ProjectsScreen() {
         {projects.length === 0 && !showForm && (
           <div className="rounded-xl border border-dashed border-border bg-card/50 p-16 text-center">
             <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-secondary mb-4">
-              <IconFolders size={24} className="text-muted-foreground" stroke={1.5} />
+              <IconFolders
+                size={24}
+                className="text-muted-foreground"
+                stroke={1.5}
+              />
             </div>
             <p className="text-sm font-medium text-foreground">
               No projects yet
             </p>
             <p className="mt-1 text-xs text-muted-foreground max-w-xs mx-auto">
-              Projects show up on your proof page. Add what you&apos;re working
+              Projects show up on your project page. Add what you&apos;re working
               on — side projects, class work, anything you&apos;re building.
             </p>
             <button

@@ -77,7 +77,7 @@ export async function GET(request: Request) {
     if (builder.githubRepoUrl) {
       links.push(`- GitHub: ${builder.githubRepoUrl}`);
     }
-    links.push(`- Proof page: https://buffaloprojects.com/b/${builder.handle}`);
+    links.push(`- Project page: https://buffaloprojects.com/b/${builder.handle}`);
     if (links.length > 0) {
       lines.push("## Links");
       lines.push("");

@@ -179,7 +179,7 @@ describe("BuilderDirectory", () => {
     expect(screen.queryByText("extra")).not.toBeInTheDocument();
   });
 
-  it("links builder cards to proof page", () => {
+  it("links builder cards to project page", () => {
     render(
       <BuilderDirectory initialBuilders={[makeBuilder({ handle: "jane" })]} />,
     );
@@ -314,7 +314,7 @@ describe("BuilderDirectory", () => {
     render(<BuilderDirectory initialBuilders={[]} />);
 
     expect(
-      screen.getByText("Every builder gets a proof page"),
+      screen.getByText("Every builder gets a project page"),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /Get early access/ }),
@@ -326,7 +326,7 @@ describe("BuilderDirectory", () => {
     render(<BuilderDirectory initialBuilders={[]} />);
 
     expect(
-      screen.getByText("Proof pages are coming soon."),
+      screen.getByText("Project pages are coming soon."),
     ).toBeInTheDocument();
   });
 

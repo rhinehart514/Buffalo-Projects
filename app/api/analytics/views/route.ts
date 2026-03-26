@@ -5,7 +5,7 @@ import { verifyAuth } from "@/lib/auth";
 import { adminDb } from "@/services/firebaseAdmin";
 
 // ── POST /api/analytics/views — public, no auth ────────────────────
-// Records a view on a builder's proof page.
+// Records a view on a builder's project page.
 
 export async function POST(request: Request) {
   try {

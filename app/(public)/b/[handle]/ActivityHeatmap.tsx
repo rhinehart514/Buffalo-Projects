@@ -104,10 +104,7 @@ function CommitHeatmapInner({
       </div>
 
       {/* Cells */}
-      <div
-        className="flex"
-        style={{ gap: `${gap}px`, width: gridWidth }}
-      >
+      <div className="flex" style={{ gap: `${gap}px`, width: gridWidth }}>
         {commitActivity.map((count, idx) => (
           <div
             key={idx}
@@ -159,7 +156,8 @@ function CommitHeatmapInner({
             zIndex: 1070,
           }}
         >
-          {tooltipData.commits} commit{tooltipData.commits !== 1 ? "s" : ""} · {tooltipData.weekLabel}
+          {tooltipData.commits} commit{tooltipData.commits !== 1 ? "s" : ""} ·{" "}
+          {tooltipData.weekLabel}
         </TooltipWithBounds>
       )}
     </div>
@@ -172,7 +170,11 @@ function MilestoneHeatmapInner({
   milestones,
   totalWeeks = 5,
   width,
-}: { milestones: Milestone[]; totalWeeks?: number; width: number }) {
+}: {
+  milestones: Milestone[];
+  totalWeeks?: number;
+  width: number;
+}) {
   const {
     tooltipOpen,
     tooltipLeft,

@@ -31,7 +31,7 @@ export function DashboardMetricCard({ builder }: DashboardMetricCardProps) {
       ) : (
         <div>
           <p className="text-xs text-muted-foreground">
-            Add a key metric to show impact on your proof page.
+            Add a key metric to show impact on your project page.
           </p>
           <Link
             href="/dashboard/settings"

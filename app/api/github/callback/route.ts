@@ -154,7 +154,9 @@ export async function GET(request: Request) {
 
     // Fire-and-forget: fetch full GitHub stats in background
     fetchGitHubStats(accessToken, githubUser.login)
-      .then((stats) => updateBuilder(uid, { githubStats: stats } as Record<string, unknown>))
+      .then((stats) =>
+        updateBuilder(uid, { githubStats: stats } as Record<string, unknown>),
+      )
       .catch(() => {
         // Stats fetch failed — non-blocking, user can re-sync later
       });

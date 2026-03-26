@@ -99,13 +99,13 @@ export function BuilderDirectory({ initialBuilders }: BuilderDirectoryProps) {
         </p>
 
         <div className="mt-12 space-y-8">
-          {/* What a proof page looks like */}
+          {/* What a project page looks like */}
           <div className="rounded-xl border border-border bg-card p-8">
             <p className="text-[10px] font-mono text-primary/70 uppercase tracking-wider mb-4">
               What you get
             </p>
             <h2 className="text-xl font-semibold text-foreground">
-              Every builder gets a proof page
+              Every builder gets a project page
             </h2>
             <p className="mt-3 text-sm text-muted-foreground leading-relaxed max-w-lg">
               A live page at buffaloprojects.com/b/you that shows what you
@@ -142,7 +142,7 @@ export function BuilderDirectory({ initialBuilders }: BuilderDirectoryProps) {
               </p>
             </div>
             <p className="mt-4 text-xs text-muted-foreground">
-              Example proof page preview. Yours will be real.
+              Example project page preview. Yours will be real.
             </p>
           </div>
 
@@ -150,7 +150,7 @@ export function BuilderDirectory({ initialBuilders }: BuilderDirectoryProps) {
           <div className="rounded-xl border border-dashed border-border bg-card p-8 text-center">
             <p className="text-base text-foreground">Launching soon.</p>
             <p className="mt-2 text-sm text-muted-foreground">
-              This page will fill up with builders and their proof pages.
+              This page will fill up with builders and their project pages.
             </p>
             <Link
               href="/signup"
@@ -285,7 +285,7 @@ export function BuilderDirectory({ initialBuilders }: BuilderDirectoryProps) {
         <div className="rounded-xl border border-dashed border-border bg-card p-12 text-center">
           <p className="text-sm text-muted-foreground">
             {initialBuilders.length === 0
-              ? "Proof pages are coming soon."
+              ? "Project pages are coming soon."
               : "No builders match your search."}
           </p>
           {initialBuilders.length === 0 && (

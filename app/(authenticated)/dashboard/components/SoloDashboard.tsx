@@ -76,7 +76,7 @@ export function SoloDashboard({
   const isNew = milestones.length === 0 && projects.length === 0;
 
   const subtitle = isNew ? (
-    "Your proof page is empty. Log your first milestone to get started."
+    "Your project page is empty. Log your first milestone to get started."
   ) : (
     <>
       {milestones.length} milestone{milestones.length !== 1 ? "s" : ""} shipped
@@ -86,7 +86,7 @@ export function SoloDashboard({
         href={`/b/${builder.handle}`}
         className="text-primary hover:text-primary/80 transition-colors no-underline"
       >
-        View proof page &rarr;
+        View project page &rarr;
       </Link>
     </>
   );
@@ -112,7 +112,7 @@ export function SoloDashboard({
             </p>
             <p className="text-xs text-muted-foreground mt-0.5">
               {isNew
-                ? "Submit your first milestone to start your proof page."
+                ? "Submit your first milestone to start your project page."
                 : "What did you ship this week?"}
             </p>
           </div>
@@ -128,7 +128,7 @@ export function SoloDashboard({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-8">
-        {/* Proof page card + privacy */}
+        {/* Project page card + privacy */}
         <div className="space-y-3">
           <DashboardProofCard builder={builder} />
           <PrivacyControl

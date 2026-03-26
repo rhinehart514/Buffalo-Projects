@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 
 /**
  * Legacy project showcase route.
- * Proof pages now live at /b/[handle].
+ * Project pages now live at /b/[handle].
  * Return 404 so search engines drop stale links.
  */
 export default function LegacyProjectPage() {

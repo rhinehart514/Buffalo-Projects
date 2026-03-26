@@ -17,7 +17,7 @@ interface WebhookPayload {
 
 /**
  * POST /api/github/webhook
- * Receives GitHub webhook events and updates builder proof page data.
+ * Receives GitHub webhook events and updates builder project page data.
  * On push events, incrementally updates githubStats without a full re-sync.
  */
 export async function POST(request: Request) {

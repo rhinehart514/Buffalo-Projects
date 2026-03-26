@@ -127,7 +127,7 @@ export default async function ProjectPage({ params }: Props) {
           href={`/b/${handle}`}
           className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground/70 transition-colors"
         >
-          &larr; Back to {builder.name}&apos;s proof page
+          &larr; Back to {builder.name}&apos;s project page
         </Link>
 
         {/* ── Project Header ────────────────────────────────────── */}

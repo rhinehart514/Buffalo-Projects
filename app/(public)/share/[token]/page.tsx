@@ -10,7 +10,7 @@ interface Props {
 /**
  * Share token redirect page.
  * Looks up the project by its share token and redirects to the builder's
- * proof page with the token as a query parameter for access.
+ * project page with the token as a query parameter for access.
  */
 export default async function ShareRedirectPage({ params }: Props) {
   const { token } = await params;

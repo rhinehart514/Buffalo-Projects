@@ -56,7 +56,7 @@ export function AppSidebar() {
 
   const navItems = [
     {
-      title: "Proof Page",
+      title: "Project Page",
       href: proofPageHref,
       icon: IconFileDescription,
       match: "/b",

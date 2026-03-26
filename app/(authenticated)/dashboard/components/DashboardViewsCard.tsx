@@ -157,7 +157,7 @@ export function DashboardViewsCard({ handle }: DashboardViewsCardProps) {
         </>
       ) : (
         <p className="text-xs text-muted-foreground">
-          No view data yet. Share your proof page to start tracking.
+          No view data yet. Share your project page to start tracking.
         </p>
       )}
     </div>

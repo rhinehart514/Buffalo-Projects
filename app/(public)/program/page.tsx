@@ -12,11 +12,11 @@ import {
 export const metadata: Metadata = {
   title: "Program — Buffalo Projects",
   description:
-    "Five weeks. One project. A cohort of builders pushing you forward. Ship milestones and build a living proof page — not a certificate. Free, hybrid, starts Spring 2026.",
+    "Five weeks. One project. A cohort of builders pushing you forward. Ship milestones and build a living project page — not a certificate. Free, hybrid, starts Spring 2026.",
   openGraph: {
     title: "Program — Buffalo Projects",
     description:
-      "Five weeks. One project. A cohort of builders pushing you forward. Ship milestones and build a living proof page — not a certificate.",
+      "Five weeks. One project. A cohort of builders pushing you forward. Ship milestones and build a living project page — not a certificate.",
     url: "https://buffaloprojects.com/program",
     siteName: "Buffalo Projects",
     type: "website",
@@ -59,7 +59,7 @@ export default function ProgramPage() {
         </h1>
         <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
           Five weeks. One project. A cohort of builders pushing you forward.
-          Over 5 weeks, you ship milestones and build a living proof page that
+          Over 5 weeks, you ship milestones and build a living project page that
           shows what you built — not a certificate.
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -67,7 +67,7 @@ export default function ProgramPage() {
             href="/dashboard"
             className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-medium text-primary-foreground transition-all hover:bg-primary-hover"
           >
-            Start your proof page &rarr;
+            Start your project page &rarr;
           </Link>
           <Link
             href="/signup"
@@ -152,7 +152,7 @@ export default function ProgramPage() {
           <p className="mt-4 text-base leading-relaxed text-muted-foreground">
             No tuition. No equity. No hidden fees. Buffalo Projects is free
             because building shouldn&apos;t cost money — it should cost effort.
-            You walk away with a proof page — a living record of your
+            You walk away with a project page — a living record of your
             milestones, your pod, and what you shipped.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -160,7 +160,7 @@ export default function ProgramPage() {
               href="/dashboard"
               className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-medium text-primary-foreground transition-all hover:bg-primary-hover"
             >
-              Start your proof page &rarr;
+              Start your project page &rarr;
             </Link>
             <Link
               href="/mentor"
@@ -182,7 +182,7 @@ export default function ProgramPage() {
             <div className="grid gap-6 md:grid-cols-3">
               <div>
                 <h3 className="text-sm font-medium text-foreground">
-                  Proof page
+                  Project page
                 </h3>
                 <p className="mt-2 text-sm text-muted-foreground">
                   Your work becomes a living portfolio at

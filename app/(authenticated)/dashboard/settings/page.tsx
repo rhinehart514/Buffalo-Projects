@@ -504,14 +504,14 @@ export default function SettingsPage() {
   return (
     <PageShell
       title="Settings"
-      subtitle="Manage your proof page and builder profile."
+      subtitle="Manage your project page and builder profile."
       action={
         originalBuilder.handle ? (
           <Link
             href={`/b/${originalBuilder.handle}`}
             className="text-sm text-primary hover:text-primary transition-colors no-underline"
           >
-            View proof page →
+            View project page →
           </Link>
         ) : undefined
       }
@@ -554,7 +554,7 @@ export default function SettingsPage() {
           onChange={setOneLiner}
           placeholder="Building..."
           maxLength={100}
-          helpText="Shown on your proof page hero."
+          helpText="Shown on your project page hero."
         />
         <TextareaField
           label="Bio"
@@ -620,7 +620,7 @@ export default function SettingsPage() {
           <div className="mt-3 rounded-lg border border-border bg-card p-4">
             <p className="text-xs text-muted-foreground mb-3">
               Connect GitHub to auto-detect your tech stack, sync activity, and
-              keep your proof page fresh.
+              keep your project page fresh.
             </p>
             <a
               href="/api/github/connect"
@@ -802,7 +802,7 @@ export default function SettingsPage() {
           placeholder="47/month"
         />
         <p className="text-xs text-foreground/30">
-          One number that shows your impact. Updates your proof page instantly.
+          One number that shows your impact. Updates your project page instantly.
         </p>
       </Section>
 
@@ -848,7 +848,7 @@ export default function SettingsPage() {
           <div>
             <p className="text-sm text-foreground">Profile public</p>
             <p className="text-xs text-foreground/30">
-              When off, your proof page is hidden from the public directory.
+              When off, your project page is hidden from the public directory.
             </p>
           </div>
           <button
@@ -942,7 +942,7 @@ export default function SettingsPage() {
         <Section title="Built with Buffalo">
           <p className="text-sm text-muted-foreground">
             Add this badge to your live project&apos;s footer or about page.
-            Creates a backlink from your deployed site to your proof page.
+            Creates a backlink from your deployed site to your project page.
           </p>
 
           {/* Preview */}
@@ -985,7 +985,7 @@ export default function SettingsPage() {
       <Section title="Get Vouches">
         <p className="text-sm text-muted-foreground">
           Share a link with someone who can vouch for your work. Their vouch
-          will appear on your proof page.
+          will appear on your project page.
         </p>
 
         {/* Generate / display vouch link */}

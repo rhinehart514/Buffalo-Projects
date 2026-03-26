@@ -224,7 +224,7 @@ describe("ThisWeek", () => {
 
     expect(screen.getByText("Program complete")).toBeInTheDocument();
     expect(screen.getByText(/You shipped 5 milestones/)).toBeInTheDocument();
-    expect(screen.getByText(/View your proof page/)).toBeInTheDocument();
+    expect(screen.getByText(/View your project page/)).toBeInTheDocument();
   });
 
   // ─── Previous Milestones History ────────────────────────────────

@@ -168,7 +168,7 @@ describe("ProgramPage", () => {
     render(<ProgramPage />);
 
     const proofPageLinks = screen.getAllByRole("link", {
-      name: /Start your proof page/,
+      name: /Start your project page/,
     });
     expect(proofPageLinks.length).toBeGreaterThan(0);
 

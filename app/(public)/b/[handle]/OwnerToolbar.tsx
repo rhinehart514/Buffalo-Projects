@@ -8,15 +8,15 @@ interface Props {
 }
 
 /**
- * Floating toolbar shown only when the logged-in user views their own proof page.
+ * Floating toolbar shown only when the logged-in user views their own project page.
  * Provides quick access back to dashboard and key actions.
- * This is the seed of the v5 "owner mode" — proof page as workspace.
+ * This is the seed of the v5 "owner mode" — project page as workspace.
  */
 export function OwnerToolbar({ builderUid }: Props) {
   const [isOwner, setIsOwner] = useState(false);
 
   useEffect(() => {
-    // Check if the current Firebase user owns this proof page
+    // Check if the current Firebase user owns this project page
     import("firebase/auth")
       .then(({ getAuth, onAuthStateChanged }) => {
         const auth = getAuth();

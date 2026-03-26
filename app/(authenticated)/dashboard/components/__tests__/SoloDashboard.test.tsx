@@ -154,7 +154,7 @@ describe("SoloDashboard", () => {
 
     expect(
       screen.getByText(
-        "Your proof page is empty. Log your first milestone to get started.",
+        "Your project page is empty. Log your first milestone to get started.",
       ),
     ).toBeInTheDocument();
   });
@@ -239,13 +239,13 @@ describe("SoloDashboard", () => {
     );
 
     expect(
-      screen.getByText("Submit your first milestone to start your proof page."),
+      screen.getByText("Submit your first milestone to start your project page."),
     ).toBeInTheDocument();
   });
 
-  // ─── Proof Page Card ──────────────────────────────────────────
+  // ─── Project Page Card ──────────────────────────────────────────
 
-  it("shows builder name and proof page URL", () => {
+  it("shows builder name and project page URL", () => {
     render(
       <SoloDashboard
         builder={makeBuilder({ name: "Jane Doe" })}

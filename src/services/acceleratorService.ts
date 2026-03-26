@@ -251,7 +251,7 @@ export async function listBuildersByPod(podId: string): Promise<Builder[]> {
   );
 }
 
-// ── Workspaces (server-side read for proof page sync) ───────────────
+// ── Workspaces (server-side read for project page sync) ───────────────
 
 export interface WorkspaceData {
   bmcData?: Record<string, { items: string[] }>;

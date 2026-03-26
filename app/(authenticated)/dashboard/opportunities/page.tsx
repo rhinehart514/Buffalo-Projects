@@ -84,8 +84,8 @@ export default function DashboardOpportunities() {
       {/* ── Interest picker ── */}
       <div className="mb-8">
         <p className="text-xs text-muted-foreground mb-4">
-          Select the types of opportunities you care about. When we launch
-          this board, your proof page tags will determine what shows up.
+          Select the types of opportunities you care about. When we launch this
+          board, your project page tags will determine what shows up.
         </p>
 
         <div className="flex flex-wrap gap-2">
@@ -101,7 +101,9 @@ export default function DashboardOpportunities() {
                     : "border-border bg-card text-muted-foreground hover:border-foreground/15 hover:text-foreground"
                 }`}
               >
-                {isSelected && <IconCheck size={14} stroke={2.5} className="text-primary" />}
+                {isSelected && (
+                  <IconCheck size={14} stroke={2.5} className="text-primary" />
+                )}
                 {option.label}
               </button>
             );
@@ -122,18 +124,14 @@ export default function DashboardOpportunities() {
                 : "bg-secondary text-muted-foreground border border-border"
           }`}
         >
-          {saving
-            ? "Saving..."
-            : saved
-              ? "Saved"
-              : "Save preferences"}
+          {saving ? "Saving..." : saved ? "Saved" : "Save preferences"}
         </button>
 
         {saved && (
           <p className="text-xs text-muted-foreground">
             We&apos;ll email{" "}
-            <span className="text-foreground">{user?.email}</span> when
-            the board goes live.
+            <span className="text-foreground">{user?.email}</span> when the
+            board goes live.
           </p>
         )}
       </div>

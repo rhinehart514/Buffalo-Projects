@@ -20,7 +20,7 @@ export function celebrateMilestone({
 
   const proofUrl = `https://buffaloprojects.com/b/${handle}`;
   const tweetText = encodeURIComponent(
-    `Just shipped my Week ${week} milestone with @BuffaloProjects! Check out my proof page: ${proofUrl}`,
+    `Just shipped my Week ${week} milestone with @BuffaloProjects! Check out my project page: ${proofUrl}`,
   );
   const linkedInUrl = encodeURIComponent(proofUrl);
 
@@ -28,8 +28,8 @@ export function celebrateMilestone({
     ? "Program complete!"
     : "Milestone shipped!";
   const description = isCompletion
-    ? `You shipped all 5 milestones. Your proof page is live.`
-    : `Week ${week} milestone submitted. Your proof page has been updated.`;
+    ? `You shipped all 5 milestones. Your project page is live.`
+    : `Week ${week} milestone submitted. Your project page has been updated.`;
 
   toast(title, {
     description,

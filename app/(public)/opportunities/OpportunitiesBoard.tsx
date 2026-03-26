@@ -445,7 +445,7 @@ export function OpportunitiesBoard() {
                   <p className="mt-3 text-sm text-muted-foreground leading-relaxed max-w-lg">
                     Internships, jobs, grants, mentorships, and collaborations
                     from organizations in the Buffalo ecosystem and beyond.
-                    Matched to your proof page — what you built, not just what
+                    Matched to your project page — what you built, not just what
                     you claim.
                   </p>
                   <div className="mt-6 space-y-2">

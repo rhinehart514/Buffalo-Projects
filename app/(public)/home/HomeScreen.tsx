@@ -41,7 +41,7 @@ export function HomeScreen() {
     },
     {
       title: "Back a builder",
-      desc: "Vouch for someone whose work you've witnessed. Your name on their proof page carries weight.",
+      desc: "Vouch for someone whose work you've witnessed. Your name on their project page carries weight.",
       cta: "Browse builders",
       href: "/builders",
     },
@@ -77,7 +77,7 @@ export function HomeScreen() {
             animate="visible"
             custom={0.15}
           >
-            A proof page that builds itself as you work. Launching soon.
+            A project page that builds itself as you work. Launching soon.
           </m.p>
 
           <m.div
@@ -132,7 +132,7 @@ export function HomeScreen() {
             viewport={{ once: true }}
             custom={0.1}
           >
-            A proof page that builds itself.
+            A project page that builds itself.
           </m.h2>
           <m.p
             className="mt-4 text-base text-muted-foreground md:text-lg"
@@ -142,7 +142,7 @@ export function HomeScreen() {
             viewport={{ once: true }}
             custom={0.2}
           >
-            Log what you ship each week. Your proof page updates automatically —
+            Log what you ship each week. Your project page updates automatically —
             projects, milestones, metrics, all in one link.
           </m.p>
 
@@ -156,12 +156,12 @@ export function HomeScreen() {
               {
                 step: "02",
                 title: "Your page builds itself",
-                desc: "Projects, milestones, metrics, and vouches — organized into one proof page automatically.",
+                desc: "Projects, milestones, metrics, and vouches — organized into one project page automatically.",
               },
               {
                 step: "03",
                 title: "Share one link",
-                desc: "Send your proof page to employers, investors, or collaborators. Your work speaks for itself.",
+                desc: "Send your project page to employers, investors, or collaborators. Your work speaks for itself.",
               },
             ].map((item, i) => (
               <m.div
@@ -196,7 +196,7 @@ export function HomeScreen() {
               href="/b/jacob-rhinehart"
               className="text-sm text-primary hover:text-primary/80 transition-colors no-underline"
             >
-              See a real proof page &rarr;
+              See a real project page &rarr;
             </Link>
           </m.div>
         </div>

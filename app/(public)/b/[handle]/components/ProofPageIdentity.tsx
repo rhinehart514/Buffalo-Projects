@@ -115,9 +115,7 @@ export function ProofPageIdentity({ builder }: Props) {
       </div>
 
       {/* GitHub Stats Row */}
-      {builder.githubStats && (
-        <GitHubStatsRow stats={builder.githubStats} />
-      )}
+      {builder.githubStats && <GitHubStatsRow stats={builder.githubStats} />}
 
       {/* Tags */}
       {uniqueTags.length > 0 && (

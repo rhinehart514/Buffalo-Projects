@@ -160,7 +160,7 @@ export async function GET(
               fontSize: 24,
             }}
           >
-            <span>Proof Page</span>
+            <span>Project Page</span>
             <span>{baseUrl.replace(/^https?:\/\//, "")}</span>
           </div>
         </div>

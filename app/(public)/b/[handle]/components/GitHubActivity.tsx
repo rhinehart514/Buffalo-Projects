@@ -38,12 +38,8 @@ type ActivityItem =
 export function GitHubActivity({ recentCommits, releases }: Props) {
   // Merge and sort by date, take 5
   const items: ActivityItem[] = [
-    ...recentCommits.map(
-      (c) => ({ type: "commit" as const, ...c }),
-    ),
-    ...releases.map(
-      (r) => ({ type: "release" as const, ...r }),
-    ),
+    ...recentCommits.map((c) => ({ type: "commit" as const, ...c })),
+    ...releases.map((r) => ({ type: "release" as const, ...r })),
   ]
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, 5);

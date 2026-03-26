@@ -1,5 +1,5 @@
 /**
- * Shared utilities for proof page and project page rendering.
+ * Shared utilities for project page rendering.
  */
 
 /** Safely extract hostname from a URL string. Returns null on invalid URLs. */

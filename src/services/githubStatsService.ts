@@ -73,18 +73,11 @@ export async function fetchGitHubStats(
     const batch = repos.slice(i, i + 3);
     await Promise.all(
       batch.map(async (repo) => {
-        const [owner, repoName] = repo.full_name.split("/") as [
-          string,
-          string,
-        ];
+        const [owner, repoName] = repo.full_name.split("/") as [string, string];
 
         // Commit activity (52 weeks)
         try {
-          const activity = await fetchCommitActivity(
-            octokit,
-            owner,
-            repoName,
-          );
+          const activity = await fetchCommitActivity(octokit, owner, repoName);
           if (activity) {
             for (let w = 0; w < 52 && w < activity.length; w++) {
               commitActivity[w] = (commitActivity[w] ?? 0) + (activity[w] ?? 0);

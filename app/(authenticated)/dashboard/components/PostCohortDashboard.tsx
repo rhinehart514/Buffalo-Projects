@@ -108,7 +108,7 @@ export function PostCohortDashboard({
           {/* Header */}
           <div>
             <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
-              Your proof page is live.
+              Your project page is live.
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
               {milestones.length} milestones shipped. Keep building,{" "}
@@ -116,7 +116,7 @@ export function PostCohortDashboard({
             </p>
           </div>
 
-          {/* Proof Page Hero Card */}
+          {/* Project Page Hero Card */}
           <div className="rounded-xl border border-border bg-card overflow-hidden">
             {/* Preview area */}
             <div className="relative bg-gradient-to-br from-primary/[0.06] to-card p-8 md:p-10">
@@ -175,7 +175,7 @@ export function PostCohortDashboard({
                   href={`/b/${builder.handle}`}
                   className="rounded-lg bg-primary px-4 py-2 text-xs font-medium text-foreground hover:brightness-110 transition-all"
                 >
-                  View proof page
+                  View project page
                 </Link>
                 <button
                   onClick={() => void handleShare()}
@@ -193,10 +193,10 @@ export function PostCohortDashboard({
             </div>
           </div>
 
-          {/* Proof Page Views */}
+          {/* Project Page Views */}
           <div className="rounded-xl border border-border bg-card p-6 space-y-3">
             <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-              Proof page views
+              Project page views
             </p>
             {viewStats ? (
               <>
@@ -242,7 +242,7 @@ export function PostCohortDashboard({
               Keep it alive
             </p>
             <p className="text-xs text-muted-foreground">
-              Connect integrations to auto-update your proof page.
+              Connect integrations to auto-update your project page.
             </p>
 
             <div className="space-y-3">
@@ -311,7 +311,7 @@ export function PostCohortDashboard({
                   >
                     {hasMetric
                       ? `Update your metric — ${builder.metricLabel}: ${builder.metricValue ?? "not set"}`
-                      : "Add a key metric to your proof page"}
+                      : "Add a key metric to your project page"}
                   </span>
                 </div>
                 <Link
@@ -368,7 +368,7 @@ export function PostCohortDashboard({
               onClick={() => void handleShare()}
               className="text-xs text-primary hover:text-primary transition-colors pt-1"
             >
-              {copied ? "Copied!" : "Share your proof page →"}
+              {copied ? "Copied!" : "Share your project page →"}
             </button>
           </div>
         </div>

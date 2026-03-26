@@ -1,7 +1,7 @@
 /**
  * Page Strength scoring.
  *
- * Measures how "complete" a builder's proof page is.
+ * Measures how "complete" a builder's project page is.
  * Returns a 0-100 score, a breakdown of what's done,
  * and a suggested next action.
  *

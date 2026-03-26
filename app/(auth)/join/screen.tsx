@@ -168,7 +168,7 @@ function ClaimHandle({
           Step 1 of 2
         </p>
         <h1 className="setup-row mt-4 text-4xl md:text-5xl font-bold tracking-tight text-foreground">
-          Claim your proof page URL.
+          Claim your project page URL.
         </h1>
         <p className="setup-row mt-4 text-base text-muted-foreground">
           This is permanent and public — choose something you&rsquo;d put on a
@@ -361,7 +361,7 @@ function SetupDone({ handle }: { handle: string }) {
           You&rsquo;re set
         </p>
         <h1 className="setup-row mt-6 text-4xl md:text-6xl font-bold tracking-tight text-foreground">
-          Your proof page is live.
+          Your project page is live.
         </h1>
         <p className="setup-row mt-8 text-base md:text-lg leading-relaxed text-muted-foreground font-mono">
           buffaloprojects.com/b/{handle}
@@ -371,7 +371,7 @@ function SetupDone({ handle }: { handle: string }) {
             href={`/b/${handle}`}
             className="inline-flex items-center gap-2 rounded-full bg-primary px-8 py-3 text-sm font-medium text-foreground transition-all hover:bg-primary-hover"
           >
-            View your proof page
+            View your project page
           </Link>
           <button
             onClick={() => router.replace("/dashboard")}

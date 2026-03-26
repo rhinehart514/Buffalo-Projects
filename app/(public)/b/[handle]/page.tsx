@@ -91,7 +91,7 @@ export default async function BuilderProofPage({
       getVouchesForBuilder(builder.uid),
       getBuilderProjects(builder.uid),
     ]);
-    // Fetch workspace data if builder has one (for canvas → proof page sync)
+    // Fetch workspace data if builder has one (for canvas → project page sync)
     if (builder.workspaceCode) {
       workspace = await getWorkspaceByCode(builder.workspaceCode);
     }

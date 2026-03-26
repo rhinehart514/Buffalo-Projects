@@ -24,8 +24,8 @@ const WHAT_YOU_GET = [
     desc: "Every opportunity is matched to builders by what they actually build. No keyword spam, no manual filtering.",
   },
   {
-    title: "See proof pages, not resumes",
-    desc: "Builder proof pages show shipped work, logged milestones, and verified contributions. Real output, not self-reported bullet points.",
+    title: "See project pages, not resumes",
+    desc: "Builder project pages show shipped work, logged milestones, and verified contributions. Real output, not self-reported bullet points.",
   },
   {
     title: "Your LinkedIn company page linked",
@@ -51,7 +51,7 @@ const STEPS = [
   {
     number: "03",
     title: "Builders find you",
-    desc: "Matched builders see your opportunities on their dashboard. You see their proof pages — what they shipped, not what they claim.",
+    desc: "Matched builders see your opportunities on their dashboard. You see their project pages — what they shipped, not what they claim.",
   },
 ];
 
@@ -87,7 +87,7 @@ export function ForOrganizationsScreen() {
           animate="visible"
           custom={0.2}
         >
-          Buffalo Projects is a proof page platform where work is logged,
+          Buffalo Projects is a project page platform where work is logged,
           verified, and visible. As an organization, you post opportunities and
           get matched to builders by what they actually ship — not what they put
           on a resume.

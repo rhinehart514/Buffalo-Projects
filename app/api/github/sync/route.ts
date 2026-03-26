@@ -21,15 +21,15 @@ export async function POST(request: Request) {
 
   const builder = await getBuilderWithToken(decoded.uid);
   if (!builder) {
-    return NextResponse.json(
-      { error: "Builder not found" },
-      { status: 404 },
-    );
+    return NextResponse.json({ error: "Builder not found" }, { status: 404 });
   }
 
   if (!builder.githubAccessToken) {
     return NextResponse.json(
-      { error: "not_connected", message: "No GitHub token stored. Connect GitHub first." },
+      {
+        error: "not_connected",
+        message: "No GitHub token stored. Connect GitHub first.",
+      },
       { status: 400 },
     );
   }
@@ -46,14 +46,20 @@ export async function POST(request: Request) {
     accessToken = decryptToken(builder.githubAccessToken);
   } catch {
     return NextResponse.json(
-      { error: "token_invalid", message: "Stored token could not be decrypted." },
+      {
+        error: "token_invalid",
+        message: "Stored token could not be decrypted.",
+      },
       { status: 500 },
     );
   }
 
   try {
     const stats = await fetchGitHubStats(accessToken, builder.githubUsername);
-    await updateBuilder(decoded.uid, { githubStats: stats } as Record<string, unknown>);
+    await updateBuilder(decoded.uid, { githubStats: stats } as Record<
+      string,
+      unknown
+    >);
     return NextResponse.json({ ok: true, syncedAt: stats.syncedAt });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error";

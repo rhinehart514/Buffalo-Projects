@@ -14,7 +14,7 @@ const jsonLd = {
       url: SITE_URL,
       name: SITE_NAME,
       description:
-        "Open source recognition infrastructure for builders. A proof page that builds itself as you work.",
+        "Open source recognition infrastructure for builders. A project page that builds itself as you work.",
     },
     {
       "@type": "Organization",
@@ -26,7 +26,7 @@ const jsonLd = {
         url: `${SITE_URL}/logo.png`,
       },
       description:
-        "Open source recognition infrastructure for builders. A proof page that builds itself as you work.",
+        "Open source recognition infrastructure for builders. A project page that builds itself as you work.",
     },
   ],
 };
@@ -34,11 +34,11 @@ const jsonLd = {
 export const metadata: Metadata = {
   title: "Buffalo Projects — You Built Something. Nobody Saw It.",
   description:
-    "A proof page that builds itself as you work. Open source recognition infrastructure for builders.",
+    "A project page that builds itself as you work. Open source recognition infrastructure for builders.",
   openGraph: {
     title: "Buffalo Projects — You Built Something. Nobody Saw It.",
     description:
-      "A proof page that builds itself as you work. Open source recognition infrastructure for builders.",
+      "A project page that builds itself as you work. Open source recognition infrastructure for builders.",
     url: SITE_URL,
     siteName: SITE_NAME,
     images: [
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Buffalo Projects — You Built Something. Nobody Saw It.",
     description:
-      "Open source recognition infrastructure for builders. A proof page that builds itself as you work.",
+      "Open source recognition infrastructure for builders. A project page that builds itself as you work.",
     images: [`${SITE_URL}/og.png`],
   },
   alternates: {

@@ -125,7 +125,7 @@ export function DashboardScreen() {
     user?.email?.split("@")[0] ||
     "Builder";
 
-  // Everyone gets the same dashboard — proof page cockpit.
+  // Everyone gets the same dashboard — project page cockpit.
   // Cohort-specific features (pods, curriculum) show as cards within it.
   return (
     <SoloDashboard
