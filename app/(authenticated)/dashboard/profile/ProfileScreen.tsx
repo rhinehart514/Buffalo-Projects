@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  IconCheck,
-  IconCopy,
-  IconDeviceFloppy,
-} from "@tabler/icons-react";
+import { IconCheck, IconCopy, IconDeviceFloppy } from "@tabler/icons-react";
 import { m } from "framer-motion";
 import Link from "next/link";
 import { useState, useCallback, useEffect } from "react";
@@ -257,13 +253,9 @@ function ProfileEditor({ builder }: { builder: Builder }) {
   const [name, setName] = useState(builder.name ?? "");
   const [oneLiner, setOneLiner] = useState(builder.oneLiner ?? "");
   const [bio, setBio] = useState(builder.bio ?? "");
-  const [tagsInput, setTagsInput] = useState(
-    (builder.tags ?? []).join(", "),
-  );
+  const [tagsInput, setTagsInput] = useState((builder.tags ?? []).join(", "));
   const [twitter, setTwitter] = useState(builder.socialLinks?.twitter ?? "");
-  const [linkedin, setLinkedin] = useState(
-    builder.socialLinks?.linkedin ?? "",
-  );
+  const [linkedin, setLinkedin] = useState(builder.socialLinks?.linkedin ?? "");
   const [github, setGithub] = useState(builder.socialLinks?.github ?? "");
   const [website, setWebsite] = useState(builder.socialLinks?.website ?? "");
 
@@ -286,7 +278,17 @@ function ProfileEditor({ builder }: { builder: Builder }) {
     if (changed) {
       setLastSaved(null);
     }
-  }, [name, oneLiner, bio, tagsInput, twitter, linkedin, github, website, builder]);
+  }, [
+    name,
+    oneLiner,
+    bio,
+    tagsInput,
+    twitter,
+    linkedin,
+    github,
+    website,
+    builder,
+  ]);
 
   const handleSave = useCallback(async () => {
     setSaving(true);

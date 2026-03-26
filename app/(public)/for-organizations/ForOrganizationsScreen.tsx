@@ -274,8 +274,8 @@ export function ForOrganizationsScreen() {
             custom={0.1}
           >
             No platform fee, no middleman, no paywall. Tell us about your
-            organization and we&apos;ll set you up with a dashboard, auto-matched
-            builders, and the ability to post opportunities.
+            organization and we&apos;ll set you up with a dashboard,
+            auto-matched builders, and the ability to post opportunities.
           </m.p>
           <OrgRequestForm />
           <m.div

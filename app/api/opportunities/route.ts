@@ -30,8 +30,12 @@ export async function GET(request: Request) {
     );
 
     const builder = await getBuilder(decoded.uid);
-    const tags = builder?.tags ?? [];
-    const all = await getMatchedOpportunities(tags);
+    const builderTags = builder?.tags ?? [];
+    const githubTags = Object.keys(builder?.githubStats?.languages ?? {}).map(
+      (l) => l.toLowerCase(),
+    );
+    const tags = [...new Set([...builderTags, ...githubTags])];
+    const all = await getMatchedOpportunities(tags, builder?.seekingTypes);
     const total = all.length;
     const totalPages = Math.max(1, Math.ceil(total / limit));
     const start = (page - 1) * limit;

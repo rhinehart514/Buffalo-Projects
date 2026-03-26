@@ -302,7 +302,9 @@ export function ProjectDetailScreen() {
             onChange={(v) => updateField("githubRepoUrl", v)}
             placeholder="https://github.com/you/repo"
             type="url"
-            icon={<IconBrandGithub size={14} className="text-muted-foreground/50" />}
+            icon={
+              <IconBrandGithub size={14} className="text-muted-foreground/50" />
+            }
             saved={savedFields.has("githubRepoUrl")}
           />
 

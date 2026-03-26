@@ -12,6 +12,12 @@ import { staggerContainer, staggerItem } from "@/lib/motion";
 import { useAuthStore } from "@/stores/authStore";
 import type { Opportunity } from "@/types/accelerator";
 
+type EnrichedOpportunity = Opportunity & {
+  orgLogoUrl?: string;
+  orgSlug?: string;
+  orgWebsiteUrl?: string;
+};
+
 type FilterType = "all" | Opportunity["type"];
 
 const TYPES: FilterType[] = [
@@ -246,7 +252,7 @@ function SubmitForm({ onSubmitted }: { onSubmitted: () => void }) {
 export function OpportunitiesBoard() {
   const { user } = useAuthStore();
   const isAuthenticated = !!user;
-  const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
+  const [opportunities, setOpportunities] = useState<EnrichedOpportunity[]>([]);
   const [loading, setLoading] = useState(true);
   const [fetchFailed, setFetchFailed] = useState(false);
   const [filter, setFilter] = useQueryState("type", { defaultValue: "all" });
@@ -266,7 +272,7 @@ export function OpportunitiesBoard() {
         }
         return res.json();
       })
-      .then((data: { opportunities: Opportunity[] }) => {
+      .then((data: { opportunities: EnrichedOpportunity[] }) => {
         setOpportunities(data.opportunities ?? []);
       })
       .catch(() => {
@@ -309,6 +315,26 @@ export function OpportunitiesBoard() {
     }
     return result;
   }, [opportunities, filter, search]);
+
+  const featured = useMemo(
+    () => filtered.filter((o) => o.featured),
+    [filtered],
+  );
+
+  const groupedByType = useMemo(() => {
+    if (filter !== "all" || search.trim()) {
+      return null;
+    }
+    const groups: Record<string, EnrichedOpportunity[]> = {};
+    for (const opp of filtered) {
+      const t = opp.type;
+      if (!groups[t]) {
+        groups[t] = [];
+      }
+      groups[t].push(opp);
+    }
+    return groups;
+  }, [filtered, filter, search]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const paged = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -527,25 +553,90 @@ export function OpportunitiesBoard() {
           </>
         )}
 
-        {/* Feed */}
-        {!loading && paged.length > 0 && (
-          <m.div
-            className="space-y-3"
-            variants={staggerContainer}
-            initial="hidden"
-            animate="show"
-          >
-            {paged.map((opp) => (
-              <m.div
-                key={opp.id}
-                variants={staggerItem}
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <OpportunityCard opportunity={opp} />
-              </m.div>
+        {/* Featured */}
+        {!loading && featured.length > 0 && (
+          <div className="space-y-2">
+            <p className="text-[10px] font-mono text-primary/70 uppercase tracking-wider">
+              Featured
+            </p>
+            <m.div
+              className="space-y-3"
+              variants={staggerContainer}
+              initial="hidden"
+              animate="show"
+            >
+              {featured.map((opp) => (
+                <m.div
+                  key={opp.id}
+                  variants={staggerItem}
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.98 }}
+                >
+                  <OpportunityCard
+                    opportunity={opp}
+                    orgLogoUrl={opp.orgLogoUrl}
+                  />
+                </m.div>
+              ))}
+            </m.div>
+          </div>
+        )}
+
+        {/* Feed — grouped by type when showing all, flat list when filtered */}
+        {!loading && paged.length > 0 && groupedByType ? (
+          <div className="space-y-8">
+            {Object.entries(groupedByType).map(([type, opps]) => (
+              <div key={type} className="space-y-3">
+                <p className="text-xs font-medium text-muted-foreground capitalize">
+                  {type}s
+                </p>
+                <m.div
+                  className="space-y-3"
+                  variants={staggerContainer}
+                  initial="hidden"
+                  animate="show"
+                >
+                  {opps.map((opp) => (
+                    <m.div
+                      key={opp.id}
+                      variants={staggerItem}
+                      whileHover={{ y: -2 }}
+                      whileTap={{ scale: 0.98 }}
+                    >
+                      <OpportunityCard
+                        opportunity={opp}
+                        orgLogoUrl={opp.orgLogoUrl}
+                      />
+                    </m.div>
+                  ))}
+                </m.div>
+              </div>
             ))}
-          </m.div>
+          </div>
+        ) : (
+          !loading &&
+          paged.length > 0 && (
+            <m.div
+              className="space-y-3"
+              variants={staggerContainer}
+              initial="hidden"
+              animate="show"
+            >
+              {paged.map((opp) => (
+                <m.div
+                  key={opp.id}
+                  variants={staggerItem}
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.98 }}
+                >
+                  <OpportunityCard
+                    opportunity={opp}
+                    orgLogoUrl={opp.orgLogoUrl}
+                  />
+                </m.div>
+              ))}
+            </m.div>
+          )
         )}
 
         {/* Pagination */}

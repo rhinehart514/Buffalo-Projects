@@ -16,6 +16,7 @@ const TYPE_COLORS: Record<Opportunity["type"], string> = {
 
 interface OpportunityCardProps {
   opportunity: Opportunity;
+  orgLogoUrl?: string;
   matchedTags?: string[];
   isSaved?: boolean;
   onToggleSave?: (id: string) => void;
@@ -27,6 +28,7 @@ interface OpportunityCardProps {
 
 export function OpportunityCard({
   opportunity,
+  orgLogoUrl,
   matchedTags,
   isSaved,
   onToggleSave,
@@ -84,7 +86,18 @@ export function OpportunityCard({
       )}
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
-          <p className="text-[10px] text-muted-foreground mb-1">
+          <p className="flex items-center gap-1.5 text-[10px] text-muted-foreground mb-1">
+            {orgLogoUrl ? (
+              <img
+                src={orgLogoUrl}
+                alt=""
+                className="h-4 w-4 rounded-sm object-cover"
+              />
+            ) : (
+              <span className="flex h-4 w-4 items-center justify-center rounded-sm bg-muted text-[8px] font-medium text-muted-foreground">
+                {opportunity.organization?.charAt(0) ?? "?"}
+              </span>
+            )}
             {opportunity.organization}
           </p>
           <p className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">

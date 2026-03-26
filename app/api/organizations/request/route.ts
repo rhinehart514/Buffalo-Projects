@@ -42,23 +42,43 @@ export async function POST(request: Request) {
       howToWork?: string;
     };
 
-    const { name, type, contactName, contactEmail, websiteUrl, linkedinUrl, description, howToWork } = body;
+    const {
+      name,
+      type,
+      contactName,
+      contactEmail,
+      websiteUrl,
+      linkedinUrl,
+      description,
+      howToWork,
+    } = body;
 
     // Required fields
     if (!name?.trim()) {
-      return NextResponse.json({ error: "Organization name is required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Organization name is required" },
+        { status: 400 },
+      );
     }
     if (!type || !VALID_ORG_TYPES.includes(type as OrgType)) {
       return NextResponse.json(
-        { error: `Type is required. Must be one of: ${VALID_ORG_TYPES.join(", ")}` },
+        {
+          error: `Type is required. Must be one of: ${VALID_ORG_TYPES.join(", ")}`,
+        },
         { status: 400 },
       );
     }
     if (!contactName?.trim()) {
-      return NextResponse.json({ error: "Contact name is required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Contact name is required" },
+        { status: 400 },
+      );
     }
     if (!contactEmail?.trim() || !contactEmail.includes("@")) {
-      return NextResponse.json({ error: "A valid contact email is required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "A valid contact email is required" },
+        { status: 400 },
+      );
     }
 
     // Validate optional URLs
@@ -66,10 +86,16 @@ export async function POST(request: Request) {
       try {
         const url = new URL(websiteUrl.trim());
         if (url.protocol !== "http:" && url.protocol !== "https:") {
-          return NextResponse.json({ error: "Website URL must use http or https" }, { status: 400 });
+          return NextResponse.json(
+            { error: "Website URL must use http or https" },
+            { status: 400 },
+          );
         }
       } catch {
-        return NextResponse.json({ error: "Invalid website URL" }, { status: 400 });
+        return NextResponse.json(
+          { error: "Invalid website URL" },
+          { status: 400 },
+        );
       }
     }
 
@@ -77,10 +103,16 @@ export async function POST(request: Request) {
       try {
         const url = new URL(linkedinUrl.trim());
         if (!url.hostname.includes("linkedin.com")) {
-          return NextResponse.json({ error: "LinkedIn URL must be a linkedin.com link" }, { status: 400 });
+          return NextResponse.json(
+            { error: "LinkedIn URL must be a linkedin.com link" },
+            { status: 400 },
+          );
         }
       } catch {
-        return NextResponse.json({ error: "Invalid LinkedIn URL" }, { status: 400 });
+        return NextResponse.json(
+          { error: "Invalid LinkedIn URL" },
+          { status: 400 },
+        );
       }
     }
 
@@ -110,6 +142,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ id: org.id, slug: org.slug }, { status: 201 });
   } catch (err) {
     console.error("Error creating organization request:", err);
-    return NextResponse.json({ error: "Failed to submit request" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to submit request" },
+      { status: 500 },
+    );
   }
 }
