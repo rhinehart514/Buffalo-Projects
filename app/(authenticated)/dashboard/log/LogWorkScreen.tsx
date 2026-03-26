@@ -2,21 +2,16 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import {
-  IconExternalLink,
-  IconPencil,
-} from "@tabler/icons-react";
+import { IconExternalLink, IconPencil } from "@tabler/icons-react";
 
 import { MilestoneForm } from "../components/MilestoneForm";
 import { useDashboardData } from "../hooks/useDashboardData";
 
 import { PageShell } from "@/components/page-shell";
-import { useAuthStore } from "@/stores/authStore";
+
 import type { Week, WeeklyMilestone } from "@/types/accelerator";
 
 export function LogWorkScreen() {
-  const { user } = useAuthStore();
-
   const {
     viewState,
     setViewState,
@@ -117,22 +112,47 @@ export function LogWorkScreen() {
       : (builder.currentWeek ?? 1)
   ) as Week;
 
-  const displayName =
-    user?.displayName ||
-    builder.name ||
-    user?.email?.split("@")[0] ||
-    "Builder";
-
   const sortedMilestones = [...milestones].sort((a, b) => b.week - a.week);
   const allWeeksComplete = milestones.length >= 5;
+
+  const milestoneSubtitle =
+    milestones.length === 0
+      ? "Start building your proof page with your first entry."
+      : `${milestones.length} milestone${milestones.length !== 1 ? "s" : ""} logged`;
 
   return (
     <PageShell
       title="Log Work"
-      subtitle={`Week ${currentWeek} of 5 — ${displayName}`}
+      subtitle={milestoneSubtitle}
       maxWidth="3xl"
     >
       <div className="space-y-8">
+        {/* ── Streak indicator ────────────────────────────────────── */}
+        {milestones.length > 0 && (
+          <div className="flex items-center gap-3">
+            <div className="flex gap-1">
+              {Array.from({ length: Math.min(milestones.length, 10) }).map(
+                (_, i) => (
+                  <div
+                    key={i}
+                    className="h-2 w-6 rounded-full bg-gradient-to-r from-blue-500 to-violet-500"
+                  />
+                ),
+              )}
+              {milestones.length < 10 &&
+                Array.from({ length: 10 - milestones.length }).map((_, i) => (
+                  <div
+                    key={`empty-${i}`}
+                    className="h-2 w-6 rounded-full bg-border"
+                  />
+                ))}
+            </div>
+            <span className="text-xs text-muted-foreground font-medium">
+              {milestones.length} of 10
+            </span>
+          </div>
+        )}
+
         {/* ── Hero: Milestone Form ────────────────────────────────── */}
         {!allWeeksComplete && (
           <MilestoneForm
@@ -143,12 +163,12 @@ export function LogWorkScreen() {
         )}
 
         {allWeeksComplete && (
-          <div className="rounded-xl border border-primary/30 bg-primary/5 p-6 text-center">
-            <p className="text-sm font-medium text-foreground">
-              All 5 weeks complete. You did it.
+          <div className="rounded-xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/5 to-green-500/5 p-6 text-center">
+            <p className="text-sm font-semibold text-foreground">
+              All 5 milestones complete
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              You can still edit past milestones below.
+              Your proof page is building itself. Edit past entries below.
             </p>
           </div>
         )}
@@ -156,24 +176,46 @@ export function LogWorkScreen() {
         {/* ── Milestone History ────────────────────────────────────── */}
         {sortedMilestones.length > 0 && (
           <div className="space-y-4">
-            <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
-              Milestone History
+            <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
+              Your Timeline
             </h2>
 
-            {sortedMilestones.map((milestone) => (
-              <MilestoneCard
-                key={milestone.id}
-                milestone={milestone}
-                isEditing={editingWeek === milestone.week}
-                track={builder.track}
-                onStartEdit={() => setEditingWeek(milestone.week)}
-                onCancelEdit={() => setEditingWeek(null)}
-                onUpdate={async (data) => {
-                  await handleUpdateMilestone(milestone.week, data);
-                  setEditingWeek(null);
-                }}
-              />
-            ))}
+            <div className="relative space-y-4">
+              {/* Timeline connector line */}
+              {sortedMilestones.length > 1 && (
+                <div className="absolute left-[19px] top-6 bottom-6 w-px bg-gradient-to-b from-blue-500/30 via-violet-500/20 to-transparent" />
+              )}
+
+              {sortedMilestones.map((milestone, index) => (
+                <div key={milestone.id} className="relative flex gap-4">
+                  {/* Timeline dot */}
+                  <div className="relative z-10 mt-5 flex h-[10px] w-[10px] shrink-0 items-center justify-center">
+                    <div
+                      className={`h-2.5 w-2.5 rounded-full ${
+                        index === 0
+                          ? "bg-gradient-to-br from-blue-500 to-violet-500 ring-4 ring-blue-500/10"
+                          : "bg-muted-foreground/30"
+                      }`}
+                    />
+                  </div>
+
+                  {/* Card */}
+                  <div className="flex-1">
+                    <MilestoneCard
+                      milestone={milestone}
+                      isEditing={editingWeek === milestone.week}
+                      track={builder.track}
+                      onStartEdit={() => setEditingWeek(milestone.week)}
+                      onCancelEdit={() => setEditingWeek(null)}
+                      onUpdate={async (data) => {
+                        await handleUpdateMilestone(milestone.week, data);
+                        setEditingWeek(null);
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </div>
@@ -224,15 +266,15 @@ function MilestoneCard({
   }
 
   return (
-    <div className="rounded-xl border border-border bg-card p-5 space-y-3">
+    <div className="rounded-xl border border-border bg-card p-5 space-y-3 hover:border-foreground/10 transition-colors">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <span className="font-mono text-xs font-semibold text-primary">
-          Week {milestone.week}
+        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+          Milestone {milestone.week}
         </span>
         <button
           onClick={onStartEdit}
-          className="flex items-center gap-1 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground hover:text-foreground hover:border-foreground/20 transition-colors"
+          className="flex items-center gap-1 rounded-full border border-transparent px-3 py-1 text-xs text-muted-foreground hover:text-foreground hover:bg-secondary transition-all"
         >
           <IconPencil size={12} />
           Edit
@@ -241,40 +283,37 @@ function MilestoneCard({
 
       {/* Shipped */}
       <div>
-        <p className="text-xs font-medium text-muted-foreground mb-1">
+        <p className="text-[10px] font-semibold text-blue-400/70 uppercase tracking-widest mb-1">
           Shipped
         </p>
-        <p className="text-sm text-foreground whitespace-pre-wrap">
+        <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">
           {milestone.shipped}
         </p>
       </div>
 
       {/* Learned */}
       <div>
-        <p className="text-xs font-medium text-muted-foreground mb-1">
+        <p className="text-[10px] font-semibold text-violet-400/70 uppercase tracking-widest mb-1">
           Learned
         </p>
-        <p className="text-sm text-foreground whitespace-pre-wrap">
+        <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">
           {milestone.learned}
         </p>
       </div>
 
       {/* What's next */}
       <div>
-        <p className="text-xs font-medium text-muted-foreground mb-1">
-          What&apos;s next
+        <p className="text-[10px] font-semibold text-emerald-400/70 uppercase tracking-widest mb-1">
+          Next
         </p>
-        <p className="text-sm text-foreground whitespace-pre-wrap">
+        <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">
           {milestone.next}
         </p>
       </div>
 
       {/* Evidence links */}
       {milestone.evidenceLinks && milestone.evidenceLinks.length > 0 && (
-        <div>
-          <p className="text-xs font-medium text-muted-foreground mb-1">
-            Evidence
-          </p>
+        <div className="pt-1">
           <div className="flex flex-wrap gap-2">
             {milestone.evidenceLinks.map((url) => (
               <a
@@ -282,7 +321,7 @@ function MilestoneCard({
                 href={url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-full bg-secondary border border-border px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-full bg-primary/5 border border-primary/15 px-3 py-1 text-xs text-primary/80 hover:text-primary hover:border-primary/30 transition-all"
               >
                 {(() => {
                   try {

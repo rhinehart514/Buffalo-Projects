@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   IconBrandGithub,
   IconExternalLink,
+  IconFolders,
   IconLock,
   IconPlus,
   IconShare,
@@ -21,14 +22,8 @@ import type { Project } from "@/types/accelerator";
 export function ProjectsScreen() {
   const { user } = useAuthStore();
 
-  const {
-    viewState,
-    setViewState,
-    builder,
-    projects,
-    setProjects,
-    fetchData,
-  } = useDashboardData();
+  const { viewState, setViewState, builder, projects, setProjects, fetchData } =
+    useDashboardData();
 
   const [showForm, setShowForm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -82,7 +77,12 @@ export function ProjectsScreen() {
 
       const result = (await res.json()) as { project: Project };
       setProjects((prev) => [...prev, result.project]);
-      setFormData({ title: "", description: "", projectUrl: "", githubRepoUrl: "" });
+      setFormData({
+        title: "",
+        description: "",
+        projectUrl: "",
+        githubRepoUrl: "",
+      });
       setShowForm(false);
       toast.success("Project added!");
     } finally {
@@ -197,9 +197,7 @@ export function ProjectsScreen() {
         {/* ── Add Project Form ──────────────────────────────────── */}
         {showForm && (
           <div className="rounded-xl border border-border bg-card p-5 space-y-4">
-            <h3 className="text-sm font-medium text-foreground">
-              New Project
-            </h3>
+            <h3 className="text-sm font-medium text-foreground">New Project</h3>
             <div className="space-y-3">
               <div>
                 <label
@@ -303,14 +301,24 @@ export function ProjectsScreen() {
 
         {/* ── Empty State ──────────────────────────────────────── */}
         {projects.length === 0 && !showForm && (
-          <div className="rounded-xl border-2 border-dashed border-border p-12 text-center">
-            <p className="text-sm text-muted-foreground">
-              No projects yet. Add your first project to start building your
-              proof page.
+          <div className="rounded-xl border border-dashed border-border bg-card/50 p-16 text-center">
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500/10 to-blue-500/10 mb-4">
+              <IconFolders
+                size={24}
+                className="text-violet-400"
+                stroke={1.5}
+              />
+            </div>
+            <p className="text-sm font-medium text-foreground">
+              No projects yet
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground max-w-xs mx-auto">
+              Projects show up on your proof page. Add what you&apos;re working
+              on — side projects, class work, anything you&apos;re building.
             </p>
             <button
               onClick={() => setShowForm(true)}
-              className="mt-4 rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground hover:brightness-110 transition-all"
+              className="mt-5 rounded-full bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground hover:brightness-110 transition-all shadow-lg shadow-primary/15"
             >
               Add your first project
             </button>
@@ -337,7 +345,7 @@ function ProjectCard({ project }: { project: Project }) {
     public: {
       icon: IconWorld,
       label: "Public",
-      className: "text-green-400 border-green-400/20 bg-green-400/5",
+      className: "text-emerald-400 border-emerald-400/20 bg-emerald-400/5",
     },
     private: {
       icon: IconLock,
@@ -355,28 +363,38 @@ function ProjectCard({ project }: { project: Project }) {
   const PrivacyIcon = privacy.icon;
 
   return (
-    <div className="rounded-xl border border-border bg-card p-5 space-y-3">
-      {/* Title */}
-      <h3 className="font-semibold text-foreground">{project.title}</h3>
+    <div className="group rounded-xl border border-border bg-card p-5 space-y-3 hover:border-foreground/10 transition-all">
+      {/* Title + Privacy */}
+      <div className="flex items-start justify-between gap-3">
+        <h3 className="font-semibold text-foreground tracking-tight">
+          {project.title}
+        </h3>
+        <span
+          className={`inline-flex items-center gap-1 shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium ${privacy.className}`}
+        >
+          <PrivacyIcon size={10} />
+          {privacy.label}
+        </span>
+      </div>
 
       {/* Description */}
       {project.description && (
-        <p className="text-sm text-muted-foreground line-clamp-3">
+        <p className="text-sm text-muted-foreground line-clamp-3 leading-relaxed">
           {project.description}
         </p>
       )}
 
-      {/* Links + Privacy */}
-      <div className="flex items-center justify-between pt-1">
-        <div className="flex items-center gap-3">
+      {/* Links */}
+      {(project.projectUrl || project.githubRepoUrl) && (
+        <div className="flex items-center gap-3 pt-1">
           {project.projectUrl && (
             <a
               href={project.projectUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+              className="flex items-center gap-1.5 rounded-full bg-primary/5 border border-primary/15 px-3 py-1 text-xs text-primary/80 hover:text-primary hover:border-primary/30 transition-all"
             >
-              <IconExternalLink size={14} />
+              <IconExternalLink size={12} />
               <span>Site</span>
             </a>
           )}
@@ -385,22 +403,14 @@ function ProjectCard({ project }: { project: Project }) {
               href={project.githubRepoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+              className="flex items-center gap-1.5 rounded-full bg-secondary border border-border px-3 py-1 text-xs text-muted-foreground hover:text-foreground hover:border-foreground/20 transition-all"
             >
-              <IconBrandGithub size={14} />
+              <IconBrandGithub size={12} />
               <span>GitHub</span>
             </a>
           )}
         </div>
-
-        {/* Privacy badge */}
-        <span
-          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium ${privacy.className}`}
-        >
-          <PrivacyIcon size={10} />
-          {privacy.label}
-        </span>
-      </div>
+      )}
     </div>
   );
 }

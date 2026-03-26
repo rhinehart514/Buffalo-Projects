@@ -239,9 +239,7 @@ describe("SoloDashboard", () => {
     );
 
     expect(
-      screen.getByText(
-        "Submit your first milestone to start your proof page.",
-      ),
+      screen.getByText("Submit your first milestone to start your proof page."),
     ).toBeInTheDocument();
   });
 

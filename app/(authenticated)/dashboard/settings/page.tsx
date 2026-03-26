@@ -35,8 +35,8 @@ async function getIdToken(): Promise<string | null> {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-6 space-y-4">
-      <p className="text-xs font-mono text-primary/70 uppercase tracking-wider">
+    <div className="rounded-xl border border-border bg-card p-6 space-y-5 hover:border-foreground/10 transition-colors">
+      <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
         {title}
       </p>
       {children}
@@ -517,7 +517,6 @@ export default function SettingsPage() {
       }
       maxWidth="2xl"
     >
-
       {/* ── Profile ──────────────────────────────────────────────── */}
       <Section title="Profile">
         <Field

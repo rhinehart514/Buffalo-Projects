@@ -35,15 +35,17 @@ export function PageShell({
 }: PageShellProps) {
   return (
     <div className="flex-1 text-foreground selection:bg-primary/20">
-      <div className={`mx-auto ${maxWidthClass[maxWidth]} px-6 py-8 md:px-8 md:py-10`}>
+      <div
+        className={`mx-auto ${maxWidthClass[maxWidth]} px-6 py-8 md:px-8 md:py-10`}
+      >
         {!hideHeader && (
-          <div className="mb-8 flex items-start justify-between gap-4">
+          <div className="mb-10 flex items-start justify-between gap-4">
             <div>
               <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
                 {title}
               </h1>
               {subtitle && (
-                <div className="mt-1 text-sm text-muted-foreground">
+                <div className="mt-1.5 text-sm text-muted-foreground">
                   {subtitle}
                 </div>
               )}

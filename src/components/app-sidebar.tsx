@@ -11,6 +11,8 @@ import {
   IconFolders,
   IconSettings,
   IconLogout,
+  IconUsers,
+  IconHeartHandshake,
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
@@ -20,6 +22,7 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuBadge,
@@ -131,6 +134,56 @@ export function AppSidebar() {
                   </SidebarMenuItem>
                 );
               })}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        {/* ── Cohort section — colorful, separated ── */}
+        <SidebarSeparator />
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-[10px] font-semibold uppercase tracking-widest group-data-[collapsible=icon]:hidden">
+            <span className="bg-gradient-to-r from-blue-400 via-violet-400 to-emerald-400 bg-clip-text text-transparent">
+              Spring 2026 Cohort
+            </span>
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  tooltip="Participate"
+                  className="group/cohort"
+                >
+                  <Link href="/apply" onClick={closeMobileOnNav}>
+                    <IconUsers
+                      size={18}
+                      stroke={1.5}
+                      className="text-blue-400 group-hover/cohort:text-blue-300 transition-colors"
+                    />
+                    <span className="bg-gradient-to-r from-blue-400 to-violet-400 bg-clip-text text-transparent font-medium">
+                      Participate
+                    </span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  tooltip="Mentor"
+                  className="group/cohort"
+                >
+                  <Link href="/mentor" onClick={closeMobileOnNav}>
+                    <IconHeartHandshake
+                      size={18}
+                      stroke={1.5}
+                      className="text-emerald-400 group-hover/cohort:text-emerald-300 transition-colors"
+                    />
+                    <span className="bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent font-medium">
+                      Mentor
+                    </span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

@@ -1,133 +1,96 @@
 "use client";
 
-import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
+import {
+  IconBriefcase,
+  IconSchool,
+  IconCoin,
+  IconUsers,
+  IconCalendarEvent,
+  IconBook,
+  IconHandGrab,
+  IconCheck,
+  IconSparkles,
+} from "@tabler/icons-react";
 import { toast } from "sonner";
-
-import { OpportunityCard } from "../components/OpportunityCard";
 
 import { PageShell } from "@/components/page-shell";
 import { useAuthStore } from "@/stores/authStore";
-import type { Opportunity } from "@/types/accelerator";
 
-type FilterType = "all" | "saved" | Opportunity["type"];
-
-const TYPES: FilterType[] = [
-  "all",
-  "saved",
-  "internship",
-  "job",
-  "grant",
-  "mentorship",
-  "event",
-  "resource",
-  "collaboration",
-];
-
-const LAST_VISIT_KEY = "buffalo-opps-last-visit";
+const INTEREST_OPTIONS = [
+  {
+    id: "internship",
+    label: "Internships",
+    description: "Paid roles to build real things",
+    icon: IconSchool,
+    gradient: "from-blue-500 to-cyan-400",
+    bg: "bg-blue-500/10 border-blue-500/20 hover:border-blue-500/40",
+    check: "bg-blue-500 text-white",
+  },
+  {
+    id: "job",
+    label: "Jobs",
+    description: "Full-time and part-time positions",
+    icon: IconBriefcase,
+    gradient: "from-violet-500 to-purple-400",
+    bg: "bg-violet-500/10 border-violet-500/20 hover:border-violet-500/40",
+    check: "bg-violet-500 text-white",
+  },
+  {
+    id: "grant",
+    label: "Grants",
+    description: "Funding for your projects",
+    icon: IconCoin,
+    gradient: "from-amber-500 to-orange-400",
+    bg: "bg-amber-500/10 border-amber-500/20 hover:border-amber-500/40",
+    check: "bg-amber-500 text-white",
+  },
+  {
+    id: "mentorship",
+    label: "Mentorship",
+    description: "Learn from experienced builders",
+    icon: IconUsers,
+    gradient: "from-emerald-500 to-green-400",
+    bg: "bg-emerald-500/10 border-emerald-500/20 hover:border-emerald-500/40",
+    check: "bg-emerald-500 text-white",
+  },
+  {
+    id: "event",
+    label: "Events",
+    description: "Hackathons, meetups, workshops",
+    icon: IconCalendarEvent,
+    gradient: "from-pink-500 to-rose-400",
+    bg: "bg-pink-500/10 border-pink-500/20 hover:border-pink-500/40",
+    check: "bg-pink-500 text-white",
+  },
+  {
+    id: "collaboration",
+    label: "Collaborations",
+    description: "Find people to build with",
+    icon: IconHandGrab,
+    gradient: "from-teal-500 to-cyan-400",
+    bg: "bg-teal-500/10 border-teal-500/20 hover:border-teal-500/40",
+    check: "bg-teal-500 text-white",
+  },
+  {
+    id: "resource",
+    label: "Resources",
+    description: "Tools, credits, and learning",
+    icon: IconBook,
+    gradient: "from-indigo-500 to-blue-400",
+    bg: "bg-indigo-500/10 border-indigo-500/20 hover:border-indigo-500/40",
+    check: "bg-indigo-500 text-white",
+  },
+] as const;
 
 export default function DashboardOpportunities() {
   const { user } = useAuthStore();
-  const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
-  const [builderTags, setBuilderTags] = useState<string[]>([]);
-  const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-  const [filter, setFilter] = useState<FilterType>("all");
-  const [search, setSearch] = useState("");
-  const [newCount, setNewCount] = useState(0);
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [flaggedIds, setFlaggedIds] = useState<Set<string>>(new Set());
-  const lastVisitRef = useRef<string | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
 
-  const fetchOpportunities = useCallback(async (requestedPage = 1) => {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 10000);
-
-    try {
-      const { getAuth } = await import("firebase/auth");
-      const currentUser = getAuth().currentUser;
-      if (!currentUser) {
-        setError(true);
-        return;
-      }
-
-      const idToken = await currentUser.getIdToken();
-      const headers = { Authorization: `Bearer ${idToken}` };
-      const signal = controller.signal;
-
-      const [oppsRes, savedRes] = await Promise.all([
-        fetch(`/api/opportunities?page=${requestedPage}&limit=20`, {
-          headers,
-          signal,
-        }),
-        fetch("/api/opportunities/saved", { headers, signal }),
-      ]);
-
-      if (!oppsRes.ok) {
-        setError(true);
-        return;
-      }
-
-      const data = (await oppsRes.json()) as {
-        opportunities: Opportunity[];
-        builderTags: string[];
-        total: number;
-        page: number;
-        totalPages: number;
-      };
-      setOpportunities(data.opportunities ?? []);
-      setBuilderTags(data.builderTags ?? []);
-      setPage(data.page ?? 1);
-      setTotalPages(data.totalPages ?? 1);
-
-      if (savedRes.ok) {
-        const savedData = (await savedRes.json()) as {
-          savedOpportunities: string[];
-        };
-        setSavedIds(new Set(savedData.savedOpportunities ?? []));
-      }
-
-      // Count new opportunities since last visit
-      const storedTimestamp = localStorage.getItem(LAST_VISIT_KEY);
-      lastVisitRef.current = storedTimestamp;
-      if (storedTimestamp) {
-        const lastVisit = new Date(storedTimestamp).getTime();
-        const newOpps = (data.opportunities ?? []).filter((opp) => {
-          const createdAt =
-            opp.createdAt instanceof Date
-              ? opp.createdAt.getTime()
-              : new Date(opp.createdAt as unknown as string).getTime();
-          return !isNaN(createdAt) && createdAt > lastVisit;
-        });
-        setNewCount(newOpps.length);
-      }
-
-      // Update last visit timestamp after 3 seconds
-      setTimeout(() => {
-        localStorage.setItem(LAST_VISIT_KEY, new Date().toISOString());
-      }, 3000);
-    } catch (err) {
-      if (err instanceof DOMException && err.name === "AbortError") {
-        toast.error("Request timed out. Try again.");
-      }
-      setError(true);
-    } finally {
-      clearTimeout(timeout);
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (user) {
-      void fetchOpportunities();
-    }
-  }, [user, fetchOpportunities]);
-
-  const handleToggleSave = useCallback(async (id: string) => {
-    // Optimistic update
-    setSavedIds((prev) => {
+  const toggleInterest = useCallback((id: string) => {
+    setSelected((prev) => {
       const next = new Set(prev);
       if (next.has(id)) {
         next.delete(id);
@@ -136,324 +99,182 @@ export default function DashboardOpportunities() {
       }
       return next;
     });
+    setSaved(false);
+  }, []);
 
+  const handleSavePreferences = useCallback(async () => {
+    if (selected.size === 0) {
+      toast.error("Select at least one type of opportunity.");
+      return;
+    }
+
+    setSaving(true);
     try {
       const { getAuth } = await import("firebase/auth");
       const currentUser = getAuth().currentUser;
       if (!currentUser) {
+        toast.error("You need to be signed in.");
         return;
       }
 
       const idToken = await currentUser.getIdToken();
-      const res = await fetch("/api/opportunities/saved", {
-        method: "POST",
+      const res = await fetch("/api/builder", {
+        method: "PUT",
         headers: {
           Authorization: `Bearer ${idToken}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ opportunityId: id }),
+        body: JSON.stringify({ seekingTypes: Array.from(selected) }),
       });
 
       if (!res.ok) {
-        // Revert on failure
-        setSavedIds((prev) => {
-          const reverted = new Set(prev);
-          if (reverted.has(id)) {
-            reverted.delete(id);
-          } else {
-            reverted.add(id);
-          }
-          return reverted;
-        });
-        toast.error("Couldn\u2019t save opportunity. Try again.");
-      }
-    } catch {
-      // Revert on failure
-      setSavedIds((prev) => {
-        const reverted = new Set(prev);
-        if (reverted.has(id)) {
-          reverted.delete(id);
-        } else {
-          reverted.add(id);
-        }
-        return reverted;
-      });
-      toast.error("Couldn\u2019t save opportunity. Try again.");
-    }
-  }, []);
-
-  const handleFlag = useCallback(async (id: string) => {
-    setFlaggedIds((prev) => new Set(prev).add(id));
-
-    try {
-      const { getAuth } = await import("firebase/auth");
-      const currentUser = getAuth().currentUser;
-      if (!currentUser) {
+        toast.error("Couldn\u2019t save preferences. Try again.");
         return;
       }
 
-      const idToken = await currentUser.getIdToken();
-      const res = await fetch("/api/opportunities", {
-        method: "PATCH",
-        headers: {
-          Authorization: `Bearer ${idToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ opportunityId: id }),
-      });
-
-      if (!res.ok) {
-        setFlaggedIds((prev) => {
-          const next = new Set(prev);
-          next.delete(id);
-          return next;
-        });
-        const data = (await res.json()) as { error?: string };
-        if (res.status === 409) {
-          toast.error(data.error ?? "Already flagged.");
-        } else {
-          toast.error("Could not report opportunity.");
-        }
-      } else {
-        toast.success("Opportunity reported. Thank you.");
-      }
+      setSaved(true);
+      toast.success("Preferences saved! We\u2019ll notify you when opportunities launch.");
     } catch {
-      setFlaggedIds((prev) => {
-        const next = new Set(prev);
-        next.delete(id);
-        return next;
-      });
-      toast.error("Could not report opportunity.");
+      toast.error("Something went wrong. Try again.");
+    } finally {
+      setSaving(false);
     }
-  }, []);
-
-  const handlePageChange = useCallback(
-    (newPage: number) => {
-      setLoading(true);
-      void fetchOpportunities(newPage);
-    },
-    [fetchOpportunities],
-  );
-
-  const filtered = opportunities.filter((opp) => {
-    if (filter === "saved" && !savedIds.has(opp.id)) {
-      return false;
-    }
-    if (filter !== "all" && filter !== "saved" && opp.type !== filter) {
-      return false;
-    }
-    if (search.trim()) {
-      const q = search.toLowerCase();
-      return (
-        opp.title.toLowerCase().includes(q) ||
-        opp.description.toLowerCase().includes(q) ||
-        opp.organization?.toLowerCase().includes(q) ||
-        opp.tags?.some((t) => t.toLowerCase().includes(q))
-      );
-    }
-    return true;
-  });
-
-  const matchedCount = opportunities.filter((opp) =>
-    opp.tags?.some((t) => builderTags.includes(t)),
-  ).length;
-
-  if (loading) {
-    return (
-      <PageShell title="Opportunities" maxWidth="3xl">
-        <div className="space-y-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div
-              key={i}
-              className="h-24 animate-pulse rounded-xl border border-border bg-card"
-            />
-          ))}
-        </div>
-      </PageShell>
-    );
-  }
-
-  if (error) {
-    return (
-      <PageShell title="Opportunities" maxWidth="3xl">
-        <div className="text-center py-12">
-          <p className="text-sm text-muted-foreground">
-            Couldn&apos;t load opportunities.
-          </p>
-          <button
-            onClick={() => {
-              setError(false);
-              setLoading(true);
-              void fetchOpportunities();
-            }}
-            className="mt-3 rounded-lg bg-primary/10 px-4 py-2 text-xs text-primary hover:bg-primary/20 transition-colors"
-          >
-            Try again
-          </button>
-        </div>
-      </PageShell>
-    );
-  }
+  }, [selected]);
 
   return (
-    <PageShell
-      title="Opportunities"
-      subtitle={
-        <>
-          Jobs, grants, and events matched to you
-          {newCount > 0 && (
-            <span className="ml-2 rounded-full bg-primary/20 border border-primary/30 px-2 py-0.5 text-[10px] font-medium text-primary">
-              {newCount} new
-            </span>
-          )}
-          {builderTags.length > 0 && matchedCount > 0 && (
-            <span className="ml-2 text-xs text-muted-foreground">
-              · {matchedCount} matched to your tags
-            </span>
-          )}
-        </>
-      }
-      action={
-        <Link
-          href="/opportunities"
-          className="text-xs text-muted-foreground hover:text-primary transition-colors no-underline"
-        >
-          Browse all →
-        </Link>
-      }
-      maxWidth="3xl"
-    >
+    <PageShell title="Opportunities" maxWidth="3xl" hideHeader>
+      <div className="py-6">
+        {/* ── Hero ── */}
+        <div className="text-center mb-12">
+          <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 border border-primary/20 px-4 py-1.5 mb-6">
+            <IconSparkles size={14} className="text-primary" />
+            <span className="text-xs font-medium text-primary">Coming Soon</span>
+          </div>
 
-      {/* Filters */}
-      <div className="mb-4 space-y-3">
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search opportunities..."
-          aria-label="Search opportunities"
-          className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring/40 focus:outline-none"
-        />
-        <div className="flex flex-wrap gap-1.5">
-          {TYPES.map((t) => (
-            <button
-              key={t}
-              onClick={() => setFilter(t)}
-              className={`rounded-full px-3 py-1 text-[11px] transition-colors ${
-                filter === t
-                  ? "bg-primary/20 text-primary border border-primary/30"
-                  : "bg-secondary text-muted-foreground border border-border hover:text-foreground/70"
-              }`}
-            >
-              {t === "all"
-                ? "All"
-                : t === "saved"
-                  ? `Saved${savedIds.size > 0 ? ` (${savedIds.size})` : ""}`
-                  : t.charAt(0).toUpperCase() + t.slice(1)}
-            </button>
-          ))}
+          <h1 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
+            Opportunities
+          </h1>
+          <p className="mt-3 text-base text-muted-foreground max-w-lg mx-auto leading-relaxed">
+            Jobs, grants, mentorship, and more — matched to your skills and
+            interests. We&apos;re curating the best opportunities for Buffalo builders.
+          </p>
+        </div>
+
+        {/* ── Interest picker ── */}
+        <div className="mb-8">
+          <p className="text-sm font-medium text-foreground mb-1">
+            What are you looking for?
+          </p>
+          <p className="text-xs text-muted-foreground mb-5">
+            Select all that interest you. We&apos;ll match you when we launch.
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {INTEREST_OPTIONS.map((option) => {
+              const isSelected = selected.has(option.id);
+              const Icon = option.icon;
+              return (
+                <button
+                  key={option.id}
+                  onClick={() => toggleInterest(option.id)}
+                  className={`relative flex items-start gap-3.5 rounded-xl border p-4 text-left transition-all duration-200 ${
+                    isSelected
+                      ? option.bg + " ring-1 ring-offset-0"
+                      : "border-border bg-card hover:border-foreground/15"
+                  }`}
+                >
+                  {/* Icon */}
+                  <div
+                    className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ${option.gradient} text-white shadow-sm`}
+                  >
+                    <Icon size={18} stroke={1.5} />
+                  </div>
+
+                  {/* Text */}
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-foreground">
+                      {option.label}
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {option.description}
+                    </p>
+                  </div>
+
+                  {/* Check */}
+                  {isSelected && (
+                    <div
+                      className={`absolute top-3 right-3 flex h-5 w-5 items-center justify-center rounded-full ${option.check} shadow-sm`}
+                    >
+                      <IconCheck size={12} stroke={2.5} />
+                    </div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* ── Save button ── */}
+        <div className="flex flex-col items-center gap-3">
+          <button
+            onClick={() => void handleSavePreferences()}
+            disabled={selected.size === 0 || saving || saved}
+            className={`rounded-full px-8 py-3 text-sm font-semibold transition-all duration-200 disabled:cursor-not-allowed ${
+              saved
+                ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                : selected.size > 0
+                  ? "bg-primary text-primary-foreground hover:brightness-110 shadow-lg shadow-primary/20"
+                  : "bg-secondary text-muted-foreground border border-border"
+            }`}
+          >
+            {saving
+              ? "Saving..."
+              : saved
+                ? "Preferences saved"
+                : selected.size > 0
+                  ? `Save ${selected.size} preference${selected.size !== 1 ? "s" : ""}`
+                  : "Select your interests above"}
+          </button>
+
+          {saved && (
+            <p className="text-xs text-muted-foreground animate-fadeIn">
+              We&apos;ll email you at{" "}
+              <span className="text-foreground font-medium">
+                {user?.email}
+              </span>{" "}
+              when opportunities go live.
+            </p>
+          )}
+        </div>
+
+        {/* ── Bottom info ── */}
+        <div className="mt-16 rounded-xl border border-border bg-card/50 p-6">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <div className="text-center">
+              <p className="text-2xl font-bold text-foreground tabular-nums">
+                50+
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Opportunities curated
+              </p>
+            </div>
+            <div className="text-center">
+              <p className="text-2xl font-bold text-foreground">WNY</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Local + remote roles
+              </p>
+            </div>
+            <div className="text-center">
+              <p className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-violet-400 bg-clip-text text-transparent">
+                Free
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Always free for builders
+              </p>
+            </div>
+          </div>
         </div>
       </div>
-
-      {/* Builder tags */}
-      {builderTags.length > 0 && (
-        <div className="mb-4 flex items-center gap-2 flex-wrap">
-          <span className="text-[10px] text-foreground/30">Your tags:</span>
-          {builderTags.map((tag) => (
-            <span
-              key={tag}
-              className="rounded-full bg-primary/10 border border-primary/20 px-2 py-0.5 text-[10px] text-primary/70"
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
-      )}
-
-      {/* Results */}
-      {filtered.length > 0 ? (
-        <div className="space-y-2">
-          {filtered.map((opp) => (
-            <OpportunityCard
-              key={opp.id}
-              opportunity={opp}
-              matchedTags={builderTags.filter((t) => opp.tags?.includes(t))}
-              isSaved={savedIds.has(opp.id)}
-              onToggleSave={(id) => void handleToggleSave(id)}
-              onFlag={
-                flaggedIds.has(opp.id) ? undefined : (id) => void handleFlag(id)
-              }
-              isFlagged={flaggedIds.has(opp.id)}
-            />
-          ))}
-        </div>
-      ) : filter === "saved" && savedIds.size === 0 ? (
-        <div className="rounded-xl border border-dashed border-border bg-card p-8 text-center">
-          <p className="text-sm text-muted-foreground">
-            No saved opportunities yet.
-          </p>
-          <p className="mt-1 text-xs text-foreground/30">
-            Bookmark opportunities to find them quickly later.
-          </p>
-          <button
-            onClick={() => setFilter("all")}
-            className="mt-3 rounded-lg bg-primary/10 px-4 py-2 text-xs text-primary hover:bg-primary/20 transition-colors"
-          >
-            Browse all opportunities
-          </button>
-        </div>
-      ) : opportunities.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border bg-card p-8 text-center">
-          <p className="text-sm text-muted-foreground">No opportunities yet.</p>
-          <p className="mt-1 text-xs text-foreground/30">
-            Check back as the community posts new ones.
-          </p>
-          <Link
-            href="/opportunities"
-            className="mt-3 inline-block rounded-lg bg-primary/10 px-4 py-2 text-xs text-primary hover:bg-primary/20 transition-colors"
-          >
-            Browse public board
-          </Link>
-        </div>
-      ) : (
-        <div className="rounded-xl border border-dashed border-border bg-card p-6 text-center">
-          <p className="text-sm text-muted-foreground">
-            No opportunities match your filters.
-          </p>
-          <button
-            onClick={() => {
-              setFilter("all");
-              setSearch("");
-            }}
-            className="mt-2 text-xs text-primary hover:text-primary"
-          >
-            Clear filters
-          </button>
-        </div>
-      )}
-
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="mt-6 flex items-center justify-center gap-4">
-          <button
-            onClick={() => handlePageChange(page - 1)}
-            disabled={page <= 1}
-            className="rounded-lg border border-border bg-card px-4 py-2 text-xs text-muted-foreground hover:bg-secondary transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-          >
-            Previous
-          </button>
-          <span className="text-xs text-muted-foreground">
-            Page {page} of {totalPages}
-          </span>
-          <button
-            onClick={() => handlePageChange(page + 1)}
-            disabled={page >= totalPages}
-            className="rounded-lg border border-border bg-card px-4 py-2 text-xs text-muted-foreground hover:bg-secondary transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-          >
-            Next
-          </button>
-        </div>
-      )}
     </PageShell>
   );
 }
