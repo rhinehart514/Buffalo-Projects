@@ -302,12 +302,8 @@ export function ProjectsScreen() {
         {/* ── Empty State ──────────────────────────────────────── */}
         {projects.length === 0 && !showForm && (
           <div className="rounded-xl border border-dashed border-border bg-card/50 p-16 text-center">
-            <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500/10 to-blue-500/10 mb-4">
-              <IconFolders
-                size={24}
-                className="text-violet-400"
-                stroke={1.5}
-              />
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-secondary mb-4">
+              <IconFolders size={24} className="text-muted-foreground" stroke={1.5} />
             </div>
             <p className="text-sm font-medium text-foreground">
               No projects yet
@@ -318,7 +314,7 @@ export function ProjectsScreen() {
             </p>
             <button
               onClick={() => setShowForm(true)}
-              className="mt-5 rounded-full bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground hover:brightness-110 transition-all shadow-lg shadow-primary/15"
+              className="mt-5 rounded-full bg-primary px-5 py-2 text-xs font-medium text-primary-foreground hover:brightness-110 transition-all"
             >
               Add your first project
             </button>

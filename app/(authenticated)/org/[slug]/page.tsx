@@ -125,7 +125,7 @@ export default function OrgDashboardPage() {
       <div className="mt-8 grid grid-cols-3 gap-4">
         <div className="rounded-xl border border-border bg-card p-5 hover:border-foreground/10 transition-colors">
           <div className="flex items-center gap-2 mb-3">
-            <IconBriefcase size={14} className="text-blue-400" />
+            <IconBriefcase size={14} className="text-muted-foreground" />
             <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
               Opportunities
             </span>
@@ -139,7 +139,7 @@ export default function OrgDashboardPage() {
         </div>
         <div className="rounded-xl border border-border bg-card p-5 hover:border-foreground/10 transition-colors">
           <div className="flex items-center gap-2 mb-3">
-            <IconUsers size={14} className="text-violet-400" />
+            <IconUsers size={14} className="text-muted-foreground" />
             <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
               Builder matches
             </span>
@@ -153,7 +153,7 @@ export default function OrgDashboardPage() {
         </div>
         <div className="rounded-xl border border-border bg-card p-5 hover:border-foreground/10 transition-colors">
           <div className="flex items-center gap-2 mb-3">
-            <IconUsers size={14} className="text-emerald-400" />
+            <IconUsers size={14} className="text-muted-foreground" />
             <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
               Members
             </span>

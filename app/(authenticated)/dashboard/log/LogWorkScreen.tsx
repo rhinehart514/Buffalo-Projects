@@ -121,11 +121,7 @@ export function LogWorkScreen() {
       : `${milestones.length} milestone${milestones.length !== 1 ? "s" : ""} logged`;
 
   return (
-    <PageShell
-      title="Log Work"
-      subtitle={milestoneSubtitle}
-      maxWidth="3xl"
-    >
+    <PageShell title="Log Work" subtitle={milestoneSubtitle} maxWidth="3xl">
       <div className="space-y-8">
         {/* ── Streak indicator ────────────────────────────────────── */}
         {milestones.length > 0 && (
@@ -135,7 +131,7 @@ export function LogWorkScreen() {
                 (_, i) => (
                   <div
                     key={i}
-                    className="h-2 w-6 rounded-full bg-gradient-to-r from-blue-500 to-violet-500"
+                    className="h-2 w-6 rounded-full bg-primary"
                   />
                 ),
               )}
@@ -183,7 +179,7 @@ export function LogWorkScreen() {
             <div className="relative space-y-4">
               {/* Timeline connector line */}
               {sortedMilestones.length > 1 && (
-                <div className="absolute left-[19px] top-6 bottom-6 w-px bg-gradient-to-b from-blue-500/30 via-violet-500/20 to-transparent" />
+                <div className="absolute left-[19px] top-6 bottom-6 w-px bg-gradient-to-b from-border to-transparent" />
               )}
 
               {sortedMilestones.map((milestone, index) => (
@@ -193,7 +189,7 @@ export function LogWorkScreen() {
                     <div
                       className={`h-2.5 w-2.5 rounded-full ${
                         index === 0
-                          ? "bg-gradient-to-br from-blue-500 to-violet-500 ring-4 ring-blue-500/10"
+                          ? "bg-primary ring-4 ring-primary/10"
                           : "bg-muted-foreground/30"
                       }`}
                     />
@@ -283,7 +279,7 @@ function MilestoneCard({
 
       {/* Shipped */}
       <div>
-        <p className="text-[10px] font-semibold text-blue-400/70 uppercase tracking-widest mb-1">
+        <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest mb-1">
           Shipped
         </p>
         <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">
@@ -293,7 +289,7 @@ function MilestoneCard({
 
       {/* Learned */}
       <div>
-        <p className="text-[10px] font-semibold text-violet-400/70 uppercase tracking-widest mb-1">
+        <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest mb-1">
           Learned
         </p>
         <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">
@@ -303,7 +299,7 @@ function MilestoneCard({
 
       {/* What's next */}
       <div>
-        <p className="text-[10px] font-semibold text-emerald-400/70 uppercase tracking-widest mb-1">
+        <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest mb-1">
           Next
         </p>
         <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">

@@ -32,20 +32,10 @@ interface SoloDashboardProps {
   onBuilderUpdate?: (updates: Partial<Builder>) => void;
 }
 
-function StatCard({
-  label,
-  value,
-  accent,
-}: {
-  label: string;
-  value: number;
-  accent?: string;
-}) {
+function StatCard({ label, value }: { label: string; value: number }) {
   return (
     <div className="rounded-xl border border-border bg-card p-5 text-center transition-colors hover:border-foreground/10">
-      <p
-        className={`text-3xl font-bold tabular-nums tracking-tight ${accent ?? "text-foreground"}`}
-      >
+      <p className="text-3xl font-bold text-foreground tabular-nums tracking-tight">
         {value}
       </p>
       <p className="text-[10px] text-muted-foreground uppercase tracking-wider mt-1.5 font-medium">
@@ -104,27 +94,15 @@ export function SoloDashboard({
     <PageShell title={`Hey, ${displayName}`} subtitle={subtitle}>
       {/* ── Quick stats ── */}
       <div className="grid grid-cols-3 gap-4 mb-8">
-        <StatCard
-          label="Milestones"
-          value={milestones.length}
-          accent="text-blue-400"
-        />
-        <StatCard
-          label="Projects"
-          value={projects.length}
-          accent="text-violet-400"
-        />
-        <StatCard
-          label="Vouches"
-          value={vouches.length}
-          accent="text-emerald-400"
-        />
+        <StatCard label="Milestones" value={milestones.length} />
+        <StatCard label="Projects" value={projects.length} />
+        <StatCard label="Vouches" value={vouches.length} />
       </div>
 
       {/* ── Primary CTA ── */}
       <Link
         href="/dashboard/log"
-        className="block rounded-xl border border-primary/20 bg-gradient-to-r from-primary/[0.06] to-primary/[0.02] p-5 hover:from-primary/[0.10] hover:to-primary/[0.04] transition-all no-underline group"
+        className="block rounded-xl border border-primary/20 bg-primary/[0.04] p-5 hover:bg-primary/[0.08] transition-all no-underline group"
       >
         <div className="flex items-center justify-between">
           <div>
