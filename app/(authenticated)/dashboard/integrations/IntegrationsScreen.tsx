@@ -4,6 +4,7 @@ import { IconBrandGithub } from "@tabler/icons-react";
 import { m } from "framer-motion";
 import Link from "next/link";
 import { useState, useCallback } from "react";
+import { toast } from "sonner";
 
 import { GitHubOverview } from "./components/GitHubOverview";
 import { useIntegrationsData } from "./hooks/useIntegrationsData";
@@ -29,6 +30,7 @@ function ConnectGitHubCard() {
         const { getAuth } = await import("firebase/auth");
         const currentUser = getAuth().currentUser;
         if (!currentUser) {
+          toast.error("Please sign in to connect GitHub.");
           setConnecting(false);
           return;
         }
@@ -36,13 +38,25 @@ function ConnectGitHubCard() {
         const res = await fetch("/api/github/connect", {
           headers: { Authorization: `Bearer ${token}` },
         });
+        if (!res.ok) {
+          const err = (await res.json().catch(() => ({}))) as {
+            error?: string;
+          };
+          toast.error(
+            err.error || "GitHub connection is not available right now.",
+          );
+          setConnecting(false);
+          return;
+        }
         const data = (await res.json()) as { url?: string };
         if (data.url) {
           window.location.href = data.url;
           return;
         }
+        toast.error("Could not start GitHub connection. Please try again.");
         setConnecting(false);
       } catch {
+        toast.error("Something went wrong connecting to GitHub.");
         setConnecting(false);
       }
     })();

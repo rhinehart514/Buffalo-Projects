@@ -2,6 +2,9 @@
 
 import { AnimatePresence, m } from "framer-motion";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useRef } from "react";
+import { toast } from "sonner";
 
 import { SoloDashboard } from "./components/SoloDashboard";
 import { SoloOnboarding } from "./components/SoloOnboarding";
@@ -12,6 +15,32 @@ import { useAuthStore } from "@/stores/authStore";
 
 export function DashboardScreen() {
   const { user } = useAuthStore();
+  const searchParams = useSearchParams();
+  const toastShown = useRef(false);
+
+  // Show toast for GitHub OAuth callback results
+  useEffect(() => {
+    if (toastShown.current) {
+      return;
+    }
+    const github = searchParams.get("github");
+    if (github === "connected") {
+      toast.success("GitHub connected! Your dashboard is updating.");
+      toastShown.current = true;
+    } else if (github === "error") {
+      const reason = searchParams.get("reason");
+      const messages: Record<string, string> = {
+        missing_params: "GitHub didn't send the right data. Try again.",
+        expired: "Connection timed out. Please try again.",
+        not_configured: "GitHub OAuth is not configured on this server.",
+        token_failed: "Couldn't get access from GitHub. Try again.",
+        builder_not_found: "Your builder profile wasn't found.",
+        fetch_failed: "Couldn't fetch your GitHub data. Try again.",
+      };
+      toast.error(messages[reason ?? ""] || "GitHub connection failed.");
+      toastShown.current = true;
+    }
+  }, [searchParams]);
 
   const {
     viewState,

@@ -18,7 +18,7 @@ export async function GET(request: Request) {
 
   if (!code || !state) {
     return NextResponse.redirect(
-      `${siteUrl}/dashboard/settings?github=error&reason=missing_params`,
+      `${siteUrl}/dashboard?github=error&reason=missing_params`,
     );
   }
 
@@ -30,12 +30,12 @@ export async function GET(request: Request) {
     uid = decoded.uid;
     if (Date.now() - decoded.ts > 10 * 60 * 1000) {
       return NextResponse.redirect(
-        `${siteUrl}/dashboard/settings?github=error&reason=expired`,
+        `${siteUrl}/dashboard?github=error&reason=expired`,
       );
     }
   } catch {
     return NextResponse.redirect(
-      `${siteUrl}/dashboard/settings?github=error&reason=invalid_state`,
+      `${siteUrl}/dashboard?github=error&reason=invalid_state`,
     );
   }
 
@@ -43,7 +43,7 @@ export async function GET(request: Request) {
   const clientSecret = process.env["GITHUB_CLIENT_SECRET"];
   if (!clientId || !clientSecret) {
     return NextResponse.redirect(
-      `${siteUrl}/dashboard/settings?github=error&reason=not_configured`,
+      `${siteUrl}/dashboard?github=error&reason=not_configured`,
     );
   }
 
@@ -68,13 +68,13 @@ export async function GET(request: Request) {
     const tokenData = (await tokenRes.json()) as { access_token?: string };
     if (!tokenData.access_token) {
       return NextResponse.redirect(
-        `${siteUrl}/dashboard/settings?github=error&reason=token_failed`,
+        `${siteUrl}/dashboard?github=error&reason=token_failed`,
       );
     }
     accessToken = tokenData.access_token;
   } catch {
     return NextResponse.redirect(
-      `${siteUrl}/dashboard/settings?github=error&reason=token_error`,
+      `${siteUrl}/dashboard?github=error&reason=token_error`,
     );
   }
 
@@ -110,7 +110,7 @@ export async function GET(request: Request) {
     } | null;
     if (!builder) {
       return NextResponse.redirect(
-        `${siteUrl}/dashboard/settings?github=error&reason=builder_not_found`,
+        `${siteUrl}/dashboard?github=error&reason=builder_not_found`,
       );
     }
 
@@ -162,11 +162,11 @@ export async function GET(request: Request) {
       });
 
     return NextResponse.redirect(
-      `${siteUrl}/dashboard/settings?github=connected`,
+      `${siteUrl}/dashboard?github=connected`,
     );
   } catch {
     return NextResponse.redirect(
-      `${siteUrl}/dashboard/settings?github=error&reason=fetch_failed`,
+      `${siteUrl}/dashboard?github=error&reason=fetch_failed`,
     );
   }
 }

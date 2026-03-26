@@ -8,6 +8,7 @@ import {
 import { m } from "framer-motion";
 import Link from "next/link";
 import { useMemo, useState, useCallback } from "react";
+import { toast } from "sonner";
 
 import type { LegacyWorkspace } from "../hooks/useDashboardData";
 
@@ -229,6 +230,7 @@ function ConnectGitHubCard() {
         const { getAuth } = await import("firebase/auth");
         const currentUser = getAuth().currentUser;
         if (!currentUser) {
+          toast.error("Please sign in to connect GitHub.");
           setConnecting(false);
           return;
         }
@@ -236,13 +238,25 @@ function ConnectGitHubCard() {
         const res = await fetch("/api/github/connect", {
           headers: { Authorization: `Bearer ${token}` },
         });
+        if (!res.ok) {
+          const err = (await res.json().catch(() => ({}))) as {
+            error?: string;
+          };
+          toast.error(
+            err.error || "GitHub connection is not available right now.",
+          );
+          setConnecting(false);
+          return;
+        }
         const data = (await res.json()) as { url?: string };
         if (data.url) {
           window.location.href = data.url;
           return;
         }
+        toast.error("Could not start GitHub connection. Please try again.");
         setConnecting(false);
       } catch {
+        toast.error("Something went wrong connecting to GitHub.");
         setConnecting(false);
       }
     })();
@@ -404,7 +418,9 @@ function ProjectsSection({
           <ProjectCard
             key={repo.name}
             title={repo.name}
-            description={repo.description || `${repo.language || "Code"} repository`}
+            description={
+              repo.description || `${repo.language || "Code"} repository`
+            }
             badge="github"
             url={repo.url}
           />
@@ -517,8 +533,7 @@ export function SoloDashboard({
   legacyWorkspaces = [],
 }: SoloDashboardProps) {
   const hasGithub = !!builder.githubUsername && !!builder.githubStats;
-  const hasProjects =
-    projects.length > 0 || legacyWorkspaces.length > 0;
+  const hasProjects = projects.length > 0 || legacyWorkspaces.length > 0;
   const isNew = !hasGithub && !hasProjects && workEntries.length === 0;
 
   const workEntryDetail = useMemo(() => {
@@ -533,8 +548,7 @@ export function SoloDashboard({
     return `${recentCount} this week`;
   }, [workEntries]);
 
-  const projectCount =
-    projects.length + legacyWorkspaces.length;
+  const projectCount = projects.length + legacyWorkspaces.length;
 
   // Only show top repos that aren't already represented as builder projects
   const githubRepos = useMemo(() => {
@@ -617,10 +631,7 @@ export function SoloDashboard({
                 value={workEntries.length}
                 detail={workEntryDetail}
               />
-              <StatCard
-                label="Vouches"
-                value={vouches.length}
-              />
+              <StatCard label="Vouches" value={vouches.length} />
             </m.div>
           </>
         )}
