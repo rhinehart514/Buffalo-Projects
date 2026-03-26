@@ -278,8 +278,6 @@ export function ProjectDetailScreen() {
     },
   };
 
-  const currentPrivacy = privacyConfig[project.privacy];
-
   return (
     <PageShell
       title={project.title}
@@ -404,39 +402,41 @@ export function ProjectDetailScreen() {
           <h3 className="text-sm font-semibold text-foreground">Visibility</h3>
 
           <div className="grid grid-cols-2 gap-2">
-            {(
-              ["private", "link", "public", "encrypted"] as const
-            ).map((option) => {
-              const config = privacyConfig[option];
-              const Icon = config.icon;
-              const isActive = project.privacy === option;
-              return (
-                <button
-                  key={option}
-                  type="button"
-                  onClick={() => void handlePrivacyChange(option)}
-                  className={`flex items-center gap-2.5 rounded-lg border p-3 text-left transition-all ${
-                    isActive
-                      ? "border-primary/40 bg-primary/[0.08]"
-                      : "border-border bg-card hover:border-border-hover"
-                  }`}
-                >
-                  <Icon
-                    size={16}
-                    stroke={1.5}
-                    className={isActive ? config.color : "text-muted-foreground"}
-                  />
-                  <div>
-                    <p className="text-xs font-medium text-foreground">
-                      {config.label}
-                    </p>
-                    <p className="text-[10px] text-muted-foreground leading-tight">
-                      {config.desc}
-                    </p>
-                  </div>
-                </button>
-              );
-            })}
+            {(["private", "link", "public", "encrypted"] as const).map(
+              (option) => {
+                const config = privacyConfig[option];
+                const Icon = config.icon;
+                const isActive = project.privacy === option;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => void handlePrivacyChange(option)}
+                    className={`flex items-center gap-2.5 rounded-lg border p-3 text-left transition-all ${
+                      isActive
+                        ? "border-primary/40 bg-primary/[0.08]"
+                        : "border-border bg-card hover:border-border-hover"
+                    }`}
+                  >
+                    <Icon
+                      size={16}
+                      stroke={1.5}
+                      className={
+                        isActive ? config.color : "text-muted-foreground"
+                      }
+                    />
+                    <div>
+                      <p className="text-xs font-medium text-foreground">
+                        {config.label}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground leading-tight">
+                        {config.desc}
+                      </p>
+                    </div>
+                  </button>
+                );
+              },
+            )}
           </div>
 
           {project.privacy !== "public" && (

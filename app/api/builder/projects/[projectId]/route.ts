@@ -87,10 +87,10 @@ export async function PUT(request: Request, context: RouteContext) {
           }
           updates[field] = val.trim();
         } else if (field === "privacy") {
-          const valid = ["private", "link", "public"];
+          const valid = ["private", "link", "public", "encrypted"];
           if (typeof val !== "string" || !valid.includes(val)) {
             return NextResponse.json(
-              { error: "privacy must be private, link, or public" },
+              { error: "privacy must be private, link, public, or encrypted" },
               { status: 400 },
             );
           }

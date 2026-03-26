@@ -6,6 +6,7 @@
 import { FieldValue, type DocumentSnapshot } from "firebase-admin/firestore";
 import { nanoid } from "nanoid";
 
+import { encryptField, decryptField } from "@/lib/tokenEncryption";
 import { adminDb } from "@/services/firebaseAdmin";
 import type { Project, ProjectPrivacy } from "@/types/accelerator";
 
@@ -17,12 +18,25 @@ function projectsRef(builderId: string) {
 
 function toProject(doc: DocumentSnapshot, builderId: string): Project {
   const data = (doc.data() ?? {}) as Record<string, unknown>;
+  const privacy = (data["privacy"] as ProjectPrivacy) ?? "private";
+
+  // Decrypt description if project is encrypted
+  let description = (data["description"] as string) ?? "";
+  if (privacy === "encrypted" && description) {
+    try {
+      description = decryptField(description, builderId);
+    } catch {
+      // If decryption fails (key rotation, corruption), return placeholder
+      description = "[encrypted — unable to decrypt]";
+    }
+  }
+
   return {
     id: doc.id,
     builderId,
     title: (data["title"] as string) ?? "",
-    description: (data["description"] as string) ?? "",
-    privacy: (data["privacy"] as ProjectPrivacy) ?? "private",
+    description,
+    privacy,
     shareToken: data["shareToken"] as string | undefined,
     workspaceCode: data["workspaceCode"] as string | undefined,
     projectUrl: data["projectUrl"] as string | undefined,
@@ -99,11 +113,19 @@ export async function createProject(
 
   const ref = projectsRef(builderId).doc();
   const now = FieldValue.serverTimestamp();
+  const privacy = data.privacy ?? "private";
+
+  // Encrypt description if privacy is "encrypted"
+  const description = data.description ?? "";
+  const storedDescription =
+    privacy === "encrypted" && description
+      ? encryptField(description, builderId)
+      : description;
 
   await ref.set({
     title: data.title,
-    description: data.description ?? "",
-    privacy: data.privacy ?? "private",
+    description: storedDescription,
+    privacy,
     workspaceCode: data.workspaceCode ?? null,
     projectUrl: data.projectUrl ?? null,
     githubRepoUrl: data.githubRepoUrl ?? null,
@@ -142,9 +164,42 @@ export async function updateProject(
   if (data.privacy === "link" && !data.shareToken) {
     updates["shareToken"] = nanoid(21);
   }
-  // Clear share token when going private
-  if (data.privacy === "private") {
+  // Clear share token when going private or encrypted
+  if (data.privacy === "private" || data.privacy === "encrypted") {
     updates["shareToken"] = FieldValue.delete();
+  }
+
+  // Handle encryption: if switching TO encrypted, encrypt the description.
+  // If switching FROM encrypted, we need to re-read and decrypt first.
+  if (data.privacy === "encrypted" && data.description) {
+    updates["description"] = encryptField(data.description, builderId);
+  } else if (data.privacy === "encrypted" && !data.description) {
+    // Switching to encrypted without providing description — read current and encrypt it
+    const current = await projectsRef(builderId).doc(projectId).get();
+    const currentData = current.data();
+    const currentPrivacy = currentData?.["privacy"] as string | undefined;
+    const currentDesc = (currentData?.["description"] as string) ?? "";
+    // Only encrypt if not already encrypted
+    if (currentDesc && currentPrivacy !== "encrypted") {
+      updates["description"] = encryptField(currentDesc, builderId);
+    }
+  } else if (
+    data.privacy &&
+    data.privacy !== "encrypted" &&
+    !data.description
+  ) {
+    // Switching FROM encrypted to another mode — decrypt the stored description
+    const current = await projectsRef(builderId).doc(projectId).get();
+    const currentData = current.data();
+    const currentPrivacy = currentData?.["privacy"] as string | undefined;
+    const currentDesc = (currentData?.["description"] as string) ?? "";
+    if (currentPrivacy === "encrypted" && currentDesc) {
+      try {
+        updates["description"] = decryptField(currentDesc, builderId);
+      } catch {
+        // Can't decrypt — leave as-is
+      }
+    }
   }
 
   await projectsRef(builderId).doc(projectId).update(updates);

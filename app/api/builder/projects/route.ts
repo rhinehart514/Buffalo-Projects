@@ -55,10 +55,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const validPrivacy = ["private", "link", "public"];
+    const validPrivacy = ["private", "link", "public", "encrypted"];
     const privacy =
       body.privacy && validPrivacy.includes(body.privacy)
-        ? (body.privacy as "private" | "link" | "public")
+        ? (body.privacy as "private" | "link" | "public" | "encrypted")
         : "private";
 
     const project = await createProject(decoded.uid, {

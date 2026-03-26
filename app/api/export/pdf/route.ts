@@ -84,10 +84,13 @@ export async function GET(request: Request) {
         : activeStr;
     }
 
-    // Projects section
+    // Projects section — exclude encrypted and private projects
+    const exportableProjects = projects.filter(
+      (p) => p.privacy === "public" || p.privacy === "link",
+    );
     let projectsHtml = "";
-    if (projects.length > 0) {
-      const items = projects
+    if (exportableProjects.length > 0) {
+      const items = exportableProjects
         .map((p) => {
           let html = `<div class="project">
             <h3>${escapeHtml(p.title)}</h3>`;
@@ -191,8 +194,8 @@ export async function GET(request: Request) {
     if (builder.socialLinks?.website) {
       links.push(builder.socialLinks.website);
     }
-    // Add project URLs
-    for (const p of projects) {
+    // Add project URLs (only exportable projects)
+    for (const p of exportableProjects) {
       if (p.projectUrl) {
         links.push(p.projectUrl);
       }
@@ -213,7 +216,7 @@ export async function GET(request: Request) {
 
     // Builder-level metric (legacy)
     let metricHtml = "";
-    if (builder.metricLabel && builder.metricValue && projects.length === 0) {
+    if (builder.metricLabel && builder.metricValue && exportableProjects.length === 0) {
       metricHtml = `<p class="metric"><strong>${escapeHtml(builder.metricLabel)}:</strong> ${escapeHtml(builder.metricValue)}</p>`;
     }
 

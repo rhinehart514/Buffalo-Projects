@@ -58,6 +58,8 @@ export function privacyLabel(privacy: ProjectPrivacy): string {
       return "Share by link";
     case "public":
       return "Public";
+    case "encrypted":
+      return "Encrypted";
   }
 }
 
@@ -72,5 +74,7 @@ export function privacyDescription(privacy: ProjectPrivacy): string {
       return "Anyone with the link can view";
     case "public":
       return "Visible in the builder directory";
+    case "encrypted":
+      return "End-to-end encrypted — not even we can read it";
   }
 }

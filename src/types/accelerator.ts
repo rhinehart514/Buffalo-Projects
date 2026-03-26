@@ -5,7 +5,7 @@
 
 // ── Privacy ─────────────────────────────────────────────────────────
 
-export type ProjectPrivacy = "private" | "link" | "public";
+export type ProjectPrivacy = "private" | "link" | "public" | "encrypted";
 
 // ── Tracks ──────────────────────────────────────────────────────────
 

@@ -9,6 +9,7 @@ import {
   IconLock,
   IconPlus,
   IconShare,
+  IconShieldLock,
   IconWorld,
 } from "@tabler/icons-react";
 import { m } from "framer-motion";
@@ -472,6 +473,11 @@ function ProjectCard({
       icon: IconShare,
       label: "Shared",
       className: "text-blue-400 border-blue-400/20 bg-blue-400/5",
+    },
+    encrypted: {
+      icon: IconShieldLock,
+      label: "Encrypted",
+      className: "text-amber-400 border-amber-400/20 bg-amber-400/5",
     },
   } as const;
 
