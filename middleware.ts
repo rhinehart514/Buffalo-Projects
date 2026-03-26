@@ -58,18 +58,15 @@ export function middleware(request: NextRequest) {
   // URL REDIRECTS - Legacy routes → Clean unified IA
   // ============================================
 
-  // Curriculum routes → Program page (server-side 301)
-  if (pathname === "/curriculum") {
-    return applySecurityHeaders(
-      NextResponse.redirect(new URL("/program", request.url), 301),
-    );
-  }
+  // Legacy curriculum/program routes → Dashboard
   if (
+    pathname === "/curriculum" ||
     pathname === "/curriculum/builder" ||
-    pathname === "/curriculum/operator"
+    pathname === "/curriculum/operator" ||
+    pathname === "/program"
   ) {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/program#curriculum", request.url), 301),
+      NextResponse.redirect(new URL("/dashboard", request.url), 301),
     );
   }
 
