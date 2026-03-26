@@ -251,7 +251,7 @@ describe("DashboardScreen", () => {
     });
     expect(
       screen.getByText(
-        "Set up your builder profile in 30 seconds. No invite needed.",
+        "Set up your profile in 30 seconds. Add projects whenever you\u2019re ready.",
       ),
     ).toBeInTheDocument();
   });
