@@ -1,9 +1,5 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { type ComponentType, useCallback } from "react";
 import {
   IconLayoutDashboard,
   IconBriefcase,
@@ -16,9 +12,23 @@ import {
   IconHeart,
   IconMessageCircle,
   IconEye,
+  IconUser,
+  IconChevronUp,
 } from "@tabler/icons-react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { type ComponentType, useCallback } from "react";
 import { toast } from "sonner";
 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Sidebar,
   SidebarContent,
@@ -28,7 +38,6 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
-  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
@@ -102,6 +111,8 @@ export function AppSidebar() {
 
   const navItems = getNavItems();
   const userInitial = user?.email?.charAt(0).toUpperCase() ?? "?";
+  const displayName =
+    user?.displayName || user?.email?.split("@")[0] || "Builder";
 
   return (
     <Sidebar collapsible="icon" className="border-r-0">
@@ -252,50 +263,94 @@ export function AppSidebar() {
 
         <SidebarSeparator />
 
-        {/* User section with mentor toggle */}
+        {/* User section with dropdown */}
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              tooltip={user?.email ?? "Account"}
-              size="lg"
-            >
-              <Link href="/dashboard/profile" onClick={closeMobileOnNav}>
-                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sidebar-primary/15 border border-sidebar-primary/20 text-[10px] font-medium text-sidebar-primary">
-                  {userInitial}
-                </div>
-                <div className="flex flex-col gap-0.5 leading-none">
-                  <span className="text-xs font-medium truncate max-w-[140px]">
-                    {user?.displayName ||
-                      user?.email?.split("@")[0] ||
-                      "Builder"}
-                  </span>
-                  <span className="text-[10px] text-sidebar-foreground/50 truncate max-w-[140px]">
-                    {user?.email}
-                  </span>
-                </div>
-              </Link>
-            </SidebarMenuButton>
-            <SidebarMenuBadge>
-              <button
-                onClick={toggleMentorMode}
-                className={`p-1 transition-colors ${
-                  mentorMode
-                    ? "text-amber-400 hover:text-amber-300"
-                    : "text-sidebar-foreground/40 hover:text-amber-400"
-                }`}
-                title={mentorMode ? "Mentor mode on" : "Turn on mentor mode"}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <SidebarMenuButton size="lg" tooltip={user?.email ?? "Account"}>
+                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sidebar-primary/15 border border-sidebar-primary/20 text-[10px] font-medium text-sidebar-primary">
+                    {userInitial}
+                  </div>
+                  <div className="flex flex-col gap-0.5 leading-none flex-1 min-w-0">
+                    <span className="text-xs font-medium truncate">
+                      {displayName}
+                    </span>
+                    <span className="text-[10px] text-sidebar-foreground/50 truncate">
+                      {user?.email}
+                    </span>
+                  </div>
+                  <IconChevronUp
+                    size={14}
+                    stroke={1.5}
+                    className="text-sidebar-foreground/40 shrink-0"
+                  />
+                </SidebarMenuButton>
+              </DropdownMenuTrigger>
+
+              <DropdownMenuContent
+                side="top"
+                align="start"
+                className="w-[--radix-dropdown-menu-trigger-width] min-w-56"
               >
-                <IconHeart size={14} stroke={1.5} />
-              </button>
-              <button
-                onClick={handleSignOut}
-                className="text-sidebar-foreground/40 hover:text-red-400 transition-colors p-1"
-                title="Sign out"
-              >
-                <IconLogout size={14} stroke={1.5} />
-              </button>
-            </SidebarMenuBadge>
+                <DropdownMenuLabel className="font-normal">
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-sm font-medium">{displayName}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {user?.email}
+                    </span>
+                  </div>
+                </DropdownMenuLabel>
+
+                <DropdownMenuSeparator />
+
+                <DropdownMenuItem asChild>
+                  <Link
+                    href="/dashboard/profile"
+                    onClick={closeMobileOnNav}
+                    className="cursor-pointer"
+                  >
+                    <IconUser size={14} stroke={1.5} className="mr-2" />
+                    Your Project Page
+                  </Link>
+                </DropdownMenuItem>
+
+                <DropdownMenuItem asChild>
+                  <Link
+                    href="/dashboard/settings"
+                    onClick={closeMobileOnNav}
+                    className="cursor-pointer"
+                  >
+                    <IconSettings size={14} stroke={1.5} className="mr-2" />
+                    Settings
+                  </Link>
+                </DropdownMenuItem>
+
+                <DropdownMenuSeparator />
+
+                <DropdownMenuItem
+                  onClick={toggleMentorMode}
+                  className="cursor-pointer"
+                >
+                  <IconHeart
+                    size={14}
+                    stroke={1.5}
+                    className={`mr-2 ${mentorMode ? "text-amber-400" : ""}`}
+                  />
+                  {mentorMode ? "Mentor mode on" : "Mentor mode off"}
+                </DropdownMenuItem>
+
+                <DropdownMenuSeparator />
+
+                <DropdownMenuItem
+                  onClick={handleSignOut}
+                  className="cursor-pointer text-destructive focus:text-destructive"
+                >
+                  <IconLogout size={14} stroke={1.5} className="mr-2" />
+                  Sign out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
