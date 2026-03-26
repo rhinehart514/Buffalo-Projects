@@ -76,23 +76,6 @@ function getNavItems(): NavItem[] {
   ];
 }
 
-function getMentorNavItems(): NavItem[] {
-  return [
-    {
-      title: "Give Feedback",
-      href: "/dashboard/mentor/feedback",
-      icon: IconMessageCircle,
-      match: "/dashboard/mentor/feedback",
-    },
-    {
-      title: "Review Builders",
-      href: "/dashboard/mentor/builders",
-      icon: IconEye,
-      match: "/dashboard/mentor/builders",
-    },
-  ];
-}
-
 export function AppSidebar() {
   const pathname = usePathname();
   const { user, signOut, mentorMode, setMentorMode } = useAuthStore();
@@ -118,7 +101,6 @@ export function AppSidebar() {
     pathname === href || pathname.startsWith(href + "/");
 
   const navItems = getNavItems();
-  const mentorItems = getMentorNavItems();
   const userInitial = user?.email?.charAt(0).toUpperCase() ?? "?";
 
   return (
@@ -214,27 +196,36 @@ export function AppSidebar() {
               </SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
-                  {mentorItems.map((item) => {
-                    const active = isActive(item.match);
-                    return (
-                      <SidebarMenuItem key={item.title}>
-                        <SidebarMenuButton
-                          asChild
-                          isActive={active}
-                          tooltip={item.title}
-                        >
-                          <Link href={item.href} onClick={closeMobileOnNav}>
-                            <item.icon
-                              size={18}
-                              stroke={1.5}
-                              className="text-amber-400"
-                            />
-                            <span>{item.title}</span>
-                          </Link>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    );
-                  })}
+                  <SidebarMenuItem>
+                    <SidebarMenuButton tooltip="Give Feedback — coming soon">
+                      <IconMessageCircle
+                        size={18}
+                        stroke={1.5}
+                        className="text-amber-400/50"
+                      />
+                      <span className="flex items-center gap-2 text-muted-foreground">
+                        Give Feedback
+                        <span className="rounded-full bg-secondary px-1.5 py-0.5 text-[8px] font-medium uppercase tracking-wider">
+                          soon
+                        </span>
+                      </span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton tooltip="Review Builders — coming soon">
+                      <IconEye
+                        size={18}
+                        stroke={1.5}
+                        className="text-amber-400/50"
+                      />
+                      <span className="flex items-center gap-2 text-muted-foreground">
+                        Review Builders
+                        <span className="rounded-full bg-secondary px-1.5 py-0.5 text-[8px] font-medium uppercase tracking-wider">
+                          soon
+                        </span>
+                      </span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
