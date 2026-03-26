@@ -1,11 +1,13 @@
 "use client";
 
+import { AnimatePresence, m } from "framer-motion";
 import Link from "next/link";
 
 import { SoloDashboard } from "./components/SoloDashboard";
 import { SoloOnboarding } from "./components/SoloOnboarding";
 import { useDashboardData } from "./hooks/useDashboardData";
 
+import { butterTransition } from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
 
 export function DashboardScreen() {
@@ -15,7 +17,6 @@ export function DashboardScreen() {
     viewState,
     setViewState,
     builder,
-    setBuilder,
     projects,
     milestones,
     opportunities,
@@ -129,18 +130,24 @@ export function DashboardScreen() {
   // Everyone gets the same dashboard — project page cockpit.
   // Cohort-specific features (pods, curriculum) show as cards within it.
   return (
-    <SoloDashboard
-      builder={builder}
-      displayName={displayName}
-      milestones={milestones}
-      opportunities={opportunities}
-      projects={projects}
-      vouches={vouches}
-      workEntries={workEntries}
-      organizations={organizations}
-      onBuilderUpdate={(updates) =>
-        setBuilder((prev) => (prev ? { ...prev, ...updates } : prev))
-      }
-    />
+    <AnimatePresence mode="wait">
+      <m.div
+        key="dashboard"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={butterTransition}
+      >
+        <SoloDashboard
+          builder={builder}
+          displayName={displayName}
+          milestones={milestones}
+          opportunities={opportunities}
+          projects={projects}
+          vouches={vouches}
+          workEntries={workEntries}
+          organizations={organizations}
+        />
+      </m.div>
+    </AnimatePresence>
   );
 }

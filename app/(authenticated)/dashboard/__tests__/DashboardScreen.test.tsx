@@ -48,7 +48,9 @@ const mockAuthState = vi.hoisted(() => ({
   user: null as { uid: string; email: string; displayName: string } | null,
   loading: false,
   builderHandle: null as string | null,
+  builderMode: null as string | null,
   setBuilderHandle: vi.fn(),
+  setBuilderMode: vi.fn(),
 }));
 
 vi.mock("@/stores/authStore", () => ({

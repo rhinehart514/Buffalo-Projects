@@ -1,8 +1,11 @@
 "use client";
 
+import { m } from "framer-motion";
 import { IconEye } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import { ResponsiveContainer, AreaChart, Area, Tooltip, XAxis } from "recharts";
+
+import { liftHover } from "@/lib/animations";
 
 interface ViewStats {
   totalViews: number;
@@ -75,7 +78,10 @@ export function DashboardViewsCard({ handle }: DashboardViewsCardProps) {
   })();
 
   return (
-    <div className="rounded-xl border border-border bg-card p-5 space-y-3">
+    <m.div
+      {...liftHover}
+      className="rounded-xl border border-border bg-card p-5 space-y-3"
+    >
       <div className="flex items-center gap-2">
         <IconEye size={16} className="text-muted-foreground" />
         <h3 className="text-sm font-semibold text-foreground">
@@ -160,6 +166,6 @@ export function DashboardViewsCard({ handle }: DashboardViewsCardProps) {
           No view data yet. Share your project page to start tracking.
         </p>
       )}
-    </div>
+    </m.div>
   );
 }

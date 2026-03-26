@@ -1,13 +1,21 @@
 "use client";
 
+import { m, useReducedMotion } from "framer-motion";
+import { useEffect, useRef } from "react";
+
+import { pop, SPRING } from "@/lib/animations";
+import { fireBurst } from "@/lib/confetti";
+
 interface PageStrengthIndicatorProps {
   score: number;
   nextAction: string;
 }
 
+const MILESTONES = [25, 50, 75, 100];
+
 /**
  * SVG progress ring showing page strength (0-100).
- * No additional dependencies — pure SVG.
+ * Pops the score on milestone thresholds; fires confetti at 100.
  */
 export function PageStrengthIndicator({
   score,
@@ -16,6 +24,8 @@ export function PageStrengthIndicator({
   const radius = 40;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (score / 100) * circumference;
+  const prevScore = useRef(score);
+  const shouldReduceMotion = useReducedMotion();
 
   // Color based on score
   const color =
@@ -24,6 +34,18 @@ export function PageStrengthIndicator({
       : score >= 50
         ? "text-primary"
         : "text-warning";
+
+  // Detect milestone crossing
+  const crossedMilestone = MILESTONES.some(
+    (ms) => prevScore.current < ms && score >= ms,
+  );
+
+  useEffect(() => {
+    if (crossedMilestone && score === 100 && !shouldReduceMotion) {
+      fireBurst();
+    }
+    prevScore.current = score;
+  }, [score, crossedMilestone, shouldReduceMotion]);
 
   return (
     <div className="flex items-center gap-4">
@@ -55,7 +77,16 @@ export function PageStrengthIndicator({
           />
         </svg>
         <div className="absolute inset-0 flex items-center justify-center">
-          <span className="text-lg font-bold text-foreground">{score}</span>
+          <m.span
+            key={crossedMilestone ? score : "stable"}
+            variants={crossedMilestone ? pop : undefined}
+            initial={crossedMilestone ? "initial" : false}
+            animate="animate"
+            transition={SPRING.snappy}
+            className={`text-lg font-bold text-foreground ${score === 100 ? "text-success" : ""}`}
+          >
+            {score}
+          </m.span>
         </div>
       </div>
 

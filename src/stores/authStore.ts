@@ -5,6 +5,7 @@ import { persist } from "zustand/middleware";
 import { isFirebaseConfigured } from "../services/firebase";
 import { authService, type User } from "../services/firebaseAuth";
 import { logger } from "../utils/logger";
+import type { BuilderMode } from "@/types/accelerator";
 
 interface AuthState {
   user: User | null;
@@ -12,6 +13,7 @@ interface AuthState {
   initialized: boolean;
   error: string | null;
   builderHandle: string | null;
+  builderMode: BuilderMode | null;
 
   initialize: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
@@ -32,6 +34,7 @@ interface AuthState {
   signOut: () => Promise<void>;
   updateProfile: (updates: Partial<User>) => Promise<void>;
   setBuilderHandle: (handle: string) => void;
+  setBuilderMode: (mode: BuilderMode) => void;
   clearError: () => void;
 }
 
@@ -50,6 +53,7 @@ const createAuthStore = () => {
     initialized: false,
     error: null,
     builderHandle: null,
+    builderMode: null,
 
     initialize: async () => {
       try {
@@ -138,13 +142,13 @@ const createAuthStore = () => {
         set({ loading: true, error: null });
 
         if (!isFirebaseConfigured) {
-          set({ user: null, loading: false, builderHandle: null });
+          set({ user: null, loading: false, builderHandle: null, builderMode: null });
           return;
         }
 
         await authService.signOut();
         // Cookie already cleared in firebaseAuth.signOut() via API route
-        set({ user: null, loading: false, builderHandle: null });
+        set({ user: null, loading: false, builderHandle: null, builderMode: null });
       } catch (error: unknown) {
         const message =
           error instanceof Error ? error.message : "Sign out failed";
@@ -168,6 +172,7 @@ const createAuthStore = () => {
     },
 
     setBuilderHandle: (handle) => set({ builderHandle: handle }),
+    setBuilderMode: (mode) => set({ builderMode: mode }),
 
     clearError: () => set({ error: null }),
   });
@@ -182,6 +187,7 @@ const createAuthStore = () => {
       partialize: (state) => ({
         user: state.user,
         builderHandle: state.builderHandle,
+        builderMode: state.builderMode,
       }),
     }),
   );

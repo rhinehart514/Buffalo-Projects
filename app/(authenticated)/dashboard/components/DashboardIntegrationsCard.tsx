@@ -9,10 +9,12 @@ import {
   IconCheck,
   IconCircleDashed,
 } from "@tabler/icons-react";
+import { m } from "framer-motion";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useState, useCallback } from "react";
 
+import { liftHover } from "@/lib/animations";
 import type { Builder } from "@/types/accelerator";
 
 async function getIdToken(): Promise<string | null> {
@@ -106,7 +108,10 @@ export function DashboardIntegrationsCard({
   const totalCount = 5;
 
   return (
-    <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+    <m.div
+      {...liftHover}
+      className="rounded-xl border border-border bg-card p-5 space-y-4"
+    >
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold text-foreground">Integrations</h3>
         <Link
@@ -164,6 +169,6 @@ export function DashboardIntegrationsCard({
       <p className="text-[10px] text-muted-foreground/60 pt-1 border-t border-border/50">
         Connected: {connectedCount} of {totalCount}
       </p>
-    </div>
+    </m.div>
   );
 }

@@ -1,9 +1,11 @@
 "use client";
 
+import { m } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { AppSidebar } from "@/components/app-sidebar";
+import { smoothTransition } from "@/lib/animations";
 import { AdaptiveNav } from "@/components/unified/AdaptiveNav";
 import {
   SidebarInset,
@@ -93,9 +95,15 @@ export default function AuthenticatedLayout({
             ⌘B
           </span>
         </header>
-        <main id="main-content" className="flex-1">
+        <m.main
+          id="main-content"
+          className="flex-1"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={smoothTransition}
+        >
           {children}
-        </main>
+        </m.main>
       </SidebarInset>
     </SidebarProvider>
   );

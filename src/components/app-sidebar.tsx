@@ -2,17 +2,21 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback } from "react";
+import { type ComponentType, useCallback } from "react";
 import {
-  IconFileDescription,
   IconLayoutDashboard,
   IconBriefcase,
-  IconPencil,
   IconFolders,
   IconSettings,
   IconLogout,
   IconUsers,
-  IconHeartHandshake,
+  IconUser,
+  IconPlugConnected,
+  IconHome,
+  IconTool,
+  IconUsersGroup,
+  IconBook,
+  IconArrowRight,
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
@@ -33,10 +37,86 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { useAuthStore } from "@/stores/authStore";
+import type { BuilderMode } from "@/types/accelerator";
+
+interface NavItem {
+  title: string;
+  href: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  icon: ComponentType<any>;
+  match: string;
+  exactMatch?: boolean;
+}
+
+function getNavItems(): NavItem[] {
+  return [
+    {
+      title: "Dashboard",
+      href: "/dashboard",
+      icon: IconLayoutDashboard,
+      match: "/dashboard",
+      exactMatch: true,
+    },
+    {
+      title: "Profile",
+      href: "/dashboard/profile",
+      icon: IconUser,
+      match: "/dashboard/profile",
+    },
+    {
+      title: "Projects",
+      href: "/dashboard/projects",
+      icon: IconFolders,
+      match: "/dashboard/projects",
+    },
+    {
+      title: "Integrations",
+      href: "/dashboard/integrations",
+      icon: IconPlugConnected,
+      match: "/dashboard/integrations",
+    },
+    {
+      title: "Opportunities",
+      href: "/dashboard/opportunities",
+      icon: IconBriefcase,
+      match: "/dashboard/opportunities",
+    },
+  ];
+}
+
+function getCohortNavItems(): NavItem[] {
+  return [
+    {
+      title: "Cohort Home",
+      href: "/dashboard/cohort",
+      icon: IconHome,
+      match: "/dashboard/cohort",
+      exactMatch: true,
+    },
+    {
+      title: "Tools",
+      href: "/dashboard/cohort/tools",
+      icon: IconTool,
+      match: "/dashboard/cohort/tools",
+    },
+    {
+      title: "My Pod",
+      href: "/dashboard/cohort/pod",
+      icon: IconUsersGroup,
+      match: "/dashboard/cohort/pod",
+    },
+    {
+      title: "Resources",
+      href: "/dashboard/cohort/resources",
+      icon: IconBook,
+      match: "/dashboard/cohort/resources",
+    },
+  ];
+}
 
 export function AppSidebar() {
   const pathname = usePathname();
-  const { user, signOut, builderHandle } = useAuthStore();
+  const { user, signOut, builderMode } = useAuthStore();
   const { isMobile, setOpenMobile } = useSidebar();
 
   const handleSignOut = useCallback(() => {
@@ -52,41 +132,9 @@ export function AppSidebar() {
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(href + "/");
 
-  const proofPageHref = builderHandle ? `/b/${builderHandle}` : "/dashboard";
-
-  const navItems = [
-    {
-      title: "Project Page",
-      href: proofPageHref,
-      icon: IconFileDescription,
-      match: "/b",
-    },
-    {
-      title: "Dashboard",
-      href: "/dashboard",
-      icon: IconLayoutDashboard,
-      match: "/dashboard",
-      exactMatch: true,
-    },
-    {
-      title: "Log Work",
-      href: "/dashboard/log",
-      icon: IconPencil,
-      match: "/dashboard/log",
-    },
-    {
-      title: "Projects",
-      href: "/dashboard/projects",
-      icon: IconFolders,
-      match: "/dashboard/projects",
-    },
-    {
-      title: "Opportunities",
-      href: "/dashboard/opportunities",
-      icon: IconBriefcase,
-      match: "/dashboard/opportunities",
-    },
-  ];
+  const navItems = getNavItems();
+  const mode: BuilderMode = builderMode ?? "solo";
+  const isCohort = mode === "cohort";
 
   const userInitial = user?.email?.charAt(0).toUpperCase() ?? "?";
 
@@ -138,38 +186,59 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* ── Cohort section — colorful, separated ── */}
+        {/* ── Cohort section ── */}
         <SidebarSeparator />
         <SidebarGroup>
           <SidebarGroupLabel className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground group-data-[collapsible=icon]:hidden">
-            Spring 2026
+            {isCohort ? "Cohort" : "Spring 2026"}
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Participate">
-                  <Link href="/apply" onClick={closeMobileOnNav}>
-                    <IconUsers
-                      size={18}
-                      stroke={1.5}
-                      className="text-primary"
-                    />
-                    <span>Participate</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Mentor">
-                  <Link href="/mentor" onClick={closeMobileOnNav}>
-                    <IconHeartHandshake
-                      size={18}
-                      stroke={1.5}
-                      className="text-primary"
-                    />
-                    <span>Mentor</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+              {isCohort ? (
+                getCohortNavItems().map((item) => {
+                  const active = item.exactMatch
+                    ? pathname === item.href
+                    : isActive(item.match);
+                  return (
+                    <SidebarMenuItem key={item.title}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={active}
+                        tooltip={item.title}
+                      >
+                        <Link href={item.href} onClick={closeMobileOnNav}>
+                          <item.icon
+                            size={18}
+                            stroke={1.5}
+                            className="text-primary"
+                          />
+                          <span>{item.title}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })
+              ) : (
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild tooltip="Join the Cohort">
+                    <Link href="/program" onClick={closeMobileOnNav}>
+                      <IconUsers
+                        size={18}
+                        stroke={1.5}
+                        className="text-primary"
+                      />
+                      <span className="flex items-center gap-1">
+                        Join the Cohort
+                        <IconArrowRight
+                          size={14}
+                          stroke={1.5}
+                          className="text-primary"
+                        />
+                      </span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

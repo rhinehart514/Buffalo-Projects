@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, m } from "framer-motion";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -10,6 +11,7 @@ import {
   IconCode,
 } from "@tabler/icons-react";
 
+import { liftHover, bounceIn } from "@/lib/animations";
 import type { Builder } from "@/types/accelerator";
 
 interface DashboardProofCardProps {
@@ -45,7 +47,10 @@ export function DashboardProofCard({ builder }: DashboardProofCardProps) {
   };
 
   return (
-    <div className="rounded-xl border border-border bg-card overflow-hidden">
+    <m.div
+      {...liftHover}
+      className="rounded-xl border border-border bg-card overflow-hidden"
+    >
       {/* Preview */}
       <div className="relative bg-gradient-to-br from-surface to-card p-6 md:p-8">
         <div className="flex items-start gap-4">
@@ -101,17 +106,37 @@ export function DashboardProofCard({ builder }: DashboardProofCardProps) {
           onClick={() => void handleCopy()}
           className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:border-border-hover transition-all"
         >
-          {copied ? <IconCheck size={14} /> : <IconCopy size={14} />}
+          <AnimatePresence mode="wait" initial={false}>
+            {copied ? (
+              <m.span key="check" variants={bounceIn} initial="initial" animate="animate">
+                <IconCheck size={14} />
+              </m.span>
+            ) : (
+              <m.span key="copy" initial={{ scale: 1, opacity: 1 }} exit={{ scale: 0, opacity: 0 }}>
+                <IconCopy size={14} />
+              </m.span>
+            )}
+          </AnimatePresence>
           {copied ? "Copied" : "Share"}
         </button>
         <button
           onClick={() => void handleEmbed()}
           className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:border-border-hover transition-all"
         >
-          {embedCopied ? <IconCheck size={14} /> : <IconCode size={14} />}
+          <AnimatePresence mode="wait" initial={false}>
+            {embedCopied ? (
+              <m.span key="check" variants={bounceIn} initial="initial" animate="animate">
+                <IconCheck size={14} />
+              </m.span>
+            ) : (
+              <m.span key="code" initial={{ scale: 1, opacity: 1 }} exit={{ scale: 0, opacity: 0 }}>
+                <IconCode size={14} />
+              </m.span>
+            )}
+          </AnimatePresence>
           {embedCopied ? "Copied" : "Embed"}
         </button>
       </div>
-    </div>
+    </m.div>
   );
 }

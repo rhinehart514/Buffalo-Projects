@@ -25,29 +25,6 @@ vi.mock("firebase/auth", () => ({
   getAuth: () => ({ currentUser: null }),
 }));
 
-// Mock new dashboard components
-vi.mock("../PrivacyControl", () => ({
-  PrivacyControl: () => (
-    <div data-testid="privacy-control">Privacy Control</div>
-  ),
-}));
-vi.mock("../PageStrengthIndicator", () => ({
-  PageStrengthIndicator: ({
-    score,
-    nextAction,
-  }: {
-    score: number;
-    nextAction: string;
-  }) => (
-    <div data-testid="page-strength">
-      Score: {score} - {nextAction}
-    </div>
-  ),
-}));
-vi.mock("../GoPublicModal", () => ({
-  GoPublicModal: () => null,
-}));
-
 // Mock auto-animate
 vi.mock("@formkit/auto-animate/react", () => ({
   useAutoAnimate: () => [null],
@@ -105,6 +82,7 @@ function makeBuilder(overrides: Partial<Builder> = {}): Builder {
     projectTitle: "Test Project",
     projectDescription: "A test project",
     profilePublic: true,
+    privacy: "public",
     createdAt: new Date(),
     lastActiveAt: new Date(),
     ...overrides,
@@ -226,7 +204,6 @@ describe("SoloDashboard", () => {
 
     const cta = screen.getByText("View Activity");
     expect(cta).toBeInTheDocument();
-    // The CTA is wrapped in a Link to /dashboard/log
     const link = cta.closest("a");
     expect(link).toHaveAttribute("href", "/dashboard/log");
   });
@@ -246,25 +223,27 @@ describe("SoloDashboard", () => {
     ).toBeInTheDocument();
   });
 
-  // ─── Project Page Card ──────────────────────────────────────────
+  // ─── Summary Cards ─────────────────────────────────────────
 
-  it("shows builder name and project page URL", () => {
+  it("shows Profile summary card linking to /dashboard/profile", () => {
     render(
       <SoloDashboard
-        builder={makeBuilder({ name: "Jane Doe" })}
-        displayName="Jane"
+        builder={makeBuilder()}
+        displayName="Test"
         milestones={[]}
         opportunities={[]}
       />,
     );
 
-    expect(screen.getByText("Jane Doe")).toBeInTheDocument();
+    expect(screen.getByText("Profile")).toBeInTheDocument();
     expect(
       screen.getByText("buffaloprojects.com/b/testbuilder"),
     ).toBeInTheDocument();
+    const profileLink = screen.getByText("Profile").closest("a");
+    expect(profileLink).toHaveAttribute("href", "/dashboard/profile");
   });
 
-  it("shows View, Share, and Embed buttons in proof card", () => {
+  it("shows Integrations summary card linking to /dashboard/integrations", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
@@ -274,29 +253,25 @@ describe("SoloDashboard", () => {
       />,
     );
 
-    expect(screen.getByText("View")).toBeInTheDocument();
-    expect(screen.getByText("Share")).toBeInTheDocument();
-    expect(screen.getByText("Embed")).toBeInTheDocument();
+    expect(screen.getByText("Integrations")).toBeInTheDocument();
+    const intLink = screen.getByText("Integrations").closest("a");
+    expect(intLink).toHaveAttribute("href", "/dashboard/integrations");
   });
 
-  it("shows builder tags", () => {
+  it("shows GitHub username in integrations card when connected", () => {
     render(
       <SoloDashboard
-        builder={makeBuilder({ tags: ["ai", "web", "design"] })}
+        builder={makeBuilder({ githubUsername: "octocat" })}
         displayName="Test"
         milestones={[]}
         opportunities={[]}
       />,
     );
 
-    expect(screen.getByText("ai")).toBeInTheDocument();
-    expect(screen.getByText("web")).toBeInTheDocument();
-    expect(screen.getByText("design")).toBeInTheDocument();
+    expect(screen.getByText("GitHub: octocat")).toBeInTheDocument();
   });
 
-  // ─── Page Strength + Views ────────────────────────────────────
-
-  it("shows page strength indicator", () => {
+  it("shows connect prompt in integrations card when no GitHub", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
@@ -306,35 +281,9 @@ describe("SoloDashboard", () => {
       />,
     );
 
-    expect(screen.getByTestId("page-strength")).toBeInTheDocument();
-  });
-
-  it("shows Views & Discovery card", () => {
-    render(
-      <SoloDashboard
-        builder={makeBuilder()}
-        displayName="Test"
-        milestones={[makeMilestone()]}
-        opportunities={[]}
-      />,
-    );
-
-    expect(screen.getByText("Views & Discovery")).toBeInTheDocument();
-  });
-
-  // ─── Privacy Control ──────────────────────────────────────────
-
-  it("shows privacy control", () => {
-    render(
-      <SoloDashboard
-        builder={makeBuilder()}
-        displayName="Test"
-        milestones={[]}
-        opportunities={[]}
-      />,
-    );
-
-    expect(screen.getByTestId("privacy-control")).toBeInTheDocument();
+    expect(
+      screen.getByText("Connect GitHub to auto-log work"),
+    ).toBeInTheDocument();
   });
 
   // ─── Milestone count pluralization ────────────────────────────

@@ -1,11 +1,13 @@
 "use client";
 
+import { m } from "framer-motion";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { GoPublicModal } from "./GoPublicModal";
 
 import { getIdToken } from "@/lib/getIdToken";
+import { SPRING } from "@/lib/animations";
 import { privacyLabel, privacyDescription } from "@/lib/privacy";
 import type { ProjectPrivacy } from "@/types/accelerator";
 
@@ -78,16 +80,26 @@ export function PrivacyControl({
         <p className="text-xs font-medium text-foreground">Page visibility</p>
 
         {/* Segmented control */}
-        <div className="flex gap-0.5 rounded-lg bg-input p-0.5">
+        <div className="relative flex gap-0.5 rounded-lg bg-input p-0.5">
+          {/* Sliding indicator */}
+          <m.div
+            layoutId="privacy-indicator"
+            className="absolute top-0.5 bottom-0.5 rounded-md bg-surface shadow-sm"
+            style={{
+              width: `calc(${100 / PRIVACY_OPTIONS.length}% - 2px)`,
+              left: `calc(${(PRIVACY_OPTIONS.indexOf(currentPrivacy) * 100) / PRIVACY_OPTIONS.length}% + 1px)`,
+            }}
+            transition={SPRING.butter}
+          />
           {PRIVACY_OPTIONS.map((option) => (
             <button
               key={option}
               type="button"
               onClick={() => void handleChange(option)}
               disabled={updating}
-              className={`flex-1 rounded-md px-3 py-2 text-xs font-medium transition-colors ${
+              className={`relative z-10 flex-1 rounded-md px-3 py-2 text-xs font-medium transition-colors ${
                 currentPrivacy === option
-                  ? "bg-surface text-foreground shadow-sm"
+                  ? "text-foreground"
                   : "text-muted-foreground hover:text-foreground"
               } ${updating ? "opacity-50" : ""}`}
             >

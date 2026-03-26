@@ -1,8 +1,15 @@
 "use client";
 
+import { AnimatePresence, m } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import {
+  liftHover,
+  numberFlip,
+  staggerContainer,
+  staggerItem,
+} from "@/lib/animations";
 import { COHORT, COHORT_START_LABEL } from "@/constants/cohort";
 
 const COHORT_OFFERINGS = [
@@ -46,7 +53,10 @@ export function CohortCountdownCard() {
   const readyCount = COHORT_OFFERINGS.filter((o) => o.ready).length;
 
   return (
-    <div className="rounded-xl border border-primary/20 bg-primary/[0.03] p-5 space-y-5">
+    <m.div
+      {...liftHover}
+      className="rounded-xl border border-primary/20 bg-primary/[0.03] p-5 space-y-5"
+    >
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <div>
@@ -77,9 +87,18 @@ export function CohortCountdownCard() {
         <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
           What you get &middot; {readyCount}/{COHORT_OFFERINGS.length} live
         </p>
-        <div className="grid grid-cols-2 gap-1.5">
+        <m.div
+          variants={staggerContainer}
+          initial="initial"
+          animate="animate"
+          className="grid grid-cols-2 gap-1.5"
+        >
           {COHORT_OFFERINGS.map((offering) => (
-            <div key={offering.label} className="flex items-center gap-2 py-1">
+            <m.div
+              key={offering.label}
+              variants={staggerItem}
+              className="flex items-center gap-2 py-1"
+            >
               {offering.ready ? (
                 <span className="text-success text-[10px]">&#9679;</span>
               ) : (
@@ -101,9 +120,9 @@ export function CohortCountdownCard() {
                   soon
                 </span>
               )}
-            </div>
+            </m.div>
           ))}
-        </div>
+        </m.div>
       </div>
 
       {/* CTA */}
@@ -113,16 +132,27 @@ export function CohortCountdownCard() {
       >
         Learn more about the program &rarr;
       </Link>
-    </div>
+    </m.div>
   );
 }
 
 function CountdownUnit({ value, label }: { value: number; label: string }) {
+  const displayValue = String(value).padStart(2, "0");
+
   return (
     <div className="text-center">
-      <p className="text-lg font-bold text-foreground tabular-nums leading-none">
-        {String(value).padStart(2, "0")}
-      </p>
+      <AnimatePresence mode="wait">
+        <m.p
+          key={displayValue}
+          variants={numberFlip}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          className="text-lg font-bold text-foreground tabular-nums leading-none"
+        >
+          {displayValue}
+        </m.p>
+      </AnimatePresence>
       <p className="text-[9px] text-muted-foreground/50 uppercase tracking-wider mt-0.5">
         {label}
       </p>
