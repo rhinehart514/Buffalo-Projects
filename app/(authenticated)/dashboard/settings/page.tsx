@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { PageShell } from "@/components/page-shell";
 import { useAuthStore } from "@/stores/authStore";
 import type { Builder } from "@/types/accelerator";
 
@@ -483,7 +484,7 @@ export default function SettingsPage() {
 
   if (!originalBuilder) {
     return (
-      <div className="px-6 md:px-12 lg:px-20 py-16 max-w-2xl">
+      <PageShell title="Settings" maxWidth="2xl">
         <p className="text-sm text-muted-foreground">
           No builder profile found.{" "}
           <Link
@@ -494,40 +495,28 @@ export default function SettingsPage() {
           </Link>{" "}
           to create one.
         </p>
-      </div>
+      </PageShell>
     );
   }
 
   // ── Render ────────────────────────────────────────────────────────
 
   return (
-    <div className="px-6 md:px-12 lg:px-20 py-10 max-w-2xl space-y-8">
-      <Link
-        href="/dashboard"
-        className="inline-flex items-center gap-1.5 text-xs text-muted-foreground/50 hover:text-muted-foreground transition-colors font-mono"
-      >
-        &larr; Dashboard
-      </Link>
-
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            Settings
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Manage your proof page and builder profile.
-          </p>
-        </div>
-        {originalBuilder.handle && (
+    <PageShell
+      title="Settings"
+      subtitle="Manage your proof page and builder profile."
+      action={
+        originalBuilder.handle ? (
           <Link
             href={`/b/${originalBuilder.handle}`}
-            className="text-sm text-primary hover:text-primary transition-colors"
+            className="text-sm text-primary hover:text-primary transition-colors no-underline"
           >
-            View your proof page →
+            View proof page →
           </Link>
-        )}
-      </div>
+        ) : undefined
+      }
+      maxWidth="2xl"
+    >
 
       {/* ── Profile ──────────────────────────────────────────────── */}
       <Section title="Profile">
@@ -1070,13 +1059,7 @@ export default function SettingsPage() {
         >
           {saving ? "Saving..." : "Save changes"}
         </button>
-        <Link
-          href="/dashboard"
-          className="text-sm text-muted-foreground hover:text-foreground/60 transition-colors"
-        >
-          Back to dashboard
-        </Link>
       </div>
-    </div>
+    </PageShell>
   );
 }

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { StudentRosterTable } from "./components/StudentRosterTable";
 
+import { PageShell } from "@/components/page-shell";
 import { getIdToken } from "@/lib/getIdToken";
 import type { RosterEntry } from "@/types/institutional";
 
@@ -109,37 +110,27 @@ export default function ClassRosterPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-10 md:px-8 md:py-14">
-      {/* Header */}
-      <div className="mb-8 space-y-4">
-        <Link
-          href="/dashboard"
-          className="inline-flex items-center gap-1.5 text-xs text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+    <PageShell
+      title={classData.name}
+      subtitle={
+        <>
+          {classData.institution && `${classData.institution} · `}
+          {classData.semester && `${classData.semester} · `}
+          {roster.length} student{roster.length !== 1 ? "s" : ""}
+        </>
+      }
+      action={
+        <button
+          type="button"
+          onClick={() => void copyInviteLink()}
+          className="shrink-0 rounded-button border border-border bg-card px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:border-border-hover transition-colors"
         >
-          &larr; Dashboard
-        </Link>
-
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight md:text-3xl text-foreground">
-              {classData.name}
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {classData.institution && `${classData.institution} · `}
-              {classData.semester && `${classData.semester} · `}
-              {roster.length} student{roster.length !== 1 ? "s" : ""}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => void copyInviteLink()}
-            className="shrink-0 rounded-button border border-border bg-card px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:border-border-hover transition-colors"
-          >
-            {copied ? "Copied!" : "Copy invite link"}
-          </button>
-        </div>
-
+          {copied ? "Copied!" : "Copy invite link"}
+        </button>
+      }
+      maxWidth="4xl"
+    >
+      <div className="space-y-6">
         <div className="rounded-lg border border-border bg-card px-4 py-3">
           <p className="text-xs text-muted-foreground">
             Invite link:{" "}
@@ -148,10 +139,9 @@ export default function ClassRosterPage() {
             </span>
           </p>
         </div>
-      </div>
 
-      {/* Roster */}
-      <StudentRosterTable roster={roster} />
-    </div>
+        <StudentRosterTable roster={roster} />
+      </div>
+    </PageShell>
   );
 }

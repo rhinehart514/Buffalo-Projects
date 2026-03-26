@@ -131,7 +131,7 @@ export function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
   };
 
   return (
-    <div className="px-6 md:px-12 lg:px-20 py-16 max-w-2xl space-y-8 text-foreground">
+    <div className="mx-auto max-w-2xl px-6 py-8 md:px-8 md:py-10 space-y-8 text-foreground">
       <div>
         <h1 className="font-display text-3xl md:text-4xl font-bold tracking-tight">
           {fromJoin || hasApplicationData

@@ -22,8 +22,6 @@ export function DashboardScreen() {
     vouches,
     organizations,
     fetchData,
-    handleSubmitMilestone,
-    handleUpdateMilestone,
   } = useDashboardData();
 
   if (viewState === "error") {
@@ -138,8 +136,6 @@ export function DashboardScreen() {
       projects={projects}
       vouches={vouches}
       organizations={organizations}
-      onSubmitMilestone={handleSubmitMilestone}
-      onUpdateMilestone={handleUpdateMilestone}
       onBuilderUpdate={(updates) =>
         setBuilder((prev) => (prev ? { ...prev, ...updates } : prev))
       }

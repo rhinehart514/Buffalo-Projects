@@ -7,6 +7,8 @@ import {
   IconFileDescription,
   IconLayoutDashboard,
   IconBriefcase,
+  IconPencil,
+  IconFolders,
   IconSettings,
   IconLogout,
 } from "@tabler/icons-react";
@@ -61,7 +63,19 @@ export function AppSidebar() {
       href: "/dashboard",
       icon: IconLayoutDashboard,
       match: "/dashboard",
-      exactMatch: true, // don't match /dashboard/settings etc as "Dashboard"
+      exactMatch: true,
+    },
+    {
+      title: "Log Work",
+      href: "/dashboard/log",
+      icon: IconPencil,
+      match: "/dashboard/log",
+    },
+    {
+      title: "Projects",
+      href: "/dashboard/projects",
+      icon: IconFolders,
+      match: "/dashboard/projects",
     },
     {
       title: "Opportunities",

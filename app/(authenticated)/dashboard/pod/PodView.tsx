@@ -8,6 +8,7 @@ import { MemberCards } from "./components/MemberCards";
 import { MilestonesSection } from "./components/MilestonesSection";
 import { useFetchPod } from "./hooks/useFetchPod";
 
+import { PageShell } from "@/components/page-shell";
 import type { Comment, Week, WeeklyMilestone } from "@/types/accelerator";
 
 export function PodView() {
@@ -208,47 +209,27 @@ export function PodView() {
 
   const memberMap = new Map(members.map((m) => [m.uid, m]));
 
+  const submittedCount = members.filter((member) =>
+    milestones.some(
+      (m) => m.builderId === member.uid && m.week === currentWeek,
+    ),
+  ).length;
+  const totalCount = members.length;
+  const allSubmitted = submittedCount === totalCount && totalCount > 0;
+
   return (
-    <div className="text-foreground selection:bg-primary/20">
-      <div className="px-6 md:px-12 lg:px-20 py-12 md:py-16 max-w-3xl space-y-10">
-        <Link
-          href="/dashboard"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors"
-        >
-          ← Dashboard
-        </Link>
-
-        <div>
-          <p className="text-xs font-mono text-primary/70 uppercase tracking-wider mb-2">
-            Your Pod
-          </p>
-          <h1 className="text-2xl md:text-3xl font-bold text-foreground">
-            {pod.name}
-          </h1>
-          {(() => {
-            const submittedCount = members.filter((member) =>
-              milestones.some(
-                (m) => m.builderId === member.uid && m.week === currentWeek,
-              ),
-            ).length;
-            const totalCount = members.length;
-            const allSubmitted =
-              submittedCount === totalCount && totalCount > 0;
-
-            return (
-              <p
-                className={`mt-2 text-sm ${
-                  allSubmitted ? "text-success" : "text-muted-foreground"
-                }`}
-              >
-                {allSubmitted
-                  ? `All members submitted this week \u2713`
-                  : `${submittedCount} of ${totalCount} submitted this week`}
-              </p>
-            );
-          })()}
-        </div>
-
+    <PageShell
+      title={pod.name}
+      subtitle={
+        <span className={allSubmitted ? "text-success" : ""}>
+          {allSubmitted
+            ? `All members submitted this week \u2713`
+            : `${submittedCount} of ${totalCount} submitted this week`}
+        </span>
+      }
+      maxWidth="3xl"
+    >
+      <div className="space-y-10">
         <MemberCards
           members={members}
           milestones={milestones}
@@ -267,6 +248,6 @@ export function PodView() {
           submittingComment={submittingComment}
         />
       </div>
-    </div>
+    </PageShell>
   );
 }

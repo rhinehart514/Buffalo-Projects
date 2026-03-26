@@ -1,7 +1,7 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import type { Builder, Week, WeeklyMilestone } from "@/types/accelerator";
+import type { Builder, WeeklyMilestone } from "@/types/accelerator";
 
 // Mock next/link
 vi.mock("next/link", () => ({
@@ -25,27 +25,6 @@ vi.mock("firebase/auth", () => ({
   getAuth: () => ({ currentUser: null }),
 }));
 
-// Mock MilestoneForm since we test it separately
-vi.mock("../MilestoneForm", () => ({
-  MilestoneForm: ({
-    week,
-    onSubmit,
-    submitLabel,
-    onCancelEdit,
-  }: {
-    week: Week;
-    onSubmit: () => void;
-    submitLabel?: string;
-    onCancelEdit?: () => void;
-  }) => (
-    <div data-testid={`milestone-form-w${week}`}>
-      <span>{submitLabel ?? `Submit Week ${week} Milestone`}</span>
-      <button onClick={onSubmit}>mock-submit</button>
-      {onCancelEdit && <button onClick={onCancelEdit}>mock-cancel-edit</button>}
-    </div>
-  ),
-}));
-
 // Mock new dashboard components
 vi.mock("../PrivacyControl", () => ({
   PrivacyControl: () => (
@@ -64,9 +43,6 @@ vi.mock("../PageStrengthIndicator", () => ({
       Score: {score} - {nextAction}
     </div>
   ),
-}));
-vi.mock("../InlineSettings", () => ({
-  InlineSettings: () => <div data-testid="inline-settings">Settings</div>,
 }));
 vi.mock("../GoPublicModal", () => ({
   GoPublicModal: () => null,
@@ -151,39 +127,122 @@ function makeMilestone(
 }
 
 describe("SoloDashboard", () => {
-  const onSubmitMilestone = vi.fn().mockResolvedValue(undefined);
-  const onUpdateMilestone = vi.fn().mockResolvedValue(undefined);
+  // ─── Header ─────────────────────────────────────────────────
 
-  // ─── Header States ─────────────────────────────────────────────
-
-  it("shows 'Get started' header for 0-milestone builders", () => {
+  it("shows personalized greeting for all users", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
         displayName="Test"
         milestones={[]}
         opportunities={[]}
-        onSubmitMilestone={onSubmitMilestone}
+      />,
+    );
+
+    expect(screen.getByText("Hey, Test")).toBeInTheDocument();
+  });
+
+  it("shows new-user subtitle when no milestones or projects", () => {
+    render(
+      <SoloDashboard
+        builder={makeBuilder()}
+        displayName="Test"
+        milestones={[]}
+        opportunities={[]}
       />,
     );
 
     expect(
-      screen.getByText(/Get started.*submit your first milestone/),
+      screen.getByText(
+        "Your proof page is empty. Log your first milestone to get started.",
+      ),
     ).toBeInTheDocument();
   });
 
-  it("shows personalized greeting when milestones exist", () => {
+  it("shows milestone count in subtitle for returning users", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
         displayName="Test"
         milestones={[makeMilestone()]}
         opportunities={[]}
-        onSubmitMilestone={onSubmitMilestone}
       />,
     );
 
-    expect(screen.getByText("Hey, Test")).toBeInTheDocument();
+    const matches = screen.getAllByText(/1 milestone/);
+    expect(matches.length).toBeGreaterThanOrEqual(1);
+  });
+
+  // ─── Quick Stats ──────────────────────────────────────────────
+
+  it("shows stat cards with correct values", () => {
+    render(
+      <SoloDashboard
+        builder={makeBuilder()}
+        displayName="Test"
+        milestones={[makeMilestone()]}
+        opportunities={[]}
+        projects={[]}
+        vouches={[]}
+      />,
+    );
+
+    expect(screen.getByText("Milestones")).toBeInTheDocument();
+    expect(screen.getByText("Projects")).toBeInTheDocument();
+    expect(screen.getByText("Vouches")).toBeInTheDocument();
+  });
+
+  it("shows zeros for new users", () => {
+    render(
+      <SoloDashboard
+        builder={makeBuilder()}
+        displayName="Test"
+        milestones={[]}
+        opportunities={[]}
+        projects={[]}
+        vouches={[]}
+      />,
+    );
+
+    // All three stat cards should show 0
+    const zeros = screen.getAllByText("0");
+    expect(zeros.length).toBe(3);
+  });
+
+  // ─── Primary CTA ─────────────────────────────────────────────
+
+  it("shows log work CTA linking to /dashboard/log", () => {
+    render(
+      <SoloDashboard
+        builder={makeBuilder()}
+        displayName="Test"
+        milestones={[makeMilestone()]}
+        opportunities={[]}
+      />,
+    );
+
+    const cta = screen.getByText("Log this week's work");
+    expect(cta).toBeInTheDocument();
+    // The CTA is wrapped in a Link to /dashboard/log
+    const link = cta.closest("a");
+    expect(link).toHaveAttribute("href", "/dashboard/log");
+  });
+
+  it("shows first-milestone prompt for new users in CTA", () => {
+    render(
+      <SoloDashboard
+        builder={makeBuilder()}
+        displayName="Test"
+        milestones={[]}
+        opportunities={[]}
+      />,
+    );
+
+    expect(
+      screen.getByText(
+        "Submit your first milestone to start your proof page.",
+      ),
+    ).toBeInTheDocument();
   });
 
   // ─── Proof Page Card ──────────────────────────────────────────
@@ -195,7 +254,6 @@ describe("SoloDashboard", () => {
         displayName="Jane"
         milestones={[]}
         opportunities={[]}
-        onSubmitMilestone={onSubmitMilestone}
       />,
     );
 
@@ -212,7 +270,6 @@ describe("SoloDashboard", () => {
         displayName="Test"
         milestones={[]}
         opportunities={[]}
-        onSubmitMilestone={onSubmitMilestone}
       />,
     );
 
@@ -228,7 +285,6 @@ describe("SoloDashboard", () => {
         displayName="Test"
         milestones={[]}
         opportunities={[]}
-        onSubmitMilestone={onSubmitMilestone}
       />,
     );
 
@@ -237,68 +293,50 @@ describe("SoloDashboard", () => {
     expect(screen.getByText("design")).toBeInTheDocument();
   });
 
-  // ─── Log Work Card ────────────────────────────────────────────
+  // ─── Page Strength + Views ────────────────────────────────────
 
-  it("shows form expanded by default for 0-milestone builders", () => {
+  it("shows page strength indicator", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
         displayName="Test"
         milestones={[]}
         opportunities={[]}
-        onSubmitMilestone={onSubmitMilestone}
       />,
     );
 
-    expect(screen.getByTestId("milestone-form-w1")).toBeInTheDocument();
+    expect(screen.getByTestId("page-strength")).toBeInTheDocument();
   });
 
-  it("shows + Milestone button for builders with milestones", () => {
+  it("shows Views & Discovery card", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
         displayName="Test"
         milestones={[makeMilestone()]}
         opportunities={[]}
-        onSubmitMilestone={onSubmitMilestone}
       />,
     );
 
-    const btn = screen.getByRole("button", { name: /Milestone/ });
-    expect(btn).toBeInTheDocument();
+    expect(screen.getByText("Views & Discovery")).toBeInTheDocument();
   });
 
-  it("reveals form when + Milestone button is clicked", () => {
+  // ─── Privacy Control ──────────────────────────────────────────
+
+  it("shows privacy control", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
         displayName="Test"
-        milestones={[makeMilestone()]}
+        milestones={[]}
         opportunities={[]}
-        onSubmitMilestone={onSubmitMilestone}
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /Milestone/ }));
-    expect(screen.getByTestId("milestone-form-w2")).toBeInTheDocument();
+    expect(screen.getByTestId("privacy-control")).toBeInTheDocument();
   });
 
-  // ─── Milestone Count ──────────────────────────────────────────
-
-  it("shows milestone count", () => {
-    render(
-      <SoloDashboard
-        builder={makeBuilder()}
-        displayName="Test"
-        milestones={[makeMilestone()]}
-        opportunities={[]}
-        onSubmitMilestone={onSubmitMilestone}
-      />,
-    );
-
-    const matches = screen.getAllByText(/1 milestone/);
-    expect(matches.length).toBeGreaterThanOrEqual(1);
-  });
+  // ─── Milestone count pluralization ────────────────────────────
 
   it("pluralizes milestone count correctly", () => {
     render(
@@ -310,140 +348,10 @@ describe("SoloDashboard", () => {
           makeMilestone({ id: "m2", week: 2 }),
         ]}
         opportunities={[]}
-        onSubmitMilestone={onSubmitMilestone}
       />,
     );
 
     const matches = screen.getAllByText(/2 milestones/);
     expect(matches.length).toBeGreaterThanOrEqual(1);
-  });
-
-  // ─── Milestone History ────────────────────────────────────────
-
-  it("shows milestone history with shipped text", () => {
-    render(
-      <SoloDashboard
-        builder={makeBuilder()}
-        displayName="Test"
-        milestones={[
-          makeMilestone({ id: "m1", week: 1, shipped: "First thing" }),
-        ]}
-        opportunities={[]}
-        onSubmitMilestone={onSubmitMilestone}
-      />,
-    );
-
-    expect(screen.getByText("First thing")).toBeInTheDocument();
-  });
-
-  it("shows edit buttons when onUpdateMilestone is provided", () => {
-    render(
-      <SoloDashboard
-        builder={makeBuilder()}
-        displayName="Test"
-        milestones={[makeMilestone()]}
-        opportunities={[]}
-        onSubmitMilestone={onSubmitMilestone}
-        onUpdateMilestone={onUpdateMilestone}
-      />,
-    );
-
-    expect(screen.getByText("Edit")).toBeInTheDocument();
-  });
-
-  it("does not show edit buttons when onUpdateMilestone is not provided", () => {
-    render(
-      <SoloDashboard
-        builder={makeBuilder()}
-        displayName="Test"
-        milestones={[makeMilestone()]}
-        opportunities={[]}
-        onSubmitMilestone={onSubmitMilestone}
-      />,
-    );
-
-    expect(screen.queryByText("Edit")).not.toBeInTheDocument();
-  });
-
-  // ─── Dashboard Cards ────────────────────────────────────────
-
-  it("shows Integrations card with integration status", () => {
-    render(
-      <SoloDashboard
-        builder={makeBuilder()}
-        displayName="Test"
-        milestones={[makeMilestone()]}
-        opportunities={[]}
-        onSubmitMilestone={onSubmitMilestone}
-      />,
-    );
-
-    expect(screen.getByText("Integrations")).toBeInTheDocument();
-    expect(screen.getByText("Connect GitHub")).toBeInTheDocument();
-  });
-
-  it("shows connected GitHub when username set", () => {
-    render(
-      <SoloDashboard
-        builder={makeBuilder({ githubUsername: "testuser" })}
-        displayName="Test"
-        milestones={[makeMilestone()]}
-        opportunities={[]}
-        onSubmitMilestone={onSubmitMilestone}
-      />,
-    );
-
-    expect(screen.getByText("GitHub connected")).toBeInTheDocument();
-  });
-
-  // ─── Opportunities ────────────────────────────────────────────
-
-  it("shows Opportunities card", () => {
-    render(
-      <SoloDashboard
-        builder={makeBuilder()}
-        displayName="Test"
-        milestones={[makeMilestone()]}
-        opportunities={[]}
-        onSubmitMilestone={onSubmitMilestone}
-      />,
-    );
-
-    expect(screen.getByText("Opportunities")).toBeInTheDocument();
-    expect(
-      screen.getByText(/notify you when opportunities match your tags/),
-    ).toBeInTheDocument();
-  });
-
-  // ─── Views Card ──────────────────────────────────────────────
-
-  it("shows Views & Discovery card", () => {
-    render(
-      <SoloDashboard
-        builder={makeBuilder()}
-        displayName="Test"
-        milestones={[makeMilestone()]}
-        opportunities={[]}
-        onSubmitMilestone={onSubmitMilestone}
-      />,
-    );
-
-    expect(screen.getByText("Views & Discovery")).toBeInTheDocument();
-  });
-
-  // ─── Network Card ─────────────────────────────────────────────
-
-  it("shows page strength indicator", () => {
-    render(
-      <SoloDashboard
-        builder={makeBuilder()}
-        displayName="Test"
-        milestones={[]}
-        opportunities={[]}
-        onSubmitMilestone={onSubmitMilestone}
-      />,
-    );
-
-    expect(screen.getByTestId("page-strength")).toBeInTheDocument();
   });
 });

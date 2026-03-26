@@ -9,6 +9,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { PageShell } from "@/components/page-shell";
 import { getIdToken } from "@/lib/getIdToken";
 import type { Builder, Opportunity } from "@/types/accelerator";
 
@@ -102,36 +103,24 @@ export default function OrgDashboardPage() {
   const { organization: org, matches, stats } = data;
 
   return (
-    <div className="px-6 pt-10 pb-20 md:px-16 lg:px-24">
-      <div className="mx-auto max-w-5xl">
-        {/* Header */}
-        <div className="flex items-start justify-between">
-          <div>
-            <p className="text-xs uppercase tracking-[0.2em] text-primary">
-              Organization
-            </p>
-            <h1 className="mt-2 text-3xl font-bold text-foreground">
-              {org.name}
-            </h1>
-            {org.description && (
-              <p className="mt-1 text-sm text-muted-foreground">
-                {org.description}
-              </p>
-            )}
-          </div>
-          {org.linkedinUrl && (
-            <a
-              href={org.linkedinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:border-border-hover transition-all"
-            >
-              <IconBrandLinkedin size={14} />
+    <PageShell
+      title={org.name}
+      subtitle={org.description}
+      action={
+        org.linkedinUrl ? (
+          <a
+            href={org.linkedinUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:border-border-hover transition-all no-underline"
+          >
+            <IconBrandLinkedin size={14} />
               LinkedIn
             </a>
-          )}
-        </div>
-
+        ) : undefined
+      }
+      maxWidth="5xl"
+    >
         {/* Stats */}
         <div className="mt-8 grid grid-cols-3 gap-4">
           <div className="rounded-xl border border-border bg-card p-5">
@@ -305,7 +294,6 @@ export default function OrgDashboardPage() {
             ))
           )}
         </div>
-      </div>
-    </div>
+    </PageShell>
   );
 }

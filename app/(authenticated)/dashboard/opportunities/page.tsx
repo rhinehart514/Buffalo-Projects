@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { OpportunityCard } from "../components/OpportunityCard";
 
+import { PageShell } from "@/components/page-shell";
 import { useAuthStore } from "@/stores/authStore";
 import type { Opportunity } from "@/types/accelerator";
 
@@ -259,7 +260,7 @@ export default function DashboardOpportunities() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-12">
+      <PageShell title="Opportunities" maxWidth="3xl">
         <div className="space-y-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <div
@@ -268,55 +269,60 @@ export default function DashboardOpportunities() {
             />
           ))}
         </div>
-      </div>
+      </PageShell>
     );
   }
 
   if (error) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-12 text-center">
-        <p className="text-sm text-muted-foreground">
-          Couldn&apos;t load opportunities.
-        </p>
-        <button
-          onClick={() => {
-            setError(false);
-            setLoading(true);
-            void fetchOpportunities();
-          }}
-          className="mt-3 rounded-lg bg-primary/10 px-4 py-2 text-xs text-primary hover:bg-primary/20 transition-colors"
-        >
-          Try again
-        </button>
-      </div>
+      <PageShell title="Opportunities" maxWidth="3xl">
+        <div className="text-center py-12">
+          <p className="text-sm text-muted-foreground">
+            Couldn&apos;t load opportunities.
+          </p>
+          <button
+            onClick={() => {
+              setError(false);
+              setLoading(true);
+              void fetchOpportunities();
+            }}
+            className="mt-3 rounded-lg bg-primary/10 px-4 py-2 text-xs text-primary hover:bg-primary/20 transition-colors"
+          >
+            Try again
+          </button>
+        </div>
+      </PageShell>
     );
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
-      <div className="mb-6 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <h1 className="text-lg font-semibold text-foreground">
-            Opportunities
-          </h1>
+    <PageShell
+      title="Opportunities"
+      subtitle={
+        <>
+          Jobs, grants, and events matched to you
           {newCount > 0 && (
-            <span className="rounded-full bg-primary/20 border border-primary/30 px-2 py-0.5 text-[10px] font-medium text-primary">
+            <span className="ml-2 rounded-full bg-primary/20 border border-primary/30 px-2 py-0.5 text-[10px] font-medium text-primary">
               {newCount} new
             </span>
           )}
           {builderTags.length > 0 && matchedCount > 0 && (
-            <p className="text-xs text-muted-foreground">
-              {matchedCount} matched to your tags
-            </p>
+            <span className="ml-2 text-xs text-muted-foreground">
+              · {matchedCount} matched to your tags
+            </span>
           )}
-        </div>
+        </>
+      }
+      action={
         <Link
           href="/opportunities"
-          className="text-xs text-muted-foreground hover:text-primary transition-colors"
+          className="text-xs text-muted-foreground hover:text-primary transition-colors no-underline"
         >
           Browse all →
         </Link>
-      </div>
+      }
+      maxWidth="3xl"
+    >
 
       {/* Filters */}
       <div className="mb-4 space-y-3">
@@ -448,6 +454,6 @@ export default function DashboardOpportunities() {
           </button>
         </div>
       )}
-    </div>
+    </PageShell>
   );
 }

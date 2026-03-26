@@ -16,6 +16,7 @@ import type {
   Tab,
 } from "./types";
 
+import { PageShell } from "@/components/page-shell";
 import { getIdToken } from "@/lib/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -310,14 +311,8 @@ export function AdminDashboard() {
   }
 
   return (
-    <div className="px-6 pt-12 pb-20 md:px-16 lg:px-24">
-      <div className="mx-auto max-w-5xl">
-        <p className="text-xs uppercase tracking-[0.2em] text-primary">Admin</p>
-        <h1 className="mt-4 text-3xl font-bold text-foreground">
-          Buffalo Projects — Cohort 1
-        </h1>
-
-        <div role="tablist" className="mt-10 flex gap-1 border-b border-border">
+    <PageShell title="Buffalo Projects — Cohort 1" subtitle="Admin panel" maxWidth="5xl">
+        <div role="tablist" className="flex gap-1 border-b border-border">
           {(
             [
               "applications",
@@ -581,7 +576,6 @@ export function AdminDashboard() {
         {tab === "opportunities" && <OpportunitiesPanel />}
 
         {tab === "orgs" && <OrgsPanel />}
-      </div>
-    </div>
+    </PageShell>
   );
 }
