@@ -5,11 +5,11 @@ import { ForOrganizationsScreen } from "./ForOrganizationsScreen";
 export const metadata: Metadata = {
   title: "For Organizations — Buffalo Projects",
   description:
-    "Connect with builders who actually ship. Post jobs, grants, mentorships, partnerships, and events — matched to builders by verified work, not resumes. Free during early access.",
+    "People in Buffalo are building things. Your organization can help — post opportunities, mentor, or just connect. Free and open.",
   openGraph: {
     title: "For Organizations — Buffalo Projects",
     description:
-      "Connect with builders who actually ship. Post opportunities and browse verified builder profiles — live projects, GitHub activity, and peer endorsements.",
+      "People in Buffalo are building things. Your organization can help — post opportunities, mentor, or just connect.",
     url: "https://buffaloprojects.com/for-organizations",
     siteName: "Buffalo Projects",
     type: "website",

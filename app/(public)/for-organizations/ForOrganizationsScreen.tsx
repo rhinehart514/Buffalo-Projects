@@ -16,56 +16,11 @@ const fadeUp = {
   }),
 };
 
-const WHAT_YOU_CAN_DO = [
-  {
-    title: "Post opportunities",
-    desc: "Jobs, grants, internships, mentorships, partnerships, accelerator spots, event sponsorships. Tagged and auto-matched to builders by skills and activity.",
-  },
-  {
-    title: "Browse verified builder profiles",
-    desc: "Live projects, GitHub commits, weekly milestones, peer endorsements. See what they built, not what they claim.",
-  },
-  {
-    title: "Sponsor cohort events",
-    desc: "5-week builder cohorts with demo days, mentor sessions, and workshops. Put your name in front of the people who build things.",
-  },
-  {
-    title: "Collaborate on projects",
-    desc: "Post a project brief and connect with matched builders. You define the scope, they do the work.",
-  },
-];
-
-const WHAT_A_PAGE_SHOWS = [
-  {
-    title: "Live projects, not screenshots",
-    desc: "Deployed projects, embedded and running. Click through them yourself — no demo needed.",
-  },
-  {
-    title: "Verified activity, not claims",
-    desc: "GitHub commits, deployment history, and weekly milestones — timestamped and real. See if they shipped last week or last year.",
-  },
-  {
-    title: "Peer endorsements, not self-assessments",
-    desc: "Named individuals who witnessed the work vouch for specific contributions. Real statements from real people.",
-  },
-];
-
-const STEPS = [
-  {
-    number: "01",
-    title: "Browse or post",
-    desc: "Search the builder directory, or post an opportunity and let matched builders come to you.",
-  },
-  {
-    number: "02",
-    title: "See verified work",
-    desc: "Every builder has a project page with live projects, activity, milestones, and endorsements — all on one link.",
-  },
-  {
-    number: "03",
-    title: "Connect directly",
-    desc: "Reach out through linked profiles, or let builders apply to your posted opportunities.",
-  },
+const WAYS_IN = [
+  "Post a job or internship",
+  "Mentor a builder",
+  "Sponsor a cohort event",
+  "Offer a grant or resource",
 ];
 
 export function ForOrganizationsScreen() {
@@ -89,11 +44,9 @@ export function ForOrganizationsScreen() {
           animate="visible"
           custom={0.1}
         >
-          The builders are here.
+          People here are building things.
           <br />
-          <span className="text-muted-foreground">
-            Bring the opportunities.
-          </span>
+          <span className="text-muted-foreground">You can help.</span>
         </m.h1>
         <m.p
           className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg"
@@ -102,9 +55,9 @@ export function ForOrganizationsScreen() {
           animate="visible"
           custom={0.2}
         >
-          Buffalo is where builders prove what they can do. Organizations post
-          opportunities, browse real work, and connect with people who actually
-          ship. Jobs, grants, mentorships, events &mdash; all in one place.
+          Buffalo Projects is a community of builders &mdash; people shipping
+          real work. Organizations like yours connect with them by posting
+          opportunities, mentoring, or just showing up.
         </m.p>
         <m.div
           className="mt-8 flex flex-wrap items-center gap-4"
@@ -117,134 +70,72 @@ export function ForOrganizationsScreen() {
             href="#sign-up"
             className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-medium text-foreground transition-all hover:brightness-110 no-underline"
           >
-            Sign up &rarr;
+            Get involved &rarr;
           </a>
           <Link
-            href="/b/jacob-rhinehart"
+            href="/builders"
             className="text-sm text-muted-foreground transition-colors hover:text-foreground no-underline"
           >
-            See a builder project page &rarr;
+            See the builders &rarr;
           </Link>
         </m.div>
       </section>
 
-      {/* What you can do */}
+      {/* Ways to get involved */}
       <section className="border-t border-border px-6 py-20 md:px-12 md:py-28 lg:px-20">
-        <m.p
-          className="mb-10 font-mono text-xs uppercase tracking-[0.3em] text-primary/70"
-          variants={fadeUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          custom={0}
-        >
-          What you can do
-        </m.p>
-        <div className="max-w-2xl space-y-0">
-          {WHAT_YOU_CAN_DO.map((item, i) => (
-            <m.div
-              key={item.title}
-              className={`py-8 ${i < WHAT_YOU_CAN_DO.length - 1 ? "border-b border-border" : ""}`}
-              variants={fadeUp}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              custom={0.05 + i * 0.08}
-            >
-              <h3 className="text-xl font-semibold text-foreground md:text-2xl">
-                {item.title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground md:text-base">
-                {item.desc}
-              </p>
-            </m.div>
-          ))}
-        </div>
-      </section>
-
-      {/* What a project page shows you */}
-      <section className="border-t border-border px-6 py-20 md:px-12 md:py-28 lg:px-20">
-        <m.p
-          className="mb-10 font-mono text-xs uppercase tracking-[0.3em] text-primary/70"
-          variants={fadeUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          custom={0}
-        >
-          What a project page shows you
-        </m.p>
-        <div className="max-w-2xl space-y-0">
-          {WHAT_A_PAGE_SHOWS.map((item, i) => (
-            <m.div
-              key={item.title}
-              className={`py-8 ${i < WHAT_A_PAGE_SHOWS.length - 1 ? "border-b border-border" : ""}`}
-              variants={fadeUp}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              custom={0.05 + i * 0.08}
-            >
-              <h3 className="text-xl font-semibold text-foreground md:text-2xl">
-                {item.title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground md:text-base">
-                {item.desc}
-              </p>
-            </m.div>
-          ))}
-        </div>
-        <m.div
-          className="mt-8"
-          variants={fadeUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          custom={0.3}
-        >
-          <Link
-            href="/b/jacob-rhinehart"
-            className="text-sm text-primary hover:text-primary/80 transition-colors no-underline"
+        <div className="max-w-2xl">
+          <m.p
+            className="mb-6 font-mono text-xs uppercase tracking-[0.3em] text-primary/70"
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            custom={0}
           >
-            See a real project page &rarr;
-          </Link>
-        </m.div>
-      </section>
-
-      {/* How it works */}
-      <section className="border-t border-border px-6 py-20 md:px-12 md:py-28 lg:px-20">
-        <m.p
-          className="mb-10 font-mono text-xs uppercase tracking-[0.3em] text-primary/70"
-          variants={fadeUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          custom={0}
-        >
-          How it works
-        </m.p>
-        <div className="max-w-2xl space-y-0">
-          {STEPS.map((step, i) => (
-            <m.div
-              key={step.number}
-              className={`py-8 ${i < STEPS.length - 1 ? "border-b border-border" : ""}`}
-              variants={fadeUp}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              custom={0.05 + i * 0.1}
+            Ways to get involved
+          </m.p>
+          <div className="space-y-3">
+            {WAYS_IN.map((item, i) => (
+              <m.p
+                key={item}
+                className="text-lg text-foreground/80 md:text-xl"
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true }}
+                custom={0.05 + i * 0.06}
+              >
+                {item}
+              </m.p>
+            ))}
+          </div>
+          <m.p
+            className="mt-8 text-sm leading-relaxed text-muted-foreground"
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            custom={0.3}
+          >
+            Every builder has a project page with live work, real activity, and
+            endorsements from people who saw them do it. No resumes. No
+            guessing.
+          </m.p>
+          <m.div
+            className="mt-4"
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            custom={0.35}
+          >
+            <Link
+              href="/b/jacob-rhinehart"
+              className="text-sm text-primary hover:text-primary/80 transition-colors no-underline"
             >
-              <p className="mb-2 font-mono text-xs text-primary/50">
-                {step.number}
-              </p>
-              <h3 className="text-xl font-semibold text-foreground md:text-2xl">
-                {step.title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground md:text-base">
-                {step.desc}
-              </p>
-            </m.div>
-          ))}
+              See what a builder page looks like &rarr;
+            </Link>
+          </m.div>
         </div>
       </section>
 
@@ -262,7 +153,7 @@ export function ForOrganizationsScreen() {
             viewport={{ once: true }}
             custom={0}
           >
-            Sign up — it&apos;s free.
+            Interested? Let us know.
           </m.h2>
           <m.p
             className="mt-4 mb-8 text-base leading-relaxed text-muted-foreground"
@@ -272,8 +163,8 @@ export function ForOrganizationsScreen() {
             viewport={{ once: true }}
             custom={0.1}
           >
-            Tell us your name and org. We&apos;ll set you up with a
-            dashboard to post opportunities and connect with builders.
+            Tell us who you are and we&apos;ll reach out. No commitment, no
+            fees, no catch.
           </m.p>
           <OrgRequestForm />
           <m.div
