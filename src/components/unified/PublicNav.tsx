@@ -199,12 +199,6 @@ export function PublicNav() {
             ) : (
               <>
                 <Link
-                  href="/builders"
-                  className={`hidden text-sm text-muted-foreground hover:text-foreground transition-colors sm:block ${focusRing}`}
-                >
-                  Community
-                </Link>
-                <Link
                   href="/signin"
                   className={`hidden text-sm text-muted-foreground hover:text-foreground transition-colors sm:block ${focusRing}`}
                 >
@@ -275,13 +269,6 @@ export function PublicNav() {
               </>
             ) : (
               <>
-                <Link
-                  href="/builders"
-                  className={`text-sm text-muted-foreground hover:text-foreground transition-colors py-2.5 ${focusRing}`}
-                  onClick={closeMobile}
-                >
-                  Community
-                </Link>
                 <Link
                   href="/for-organizations"
                   className={`text-sm text-muted-foreground hover:text-foreground transition-colors py-2.5 ${focusRing}`}
