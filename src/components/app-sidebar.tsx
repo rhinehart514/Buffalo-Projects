@@ -14,7 +14,9 @@ import {
   IconChevronUp,
   IconExternalLink,
   IconActivity,
+  IconTool,
 } from "@tabler/icons-react";
+import { Switch } from "@/components/ui/switch";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -93,6 +95,12 @@ function getNavItems(builderHandle: string | null): NavItem[] {
       href: "/dashboard/opportunities",
       icon: IconBriefcase,
       match: "/dashboard/opportunities",
+    },
+    {
+      title: "Tools",
+      href: "/dashboard/tools",
+      icon: IconTool,
+      match: "/dashboard/tools",
     },
   ];
 }
@@ -303,17 +311,31 @@ export function AppSidebar() {
 
                 <DropdownMenuSeparator />
 
-                <DropdownMenuItem
-                  onClick={toggleMentorMode}
-                  className="cursor-pointer"
+                <div
+                  className="flex items-center justify-between px-2 py-1.5 cursor-pointer rounded-sm hover:bg-accent"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    toggleMentorMode();
+                  }}
                 >
-                  <IconHeart
-                    size={14}
-                    stroke={1.5}
-                    className={`mr-2 ${mentorMode ? "text-amber-400" : ""}`}
+                  <div className="flex items-center gap-2">
+                    <IconHeart
+                      size={14}
+                      stroke={1.5}
+                      className={mentorMode ? "text-amber-400" : "text-muted-foreground"}
+                    />
+                    <span className="text-sm">Mentor mode</span>
+                  </div>
+                  <Switch
+                    checked={mentorMode}
+                    onCheckedChange={(checked) => {
+                      setMentorMode(checked);
+                      toast.success(checked ? "Mentor mode on" : "Mentor mode off");
+                    }}
+                    onClick={(e) => e.stopPropagation()}
+                    className="scale-75 origin-right data-[state=checked]:bg-amber-500/70 data-[state=checked]:border-amber-500/80"
                   />
-                  {mentorMode ? "Mentor mode on" : "Mentor mode off"}
-                </DropdownMenuItem>
+                </div>
 
                 <DropdownMenuSeparator />
 
