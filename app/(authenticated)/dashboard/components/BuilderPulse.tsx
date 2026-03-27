@@ -21,7 +21,7 @@ export function BuilderPulse({ workEntries }: BuilderPulseProps) {
   const activeDays = days.filter((day) => entryDates.has(day)).length;
 
   return (
-    <div className="mb-6">
+    <div>
       <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-2">
         Last 14 days
       </p>

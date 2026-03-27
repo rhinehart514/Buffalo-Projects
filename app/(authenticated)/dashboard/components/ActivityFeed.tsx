@@ -2,7 +2,10 @@
 
 import {
   IconBrandGithub,
+  IconBrandLinkedin,
   IconPencil,
+  IconStar,
+  IconTrophy,
   IconEye,
   IconEyeOff,
   IconTag,
@@ -45,10 +48,20 @@ function groupByDate(entries: WorkEntry[]): Map<string, WorkEntry[]> {
 }
 
 function sourceIcon(source: WorkEntry["source"]) {
-  if (source === "github_commit" || source === "github_release") {
-    return <IconBrandGithub size={14} className="text-muted-foreground" />;
+  switch (source) {
+    case "github_commit":
+    case "github_release":
+      return <IconBrandGithub size={14} className="text-muted-foreground" />;
+    case "gbp_review":
+      return <IconStar size={14} className="text-muted-foreground" />;
+    case "gbp_milestone":
+      return <IconTrophy size={14} className="text-muted-foreground" />;
+    case "linkedin_import":
+    case "linkedin_post":
+      return <IconBrandLinkedin size={14} className="text-muted-foreground" />;
+    default:
+      return <IconPencil size={14} className="text-muted-foreground" />;
   }
-  return <IconPencil size={14} className="text-muted-foreground" />;
 }
 
 // ── Entry Row ─────────────────────────────────────────────────────

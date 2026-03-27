@@ -25,6 +25,8 @@ const SOURCE_FILTERS: { label: string; value: "all" | WorkEntrySource }[] = [
   { label: "All", value: "all" },
   { label: "GitHub", value: "github_commit" },
   { label: "Releases", value: "github_release" },
+  { label: "Reviews", value: "gbp_review" },
+  { label: "LinkedIn", value: "linkedin_import" },
   { label: "Manual", value: "manual" },
 ];
 
@@ -44,29 +46,37 @@ export function LogWorkScreen() {
   const fetchEntries = useCallback(async () => {
     const token = await getIdToken();
     if (!token) {
+      setLoading(false);
       return;
     }
 
-    const [entriesRes, builderRes] = await Promise.all([
-      fetch("/api/builder/work-entries?limit=100", {
-        headers: { Authorization: `Bearer ${token}` },
-      }),
-      fetch("/api/builder", {
-        headers: { Authorization: `Bearer ${token}` },
-      }),
-    ]);
+    try {
+      const [entriesRes, builderRes] = await Promise.all([
+        fetch("/api/builder/work-entries?limit=100", {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+        fetch("/api/builder", {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+      ]);
 
-    if (entriesRes.ok) {
-      const data = (await entriesRes.json()) as { entries: WorkEntry[] };
-      setEntries(data.entries ?? []);
+      if (entriesRes.ok) {
+        const data = (await entriesRes.json()) as { entries: WorkEntry[] };
+        setEntries(data.entries ?? []);
+      } else {
+        toast.error("Couldn\u2019t load activity entries.");
+      }
+      if (builderRes.ok) {
+        const data = (await builderRes.json()) as {
+          builder: { githubUsername?: string } | null;
+        };
+        setHasGithub(!!data.builder?.githubUsername);
+      }
+    } catch {
+      toast.error("Failed to load activity. Check your connection.");
+    } finally {
+      setLoading(false);
     }
-    if (builderRes.ok) {
-      const data = (await builderRes.json()) as {
-        builder: { githubUsername?: string } | null;
-      };
-      setHasGithub(!!data.builder?.githubUsername);
-    }
-    setLoading(false);
   }, []);
 
   useEffect(() => {
@@ -260,8 +270,12 @@ export function LogWorkScreen() {
         </div>
 
         {entries.length > 0 && (
-          <div className="flex items-center gap-2">
-            {SOURCE_FILTERS.map((filter) => (
+          <div className="flex items-center gap-2 flex-wrap">
+            {SOURCE_FILTERS.filter(
+              (f) =>
+                f.value === "all" ||
+                entries.some((e) => e.source === f.value),
+            ).map((filter) => (
               <button
                 key={filter.value}
                 onClick={() => setSourceFilter(filter.value)}

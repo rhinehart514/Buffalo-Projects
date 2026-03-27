@@ -16,9 +16,9 @@ import { BuilderPulse } from "./BuilderPulse";
 import { GitHubImportPicker } from "./GitHubImportPicker";
 import { RecentActivityStrip } from "./RecentActivityStrip";
 
-import { PageShell } from "@/components/page-shell";
 import { useCountUp } from "@/hooks/useCountUp";
 import {
+  butterTransition,
   dashboardStagger,
   staggerItem,
   staggerContainer,
@@ -65,16 +65,16 @@ function StatCard({
     <m.div
       variants={staggerItem}
       {...liftHover}
-      className="rounded-xl border border-border bg-card p-5 text-center transition-colors hover:border-foreground/10"
+      className="rounded-xl border border-border bg-card p-3 text-center transition-colors hover:border-foreground/10"
     >
-      <p className="text-3xl font-bold text-foreground tabular-nums tracking-tight">
+      <p className="text-2xl font-bold text-foreground tabular-nums tracking-tight">
         {animatedValue}
       </p>
-      <p className="text-[10px] text-muted-foreground uppercase tracking-wider mt-1.5 font-medium">
+      <p className="text-[10px] text-muted-foreground uppercase tracking-wider mt-1 font-medium">
         {label}
       </p>
       {detail && (
-        <p className="text-[10px] text-muted-foreground/60 mt-1">{detail}</p>
+        <p className="text-[10px] text-muted-foreground/60 mt-0.5">{detail}</p>
       )}
     </m.div>
   );
@@ -127,7 +127,7 @@ function GitHubSection({
   };
 
   return (
-    <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+    <div className="rounded-xl border border-border bg-card p-4 space-y-3 h-full">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <IconBrandGithub size={16} className="text-muted-foreground" />
@@ -585,66 +585,49 @@ export function SoloDashboard({
   );
 
   return (
-    <PageShell title={`Hey, ${displayName}`} subtitle={subtitle}>
-      <m.div variants={dashboardStagger} initial="initial" animate="animate">
-        {/* Onboarding for new users */}
-        {isNew && (
-          <m.div variants={staggerItem} className="mb-8">
-            <OnboardingChecklist
-              hasGithub={hasGithub}
-              hasProject={projects.length > 0}
-              hasWorkspace={legacyWorkspaces.length > 0}
-            />
-          </m.div>
-        )}
+    <div className="h-[calc(100vh-3rem)] flex flex-col overflow-y-auto md:overflow-hidden text-foreground selection:bg-primary/20">
+      {/* ── Header ──────────────────────────────────────────── */}
+      <m.div
+        initial={{ opacity: 0, y: -8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={butterTransition}
+        className="shrink-0 px-5 pt-5 pb-3 md:px-6 md:pt-6"
+      >
+        <div className="max-w-6xl mx-auto flex items-start justify-between gap-4">
+          <div>
+            <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+              Hey, {displayName}
+            </h1>
+            <div className="mt-1 text-xs text-muted-foreground">{subtitle}</div>
+          </div>
+          {!isNew && <BuilderPulse workEntries={workEntries} />}
+        </div>
+      </m.div>
 
-        {/* GitHub: connect CTA or activity overview */}
-        <m.div variants={staggerItem} className="mb-6">
-          {hasGithubStats && builder.githubStats ? (
-            <GitHubSection
-              stats={builder.githubStats}
-              username={builder.githubUsername!}
-            />
-          ) : hasGithub ? (
-            <div className="rounded-xl border border-border bg-card p-5">
-              <div className="flex items-center gap-2">
-                <IconBrandGithub size={16} className="text-primary" />
-                <p className="text-sm font-semibold text-foreground">
-                  GitHub connected as @{builder.githubUsername}
-                </p>
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">
-                Syncing your activity data... Refresh in a moment.
-              </p>
-            </div>
-          ) : (
-            <ConnectGitHubCard />
-          )}
-        </m.div>
-
-        {/* Import picker — shown after GitHub OAuth connect */}
-        {showImportPicker && hasGithub && (
-          <m.div variants={staggerItem} className="mb-6">
-            <GitHubImportPicker
-              onClose={() => setShowImportPicker(false)}
-              onImported={(imported) => {
-                setShowImportPicker(false);
-                onProjectsUpdated?.(imported);
-              }}
-            />
-          </m.div>
-        )}
-
-        {/* Stats row (only if they have data) */}
-        {!isNew && (
-          <>
-            <m.div variants={staggerItem}>
-              <BuilderPulse workEntries={workEntries} />
+      {/* ── Bento Grid ──────────────────────────────────────── */}
+      <m.div
+        variants={dashboardStagger}
+        initial="initial"
+        animate="animate"
+        className="flex-1 min-h-0 px-5 pb-5 md:px-6 md:pb-6"
+      >
+        <div className="max-w-6xl mx-auto h-full grid grid-cols-1 md:grid-cols-2 gap-4 md:grid-rows-[auto_1fr_auto]">
+          {/* Onboarding — full width, new users only */}
+          {isNew && (
+            <m.div variants={staggerItem} className="md:col-span-2">
+              <OnboardingChecklist
+                hasGithub={hasGithub}
+                hasProject={projects.length > 0}
+                hasWorkspace={legacyWorkspaces.length > 0}
+              />
             </m.div>
+          )}
 
+          {/* Stats row — full width */}
+          {!isNew && (
             <m.div
               variants={staggerItem}
-              className="grid grid-cols-3 gap-4 mb-8"
+              className="md:col-span-2 grid grid-cols-3 gap-3"
             >
               <StatCard
                 label="Projects"
@@ -662,92 +645,113 @@ export function SoloDashboard({
               />
               <StatCard label="Vouches" value={vouches.length} />
             </m.div>
-          </>
-        )}
+          )}
 
-        {/* Projects section (auto-populated) */}
-        <m.div variants={staggerItem} className="mb-6">
-          <ProjectsSection
-            projects={projects}
-            legacyWorkspaces={legacyWorkspaces}
-            githubRepos={githubRepos}
-          />
-        </m.div>
-
-        {/* Recent activity */}
-        <m.div variants={staggerItem}>
-          <RecentActivityStrip workEntries={workEntries} />
-        </m.div>
-
-        {/* Cohort teaser */}
-        <m.div variants={staggerItem} className="mt-8">
-          <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-primary/[0.04] to-transparent p-6">
-            <div className="flex items-start justify-between gap-4">
-              <div className="space-y-2">
-                <p className="text-[10px] font-mono uppercase tracking-wider text-primary/70">
-                  Coming soon
-                </p>
-                <h3 className="text-base font-semibold text-foreground">
-                  Buffalo Projects Cohort
-                </h3>
-                <p className="text-sm text-muted-foreground max-w-md">
-                  5 weeks. A pod of builders. Weekly milestones, accountability,
-                  and real feedback on what you&apos;re building.
-                </p>
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {[
-                    "Pod groups",
-                    "Weekly check-ins",
-                    "Mentorship",
-                    "Demo day",
-                  ].map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-full border border-primary/20 bg-primary/[0.06] px-2.5 py-0.5 text-[10px] text-primary"
-                    >
-                      {tag}
-                    </span>
-                  ))}
+          {/* GitHub — left column, main row */}
+          <m.div variants={staggerItem} className="min-h-0">
+            {hasGithubStats && builder.githubStats ? (
+              <GitHubSection
+                stats={builder.githubStats}
+                username={builder.githubUsername!}
+              />
+            ) : hasGithub ? (
+              <div className="rounded-xl border border-border bg-card p-4 h-full">
+                <div className="flex items-center gap-2">
+                  <IconBrandGithub size={16} className="text-primary" />
+                  <p className="text-sm font-semibold text-foreground">
+                    GitHub connected as @{builder.githubUsername}
+                  </p>
                 </div>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Syncing your activity data... Refresh in a moment.
+                </p>
+              </div>
+            ) : (
+              <ConnectGitHubCard />
+            )}
+          </m.div>
+
+          {/* Projects — right column, main row */}
+          <m.div
+            variants={staggerItem}
+            className="min-h-0 overflow-y-auto rounded-xl"
+          >
+            {showImportPicker && hasGithub ? (
+              <GitHubImportPicker
+                onClose={() => setShowImportPicker(false)}
+                onImported={(imported) => {
+                  setShowImportPicker(false);
+                  onProjectsUpdated?.(imported);
+                }}
+              />
+            ) : (
+              <ProjectsSection
+                projects={projects}
+                legacyWorkspaces={legacyWorkspaces}
+                githubRepos={githubRepos}
+              />
+            )}
+          </m.div>
+
+          {/* Recent Activity — left bottom */}
+          <m.div variants={staggerItem}>
+            <RecentActivityStrip workEntries={workEntries} />
+          </m.div>
+
+          {/* Cohort + Orgs — right bottom */}
+          <m.div variants={staggerItem} className="space-y-3">
+            <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-primary/[0.04] to-transparent p-4">
+              <p className="text-[10px] font-mono uppercase tracking-wider text-primary/70 mb-1">
+                Coming soon
+              </p>
+              <h3 className="text-sm font-semibold text-foreground">
+                Buffalo Projects Cohort
+              </h3>
+              <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                5 weeks. A pod of builders. Weekly milestones and real feedback.
+              </p>
+              <div className="flex flex-wrap gap-1.5 mt-2">
+                {[
+                  "Pod groups",
+                  "Weekly check-ins",
+                  "Mentorship",
+                  "Demo day",
+                ].map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full border border-primary/20 bg-primary/[0.06] px-2 py-0.5 text-[9px] text-primary"
+                  >
+                    {tag}
+                  </span>
+                ))}
               </div>
               <Link
                 href="/program"
-                className="shrink-0 rounded-lg bg-primary px-4 py-2 text-xs font-medium text-foreground hover:brightness-110 transition-all no-underline"
+                className="inline-block mt-2 text-[10px] text-primary hover:text-primary/80 transition-colors no-underline"
               >
-                Learn more
+                Learn more &rarr;
               </Link>
             </div>
-          </div>
-        </m.div>
 
-        {/* Organizations */}
-        {organizations.length > 0 && (
-          <m.div
-            variants={staggerItem}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mt-8"
-          >
-            {organizations.map((org) => (
-              <Link
-                key={org.id}
-                href={`/org/${org.slug}`}
-                className="rounded-xl border border-border bg-card p-5 space-y-2 hover:border-primary/30 hover:bg-primary/[0.04] transition-all no-underline block"
-              >
-                <p className="text-sm font-semibold text-foreground">
-                  {org.name}
-                </p>
-                {org.description && (
-                  <p className="text-xs text-muted-foreground line-clamp-2">
-                    {org.description}
+            {/* Organizations */}
+            {organizations.length > 0 &&
+              organizations.map((org) => (
+                <Link
+                  key={org.id}
+                  href={`/org/${org.slug}`}
+                  className="block rounded-lg border border-border bg-card p-3 hover:border-primary/30 transition-all no-underline"
+                >
+                  <p className="text-xs font-semibold text-foreground">
+                    {org.name}
                   </p>
-                )}
-                <p className="text-[10px] text-primary">
-                  View org dashboard &rarr;
-                </p>
-              </Link>
-            ))}
+                  <p className="text-[10px] text-primary mt-0.5">
+                    View org dashboard &rarr;
+                  </p>
+                </Link>
+              ))}
           </m.div>
-        )}
+        </div>
       </m.div>
-    </PageShell>
+    </div>
   );
 }

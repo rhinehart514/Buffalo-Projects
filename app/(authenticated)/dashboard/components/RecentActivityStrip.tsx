@@ -1,6 +1,11 @@
 "use client";
 
-import { IconBrandGithub, IconPencil } from "@tabler/icons-react";
+import {
+  IconBrandGithub,
+  IconBrandLinkedin,
+  IconPencil,
+  IconStar,
+} from "@tabler/icons-react";
 import Link from "next/link";
 
 import type { WorkEntry } from "@/types/accelerator";
@@ -29,7 +34,7 @@ export function RecentActivityStrip({ workEntries }: RecentActivityStripProps) {
 
   if (recent.length === 0) {
     return (
-      <div className="mt-6 rounded-xl border border-border bg-card p-4">
+      <div className="rounded-xl border border-border bg-card p-4">
         <p className="text-xs text-muted-foreground">No recent activity yet.</p>
         <Link
           href="/dashboard/log"
@@ -42,7 +47,7 @@ export function RecentActivityStrip({ workEntries }: RecentActivityStripProps) {
   }
 
   return (
-    <div className="mt-6 rounded-xl border border-border bg-card p-4">
+    <div className="rounded-xl border border-border bg-card p-4 h-full">
       <div className="flex items-center justify-between mb-3">
         <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
           Recent Activity
@@ -59,6 +64,18 @@ export function RecentActivityStrip({ workEntries }: RecentActivityStripProps) {
           <div key={entry.id} className="flex items-center gap-2.5">
             {entry.source === "manual" ? (
               <IconPencil
+                size={13}
+                className="text-muted-foreground shrink-0"
+              />
+            ) : entry.source === "gbp_review" ||
+              entry.source === "gbp_milestone" ? (
+              <IconStar
+                size={13}
+                className="text-muted-foreground shrink-0"
+              />
+            ) : entry.source === "linkedin_import" ||
+              entry.source === "linkedin_post" ? (
+              <IconBrandLinkedin
                 size={13}
                 className="text-muted-foreground shrink-0"
               />

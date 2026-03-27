@@ -16,12 +16,13 @@ import {
   IconActivity,
   IconTool,
 } from "@tabler/icons-react";
-import { Switch } from "@/components/ui/switch";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ComponentType, useCallback } from "react";
 import { toast } from "sonner";
+
+import { Switch } from "@/components/ui/switch";
 
 import {
   DropdownMenu,
@@ -322,7 +323,9 @@ export function AppSidebar() {
                     <IconHeart
                       size={14}
                       stroke={1.5}
-                      className={mentorMode ? "text-amber-400" : "text-muted-foreground"}
+                      className={
+                        mentorMode ? "text-amber-400" : "text-muted-foreground"
+                      }
                     />
                     <span className="text-sm">Mentor mode</span>
                   </div>
@@ -330,7 +333,9 @@ export function AppSidebar() {
                     checked={mentorMode}
                     onCheckedChange={(checked) => {
                       setMentorMode(checked);
-                      toast.success(checked ? "Mentor mode on" : "Mentor mode off");
+                      toast.success(
+                        checked ? "Mentor mode on" : "Mentor mode off",
+                      );
                     }}
                     onClick={(e) => e.stopPropagation()}
                     className="scale-75 origin-right data-[state=checked]:bg-amber-500/70 data-[state=checked]:border-amber-500/80"
