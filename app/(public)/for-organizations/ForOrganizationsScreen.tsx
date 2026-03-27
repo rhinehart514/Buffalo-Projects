@@ -30,7 +30,7 @@ const WHAT_YOU_CAN_DO = [
     desc: "5-week builder cohorts with demo days, mentor sessions, and workshops. Put your name in front of the people who build things.",
   },
   {
-    title: "Partner on projects",
+    title: "Collaborate on projects",
     desc: "Post a project brief and connect with matched builders. You define the scope, they do the work.",
   },
 ];
@@ -104,8 +104,7 @@ export function ForOrganizationsScreen() {
         >
           Buffalo is where builders prove what they can do. Organizations post
           opportunities, browse real work, and connect with people who actually
-          ship. Jobs, grants, mentorships, partnerships, events — all in one
-          place.
+          ship. Jobs, grants, mentorships, events &mdash; all in one place.
         </m.p>
         <m.div
           className="mt-8 flex flex-wrap items-center gap-4"
@@ -115,10 +114,10 @@ export function ForOrganizationsScreen() {
           custom={0.3}
         >
           <a
-            href="#partner-form"
+            href="#sign-up"
             className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-medium text-foreground transition-all hover:brightness-110 no-underline"
           >
-            Get started &rarr;
+            Sign up &rarr;
           </a>
           <Link
             href="/b/jacob-rhinehart"
@@ -249,9 +248,9 @@ export function ForOrganizationsScreen() {
         </div>
       </section>
 
-      {/* Partner form */}
+      {/* Sign up form */}
       <section
-        id="partner-form"
+        id="sign-up"
         className="scroll-mt-20 border-t border-border bg-card px-6 py-20 md:px-12 md:py-28 lg:px-20"
       >
         <div className="max-w-2xl">
@@ -263,7 +262,7 @@ export function ForOrganizationsScreen() {
             viewport={{ once: true }}
             custom={0}
           >
-            Free. No catch.
+            Sign up — it&apos;s free.
           </m.h2>
           <m.p
             className="mt-4 mb-8 text-base leading-relaxed text-muted-foreground"
@@ -273,9 +272,8 @@ export function ForOrganizationsScreen() {
             viewport={{ once: true }}
             custom={0.1}
           >
-            No platform fee, no middleman, no paywall. Tell us about your
-            organization and we&apos;ll set you up with a dashboard,
-            auto-matched builders, and the ability to post opportunities.
+            Tell us your name and org. We&apos;ll set you up with a
+            dashboard to post opportunities and connect with builders.
           </m.p>
           <OrgRequestForm />
           <m.div

@@ -58,7 +58,7 @@ const ROLES = [
     title: "Organizations",
     desc: "Post opportunities. Connect with people shipping real work.",
     href: "/for-organizations",
-    cta: "Get involved",
+    cta: "Sign up",
     primary: false,
   },
 ];

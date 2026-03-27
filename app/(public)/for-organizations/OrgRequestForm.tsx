@@ -30,11 +30,8 @@ const ORG_TYPES: { value: OrgType; label: string }[] = [
 export function OrgRequestForm() {
   const [name, setName] = useState("");
   const [type, setType] = useState<OrgType>("employer");
-  const [websiteUrl, setWebsiteUrl] = useState("");
-  const [linkedinUrl, setLinkedinUrl] = useState("");
   const [contactName, setContactName] = useState("");
   const [contactEmail, setContactEmail] = useState("");
-  const [description, setDescription] = useState("");
   const [howToWork, setHowToWork] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -54,11 +51,8 @@ export function OrgRequestForm() {
         body: JSON.stringify({
           name: name.trim(),
           type,
-          websiteUrl: websiteUrl.trim() || undefined,
-          linkedinUrl: linkedinUrl.trim() || undefined,
           contactName: contactName.trim(),
           contactEmail: contactEmail.trim(),
-          description: description.trim() || undefined,
           howToWork: howToWork.trim() || undefined,
         }),
       });
@@ -190,59 +184,6 @@ export function OrgRequestForm() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div>
-          <label
-            htmlFor="org-website"
-            className="mb-1 block text-xs text-muted-foreground"
-          >
-            Website
-          </label>
-          <input
-            id="org-website"
-            type="url"
-            value={websiteUrl}
-            onChange={(e) => setWebsiteUrl(e.target.value)}
-            placeholder="https://..."
-            className={inputClass}
-          />
-        </div>
-        <div>
-          <label
-            htmlFor="org-linkedin"
-            className="mb-1 block text-xs text-muted-foreground"
-          >
-            LinkedIn page
-          </label>
-          <input
-            id="org-linkedin"
-            type="url"
-            value={linkedinUrl}
-            onChange={(e) => setLinkedinUrl(e.target.value)}
-            placeholder="https://linkedin.com/company/..."
-            className={inputClass}
-          />
-        </div>
-      </div>
-
-      <div>
-        <label
-          htmlFor="org-description"
-          className="mb-1 block text-xs text-muted-foreground"
-        >
-          About your organization
-        </label>
-        <textarea
-          id="org-description"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          placeholder="What does your organization do?"
-          maxLength={1000}
-          rows={3}
-          className={inputClass + " resize-none"}
-        />
-      </div>
-
       <div>
         <label
           htmlFor="org-how-to-work"
@@ -271,7 +212,7 @@ export function OrgRequestForm() {
         }
         className="rounded-full bg-primary px-7 py-3 text-sm font-medium text-foreground transition-all hover:brightness-110 disabled:opacity-50"
       >
-        {submitting ? "Submitting..." : "Request to partner"}
+        {submitting ? "Submitting..." : "Sign up"}
       </button>
     </m.form>
   );
