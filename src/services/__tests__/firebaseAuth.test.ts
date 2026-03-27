@@ -280,7 +280,9 @@ describe("FirebaseAuthService", () => {
 
     await expect(
       authService.register("dup@example.com", "pass", {}),
-    ).rejects.toThrow("This email already has an account. Try signing in instead.");
+    ).rejects.toThrow(
+      "This email already has an account. Try signing in instead.",
+    );
   });
 
   it("maps auth/weak-password to friendly error", async () => {
