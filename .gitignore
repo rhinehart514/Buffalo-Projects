@@ -102,3 +102,4 @@ scripts/set-privacy.ts
 
 # Planning artifacts
 .planning/
+.superpowers/

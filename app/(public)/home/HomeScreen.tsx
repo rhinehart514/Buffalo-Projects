@@ -1,155 +1,98 @@
 "use client";
 
-import { m, useScroll, useTransform } from "framer-motion";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Link from "next/link";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef } from "react";
 
 import { useAuthStore } from "@/stores/authStore";
 
-/* ── animation variants ───────────────────────────── */
+gsap.registerPlugin(ScrollTrigger);
 
-const ease = [0.16, 1, 0.3, 1] as const;
+/* ── beliefs ──────────────────────────────────── */
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (delay: number = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.7, delay, ease },
-  }),
-};
-
-const stagger = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.06, delayChildren: 0.1 },
-  },
-};
-
-const staggerChild = {
-  hidden: { opacity: 0, y: 16 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.5, ease },
-  },
-};
-
-/* ── content ──────────────────────────────────────── */
-
-const BROKEN = [
-  { label: "Resumes", verdict: "Self-reported fiction" },
-  { label: "LinkedIn", verdict: "Endorsements from strangers" },
-  { label: "Portfolios", verdict: "Stale in 90 days" },
-  { label: "Degrees", verdict: "Measure seat time, not output" },
-  { label: "GitHub", verdict: "Green squares nobody looks at" },
-  { label: "Certificates", verdict: "Prove you watched videos" },
-];
-
-const FEATURES = [
+const BELIEFS = [
+  { text: "Building", emphasis: true, rest: " is the credential." },
   {
-    title: "Live projects",
-    desc: "Your deployed work, verified as live — not screenshots.",
+    text: "Your work should speak ",
+    emphasis: false,
+    rest: "before",
+    restEmphasis: true,
+    tail: " your resume does.",
+  },
+  { text: "Nobody", emphasis: true, rest: " should build alone." },
+  {
+    text: "If you shipped it, ",
+    emphasis: false,
+    rest: "that should count",
+    restEmphasis: true,
+    tail: ".",
   },
   {
-    title: "GitHub sync",
-    desc: "Commits, repos, and languages pulled automatically.",
-  },
-  {
-    title: "Peer vouches",
-    desc: "Endorsements from people who witnessed your work.",
-  },
-  {
-    title: "Always current",
-    desc: "Updates as you ship. Never stale.",
+    text: "The people who ",
+    emphasis: false,
+    rest: "witnessed",
+    restEmphasis: true,
+    tail: " your work are the only references that matter.",
   },
 ];
 
-const STEPS = [
-  {
-    n: "01",
-    title: "Sign up and connect GitHub",
-    desc: "One click. Your profile starts building from your repos, languages, and activity.",
-  },
-  {
-    n: "02",
-    title: "Your project page builds itself",
-    desc: "Milestones, live projects, activity — auto-populated. Not a portfolio you\u2019ll never update.",
-  },
-  {
-    n: "03",
-    title: "Get vouched. Get found.",
-    desc: "People who witnessed your work endorse it. Organizations find you through what you\u2019ve built.",
-  },
-];
+/* ── roles ────────────────────────────────────── */
 
-const AUDIENCES = [
+const ROLES = [
   {
-    tag: "I build things",
     title: "Builders",
-    desc: "A project page that proves what you\u2019ve shipped. GitHub syncs automatically. Milestones, vouches, and a live preview\u00a0\u2014 all in one place.",
-    cta: "Get your project page",
+    desc: "You\u2019re making something. Sign up and get your project page.",
     href: "/signup",
+    cta: "Sign up",
+    primary: true,
   },
   {
-    tag: "I hire or support builders",
-    title: "Organizations",
-    desc: "Post opportunities. Browse verified profiles with live projects, real activity, and peer endorsements. Proof, not promises.",
-    cta: "Learn more",
-    href: "/for-organizations",
-  },
-  {
-    tag: "I guide builders",
     title: "Mentors",
-    desc: "Guide builders through structured cohorts. Your mentorship shows up on their pages. Build your reputation developing talent.",
-    cta: "Become a mentor",
+    desc: "Guide a builder. Your mentorship shows up on their page.",
     href: "/mentor",
+    cta: "Get involved",
+    primary: false,
+  },
+  {
+    title: "Organizations",
+    desc: "Post opportunities. Connect with people shipping real work.",
+    href: "/for-organizations",
+    cta: "Get involved",
+    primary: false,
   },
 ];
 
-/* ── scroll-triggered section ─────────────────────── */
+/* ── grain SVG (inline, ~200 bytes) ───────────── */
 
-function ScrollSection({
-  children,
-  className = "",
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+function GrainOverlay() {
   return (
-    <m.section
-      className={className}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, margin: "-80px" }}
-      variants={{
-        hidden: { opacity: 0, y: 32 },
-        visible: {
-          opacity: 1,
-          y: 0,
-          transition: { duration: 0.7, ease },
-        },
-      }}
-    >
-      {children}
-    </m.section>
+    <svg className="pointer-events-none fixed inset-0 z-50 h-full w-full opacity-[0.03]">
+      <filter id="grain">
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency="0.8"
+          numOctaves="4"
+          stitchTiles="stitch"
+        />
+      </filter>
+      <rect width="100%" height="100%" filter="url(#grain)" />
+    </svg>
   );
 }
 
-/* ── page ─────────────────────────────────────────── */
+/* ── page ─────────────────────────────────────── */
 
 export function HomeScreen() {
   const { user, loading: authLoading } = useAuthStore();
   const isAuthenticated = !authLoading && !!user;
-  const heroRef = useRef<HTMLDivElement>(null);
 
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"],
-  });
-  const heroY = useTransform(scrollYProgress, [0, 1], [0, 80]);
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLDivElement>(null);
+  const beliefsRef = useRef<HTMLDivElement>(null);
+  const cohortRef = useRef<HTMLDivElement>(null);
+  const rolesRef = useRef<HTMLDivElement>(null);
+  const closerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -157,359 +100,401 @@ export function HomeScreen() {
     }
   }, [isAuthenticated]);
 
+  /* ── GSAP animations ── */
+  useEffect(() => {
+    if (authLoading || isAuthenticated) {
+      return;
+    }
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    const ctx = gsap.context(() => {
+      /* Hero entrance */
+      if (!prefersReducedMotion) {
+        gsap.from("[data-hero-eyebrow]", {
+          opacity: 0,
+          y: 16,
+          duration: 0.8,
+          delay: 0.1,
+          ease: "power3.out",
+        });
+        gsap.from("[data-hero-title]", {
+          opacity: 0,
+          y: 24,
+          duration: 0.8,
+          delay: 0.2,
+          ease: "power3.out",
+        });
+        gsap.from("[data-hero-sub]", {
+          opacity: 0,
+          y: 20,
+          duration: 0.8,
+          delay: 0.35,
+          ease: "power3.out",
+        });
+        gsap.from("[data-hero-ctas]", {
+          opacity: 0,
+          y: 16,
+          duration: 0.8,
+          delay: 0.5,
+          ease: "power3.out",
+        });
+        gsap.from("[data-scroll-hint]", {
+          opacity: 0,
+          duration: 0.8,
+          delay: 1.2,
+        });
+
+        /* Hero fade on scroll */
+        gsap.to(heroRef.current, {
+          opacity: 0,
+          y: 60,
+          ease: "none",
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
+          },
+        });
+      }
+
+      /* Pinned beliefs section */
+      if (beliefsRef.current) {
+        const beliefLines =
+          beliefsRef.current.querySelectorAll("[data-belief]");
+
+        if (!prefersReducedMotion && beliefLines.length > 0) {
+          /* Pin the section while beliefs reveal */
+          ScrollTrigger.create({
+            trigger: beliefsRef.current,
+            start: "top top",
+            end: `+=${beliefLines.length * 100}%`,
+            pin: true,
+            pinSpacing: true,
+          });
+
+          /* Reveal each belief line sequentially */
+          beliefLines.forEach((line, i) => {
+            gsap.fromTo(
+              line,
+              { opacity: 0, y: 30 },
+              {
+                opacity: 1,
+                y: 0,
+                duration: 0.3,
+                ease: "power3.out",
+                scrollTrigger: {
+                  trigger: beliefsRef.current,
+                  start: `${(i / beliefLines.length) * 100}% top`,
+                  end: `${((i + 0.5) / beliefLines.length) * 100}% top`,
+                  scrub: true,
+                },
+              },
+            );
+
+            /* Dim previous beliefs */
+            if (i > 0 && beliefLines[i - 1]) {
+              gsap.to(beliefLines[i - 1]!, {
+                opacity: 0.25,
+                scrollTrigger: {
+                  trigger: beliefsRef.current,
+                  start: `${(i / beliefLines.length) * 100}% top`,
+                  end: `${((i + 0.3) / beliefLines.length) * 100}% top`,
+                  scrub: true,
+                },
+              });
+            }
+          });
+        } else {
+          /* Reduced motion: show all beliefs immediately */
+          beliefLines.forEach((line) => {
+            (line as HTMLElement).style.opacity = "1";
+          });
+        }
+      }
+
+      /* Fade-up reveals for remaining sections */
+      if (!prefersReducedMotion) {
+        [cohortRef, rolesRef, closerRef].forEach((ref) => {
+          if (!ref.current) {
+            return;
+          }
+          const children = ref.current.querySelectorAll("[data-reveal]");
+          children.forEach((el, i) => {
+            gsap.from(el, {
+              opacity: 0,
+              y: 24,
+              duration: 0.7,
+              delay: i * 0.08,
+              ease: "power3.out",
+              scrollTrigger: {
+                trigger: el,
+                start: "top 88%",
+                toggleActions: "play none none none",
+              },
+            });
+          });
+        });
+      }
+    }, containerRef);
+
+    return () => ctx.revert();
+  }, [authLoading, isAuthenticated]);
+
   if (authLoading || isAuthenticated) {
     return <div className="min-h-screen bg-background" />;
   }
 
   return (
-    <div className="bg-background">
+    <div ref={containerRef} className="bg-background">
+      <GrainOverlay />
+
       {/* ═══ HERO ═══ */}
       <div
         ref={heroRef}
         className="relative flex min-h-[100dvh] items-center justify-center overflow-hidden px-6"
       >
-        {/* Subtle radial glow */}
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="h-[600px] w-[600px] rounded-full bg-primary/[0.04] blur-[120px]" />
+        {/* Warm radial glow — off-center */}
+        <div className="pointer-events-none absolute inset-0">
+          <div className="absolute left-1/3 top-1/2 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.04] blur-[140px]" />
         </div>
 
-        <m.div
-          className="relative w-full max-w-3xl text-center"
-          style={{ y: heroY, opacity: heroOpacity }}
-        >
-          <m.p
-            className="mb-6 text-xs font-mono uppercase tracking-[0.2em] text-primary"
-            variants={fadeUp}
-            initial="hidden"
-            animate="visible"
-            custom={0}
+        <div className="relative w-full max-w-3xl text-center">
+          <p
+            data-hero-eyebrow
+            className="mb-6 font-mono text-xs uppercase tracking-[0.2em] text-primary"
           >
-            Recognition infrastructure for builders
-          </m.p>
+            Buffalo Projects
+          </p>
 
-          <m.h1
-            className="font-display text-4xl font-semibold tracking-[-0.04em] text-foreground md:text-6xl lg:text-7xl"
-            variants={fadeUp}
-            initial="hidden"
-            animate="visible"
-            custom={0.1}
+          <h1
+            data-hero-title
+            className="font-display text-5xl font-semibold tracking-[-0.05em] text-foreground md:text-7xl lg:text-8xl"
           >
-            Your work is the resume.
-          </m.h1>
+            Buffalo has builders.
+            <br />
+            <span className="text-primary">It&apos;s time they got seen.</span>
+          </h1>
 
-          <m.p
-            className="mt-3 font-display text-2xl font-medium tracking-[-0.02em] text-muted-foreground md:text-3xl lg:text-4xl"
-            variants={fadeUp}
-            initial="hidden"
-            animate="visible"
-            custom={0.22}
+          <p
+            data-hero-sub
+            className="mx-auto mt-8 max-w-md text-base leading-relaxed text-muted-foreground md:text-lg"
           >
-            Everything else is theater.
-          </m.p>
+            A community project to build a builder culture &mdash; starting with
+            Cohort&nbsp;1.
+          </p>
 
-          <m.p
-            className="mx-auto mt-8 max-w-lg text-base leading-relaxed text-muted-foreground md:text-lg"
-            variants={fadeUp}
-            initial="hidden"
-            animate="visible"
-            custom={0.36}
-          >
-            A project page that builds itself from your actual output. Verified
-            by people who witnessed it.
-          </m.p>
-
-          <m.div
+          <div
+            data-hero-ctas
             className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center"
-            variants={fadeUp}
-            initial="hidden"
-            animate="visible"
-            custom={0.5}
           >
             <Link
               href="/signup"
               className="inline-flex items-center rounded-full bg-primary px-8 py-3 text-sm font-medium text-foreground no-underline transition-all hover:brightness-110"
             >
-              Get your project page
+              Sign up for Cohort 1
             </Link>
             <Link
-              href="/b/jacob-rhinehart"
+              href="/for-organizations"
               className="text-sm text-muted-foreground no-underline transition-colors hover:text-foreground"
             >
-              See an example &rarr;
+              Get involved &rarr;
             </Link>
-          </m.div>
-        </m.div>
+          </div>
+        </div>
 
         {/* Scroll hint */}
-        <m.div
+        <div
+          data-scroll-hint
           className="absolute bottom-8 left-1/2 -translate-x-1/2"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.2, duration: 0.8 }}
         >
           <div className="flex h-8 w-5 items-start justify-center rounded-full border-2 border-muted-foreground/20 p-1">
-            <m.div
-              className="h-1.5 w-1 rounded-full bg-muted-foreground/40"
-              animate={{ y: [0, 8, 0] }}
-              transition={{
-                duration: 2,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-            />
+            <div className="h-1.5 w-1 animate-bounce rounded-full bg-muted-foreground/40" />
           </div>
-        </m.div>
+        </div>
       </div>
 
-      {/* ═══ THE PROBLEM ═══ */}
-      <ScrollSection className="px-6 py-24 md:py-32">
-        <div className="mx-auto max-w-2xl">
-          <p className="mb-4 text-xs font-mono uppercase tracking-[0.2em] text-primary/70">
-            The problem
-          </p>
-          <h2 className="text-2xl font-semibold tracking-[-0.03em] text-foreground md:text-4xl">
-            You already know the system is broken.
-          </h2>
-          <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-            Every way builders prove their work today is self-reported, stale,
-            or meaningless.
-          </p>
-
-          <m.div
-            className="mt-12 divide-y divide-border/50"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-40px" }}
-            variants={stagger}
-          >
-            {BROKEN.map((row) => (
-              <m.div
-                key={row.label}
-                className="flex items-baseline justify-between gap-4 py-4"
-                variants={staggerChild}
-              >
-                <span className="text-base font-medium text-foreground/50 line-through decoration-foreground/15">
-                  {row.label}
-                </span>
-                <span className="text-right text-sm text-muted-foreground">
-                  {row.verdict}
-                </span>
-              </m.div>
-            ))}
-          </m.div>
-        </div>
-      </ScrollSection>
-
-      {/* ═══ THE PRODUCT ═══ */}
-      <ScrollSection className="px-6 py-24 md:py-32">
-        <div className="mx-auto max-w-3xl text-center">
-          <p className="mb-4 text-xs font-mono uppercase tracking-[0.2em] text-primary/70">
-            The replacement
-          </p>
-          <h2 className="text-2xl font-semibold tracking-[-0.03em] text-foreground md:text-4xl">
-            A page that proves what you&apos;ve built.
-          </h2>
-          <p className="mx-auto mt-4 max-w-lg text-base leading-relaxed text-muted-foreground">
-            Your project page at{" "}
-            <span className="text-foreground/70">
-              buffaloprojects.com/b/you
-            </span>{" "}
-            updates itself from your GitHub. Milestones, activity, and
-            endorsements&nbsp;&mdash; all automatic.
-          </p>
-        </div>
-
-        <m.div
-          className="mx-auto mt-16 grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-40px" }}
-          variants={stagger}
-        >
-          {FEATURES.map((f) => (
-            <m.div
-              key={f.title}
-              className="rounded-xl border border-border bg-card p-6 text-left"
-              variants={staggerChild}
+      {/* ═══ BELIEFS (pinned) ═══ */}
+      <div
+        ref={beliefsRef}
+        className="relative flex min-h-screen items-center justify-center px-6"
+      >
+        <div className="w-full max-w-2xl space-y-6">
+          {BELIEFS.map((b, i) => (
+            <div
+              key={i}
+              data-belief
+              className="border-b border-border/50 py-5 font-display text-2xl font-medium tracking-[-0.02em] text-foreground/70 md:text-3xl lg:text-4xl"
+              style={{ opacity: 0 }}
             >
-              <p className="text-sm font-semibold text-foreground">{f.title}</p>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                {f.desc}
-              </p>
-            </m.div>
+              {b.emphasis ? (
+                <>
+                  <span className="text-primary">{b.text}</span>
+                  {b.rest}
+                </>
+              ) : (
+                <>
+                  {b.text}
+                  {b.restEmphasis ? (
+                    <span className="text-primary">{b.rest}</span>
+                  ) : (
+                    b.rest
+                  )}
+                  {"tail" in b ? b.tail : ""}
+                </>
+              )}
+            </div>
           ))}
-        </m.div>
-      </ScrollSection>
+        </div>
+      </div>
 
-      {/* ═══ HOW IT WORKS ═══ */}
-      <ScrollSection className="px-6 py-24 md:py-32">
+      {/* ═══ COHORT 1 ═══ */}
+      <section ref={cohortRef} className="px-6 py-24 md:py-32">
         <div className="mx-auto max-w-2xl">
-          <p className="mb-4 text-xs font-mono uppercase tracking-[0.2em] text-primary/70">
-            How it works
+          <p
+            data-reveal
+            className="mb-4 font-mono text-[10px] uppercase tracking-[0.2em] text-primary/60"
+          >
+            Cohort 1
           </p>
-          <h2 className="text-2xl font-semibold tracking-[-0.03em] text-foreground md:text-4xl">
-            Three steps. No&nbsp;catch.
+          <h2
+            data-reveal
+            className="font-display text-3xl font-semibold tracking-[-0.03em] text-foreground md:text-4xl"
+          >
+            We&apos;re looking for people who believe&nbsp;this.
+          </h2>
+          <p
+            data-reveal
+            className="mt-6 text-base leading-relaxed text-muted-foreground"
+          >
+            A small group. Five weeks. Ship something real and walk away with
+            proof &mdash; a project page that shows what you built, verified by
+            people who watched you do&nbsp;it.
+          </p>
+          <p
+            data-reveal
+            className="mt-4 text-base leading-relaxed text-muted-foreground"
+          >
+            Builders, mentors, and organizations &mdash; everyone plays a role.
+            This is the first one. We&apos;re building it&nbsp;together.
+          </p>
+
+          {/* Cohort stats */}
+          <div
+            data-reveal
+            className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4"
+          >
+            {[
+              { n: "5", label: "weeks" },
+              { n: "~20", label: "builders" },
+              { n: "1", label: "demo day" },
+              { n: "$0", label: "cost" },
+            ].map((stat) => (
+              <div
+                key={stat.label}
+                className="rounded-lg border border-border/50 px-4 py-4"
+              >
+                <p className="font-display text-2xl font-semibold text-primary/70">
+                  {stat.n}
+                </p>
+                <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground/50">
+                  {stat.label}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ ROLES ═══ */}
+      <section ref={rolesRef} className="px-6 py-24 md:py-32">
+        <div className="mx-auto max-w-2xl">
+          <p
+            data-reveal
+            className="mb-4 font-mono text-[10px] uppercase tracking-[0.2em] text-primary/60"
+          >
+            Be part of it
+          </p>
+          <h2
+            data-reveal
+            className="mb-10 font-display text-2xl font-semibold tracking-[-0.03em] text-foreground md:text-3xl"
+          >
+            There&apos;s a role for everyone.
           </h2>
 
-          <m.div
-            className="mt-12 space-y-10"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-40px" }}
-            variants={stagger}
-          >
-            {STEPS.map((s) => (
-              <m.div key={s.n} className="flex gap-6" variants={staggerChild}>
-                <span className="shrink-0 select-none font-display text-3xl font-bold text-primary/20">
-                  {s.n}
-                </span>
+          <div className="space-y-4">
+            {ROLES.map((role) => (
+              <Link
+                key={role.title}
+                href={role.href}
+                data-reveal
+                className="group flex items-center justify-between rounded-xl border border-border/50 px-6 py-5 no-underline transition-all hover:border-primary/30"
+              >
                 <div>
                   <p className="text-base font-semibold text-foreground">
-                    {s.title}
+                    {role.title}
                   </p>
-                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                    {s.desc}
+                  <p className="mt-1 text-sm text-muted-foreground/60">
+                    {role.desc}
                   </p>
                 </div>
-              </m.div>
+                <span className="shrink-0 text-sm font-medium text-primary opacity-0 transition-opacity group-hover:opacity-100">
+                  {role.cta} &rarr;
+                </span>
+              </Link>
             ))}
-          </m.div>
-        </div>
-      </ScrollSection>
-
-      {/* ═══ WHO IT'S FOR ═══ */}
-      <ScrollSection className="px-6 py-24 md:py-32">
-        <div className="mx-auto max-w-4xl">
-          <div className="mb-12 text-center">
-            <p className="mb-4 text-xs font-mono uppercase tracking-[0.2em] text-primary/70">
-              Who it&apos;s for
-            </p>
-            <h2 className="text-2xl font-semibold tracking-[-0.03em] text-foreground md:text-4xl">
-              Builders, organizations, and mentors.
-            </h2>
           </div>
-
-          <m.div
-            className="grid grid-cols-1 gap-4 md:grid-cols-3"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-40px" }}
-            variants={stagger}
-          >
-            {AUDIENCES.map((a) => (
-              <m.div key={a.title} variants={staggerChild}>
-                <Link
-                  href={a.href}
-                  className="group flex h-full flex-col rounded-xl border border-border bg-card p-6 no-underline transition-all hover:border-primary/40"
-                >
-                  <p className="mb-3 text-[10px] font-mono uppercase tracking-[0.15em] text-primary/60">
-                    {a.tag}
-                  </p>
-                  <p className="text-lg font-semibold text-foreground">
-                    {a.title}
-                  </p>
-                  <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">
-                    {a.desc}
-                  </p>
-                  <p className="mt-4 text-sm font-medium text-primary transition-transform group-hover:translate-x-1">
-                    {a.cta} &rarr;
-                  </p>
-                </Link>
-              </m.div>
-            ))}
-          </m.div>
         </div>
-      </ScrollSection>
+      </section>
 
-      {/* ═══ COMMUNITY ═══ */}
-      <ScrollSection className="px-6 py-24 text-center md:py-32">
+      {/* ═══ CLOSER ═══ */}
+      <section ref={closerRef} className="px-6 py-24 text-center md:py-32">
         <div className="mx-auto max-w-2xl">
-          <p className="mb-4 text-xs font-mono uppercase tracking-[0.2em] text-primary/70">
-            Community
-          </p>
-          <h2 className="text-2xl font-semibold tracking-[-0.03em] text-foreground md:text-4xl">
-            See who&apos;s building.
+          <h2
+            data-reveal
+            className="font-display text-3xl font-semibold tracking-[-0.04em] text-foreground md:text-5xl"
+          >
+            Buffalo has builders.
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-            Browse project pages from builders shipping real work. Every page is
-            live, verified, and always current.
+          <p data-reveal className="mt-4 text-base text-muted-foreground">
+            A community project. No investors. No fees. No&nbsp;catch.
           </p>
-          <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-            <Link
-              href="/builders"
-              className="inline-flex items-center rounded-full border border-border bg-card px-6 py-2.5 text-sm font-medium text-foreground no-underline transition-all hover:border-primary/40"
-            >
-              Browse builders
-            </Link>
-            <Link
-              href="/opportunities"
-              className="text-sm text-muted-foreground no-underline transition-colors hover:text-foreground"
-            >
-              View opportunities &rarr;
-            </Link>
-          </div>
-        </div>
-      </ScrollSection>
-
-      {/* ═══ FINAL CTA ═══ */}
-      <section className="px-6 py-24 text-center md:py-32">
-        <m.div
-          className="mx-auto max-w-2xl"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          variants={{
-            hidden: { opacity: 0, y: 24 },
-            visible: {
-              opacity: 1,
-              y: 0,
-              transition: { duration: 0.7, ease },
-            },
-          }}
-        >
-          <h2 className="text-3xl font-semibold tracking-[-0.03em] text-foreground md:text-5xl">
-            Your work is the resume.
-          </h2>
-          <p className="mt-4 text-base text-muted-foreground">
-            Free. Open source. No catch.
-          </p>
-          <div className="mt-8">
+          <div data-reveal className="mt-8">
             <Link
               href="/signup"
               className="inline-flex items-center rounded-full bg-primary px-8 py-3 text-sm font-medium text-foreground no-underline transition-all hover:brightness-110"
             >
-              Get your project page
+              Sign up for Cohort 1
             </Link>
           </div>
-        </m.div>
+        </div>
       </section>
 
       {/* ═══ FOOTER ═══ */}
-      <footer className="border-t border-border/50 px-6 py-12">
-        <div className="mx-auto flex max-w-4xl flex-col items-center gap-6 sm:flex-row sm:justify-between">
-          <p className="text-xs text-muted-foreground/50">Buffalo Projects</p>
+      <footer className="border-t border-border/30 px-6 py-12">
+        <div className="mx-auto flex max-w-2xl flex-col items-center gap-6 sm:flex-row sm:justify-between">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground/30">
+            Rooted in Buffalo. Open to everyone.
+          </p>
           <nav className="flex gap-6" aria-label="Footer">
             <Link
               href="/builders"
-              className="text-xs text-muted-foreground/50 no-underline transition-colors hover:text-foreground"
+              className="text-xs text-muted-foreground/30 no-underline transition-colors hover:text-foreground"
             >
               Builders
             </Link>
             <Link
-              href="/opportunities"
-              className="text-xs text-muted-foreground/50 no-underline transition-colors hover:text-foreground"
-            >
-              Opportunities
-            </Link>
-            <Link
               href="/for-organizations"
-              className="text-xs text-muted-foreground/50 no-underline transition-colors hover:text-foreground"
+              className="text-xs text-muted-foreground/30 no-underline transition-colors hover:text-foreground"
             >
               Organizations
             </Link>
             <Link
               href="/mentor"
-              className="text-xs text-muted-foreground/50 no-underline transition-colors hover:text-foreground"
+              className="text-xs text-muted-foreground/30 no-underline transition-colors hover:text-foreground"
             >
               Mentors
             </Link>

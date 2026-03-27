@@ -171,11 +171,7 @@ export function ToolsScreen() {
                   <div
                     className={`flex h-12 w-12 items-center justify-center rounded-xl ${tool.bgColor} transition-transform duration-300 group-hover:scale-110 shrink-0`}
                   >
-                    <tool.icon
-                      size={24}
-                      stroke={1.5}
-                      className={tool.color}
-                    />
+                    <tool.icon size={24} stroke={1.5} className={tool.color} />
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 mb-1">
