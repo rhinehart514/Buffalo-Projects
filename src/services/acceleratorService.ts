@@ -28,13 +28,15 @@ import type {
 
 /** Strip server-only fields (encrypted tokens) from builder objects */
 function stripSensitiveFields(builder: Builder): Builder {
+  const hasApiKey = !!builder.apiKeyHash;
   const {
     githubAccessToken: _,
     gbpAccessToken: _a,
     gbpRefreshToken: _b,
+    apiKeyHash: _c,
     ...safe
   } = builder;
-  return safe as Builder;
+  return { ...safe, hasApiKey } as Builder;
 }
 
 // ── Builders ────────────────────────────────────────────────────────

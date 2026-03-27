@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
 import {
   getWorkEntries,
@@ -11,7 +12,7 @@ import {
  * Returns paginated work entries for the authenticated builder.
  */
 export async function GET(request: Request) {
-  const decoded = await verifyAuth(request);
+  const decoded = (await verifyAuth(request)) ?? (await verifyApiKey(request));
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -29,7 +30,7 @@ export async function GET(request: Request) {
  * Create a manual work entry.
  */
 export async function POST(request: Request) {
-  const decoded = await verifyAuth(request);
+  const decoded = (await verifyAuth(request)) ?? (await verifyApiKey(request));
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

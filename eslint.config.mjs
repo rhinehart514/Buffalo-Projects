@@ -11,6 +11,7 @@ const tsRecommended = typescript.configs.recommended ?? {};
 const tsTypeChecked = typescript.configs["recommended-type-checked"] ?? {};
 
 export default [
+  { ignores: ["packages/**"] },
   js.configs.recommended,
   {
     files: ["**/*.{ts,tsx}"],

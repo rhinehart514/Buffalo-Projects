@@ -215,6 +215,9 @@ export interface Builder {
   profileViews?: number;
   githubAccessToken?: string; // encrypted, server-only
   githubStats?: GitHubStats;
+  // API key for MCP / external integrations
+  apiKeyHash?: string; // SHA-256 hash, server-only
+  hasApiKey?: boolean; // derived flag, safe for client
   // Google Business Profile integration
   gbpAccessToken?: string; // encrypted, server-only
   gbpRefreshToken?: string; // encrypted, server-only

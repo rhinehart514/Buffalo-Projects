@@ -56,6 +56,7 @@ interface NavItem {
   icon: ComponentType<any>;
   match: string;
   exactMatch?: boolean;
+  badge?: string;
 }
 
 function getNavItems(builderHandle: string | null): NavItem[] {
@@ -96,6 +97,7 @@ function getNavItems(builderHandle: string | null): NavItem[] {
       href: "/dashboard/opportunities",
       icon: IconBriefcase,
       match: "/dashboard/opportunities",
+      badge: "Soon",
     },
     {
       title: "Tools",
@@ -186,7 +188,14 @@ export function AppSidebar() {
                           : {})}
                       >
                         <item.icon size={18} stroke={1.5} />
-                        <span>{item.title}</span>
+                        <span className="flex items-center gap-1.5">
+                          {item.title}
+                          {item.badge && (
+                            <span className="rounded-full bg-primary/15 px-1.5 py-0.5 text-[9px] font-medium text-primary leading-none">
+                              {item.badge}
+                            </span>
+                          )}
+                        </span>
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>

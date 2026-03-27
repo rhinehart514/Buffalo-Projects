@@ -118,7 +118,9 @@ export function LogWorkScreen() {
         setNewTitle("");
         toast.success("Entry added");
       } else {
-        const errData = await res.json().catch(() => null) as { error?: string } | null;
+        const errData = (await res.json().catch(() => null)) as {
+          error?: string;
+        } | null;
         toast.error(errData?.error ?? "Failed to add entry. Try again.");
       }
     } catch {

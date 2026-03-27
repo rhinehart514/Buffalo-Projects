@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
 import {
   getBuilder,
@@ -11,7 +12,7 @@ import { createProject } from "@/services/projectService";
 import type { Track } from "@/types/accelerator";
 
 export async function GET(request: Request) {
-  const decoded = await verifyAuth(request);
+  const decoded = (await verifyAuth(request)) ?? (await verifyApiKey(request));
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

@@ -184,6 +184,8 @@ export default function SettingsPage() {
   const [vouches, setVouches] = useState<
     { authorName: string; authorRole: string; text: string }[]
   >([]);
+  const [apiKey, setApiKey] = useState<string | null>(null);
+  const [generatingApiKey, setGeneratingApiKey] = useState(false);
 
   // Form fields — profile
   const [handle, setHandle] = useState("");
@@ -870,6 +872,106 @@ export default function SettingsPage() {
             />
           </button>
         </div>
+      </Section>
+
+      {/* ── API Key (MCP / External Integrations) ─────────────────── */}
+      <Section title="API Key">
+        <p className="text-sm text-muted-foreground">
+          Use your API key to connect external tools like the{" "}
+          <Link
+            href="/dashboard/tools"
+            className="text-primary hover:text-primary/80 transition-colors"
+          >
+            Claude Code MCP server
+          </Link>
+          .
+        </p>
+
+        {apiKey ? (
+          <div className="space-y-3">
+            <div className="rounded-lg border border-primary/20 bg-primary/[0.03] p-4">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-primary/70 mb-2">
+                Your API Key (shown once)
+              </p>
+              <div className="flex items-center gap-2">
+                <code className="flex-1 font-mono text-sm text-foreground break-all select-all bg-card rounded px-2 py-1.5 border border-border">
+                  {apiKey}
+                </code>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void navigator.clipboard.writeText(apiKey);
+                    toast.success("API key copied");
+                  }}
+                  className="shrink-0 rounded-lg bg-primary/10 border border-primary/20 px-3 py-1.5 text-xs text-primary hover:bg-primary/20 transition-colors"
+                >
+                  Copy
+                </button>
+              </div>
+              <p className="text-[10px] text-muted-foreground mt-2">
+                Save this key now — it won&apos;t be shown again. If you lose
+                it, you can generate a new one.
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {originalBuilder.hasApiKey && (
+              <div className="flex items-center gap-2">
+                <div className="h-2 w-2 rounded-full bg-emerald-400" />
+                <p className="text-sm text-foreground">API key configured</p>
+              </div>
+            )}
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  void (async () => {
+                    setGeneratingApiKey(true);
+                    try {
+                      const token = await getIdToken();
+                      if (!token) {
+                        toast.error("Sign in required");
+                        return;
+                      }
+                      const res = await fetch("/api/builder/api-key", {
+                        method: "POST",
+                        headers: { Authorization: `Bearer ${token}` },
+                      });
+                      if (!res.ok) {
+                        const err = (await res.json().catch(() => null)) as {
+                          error?: string;
+                        } | null;
+                        toast.error(err?.error ?? "Failed to generate API key");
+                        return;
+                      }
+                      const data = (await res.json()) as { apiKey: string };
+                      setApiKey(data.apiKey);
+                      toast.success("API key generated");
+                    } catch {
+                      toast.error("Failed to generate API key");
+                    } finally {
+                      setGeneratingApiKey(false);
+                    }
+                  })();
+                }}
+                disabled={generatingApiKey}
+                className="rounded-lg bg-primary/10 border border-primary/20 px-4 py-2 text-xs font-medium text-primary hover:bg-primary/20 transition-colors disabled:opacity-50"
+              >
+                {generatingApiKey
+                  ? "Generating..."
+                  : originalBuilder.hasApiKey
+                    ? "Regenerate key"
+                    : "Generate API key"}
+              </button>
+              {originalBuilder.hasApiKey && (
+                <p className="text-[10px] text-muted-foreground">
+                  Regenerating will invalidate the current key.
+                </p>
+              )}
+            </div>
+          </div>
+        )}
       </Section>
 
       {/* ── Embed Badge ───────────────────────────────────────────── */}

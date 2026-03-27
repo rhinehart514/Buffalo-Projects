@@ -165,7 +165,12 @@ describe("getBuilder", () => {
     }));
 
     const result = await getBuilder("uid-1");
-    expect(result).toEqual({ uid: "uid-1", name: "Alice", track: "builder" });
+    expect(result).toEqual({
+      uid: "uid-1",
+      name: "Alice",
+      track: "builder",
+      hasApiKey: false,
+    });
     expect(wasCalledWith(collectionSpy, "builders")).toBe(true);
   });
 
@@ -194,6 +199,7 @@ describe("getBuilderByHandle", () => {
       name: "Bob",
       handle: "bob",
       privacy: "public",
+      hasApiKey: false,
     });
     expect(wasCalledWith(whereSpy, "handle", "==", "bob")).toBe(true);
   });
@@ -216,6 +222,7 @@ describe("getBuilderByHandle", () => {
       name: "Bob2",
       handle: "bob2",
       profilePublic: true,
+      hasApiKey: false,
     });
   });
 
@@ -371,7 +378,7 @@ describe("listBuilders", () => {
     });
     const result = await listBuilders();
     expect(result).toHaveLength(2);
-    expect(result[0]).toEqual({ uid: "a", name: "A" });
+    expect(result[0]).toEqual({ uid: "a", name: "A", hasApiKey: false });
   });
 
   it("filters by cohort when provided", async () => {
