@@ -44,9 +44,11 @@ export function ForOrganizationsScreen() {
           animate="visible"
           custom={0.1}
         >
-          People here are building things.
+          The resume is dead.
           <br />
-          <span className="text-muted-foreground">You can help.</span>
+          <span className="text-muted-foreground">
+            The work speaks for itself.
+          </span>
         </m.h1>
         <m.p
           className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg"
@@ -55,9 +57,9 @@ export function ForOrganizationsScreen() {
           animate="visible"
           custom={0.2}
         >
-          Buffalo Projects is a community of builders &mdash; people shipping
-          real work. Organizations like yours connect with them by posting
-          opportunities, mentoring, or just showing up.
+          Buffalo Projects is where you find people by what they&apos;ve
+          actually built &mdash; not what they claim on a PDF. Live projects,
+          real activity, endorsements from people who watched them do&nbsp;it.
         </m.p>
         <m.div
           className="mt-8 flex flex-wrap items-center gap-4"
