@@ -5,6 +5,7 @@
 
 // Navigation
 export { AdaptiveNav } from "./AdaptiveNav";
+export { PublicNav } from "./PublicNav";
 
 // Core UI (enhanced shadcn)
 export { Button } from "../ui-next";

@@ -69,10 +69,7 @@ export function RecentActivityStrip({ workEntries }: RecentActivityStripProps) {
               />
             ) : entry.source === "gbp_review" ||
               entry.source === "gbp_milestone" ? (
-              <IconStar
-                size={13}
-                className="text-muted-foreground shrink-0"
-              />
+              <IconStar size={13} className="text-muted-foreground shrink-0" />
             ) : entry.source === "linkedin_import" ||
               entry.source === "linkedin_post" ? (
               <IconBrandLinkedin

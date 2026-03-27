@@ -273,8 +273,7 @@ export function LogWorkScreen() {
           <div className="flex items-center gap-2 flex-wrap">
             {SOURCE_FILTERS.filter(
               (f) =>
-                f.value === "all" ||
-                entries.some((e) => e.source === f.value),
+                f.value === "all" || entries.some((e) => e.source === f.value),
             ).map((filter) => (
               <button
                 key={filter.value}
