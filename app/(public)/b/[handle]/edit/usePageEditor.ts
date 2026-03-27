@@ -107,7 +107,7 @@ export function usePageEditor(handle: string): PageEditorReturn {
         setBuilder(data.builder);
         setSectionItemsState(parseSectionOrder(data.builder.sectionOrder));
         setLoading(false);
-      } catch {
+      } catch (_err) {
         if (!cancelled) {
           setIsAuthorized(false);
           setLoading(false);
@@ -148,7 +148,7 @@ export function usePageEditor(handle: string): PageEditorReturn {
       const data = (await res.json()) as { builder: Builder };
       setBuilder(data.builder);
       setSaveStatus("saved");
-    } catch {
+    } catch (_err) {
       setSaveStatus("error");
     }
   }, []);

@@ -118,7 +118,7 @@ export function detectURLType(url: string): URLType {
 
     // Default to website
     return "website";
-  } catch {
+  } catch (_err) {
     return "unknown";
   }
 }
@@ -321,7 +321,7 @@ export function parseURLList(text: string): string[] {
       try {
         new URL(line);
         return true;
-      } catch {
+      } catch (_err) {
         return false; // Skip invalid URLs
       }
     });
@@ -334,7 +334,7 @@ export function isValidURL(url: string): boolean {
   try {
     const parsed = new URL(url);
     return parsed.protocol === "http:" || parsed.protocol === "https:";
-  } catch {
+  } catch (_err) {
     return false;
   }
 }

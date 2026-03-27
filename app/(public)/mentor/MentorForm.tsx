@@ -93,7 +93,8 @@ export function MentorForm() {
       } else {
         toast.error("Couldn't submit your form. Please try again.");
       }
-    } catch {
+    } catch (err) {
+      console.error("Failed to mentor:", err);
       toast.error("Network error — check your connection and try again.");
     } finally {
       setSubmitting(false);

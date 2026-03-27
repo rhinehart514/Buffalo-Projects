@@ -55,7 +55,8 @@ export async function GET(request: Request) {
     }
 
     uid = decoded.uid;
-  } catch {
+  } catch (err) {
+    console.error("Failed to decode LinkedIn share OAuth state:", err);
     return NextResponse.redirect(
       `${siteUrl}/dashboard?linkedin_share=error&reason=invalid_state`,
     );
@@ -105,7 +106,8 @@ export async function GET(request: Request) {
       );
     }
     accessToken = tokenData.access_token;
-  } catch {
+  } catch (err) {
+    console.error("Failed to exchange LinkedIn share token:", err);
     return NextResponse.redirect(
       `${siteUrl}/dashboard?linkedin_share=error&reason=token_error`,
     );

@@ -7,7 +7,7 @@ function useCopyToClipboard() {
     try {
       await navigator.clipboard.writeText(text);
       return true;
-    } catch {
+    } catch (_err) {
       const input = document.createElement("input");
       input.value = text;
       document.body.appendChild(input);
@@ -15,7 +15,7 @@ function useCopyToClipboard() {
       try {
         document.execCommand("copy");
         return true;
-      } catch {
+      } catch (_err) {
         return false;
       } finally {
         document.body.removeChild(input);

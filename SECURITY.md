@@ -7,6 +7,7 @@ If you discover a security vulnerability in Buffalo Projects, please report it r
 **Email:** security@buffaloprojects.com
 
 **Please include:**
+
 - Description of the vulnerability
 - Steps to reproduce
 - Potential impact

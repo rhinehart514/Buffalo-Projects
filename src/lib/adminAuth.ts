@@ -42,7 +42,7 @@ export async function verifyAdmin(request: Request) {
       return decoded;
     }
     return null;
-  } catch {
+  } catch (_err) {
     return null;
   }
 }

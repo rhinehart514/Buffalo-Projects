@@ -72,7 +72,7 @@ export async function POST(request: Request) {
             { status: 400 },
           );
         }
-      } catch {
+      } catch (_err) {
         return NextResponse.json(
           { error: "Invalid LinkedIn URL" },
           { status: 400 },

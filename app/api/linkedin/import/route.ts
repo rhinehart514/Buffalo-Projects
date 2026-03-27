@@ -92,7 +92,7 @@ export async function POST(request: Request) {
   let body: ImportBody;
   try {
     body = (await request.json()) as ImportBody;
-  } catch {
+  } catch (_err) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 

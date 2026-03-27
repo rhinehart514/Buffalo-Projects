@@ -73,7 +73,7 @@ function validateMilestoneInput(body: {
         if (url.protocol === "http:" || url.protocol === "https:") {
           sanitizedLinks.push(url.href);
         }
-      } catch {
+      } catch (_err) {
         // Skip invalid URLs
       }
     }
@@ -91,7 +91,7 @@ function validateMilestoneInput(body: {
         if (url.protocol === "http:" || url.protocol === "https:") {
           sanitizedPhotos.push(url.href);
         }
-      } catch {
+      } catch (_err) {
         // Skip invalid URLs
       }
     }

@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => {
   const ref = vi.fn((_storage: unknown, fullPath: string) => ({ fullPath }));
   const uploadBytesResumable = vi.fn();
   const getDownloadURL = vi.fn();
+  const mockGetWorkspace = vi.fn();
   return {
     MockTimestamp,
     mockDb,
@@ -32,6 +33,7 @@ const mocks = vi.hoisted(() => {
     ref,
     uploadBytesResumable,
     getDownloadURL,
+    mockGetWorkspace,
   };
 });
 
@@ -53,6 +55,12 @@ vi.mock("firebase/storage", () => ({
   getDownloadURL: mocks.getDownloadURL,
 }));
 
+// Mock getWorkspace at the module level so the direct import in documents.ts is intercepted
+vi.mock("@/services/database/workspaces", async (importOriginal) => {
+  const actual = await importOriginal<Record<string, unknown>>();
+  return { ...actual, getWorkspace: mocks.mockGetWorkspace };
+});
+
 import { firebaseDatabase } from "../firebaseDatabase";
 
 beforeEach(() => {
@@ -61,7 +69,7 @@ beforeEach(() => {
 
 describe("firebaseDatabase.uploadDocument", () => {
   it("uploads file and updates workspace documents list", async () => {
-    // Mock getWorkspace to bypass ownership check
+    // Mock getWorkspace at module level to bypass ownership check
     const ws = {
       code: "ws-1",
       ownerId: "u1",
@@ -71,7 +79,7 @@ describe("firebaseDatabase.uploadDocument", () => {
       lastModified: new Date().toISOString(),
       isPublic: false,
     } as any;
-    vi.spyOn(firebaseDatabase as any, "getWorkspace").mockResolvedValue(ws);
+    mocks.mockGetWorkspace.mockResolvedValue(ws);
 
     // Mock upload task behavior
     const fakeSnapshot = {

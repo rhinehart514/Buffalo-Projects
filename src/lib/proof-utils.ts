@@ -6,7 +6,7 @@
 export function safeHostname(url: string): string | null {
   try {
     return new URL(url).hostname;
-  } catch {
+  } catch (_err) {
     return null;
   }
 }
@@ -22,7 +22,7 @@ export function formatDate(date: unknown): string {
           day: "numeric",
           year: "numeric",
         });
-  } catch {
+  } catch (_err) {
     return "";
   }
 }

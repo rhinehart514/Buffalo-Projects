@@ -106,7 +106,7 @@ class Logger {
           errors.shift();
         }
         localStorage.setItem("app_errors", JSON.stringify(errors));
-      } catch {
+      } catch (_err) {
         // Silently fail if localStorage is full or unavailable
       }
     }

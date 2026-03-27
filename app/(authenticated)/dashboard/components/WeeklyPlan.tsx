@@ -41,7 +41,7 @@ export function WeeklyPlan({
           setPlan(parsed);
         }
       }
-    } catch {
+    } catch (_err) {
       // localStorage unavailable or corrupt — treat as no plan
     }
     setLoaded(true);
@@ -59,7 +59,7 @@ export function WeeklyPlan({
         storageKey(builderId, currentWeek),
         JSON.stringify(newPlan),
       );
-    } catch {
+    } catch (_err) {
       // Storage full or unavailable — still show in-memory
     }
     setPlan(newPlan);

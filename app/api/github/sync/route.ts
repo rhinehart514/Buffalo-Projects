@@ -49,7 +49,8 @@ export async function POST(request: Request) {
   let accessToken: string;
   try {
     accessToken = decryptToken(builder.githubAccessToken);
-  } catch {
+  } catch (err) {
+    console.error("Failed to decrypt GitHub access token:", err);
     return NextResponse.json(
       {
         error: "token_invalid",

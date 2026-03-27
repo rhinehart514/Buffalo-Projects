@@ -90,7 +90,8 @@ export function ProjectDetailScreen() {
           metricValue: data.project.metricValue ?? "",
           coverImageUrl: data.project.coverImageUrl ?? "",
         });
-      } catch {
+      } catch (err) {
+        console.error("Failed to res:", err);
         toast.error("Failed to load project");
       } finally {
         setLoading(false);
@@ -147,7 +148,8 @@ export function ProjectDetailScreen() {
       setSavedFields(new Set(dirty));
       setDirty(new Set());
       toast.success("Saved");
-    } catch {
+    } catch (err) {
+      console.error("Failed to res:", err);
       toast.error("Failed to save");
     } finally {
       setSaving(false);
@@ -174,7 +176,8 @@ export function ProjectDetailScreen() {
 
       toast.success("Project deleted");
       router.push("/dashboard/projects");
-    } catch {
+    } catch (err) {
+      console.error("Failed to builder/projects/$:", err);
       toast.error("Failed to delete project");
     } finally {
       setDeleting(false);
@@ -214,7 +217,8 @@ export function ProjectDetailScreen() {
             ? "Project encrypted"
             : `Visibility set to ${privacy}`,
         );
-      } catch {
+      } catch (err) {
+        console.error("Failed to res:", err);
         toast.error("Failed to update visibility");
       }
     },

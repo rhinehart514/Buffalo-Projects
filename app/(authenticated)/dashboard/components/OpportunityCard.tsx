@@ -134,7 +134,7 @@ export function OpportunityCard({
                       month: "short",
                       day: "numeric",
                     });
-              } catch {
+              } catch (_err) {
                 return opportunity.deadline;
               }
             })()}

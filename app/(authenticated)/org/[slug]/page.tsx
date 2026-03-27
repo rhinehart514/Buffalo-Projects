@@ -95,7 +95,8 @@ export default function OrgDashboardPage() {
           .catch(() => {
             // Non-critical — applications section just won't populate
           });
-      } catch {
+      } catch (err) {
+        console.error("Failed to operation:", err);
         setError("Something went wrong");
       } finally {
         setLoading(false);

@@ -93,7 +93,7 @@ export function MetricWidget({
         setShowConfirm(true);
         confirmTimer.current = setTimeout(() => setShowConfirm(false), 2000);
       }
-    } catch {
+    } catch (_err) {
       // Silently fail — the value stays in the input for retry
     } finally {
       setSaving(false);

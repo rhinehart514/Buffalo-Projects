@@ -33,7 +33,8 @@ export async function GET(request: Request) {
         `${siteUrl}/dashboard?github=error&reason=expired`,
       );
     }
-  } catch {
+  } catch (err) {
+    console.error("Failed to decode GitHub OAuth state:", err);
     return NextResponse.redirect(
       `${siteUrl}/dashboard?github=error&reason=invalid_state`,
     );
@@ -72,7 +73,8 @@ export async function GET(request: Request) {
       );
     }
     accessToken = tokenData.access_token;
-  } catch {
+  } catch (err) {
+    console.error("Failed to exchange GitHub OAuth token:", err);
     return NextResponse.redirect(
       `${siteUrl}/dashboard?github=error&reason=token_error`,
     );
@@ -154,14 +156,15 @@ export async function GET(request: Request) {
     try {
       const stats = await fetchGitHubStats(accessToken, githubUser.login);
       updates["githubStats"] = stats;
-    } catch {
+    } catch (_err) {
       // Stats fetch failed — still save the connection, user can re-sync later
     }
 
     await updateBuilder(uid, updates);
 
     return NextResponse.redirect(`${siteUrl}/dashboard?github=connected`);
-  } catch {
+  } catch (err) {
+    console.error("Failed to fetch GitHub profile/repos:", err);
     return NextResponse.redirect(
       `${siteUrl}/dashboard?github=error&reason=fetch_failed`,
     );

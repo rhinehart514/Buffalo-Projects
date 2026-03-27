@@ -42,7 +42,8 @@ export function ConnectGBPCard() {
           "Could not start Google Business Profile connection. Please try again.",
         );
         setConnecting(false);
-      } catch {
+      } catch (err) {
+        console.error("Failed to res:", err);
         toast.error(
           "Something went wrong connecting to Google Business Profile.",
         );

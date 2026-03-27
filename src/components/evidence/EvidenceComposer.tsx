@@ -48,7 +48,7 @@ export function EvidenceComposer({
         setLinkError("Must be an http or https URL");
         return;
       }
-    } catch {
+    } catch (_err) {
       setLinkError("Enter a valid URL");
       return;
     }
@@ -126,7 +126,7 @@ export function EvidenceComposer({
                 let hostname = url;
                 try {
                   hostname = new URL(url).hostname;
-                } catch {
+                } catch (_err) {
                   // keep full url
                 }
                 return (

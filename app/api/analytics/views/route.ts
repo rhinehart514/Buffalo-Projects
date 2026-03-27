@@ -32,7 +32,7 @@ export async function POST(request: Request) {
       try {
         const url = new URL(body.referrer);
         referrerDomain = url.hostname.replace(/^www\./, "");
-      } catch {
+      } catch (_err) {
         // Invalid URL — ignore
       }
     }

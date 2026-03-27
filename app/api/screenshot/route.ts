@@ -51,7 +51,7 @@ export async function POST(request: Request) {
               return "ok";
             }
             return "failed";
-          } catch {
+          } catch (_err) {
             return "failed";
           }
         }),
@@ -143,7 +143,7 @@ async function captureScreenshot(projectUrl: string): Promise<string | null> {
       data?.data?.screenshot?.url ?? data?.screenshot?.url ?? null;
 
     return screenshotUrl;
-  } catch {
+  } catch (_err) {
     return null;
   }
 }

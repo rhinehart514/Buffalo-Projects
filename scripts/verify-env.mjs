@@ -80,6 +80,49 @@ for (const varName of EXPECTED_VARS) {
   }
 }
 
+// Production-critical runtime vars (warn only, don't fail build)
+const isProduction =
+  process.env.NODE_ENV === "production" ||
+  process.argv.includes("--production");
+
+if (isProduction) {
+  console.log("\n🔒 Production Environment Checks\n");
+
+  const PRODUCTION_VARS = [
+    {
+      name: "UPSTASH_REDIS_REST_URL",
+      warning: "Rate limiting and caching will be unavailable.",
+    },
+    {
+      name: "UPSTASH_REDIS_REST_TOKEN",
+      warning: "Rate limiting and caching will be unavailable.",
+    },
+    {
+      name: "ADMIN_EMAILS",
+      warning: "Admin routes will be inaccessible.",
+    },
+    {
+      name: "SESSION_SECRET",
+      warning: "Session signing will use an insecure default.",
+    },
+  ];
+
+  for (const { name, warning } of PRODUCTION_VARS) {
+    const value = process.env[name];
+    if (!value || value.trim() === "") {
+      console.log(`⚠️  Production warning: ${name} is not set. ${warning}`);
+    } else {
+      const preview =
+        value.length > 20
+          ? `${value.substring(0, 8)}...${value.substring(value.length - 4)}`
+          : "[set]";
+      console.log(`✅ ${name}: ${preview}`);
+    }
+  }
+
+  console.log("");
+}
+
 console.log("");
 
 if (hasIssues) {

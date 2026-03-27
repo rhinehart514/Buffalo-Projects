@@ -611,7 +611,8 @@ export function BusinessModelCanvasRefactored() {
                         description:
                           "Upload files and link them to canvas blocks",
                       });
-                    } catch {
+                    } catch (err) {
+                      console.error("Failed to operation:", err);
                       toast.error("Failed to navigate to documents");
                     }
                   }}

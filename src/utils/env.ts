@@ -13,7 +13,9 @@ const firebaseConfigSchema = z.object({
   authDomain: z.string().min(1, "Firebase auth domain is required"),
   projectId: z.string().min(1, "Firebase project ID is required"),
   storageBucket: z.string().min(1, "Firebase storage bucket is required"),
-  messagingSenderId: z.string().min(1, "Firebase messaging sender ID is required"),
+  messagingSenderId: z
+    .string()
+    .min(1, "Firebase messaging sender ID is required"),
   appId: z.string().min(1, "Firebase app ID is required"),
   measurementId: z.string().optional(),
 });
@@ -63,7 +65,7 @@ const getImportMetaEnvValue = (key: string): EnvPrimitive => {
         return value;
       }
     }
-  } catch {
+  } catch (_err) {
     // `import.meta` is not available in some runtimes (like Node during tests)
   }
   return undefined;
@@ -448,7 +450,9 @@ export function validateEnvironment(): { section: string; errors: string[] }[] {
     if (!firebaseResult.success) {
       issues.push({
         section: "Firebase",
-        errors: firebaseResult.error.issues.map((e) => `${e.path.join(".")}: ${e.message}`),
+        errors: firebaseResult.error.issues.map(
+          (e) => `${e.path.join(".")}: ${e.message}`,
+        ),
       });
     }
   }
@@ -459,7 +463,9 @@ export function validateEnvironment(): { section: string; errors: string[] }[] {
     if (!emailResult.success) {
       issues.push({
         section: "Email",
-        errors: emailResult.error.issues.map((e) => `${e.path.join(".")}: ${e.message}`),
+        errors: emailResult.error.issues.map(
+          (e) => `${e.path.join(".")}: ${e.message}`,
+        ),
       });
     }
   }
@@ -469,7 +475,10 @@ export function validateEnvironment(): { section: string; errors: string[] }[] {
   if (!rateLimitResult.success) {
     // Only warn, don't fail on rate limit config issues
     if (isDevelopment()) {
-      console.warn("Rate limit configuration issues:", rateLimitResult.error.issues);
+      console.warn(
+        "Rate limit configuration issues:",
+        rateLimitResult.error.issues,
+      );
     }
   }
 

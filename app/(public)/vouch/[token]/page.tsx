@@ -85,7 +85,8 @@ export default function VouchPage() {
       }
 
       setStatus("done");
-    } catch {
+    } catch (err) {
+      console.error("Failed to res:", err);
       setFieldError("Network error. Try again.");
       setStatus("ready");
     }

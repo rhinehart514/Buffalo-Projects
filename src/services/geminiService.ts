@@ -53,7 +53,7 @@ export class GeminiService {
 
     try {
       return new URL(trimmedPath).toString();
-    } catch {
+    } catch (_err) {
       const baseUrl = this.getApiBaseUrl();
       return new URL(trimmedPath, baseUrl).toString();
     }
@@ -584,7 +584,7 @@ export class GeminiService {
       const status = obj["status"];
       const configured = obj["configured"];
       return status === "ok" && configured === true;
-    } catch {
+    } catch (_err) {
       return false;
     }
   }

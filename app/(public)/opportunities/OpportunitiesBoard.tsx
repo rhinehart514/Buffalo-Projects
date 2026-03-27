@@ -98,7 +98,8 @@ function SubmitForm({ onSubmitted }: { onSubmitted: () => void }) {
       setLink("");
       setDeadline("");
       onSubmitted();
-    } catch {
+    } catch (err) {
+      console.error("Failed to operation:", err);
       toast.error("Something went wrong.");
     } finally {
       setSubmitting(false);

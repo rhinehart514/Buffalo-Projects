@@ -148,7 +148,7 @@ if (shouldInitializeFirebase) {
         process.env["FIREBASE_AUTH_EMULATOR_URL"] || "http://localhost:9099",
         { disableWarnings: true },
       );
-    } catch {
+    } catch (_err) {
       // no-op
     }
     try {
@@ -157,7 +157,7 @@ if (shouldInitializeFirebase) {
         process.env["FIRESTORE_EMULATOR_HOST"]?.split(":")[0] || "localhost",
         Number(process.env["FIRESTORE_EMULATOR_HOST"]?.split(":")[1]) || 8080,
       );
-    } catch {
+    } catch (_err) {
       // no-op
     }
     try {
@@ -168,7 +168,7 @@ if (shouldInitializeFirebase) {
         Number(process.env["FIREBASE_STORAGE_EMULATOR_HOST"]?.split(":")[1]) ||
           9199,
       );
-    } catch {
+    } catch (_err) {
       // no-op
     }
   }

@@ -128,7 +128,7 @@ export const sanitizeURLInput = (value: string): string => {
     }
 
     return parsed.toString();
-  } catch {
+  } catch (_err) {
     return "";
   }
 };

@@ -56,7 +56,8 @@ export default function ClassRosterPage() {
       setClassData(data.class);
       setRoster(data.roster);
       setLoading(false);
-    } catch {
+    } catch (err) {
+      console.error("Failed to res:", err);
       setError("Failed to load class");
       setLoading(false);
     }
@@ -76,7 +77,8 @@ export default function ClassRosterPage() {
       setCopied(true);
       toast.success("Invite link copied!");
       setTimeout(() => setCopied(false), 2000);
-    } catch {
+    } catch (err) {
+      console.error("Failed to navigator:", err);
       toast.error("Couldn't copy link");
     }
   };

@@ -133,7 +133,7 @@ export async function POST(request: Request) {
         if (url.protocol === "http:" || url.protocol === "https:") {
           sanitizedLink = url.href;
         }
-      } catch {
+      } catch (_err) {
         return NextResponse.json(
           { error: "Invalid URL for link" },
           { status: 400 },

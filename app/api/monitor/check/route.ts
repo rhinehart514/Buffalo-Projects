@@ -27,7 +27,7 @@ function normalizeUrl(raw: string): string | null {
   try {
     new URL(url); // validate
     return url;
-  } catch {
+  } catch (_err) {
     return null;
   }
 }
@@ -43,7 +43,7 @@ async function checkUrl(url: string): Promise<"live" | "down"> {
     });
     clearTimeout(timeout);
     return res.ok || (res.status >= 300 && res.status < 400) ? "live" : "down";
-  } catch {
+  } catch (_err) {
     return "down";
   }
 }

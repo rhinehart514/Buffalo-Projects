@@ -30,7 +30,7 @@ export function OwnerToolbar({ builderUid }: Props) {
       await navigator.clipboard.writeText(text);
       setCopied(label);
       setTimeout(() => setCopied(null), 2000);
-    } catch {
+    } catch (_err) {
       // Fallback
       const input = document.createElement("input");
       input.value = text;
@@ -40,7 +40,7 @@ export function OwnerToolbar({ builderUid }: Props) {
         document.execCommand("copy");
         setCopied(label);
         setTimeout(() => setCopied(null), 2000);
-      } catch {
+      } catch (_err) {
         /* unable */
       }
       document.body.removeChild(input);

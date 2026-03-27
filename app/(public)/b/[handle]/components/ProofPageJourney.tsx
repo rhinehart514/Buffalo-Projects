@@ -13,7 +13,7 @@ import type { Builder, WeeklyMilestone, WorkEntry } from "@/types/accelerator";
 function safeHostname(url: string): string | null {
   try {
     return new URL(url).hostname;
-  } catch {
+  } catch (_err) {
     return null;
   }
 }
@@ -185,7 +185,7 @@ export function ProofPageJourney({
                                       day: "numeric",
                                       year: "numeric",
                                     });
-                              } catch {
+                              } catch (_err) {
                                 return "";
                               }
                             })()}

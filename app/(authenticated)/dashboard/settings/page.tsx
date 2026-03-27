@@ -324,7 +324,8 @@ export default function SettingsPage() {
       const fullUrl = `${window.location.origin}${data.url}`;
       setVouchUrl(fullUrl);
       toast.success("Vouch link generated.");
-    } catch {
+    } catch (err) {
+      console.error("Failed to builder/testimonial:", err);
       toast.error("Something went wrong.");
     } finally {
       setVouchGenerating(false);
@@ -461,7 +462,8 @@ export default function SettingsPage() {
         populateForm(data.builder);
       }
       toast.success("Settings saved.");
-    } catch {
+    } catch (err) {
+      console.error("Failed to res:", err);
       toast.error("Something went wrong. Try again.");
     } finally {
       setSaving(false);

@@ -49,7 +49,7 @@ export function SignUpScreen() {
         firstName: name.split(" ")[0],
         lastName: name.split(" ").slice(1).join(" ") || undefined,
       });
-    } catch {
+    } catch (_err) {
       return; // error handled by authStore, displayed via `error` state
     }
 
@@ -66,7 +66,8 @@ export function SignUpScreen() {
           body: JSON.stringify({ name, mode: "solo" }),
         });
       }
-    } catch {
+    } catch (err) {
+      console.error("Failed to getAuth:", err);
       toast.error(
         "Account created, but profile setup had an issue. You can fix this from your dashboard.",
       );

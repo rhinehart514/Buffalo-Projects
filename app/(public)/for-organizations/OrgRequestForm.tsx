@@ -70,7 +70,8 @@ export function OrgRequestForm() {
       }
 
       setSubmitted(true);
-    } catch {
+    } catch (err) {
+      console.error("Failed to res:", err);
       toast.error("Something went wrong. Try again.");
     } finally {
       setSubmitting(false);

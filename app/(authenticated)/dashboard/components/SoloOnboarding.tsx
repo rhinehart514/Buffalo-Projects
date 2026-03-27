@@ -76,7 +76,7 @@ export function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
             setProjectTitle(data.application.whatToBuild);
           }
         }
-      } catch {
+      } catch (_err) {
         // Pre-fill is best-effort — don't block onboarding
       } finally {
         setPrefilled(true);
@@ -124,7 +124,8 @@ export function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
       } else {
         toast.error("Couldn\u2019t create your profile. Try again.");
       }
-    } catch {
+    } catch (err) {
+      console.error("Failed to operation:", err);
       toast.error("Something went wrong.");
     } finally {
       setSubmitting(false);

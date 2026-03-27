@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   let body: ShareBody;
   try {
     body = (await request.json()) as ShareBody;
-  } catch {
+  } catch (_err) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
@@ -76,7 +76,8 @@ export async function POST(request: Request) {
   let accessToken: string;
   try {
     accessToken = decryptToken(encryptedToken);
-  } catch {
+  } catch (err) {
+    console.error("Failed to decrypt LinkedIn share token:", err);
     return NextResponse.json(
       {
         error: "LinkedIn share token is invalid. Please reconnect.",

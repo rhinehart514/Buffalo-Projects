@@ -379,7 +379,7 @@ class AnalyticsService {
         return stored;
       }
       return "unset";
-    } catch {
+    } catch (_err) {
       return "unset";
     }
   }
@@ -391,7 +391,7 @@ class AnalyticsService {
     if (typeof window !== "undefined") {
       try {
         localStorage.setItem(this.CONSENT_KEY, consentValue);
-      } catch {
+      } catch (_err) {
         logger.warn("Failed to store consent state");
       }
     }

@@ -2,7 +2,8 @@ pre-commit:
   parallel: true
   commands:
     eslint:
-      run: pnpm eslint --max-warnings=150 --ext .ts,.tsx {staged_files}
+      glob: "*.{ts,tsx}"
+      run: pnpm eslint --no-error-on-unmatched-pattern --max-warnings=150 {staged_files}
     prettier:
       run: pnpm prettier --write --ignore-unknown {staged_files}
 pre-push:

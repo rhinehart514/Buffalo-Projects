@@ -58,7 +58,8 @@ export function LinkedInEnrichCard({
       }
       toast.success("LinkedIn URL saved.");
       onRefresh();
-    } catch {
+    } catch (err) {
+      console.error("Failed to operation:", err);
       toast.error("Something went wrong saving LinkedIn URL.");
     } finally {
       setSavingUrl(false);
@@ -107,7 +108,8 @@ export function LinkedInEnrichCard({
         setUploadSuccess(true);
         toast.success("LinkedIn data imported successfully.");
         onRefresh();
-      } catch {
+      } catch (err) {
+        console.error("Failed to res:", err);
         toast.error("Something went wrong importing LinkedIn data.");
       } finally {
         setUploading(false);

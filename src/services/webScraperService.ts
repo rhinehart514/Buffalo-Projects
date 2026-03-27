@@ -412,7 +412,7 @@ export function isWebsiteURL(url: string): boolean {
     ];
 
     return !excludedHosts.some((host) => hostname.includes(host));
-  } catch {
+  } catch (_err) {
     return false;
   }
 }

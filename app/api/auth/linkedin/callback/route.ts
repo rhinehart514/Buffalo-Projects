@@ -131,7 +131,7 @@ export async function GET(request: NextRequest) {
       if (Object.keys(updates).length > 0) {
         await adminAuth.updateUser(firebaseUser.uid, updates);
       }
-    } catch {
+    } catch (_err) {
       // User doesn't exist — create one
       firebaseUser = await adminAuth.createUser({
         email: profile.email,

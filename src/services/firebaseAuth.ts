@@ -32,7 +32,7 @@ async function setSessionCookie(active: boolean): Promise<void> {
     await fetch("/api/auth/session", {
       method: active ? "POST" : "DELETE",
     });
-  } catch {
+  } catch (_err) {
     // Fallback to client-side cookie if API route fails
     if (active) {
       document.cookie = `buffalo-auth=1; path=/; max-age=${60 * 60 * 24 * 30}; SameSite=Lax; Secure`;

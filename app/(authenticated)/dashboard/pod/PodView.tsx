@@ -123,7 +123,8 @@ export function PodView() {
         if (!res.ok) {
           throw new Error("Failed");
         }
-      } catch {
+      } catch (err) {
+        console.error("Failed to currentUser:", err);
         setMilestones((prev) =>
           prev.map((m) =>
             m.id === submissionId

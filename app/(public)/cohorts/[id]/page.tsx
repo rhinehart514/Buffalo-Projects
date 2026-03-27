@@ -96,7 +96,7 @@ export default async function CohortShowcasePage({ params }: Props) {
           lastActiveAt: lastActive.toISOString(),
         };
       });
-  } catch {
+  } catch (_err) {
     // Firestore index may not exist yet — render empty state
   }
 

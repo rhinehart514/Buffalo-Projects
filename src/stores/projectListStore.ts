@@ -51,7 +51,8 @@ export const useProjectListStore = create<ProjectListStore>()((set, get) => ({
 
       const data = (await res.json()) as { projects: Project[] };
       set({ projects: data.projects ?? [], loading: false });
-    } catch {
+    } catch (err) {
+      console.error("Failed to fetch projects:", err);
       set({ loading: false, error: "Failed to fetch projects" });
     }
   },
@@ -91,7 +92,8 @@ export const useProjectListStore = create<ProjectListStore>()((set, get) => ({
         loading: false,
       }));
       return result.project;
-    } catch {
+    } catch (err) {
+      console.error("Failed to create project:", err);
       set({ loading: false, error: "Failed to create project" });
       return null;
     }
@@ -133,7 +135,8 @@ export const useProjectListStore = create<ProjectListStore>()((set, get) => ({
           p.id === projectId ? result.project : p,
         ),
       }));
-    } catch {
+    } catch (err) {
+      console.error("Failed to update project:", err);
       set({ projects: previousProjects, error: "Failed to update project" });
     }
   },
@@ -159,7 +162,8 @@ export const useProjectListStore = create<ProjectListStore>()((set, get) => ({
       if (!res.ok) {
         set({ projects: previousProjects, error: "Failed to delete project" });
       }
-    } catch {
+    } catch (err) {
+      console.error("Failed to delete project:", err);
       set({ projects: previousProjects, error: "Failed to delete project" });
     }
   },

@@ -35,7 +35,8 @@ export function OpportunitiesPanel() {
         const data = (await res.json()) as { opportunities: OpportunityItem[] };
         setOpportunities(data.opportunities ?? []);
       }
-    } catch {
+    } catch (err) {
+      console.error("Failed to getIdToken:", err);
       toast.error("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
@@ -82,7 +83,8 @@ export function OpportunitiesPanel() {
         setShowForm(false);
         await fetchOpportunities();
       }
-    } catch {
+    } catch (err) {
+      console.error("Failed to fetchOpportunities:", err);
       toast.error("Something went wrong. Please try again.");
     }
   };
@@ -107,7 +109,8 @@ export function OpportunitiesPanel() {
         headers: { Authorization: `Bearer ${idToken}` },
       });
       await fetchOpportunities();
-    } catch {
+    } catch (err) {
+      console.error("Failed to getIdToken:", err);
       toast.error("Something went wrong. Please try again.");
     }
   };

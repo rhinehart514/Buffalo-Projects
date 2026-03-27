@@ -216,7 +216,11 @@ export async function GET(request: Request) {
 
     // Builder-level metric (legacy)
     let metricHtml = "";
-    if (builder.metricLabel && builder.metricValue && exportableProjects.length === 0) {
+    if (
+      builder.metricLabel &&
+      builder.metricValue &&
+      exportableProjects.length === 0
+    ) {
       metricHtml = `<p class="metric"><strong>${escapeHtml(builder.metricLabel)}:</strong> ${escapeHtml(builder.metricValue)}</p>`;
     }
 

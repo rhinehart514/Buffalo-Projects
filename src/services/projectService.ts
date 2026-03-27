@@ -25,7 +25,7 @@ function toProject(doc: DocumentSnapshot, builderId: string): Project {
   if (privacy === "encrypted" && description) {
     try {
       description = decryptField(description, builderId);
-    } catch {
+    } catch (_err) {
       // If decryption fails (key rotation, corruption), return placeholder
       description = "[encrypted — unable to decrypt]";
     }
@@ -196,7 +196,7 @@ export async function updateProject(
     if (currentPrivacy === "encrypted" && currentDesc) {
       try {
         updates["description"] = decryptField(currentDesc, builderId);
-      } catch {
+      } catch (_err) {
         // Can't decrypt — leave as-is
       }
     }

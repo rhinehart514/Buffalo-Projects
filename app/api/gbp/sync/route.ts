@@ -50,7 +50,8 @@ export async function POST(request: Request) {
   try {
     accessToken = decryptToken(builder.gbpAccessToken);
     refreshToken = decryptToken(builder.gbpRefreshToken);
-  } catch {
+  } catch (err) {
+    console.error("Failed to decrypt GBP tokens:", err);
     return NextResponse.json(
       {
         error: "token_invalid",

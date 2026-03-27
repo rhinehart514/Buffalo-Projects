@@ -387,7 +387,7 @@ export function WorkspaceEditor({ workspaceId }: WorkspaceEditorProps) {
           addSuffix: true,
         },
       );
-    } catch {
+    } catch (_err) {
       lastSavedLabel = "Recently";
     }
   }

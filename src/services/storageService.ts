@@ -323,7 +323,7 @@ export class StorageService {
       const estimatedLimit = 5 * 1024 * 1024; // 5MB
 
       return currentUsage + dataSize > estimatedLimit * 0.8; // 80% threshold
-    } catch {
+    } catch (_err) {
       return false;
     }
   }
@@ -333,7 +333,7 @@ export class StorageService {
       const totalSize = JSON.stringify(localStorage).length;
       const estimatedLimit = 5 * 1024 * 1024; // 5MB estimate
       return Math.round((totalSize / estimatedLimit) * 100);
-    } catch {
+    } catch (_err) {
       return 0;
     }
   }

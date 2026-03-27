@@ -150,7 +150,7 @@ export function VersionHistory({ onRestoreComplete }: VersionHistoryProps) {
                   new Date(version.timestamp),
                   "MMM d, yyyy • h:mm a",
                 );
-              } catch {
+              } catch (_err) {
                 return version.timestamp;
               }
             })();

@@ -58,7 +58,8 @@ export function PhotoUpload({
             },
           );
           newUrls.push(url);
-        } catch {
+        } catch (err) {
+          console.error("Failed to mediaUploadService:", err);
           toast.error(`Failed to upload ${file.name}`);
         }
       }

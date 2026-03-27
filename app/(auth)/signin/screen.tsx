@@ -63,7 +63,7 @@ export function SignInScreen() {
       const destination =
         raw.startsWith("/") && !raw.startsWith("//") ? raw : "/dashboard";
       window.location.href = destination;
-    } catch {
+    } catch (_err) {
       // handled by store
     }
   };
@@ -157,7 +157,8 @@ export function SignInScreen() {
                         toast.success(
                           "Password reset email sent. Check your inbox.",
                         );
-                      } catch {
+                      } catch (err) {
+                        console.error("Failed to authService:", err);
                         toast.error(
                           "Couldn't send reset email. Check the address and try again.",
                         );

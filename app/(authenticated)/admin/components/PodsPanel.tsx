@@ -56,7 +56,8 @@ export function PodsPanel({
         setShowForm(false);
         onRefresh();
       }
-    } catch {
+    } catch (err) {
+      console.error("Failed to operation:", err);
       toast.error("Something went wrong. Please try again.");
     } finally {
       setCreating(false);

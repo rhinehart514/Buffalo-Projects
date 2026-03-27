@@ -33,7 +33,8 @@ export function OrgsPanel() {
         const data = (await res.json()) as { organizations: OrgItem[] };
         setOrgs(data.organizations ?? []);
       }
-    } catch {
+    } catch (err) {
+      console.error("Failed to getIdToken:", err);
       toast.error("Failed to load organizations");
     } finally {
       setLoading(false);
@@ -76,7 +77,8 @@ export function OrgsPanel() {
         };
         toast.error(data.error ?? "Failed to create organization");
       }
-    } catch {
+    } catch (err) {
+      console.error("Failed to fetchOrgs:", err);
       toast.error("Failed to create organization");
     }
   };
@@ -129,7 +131,8 @@ export function OrgsPanel() {
         setAddMemberOrgId(null);
         await fetchOrgs();
       }
-    } catch {
+    } catch (err) {
+      console.error("Failed to admin/organizations/$:", err);
       toast.error("Failed to add member");
     }
   };
@@ -152,7 +155,8 @@ export function OrgsPanel() {
         toast.success("Member removed");
         await fetchOrgs();
       }
-    } catch {
+    } catch (err) {
+      console.error("Failed to admin/organizations/$:", err);
       toast.error("Failed to remove member");
     }
   };

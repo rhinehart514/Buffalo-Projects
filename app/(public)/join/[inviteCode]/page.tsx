@@ -53,7 +53,8 @@ export default function JoinClassPage() {
 
       toast.success(`Joined ${data.class.name}!`);
       router.push("/dashboard");
-    } catch {
+    } catch (err) {
+      console.error("Failed to res:", err);
       setError("Something went wrong. Please try again.");
     } finally {
       setJoining(false);

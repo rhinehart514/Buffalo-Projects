@@ -100,7 +100,7 @@ export function MilestonesSection({
                                         month: "short",
                                         day: "numeric",
                                       });
-                                } catch {
+                                } catch (_err) {
                                   return "";
                                 }
                               })()}
@@ -147,7 +147,7 @@ export function MilestonesSection({
                                 let hostname: string;
                                 try {
                                   hostname = new URL(url).hostname;
-                                } catch {
+                                } catch (_err) {
                                   hostname = url;
                                 }
                                 return (

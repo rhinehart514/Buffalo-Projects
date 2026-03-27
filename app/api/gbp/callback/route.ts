@@ -33,7 +33,8 @@ export async function GET(request: Request) {
         `${siteUrl}/dashboard?gbp=error&reason=expired`,
       );
     }
-  } catch {
+  } catch (err) {
+    console.error("Failed to decode GBP OAuth state:", err);
     return NextResponse.redirect(
       `${siteUrl}/dashboard?gbp=error&reason=invalid_state`,
     );
@@ -76,7 +77,8 @@ export async function GET(request: Request) {
     }
     accessToken = tokenData.access_token;
     refreshToken = tokenData.refresh_token;
-  } catch {
+  } catch (err) {
+    console.error("Failed to exchange GBP OAuth token:", err);
     return NextResponse.redirect(
       `${siteUrl}/dashboard?gbp=error&reason=token_error`,
     );
@@ -146,14 +148,15 @@ export async function GET(request: Request) {
       if (newAccessToken) {
         updates["gbpAccessToken"] = encryptToken(newAccessToken);
       }
-    } catch {
+    } catch (_err) {
       // Stats fetch failed — still save the connection, user can re-sync later
     }
 
     await updateBuilder(uid, updates);
 
     return NextResponse.redirect(`${siteUrl}/dashboard?gbp=connected`);
-  } catch {
+  } catch (err) {
+    console.error("Failed to fetch GBP profile/locations:", err);
     return NextResponse.redirect(
       `${siteUrl}/dashboard?gbp=error&reason=fetch_failed`,
     );

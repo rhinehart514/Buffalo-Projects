@@ -257,7 +257,8 @@ function ConnectGitHubCard() {
         }
         toast.error("Could not start GitHub connection. Please try again.");
         setConnecting(false);
-      } catch {
+      } catch (err) {
+        console.error("Failed to res:", err);
         toast.error("Something went wrong connecting to GitHub.");
         setConnecting(false);
       }
@@ -694,16 +695,19 @@ export function SoloDashboard({
                   and real feedback on what you&apos;re building.
                 </p>
                 <div className="flex flex-wrap gap-2 pt-1">
-                  {["Pod groups", "Weekly check-ins", "Mentorship", "Demo day"].map(
-                    (tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-full border border-primary/20 bg-primary/[0.06] px-2.5 py-0.5 text-[10px] text-primary"
-                      >
-                        {tag}
-                      </span>
-                    ),
-                  )}
+                  {[
+                    "Pod groups",
+                    "Weekly check-ins",
+                    "Mentorship",
+                    "Demo day",
+                  ].map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full border border-primary/20 bg-primary/[0.06] px-2.5 py-0.5 text-[10px] text-primary"
+                    >
+                      {tag}
+                    </span>
+                  ))}
                 </div>
               </div>
               <Link

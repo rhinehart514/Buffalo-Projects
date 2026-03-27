@@ -119,7 +119,8 @@ function ClaimHandle({
         setAvailable(false);
         setError(data.error ?? "This handle is taken");
       }
-    } catch {
+    } catch (err) {
+      console.error("Failed to operation:", err);
       setError("Could not check availability");
       setAvailable(null);
     } finally {
@@ -428,7 +429,8 @@ export function JoinScreen() {
         }
         const data = (await res.json()) as TokenInfo;
         setTokenInfo(data);
-      } catch {
+      } catch (err) {
+        console.error("Failed to auth/join:", err);
         setError("Failed to validate invite. Please try again.");
       } finally {
         setLoading(false);
@@ -508,7 +510,7 @@ export function JoinScreen() {
               setApplicationData(appData.application);
             }
           }
-        } catch {
+        } catch (_err) {
           // Best-effort pre-fill
         }
       }
@@ -574,7 +576,8 @@ export function JoinScreen() {
 
       setSetupStep("details");
       window.scrollTo(0, 0);
-    } catch {
+    } catch (err) {
+      console.error("Failed to putRes:", err);
       toast.error("Something went wrong. Please try again.");
     }
   };
@@ -615,7 +618,7 @@ export function JoinScreen() {
 
       setSetupStep("done");
       window.scrollTo(0, 0);
-    } catch {
+    } catch (_err) {
       // Even if the PUT fails, move forward — they can edit from settings
       setSetupStep("done");
       window.scrollTo(0, 0);

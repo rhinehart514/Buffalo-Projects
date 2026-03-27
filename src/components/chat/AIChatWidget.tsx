@@ -77,7 +77,7 @@ export function AIChatWidget() {
           };
           setRateLimit(data.remaining, data.resetAt);
         }
-      } catch {
+      } catch (_err) {
         // Silent fail — rate limit will show on next send
       }
     };
@@ -142,7 +142,8 @@ export function AIChatWidget() {
       if (data.remaining !== undefined) {
         setRateLimit(data.remaining, data.resetAt ?? null);
       }
-    } catch {
+    } catch (err) {
+      console.error("Failed to operation:", err);
       setError("Network error. Please check your connection.");
     } finally {
       setLoading(false);

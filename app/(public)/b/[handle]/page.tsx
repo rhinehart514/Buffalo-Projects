@@ -105,7 +105,7 @@ export default async function BuilderProofPage({
     if (builder.workspaceCode) {
       workspace = await getWorkspaceByCode(builder.workspaceCode);
     }
-  } catch {
+  } catch (_err) {
     // Firestore indexes may not be ready yet — degrade gracefully
   }
 

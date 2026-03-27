@@ -225,7 +225,7 @@ export async function GET(
         },
       },
     );
-  } catch {
+  } catch (_err) {
     return fallback();
   }
 }

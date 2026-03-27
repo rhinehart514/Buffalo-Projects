@@ -136,7 +136,7 @@ class WorkspaceMetricsService {
             await updateDoc(doc(firestore, "public_projects", slug), {
               commentCount: 0,
             });
-          } catch {
+          } catch (_err) {
             await setDoc(
               doc(firestore, "public_projects", slug),
               { commentCount: 0 },

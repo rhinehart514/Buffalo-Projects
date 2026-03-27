@@ -42,7 +42,7 @@ export function WeeklyUpdates() {
 
       setBuilder(builderData.builder);
       setMilestones(milestonesData.milestones ?? []);
-    } catch {
+    } catch (_err) {
       // fail silently
     } finally {
       setLoading(false);

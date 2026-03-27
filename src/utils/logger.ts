@@ -61,7 +61,7 @@ export const logger = {
           // eslint-disable-next-line @typescript-eslint/no-empty-function
           result.catch(() => {});
         }
-      } catch {
+      } catch (_err) {
         // Reporter failed — error already logged via console.error above
       }
     }
@@ -106,7 +106,7 @@ export const logger = {
           metrics.shift();
         }
         localStorage.setItem("buffalo-metrics", JSON.stringify(metrics));
-      } catch {
+      } catch (_err) {
         // localStorage unavailable
       }
     }

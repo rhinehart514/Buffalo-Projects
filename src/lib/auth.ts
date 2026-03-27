@@ -18,7 +18,7 @@ export async function verifyAuth(
   const token = authHeader.slice(7);
   try {
     return await adminAuth.verifyIdToken(token);
-  } catch {
+  } catch (_err) {
     return null;
   }
 }

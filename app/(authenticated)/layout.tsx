@@ -40,7 +40,7 @@ export default function AuthenticatedLayout({
     if (initialized && !loading && !user) {
       try {
         router.replace(`/signin?redirect=${encodeURIComponent(pathname)}`);
-      } catch {
+      } catch (_err) {
         // Suppress navigation error during unmount
       }
     }

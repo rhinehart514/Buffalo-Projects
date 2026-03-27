@@ -51,7 +51,7 @@ async function sendAcceptanceEmail(
         `,
       }),
     });
-  } catch {
+  } catch (_err) {
     // Non-critical
   }
 }

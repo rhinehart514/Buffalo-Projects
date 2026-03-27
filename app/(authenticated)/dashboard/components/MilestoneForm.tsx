@@ -95,7 +95,7 @@ export function MilestoneForm({
           setEvidenceLinks(draft.evidenceLinks);
         }
       }
-    } catch {
+    } catch (_err) {
       // ignore parse errors
     }
   }, [week, isEditMode]);
@@ -133,7 +133,8 @@ export function MilestoneForm({
       }
       setEvidenceLinks((prev) => [...prev, url.href]);
       setLinkInput("");
-    } catch {
+    } catch (err) {
+      console.error("Failed to operation:", err);
       toast.error("Please enter a valid URL (e.g. https://example.com)");
     }
   }, [linkInput, evidenceLinks]);
@@ -163,7 +164,7 @@ export function MilestoneForm({
       if (!isEditMode) {
         try {
           localStorage.removeItem(DRAFT_KEY(week));
-        } catch {
+        } catch (_err) {
           /* ok */
         }
       }
@@ -329,7 +330,7 @@ export function MilestoneForm({
                   {(() => {
                     try {
                       return new URL(url).hostname;
-                    } catch {
+                    } catch (_err) {
                       return url;
                     }
                   })()}

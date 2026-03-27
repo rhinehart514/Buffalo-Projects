@@ -59,7 +59,8 @@ function ConnectGitHubCard() {
         }
         toast.error("Could not start GitHub connection. Please try again.");
         setConnecting(false);
-      } catch {
+      } catch (err) {
+        console.error("Failed to res:", err);
         toast.error("Something went wrong connecting to GitHub.");
         setConnecting(false);
       }

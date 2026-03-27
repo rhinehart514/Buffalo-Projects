@@ -83,7 +83,7 @@ export async function fetchGitHubStats(
               commitActivity[w] = (commitActivity[w] ?? 0) + (activity[w] ?? 0);
             }
           }
-        } catch {
+        } catch (_err) {
           // 404 or computing — skip
         }
 
@@ -96,7 +96,7 @@ export async function fetchGitHubStats(
           for (const [lang, bytes] of Object.entries(langs)) {
             languageBytes[lang] = (languageBytes[lang] ?? 0) + bytes;
           }
-        } catch {
+        } catch (_err) {
           // skip
         }
       }),
@@ -124,7 +124,7 @@ export async function fetchGitHubStats(
             sha: c.sha.slice(0, 7),
           });
         }
-      } catch {
+      } catch (_err) {
         // skip
       }
     }),
@@ -155,7 +155,7 @@ export async function fetchGitHubStats(
             repo: repo.name,
           });
         }
-      } catch {
+      } catch (_err) {
         // skip
       }
     }),

@@ -13,7 +13,7 @@ export default function EvaluatorBanner() {
       if (localStorage.getItem(STORAGE_KEY) !== "true") {
         setVisible(true);
       }
-    } catch {
+    } catch (_err) {
       // localStorage unavailable — show banner by default
       setVisible(true);
     }
@@ -27,7 +27,7 @@ export default function EvaluatorBanner() {
     setVisible(false);
     try {
       localStorage.setItem(STORAGE_KEY, "true");
-    } catch {
+    } catch (_err) {
       // silent
     }
   }

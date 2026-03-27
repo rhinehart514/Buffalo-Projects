@@ -159,7 +159,7 @@ export async function fetchGitHubRepo(
           mediaType: { format: "raw" },
         });
         readme = readmeData as unknown as string; // Raw format returns string
-      } catch {
+      } catch (_err) {
         // README not found — non-critical, continue without it
       }
 

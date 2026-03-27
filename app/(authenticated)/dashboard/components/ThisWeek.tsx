@@ -338,7 +338,7 @@ export function ThisWeek({
                       {(() => {
                         try {
                           return new URL(url).hostname;
-                        } catch {
+                        } catch (_err) {
                           return url;
                         }
                       })()}{" "}

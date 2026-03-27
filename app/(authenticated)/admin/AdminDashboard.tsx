@@ -50,7 +50,7 @@ export function AdminDashboard() {
         } else {
           setIsAdmin(false);
         }
-      } catch {
+      } catch (_err) {
         setIsAdmin(false);
       }
     };
@@ -77,7 +77,7 @@ export function AdminDashboard() {
           const data = (await res.json()) as { applications?: Application[] };
           setAllApplications(data.applications ?? []);
         }
-      } catch {
+      } catch (_err) {
         /* counts will show 0 — acceptable */
       }
     };
@@ -106,7 +106,8 @@ export function AdminDashboard() {
           };
           setApplications(data.applications ?? []);
         }
-      } catch {
+      } catch (err) {
+        console.error("Failed to admin/applications:", err);
         toast.error("Something went wrong. Please try again.");
       } finally {
         setLoading(false);
@@ -132,7 +133,8 @@ export function AdminDashboard() {
           const data = (await res.json()) as { signups?: InfoSessionSignup[] };
           setInfoSignups(data.signups ?? []);
         }
-      } catch {
+      } catch (err) {
+        console.error("Failed to getIdToken:", err);
         toast.error("Something went wrong. Please try again.");
       }
     };
@@ -156,7 +158,8 @@ export function AdminDashboard() {
           const data = (await res.json()) as { mentors?: Mentor[] };
           setMentors(data.mentors ?? []);
         }
-      } catch {
+      } catch (err) {
+        console.error("Failed to getIdToken:", err);
         toast.error("Something went wrong. Please try again.");
       }
     };
@@ -181,7 +184,8 @@ export function AdminDashboard() {
           const data = (await res.json()) as BuilderItem[];
           setBuilders(data);
         }
-      } catch {
+      } catch (err) {
+        console.error("Failed to getIdToken:", err);
         toast.error("Something went wrong. Please try again.");
       } finally {
         setBuildersLoading(false);
@@ -219,7 +223,8 @@ export function AdminDashboard() {
           const buildersData = (await buildersRes.json()) as BuilderItem[];
           setBuilders(buildersData);
         }
-      } catch {
+      } catch (err) {
+        console.error("Failed to admin/builders:", err);
         toast.error("Something went wrong. Please try again.");
       } finally {
         setPodsLoading(false);
@@ -278,7 +283,8 @@ export function AdminDashboard() {
         setApplications((prev) => prev.map(updater));
         setAllApplications((prev) => prev.map(updater));
       }
-    } catch {
+    } catch (err) {
+      console.error("Failed to operation:", err);
       toast.error("Something went wrong. Please try again.");
     }
   };
