@@ -43,10 +43,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Title is required" }, { status: 400 });
   }
 
-  const entry = await createManualWorkEntry(decoded.uid, {
-    title: body.title.trim().slice(0, 200),
-    projectId: body.projectId,
-  });
+  try {
+    const entry = await createManualWorkEntry(decoded.uid, {
+      title: body.title.trim().slice(0, 200),
+      projectId: body.projectId,
+    });
 
-  return NextResponse.json({ entry }, { status: 201 });
+    return NextResponse.json({ entry }, { status: 201 });
+  } catch (err) {
+    console.error("Failed to create work entry:", err);
+    return NextResponse.json(
+      { error: "Could not save entry. Please try again." },
+      { status: 500 },
+    );
+  }
 }

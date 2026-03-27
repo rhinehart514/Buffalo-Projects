@@ -95,30 +95,37 @@ export function LogWorkScreen() {
       return;
     }
     setSubmitting(true);
-    const token = await getIdToken();
-    if (!token) {
+    try {
+      const token = await getIdToken();
+      if (!token) {
+        toast.error("Sign in required to add entries.");
+        setSubmitting(false);
+        return;
+      }
+
+      const res = await fetch("/api/builder/work-entries", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ title: newTitle.trim() }),
+      });
+
+      if (res.ok) {
+        const data = (await res.json()) as { entry: WorkEntry };
+        setEntries((prev) => [data.entry, ...prev]);
+        setNewTitle("");
+        toast.success("Entry added");
+      } else {
+        const errData = await res.json().catch(() => null) as { error?: string } | null;
+        toast.error(errData?.error ?? "Failed to add entry. Try again.");
+      }
+    } catch {
+      toast.error("Network error. Check your connection and try again.");
+    } finally {
       setSubmitting(false);
-      return;
     }
-
-    const res = await fetch("/api/builder/work-entries", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ title: newTitle.trim() }),
-    });
-
-    if (res.ok) {
-      const data = (await res.json()) as { entry: WorkEntry };
-      setEntries((prev) => [data.entry, ...prev]);
-      setNewTitle("");
-      toast.success("Entry added");
-    } else {
-      toast.error("Failed to add entry");
-    }
-    setSubmitting(false);
   }, [newTitle]);
 
   const handleUpdate = useCallback(
