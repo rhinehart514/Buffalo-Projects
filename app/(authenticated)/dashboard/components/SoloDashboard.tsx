@@ -299,11 +299,13 @@ function ProjectCard({
   description,
   badge,
   url,
+  activityCount,
 }: {
   title: string;
   description: string;
   badge?: string;
   url?: string;
+  activityCount?: number;
 }) {
   return (
     <m.div
@@ -315,11 +317,18 @@ function ProjectCard({
         <p className="text-sm font-semibold text-foreground truncate">
           {title}
         </p>
-        {badge && (
-          <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[9px] font-medium text-muted-foreground uppercase tracking-wider">
-            {badge}
-          </span>
-        )}
+        <div className="flex items-center gap-1.5 shrink-0">
+          {activityCount != null && activityCount > 0 && (
+            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[9px] font-medium text-primary tabular-nums">
+              {activityCount} entr{activityCount !== 1 ? "ies" : "y"}
+            </span>
+          )}
+          {badge && (
+            <span className="rounded-full bg-secondary px-2 py-0.5 text-[9px] font-medium text-muted-foreground uppercase tracking-wider">
+              {badge}
+            </span>
+          )}
+        </div>
       </div>
       <p className="text-xs text-muted-foreground line-clamp-2">
         {description}
@@ -342,11 +351,23 @@ function ProjectsSection({
   projects,
   legacyWorkspaces,
   githubRepos,
+  workEntries = [],
 }: {
   projects: Project[];
   legacyWorkspaces: LegacyWorkspace[];
   githubRepos: GitHubStats["topRepos"];
+  workEntries?: WorkEntry[];
 }) {
+  // Build a map of projectId → entry count for activity badges
+  const activityByProject = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const entry of workEntries) {
+      if (entry.projectId) {
+        counts.set(entry.projectId, (counts.get(entry.projectId) ?? 0) + 1);
+      }
+    }
+    return counts;
+  }, [workEntries]);
   const hasContent =
     projects.length > 0 ||
     legacyWorkspaces.length > 0 ||
@@ -397,6 +418,7 @@ function ProjectsSection({
             title={p.title}
             description={p.description || "No description"}
             url={p.projectUrl}
+            activityCount={activityByProject.get(p.id)}
           />
         ))}
 
@@ -689,13 +711,17 @@ export function SoloDashboard({
                 projects={projects}
                 legacyWorkspaces={legacyWorkspaces}
                 githubRepos={githubRepos}
+                workEntries={workEntries}
               />
             )}
           </m.div>
 
           {/* Recent Activity — left bottom */}
           <m.div variants={staggerItem}>
-            <RecentActivityStrip workEntries={workEntries} />
+            <RecentActivityStrip
+              workEntries={workEntries}
+              projects={projects}
+            />
           </m.div>
 
           {/* Cohort + Orgs — right bottom */}

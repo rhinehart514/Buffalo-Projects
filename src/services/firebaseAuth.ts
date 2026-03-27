@@ -311,7 +311,9 @@ class FirebaseAuthService {
       case "auth/invalid-credential":
         return new Error("Invalid email or password");
       case "auth/email-already-in-use":
-        return new Error("Email address is already registered");
+        return new Error(
+          "This email already has an account. Try signing in instead.",
+        );
       case "auth/weak-password":
         return new Error("Password must be at least 6 characters");
       case "auth/invalid-email":
@@ -355,12 +357,14 @@ class FirebaseAuthService {
       });
     });
 
-    // Enforce a 5s timeout to avoid indefinite loading states in UI
+    // Enforce a 15s timeout to avoid indefinite loading states in UI.
+    // 5s was too aggressive — mobile and slow networks regularly exceed it,
+    // causing false sign-outs and redirect loops.
     const timeoutPromise = new Promise<User | null>((resolve) => {
       setTimeout(() => {
-        logger.warn("Auth init timeout after 5s");
+        logger.warn("Auth init timeout after 15s");
         resolve(null);
-      }, 5000);
+      }, 15000);
     });
 
     return await Promise.race([initPromise, timeoutPromise]);

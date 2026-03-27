@@ -183,9 +183,21 @@ export function ToolsScreen() {
           <div className="flex gap-4 md:gap-6 shrink-0">
             {(
               [
-                { count: building.length, label: "Building", status: "building" as ToolStatus },
-                { count: next.length, label: "Up next", status: "next" as ToolStatus },
-                { count: planned.length, label: "Planned", status: "planned" as ToolStatus },
+                {
+                  count: building.length,
+                  label: "Building",
+                  status: "building" as ToolStatus,
+                },
+                {
+                  count: next.length,
+                  label: "Up next",
+                  status: "next" as ToolStatus,
+                },
+                {
+                  count: planned.length,
+                  label: "Planned",
+                  status: "planned" as ToolStatus,
+                },
               ] as const
             ).map((s) => (
               <div key={s.label} className="text-center">
@@ -300,9 +312,7 @@ function Section({
                       : "bg-muted text-muted-foreground"
                 }`}
               >
-                <span
-                  className={`inline-block h-1 w-1 rounded-full ${dot}`}
-                />
+                <span className={`inline-block h-1 w-1 rounded-full ${dot}`} />
                 {statusConfig[status].label}
               </span>
             </div>

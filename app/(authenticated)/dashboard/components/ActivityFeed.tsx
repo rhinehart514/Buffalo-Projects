@@ -14,7 +14,7 @@ import {
 } from "@tabler/icons-react";
 import { useState, useCallback } from "react";
 
-import type { WorkEntry } from "@/types/accelerator";
+import type { Project, WorkEntry } from "@/types/accelerator";
 
 // ── Helpers ───────────────────────────────────────────────────────
 
@@ -68,13 +68,14 @@ function sourceIcon(source: WorkEntry["source"]) {
 
 interface EntryRowProps {
   entry: WorkEntry;
+  projectName?: string;
   onUpdate: (
     entryId: string,
     data: { annotation?: string; visibility?: "public" | "private" },
   ) => Promise<void>;
 }
 
-function EntryRow({ entry, onUpdate }: EntryRowProps) {
+function EntryRow({ entry, projectName, onUpdate }: EntryRowProps) {
   const [editing, setEditing] = useState(false);
   const [annotation, setAnnotation] = useState(entry.annotation ?? "");
   const [saving, setSaving] = useState(false);
@@ -96,11 +97,18 @@ function EntryRow({ entry, onUpdate }: EntryRowProps) {
       <span className="mt-0.5 shrink-0">{sourceIcon(entry.source)}</span>
       <div className="min-w-0 flex-1">
         <p className="text-sm text-foreground leading-snug">{entry.title}</p>
-        {entry.githubData?.repoName && (
-          <span className="inline-block mt-0.5 rounded-full bg-secondary px-2 py-0.5 text-[10px] text-muted-foreground">
-            {entry.githubData.repoName}
-          </span>
-        )}
+        <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
+          {entry.githubData?.repoName && (
+            <span className="inline-block rounded-full bg-secondary px-2 py-0.5 text-[10px] text-muted-foreground">
+              {entry.githubData.repoName}
+            </span>
+          )}
+          {projectName && (
+            <span className="inline-block rounded-full bg-primary/10 px-2 py-0.5 text-[10px] text-primary">
+              {projectName}
+            </span>
+          )}
+        </div>
         {entry.annotation && !editing && (
           <p className="mt-1 text-xs text-muted-foreground italic">
             {entry.annotation}
@@ -170,6 +178,7 @@ function EntryRow({ entry, onUpdate }: EntryRowProps) {
 
 interface ActivityFeedProps {
   entries: WorkEntry[];
+  projects?: Project[];
   onUpdate: (
     entryId: string,
     data: { annotation?: string; visibility?: "public" | "private" },
@@ -181,12 +190,14 @@ interface ActivityFeedProps {
 
 export function ActivityFeed({
   entries,
+  projects = [],
   onUpdate,
   hasGithub,
   onConnectGithub,
   connectingGithub,
 }: ActivityFeedProps) {
   const groups = groupByDate(entries);
+  const projectMap = new Map(projects.map((p) => [p.id, p.title]));
   const sortedDates = [...groups.keys()].sort((a, b) => b.localeCompare(a));
 
   if (entries.length === 0 && !hasGithub) {
@@ -249,7 +260,16 @@ export function ActivityFeed({
             </div>
             <div className="divide-y divide-border/50">
               {dayEntries.map((entry) => (
-                <EntryRow key={entry.id} entry={entry} onUpdate={onUpdate} />
+                <EntryRow
+                  key={entry.id}
+                  entry={entry}
+                  projectName={
+                    entry.projectId
+                      ? projectMap.get(entry.projectId)
+                      : undefined
+                  }
+                  onUpdate={onUpdate}
+                />
               ))}
             </div>
           </div>

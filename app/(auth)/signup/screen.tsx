@@ -119,6 +119,14 @@ export function SignUpScreen() {
                 <p className="text-xs text-destructive">
                   {error || passwordError}
                 </p>
+                {error?.includes("already has an account") && (
+                  <Link
+                    href="/signin"
+                    className="mt-1 block text-xs font-medium text-primary hover:text-primary/80 transition-colors"
+                  >
+                    Go to sign in &rarr;
+                  </Link>
+                )}
               </div>
             )}
 

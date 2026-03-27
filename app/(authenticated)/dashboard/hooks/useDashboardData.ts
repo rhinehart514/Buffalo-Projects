@@ -215,9 +215,9 @@ export function useDashboardData() {
           opportunities: Opportunity[];
         };
         setOpportunities(oppsData.opportunities ?? []);
-      } else if (oppsRes && !oppsRes.ok) {
-        toast.error("Couldn\u2019t load opportunities.");
       }
+      // Opportunities is non-critical — fail silently instead of toasting
+      // on every dashboard load when the collection/index doesn't exist yet.
 
       if (projectsRes?.ok) {
         const projectsData = (await projectsRes.json()) as {

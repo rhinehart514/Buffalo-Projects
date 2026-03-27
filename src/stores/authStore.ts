@@ -71,7 +71,16 @@ const createAuthStore = () => {
           return;
         }
 
-        const user = await authService.waitForAuthInit();
+        const resolvedUser = await authService.waitForAuthInit();
+
+        // If waitForAuthInit timed out (returned null) but we have a
+        // persisted user in zustand/localStorage, keep it — don't null
+        // out a valid session just because Firebase was slow to respond.
+        // This prevents the redirect loop on slow networks.
+        const currentState = useAuthStore.getState();
+        const user =
+          resolvedUser ?? (currentState.user ? currentState.user : null);
+
         // If user has a persisted session (IndexedDB), ensure the middleware
         // cookie exists BEFORE setting loading=false (which triggers redirects).
         if (user && typeof document !== "undefined") {
@@ -87,17 +96,17 @@ const createAuthStore = () => {
         // causes a redirect loop (middleware sees no cookie → sends to signin).
         let initialAuthResolved = false;
 
-        authService.onAuthStateChange((user) => {
+        authService.onAuthStateChange((freshUser) => {
           if (!initialAuthResolved) {
             initialAuthResolved = true;
-            // Skip cookie clear on the first callback — waitForAuthInit
-            // already gave us the real state above.
-            set({ user, loading: false });
+            // Skip the first callback — waitForAuthInit already gave us
+            // the real state above. Don't redundantly set state (which
+            // can flash the layout with a stale value).
             return;
           }
 
           // After init, clear cookie only on genuine sign-out (user → null)
-          if (!user && typeof document !== "undefined") {
+          if (!freshUser && typeof document !== "undefined") {
             // Use client-side clear here (fire-and-forget, no await in callback)
             document.cookie = "buffalo-auth=; path=/; max-age=0";
             fetch("/api/auth/session", { method: "DELETE" }).catch(
@@ -105,7 +114,7 @@ const createAuthStore = () => {
               () => undefined,
             );
           }
-          set({ user, loading: false });
+          set({ user: freshUser, loading: false });
         });
       } catch (error) {
         logger.error("Auth initialization error:", error);

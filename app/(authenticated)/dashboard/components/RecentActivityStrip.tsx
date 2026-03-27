@@ -8,7 +8,7 @@ import {
 } from "@tabler/icons-react";
 import Link from "next/link";
 
-import type { WorkEntry } from "@/types/accelerator";
+import type { Project, WorkEntry } from "@/types/accelerator";
 
 function timeAgo(date: Date | string): string {
   const d = date instanceof Date ? date : new Date(date);
@@ -27,10 +27,15 @@ function timeAgo(date: Date | string): string {
 
 interface RecentActivityStripProps {
   workEntries: WorkEntry[];
+  projects?: Project[];
 }
 
-export function RecentActivityStrip({ workEntries }: RecentActivityStripProps) {
+export function RecentActivityStrip({
+  workEntries,
+  projects = [],
+}: RecentActivityStripProps) {
   const recent = workEntries.slice(0, 3);
+  const projectMap = new Map(projects.map((p) => [p.id, p.title]));
 
   if (recent.length === 0) {
     return (
@@ -82,9 +87,14 @@ export function RecentActivityStrip({ workEntries }: RecentActivityStripProps) {
                 className="text-muted-foreground shrink-0"
               />
             )}
-            <p className="text-xs text-foreground truncate flex-1">
-              {entry.title}
-            </p>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs text-foreground truncate">{entry.title}</p>
+              {entry.projectId && projectMap.get(entry.projectId) && (
+                <span className="text-[9px] text-muted-foreground/60">
+                  {projectMap.get(entry.projectId)}
+                </span>
+              )}
+            </div>
             <span className="text-[10px] text-muted-foreground/60 shrink-0">
               {timeAgo(entry.occurredAt)}
             </span>
