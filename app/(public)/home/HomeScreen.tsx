@@ -2,8 +2,7 @@
 
 import gsap from "gsap";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 import { useAuthStore } from "@/stores/authStore";
 
@@ -39,34 +38,15 @@ function GrainOverlay() {
 export function HomeScreen() {
   const { user, loading: authLoading } = useAuthStore();
   const isAuthenticated = !authLoading && !!user;
-  const router = useRouter();
 
   const containerRef = useRef<HTMLDivElement>(null);
   const beliefRef = useRef<HTMLParagraphElement>(null);
-  const [transitioning, setTransitioning] = useState(false);
 
-  /* ── Animate out on auth, then navigate ── */
-  useEffect(() => {
-    if (!isAuthenticated || transitioning) {
-      return;
-    }
-    setTransitioning(true);
-
-    const tl = gsap.timeline({
-      onComplete: () => router.push("/dashboard"),
-    });
-
-    tl.to(containerRef.current, {
-      opacity: 0,
-      scale: 0.97,
-      duration: 0.6,
-      ease: "power2.inOut",
-    });
-  }, [isAuthenticated, transitioning, router]);
+  /* ── No auto-redirect: signed-up users see the home page with "Coming Soon" ── */
 
   /* ── GSAP entrance animations ── */
   useEffect(() => {
-    if (authLoading || isAuthenticated) {
+    if (authLoading) {
       return;
     }
 
@@ -155,13 +135,13 @@ export function HomeScreen() {
   }, [authLoading, isAuthenticated]);
 
   if (authLoading) {
-    return <div className="h-[100dvh] bg-background" />;
+    return <div className="h-[calc(100dvh-7rem)] bg-background" />;
   }
 
   return (
     <div
       ref={containerRef}
-      className="relative flex h-[100dvh] flex-col overflow-hidden bg-background"
+      className="relative flex h-[calc(100dvh-7rem)] flex-col overflow-hidden bg-background"
     >
       <GrainOverlay />
 
@@ -174,7 +154,7 @@ export function HomeScreen() {
       <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-6">
         <p
           data-hero-eyebrow
-          className="mb-6 font-mono text-xs uppercase tracking-[0.2em] text-primary"
+          className="mb-6 font-mono text-xs uppercase tracking-[0.3em] text-primary/70"
         >
           Buffalo Projects
         </p>
@@ -199,12 +179,18 @@ export function HomeScreen() {
           data-hero-ctas
           className="mt-10 flex flex-col items-center gap-4 sm:flex-row"
         >
-          <Link
-            href="/signup"
-            className="inline-flex items-center rounded-full bg-primary px-8 py-3 text-sm font-medium text-foreground no-underline transition-all hover:brightness-110"
-          >
-            Sign up for Cohort 1
-          </Link>
+          {isAuthenticated ? (
+            <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-8 py-3 text-sm font-medium text-primary">
+              Cohort 1 &mdash; Coming Soon
+            </span>
+          ) : (
+            <Link
+              href="/signup"
+              className="inline-flex items-center rounded-full bg-primary px-8 py-3 text-sm font-medium text-foreground no-underline transition-all hover:brightness-110"
+            >
+              Sign up for Cohort 1
+            </Link>
+          )}
           <Link
             href="/for-organizations"
             className="text-sm text-muted-foreground no-underline transition-colors hover:text-foreground"
