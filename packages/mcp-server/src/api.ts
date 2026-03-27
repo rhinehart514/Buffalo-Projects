@@ -59,20 +59,28 @@ export class BuffaloProjectsClient {
     });
 
     if (!res.ok) {
-      const body = await res.json().catch(() => null) as { error?: string } | null;
-      throw new Error(body?.error ?? `API error: ${res.status} ${res.statusText}`);
+      const body = (await res.json().catch(() => null)) as {
+        error?: string;
+      } | null;
+      throw new Error(
+        body?.error ?? `API error: ${res.status} ${res.statusText}`,
+      );
     }
 
     return res.json() as Promise<T>;
   }
 
   async getProfile(): Promise<BuilderProfile | null> {
-    const data = await this.request<{ builder: BuilderProfile | null }>("/api/builder");
+    const data = await this.request<{ builder: BuilderProfile | null }>(
+      "/api/builder",
+    );
     return data.builder;
   }
 
   async getProjects(): Promise<Project[]> {
-    const data = await this.request<{ projects: Project[] }>("/api/builder/projects");
+    const data = await this.request<{ projects: Project[] }>(
+      "/api/builder/projects",
+    );
     return data.projects ?? [];
   }
 
@@ -84,10 +92,13 @@ export class BuffaloProjectsClient {
   }
 
   async logWork(title: string, projectId?: string): Promise<WorkEntry> {
-    const data = await this.request<{ entry: WorkEntry }>("/api/builder/work-entries", {
-      method: "POST",
-      body: JSON.stringify({ title, projectId }),
-    });
+    const data = await this.request<{ entry: WorkEntry }>(
+      "/api/builder/work-entries",
+      {
+        method: "POST",
+        body: JSON.stringify({ title, projectId }),
+      },
+    );
     return data.entry;
   }
 }
