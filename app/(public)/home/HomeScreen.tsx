@@ -168,16 +168,22 @@ export function HomeScreen() {
 
         if (!prefersReducedMotion && beliefLines.length > 0) {
           /* Pin the section while beliefs reveal */
+          const scrollPerBelief = 45; // % of viewport per belief
+          const totalScroll = beliefLines.length * scrollPerBelief;
+
           ScrollTrigger.create({
             trigger: beliefsRef.current,
             start: "top top",
-            end: `+=${beliefLines.length * 100}%`,
+            end: `+=${totalScroll}%`,
             pin: true,
             pinSpacing: true,
           });
 
           /* Reveal each belief line sequentially */
           beliefLines.forEach((line, i) => {
+            const revealStart = (i / beliefLines.length) * 100;
+            const revealEnd = ((i + 0.6) / beliefLines.length) * 100;
+
             gsap.fromTo(
               line,
               { opacity: 0, y: 30 },
@@ -188,8 +194,8 @@ export function HomeScreen() {
                 ease: "power3.out",
                 scrollTrigger: {
                   trigger: beliefsRef.current,
-                  start: `${(i / beliefLines.length) * 100}% top`,
-                  end: `${((i + 0.5) / beliefLines.length) * 100}% top`,
+                  start: `${revealStart}% top`,
+                  end: `${revealEnd}% top`,
                   scrub: true,
                 },
               },
@@ -201,8 +207,8 @@ export function HomeScreen() {
                 opacity: 0.25,
                 scrollTrigger: {
                   trigger: beliefsRef.current,
-                  start: `${(i / beliefLines.length) * 100}% top`,
-                  end: `${((i + 0.3) / beliefLines.length) * 100}% top`,
+                  start: `${revealStart}% top`,
+                  end: `${((i + 0.4) / beliefLines.length) * 100}% top`,
                   scrub: true,
                 },
               });
