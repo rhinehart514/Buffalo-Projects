@@ -13,10 +13,8 @@ import { db, auth } from "../firebase";
 
 export type { DocumentSnapshot };
 
-export interface FirebaseWorkspace extends Omit<
-  Workspace,
-  "createdAt" | "lastModified"
-> {
+export interface FirebaseWorkspace
+  extends Omit<Workspace, "createdAt" | "lastModified"> {
   createdAt: Timestamp;
   lastModified: Timestamp;
   ownerId: string;
@@ -33,9 +31,9 @@ export function hasWorkspaceAccess(workspace: FirebaseWorkspace): boolean {
 
   return Boolean(
     workspace.ownerId === currentUserId ||
-    workspace.isPublic ||
-    (workspace.collaborators &&
-      workspace.collaborators.includes(currentUserId)),
+      workspace.isPublic ||
+      (workspace.collaborators &&
+        workspace.collaborators.includes(currentUserId)),
   );
 }
 

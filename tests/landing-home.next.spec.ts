@@ -46,9 +46,7 @@ test.describe("Landing Page — Manifesto", () => {
 
     await expect(page.getByText("Cohort 1").first()).toBeVisible();
     await expect(
-      page.getByText(
-        /looking for people who believe/i,
-      ),
+      page.getByText(/looking for people who believe/i),
     ).toBeVisible();
   });
 
@@ -76,9 +74,7 @@ test.describe("Landing Page — Manifesto", () => {
     await expect(mentorsLink).toHaveAttribute("href", "/mentor");
 
     // Organizations -> for-organizations
-    const orgsLink = page
-      .getByRole("link", { name: /Organizations/i })
-      .first();
+    const orgsLink = page.getByRole("link", { name: /Organizations/i }).first();
     await expect(orgsLink).toBeVisible();
     await expect(orgsLink).toHaveAttribute("href", "/for-organizations");
   });
@@ -87,9 +83,7 @@ test.describe("Landing Page — Manifesto", () => {
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await page.waitForTimeout(300);
 
-    await expect(
-      page.getByText(/Rooted in Buffalo/i),
-    ).toBeVisible();
+    await expect(page.getByText(/Rooted in Buffalo/i)).toBeVisible();
   });
 
   test("no console errors", async ({ page }) => {
@@ -133,8 +127,6 @@ test.describe("Landing Page — Mobile (390px)", () => {
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await page.waitForTimeout(500);
 
-    await expect(
-      page.getByText(/role for everyone/i),
-    ).toBeVisible();
+    await expect(page.getByText(/role for everyone/i)).toBeVisible();
   });
 });
