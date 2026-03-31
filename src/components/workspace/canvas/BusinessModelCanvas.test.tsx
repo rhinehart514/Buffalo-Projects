@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { BusinessModelCanvasRefactored as BusinessModelCanvas } from "./BusinessModelCanvas";
@@ -66,8 +66,9 @@ describe("BusinessModelCanvas", () => {
     await user.clear(textarea);
     await user.type(textarea, "Clear value promise");
 
-    // The store only updates on blur (handleSaveEdit), so trigger blur
-    await user.tab();
+    // The store only updates on blur, so trigger it directly instead of
+    // relying on tab order in a motion-heavy component tree.
+    fireEvent.blur(textarea);
 
     const updated = useWorkspaceStore.getState().currentWorkspace!;
     expect(updated.bmcData.valuePropositions).toBe("Clear value promise");

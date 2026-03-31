@@ -34,6 +34,11 @@ export function AdminDashboard() {
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
 
   useEffect(() => {
+    if (!user) {
+      setIsAdmin(false);
+      return;
+    }
+
     const checkAdmin = async () => {
       try {
         const idToken = await getIdToken();
@@ -54,9 +59,7 @@ export function AdminDashboard() {
         setIsAdmin(false);
       }
     };
-    if (user) {
-      void checkAdmin();
-    }
+    void checkAdmin();
   }, [user]);
   const [filter, setFilter] = useState<
     "all" | "pending" | "accepted" | "rejected"
@@ -64,6 +67,11 @@ export function AdminDashboard() {
   const [allApplications, setAllApplications] = useState<Application[]>([]);
 
   useEffect(() => {
+    if (!user) {
+      setAllApplications([]);
+      return;
+    }
+
     const loadAll = async () => {
       try {
         const idToken = await getIdToken();
@@ -81,12 +89,16 @@ export function AdminDashboard() {
         /* counts will show 0 — acceptable */
       }
     };
-    if (user) {
-      void loadAll();
-    }
+    void loadAll();
   }, [user]);
 
   useEffect(() => {
+    if (!user) {
+      setApplications([]);
+      setLoading(false);
+      return;
+    }
+
     const load = async () => {
       try {
         const idToken = await getIdToken();

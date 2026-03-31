@@ -101,6 +101,7 @@ function mockFetchVerifyFails() {
 describe("AdminDashboard", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.spyOn(console, "error").mockImplementation(() => {});
     mockAuthStore.user = { uid: "admin-uid-123", email: "admin@buffalo.dev" };
   });
 
@@ -448,7 +449,7 @@ describe("AdminDashboard", () => {
     expect(screen.getByText("My Startup")).toBeInTheDocument();
   });
 
-  // ─── 13. No User — Stays in Loading ──────────────────────────────────
+  // ─── 13. No User — Access Denied ─────────────────────────────────────
 
   it("does not call admin verify when no user is present", () => {
     mockAuthStore.user = null as unknown as { uid: string; email: string };
@@ -456,8 +457,7 @@ describe("AdminDashboard", () => {
 
     render(<AdminDashboard />);
 
-    // Should show checking state since isAdmin is null and no user triggers checkAdmin
-    expect(screen.getByText("Checking access...")).toBeInTheDocument();
+    expect(screen.getByText("Access Denied")).toBeInTheDocument();
 
     // Verify was never called because user is null
     const fetchCalls = (

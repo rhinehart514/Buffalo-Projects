@@ -3,7 +3,7 @@ import { afterEach, vi } from "vitest";
 import "@testing-library/jest-dom";
 
 const originalStderrWrite = process.stderr.write.bind(process.stderr);
-const suppressedStderrPatterns = [/^Could not parse CSS stylesheet\s*$/];
+const suppressedStderrPatterns = [/Could not parse CSS stylesheet/];
 
 process.stderr.write = ((chunk, encoding, callback) => {
   const output =

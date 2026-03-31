@@ -133,8 +133,7 @@ export function MilestoneForm({
       }
       setEvidenceLinks((prev) => [...prev, url.href]);
       setLinkInput("");
-    } catch (err) {
-      console.error("Failed to operation:", err);
+    } catch {
       toast.error("Please enter a valid URL (e.g. https://example.com)");
     }
   }, [linkInput, evidenceLinks]);
