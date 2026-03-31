@@ -5,7 +5,6 @@ import { useUpdatesStore } from "@/stores/updatesStore";
 describe("updatesStore", () => {
   beforeEach(() => {
     // Reset store state between tests
-    const store = useUpdatesStore.getState();
     useUpdatesStore.setState({
       seenUpdates: new Set(),
       dismissedUpdates: new Set(),

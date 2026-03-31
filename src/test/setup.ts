@@ -2,6 +2,25 @@ import { cleanup } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 import "@testing-library/jest-dom";
 
+const originalStderrWrite = process.stderr.write.bind(process.stderr);
+const suppressedStderrPatterns = [/^Could not parse CSS stylesheet\s*$/];
+
+process.stderr.write = ((chunk, encoding, callback) => {
+  const output =
+    typeof chunk === "string" ? chunk : Buffer.from(chunk).toString("utf8");
+
+  if (suppressedStderrPatterns.some((pattern) => pattern.test(output.trim()))) {
+    if (typeof encoding === "function") {
+      encoding();
+    } else {
+      callback?.();
+    }
+    return true;
+  }
+
+  return originalStderrWrite(chunk, encoding as never, callback);
+}) as typeof process.stderr.write;
+
 // Cleanup after each test
 afterEach(() => {
   cleanup();

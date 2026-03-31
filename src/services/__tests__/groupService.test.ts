@@ -112,7 +112,7 @@ describe("GroupService", () => {
     });
 
     it("includes ownerId from auth", async () => {
-      const group = await groupService.createGroup({ name: "Test" });
+      await groupService.createGroup({ name: "Test" });
 
       expect(localGroupService.createGroup).toHaveBeenCalledWith(
         expect.objectContaining({ ownerId: "test-user-id" }),

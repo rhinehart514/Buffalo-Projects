@@ -22,7 +22,6 @@ import { usePathname } from "next/navigation";
 import { type ComponentType, useCallback } from "react";
 import { toast } from "sonner";
 
-import { Switch } from "@/components/ui/switch";
 
 import {
   DropdownMenu,
@@ -47,6 +46,7 @@ import {
   SidebarSeparator,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { Switch } from "@/components/ui/switch";
 import { useAuthStore } from "@/stores/authStore";
 
 interface NavItem {

@@ -70,11 +70,11 @@ export {
 // Existing code uses `firebaseDatabase.methodName(...)` — this object
 // maps every method so those call sites keep working.
 
-import * as workspaces from "./workspaces";
+import * as analytics from "./analytics";
+import * as builders from "./builders";
 import * as documents from "./documents";
 import * as journal from "./journal";
-import * as builders from "./builders";
-import * as analytics from "./analytics";
+import * as workspaces from "./workspaces";
 
 export const firebaseDatabase = {
   // Workspace CRUD + queries

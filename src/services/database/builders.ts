@@ -5,7 +5,6 @@
 import { collection, getDocs, query, where } from "firebase/firestore";
 
 import type { User } from "../../types";
-
 import { userDataService } from "../userDataService";
 
 import { logger, db } from "./_helpers";

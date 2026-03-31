@@ -27,7 +27,6 @@ import { ref, deleteObject } from "firebase/storage";
 
 import type { Workspace, ProjectCategory } from "../../types";
 import { createSlug, withRandomSuffix } from "../../utils/slugGenerator";
-
 import { failureNotificationService } from "../failureNotificationService";
 import { storage } from "../firebase";
 

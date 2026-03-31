@@ -56,13 +56,10 @@ export default defineConfig(({ mode }) => {
           "src/stores/workspace/types.ts",
         ],
         thresholds: {
-          // Lowered from 15% after database/store refactoring split god objects
-          // into domain modules. Same code, more files = lower per-file coverage.
-          // TODO: raise back to 15%+ as domain module tests are added
-          lines: 12,
-          functions: 12,
-          branches: 12,
-          statements: 12,
+          branches: 65,
+          functions: 50,
+          lines: 25,
+          statements: 25,
         },
       },
     },

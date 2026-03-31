@@ -18,7 +18,6 @@ import {
 import { nanoid } from "nanoid";
 
 import type { ProjectDocument } from "../../types";
-
 import { failureNotificationService } from "../failureNotificationService";
 import { storage } from "../firebase";
 

@@ -28,6 +28,10 @@ vi.mock("@/stores/authStore", () => ({
   useAuthStore: () => mockAuthStore,
 }));
 
+vi.mock("@/lib/getIdToken", () => ({
+  getIdToken: vi.fn(async () => "mock-id-token"),
+}));
+
 import { AdminDashboard } from "../AdminDashboard";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────

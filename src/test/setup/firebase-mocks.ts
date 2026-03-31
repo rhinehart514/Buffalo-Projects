@@ -296,8 +296,3 @@ export const firebaseMocks = {
   mockAuthSignedOut,
   mockAuthSignedIn,
 };
-
-// Log that mocks are loaded
-if (process.env["VITEST"]) {
-  console.log("Firebase mocks loaded");
-}

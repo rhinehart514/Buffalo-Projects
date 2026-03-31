@@ -17,9 +17,18 @@ vi.mock("next/dynamic", () => ({
     _opts?: { loading?: () => React.ReactNode },
   ) => {
     // Return a stub component that renders something identifiable
-    const DynamicStub = (props: Record<string, unknown>) => {
-      // Try to resolve synchronously for test purposes
-      return <div data-testid="dynamic-component" {...props} />;
+    const DynamicStub = ({
+      children,
+      className,
+    }: {
+      children?: React.ReactNode;
+      className?: string;
+    }) => {
+      return (
+        <div data-testid="dynamic-component" className={className}>
+          {children}
+        </div>
+      );
     };
     DynamicStub.displayName = "DynamicStub";
     return DynamicStub;

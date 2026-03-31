@@ -5,13 +5,13 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { AppSidebar } from "@/components/app-sidebar";
-import { smoothTransition } from "@/lib/animations";
-import { AdaptiveNav } from "@/components/unified/AdaptiveNav";
 import {
   SidebarInset,
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
+import { AdaptiveNav } from "@/components/unified/AdaptiveNav";
+import { smoothTransition } from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
 
 export default function AuthenticatedLayout({

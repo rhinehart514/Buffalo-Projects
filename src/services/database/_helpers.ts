@@ -9,7 +9,6 @@ import type { DocumentSnapshot } from "firebase/firestore";
 import type { Workspace, ProjectDocumentKind } from "../../types";
 import { isOfflineFirebaseError } from "../../utils/firebaseErrors";
 import { logger } from "../../utils/logger";
-
 import { db, auth } from "../firebase";
 
 export type { DocumentSnapshot };

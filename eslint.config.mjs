@@ -90,7 +90,11 @@ export default [
       "unused-imports/no-unused-imports": "error",
       "unused-imports/no-unused-vars": [
         "warn",
-        { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
+        {
+          argsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^(_.*|err|error|.*Error)$",
+          varsIgnorePattern: "^(_.*|err|error|.*Error)$",
+        },
       ],
       "import/no-extraneous-dependencies": ["error", { packageDir: ["."] }],
       "import/order": [
