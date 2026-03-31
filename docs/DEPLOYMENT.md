@@ -17,7 +17,7 @@ This guide walks through deploying Buffalo Projects to Vercel production with Fi
    - Click **New Project** → **Import** the Git repository.
    - Choose **Production Branch** (`main`).
    - Framework preset: **Next.js**.
-   - Build command: `npm run build`
+   - Build command: `pnpm build`
    - Output: `.vercel/output` (default).
 3. Enable automatic deployments for Preview/Production branches.
 
@@ -60,7 +60,7 @@ Add the following variables (Production, Preview, Development) in **Project Sett
    - Enable Firestore in production mode.
    - Import rules from `firestore.rules` (`firebase deploy --only firestore:rules`).
    - Deploy indexes (`firebase deploy --only firestore:indexes`) or set up via console when prompted.
-   - Collections used: `workspaces`, `public_projects`, `notifications`, `comments`, `users`.
+   - Key collections: `builders`, `projects`, `vouches`, `opportunities`, `cohorts`, `pods`.
 
 2. **Storage**
    - Enable Cloud Storage.
@@ -88,11 +88,11 @@ Add the following variables (Production, Preview, Development) in **Project Sett
 
 1. **Local verification**
    ```bash
-   npm install
-   npm run typecheck
-   npm run lint
-   npm test
-   npm run build
+   pnpm install
+   pnpm typecheck
+   pnpm lint
+   pnpm test
+   pnpm build
    ```
 2. Commit and push to `main` (or create a release branch).
 3. Vercel will build automatically. Monitor logs for:
@@ -101,7 +101,7 @@ Add the following variables (Production, Preview, Development) in **Project Sett
    - Edge runtime compatibility (rate limiting middleware)
 4. After deployment, run Playwright smoke tests against Preview/Production:
    ```bash
-   npm run test:e2e -- --project=chromium --reporter=list --config=playwright.config.ts
+   pnpm test:e2e -- --project=chromium --reporter=list
    ```
 
 ## 8. Custom Domain
@@ -116,7 +116,7 @@ Add the following variables (Production, Preview, Development) in **Project Sett
 ## 9. Monitoring & Observability
 
 - Enable **Vercel Analytics** (Performance + Web Vitals).
-- Connect **Sentry** by adding `VITE_SENTRY_DSN` / `NEXT_PUBLIC_SENTRY_DSN` (optional).
+- Connect **Sentry** by adding `NEXT_PUBLIC_SENTRY_DSN` (optional).
 - Configure **PostHog** project and verify events in dashboard.
 - Set up uptime monitoring (e.g. UptimeRobot) hitting `/api/health` if available or root `/`.
 - Review Upstash metrics for rate-limit breaches and adjust thresholds.
@@ -125,8 +125,8 @@ Add the following variables (Production, Preview, Development) in **Project Sett
 
 | Step                                                                                   | Notes |
 | -------------------------------------------------------------------------------------- | ----- |
-| ✅ Run Lighthouse (Desktop + Mobile) on `/`, `/projects`, `/p/<slug>`, `/project/<id>` |
-| ✅ Execute manual CSRF + rate-limit verification (see `docs/SECURITY_VERIFICATION.md`) |
+| ✅ Run Lighthouse (Desktop + Mobile) on `/`, `/b/<handle>`, `/builders`, `/opportunities` |
+| ✅ Execute manual CSRF + rate-limit verification against API routes                       |
 | ✅ Confirm notification emails deliver to real inbox                                   |
 | ✅ Verify Firestore security rules using emulator tests if possible                    |
 | ✅ Check analytics events after first real traffic                                     |
@@ -138,4 +138,4 @@ Add the following variables (Production, Preview, Development) in **Project Sett
 - Disable middleware quickly by toggling `AUTH_MIDDLEWARE_ENABLED` / `CSRF_PROTECTION_ENABLED` in Vercel env vars, then redeploy.
 - If Upstash issues arise, temporarily set `RATE_LIMIT_MAX_REQUESTS` higher or bypass by setting `UPSTASH_REDIS_REST_URL=` (blank) and redeploy.
 
-Maintain this runbook alongside `PRODUCTION_CHECKLIST.md` to ensure consistent launches.
+Keep this runbook current as infrastructure changes.

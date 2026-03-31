@@ -10,8 +10,8 @@ codebase is organized around three main areas:
 - `tests/` and `src/**/__tests__`: end-to-end, integration, and unit coverage
 
 At a high level, the product combines a public marketing/discovery surface with
-an authenticated workspace experience for building, documenting, and publishing
-projects.
+an authenticated product experience for builders — dashboards, project
+management, cohort tools, and admin surfaces.
 
 ```mermaid
 graph TD
@@ -19,8 +19,8 @@ graph TD
     A --> C["Authenticated routes"]
     A --> D["API routes"]
 
-    B --> E["Landing, builders, programs, cohorts"]
-    C --> F["Workspace editor, dashboard, admin"]
+    B --> E["Landing, project pages, builders, cohorts, opportunities"]
+    C --> F["Dashboard, project mgmt, cohort tools, admin"]
 
     F --> G["Zustand stores"]
     F --> H["Client components and hooks"]
@@ -122,14 +122,10 @@ The architecture is intentionally hybrid:
 Reusable UI is centered in `src/components/`, with a few clear clusters:
 
 - `ui/` and `ui-next/` for shared primitives
-- `workspace/` for the editor and project-building experience
+- `workspace/` for cohort workspace tools (BMC, documents, journey)
 - `notifications/`, `import/`, `auth/`, and `layout/` for feature-specific
   modules
 - `unified/` for shared app-facing composition patterns
-
-The repo currently contains both legacy and newer UI primitive layers, which is
-useful for shipping but worth keeping an eye on so the design system does not
-fragment further.
 
 ## Security Boundaries
 
@@ -164,30 +160,20 @@ Current tradeoff:
 
 ## Operational Notes
 
-- `npm run typecheck` is a meaningful gate and should stay green.
-- `npm run lint` is the primary static hygiene check.
-- `npm test` produces coverage output and catches most unit/regression issues.
-- `npm run test:e2e` validates browser behavior across desktop and mobile
+- `pnpm typecheck` is a meaningful gate and should stay green.
+- `pnpm lint` is the primary static hygiene check.
+- `pnpm test` produces coverage output and catches most unit/regression issues.
+- `pnpm test:e2e` validates browser behavior across desktop and mobile
   profiles.
 
 ## Known Architecture Tensions
 
 These are the main areas to watch as the product grows:
 
-- public product pages, accelerator/program flows, and workspace tooling all
-  live in one repo, which increases surface area quickly
+- public product pages, cohort flows, and dashboard tooling all live in one
+  repo, which increases surface area quickly
 - the service layer is productive, but some modules are broad enough that they
   will eventually need further decomposition
 - the design system currently spans multiple primitive layers
-- offline-friendly behavior is a product strength, but it raises complexity for
-  sync, consistency, and test coverage
-
-## Recommended Direction
-
-If the team keeps investing here, the highest-value architecture improvements
-are:
-
-- continue splitting large service and screen modules into narrower units
-- keep public-site concerns and authenticated-app concerns cleanly separated
-- raise test coverage in high-risk routes rather than chasing blanket coverage
-- consolidate shared UI primitives so there is one obvious system for new work
+- client-side persistence for draft state raises complexity for sync and
+  test coverage
