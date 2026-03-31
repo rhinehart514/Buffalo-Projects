@@ -210,7 +210,7 @@ export function OrgRequestForm() {
           !contactName.trim() ||
           !contactEmail.trim()
         }
-        className="rounded-full bg-primary px-7 py-3 text-sm font-medium text-foreground transition-all hover:brightness-110 disabled:opacity-50"
+        className="rounded-full bg-primary px-8 py-3 text-sm font-medium text-foreground transition-all hover:brightness-110 disabled:opacity-50"
       >
         {submitting ? "Sending..." : "Get in touch"}
       </button>

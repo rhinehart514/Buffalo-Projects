@@ -25,9 +25,9 @@ const WAYS_IN = [
 
 export function ForOrganizationsScreen() {
   return (
-    <div className="min-h-screen bg-background text-foreground selection:bg-primary/20">
+    <div>
       {/* Hero */}
-      <section className="px-6 pb-16 pt-32 md:px-12 lg:px-20">
+      <section className="px-6 pb-16 pt-16 md:px-12 lg:px-20">
         <m.p
           className="mb-4 font-mono text-xs uppercase tracking-[0.3em] text-primary/70"
           variants={fadeUp}
@@ -38,7 +38,7 @@ export function ForOrganizationsScreen() {
           For organizations
         </m.p>
         <m.h1
-          className="max-w-3xl font-display text-4xl font-bold leading-tight tracking-tight md:text-6xl"
+          className="max-w-3xl font-display text-4xl font-semibold leading-tight tracking-tight md:text-6xl"
           variants={fadeUp}
           initial="hidden"
           animate="visible"
@@ -70,7 +70,7 @@ export function ForOrganizationsScreen() {
         >
           <a
             href="#sign-up"
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-medium text-foreground transition-all hover:brightness-110 no-underline"
+            className="inline-flex items-center gap-2 rounded-full bg-primary px-8 py-3 text-sm font-medium text-foreground transition-all hover:brightness-110 no-underline"
           >
             Get involved &rarr;
           </a>
@@ -148,7 +148,7 @@ export function ForOrganizationsScreen() {
       >
         <div className="max-w-2xl">
           <m.h2
-            className="font-display text-3xl font-bold tracking-tight text-foreground md:text-4xl"
+            className="font-display text-3xl font-semibold tracking-tight text-foreground md:text-4xl"
             variants={fadeUp}
             initial="hidden"
             whileInView="visible"

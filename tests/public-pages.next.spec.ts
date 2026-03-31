@@ -8,15 +8,15 @@ test.describe("Public Pages — Home", () => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
 
-    // Has h1 heading
+    // Has h1 heading with manifesto message
     const h1 = page.locator("h1").first();
     await expect(h1).toBeVisible();
-    await expect(h1).toContainText("Buffalo is a builder culture");
+    await expect(h1).toContainText("Buffalo has builders");
 
-    // Three path cards present
-    await expect(page.getByText("I build things")).toBeVisible();
-    await expect(page.getByText("I support builders")).toBeVisible();
-    await expect(page.getByText("I do both")).toBeVisible();
+    // Cohort 1 CTA present
+    await expect(
+      page.getByRole("link", { name: /Sign up for Cohort 1/i }).first(),
+    ).toBeVisible();
 
     // No console errors
     expect(errors).toEqual([]);

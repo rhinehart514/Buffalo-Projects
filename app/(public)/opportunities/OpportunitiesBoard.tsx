@@ -60,14 +60,14 @@ const previewCategories: PreviewCategory[] = [
 
 export function OpportunitiesBoard() {
   return (
-    <div className="text-foreground selection:bg-primary/20">
-      <div className="px-6 md:px-12 lg:px-20 py-12 md:py-16 max-w-4xl space-y-8">
+    <div>
+      <div className="px-6 md:px-12 lg:px-20 py-16 md:py-24 max-w-4xl space-y-8">
         {/* Header */}
         <div>
-          <p className="text-[10px] font-mono text-primary/70 uppercase tracking-wider mb-2">
+          <p className="font-mono text-xs uppercase tracking-[0.3em] text-primary/70 mb-2">
             Buffalo Ecosystem
           </p>
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
+          <h1 className="font-display text-3xl font-semibold tracking-tight md:text-4xl">
             Opportunities
           </h1>
           <p className="mt-3 text-base text-muted-foreground">
@@ -91,7 +91,7 @@ export function OpportunitiesBoard() {
           </p>
           <Link
             href="/signup"
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-foreground hover:brightness-110 transition-all mt-3"
+            className="inline-flex items-center gap-2 rounded-full bg-primary px-8 py-3 text-sm font-medium text-foreground transition-all hover:brightness-110 mt-3"
           >
             Join to get matched
             <span className="text-foreground/70">&rarr;</span>
@@ -134,10 +134,10 @@ export function OpportunitiesBoard() {
         {/* Get involved */}
         <div className="rounded-xl border border-border bg-card p-8 space-y-6">
           <div>
-            <p className="text-[10px] font-mono text-primary/70 uppercase tracking-wider mb-2">
+            <p className="font-mono text-xs uppercase tracking-[0.3em] text-primary/70 mb-2">
               Get involved
             </p>
-            <h2 className="text-xl font-semibold text-foreground">
+            <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground">
               Support the builders here
             </h2>
             <p className="mt-2 text-sm text-muted-foreground max-w-lg">

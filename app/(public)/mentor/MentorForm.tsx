@@ -108,12 +108,12 @@ export function MentorForm() {
 
   if (submitted) {
     return (
-      <div className="flex min-h-screen items-center px-6 md:px-12 lg:px-20">
+      <div className="flex items-center px-6 py-24 md:px-12 lg:px-20">
         <div ref={successRef} className="max-w-2xl">
-          <p className="font-mono text-xs tracking-[0.3em] uppercase text-blue-400">
+          <p className="font-mono text-xs uppercase tracking-[0.3em] text-primary/70">
             Mentor signup
           </p>
-          <h1 className="mt-6 text-4xl md:text-6xl font-bold tracking-tight text-foreground">
+          <h1 className="mt-6 font-display text-4xl font-semibold tracking-tight text-foreground md:text-6xl">
             You&rsquo;re in.
           </h1>
           <p className="mt-8 text-base md:text-lg leading-relaxed text-muted-foreground">
@@ -122,7 +122,7 @@ export function MentorForm() {
           <div className="mt-16">
             <Link
               href="/"
-              className="text-sm text-muted-foreground hover:text-primary transition-colors"
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground no-underline"
             >
               ← Back to home
             </Link>
@@ -133,9 +133,9 @@ export function MentorForm() {
   }
 
   return (
-    <div className="min-h-screen px-6 md:px-12 lg:px-20 pb-32 pt-32">
+    <div className="px-6 md:px-12 lg:px-20 pb-24 pt-16">
       <div className="max-w-2xl">
-        <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-foreground">
+        <h1 className="font-display text-4xl font-semibold tracking-tight text-foreground md:text-6xl">
           Get involved.
         </h1>
         <p className="mt-4 text-base md:text-lg leading-relaxed text-muted-foreground">
@@ -145,7 +145,7 @@ export function MentorForm() {
 
         <div ref={formRef} className="mt-16 space-y-10">
           <div className="form-row">
-            <label className="mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
+            <label className="mb-2 block font-mono text-xs uppercase tracking-[0.3em] text-primary/70">
               Name *
             </label>
             <input
@@ -163,7 +163,7 @@ export function MentorForm() {
           </div>
 
           <div className="form-row">
-            <label className="mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
+            <label className="mb-2 block font-mono text-xs uppercase tracking-[0.3em] text-primary/70">
               Email *
             </label>
             <input
@@ -193,7 +193,7 @@ export function MentorForm() {
           </div>
 
           <div className="form-row">
-            <label className="mb-2 block font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
+            <label className="mb-2 block font-mono text-xs uppercase tracking-[0.3em] text-primary/70">
               What are you good at?
             </label>
             <textarea
@@ -206,7 +206,7 @@ export function MentorForm() {
           </div>
 
           <div className="form-row">
-            <label className="mb-4 block font-mono text-xs tracking-[0.3em] uppercase text-blue-400/70">
+            <label className="mb-4 block font-mono text-xs uppercase tracking-[0.3em] text-primary/70">
               How do you want to contribute?
             </label>
             <div className="flex flex-wrap gap-3">
@@ -243,7 +243,7 @@ export function MentorForm() {
             <button
               onClick={() => void handleSubmit()}
               disabled={submitting}
-              className="bg-primary text-foreground px-10 py-3.5 rounded-full text-sm font-medium hover:bg-primary-hover transition-all disabled:opacity-50"
+              className="rounded-full bg-primary px-8 py-3 text-sm font-medium text-foreground transition-all hover:brightness-110 disabled:opacity-50"
             >
               {submitting ? "Submitting..." : "Sign Up as Mentor"}
             </button>

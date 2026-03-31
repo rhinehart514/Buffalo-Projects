@@ -10,7 +10,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       <PublicNav />
       <main
         id="main-content"
-        className="relative z-10 transition-opacity duration-200"
+        className="relative z-10 pt-14 transition-opacity duration-200"
       >
         {children}
       </main>

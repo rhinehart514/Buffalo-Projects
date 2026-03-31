@@ -42,14 +42,14 @@ const WHAT_YOU_GET = [
 
 export default function ProgramPage() {
   return (
-    <div className="text-foreground selection:bg-primary/20">
+    <div>
       <div className="px-6 md:px-12 lg:px-20 py-16 md:py-24 max-w-3xl space-y-16">
         {/* Hero */}
         <div className="space-y-4">
-          <p className="text-[10px] font-mono text-primary/70 uppercase tracking-wider">
+          <p className="font-mono text-xs uppercase tracking-[0.3em] text-primary/70">
             Coming soon
           </p>
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
+          <h1 className="font-display text-3xl font-semibold tracking-tight md:text-4xl">
             Buffalo Projects Cohort
           </h1>
           <p className="text-lg text-muted-foreground max-w-xl">
@@ -65,7 +65,7 @@ export default function ProgramPage() {
 
         {/* What you get */}
         <div className="space-y-6">
-          <h2 className="text-xl font-semibold text-foreground">
+          <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground">
             What you get
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -87,7 +87,7 @@ export default function ProgramPage() {
 
         {/* How it works */}
         <div className="space-y-6">
-          <h2 className="text-xl font-semibold text-foreground">
+          <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground">
             How it works
           </h2>
           <div className="space-y-3">
@@ -110,7 +110,7 @@ export default function ProgramPage() {
 
         {/* CTA */}
         <div className="rounded-xl border border-primary/20 bg-primary/[0.03] p-8 text-center space-y-4">
-          <h2 className="text-xl font-semibold text-foreground">
+          <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground">
             Get notified when the cohort opens
           </h2>
           <p className="text-sm text-muted-foreground">
@@ -120,7 +120,7 @@ export default function ProgramPage() {
           <div className="flex items-center justify-center gap-3">
             <Link
               href="/signup"
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-foreground hover:brightness-110 transition-all no-underline"
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-8 py-3 text-sm font-medium text-foreground transition-all hover:brightness-110 no-underline"
             >
               Sign up free
               <span className="text-foreground/70">&rarr;</span>

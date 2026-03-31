@@ -8,6 +8,7 @@
 
 import { Slot } from "@radix-ui/react-slot";
 import { m } from "framer-motion";
+import { forwardRef } from "react";
 import type { ComponentPropsWithoutRef } from "react";
 import type React from "react";
 
@@ -101,146 +102,148 @@ const BUTTON_VARIANT_MAP: Record<ButtonVariant, CoreButtonVariant> = {
   destructive: "danger",
 };
 
-export function Button({
-  variant = "primary",
-  size = "md",
-  isLoading = false,
-  leftIcon,
-  rightIcon,
-  block,
-  asChild = false,
-  children,
-  className,
-  disabled,
-  ...props
-}: ButtonProps) {
-  const isDisabled = disabled || isLoading;
-  const resolvedVariant = BUTTON_VARIANT_MAP[variant];
-  const isLinkVariant = resolvedVariant === "link";
-  const sizeClasses = isLinkVariant
-    ? "h-auto p-0 text-sm gap-1.5"
-    : SIZE_STYLES[size];
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
+  (
+    {
+      variant = "primary",
+      size = "md",
+      isLoading = false,
+      leftIcon,
+      rightIcon,
+      block,
+      asChild = false,
+      children,
+      className,
+      disabled,
+      ...props
+    },
+    ref,
+  ) => {
+    const isDisabled = disabled || isLoading;
+    const resolvedVariant = BUTTON_VARIANT_MAP[variant];
+    const isLinkVariant = resolvedVariant === "link";
+    const sizeClasses = isLinkVariant
+      ? "h-auto p-0 text-sm gap-1.5"
+      : SIZE_STYLES[size];
 
-  const motionProps =
-    isDisabled || isLinkVariant
-      ? {}
-      : {
-          whileHover: { scale: 1.02 },
-          whileTap: { scale: 0.98 },
-          transition: ANIMATIONS.transition.quick,
-        };
+    const motionProps =
+      isDisabled || isLinkVariant
+        ? {}
+        : {
+            whileHover: { scale: 1.02 },
+            whileTap: { scale: 0.98 },
+            transition: ANIMATIONS.transition.quick,
+          };
 
-  const baseClassName = cn(
-    // Base styles - YC/SF minimalism
-    "group relative inline-flex items-center justify-center whitespace-nowrap",
-    "rounded-md font-medium",
-    "transition-all duration-150",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-black",
-    "disabled:cursor-not-allowed disabled:opacity-50",
-    // SVG handling - ensures icons stay inline
-    "[&_svg]:shrink-0",
-    "[&_svg]:inline-flex",
-    "[&_svg]:items-center",
-    "[&_svg]:justify-center",
-    // Variant styles
-    VARIANT_STYLES[resolvedVariant],
-    // Size styles
-    sizeClasses,
-    // Block styles
-    block && "w-full",
-    className,
-  );
-
-  // When asChild is true, render children with Slot (polymorphic rendering)
-  if (asChild) {
-    return (
-      <Slot className={baseClassName} {...props}>
-        {children}
-      </Slot>
+    const baseClassName = cn(
+      // Base styles - YC/SF minimalism
+      "group relative inline-flex items-center justify-center whitespace-nowrap",
+      "rounded-md font-medium",
+      "transition-all duration-150",
+      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-black",
+      "disabled:cursor-not-allowed disabled:opacity-50",
+      // SVG handling - ensures icons stay inline
+      "[&_svg]:shrink-0",
+      "[&_svg]:inline-flex",
+      "[&_svg]:items-center",
+      "[&_svg]:justify-center",
+      // Variant styles
+      VARIANT_STYLES[resolvedVariant],
+      // Size styles
+      sizeClasses,
+      // Block styles
+      block && "w-full",
+      className,
     );
-  }
 
-  return (
-    // @ts-expect-error - Framer Motion types conflict with React HTMLAttributes for drag events
-    <m.button
-      className={baseClassName}
-      disabled={isDisabled}
-      {...motionProps}
-      {...props}
-    >
-      {/* Loading spinner */}
-      {isLoading && (
-        <m.svg
-          className="shrink-0"
-          viewBox="0 0 24 24"
-          {...ANIMATIONS.variants.spin}
-        >
-          <circle
-            className="opacity-25"
-            cx="12"
-            cy="12"
-            r="10"
-            stroke="currentColor"
-            strokeWidth="3"
-            fill="none"
-          />
-          <path
-            className="opacity-75"
-            fill="currentColor"
-            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-          />
-        </m.svg>
-      )}
+    if (asChild) {
+      return (
+        <Slot className={baseClassName} {...props}>
+          {children}
+        </Slot>
+      );
+    }
 
-      {/* Left icon */}
-      {!isLoading && leftIcon && (
-        <m.span
-          className="inline-flex shrink-0"
-          whileHover={{ scale: 1.1 }}
-          transition={ANIMATIONS.transition.quick}
-        >
-          {leftIcon}
-        </m.span>
-      )}
+    return (
+      // @ts-expect-error - Framer Motion types conflict with React HTMLAttributes for drag events
+      <m.button
+        ref={ref}
+        className={baseClassName}
+        disabled={isDisabled}
+        {...motionProps}
+        {...props}
+      >
+        {isLoading && (
+          <m.svg
+            className="shrink-0"
+            viewBox="0 0 24 24"
+            {...ANIMATIONS.variants.spin}
+          >
+            <circle
+              className="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              strokeWidth="3"
+              fill="none"
+            />
+            <path
+              className="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+            />
+          </m.svg>
+        )}
 
-      {/* Button text */}
-      {children && <span className="inline-flex relative">{children}</span>}
+        {!isLoading && leftIcon && (
+          <m.span
+            className="inline-flex shrink-0"
+            whileHover={{ scale: 1.1 }}
+            transition={ANIMATIONS.transition.quick}
+          >
+            {leftIcon}
+          </m.span>
+        )}
 
-      {/* Right icon */}
-      {rightIcon && (
-        <m.span
-          className="inline-flex shrink-0"
-          whileHover={{ scale: 1.1, x: 2 }}
-          transition={ANIMATIONS.transition.quick}
-        >
-          {rightIcon}
-        </m.span>
-      )}
+        {children && <span className="inline-flex relative">{children}</span>}
 
-      {/* Shimmer on primary hover */}
-      {resolvedVariant === "primary" && !isDisabled && (
-        <m.div
-          className="pointer-events-none absolute inset-0 overflow-hidden rounded-md"
-          initial={{ opacity: 0 }}
-          whileHover={{ opacity: 1 }}
-        >
+        {rightIcon && (
+          <m.span
+            className="inline-flex shrink-0"
+            whileHover={{ scale: 1.1, x: 2 }}
+            transition={ANIMATIONS.transition.quick}
+          >
+            {rightIcon}
+          </m.span>
+        )}
+
+        {resolvedVariant === "primary" && !isDisabled && (
           <m.div
-            className="h-full w-full"
-            style={{
-              background:
-                "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%)",
-            }}
-            animate={{
-              x: ["-200%", "200%"],
-            }}
-            transition={{
-              duration: 1.5,
-              repeat: Infinity,
-              ease: "linear",
-            }}
-          />
-        </m.div>
-      )}
-    </m.button>
-  );
-}
+            className="pointer-events-none absolute inset-0 overflow-hidden rounded-md"
+            initial={{ opacity: 0 }}
+            whileHover={{ opacity: 1 }}
+          >
+            <m.div
+              className="h-full w-full"
+              style={{
+                background:
+                  "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%)",
+              }}
+              animate={{
+                x: ["-200%", "200%"],
+              }}
+              transition={{
+                duration: 1.5,
+                repeat: Infinity,
+                ease: "linear",
+              }}
+            />
+          </m.div>
+        )}
+      </m.button>
+    );
+  },
+);
+
+Button.displayName = "Button";

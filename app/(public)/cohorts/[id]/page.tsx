@@ -162,10 +162,10 @@ export default async function CohortShowcasePage({ params }: Props) {
       <div className="px-6 md:px-12 lg:px-20 py-16 md:py-24 max-w-6xl mx-auto space-y-8">
         {/* Header */}
         <div>
-          <p className="text-[10px] font-mono uppercase tracking-wider text-primary/60 mb-2">
+          <p className="font-mono text-xs uppercase tracking-[0.3em] text-primary/70 mb-2">
             {parsed.label.toUpperCase()} &middot; COHORT 1
           </p>
-          <h1 className="text-3xl md:text-5xl font-bold tracking-tight text-foreground">
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
             Meet the Builders
           </h1>
           <p className="mt-3 text-base text-muted-foreground">

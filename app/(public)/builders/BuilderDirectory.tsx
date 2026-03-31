@@ -91,7 +91,7 @@ export function BuilderDirectory({ initialBuilders }: BuilderDirectoryProps) {
   if (initialBuilders.length === 0 && !isAuthenticated) {
     return (
       <div className="px-6 md:px-12 lg:px-20 py-16 md:py-24 max-w-3xl mx-auto">
-        <h1 className="text-3xl md:text-5xl font-bold tracking-tight text-foreground">
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
           Builders
         </h1>
         <p className="mt-3 text-base text-muted-foreground max-w-lg">
@@ -101,10 +101,10 @@ export function BuilderDirectory({ initialBuilders }: BuilderDirectoryProps) {
         <div className="mt-12 space-y-8">
           {/* What a project page looks like */}
           <div className="rounded-xl border border-border bg-card p-8">
-            <p className="text-[10px] font-mono text-primary/70 uppercase tracking-wider mb-4">
+            <p className="font-mono text-xs uppercase tracking-[0.3em] text-primary/70 mb-4">
               What you get
             </p>
-            <h2 className="text-xl font-semibold text-foreground">
+            <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground">
               Every builder gets a project page
             </h2>
             <p className="mt-3 text-sm text-muted-foreground leading-relaxed max-w-lg">
@@ -154,7 +154,7 @@ export function BuilderDirectory({ initialBuilders }: BuilderDirectoryProps) {
             </p>
             <Link
               href="/signup"
-              className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-foreground hover:brightness-110 transition-all"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-8 py-3 text-sm font-medium text-foreground transition-all hover:brightness-110"
             >
               Get early access &rarr;
             </Link>
@@ -167,7 +167,7 @@ export function BuilderDirectory({ initialBuilders }: BuilderDirectoryProps) {
   return (
     <div className="px-6 md:px-12 lg:px-20 py-16 md:py-24 max-w-6xl mx-auto space-y-8">
       <div>
-        <h1 className="text-3xl md:text-5xl font-bold tracking-tight text-foreground">
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
           Builders
         </h1>
         <p className="mt-3 text-base text-muted-foreground">
@@ -269,7 +269,7 @@ export function BuilderDirectory({ initialBuilders }: BuilderDirectoryProps) {
 
                 <div className="mt-3 flex items-center justify-between">
                   <p className="text-xs text-foreground/30 group-hover:text-primary/50 transition-colors">
-                    View proof →
+                    View project →
                   </p>
                   {b.lastActiveAt && (
                     <p className="text-[10px] text-muted-foreground">
@@ -291,7 +291,7 @@ export function BuilderDirectory({ initialBuilders }: BuilderDirectoryProps) {
           {initialBuilders.length === 0 && (
             <Link
               href="/signup"
-              className="mt-4 inline-flex items-center rounded-full bg-primary px-5 py-2 text-xs font-medium text-primary-foreground hover:bg-primary-hover transition-colors no-underline"
+              className="mt-4 inline-flex items-center rounded-full bg-primary px-8 py-3 text-sm font-medium text-foreground transition-all hover:brightness-110 no-underline"
             >
               Get early access &rarr;
             </Link>
