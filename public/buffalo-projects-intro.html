@@ -3,431 +3,317 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Buffalo Projects — Now Open</title>
+    <title>Buffalo Projects</title>
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap");
 
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
 
       body {
-        font-family:
-          "Inter",
-          -apple-system,
-          BlinkMacSystemFont,
-          sans-serif;
-        color: #111;
-        background: #fff;
-        line-height: 1.6;
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        background: #000;
         -webkit-font-smoothing: antialiased;
       }
 
-      @page {
-        size: letter;
-        margin: 0;
-      }
+      @page { size: letter; margin: 0; }
 
       @media print {
-        body {
-          -webkit-print-color-adjust: exact;
-          print-color-adjust: exact;
-        }
-        .page {
-          page-break-after: always;
-        }
-        .page:last-child {
-          page-break-after: auto;
-        }
+        body { background: #000; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .page { margin: 0; box-shadow: none; page-break-inside: avoid; }
       }
 
       .page {
-        max-width: 8.5in;
-        min-height: 11in;
+        width: 8.5in;
+        height: 11in;
         margin: 0 auto;
-        padding: 2.5rem 3rem 2rem;
         position: relative;
+        background: #000;
+        color: #fff;
+        overflow: hidden;
+        page-break-after: always;
       }
 
+      .page:last-child { page-break-after: auto; }
+
+      /* ── Header ── */
       .header {
-        display: flex;
-        align-items: center;
-        gap: 0.65rem;
-        margin-bottom: 2.25rem;
-      }
-
-      .logo {
-        width: 30px;
-        height: 30px;
-        background: #111;
-        border-radius: 6px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #fff;
-        font-weight: 700;
-        font-size: 9px;
-      }
-
-      .brand {
-        font-size: 13.5px;
-        font-weight: 600;
-        letter-spacing: -0.02em;
-      }
-
-      .open-badge {
-        margin-left: auto;
-        font-size: 9px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        color: #fff;
-        background: #111;
-        padding: 3px 10px;
-        border-radius: 100px;
-      }
-
-      h1 {
-        font-size: 34px;
-        font-weight: 900;
-        letter-spacing: -0.04em;
-        line-height: 1.08;
-        margin-bottom: 0.75rem;
-      }
-
-      .opener {
-        font-size: 14.5px;
-        color: #444;
-        max-width: 480px;
-        line-height: 1.65;
-        margin-bottom: 2rem;
-      }
-
-      .section-label {
-        font-size: 8.5px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.12em;
-        color: #999;
-        margin-bottom: 0.6rem;
-      }
-
-      /* ── What you get ── */
-      .what-you-get {
-        background: #f8f8f8;
-        border-radius: 10px;
-        padding: 1.15rem 1.4rem;
-        margin-bottom: 1.5rem;
-      }
-
-      .get-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 0.75rem 2rem;
-      }
-
-      .get-item {
-        font-size: 13px;
-        line-height: 1.5;
-      }
-
-      .get-item strong {
-        font-weight: 700;
-        color: #111;
-      }
-
-      .get-item span {
-        color: #777;
-        font-size: 11.5px;
-      }
-
-      /* ── Two tracks ── */
-      .tracks {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 1rem;
-        margin-bottom: 1.5rem;
-      }
-
-      .track {
-        border: 1px solid #e5e5e5;
-        border-radius: 10px;
-        padding: 1.1rem;
-      }
-
-      .track.cohort {
-        border-color: #111;
-        background: #111;
-        color: #fff;
-      }
-
-      .track .track-label {
-        font-size: 8.5px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.12em;
-        color: #999;
-        margin-bottom: 0.45rem;
-      }
-
-      .track.cohort .track-label {
-        color: #666;
-      }
-
-      .track h2 {
-        font-size: 18px;
-        font-weight: 800;
-        letter-spacing: -0.03em;
-        margin-bottom: 0.35rem;
-        line-height: 1.15;
-      }
-
-      .track.cohort h2 {
-        color: #fff;
-      }
-
-      .track .desc {
-        font-size: 12.5px;
-        color: #555;
-        line-height: 1.6;
-      }
-
-      .track.cohort .desc {
-        color: #999;
-      }
-
-      .track-features {
-        list-style: none;
-        display: grid;
-        gap: 0.3rem;
-        margin-top: 0.6rem;
-      }
-
-      .track-features li {
-        font-size: 11.5px;
-        color: #444;
-        display: flex;
-        gap: 0.4rem;
-        align-items: baseline;
-        line-height: 1.45;
-      }
-
-      .track.cohort .track-features li {
-        color: #ccc;
-      }
-
-      .track-features li .b {
-        width: 4px;
-        height: 4px;
-        border-radius: 50%;
-        background: #ccc;
-        flex-shrink: 0;
-        margin-top: 5px;
-      }
-
-      .track.cohort .track-features li .b {
-        background: #555;
-      }
-
-      /* ── Bottom ── */
-      .bottom-line {
-        font-size: 13.5px;
-        font-weight: 600;
-        color: #111;
-        letter-spacing: -0.02em;
-        margin-bottom: 0.3rem;
-      }
-
-      .bottom-sub {
-        font-size: 12px;
-        color: #888;
-        margin-bottom: 1.25rem;
-      }
-
-      .cta-row {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 1rem;
-      }
-
-      .cta-box {
-        border-radius: 10px;
-        padding: 1rem;
-      }
-
-      .cta-box.solo {
-        border: 1px solid #e5e5e5;
-      }
-
-      .cta-box.cohort-cta {
-        background: #111;
-        color: #fff;
-      }
-
-      .cta-box h3 {
-        font-size: 14px;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-        margin-bottom: 0.15rem;
-      }
-
-      .cta-box.cohort-cta h3 {
-        color: #fff;
-      }
-
-      .cta-box p {
-        font-size: 11.5px;
-        color: #777;
-        line-height: 1.5;
-      }
-
-      .cta-box.cohort-cta p {
-        color: #999;
-      }
-
-      .cta-box .link {
-        display: inline-block;
-        margin-top: 0.4rem;
-        font-size: 11.5px;
-        font-weight: 600;
-        text-decoration: underline;
-        text-underline-offset: 2px;
-      }
-
-      .cta-box.solo .link {
-        color: #111;
-        text-decoration-color: #ccc;
-      }
-      .cta-box.cohort-cta .link {
-        color: #fff;
-        text-decoration-color: #555;
-      }
-
-      .footer {
         position: absolute;
-        bottom: 1.25rem;
+        top: 2.5rem;
         left: 3rem;
         right: 3rem;
         display: flex;
-        justify-content: space-between;
-        font-size: 9.5px;
-        color: #bbb;
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      .header img { width: 28px; height: 28px; border-radius: 6px; }
+      .brand { font-size: 13px; font-weight: 600; letter-spacing: -0.02em; color: #fff; }
+
+      .badge {
+        margin-left: auto;
+        font-size: 8px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.1em;
+        color: #000; background: #007AFF;
+        padding: 4px 12px; border-radius: 100px;
+      }
+
+      /* ── Footer ── */
+      .footer {
+        position: absolute;
+        bottom: 2rem; left: 3rem; right: 3rem;
+        display: flex; justify-content: space-between;
+        font-size: 10px; color: #333;
+      }
+
+      /* ── Content areas ── */
+      .content {
+        position: absolute;
+        top: 6rem;
+        left: 3rem;
+        right: 3rem;
+        bottom: 4rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      /* ── Page 1 ── */
+      h1 {
+        font-size: 64px; font-weight: 900;
+        letter-spacing: -0.05em; line-height: 1.0;
+      }
+
+      h1 .blue { color: #007AFF; }
+
+      .sub {
+        font-size: 18px; line-height: 1.6;
+        color: #666; margin-top: 1.75rem;
+        max-width: 480px;
+      }
+
+      /* ── Page 2 ── */
+      h2 {
+        font-size: 32px; font-weight: 800;
+        letter-spacing: -0.04em; line-height: 1.1;
+        margin-bottom: 0.75rem;
+      }
+
+      .body {
+        font-size: 15px; line-height: 1.65;
+        color: #777; max-width: 500px;
+      }
+
+      .body strong { color: #fff; font-weight: 600; }
+
+      .diagram {
+        display: flex;
+        align-items: center;
+        margin: 1.75rem 0;
+      }
+
+      .source-col {
+        display: flex; flex-direction: column; gap: 10px;
+        width: 180px; flex-shrink: 0;
+      }
+
+      .source {
+        border-radius: 10px; padding: 11px 14px;
+        font-size: 13px; font-weight: 600; color: #ccc;
+        background: #0d0d0d; border: 1px solid #1a1a1a;
+        display: flex; align-items: center; gap: 10px;
+      }
+
+      .source-icon {
+        width: 24px; height: 24px; border-radius: 5px;
+        background: #1a1a1a; color: #555;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 11px; font-weight: 800; flex-shrink: 0;
+      }
+
+      .arrow-col {
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        width: 70px; flex-shrink: 0;
+      }
+
+      .arrow-line {
+        width: 40px; height: 2px; background: #1a1a1a;
+        position: relative;
+      }
+
+      .arrow-line::after {
+        content: ""; position: absolute;
+        right: -1px; top: -4px;
+        border: 5px solid transparent;
+        border-left-color: #1a1a1a;
+      }
+
+      .arrow-label {
+        font-size: 7px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.1em;
+        color: #333; margin-top: 5px;
+      }
+
+      .mcp-col {
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        width: 80px; flex-shrink: 0;
+      }
+
+      .mcp-box {
+        width: 64px; height: 64px; border-radius: 14px;
+        background: #007AFF;
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 2px;
+      }
+
+      .mcp-box img { width: 32px; height: 32px; border-radius: 4px; }
+      .mcp-box span { font-size: 8px; font-weight: 800; letter-spacing: 0.08em; color: #000; }
+
+      .mcp-label {
+        font-size: 7px; font-weight: 600; color: #444;
+        margin-top: 6px; text-align: center; line-height: 1.3;
+      }
+
+      .page-col { flex: 1; margin-left: 14px; }
+
+      .page-preview {
+        border-radius: 10px; padding: 16px;
+        background: #0a0a0a; border: 1px solid #1a1a1a;
+        display: flex; flex-direction: column; gap: 6px;
+      }
+
+      .page-preview-label {
+        font-size: 7px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.1em;
+        color: #333; margin-bottom: 2px;
+      }
+
+      .preview-item { display: flex; align-items: center; gap: 8px; padding: 5px 0; }
+      .preview-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+      .preview-dot.green { background: #34d399; }
+      .preview-dot.blue { background: #007AFF; }
+      .preview-dot.orange { background: #f59e0b; }
+      .preview-dot.purple { background: #a78bfa; }
+      .preview-text { font-size: 11px; color: #555; }
+      .preview-text strong { color: #999; font-weight: 600; }
+      .preview-divider { height: 1px; background: #111; }
+
+      /* ── Page 3 ── */
+      .callout {
+        font-size: 28px; font-weight: 800;
+        letter-spacing: -0.03em; line-height: 1.3;
+      }
+
+      .callout .blue { color: #007AFF; }
+
+      .callout-sub {
+        font-size: 15px; line-height: 1.65;
+        color: #555; margin-top: 0.75rem;
+        max-width: 460px;
+      }
+
+      .divider {
+        height: 2px; width: 40px;
+        background: #1a1a1a; margin: 2rem 0;
+      }
+
+      .cta-url {
+        font-size: 24px; font-weight: 800;
+        letter-spacing: -0.02em; color: #007AFF;
+      }
+
+      .cta-details {
+        font-size: 13px; margin-top: 0.3rem; color: #444;
       }
     </style>
   </head>
   <body>
+
+    <!-- MCP PAGE -->
     <div class="page">
       <div class="header">
-        <div class="logo">BP</div>
+        <img src="logo.png" alt="Buffalo Projects" />
         <span class="brand">Buffalo Projects</span>
-        <span class="open-badge">Now Open</span>
       </div>
+      <div class="content">
+        <h2>Autonomously updating projects.</h2>
+        <p class="body">
+          Connect your tools once. Your project page updates itself —
+          continuously — from the actual work.
+        </p>
 
-      <h1>Your work is the resume.<br />Everything else is theater.</h1>
-
-      <p class="opener">
-        We started at UB a month ago. 110 people signed up. Turns out this isn't
-        a student thing — it's a builder thing. So we opened it up. No
-        application. No waitlist. No cost. If you build, this is for you.
-      </p>
-
-      <div class="what-you-get">
-        <div class="section-label">What you get</div>
-        <div class="get-grid">
-          <div class="get-item">
-            <strong>A project page that builds itself</strong><br /><span
-              >Connect GitHub. It updates from your commits, deploys, and
-              releases.</span
-            >
+        <div class="diagram">
+          <div class="source-col">
+            <div class="source">
+              <div class="source-icon">GH</div>
+              GitHub
+            </div>
+            <div class="source">
+              <div class="source-icon">G</div>
+              Google Business
+            </div>
+            <div class="source">
+              <div class="source-icon">+</div>
+              Any MCP server
+            </div>
           </div>
-          <div class="get-item">
-            <strong>Skills from your code, not your resume</strong><br /><span
-              >Languages and tools detected from what you actually use.</span
-            >
+
+          <div class="arrow-col">
+            <div class="arrow-line"></div>
+            <div class="arrow-label">auto-sync</div>
           </div>
-          <div class="get-item">
-            <strong>Endorsements that mean something</strong><br /><span
-              >Vouches from people who watched you build. Named and
-              public.</span
-            >
+
+          <div class="mcp-col">
+            <div class="mcp-box">
+              <img src="logo.png" alt="" />
+              <span>MCP</span>
+            </div>
+            <div class="mcp-label">Model Context<br />Protocol</div>
           </div>
-          <div class="get-item">
-            <strong>Opportunities matched to your work</strong><br /><span
-              >Jobs, grants, mentorships — matched by what you build, not what
-              you claim.</span
-            >
+
+          <div class="arrow-col">
+            <div class="arrow-line"></div>
+            <div class="arrow-label">updates</div>
+          </div>
+
+          <div class="page-col">
+            <div class="page-preview">
+              <div class="page-preview-label">Your project page</div>
+              <div class="preview-item">
+                <div class="preview-dot green"></div>
+                <div class="preview-text"><strong>Skills</strong> — from your code</div>
+              </div>
+              <div class="preview-divider"></div>
+              <div class="preview-item">
+                <div class="preview-dot blue"></div>
+                <div class="preview-text"><strong>Activity</strong> — commits, deploys</div>
+              </div>
+              <div class="preview-divider"></div>
+              <div class="preview-item">
+                <div class="preview-dot orange"></div>
+                <div class="preview-text"><strong>Live embed</strong> — running app</div>
+              </div>
+              <div class="preview-divider"></div>
+              <div class="preview-item">
+                <div class="preview-dot purple"></div>
+                <div class="preview-text"><strong>Vouches</strong> — real witnesses</div>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="tracks">
-        <div class="track solo">
-          <div class="track-label">Open to anyone</div>
-          <h2>Solo</h2>
-          <p class="desc">
-            Sign up, connect GitHub, your page starts building. No cohort
-            needed. No commitment.
-          </p>
-          <ul class="track-features">
-            <li>
-              <span class="b"></span> Project page at buffaloprojects.com/b/you
-            </li>
-            <li>
-              <span class="b"></span> GitHub auto-sync (commits, deploys,
-              skills)
-            </li>
-            <li><span class="b"></span> Activity heatmap + work timeline</li>
-            <li><span class="b"></span> Vouch collection</li>
-            <li><span class="b"></span> Opportunity matching</li>
-            <li><span class="b"></span> Badge for your GitHub README</li>
-          </ul>
-        </div>
-        <div class="track cohort">
-          <div class="track-label">Go further</div>
-          <h2>Cohort</h2>
-          <p class="desc">
-            5 weeks. Small pods. Ship something real, demo it. Walk away with
-            proof and a network.
-          </p>
-          <ul class="track-features">
-            <li><span class="b"></span> Everything solo gets, plus:</li>
-            <li><span class="b"></span> Pod of 4-6 builders</li>
-            <li><span class="b"></span> Weekly sessions + feedback</li>
-            <li><span class="b"></span> Demo day</li>
-            <li><span class="b"></span> Business Model Canvas + workspace</li>
-            <li>
-              <span class="b"></span> A network of people who actually build
-            </li>
-          </ul>
-        </div>
+        <p class="body">
+          Developer pushing code. Business owner updating a storefront. Builder
+          using any connected tool. <strong>Your page reflects it automatically.</strong>
+        </p>
       </div>
-
-      <div class="bottom-line">
-        Free. Open source. Starting in Buffalo, open everywhere.
-      </div>
-      <div class="bottom-sub">
-        No application. No waitlist. No paid tier. Ever.
-      </div>
-
-      <div class="cta-row">
-        <div class="cta-box solo">
-          <h3>Start now</h3>
-          <p>2 minutes. Connect GitHub. Your page does the rest.</p>
-          <span class="link">buffaloprojects.com</span>
-        </div>
-        <div class="cta-box cohort-cta">
-          <h3>Spring 2026 cohort</h3>
-          <p>5 weeks. Ship it. Demo it. Keep the network.</p>
-          <span class="link">buffaloprojects.com/program</span>
-        </div>
-      </div>
-
       <div class="footer">
-        <span>Buffalo Projects &middot; buffaloprojects.com</span>
+        <span>buffaloprojects.com</span>
         <span>@jacob-rhinehart</span>
       </div>
     </div>
+
+
   </body>
 </html>
