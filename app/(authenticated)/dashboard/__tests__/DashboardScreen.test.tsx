@@ -63,9 +63,6 @@ vi.mock("@/stores/authStore", () => ({
 vi.mock("../components/IdentityCard", () => ({
   IdentityCard: () => <div data-testid="identity-card">IdentityCard</div>,
 }));
-vi.mock("../components/MetricWidget", () => ({
-  MetricWidget: () => <div data-testid="metric-widget">MetricWidget</div>,
-}));
 vi.mock("../components/ProjectPreview", () => ({
   ProjectPreview: () => <div data-testid="project-preview">ProjectPreview</div>,
 }));

@@ -32,7 +32,7 @@ export interface LegacyWorkspace {
   createdAt: string | null;
 }
 
-export interface PodMember {
+interface PodMember {
   uid: string;
   name: string;
   handle: string;

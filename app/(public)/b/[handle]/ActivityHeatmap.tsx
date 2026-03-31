@@ -13,7 +13,7 @@ interface Milestone {
   submittedAt: Date;
 }
 
-export interface ActivityHeatmapProps {
+interface ActivityHeatmapProps {
   milestones: Milestone[];
   totalWeeks?: number;
   /** 52-week commit activity from GitHub (most recent last) */
@@ -239,5 +239,3 @@ export function ActivityHeatmap(props: ActivityHeatmapProps) {
     </div>
   );
 }
-
-export default ActivityHeatmap;
