@@ -258,6 +258,8 @@ export default [
       "tools/**",
       "src/dataconnect-generated/**",
       "**/*.cjs",
+      "**/*.mjs",
+      "next-env.d.ts",
       "next-sitemap.config.js",
       "**/*.stories.ts",
       "**/*.stories.tsx",
