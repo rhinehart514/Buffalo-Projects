@@ -81,9 +81,10 @@ export async function getBuilderByHandle(
     return builder;
   }
 
-  // Check new privacy field first, fall back to legacy profilePublic
+  // Check new privacy field first, fall back to legacy profilePublic.
+  // Default to "public" — builders who never set privacy should be visible.
   const privacy =
-    builder.privacy ?? (builder.profilePublic ? "public" : "private");
+    builder.privacy ?? (builder.profilePublic === false ? "private" : "public");
 
   if (privacy === "public") {
     return builder;
@@ -171,8 +172,8 @@ export async function createBuilder(data: {
     ...(data.seekingTypes ? { seekingTypes: data.seekingTypes } : {}),
     projectTitle: data.projectTitle ?? "",
     projectDescription: data.projectDescription ?? "",
-    profilePublic: false,
-    privacy: "private",
+    profilePublic: true,
+    privacy: "public",
     createdAt: new Date(),
     lastActiveAt: new Date(),
   };

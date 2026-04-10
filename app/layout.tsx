@@ -18,19 +18,19 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 export const metadata: Metadata = {
   metadataBase: new URL("https://buffaloprojects.com"),
   title: {
-    default: "Buffalo Projects — 5-Week Builder Accelerator in Buffalo, NY",
+    default: "Buffalo Projects — Your work is the resume",
     template: "%s | Buffalo Projects",
   },
   description:
-    "A free 5-week accelerator for founders and operators. Ship a product or solve a real problem — then present what you built at Demo Day.",
+    "Show what you've built, not what you claim. Buffalo Projects turns your GitHub commits, shipped projects, and peer vouches into a living credential.",
   keywords: [
-    "builder accelerator",
-    "startup cohort",
-    "operator program",
+    "builder portfolio",
+    "developer portfolio",
+    "GitHub portfolio",
     "Buffalo NY",
-    "demo day",
-    "build in public",
-    "free accelerator",
+    "tech jobs Buffalo",
+    "self-taught developer",
+    "project showcase",
   ],
   authors: [{ name: "Buffalo Projects" }],
   creator: "Buffalo Projects",
@@ -40,23 +40,23 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://buffaloprojects.com",
     siteName: "Buffalo Projects",
-    title: "Buffalo Projects — 5-Week Builder Accelerator in Buffalo, NY",
+    title: "Buffalo Projects — Your work is the resume",
     description:
-      "A free 5-week accelerator for founders and operators. Ship a product or solve a real problem — then present what you built at Demo Day.",
+      "Show what you've built, not what you claim. GitHub commits, shipped projects, and peer vouches become your living credential.",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Buffalo Projects — Builder Accelerator",
+        alt: "Buffalo Projects — Your work is the resume",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buffalo Projects — 5-Week Builder Accelerator in Buffalo, NY",
+    title: "Buffalo Projects — Your work is the resume",
     description:
-      "A free 5-week accelerator for founders and operators. Ship a product or solve a real problem — then present what you built at Demo Day.",
+      "Show what you've built, not what you claim. GitHub commits, shipped projects, and peer vouches become your living credential.",
     images: ["/og-image.png"],
     creator: "@buffaloprojects",
   },

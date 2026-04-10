@@ -9,7 +9,11 @@ import { toast } from "sonner";
 import { fireBurst } from "@/lib/confetti";
 import type { Builder } from "@/types/accelerator";
 
-const butterTransition = { type: "spring" as const, stiffness: 300, damping: 30 };
+const butterTransition = {
+  type: "spring" as const,
+  stiffness: 300,
+  damping: 30,
+};
 
 // ── Step indicator ──────────────────────────────────────────────────
 

@@ -285,13 +285,13 @@ function EmptyState({ hasFilter }: { hasFilter: boolean }) {
       </p>
       <p className="text-xs text-muted-foreground max-w-sm mx-auto">
         We&apos;re curating grants, internships, and mentorships for Buffalo
-        builders — or join a cohort to get matched directly.
+        builders. Sign up to get notified when new opportunities drop.
       </p>
       <Link
-        href="/join"
+        href="/signup"
         className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 text-xs font-medium text-foreground transition-all hover:brightness-110 mt-2"
       >
-        Join a cohort
+        Create your profile
         <span className="text-foreground/70">&rarr;</span>
       </Link>
     </div>
