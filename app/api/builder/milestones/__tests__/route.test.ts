@@ -111,7 +111,11 @@ import { GET, POST, PUT } from "../route";
 import { verifyAuth } from "@/lib/auth";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import { getBuilder } from "@/services/acceleratorService";
-import { getMilestones, createMilestone, updateMilestone } from "@/services/milestoneService";
+import {
+  getMilestones,
+  createMilestone,
+  updateMilestone,
+} from "@/services/milestoneService";
 
 const mockUser = { uid: "user-1", email: "test@example.com" };
 
@@ -205,13 +209,16 @@ describe("POST /api/builder/milestones", () => {
     mockBuilderUpdate.mockResolvedValue(undefined);
 
     // createMilestone returns a milestone object
-    vi.mocked(createMilestone).mockImplementation(async (_uid, data) => ({
-      id: "mock-milestone-id",
-      builderId: "user-1",
-      ...data,
-      createdAt: new Date("2026-03-19T00:00:00Z"),
-      updatedAt: new Date("2026-03-19T00:00:00Z"),
-    } as any));
+    vi.mocked(createMilestone).mockImplementation(
+      async (_uid, data) =>
+        ({
+          id: "mock-milestone-id",
+          builderId: "user-1",
+          ...data,
+          createdAt: new Date("2026-03-19T00:00:00Z"),
+          updatedAt: new Date("2026-03-19T00:00:00Z"),
+        }) as any,
+    );
 
     mockRunTransaction.mockImplementation(
       async (fn: (tx: any) => Promise<any>) => {
@@ -467,7 +474,9 @@ describe("PUT /api/builder/milestones", () => {
   });
 
   it("returns 400 when milestoneId is missing", async () => {
-    const res = await PUT(makePutRequest({ shipped: "x", learned: "y", next: "z" }));
+    const res = await PUT(
+      makePutRequest({ shipped: "x", learned: "y", next: "z" }),
+    );
     expect(res.status).toBe(400);
   });
 

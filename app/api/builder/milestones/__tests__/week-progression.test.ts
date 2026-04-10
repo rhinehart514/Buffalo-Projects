@@ -111,7 +111,11 @@ import { GET, POST, PUT } from "../route";
 import { verifyAuth } from "@/lib/auth";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import { getBuilder } from "@/services/acceleratorService";
-import { getMilestones, createMilestone, updateMilestone } from "@/services/milestoneService";
+import {
+  getMilestones,
+  createMilestone,
+  updateMilestone,
+} from "@/services/milestoneService";
 
 const mockUser = { uid: "user-1", email: "test@example.com" };
 
@@ -160,13 +164,16 @@ describe("POST week progression — cohort builders", () => {
     mockBuilderUpdate.mockResolvedValue(undefined);
 
     // createMilestone returns a milestone object
-    vi.mocked(createMilestone).mockImplementation(async (_uid, data) => ({
-      id: "mock-milestone-id",
-      builderId: "user-1",
-      ...data,
-      createdAt: new Date("2026-03-19T00:00:00Z"),
-      updatedAt: new Date("2026-03-19T00:00:00Z"),
-    } as any));
+    vi.mocked(createMilestone).mockImplementation(
+      async (_uid, data) =>
+        ({
+          id: "mock-milestone-id",
+          builderId: "user-1",
+          ...data,
+          createdAt: new Date("2026-03-19T00:00:00Z"),
+          updatedAt: new Date("2026-03-19T00:00:00Z"),
+        }) as any,
+    );
 
     mockRunTransaction.mockImplementation(
       async (fn: (tx: any) => Promise<any>) => {
@@ -279,13 +286,16 @@ describe("POST week progression — cohort builders", () => {
       vi.mocked(enforceApiRateLimit).mockResolvedValue({ allowed: true });
       vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
       mockBuilderUpdate.mockResolvedValue(undefined);
-      vi.mocked(createMilestone).mockImplementation(async (_uid, data) => ({
-        id: "mock-milestone-id",
-        builderId: "user-1",
-        ...data,
-        createdAt: new Date("2026-03-19T00:00:00Z"),
-        updatedAt: new Date("2026-03-19T00:00:00Z"),
-      } as any));
+      vi.mocked(createMilestone).mockImplementation(
+        async (_uid, data) =>
+          ({
+            id: "mock-milestone-id",
+            builderId: "user-1",
+            ...data,
+            createdAt: new Date("2026-03-19T00:00:00Z"),
+            updatedAt: new Date("2026-03-19T00:00:00Z"),
+          }) as any,
+      );
       mockRunTransaction.mockImplementation(
         async (fn: (tx: any) => Promise<any>) => {
           const tx = {
@@ -319,13 +329,16 @@ describe("POST week progression — solo builders", () => {
     mockBuilderUpdate.mockResolvedValue(undefined);
 
     // createMilestone returns a milestone object
-    vi.mocked(createMilestone).mockImplementation(async (_uid, data) => ({
-      id: "mock-milestone-id",
-      builderId: "user-1",
-      ...data,
-      createdAt: new Date("2026-03-19T00:00:00Z"),
-      updatedAt: new Date("2026-03-19T00:00:00Z"),
-    } as any));
+    vi.mocked(createMilestone).mockImplementation(
+      async (_uid, data) =>
+        ({
+          id: "mock-milestone-id",
+          builderId: "user-1",
+          ...data,
+          createdAt: new Date("2026-03-19T00:00:00Z"),
+          updatedAt: new Date("2026-03-19T00:00:00Z"),
+        }) as any,
+    );
   });
 
   function setupSoloBuilder(currentWeek?: number) {
@@ -400,13 +413,16 @@ describe("POST transaction writes", () => {
     mockBuilderUpdate.mockResolvedValue(undefined);
 
     // createMilestone returns a milestone object
-    vi.mocked(createMilestone).mockImplementation(async (_uid, data) => ({
-      id: "mock-milestone-id",
-      builderId: "user-1",
-      ...data,
-      createdAt: new Date("2026-03-19T00:00:00Z"),
-      updatedAt: new Date("2026-03-19T00:00:00Z"),
-    } as any));
+    vi.mocked(createMilestone).mockImplementation(
+      async (_uid, data) =>
+        ({
+          id: "mock-milestone-id",
+          builderId: "user-1",
+          ...data,
+          createdAt: new Date("2026-03-19T00:00:00Z"),
+          updatedAt: new Date("2026-03-19T00:00:00Z"),
+        }) as any,
+    );
 
     mockRunTransaction.mockImplementation(
       async (fn: (tx: any) => Promise<any>) => {
@@ -717,13 +733,16 @@ describe("POST/PUT validation edge cases", () => {
     mockBuilderUpdate.mockResolvedValue(undefined);
 
     // createMilestone returns a milestone object
-    vi.mocked(createMilestone).mockImplementation(async (_uid, data) => ({
-      id: "mock-milestone-id",
-      builderId: "user-1",
-      ...data,
-      createdAt: new Date("2026-03-19T00:00:00Z"),
-      updatedAt: new Date("2026-03-19T00:00:00Z"),
-    } as any));
+    vi.mocked(createMilestone).mockImplementation(
+      async (_uid, data) =>
+        ({
+          id: "mock-milestone-id",
+          builderId: "user-1",
+          ...data,
+          createdAt: new Date("2026-03-19T00:00:00Z"),
+          updatedAt: new Date("2026-03-19T00:00:00Z"),
+        }) as any,
+    );
 
     // PUT: milestone exists for ownership check
     mockMilestoneDocGet.mockResolvedValue({
