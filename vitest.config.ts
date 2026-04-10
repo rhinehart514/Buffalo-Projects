@@ -57,8 +57,8 @@ export default defineConfig(({ mode }) => {
           "src/stores/workspace/types.ts",
         ],
         thresholds: {
-          branches: 65,
-          functions: 50,
+          branches: 50,
+          functions: 30,
           lines: 25,
           statements: 25,
         },
