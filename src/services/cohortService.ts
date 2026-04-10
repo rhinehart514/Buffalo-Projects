@@ -25,7 +25,9 @@ export async function createCohort(
 
 export async function getCohort(id: string): Promise<Cohort | null> {
   const snap = await adminDb.collection("cohorts").doc(id).get();
-  if (!snap.exists) {return null;}
+  if (!snap.exists) {
+    return null;
+  }
   return { id: snap.id, ...snap.data() } as Cohort;
 }
 
@@ -35,7 +37,9 @@ export async function getCohortBySlug(slug: string): Promise<Cohort | null> {
     .where("slug", "==", slug)
     .limit(1)
     .get();
-  if (snap.empty) {return null;}
+  if (snap.empty) {
+    return null;
+  }
   const doc = snap.docs[0]!;
   return { id: doc.id, ...doc.data() } as Cohort;
 }
@@ -62,7 +66,9 @@ export async function getActiveCohort(): Promise<Cohort | null> {
     .where("status", "==", "active")
     .limit(1)
     .get();
-  if (snap.empty) {return null;}
+  if (snap.empty) {
+    return null;
+  }
   const doc = snap.docs[0]!;
   return { id: doc.id, ...doc.data() } as Cohort;
 }
@@ -111,9 +117,7 @@ export async function getSessions(cohortId: string): Promise<Session[]> {
     .collection("sessions")
     .orderBy("scheduledAt", "asc")
     .get();
-  return snap.docs.map(
-    (d) => ({ id: d.id, cohortId, ...d.data() }) as Session,
-  );
+  return snap.docs.map((d) => ({ id: d.id, cohortId, ...d.data() }) as Session);
 }
 
 export async function getSessionsByWeek(
@@ -127,9 +131,7 @@ export async function getSessionsByWeek(
     .where("week", "==", week)
     .orderBy("scheduledAt", "asc")
     .get();
-  return snap.docs.map(
-    (d) => ({ id: d.id, cohortId, ...d.data() }) as Session,
-  );
+  return snap.docs.map((d) => ({ id: d.id, cohortId, ...d.data() }) as Session);
 }
 
 export async function updateSession(
@@ -183,4 +185,3 @@ export async function listResources(options?: {
 
   return docs;
 }
-

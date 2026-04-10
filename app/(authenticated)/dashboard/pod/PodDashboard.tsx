@@ -55,13 +55,23 @@ function relativeDate(date: Date | string): string {
   const now = Date.now();
   const diff = now - d.getTime();
   const minutes = Math.floor(diff / 60_000);
-  if (minutes < 1) {return "just now";}
-  if (minutes < 60) {return `${minutes}m ago`;}
+  if (minutes < 1) {
+    return "just now";
+  }
+  if (minutes < 60) {
+    return `${minutes}m ago`;
+  }
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) {return `${hours}h ago`;}
+  if (hours < 24) {
+    return `${hours}h ago`;
+  }
   const days = Math.floor(hours / 24);
-  if (days === 1) {return "yesterday";}
-  if (days < 7) {return `${days}d ago`;}
+  if (days === 1) {
+    return "yesterday";
+  }
+  if (days < 7) {
+    return `${days}d ago`;
+  }
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
@@ -76,10 +86,18 @@ function sessionCountdown(scheduledAt: Date | string): string {
   const diffMs = sessionDay.getTime() - today.getTime();
   const diffDays = Math.round(diffMs / 86_400_000);
 
-  if (diffDays === 0) {return "Session is today";}
-  if (diffDays === 1) {return "Session tomorrow";}
-  if (diffDays > 1) {return `Session in ${diffDays} days`;}
-  if (diffDays === -1) {return "Session was yesterday";}
+  if (diffDays === 0) {
+    return "Session is today";
+  }
+  if (diffDays === 1) {
+    return "Session tomorrow";
+  }
+  if (diffDays > 1) {
+    return `Session in ${diffDays} days`;
+  }
+  if (diffDays === -1) {
+    return "Session was yesterday";
+  }
   return `Session was ${Math.abs(diffDays)} days ago`;
 }
 
@@ -91,9 +109,7 @@ function groupByDay(
 
   for (const ms of milestones) {
     const d =
-      typeof ms.createdAt === "string"
-        ? new Date(ms.createdAt)
-        : ms.createdAt;
+      typeof ms.createdAt === "string" ? new Date(ms.createdAt) : ms.createdAt;
     const now = new Date();
     const msDay = new Date(d.getFullYear(), d.getMonth(), d.getDate());
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -102,15 +118,18 @@ function groupByDay(
     );
 
     let label: string;
-    if (diffDays === 0) {label = "Today";}
-    else if (diffDays === 1) {label = "Yesterday";}
-    else if (diffDays < 7)
-      {label = d.toLocaleDateString("en-US", { weekday: "long" });}
-    else
-      {label = d.toLocaleDateString("en-US", {
+    if (diffDays === 0) {
+      label = "Today";
+    } else if (diffDays === 1) {
+      label = "Yesterday";
+    } else if (diffDays < 7) {
+      label = d.toLocaleDateString("en-US", { weekday: "long" });
+    } else {
+      label = d.toLocaleDateString("en-US", {
         month: "short",
         day: "numeric",
-      });}
+      });
+    }
 
     const existing = groups.get(label);
     if (existing) {
@@ -377,9 +396,7 @@ function MilestoneFeed({
           size={24}
           className="text-muted-foreground/30 mx-auto mb-2"
         />
-        <p className="text-sm font-medium text-foreground">
-          No milestones yet
-        </p>
+        <p className="text-sm font-medium text-foreground">No milestones yet</p>
         <p className="text-xs text-muted-foreground mt-1 mb-3">
           Your pod hasn&apos;t logged milestones yet. Be the first!
         </p>

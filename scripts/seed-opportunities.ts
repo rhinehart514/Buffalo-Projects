@@ -32,7 +32,14 @@ interface SeedOpportunity {
   title: string;
   description: string;
   organization: string;
-  type: "internship" | "job" | "grant" | "mentorship" | "event" | "resource" | "collaboration";
+  type:
+    | "internship"
+    | "job"
+    | "grant"
+    | "mentorship"
+    | "event"
+    | "resource"
+    | "collaboration";
   tags: string[];
   deadline: string;
   link: string;
@@ -83,7 +90,8 @@ const opportunities: SeedOpportunity[] = [
     link: "https://www.recurse.com/apply",
   },
   {
-    title: "MLH Fellowship — paid open source contributions (remote, $5K stipend)",
+    title:
+      "MLH Fellowship — paid open source contributions (remote, $5K stipend)",
     description:
       "12-week paid fellowship contributing to real open-source projects used by Meta, GitHub, and AWS. 20 hrs/week. Your GitHub history IS the application. No degree required. Remote — apply from Buffalo.",
     organization: "Major League Hacking",
@@ -135,7 +143,8 @@ const opportunities: SeedOpportunity[] = [
     link: "https://www.linkedin.com/jobs/view/application-developer-intern-2026-asset-management-at-ibm-4387535890",
   },
   {
-    title: "IBM Buffalo — Application Developer 2026, Adobe Experience Manager (full-time)",
+    title:
+      "IBM Buffalo — Application Developer 2026, Adobe Experience Manager (full-time)",
     description:
       "Full-time application developer role at IBM's Buffalo office. CMS engineering at enterprise scale on the Adobe Experience Manager platform. Posted within the last week.",
     organization: "IBM",
@@ -193,7 +202,8 @@ const opportunities: SeedOpportunity[] = [
     organization: "Deel",
     type: "event",
     tags: ["startup", "saas", "ai"],
-    deadline: "Rolling — closes 2 weeks before each regional final (Global Finale May 18)",
+    deadline:
+      "Rolling — closes 2 weeks before each regional final (Global Finale May 18)",
     link: "https://www.deel.com/the-pitch-by-deel/",
   },
   {
@@ -229,7 +239,8 @@ const opportunities: SeedOpportunity[] = [
     link: "https://43north.org/",
   },
   {
-    title: "UB Cultivator — up to $100K for WNY founders (no UB affiliation needed)",
+    title:
+      "UB Cultivator — up to $100K for WNY founders (no UB affiliation needed)",
     description:
       "9-month pre-seed program: 3 months of mentorship + coaching, then 6 months with up to $100K investment + free co-working. Open to early-stage founders in Erie, Niagara, Chautauqua, Cattaraugus, or Allegany County. Underrepresented founders encouraged.",
     organization: "University at Buffalo",
@@ -265,7 +276,8 @@ const opportunities: SeedOpportunity[] = [
     organization: "Jacobs Institute",
     type: "internship",
     tags: ["engineering", "design", "buffalo"],
-    deadline: "Applications being reviewed — contact pmarcucci@jacobsinstitute.org",
+    deadline:
+      "Applications being reviewed — contact pmarcucci@jacobsinstitute.org",
     link: "https://jacobsinstitute.org/careers/internships/",
   },
   {
@@ -289,7 +301,8 @@ const opportunities: SeedOpportunity[] = [
     link: "https://www.wnyincubators.com/",
   },
   {
-    title: "UB CoLab (Blackstone LaunchPad) — free startup resources for UB students",
+    title:
+      "UB CoLab (Blackstone LaunchPad) — free startup resources for UB students",
     description:
       "Free workshops, pitch coaching, competitions, and venture mentorship for any enrolled UB student. Connected to the Panasci Competition ($65K first prize). Year-round programming.",
     organization: "University at Buffalo",

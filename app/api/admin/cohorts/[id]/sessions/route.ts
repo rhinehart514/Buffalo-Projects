@@ -57,7 +57,13 @@ export async function POST(
       scheduledAt?: string;
     };
 
-    if (!body.week || !body.type || !body.title || !body.zoomLink || !body.scheduledAt) {
+    if (
+      !body.week ||
+      !body.type ||
+      !body.title ||
+      !body.zoomLink ||
+      !body.scheduledAt
+    ) {
       return NextResponse.json(
         { error: "week, type, title, zoomLink, and scheduledAt are required" },
         { status: 400 },

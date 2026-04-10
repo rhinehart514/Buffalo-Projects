@@ -22,7 +22,7 @@ The blueprint below is architecturally sound. The jobs are real. The demand is d
 
 ### Jobs (ranked by opportunity score)
 
-*Qualitative estimates from 5+ forum/interview sources per job, not survey data. Flagged per Ulwick early-stage adaptation.*
+_Qualitative estimates from 5+ forum/interview sources per job, not survey data. Flagged per Ulwick early-stage adaptation._
 
 **1. "Have my shipped work seen and understood by people who matter"** — ~$50-100K/yr impact (employed vs not) · Massively underserved
 
@@ -33,6 +33,7 @@ Outcome: Minimize the likelihood of shipped work being invisible to the people w
 Importance: 9/10. Satisfaction: 2/10. **Opportunity score: 16.**
 
 Four forces:
+
 - Push: "647 applications, 2 tech screens" (Glassdoor, 2024). "Day one: 4 visitors. Two were me on different devices." (DEV.to)
 - Pull: "Anything that has shipped" — what hiring managers actually want to see (HN, 67 points)
 - Anxiety: "Platforms disappear" — Polywork died Jan 2025, Buildspace died Aug 2024
@@ -109,17 +110,20 @@ Why us: Pod size 4-6 is small enough for real accountability. Buildspace failed 
 
 **For acquisition (landing page, cold pitch, first touch):**
 Frame: Outcome anchor
+
 > "Your work is the resume. Everything else is theater."
-Peer test: "It's this platform where your project page builds itself from your GitHub. You connect it once and it shows what you've actually built — not a resume, not LinkedIn, the actual work."
+> Peer test: "It's this platform where your project page builds itself from your GitHub. You connect it once and it shows what you've actually built — not a resume, not LinkedIn, the actual work."
 
 **For acquisition alternate (fear anchor, for paid/targeted distribution):**
+
 > "200 applications. 2 callbacks. Your GitHub isn't the problem — it's that nobody reads it."
-Peer test: "Yeah, I was applying everywhere and nothing was happening. Then I got this thing that actually shows my work to people."
+> Peer test: "Yeah, I was applying everywhere and nothing was happening. Then I got this thing that actually shows my work to people."
 
 **For retention (month 3+, cohort alumni):**
 Frame: Aspiration anchor
+
 > "Be found for what you build."
-Peer test: "I don't even apply to things anymore. My page is out there, it keeps updating, and stuff comes to me."
+> Peer test: "I don't even apply to things anymore. My page is out there, it keeps updating, and stuff comes to me."
 
 ---
 
@@ -127,16 +131,17 @@ Peer test: "I don't even apply to things anymore. My page is out there, it keeps
 
 Value chain adapted for Buffalo: Discovery → Activation → First Value → Engagement → Retention → Referral
 
-|                  | Discovery | Activation | First Value | Engagement | Retention | Referral |
-|------------------|-----------|------------|-------------|------------|-----------|----------|
-| **Job 1: Seen**  | Landing page, SEO | GitHub connect (1 click) | Page auto-builds in <60s | Milestones add narrative | View notifications | Share button, QR, badge embed |
-| **Job 2: Found** | OG images, schema markup | Tag auto-detection from repos | First opportunity match | Saved opportunities | Matched opps refresh weekly | Demo day as public showcase |
-| **Job 3: Confirmed** | Vouch concept on landing | Request first vouch (shareable link) | First vouch displayed on page | Peer vouches from pod | Vouch count compounds | "Vouch for this builder" CTA on public page |
-| **Job 4: Together** | Cohort CTA | Join cohort → assigned to pod | First session (Zoom link in dashboard) | Weekly milestones + peer visibility | Alumni network persists | Pod members refer friends to next cohort |
+|                      | Discovery                | Activation                           | First Value                            | Engagement                          | Retention                   | Referral                                    |
+| -------------------- | ------------------------ | ------------------------------------ | -------------------------------------- | ----------------------------------- | --------------------------- | ------------------------------------------- |
+| **Job 1: Seen**      | Landing page, SEO        | GitHub connect (1 click)             | Page auto-builds in <60s               | Milestones add narrative            | View notifications          | Share button, QR, badge embed               |
+| **Job 2: Found**     | OG images, schema markup | Tag auto-detection from repos        | First opportunity match                | Saved opportunities                 | Matched opps refresh weekly | Demo day as public showcase                 |
+| **Job 3: Confirmed** | Vouch concept on landing | Request first vouch (shareable link) | First vouch displayed on page          | Peer vouches from pod               | Vouch count compounds       | "Vouch for this builder" CTA on public page |
+| **Job 4: Together**  | Cohort CTA               | Join cohort → assigned to pod        | First session (Zoom link in dashboard) | Weekly milestones + peer visibility | Alumni network persists     | Pod members refer friends to next cohort    |
 
 **Three candidate solutions per top opportunity (Torres rule):**
 
-*Job 1 — "Have my work seen and understood":*
+_Job 1 — "Have my work seen and understood":_
+
 1. Auto-updating project page from GitHub (BUILT — validate it works)
    Riskiest assumption: hiring managers will visit a Buffalo page if sent the link
 2. Weekly email digest to the builder showing who viewed their page (PARTIAL — email service exists, view tracking exists, connection not wired)
@@ -144,7 +149,8 @@ Value chain adapted for Buffalo: Discovery → Activation → First Value → En
 3. LinkedIn share integration that posts project updates automatically (KILLED — premature, but revisit post-validation)
    Riskiest assumption: auto-posting doesn't feel spammy to the builder's network
 
-*Job 3 — "Have someone confirm my work":*
+_Job 3 — "Have someone confirm my work":_
+
 1. Vouch collection via shareable token links (BUILT — validate it works)
    Riskiest assumption: builders will actually send vouch links to people (requires social confidence)
 2. One-click peer vouches within pods (NOT BUILT — pod members vouch for each other after witnessing weekly milestones)
@@ -156,25 +162,26 @@ Value chain adapted for Buffalo: Discovery → Activation → First Value → En
 
 ### Kill List
 
-| Feature / Direction | Why Kill |
-|---------------------|---------|
-| **Building cohort features before solo validation** | Graveyard: rhymes with v1/v2 (cohort-dependent, died at week 4). Archaeologist: "builds product to avoid selling product." YC partner: "zero users and you're talking about network effects." |
-| **"Tools" as a category** | Graveyard: rhymes with EdWorkspace (35 files, 1 consumer, killed). MCP server (339 LOC, killed). Tools page (killed). Same question killed them all: "which specific person needs which specific tool?" |
-| **In-app messaging / chat for pods** | Over-engineering. 4-6 people will text or use Discord. Recurse Center doesn't build chat — they use Zulip. |
-| **Zoom API integration** | Paste a link. Admin enters it. Done. Don't build a calendar system. |
-| **Collaborative workspace / shared docs** | EdWorkspace reincarnated. Google Docs exists. |
-| **Attendance tracking** | Surveillance. You'll know who's engaged from milestones. |
-| **Builder directory (before critical mass)** | Killed once already. Empty directory of nobody. Bring back when >50 active builders. |
-| **Resource library (before cohort runs)** | Resources without a curator go stale in 2 weeks. Curate manually during cohort, build the library feature after you know what resources matter. |
-| **Any more landing page redesigns** | 7+ redesigns, zero interleaved user signal. The landing page is fine enough. |
-| **Any more lint/format/dead-code passes** | "A messy codebase with 10 active users is worth infinitely more than a clean codebase with zero." |
-| **Payment / Stripe** | Free always per core decisions. Don't build what you don't need. |
+| Feature / Direction                                 | Why Kill                                                                                                                                                                                                |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Building cohort features before solo validation** | Graveyard: rhymes with v1/v2 (cohort-dependent, died at week 4). Archaeologist: "builds product to avoid selling product." YC partner: "zero users and you're talking about network effects."           |
+| **"Tools" as a category**                           | Graveyard: rhymes with EdWorkspace (35 files, 1 consumer, killed). MCP server (339 LOC, killed). Tools page (killed). Same question killed them all: "which specific person needs which specific tool?" |
+| **In-app messaging / chat for pods**                | Over-engineering. 4-6 people will text or use Discord. Recurse Center doesn't build chat — they use Zulip.                                                                                              |
+| **Zoom API integration**                            | Paste a link. Admin enters it. Done. Don't build a calendar system.                                                                                                                                     |
+| **Collaborative workspace / shared docs**           | EdWorkspace reincarnated. Google Docs exists.                                                                                                                                                           |
+| **Attendance tracking**                             | Surveillance. You'll know who's engaged from milestones.                                                                                                                                                |
+| **Builder directory (before critical mass)**        | Killed once already. Empty directory of nobody. Bring back when >50 active builders.                                                                                                                    |
+| **Resource library (before cohort runs)**           | Resources without a curator go stale in 2 weeks. Curate manually during cohort, build the library feature after you know what resources matter.                                                         |
+| **Any more landing page redesigns**                 | 7+ redesigns, zero interleaved user signal. The landing page is fine enough.                                                                                                                            |
+| **Any more lint/format/dead-code passes**           | "A messy codebase with 10 active users is worth infinitely more than a clean codebase with zero."                                                                                                       |
+| **Payment / Stripe**                                | Free always per core decisions. Don't build what you don't need.                                                                                                                                        |
 
 ---
 
 ### Tiers
 
 **Tier 0: "Does anyone want this?" — THIS WEEK, 0 customers**
+
 - No code. No commits.
 - Find 5 self-taught devs in Buffalo. In person.
 - Set up their project page shoulder-to-shoulder. Watch where they get confused. Watch what excites them.
@@ -184,6 +191,7 @@ Value chain adapted for Buffalo: Discovery → Activation → First Value → En
 - **Exit criteria:** 3 of 5 people send the link to someone without being asked. If <3, diagnose why before building anything.
 
 **Tier 1: "Your work speaks for itself" — Weeks 2-4, first 10 users**
+
 - Solo wedge only. No cohort features.
 - Features: auto-updating project page (BUILT), GitHub sync (BUILT), milestones opened to solo builders (RESTRUCTURE — decouple from pods, link to projects), vouch collection (BUILT), view analytics (BUILT), view notifications (WIRE — connect existing email service to existing view tracking)
 - Milestone restructure: move from `submissions/{builderId}_week{week}` (pod-linked) to `builders/{uid}/milestones/{id}` (project-linked). This makes milestones a platform feature, not a cohort feature. The journey section on `/b/[handle]` works for everyone.
@@ -192,6 +200,7 @@ Value chain adapted for Buffalo: Discovery → Activation → First Value → En
 - **Exit criteria:** 10 builders with project pages that received views from non-owners. 5+ vouches collected across all builders.
 
 **Tier 2: "You're not building alone" — Month 2, first cohort (10-20 builders)**
+
 - Run ONE cohort. Manual everything. No cohort infrastructure in code.
 - Create `cohorts/{id}` document manually in Firestore. Add Zoom links to a shared Google Doc or Notion page. Assign pods by hand.
 - Features to build: pod dashboard (lean — member list, each other's milestones, peer vouch button), session schedule view (reads from cohort document), peer vouches (one-click from pod view → creates vouch on recipient's profile)
@@ -201,6 +210,7 @@ Value chain adapted for Buffalo: Discovery → Activation → First Value → En
 - **Exit criteria:** 4+ of 6 pod members complete 5 weeks. 3+ peer vouches per builder. 1+ demo day attendee says "I'd hire from this."
 
 **Tier 3: "Opportunities find you" — Month 4, 50+ builders**
+
 - Features: opportunity board seeded with real local data (BUILT — ship seed script, populate with real WNY opportunities), org partnerships (manual outreach to 43North/Forge Buffalo/BootSector), demo day as public event, matched opportunities on project pages
 - This tier only works if Tier 1 and 2 prove the page and cohort create value. Don't build pipeline infrastructure for a pipeline with nothing in it.
 - Displaces: cold applications (infinite hours, <5% callback) + Wellfound (no signal differentiation)
@@ -223,12 +233,12 @@ Value chain adapted for Buffalo: Discovery → Activation → First Value → En
 
 ### Competitive Positioning
 
-| What died | Why it died | What Buffalo learns |
-|-----------|------------|---------------------|
-| Polywork ($13M raised, Jan 2025) | Proof page without community is a ghost town | The page alone isn't enough. The cohort creates the initial audience and vouches. |
+| What died                               | Why it died                                                 | What Buffalo learns                                                                       |
+| --------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Polywork ($13M raised, Jan 2025)        | Proof page without community is a ghost town                | The page alone isn't enough. The cohort creates the initial audience and vouches.         |
 | Buildspace (70k participants, Aug 2024) | Cohort without persistence. No proof page. Founder burnout. | The cohort must deposit permanent artifacts (vouches, milestones) onto a persistent page. |
-| Triplebyte (trust signal, Mar 2023) | Centralized assessment doesn't scale or retain | Distributed trust (peer vouches) > centralized certification. |
-| On Deck ($2,990, reduced scope 2023) | Cut career tracks, too expensive for early-career | The accessible version. Same format, free, for people On Deck abandoned. |
+| Triplebyte (trust signal, Mar 2023)     | Centralized assessment doesn't scale or retain              | Distributed trust (peer vouches) > centralized certification.                             |
+| On Deck ($2,990, reduced scope 2023)    | Cut career tracks, too expensive for early-career           | The accessible version. Same format, free, for people On Deck abandoned.                  |
 
 **The combination is the gap:** Auto-updating proof page + small-pod cohort + peer vouches + opportunity matching. Each piece failed alone. Nobody has tried them together.
 

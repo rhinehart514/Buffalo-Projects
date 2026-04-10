@@ -79,10 +79,10 @@ export function usePodData(): PodData {
           () => null,
         ),
         podData.pod.cohortId
-          ? fetch(
-              `/api/cohorts/${podData.pod.cohortId}/sessions?current=1`,
-              { headers, signal },
-            ).catch(() => null)
+          ? fetch(`/api/cohorts/${podData.pod.cohortId}/sessions?current=1`, {
+              headers,
+              signal,
+            }).catch(() => null)
           : Promise.resolve(null),
       ]);
 
@@ -113,7 +113,9 @@ export function usePodData(): PodData {
   }, []);
 
   useEffect(() => {
-    if (authLoading) {return;}
+    if (authLoading) {
+      return;
+    }
     if (!user) {
       setError("Not signed in");
       setLoading(false);

@@ -4,7 +4,13 @@ import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
 import { adminDb } from "@/services/firebaseAdmin";
-import type { Builder, Cohort, CohortStatus, Pod, Week } from "@/types/accelerator";
+import type {
+  Builder,
+  Cohort,
+  CohortStatus,
+  Pod,
+  Week,
+} from "@/types/accelerator";
 
 const POD_NAMES = [
   "Alpha",
@@ -55,7 +61,11 @@ export async function POST(
   }
 
   const { track } = body;
-  if (!track || typeof track !== "string" || !VALID_TRACKS.includes(track as Track)) {
+  if (
+    !track ||
+    typeof track !== "string" ||
+    !VALID_TRACKS.includes(track as Track)
+  ) {
     return NextResponse.json(
       { error: "track must be 'builder' or 'operator'" },
       { status: 400 },
@@ -91,12 +101,11 @@ export async function POST(
 
       // 3. Find a pod with room, or create one
       const podsSnap = await tx.get(
-        adminDb
-          .collection("pods")
-          .where("cohortId", "==", cohortId),
+        adminDb.collection("pods").where("cohortId", "==", cohortId),
       );
 
-      let targetPod: { ref: firestore.DocumentReference; data: Pod } | null = null;
+      let targetPod: { ref: firestore.DocumentReference; data: Pod } | null =
+        null;
 
       for (const doc of podsSnap.docs) {
         const pod = { id: doc.id, ...doc.data() } as Pod;
@@ -149,8 +158,9 @@ export async function POST(
         tx.update(builderRef, builderUpdates);
       } else {
         // Builder doesn't exist yet -- create a minimal profile
-        const displayName =
-          (decoded as Record<string, unknown>)["name"] as string | undefined;
+        const displayName = (decoded as Record<string, unknown>)["name"] as
+          | string
+          | undefined;
         tx.set(builderRef, {
           name: displayName ?? decoded.email?.split("@")[0] ?? "Builder",
           handle: "",

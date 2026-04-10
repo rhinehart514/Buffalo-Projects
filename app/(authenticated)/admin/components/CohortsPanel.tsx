@@ -56,7 +56,9 @@ export function CohortsPanel() {
   const fetchCohorts = async () => {
     try {
       const idToken = await getIdToken();
-      if (!idToken) {return;}
+      if (!idToken) {
+        return;
+      }
 
       const res = await fetch("/api/admin/cohorts", {
         headers: { Authorization: `Bearer ${idToken}` },
@@ -81,7 +83,9 @@ export function CohortsPanel() {
     setSessionsLoading(true);
     try {
       const idToken = await getIdToken();
-      if (!idToken) {return;}
+      if (!idToken) {
+        return;
+      }
 
       const res = await fetch(`/api/admin/cohorts/${cohortId}/sessions`, {
         headers: { Authorization: `Bearer ${idToken}` },
@@ -101,7 +105,9 @@ export function CohortsPanel() {
   const handleCreate = async () => {
     try {
       const idToken = await getIdToken();
-      if (!idToken) {return;}
+      if (!idToken) {
+        return;
+      }
 
       const res = await fetch("/api/admin/cohorts", {
         method: "POST",
@@ -145,11 +151,15 @@ export function CohortsPanel() {
 
   const handleStatusChange = async (cohort: CohortItem) => {
     const nextStatus = STATUS_FLOW[cohort.status];
-    if (!nextStatus) {return;}
+    if (!nextStatus) {
+      return;
+    }
 
     try {
       const idToken = await getIdToken();
-      if (!idToken) {return;}
+      if (!idToken) {
+        return;
+      }
 
       const res = await fetch(`/api/admin/cohorts/${cohort.id}`, {
         method: "PUT",
@@ -181,7 +191,9 @@ export function CohortsPanel() {
     setPendingDelete(null);
     try {
       const idToken = await getIdToken();
-      if (!idToken) {return;}
+      if (!idToken) {
+        return;
+      }
 
       await fetch(`/api/admin/cohorts/${id}`, {
         method: "DELETE",
@@ -199,10 +211,14 @@ export function CohortsPanel() {
   };
 
   const handleCreateSession = async () => {
-    if (!expandedCohortId) {return;}
+    if (!expandedCohortId) {
+      return;
+    }
     try {
       const idToken = await getIdToken();
-      if (!idToken) {return;}
+      if (!idToken) {
+        return;
+      }
 
       const res = await fetch(
         `/api/admin/cohorts/${expandedCohortId}/sessions`,
@@ -368,7 +384,9 @@ export function CohortsPanel() {
           </div>
           <button
             onClick={() => void handleCreate()}
-            disabled={!form.name || !form.slug || !form.startDate || !form.endDate}
+            disabled={
+              !form.name || !form.slug || !form.startDate || !form.endDate
+            }
             className="rounded-full bg-primary px-6 py-2 text-sm font-medium text-foreground hover:brightness-110 transition-all disabled:opacity-30"
           >
             Create cohort

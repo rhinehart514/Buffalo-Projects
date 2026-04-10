@@ -1,10 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
-import {
-  getBuilder,
-  getPodMilestones,
-} from "@/services/acceleratorService";
+import { getBuilder, getPodMilestones } from "@/services/acceleratorService";
 import { adminDb } from "@/services/firebaseAdmin";
 import type { Milestone } from "@/types/accelerator";
 
@@ -13,12 +10,18 @@ interface FirestoreTimestamp {
 }
 
 function toISOString(val: unknown): string {
-  if (!val) {return new Date(0).toISOString();}
-  if (val instanceof Date) {return val.toISOString();}
+  if (!val) {
+    return new Date(0).toISOString();
+  }
+  if (val instanceof Date) {
+    return val.toISOString();
+  }
   if (typeof val === "object" && val !== null && "toDate" in val) {
     return (val as FirestoreTimestamp).toDate().toISOString();
   }
-  if (typeof val === "string") {return val;}
+  if (typeof val === "string") {
+    return val;
+  }
   return new Date(0).toISOString();
 }
 
@@ -38,10 +41,7 @@ export async function GET(request: Request) {
     }
 
     if (builder.mode !== "cohort" || !builder.podId) {
-      return NextResponse.json(
-        { error: "Not in a pod" },
-        { status: 404 },
-      );
+      return NextResponse.json({ error: "Not in a pod" }, { status: 404 });
     }
 
     const podId = builder.podId;
@@ -89,7 +89,10 @@ export async function GET(request: Request) {
       comments: m.comments ?? [],
       podId: m.podId,
       week: m.week,
-      createdAt: m.submittedAt instanceof Date ? m.submittedAt : new Date(toISOString(m.submittedAt)),
+      createdAt:
+        m.submittedAt instanceof Date
+          ? m.submittedAt
+          : new Date(toISOString(m.submittedAt)),
     }));
 
     // Deduplicate by id, preferring new milestones
@@ -104,7 +107,8 @@ export async function GET(request: Request) {
 
     // Sort by createdAt descending, take last 10
     all.sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
     );
 
     return NextResponse.json({ milestones: all.slice(0, 10) });

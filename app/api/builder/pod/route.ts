@@ -23,10 +23,7 @@ export async function GET(request: Request) {
     }
 
     if (builder.mode !== "cohort" || !builder.podId) {
-      return NextResponse.json(
-        { error: "Not in a pod" },
-        { status: 404 },
-      );
+      return NextResponse.json({ error: "Not in a pod" }, { status: 404 });
     }
 
     const [pod, members] = await Promise.all([
@@ -35,10 +32,7 @@ export async function GET(request: Request) {
     ]);
 
     if (!pod) {
-      return NextResponse.json(
-        { error: "Pod not found" },
-        { status: 404 },
-      );
+      return NextResponse.json({ error: "Pod not found" }, { status: 404 });
     }
 
     // Return only the fields the client needs -- no sensitive data

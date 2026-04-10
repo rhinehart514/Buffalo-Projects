@@ -31,10 +31,7 @@ export async function POST(request: Request) {
     // Verify the target builder exists
     const builder = await getBuilder(builderId);
     if (!builder) {
-      return NextResponse.json(
-        { error: "Builder not found" },
-        { status: 404 },
-      );
+      return NextResponse.json({ error: "Builder not found" }, { status: 404 });
     }
 
     const vouch = await createVouch(builderId);

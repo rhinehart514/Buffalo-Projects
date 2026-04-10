@@ -6,11 +6,11 @@
 
 ## Frame
 
-**Who specifically?** A self-taught or non-traditional builder in WNY who has shipped *something* (a repo, a side project, a deployed thing) and feels invisible — applications go nowhere, LinkedIn feels like theater, GitHub green squares are not legible to anyone hiring. First user is a real human in Buffalo, not "developers."
+**Who specifically?** A self-taught or non-traditional builder in WNY who has shipped _something_ (a repo, a side project, a deployed thing) and feels invisible — applications go nowhere, LinkedIn feels like theater, GitHub green squares are not legible to anyone hiring. First user is a real human in Buffalo, not "developers."
 
 **How do we know they want this?** Trigger evidence in `PRODUCT_DIRECTION.md` (structural exclusion, application black hole, pivot proof gap). Need fresher signal — no `/demand` run logged this cycle. Recent landing page rewrites are guesses, not validated against quotes.
 
-**The one thing nothing else does:** A project page that *updates itself from your actual code activity*, witnessed by people who saw the work — not self-reported, not stale, not curated. GitHub sync + vouches + live preview is the mechanism. Portfolio sites are stale; LinkedIn is performative; GitHub is illegible. Buffalo collapses the three.
+**The one thing nothing else does:** A project page that _updates itself from your actual code activity_, witnessed by people who saw the work — not self-reported, not stale, not curated. GitHub sync + vouches + live preview is the mechanism. Portfolio sites are stale; LinkedIn is performative; GitHub is illegible. Buffalo collapses the three.
 
 ## Current Bet (Wedge)
 
@@ -39,25 +39,30 @@ _(empty — log with /predict)_
 ### 2026-04-10 /founder bucket breakdown
 
 **Systems** (load-bearing)
+
 - Firebase Auth + LinkedIn OAuth — **load-bearing**. Works, split properly, don't touch.
 - Firestore data layer (database/ split) — **load-bearing**. God object properly decomposed. Re-export shim in place.
 - GitHub sync + webhooks — **load-bearing**. Core to the "updates itself" promise.
 - Next.js app router + middleware — **load-bearing**. Standard, no issues.
 
 **Systems** (verdict: cut)
+
 - MCP server (packages/mcp-server, 339 LOC, 3 commits) — **over-engineered**. Claude integration for a product with no confirmed users. Overhead.
 - Classes/classService — **over-engineered**. Full classroom system (roster, join, classId routes). Not on wedge, not mentioned in frame. Dead weight.
 
 **Features** (keep)
+
 - Project page `/b/[handle]` — **keep**. The wedge. GitHub activity, vouches, language bar, body of work, journey. This IS the product.
 - Auth flows (signin, signup, join w/ invite) — **keep**.
 - Dashboard hub — **keep**. Home base after login.
 - Admin panel — **keep**. Needed for ops.
 
 **Features** (compound)
+
 - Opportunities (public board + dashboard + apply + save + admin CRUD + seed script) — **compound**. 17 files, full pipeline, declared w5 core. Seed script sitting untracked. One week of polish + real data makes this the second leg of the wedge.
 
 **Features** (cut)
+
 - Mentor signup page + API — **cut**. Public form for mentors. No evidence anyone filled it out. Cohort artifact.
 - For-organizations page + org signup — **cut**. B2B pitch page from a prior pivot. Nobody's buying.
 - Program page — **cut**. Cohort program description. Killed thesis per founder-priorities.
@@ -72,10 +77,12 @@ _(empty — log with /predict)_
 - Monitor/check route — **cut**. Monitoring what?
 
 **Micro-features** (keep)
+
 - View analytics + ViewTracker — **keep**. Tells builders someone looked.
 - QR button, share button — **keep**. Low cost, supports distribution.
 
 **Micro-features** (cut)
+
 - Screenshot API route — **cut**.
 - Builders directory page — **cut**. Empty directory of nobody.
 - Coming-soon page — **cut**. Ship or don't.
@@ -88,40 +95,48 @@ _(captured via `bin/note.sh` — Claude does not write here directly)_
 - 2026-04-10: Move 1 shipped — `/b/[handle]/json` is live. Every builder page is machine-queryable (tags, GitHub stats, vouches, projects, work log). Schema.org ProfilePage format, 5 min edge cache. Move 2: `/api/builders/search` (search by tags/skills/activity). Move 3: org self-serve onboarding (post needs, see matched builders).
 
 ### /namer 2026-04-10
+
 current: Buffalo Projects
 verdict: rename
 reason: "Projects" is dead weight — generic noun, collides with municipal/civic search results ("buffalo projects" = public housing, urban development). "Buffalo" alone is the brand; the product already acts like it. The branding-together ask points at "Buffalo" as a namespace: Buffalo page, Buffalo vouch, Buffalo opportunity.
 domain check:
-  - buffalo.dev — connection refused (possibly unregistered, possibly parked)
-  - buffalobuild.com — 404 (likely available)
-  - thebuffalo.com — squatter (fingerprint redirect)
-  - getbuffalo.com — HugeDomains squatter (for sale, likely $2-5k)
-  - buffaloprojects.com — current, live
-collisions:
-  - Buffalo city civic programs — "buffalo projects" returns public housing and urban development
-  - No direct product competitor named "Buffalo" in builder/portfolio space
-alternatives:
-  1. Buffalo (standalone) — the product already uses this in copy. "I'm on Buffalo." Domain: buffalo.dev (uncertain), buffaloprojects.com (owned). Cleanest namespace.
-  2. Buffalo Build — verb not noun, imperative. "Buffalo Build page." Domain: buffalobuild.com (likely available). Best domain availability.
-  3. Buildfalo — portmanteau, "build" + "buffalo." Memorable, distinct, zero collisions. Domain: buildfalo.com (unchecked). Risk: sounds cute, may not match the tone.
+
+- buffalo.dev — connection refused (possibly unregistered, possibly parked)
+- buffalobuild.com — 404 (likely available)
+- thebuffalo.com — squatter (fingerprint redirect)
+- getbuffalo.com — HugeDomains squatter (for sale, likely $2-5k)
+- buffaloprojects.com — current, live
+  collisions:
+- Buffalo city civic programs — "buffalo projects" returns public housing and urban development
+- No direct product competitor named "Buffalo" in builder/portfolio space
+  alternatives:
+
+1. Buffalo (standalone) — the product already uses this in copy. "I'm on Buffalo." Domain: buffalo.dev (uncertain), buffaloprojects.com (owned). Cleanest namespace.
+2. Buffalo Build — verb not noun, imperative. "Buffalo Build page." Domain: buffalobuild.com (likely available). Best domain availability.
+3. Buildfalo — portmanteau, "build" + "buffalo." Memorable, distinct, zero collisions. Domain: buildfalo.com (unchecked). Risk: sounds cute, may not match the tone.
 
 ## Signals
 
 _(captured via /scout)_
 
 ## Positioning
+
 Last written: 2026-04-10 via /storyteller
 
 ### One sentence (the dinner party)
+
 Your GitHub repos already prove you can build — Buffalo turns them into a project page that updates itself, so you stop rewriting portfolios and start getting found.
 
 ### One paragraph (the cold DM)
+
 You shipped a real project. It's on GitHub. But nobody sees it because your portfolio is six months stale and your resume doesn't speak code. Buffalo connects to your GitHub and generates a project page that stays current — every push, every language, every commit streak, visible without you touching it. Other builders vouch for your work. Opportunities come to you, filtered by what you've actually built. Your work is the resume. Everything else is theater.
 
 ### One tweet (the distribution surface)
+
 Your portfolio is already stale. Buffalo syncs your GitHub and builds a project page that updates itself. No Notion template. No "update my site" guilt. Your commits are your resume — live.
 
 ### Notes
+
 - KILLED: "builder culture" — generic persona, replaced with specific mechanism language
 - KILLED: cohort-first CTA — dead thesis still in the hero, conflicts with solo-first frame
 - KILLED: cycling manifesto beliefs — "Building is the credential" etc. are bumper stickers, not product copy
@@ -131,26 +146,30 @@ Your portfolio is already stale. Buffalo syncs your GitHub and builds a project 
 
 ## Status
 
-stage:   building
-last:    /storyteller 2026-04-10
-next:    /editor the landing against tier one — kill cohort CTA, surface the mechanism in hero
+stage: building
+last: /storyteller 2026-04-10
+next: /editor the landing against tier one — kill cohort CTA, surface the mechanism in hero
 
 ## Architecture
+
 Generated: 2026-04-10 via /architect
 
 Systems:
+
 - Firebase Auth + LinkedIn OAuth — `src/services/firebaseAuth.ts`, `src/lib/auth.ts` — load-bearing, 10+ consumers
 - Firestore data layer — `src/services/database/` (split from god object) + `src/services/acceleratorService.ts` (754 LOC, 45 consumers) — load-bearing but acceleratorService is still a god object doing builders, pods, opportunities, vouches, orgs
 - GitHub sync — `src/services/githubStatsService.ts`, `src/services/githubImportService.ts` — load-bearing
 - Next.js app router + middleware — `app/`, `middleware.ts` — load-bearing
 
 Feature modules:
+
 - Project page `/b/[handle]` — the wedge, intact
 - Opportunities — `app/api/opportunities/`, `app/(public)/opportunities/` — compound, w5 core
 - Dashboard — `app/(authenticated)/dashboard/` — home base
 - Admin — `app/(authenticated)/admin/`, `app/api/admin/` — needed for ops
 
 Drift:
+
 - `src/domain/` — 1766 LOC of DDD architecture (entities, value-objects, repositories, services) with 0 production consumers. Only imported in 2 test files. Full enterprise pattern (IWorkspaceRepository, WorkspaceService, ProjectCode value object) for a product with no confirmed users. Biggest dead weight in the repo.
 - `src/utils/` — 10 of 20 files have zero imports outside themselves: `workspaceExport`, `roleChecks`, `publicProjectMapping`, `projectUrls`, `prodLogger`, `pageStrength`, `mentionParser`, `imageUtils`, `flowAnalytics`, `devTools`
 - `src/services/` — `emailService.ts` (0 prod consumers), `classService.ts` (3 consumers, dead feature), `gbpStatsService.ts` (2 consumers, dead feature), `webScraperService.ts` (1 consumer), `urlAnalyzerService.ts` (2 consumers)

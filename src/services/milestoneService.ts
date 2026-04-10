@@ -12,10 +12,7 @@ import type { Milestone, Week } from "@/types/accelerator";
 // ── Helpers ─────────────────────────────────────────────────────────
 
 function milestonesRef(builderId: string) {
-  return adminDb
-    .collection("builders")
-    .doc(builderId)
-    .collection("milestones");
+  return adminDb.collection("builders").doc(builderId).collection("milestones");
 }
 
 function toMilestone(
@@ -73,9 +70,7 @@ export async function createMilestone(
   };
 }
 
-export async function getMilestones(
-  builderId: string,
-): Promise<Milestone[]> {
+export async function getMilestones(builderId: string): Promise<Milestone[]> {
   const snap = await milestonesRef(builderId)
     .orderBy("createdAt", "desc")
     .get();
@@ -104,10 +99,12 @@ export async function updateMilestone(
     photos?: string[];
   },
 ): Promise<void> {
-  await milestonesRef(builderId).doc(milestoneId).update({
-    ...data,
-    updatedAt: FieldValue.serverTimestamp(),
-  });
+  await milestonesRef(builderId)
+    .doc(milestoneId)
+    .update({
+      ...data,
+      updatedAt: FieldValue.serverTimestamp(),
+    });
 }
 
 export async function deleteMilestone(
@@ -117,9 +114,7 @@ export async function deleteMilestone(
   await milestonesRef(builderId).doc(milestoneId).delete();
 }
 
-export async function getPodMilestones(
-  podId: string,
-): Promise<Milestone[]> {
+export async function getPodMilestones(podId: string): Promise<Milestone[]> {
   // Find all builders in this pod, then collect their milestones
   const buildersSnap = await adminDb
     .collection("builders")

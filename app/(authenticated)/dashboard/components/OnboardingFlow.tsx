@@ -13,13 +13,7 @@ const butterTransition = { type: "spring", stiffness: 300, damping: 30 };
 
 // ── Step indicator ──────────────────────────────────────────────────
 
-function StepIndicator({
-  current,
-  total,
-}: {
-  current: number;
-  total: number;
-}) {
+function StepIndicator({ current, total }: { current: number; total: number }) {
   return (
     <div className="flex items-center gap-2">
       {Array.from({ length: total }, (_, i) => {
@@ -67,18 +61,16 @@ async function getIdToken(): Promise<string | null> {
 
 // ── Step 1: What are you building? ──────────────────────────────────
 
-function StepProject({
-  onNext,
-}: {
-  onNext: (projectId: string) => void;
-}) {
+function StepProject({ onNext }: { onNext: (projectId: string) => void }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [url, setUrl] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = useCallback(async () => {
-    if (!title.trim()) {return;}
+    if (!title.trim()) {
+      return;
+    }
     setSubmitting(true);
     try {
       const token = await getIdToken();
@@ -231,7 +223,9 @@ function StepMilestone({
   const canSubmit = shipped.trim() && learned.trim() && next.trim();
 
   const handleSubmit = useCallback(async () => {
-    if (!canSubmit) {return;}
+    if (!canSubmit) {
+      return;
+    }
     setSubmitting(true);
     try {
       const token = await getIdToken();
@@ -625,9 +619,7 @@ export function OnboardingFlow({ builder, displayName }: OnboardingFlowProps) {
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.2 }}
             >
-              {step === 1 && (
-                <StepProject onNext={handleProjectCreated} />
-              )}
+              {step === 1 && <StepProject onNext={handleProjectCreated} />}
               {step === 2 && projectId && (
                 <StepMilestone
                   projectId={projectId}

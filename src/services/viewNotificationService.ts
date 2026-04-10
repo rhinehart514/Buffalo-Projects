@@ -76,9 +76,7 @@ function buildViewEmailHtml(
 ): string {
   const siteUrl = getSiteUrl();
   const profileUrl = `${siteUrl}/b/${encodeURIComponent(handle)}`;
-  const salutation = displayName
-    ? `Hi ${escapeHtml(displayName)},`
-    : "Hi,";
+  const salutation = displayName ? `Hi ${escapeHtml(displayName)},` : "Hi,";
   const timesWord = viewCount === 1 ? "time" : "times";
 
   return `

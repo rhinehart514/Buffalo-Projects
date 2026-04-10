@@ -20,10 +20,7 @@ export async function GET(request: Request, { params }: RouteParams) {
   const builder = await getBuilderByHandle(handle, { shareToken: token });
 
   if (!builder) {
-    return NextResponse.json(
-      { error: "Builder not found" },
-      { status: 404 },
-    );
+    return NextResponse.json({ error: "Builder not found" }, { status: 404 });
   }
 
   // Parallel fetch — same data the HTML page loads
