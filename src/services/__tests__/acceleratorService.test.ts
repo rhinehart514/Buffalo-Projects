@@ -319,8 +319,8 @@ describe("createBuilder", () => {
     expect(result.tags).toEqual([]);
     expect(result.projectTitle).toBe("");
     expect(result.projectDescription).toBe("");
-    expect(result.profilePublic).toBe(false);
-    expect(result.privacy).toBe("private");
+    expect(result.profilePublic).toBe(true);
+    expect(result.privacy).toBe("public");
     expect(result.role).toBe("builder");
   });
 

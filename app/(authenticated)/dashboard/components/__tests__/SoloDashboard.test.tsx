@@ -3,6 +3,13 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { Builder, WorkEntry } from "@/types/accelerator";
 
+// Mock next/navigation (App Router)
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+  usePathname: () => "/dashboard",
+  useSearchParams: () => new URLSearchParams(),
+}));
+
 // Mock next/link
 vi.mock("next/link", () => ({
   default: ({

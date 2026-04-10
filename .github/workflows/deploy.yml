@@ -62,7 +62,6 @@ jobs:
         with:
           urls: |
             https://buffaloprojects.com
-            https://buffaloprojects.com/builders
             https://buffaloprojects.com/opportunities
           uploadArtifacts: true
           temporaryPublicStorage: true

@@ -136,7 +136,10 @@ export function SignUpScreen() {
                 htmlFor="name"
                 className="text-sm font-medium text-foreground"
               >
-                Name <span className="text-muted-foreground text-xs font-normal">*</span>
+                Name{" "}
+                <span className="text-muted-foreground text-xs font-normal">
+                  *
+                </span>
               </label>
               <input
                 id="name"
@@ -158,7 +161,10 @@ export function SignUpScreen() {
                 htmlFor="email"
                 className="text-sm font-medium text-foreground"
               >
-                Email <span className="text-muted-foreground text-xs font-normal">*</span>
+                Email{" "}
+                <span className="text-muted-foreground text-xs font-normal">
+                  *
+                </span>
               </label>
               <input
                 id="email"
@@ -182,7 +188,10 @@ export function SignUpScreen() {
                 htmlFor="password"
                 className="text-sm font-medium text-foreground"
               >
-                Password <span className="text-muted-foreground text-xs font-normal">*</span>
+                Password{" "}
+                <span className="text-muted-foreground text-xs font-normal">
+                  *
+                </span>
               </label>
               <input
                 id="password"

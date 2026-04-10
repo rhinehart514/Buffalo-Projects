@@ -10,6 +10,9 @@ const {
   mockSubmissionGetDoc,
   mockRunTransaction,
   mockCollectionFn,
+  mockBuilderUpdate,
+  mockMilestoneDoc,
+  mockMilestoneDocGet,
 } = vi.hoisted(() => {
   const mockTxGet = vi.fn();
   const mockTxSet = vi.fn();
@@ -21,9 +24,28 @@ const {
     const tx = { get: mockTxGet, set: mockTxSet, update: mockTxUpdate };
     return fn(tx);
   });
+  const mockMilestoneDocGet = vi.fn();
+  const mockMilestoneDoc = vi.fn(() => ({
+    get: mockMilestoneDocGet,
+  }));
+  const mockBuilderUpdate = vi.fn().mockResolvedValue(undefined);
   const mockCollectionFn = vi.fn((name: string) => {
     if (name === "builders") {
-      return { doc: mockBuilderDoc };
+      return {
+        doc: (...args: any[]) => {
+          mockBuilderDoc(...args);
+          return {
+            _type: "builderRef",
+            update: mockBuilderUpdate,
+            collection: (sub: string) => {
+              if (sub === "milestones") {
+                return { doc: mockMilestoneDoc };
+              }
+              return { doc: vi.fn() };
+            },
+          };
+        },
+      };
     }
     if (name === "submissions") {
       return {
@@ -47,6 +69,9 @@ const {
     mockSubmissionGetDoc,
     mockRunTransaction,
     mockCollectionFn,
+    mockBuilderUpdate,
+    mockMilestoneDoc,
+    mockMilestoneDocGet,
   };
 });
 
@@ -60,7 +85,13 @@ vi.mock("@/middleware/rateLimit", () => ({
 
 vi.mock("@/services/acceleratorService", () => ({
   getBuilder: vi.fn(),
+}));
+
+vi.mock("@/services/milestoneService", () => ({
   getMilestones: vi.fn(),
+  getMilestonesByProject: vi.fn(),
+  createMilestone: vi.fn(),
+  updateMilestone: vi.fn(),
 }));
 
 vi.mock("@/services/firebaseAdmin", () => ({
@@ -79,7 +110,8 @@ vi.mock("firebase-admin/firestore", () => ({
 import { GET, POST, PUT } from "../route";
 import { verifyAuth } from "@/lib/auth";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
-import { getBuilder, getMilestones } from "@/services/acceleratorService";
+import { getBuilder } from "@/services/acceleratorService";
+import { getMilestones, createMilestone, updateMilestone } from "@/services/milestoneService";
 
 const mockUser = { uid: "user-1", email: "test@example.com" };
 
@@ -160,8 +192,6 @@ describe("GET /api/builder/milestones", () => {
 // ── POST ───────────────────────────────────────────────────────────
 
 describe("POST /api/builder/milestones", () => {
-  const builderRef = { _type: "builderRef" };
-
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(enforceApiRateLimit).mockResolvedValue({ allowed: true });
@@ -171,17 +201,17 @@ describe("POST /api/builder/milestones", () => {
       mode: "solo",
       currentWeek: 1,
     } as any);
-    // Solo builders need getMilestones for sequential enforcement
-    vi.mocked(getMilestones).mockResolvedValue([]);
 
-    mockBuilderDoc.mockReturnValue(builderRef);
+    mockBuilderUpdate.mockResolvedValue(undefined);
 
-    // Default read-back mock for post-transaction doc read
-    mockSubmissionGetDoc.mockResolvedValue({
-      data: () => ({
-        submittedAt: { toDate: () => new Date("2026-03-19T00:00:00Z") },
-      }),
-    });
+    // createMilestone returns a milestone object
+    vi.mocked(createMilestone).mockImplementation(async (_uid, data) => ({
+      id: "mock-milestone-id",
+      builderId: "user-1",
+      ...data,
+      createdAt: new Date("2026-03-19T00:00:00Z"),
+      updatedAt: new Date("2026-03-19T00:00:00Z"),
+    } as any));
 
     mockRunTransaction.mockImplementation(
       async (fn: (tx: any) => Promise<any>) => {
@@ -189,13 +219,6 @@ describe("POST /api/builder/milestones", () => {
         return fn(tx);
       },
     );
-
-    mockTxGet.mockImplementation(async (ref: any) => {
-      if (ref === builderRef) {
-        return { data: () => ({ currentWeek: 1, mode: "solo" }) };
-      }
-      return { exists: false, data: () => undefined };
-    });
   });
 
   it("returns 429 when rate limited", async () => {
@@ -266,15 +289,18 @@ describe("POST /api/builder/milestones", () => {
     expect(res.status).toBe(400);
   });
 
-  it("returns 400 for week = 0 (falsy, caught by required check)", async () => {
+  it("week = 0 for solo builder succeeds (week validation only applies to cohort)", async () => {
     const res = await POST(makePostRequest({ ...validMilestone, week: 0 }));
-    const data = await res.json();
-
-    expect(res.status).toBe(400);
-    expect(data.error).toContain("required");
+    expect(res.status).toBe(201);
   });
 
-  it("returns 400 for week > 5", async () => {
+  it("returns 400 for week > 5 on cohort builder", async () => {
+    vi.mocked(getBuilder).mockResolvedValue({
+      uid: "user-1",
+      mode: "cohort",
+      currentWeek: 6,
+    } as any);
+
     const res = await POST(makePostRequest({ ...validMilestone, week: 6 }));
     const data = await res.json();
 
@@ -282,7 +308,13 @@ describe("POST /api/builder/milestones", () => {
     expect(data.error).toContain("week must be between 1 and 5");
   });
 
-  it("returns 400 for negative week", async () => {
+  it("returns 400 for negative week on cohort builder", async () => {
+    vi.mocked(getBuilder).mockResolvedValue({
+      uid: "user-1",
+      mode: "cohort",
+      currentWeek: -1,
+    } as any);
+
     const res = await POST(makePostRequest({ ...validMilestone, week: -1 }));
     const data = await res.json();
 
@@ -340,20 +372,15 @@ describe("POST /api/builder/milestones", () => {
     expect(data.error).toContain("current week");
   });
 
-  it("rejects solo builder skipping ahead (sequential enforcement)", async () => {
+  it("solo builder can submit any week (no sequential enforcement)", async () => {
     vi.mocked(getBuilder).mockResolvedValue({
       uid: "user-1",
       mode: "solo",
       currentWeek: 1,
     } as any);
-    // No milestones submitted yet — next expected is week 1
-    vi.mocked(getMilestones).mockResolvedValue([]);
 
     const res = await POST(makePostRequest({ ...validMilestone, week: 3 }));
-    const data = await res.json();
-
-    expect(res.status).toBe(400);
-    expect(data.error).toContain("Complete week 1 before submitting week 3");
+    expect(res.status).toBe(201);
   });
 
   it("returns 201 with milestone data on success", async () => {
@@ -362,18 +389,21 @@ describe("POST /api/builder/milestones", () => {
 
     expect(res.status).toBe(201);
     expect(data.milestone).toMatchObject({
-      id: "user-1_week1",
       builderId: "user-1",
-      week: 1,
       shipped: "Built the landing page",
       learned: "Users care about speed",
       next: "Add auth flow",
     });
-    expect(data).toHaveProperty("currentWeek");
     expect(data).toHaveProperty("completed");
   });
 
-  it("returns 409 on transaction week mismatch", async () => {
+  it("returns 409 on transaction week mismatch (cohort builder)", async () => {
+    vi.mocked(getBuilder).mockResolvedValue({
+      uid: "user-1",
+      mode: "cohort",
+      currentWeek: 1,
+    } as any);
+
     mockRunTransaction.mockRejectedValueOnce(
       new Error("Week mismatch — builder may have already advanced"),
     );
@@ -394,30 +424,8 @@ describe("PUT /api/builder/milestones", () => {
     vi.mocked(enforceApiRateLimit).mockResolvedValue({ allowed: true });
     vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
 
-    // Default read-back mock for post-transaction doc read
-    mockSubmissionGetDoc.mockResolvedValue({
-      data: () => ({
-        builderId: "user-1",
-        week: 1,
-        shipped: "Built the landing page",
-        learned: "Users care about speed",
-        next: "Add auth flow",
-        evidenceLinks: [],
-        comments: [],
-        submittedAt: { toDate: () => new Date("2026-03-19T00:00:00Z") },
-        updatedAt: { toDate: () => new Date("2026-03-19T01:00:00Z") },
-      }),
-    });
-
-    mockRunTransaction.mockImplementation(
-      async (fn: (tx: any) => Promise<any>) => {
-        const tx = { get: mockTxGet, set: mockTxSet, update: mockTxUpdate };
-        return fn(tx);
-      },
-    );
-
-    // Default: milestone exists and belongs to user
-    mockTxGet.mockImplementation(async () => ({
+    // Mock milestone doc exists for ownership check
+    mockMilestoneDocGet.mockResolvedValue({
       exists: true,
       data: () => ({
         builderId: "user-1",
@@ -426,8 +434,17 @@ describe("PUT /api/builder/milestones", () => {
         learned: "old",
         next: "old",
       }),
-    }));
+    });
+
+    vi.mocked(updateMilestone).mockResolvedValue(undefined as any);
   });
+
+  const validPutBody = {
+    milestoneId: "m1",
+    shipped: "Built the landing page",
+    learned: "Users care about speed",
+    next: "Add auth flow",
+  };
 
   it("returns 429 when rate limited", async () => {
     const rateLimitResponse = new Response(
@@ -439,75 +456,109 @@ describe("PUT /api/builder/milestones", () => {
       response: rateLimitResponse,
     });
 
-    const res = await PUT(makePutRequest(validMilestone));
+    const res = await PUT(makePutRequest(validPutBody));
     expect(res.status).toBe(429);
   });
 
   it("returns 401 when not authenticated", async () => {
     vi.mocked(verifyAuth).mockResolvedValue(null);
-    const res = await PUT(makePutRequest(validMilestone));
+    const res = await PUT(makePutRequest(validPutBody));
     expect(res.status).toBe(401);
   });
 
+  it("returns 400 when milestoneId is missing", async () => {
+    const res = await PUT(makePutRequest({ shipped: "x", learned: "y", next: "z" }));
+    expect(res.status).toBe(400);
+  });
+
   it("returns 400 when required fields are missing", async () => {
-    const res = await PUT(makePutRequest({ week: 1 }));
+    const res = await PUT(makePutRequest({ milestoneId: "m1" }));
     expect(res.status).toBe(400);
   });
 
   it("returns 400 when field exceeds 5000 chars", async () => {
     const res = await PUT(
-      makePutRequest({ ...validMilestone, shipped: "x".repeat(5001) }),
+      makePutRequest({ ...validPutBody, shipped: "x".repeat(5001) }),
     );
     expect(res.status).toBe(400);
   });
 
-  it("returns 400 for week out of range", async () => {
-    const res = await PUT(makePutRequest({ ...validMilestone, week: 6 }));
-    expect(res.status).toBe(400);
-  });
-
   it("returns 404 when milestone not found", async () => {
-    mockRunTransaction.mockRejectedValueOnce(new Error("Milestone not found"));
+    mockMilestoneDocGet.mockResolvedValueOnce({
+      exists: false,
+      data: () => undefined,
+    });
 
-    const res = await PUT(makePutRequest(validMilestone));
+    const res = await PUT(makePutRequest(validPutBody));
     const data = await res.json();
 
     expect(res.status).toBe(404);
     expect(data.error).toBe("Milestone not found");
   });
 
-  it("returns 403 when user does not own the milestone", async () => {
-    mockRunTransaction.mockRejectedValueOnce(
-      new Error("Not authorized to edit this milestone"),
-    );
-
-    const res = await PUT(makePutRequest(validMilestone));
-    const data = await res.json();
-
-    expect(res.status).toBe(403);
-    expect(data.error).toBe("Not authorized to edit this milestone");
-  });
-
   it("returns updated milestone on success", async () => {
-    const res = await PUT(makePutRequest(validMilestone));
+    // First call is ownership check, second is read-back after update
+    mockMilestoneDocGet
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({
+          builderId: "user-1",
+          shipped: "old",
+          learned: "old",
+          next: "old",
+        }),
+      })
+      .mockResolvedValueOnce({
+        data: () => ({
+          builderId: "user-1",
+          shipped: "Built the landing page",
+          learned: "Users care about speed",
+          next: "Add auth flow",
+          updatedAt: { toDate: () => new Date("2026-03-19T01:00:00Z") },
+        }),
+      });
+
+    const res = await PUT(makePutRequest(validPutBody));
     const data = await res.json();
 
     expect(res.status).toBe(200);
     expect(data.milestone).toBeDefined();
-    expect(data.milestone.id).toBe("user-1_week1");
+    expect(data.milestone.id).toBe("m1");
   });
 
   it("sanitizes evidence links on edit", async () => {
+    mockMilestoneDocGet
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({
+          builderId: "user-1",
+          shipped: "old",
+          learned: "old",
+          next: "old",
+        }),
+      })
+      .mockResolvedValueOnce({
+        data: () => ({
+          builderId: "user-1",
+          shipped: "Built the landing page",
+          learned: "Users care about speed",
+          next: "Add auth flow",
+          evidenceLinks: ["https://valid.com/"],
+          updatedAt: { toDate: () => new Date("2026-03-19T01:00:00Z") },
+        }),
+      });
+
     const res = await PUT(
       makePutRequest({
-        ...validMilestone,
+        ...validPutBody,
         evidenceLinks: ["https://valid.com", "javascript:void(0)"],
       }),
     );
 
     expect(res.status).toBe(200);
-    expect(mockTxUpdate).toHaveBeenCalledWith(
-      expect.anything(),
+    expect(vi.mocked(updateMilestone)).toHaveBeenCalledWith(
+      "user-1",
+      "m1",
       expect.objectContaining({
         evidenceLinks: ["https://valid.com/"],
       }),

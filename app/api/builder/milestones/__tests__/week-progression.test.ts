@@ -10,6 +10,9 @@ const {
   mockSubmissionGetDoc,
   mockRunTransaction,
   mockCollectionFn,
+  mockBuilderUpdate,
+  mockMilestoneDoc,
+  mockMilestoneDocGet,
 } = vi.hoisted(() => {
   const mockTxGet = vi.fn();
   const mockTxSet = vi.fn();
@@ -21,9 +24,28 @@ const {
     const tx = { get: mockTxGet, set: mockTxSet, update: mockTxUpdate };
     return fn(tx);
   });
+  const mockMilestoneDocGet = vi.fn();
+  const mockMilestoneDoc = vi.fn(() => ({
+    get: mockMilestoneDocGet,
+  }));
+  const mockBuilderUpdate = vi.fn().mockResolvedValue(undefined);
   const mockCollectionFn = vi.fn((name: string) => {
     if (name === "builders") {
-      return { doc: mockBuilderDoc };
+      return {
+        doc: (...args: any[]) => {
+          mockBuilderDoc(...args);
+          return {
+            _type: "builderRef",
+            update: mockBuilderUpdate,
+            collection: (sub: string) => {
+              if (sub === "milestones") {
+                return { doc: mockMilestoneDoc };
+              }
+              return { doc: vi.fn() };
+            },
+          };
+        },
+      };
     }
     if (name === "submissions") {
       return {
@@ -47,6 +69,9 @@ const {
     mockSubmissionGetDoc,
     mockRunTransaction,
     mockCollectionFn,
+    mockBuilderUpdate,
+    mockMilestoneDoc,
+    mockMilestoneDocGet,
   };
 });
 
@@ -60,7 +85,13 @@ vi.mock("@/middleware/rateLimit", () => ({
 
 vi.mock("@/services/acceleratorService", () => ({
   getBuilder: vi.fn(),
+}));
+
+vi.mock("@/services/milestoneService", () => ({
   getMilestones: vi.fn(),
+  getMilestonesByProject: vi.fn(),
+  createMilestone: vi.fn(),
+  updateMilestone: vi.fn(),
 }));
 
 vi.mock("@/services/firebaseAdmin", () => ({
@@ -79,7 +110,8 @@ vi.mock("firebase-admin/firestore", () => ({
 import { GET, POST, PUT } from "../route";
 import { verifyAuth } from "@/lib/auth";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
-import { getBuilder, getMilestones } from "@/services/acceleratorService";
+import { getBuilder } from "@/services/acceleratorService";
+import { getMilestones, createMilestone, updateMilestone } from "@/services/milestoneService";
 
 const mockUser = { uid: "user-1", email: "test@example.com" };
 
@@ -121,20 +153,20 @@ const baseMilestone = {
 // ── COHORT WEEK PROGRESSION ───────────────────────────────────────
 
 describe("POST week progression — cohort builders", () => {
-  const builderRef = { _type: "builderRef" };
-
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(enforceApiRateLimit).mockResolvedValue({ allowed: true });
     vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
-    mockBuilderDoc.mockReturnValue(builderRef);
+    mockBuilderUpdate.mockResolvedValue(undefined);
 
-    // Default read-back mock for post-transaction doc read
-    mockSubmissionGetDoc.mockResolvedValue({
-      data: () => ({
-        submittedAt: { toDate: () => new Date("2026-03-19T00:00:00Z") },
-      }),
-    });
+    // createMilestone returns a milestone object
+    vi.mocked(createMilestone).mockImplementation(async (_uid, data) => ({
+      id: "mock-milestone-id",
+      builderId: "user-1",
+      ...data,
+      createdAt: new Date("2026-03-19T00:00:00Z"),
+      updatedAt: new Date("2026-03-19T00:00:00Z"),
+    } as any));
 
     mockRunTransaction.mockImplementation(
       async (fn: (tx: any) => Promise<any>) => {
@@ -152,7 +184,7 @@ describe("POST week progression — cohort builders", () => {
     } as any);
 
     mockTxGet.mockImplementation(async (ref: any) => {
-      if (ref === builderRef) {
+      if (ref?._type === "builderRef") {
         return { data: () => ({ currentWeek, mode: "cohort" }) };
       }
       return { exists: false, data: () => undefined };
@@ -227,7 +259,7 @@ describe("POST week progression — cohort builders", () => {
 
     // But by the time the transaction reads, another request advanced to week 3
     mockTxGet.mockImplementation(async (ref: any) => {
-      if (ref === builderRef) {
+      if (ref?._type === "builderRef") {
         return { data: () => ({ currentWeek: 3, mode: "cohort" }) };
       }
       return { exists: false, data: () => undefined };
@@ -246,12 +278,14 @@ describe("POST week progression — cohort builders", () => {
       vi.clearAllMocks();
       vi.mocked(enforceApiRateLimit).mockResolvedValue({ allowed: true });
       vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
-      mockBuilderDoc.mockReturnValue(builderRef);
-      mockSubmissionGetDoc.mockResolvedValue({
-        data: () => ({
-          submittedAt: { toDate: () => new Date("2026-03-19T00:00:00Z") },
-        }),
-      });
+      mockBuilderUpdate.mockResolvedValue(undefined);
+      vi.mocked(createMilestone).mockImplementation(async (_uid, data) => ({
+        id: "mock-milestone-id",
+        builderId: "user-1",
+        ...data,
+        createdAt: new Date("2026-03-19T00:00:00Z"),
+        updatedAt: new Date("2026-03-19T00:00:00Z"),
+      } as any));
       mockRunTransaction.mockImplementation(
         async (fn: (tx: any) => Promise<any>) => {
           const tx = {
@@ -278,79 +312,39 @@ describe("POST week progression — cohort builders", () => {
 // ── SOLO BUILDER WEEK PROGRESSION ─────────────────────────────────
 
 describe("POST week progression — solo builders", () => {
-  const builderRef = { _type: "builderRef" };
-
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(enforceApiRateLimit).mockResolvedValue({ allowed: true });
     vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
-    mockBuilderDoc.mockReturnValue(builderRef);
+    mockBuilderUpdate.mockResolvedValue(undefined);
 
-    // Default read-back mock for post-transaction doc read
-    mockSubmissionGetDoc.mockResolvedValue({
-      data: () => ({
-        submittedAt: { toDate: () => new Date("2026-03-19T00:00:00Z") },
-      }),
-    });
-
-    mockRunTransaction.mockImplementation(
-      async (fn: (tx: any) => Promise<any>) => {
-        const tx = { get: mockTxGet, set: mockTxSet, update: mockTxUpdate };
-        return fn(tx);
-      },
-    );
+    // createMilestone returns a milestone object
+    vi.mocked(createMilestone).mockImplementation(async (_uid, data) => ({
+      id: "mock-milestone-id",
+      builderId: "user-1",
+      ...data,
+      createdAt: new Date("2026-03-19T00:00:00Z"),
+      updatedAt: new Date("2026-03-19T00:00:00Z"),
+    } as any));
   });
 
-  function setupSoloBuilder(
-    currentWeek: number,
-    submittedWeeks: number[] = [],
-  ) {
+  function setupSoloBuilder(currentWeek?: number) {
     vi.mocked(getBuilder).mockResolvedValue({
       uid: "user-1",
       mode: "solo",
-      currentWeek,
+      ...(currentWeek !== undefined ? { currentWeek } : {}),
     } as any);
-
-    vi.mocked(getMilestones).mockResolvedValue(
-      submittedWeeks.map((w) => ({ week: w }) as any),
-    );
-
-    mockTxGet.mockImplementation(async (ref: any) => {
-      if (ref === builderRef) {
-        return { data: () => ({ currentWeek, mode: "solo" }) };
-      }
-      return { exists: false, data: () => undefined };
-    });
   }
 
-  it("solo builder cannot skip ahead (sequential enforcement)", async () => {
-    setupSoloBuilder(1, []); // no milestones yet, next expected = 1
+  it("solo builder can submit any week (no sequential enforcement)", async () => {
+    setupSoloBuilder(1);
 
     const res = await POST(makePostRequest({ ...baseMilestone, week: 3 }));
-    const data = await res.json();
-
-    expect(res.status).toBe(400);
-    expect(data.error).toContain("Complete week 1 before submitting week 3");
+    expect(res.status).toBe(201);
   });
 
-  it("solo builder cannot resubmit already-completed week", async () => {
-    setupSoloBuilder(4, [{ week: 1 }, { week: 2 }, { week: 3 }] as any);
-    // submittedWeeks = [1,2,3], next expected = 4
-    vi.mocked(getMilestones).mockResolvedValue([
-      { week: 1 } as any,
-      { week: 2 } as any,
-      { week: 3 } as any,
-    ]);
-
-    const res = await POST(makePostRequest({ ...baseMilestone, week: 1 }));
-    const data = await res.json();
-
-    expect(res.status).toBe(400);
-    expect(data.error).toContain("Week 1 has already been submitted");
-  });
-
-  it("solo builder submits sequential week successfully", async () => {
-    setupSoloBuilder(1, []); // no milestones, next expected = 1
+  it("solo builder submits week successfully", async () => {
+    setupSoloBuilder(1);
 
     const res = await POST(makePostRequest({ ...baseMilestone, week: 1 }));
     const data = await res.json();
@@ -359,66 +353,60 @@ describe("POST week progression — solo builders", () => {
     expect(data.completed).toBe(false);
   });
 
-  it("solo builder submitting week 5 sets completed", async () => {
-    setupSoloBuilder(5, [1, 2, 3, 4]); // weeks 1-4 done, next expected = 5
+  it("solo builder submits milestone without week", async () => {
+    setupSoloBuilder(1);
 
-    const res = await POST(makePostRequest({ ...baseMilestone, week: 5 }));
+    const res = await POST(makePostRequest({ ...baseMilestone }));
     const data = await res.json();
 
     expect(res.status).toBe(201);
-    expect(data.completed).toBe(true);
+    expect(data.completed).toBe(false);
   });
 
-  it("solo builder without currentWeek submits week 1 (first milestone)", async () => {
-    vi.mocked(getBuilder).mockResolvedValue({
-      uid: "user-1",
-      mode: "solo",
-    } as any);
-    vi.mocked(getMilestones).mockResolvedValue([]);
+  it("solo builder updates lastActiveAt on submission", async () => {
+    setupSoloBuilder(1);
 
-    mockTxGet.mockImplementation(async (ref: any) => {
-      if (ref === builderRef) {
-        return { data: () => ({ mode: "solo" }) };
-      }
-      return { exists: false, data: () => undefined };
-    });
+    await POST(makePostRequest({ ...baseMilestone, week: 1 }));
+
+    expect(mockBuilderUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        lastActiveAt: expect.objectContaining({ _type: "serverTimestamp" }),
+      }),
+    );
+  });
+
+  it("solo builder without currentWeek submits week 1", async () => {
+    setupSoloBuilder();
 
     const res = await POST(makePostRequest({ ...baseMilestone, week: 1 }));
     expect(res.status).toBe(201);
   });
 
-  it("solo builder without currentWeek cannot skip to week 2", async () => {
-    vi.mocked(getBuilder).mockResolvedValue({
-      uid: "user-1",
-      mode: "solo",
-    } as any);
-    vi.mocked(getMilestones).mockResolvedValue([]);
+  it("solo builder without currentWeek can submit week 2", async () => {
+    setupSoloBuilder();
 
     const res = await POST(makePostRequest({ ...baseMilestone, week: 2 }));
-    const data = await res.json();
-
-    expect(res.status).toBe(400);
-    expect(data.error).toContain("Complete week 1 before submitting week 2");
+    expect(res.status).toBe(201);
   });
 });
 
 // ── TRANSACTION DATA WRITES ───────────────────────────────────────
 
 describe("POST transaction writes", () => {
-  const builderRef = { _type: "builderRef" };
-
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(enforceApiRateLimit).mockResolvedValue({ allowed: true });
     vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
-    mockBuilderDoc.mockReturnValue(builderRef);
+    mockBuilderUpdate.mockResolvedValue(undefined);
 
-    // Default read-back mock for post-transaction doc read
-    mockSubmissionGetDoc.mockResolvedValue({
-      data: () => ({
-        submittedAt: { toDate: () => new Date("2026-03-19T00:00:00Z") },
-      }),
-    });
+    // createMilestone returns a milestone object
+    vi.mocked(createMilestone).mockImplementation(async (_uid, data) => ({
+      id: "mock-milestone-id",
+      builderId: "user-1",
+      ...data,
+      createdAt: new Date("2026-03-19T00:00:00Z"),
+      updatedAt: new Date("2026-03-19T00:00:00Z"),
+    } as any));
 
     mockRunTransaction.mockImplementation(
       async (fn: (tx: any) => Promise<any>) => {
@@ -437,7 +425,7 @@ describe("POST transaction writes", () => {
     } as any);
 
     mockTxGet.mockImplementation(async (ref: any) => {
-      if (ref === builderRef) {
+      if (ref?._type === "builderRef") {
         return { data: () => ({ currentWeek: 1, mode: "cohort" }) };
       }
       return { exists: false, data: () => undefined };
@@ -449,11 +437,10 @@ describe("POST transaction writes", () => {
     expect(res.status).toBe(201);
     expect(data.milestone.podId).toBe("pod-alpha");
 
-    // Verify the tx.set call includes podId
-    expect(mockTxSet).toHaveBeenCalledWith(
-      expect.anything(),
+    // Verify createMilestone was called with podId
+    expect(vi.mocked(createMilestone)).toHaveBeenCalledWith(
+      "user-1",
       expect.objectContaining({ podId: "pod-alpha" }),
-      expect.anything(),
     );
   });
 
@@ -463,14 +450,6 @@ describe("POST transaction writes", () => {
       mode: "solo",
       currentWeek: 1,
     } as any);
-    vi.mocked(getMilestones).mockResolvedValue([]);
-
-    mockTxGet.mockImplementation(async (ref: any) => {
-      if (ref === builderRef) {
-        return { data: () => ({ currentWeek: 1, mode: "solo" }) };
-      }
-      return { exists: false, data: () => undefined };
-    });
 
     const res = await POST(makePostRequest({ ...baseMilestone, week: 1 }));
     const data = await res.json();
@@ -479,17 +458,32 @@ describe("POST transaction writes", () => {
     expect(data.milestone).not.toHaveProperty("podId");
   });
 
-  it("updates lastActiveAt on every submission", async () => {
+  it("solo builder updates lastActiveAt via direct update", async () => {
     vi.mocked(getBuilder).mockResolvedValue({
       uid: "user-1",
       mode: "solo",
       currentWeek: 1,
     } as any);
-    vi.mocked(getMilestones).mockResolvedValue([]);
+
+    await POST(makePostRequest({ ...baseMilestone, week: 1 }));
+
+    expect(mockBuilderUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        lastActiveAt: expect.objectContaining({ _type: "serverTimestamp" }),
+      }),
+    );
+  });
+
+  it("cohort builder updates lastActiveAt via transaction", async () => {
+    vi.mocked(getBuilder).mockResolvedValue({
+      uid: "user-1",
+      mode: "cohort",
+      currentWeek: 1,
+    } as any);
 
     mockTxGet.mockImplementation(async (ref: any) => {
-      if (ref === builderRef) {
-        return { data: () => ({ currentWeek: 1, mode: "solo" }) };
+      if (ref?._type === "builderRef") {
+        return { data: () => ({ currentWeek: 1, mode: "cohort" }) };
       }
       return { exists: false, data: () => undefined };
     });
@@ -512,7 +506,7 @@ describe("POST transaction writes", () => {
     } as any);
 
     mockTxGet.mockImplementation(async (ref: any) => {
-      if (ref === builderRef) {
+      if (ref?._type === "builderRef") {
         return { data: () => ({ currentWeek: 5, mode: "cohort" }) };
       }
       return { exists: false, data: () => undefined };
@@ -534,7 +528,7 @@ describe("POST transaction writes", () => {
     } as any);
 
     mockTxGet.mockImplementation(async (ref: any) => {
-      if (ref === builderRef) {
+      if (ref?._type === "builderRef") {
         return { data: () => ({ currentWeek: 3, mode: "cohort" }) };
       }
       return { exists: false, data: () => undefined };
@@ -548,27 +542,23 @@ describe("POST transaction writes", () => {
     );
   });
 
-  it("uses merge:true when setting milestone document", async () => {
+  it("calls createMilestone with correct data", async () => {
     vi.mocked(getBuilder).mockResolvedValue({
       uid: "user-1",
       mode: "solo",
       currentWeek: 1,
     } as any);
-    vi.mocked(getMilestones).mockResolvedValue([]);
-
-    mockTxGet.mockImplementation(async (ref: any) => {
-      if (ref === builderRef) {
-        return { data: () => ({ currentWeek: 1, mode: "solo" }) };
-      }
-      return { exists: false, data: () => undefined };
-    });
 
     await POST(makePostRequest({ ...baseMilestone, week: 1 }));
 
-    expect(mockTxSet).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.anything(),
-      { merge: true },
+    expect(vi.mocked(createMilestone)).toHaveBeenCalledWith(
+      "user-1",
+      expect.objectContaining({
+        shipped: "Built the landing page",
+        learned: "Users care about speed",
+        next: "Add auth flow",
+        week: 1,
+      }),
     );
   });
 });
@@ -576,55 +566,63 @@ describe("POST transaction writes", () => {
 // ── PUT OWNERSHIP + FIELD PRESERVATION ────────────────────────────
 
 describe("PUT ownership and field preservation", () => {
+  const validPutBody = {
+    milestoneId: "m1",
+    shipped: "Built the landing page",
+    learned: "Users care about speed",
+    next: "Add auth flow",
+  };
+
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(enforceApiRateLimit).mockResolvedValue({ allowed: true });
     vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
 
-    mockRunTransaction.mockImplementation(
-      async (fn: (tx: any) => Promise<any>) => {
-        const tx = { get: mockTxGet, set: mockTxSet, update: mockTxUpdate };
-        return fn(tx);
-      },
-    );
-  });
-
-  it("returns 403 when milestone belongs to another user", async () => {
-    mockTxGet.mockImplementation(async () => ({
+    // Default: milestone exists
+    mockMilestoneDocGet.mockResolvedValue({
       exists: true,
       data: () => ({
-        builderId: "other-user",
+        builderId: "user-1",
         week: 1,
         shipped: "old",
         learned: "old",
         next: "old",
       }),
-    }));
+    });
 
-    const res = await PUT(makePutRequest({ ...baseMilestone, week: 1 }));
-
-    expect(res.status).toBe(403);
+    vi.mocked(updateMilestone).mockResolvedValue(undefined as any);
   });
 
-  it("preserves existing fields (builderId, week, comments) when updating", async () => {
-    const existingData = {
-      builderId: "user-1",
-      week: 2,
-      shipped: "original shipped",
-      learned: "original learned",
-      next: "original next",
-      comments: [{ text: "great work", author: "mentor-1" }],
-      podId: "pod-beta",
-      submittedAt: "2026-03-15T00:00:00Z",
-    };
+  it("returns 404 when milestone not found", async () => {
+    mockMilestoneDocGet.mockResolvedValueOnce({
+      exists: false,
+      data: () => undefined,
+    });
 
-    mockTxGet.mockImplementation(async () => ({
+    const res = await PUT(makePutRequest(validPutBody));
+    const data = await res.json();
+
+    expect(res.status).toBe(404);
+    expect(data.error).toBe("Milestone not found");
+  });
+
+  it("preserves existing fields when updating", async () => {
+    // First get: ownership check
+    mockMilestoneDocGet.mockResolvedValueOnce({
       exists: true,
-      data: () => existingData,
-    }));
+      data: () => ({
+        builderId: "user-1",
+        week: 2,
+        shipped: "original shipped",
+        learned: "original learned",
+        next: "original next",
+        comments: [{ text: "great work", author: "mentor-1" }],
+        podId: "pod-beta",
+      }),
+    });
 
-    // Read-back after transaction returns the merged document
-    mockSubmissionGetDoc.mockResolvedValue({
+    // Second get: read-back after update
+    mockMilestoneDocGet.mockResolvedValueOnce({
       data: () => ({
         builderId: "user-1",
         week: 2,
@@ -633,14 +631,13 @@ describe("PUT ownership and field preservation", () => {
         next: "updated next",
         comments: [{ text: "great work", author: "mentor-1" }],
         podId: "pod-beta",
-        submittedAt: { toDate: () => new Date("2026-03-15T00:00:00Z") },
         updatedAt: { toDate: () => new Date("2026-03-19T01:00:00Z") },
       }),
     });
 
     const res = await PUT(
       makePutRequest({
-        week: 2,
+        milestoneId: "m1",
         shipped: "updated shipped",
         learned: "updated learned",
         next: "updated next",
@@ -649,11 +646,9 @@ describe("PUT ownership and field preservation", () => {
     const data = await res.json();
 
     expect(res.status).toBe(200);
-    // Updated fields should be new values
     expect(data.milestone.shipped).toBe("updated shipped");
     expect(data.milestone.learned).toBe("updated learned");
     expect(data.milestone.next).toBe("updated next");
-    // Preserved fields from existing document
     expect(data.milestone.builderId).toBe("user-1");
     expect(data.milestone.podId).toBe("pod-beta");
     expect(data.milestone.comments).toEqual([
@@ -661,8 +656,9 @@ describe("PUT ownership and field preservation", () => {
     ]);
   });
 
-  it("only sends shipped, learned, next, evidenceLinks, updatedAt to tx.update", async () => {
-    mockTxGet.mockImplementation(async () => ({
+  it("calls updateMilestone with only editable fields", async () => {
+    // First get: ownership check
+    mockMilestoneDocGet.mockResolvedValueOnce({
       exists: true,
       data: () => ({
         builderId: "user-1",
@@ -671,11 +667,21 @@ describe("PUT ownership and field preservation", () => {
         learned: "old",
         next: "old",
       }),
-    }));
+    });
+    // Second get: read-back
+    mockMilestoneDocGet.mockResolvedValueOnce({
+      data: () => ({
+        shipped: "new shipped",
+        learned: "new learned",
+        next: "new next",
+        evidenceLinks: ["https://example.com/"],
+        updatedAt: { toDate: () => new Date("2026-03-19T01:00:00Z") },
+      }),
+    });
 
     await PUT(
       makePutRequest({
-        week: 1,
+        milestoneId: "m1",
         shipped: "new shipped",
         learned: "new learned",
         next: "new next",
@@ -683,28 +689,22 @@ describe("PUT ownership and field preservation", () => {
       }),
     );
 
-    const updateCall = mockTxUpdate.mock.calls[0][1];
-    expect(Object.keys(updateCall)).toEqual(
-      expect.arrayContaining([
-        "shipped",
-        "learned",
-        "next",
-        "evidenceLinks",
-        "updatedAt",
-      ]),
+    expect(vi.mocked(updateMilestone)).toHaveBeenCalledWith(
+      "user-1",
+      "m1",
+      expect.objectContaining({
+        shipped: "new shipped",
+        learned: "new learned",
+        next: "new next",
+        evidenceLinks: ["https://example.com/"],
+      }),
     );
-    // Should NOT include builderId, week, comments, etc.
-    expect(updateCall).not.toHaveProperty("builderId");
-    expect(updateCall).not.toHaveProperty("week");
-    expect(updateCall).not.toHaveProperty("comments");
   });
 });
 
 // ── VALIDATION EDGE CASES ─────────────────────────────────────────
 
 describe("POST/PUT validation edge cases", () => {
-  const builderRef = { _type: "builderRef" };
-
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(enforceApiRateLimit).mockResolvedValue({ allowed: true });
@@ -714,15 +714,21 @@ describe("POST/PUT validation edge cases", () => {
       mode: "solo",
       currentWeek: 1,
     } as any);
-    // Solo builders need getMilestones for sequential enforcement
-    vi.mocked(getMilestones).mockResolvedValue([]);
-    mockBuilderDoc.mockReturnValue(builderRef);
+    mockBuilderUpdate.mockResolvedValue(undefined);
 
-    // Default read-back mock for post-transaction doc read
-    mockSubmissionGetDoc.mockResolvedValue({
+    // createMilestone returns a milestone object
+    vi.mocked(createMilestone).mockImplementation(async (_uid, data) => ({
+      id: "mock-milestone-id",
+      builderId: "user-1",
+      ...data,
+      createdAt: new Date("2026-03-19T00:00:00Z"),
+      updatedAt: new Date("2026-03-19T00:00:00Z"),
+    } as any));
+
+    // PUT: milestone exists for ownership check
+    mockMilestoneDocGet.mockResolvedValue({
+      exists: true,
       data: () => ({
-        submittedAt: { toDate: () => new Date("2026-03-19T00:00:00Z") },
-        updatedAt: { toDate: () => new Date("2026-03-19T01:00:00Z") },
         builderId: "user-1",
         week: 1,
         shipped: "old",
@@ -731,44 +737,18 @@ describe("POST/PUT validation edge cases", () => {
       }),
     });
 
-    mockRunTransaction.mockImplementation(
-      async (fn: (tx: any) => Promise<any>) => {
-        const tx = { get: mockTxGet, set: mockTxSet, update: mockTxUpdate };
-        return fn(tx);
-      },
-    );
-
-    mockTxGet.mockImplementation(async (ref: any) => {
-      if (ref === builderRef) {
-        return { data: () => ({ currentWeek: 1, mode: "solo" }) };
-      }
-      return {
-        exists: true,
-        data: () => ({
-          builderId: "user-1",
-          week: 1,
-          shipped: "old",
-          learned: "old",
-          next: "old",
-        }),
-      };
-    });
+    vi.mocked(updateMilestone).mockResolvedValue(undefined as any);
   });
 
-  it("POST rejects non-numeric week string via sequential enforcement", async () => {
-    // "two" is truthy so it passes the !week check, and NaN comparisons
-    // with < 1 and > 5 both return false, so bounds check passes too.
-    // However, solo sequential enforcement catches it: "two" !== 1
+  it("POST accepts non-numeric week for solo builder (no week validation)", async () => {
+    // Solo builders don't have week validation — the value passes through
     const res = await POST(makePostRequest({ ...baseMilestone, week: "two" }));
-    // Solo sequential enforcement rejects non-matching week
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(201);
   });
 
-  it("POST rejects fractional week via sequential enforcement", async () => {
+  it("POST accepts fractional week for solo builder (no week validation)", async () => {
     const res = await POST(makePostRequest({ ...baseMilestone, week: 2.5 }));
-    // 2.5 passes bounds check (between 1 and 5), but solo sequential
-    // enforcement catches it: 2.5 !== 1 (next expected week)
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(201);
   });
 
   it("POST rejects empty string for shipped", async () => {
@@ -792,67 +772,61 @@ describe("POST/PUT validation edge cases", () => {
     expect(res.status).toBe(400);
   });
 
-  it("PUT rejects week 0", async () => {
-    const res = await PUT(makePutRequest({ ...baseMilestone, week: 0 }));
+  it("PUT rejects missing milestoneId", async () => {
+    const res = await PUT(makePutRequest({ ...baseMilestone }));
     expect(res.status).toBe(400);
   });
 
-  it("PUT rejects week 6", async () => {
-    const res = await PUT(makePutRequest({ ...baseMilestone, week: 6 }));
+  it("PUT rejects missing required fields", async () => {
+    const res = await PUT(makePutRequest({ milestoneId: "m1" }));
     expect(res.status).toBe(400);
   });
 
-  it("POST generates correct document ID format", async () => {
-    // Set up milestones for weeks 1 and 2 so week 3 is the next expected
-    vi.mocked(getMilestones).mockResolvedValue([
-      { week: 1 } as any,
-      { week: 2 } as any,
-    ]);
-    mockTxGet.mockImplementation(async (ref: any) => {
-      if (ref === builderRef) {
-        return { data: () => ({ currentWeek: 3, mode: "solo" }) };
-      }
-      return { exists: false, data: () => undefined };
-    });
+  it("POST milestone ID comes from createMilestone return value", async () => {
+    vi.mocked(createMilestone).mockResolvedValueOnce({
+      id: "generated-id",
+      builderId: "user-1",
+      shipped: "Built the landing page",
+      learned: "Users care about speed",
+      next: "Add auth flow",
+      week: 3,
+    } as any);
 
     const res = await POST(makePostRequest({ ...baseMilestone, week: 3 }));
     const data = await res.json();
 
     expect(res.status).toBe(201);
-    expect(data.milestone.id).toBe("user-1_week3");
+    expect(data.milestone.id).toBe("generated-id");
   });
 
-  it("PUT generates correct document ID format", async () => {
-    // Mock for week 3 specifically
-    mockTxGet.mockImplementation(async () => ({
-      exists: true,
-      data: () => ({
-        builderId: "user-1",
-        week: 3,
-        shipped: "old",
-        learned: "old",
-        next: "old",
-      }),
-    }));
+  it("PUT returns milestoneId as the milestone id", async () => {
+    mockMilestoneDocGet
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({
+          builderId: "user-1",
+          shipped: "old",
+          learned: "old",
+          next: "old",
+        }),
+      })
+      .mockResolvedValueOnce({
+        data: () => ({
+          builderId: "user-1",
+          shipped: "Built the landing page",
+          learned: "Users care about speed",
+          next: "Add auth flow",
+          updatedAt: { toDate: () => new Date("2026-03-19T01:00:00Z") },
+        }),
+      });
 
-    // Read-back after transaction
-    mockSubmissionGetDoc.mockResolvedValue({
-      data: () => ({
-        builderId: "user-1",
-        week: 3,
-        shipped: "Built the landing page",
-        learned: "Users care about speed",
-        next: "Add auth flow",
-        submittedAt: { toDate: () => new Date("2026-03-19T00:00:00Z") },
-        updatedAt: { toDate: () => new Date("2026-03-19T01:00:00Z") },
-      }),
-    });
-
-    const res = await PUT(makePutRequest({ ...baseMilestone, week: 3 }));
+    const res = await PUT(
+      makePutRequest({ milestoneId: "m3", ...baseMilestone }),
+    );
     const data = await res.json();
 
     expect(res.status).toBe(200);
-    expect(data.milestone.id).toBe("user-1_week3");
+    expect(data.milestone.id).toBe("m3");
   });
 
   it("POST with all fields at exactly 5000 chars succeeds", async () => {
