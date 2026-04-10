@@ -55,74 +55,62 @@ export function OwnerToolbar({ builderUid }: Props) {
   const applicationSnippet = `Here's my project page instead of a resume: ${pageUrl}\n\nIt includes my live project, GitHub activity, weekly milestones, and peer endorsements — all verified.`;
 
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
-      <div className="flex flex-col gap-1 rounded-2xl border border-border bg-card/95 backdrop-blur-sm px-4 py-3 shadow-lg">
+    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-lg sm:w-auto">
+      <div className="flex flex-col gap-1 rounded-2xl border border-border bg-card/95 backdrop-blur-sm px-3 py-2.5 sm:px-4 sm:py-3 shadow-lg">
         {/* Nav row */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
           <Link
             href={`/b/${window.location.pathname.split("/b/")[1]}/edit`}
             className="bg-primary text-primary-foreground px-4 py-1.5 rounded-full text-xs font-medium hover:bg-primary-hover transition-colors no-underline"
           >
             Edit page
           </Link>
-          <span className="text-border">|</span>
+          <span className="text-border hidden sm:inline">|</span>
           <Link
             href="/dashboard"
-            className="text-xs text-muted-foreground hover:text-foreground transition-colors no-underline"
+            className="text-xs text-muted-foreground hover:text-foreground transition-colors no-underline py-1"
           >
             Dashboard
           </Link>
-          <span className="text-border">|</span>
+          <span className="text-border hidden sm:inline">|</span>
           <Link
             href="/dashboard/settings"
-            className="text-xs text-muted-foreground hover:text-foreground transition-colors no-underline"
+            className="text-xs text-muted-foreground hover:text-foreground transition-colors no-underline py-1"
           >
-            Edit profile
+            Profile
           </Link>
-          <span className="text-border">|</span>
+          <span className="text-border hidden sm:inline">|</span>
           <Link
             href="/dashboard/projects"
-            className="text-xs text-muted-foreground hover:text-foreground transition-colors no-underline"
+            className="text-xs text-muted-foreground hover:text-foreground transition-colors no-underline py-1"
           >
             Projects
           </Link>
-          <span className="text-border">|</span>
+          <span className="text-border hidden sm:inline">|</span>
           <Link
             href="/dashboard/log"
-            className="text-xs text-muted-foreground hover:text-foreground transition-colors no-underline"
+            className="text-xs text-muted-foreground hover:text-foreground transition-colors no-underline py-1"
           >
             Log work
           </Link>
         </div>
         {/* Use your page row */}
-        <div className="flex items-center gap-2 border-t border-border pt-1.5">
+        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-border pt-1.5">
           <span className="text-[10px] text-muted-foreground/50 uppercase tracking-wider mr-1">
             Use your page
           </span>
           <button
             onClick={() => void copyText(pageUrl, "link")}
-            className="text-[11px] text-primary/60 hover:text-primary transition-colors"
+            className="text-[11px] text-primary/60 hover:text-primary transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
           >
             {copied === "link" ? "Copied!" : "Copy link"}
           </button>
           <span className="text-border">·</span>
           <button
             onClick={() => void copyText(applicationSnippet, "app")}
-            className="text-[11px] text-primary/60 hover:text-primary transition-colors"
+            className="text-[11px] text-primary/60 hover:text-primary transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
           >
             {copied === "app" ? "Copied!" : "Copy for application"}
-          </button>
-          <span className="text-border">·</span>
-          <button
-            onClick={() =>
-              window.open(
-                `/api/export/pdf?handle=${window.location.pathname.split("/b/")[1]}`,
-                "_blank",
-              )
-            }
-            className="text-[11px] text-primary/60 hover:text-primary transition-colors"
-          >
-            Download PDF
           </button>
         </div>
       </div>

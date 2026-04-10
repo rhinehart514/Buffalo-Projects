@@ -303,13 +303,22 @@ export async function createPod(data: {
   name: string;
   leadId: string;
   memberIds: string[];
+  cohortId?: string;
 }): Promise<Pod> {
+  const cohortId = data.cohortId ?? "spring-2026";
   const ref = await adminDb.collection("pods").add({
     ...data,
-    cohort: "spring-2026",
+    cohortId,
+    cohort: cohortId, // backward compat
     createdAt: FieldValue.serverTimestamp(),
   });
-  return { id: ref.id, ...data, cohort: "spring-2026", createdAt: new Date() };
+  return {
+    id: ref.id,
+    ...data,
+    cohortId,
+    cohort: cohortId,
+    createdAt: new Date(),
+  };
 }
 
 export async function addToPod(

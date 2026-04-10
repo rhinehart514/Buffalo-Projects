@@ -65,6 +65,9 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // framer-motion 12.x re-exports from motion-dom/motion-utils bare specifiers;
+  // webpack can't resolve them without transpilation.
+  transpilePackages: ["framer-motion", "motion-dom", "motion-utils"],
   eslint: {
     // ESLint is run separately in CI; skip during Vercel build to unblock deploys.
     ignoreDuringBuilds: true,

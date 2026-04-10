@@ -108,10 +108,17 @@ export function ProjectsScreen() {
   if (viewState === "loading") {
     return (
       <PageShell title="Projects" maxWidth="4xl">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div className="h-40 animate-pulse rounded-xl bg-input" />
-          <div className="h-40 animate-pulse rounded-xl bg-input" />
-          <div className="h-40 animate-pulse rounded-xl bg-input" />
+        <div className="animate-pulse space-y-4">
+          <div className="h-4 bg-zinc-800 rounded w-1/3" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="rounded-xl bg-zinc-800 p-5 space-y-3">
+                <div className="h-5 bg-zinc-700 rounded w-2/3" />
+                <div className="h-3 bg-zinc-700 rounded w-full" />
+                <div className="h-3 bg-zinc-700 rounded w-1/2" />
+              </div>
+            ))}
+          </div>
         </div>
       </PageShell>
     );

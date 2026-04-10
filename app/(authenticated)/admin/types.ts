@@ -22,12 +22,34 @@ export interface Application {
 
 export type Tab =
   | "applications"
-  | "info-sessions"
-  | "mentors"
   | "builders"
-  | "pods"
+  | "cohorts"
   | "opportunities"
   | "orgs";
+
+export interface CohortItem {
+  id: string;
+  name: string;
+  slug: string;
+  status: "upcoming" | "active" | "completed";
+  startDate: string;
+  endDate: string;
+  weeks: number;
+  tracks: string[];
+  description?: string;
+}
+
+export interface SessionItem {
+  id: string;
+  cohortId: string;
+  week: number;
+  type: string;
+  title: string;
+  description?: string;
+  zoomLink: string;
+  scheduledAt: string;
+  recordingUrl?: string;
+}
 
 export interface OrgItem {
   id: string;
@@ -55,14 +77,6 @@ export interface BuilderItem {
   projectTitle: string;
 }
 
-export interface PodItem {
-  id: string;
-  name: string;
-  leadId: string;
-  memberIds: string[];
-  cohort: string;
-}
-
 export interface OpportunityItem {
   id: string;
   title: string;
@@ -75,19 +89,3 @@ export interface OpportunityItem {
   active: boolean;
 }
 
-export interface InfoSessionSignup {
-  id: string;
-  name: string;
-  email: string;
-  interest?: string;
-  submittedAt: string;
-}
-
-export interface Mentor {
-  id: string;
-  name: string;
-  email: string;
-  expertise?: string;
-  contributionTypes?: string[];
-  submittedAt: string;
-}

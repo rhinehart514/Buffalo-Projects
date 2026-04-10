@@ -1,13 +1,16 @@
+// Default order: Journey is the hero (second after identity).
+// GitHub-specific sections (languages, top-repos) are last — most builders
+// aren't devs, and these only render when GitHub is connected.
 export const PROOF_PAGE_SECTIONS = [
-  "languages",
-  "top-repos",
+  "journey",
   "projects",
   "project-thinking",
   "vouches",
-  "journey",
   "github-activity",
   "metrics",
   "opportunities",
+  "languages",
+  "top-repos",
 ] as const;
 
 export type ProofPageSection = (typeof PROOF_PAGE_SECTIONS)[number];

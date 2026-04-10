@@ -3,47 +3,48 @@ import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
-import { getBuilder, getMilestones } from "@/services/acceleratorService";
+import { getBuilder } from "@/services/acceleratorService";
 import { adminDb } from "@/services/firebaseAdmin";
+import {
+  createMilestone,
+  getMilestones,
+  getMilestonesByProject,
+  updateMilestone,
+} from "@/services/milestoneService";
 import type { Week } from "@/types/accelerator";
-
-interface FirestoreTimestamp {
-  toDate: () => Date;
-}
 
 const MAX_FIELD_LENGTH = 5000;
 const MAX_EVIDENCE_LINKS = 10;
-
 const MAX_PHOTOS = 5;
 
-function validateMilestoneInput(body: {
-  week?: number;
+function sanitizeUrls(urls: unknown[], max: number): string[] {
+  const result: string[] = [];
+  if (!Array.isArray(urls)) {return result;}
+  for (const raw of urls.slice(0, max)) {
+    if (typeof raw !== "string") {continue;}
+    try {
+      const url = new URL(raw);
+      if (url.protocol === "http:" || url.protocol === "https:") {
+        result.push(url.href);
+      }
+    } catch {
+      // Skip invalid URLs
+    }
+  }
+  return result;
+}
+
+function validateFields(body: {
   shipped?: string;
   learned?: string;
   next?: string;
-  evidenceLinks?: string[];
-  photos?: string[];
-}): {
-  error?: string;
-  week: number;
-  shipped: string;
-  learned: string;
-  next: string;
-  sanitizedLinks: string[];
-  sanitizedPhotos: string[];
-} {
-  const { week, shipped, learned, next, evidenceLinks, photos } = body;
+  evidenceLinks?: unknown[];
+  photos?: unknown[];
+}): { error?: string; shipped: string; learned: string; next: string; links: string[]; photos: string[] } {
+  const { shipped, learned, next, evidenceLinks, photos } = body;
 
-  if (!week || !shipped || !learned || !next) {
-    return {
-      error: "week, shipped, learned, and next are required",
-      week: 0,
-      shipped: "",
-      learned: "",
-      next: "",
-      sanitizedLinks: [],
-      sanitizedPhotos: [],
-    };
+  if (!shipped || !learned || !next) {
+    return { error: "shipped, learned, and next are required", shipped: "", learned: "", next: "", links: [], photos: [] };
   }
 
   if (
@@ -51,66 +52,19 @@ function validateMilestoneInput(body: {
     learned.length > MAX_FIELD_LENGTH ||
     next.length > MAX_FIELD_LENGTH
   ) {
-    return {
-      error: "Fields cannot exceed 5000 characters",
-      week,
-      shipped,
-      learned,
-      next,
-      sanitizedLinks: [],
-      sanitizedPhotos: [],
-    };
+    return { error: "Fields cannot exceed 5000 characters", shipped, learned, next, links: [], photos: [] };
   }
 
-  const sanitizedLinks: string[] = [];
-  if (evidenceLinks && Array.isArray(evidenceLinks)) {
-    for (const link of evidenceLinks.slice(0, MAX_EVIDENCE_LINKS)) {
-      if (typeof link !== "string") {
-        continue;
-      }
-      try {
-        const url = new URL(link);
-        if (url.protocol === "http:" || url.protocol === "https:") {
-          sanitizedLinks.push(url.href);
-        }
-      } catch (_err) {
-        // Skip invalid URLs
-      }
-    }
-  }
-
-  // Sanitize photo URLs (must be valid Firebase Storage URLs or image URLs)
-  const sanitizedPhotos: string[] = [];
-  if (photos && Array.isArray(photos)) {
-    for (const photo of photos.slice(0, MAX_PHOTOS)) {
-      if (typeof photo !== "string") {
-        continue;
-      }
-      try {
-        const url = new URL(photo);
-        if (url.protocol === "http:" || url.protocol === "https:") {
-          sanitizedPhotos.push(url.href);
-        }
-      } catch (_err) {
-        // Skip invalid URLs
-      }
-    }
-  }
-
-  if (week < 1 || week > 5) {
-    return {
-      error: "week must be between 1 and 5",
-      week,
-      shipped,
-      learned,
-      next,
-      sanitizedLinks,
-      sanitizedPhotos,
-    };
-  }
-
-  return { week, shipped, learned, next, sanitizedLinks, sanitizedPhotos };
+  return {
+    shipped,
+    learned,
+    next,
+    links: sanitizeUrls(evidenceLinks ?? [], MAX_EVIDENCE_LINKS),
+    photos: sanitizeUrls(photos ?? [], MAX_PHOTOS),
+  };
 }
+
+// ── GET — list milestones from new subcollection ────────────────────
 
 export async function GET(request: Request) {
   const decoded = await verifyAuth(request);
@@ -119,7 +73,13 @@ export async function GET(request: Request) {
   }
 
   try {
-    const milestones = await getMilestones(decoded.uid);
+    const url = new URL(request.url);
+    const projectId = url.searchParams.get("projectId");
+
+    const milestones = projectId
+      ? await getMilestonesByProject(decoded.uid, projectId)
+      : await getMilestones(decoded.uid);
+
     return NextResponse.json({ milestones });
   } catch (err) {
     console.error("Error fetching milestones:", err);
@@ -129,6 +89,8 @@ export async function GET(request: Request) {
     );
   }
 }
+
+// ── POST — create milestone in new subcollection ────────────────────
 
 export async function POST(request: Request) {
   const rateLimit = await enforceApiRateLimit(request);
@@ -151,25 +113,32 @@ export async function POST(request: Request) {
     }
 
     const body = (await request.json()) as {
-      week?: number;
       shipped?: string;
       learned?: string;
       next?: string;
-      evidenceLinks?: string[];
-      photos?: string[];
+      evidenceLinks?: unknown[];
+      photos?: unknown[];
+      projectId?: string;
+      week?: number;
     };
 
-    const validated = validateMilestoneInput(body);
+    const validated = validateFields(body);
     if (validated.error) {
       return NextResponse.json({ error: validated.error }, { status: 400 });
     }
 
-    const { week, shipped, learned, next, sanitizedLinks, sanitizedPhotos } =
-      validated;
+    const { shipped, learned, next, links, photos } = validated;
 
-    // Cohort builders must follow sequence
-    if (builder.mode === "cohort" && builder.currentWeek !== undefined) {
-      if (week !== builder.currentWeek) {
+    // Cohort builders with a week must follow sequence
+    const week = body.week as Week | undefined;
+    if (builder.mode === "cohort" && week !== undefined) {
+      if (week < 1 || week > 5) {
+        return NextResponse.json(
+          { error: "week must be between 1 and 5" },
+          { status: 400 },
+        );
+      }
+      if (builder.currentWeek !== undefined && week !== builder.currentWeek) {
         return NextResponse.json(
           { error: "Can only submit milestone for your current week" },
           { status: 400 },
@@ -177,116 +146,71 @@ export async function POST(request: Request) {
       }
     }
 
-    // Solo builders must submit sequentially: week N+1 requires week N
-    if (builder.mode === "solo") {
-      const existingMilestones = await getMilestones(decoded.uid);
-      const submittedWeeks = existingMilestones.map((m) => m.week);
-      const nextExpectedWeek =
-        submittedWeeks.length === 0 ? 1 : Math.max(...submittedWeeks) + 1;
-      if (week !== nextExpectedWeek) {
-        return NextResponse.json(
-          {
-            error:
-              week > nextExpectedWeek
-                ? `Complete week ${nextExpectedWeek} before submitting week ${week}`
-                : `Week ${week} has already been submitted`,
-          },
-          { status: 400 },
-        );
-      }
-    }
-
-    const docId = `${decoded.uid}_week${week}`;
-    let newWeek: Week = week as Week;
+    // For cohort builders with a week, advance currentWeek in a transaction
+    let newWeek: Week | undefined;
     let completed = false;
 
-    await adminDb.runTransaction(async (tx) => {
-      const builderRef = adminDb.collection("builders").doc(decoded.uid);
-      const milestoneRef = adminDb.collection("submissions").doc(docId);
+    if (builder.mode === "cohort" && week !== undefined) {
+      await adminDb.runTransaction(async (tx) => {
+        const builderRef = adminDb.collection("builders").doc(decoded.uid);
+        const builderSnap = await tx.get(builderRef);
+        const currentBuilder = builderSnap.data() as
+          | { currentWeek?: Week; mode?: string }
+          | undefined;
 
-      const builderSnap = await tx.get(builderRef);
-      const currentBuilder = builderSnap.data() as
-        | { currentWeek?: Week; mode?: string }
-        | undefined;
-      if (!currentBuilder) {
-        throw new Error("Week mismatch — builder may have already advanced");
-      }
-      if (
-        currentBuilder.mode === "cohort" &&
-        currentBuilder.currentWeek !== week
-      ) {
-        throw new Error("Week mismatch — builder may have already advanced");
-      }
+        if (!currentBuilder) {
+          throw new Error("Builder not found in transaction");
+        }
+        if (
+          currentBuilder.mode === "cohort" &&
+          currentBuilder.currentWeek !== week
+        ) {
+          throw new Error("Week mismatch — builder may have already advanced");
+        }
 
-      tx.set(
-        milestoneRef,
-        {
-          builderId: decoded.uid,
-          ...(builder.podId ? { podId: builder.podId } : {}),
-          week,
-          shipped,
-          learned,
-          next,
-          evidenceLinks: sanitizedLinks,
-          photos: sanitizedPhotos,
-          comments: [],
-          submittedAt: FieldValue.serverTimestamp(),
-        },
-        { merge: true },
-      );
+        const txWeek = currentBuilder.currentWeek ?? (week);
+        newWeek = txWeek < 5 ? ((txWeek + 1) as Week) : txWeek;
+        completed = week === 5;
 
-      const txWeek = currentBuilder.currentWeek ?? (week as Week);
-      newWeek = txWeek < 5 ? ((txWeek + 1) as Week) : txWeek;
-      completed = week === 5;
+        if (currentBuilder.currentWeek && currentBuilder.currentWeek < 5) {
+          tx.update(builderRef, {
+            currentWeek: newWeek,
+            lastActiveAt: FieldValue.serverTimestamp(),
+          });
+        } else if (completed) {
+          tx.update(builderRef, {
+            status: "completed",
+            lastActiveAt: FieldValue.serverTimestamp(),
+          });
+        } else {
+          tx.update(builderRef, {
+            lastActiveAt: FieldValue.serverTimestamp(),
+          });
+        }
+      });
+    } else {
+      // Solo builders — just update lastActiveAt
+      await adminDb
+        .collection("builders")
+        .doc(decoded.uid)
+        .update({ lastActiveAt: FieldValue.serverTimestamp() });
+    }
 
-      if (currentBuilder.currentWeek && currentBuilder.currentWeek < 5) {
-        tx.update(builderRef, {
-          currentWeek: newWeek,
-          lastActiveAt: FieldValue.serverTimestamp(),
-        });
-      } else if (completed) {
-        tx.update(builderRef, {
-          status: "completed",
-          lastActiveAt: FieldValue.serverTimestamp(),
-        });
-      } else {
-        tx.update(builderRef, {
-          lastActiveAt: FieldValue.serverTimestamp(),
-        });
-      }
+    const milestone = await createMilestone(decoded.uid, {
+      shipped,
+      learned,
+      next,
+      projectId: body.projectId,
+      evidenceLinks: links,
+      photos,
+      ...(builder.podId ? { podId: builder.podId } : {}),
+      ...(week !== undefined ? { week } : {}),
     });
-
-    // Read back the milestone doc to get the real server timestamp
-    const savedDoc = await adminDb.collection("submissions").doc(docId).get();
-    const savedData = savedDoc.data() as
-      | (Record<string, unknown> & {
-          submittedAt?: FirestoreTimestamp | string;
-        })
-      | undefined;
-    const rawSubmittedAt = savedData?.submittedAt;
-    const submittedAt =
-      rawSubmittedAt &&
-      typeof rawSubmittedAt === "object" &&
-      "toDate" in rawSubmittedAt
-        ? rawSubmittedAt.toDate().toISOString()
-        : new Date().toISOString();
 
     return NextResponse.json(
       {
-        milestone: {
-          id: docId,
-          builderId: decoded.uid,
-          ...(builder.podId ? { podId: builder.podId } : {}),
-          week,
-          shipped,
-          learned,
-          next,
-          evidenceLinks: sanitizedLinks,
-          photos: sanitizedPhotos,
-          comments: [],
-          submittedAt,
-        },
-        currentWeek: newWeek,
+        milestone,
+        ...(newWeek !== undefined ? { currentWeek: newWeek } : {}),
         completed,
       },
       { status: 201 },
@@ -306,6 +230,8 @@ export async function POST(request: Request) {
   }
 }
 
+// ── PUT — update milestone in new subcollection ─────────────────────
+
 export async function PUT(request: Request) {
   const rateLimit = await enforceApiRateLimit(request);
   if (!rateLimit.allowed && rateLimit.response) {
@@ -319,86 +245,66 @@ export async function PUT(request: Request) {
 
   try {
     const body = (await request.json()) as {
-      week?: number;
+      milestoneId?: string;
       shipped?: string;
       learned?: string;
       next?: string;
-      evidenceLinks?: string[];
-      photos?: string[];
+      evidenceLinks?: unknown[];
+      photos?: unknown[];
     };
 
-    const validated = validateMilestoneInput(body);
+    if (!body.milestoneId) {
+      return NextResponse.json(
+        { error: "milestoneId is required" },
+        { status: 400 },
+      );
+    }
+
+    const validated = validateFields(body);
     if (validated.error) {
       return NextResponse.json({ error: validated.error }, { status: 400 });
     }
 
-    const { week, shipped, learned, next, sanitizedLinks, sanitizedPhotos } =
-      validated;
+    const { shipped, learned, next, links, photos } = validated;
 
-    const docId = `${decoded.uid}_week${week}`;
+    // Verify ownership by reading the doc first
+    const docRef = adminDb
+      .collection("builders")
+      .doc(decoded.uid)
+      .collection("milestones")
+      .doc(body.milestoneId);
+    const docSnap = await docRef.get();
 
-    await adminDb.runTransaction(async (tx) => {
-      const milestoneRef = adminDb.collection("submissions").doc(docId);
-      const milestoneSnap = await tx.get(milestoneRef);
-
-      if (!milestoneSnap.exists) {
-        throw new Error("Milestone not found");
-      }
-
-      const existing = milestoneSnap.data() as { builderId?: string };
-      if (existing.builderId !== decoded.uid) {
-        throw new Error("Not authorized to edit this milestone");
-      }
-
-      tx.update(milestoneRef, {
-        shipped,
-        learned,
-        next,
-        evidenceLinks: sanitizedLinks,
-        photos: sanitizedPhotos,
-        updatedAt: FieldValue.serverTimestamp(),
-      });
-    });
-
-    // Read back the milestone doc to get the real server timestamps
-    const updatedDoc = await adminDb.collection("submissions").doc(docId).get();
-    const updatedData = updatedDoc.data() as
-      | (Record<string, unknown> & {
-          updatedAt?: FirestoreTimestamp;
-          submittedAt?: FirestoreTimestamp | string;
-        })
-      | undefined;
-    const rawUpdatedAt = updatedData?.updatedAt;
-    const rawSubmittedAt = updatedData?.submittedAt;
-    const milestone = {
-      id: docId,
-      ...updatedData,
-      updatedAt:
-        rawUpdatedAt && typeof rawUpdatedAt.toDate === "function"
-          ? rawUpdatedAt.toDate().toISOString()
-          : new Date().toISOString(),
-      submittedAt:
-        rawSubmittedAt &&
-        typeof rawSubmittedAt === "object" &&
-        "toDate" in rawSubmittedAt
-          ? rawSubmittedAt.toDate().toISOString()
-          : rawSubmittedAt,
-    };
-
-    return NextResponse.json({ milestone });
-  } catch (err) {
-    if (err instanceof Error && err.message === "Milestone not found") {
+    if (!docSnap.exists) {
       return NextResponse.json(
         { error: "Milestone not found" },
         { status: 404 },
       );
     }
-    if (err instanceof Error && err.message.includes("Not authorized")) {
-      return NextResponse.json(
-        { error: "Not authorized to edit this milestone" },
-        { status: 403 },
-      );
-    }
+
+    await updateMilestone(decoded.uid, body.milestoneId, {
+      shipped,
+      learned,
+      next,
+      evidenceLinks: links,
+      photos,
+    });
+
+    // Read back to return updated data
+    const updatedSnap = await docRef.get();
+    const updatedData = updatedSnap.data() as Record<string, unknown>;
+    const updatedAtField = updatedData["updatedAt"] as
+      | { toDate?: () => Date }
+      | undefined;
+
+    return NextResponse.json({
+      milestone: {
+        id: body.milestoneId,
+        ...updatedData,
+        updatedAt: updatedAtField?.toDate?.()?.toISOString() ?? new Date().toISOString(),
+      },
+    });
+  } catch (err) {
     console.error("Error updating milestone:", err);
     return NextResponse.json(
       { error: "Failed to update milestone. Please try again." },

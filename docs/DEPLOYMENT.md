@@ -88,11 +88,11 @@ Add the following variables (Production, Preview, Development) in **Project Sett
 
 1. **Local verification**
    ```bash
-   pnpm install
-   pnpm typecheck
-   pnpm lint
-   pnpm test
-   pnpm build
+   npm install
+   npm run typecheck
+   npm run lint
+   npm run test
+   npm run build
    ```
 2. Commit and push to `main` (or create a release branch).
 3. Vercel will build automatically. Monitor logs for:
@@ -101,7 +101,7 @@ Add the following variables (Production, Preview, Development) in **Project Sett
    - Edge runtime compatibility (rate limiting middleware)
 4. After deployment, run Playwright smoke tests against Preview/Production:
    ```bash
-   pnpm test:e2e -- --project=chromium --reporter=list
+   npm run test:e2e -- --project=chromium --reporter=list
    ```
 
 ## 8. Custom Domain
@@ -123,14 +123,14 @@ Add the following variables (Production, Preview, Development) in **Project Sett
 
 ## 10. Post-Deployment Checklist
 
-| Step                                                                                   | Notes |
-| -------------------------------------------------------------------------------------- | ----- |
+| Step                                                                                      | Notes |
+| ----------------------------------------------------------------------------------------- | ----- |
 | ✅ Run Lighthouse (Desktop + Mobile) on `/`, `/b/<handle>`, `/builders`, `/opportunities` |
 | ✅ Execute manual CSRF + rate-limit verification against API routes                       |
-| ✅ Confirm notification emails deliver to real inbox                                   |
-| ✅ Verify Firestore security rules using emulator tests if possible                    |
-| ✅ Check analytics events after first real traffic                                     |
-| ✅ Capture final screenshots for launch docs                                           |
+| ✅ Confirm notification emails deliver to real inbox                                      |
+| ✅ Verify Firestore security rules using emulator tests if possible                       |
+| ✅ Check analytics events after first real traffic                                        |
+| ✅ Capture final screenshots for launch docs                                              |
 
 ## 11. Rollback
 

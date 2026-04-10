@@ -4,15 +4,12 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { ApplicationCard } from "./components/ApplicationCard";
+import { CohortsPanel } from "./components/CohortsPanel";
 import { OpportunitiesPanel } from "./components/OpportunitiesPanel";
 import { OrgsPanel } from "./components/OrgsPanel";
-import { PodsPanel } from "./components/PodsPanel";
 import type {
   Application,
   BuilderItem,
-  InfoSessionSignup,
-  Mentor,
-  PodItem,
   Tab,
 } from "./types";
 
@@ -24,12 +21,8 @@ export function AdminDashboard() {
   const { user } = useAuthStore();
   const [tab, setTab] = useState<Tab>("applications");
   const [applications, setApplications] = useState<Application[]>([]);
-  const [infoSignups, setInfoSignups] = useState<InfoSessionSignup[]>([]);
-  const [mentors, setMentors] = useState<Mentor[]>([]);
   const [builders, setBuilders] = useState<BuilderItem[]>([]);
   const [buildersLoading, setBuildersLoading] = useState(false);
-  const [pods, setPods] = useState<PodItem[]>([]);
-  const [podsLoading, setPodsLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
 
@@ -129,56 +122,6 @@ export function AdminDashboard() {
   }, [filter, user]);
 
   useEffect(() => {
-    if (tab !== "info-sessions") {
-      return;
-    }
-    const load = async () => {
-      try {
-        const idToken = await getIdToken();
-        if (!idToken) {
-          return;
-        }
-        const res = await fetch("/api/admin/info-sessions", {
-          headers: { Authorization: `Bearer ${idToken}` },
-        });
-        if (res.ok) {
-          const data = (await res.json()) as { signups?: InfoSessionSignup[] };
-          setInfoSignups(data.signups ?? []);
-        }
-      } catch (err) {
-        console.error("Failed to getIdToken:", err);
-        toast.error("Something went wrong. Please try again.");
-      }
-    };
-    void load();
-  }, [tab]);
-
-  useEffect(() => {
-    if (tab !== "mentors") {
-      return;
-    }
-    const load = async () => {
-      try {
-        const idToken = await getIdToken();
-        if (!idToken) {
-          return;
-        }
-        const res = await fetch("/api/admin/mentors", {
-          headers: { Authorization: `Bearer ${idToken}` },
-        });
-        if (res.ok) {
-          const data = (await res.json()) as { mentors?: Mentor[] };
-          setMentors(data.mentors ?? []);
-        }
-      } catch (err) {
-        console.error("Failed to getIdToken:", err);
-        toast.error("Something went wrong. Please try again.");
-      }
-    };
-    void load();
-  }, [tab]);
-
-  useEffect(() => {
     if (tab !== "builders") {
       return;
     }
@@ -201,45 +144,6 @@ export function AdminDashboard() {
         toast.error("Something went wrong. Please try again.");
       } finally {
         setBuildersLoading(false);
-      }
-    };
-    void load();
-  }, [tab]);
-
-  useEffect(() => {
-    if (tab !== "pods") {
-      return;
-    }
-    const load = async () => {
-      setPodsLoading(true);
-      try {
-        const idToken = await getIdToken();
-        if (!idToken) {
-          return;
-        }
-
-        const [podsRes, buildersRes] = await Promise.all([
-          fetch("/api/admin/pods", {
-            headers: { Authorization: `Bearer ${idToken}` },
-          }),
-          fetch("/api/admin/builders", {
-            headers: { Authorization: `Bearer ${idToken}` },
-          }),
-        ]);
-
-        if (podsRes.ok) {
-          const podsData = (await podsRes.json()) as PodItem[];
-          setPods(podsData);
-        }
-        if (buildersRes.ok) {
-          const buildersData = (await buildersRes.json()) as BuilderItem[];
-          setBuilders(buildersData);
-        }
-      } catch (err) {
-        console.error("Failed to admin/builders:", err);
-        toast.error("Something went wrong. Please try again.");
-      } finally {
-        setPodsLoading(false);
       }
     };
     void load();
@@ -330,18 +234,16 @@ export function AdminDashboard() {
 
   return (
     <PageShell
-      title="Buffalo Projects — Cohort 1"
+      title="Buffalo Projects"
       subtitle="Admin panel"
       maxWidth="5xl"
     >
-      <div role="tablist" className="flex gap-1 border-b border-border">
+      <div role="tablist" className="flex gap-0.5 sm:gap-1 border-b border-border overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
         {(
           [
             "applications",
-            "info-sessions",
-            "mentors",
             "builders",
-            "pods",
+            "cohorts",
             "opportunities",
             "orgs",
           ] as const
@@ -351,7 +253,7 @@ export function AdminDashboard() {
             role="tab"
             aria-selected={tab === t}
             onClick={() => setTab(t)}
-            className={`px-4 py-3 text-sm transition-colors ${
+            className={`shrink-0 px-3 sm:px-4 py-3 text-xs sm:text-sm transition-colors ${
               tab === t
                 ? "border-b-2 border-primary text-foreground"
                 : "text-muted-foreground hover:text-muted-foreground"
@@ -364,39 +266,39 @@ export function AdminDashboard() {
 
       {tab === "applications" && (
         <>
-          <div className="mt-8 grid grid-cols-3 gap-4">
-            <div className="border border-border p-4">
-              <p className="text-2xl font-bold text-yellow-400">
+          <div className="mt-8 grid grid-cols-3 gap-2 sm:gap-4">
+            <div className="border border-border p-3 sm:p-4">
+              <p className="text-xl sm:text-2xl font-bold text-yellow-400">
                 {counts.pending}
               </p>
-              <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
+              <p className="text-[10px] sm:text-xs uppercase tracking-[0.15em] text-muted-foreground">
                 pending
               </p>
             </div>
-            <div className="border border-border p-4">
-              <p className="text-2xl font-bold text-green-400">
+            <div className="border border-border p-3 sm:p-4">
+              <p className="text-xl sm:text-2xl font-bold text-green-400">
                 {counts.accepted}
               </p>
-              <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
+              <p className="text-[10px] sm:text-xs uppercase tracking-[0.15em] text-muted-foreground">
                 accepted
               </p>
             </div>
-            <div className="border border-border p-4">
-              <p className="text-2xl font-bold text-red-400">
+            <div className="border border-border p-3 sm:p-4">
+              <p className="text-xl sm:text-2xl font-bold text-red-400">
                 {counts.rejected}
               </p>
-              <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
+              <p className="text-[10px] sm:text-xs uppercase tracking-[0.15em] text-muted-foreground">
                 rejected
               </p>
             </div>
           </div>
 
-          <div className="mt-6 flex gap-2">
+          <div className="mt-6 flex flex-wrap gap-2">
             {(["all", "pending", "accepted", "rejected"] as const).map((f) => (
               <button
                 key={f}
                 onClick={() => setFilter(f)}
-                className={`px-3 py-1 text-xs transition-all ${
+                className={`px-3 py-2 text-xs transition-all min-h-[44px] ${
                   filter === f
                     ? "bg-secondary text-foreground"
                     : "text-muted-foreground hover:text-muted-foreground"
@@ -427,100 +329,6 @@ export function AdminDashboard() {
             )}
           </div>
         </>
-      )}
-
-      {tab === "info-sessions" && (
-        <div className="mt-8 space-y-4">
-          <p className="text-sm text-muted-foreground">
-            {infoSignups.length} signups
-          </p>
-          {infoSignups.length === 0 ? (
-            <p className="py-10 text-center text-muted-foreground">
-              No info session signups yet.
-            </p>
-          ) : (
-            infoSignups.map((s) => (
-              <div key={s.id} className="border border-border p-5">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <h3 className="text-base font-semibold text-foreground">
-                      {s.name}
-                    </h3>
-                    <p className="text-sm text-muted-foreground">{s.email}</p>
-                  </div>
-                  <span className="text-xs text-muted-foreground">
-                    {s.submittedAt
-                      ? new Date(s.submittedAt).toLocaleDateString()
-                      : "—"}
-                  </span>
-                </div>
-                {s.interest && (
-                  <div className="mt-3">
-                    <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
-                      interest
-                    </p>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      {s.interest}
-                    </p>
-                  </div>
-                )}
-              </div>
-            ))
-          )}
-        </div>
-      )}
-
-      {tab === "mentors" && (
-        <div className="mt-8 space-y-4">
-          <p className="text-sm text-muted-foreground">
-            {mentors.length} mentors
-          </p>
-          {mentors.length === 0 ? (
-            <p className="py-10 text-center text-muted-foreground">
-              No mentor signups yet.
-            </p>
-          ) : (
-            mentors.map((m) => (
-              <div key={m.id} className="border border-border p-5">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <h3 className="text-base font-semibold text-foreground">
-                      {m.name}
-                    </h3>
-                    <p className="text-sm text-muted-foreground">{m.email}</p>
-                  </div>
-                  <span className="text-xs text-muted-foreground">
-                    {m.submittedAt
-                      ? new Date(m.submittedAt).toLocaleDateString()
-                      : "—"}
-                  </span>
-                </div>
-                {m.expertise && (
-                  <div className="mt-3">
-                    <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
-                      expertise
-                    </p>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      {m.expertise}
-                    </p>
-                  </div>
-                )}
-                {m.contributionTypes && m.contributionTypes.length > 0 && (
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {m.contributionTypes.map((ct) => (
-                      <span
-                        key={ct}
-                        className="rounded-full bg-secondary px-3 py-1 text-xs text-muted-foreground"
-                      >
-                        {ct}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))
-          )}
-        </div>
       )}
 
       {tab === "builders" && (
@@ -561,12 +369,6 @@ export function AdminDashboard() {
                     </div>
                   </div>
                   <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                    {b.podId && (
-                      <span>
-                        pod:{" "}
-                        {pods.find((p) => p.id === b.podId)?.name ?? b.podId}
-                      </span>
-                    )}
                     {b.currentWeek && <span>week {b.currentWeek}</span>}
                     <span>{b.status ?? "active"}</span>
                   </div>
@@ -582,14 +384,7 @@ export function AdminDashboard() {
         </div>
       )}
 
-      {tab === "pods" && (
-        <PodsPanel
-          pods={pods}
-          builders={builders}
-          loading={podsLoading}
-          onRefresh={() => setTab("pods")}
-        />
-      )}
+      {tab === "cohorts" && <CohortsPanel />}
 
       {tab === "opportunities" && <OpportunitiesPanel />}
 

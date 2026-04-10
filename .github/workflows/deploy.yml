@@ -3,17 +3,16 @@ name: Deploy to Production
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
 
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: "20"
           cache: "npm"
@@ -27,45 +26,22 @@ jobs:
       - name: Run tests
         run: npm test -- --passWithNoTests
 
-      - name: Build project
-        run: npm run build
-        env:
-          NEXT_PUBLIC_GEMINI_API_KEY: ${{ secrets.VITE_GEMINI_API_KEY }}
-          NEXT_PUBLIC_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
-          NEXT_PUBLIC_ANALYTICS_ID: ${{ secrets.VITE_ANALYTICS_ID }}
-          NEXT_PUBLIC_POSTHOG_KEY: ${{ secrets.VITE_POSTHOG_KEY }}
-
   deploy-vercel:
     needs: test
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: "20"
           cache: "npm"
 
       - name: Install dependencies
         run: npm ci
-
-      - name: Build for production
-        run: npm run build
-        env:
-          NEXT_PUBLIC_GEMINI_API_KEY: ${{ secrets.VITE_GEMINI_API_KEY }}
-          NEXT_PUBLIC_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
-          NEXT_PUBLIC_ANALYTICS_ID: ${{ secrets.VITE_ANALYTICS_ID }}
-          NEXT_PUBLIC_POSTHOG_KEY: ${{ secrets.VITE_POSTHOG_KEY }}
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          NEXT_PUBLIC_ENABLE_AI: true
-          NEXT_PUBLIC_ENABLE_ANALYTICS: true
-          NEXT_PUBLIC_ENABLE_ERROR_TRACKING: true
-          NEXT_PUBLIC_APP_URL: https://buffaloproject.com
-          NEXT_PUBLIC_SENTRY_ENVIRONMENT: production
 
       - name: Deploy to Vercel
         uses: amondnet/vercel-action@v25
@@ -79,14 +55,14 @@ jobs:
     needs: deploy-vercel
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Run Lighthouse CI
         uses: treosh/lighthouse-ci-action@v9
         with:
           urls: |
-            https://buffaloproject.com
-            https://buffaloproject.com/workspace/new
-            https://buffaloproject.com/projects
+            https://buffaloprojects.com
+            https://buffaloprojects.com/builders
+            https://buffaloprojects.com/opportunities
           uploadArtifacts: true
           temporaryPublicStorage: true

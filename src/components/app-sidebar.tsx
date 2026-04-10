@@ -7,14 +7,11 @@ import {
   IconSettings,
   IconLogout,
   IconPlugConnected,
-  IconUsers,
-  IconArrowRight,
   IconHeart,
-  IconUser,
   IconChevronUp,
   IconExternalLink,
   IconActivity,
-  IconTool,
+  IconUsers,
 } from "@tabler/icons-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -36,7 +33,6 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -55,11 +51,13 @@ interface NavItem {
   icon: ComponentType<any>;
   match: string;
   exactMatch?: boolean;
-  badge?: string;
 }
 
-function getNavItems(builderHandle: string | null): NavItem[] {
-  return [
+function getNavItems(
+  builderHandle: string | null,
+  builderMode: string | null,
+): NavItem[] {
+  const items: NavItem[] = [
     {
       title: "My Project Page",
       href: builderHandle ? `/b/${builderHandle}` : "/dashboard",
@@ -73,6 +71,18 @@ function getNavItems(builderHandle: string | null): NavItem[] {
       match: "/dashboard",
       exactMatch: true,
     },
+  ];
+
+  if (builderMode === "cohort") {
+    items.push({
+      title: "My Pod",
+      href: "/dashboard/pod",
+      icon: IconUsers,
+      match: "/dashboard/pod",
+    });
+  }
+
+  items.push(
     {
       title: "Projects",
       href: "/dashboard/projects",
@@ -96,20 +106,15 @@ function getNavItems(builderHandle: string | null): NavItem[] {
       href: "/dashboard/opportunities",
       icon: IconBriefcase,
       match: "/dashboard/opportunities",
-      badge: "Soon",
     },
-    {
-      title: "Tools",
-      href: "/dashboard/tools",
-      icon: IconTool,
-      match: "/dashboard/tools",
-    },
-  ];
+  );
+
+  return items;
 }
 
 export function AppSidebar() {
   const pathname = usePathname();
-  const { user, signOut, mentorMode, setMentorMode, builderHandle } =
+  const { user, signOut, mentorMode, setMentorMode, builderHandle, builderMode } =
     useAuthStore();
   const { isMobile, setOpenMobile } = useSidebar();
 
@@ -132,7 +137,7 @@ export function AppSidebar() {
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(href + "/");
 
-  const navItems = getNavItems(builderHandle);
+  const navItems = getNavItems(builderHandle, builderMode);
   const userInitial = user?.email?.charAt(0).toUpperCase() ?? "?";
   const displayName =
     user?.displayName || user?.email?.split("@")[0] || "Builder";
@@ -170,7 +175,7 @@ export function AppSidebar() {
                 const active = item.exactMatch
                   ? pathname === item.href
                   : isActive(item.match);
-                const isExternal =
+                const isProjectPage =
                   item.title === "My Project Page" && builderHandle;
                 return (
                   <SidebarMenuItem key={item.title}>
@@ -182,18 +187,22 @@ export function AppSidebar() {
                       <Link
                         href={item.href}
                         onClick={closeMobileOnNav}
-                        {...(isExternal
+                        className={
+                          isProjectPage
+                            ? "text-primary font-medium hover:text-primary"
+                            : undefined
+                        }
+                        {...(isProjectPage
                           ? { target: "_blank", rel: "noopener noreferrer" }
                           : {})}
                       >
-                        <item.icon size={18} stroke={1.5} />
+                        <item.icon
+                          size={18}
+                          stroke={1.5}
+                          className={isProjectPage ? "text-primary" : undefined}
+                        />
                         <span className="flex items-center gap-1.5">
                           {item.title}
-                          {item.badge && (
-                            <span className="rounded-full bg-primary/15 px-1.5 py-0.5 text-[9px] font-medium text-primary leading-none">
-                              {item.badge}
-                            </span>
-                          )}
                         </span>
                       </Link>
                     </SidebarMenuButton>
@@ -204,36 +213,6 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* ── Cohort section ── */}
-        <SidebarSeparator />
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground group-data-[collapsible=icon]:hidden">
-            Cohort
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Program">
-                  <Link href="/dashboard/pod" onClick={closeMobileOnNav}>
-                    <IconUsers
-                      size={18}
-                      stroke={1.5}
-                      className="text-primary"
-                    />
-                    <span className="flex items-center gap-1">
-                      Program
-                      <IconArrowRight
-                        size={14}
-                        stroke={1.5}
-                        className="text-primary"
-                      />
-                    </span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
       </SidebarContent>
 
       {/* ── Footer: settings + user ── */}
@@ -298,11 +277,14 @@ export function AppSidebar() {
 
                 <DropdownMenuItem asChild>
                   <Link
-                    href="/dashboard/profile"
+                    href={builderHandle ? `/b/${builderHandle}` : "/dashboard"}
                     onClick={closeMobileOnNav}
                     className="cursor-pointer"
+                    {...(builderHandle
+                      ? { target: "_blank", rel: "noopener noreferrer" }
+                      : {})}
                   >
-                    <IconUser size={14} stroke={1.5} className="mr-2" />
+                    <IconExternalLink size={14} stroke={1.5} className="mr-2" />
                     Your Project Page
                   </Link>
                 </DropdownMenuItem>

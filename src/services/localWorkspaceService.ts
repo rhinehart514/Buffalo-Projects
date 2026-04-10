@@ -1,4 +1,5 @@
-import { ProjectCode } from "../domain/shared/value-objects/ProjectCode";
+import { nanoid } from "nanoid";
+
 import type { Workspace, ProjectCategory } from "../types";
 import { logger } from "../utils/logger";
 
@@ -154,7 +155,7 @@ class LocalWorkspaceService {
   private generateUniqueCode(): string {
     let attempts = 0;
     while (attempts < 10) {
-      const code = ProjectCode.generate().value;
+      const code = `BUF-${nanoid(4).toUpperCase().replace(/[^A-Z0-9]/g, "0")}`;
       if (!this.getWorkspace(code)) {
         return code;
       }

@@ -58,17 +58,6 @@ export function middleware(request: NextRequest) {
   // URL REDIRECTS - Legacy routes → Clean unified IA
   // ============================================
 
-  // Legacy curriculum routes → Program teaser
-  if (
-    pathname === "/curriculum" ||
-    pathname === "/curriculum/builder" ||
-    pathname === "/curriculum/operator"
-  ) {
-    return applySecurityHeaders(
-      NextResponse.redirect(new URL("/program", request.url), 301),
-    );
-  }
-
   // Apply → Signup (Phase 3 — no application process, direct sign-up)
   if (pathname === "/apply") {
     return applySecurityHeaders(
@@ -148,9 +137,6 @@ export function middleware(request: NextRequest) {
     "/workspace", // Builder workspace
     "/showcase", // Creation flow + legacy redirects
     "/project", // Legacy redirects only
-    "/groups", // Deferred to '26
-    "/pod", // Pod pages
-    "/distribution", // Distribution tracker
     "/admin", // Admin dashboard
   ] as const;
 

@@ -23,21 +23,21 @@ Cohort members also get workspaces, pod accountability, and demo days.
 
 ## Tech Stack
 
-| Area | Tools |
-|------|-------|
-| Framework | Next.js (App Router) + React 18 |
-| Language | TypeScript |
-| Styling | Tailwind CSS + Radix UI |
-| Backend | Firebase (Auth, Firestore, Storage) + Next.js API routes |
-| Deployment | Vercel |
-| Testing | Vitest + Playwright |
+| Area       | Tools                                                    |
+| ---------- | -------------------------------------------------------- |
+| Framework  | Next.js (App Router) + React 18                          |
+| Language   | TypeScript                                               |
+| Styling    | Tailwind CSS + Radix UI                                  |
+| Backend    | Firebase (Auth, Firestore, Storage) + Next.js API routes |
+| Deployment | Vercel                                                   |
+| Testing    | Vitest + Playwright                                      |
 
 ## Getting Started
 
 ```bash
-pnpm install
+npm install
 cp .env.example .env.local   # Add Firebase, GitHub OAuth, Resend credentials
-pnpm dev                      # http://localhost:3000
+npm run dev                  # http://localhost:3000
 ```
 
 See [docs/DEVELOPMENT_GUIDE.md](./docs/DEVELOPMENT_GUIDE.md) for full setup.
@@ -45,13 +45,13 @@ See [docs/DEVELOPMENT_GUIDE.md](./docs/DEVELOPMENT_GUIDE.md) for full setup.
 ## Commands
 
 ```bash
-pnpm dev              # Dev server
-pnpm build            # Production build
-pnpm typecheck        # TypeScript
-pnpm lint             # ESLint (zero warnings)
-pnpm test             # Unit tests + coverage
-pnpm test:e2e         # E2E tests
-pnpm check:deep       # Full quality gate
+npm run dev           # Dev server
+npm run build         # Production build
+npm run typecheck     # TypeScript
+npm run lint          # ESLint (zero warnings)
+npm run test          # Unit tests + coverage
+npm run test:e2e      # E2E tests
+npm run check:deep    # Full quality gate
 ```
 
 ## Documentation
@@ -59,7 +59,6 @@ pnpm check:deep       # Full quality gate
 - [Development Guide](./docs/DEVELOPMENT_GUIDE.md) — setup, structure, commands
 - [Architecture](./docs/ARCHITECTURE.md) — technical architecture and patterns
 - [Deployment](./docs/DEPLOYMENT.md) — Vercel + Firebase production runbook
-- [Product Direction](./PRODUCT_DIRECTION.md) — thesis, features, and roadmap
 
 ## Security
 

@@ -5,10 +5,17 @@ import {
   AnimatedMilestoneCard,
   AnimatedMilestoneList,
 } from "../AnimatedMilestones";
+import { OwnerOnlyEmptyState } from "../OwnerOnlyEmptyState";
 import { ScrollReveal } from "../ScrollReveal";
 
 import { WEEK_PROMPTS } from "@/types/accelerator";
-import type { Builder, WeeklyMilestone, WorkEntry } from "@/types/accelerator";
+import type {
+  Builder,
+  Milestone,
+  Project,
+  WeeklyMilestone,
+  WorkEntry,
+} from "@/types/accelerator";
 
 function safeHostname(url: string): string | null {
   try {
@@ -46,9 +53,116 @@ function groupEntriesByDate(entries: WorkEntry[]): Map<string, WorkEntry[]> {
   return groups;
 }
 
+function toDate(d: unknown): Date {
+  if (d instanceof Date) {return d;}
+  if (d && typeof d === "object" && "toDate" in d) {
+    return (d as { toDate: () => Date }).toDate();
+  }
+  if (typeof d === "string") {
+    const parsed = new Date(d);
+    return isNaN(parsed.getTime()) ? new Date() : parsed;
+  }
+  return new Date();
+}
+
+function formatDate(d: Date): string {
+  return isNaN(d.getTime())
+    ? ""
+    : d.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+}
+
+// ── Evidence rendering (shared between legacy and new milestones) ───
+
+function EvidencePhotos({
+  photos,
+  idPrefix,
+}: {
+  photos: string[];
+  idPrefix: string;
+}) {
+  if (photos.length === 0) {return null;}
+  return (
+    <div className="grid grid-cols-3 gap-1.5 pt-1">
+      {photos.map((url, idx) => (
+        <div
+          key={`${idPrefix}-photo-${idx}`}
+          className="aspect-square rounded-md overflow-hidden"
+        >
+          <img
+            src={url}
+            alt={`Evidence photo ${idx + 1}`}
+            className="w-full h-full object-cover"
+            loading="lazy"
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function EvidenceLinks({
+  links,
+  idPrefix,
+}: {
+  links: string[];
+  idPrefix: string;
+}) {
+  if (links.length === 0) {return null;}
+  const imageLinks = links.filter(isImageUrl);
+  const nonImageLinks = [...new Set(links)].filter((url) => !isImageUrl(url));
+  return (
+    <div className="space-y-1.5 pt-1">
+      {imageLinks.length > 0 && (
+        <div className="grid grid-cols-3 gap-1.5">
+          {imageLinks.map((url, idx) => (
+            <div
+              key={`${idPrefix}-img-${idx}`}
+              className="aspect-square rounded-md overflow-hidden"
+            >
+              <img
+                src={url}
+                alt={`Evidence ${idx + 1}`}
+                className="w-full h-full object-cover"
+                loading="lazy"
+              />
+            </div>
+          ))}
+        </div>
+      )}
+      {nonImageLinks.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {nonImageLinks.map((url, idx) => {
+            const host = safeHostname(url);
+            if (!host) {return null;}
+            return (
+              <a
+                key={`${idPrefix}-evidence-${idx}`}
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-full bg-primary/10 border border-primary/20 px-2.5 py-0.5 text-[10px] text-primary/70 hover:text-primary transition-colors"
+              >
+                {host} ↗
+              </a>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Component ───────────────────────────────────────────────────────
+
 interface Props {
   builder: Builder;
   milestones: WeeklyMilestone[];
+  newMilestones?: Milestone[];
+  projects?: Project[];
   workEntries?: WorkEntry[];
   handle: string;
   commitActivity?: number[];
@@ -57,6 +171,8 @@ interface Props {
 export function ProofPageJourney({
   builder,
   milestones,
+  newMilestones = [],
+  projects = [],
   workEntries = [],
   handle,
   commitActivity,
@@ -67,6 +183,18 @@ export function ProofPageJourney({
   const sortedDates = [...entryGroups.keys()].sort((a, b) =>
     b.localeCompare(a),
   );
+
+  // Build a project name lookup for new milestones
+  const projectNames = new Map<string, string>();
+  for (const p of projects) {
+    projectNames.set(p.id, p.title);
+  }
+
+  // Combine both milestone sources: new milestones first (they're the primary
+  // going forward), then legacy milestones that don't have a matching new one.
+  const hasNewMilestones = newMilestones.length > 0;
+  const hasLegacyMilestones = milestones.length > 0;
+  const hasAnyMilestones = hasNewMilestones || hasLegacyMilestones;
 
   return (
     <ScrollReveal>
@@ -83,16 +211,21 @@ export function ProofPageJourney({
           </Link>
         </div>
 
-        <ActivityHeatmapWrapper
-          milestones={milestones.map((m) => ({
-            week: m.week,
-            submittedAt:
-              m.submittedAt instanceof Date
-                ? m.submittedAt
-                : new Date(m.submittedAt as unknown as string),
-          }))}
-          commitActivity={commitActivity}
-        />
+        {/* Only show the heatmap when there's actual activity to display.
+            The commit heatmap is GitHub-only — hide it entirely for builders
+            without GitHub connected rather than showing an empty grid. */}
+        {(hasLegacyMilestones || (commitActivity && commitActivity.some((c) => c > 0))) && (
+          <ActivityHeatmapWrapper
+            milestones={milestones.map((m) => ({
+              week: m.week,
+              submittedAt:
+                m.submittedAt instanceof Date
+                  ? m.submittedAt
+                  : new Date(m.submittedAt as unknown as string),
+            }))}
+            commitActivity={commitActivity}
+          />
+        )}
 
         {/* ── Work Entries (auto-logged activity) ────────────────── */}
         {hasWorkEntries && (
@@ -147,53 +280,37 @@ export function ProofPageJourney({
           </div>
         )}
 
-        {/* ── Legacy Milestones ──────────────────────────────────── */}
-        {milestones.length > 0 ? (
+        {/* ── New Milestones (subcollection, project-linked) ─────── */}
+        {hasNewMilestones && (
           <AnimatedMilestoneList>
-            {milestones
-              .sort((a, b) => a.week - b.week)
+            {newMilestones
+              .sort(
+                (a, b) =>
+                  toDate(b.createdAt).getTime() -
+                  toDate(a.createdAt).getTime(),
+              )
               .map((m) => {
-                const weekPrompt =
-                  WEEK_PROMPTS[m.week]?.[builder.track] ?? null;
+                const projectName = m.projectId
+                  ? projectNames.get(m.projectId)
+                  : undefined;
+                const date = toDate(m.createdAt);
                 return (
                   <AnimatedMilestoneCard key={m.id}>
                     <div className="rounded-lg border border-border bg-card p-4 mb-3 space-y-2">
-                      {/* Week label + curriculum title */}
                       <div className="space-y-0.5">
                         <p className="text-xs font-mono text-primary/50 uppercase">
-                          {isSolo ? `Update ${m.week}` : `Week ${m.week}`}
-                          {weekPrompt && (
+                          {projectName ?? "Update"}
+                          {m.week !== undefined && (
                             <span className="text-foreground/30 normal-case ml-2">
-                              · {weekPrompt.title}
+                              · Week {m.week}
                             </span>
                           )}
                         </p>
-                        {m.submittedAt && (
-                          <span className="text-[10px] text-foreground/30 block">
-                            {(() => {
-                              try {
-                                const d =
-                                  m.submittedAt instanceof Date
-                                    ? m.submittedAt
-                                    : new Date(
-                                        m.submittedAt as unknown as string,
-                                      );
-                                return isNaN(d.getTime())
-                                  ? ""
-                                  : d.toLocaleDateString("en-US", {
-                                      month: "short",
-                                      day: "numeric",
-                                      year: "numeric",
-                                    });
-                              } catch (_err) {
-                                return "";
-                              }
-                            })()}
-                          </span>
-                        )}
+                        <span className="text-[10px] text-foreground/30 block">
+                          {formatDate(date)}
+                        </span>
                       </div>
 
-                      {/* Shipped */}
                       <div>
                         <p className="text-[10px] text-muted-foreground uppercase">
                           Shipped
@@ -203,7 +320,6 @@ export function ProofPageJourney({
                         </p>
                       </div>
 
-                      {/* Learned */}
                       <div>
                         <p className="text-[10px] text-muted-foreground uppercase">
                           Learned
@@ -213,7 +329,6 @@ export function ProofPageJourney({
                         </p>
                       </div>
 
-                      {/* Next */}
                       {m.next && (
                         <div>
                           <p className="text-[10px] text-muted-foreground uppercase">
@@ -225,89 +340,101 @@ export function ProofPageJourney({
                         </div>
                       )}
 
-                      {/* Photos — inline grid */}
-                      {m.photos && m.photos.length > 0 && (
-                        <div className="grid grid-cols-3 gap-1.5 pt-1">
-                          {m.photos.map((url, idx) => (
-                            <div
-                              key={`${m.id}-photo-${idx}`}
-                              className="aspect-square rounded-md overflow-hidden"
-                            >
-                              <img
-                                src={url}
-                                alt={`Evidence photo ${idx + 1}`}
-                                className="w-full h-full object-cover"
-                                loading="lazy"
-                              />
-                            </div>
-                          ))}
-                        </div>
-                      )}
-
-                      {/* Evidence links — detect images inline */}
                       {m.evidenceLinks && m.evidenceLinks.length > 0 && (
-                        <div className="space-y-1.5 pt-1">
-                          {/* Render image URLs as inline images */}
-                          {m.evidenceLinks.filter(isImageUrl).length > 0 && (
-                            <div className="grid grid-cols-3 gap-1.5">
-                              {m.evidenceLinks
-                                .filter(isImageUrl)
-                                .map((url, idx) => (
-                                  <div
-                                    key={`${m.id}-img-${idx}`}
-                                    className="aspect-square rounded-md overflow-hidden"
-                                  >
-                                    <img
-                                      src={url}
-                                      alt={`Evidence ${idx + 1}`}
-                                      className="w-full h-full object-cover"
-                                      loading="lazy"
-                                    />
-                                  </div>
-                                ))}
-                            </div>
-                          )}
-
-                          {/* Non-image links as pills */}
-                          <div className="flex flex-wrap gap-2">
-                            {[...new Set(m.evidenceLinks)]
-                              .filter((url) => !isImageUrl(url))
-                              .map((url, idx) => {
-                                const host = safeHostname(url);
-                                if (!host) {
-                                  return null;
-                                }
-                                return (
-                                  <a
-                                    key={`${m.id}-evidence-${idx}`}
-                                    href={url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 rounded-full bg-primary/10 border border-primary/20 px-2.5 py-0.5 text-[10px] text-primary/70 hover:text-primary transition-colors"
-                                  >
-                                    {host} ↗
-                                  </a>
-                                );
-                              })}
-                          </div>
-                        </div>
+                        <EvidenceLinks
+                          links={m.evidenceLinks}
+                          idPrefix={m.id}
+                        />
                       )}
                     </div>
                   </AnimatedMilestoneCard>
                 );
               })}
           </AnimatedMilestoneList>
-        ) : (
-          !hasWorkEntries && (
-            <div className="rounded-lg border border-dashed border-border bg-card p-6 text-center">
-              <p className="text-sm text-muted-foreground">
-                {builder.name} is just getting started.
-              </p>
-              <p className="mt-1 text-xs text-foreground/30">
-                Activity will appear here as they ship.
-              </p>
-            </div>
-          )
+        )}
+
+        {/* ── Legacy Milestones (submissions collection) ─────────── */}
+        {hasLegacyMilestones && (
+          <AnimatedMilestoneList>
+            {milestones
+              .sort((a, b) => a.week - b.week)
+              .map((m) => {
+                const weekPrompt =
+                  WEEK_PROMPTS[m.week]?.[builder.track] ?? null;
+                return (
+                  <AnimatedMilestoneCard key={m.id}>
+                    <div className="rounded-lg border border-border bg-card p-4 mb-3 space-y-2">
+                      <div className="space-y-0.5">
+                        <p className="text-xs font-mono text-primary/50 uppercase">
+                          {isSolo ? `Update ${m.week}` : `Week ${m.week}`}
+                          {weekPrompt && (
+                            <span className="text-foreground/30 normal-case ml-2">
+                              · {weekPrompt.title}
+                            </span>
+                          )}
+                        </p>
+                        {m.submittedAt && (
+                          <span className="text-[10px] text-foreground/30 block">
+                            {formatDate(toDate(m.submittedAt))}
+                          </span>
+                        )}
+                      </div>
+
+                      <div>
+                        <p className="text-[10px] text-muted-foreground uppercase">
+                          Shipped
+                        </p>
+                        <p className="text-sm text-muted-foreground">
+                          {m.shipped}
+                        </p>
+                      </div>
+
+                      <div>
+                        <p className="text-[10px] text-muted-foreground uppercase">
+                          Learned
+                        </p>
+                        <p className="text-sm text-muted-foreground">
+                          {m.learned}
+                        </p>
+                      </div>
+
+                      {m.next && (
+                        <div>
+                          <p className="text-[10px] text-muted-foreground uppercase">
+                            Next
+                          </p>
+                          <p className="text-sm text-muted-foreground">
+                            {m.next}
+                          </p>
+                        </div>
+                      )}
+
+                      <EvidencePhotos
+                        photos={m.photos ?? []}
+                        idPrefix={m.id}
+                      />
+
+                      {m.evidenceLinks && m.evidenceLinks.length > 0 && (
+                        <EvidenceLinks
+                          links={m.evidenceLinks}
+                          idPrefix={m.id}
+                        />
+                      )}
+                    </div>
+                  </AnimatedMilestoneCard>
+                );
+              })}
+          </AnimatedMilestoneList>
+        )}
+
+        {/* ── Empty state (owner only — visitors see nothing) ───── */}
+        {!hasAnyMilestones && !hasWorkEntries && (
+          <OwnerOnlyEmptyState
+            builderUid={builder.uid}
+            message="Your journey starts with your first milestone."
+            actionLabel="Log a milestone"
+            actionHref="/dashboard/log"
+          />
         )}
       </div>
     </ScrollReveal>

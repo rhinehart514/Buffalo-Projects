@@ -408,7 +408,7 @@ export interface Comment {
   mentions: string[];
 }
 
-export type NotificationType = "comment" | "mention" | "intro";
+export type NotificationType = "comment" | "mention" | "intro" | "view";
 
 export interface Notification {
   id: string;

@@ -1,18 +1,35 @@
+import { nanoid } from "nanoid";
 import type { StateCreator } from "zustand";
 
-import { PivotDetectionService } from "../../domain/services/PivotDetectionService";
-import { VersionService } from "../../domain/services/VersionService";
 import { isFirebaseConfigured } from "../../services/firebase";
 import { authService } from "../../services/firebaseAuth";
 import { firebaseDatabase } from "../../services/firebaseDatabase";
 import { localWorkspaceService } from "../../services/localWorkspaceService";
 import type { Workspace } from "../../types";
+import type { CanvasState, Pivot, Version } from "../../types";
 import { logger } from "../../utils/logger";
 
 import type { CanvasSlice, EvidenceLinkMap, WorkspaceStore } from "./types";
 
-const versionService = new VersionService();
-const pivotService = new PivotDetectionService();
+function createSnapshot(canvas: CanvasState, description: string, note?: string): Version {
+  const fields: (keyof CanvasState)[] = ["keyPartners", "keyActivities", "keyResources", "valuePropositions", "customerRelationships", "channels", "customerSegments", "costStructure", "revenueStreams"];
+  const filled = fields.filter(f => canvas[f].trim().length > 0);
+  let snapshot = "Empty canvas";
+  if (filled.length > 0) {
+    const vp = canvas.valuePropositions?.trim();
+    const cs = canvas.customerSegments?.trim();
+    snapshot = vp && cs ? `${vp} for ${cs}` : vp || (cs ? `Targeting ${cs}` : "Canvas snapshot");
+  }
+  return { id: nanoid(), timestamp: new Date().toISOString(), bmcData: { ...canvas }, projectDescription: description, snapshot, ...(note ? { note } : {}) };
+}
+
+function detectPivot(prev: CanvasState, curr: CanvasState, fromVersion: string, toVersion: string): Pivot | null {
+  const fields: (keyof CanvasState)[] = ["keyPartners", "keyActivities", "keyResources", "valuePropositions", "customerRelationships", "channels", "customerSegments", "costStructure", "revenueStreams"];
+  const changed = fields.filter(f => (prev[f] || "").trim() !== (curr[f] || "").trim());
+  if (changed.length === 0) {return null;}
+  const magnitude = changed.length <= 2 ? "minor" : changed.length <= 5 ? "major" : "complete";
+  return { id: nanoid(), date: new Date().toISOString(), fromVersion, toVersion, fields: changed, magnitude };
+}
 
 export const createCanvasSlice: StateCreator<
   WorkspaceStore,
@@ -31,7 +48,7 @@ export const createCanvasSlice: StateCreator<
     let updatedWorkspace: Workspace | null = null;
     try {
       const snapshotNote = note?.trim();
-      const newVersion = versionService.createSnapshot(
+      const newVersion = createSnapshot(
         currentWorkspace.bmcData,
         currentWorkspace.description ||
           currentWorkspace.projectDescription ||
@@ -45,7 +62,7 @@ export const createCanvasSlice: StateCreator<
 
       if (versions.length > 0) {
         const previousVersion = versions[versions.length - 1]!;
-        const pivot = pivotService.detectPivot(
+        const pivot = detectPivot(
           previousVersion.bmcData,
           currentWorkspace.bmcData,
           previousVersion.id,

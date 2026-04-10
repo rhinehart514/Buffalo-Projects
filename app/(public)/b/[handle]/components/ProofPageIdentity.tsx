@@ -73,26 +73,26 @@ export function ProofPageIdentity({ builder }: Props) {
   return (
     <div className="space-y-5">
       {/* Avatar + Name */}
-      <div className="flex items-center gap-5">
+      <div className="flex items-center gap-3 sm:gap-5">
         {builder.avatarUrl ? (
           <img
             src={builder.avatarUrl}
             alt={builder.name}
             width={96}
             height={96}
-            className="h-24 w-24 rounded-full object-cover border border-border shrink-0"
+            className="h-16 w-16 sm:h-24 sm:w-24 rounded-full object-cover border border-border shrink-0"
           />
         ) : (
-          <div className="flex h-24 w-24 items-center justify-center rounded-full bg-primary/15 border border-primary/20 text-3xl font-bold text-primary shrink-0">
+          <div className="flex h-16 w-16 sm:h-24 sm:w-24 items-center justify-center rounded-full bg-primary/15 border border-primary/20 text-2xl sm:text-3xl font-bold text-primary shrink-0">
             {builder.name.charAt(0).toUpperCase()}
           </div>
         )}
-        <div>
-          <h1 className="text-3xl md:text-4xl font-semibold text-foreground font-display tracking-tight">
+        <div className="min-w-0">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-semibold text-foreground font-display tracking-tight">
             {builder.name}
           </h1>
           {displayOneLiner && (
-            <p className="mt-1 text-base text-foreground-secondary">
+            <p className="mt-1 text-sm sm:text-base text-foreground-secondary">
               {displayOneLiner}
             </p>
           )}

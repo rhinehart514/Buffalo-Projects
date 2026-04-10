@@ -10,14 +10,14 @@
 
 ```bash
 # Install dependencies
-pnpm install
+npm install
 
 # Copy environment variables
 cp .env.example .env.local
 # Populate Firebase, GitHub OAuth, Resend, and Upstash credentials
 
 # Start development server
-pnpm dev
+npm run dev
 # Open http://localhost:3000
 ```
 
@@ -54,37 +54,37 @@ __tests__/              # Vitest unit/integration tests
 ### Development
 
 ```bash
-pnpm dev               # Start dev server (localhost:3000)
-pnpm build             # Production build (runs env verification first)
-pnpm preview           # Serve production build locally
+npm run dev            # Start dev server (localhost:3000)
+npm run build          # Production build (runs env verification first)
+npm run preview        # Serve production build locally
 ```
 
 ### Quality
 
 ```bash
-pnpm typecheck         # TypeScript checking
-pnpm lint              # ESLint (zero warnings enforced)
-pnpm lint:fix          # Auto-fix lint issues
-pnpm format            # Prettier formatting
-pnpm test              # Vitest unit tests with coverage
-pnpm test:e2e          # Playwright E2E tests
-pnpm check:deep        # Full quality gate (all checks)
+npm run typecheck      # TypeScript checking
+npm run lint           # ESLint (zero warnings enforced)
+npm run lint:fix       # Auto-fix lint issues
+npm run format         # Prettier formatting
+npm run test           # Vitest unit tests with coverage
+npm run test:e2e       # Playwright E2E tests
+npm run check:deep     # Full quality gate (all checks)
 ```
 
 ### Analysis
 
 ```bash
-pnpm knip              # Dead code detection
-pnpm depcheck          # Unused dependency detection
-pnpm cycles            # Circular dependency detection
-pnpm analyze           # Bundle size analysis
+npm run knip           # Dead code detection
+npm run depcheck       # Unused dependency detection
+npm run cycles         # Circular dependency detection
+npm run analyze        # Bundle size analysis
 ```
 
 ### Deployment
 
 ```bash
-pnpm deploy            # Deploy to Vercel preview
-pnpm deploy:prod       # Deploy to production
+npm run deploy         # Deploy to Vercel preview
+npm run deploy:prod    # Deploy to production
 ```
 
 ## Architecture Overview
@@ -102,14 +102,14 @@ Key patterns:
 
 Copy `.env.example` to `.env.local`. Key variables:
 
-| Variable | Purpose |
-|----------|---------|
-| `NEXT_PUBLIC_FIREBASE_*` | Firebase web config (API key, project ID, etc.) |
-| `FIREBASE_SERVICE_ACCOUNT_*` | Server-side Firebase Admin credentials |
-| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | GitHub OAuth for sync |
-| `LINKEDIN_CLIENT_ID` / `LINKEDIN_CLIENT_SECRET` | LinkedIn OAuth for auth |
-| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Rate limiting |
-| `RESEND_API_KEY` | Transactional email |
+| Variable                                              | Purpose                                         |
+| ----------------------------------------------------- | ----------------------------------------------- |
+| `NEXT_PUBLIC_FIREBASE_*`                              | Firebase web config (API key, project ID, etc.) |
+| `FIREBASE_SERVICE_ACCOUNT_*`                          | Server-side Firebase Admin credentials          |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`           | GitHub OAuth for sync                           |
+| `LINKEDIN_CLIENT_ID` / `LINKEDIN_CLIENT_SECRET`       | LinkedIn OAuth for auth                         |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Rate limiting                                   |
+| `RESEND_API_KEY`                                      | Transactional email                             |
 
 ## Testing
 

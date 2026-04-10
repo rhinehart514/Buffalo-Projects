@@ -580,6 +580,8 @@ export default function SettingsPage() {
         />
       </Section>
 
+      <div className="border-t border-border" />
+
       {/* ── Project ──────────────────────────────────────────────── */}
       <Section title="Project">
         <Field
@@ -617,7 +619,7 @@ export default function SettingsPage() {
         />
         {originalBuilder?.githubUsername ? (
           <p className="text-xs text-success mt-1">
-            ✓ Connected as {originalBuilder.githubUsername} — tags and activity
+            Connected as {originalBuilder.githubUsername} — tags and activity
             auto-sync from GitHub
           </p>
         ) : (
@@ -642,10 +644,30 @@ export default function SettingsPage() {
             </a>
           </div>
         )}
+        <Field
+          label="Metric label"
+          id="settings-metric-label"
+          value={metricLabel}
+          onChange={setMetricLabel}
+          placeholder="Hours saved"
+        />
+        <Field
+          label="Metric value"
+          id="settings-metric-value"
+          value={metricValue}
+          onChange={setMetricValue}
+          placeholder="47/month"
+        />
+        <p className="text-xs text-foreground/30">
+          One number that shows your impact. Updates your project page
+          instantly.
+        </p>
       </Section>
 
-      {/* ── Tags ─────────────────────────────────────────────────── */}
-      <Section title="Tags">
+      <div className="border-t border-border" />
+
+      {/* ── Tags & Skills ────────────────────────────────────────── */}
+      <Section title="Tags & Skills">
         <div className="space-y-1.5">
           <label
             htmlFor="settings-tag-input"
@@ -789,27 +811,7 @@ export default function SettingsPage() {
         </div>
       </Section>
 
-      {/* ── Metrics ──────────────────────────────────────────────── */}
-      <Section title="Impact Metric">
-        <Field
-          label="Metric label"
-          id="settings-metric-label"
-          value={metricLabel}
-          onChange={setMetricLabel}
-          placeholder="Hours saved"
-        />
-        <Field
-          label="Metric value"
-          id="settings-metric-value"
-          value={metricValue}
-          onChange={setMetricValue}
-          placeholder="47/month"
-        />
-        <p className="text-xs text-foreground/30">
-          One number that shows your impact. Updates your project page
-          instantly.
-        </p>
-      </Section>
+      <div className="border-t border-border" />
 
       {/* ── Social Links ─────────────────────────────────────────── */}
       <Section title="Social Links">
@@ -847,8 +849,10 @@ export default function SettingsPage() {
         />
       </Section>
 
-      {/* ── Visibility ───────────────────────────────────────────── */}
-      <Section title="Visibility">
+      <div className="border-t border-border" />
+
+      {/* ── Privacy ──────────────────────────────────────────────── */}
+      <Section title="Privacy">
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm text-foreground">Profile public</p>
@@ -874,220 +878,120 @@ export default function SettingsPage() {
         </div>
       </Section>
 
-      {/* ── API Key (MCP / External Integrations) ─────────────────── */}
-      <Section title="API Key">
-        <p className="text-sm text-muted-foreground">
-          Use your API key to connect external tools like the{" "}
-          <Link
-            href="/dashboard/tools"
-            className="text-primary hover:text-primary/80 transition-colors"
-          >
-            Claude Code MCP server
-          </Link>
-          .
-        </p>
+      <div className="border-t border-border" />
 
-        {apiKey ? (
-          <div className="space-y-3">
-            <div className="rounded-lg border border-primary/20 bg-primary/[0.03] p-4">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-primary/70 mb-2">
-                Your API Key (shown once)
-              </p>
-              <div className="flex items-center gap-2">
-                <code className="flex-1 font-mono text-sm text-foreground break-all select-all bg-card rounded px-2 py-1.5 border border-border">
-                  {apiKey}
-                </code>
+      {/* ── Integrations ─────────────────────────────────────────── */}
+      <Section title="Integrations">
+        <Link
+          href="/dashboard/integrations"
+          className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3 text-sm text-foreground hover:border-foreground/10 transition-colors no-underline"
+        >
+          <span>Manage integrations</span>
+          <span className="text-muted-foreground">&rarr;</span>
+        </Link>
+
+        <div className="border-t border-border pt-5">
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-4">
+            API Key
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Use your API key to connect external tools.
+          </p>
+
+          {apiKey ? (
+            <div className="space-y-3 mt-4">
+              <div className="rounded-lg border border-primary/20 bg-primary/[0.03] p-4">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-primary/70 mb-2">
+                  Your API Key (shown once)
+                </p>
+                <div className="flex items-center gap-2">
+                  <code className="flex-1 font-mono text-sm text-foreground break-all select-all bg-card rounded px-2 py-1.5 border border-border">
+                    {apiKey}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void navigator.clipboard.writeText(apiKey);
+                      toast.success("API key copied");
+                    }}
+                    className="shrink-0 rounded-lg bg-primary/10 border border-primary/20 px-3 py-1.5 text-xs text-primary hover:bg-primary/20 transition-colors"
+                  >
+                    Copy
+                  </button>
+                </div>
+                <p className="text-[10px] text-muted-foreground mt-2">
+                  Save this key now — it won&apos;t be shown again. If you lose
+                  it, you can generate a new one.
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-3 mt-4">
+              {originalBuilder.hasApiKey && (
+                <div className="flex items-center gap-2">
+                  <div className="h-2 w-2 rounded-full bg-emerald-400" />
+                  <p className="text-sm text-foreground">API key configured</p>
+                </div>
+              )}
+              <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => {
-                    void navigator.clipboard.writeText(apiKey);
-                    toast.success("API key copied");
+                    void (async () => {
+                      setGeneratingApiKey(true);
+                      try {
+                        const token = await getIdToken();
+                        if (!token) {
+                          toast.error("Sign in required");
+                          return;
+                        }
+                        const res = await fetch("/api/builder/api-key", {
+                          method: "POST",
+                          headers: { Authorization: `Bearer ${token}` },
+                        });
+                        if (!res.ok) {
+                          const err = (await res.json().catch(() => null)) as {
+                            error?: string;
+                          } | null;
+                          toast.error(
+                            err?.error ?? "Failed to generate API key",
+                          );
+                          return;
+                        }
+                        const data = (await res.json()) as { apiKey: string };
+                        setApiKey(data.apiKey);
+                        toast.success("API key generated");
+                      } catch {
+                        toast.error("Failed to generate API key");
+                      } finally {
+                        setGeneratingApiKey(false);
+                      }
+                    })();
                   }}
-                  className="shrink-0 rounded-lg bg-primary/10 border border-primary/20 px-3 py-1.5 text-xs text-primary hover:bg-primary/20 transition-colors"
+                  disabled={generatingApiKey}
+                  className="rounded-lg bg-primary/10 border border-primary/20 px-4 py-2 text-xs font-medium text-primary hover:bg-primary/20 transition-colors disabled:opacity-50"
                 >
-                  Copy
+                  {generatingApiKey
+                    ? "Generating..."
+                    : originalBuilder.hasApiKey
+                      ? "Regenerate key"
+                      : "Generate API key"}
                 </button>
+                {originalBuilder.hasApiKey && (
+                  <p className="text-[10px] text-muted-foreground">
+                    Regenerating will invalidate the current key.
+                  </p>
+                )}
               </div>
-              <p className="text-[10px] text-muted-foreground mt-2">
-                Save this key now — it won&apos;t be shown again. If you lose
-                it, you can generate a new one.
-              </p>
             </div>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {originalBuilder.hasApiKey && (
-              <div className="flex items-center gap-2">
-                <div className="h-2 w-2 rounded-full bg-emerald-400" />
-                <p className="text-sm text-foreground">API key configured</p>
-              </div>
-            )}
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  void (async () => {
-                    setGeneratingApiKey(true);
-                    try {
-                      const token = await getIdToken();
-                      if (!token) {
-                        toast.error("Sign in required");
-                        return;
-                      }
-                      const res = await fetch("/api/builder/api-key", {
-                        method: "POST",
-                        headers: { Authorization: `Bearer ${token}` },
-                      });
-                      if (!res.ok) {
-                        const err = (await res.json().catch(() => null)) as {
-                          error?: string;
-                        } | null;
-                        toast.error(err?.error ?? "Failed to generate API key");
-                        return;
-                      }
-                      const data = (await res.json()) as { apiKey: string };
-                      setApiKey(data.apiKey);
-                      toast.success("API key generated");
-                    } catch {
-                      toast.error("Failed to generate API key");
-                    } finally {
-                      setGeneratingApiKey(false);
-                    }
-                  })();
-                }}
-                disabled={generatingApiKey}
-                className="rounded-lg bg-primary/10 border border-primary/20 px-4 py-2 text-xs font-medium text-primary hover:bg-primary/20 transition-colors disabled:opacity-50"
-              >
-                {generatingApiKey
-                  ? "Generating..."
-                  : originalBuilder.hasApiKey
-                    ? "Regenerate key"
-                    : "Generate API key"}
-              </button>
-              {originalBuilder.hasApiKey && (
-                <p className="text-[10px] text-muted-foreground">
-                  Regenerating will invalidate the current key.
-                </p>
-              )}
-            </div>
-          </div>
-        )}
+          )}
+        </div>
       </Section>
 
-      {/* ── Embed Badge ───────────────────────────────────────────── */}
-      {originalBuilder.handle && (
-        <Section title="Share Your Badge">
-          <p className="text-sm text-muted-foreground">
-            Add this badge to your GitHub README, personal site, or LinkedIn to
-            show you are a Buffalo Builder.
-          </p>
-
-          {/* Preview */}
-          <div className="pt-2">
-            <img
-              src={`/api/badge/${originalBuilder.handle}`}
-              alt="Buffalo Builder badge"
-              width={280}
-              height={32}
-            />
-          </div>
-
-          {/* Markdown snippet */}
-          <div className="space-y-1.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Markdown (GitHub README)
-            </p>
-            <div className="rounded-lg border border-border bg-card p-4">
-              <code className="block font-mono text-xs text-foreground/70 break-all select-all">
-                {`[![Buffalo Builder](https://buffaloprojects.com/api/badge/${originalBuilder.handle})](https://buffaloprojects.com/b/${originalBuilder.handle})`}
-              </code>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                void navigator.clipboard.writeText(
-                  `[![Buffalo Builder](https://buffaloprojects.com/api/badge/${originalBuilder.handle})](https://buffaloprojects.com/b/${originalBuilder.handle})`,
-                );
-                toast.success("Markdown copied to clipboard.");
-              }}
-              className="rounded-lg border border-border bg-input px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground/80 transition-colors"
-            >
-              Copy Markdown
-            </button>
-          </div>
-
-          {/* HTML snippet */}
-          <div className="space-y-1.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              HTML (websites)
-            </p>
-            <div className="rounded-lg border border-border bg-card p-4">
-              <code className="block font-mono text-xs text-foreground/70 break-all select-all">
-                {`<a href="https://buffaloprojects.com/b/${originalBuilder.handle}"><img src="https://buffaloprojects.com/api/badge/${originalBuilder.handle}" alt="Buffalo Builder" /></a>`}
-              </code>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                void navigator.clipboard.writeText(
-                  `<a href="https://buffaloprojects.com/b/${originalBuilder.handle}"><img src="https://buffaloprojects.com/api/badge/${originalBuilder.handle}" alt="Buffalo Builder" /></a>`,
-                );
-                toast.success("HTML copied to clipboard.");
-              }}
-              className="rounded-lg border border-border bg-input px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground/80 transition-colors"
-            >
-              Copy HTML
-            </button>
-          </div>
-        </Section>
-      )}
-
-      {/* ── Built with Buffalo Badge (for live sites) ───────────────── */}
-      {originalBuilder.handle && (
-        <Section title="Built with Buffalo">
-          <p className="text-sm text-muted-foreground">
-            Add this badge to your live project&apos;s footer or about page.
-            Creates a backlink from your deployed site to your project page.
-          </p>
-
-          {/* Preview */}
-          <div className="pt-2">
-            <img
-              src={`/api/badge/built-with/${originalBuilder.handle}`}
-              alt="Built with Buffalo Projects"
-              width={220}
-              height={28}
-            />
-          </div>
-
-          {/* HTML snippet */}
-          <div className="space-y-1.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              HTML (for your live site)
-            </p>
-            <div className="rounded-lg border border-border bg-card p-4">
-              <code className="block font-mono text-xs text-foreground/70 break-all select-all">
-                {`<a href="https://buffaloprojects.com/b/${originalBuilder.handle}" target="_blank"><img src="https://buffaloprojects.com/api/badge/built-with/${originalBuilder.handle}" alt="Built with Buffalo Projects" /></a>`}
-              </code>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                void navigator.clipboard.writeText(
-                  `<a href="https://buffaloprojects.com/b/${originalBuilder.handle}" target="_blank"><img src="https://buffaloprojects.com/api/badge/built-with/${originalBuilder.handle}" alt="Built with Buffalo Projects" /></a>`,
-                );
-                toast.success("HTML copied to clipboard.");
-              }}
-              className="rounded-lg border border-border bg-input px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground/80 transition-colors"
-            >
-              Copy HTML
-            </button>
-          </div>
-        </Section>
-      )}
+      <div className="border-t border-border" />
 
       {/* ── Vouches ────────────────────────────────────────────── */}
-      <Section title="Get Vouches">
+      <Section title="Vouches">
         <p className="text-sm text-muted-foreground">
           Share a link with someone who can vouch for your work. Their vouch
           will appear on your project page.
@@ -1154,12 +1058,12 @@ export default function SettingsPage() {
         )}
       </Section>
 
-      {/* ── Save button ──────────────────────────────────────────── */}
-      <div className="flex items-center gap-4 pb-16">
+      {/* ── Save button — sticky on mobile ───────────────────────── */}
+      <div className="sticky bottom-0 z-10 -mx-4 bg-background/95 backdrop-blur-sm border-t border-border px-4 py-4 sm:relative sm:mx-0 sm:border-0 sm:bg-transparent sm:backdrop-blur-none sm:px-0 sm:pb-16 sm:pt-0">
         <button
           onClick={() => void handleSave()}
           disabled={saving || !!handleError}
-          className="h-12 rounded-lg bg-primary px-8 text-sm font-semibold text-foreground hover:bg-primary-hover transition-all disabled:opacity-50"
+          className="h-12 w-full sm:w-auto rounded-lg bg-primary px-8 text-sm font-semibold text-foreground hover:bg-primary-hover transition-all disabled:opacity-50"
         >
           {saving ? "Saving..." : "Save changes"}
         </button>

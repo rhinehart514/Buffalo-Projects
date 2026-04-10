@@ -23,13 +23,14 @@ import {
   getBuilderByHandle,
   getBuilderProjects,
   getMatchedOpportunities,
-  getMilestones,
+  getMilestones as getLegacyMilestones,
   getVouchesForBuilder,
   getWorkspaceByCode,
 } from "@/services/acceleratorService";
 import type { WorkspaceData } from "@/services/acceleratorService";
+import { getMilestones as getNewMilestones } from "@/services/milestoneService";
 import { getWorkEntries } from "@/services/workEntryService";
-import type { WorkEntry } from "@/types/accelerator";
+import type { Milestone, WeeklyMilestone, WorkEntry } from "@/types/accelerator";
 import { getSiteUrl } from "@/utils/env";
 
 interface Props {
@@ -55,6 +56,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${builder.name} — Buffalo Projects`,
     description,
+    alternates: {
+      types: {
+        "application/json": `${siteUrl}/b/${handle}/json`,
+      },
+    },
     openGraph: {
       title: `${builder.name} — Buffalo Projects`,
       description,
@@ -85,7 +91,8 @@ export default async function BuilderProofPage({
     notFound();
   }
 
-  let milestones: Awaited<ReturnType<typeof getMilestones>> = [];
+  let legacyMilestones: WeeklyMilestone[] = [];
+  let newMilestones: Milestone[] = [];
   let opportunities: Awaited<ReturnType<typeof getMatchedOpportunities>> = [];
   let vouches: Awaited<ReturnType<typeof getVouchesForBuilder>> = [];
   let workspace: WorkspaceData | null = null;
@@ -93,9 +100,10 @@ export default async function BuilderProofPage({
   let workEntries: WorkEntry[] = [];
 
   try {
-    [milestones, opportunities, vouches, projects, workEntries] =
+    [legacyMilestones, newMilestones, opportunities, vouches, projects, workEntries] =
       await Promise.all([
-        getMilestones(builder.uid),
+        getLegacyMilestones(builder.uid),
+        getNewMilestones(builder.uid),
         getMatchedOpportunities(builder.tags),
         getVouchesForBuilder(builder.uid),
         getBuilderProjects(builder.uid),
@@ -120,6 +128,11 @@ export default async function BuilderProofPage({
       ...(builder.bio ? { description: builder.bio } : {}),
       ...(builder.oneLiner ? { jobTitle: builder.oneLiner } : {}),
       ...(builder.avatarUrl ? { image: builder.avatarUrl } : {}),
+    },
+    potentialAction: {
+      "@type": "ReadAction",
+      target: `${siteUrl}/b/${handle}/json`,
+      encodingFormat: "application/json",
     },
   };
 
@@ -174,14 +187,14 @@ export default async function BuilderProofPage({
                 key={project.id}
                 project={project}
                 handle={handle}
-                milestones={milestones}
+                milestones={legacyMilestones}
               />
             ))}
           </div>
         ) : (
           <ProofPageBodyOfWork
             projects={visibleProjects}
-            milestones={milestones}
+            milestones={legacyMilestones}
           />
         )
       ) : builder.projectUrl ? (
@@ -325,16 +338,27 @@ export default async function BuilderProofPage({
         </div>
       ) : null,
 
+    // Journey is the hero section — always render it. The component
+    // handles its own empty state ("No milestones yet") so visitors
+    // understand what this section is even for new builders.
     journey: (
       <ProofPageJourney
         builder={builder}
-        milestones={milestones}
+        milestones={legacyMilestones}
+        newMilestones={newMilestones}
+        projects={visibleProjects}
         workEntries={workEntries}
         handle={handle}
+        // Only pass commit activity when GitHub is connected — the
+        // heatmap should not render an empty GitHub chart for
+        // builders who aren't developers.
         commitActivity={builder.githubStats?.commitActivity}
       />
     ),
 
+    // TODO: This section only shows GitHub commits/releases. It should
+    // aggregate ALL WorkEntry sources (manual logs, milestone submissions,
+    // design uploads, etc.) so non-dev builders see their activity too.
     "github-activity": builder.githubStats ? (
       <GitHubActivity
         recentCommits={builder.githubStats.recentCommits}
@@ -454,23 +478,7 @@ export default async function BuilderProofPage({
               Buffalo Projects
             </Link>
           </p>
-          <p className="text-[10px] text-muted-foreground/40">
-            <Link
-              href="/for-organizations"
-              className="text-muted-foreground/40 hover:text-muted-foreground transition-colors"
-            >
-              What&apos;s a project page?
-            </Link>
-          </p>
           <div className="flex items-center justify-center gap-4">
-            {builder.cohort && (
-              <Link
-                href="/program"
-                className="text-sm text-primary/60 hover:text-primary transition-colors"
-              >
-                View cohort →
-              </Link>
-            )}
             <Link
               href="/signup"
               className="text-sm text-primary/60 hover:text-primary transition-colors"

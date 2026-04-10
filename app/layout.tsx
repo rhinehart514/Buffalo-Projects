@@ -13,7 +13,6 @@ const clashDisplay = localFont({
 import { Providers } from "./providers";
 
 import "@/styles/globals.css";
-import { AIChatWidget } from "@/components/chat/AIChatWidget";
 import ErrorBoundary from "@/components/ErrorBoundary";
 
 export const metadata: Metadata = {
@@ -83,7 +82,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ErrorBoundary>
           <Providers>
             {children}
-            <AIChatWidget />
           </Providers>
         </ErrorBoundary>
       </body>

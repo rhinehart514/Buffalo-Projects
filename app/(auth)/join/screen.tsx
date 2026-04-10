@@ -338,11 +338,25 @@ function ProfileDetails({
   );
 }
 
-// ── Step 3: Done ───────────────────────────────────────────────────────
+// ── Step 3: Done (with optional cohort join) ─────────────────────────
 
-function SetupDone({ handle }: { handle: string }) {
+interface ActiveCohort {
+  id: string;
+  name: string;
+  status: "upcoming" | "active";
+}
+
+function SetupDone({
+  handle,
+  track,
+}: {
+  handle: string;
+  track?: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const [cohort, setCohort] = useState<ActiveCohort | null>(null);
+  const [joining, setJoining] = useState(false);
 
   useEffect(() => {
     if (!ref.current) {
@@ -354,6 +368,66 @@ function SetupDone({ handle }: { handle: string }) {
       { opacity: 1, y: 0, stagger: 0.1, duration: 0.6, ease: "power3.out" },
     );
   }, []);
+
+  // Check for joinable cohort
+  useEffect(() => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+
+    fetch("/api/cohorts/active", { signal: controller.signal })
+      .then(async (res) => {
+        if (res.ok) {
+          const data = (await res.json()) as { cohort: ActiveCohort | null };
+          setCohort(data.cohort ?? null);
+        }
+      })
+      .catch(() => {
+        // Non-critical
+      })
+      .finally(() => clearTimeout(timeout));
+
+    return () => {
+      controller.abort();
+      clearTimeout(timeout);
+    };
+  }, []);
+
+  const handleJoinCohort = async () => {
+    if (!cohort) {return;}
+    setJoining(true);
+
+    try {
+      const idToken = await getIdToken();
+      if (!idToken) {
+        toast.error("Authentication error. Please refresh.");
+        setJoining(false);
+        return;
+      }
+
+      const res = await fetch(`/api/cohorts/${cohort.id}/join`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${idToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ track: track || "builder" }),
+      });
+
+      if (!res.ok) {
+        const err = (await res.json().catch(() => ({}))) as { error?: string };
+        toast.error(err.error || "Could not join. Try from your dashboard.");
+        setJoining(false);
+        return;
+      }
+
+      const data = (await res.json()) as { podName: string };
+      toast.success(`You're in ${data.podName}!`);
+      router.replace("/dashboard/pod");
+    } catch {
+      toast.error("Something went wrong. You can join from your dashboard.");
+      setJoining(false);
+    }
+  };
 
   return (
     <div className="flex min-h-screen items-center px-6 md:px-12 lg:px-20">
@@ -367,6 +441,27 @@ function SetupDone({ handle }: { handle: string }) {
         <p className="setup-row mt-8 text-base md:text-lg leading-relaxed text-muted-foreground font-mono">
           buffaloprojects.com/b/{handle}
         </p>
+
+        {/* Cohort join CTA */}
+        {cohort && (
+          <div className="setup-row mt-10 rounded-xl border border-dashed border-primary/30 bg-primary/[0.03] p-6">
+            <p className="text-sm font-semibold text-foreground">
+              {cohort.name} is{" "}
+              {cohort.status === "active" ? "running now" : "starting soon"}
+            </p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Join a pod, get matched with other builders, and ship in 5 weeks.
+            </p>
+            <button
+              onClick={() => void handleJoinCohort()}
+              disabled={joining}
+              className="mt-4 rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-foreground hover:bg-primary-hover transition-all disabled:opacity-40"
+            >
+              {joining ? "Joining..." : `Join ${cohort.name}`}
+            </button>
+          </div>
+        )}
+
         <div className="setup-row mt-12 flex flex-wrap items-center gap-4">
           <Link
             href={`/b/${handle}`}
@@ -646,7 +741,7 @@ export function JoinScreen() {
   }
 
   if (setupStep === "done") {
-    return <SetupDone handle={handle} />;
+    return <SetupDone handle={handle} track={applicationData?.track} />;
   }
 
   // ── Render account creation ────────────────────────────────────────

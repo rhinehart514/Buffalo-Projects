@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 
 const STORAGE_KEY = "buffalo_evaluator_banner_dismissed";
@@ -33,22 +32,16 @@ export default function EvaluatorBanner() {
   }
 
   return (
-    <div className="border-b border-border bg-card/50 px-6 py-3">
-      <div className="mx-auto max-w-2xl flex items-center justify-between gap-4">
+    <div className="border-b border-border bg-card/50 px-4 sm:px-6 py-3">
+      <div className="mx-auto max-w-2xl flex items-center justify-between gap-3">
         <p className="text-xs text-muted-foreground">
           You&apos;re viewing a verified project page. Projects, milestones, and
           endorsements are verified through GitHub and named endorsers.
-          <Link
-            href="/for-organizations"
-            className="text-xs text-primary/60 hover:text-primary transition-colors ml-1"
-          >
-            What&apos;s this?
-          </Link>
         </p>
         <button
           onClick={dismiss}
           aria-label="Dismiss banner"
-          className="text-muted-foreground/40 hover:text-muted-foreground transition-colors text-sm"
+          className="text-muted-foreground/40 hover:text-muted-foreground transition-colors text-lg shrink-0 flex items-center justify-center h-11 w-11"
         >
           &times;
         </button>

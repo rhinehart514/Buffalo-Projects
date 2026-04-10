@@ -4,10 +4,12 @@ import {
   IconBrandGithub,
   IconFolders,
   IconExternalLink,
+  IconUsers,
 } from "@tabler/icons-react";
 import { m } from "framer-motion";
 import Link from "next/link";
-import { useMemo, useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import { useMemo, useState, useCallback, useEffect } from "react";
 import { toast } from "sonner";
 
 import type { LegacyWorkspace } from "../hooks/useDashboardData";
@@ -455,6 +457,162 @@ function ProjectsSection({
   );
 }
 
+// ── Cohort Join CTA ─────────────────────────────────────────────────
+
+interface UpcomingCohort {
+  id: string;
+  name: string;
+  status: "upcoming" | "active";
+}
+
+function CohortJoinCard({ builder }: { builder: Builder }) {
+  const router = useRouter();
+  const [cohort, setCohort] = useState<UpcomingCohort | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [joining, setJoining] = useState(false);
+
+  useEffect(() => {
+    // Don't fetch if already in a cohort
+    if (builder.mode === "cohort") {
+      setLoaded(true);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+
+    fetch("/api/cohorts/active", { signal: controller.signal })
+      .then(async (res) => {
+        if (res.ok) {
+          const data = (await res.json()) as { cohort: UpcomingCohort | null };
+          setCohort(data.cohort ?? null);
+        }
+      })
+      .catch(() => {
+        // Non-critical -- fail silently
+      })
+      .finally(() => {
+        clearTimeout(timeout);
+        setLoaded(true);
+      });
+
+    return () => {
+      controller.abort();
+      clearTimeout(timeout);
+    };
+  }, [builder.mode]);
+
+  const handleJoin = useCallback(async () => {
+    if (!cohort) {return;}
+    setJoining(true);
+
+    try {
+      const { getAuth } = await import("firebase/auth");
+      const currentUser = getAuth().currentUser;
+      if (!currentUser) {
+        toast.error("Please sign in to join.");
+        setJoining(false);
+        return;
+      }
+      const token = await currentUser.getIdToken();
+      const res = await fetch(`/api/cohorts/${cohort.id}/join`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ track: builder.track || "builder" }),
+      });
+
+      if (!res.ok) {
+        const err = (await res.json().catch(() => ({}))) as { error?: string };
+        toast.error(err.error || "Could not join cohort. Please try again.");
+        setJoining(false);
+        return;
+      }
+
+      const data = (await res.json()) as { podName: string };
+      toast.success(`Joined ${cohort.name}! You're in ${data.podName}.`);
+      router.push("/dashboard/pod");
+    } catch {
+      toast.error("Something went wrong. Please try again.");
+      setJoining(false);
+    }
+  }, [cohort, builder.track, router]);
+
+  // Already in a cohort -- show pod link instead
+  if (builder.mode === "cohort") {
+    return (
+      <Link
+        href="/dashboard/pod"
+        className="block rounded-xl border border-primary/20 bg-primary/[0.03] p-5 hover:border-primary/40 transition-all no-underline"
+      >
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+            <IconUsers size={20} className="text-primary" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-foreground">My Pod</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Check in with your cohort pod
+            </p>
+          </div>
+          <span className="text-primary text-xs">&rarr;</span>
+        </div>
+      </Link>
+    );
+  }
+
+  if (!loaded) {return null;}
+
+  // No joinable cohort
+  if (!cohort) {
+    return (
+      <div className="rounded-xl border border-border bg-card/50 p-5">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted-foreground/10">
+            <IconUsers size={20} className="text-muted-foreground" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-foreground">
+              Next cohort coming soon
+            </p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              We will announce the next cohort on our site.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Joinable cohort available
+  return (
+    <div className="rounded-xl border border-dashed border-primary/30 bg-primary/[0.03] p-5">
+      <div className="flex items-center gap-3">
+        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+          <IconUsers size={20} className="text-primary" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-semibold text-foreground">
+            Join {cohort.name}
+          </p>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Get matched to a pod and start the 5-week program.
+          </p>
+        </div>
+        <button
+          onClick={() => void handleJoin()}
+          disabled={joining}
+          className="shrink-0 rounded-lg bg-primary px-4 py-2 text-xs font-medium text-foreground hover:brightness-110 transition-all disabled:opacity-50"
+        >
+          {joining ? "Joining..." : "Join"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 // ── Onboarding (for brand new users) ────────────────────────────────
 
 function OnboardingChecklist({
@@ -649,7 +807,7 @@ export function SoloDashboard({
           {!isNew && (
             <m.div
               variants={staggerItem}
-              className="md:col-span-2 grid grid-cols-3 gap-3"
+              className="md:col-span-2 grid grid-cols-2 sm:grid-cols-3 gap-3"
             >
               <StatCard
                 label="Projects"
@@ -726,38 +884,8 @@ export function SoloDashboard({
 
           {/* Cohort + Orgs — right bottom */}
           <m.div variants={staggerItem} className="space-y-3">
-            <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-primary/[0.04] to-transparent p-4">
-              <p className="text-[10px] font-mono uppercase tracking-wider text-primary/70 mb-1">
-                Coming soon
-              </p>
-              <h3 className="text-sm font-semibold text-foreground">
-                Buffalo Projects Cohort
-              </h3>
-              <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                5 weeks. A pod of builders. Weekly milestones and real feedback.
-              </p>
-              <div className="flex flex-wrap gap-1.5 mt-2">
-                {[
-                  "Pod groups",
-                  "Weekly check-ins",
-                  "Mentorship",
-                  "Demo day",
-                ].map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-full border border-primary/20 bg-primary/[0.06] px-2 py-0.5 text-[9px] text-primary"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-              <Link
-                href="/program"
-                className="inline-block mt-2 text-[10px] text-primary hover:text-primary/80 transition-colors no-underline"
-              >
-                Learn more &rarr;
-              </Link>
-            </div>
+            {/* Cohort join / pod link */}
+            <CohortJoinCard builder={builder} />
 
             {/* Organizations */}
             {organizations.length > 0 &&

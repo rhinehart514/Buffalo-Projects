@@ -270,11 +270,11 @@ export function PublicNav() {
             ) : (
               <>
                 <Link
-                  href="/for-organizations"
+                  href="/opportunities"
                   className={`text-sm text-muted-foreground hover:text-foreground transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  For Organizations
+                  Opportunities
                 </Link>
                 <Link
                   href="/signin"

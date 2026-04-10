@@ -236,11 +236,13 @@ export interface Pod {
   name: string;
   leadId: string;
   memberIds: string[];
-  cohort: string;
+  cohortId: string;
+  /** @deprecated Use cohortId — kept for backward compat with existing docs */
+  cohort?: string;
   createdAt: Date;
 }
 
-// ── Weekly Milestones ───────────────────────────────────────────────
+// ── Milestones (platform-level, project-linked) ────────────────────
 
 export interface Comment {
   authorId: string;
@@ -249,6 +251,7 @@ export interface Comment {
   createdAt: string | Date;
 }
 
+/** @deprecated Use Milestone instead — pod-linked milestones are being phased out */
 export interface WeeklyMilestone {
   id: string; // `${builderId}_week${week}`
   builderId: string;
@@ -261,6 +264,83 @@ export interface WeeklyMilestone {
   photos?: string[];
   comments: Comment[];
   submittedAt: Date;
+}
+
+/**
+ * Platform-level milestone — linked to a project, not a pod.
+ * Stored at builders/{uid}/milestones/{id}.
+ * Works for solo builders AND cohort members.
+ * Feeds the journey section on /b/[handle].
+ */
+export interface Milestone {
+  id: string;
+  builderId: string;
+  projectId?: string; // links to builders/{uid}/projects/{id}
+  shipped: string;
+  learned: string;
+  next: string;
+  evidenceLinks?: string[];
+  comments: Comment[];
+  // Cohort context (optional — only set for cohort members)
+  cohortId?: string;
+  podId?: string;
+  week?: Week;
+  createdAt: Date;
+}
+
+// ── Cohort (real entity, not a string) ─────────────────────────────
+
+export type CohortStatus = "upcoming" | "active" | "completed";
+
+export interface Cohort {
+  id: string;
+  name: string; // "Spring 2026"
+  slug: string; // "spring-2026" — URL-safe
+  status: CohortStatus;
+  startDate: Date;
+  endDate: Date;
+  weeks: number; // typically 5
+  tracks: Track[];
+  description?: string;
+  createdAt: Date;
+}
+
+// ── Session (subcollection: cohorts/{id}/sessions/{id}) ────────────
+
+export type SessionType =
+  | "workshop"
+  | "office-hours"
+  | "demo-day"
+  | "peer-review"
+  | "kickoff";
+
+export interface Session {
+  id: string;
+  cohortId: string;
+  week: number;
+  type: SessionType;
+  title: string;
+  description?: string;
+  zoomLink: string;
+  scheduledAt: Date;
+  recordingUrl?: string; // added after session
+  createdAt: Date;
+}
+
+// ── Resource ───────────────────────────────────────────────────────
+
+export type ResourceType = "tool" | "template" | "reading" | "video";
+
+export interface Resource {
+  id: string;
+  title: string;
+  description?: string;
+  type: ResourceType;
+  url: string;
+  tags: string[];
+  cohortWeek?: number; // curated for a specific week
+  public: boolean; // visible to everyone or cohort-only
+  createdAt: Date;
 }
 
 // ── Opportunities ───────────────────────────────────────────────────
