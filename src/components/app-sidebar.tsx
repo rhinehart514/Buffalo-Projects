@@ -114,8 +114,14 @@ function getNavItems(
 
 export function AppSidebar() {
   const pathname = usePathname();
-  const { user, signOut, mentorMode, setMentorMode, builderHandle, builderMode } =
-    useAuthStore();
+  const {
+    user,
+    signOut,
+    mentorMode,
+    setMentorMode,
+    builderHandle,
+    builderMode,
+  } = useAuthStore();
   const { isMobile, setOpenMobile } = useSidebar();
 
   const handleSignOut = useCallback(() => {
@@ -212,7 +218,6 @@ export function AppSidebar() {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-
       </SidebarContent>
 
       {/* ── Footer: settings + user ── */}

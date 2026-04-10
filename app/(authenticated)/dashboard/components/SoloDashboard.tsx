@@ -503,7 +503,9 @@ function CohortJoinCard({ builder }: { builder: Builder }) {
   }, [builder.mode]);
 
   const handleJoin = useCallback(async () => {
-    if (!cohort) {return;}
+    if (!cohort) {
+      return;
+    }
     setJoining(true);
 
     try {
@@ -563,7 +565,9 @@ function CohortJoinCard({ builder }: { builder: Builder }) {
     );
   }
 
-  if (!loaded) {return null;}
+  if (!loaded) {
+    return null;
+  }
 
   // No joinable cohort
   if (!cohort) {

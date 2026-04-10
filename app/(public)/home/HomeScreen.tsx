@@ -78,14 +78,18 @@ export function HomeScreen() {
 
   /* ── GSAP entrance animations ── */
   useEffect(() => {
-    if (authLoading) {return;}
+    if (authLoading) {
+      return;
+    }
 
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
     const ctx = gsap.context(() => {
-      if (prefersReducedMotion) {return;}
+      if (prefersReducedMotion) {
+        return;
+      }
 
       /* Hero stagger */
       gsap.from("[data-hero-eyebrow]", {
@@ -221,10 +225,7 @@ export function HomeScreen() {
           <p className="mb-4 font-mono text-xs uppercase tracking-[0.3em] text-primary/70">
             How it works
           </p>
-          <div
-            data-steps
-            className="mt-12 grid gap-12 md:grid-cols-3 md:gap-8"
-          >
+          <div data-steps className="mt-12 grid gap-12 md:grid-cols-3 md:gap-8">
             {STEPS.map((step) => (
               <div key={step.number}>
                 <span className="font-mono text-sm text-primary/50">
@@ -264,9 +265,7 @@ export function HomeScreen() {
                 <h4 className="font-display text-base font-semibold text-foreground">
                   {a.label}
                 </h4>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  {a.detail}
-                </p>
+                <p className="mt-2 text-sm text-muted-foreground">{a.detail}</p>
               </div>
             ))}
           </div>

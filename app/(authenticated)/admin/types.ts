@@ -88,4 +88,3 @@ export interface OpportunityItem {
   link: string;
   active: boolean;
 }
-

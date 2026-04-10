@@ -19,9 +19,13 @@ const MAX_PHOTOS = 5;
 
 function sanitizeUrls(urls: unknown[], max: number): string[] {
   const result: string[] = [];
-  if (!Array.isArray(urls)) {return result;}
+  if (!Array.isArray(urls)) {
+    return result;
+  }
   for (const raw of urls.slice(0, max)) {
-    if (typeof raw !== "string") {continue;}
+    if (typeof raw !== "string") {
+      continue;
+    }
     try {
       const url = new URL(raw);
       if (url.protocol === "http:" || url.protocol === "https:") {
@@ -40,11 +44,25 @@ function validateFields(body: {
   next?: string;
   evidenceLinks?: unknown[];
   photos?: unknown[];
-}): { error?: string; shipped: string; learned: string; next: string; links: string[]; photos: string[] } {
+}): {
+  error?: string;
+  shipped: string;
+  learned: string;
+  next: string;
+  links: string[];
+  photos: string[];
+} {
   const { shipped, learned, next, evidenceLinks, photos } = body;
 
   if (!shipped || !learned || !next) {
-    return { error: "shipped, learned, and next are required", shipped: "", learned: "", next: "", links: [], photos: [] };
+    return {
+      error: "shipped, learned, and next are required",
+      shipped: "",
+      learned: "",
+      next: "",
+      links: [],
+      photos: [],
+    };
   }
 
   if (
@@ -52,7 +70,14 @@ function validateFields(body: {
     learned.length > MAX_FIELD_LENGTH ||
     next.length > MAX_FIELD_LENGTH
   ) {
-    return { error: "Fields cannot exceed 5000 characters", shipped, learned, next, links: [], photos: [] };
+    return {
+      error: "Fields cannot exceed 5000 characters",
+      shipped,
+      learned,
+      next,
+      links: [],
+      photos: [],
+    };
   }
 
   return {
@@ -168,7 +193,7 @@ export async function POST(request: Request) {
           throw new Error("Week mismatch — builder may have already advanced");
         }
 
-        const txWeek = currentBuilder.currentWeek ?? (week);
+        const txWeek = currentBuilder.currentWeek ?? week;
         newWeek = txWeek < 5 ? ((txWeek + 1) as Week) : txWeek;
         completed = week === 5;
 
@@ -301,7 +326,8 @@ export async function PUT(request: Request) {
       milestone: {
         id: body.milestoneId,
         ...updatedData,
-        updatedAt: updatedAtField?.toDate?.()?.toISOString() ?? new Date().toISOString(),
+        updatedAt:
+          updatedAtField?.toDate?.()?.toISOString() ?? new Date().toISOString(),
       },
     });
   } catch (err) {

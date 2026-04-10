@@ -346,13 +346,7 @@ interface ActiveCohort {
   status: "upcoming" | "active";
 }
 
-function SetupDone({
-  handle,
-  track,
-}: {
-  handle: string;
-  track?: string;
-}) {
+function SetupDone({ handle, track }: { handle: string; track?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const [cohort, setCohort] = useState<ActiveCohort | null>(null);
@@ -393,7 +387,9 @@ function SetupDone({
   }, []);
 
   const handleJoinCohort = async () => {
-    if (!cohort) {return;}
+    if (!cohort) {
+      return;
+    }
     setJoining(true);
 
     try {

@@ -22,7 +22,5 @@
       ]
     }
   ],
-  "crons": [
-    { "path": "/api/notifications/views", "schedule": "0 14 * * 1" }
-  ]
+  "crons": [{ "path": "/api/notifications/views", "schedule": "0 14 * * 1" }]
 }

@@ -80,9 +80,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         className={`${GeistSans.variable} ${GeistMono.variable} font-sans antialiased`}
       >
         <ErrorBoundary>
-          <Providers>
-            {children}
-          </Providers>
+          <Providers>{children}</Providers>
         </ErrorBoundary>
       </body>
     </html>

@@ -11,24 +11,75 @@ import { logger } from "../../utils/logger";
 
 import type { CanvasSlice, EvidenceLinkMap, WorkspaceStore } from "./types";
 
-function createSnapshot(canvas: CanvasState, description: string, note?: string): Version {
-  const fields: (keyof CanvasState)[] = ["keyPartners", "keyActivities", "keyResources", "valuePropositions", "customerRelationships", "channels", "customerSegments", "costStructure", "revenueStreams"];
-  const filled = fields.filter(f => canvas[f].trim().length > 0);
+function createSnapshot(
+  canvas: CanvasState,
+  description: string,
+  note?: string,
+): Version {
+  const fields: (keyof CanvasState)[] = [
+    "keyPartners",
+    "keyActivities",
+    "keyResources",
+    "valuePropositions",
+    "customerRelationships",
+    "channels",
+    "customerSegments",
+    "costStructure",
+    "revenueStreams",
+  ];
+  const filled = fields.filter((f) => canvas[f].trim().length > 0);
   let snapshot = "Empty canvas";
   if (filled.length > 0) {
     const vp = canvas.valuePropositions?.trim();
     const cs = canvas.customerSegments?.trim();
-    snapshot = vp && cs ? `${vp} for ${cs}` : vp || (cs ? `Targeting ${cs}` : "Canvas snapshot");
+    snapshot =
+      vp && cs
+        ? `${vp} for ${cs}`
+        : vp || (cs ? `Targeting ${cs}` : "Canvas snapshot");
   }
-  return { id: nanoid(), timestamp: new Date().toISOString(), bmcData: { ...canvas }, projectDescription: description, snapshot, ...(note ? { note } : {}) };
+  return {
+    id: nanoid(),
+    timestamp: new Date().toISOString(),
+    bmcData: { ...canvas },
+    projectDescription: description,
+    snapshot,
+    ...(note ? { note } : {}),
+  };
 }
 
-function detectPivot(prev: CanvasState, curr: CanvasState, fromVersion: string, toVersion: string): Pivot | null {
-  const fields: (keyof CanvasState)[] = ["keyPartners", "keyActivities", "keyResources", "valuePropositions", "customerRelationships", "channels", "customerSegments", "costStructure", "revenueStreams"];
-  const changed = fields.filter(f => (prev[f] || "").trim() !== (curr[f] || "").trim());
-  if (changed.length === 0) {return null;}
-  const magnitude = changed.length <= 2 ? "minor" : changed.length <= 5 ? "major" : "complete";
-  return { id: nanoid(), date: new Date().toISOString(), fromVersion, toVersion, fields: changed, magnitude };
+function detectPivot(
+  prev: CanvasState,
+  curr: CanvasState,
+  fromVersion: string,
+  toVersion: string,
+): Pivot | null {
+  const fields: (keyof CanvasState)[] = [
+    "keyPartners",
+    "keyActivities",
+    "keyResources",
+    "valuePropositions",
+    "customerRelationships",
+    "channels",
+    "customerSegments",
+    "costStructure",
+    "revenueStreams",
+  ];
+  const changed = fields.filter(
+    (f) => (prev[f] || "").trim() !== (curr[f] || "").trim(),
+  );
+  if (changed.length === 0) {
+    return null;
+  }
+  const magnitude =
+    changed.length <= 2 ? "minor" : changed.length <= 5 ? "major" : "complete";
+  return {
+    id: nanoid(),
+    date: new Date().toISOString(),
+    fromVersion,
+    toVersion,
+    fields: changed,
+    magnitude,
+  };
 }
 
 export const createCanvasSlice: StateCreator<

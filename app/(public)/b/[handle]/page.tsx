@@ -30,7 +30,11 @@ import {
 import type { WorkspaceData } from "@/services/acceleratorService";
 import { getMilestones as getNewMilestones } from "@/services/milestoneService";
 import { getWorkEntries } from "@/services/workEntryService";
-import type { Milestone, WeeklyMilestone, WorkEntry } from "@/types/accelerator";
+import type {
+  Milestone,
+  WeeklyMilestone,
+  WorkEntry,
+} from "@/types/accelerator";
 import { getSiteUrl } from "@/utils/env";
 
 interface Props {
@@ -100,15 +104,21 @@ export default async function BuilderProofPage({
   let workEntries: WorkEntry[] = [];
 
   try {
-    [legacyMilestones, newMilestones, opportunities, vouches, projects, workEntries] =
-      await Promise.all([
-        getLegacyMilestones(builder.uid),
-        getNewMilestones(builder.uid),
-        getMatchedOpportunities(builder.tags),
-        getVouchesForBuilder(builder.uid),
-        getBuilderProjects(builder.uid),
-        getWorkEntries(builder.uid, { publicOnly: true, limit: 50 }),
-      ]);
+    [
+      legacyMilestones,
+      newMilestones,
+      opportunities,
+      vouches,
+      projects,
+      workEntries,
+    ] = await Promise.all([
+      getLegacyMilestones(builder.uid),
+      getNewMilestones(builder.uid),
+      getMatchedOpportunities(builder.tags),
+      getVouchesForBuilder(builder.uid),
+      getBuilderProjects(builder.uid),
+      getWorkEntries(builder.uid, { publicOnly: true, limit: 50 }),
+    ]);
     // Fetch workspace data if builder has one (for canvas → project page sync)
     if (builder.workspaceCode) {
       workspace = await getWorkspaceByCode(builder.workspaceCode);

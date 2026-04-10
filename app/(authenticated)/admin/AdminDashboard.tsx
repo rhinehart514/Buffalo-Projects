@@ -7,11 +7,7 @@ import { ApplicationCard } from "./components/ApplicationCard";
 import { CohortsPanel } from "./components/CohortsPanel";
 import { OpportunitiesPanel } from "./components/OpportunitiesPanel";
 import { OrgsPanel } from "./components/OrgsPanel";
-import type {
-  Application,
-  BuilderItem,
-  Tab,
-} from "./types";
+import type { Application, BuilderItem, Tab } from "./types";
 
 import { PageShell } from "@/components/page-shell";
 import { getIdToken } from "@/lib/getIdToken";
@@ -233,12 +229,11 @@ export function AdminDashboard() {
   }
 
   return (
-    <PageShell
-      title="Buffalo Projects"
-      subtitle="Admin panel"
-      maxWidth="5xl"
-    >
-      <div role="tablist" className="flex gap-0.5 sm:gap-1 border-b border-border overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+    <PageShell title="Buffalo Projects" subtitle="Admin panel" maxWidth="5xl">
+      <div
+        role="tablist"
+        className="flex gap-0.5 sm:gap-1 border-b border-border overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0"
+      >
         {(
           [
             "applications",

@@ -155,7 +155,9 @@ class LocalWorkspaceService {
   private generateUniqueCode(): string {
     let attempts = 0;
     while (attempts < 10) {
-      const code = `BUF-${nanoid(4).toUpperCase().replace(/[^A-Z0-9]/g, "0")}`;
+      const code = `BUF-${nanoid(4)
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, "0")}`;
       if (!this.getWorkspace(code)) {
         return code;
       }

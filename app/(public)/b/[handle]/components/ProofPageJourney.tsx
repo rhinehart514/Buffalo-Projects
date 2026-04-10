@@ -54,7 +54,9 @@ function groupEntriesByDate(entries: WorkEntry[]): Map<string, WorkEntry[]> {
 }
 
 function toDate(d: unknown): Date {
-  if (d instanceof Date) {return d;}
+  if (d instanceof Date) {
+    return d;
+  }
   if (d && typeof d === "object" && "toDate" in d) {
     return (d as { toDate: () => Date }).toDate();
   }
@@ -84,7 +86,9 @@ function EvidencePhotos({
   photos: string[];
   idPrefix: string;
 }) {
-  if (photos.length === 0) {return null;}
+  if (photos.length === 0) {
+    return null;
+  }
   return (
     <div className="grid grid-cols-3 gap-1.5 pt-1">
       {photos.map((url, idx) => (
@@ -111,7 +115,9 @@ function EvidenceLinks({
   links: string[];
   idPrefix: string;
 }) {
-  if (links.length === 0) {return null;}
+  if (links.length === 0) {
+    return null;
+  }
   const imageLinks = links.filter(isImageUrl);
   const nonImageLinks = [...new Set(links)].filter((url) => !isImageUrl(url));
   return (
@@ -137,7 +143,9 @@ function EvidenceLinks({
         <div className="flex flex-wrap gap-2">
           {nonImageLinks.map((url, idx) => {
             const host = safeHostname(url);
-            if (!host) {return null;}
+            if (!host) {
+              return null;
+            }
             return (
               <a
                 key={`${idPrefix}-evidence-${idx}`}
@@ -214,7 +222,8 @@ export function ProofPageJourney({
         {/* Only show the heatmap when there's actual activity to display.
             The commit heatmap is GitHub-only — hide it entirely for builders
             without GitHub connected rather than showing an empty grid. */}
-        {(hasLegacyMilestones || (commitActivity && commitActivity.some((c) => c > 0))) && (
+        {(hasLegacyMilestones ||
+          (commitActivity && commitActivity.some((c) => c > 0))) && (
           <ActivityHeatmapWrapper
             milestones={milestones.map((m) => ({
               week: m.week,
@@ -286,8 +295,7 @@ export function ProofPageJourney({
             {newMilestones
               .sort(
                 (a, b) =>
-                  toDate(b.createdAt).getTime() -
-                  toDate(a.createdAt).getTime(),
+                  toDate(b.createdAt).getTime() - toDate(a.createdAt).getTime(),
               )
               .map((m) => {
                 const projectName = m.projectId
@@ -409,10 +417,7 @@ export function ProofPageJourney({
                         </div>
                       )}
 
-                      <EvidencePhotos
-                        photos={m.photos ?? []}
-                        idPrefix={m.id}
-                      />
+                      <EvidencePhotos photos={m.photos ?? []} idPrefix={m.id} />
 
                       {m.evidenceLinks && m.evidenceLinks.length > 0 && (
                         <EvidenceLinks

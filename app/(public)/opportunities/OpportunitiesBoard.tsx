@@ -46,7 +46,10 @@ type FetchStatus = "loading" | "loaded" | "error";
 /* ── Type badge config ── */
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const TYPE_CONFIG: Record<string, { label: string; icon: ComponentType<any>; color: string }> = {
+const TYPE_CONFIG: Record<
+  string,
+  { label: string; icon: ComponentType<any>; color: string }
+> = {
   job: {
     label: "Job",
     icon: IconBriefcase,
@@ -93,21 +96,35 @@ const TYPE_CONFIG: Record<string, { label: string; icon: ComponentType<any>; col
 
 function formatDeadline(dateStr: string): string {
   const d = new Date(dateStr);
-  if (isNaN(d.getTime())) {return dateStr;}
+  if (isNaN(d.getTime())) {
+    return dateStr;
+  }
   const now = new Date();
   const diff = d.getTime() - now.getTime();
   const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
-  if (days < 0) {return "Closed";}
-  if (days === 0) {return "Today";}
-  if (days === 1) {return "Tomorrow";}
-  if (days <= 7) {return `${days}d left`;}
+  if (days < 0) {
+    return "Closed";
+  }
+  if (days === 0) {
+    return "Today";
+  }
+  if (days === 1) {
+    return "Tomorrow";
+  }
+  if (days <= 7) {
+    return `${days}d left`;
+  }
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
 function isUrgent(dateStr?: string): boolean {
-  if (!dateStr) {return false;}
+  if (!dateStr) {
+    return false;
+  }
   const d = new Date(dateStr);
-  if (isNaN(d.getTime())) {return false;}
+  if (isNaN(d.getTime())) {
+    return false;
+  }
   const days = Math.ceil((d.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
   return days >= 0 && days <= 3;
 }
@@ -176,9 +193,7 @@ function OpportunityCard({
           {opp.deadline && (
             <span
               className={`inline-flex items-center gap-1 text-[10px] font-medium ${
-                urgent
-                  ? "text-amber-400"
-                  : "text-muted-foreground/60"
+                urgent ? "text-amber-400" : "text-muted-foreground/60"
               }`}
             >
               {urgent && <IconFlame size={10} stroke={1.5} />}
@@ -248,9 +263,17 @@ function EmptyState({ hasFilter }: { hasFilter: boolean }) {
   if (hasFilter) {
     return (
       <div className="rounded-xl border border-dashed border-border bg-card/50 py-16 text-center space-y-3">
-        <IconSearch size={24} stroke={1.5} className="mx-auto text-muted-foreground/40" />
-        <p className="text-sm font-medium text-foreground">No matches for that filter.</p>
-        <p className="text-xs text-muted-foreground">Try a different tag or clear your filters.</p>
+        <IconSearch
+          size={24}
+          stroke={1.5}
+          className="mx-auto text-muted-foreground/40"
+        />
+        <p className="text-sm font-medium text-foreground">
+          No matches for that filter.
+        </p>
+        <p className="text-xs text-muted-foreground">
+          Try a different tag or clear your filters.
+        </p>
       </div>
     );
   }
@@ -323,8 +346,12 @@ export function OpportunitiesBoard() {
   const allTypes = [...new Set(opportunities.map((o) => o.type))].sort();
 
   const filtered = opportunities.filter((opp) => {
-    if (activeTag && !opp.tags.includes(activeTag)) {return false;}
-    if (activeType && opp.type !== activeType) {return false;}
+    if (activeTag && !opp.tags.includes(activeTag)) {
+      return false;
+    }
+    if (activeType && opp.type !== activeType) {
+      return false;
+    }
     return true;
   });
 
@@ -361,7 +388,8 @@ export function OpportunitiesBoard() {
                     onClick={() => handleTypeClick(type)}
                     className={`rounded-full border px-3 py-1 text-[11px] font-medium transition-colors ${
                       isActive
-                        ? (config?.color ?? "border-primary/40 bg-primary/15 text-primary")
+                        ? (config?.color ??
+                          "border-primary/40 bg-primary/15 text-primary")
                         : "border-border bg-card text-muted-foreground hover:border-primary/20 hover:text-foreground"
                     }`}
                   >

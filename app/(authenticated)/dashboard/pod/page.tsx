@@ -25,10 +25,7 @@ export default function PodPage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-36 animate-pulse rounded-xl bg-input"
-              />
+              <div key={i} className="h-36 animate-pulse rounded-xl bg-input" />
             ))}
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -93,7 +90,9 @@ export default function PodPage() {
     );
   }
 
-  if (!pod) {return null;}
+  if (!pod) {
+    return null;
+  }
 
   return (
     <PodDashboard
