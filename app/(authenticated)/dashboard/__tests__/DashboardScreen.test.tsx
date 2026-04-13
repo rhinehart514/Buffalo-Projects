@@ -533,9 +533,9 @@ describe("DashboardScreen", () => {
     });
   });
 
-  // ── Cohort Link ───────────────────────────────────────────────────
+  // ── Profile URL hint in wizard ──────────────────────────────────────
 
-  it("'Sign up for a cohort' link points to /signup in wizard", async () => {
+  it("shows profile URL hint in onboarding wizard", async () => {
     setSignedIn();
     mockFetchResponses({
       "/api/builder": () =>
@@ -553,10 +553,9 @@ describe("DashboardScreen", () => {
       ).toBeInTheDocument();
     });
 
-    const cohortLink = screen.getByRole("link", {
-      name: /Sign up for a cohort/,
-    });
-    expect(cohortLink).toHaveAttribute("href", "/signup");
+    expect(
+      screen.getByText(/buffaloprojects\.com\/b\/your-handle/),
+    ).toBeInTheDocument();
   });
 
   // ── Builder With Null Response Body ───────────────────────────────
