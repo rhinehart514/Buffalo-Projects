@@ -304,15 +304,15 @@ PRODUCT.md says "building." Landing copy says "building in public" and "Get earl
 
 **System truth required:** None. Zero schema changes.
 
-| Primitive | Exists | Location |
-|-----------|--------|----------|
-| `WorkEntry.annotation` | Yes | `src/types/accelerator.ts` |
-| `WorkEntry.visibility` | Yes | `src/types/accelerator.ts` |
-| `updateWorkEntry(id, {annotation, visibility})` | Yes | `src/services/workEntryService.ts:383` |
-| `createManualWorkEntry(id, {title, projectId})` | Yes | `src/services/workEntryService.ts:393` |
-| `getWorkEntries(id, {projectId, publicOnly})` | Yes | `src/services/workEntryService.ts` |
-| `Project.lastActiveAt` | Yes | `src/types/accelerator.ts` |
-| Public page fetches public entries | Yes | `app/(public)/b/[handle]/page.tsx:120` |
+| Primitive                                       | Exists | Location                               |
+| ----------------------------------------------- | ------ | -------------------------------------- |
+| `WorkEntry.annotation`                          | Yes    | `src/types/accelerator.ts`             |
+| `WorkEntry.visibility`                          | Yes    | `src/types/accelerator.ts`             |
+| `updateWorkEntry(id, {annotation, visibility})` | Yes    | `src/services/workEntryService.ts:383` |
+| `createManualWorkEntry(id, {title, projectId})` | Yes    | `src/services/workEntryService.ts:393` |
+| `getWorkEntries(id, {projectId, publicOnly})`   | Yes    | `src/services/workEntryService.ts`     |
+| `Project.lastActiveAt`                          | Yes    | `src/types/accelerator.ts`             |
+| Public page fetches public entries              | Yes    | `app/(public)/b/[handle]/page.tsx:120` |
 
 One backend gap: `createManualWorkEntry` doesn't update `Project.lastActiveAt`. One line.
 
