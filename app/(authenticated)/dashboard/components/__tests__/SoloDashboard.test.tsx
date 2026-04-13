@@ -136,7 +136,7 @@ describe("SoloDashboard (Studio layout)", () => {
     expect(screen.getByText("Add a project")).toBeInTheDocument();
   });
 
-  it("shows empty projects state", () => {
+  it("shows empty projects state with inline create action", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
@@ -149,7 +149,7 @@ describe("SoloDashboard (Studio layout)", () => {
     );
 
     expect(screen.getByText("No projects yet")).toBeInTheDocument();
-    expect(screen.getByText("Add your first project")).toBeInTheDocument();
+    expect(screen.getByText("Add manually")).toBeInTheDocument();
   });
 
   it("shows legacy workspaces as project cards", () => {
@@ -180,7 +180,7 @@ describe("SoloDashboard (Studio layout)", () => {
     expect(screen.getByText("prototype")).toBeInTheDocument();
   });
 
-  it("shows build streak for users with entries", () => {
+  it("shows recent activity for users with entries", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
@@ -192,8 +192,8 @@ describe("SoloDashboard (Studio layout)", () => {
       />,
     );
 
-    // Streak should show since there's an entry today
-    expect(screen.getByText(/streak/)).toBeInTheDocument();
+    expect(screen.getByText("Recent Activity")).toBeInTheDocument();
+    expect(screen.getByText("Test entry")).toBeInTheDocument();
   });
 
   it("shows Preview page link when builder has handle", () => {
@@ -212,7 +212,7 @@ describe("SoloDashboard (Studio layout)", () => {
     expect(link).toHaveAttribute("href", "/b/testbuilder");
   });
 
-  it("shows Your Projects label for non-new users", () => {
+  it("shows Projects section label for non-new users", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
@@ -224,6 +224,6 @@ describe("SoloDashboard (Studio layout)", () => {
       />,
     );
 
-    expect(screen.getByText("Your Projects")).toBeInTheDocument();
+    expect(screen.getByText("Projects")).toBeInTheDocument();
   });
 });

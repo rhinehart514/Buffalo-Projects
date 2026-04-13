@@ -597,7 +597,9 @@ export function SoloDashboard({
               </div>
             )}
 
-            {sortedProjects.length === 0 && !showCreateForm ? (
+            {sortedProjects.length === 0 &&
+            legacyWorkspaces.length === 0 &&
+            !showCreateForm ? (
               <div className="rounded-xl border border-dashed border-border bg-card/50 p-8 text-center">
                 <IconFolders
                   size={24}
@@ -625,7 +627,7 @@ export function SoloDashboard({
                   </button>
                 </div>
               </div>
-            ) : sortedProjects.length > 0 ? (
+            ) : sortedProjects.length > 0 || legacyWorkspaces.length > 0 ? (
               <m.div
                 variants={staggerContainer}
                 initial="initial"
