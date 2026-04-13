@@ -1,9 +1,15 @@
 "use client";
 
-import { IconExternalLink, IconFolders } from "@tabler/icons-react";
+import {
+  IconDownload,
+  IconExternalLink,
+  IconFolders,
+  IconPlus,
+} from "@tabler/icons-react";
 import { m } from "framer-motion";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { toast } from "sonner";
 
 import type { LegacyWorkspace } from "../hooks/useDashboardData";
 
@@ -44,24 +50,22 @@ interface SoloDashboardProps {
 function OnboardingChecklist({
   hasGithub,
   hasProject,
-  hasWorkspace,
 }: {
   hasGithub: boolean;
   hasProject: boolean;
-  hasWorkspace: boolean;
 }) {
   const steps = [
     {
       done: hasGithub,
       label: "Connect GitHub",
-      detail: "Auto-populate your dashboard with repos and activity",
+      detail: "Auto-populate your studio with repos and activity",
       href: "/dashboard/integrations",
     },
     {
-      done: hasProject || hasWorkspace,
+      done: hasProject,
       label: "Add a project",
       detail: "Showcase what you're building",
-      href: "/dashboard/projects",
+      action: true,
     },
   ];
 
@@ -78,7 +82,7 @@ function OnboardingChecklist({
     >
       <p className="text-sm font-semibold text-foreground mb-1">Get started</p>
       <p className="text-xs text-muted-foreground mb-4">
-        Your dashboard builds itself as you connect tools and add projects.
+        Your studio builds itself as you connect tools and add projects.
       </p>
       <m.div
         variants={staggerContainer}
@@ -86,12 +90,9 @@ function OnboardingChecklist({
         animate="animate"
         className="space-y-3"
       >
-        {steps.map((step) => (
-          <m.div key={step.label} variants={staggerItem}>
-            <Link
-              href={step.href}
-              className="flex items-center gap-3 no-underline group"
-            >
+        {steps.map((step) => {
+          const content = (
+            <div className="flex items-center gap-3 group">
               <span
                 className={`flex h-5 w-5 items-center justify-center rounded-full border text-[10px] font-bold ${
                   step.done
@@ -122,92 +123,23 @@ function OnboardingChecklist({
                   &rarr;
                 </span>
               )}
-            </Link>
-          </m.div>
-        ))}
+            </div>
+          );
+
+          return (
+            <m.div key={step.label} variants={staggerItem}>
+              {step.action ? (
+                <div className="cursor-default">{content}</div>
+              ) : (
+                <Link href={step.href ?? "#"} className="no-underline block">
+                  {content}
+                </Link>
+              )}
+            </m.div>
+          );
+        })}
       </m.div>
     </m.div>
-  );
-}
-
-// ── Build Streak ────────────────────────────────────────────────────
-
-function BuildStreak({ workEntries }: { workEntries: WorkEntry[] }) {
-  const { streak, cells } = useMemo(() => {
-    const today = new Date();
-    const entryDays = new Set(workEntries.map((e) => e.dateKey));
-
-    // Compute streak (consecutive days ending today or yesterday)
-    let streakCount = 0;
-    const d = new Date(today);
-    // Allow streak to count today even if it's still ongoing
-    for (let i = 0; i < 365; i++) {
-      const key = d.toISOString().slice(0, 10);
-      if (entryDays.has(key)) {
-        streakCount++;
-        d.setDate(d.getDate() - 1);
-      } else if (i === 0) {
-        // Today has no entries yet — check from yesterday
-        d.setDate(d.getDate() - 1);
-        continue;
-      } else {
-        break;
-      }
-    }
-
-    // Build 28-day cell grid (4 weeks)
-    const dayCells: { key: string; count: number }[] = [];
-    for (let i = 27; i >= 0; i--) {
-      const cellDate = new Date(today);
-      cellDate.setDate(cellDate.getDate() - i);
-      const key = cellDate.toISOString().slice(0, 10);
-      const count = workEntries.filter((e) => e.dateKey === key).length;
-      dayCells.push({ key, count });
-    }
-
-    const maxCount = Math.max(...dayCells.map((c) => c.count), 1);
-
-    return {
-      streak: streakCount,
-      cells: dayCells.map((c) => ({
-        ...c,
-        level:
-          c.count === 0
-            ? 0
-            : c.count / maxCount < 0.25
-              ? 1
-              : c.count / maxCount < 0.5
-                ? 2
-                : c.count / maxCount < 0.75
-                  ? 3
-                  : 4,
-      })),
-    };
-  }, [workEntries]);
-
-  const streakColors = [
-    "bg-card",
-    "bg-emerald-500/20",
-    "bg-emerald-500/40",
-    "bg-emerald-500/60",
-    "bg-emerald-500/85",
-  ];
-
-  return (
-    <div className="flex items-center gap-3">
-      <div className="flex items-end gap-[2px]">
-        {cells.map((cell) => (
-          <div
-            key={cell.key}
-            className={`h-2.5 w-2.5 rounded-sm ${streakColors[cell.level]}`}
-            title={`${cell.key}: ${cell.count} entries`}
-          />
-        ))}
-      </div>
-      <span className="text-xs font-mono text-muted-foreground whitespace-nowrap">
-        {streak > 0 ? `${streak}-day streak` : "Start your streak"}
-      </span>
-    </div>
   );
 }
 
@@ -220,6 +152,7 @@ function StudioProjectCard({
   entryCount,
   lastActive,
   recentDays,
+  privacy,
 }: {
   id: string;
   title: string;
@@ -227,6 +160,7 @@ function StudioProjectCard({
   entryCount: number;
   lastActive?: Date;
   recentDays: Set<string>;
+  privacy?: string;
 }) {
   // Mini 7-day streak for this project
   const miniCells = useMemo(() => {
@@ -267,17 +201,24 @@ function StudioProjectCard({
     >
       <m.div
         variants={staggerItem}
-        className="rounded-xl border border-border bg-card p-4 transition-colors hover:border-foreground/10"
+        className="rounded-xl border border-border bg-card p-4 transition-colors hover:border-foreground/10 h-full"
       >
         <div className="flex items-start justify-between gap-2 mb-2">
           <p className="text-sm font-semibold text-foreground truncate group-hover:text-primary transition-colors">
             {title}
           </p>
-          {lastActiveLabel && (
-            <span className="text-[10px] text-muted-foreground whitespace-nowrap shrink-0">
-              {lastActiveLabel}
-            </span>
-          )}
+          <div className="flex items-center gap-2 shrink-0">
+            {privacy === "public" && (
+              <span className="text-[9px] text-emerald-400 font-medium uppercase tracking-wider">
+                Public
+              </span>
+            )}
+            {lastActiveLabel && (
+              <span className="text-[10px] text-muted-foreground whitespace-nowrap">
+                {lastActiveLabel}
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Mini 7-day streak + entry count */}
@@ -305,6 +246,162 @@ function StudioProjectCard({
   );
 }
 
+// ── Inline Create Project Form ──────────────────────────────────────
+
+function InlineCreateProject({
+  onCreated,
+  onCancel,
+}: {
+  onCreated: (project: Project) => void;
+  onCancel: () => void;
+}) {
+  const [submitting, setSubmitting] = useState(false);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+
+  const handleCreate = useCallback(async () => {
+    if (!title.trim()) {
+      toast.error("Project title is required.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const { getAuth } = await import("firebase/auth");
+      const currentUser = getAuth().currentUser;
+      if (!currentUser) {
+        toast.error("You need to be signed in.");
+        return;
+      }
+
+      const idToken = await currentUser.getIdToken();
+      const res = await fetch("/api/builder/projects", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${idToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          title: title.trim(),
+          description: description.trim() || undefined,
+        }),
+      });
+
+      if (!res.ok) {
+        const errorData: { error?: string } | null = await res
+          .json()
+          .then((d: { error?: string }) => d)
+          .catch(() => null);
+        toast.error(
+          errorData?.error ?? "Couldn't create project. Please try again.",
+        );
+        return;
+      }
+
+      const result = (await res.json()) as { project: Project };
+      onCreated(result.project);
+      toast.success("Project added!");
+    } finally {
+      setSubmitting(false);
+    }
+  }, [title, description, onCreated]);
+
+  return (
+    <m.div
+      initial={{ opacity: 0, height: 0 }}
+      animate={{ opacity: 1, height: "auto" }}
+      exit={{ opacity: 0, height: 0 }}
+      className="rounded-xl border border-border bg-card p-5 space-y-3"
+    >
+      <p className="text-sm font-medium text-foreground">New Project</p>
+      <div className="space-y-2">
+        <input
+          type="text"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Project name"
+          autoFocus
+          className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/50 focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20"
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !submitting) {
+              void handleCreate();
+            }
+            if (e.key === "Escape") {
+              onCancel();
+            }
+          }}
+        />
+        <textarea
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="What are you building? (optional)"
+          rows={2}
+          className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/50 focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20 resize-none"
+        />
+      </div>
+      <div className="flex gap-2">
+        <button
+          onClick={onCancel}
+          className="rounded-full border border-border bg-card px-4 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+        >
+          Cancel
+        </button>
+        <button
+          onClick={() => void handleCreate()}
+          disabled={!title.trim() || submitting}
+          className="rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground hover:brightness-110 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+        >
+          {submitting ? "Creating..." : "Create"}
+        </button>
+      </div>
+    </m.div>
+  );
+}
+
+// ── Recent Activity Strip ───────────────────────────────────────────
+
+function RecentActivity({ entries }: { entries: WorkEntry[] }) {
+  if (entries.length === 0) {
+    return null;
+  }
+
+  const recent = entries.slice(0, 5);
+
+  const sourceLabel: Record<string, string> = {
+    github_commit: "commit",
+    github_release: "release",
+    manual: "manual",
+    gbp_review: "review",
+    linkedin_import: "linkedin",
+  };
+
+  return (
+    <m.div variants={staggerItem}>
+      <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground mb-3">
+        Recent Activity
+      </p>
+      <div className="space-y-1.5">
+        {recent.map((entry) => (
+          <div
+            key={entry.id}
+            className="flex items-center gap-3 rounded-lg px-3 py-2 text-xs hover:bg-card/50 transition-colors"
+          >
+            <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[9px] font-mono text-muted-foreground uppercase">
+              {sourceLabel[entry.source] ?? entry.source}
+            </span>
+            <span className="text-foreground truncate flex-1">
+              {entry.title}
+            </span>
+            <span className="text-[10px] text-muted-foreground/50 shrink-0">
+              {entry.dateKey}
+            </span>
+          </div>
+        ))}
+      </div>
+    </m.div>
+  );
+}
+
 // ── Main Dashboard (Studio Layout) ──────────────────────────────────
 
 export function SoloDashboard({
@@ -323,6 +420,14 @@ export function SoloDashboard({
   const isNew = !hasGithub && !hasProjects && workEntries.length === 0;
   const [showImportPicker, setShowImportPicker] = useState(
     justConnectedGithub && hasGithub,
+  );
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [localProjects, setLocalProjects] = useState<Project[]>([]);
+
+  // Merge server projects + locally created ones
+  const allProjects = useMemo(
+    () => [...projects, ...localProjects],
+    [projects, localProjects],
   );
 
   // Build a map of projectId → entry days for mini streaks
@@ -350,6 +455,18 @@ export function SoloDashboard({
     return counts;
   }, [workEntries]);
 
+  // Sort projects by most recently active
+  const sortedProjects = useMemo(() => {
+    return [...allProjects].sort((a, b) => {
+      const aTime = a.lastActiveAt ? new Date(a.lastActiveAt).getTime() : 0;
+      const bTime = b.lastActiveAt ? new Date(b.lastActiveAt).getTime() : 0;
+      return bTime - aTime;
+    });
+  }, [allProjects]);
+
+  // Project count summary
+  const publicCount = allProjects.filter((p) => p.privacy === "public").length;
+
   return (
     <div className="h-[calc(100vh-3rem)] flex flex-col overflow-y-auto text-foreground selection:bg-primary/20">
       {/* ── Header ──────────────────────────────────────────── */}
@@ -365,9 +482,25 @@ export function SoloDashboard({
               <h1 className="text-xl font-semibold tracking-tight md:text-2xl">
                 {displayName}
               </h1>
-              <div className="mt-2">
-                <BuildStreak workEntries={workEntries} />
-              </div>
+              {allProjects.length > 0 && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {allProjects.length} project
+                  {allProjects.length !== 1 ? "s" : ""}
+                  {publicCount > 0 && (
+                    <span className="text-emerald-400/70">
+                      {" "}
+                      &middot; {publicCount} public
+                    </span>
+                  )}
+                  {workEntries.length > 0 && (
+                    <span>
+                      {" "}
+                      &middot; {workEntries.length} entr
+                      {workEntries.length !== 1 ? "ies" : "y"}
+                    </span>
+                  )}
+                </p>
+              )}
             </div>
             <div className="flex items-center gap-2 shrink-0">
               {builder.handle && (
@@ -399,8 +532,7 @@ export function SoloDashboard({
             <m.div variants={staggerItem}>
               <OnboardingChecklist
                 hasGithub={hasGithub}
-                hasProject={projects.length > 0}
-                hasWorkspace={legacyWorkspaces.length > 0}
+                hasProject={allProjects.length > 0}
               />
             </m.div>
           )}
@@ -412,27 +544,60 @@ export function SoloDashboard({
                 onClose={() => setShowImportPicker(false)}
                 onImported={(imported) => {
                   setShowImportPicker(false);
+                  setLocalProjects((prev) => [...prev, ...imported]);
                   onProjectsUpdated?.(imported);
                 }}
               />
             </m.div>
           )}
 
-          {/* Projects — the main content */}
+          {/* ── Projects Section ─────────────────────────────── */}
           <m.div variants={staggerItem}>
             <div className="flex items-center justify-between mb-3">
               <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                Your Projects
+                Projects
               </p>
-              <Link
-                href="/dashboard/projects"
-                className="text-[11px] text-primary hover:text-primary/80 transition-colors no-underline"
-              >
-                Manage &rarr;
-              </Link>
+              <div className="flex items-center gap-2">
+                {hasGithub && !showImportPicker && (
+                  <button
+                    onClick={() => {
+                      setShowImportPicker(true);
+                      setShowCreateForm(false);
+                    }}
+                    className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    <IconDownload size={12} />
+                    Import
+                  </button>
+                )}
+                <button
+                  onClick={() => {
+                    setShowCreateForm((v) => !v);
+                    setShowImportPicker(false);
+                  }}
+                  className="inline-flex items-center gap-1 text-[11px] text-primary hover:text-primary/80 transition-colors"
+                >
+                  <IconPlus size={12} />
+                  Add project
+                </button>
+              </div>
             </div>
 
-            {!hasProjects ? (
+            {/* Inline create form */}
+            {showCreateForm && (
+              <div className="mb-3">
+                <InlineCreateProject
+                  onCreated={(project) => {
+                    setLocalProjects((prev) => [...prev, project]);
+                    onProjectsUpdated?.([project]);
+                    setShowCreateForm(false);
+                  }}
+                  onCancel={() => setShowCreateForm(false)}
+                />
+              </div>
+            )}
+
+            {sortedProjects.length === 0 && !showCreateForm ? (
               <div className="rounded-xl border border-dashed border-border bg-card/50 p-8 text-center">
                 <IconFolders
                   size={24}
@@ -440,28 +605,40 @@ export function SoloDashboard({
                 />
                 <p className="text-sm text-foreground mb-1">No projects yet</p>
                 <p className="text-xs text-muted-foreground mb-3">
-                  Add a project to start logging your work.
+                  Add a project to start curating your work.
                 </p>
-                <Link
-                  href="/dashboard/projects"
-                  className="inline-flex items-center rounded-md bg-primary px-4 py-2 text-xs font-medium text-primary-foreground hover:brightness-110 transition-all no-underline"
-                >
-                  Add your first project
-                </Link>
+                <div className="flex items-center justify-center gap-3">
+                  {hasGithub && (
+                    <button
+                      onClick={() => setShowImportPicker(true)}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-4 py-2 text-xs font-medium text-foreground hover:bg-secondary transition-all"
+                    >
+                      <IconDownload size={14} />
+                      Import from GitHub
+                    </button>
+                  )}
+                  <button
+                    onClick={() => setShowCreateForm(true)}
+                    className="inline-flex items-center rounded-md bg-primary px-4 py-2 text-xs font-medium text-primary-foreground hover:brightness-110 transition-all"
+                  >
+                    Add manually
+                  </button>
+                </div>
               </div>
-            ) : (
+            ) : sortedProjects.length > 0 ? (
               <m.div
                 variants={staggerContainer}
                 initial="initial"
                 animate="animate"
                 className="grid grid-cols-1 sm:grid-cols-2 gap-3"
               >
-                {projects.map((p) => (
+                {sortedProjects.map((p) => (
                   <StudioProjectCard
                     key={p.id}
                     id={p.id}
                     title={p.title}
                     description={p.description}
+                    privacy={p.privacy}
                     entryCount={entryCountByProject.get(p.id) ?? 0}
                     lastActive={p.lastActiveAt}
                     recentDays={entryDaysByProject.get(p.id) ?? new Set()}
@@ -487,44 +664,14 @@ export function SoloDashboard({
                     )}
                   </m.div>
                 ))}
-
-                {/* New project CTA card */}
-                <Link href="/dashboard/projects" className="no-underline block">
-                  <div className="rounded-xl border border-dashed border-border bg-transparent p-4 h-full flex items-center justify-center min-h-[100px] hover:border-foreground/10 transition-colors">
-                    <span className="text-xs text-muted-foreground">
-                      + New project
-                    </span>
-                  </div>
-                </Link>
               </m.div>
-            )}
+            ) : null}
           </m.div>
 
-          {/* Quick Actions */}
-          {!isNew && (
-            <m.div variants={staggerItem} className="flex flex-wrap gap-2 pt-2">
-              <Link
-                href="/dashboard/log"
-                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-2 text-xs text-muted-foreground hover:text-foreground hover:border-foreground/10 transition-colors no-underline"
-              >
-                Activity log
-              </Link>
-              <Link
-                href="/dashboard/integrations"
-                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-2 text-xs text-muted-foreground hover:text-foreground hover:border-foreground/10 transition-colors no-underline"
-              >
-                {hasGithub ? "Integrations" : "Connect GitHub"}
-              </Link>
-              <Link
-                href="/dashboard/settings"
-                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-2 text-xs text-muted-foreground hover:text-foreground hover:border-foreground/10 transition-colors no-underline"
-              >
-                Settings
-              </Link>
-            </m.div>
-          )}
+          {/* ── Recent Activity ───────────────────────────────── */}
+          <RecentActivity entries={workEntries} />
 
-          {/* Organizations (if any) */}
+          {/* ── Organizations ─────────────────────────────────── */}
           {organizations.length > 0 && (
             <m.div variants={staggerItem} className="space-y-2">
               <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">

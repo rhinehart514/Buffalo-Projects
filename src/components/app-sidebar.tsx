@@ -3,14 +3,15 @@
 import {
   IconLayoutDashboard,
   IconBriefcase,
-  IconFolders,
   IconSettings,
   IconLogout,
   IconPlugConnected,
   IconChevronUp,
   IconExternalLink,
-  IconActivity,
+  IconBuilding,
+  IconHammer,
 } from "@tabler/icons-react";
+import { AnimatePresence, m } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -50,17 +51,16 @@ interface NavItem {
   exactMatch?: boolean;
 }
 
-// ── Studio nav sections ──────────────────────────────────────────────
+// ── Nav sections ──────────────────────────────────────────────
 
 interface NavSection {
   label?: string;
   items: NavItem[];
 }
 
-function getNavSections(builderHandle: string | null): NavSection[] {
+function getBuilderNavSections(builderHandle: string | null): NavSection[] {
   const sections: NavSection[] = [];
 
-  // Only show page link when builder has a handle
   if (builderHandle) {
     sections.push({
       items: [
@@ -74,7 +74,8 @@ function getNavSections(builderHandle: string | null): NavSection[] {
     });
   }
 
-  sections.push({
+  sections.push(
+    {
       label: "Studio",
       items: [
         {
@@ -83,18 +84,6 @@ function getNavSections(builderHandle: string | null): NavSection[] {
           icon: IconLayoutDashboard,
           match: "/dashboard",
           exactMatch: true,
-        },
-        {
-          title: "Projects",
-          href: "/dashboard/projects",
-          icon: IconFolders,
-          match: "/dashboard/projects",
-        },
-        {
-          title: "Activity",
-          href: "/dashboard/log",
-          icon: IconActivity,
-          match: "/dashboard/log",
         },
       ],
     },
@@ -125,9 +114,45 @@ function getNavSections(builderHandle: string | null): NavSection[] {
   return sections;
 }
 
+function getMentorNavSections(): NavSection[] {
+  return [
+    {
+      label: "Overview",
+      items: [
+        {
+          title: "Home",
+          href: "/dashboard",
+          icon: IconLayoutDashboard,
+          match: "/dashboard",
+          exactMatch: true,
+        },
+      ],
+    },
+    {
+      label: "Manage",
+      items: [
+        {
+          title: "Opportunities",
+          href: "/dashboard/opportunities",
+          icon: IconBriefcase,
+          match: "/dashboard/opportunities",
+        },
+      ],
+    },
+  ];
+}
+
+// ── Transition config ─────────────────────────────────────────
+
+const navTransition = {
+  duration: 0.25,
+  ease: [0.4, 0, 0.2, 1] as const,
+};
+
 export function AppSidebar() {
   const pathname = usePathname();
-  const { user, signOut, builderHandle } = useAuthStore();
+  const { user, signOut, builderHandle, mentorMode, setMentorMode } =
+    useAuthStore();
   const { isMobile, setOpenMobile } = useSidebar();
 
   const handleSignOut = useCallback(() => {
@@ -143,7 +168,9 @@ export function AppSidebar() {
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(href + "/");
 
-  const navSections = getNavSections(builderHandle);
+  const navSections = mentorMode
+    ? getMentorNavSections()
+    : getBuilderNavSections(builderHandle);
   const userInitial = user?.email?.charAt(0).toUpperCase() ?? "?";
   const displayName =
     user?.displayName || user?.email?.split("@")[0] || "Builder";
@@ -172,57 +199,104 @@ export function AppSidebar() {
 
       <SidebarSeparator />
 
-      {/* ── Main nav (sections) ── */}
+      {/* ── Mode toggle ── */}
+      <div className="px-3 py-2 group-data-[collapsible=icon]:px-1.5">
+        <button
+          onClick={() => setMentorMode(!mentorMode)}
+          className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[10px] font-medium uppercase tracking-wider text-sidebar-foreground/40 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground/60 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+        >
+          {mentorMode ? (
+            <>
+              <IconBuilding
+                size={14}
+                stroke={1.5}
+                className="shrink-0 text-primary/60"
+              />
+              <span className="group-data-[collapsible=icon]:hidden">
+                Mentor / Org
+              </span>
+            </>
+          ) : (
+            <>
+              <IconHammer
+                size={14}
+                stroke={1.5}
+                className="shrink-0 text-primary/60"
+              />
+              <span className="group-data-[collapsible=icon]:hidden">
+                Builder
+              </span>
+            </>
+          )}
+        </button>
+      </div>
+
+      {/* ── Main nav (animated on mode switch) ── */}
       <SidebarContent>
-        {navSections.map((section, sIdx) => (
-          <SidebarGroup key={section.label ?? `section-${sIdx}`}>
-            {section.label && (
-              <p className="px-3 pt-3 pb-1 text-[10px] font-medium uppercase tracking-wider text-sidebar-foreground/40 group-data-[collapsible=icon]:hidden">
-                {section.label}
-              </p>
-            )}
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {section.items.map((item) => {
-                  const active = item.exactMatch
-                    ? pathname === item.href
-                    : isActive(item.match);
-                  const isPageLink =
-                    item.title === "Your Page" && builderHandle;
-                  return (
-                    <SidebarMenuItem key={item.title}>
-                      <SidebarMenuButton
-                        asChild
-                        isActive={active}
-                        tooltip={item.title}
-                      >
-                        <Link
-                          href={item.href}
-                          onClick={closeMobileOnNav}
-                          className={
-                            isPageLink
-                              ? "text-primary font-medium hover:text-primary"
-                              : undefined
-                          }
-                          {...(isPageLink
-                            ? { target: "_blank", rel: "noopener noreferrer" }
-                            : {})}
-                        >
-                          <item.icon
-                            size={18}
-                            stroke={1.5}
-                            className={isPageLink ? "text-primary" : undefined}
-                          />
-                          <span>{item.title}</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  );
-                })}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        ))}
+        <AnimatePresence mode="wait">
+          <m.div
+            key={mentorMode ? "mentor" : "builder"}
+            initial={{ opacity: 0, x: mentorMode ? 16 : -16 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: mentorMode ? -16 : 16 }}
+            transition={navTransition}
+          >
+            {navSections.map((section, sIdx) => (
+              <SidebarGroup key={section.label ?? `section-${sIdx}`}>
+                {section.label && (
+                  <p className="px-3 pt-3 pb-1 text-[10px] font-medium uppercase tracking-wider text-sidebar-foreground/40 group-data-[collapsible=icon]:hidden">
+                    {section.label}
+                  </p>
+                )}
+                <SidebarGroupContent>
+                  <SidebarMenu>
+                    {section.items.map((item) => {
+                      const active = item.exactMatch
+                        ? pathname === item.href
+                        : isActive(item.match);
+                      const isPageLink =
+                        item.title === "Your Page" && builderHandle;
+                      return (
+                        <SidebarMenuItem key={item.title}>
+                          <SidebarMenuButton
+                            asChild
+                            isActive={active}
+                            tooltip={item.title}
+                          >
+                            <Link
+                              href={item.href}
+                              onClick={closeMobileOnNav}
+                              className={
+                                isPageLink
+                                  ? "text-primary font-medium hover:text-primary"
+                                  : undefined
+                              }
+                              {...(isPageLink
+                                ? {
+                                    target: "_blank",
+                                    rel: "noopener noreferrer",
+                                  }
+                                : {})}
+                            >
+                              <item.icon
+                                size={18}
+                                stroke={1.5}
+                                className={
+                                  isPageLink ? "text-primary" : undefined
+                                }
+                              />
+                              <span>{item.title}</span>
+                            </Link>
+                          </SidebarMenuButton>
+                        </SidebarMenuItem>
+                      );
+                    })}
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
+            ))}
+          </m.div>
+        </AnimatePresence>
       </SidebarContent>
 
       {/* ── Footer: settings + user ── */}
@@ -294,7 +368,11 @@ export function AppSidebar() {
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      <IconExternalLink size={14} stroke={1.5} className="mr-2" />
+                      <IconExternalLink
+                        size={14}
+                        stroke={1.5}
+                        className="mr-2"
+                      />
                       Preview your page
                     </Link>
                   </DropdownMenuItem>

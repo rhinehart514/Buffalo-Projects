@@ -634,6 +634,39 @@ function ProjectWorkLog({ projectId }: { projectId: string }) {
     }
   }, [input, projectId]);
 
+  // Save annotation on an entry
+  const handleSaveAnnotation = useCallback(
+    async (entryId: string, annotation: string) => {
+      // Optimistic update
+      setEntries((prev) =>
+        prev.map((e) => (e.id === entryId ? { ...e, annotation } : e)),
+      );
+
+      try {
+        const token = await getIdToken();
+        if (!token) {
+          return;
+        }
+
+        const res = await fetch(`/api/builder/work-entries/${entryId}`, {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ annotation }),
+        });
+
+        if (!res.ok) {
+          toast.error("Could not save annotation");
+        }
+      } catch {
+        toast.error("Could not save annotation");
+      }
+    },
+    [],
+  );
+
   // Toggle entry visibility
   const handleToggleVisibility = useCallback(
     async (entryId: string, currentVisibility: string) => {
@@ -791,11 +824,10 @@ function ProjectWorkLog({ projectId }: { projectId: string }) {
                 <p className="text-sm text-foreground truncate">
                   {entry.title}
                 </p>
-                {entry.annotation && (
-                  <p className="text-xs text-muted-foreground truncate mt-0.5">
-                    {entry.annotation}
-                  </p>
-                )}
+                <InlineAnnotation
+                  value={entry.annotation ?? ""}
+                  onSave={(val) => void handleSaveAnnotation(entry.id, val)}
+                />
               </div>
 
               {/* Source + time */}
@@ -822,6 +854,70 @@ function ProjectWorkLog({ projectId }: { projectId: string }) {
         </div>
       )}
     </div>
+  );
+}
+
+// ── Inline Annotation Editor ──────────────────────────────────────
+
+function InlineAnnotation({
+  value,
+  onSave,
+}: {
+  value: string;
+  onSave: (val: string) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(value);
+
+  const commit = useCallback(() => {
+    const trimmed = draft.trim();
+    if (trimmed !== value) {
+      onSave(trimmed);
+    }
+    setEditing(false);
+  }, [draft, value, onSave]);
+
+  if (editing) {
+    return (
+      <input
+        type="text"
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            commit();
+          }
+          if (e.key === "Escape") {
+            setDraft(value);
+            setEditing(false);
+          }
+        }}
+        autoFocus
+        maxLength={500}
+        placeholder="Add context..."
+        className="w-full text-xs text-muted-foreground bg-transparent border-b border-primary/30 outline-none py-0.5 mt-0.5 placeholder:text-muted-foreground/30 focus:border-primary/60 transition-colors"
+      />
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        setDraft(value);
+        setEditing(true);
+      }}
+      className="block text-left w-full mt-0.5"
+    >
+      <p
+        className={`text-xs truncate ${
+          value ? "text-muted-foreground" : "text-muted-foreground/30 italic"
+        }`}
+      >
+        {value || "Add context..."}
+      </p>
+    </button>
   );
 }
 

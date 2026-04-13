@@ -21,7 +21,7 @@ export default function AuthenticatedLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, loading, initialized } = useAuthStore();
+  const { user, loading, initialized, setMentorMode } = useAuthStore();
   const isEditor = pathname.startsWith("/edit/");
   const [timedOut, setTimedOut] = useState(false);
 
@@ -33,6 +33,20 @@ export default function AuthenticatedLayout({
     const t = setTimeout(() => setTimedOut(true), 10000);
     return () => clearTimeout(t);
   }, [loading]);
+
+  // Activate mentor mode from URL param with a delay so the sidebar
+  // renders in builder mode first, then animates to mentor nav
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("mode") === "mentor" && user) {
+      const timer = setTimeout(() => {
+        setMentorMode(true);
+        window.history.replaceState({}, "", pathname);
+      }, 600);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [pathname, user, setMentorMode]);
 
   // Auth guard — redirect unauthenticated users to sign in
   // Only redirect after auth has fully initialized (not during hydration)
