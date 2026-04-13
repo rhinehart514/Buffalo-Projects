@@ -242,9 +242,7 @@ describe("DashboardScreen", () => {
     render(<DashboardScreen />);
 
     await waitFor(() => {
-      expect(
-        screen.getByText("Welcome to Buffalo Projects"),
-      ).toBeInTheDocument();
+      expect(screen.getByText("Welcome to Buffalo")).toBeInTheDocument();
     });
     expect(
       screen.getByText(
@@ -268,17 +266,15 @@ describe("DashboardScreen", () => {
     render(<DashboardScreen />);
 
     await waitFor(() => {
-      expect(
-        screen.getByText("Welcome to Buffalo Projects"),
-      ).toBeInTheDocument();
+      expect(screen.getByText("Welcome to Buffalo")).toBeInTheDocument();
     });
 
     // With displayName set, wizard auto-advances past step 1 to step 2 (track selection)
     await waitFor(() => {
-      expect(screen.getByText("Startup Builder")).toBeInTheDocument();
+      expect(screen.getByText("Builder")).toBeInTheDocument();
     });
-    expect(screen.getByText("Operator Builder")).toBeInTheDocument();
-    expect(screen.getByLabelText(/Tags/i)).toBeInTheDocument();
+    expect(screen.getByText("Creator")).toBeInTheDocument();
+    expect(screen.getByText("Explorer")).toBeInTheDocument();
 
     // Click Next to go to step 3
     fireEvent.click(screen.getByRole("button", { name: /Next/ }));
@@ -360,9 +356,7 @@ describe("DashboardScreen", () => {
 
     // Wait for wizard
     await waitFor(() => {
-      expect(
-        screen.getByText("Welcome to Buffalo Projects"),
-      ).toBeInTheDocument();
+      expect(screen.getByText("Welcome to Buffalo")).toBeInTheDocument();
     });
 
     // Fill step 1
@@ -410,9 +404,7 @@ describe("DashboardScreen", () => {
     });
 
     // Should NOT show onboarding
-    expect(
-      screen.queryByText("Welcome to Buffalo Projects"),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText("Welcome to Buffalo")).not.toBeInTheDocument();
   });
 
   it("shows SoloDashboard for a returning cohort builder (unified dashboard)", async () => {
@@ -548,9 +540,7 @@ describe("DashboardScreen", () => {
     render(<DashboardScreen />);
 
     await waitFor(() => {
-      expect(
-        screen.getByText("Welcome to Buffalo Projects"),
-      ).toBeInTheDocument();
+      expect(screen.getByText("Welcome to Buffalo")).toBeInTheDocument();
     });
 
     expect(
@@ -573,9 +563,7 @@ describe("DashboardScreen", () => {
     render(<DashboardScreen />);
 
     await waitFor(() => {
-      expect(
-        screen.getByText("Welcome to Buffalo Projects"),
-      ).toBeInTheDocument();
+      expect(screen.getByText("Welcome to Buffalo")).toBeInTheDocument();
     });
   });
 
@@ -595,7 +583,7 @@ describe("DashboardScreen", () => {
 
     // With displayName set, auto-advances to step 2 (track selection)
     await waitFor(() => {
-      expect(screen.getByText("Startup Builder")).toBeInTheDocument();
+      expect(screen.getByText("Builder")).toBeInTheDocument();
     });
 
     // Go back to step 1

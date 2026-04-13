@@ -1,7 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import type { Builder, WorkEntry } from "@/types/accelerator";
+import type {
+  Builder,
+  Opportunity,
+  Project,
+  WorkEntry,
+} from "@/types/accelerator";
 
 // Mock next/navigation (App Router)
 vi.mock("next/navigation", () => ({
@@ -91,6 +96,19 @@ function makeBuilder(overrides: Partial<Builder> = {}): Builder {
   };
 }
 
+function makeProject(overrides: Partial<Project> = {}): Project {
+  return {
+    id: "p1",
+    builderId: "b1",
+    title: "My Project",
+    description: "A real project",
+    privacy: "public",
+    createdAt: new Date(),
+    lastActiveAt: new Date(),
+    ...overrides,
+  } as Project;
+}
+
 function makeWorkEntry(overrides: Partial<WorkEntry> = {}): WorkEntry {
   return {
     id: "w1",
@@ -105,21 +123,21 @@ function makeWorkEntry(overrides: Partial<WorkEntry> = {}): WorkEntry {
   };
 }
 
-describe("SoloDashboard (Studio layout)", () => {
-  it("shows builder name in header", () => {
-    render(
-      <SoloDashboard
-        builder={makeBuilder()}
-        displayName="Test"
-        milestones={[]}
-        opportunities={[]}
-      />,
-    );
+function makeOpportunity(overrides: Partial<Opportunity> = {}): Opportunity {
+  return {
+    id: "opp1",
+    title: "Test Grant",
+    description: "A test opportunity",
+    organization: "Test Org",
+    type: "grant",
+    tags: ["ai"],
+    link: "https://example.com",
+    ...overrides,
+  };
+}
 
-    expect(screen.getByText("Test")).toBeInTheDocument();
-  });
-
-  it("shows onboarding checklist for new users", () => {
+describe("SoloDashboard (Command Center)", () => {
+  it("shows onboarding with project creation for new users", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
@@ -131,36 +149,94 @@ describe("SoloDashboard (Studio layout)", () => {
       />,
     );
 
-    expect(screen.getByText("Get started")).toBeInTheDocument();
-    expect(screen.getByText("Connect GitHub")).toBeInTheDocument();
-    expect(screen.getByText("Add a project")).toBeInTheDocument();
+    // New user sees their name and the onboarding prompt
+    expect(screen.getByText("Test")).toBeInTheDocument();
+    expect(screen.getByText("What are you building?")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Add a project/ }),
+    ).toBeInTheDocument();
   });
 
-  it("shows empty projects state with inline create action", () => {
+  it("shows active project module when a project exists", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
         displayName="Test"
         milestones={[]}
         opportunities={[]}
-        projects={[]}
-        workEntries={[makeWorkEntry()]}
+        projects={[makeProject()]}
+        workEntries={[makeWorkEntry({ projectId: "p1" })]}
       />,
     );
 
-    expect(screen.getByText("No projects yet")).toBeInTheDocument();
-    expect(screen.getByText("Add manually")).toBeInTheDocument();
+    // Active project module shows project title
+    expect(screen.getByText("My Project")).toBeInTheDocument();
+    // Quick capture input is present
+    expect(
+      screen.getByPlaceholderText("What did you ship today?"),
+    ).toBeInTheDocument();
+    // Activity entry shows
+    expect(screen.getByText("Test entry")).toBeInTheDocument();
   });
 
-  it("shows legacy workspaces as project cards", () => {
+  it("shows opportunity strip with opportunities", () => {
+    render(
+      <SoloDashboard
+        builder={makeBuilder()}
+        displayName="Test"
+        milestones={[]}
+        opportunities={[makeOpportunity()]}
+        projects={[makeProject()]}
+        workEntries={[]}
+      />,
+    );
+
+    expect(screen.getByText("Opportunities")).toBeInTheDocument();
+    expect(screen.getByText("Test Grant")).toBeInTheDocument();
+    expect(screen.getByText("Test Org")).toBeInTheDocument();
+  });
+
+  it("shows empty opportunities message when none exist", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
         displayName="Test"
         milestones={[]}
         opportunities={[]}
-        projects={[]}
-        workEntries={[makeWorkEntry()]}
+        projects={[makeProject()]}
+        workEntries={[]}
+      />,
+    );
+
+    expect(screen.getByText("No opportunities yet.")).toBeInTheDocument();
+  });
+
+  it("shows page health with builder handle", () => {
+    render(
+      <SoloDashboard
+        builder={makeBuilder({ handle: "testbuilder" })}
+        displayName="Test"
+        milestones={[]}
+        opportunities={[]}
+        projects={[makeProject()]}
+        workEntries={[]}
+      />,
+    );
+
+    expect(
+      screen.getByText("buffaloprojects.com/b/testbuilder"),
+    ).toBeInTheDocument();
+  });
+
+  it("shows legacy workspaces", () => {
+    render(
+      <SoloDashboard
+        builder={makeBuilder()}
+        displayName="Test"
+        milestones={[]}
+        opportunities={[]}
+        projects={[makeProject()]}
+        workEntries={[]}
         legacyWorkspaces={[
           {
             id: "ws1",
@@ -180,50 +256,35 @@ describe("SoloDashboard (Studio layout)", () => {
     expect(screen.getByText("prototype")).toBeInTheDocument();
   });
 
-  it("shows recent activity for users with entries", () => {
+  it("shows integrations section with GitHub status", () => {
+    render(
+      <SoloDashboard
+        builder={makeBuilder({ githubUsername: "testuser" })}
+        displayName="Test"
+        milestones={[]}
+        opportunities={[]}
+        projects={[makeProject()]}
+        workEntries={[]}
+      />,
+    );
+
+    expect(screen.getByText("GitHub")).toBeInTheDocument();
+    expect(screen.getByText("Connected")).toBeInTheDocument();
+  });
+
+  it("shows stats when projects and entries exist", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
         displayName="Test"
         milestones={[]}
         opportunities={[]}
-        projects={[]}
+        projects={[makeProject()]}
         workEntries={[makeWorkEntry()]}
       />,
     );
 
-    expect(screen.getByText("Recent Activity")).toBeInTheDocument();
-    expect(screen.getByText("Test entry")).toBeInTheDocument();
-  });
-
-  it("shows Preview page link when builder has handle", () => {
-    render(
-      <SoloDashboard
-        builder={makeBuilder({ handle: "testbuilder" })}
-        displayName="Test"
-        milestones={[]}
-        opportunities={[]}
-        projects={[]}
-        workEntries={[makeWorkEntry()]}
-      />,
-    );
-
-    const link = screen.getByRole("link", { name: /Preview page/ });
-    expect(link).toHaveAttribute("href", "/b/testbuilder");
-  });
-
-  it("shows Projects section label for non-new users", () => {
-    render(
-      <SoloDashboard
-        builder={makeBuilder()}
-        displayName="Test"
-        milestones={[]}
-        opportunities={[]}
-        projects={[]}
-        workEntries={[makeWorkEntry()]}
-      />,
-    );
-
-    expect(screen.getByText("Projects")).toBeInTheDocument();
+    expect(screen.getByText("Stats")).toBeInTheDocument();
+    expect(screen.getByText("project")).toBeInTheDocument();
   });
 });
