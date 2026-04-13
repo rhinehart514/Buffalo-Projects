@@ -529,571 +529,578 @@ export default function SettingsPage() {
         animate="animate"
         className="space-y-8"
       >
-      {/* ── Profile ──────────────────────────────────────────────── */}
-      <m.div variants={staggerItem}>
-      <Section title="Profile">
-        <Field
-          label="Handle"
-          id="settings-handle"
-          value={handle}
-          onChange={(v) => {
-            setHandle(v);
-            if (handleError) {
-              setHandleError("");
-            }
-          }}
-          onBlur={() => void checkHandle()}
-          placeholder="yourhandle"
-          error={handleError}
-          preview={
-            handle.trim() ? (
-              <p className="text-xs text-foreground/30">
-                buffaloprojects.com/b/{handle.trim().toLowerCase()}
-              </p>
-            ) : null
-          }
-        />
-        <Field
-          label="Display name"
-          id="settings-name"
-          value={displayName}
-          onChange={setDisplayName}
-          placeholder="Jane Doe"
-        />
-        <Field
-          label="One-liner"
-          id="settings-oneliner"
-          value={oneLiner}
-          onChange={setOneLiner}
-          placeholder="Building..."
-          maxLength={100}
-          helpText="Shown on your project page hero."
-        />
-        <TextareaField
-          label="Bio"
-          id="settings-bio"
-          value={bio}
-          onChange={setBio}
-          placeholder="Tell people what you're about..."
-          maxLength={500}
-          rows={4}
-        />
-        <Field
-          label="Photo URL"
-          id="settings-avatar"
-          value={avatarUrl}
-          onChange={setAvatarUrl}
-          placeholder="https://..."
-          helpText="Paste a URL to your photo."
-          type="url"
-        />
-      </Section>
-      </m.div>
-
-      <m.div variants={staggerItem}>
-      <div className="border-t border-border" />
-
-      {/* ── Project ──────────────────────────────────────────────── */}
-      <Section title="Project">
-        <Field
-          label="Project title"
-          id="settings-project-title"
-          value={projectTitle}
-          onChange={setProjectTitle}
-          placeholder="My awesome project"
-        />
-        <TextareaField
-          label="Project description"
-          id="settings-project-desc"
-          value={projectDescription}
-          onChange={setProjectDescription}
-          placeholder="What does your project do?"
-          maxLength={2000}
-          rows={4}
-        />
-        <Field
-          label="Project URL"
-          id="settings-project-url"
-          value={projectUrl}
-          onChange={setProjectUrl}
-          placeholder="https://myproject.com"
-          helpText="For live site monitoring."
-          type="url"
-        />
-        <Field
-          label="GitHub repo URL"
-          id="settings-github-repo"
-          value={githubRepoUrl}
-          onChange={setGithubRepoUrl}
-          placeholder="https://github.com/you/repo"
-          type="url"
-        />
-        {originalBuilder?.githubUsername ? (
-          <p className="text-xs text-success mt-1">
-            Connected as {originalBuilder.githubUsername} — tags and activity
-            auto-sync from GitHub
-          </p>
-        ) : (
-          <div className="mt-3 rounded-lg border border-border bg-card p-4">
-            <p className="text-xs text-muted-foreground mb-3">
-              Connect GitHub to auto-detect your tech stack, sync activity, and
-              keep your project page fresh.
-            </p>
-            <a
-              href="/api/github/connect"
-              className="inline-flex items-center gap-2 rounded-full bg-secondary border border-border px-4 py-2 text-xs font-medium text-foreground hover:bg-secondary transition-colors"
-            >
-              <svg
-                viewBox="0 0 16 16"
-                width="14"
-                height="14"
-                fill="currentColor"
-              >
-                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
-              </svg>
-              Connect GitHub
-            </a>
-          </div>
-        )}
-        <Field
-          label="Metric label"
-          id="settings-metric-label"
-          value={metricLabel}
-          onChange={setMetricLabel}
-          placeholder="Hours saved"
-        />
-        <Field
-          label="Metric value"
-          id="settings-metric-value"
-          value={metricValue}
-          onChange={setMetricValue}
-          placeholder="47/month"
-        />
-        <p className="text-xs text-foreground/30">
-          One number that shows your impact. Updates your project page
-          instantly.
-        </p>
-      </Section>
-      </m.div>
-
-      <m.div variants={staggerItem}>
-      <div className="border-t border-border" />
-
-      {/* ── Tags & Skills ────────────────────────────────────────── */}
-      <Section title="Tags & Skills">
-        <div className="space-y-1.5">
-          <label
-            htmlFor="settings-tag-input"
-            className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-          >
-            Tags
-          </label>
-          {/* Current tags as removable chips */}
-          {(() => {
-            const currentTags = tagsInput
-              .split(",")
-              .map((t) => t.trim())
-              .filter(Boolean);
-            return currentTags.length > 0 ? (
-              <div className="flex flex-wrap gap-2">
-                {currentTags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs text-primary"
-                  >
-                    {tag}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const updated = currentTags
-                          .filter((t) => t !== tag)
-                          .join(", ");
-                        setTagsInput(updated);
-                      }}
-                      className="ml-0.5 text-primary/60 hover:text-primary transition-colors"
-                      aria-label={`Remove tag ${tag}`}
-                    >
-                      &times;
-                    </button>
-                  </span>
-                ))}
-              </div>
-            ) : null;
-          })()}
-          {/* Add tag input */}
-          <div className="flex gap-2">
-            <input
-              id="settings-tag-input"
-              type="text"
-              placeholder="Type a tag and press Add"
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  const input = e.currentTarget;
-                  const newTag = input.value.trim().toLowerCase();
-                  if (!newTag) {
-                    return;
-                  }
-                  const currentTags = tagsInput
-                    .split(",")
-                    .map((t) => t.trim())
-                    .filter(Boolean);
-                  if (currentTags.length >= 10) {
-                    toast.error("Maximum 10 tags allowed.");
-                    return;
-                  }
-                  if (currentTags.includes(newTag)) {
-                    toast.error("Tag already added.");
-                    return;
-                  }
-                  setTagsInput([...currentTags, newTag].join(", "));
-                  input.value = "";
+        {/* ── Profile ──────────────────────────────────────────────── */}
+        <m.div variants={staggerItem}>
+          <Section title="Profile">
+            <Field
+              label="Handle"
+              id="settings-handle"
+              value={handle}
+              onChange={(v) => {
+                setHandle(v);
+                if (handleError) {
+                  setHandleError("");
                 }
               }}
-              className="h-11 flex-1 rounded-lg border border-border bg-input px-4 text-sm text-foreground placeholder:text-foreground/30 focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20"
+              onBlur={() => void checkHandle()}
+              placeholder="yourhandle"
+              error={handleError}
+              preview={
+                handle.trim() ? (
+                  <p className="text-xs text-foreground/30">
+                    buffaloprojects.com/b/{handle.trim().toLowerCase()}
+                  </p>
+                ) : null
+              }
             />
-            <button
-              type="button"
-              onClick={() => {
-                const input = document.getElementById(
-                  "settings-tag-input",
-                ) as HTMLInputElement | null;
-                if (!input) {
-                  return;
-                }
-                const newTag = input.value.trim().toLowerCase();
-                if (!newTag) {
-                  return;
-                }
+            <Field
+              label="Display name"
+              id="settings-name"
+              value={displayName}
+              onChange={setDisplayName}
+              placeholder="Jane Doe"
+            />
+            <Field
+              label="One-liner"
+              id="settings-oneliner"
+              value={oneLiner}
+              onChange={setOneLiner}
+              placeholder="Building..."
+              maxLength={100}
+              helpText="Shown on your project page hero."
+            />
+            <TextareaField
+              label="Bio"
+              id="settings-bio"
+              value={bio}
+              onChange={setBio}
+              placeholder="Tell people what you're about..."
+              maxLength={500}
+              rows={4}
+            />
+            <Field
+              label="Photo URL"
+              id="settings-avatar"
+              value={avatarUrl}
+              onChange={setAvatarUrl}
+              placeholder="https://..."
+              helpText="Paste a URL to your photo."
+              type="url"
+            />
+          </Section>
+        </m.div>
+
+        <m.div variants={staggerItem}>
+          <div className="border-t border-border" />
+
+          {/* ── Project ──────────────────────────────────────────────── */}
+          <Section title="Project">
+            <Field
+              label="Project title"
+              id="settings-project-title"
+              value={projectTitle}
+              onChange={setProjectTitle}
+              placeholder="My awesome project"
+            />
+            <TextareaField
+              label="Project description"
+              id="settings-project-desc"
+              value={projectDescription}
+              onChange={setProjectDescription}
+              placeholder="What does your project do?"
+              maxLength={2000}
+              rows={4}
+            />
+            <Field
+              label="Project URL"
+              id="settings-project-url"
+              value={projectUrl}
+              onChange={setProjectUrl}
+              placeholder="https://myproject.com"
+              helpText="For live site monitoring."
+              type="url"
+            />
+            <Field
+              label="GitHub repo URL"
+              id="settings-github-repo"
+              value={githubRepoUrl}
+              onChange={setGithubRepoUrl}
+              placeholder="https://github.com/you/repo"
+              type="url"
+            />
+            {originalBuilder?.githubUsername ? (
+              <p className="text-xs text-success mt-1">
+                Connected as {originalBuilder.githubUsername} — tags and
+                activity auto-sync from GitHub
+              </p>
+            ) : (
+              <div className="mt-3 rounded-lg border border-border bg-card p-4">
+                <p className="text-xs text-muted-foreground mb-3">
+                  Connect GitHub to auto-detect your tech stack, sync activity,
+                  and keep your project page fresh.
+                </p>
+                <a
+                  href="/api/github/connect"
+                  className="inline-flex items-center gap-2 rounded-full bg-secondary border border-border px-4 py-2 text-xs font-medium text-foreground hover:bg-secondary transition-colors"
+                >
+                  <svg
+                    viewBox="0 0 16 16"
+                    width="14"
+                    height="14"
+                    fill="currentColor"
+                  >
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+                  </svg>
+                  Connect GitHub
+                </a>
+              </div>
+            )}
+            <Field
+              label="Metric label"
+              id="settings-metric-label"
+              value={metricLabel}
+              onChange={setMetricLabel}
+              placeholder="Hours saved"
+            />
+            <Field
+              label="Metric value"
+              id="settings-metric-value"
+              value={metricValue}
+              onChange={setMetricValue}
+              placeholder="47/month"
+            />
+            <p className="text-xs text-foreground/30">
+              One number that shows your impact. Updates your project page
+              instantly.
+            </p>
+          </Section>
+        </m.div>
+
+        <m.div variants={staggerItem}>
+          <div className="border-t border-border" />
+
+          {/* ── Tags & Skills ────────────────────────────────────────── */}
+          <Section title="Tags & Skills">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="settings-tag-input"
+                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+              >
+                Tags
+              </label>
+              {/* Current tags as removable chips */}
+              {(() => {
                 const currentTags = tagsInput
                   .split(",")
                   .map((t) => t.trim())
                   .filter(Boolean);
-                if (currentTags.length >= 10) {
-                  toast.error("Maximum 10 tags allowed.");
-                  return;
-                }
-                if (currentTags.includes(newTag)) {
-                  toast.error("Tag already added.");
-                  return;
-                }
-                setTagsInput([...currentTags, newTag].join(", "));
-                input.value = "";
-                input.focus();
-              }}
-              className="h-11 rounded-lg border border-border bg-input px-4 text-xs font-medium text-muted-foreground hover:text-foreground/80 transition-colors"
-            >
-              Add
-            </button>
-          </div>
-          <p className="text-xs text-foreground/30">
-            Max 10. Used for opportunity matching.
-          </p>
-        </div>
-        <div className="space-y-1.5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            What are you looking for?
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {SEEKING_OPTIONS.map((type) => (
+                return currentTags.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {currentTags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs text-primary"
+                      >
+                        {tag}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const updated = currentTags
+                              .filter((t) => t !== tag)
+                              .join(", ");
+                            setTagsInput(updated);
+                          }}
+                          className="ml-0.5 text-primary/60 hover:text-primary transition-colors"
+                          aria-label={`Remove tag ${tag}`}
+                        >
+                          &times;
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                ) : null;
+              })()}
+              {/* Add tag input */}
+              <div className="flex gap-2">
+                <input
+                  id="settings-tag-input"
+                  type="text"
+                  placeholder="Type a tag and press Add"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      const input = e.currentTarget;
+                      const newTag = input.value.trim().toLowerCase();
+                      if (!newTag) {
+                        return;
+                      }
+                      const currentTags = tagsInput
+                        .split(",")
+                        .map((t) => t.trim())
+                        .filter(Boolean);
+                      if (currentTags.length >= 10) {
+                        toast.error("Maximum 10 tags allowed.");
+                        return;
+                      }
+                      if (currentTags.includes(newTag)) {
+                        toast.error("Tag already added.");
+                        return;
+                      }
+                      setTagsInput([...currentTags, newTag].join(", "));
+                      input.value = "";
+                    }
+                  }}
+                  className="h-11 flex-1 rounded-lg border border-border bg-input px-4 text-sm text-foreground placeholder:text-foreground/30 focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const input = document.getElementById(
+                      "settings-tag-input",
+                    ) as HTMLInputElement | null;
+                    if (!input) {
+                      return;
+                    }
+                    const newTag = input.value.trim().toLowerCase();
+                    if (!newTag) {
+                      return;
+                    }
+                    const currentTags = tagsInput
+                      .split(",")
+                      .map((t) => t.trim())
+                      .filter(Boolean);
+                    if (currentTags.length >= 10) {
+                      toast.error("Maximum 10 tags allowed.");
+                      return;
+                    }
+                    if (currentTags.includes(newTag)) {
+                      toast.error("Tag already added.");
+                      return;
+                    }
+                    setTagsInput([...currentTags, newTag].join(", "));
+                    input.value = "";
+                    input.focus();
+                  }}
+                  className="h-11 rounded-lg border border-border bg-input px-4 text-xs font-medium text-muted-foreground hover:text-foreground/80 transition-colors"
+                >
+                  Add
+                </button>
+              </div>
+              <p className="text-xs text-foreground/30">
+                Max 10. Used for opportunity matching.
+              </p>
+            </div>
+            <div className="space-y-1.5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                What are you looking for?
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {SEEKING_OPTIONS.map((type) => (
+                  <button
+                    key={type}
+                    type="button"
+                    onClick={() =>
+                      setSeekingTypes((prev) =>
+                        prev.includes(type)
+                          ? prev.filter((t) => t !== type)
+                          : prev.length < 7
+                            ? [...prev, type]
+                            : prev,
+                      )
+                    }
+                    className={`rounded-full border px-3 py-1.5 text-xs capitalize transition-all ${
+                      seekingTypes.includes(type)
+                        ? "border-primary/40 bg-primary/15 text-primary"
+                        : "border-border bg-card text-muted-foreground hover:border-border-hover"
+                    }`}
+                  >
+                    {type}
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs text-foreground/30">
+                Select up to 7. These help match you with opportunities.
+              </p>
+            </div>
+          </Section>
+        </m.div>
+
+        <m.div variants={staggerItem}>
+          <div className="border-t border-border" />
+
+          {/* ── Social Links ─────────────────────────────────────────── */}
+          <Section title="Social Links">
+            <Field
+              label="Twitter"
+              id="settings-twitter"
+              value={twitterUrl}
+              onChange={setTwitterUrl}
+              placeholder="https://twitter.com/you"
+              type="url"
+            />
+            <Field
+              label="LinkedIn"
+              id="settings-linkedin"
+              value={linkedinUrl}
+              onChange={setLinkedinUrl}
+              placeholder="https://linkedin.com/in/you"
+              type="url"
+            />
+            <Field
+              label="GitHub"
+              id="settings-github"
+              value={githubUrl}
+              onChange={setGithubUrl}
+              placeholder="https://github.com/you"
+              type="url"
+            />
+            <Field
+              label="Website"
+              id="settings-website"
+              value={websiteUrl}
+              onChange={setWebsiteUrl}
+              placeholder="https://yoursite.com"
+              type="url"
+            />
+          </Section>
+        </m.div>
+
+        <m.div variants={staggerItem}>
+          <div className="border-t border-border" />
+
+          {/* ── Privacy ──────────────────────────────────────────────── */}
+          <Section title="Privacy">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-foreground">Profile public</p>
+                <p className="text-xs text-foreground/30">
+                  When off, your project page is hidden from the public
+                  directory.
+                </p>
+              </div>
               <button
-                key={type}
                 type="button"
-                onClick={() =>
-                  setSeekingTypes((prev) =>
-                    prev.includes(type)
-                      ? prev.filter((t) => t !== type)
-                      : prev.length < 7
-                        ? [...prev, type]
-                        : prev,
-                  )
-                }
-                className={`rounded-full border px-3 py-1.5 text-xs capitalize transition-all ${
-                  seekingTypes.includes(type)
-                    ? "border-primary/40 bg-primary/15 text-primary"
-                    : "border-border bg-card text-muted-foreground hover:border-border-hover"
+                role="switch"
+                aria-checked={profilePublic}
+                onClick={() => setProfilePublic(!profilePublic)}
+                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${
+                  profilePublic ? "bg-primary" : "bg-secondary"
                 }`}
               >
-                {type}
+                <span
+                  className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${
+                    profilePublic ? "translate-x-5" : "translate-x-0"
+                  }`}
+                />
               </button>
-            ))}
-          </div>
-          <p className="text-xs text-foreground/30">
-            Select up to 7. These help match you with opportunities.
-          </p>
-        </div>
-      </Section>
-      </m.div>
+            </div>
+          </Section>
+        </m.div>
 
-      <m.div variants={staggerItem}>
-      <div className="border-t border-border" />
+        <m.div variants={staggerItem}>
+          <div className="border-t border-border" />
 
-      {/* ── Social Links ─────────────────────────────────────────── */}
-      <Section title="Social Links">
-        <Field
-          label="Twitter"
-          id="settings-twitter"
-          value={twitterUrl}
-          onChange={setTwitterUrl}
-          placeholder="https://twitter.com/you"
-          type="url"
-        />
-        <Field
-          label="LinkedIn"
-          id="settings-linkedin"
-          value={linkedinUrl}
-          onChange={setLinkedinUrl}
-          placeholder="https://linkedin.com/in/you"
-          type="url"
-        />
-        <Field
-          label="GitHub"
-          id="settings-github"
-          value={githubUrl}
-          onChange={setGithubUrl}
-          placeholder="https://github.com/you"
-          type="url"
-        />
-        <Field
-          label="Website"
-          id="settings-website"
-          value={websiteUrl}
-          onChange={setWebsiteUrl}
-          placeholder="https://yoursite.com"
-          type="url"
-        />
-      </Section>
-      </m.div>
+          {/* ── Integrations ─────────────────────────────────────────── */}
+          <Section title="Integrations">
+            <Link
+              href="/dashboard/integrations"
+              className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3 text-sm text-foreground hover:border-foreground/10 transition-colors no-underline"
+            >
+              <span>Manage integrations</span>
+              <span className="text-muted-foreground">&rarr;</span>
+            </Link>
 
-      <m.div variants={staggerItem}>
-      <div className="border-t border-border" />
+            <div className="border-t border-border pt-5">
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-4">
+                API Key
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Use your API key to connect external tools.
+              </p>
 
-      {/* ── Privacy ──────────────────────────────────────────────── */}
-      <Section title="Privacy">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-sm text-foreground">Profile public</p>
-            <p className="text-xs text-foreground/30">
-              When off, your project page is hidden from the public directory.
+              {apiKey ? (
+                <div className="space-y-3 mt-4">
+                  <div className="rounded-lg border border-primary/20 bg-primary/[0.03] p-4">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-primary/70 mb-2">
+                      Your API Key (shown once)
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <code className="flex-1 font-mono text-sm text-foreground break-all select-all bg-card rounded px-2 py-1.5 border border-border">
+                        {apiKey}
+                      </code>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void navigator.clipboard.writeText(apiKey);
+                          toast.success("API key copied");
+                        }}
+                        className="shrink-0 rounded-lg bg-primary/10 border border-primary/20 px-3 py-1.5 text-xs text-primary hover:bg-primary/20 transition-colors"
+                      >
+                        Copy
+                      </button>
+                    </div>
+                    <p className="text-[10px] text-muted-foreground mt-2">
+                      Save this key now — it won&apos;t be shown again. If you
+                      lose it, you can generate a new one.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-3 mt-4">
+                  {originalBuilder.hasApiKey && (
+                    <div className="flex items-center gap-2">
+                      <div className="h-2 w-2 rounded-full bg-emerald-400" />
+                      <p className="text-sm text-foreground">
+                        API key configured
+                      </p>
+                    </div>
+                  )}
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void (async () => {
+                          setGeneratingApiKey(true);
+                          try {
+                            const token = await getIdToken();
+                            if (!token) {
+                              toast.error("Sign in required");
+                              return;
+                            }
+                            const res = await fetch("/api/builder/api-key", {
+                              method: "POST",
+                              headers: { Authorization: `Bearer ${token}` },
+                            });
+                            if (!res.ok) {
+                              const err = (await res
+                                .json()
+                                .catch(() => null)) as {
+                                error?: string;
+                              } | null;
+                              toast.error(
+                                err?.error ?? "Failed to generate API key",
+                              );
+                              return;
+                            }
+                            const data = (await res.json()) as {
+                              apiKey: string;
+                            };
+                            setApiKey(data.apiKey);
+                            toast.success("API key generated");
+                          } catch {
+                            toast.error("Failed to generate API key");
+                          } finally {
+                            setGeneratingApiKey(false);
+                          }
+                        })();
+                      }}
+                      disabled={generatingApiKey}
+                      className="rounded-lg bg-primary/10 border border-primary/20 px-4 py-2 text-xs font-medium text-primary hover:bg-primary/20 transition-colors disabled:opacity-50"
+                    >
+                      {generatingApiKey
+                        ? "Generating..."
+                        : originalBuilder.hasApiKey
+                          ? "Regenerate key"
+                          : "Generate API key"}
+                    </button>
+                    {originalBuilder.hasApiKey && (
+                      <p className="text-[10px] text-muted-foreground">
+                        Regenerating will invalidate the current key.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          </Section>
+        </m.div>
+
+        <m.div variants={staggerItem}>
+          <div className="border-t border-border" />
+
+          {/* ── Vouches ────────────────────────────────────────────── */}
+          <Section title="Vouches">
+            <p className="text-sm text-muted-foreground">
+              Share a link with someone who can vouch for your work. Their vouch
+              will appear on your project page.
             </p>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={profilePublic}
-            onClick={() => setProfilePublic(!profilePublic)}
-            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${
-              profilePublic ? "bg-primary" : "bg-secondary"
-            }`}
-          >
-            <span
-              className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${
-                profilePublic ? "translate-x-5" : "translate-x-0"
-              }`}
-            />
-          </button>
-        </div>
-      </Section>
-      </m.div>
 
-      <m.div variants={staggerItem}>
-      <div className="border-t border-border" />
-
-      {/* ── Integrations ─────────────────────────────────────────── */}
-      <Section title="Integrations">
-        <Link
-          href="/dashboard/integrations"
-          className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3 text-sm text-foreground hover:border-foreground/10 transition-colors no-underline"
-        >
-          <span>Manage integrations</span>
-          <span className="text-muted-foreground">&rarr;</span>
-        </Link>
-
-        <div className="border-t border-border pt-5">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-4">
-            API Key
-          </p>
-          <p className="text-sm text-muted-foreground">
-            Use your API key to connect external tools.
-          </p>
-
-          {apiKey ? (
-            <div className="space-y-3 mt-4">
-              <div className="rounded-lg border border-primary/20 bg-primary/[0.03] p-4">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-primary/70 mb-2">
-                  Your API Key (shown once)
-                </p>
+            {/* Generate / display vouch link */}
+            <div className="space-y-3">
+              {vouchUrl ? (
                 <div className="flex items-center gap-2">
-                  <code className="flex-1 font-mono text-sm text-foreground break-all select-all bg-card rounded px-2 py-1.5 border border-border">
-                    {apiKey}
-                  </code>
+                  <div className="flex-1 rounded-lg border border-border bg-card px-4 py-2.5">
+                    <code className="block font-mono text-xs text-foreground/70 break-all select-all">
+                      {vouchUrl}
+                    </code>
+                  </div>
                   <button
                     type="button"
                     onClick={() => {
-                      void navigator.clipboard.writeText(apiKey);
-                      toast.success("API key copied");
+                      void navigator.clipboard.writeText(vouchUrl);
+                      toast.success("Vouch link copied.");
                     }}
-                    className="shrink-0 rounded-lg bg-primary/10 border border-primary/20 px-3 py-1.5 text-xs text-primary hover:bg-primary/20 transition-colors"
+                    className="shrink-0 rounded-lg border border-border bg-input px-4 py-2.5 text-xs font-medium text-muted-foreground hover:text-foreground/80 transition-colors"
                   >
                     Copy
                   </button>
                 </div>
-                <p className="text-[10px] text-muted-foreground mt-2">
-                  Save this key now — it won&apos;t be shown again. If you lose
-                  it, you can generate a new one.
-                </p>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-3 mt-4">
-              {originalBuilder.hasApiKey && (
-                <div className="flex items-center gap-2">
-                  <div className="h-2 w-2 rounded-full bg-emerald-400" />
-                  <p className="text-sm text-foreground">API key configured</p>
-                </div>
-              )}
+              ) : null}
+
               <div className="flex items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => {
-                    void (async () => {
-                      setGeneratingApiKey(true);
-                      try {
-                        const token = await getIdToken();
-                        if (!token) {
-                          toast.error("Sign in required");
-                          return;
-                        }
-                        const res = await fetch("/api/builder/api-key", {
-                          method: "POST",
-                          headers: { Authorization: `Bearer ${token}` },
-                        });
-                        if (!res.ok) {
-                          const err = (await res.json().catch(() => null)) as {
-                            error?: string;
-                          } | null;
-                          toast.error(
-                            err?.error ?? "Failed to generate API key",
-                          );
-                          return;
-                        }
-                        const data = (await res.json()) as { apiKey: string };
-                        setApiKey(data.apiKey);
-                        toast.success("API key generated");
-                      } catch {
-                        toast.error("Failed to generate API key");
-                      } finally {
-                        setGeneratingApiKey(false);
-                      }
-                    })();
-                  }}
-                  disabled={generatingApiKey}
-                  className="rounded-lg bg-primary/10 border border-primary/20 px-4 py-2 text-xs font-medium text-primary hover:bg-primary/20 transition-colors disabled:opacity-50"
+                  onClick={() => void generateVouchLink()}
+                  disabled={vouchGenerating}
+                  className="rounded-lg border border-border bg-input px-4 py-2.5 text-xs font-medium text-muted-foreground hover:text-foreground/80 transition-colors disabled:opacity-50"
                 >
-                  {generatingApiKey
+                  {vouchGenerating
                     ? "Generating..."
-                    : originalBuilder.hasApiKey
-                      ? "Regenerate key"
-                      : "Generate API key"}
+                    : vouchUrl
+                      ? "Generate new link"
+                      : "Generate vouch link"}
                 </button>
-                {originalBuilder.hasApiKey && (
-                  <p className="text-[10px] text-muted-foreground">
-                    Regenerating will invalidate the current key.
-                  </p>
-                )}
               </div>
             </div>
-          )}
-        </div>
-      </Section>
-      </m.div>
 
-      <m.div variants={staggerItem}>
-      <div className="border-t border-border" />
-
-      {/* ── Vouches ────────────────────────────────────────────── */}
-      <Section title="Vouches">
-        <p className="text-sm text-muted-foreground">
-          Share a link with someone who can vouch for your work. Their vouch
-          will appear on your project page.
-        </p>
-
-        {/* Generate / display vouch link */}
-        <div className="space-y-3">
-          {vouchUrl ? (
-            <div className="flex items-center gap-2">
-              <div className="flex-1 rounded-lg border border-border bg-card px-4 py-2.5">
-                <code className="block font-mono text-xs text-foreground/70 break-all select-all">
-                  {vouchUrl}
-                </code>
+            {/* Existing vouches */}
+            {vouches.length > 0 && (
+              <div className="space-y-2 pt-2">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Your vouches ({vouches.length})
+                </p>
+                {vouches.map((v, i) => (
+                  <div
+                    key={i}
+                    className="rounded-lg border border-border bg-card px-4 py-3"
+                  >
+                    <p className="text-sm italic text-muted-foreground">
+                      &ldquo;{v.text}&rdquo;
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      &mdash; {v.authorName}, {v.authorRole}
+                    </p>
+                  </div>
+                ))}
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  void navigator.clipboard.writeText(vouchUrl);
-                  toast.success("Vouch link copied.");
-                }}
-                className="shrink-0 rounded-lg border border-border bg-input px-4 py-2.5 text-xs font-medium text-muted-foreground hover:text-foreground/80 transition-colors"
-              >
-                Copy
-              </button>
-            </div>
-          ) : null}
+            )}
+          </Section>
+        </m.div>
 
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => void generateVouchLink()}
-              disabled={vouchGenerating}
-              className="rounded-lg border border-border bg-input px-4 py-2.5 text-xs font-medium text-muted-foreground hover:text-foreground/80 transition-colors disabled:opacity-50"
+        {/* ── Save button — sticky on mobile ───────────────────────── */}
+        <m.div variants={staggerItem}>
+          <div className="sticky bottom-0 z-10 -mx-4 bg-background/95 backdrop-blur-sm border-t border-border px-4 py-4 sm:relative sm:mx-0 sm:border-0 sm:bg-transparent sm:backdrop-blur-none sm:px-0 sm:pb-16 sm:pt-0">
+            <m.button
+              onClick={() => void handleSave()}
+              disabled={saving || !!handleError}
+              whileTap={{ scale: 0.97 }}
+              transition={{ duration: 0.1 }}
+              className="h-12 w-full sm:w-auto rounded-lg bg-primary px-8 text-sm font-semibold text-foreground hover:bg-primary-hover transition-all disabled:opacity-50"
             >
-              {vouchGenerating
-                ? "Generating..."
-                : vouchUrl
-                  ? "Generate new link"
-                  : "Generate vouch link"}
-            </button>
+              {saving ? "Saving..." : "Save changes"}
+            </m.button>
           </div>
-        </div>
-
-        {/* Existing vouches */}
-        {vouches.length > 0 && (
-          <div className="space-y-2 pt-2">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Your vouches ({vouches.length})
-            </p>
-            {vouches.map((v, i) => (
-              <div
-                key={i}
-                className="rounded-lg border border-border bg-card px-4 py-3"
-              >
-                <p className="text-sm italic text-muted-foreground">
-                  &ldquo;{v.text}&rdquo;
-                </p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  &mdash; {v.authorName}, {v.authorRole}
-                </p>
-              </div>
-            ))}
-          </div>
-        )}
-      </Section>
-      </m.div>
-
-      {/* ── Save button — sticky on mobile ───────────────────────── */}
-      <m.div variants={staggerItem}>
-      <div className="sticky bottom-0 z-10 -mx-4 bg-background/95 backdrop-blur-sm border-t border-border px-4 py-4 sm:relative sm:mx-0 sm:border-0 sm:bg-transparent sm:backdrop-blur-none sm:px-0 sm:pb-16 sm:pt-0">
-        <m.button
-          onClick={() => void handleSave()}
-          disabled={saving || !!handleError}
-          whileTap={{ scale: 0.97 }}
-          transition={{ duration: 0.1 }}
-          className="h-12 w-full sm:w-auto rounded-lg bg-primary px-8 text-sm font-semibold text-foreground hover:bg-primary-hover transition-all disabled:opacity-50"
-        >
-          {saving ? "Saving..." : "Save changes"}
-        </m.button>
-      </div>
-      </m.div>
+        </m.div>
       </m.div>
     </PageShell>
   );

@@ -267,163 +267,197 @@ export function AdminDashboard() {
       </div>
 
       <AnimatePresence mode="wait">
-      {tab === "applications" && (
-        <m.div
-          key="applications"
-          variants={slideUp}
-          initial="initial"
-          animate="animate"
-          exit="exit"
-          transition={smoothTransition}
-        >
+        {tab === "applications" && (
           <m.div
-            variants={dashboardStagger}
+            key="applications"
+            variants={slideUp}
             initial="initial"
             animate="animate"
-            className="mt-8 grid grid-cols-3 gap-2 sm:gap-4"
+            exit="exit"
+            transition={smoothTransition}
           >
-            <m.div variants={staggerItem} className="border border-border p-3 sm:p-4">
-              <p className="text-xl sm:text-2xl font-bold text-yellow-400">
-                {counts.pending}
-              </p>
-              <p className="text-[10px] sm:text-xs uppercase tracking-[0.15em] text-muted-foreground">
-                pending
-              </p>
-            </m.div>
-            <m.div variants={staggerItem} className="border border-border p-3 sm:p-4">
-              <p className="text-xl sm:text-2xl font-bold text-green-400">
-                {counts.accepted}
-              </p>
-              <p className="text-[10px] sm:text-xs uppercase tracking-[0.15em] text-muted-foreground">
-                accepted
-              </p>
-            </m.div>
-            <m.div variants={staggerItem} className="border border-border p-3 sm:p-4">
-              <p className="text-xl sm:text-2xl font-bold text-red-400">
-                {counts.rejected}
-              </p>
-              <p className="text-[10px] sm:text-xs uppercase tracking-[0.15em] text-muted-foreground">
-                rejected
-              </p>
-            </m.div>
-          </m.div>
-
-          <div className="mt-6 flex flex-wrap gap-2">
-            {(["all", "pending", "accepted", "rejected"] as const).map((f) => (
-              <button
-                key={f}
-                onClick={() => setFilter(f)}
-                className={`px-3 py-2 text-xs transition-all min-h-[44px] ${
-                  filter === f
-                    ? "bg-secondary text-foreground"
-                    : "text-muted-foreground hover:text-muted-foreground"
-                }`}
+            <m.div
+              variants={dashboardStagger}
+              initial="initial"
+              animate="animate"
+              className="mt-8 grid grid-cols-3 gap-2 sm:gap-4"
+            >
+              <m.div
+                variants={staggerItem}
+                className="border border-border p-3 sm:p-4"
               >
-                {f}
-              </button>
-            ))}
-          </div>
+                <p className="text-xl sm:text-2xl font-bold text-yellow-400">
+                  {counts.pending}
+                </p>
+                <p className="text-[10px] sm:text-xs uppercase tracking-[0.15em] text-muted-foreground">
+                  pending
+                </p>
+              </m.div>
+              <m.div
+                variants={staggerItem}
+                className="border border-border p-3 sm:p-4"
+              >
+                <p className="text-xl sm:text-2xl font-bold text-green-400">
+                  {counts.accepted}
+                </p>
+                <p className="text-[10px] sm:text-xs uppercase tracking-[0.15em] text-muted-foreground">
+                  accepted
+                </p>
+              </m.div>
+              <m.div
+                variants={staggerItem}
+                className="border border-border p-3 sm:p-4"
+              >
+                <p className="text-xl sm:text-2xl font-bold text-red-400">
+                  {counts.rejected}
+                </p>
+                <p className="text-[10px] sm:text-xs uppercase tracking-[0.15em] text-muted-foreground">
+                  rejected
+                </p>
+              </m.div>
+            </m.div>
 
-          <div className="mt-6 space-y-4">
-            {loading ? (
+            <div className="mt-6 flex flex-wrap gap-2">
+              {(["all", "pending", "accepted", "rejected"] as const).map(
+                (f) => (
+                  <button
+                    key={f}
+                    onClick={() => setFilter(f)}
+                    className={`px-3 py-2 text-xs transition-all min-h-[44px] ${
+                      filter === f
+                        ? "bg-secondary text-foreground"
+                        : "text-muted-foreground hover:text-muted-foreground"
+                    }`}
+                  >
+                    {f}
+                  </button>
+                ),
+              )}
+            </div>
+
+            <div className="mt-6 space-y-4">
+              {loading ? (
+                <p className="py-10 text-center text-muted-foreground">
+                  Loading...
+                </p>
+              ) : applications.length === 0 ? (
+                <p className="py-10 text-center text-muted-foreground">
+                  No applications yet.
+                </p>
+              ) : (
+                applications.map((app) => (
+                  <ApplicationCard
+                    key={app.id}
+                    app={app}
+                    onDecision={(id, d) => void handleDecision(id, d)}
+                  />
+                ))
+              )}
+            </div>
+          </m.div>
+        )}
+
+        {tab === "builders" && (
+          <m.div
+            key="builders"
+            variants={slideUp}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            transition={smoothTransition}
+            className="mt-8 space-y-4"
+          >
+            <p className="text-sm text-muted-foreground">
+              {builders.length} builder{builders.length === 1 ? "" : "s"}
+            </p>
+            {buildersLoading ? (
               <p className="py-10 text-center text-muted-foreground">
                 Loading...
               </p>
-            ) : applications.length === 0 ? (
+            ) : builders.length === 0 ? (
               <p className="py-10 text-center text-muted-foreground">
-                No applications yet.
+                No builders yet.
               </p>
             ) : (
-              applications.map((app) => (
-                <ApplicationCard
-                  key={app.id}
-                  app={app}
-                  onDecision={(id, d) => void handleDecision(id, d)}
-                />
-              ))
+              <div className="grid gap-4 md:grid-cols-2">
+                {builders.map((b) => (
+                  <a
+                    key={b.uid}
+                    href={`/b/${b.handle}`}
+                    className="block border border-border p-5 transition-colors hover:border-border"
+                  >
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <h3 className="text-base font-semibold text-foreground">
+                          {b.name}
+                        </h3>
+                        <p className="text-sm text-muted-foreground">
+                          {b.email}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
+                          {b.track}
+                        </span>
+                        <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] text-muted-foreground">
+                          {b.mode}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                      {b.currentWeek && <span>week {b.currentWeek}</span>}
+                      <span>{b.status ?? "active"}</span>
+                    </div>
+                    {b.projectTitle && (
+                      <p className="mt-2 text-xs text-muted-foreground truncate">
+                        {b.projectTitle}
+                      </p>
+                    )}
+                  </a>
+                ))}
+              </div>
             )}
-          </div>
-        </m.div>
-      )}
+          </m.div>
+        )}
 
-      {tab === "builders" && (
-        <m.div
-          key="builders"
-          variants={slideUp}
-          initial="initial"
-          animate="animate"
-          exit="exit"
-          transition={smoothTransition}
-          className="mt-8 space-y-4"
-        >
-          <p className="text-sm text-muted-foreground">
-            {builders.length} builder{builders.length === 1 ? "" : "s"}
-          </p>
-          {buildersLoading ? (
-            <p className="py-10 text-center text-muted-foreground">
-              Loading...
-            </p>
-          ) : builders.length === 0 ? (
-            <p className="py-10 text-center text-muted-foreground">
-              No builders yet.
-            </p>
-          ) : (
-            <div className="grid gap-4 md:grid-cols-2">
-              {builders.map((b) => (
-                <a
-                  key={b.uid}
-                  href={`/b/${b.handle}`}
-                  className="block border border-border p-5 transition-colors hover:border-border"
-                >
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <h3 className="text-base font-semibold text-foreground">
-                        {b.name}
-                      </h3>
-                      <p className="text-sm text-muted-foreground">{b.email}</p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
-                        {b.track}
-                      </span>
-                      <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] text-muted-foreground">
-                        {b.mode}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                    {b.currentWeek && <span>week {b.currentWeek}</span>}
-                    <span>{b.status ?? "active"}</span>
-                  </div>
-                  {b.projectTitle && (
-                    <p className="mt-2 text-xs text-muted-foreground truncate">
-                      {b.projectTitle}
-                    </p>
-                  )}
-                </a>
-              ))}
-            </div>
-          )}
-        </m.div>
-      )}
+        {tab === "cohorts" && (
+          <m.div
+            key="cohorts"
+            variants={slideUp}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            transition={smoothTransition}
+          >
+            <CohortsPanel />
+          </m.div>
+        )}
 
-      {tab === "cohorts" && (
-        <m.div key="cohorts" variants={slideUp} initial="initial" animate="animate" exit="exit" transition={smoothTransition}>
-          <CohortsPanel />
-        </m.div>
-      )}
+        {tab === "opportunities" && (
+          <m.div
+            key="opportunities"
+            variants={slideUp}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            transition={smoothTransition}
+          >
+            <OpportunitiesPanel />
+          </m.div>
+        )}
 
-      {tab === "opportunities" && (
-        <m.div key="opportunities" variants={slideUp} initial="initial" animate="animate" exit="exit" transition={smoothTransition}>
-          <OpportunitiesPanel />
-        </m.div>
-      )}
-
-      {tab === "orgs" && (
-        <m.div key="orgs" variants={slideUp} initial="initial" animate="animate" exit="exit" transition={smoothTransition}>
-          <OrgsPanel />
-        </m.div>
-      )}
+        {tab === "orgs" && (
+          <m.div
+            key="orgs"
+            variants={slideUp}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            transition={smoothTransition}
+          >
+            <OrgsPanel />
+          </m.div>
+        )}
       </AnimatePresence>
     </PageShell>
   );

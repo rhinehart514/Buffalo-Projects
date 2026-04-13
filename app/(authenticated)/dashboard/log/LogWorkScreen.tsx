@@ -289,29 +289,33 @@ export function LogWorkScreen() {
         </m.div>
 
         <m.div variants={staggerItem}>
-        {entries.length > 0 && (
-          <div className="flex items-center gap-2 flex-wrap">
-            {SOURCE_FILTERS.filter(
-              (f) =>
-                f.value === "all" || entries.some((e) => e.source === f.value),
-            ).map((filter) => (
-              <button
-                key={filter.value}
-                onClick={() => setSourceFilter(filter.value)}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-                  sourceFilter === filter.value
-                    ? "bg-primary/10 text-primary border border-primary/20"
-                    : "text-muted-foreground hover:text-foreground border border-transparent"
-                }`}
-              >
-                {filter.label}
-              </button>
-            ))}
-          </div>
-        )}
+          {entries.length > 0 && (
+            <div className="flex items-center gap-2 flex-wrap">
+              {SOURCE_FILTERS.filter(
+                (f) =>
+                  f.value === "all" ||
+                  entries.some((e) => e.source === f.value),
+              ).map((filter) => (
+                <button
+                  key={filter.value}
+                  onClick={() => setSourceFilter(filter.value)}
+                  className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                    sourceFilter === filter.value
+                      ? "bg-primary/10 text-primary border border-primary/20"
+                      : "text-muted-foreground hover:text-foreground border border-transparent"
+                  }`}
+                >
+                  {filter.label}
+                </button>
+              ))}
+            </div>
+          )}
         </m.div>
 
-        <m.div variants={staggerItem} className="border-l-2 border-border/50 pl-4 ml-1">
+        <m.div
+          variants={staggerItem}
+          className="border-l-2 border-border/50 pl-4 ml-1"
+        >
           <ActivityFeed
             entries={filteredEntries}
             onUpdate={handleUpdate}
