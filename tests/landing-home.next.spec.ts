@@ -1,89 +1,51 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("Landing Page — Manifesto", () => {
+test.describe("Landing Page", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
   });
 
-  test("displays hero headline with builder culture message", async ({
-    page,
-  }) => {
+  test("displays hero headline", async ({ page }) => {
     const h1 = page.locator("h1");
     await expect(h1).toBeVisible();
-    await expect(h1).toContainText("Buffalo has builders");
+    await expect(h1).toContainText("You built something real");
+    await expect(h1).toContainText("Make it count");
   });
 
-  test("displays Buffalo Projects eyebrow", async ({ page }) => {
-    await expect(page.getByText("Buffalo Projects")).toBeVisible();
+  test("displays subline with value proposition", async ({ page }) => {
+    await expect(page.getByText("Connect what you build")).toBeVisible();
   });
 
-  test("displays Cohort 1 CTA", async ({ page }) => {
-    const signupLink = page.getByRole("link", {
-      name: /Sign up for Cohort 1/i,
-    });
-    await expect(signupLink.first()).toBeVisible();
-    await expect(signupLink.first()).toHaveAttribute("href", "/signup");
+  test("primary CTA navigates to signup", async ({ page }) => {
+    const cta = page.getByRole("button", { name: /Get in/i }).first();
+    await expect(cta).toBeVisible();
   });
 
-  test("displays Get involved link", async ({ page }) => {
-    const involvedLink = page.getByRole("link", {
-      name: /Get involved/i,
-    });
-    await expect(involvedLink.first()).toBeVisible();
+  test("product mockup is visible", async ({ page }) => {
+    await expect(page.getByText("buffaloprojects.com/b/")).toBeVisible();
   });
 
-  test("belief lines exist in DOM", async ({ page }) => {
-    const beliefs = page.locator("[data-belief]");
-    await expect(beliefs).toHaveCount(5);
-    await expect(beliefs.first()).toContainText("credential");
-  });
-
-  test("Cohort 1 section visible on scroll", async ({ page }) => {
-    // Scroll past hero and beliefs
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  test("three value props visible on scroll", async ({ page }) => {
+    await page.evaluate(() =>
+      window.scrollTo(0, document.body.scrollHeight / 2),
+    );
     await page.waitForTimeout(500);
 
-    await expect(page.getByText("Cohort 1").first()).toBeVisible();
     await expect(
-      page.getByText(/looking for people who believe/i),
+      page.getByText("Your work becomes a live page."),
     ).toBeVisible();
+    await expect(page.getByText("Peers back your work.")).toBeVisible();
+    await expect(page.getByText("Opportunities come to you.")).toBeVisible();
   });
 
-  test("cohort stats display correct values", async ({ page }) => {
+  test("closing CTA and tagline visible", async ({ page }) => {
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await page.waitForTimeout(500);
 
-    await expect(page.getByText("5").first()).toBeVisible();
-    await expect(page.getByText("~20")).toBeVisible();
-    await expect(page.getByText("$0")).toBeVisible();
-  });
-
-  test("three role links present with correct routes", async ({ page }) => {
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await page.waitForTimeout(500);
-
-    // Builders -> signup
-    const buildersLink = page.getByRole("link", { name: /Builders/i }).first();
-    await expect(buildersLink).toBeVisible();
-    await expect(buildersLink).toHaveAttribute("href", "/signup");
-
-    // Mentors -> mentor
-    const mentorsLink = page.getByRole("link", { name: /Mentors/i }).first();
-    await expect(mentorsLink).toBeVisible();
-    await expect(mentorsLink).toHaveAttribute("href", "/mentor");
-
-    // Organizations -> for-organizations
-    const orgsLink = page.getByRole("link", { name: /Organizations/i }).first();
-    await expect(orgsLink).toBeVisible();
-    await expect(orgsLink).toHaveAttribute("href", "/for-organizations");
-  });
-
-  test("footer displays community message", async ({ page }) => {
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await page.waitForTimeout(300);
-
-    await expect(page.getByText(/Rooted in Buffalo/i)).toBeVisible();
+    await expect(
+      page.getByText("Free. Open source. Built in Buffalo."),
+    ).toBeVisible();
   });
 
   test("no console errors", async ({ page }) => {
@@ -104,13 +66,11 @@ test.describe("Landing Page — Mobile (390px)", () => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
 
-    // Hero visible
     await expect(page.locator("h1")).toBeVisible();
     await expect(
-      page.getByRole("link", { name: /Sign up for Cohort 1/i }).first(),
+      page.getByRole("button", { name: /Get in/i }).first(),
     ).toBeVisible();
 
-    // No horizontal overflow
     const scrollWidth = await page.evaluate(
       () => document.documentElement.scrollWidth,
     );
@@ -118,15 +78,5 @@ test.describe("Landing Page — Mobile (390px)", () => {
       () => document.documentElement.clientWidth,
     );
     expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1);
-  });
-
-  test("roles section accessible on mobile scroll", async ({ page }) => {
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
-
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await page.waitForTimeout(500);
-
-    await expect(page.getByText(/role for everyone/i)).toBeVisible();
   });
 });

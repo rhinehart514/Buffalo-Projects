@@ -6,7 +6,7 @@ const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 
 const DESCRIPTION =
-  "Buffalo is a builder culture. Your work is the resume — a project page that builds itself from your actual output. Free and open source.";
+  "You built something real — make it count. Buffalo turns your work into a live page, backed by peer vouches and connected to real opportunities.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -33,10 +33,10 @@ const jsonLd = {
 };
 
 export const metadata: Metadata = {
-  title: "Buffalo Projects — Buffalo is a builder culture.",
+  title: "Buffalo Projects — You built something real. Make it count.",
   description: DESCRIPTION,
   openGraph: {
-    title: "Buffalo Projects — Buffalo is a builder culture.",
+    title: "Buffalo Projects — You built something real. Make it count.",
     description: DESCRIPTION,
     url: SITE_URL,
     siteName: SITE_NAME,
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/og.png`,
         width: 1200,
         height: 630,
-        alt: "Buffalo Projects — Buffalo is a builder culture. Everything else is theater.",
+        alt: "Buffalo Projects — You built something real. Make it count.",
       },
     ],
     type: "website",
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buffalo Projects — Buffalo is a builder culture.",
+    title: "Buffalo Projects — You built something real. Make it count.",
     description: DESCRIPTION,
     images: [`${SITE_URL}/og.png`],
   },

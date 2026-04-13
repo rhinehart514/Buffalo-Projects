@@ -127,6 +127,8 @@ domain check:
 2. Buffalo Build — verb not noun, imperative. "Buffalo Build page." Domain: buffalobuild.com (likely available). Best domain availability.
 3. Buildfalo — portmanteau, "build" + "buffalo." Memorable, distinct, zero collisions. Domain: buildfalo.com (unchecked). Risk: sounds cute, may not match the tone.
 
+- 2026-04-13: 2026-04-13: /design home page — Hero+CTA+scroll pattern, primary: product screenshot of builder page, feel: warm/direct/fast. Removed mentor/org CTA (dead thesis). Reframed away from GitHub-specific to any-builder differentiation through proof of work.
+
 ## Signals
 
 _(captured via /scout)_
