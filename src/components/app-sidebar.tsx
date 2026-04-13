@@ -58,18 +58,23 @@ interface NavSection {
 }
 
 function getNavSections(builderHandle: string | null): NavSection[] {
-  return [
-    {
+  const sections: NavSection[] = [];
+
+  // Only show page link when builder has a handle
+  if (builderHandle) {
+    sections.push({
       items: [
         {
           title: "Your Page",
-          href: builderHandle ? `/b/${builderHandle}` : "/dashboard",
+          href: `/b/${builderHandle}`,
           icon: IconExternalLink,
-          match: builderHandle ? `/b/${builderHandle}` : "__never__",
+          match: `/b/${builderHandle}`,
         },
       ],
-    },
-    {
+    });
+  }
+
+  sections.push({
       label: "Studio",
       items: [
         {
@@ -115,7 +120,9 @@ function getNavSections(builderHandle: string | null): NavSection[] {
         },
       ],
     },
-  ];
+  );
+
+  return sections;
 }
 
 export function AppSidebar() {
@@ -278,19 +285,20 @@ export function AppSidebar() {
 
                 <DropdownMenuSeparator />
 
-                <DropdownMenuItem asChild>
-                  <Link
-                    href={builderHandle ? `/b/${builderHandle}` : "/dashboard"}
-                    onClick={closeMobileOnNav}
-                    className="cursor-pointer"
-                    {...(builderHandle
-                      ? { target: "_blank", rel: "noopener noreferrer" }
-                      : {})}
-                  >
-                    <IconExternalLink size={14} stroke={1.5} className="mr-2" />
-                    Your Page
-                  </Link>
-                </DropdownMenuItem>
+                {builderHandle && (
+                  <DropdownMenuItem asChild>
+                    <Link
+                      href={`/b/${builderHandle}`}
+                      onClick={closeMobileOnNav}
+                      className="cursor-pointer"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <IconExternalLink size={14} stroke={1.5} className="mr-2" />
+                      Preview your page
+                    </Link>
+                  </DropdownMenuItem>
+                )}
 
                 <DropdownMenuItem asChild>
                   <Link

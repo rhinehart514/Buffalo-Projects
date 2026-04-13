@@ -196,7 +196,7 @@ describe("SoloDashboard (Studio layout)", () => {
     expect(screen.getByText(/streak/)).toBeInTheDocument();
   });
 
-  it("shows View your page link when builder has handle", () => {
+  it("shows Preview page link when builder has handle", () => {
     render(
       <SoloDashboard
         builder={makeBuilder({ handle: "testbuilder" })}
@@ -208,7 +208,7 @@ describe("SoloDashboard (Studio layout)", () => {
       />,
     );
 
-    const link = screen.getByRole("link", { name: /View your page/ });
+    const link = screen.getByRole("link", { name: /Preview page/ });
     expect(link).toHaveAttribute("href", "/b/testbuilder");
   });
 

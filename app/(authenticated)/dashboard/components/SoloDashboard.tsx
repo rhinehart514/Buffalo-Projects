@@ -373,9 +373,11 @@ export function SoloDashboard({
               {builder.handle && (
                 <Link
                   href={`/b/${builder.handle}`}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground-secondary hover:border-foreground/10 transition-colors no-underline"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-foreground/10 transition-colors no-underline"
                 >
-                  View your page
+                  Preview page
                   <IconExternalLink size={12} stroke={1.5} />
                 </Link>
               )}
