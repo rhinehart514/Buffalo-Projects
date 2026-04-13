@@ -8,6 +8,7 @@
 The Studio is a room you walk into to build. Not a dashboard you check. Not a portfolio you maintain. A workbench where your projects live, your work accumulates, and your page builds itself.
 
 **Six design mandates:**
+
 1. Open to action, not status — first thing visible is doable in 60 seconds
 2. Every session leaves a residue — something persists that wasn't there before
 3. Loss and absence are recoverable — streaks resume, never restart
@@ -23,40 +24,40 @@ Inspired by Lovable's opacity model inverted: where Lovable derives grays from `
 
 ### Dark Mode (primary)
 
-| Token | Value | Use |
-|-------|-------|-----|
-| `--background` | `#0d0c0b` | Page background — warm near-black, not pure black |
-| `--surface` | `#151413` | Cards, sidebar — one step up |
-| `--surface-elevated` | `#1e1d1b` | Hover, active states, inputs |
-| `--surface-overlay` | `#262523` | Modals, dropdowns, quick capture |
-| `--foreground` | `#f0ede6` | Primary text — warm off-white (Lovable cream inverted) |
-| `--foreground-secondary` | `#a8a49c` | Secondary text — warm gray |
-| `--muted-foreground` | `#6b6862` | Tertiary text, metadata |
-| `--ghost` | `#4a4844` | AI-generated content, placeholders |
-| `--border` | `rgba(240,237,230,0.08)` | Card borders, dividers |
-| `--border-hover` | `rgba(240,237,230,0.14)` | Hover borders |
-| `--border-active` | `rgba(240,237,230,0.22)` | Active/selected borders |
-| `--primary` | `#6366f1` | Accent — indigo (one color only) |
-| `--primary-muted` | `rgba(99,102,241,0.10)` | Primary tint backgrounds |
-| `--primary-hover` | `rgba(99,102,241,0.15)` | Primary hover |
+| Token                    | Value                    | Use                                                    |
+| ------------------------ | ------------------------ | ------------------------------------------------------ |
+| `--background`           | `#0d0c0b`                | Page background — warm near-black, not pure black      |
+| `--surface`              | `#151413`                | Cards, sidebar — one step up                           |
+| `--surface-elevated`     | `#1e1d1b`                | Hover, active states, inputs                           |
+| `--surface-overlay`      | `#262523`                | Modals, dropdowns, quick capture                       |
+| `--foreground`           | `#f0ede6`                | Primary text — warm off-white (Lovable cream inverted) |
+| `--foreground-secondary` | `#a8a49c`                | Secondary text — warm gray                             |
+| `--muted-foreground`     | `#6b6862`                | Tertiary text, metadata                                |
+| `--ghost`                | `#4a4844`                | AI-generated content, placeholders                     |
+| `--border`               | `rgba(240,237,230,0.08)` | Card borders, dividers                                 |
+| `--border-hover`         | `rgba(240,237,230,0.14)` | Hover borders                                          |
+| `--border-active`        | `rgba(240,237,230,0.22)` | Active/selected borders                                |
+| `--primary`              | `#6366f1`                | Accent — indigo (one color only)                       |
+| `--primary-muted`        | `rgba(99,102,241,0.10)`  | Primary tint backgrounds                               |
+| `--primary-hover`        | `rgba(99,102,241,0.15)`  | Primary hover                                          |
 
 ### Semantic Colors
 
-| Token | Value | Use |
-|-------|-------|-----|
-| `--success` | `#22c55e` | Completed, live, connected |
-| `--warning` | `#eab308` | Expiring, urgent |
-| `--destructive` | `#ef4444` | Error, disconnected |
+| Token           | Value     | Use                        |
+| --------------- | --------- | -------------------------- |
+| `--success`     | `#22c55e` | Completed, live, connected |
+| `--warning`     | `#eab308` | Expiring, urgent           |
+| `--destructive` | `#ef4444` | Error, disconnected        |
 
 ### Streak Scale (emerald, quartile-based)
 
-| Level | Value | Meaning |
-|-------|-------|---------|
-| Empty | `var(--surface)` | No activity |
-| L1 | `rgba(34,197,94,0.20)` | Light activity |
-| L2 | `rgba(34,197,94,0.40)` | Moderate |
-| L3 | `rgba(34,197,94,0.60)` | Active |
-| L4 | `rgba(34,197,94,0.85)` | Peak |
+| Level | Value                  | Meaning        |
+| ----- | ---------------------- | -------------- |
+| Empty | `var(--surface)`       | No activity    |
+| L1    | `rgba(34,197,94,0.20)` | Light activity |
+| L2    | `rgba(34,197,94,0.40)` | Moderate       |
+| L3    | `rgba(34,197,94,0.60)` | Active         |
+| L4    | `rgba(34,197,94,0.85)` | Peak           |
 
 Quartile-scaled to the builder's own max — even low-activity builders see a range.
 
@@ -65,21 +66,24 @@ Quartile-scaled to the builder's own max — even low-activity builders see a ra
 System font stack. No custom fonts. Fast load, native feel.
 
 ```css
---font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
---font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+--font-sans:
+  ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+  Roboto, sans-serif;
+--font-mono:
+  ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 ```
 
 ### Hierarchy
 
-| Role | Size | Weight | Line Height | Letter Spacing | Use |
-|------|------|--------|-------------|----------------|-----|
-| Display | 32px | 600 | 1.10 | -0.03em | Page titles |
-| Heading | 20px | 600 | 1.25 | -0.02em | Section headers |
-| Subheading | 16px | 500 | 1.4 | -0.01em | Card titles, project names |
-| Body | 14px | 400 | 1.5 | normal | Content, descriptions |
-| Small | 12px | 400 | 1.5 | normal | Metadata, timestamps |
-| Tiny | 11px | 500 | 1.4 | 0.03em | Badges, labels, uppercase |
-| Mono | 12px | 400 | 1.5 | normal | Stats, counts, streaks |
+| Role       | Size | Weight | Line Height | Letter Spacing | Use                        |
+| ---------- | ---- | ------ | ----------- | -------------- | -------------------------- |
+| Display    | 32px | 600    | 1.10        | -0.03em        | Page titles                |
+| Heading    | 20px | 600    | 1.25        | -0.02em        | Section headers            |
+| Subheading | 16px | 500    | 1.4         | -0.01em        | Card titles, project names |
+| Body       | 14px | 400    | 1.5         | normal         | Content, descriptions      |
+| Small      | 12px | 400    | 1.5         | normal         | Metadata, timestamps       |
+| Tiny       | 11px | 500    | 1.4         | 0.03em         | Badges, labels, uppercase  |
+| Mono       | 12px | 400    | 1.5         | normal         | Stats, counts, streaks     |
 
 **Two weights for content:** 400 (body) and 600 (headings).
 **One UI weight:** 500 for interactive elements (buttons, nav items).
@@ -91,48 +95,51 @@ No weight 700 anywhere.
 
 8px base. Editorial generosity at section boundaries, tight inside cards.
 
-| Token | Value | Use |
-|-------|-------|-----|
-| `--space-1` | 4px | Inline gaps, icon padding |
-| `--space-2` | 8px | Tight element spacing |
-| `--space-3` | 12px | Card internal gaps |
-| `--space-4` | 16px | Standard card padding |
-| `--space-5` | 20px | Comfortable padding |
-| `--space-6` | 24px | Component gaps |
-| `--space-8` | 32px | Section spacing |
-| `--space-10` | 40px | Major section gaps |
-| `--space-12` | 48px | Page-level breathing |
-| `--space-16` | 64px | Hero spacing |
+| Token        | Value | Use                       |
+| ------------ | ----- | ------------------------- |
+| `--space-1`  | 4px   | Inline gaps, icon padding |
+| `--space-2`  | 8px   | Tight element spacing     |
+| `--space-3`  | 12px  | Card internal gaps        |
+| `--space-4`  | 16px  | Standard card padding     |
+| `--space-5`  | 20px  | Comfortable padding       |
+| `--space-6`  | 24px  | Component gaps            |
+| `--space-8`  | 32px  | Section spacing           |
+| `--space-10` | 40px  | Major section gaps        |
+| `--space-12` | 48px  | Page-level breathing      |
+| `--space-16` | 64px  | Hero spacing              |
 
 **The Lovable rhythm:** tight inside (12-16px card padding), lavish outside (32-64px between sections). This contrast creates editorial breathing room without wasting screen real estate inside components.
 
 ## Border Radius
 
-| Token | Value | Use |
-|-------|-------|-----|
-| `--radius-sm` | 4px | Badges, inline elements |
-| `--radius-md` | 6px | Buttons, inputs |
-| `--radius-lg` | 8px | Small cards, tags |
-| `--radius-xl` | 12px | Project cards, panels |
-| `--radius-2xl` | 16px | Modals, featured containers |
-| `--radius-full` | 9999px | Pills, avatars, toggles |
+| Token           | Value  | Use                         |
+| --------------- | ------ | --------------------------- |
+| `--radius-sm`   | 4px    | Badges, inline elements     |
+| `--radius-md`   | 6px    | Buttons, inputs             |
+| `--radius-lg`   | 8px    | Small cards, tags           |
+| `--radius-xl`   | 12px   | Project cards, panels       |
+| `--radius-2xl`  | 16px   | Modals, featured containers |
+| `--radius-full` | 9999px | Pills, avatars, toggles     |
 
 ## Elevation
 
 Warm luminance stepping. Four levels. No box shadows on cards — borders define boundaries (Lovable pattern).
 
-| Level | Background | Border | Use |
-|-------|-----------|--------|-----|
-| 0 — Base | `#0d0c0b` | none | Page background |
-| 1 — Surface | `#151413` | `rgba(240,237,230,0.08)` | Cards, sidebar |
-| 2 — Elevated | `#1e1d1b` | `rgba(240,237,230,0.12)` | Hover, active, inputs |
-| 3 — Overlay | `#262523` | `rgba(240,237,230,0.14)` | Modals, dropdowns |
+| Level        | Background | Border                   | Use                   |
+| ------------ | ---------- | ------------------------ | --------------------- |
+| 0 — Base     | `#0d0c0b`  | none                     | Page background       |
+| 1 — Surface  | `#151413`  | `rgba(240,237,230,0.08)` | Cards, sidebar        |
+| 2 — Elevated | `#1e1d1b`  | `rgba(240,237,230,0.12)` | Hover, active, inputs |
+| 3 — Overlay  | `#262523`  | `rgba(240,237,230,0.14)` | Modals, dropdowns     |
 
 No drop shadows on cards. Depth comes from warm luminance difference + subtle warm-tinted borders.
 
 Exception: overlays (modals, quick capture) get one atmospheric shadow:
+
 ```css
-box-shadow: 0 16px 48px rgba(0,0,0,0.5), 0 4px 12px rgba(0,0,0,0.3);
+box-shadow:
+  0 16px 48px rgba(0, 0, 0, 0.5),
+  0 4px 12px rgba(0, 0, 0, 0.3);
 ```
 
 ## Components
@@ -140,6 +147,7 @@ box-shadow: 0 16px 48px rgba(0,0,0,0.5), 0 4px 12px rgba(0,0,0,0.3);
 ### Buttons
 
 **Primary Dark (Lovable inset shadow technique, inverted):**
+
 ```css
 background: var(--foreground); /* #f0ede6 — warm off-white */
 color: var(--background); /* #0d0c0b */
@@ -148,12 +156,14 @@ border-radius: 6px;
 font-weight: 500;
 font-size: 14px;
 box-shadow:
-  rgba(255,255,255,0.2) 0px 0.5px 0px 0px inset,
-  rgba(0,0,0,0.3) 0px 0px 0px 0.5px inset;
+  rgba(255, 255, 255, 0.2) 0px 0.5px 0px 0px inset,
+  rgba(0, 0, 0, 0.3) 0px 0px 0px 0.5px inset;
 ```
+
 Active: `opacity: 0.85`
 
 **Ghost Button:**
+
 ```css
 background: transparent;
 border: 1px solid var(--border-hover);
@@ -162,13 +172,14 @@ border-radius: 6px;
 ```
 
 **Accent Button (for primary actions like "Log it"):**
+
 ```css
 background: var(--primary);
 color: #ffffff;
 border-radius: 6px;
 box-shadow:
-  rgba(255,255,255,0.15) 0px 0.5px 0px 0px inset,
-  rgba(0,0,0,0.3) 0px 0px 0px 0.5px inset;
+  rgba(255, 255, 255, 0.15) 0px 0.5px 0px 0px inset,
+  rgba(0, 0, 0, 0.3) 0px 0px 0px 0.5px inset;
 ```
 
 ### Project Card
@@ -282,11 +293,11 @@ box-shadow:
 
 Three speeds. Purposeful, warm, never decorative.
 
-| Speed | Duration | Easing | Use |
-|-------|----------|--------|-----|
-| Fast | 100ms | ease-out | Hover states, button press |
-| Normal | 150ms | ease-in-out | Page transitions, sidebar, list reorder |
-| Spring | 200ms | cubic-bezier(0.34, 1.56, 0.64, 1) | Modal open, milestone completion |
+| Speed  | Duration | Easing                            | Use                                     |
+| ------ | -------- | --------------------------------- | --------------------------------------- |
+| Fast   | 100ms    | ease-out                          | Hover states, button press              |
+| Normal | 150ms    | ease-in-out                       | Page transitions, sidebar, list reorder |
+| Spring | 200ms    | cubic-bezier(0.34, 1.56, 0.64, 1) | Modal open, milestone completion        |
 
 ### Milestone / Entry Completion
 
@@ -294,11 +305,21 @@ Spring physics with slight overshoot — the Amie pattern. The completion moment
 
 ```css
 @keyframes complete {
-  0% { transform: scale(0.85); opacity: 0; }
-  60% { transform: scale(1.08); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
+  0% {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 ```
+
 Duration: 200ms. Slight overshoot communicates "it landed."
 
 ### Optimistic UI
@@ -333,14 +354,14 @@ Sidebar → bottom tab bar (56px). 4 tabs: Projects, Log, Opportunities, Profile
 
 ## Responsive Behavior
 
-| Element | Desktop | Tablet | Mobile |
-|---------|---------|--------|--------|
-| Sidebar | 240px expanded | 56px icons | Bottom tabs 56px |
-| Content max-width | 720px | Fluid | Fluid |
-| Project cards | 2-column grid | 2-column | Single column |
-| Build streak | 12 weeks | 8 weeks | 4 weeks |
-| Section spacing | 32-48px | 24-32px | 16-24px |
-| Card padding | 16px | 16px | 12px |
+| Element           | Desktop        | Tablet     | Mobile           |
+| ----------------- | -------------- | ---------- | ---------------- |
+| Sidebar           | 240px expanded | 56px icons | Bottom tabs 56px |
+| Content max-width | 720px          | Fluid      | Fluid            |
+| Project cards     | 2-column grid  | 2-column   | Single column    |
+| Build streak      | 12 weeks       | 8 weeks    | 4 weeks          |
+| Section spacing   | 32-48px        | 24-32px    | 16-24px          |
+| Card padding      | 16px           | 16px       | 12px             |
 
 ## Do
 

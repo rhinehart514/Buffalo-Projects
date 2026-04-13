@@ -271,54 +271,82 @@ PRODUCT.md says "building." Landing copy says "building in public" and "Get earl
 
 ## Scope
 
-> Last run: /scope 2026-04-12
+> Last run: /scope 2026-04-12 (Studio v0 — reframed from build log to curation + credential)
+> Prior scope (build log) superseded. Reason: /think ran all 6 innovation lenses — 4 of 6 converged on curation over journaling. Logging asks builders to do a new chore. Curation asks them to shape work that already exists. Lower friction, higher signal.
 
-**Release type:** Proof — the product has zero users. Wedge-sharpening is premature. The question is whether the core behavior (evaluator looks at builder page, takes action) happens at all.
+**Release type:** Proof — zero users have touched the product. The curation behavior is untested. This release tests whether a builder will annotate and publish auto-captured work entries without being prompted.
 
-**Release claim:** This version exists to prove that a WNY hiring manager will look at a Buffalo builder page and take action by getting one real builder profile live and putting it in front of one real evaluator.
+**Release claim:** This version exists to test whether builders will curate their auto-captured GitHub activity into annotated, published entries on their project page — making the page grow from real work without portfolio maintenance.
 
 **IN:**
 
-1. A real builder can sign up, connect GitHub, and have `/b/[handle]` render with real synced activity
-2. An evaluator can view a builder page without logging in and understand what the builder ships in under 3 minutes
-3. The builder can request and collect at least one vouch that appears on their page
-4. Seed 3-5 real WNY opportunities on the board (actual orgs, not test data)
-5. Remove surfaces that mislead new users: cohort CTAs, fake testimonials, copy contradicting solo-first frame
+1. Builder can see their projects as the primary dashboard surface (project cards replace stats cockpit + GitHub heatmap — each card is a door into the project)
+2. Builder can see captured work entries inside a project's detail view (GitHub commits/releases matched by repo, plus manual entries, displayed chronologically — this is the raw material to curate)
+3. Builder can annotate and set visibility on any work entry (tap entry, add one-line annotation, toggle public/private — uses existing `updateWorkEntry` API, zero schema changes)
+4. Builder can manually add a work entry when no auto-captured entry exists (for non-code work — uses existing `createManualWorkEntry`, secondary to curation)
+5. Public project page shows curated entries with annotations as a build log (ProofPageJourney already renders public entries — annotations transform raw commits into narrative)
 
 **OUT:**
 
-- Full dead code purge (40%) — doesn't prove the thesis. Returns as System release after proof.
-- Org self-serve onboarding — evaluator side testable manually. Returns after 3 orgs express interest from seeing a real page.
-- Builder search API — search over zero profiles is meaningless. Returns at 10+ profiles.
-- AI chat, MCP server, badges, digest, PDF export, GBP sync, LinkedIn share, mentor signup — cut per PRODUCT.md notes. Returns never or post-proof.
-- Mobile polish, admin improvements, landing page rewrites — last 10 commits were polish. Returns after proof.
-- Domain rename — naming doesn't prove the thesis. Returns post-proof.
+- Build streak / activity grid — tests motivation, not curation. The bet is whether builders curate, not whether a streak counter drives return visits. Returns as Studio v1 if curation proves sticky and we need to boost frequency.
+- AI suggestions / description drafting — tests "will builders accept AI content?" not "will builders curate?" Bundling weakens both. Returns as Studio v2.
+- Credential health indicator ("your page is missing X") — compelling direction from /think elevate lens, but adds a second behavior (responding to prompts) on top of curation. Returns after proving builders curate unprompted.
+- Multi-source auto-capture (Notion, Figma, Google) — each connector serves ~5% of builders. GitHub covers the majority. Returns after proving curation with GitHub entries.
+- Vouch quick action — button relocation, not the bet.
+- Cohort feed / social features — individual proof-of-work is the wedge.
+- Task management / notes / kanban — not this product. Ever.
+- Dead code purge (40%) — real debt, doesn't serve this bet. System release after Studio proves curation.
+- Opportunity seeding — opportunities are retention, not activation. Returns after Studio v0 proves the curation loop.
 
-**Proves it when:** One named WNY hiring manager views a real builder page and either reaches out, bookmarks it, or says unprompted "I'd call this person."
+**Proves it when:** One builder annotates 3+ auto-captured entries and publishes them to their public project page within 14 days — without being prompted by the founder.
 
-**System truth required:** None structural. The model (Builder, Project, Vouch, Opportunity, Organization) encodes the right opinions. What's missing is existential: one Builder document in production Firestore with real GitHub data, at least one Project, at least one Vouch.
+**Primary movement:** Annotation rate — work entries with non-null `annotation` / total captured entries per builder per week. Currently zero (no users). Target: 20%+ of captured entries get annotated.
+
+**System truth required:** None. Zero schema changes.
+
+| Primitive | Exists | Location |
+|-----------|--------|----------|
+| `WorkEntry.annotation` | Yes | `src/types/accelerator.ts` |
+| `WorkEntry.visibility` | Yes | `src/types/accelerator.ts` |
+| `updateWorkEntry(id, {annotation, visibility})` | Yes | `src/services/workEntryService.ts:383` |
+| `createManualWorkEntry(id, {title, projectId})` | Yes | `src/services/workEntryService.ts:393` |
+| `getWorkEntries(id, {projectId, publicOnly})` | Yes | `src/services/workEntryService.ts` |
+| `Project.lastActiveAt` | Yes | `src/types/accelerator.ts` |
+| Public page fetches public entries | Yes | `app/(public)/b/[handle]/page.tsx:120` |
+
+One backend gap: `createManualWorkEntry` doesn't update `Project.lastActiveAt`. One line.
 
 **Build order:**
 
-1. Fix activation flow: signup → profile creation → GitHub connect → `/b/[handle]` renders with real data. Test end-to-end on production.
-2. Remove misleading surfaces: kill "Apply for the next cohort" CTA, remove fake testimonials, fix copy contradicting solo-first frame.
-3. Seed real opportunities: commit seed script with actual WNY opportunities, run against production.
-4. Get one real builder signed up with real GitHub activity populating their page.
-5. Put the page in front of one WNY evaluator. Manual. Capture reaction.
+1. Project cards on dashboard home — replace SoloDashboard stats cockpit + GitHub section with project card grid
+2. Work entry list in project detail view — fetch entries by projectId, display chronologically with source badges
+3. Annotate + visibility controls on entries — inline edit UI, existing `updateWorkEntry` API
+4. Manual check-in input as secondary action — existing `createManualWorkEntry` API, new surface below entry list
+5. Annotation rendering on public page build log — ProofPageJourney displays `annotation` field on curated entries
+
+**Cut line:** If time pressure hits, cut step 5 (public annotation rendering). Curation behavior can be tested before the public output changes. But motivation weakens — the builder can't see the payoff on their page.
 
 ## Cut
 
-- Landing page rewrites — the page is fine, the product behind it is empty. Every hour on copy is an hour not spent on first activation.
-- Dead code purge — real but not this version. System release after proof.
-- Org self-serve — manual evaluator testing is faster and more informative.
-- Builder search API — no profiles to search.
-- All features flagged as cut in Notes section (AI chat, MCP, badges, digest, PDF, GBP, LinkedIn share, mentor, classes, workspace)
+- Build log framing (Studio v0 prior scope) — superseded by curation framing. Logging is a chore; curation is natural. /think 6-lens convergence, 2026-04-12.
+- Build streak / activity grid — motivation, not mechanism. Returns as Studio v1 if curation proves sticky.
+- Credential health indicator — second behavior stacked on curation. Returns after proving curation unprompted.
+- AI suggestions / description drafting — different hypothesis entirely. Returns as Studio v2.
+- Vouch quick action — button relocation, not the bet.
+- Proof v0 scope (evaluator-first) — superseded by Studio v0 (builder-first, dashboard-as-product).
+- Landing page rewrites — no more rewrites.
+- Dead code purge — System release after Studio proves curation.
+- Multi-source connectors — GitHub covers the majority. Returns after proving curation with GitHub entries.
+- Task management — not this product. Ever.
+- AI background jobs — on-demand is sufficient for v0.
+- Opportunity seeding — retention, not activation. After curation loop proves out.
+- All features flagged as cut in Notes section (AI chat, badges, digest, PDF, GBP, LinkedIn share, mentor, classes, workspace)
 
 ## Status
 
 stage: skeleton (advancing)
-last: /scope 2026-04-12
-next: first human activation — one real builder profile live on production
+last: /todo 2026-04-12 (Studio v0 — curation graph rebuilt, 10 tasks, 4 workstreams, 3 done)
+next: build — start T1.1 (dashboard restructure: project cards replace stats cockpit)
 
 ## Architecture
 
@@ -359,212 +387,192 @@ Verdict: Drifting. The codebase carries ~40% dead weight from killed theses (coh
 
 ## Todo
 
-> Mode: **Create** — no work graph existed. Built from `/see` current reality (2026-04-12) and `/scope` proof release intent.
+> Mode: **Create** — Prior graph (build log framing) superseded by scope reframe to curation + credential. Rebuilt from `/scope` (Studio v0 curation, 2026-04-12) and codebase verification (2026-04-12).
 
 ### Version Target
 
-**Proof v0** — first real activation
+**Studio v0** — curation as the core dashboard behavior
 
 Release type: Proof
 
 ### Version Objective
 
-Prove that a real WNY builder can activate a profile on production and a real evaluator will look at it and take action.
+Test whether builders will annotate and publish auto-captured GitHub activity on their project page — making the page grow from real work without portfolio maintenance.
 
 ### Workstreams
 
 ---
 
-#### W1: Activation Flow (end-to-end)
+#### W1: Dashboard Restructure (project cards as primary surface)
 
-The core path: signup → profile creation → GitHub connect → `/b/[handle]` renders with real data. Nothing else matters until this works on production with a real person.
+The dashboard today shows a stats row + GitHub section + project cards in a bento grid. Studio v0 makes the project list the primary surface — each card is a door into the project's work entries.
 
-**T1.1** — Test signup-to-profile-creation flow on production (email + password path)
+**T1.1** — Replace stats cockpit + GitHub section with project card grid as dashboard home
 
-- Why: Zero humans have completed this flow. The code path exists but has never been validated in prod.
+- Why: IN item #1. The current dashboard leads with StatCards and a GitHub heatmap. The builder's projects should be the hero — each card is a door to curate work. Stats and GitHub section become secondary or removed.
 - Prerequisite: none
-- Done means: A real person signs up on buffaloprojects.com, builder doc appears in Firestore, `/b/[handle]` resolves and renders identity section
+- Done means: `SoloDashboard.tsx` renders project cards as the primary content area. Stats row removed or collapsed to a single-line summary. GitHub section removed from dashboard home (lives on `/b/[handle]`). Empty state still links to `/dashboard/projects` to create first project.
 - Status: **TODO**
+- Files: `app/(authenticated)/dashboard/components/SoloDashboard.tsx`
 
-**T1.2** — Test GitHub OAuth connect on production
+**T1.2** — Make project cards navigate to project detail view
 
-- Why: GitHub sync is the "updates itself" promise. The connect flow (`/api/github/connect` → callback → sync) needs to work with real prod env vars.
-- Prerequisite: T1.1 (builder must exist)
-- Done means: After connecting GitHub, `builder.githubStats` populates in Firestore. `/b/[handle]` shows language bar, top repos, recent commits, commit heatmap.
-- Status: **TODO**
-
-**T1.3** — Test LinkedIn OAuth signup path on production
-
-- Why: LinkedIn is the alternative auth path. If GitHub is the dev entry, LinkedIn is the non-dev entry.
-- Prerequisite: none
-- Done means: LinkedIn OAuth → account creation → builder profile → dashboard. No errors in Vercel logs.
-- Status: **TODO**
-
-**T1.4** — Verify profile page renders all sections with real data
-
-- Why: The builder page is the product. If any section fails with real (not test) data, the value prop is broken.
-- Prerequisite: T1.2
-- Done means: `/b/[handle]` on production shows: identity, language bar, top repos, journey/heatmap, GitHub activity. All sections render without console errors.
-- Status: **TODO**
-
-**T1.5** — Verify builder page is publicly accessible (no auth required)
-
-- Why: IN item #2 — evaluators view builder pages without logging in. Privacy defaults to public (confirmed in code), but never tested in production.
+- Why: Each project card must be a tap target that opens the project's detail view where curation happens. Current `ProjectCard` component has an external URL link but no internal navigation to `/dashboard/projects/[projectId]`.
 - Prerequisite: T1.1
-- Done means: Incognito browser can load `/b/[handle]` and see full profile. No auth redirect.
+- Done means: Clicking a project card navigates to `/dashboard/projects/[projectId]`. External URL link preserved as secondary action (icon button). GitHub-sourced repo cards link to GitHub (no detail view for unimported repos).
 - Status: **TODO**
+- Files: `app/(authenticated)/dashboard/components/SoloDashboard.tsx` (ProjectCard component)
+
+**T1.3** — Remove CohortJoinCard from solo dashboard
+
+- Why: `CohortJoinCard` fetches `/api/cohorts/active` and renders cohort-join UI. Cohort thesis is dead. Network request to a dead feature on every dashboard load.
+- Prerequisite: none
+- Done means: `CohortJoinCard` component and its render call removed from `SoloDashboard.tsx`. No `/api/cohorts/active` fetch on dashboard load.
+- Status: **TODO**
+- Files: `app/(authenticated)/dashboard/components/SoloDashboard.tsx`
 
 ---
 
-#### W2: Vouch Collection
+#### W2: Work Entry List + Curation (the core bet)
 
-The social proof mechanism. A builder requests a vouch link, sends it to a collaborator, they fill it out, it appears on the builder page.
+The builder sees auto-captured entries inside a project, annotates them with context, and toggles visibility. This is the primary behavior Studio v0 tests.
 
-**T2.1** — Test vouch request + collection flow on production
+**T2.1** — Show work entries in ProjectDetailScreen filtered by project
 
-- Why: IN item #3. Vouches are the "verified by real people" differentiator. The `/api/vouch` endpoints exist but have never processed a real vouch.
-- Prerequisite: T1.1 (builder must exist)
-- Done means: Builder generates vouch link from dashboard. Recipient opens link, fills in name/role/text, submits. Vouch appears on `/b/[handle]` in the Vouches section.
+- Why: IN item #2. `ProjectDetailScreen` currently only shows project metadata editing (title, description, URLs). It has zero work entry awareness. The builder needs to see what's been captured (GitHub commits, releases, manual entries) inside the project context. `getWorkEntries(builderId, {projectId})` already supports this query.
+- Prerequisite: none
+- Done means: `ProjectDetailScreen.tsx` fetches work entries for the current project via `GET /api/builder/work-entries?projectId=X`. Entries render chronologically (newest first) with title, date, source badge (github_commit / github_release / manual). Empty state: "No entries yet. Connect GitHub or add one manually."
 - Status: **TODO**
+- Files: `app/(authenticated)/dashboard/projects/[projectId]/ProjectDetailScreen.tsx`
+
+**T2.2** — Add inline annotation + visibility controls to each work entry
+
+- Why: IN item #3. This IS the curation behavior. Each entry shows a tap target to add/edit a one-line annotation and a public/private toggle. Uses existing `updateWorkEntry(builderId, entryId, {annotation, visibility})` — zero schema changes. A commit like "fix auth redirect" becomes "Solved a week-long bug where LinkedIn OAuth lost the redirect URL" with one tap.
+- Prerequisite: T2.1 (entries must be visible before they can be annotated)
+- Done means: Each entry in the list has: (a) tap-to-edit annotation field (inline text input, saves on blur/enter via PATCH to `/api/builder/work-entries/[id]`), (b) public/private toggle (eye icon, calls same PATCH endpoint with `{visibility}`). Optimistic UI — toggle flips immediately, rolls back on error. Annotation field shows placeholder "Add context..." when empty.
+- Status: **TODO**
+- Files: `app/(authenticated)/dashboard/projects/[projectId]/ProjectDetailScreen.tsx`
+
+**T2.3** — Add manual work entry input as secondary action
+
+- Why: IN item #4. For non-code work (design, writing, research), the builder needs to add entries manually. Uses existing `createManualWorkEntry(builderId, {title, projectId})`. This is secondary to curation — most entries should come from GitHub auto-capture.
+- Prerequisite: T2.1
+- Done means: Below the entry list, a text input ("Add a work entry...") + submit button. POSTs to `/api/builder/work-entries` with `{title, projectId}`. New entry appears in list without page refresh. Input clears on success. Error toast on failure.
+- Status: **TODO**
+- Files: `app/(authenticated)/dashboard/projects/[projectId]/ProjectDetailScreen.tsx`
+
+**T2.4** — Update `lastActiveAt` on project after work entry creation
+
+- Why: `Project.lastActiveAt` exists but `createManualWorkEntry` doesn't update it. Project cards should sort by recency so the most-active project is always first.
+- Prerequisite: T2.3
+- Done means: `createManualWorkEntry` in `workEntryService.ts` updates `builders/{uid}/projects/{projectId}.lastActiveAt` to `serverTimestamp()` when `projectId` is provided. Dashboard project cards reorder by most recent activity.
+- Status: **TODO**
+- Files: `src/services/workEntryService.ts`
 
 ---
 
-#### W3: Seed Real Opportunities
+#### W3: Public Page Curation Output
 
-The opportunity board is empty on production. `scripts/seed-opportunities.ts` has 24 real WNY opportunities already written — grants, jobs, internships, events, resources. The data is good. It needs to hit Firestore.
+The payoff: curated entries with annotations render on the public project page so the builder can see the result of their curation.
 
-**T3.1** — Commit seed-opportunities.ts (currently untracked)
+**T3.1** — Verify annotation rendering on public project page
 
-- Why: The script exists, is well-written, has dedup logic, but was never committed. Sitting untracked means it could be lost.
-- Prerequisite: none
-- Done means: Script is committed and tracked in git.
+- Why: IN item #5. `ProofPageJourney` already checks `entry.annotation` and renders it as italic subtext below the entry title (`ProofPageJourney.tsx:277-280`). This should already work. Task is verification + any polish needed, not new implementation.
+- Prerequisite: T2.2 (annotations must be saveable before they can render)
+- Done means: A work entry with `visibility: "public"` and a non-null `annotation` renders on `/b/[handle]` with annotation visible below the entry title. Verified in browser with real data.
 - Status: **TODO**
-
-**T3.2** — Run seed script against production Firestore
-
-- Why: IN item #4. The opportunities board at `/opportunities` shows "No opportunities yet." 24 real opportunities are ready to load.
-- Prerequisite: T3.1, GOOGLE_APPLICATION_CREDENTIALS for prod
-- Done means: `/opportunities` on production shows 24 opportunities with real orgs, real links, real deadlines.
-- Status: **TODO**
-
-**T3.3** — Verify opportunities match to builder tags on profile page
-
-- Why: The builder page has a "Matched Opportunities" section that shows opportunities matching the builder's tags. This only works if both builder tags and opportunity tags exist.
-- Prerequisite: T1.1 (builder with tags), T3.2 (opportunities in Firestore)
-- Done means: A builder with tags like "engineering" or "buffalo" sees matched opportunities on their `/b/[handle]` page.
-- Status: **TODO**
+- Files: `app/(public)/b/[handle]/components/ProofPageJourney.tsx`
 
 ---
 
-#### W4: Kill Misleading Surfaces
+#### W4: Cleanup / Dead Surface Removal
 
-IN item #5. Three surfaces actively mislead users about what Buffalo is.
+Dead cohort plumbing still makes network requests on active surfaces.
 
-**T4.1** — Remove fake testimonials from landing page
+**T4.1** — Remove fake testimonials from landing page — **DONE** (469ab84)
 
-- Why: "From the community" section at `HomeScreen.tsx:275-306` shows two blockquotes from "Early builder." There are zero builders. These are fabricated.
+**T4.2** — Fix "Apply for the next cohort" CTA on join error page — **DONE** (469ab84)
+
+**T4.3** — Fix join page metadata referencing "Cohort 1" — **DONE** (469ab84)
+
+**T4.4** — Remove cohort-join plumbing from join/screen done step
+
+- Why: `join/screen.tsx` lines 341-460 still fetch `/api/cohorts/active` and render cohort-join UI after account creation. The CTA text was fixed (T4.2) but the dead flow remains — network request to a dead feature on every join completion.
 - Prerequisite: none
-- Done means: The "From the community" section is either removed entirely or replaced with something honest (e.g., "Built in Buffalo, NY. First builders joining now.").
+- Done means: `ActiveCohort` type, cohort state, cohort fetch, `handleJoinCohort`, and cohort-join UI removed from `join/screen.tsx`. No `/api/cohorts/active` fetch during join flow.
 - Status: **TODO**
-
-**T4.2** — Fix "Apply for the next cohort" CTA on join error page
-
-- Why: `join/screen.tsx:775` says "Apply for the next cohort" linking to `/signup`. The cohort thesis is dead. This misleads users who hit an invalid invite token.
-- Prerequisite: none
-- Done means: Text changed to something like "Create an account" or "Sign up." No mention of cohort.
-- Status: **TODO**
-
-**T4.3** — Fix "Next cohort coming soon" card on solo dashboard
-
-- Why: `SoloDashboard.tsx:582-585` shows "Next cohort coming soon / We will announce the next cohort on our site." This is a dead thesis leaking into the active user dashboard.
-- Prerequisite: none
-- Done means: Card removed entirely, or replaced with something relevant to solo builders (e.g., a prompt to connect GitHub or share their page).
-- Status: **TODO**
-
-**T4.4** — Fix join page metadata referencing "Cohort 1"
-
-- Why: `join/page.tsx:9` has `description: "Set up your account and join Buffalo Projects Cohort 1."` This is stale copy from the killed cohort thesis.
-- Prerequisite: none
-- Done means: Meta description updated to generic onboarding language.
-- Status: **TODO**
-
----
-
-#### W5: Manual Outreach (the actual proof)
-
-The version objective is not "code works." It's "one evaluator looks at a real builder page and takes action." This workstream is manual.
-
-**T5.1** — Recruit 1 real WNY builder to activate a profile
-
-- Why: The proof release proves nothing without a real human. You (Laney) are the obvious first builder — ship your own profile, connect your GitHub, get a vouch.
-- Prerequisite: W1 complete (activation flow works)
-- Done means: At least 1 real `/b/[handle]` page exists on production with real GitHub data and at least 1 vouch.
-- Status: **TODO**
-
-**T5.2** — Put the builder page in front of 1 WNY evaluator
-
-- Why: "Proves it when" = one named WNY hiring manager views a real builder page and takes action. This is a manual DM, email, or in-person demo.
-- Prerequisite: T5.1
-- Done means: One named person has viewed the page and given a reaction (positive, negative, or indifferent — all are signal).
-- Status: **TODO**
-
-**T5.3** — Recruit 4 more WNY builders to activate profiles
-
-- Why: The 30-day target is 5 real builders. After the first activation proves the flow works, expand.
-- Prerequisite: T5.1 (flow proven), W4 complete (misleading surfaces killed)
-- Done means: 5 total builder profiles on production with real data.
-- Status: **TODO**
+- Files: `app/(auth)/join/screen.tsx`
 
 ---
 
 ### Critical Path
 
 ```
-T1.1 (signup works) → T1.2 (GitHub works) → T1.4 (page renders with data)
-                                                       ↓
-T4.1-4.4 (kill misleading surfaces) ←─── can parallel ─── T3.1 → T3.2 (seed opportunities)
-                                                       ↓
-T5.1 (first real builder) → T2.1 (vouch works) → T5.2 (evaluator sees page)
-                                                       ↓
-                                              T5.3 (4 more builders)
+T1.1 (project cards replace stats cockpit)
+  → T1.2 (cards navigate to detail view)
+    → T2.1 (work entries visible in project detail)
+      → T2.2 (annotate + visibility controls — THE BET)
+        → T2.3 (manual entry input)
+          → T3.1 (verify annotation renders on public page)
 ```
 
-Shortest path to proof: T1.1 → T1.2 → T1.4 → T5.1 → T5.2 (5 tasks). Everything else strengthens the proof but doesn't gate it.
+6 tasks in sequence. T1.3, T2.4, T4.4 are parallelizable with any step. T4.1-T4.3 complete.
+
+**Cut line (from /scope):** If time pressure hits, cut T3.1 (public rendering verification). Curation behavior can be tested before the public output changes — but motivation weakens because the builder can't see the payoff.
 
 ## Blockers
 
-1. **Production env vars for GitHub OAuth** — T1.2 requires `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` set in Vercel. If these aren't configured, GitHub sync is dead. Unknown whether they're set.
+1. **No real builder profile exists in production** — Studio v0 can be built and deployed, but "proves it when" requires a real human annotating 3+ entries in 14 days. Unblocked by: founder activates own profile first with GitHub connected, generating auto-captured entries to curate.
 
-2. **Production Firestore service account** — T3.2 requires `GOOGLE_APPLICATION_CREDENTIALS` pointing to a service account JSON with write access to the production Firestore. If this doesn't exist locally, the seed script can't run.
-
-3. **No real builder has attempted the flow** — The entire W1 workstream is "does the code actually work with real data in production?" This is an existential unknown. Every prior commit was tested against dev/mock data.
+2. **ProjectDetailScreen has zero work entry awareness** — The current component is a metadata editor (title, description, URLs, visibility, cover image). Adding work entry list + curation UI is the largest single change in this version. Not blocked by anything external — just the biggest task.
 
 ## Deferred
 
-1. **Dead code purge (40% of codebase)** — Real debt, documented in Architecture section. Doesn't prove the thesis. Returns as a System release after proof.
+1. **Build streak / activity grid** — Motivation, not mechanism. Returns as Studio v1 if curation proves sticky and frequency needs boosting.
 
-2. **Org self-serve onboarding** — The evaluator side is testable manually. Returns after 3 orgs express interest from seeing a real page.
+2. **Credential health indicator** — Second behavior stacked on curation. Returns after proving builders curate unprompted.
 
-3. **Builder search API (`/api/builders/search`)** — Search over zero profiles is meaningless. Returns at 10+ profiles.
+3. **AI suggestions / description drafting** — Different hypothesis ("will builders accept AI content?"). Returns as Studio v2.
 
-4. **Domain rename** — "Buffalo Projects" vs "Buffalo" naming doesn't prove the thesis. Returns post-proof.
+4. **Multi-source auto-capture (Notion, Figma, Google)** — Each connector serves ~5% of builders. GitHub covers the majority. Returns after proving curation with GitHub entries.
 
-5. **Mobile polish, admin improvements, landing page rewrites** — The last 10 commits were polish. Returns after proof.
+5. **Vouch quick action on dashboard** — Button relocation, not the bet.
 
-6. **AI chat, MCP server, badges, digest, PDF export, GBP sync, LinkedIn share, mentor signup, classes, workspace** — All cut per Notes section. Returns never or post-proof.
+6. **Cohort feed / social features** — Individual proof-of-work is the wedge.
 
-7. **Legal pages (terms/privacy)** — 404 in production. Real need, but doesn't block proof. Returns before public marketing push.
+7. **Dead code purge (40%)** — Real debt. System release after Studio proves curation.
 
-8. **JSON credential endpoint validation** — `/b/[handle]/json` shipped but untestable with zero profiles. Validate once T5.1 is complete.
+8. **Opportunity seeding** — Retention, not activation. After curation loop proves out.
+
+9. **LogWorkScreen refactor** — `/dashboard/log` has its own check-in input. May become redundant after Studio (curation moves to project detail). Evaluate post-ship.
+
+10. **Manual outreach (old T5.1-T5.3)** — Recruiting builders is next AFTER Studio ships. Activate own profile first.
+
+11. **Legal pages, domain rename, mobile polish** — Carried from prior deferrals. Same reasoning.
 
 ## Log
 
-- 2026-04-12 — CREATED: work graph for Proof v0. 16 tasks across 5 workstreams. Built from `/see` (2026-04-12) and `/scope` (2026-04-12).
+- 2026-04-12 — CREATED: work graph for Proof v0. 16 tasks across 5 workstreams.
 - 2026-04-12 — IDENTIFIED: 3 blockers (GitHub OAuth env vars, Firestore service account, no human has attempted the flow).
 - 2026-04-12 — IDENTIFIED: 8 deferred items, all grounded in "doesn't prove the thesis."
-- 2026-04-12 — CONFIRMED: builder privacy defaults to public on creation (`acceleratorService.ts:175-176`). No blocker to evaluator viewing.
-- 2026-04-12 — CONFIRMED: seed script (`scripts/seed-opportunities.ts`) is untracked but complete with 24 real WNY opportunities. Needs commit + run.
-- 2026-04-12 — IDENTIFIED: 4 cohort-thesis leaks in active surfaces (fake testimonials, join page CTA, dashboard card, join metadata). All IN scope for removal.
+- 2026-04-12 — CONFIRMED: builder privacy defaults to public on creation (`acceleratorService.ts:175-176`).
+- 2026-04-12 — CONFIRMED: seed script (`scripts/seed-opportunities.ts`) is untracked but complete with 24 real WNY opportunities.
+- 2026-04-12 — IDENTIFIED: 4 cohort-thesis leaks in active surfaces.
+- 2026-04-12 — SCOPE SHIFT: version target changed from Proof v0 (evaluator sees real builder page) to Studio v0 (dashboard becomes daily build log). Reason: `/scope` rewrite — builder-first, dashboard-as-product. Proof v0 tasks (activation testing, opportunity seeding, manual outreach) deferred, not killed — they are prerequisites and follow-ups to Studio.
+- 2026-04-12 — CREATED: new work graph for Studio v0. 10 tasks across 4 workstreams. 6-task critical path. All system primitives already exist (WorkEntry, Project, projectId, dateKey, manual source, lastActiveAt). Zero schema changes required.
+- 2026-04-12 — CONFIRMED: `ActivityStreak` component exists and works (30-day grid + streak counter). Currently only mounted on `/dashboard/log`. Reuse, don't rebuild.
+- 2026-04-12 — CONFIRMED: `POST /api/builder/work-entries` accepts `{title, projectId}` — exactly the shape Studio needs. Zero API work required.
+- 2026-04-12 — CONFIRMED: `GET /api/builder/work-entries?projectId=X` filters by project — project work log query is already built.
+- 2026-04-12 — CONFIRMED: `createManualWorkEntry` does NOT update `Project.lastActiveAt` — T2.3 is real work, not just wiring.
+- 2026-04-12 — IDENTIFIED: `CohortJoinCard` makes network request to `/api/cohorts/active` on every dashboard load for a dead feature. Must remove (T1.3).
+- 2026-04-12 — SCOPE REFRAME: Studio v0 changed from "build log" (text field + streak) to "curation + credential" (annotate captured entries + publish to page). Reason: /think ran all 6 innovation lenses — riff, invert, steal, elevate converged on curation over journaling. Key insight: WorkEntry already has `annotation` and `visibility` fields, `updateWorkEntry` already accepts both, public page already filters by `publicOnly: true`. The curation pipeline exists in primitives — only the dashboard surface is missing. Release type changed from Wedge to Proof (zero users, untested behavior). Build streak moved to OUT (motivation, not mechanism).
+- 2026-04-12 — CONFIRMED: `WorkEntry.annotation` field exists. `updateWorkEntry(builderId, entryId, {annotation, visibility})` exists (`workEntryService.ts:383`). Public page fetches with `publicOnly: true` (`b/[handle]/page.tsx:120`). Full curation pipeline needs zero schema changes.
+- 2026-04-12 — DONE: T4.1 (fake testimonials), T4.2 (cohort CTA), T4.3 (cohort metadata) — all completed in commit 469ab84. Landing page now shows open source statement. Join flow says "Create an account." Join metadata says "join Buffalo Projects."
+- 2026-04-12 — IDENTIFIED: `join/screen.tsx` still has full cohort-join plumbing in done step (ActiveCohort type, fetch, join handler, UI) despite text fix. Added as T4.4.
+- 2026-04-12 — IDENTIFIED: commit 469ab84 also replaced fake dashboard opportunities page (hardcoded "Coming Soon") with real board fetching live data. Added "View your page" link in dashboard header. Neither tracked as tasks but worth noting.
+- 2026-04-12 — REBUILT: work graph for Studio v0 curation framing. 10 tasks across 4 workstreams (3 done, 7 todo). 6-task critical path. Prior graph (build log framing) superseded — W2 restructured from check-in to curation (annotation + visibility), W3 (build streak) moved to deferred, new W3 (public page output verification) added. Core insight: curation surface is the only missing layer; all backend primitives exist.
+- 2026-04-12 — CONFIRMED: `ProofPageJourney.tsx:277-280` already renders `entry.annotation` as italic subtext when present. T3.1 is verification, not implementation.
+- 2026-04-12 — CONFIRMED: `ProjectDetailScreen.tsx` has zero work entry awareness. Pure metadata editor. T2.1 (entry list) and T2.2 (curation controls) are the largest new surface work.
 
 ## Open Questions
 
