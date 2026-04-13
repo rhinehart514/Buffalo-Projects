@@ -156,8 +156,7 @@ function OpportunityCard({
             }`}
           >
             {(() => {
-              const Icon =
-                TYPE_CONFIG[opp.type]?.icon ?? IconWorld;
+              const Icon = TYPE_CONFIG[opp.type]?.icon ?? IconWorld;
               return <Icon size={10} stroke={1.5} />;
             })()}
             {TYPE_CONFIG[opp.type]?.label ?? opp.type}

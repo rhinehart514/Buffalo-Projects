@@ -169,12 +169,14 @@ However: zero builder profiles exist in production. The opportunities board is e
 ## Surface
 
 **What a new user can do (production, 2026-04-12):**
+
 - View a landing page with clear positioning: "Your work is the resume. Everything else is theater."
 - Navigate to signup (email + password or LinkedIn OAuth)
 - Browse an empty opportunities board with proper empty-state messaging
 - View 404s for any builder profile (none exist)
 
 **What appears complete:**
+
 - Landing page (desktop and mobile) — clean, readable, two CTAs, "How it works" 3-step, audience personas, testimonials
 - Auth flow — signup, signin, forgot password, LinkedIn OAuth, invite-based join
 - Auth guards — protected routes redirect to signin with `?redirect=` preserved
@@ -182,6 +184,7 @@ However: zero builder profiles exist in production. The opportunities board is e
 - Mobile responsive — hamburger menu, stacked layout, readable at 375px
 
 **What appears incomplete or blocked:**
+
 - Opportunities — page exists, board is empty, "No opportunities yet. Check back soon." No seed data in production.
 - Builder profiles — the wedge feature has no live instances. `/b/[handle]` renders 404 for every handle tested.
 - `/builders` directory — redirects to homepage (effectively removed)
@@ -193,6 +196,7 @@ A pre-launch portfolio platform for non-traditional builders, promising auto-upd
 ## System
 
 **Core objects (5):**
+
 1. **Builder** — the primary identity. Handle, tags, GitHub stats, privacy, social links, projects subcollection, milestones, vouches. Contains cohort/pod fields from a dead thesis.
 2. **Project** — subcollection of Builder. Title, description, privacy, GitHub repo link, share token.
 3. **Opportunity** — standalone collection. Types: internship/job/grant/mentorship/event/resource/collaboration. Application pipeline exists.
@@ -200,6 +204,7 @@ A pre-launch portfolio platform for non-traditional builders, promising auto-upd
 5. **Organization** — type/status/members/slug. Two-sided: orgs post opportunities, builders apply.
 
 **Main relationships:**
+
 - Builder → has many Projects, Milestones, WorkEntries
 - Builder → receives Vouches (via token)
 - Organization → posts Opportunities
@@ -210,6 +215,7 @@ A pre-launch portfolio platform for non-traditional builders, promising auto-upd
 A two-sided talent marketplace where builders maintain verified credential pages (GitHub-synced, vouch-backed) and organizations post opportunities. The system encodes a stronger opinion than the surface currently expresses — it contains org onboarding, opportunity applications with status tracking, builder search, and machine-readable JSON credentials.
 
 **Notable system primitives:**
+
 - WorkEntry (multi-source activity log: GitHub commits, releases, GBP reviews, LinkedIn imports, manual)
 - Milestone (project-linked progress entries, feeding the "journey" section)
 - JSON credential endpoint (`/b/[handle]/json` — Schema.org ProfilePage, edge-cached)
@@ -219,6 +225,7 @@ A two-sided talent marketplace where builders maintain verified credential pages
 ## Declared Story
 
 **What the docs/copy say the product is:**
+
 - Landing page: "Your work is the resume. Everything else is theater." — a living portfolio that updates from GitHub, witnessed by real collaborators.
 - PRODUCT.md Frame: for self-taught/non-traditional builders in WNY who feel invisible. Solo-first, GitHub sync + vouches + live preview.
 - Positioning: "Buffalo turns [GitHub repos] into a project page that updates itself."
@@ -231,6 +238,7 @@ Builders, Founders, Operators, Creatives — "Anyone who ships."
 PRODUCT.md says "building." Landing copy says "building in public" and "Get early access" on signup — implying pre-launch.
 
 **What promises it makes:**
+
 1. Your page updates itself from GitHub
 2. Real people vouch for your work
 3. You get found/discovered by founders, hiring managers, collaborators
@@ -270,6 +278,7 @@ PRODUCT.md says "building." Landing copy says "building in public" and "Get earl
 **Release claim:** This version exists to prove that a WNY hiring manager will look at a Buffalo builder page and take action by getting one real builder profile live and putting it in front of one real evaluator.
 
 **IN:**
+
 1. A real builder can sign up, connect GitHub, and have `/b/[handle]` render with real synced activity
 2. An evaluator can view a builder page without logging in and understand what the builder ships in under 3 minutes
 3. The builder can request and collect at least one vouch that appears on their page
@@ -277,6 +286,7 @@ PRODUCT.md says "building." Landing copy says "building in public" and "Get earl
 5. Remove surfaces that mislead new users: cohort CTAs, fake testimonials, copy contradicting solo-first frame
 
 **OUT:**
+
 - Full dead code purge (40%) — doesn't prove the thesis. Returns as System release after proof.
 - Org self-serve onboarding — evaluator side testable manually. Returns after 3 orgs express interest from seeing a real page.
 - Builder search API — search over zero profiles is meaningless. Returns at 10+ profiles.
@@ -289,6 +299,7 @@ PRODUCT.md says "building." Landing copy says "building in public" and "Get earl
 **System truth required:** None structural. The model (Builder, Project, Vouch, Opportunity, Organization) encodes the right opinions. What's missing is existential: one Builder document in production Firestore with real GitHub data, at least one Project, at least one Vouch.
 
 **Build order:**
+
 1. Fix activation flow: signup → profile creation → GitHub connect → `/b/[handle]` renders with real data. Test end-to-end on production.
 2. Remove misleading surfaces: kill "Apply for the next cohort" CTA, remove fake testimonials, fix copy contradicting solo-first frame.
 3. Seed real opportunities: commit seed script with actual WNY opportunities, run against production.
@@ -369,30 +380,35 @@ Prove that a real WNY builder can activate a profile on production and a real ev
 The core path: signup → profile creation → GitHub connect → `/b/[handle]` renders with real data. Nothing else matters until this works on production with a real person.
 
 **T1.1** — Test signup-to-profile-creation flow on production (email + password path)
+
 - Why: Zero humans have completed this flow. The code path exists but has never been validated in prod.
 - Prerequisite: none
 - Done means: A real person signs up on buffaloprojects.com, builder doc appears in Firestore, `/b/[handle]` resolves and renders identity section
 - Status: **TODO**
 
 **T1.2** — Test GitHub OAuth connect on production
+
 - Why: GitHub sync is the "updates itself" promise. The connect flow (`/api/github/connect` → callback → sync) needs to work with real prod env vars.
 - Prerequisite: T1.1 (builder must exist)
 - Done means: After connecting GitHub, `builder.githubStats` populates in Firestore. `/b/[handle]` shows language bar, top repos, recent commits, commit heatmap.
 - Status: **TODO**
 
 **T1.3** — Test LinkedIn OAuth signup path on production
+
 - Why: LinkedIn is the alternative auth path. If GitHub is the dev entry, LinkedIn is the non-dev entry.
 - Prerequisite: none
 - Done means: LinkedIn OAuth → account creation → builder profile → dashboard. No errors in Vercel logs.
 - Status: **TODO**
 
 **T1.4** — Verify profile page renders all sections with real data
+
 - Why: The builder page is the product. If any section fails with real (not test) data, the value prop is broken.
 - Prerequisite: T1.2
 - Done means: `/b/[handle]` on production shows: identity, language bar, top repos, journey/heatmap, GitHub activity. All sections render without console errors.
 - Status: **TODO**
 
 **T1.5** — Verify builder page is publicly accessible (no auth required)
+
 - Why: IN item #2 — evaluators view builder pages without logging in. Privacy defaults to public (confirmed in code), but never tested in production.
 - Prerequisite: T1.1
 - Done means: Incognito browser can load `/b/[handle]` and see full profile. No auth redirect.
@@ -405,6 +421,7 @@ The core path: signup → profile creation → GitHub connect → `/b/[handle]` 
 The social proof mechanism. A builder requests a vouch link, sends it to a collaborator, they fill it out, it appears on the builder page.
 
 **T2.1** — Test vouch request + collection flow on production
+
 - Why: IN item #3. Vouches are the "verified by real people" differentiator. The `/api/vouch` endpoints exist but have never processed a real vouch.
 - Prerequisite: T1.1 (builder must exist)
 - Done means: Builder generates vouch link from dashboard. Recipient opens link, fills in name/role/text, submits. Vouch appears on `/b/[handle]` in the Vouches section.
@@ -417,18 +434,21 @@ The social proof mechanism. A builder requests a vouch link, sends it to a colla
 The opportunity board is empty on production. `scripts/seed-opportunities.ts` has 24 real WNY opportunities already written — grants, jobs, internships, events, resources. The data is good. It needs to hit Firestore.
 
 **T3.1** — Commit seed-opportunities.ts (currently untracked)
+
 - Why: The script exists, is well-written, has dedup logic, but was never committed. Sitting untracked means it could be lost.
 - Prerequisite: none
 - Done means: Script is committed and tracked in git.
 - Status: **TODO**
 
 **T3.2** — Run seed script against production Firestore
+
 - Why: IN item #4. The opportunities board at `/opportunities` shows "No opportunities yet." 24 real opportunities are ready to load.
 - Prerequisite: T3.1, GOOGLE_APPLICATION_CREDENTIALS for prod
 - Done means: `/opportunities` on production shows 24 opportunities with real orgs, real links, real deadlines.
 - Status: **TODO**
 
 **T3.3** — Verify opportunities match to builder tags on profile page
+
 - Why: The builder page has a "Matched Opportunities" section that shows opportunities matching the builder's tags. This only works if both builder tags and opportunity tags exist.
 - Prerequisite: T1.1 (builder with tags), T3.2 (opportunities in Firestore)
 - Done means: A builder with tags like "engineering" or "buffalo" sees matched opportunities on their `/b/[handle]` page.
@@ -441,24 +461,28 @@ The opportunity board is empty on production. `scripts/seed-opportunities.ts` ha
 IN item #5. Three surfaces actively mislead users about what Buffalo is.
 
 **T4.1** — Remove fake testimonials from landing page
+
 - Why: "From the community" section at `HomeScreen.tsx:275-306` shows two blockquotes from "Early builder." There are zero builders. These are fabricated.
 - Prerequisite: none
 - Done means: The "From the community" section is either removed entirely or replaced with something honest (e.g., "Built in Buffalo, NY. First builders joining now.").
 - Status: **TODO**
 
 **T4.2** — Fix "Apply for the next cohort" CTA on join error page
+
 - Why: `join/screen.tsx:775` says "Apply for the next cohort" linking to `/signup`. The cohort thesis is dead. This misleads users who hit an invalid invite token.
 - Prerequisite: none
 - Done means: Text changed to something like "Create an account" or "Sign up." No mention of cohort.
 - Status: **TODO**
 
 **T4.3** — Fix "Next cohort coming soon" card on solo dashboard
+
 - Why: `SoloDashboard.tsx:582-585` shows "Next cohort coming soon / We will announce the next cohort on our site." This is a dead thesis leaking into the active user dashboard.
 - Prerequisite: none
 - Done means: Card removed entirely, or replaced with something relevant to solo builders (e.g., a prompt to connect GitHub or share their page).
 - Status: **TODO**
 
 **T4.4** — Fix join page metadata referencing "Cohort 1"
+
 - Why: `join/page.tsx:9` has `description: "Set up your account and join Buffalo Projects Cohort 1."` This is stale copy from the killed cohort thesis.
 - Prerequisite: none
 - Done means: Meta description updated to generic onboarding language.
@@ -471,18 +495,21 @@ IN item #5. Three surfaces actively mislead users about what Buffalo is.
 The version objective is not "code works." It's "one evaluator looks at a real builder page and takes action." This workstream is manual.
 
 **T5.1** — Recruit 1 real WNY builder to activate a profile
+
 - Why: The proof release proves nothing without a real human. You (Laney) are the obvious first builder — ship your own profile, connect your GitHub, get a vouch.
 - Prerequisite: W1 complete (activation flow works)
 - Done means: At least 1 real `/b/[handle]` page exists on production with real GitHub data and at least 1 vouch.
 - Status: **TODO**
 
 **T5.2** — Put the builder page in front of 1 WNY evaluator
+
 - Why: "Proves it when" = one named WNY hiring manager views a real builder page and takes action. This is a manual DM, email, or in-person demo.
 - Prerequisite: T5.1
 - Done means: One named person has viewed the page and given a reaction (positive, negative, or indifferent — all are signal).
 - Status: **TODO**
 
 **T5.3** — Recruit 4 more WNY builders to activate profiles
+
 - Why: The 30-day target is 5 real builders. After the first activation proves the flow works, expand.
 - Prerequisite: T5.1 (flow proven), W4 complete (misleading surfaces killed)
 - Done means: 5 total builder profiles on production with real data.
