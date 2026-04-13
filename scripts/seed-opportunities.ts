@@ -2,28 +2,43 @@
  * Seed the opportunities collection with curated listings.
  *
  * Usage:
- *   npx tsx scripts/seed-opportunities.ts
+ *   npx tsx --env-file=.env.local scripts/seed-opportunities.ts
  *
  * Writes directly to Firestore with status:"approved" so they
  * appear immediately. Skips any opportunity whose title already
  * exists to make re-runs safe.
+ *
+ * Reads FIREBASE_SERVICE_ACCOUNT_BASE64 from env (same as the app).
  */
 
-import { cert, getApps, initializeApp } from "firebase-admin/app";
+import {
+  cert,
+  getApps,
+  initializeApp,
+  type ServiceAccount,
+} from "firebase-admin/app";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
+
+// ── Clear emulator env vars to connect to production ────
+if (process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"] !== "1") {
+  delete process.env["FIRESTORE_EMULATOR_HOST"];
+  delete process.env["FIREBASE_AUTH_EMULATOR_URL"];
+  delete process.env["FIREBASE_STORAGE_EMULATOR_HOST"];
+}
 
 // ── Firebase init ──────────────────────────────────────
 if (!getApps().length) {
-  const serviceAccount = process.env.GOOGLE_APPLICATION_CREDENTIALS;
-  if (!serviceAccount) {
+  const base64 = process.env["FIREBASE_SERVICE_ACCOUNT_BASE64"];
+  if (!base64) {
     console.error(
-      "Set GOOGLE_APPLICATION_CREDENTIALS to your service account JSON path",
+      "FIREBASE_SERVICE_ACCOUNT_BASE64 env var is not set.\nRun with: npx tsx --env-file=.env.local scripts/seed-opportunities.ts",
     );
     process.exit(1);
   }
-  initializeApp({
-    credential: cert(serviceAccount),
-  });
+  const serviceAccount = JSON.parse(
+    Buffer.from(base64, "base64").toString("utf-8"),
+  ) as ServiceAccount;
+  initializeApp({ credential: cert(serviceAccount) });
 }
 const db = getFirestore();
 
