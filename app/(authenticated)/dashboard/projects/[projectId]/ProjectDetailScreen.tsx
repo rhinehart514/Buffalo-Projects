@@ -24,7 +24,7 @@ import { toast } from "sonner";
 import { PageShell } from "@/components/page-shell";
 import { dashboardStagger, staggerItem } from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";
-import type { Project, ProjectPrivacy } from "@/types/accelerator";
+import type { Project, ProjectPrivacy, WorkEntry } from "@/types/accelerator";
 
 type FieldKey =
   | "title"
@@ -367,6 +367,11 @@ export function ProjectDetailScreen() {
           />
         </m.div>
 
+        {/* ── Work Log (the Studio check-in) ────────────────────── */}
+        <m.div variants={staggerItem}>
+          <ProjectWorkLog projectId={projectId} />
+        </m.div>
+
         {/* ── Metrics ──────────────────────────────────────────────── */}
         <m.div
           variants={staggerItem}
@@ -540,6 +545,275 @@ export function ProjectDetailScreen() {
         </m.div>
       </m.div>
     </PageShell>
+  );
+}
+
+// ── Project Work Log (check-in + entry list) ─────────────────────
+
+function ProjectWorkLog({ projectId }: { projectId: string }) {
+  const [entries, setEntries] = useState<WorkEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [input, setInput] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  // Fetch project-specific entries
+  useEffect(() => {
+    const controller = new AbortController();
+
+    void (async () => {
+      try {
+        const token = await getIdToken();
+        if (!token) {
+          return;
+        }
+
+        const res = await fetch(
+          `/api/builder/work-entries?projectId=${projectId}`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+            signal: controller.signal,
+          },
+        );
+
+        if (res.ok) {
+          const data = (await res.json()) as { entries: WorkEntry[] };
+          setEntries(data.entries ?? []);
+        }
+      } catch (err) {
+        if ((err as Error).name !== "AbortError") {
+          console.error("Failed to fetch work entries:", err);
+        }
+      } finally {
+        setLoading(false);
+      }
+    })();
+
+    return () => controller.abort();
+  }, [projectId]);
+
+  // Submit new entry
+  const handleSubmit = useCallback(async () => {
+    const title = input.trim();
+    if (!title) {
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const token = await getIdToken();
+      if (!token) {
+        toast.error("Sign in required");
+        return;
+      }
+
+      const res = await fetch("/api/builder/work-entries", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ title, projectId }),
+      });
+
+      if (!res.ok) {
+        const err = (await res.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        toast.error(err?.error ?? "Could not log entry");
+        return;
+      }
+
+      const data = (await res.json()) as { entry: WorkEntry };
+      setEntries((prev) => [data.entry, ...prev]);
+      setInput("");
+      toast.success("Logged");
+    } catch {
+      toast.error("Something went wrong");
+    } finally {
+      setSubmitting(false);
+    }
+  }, [input, projectId]);
+
+  // Toggle entry visibility
+  const handleToggleVisibility = useCallback(
+    async (entryId: string, currentVisibility: string) => {
+      const newVisibility =
+        currentVisibility === "public" ? "private" : "public";
+
+      // Optimistic update
+      setEntries((prev) =>
+        prev.map((e) =>
+          e.id === entryId ? { ...e, visibility: newVisibility } : e,
+        ),
+      );
+
+      try {
+        const token = await getIdToken();
+        if (!token) {
+          return;
+        }
+
+        const res = await fetch(`/api/builder/work-entries/${entryId}`, {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ visibility: newVisibility }),
+        });
+
+        if (!res.ok) {
+          // Revert
+          setEntries((prev) =>
+            prev.map((e) =>
+              e.id === entryId
+                ? {
+                    ...e,
+                    visibility: currentVisibility as "public" | "private",
+                  }
+                : e,
+            ),
+          );
+          toast.error("Could not update visibility");
+        }
+      } catch {
+        // Revert
+        setEntries((prev) =>
+          prev.map((e) =>
+            e.id === entryId
+              ? { ...e, visibility: currentVisibility as "public" | "private" }
+              : e,
+          ),
+        );
+      }
+    },
+    [],
+  );
+
+  // Format relative time
+  const formatTime = (date: Date | string) => {
+    const d = new Date(date);
+    const now = new Date();
+    const diff = now.getTime() - d.getTime();
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) { return "just now"; }
+    if (mins < 60) { return `${mins}m ago`; }
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) { return `${hours}h ago`; }
+    const days = Math.floor(hours / 24);
+    if (days < 7) { return `${days}d ago`; }
+    return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  };
+
+  const sourceIcon = (source: string) => {
+    if (source === "github_commit" || source === "github_release") {
+      return "GH";
+    }
+    return null;
+  };
+
+  return (
+    <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+      <h3 className="text-sm font-semibold text-foreground">Work Log</h3>
+
+      {/* Check-in input */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void handleSubmit();
+        }}
+        className="flex gap-2"
+      >
+        <input
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="What did you ship today?"
+          disabled={submitting}
+          className="flex-1 h-10 rounded-lg border border-border bg-input px-3 text-sm text-foreground placeholder:text-muted-foreground/40 focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20 transition-colors disabled:opacity-50"
+        />
+        <button
+          type="submit"
+          disabled={!input.trim() || submitting}
+          className="shrink-0 h-10 rounded-lg bg-primary px-4 text-xs font-medium text-primary-foreground hover:brightness-110 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+        >
+          {submitting ? "..." : "Log it"}
+        </button>
+      </form>
+
+      {/* Entries list */}
+      {loading ? (
+        <div className="space-y-2">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="h-10 animate-pulse rounded-lg bg-input" />
+          ))}
+        </div>
+      ) : entries.length === 0 ? (
+        <p className="text-xs text-muted-foreground text-center py-4">
+          No entries yet. Log your first shipment above.
+        </p>
+      ) : (
+        <div className="space-y-1">
+          {entries.slice(0, 20).map((entry) => (
+            <div
+              key={entry.id}
+              className="flex items-center gap-2 py-2 px-1 rounded-lg hover:bg-surface-hover transition-colors group"
+            >
+              {/* Visibility toggle */}
+              <button
+                onClick={() =>
+                  void handleToggleVisibility(entry.id, entry.visibility)
+                }
+                className="shrink-0 text-muted-foreground/40 hover:text-foreground transition-colors"
+                title={
+                  entry.visibility === "public"
+                    ? "Public — click to hide"
+                    : "Private — click to show"
+                }
+              >
+                {entry.visibility === "public" ? (
+                  <IconWorld size={14} stroke={1.5} />
+                ) : (
+                  <IconLock size={14} stroke={1.5} />
+                )}
+              </button>
+
+              {/* Entry content */}
+              <div className="flex-1 min-w-0">
+                <p className="text-sm text-foreground truncate">
+                  {entry.title}
+                </p>
+                {entry.annotation && (
+                  <p className="text-xs text-muted-foreground truncate mt-0.5">
+                    {entry.annotation}
+                  </p>
+                )}
+              </div>
+
+              {/* Source + time */}
+              <div className="flex items-center gap-2 shrink-0">
+                {sourceIcon(entry.source) && (
+                  <span className="text-[9px] font-mono text-muted-foreground/50 uppercase">
+                    {sourceIcon(entry.source)}
+                  </span>
+                )}
+                <span className="text-[11px] font-mono text-muted-foreground/50">
+                  {formatTime(entry.createdAt)}
+                </span>
+              </div>
+            </div>
+          ))}
+          {entries.length > 20 && (
+            <Link
+              href="/dashboard/log"
+              className="block text-center text-xs text-primary hover:text-primary/80 transition-colors no-underline pt-2"
+            >
+              View all {entries.length} entries &rarr;
+            </Link>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 

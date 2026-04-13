@@ -1,34 +1,22 @@
 "use client";
 
-import {
-  IconBrandGithub,
-  IconExternalLink,
-  IconFolders,
-  IconUsers,
-} from "@tabler/icons-react";
+import { IconExternalLink, IconFolders } from "@tabler/icons-react";
 import { m } from "framer-motion";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useMemo, useState, useCallback, useEffect } from "react";
-import { toast } from "sonner";
+import { useMemo, useState } from "react";
 
 import type { LegacyWorkspace } from "../hooks/useDashboardData";
 
-import { BuilderPulse } from "./BuilderPulse";
 import { GitHubImportPicker } from "./GitHubImportPicker";
-import { RecentActivityStrip } from "./RecentActivityStrip";
 
-import { useCountUp } from "@/hooks/useCountUp";
 import {
   butterTransition,
   dashboardStagger,
   staggerItem,
   staggerContainer,
-  liftHover,
 } from "@/lib/animations";
 import type {
   Builder,
-  GitHubStats,
   Opportunity,
   Organization,
   Project,
@@ -49,556 +37,6 @@ interface SoloDashboardProps {
   legacyWorkspaces?: LegacyWorkspace[];
   justConnectedGithub?: boolean;
   onProjectsUpdated?: (projects: Project[]) => void;
-}
-
-// ── Stat Card ────────────────────────────────────────────────────────
-
-function StatCard({
-  label,
-  value,
-  detail,
-}: {
-  label: string;
-  value: number;
-  detail?: string;
-}) {
-  const animatedValue = useCountUp(value);
-  return (
-    <m.div
-      variants={staggerItem}
-      {...liftHover}
-      className="rounded-xl border border-border bg-card p-3 text-center transition-colors hover:border-foreground/10"
-    >
-      <p className="text-2xl font-bold text-foreground tabular-nums tracking-tight">
-        {animatedValue}
-      </p>
-      <p className="text-[10px] text-muted-foreground uppercase tracking-wider mt-1 font-medium">
-        {label}
-      </p>
-      {detail && (
-        <p className="text-[10px] text-muted-foreground/60 mt-0.5">{detail}</p>
-      )}
-    </m.div>
-  );
-}
-
-// ── GitHub Section (inline on dashboard) ─────────────────────────────
-
-function GitHubSection({
-  stats,
-  username,
-}: {
-  stats: GitHubStats;
-  username: string;
-}) {
-  const maxCommits = Math.max(...stats.commitActivity, 1);
-
-  function getHeatColor(count: number): string {
-    if (count === 0) {
-      return "bg-muted-foreground/10";
-    }
-    const ratio = count / maxCommits;
-    if (ratio < 0.25) {
-      return "bg-emerald-500/30";
-    }
-    if (ratio < 0.5) {
-      return "bg-emerald-500/50";
-    }
-    if (ratio < 0.75) {
-      return "bg-emerald-500/70";
-    }
-    return "bg-emerald-500";
-  }
-
-  const totalBytes = Object.values(stats.languages).reduce((a, b) => a + b, 0);
-  const topLangs = Object.entries(stats.languages)
-    .sort(([, a], [, b]) => b - a)
-    .slice(0, 5);
-
-  const langColors: Record<string, string> = {
-    TypeScript: "bg-blue-500",
-    JavaScript: "bg-yellow-500",
-    Python: "bg-green-500",
-    Go: "bg-cyan-500",
-    Rust: "bg-orange-500",
-    Java: "bg-red-500",
-    Ruby: "bg-rose-500",
-    CSS: "bg-purple-500",
-    HTML: "bg-amber-500",
-    Shell: "bg-lime-500",
-  };
-
-  return (
-    <div className="rounded-xl border border-border bg-card p-4 space-y-3 h-full">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <IconBrandGithub size={16} className="text-muted-foreground" />
-          <h3 className="text-sm font-semibold text-foreground">GitHub</h3>
-        </div>
-        <a
-          href={`https://github.com/${username}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-[10px] text-primary hover:text-primary/80 transition-colors no-underline flex items-center gap-1"
-        >
-          @{username}
-          <IconExternalLink size={10} />
-        </a>
-      </div>
-
-      {/* Contribution heatmap */}
-      <div>
-        <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-2">
-          52-week activity
-        </p>
-        <m.div
-          variants={staggerContainer}
-          initial="initial"
-          animate="animate"
-          className="flex items-end gap-[2px]"
-        >
-          {stats.commitActivity.map((count, i) => (
-            <m.div
-              key={i}
-              variants={{
-                initial: { opacity: 0, scaleY: 0 },
-                animate: { opacity: 1, scaleY: 1 },
-              }}
-              transition={{ duration: 0.1, delay: i * 0.01 }}
-              className={`flex-1 rounded-sm ${getHeatColor(count)}`}
-              style={{
-                height: `${Math.max(4, (count / maxCommits) * 32)}px`,
-              }}
-              aria-label={`Week ${i + 1}: ${count} commits`}
-              title={`Week ${i + 1}: ${count} commits`}
-            />
-          ))}
-        </m.div>
-      </div>
-
-      {/* Languages */}
-      {topLangs.length > 0 && (
-        <div>
-          <div className="flex h-2 rounded-full overflow-hidden mb-2">
-            {topLangs.map(([lang, bytes]) => (
-              <div
-                key={lang}
-                className={`${langColors[lang] ?? "bg-muted-foreground/40"}`}
-                style={{ width: `${(bytes / totalBytes) * 100}%` }}
-              />
-            ))}
-          </div>
-          <div className="flex flex-wrap gap-3">
-            {topLangs.map(([lang, bytes]) => (
-              <span
-                key={lang}
-                className="flex items-center gap-1.5 text-[10px] text-muted-foreground"
-              >
-                <span
-                  className={`inline-block h-2 w-2 rounded-full ${langColors[lang] ?? "bg-muted-foreground/40"}`}
-                />
-                {lang} · {Math.round((bytes / totalBytes) * 100)}%
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Summary row */}
-      <div className="flex items-center gap-4 pt-2 border-t border-border/50">
-        <span className="text-[10px] text-muted-foreground">
-          {stats.repoCount} repos
-        </span>
-        <span className="text-[10px] text-muted-foreground">
-          {stats.totalStars} stars
-        </span>
-        {stats.recentCommits[0] && (
-          <span className="text-[10px] text-muted-foreground">
-            Last commit: {stats.recentCommits[0].repo}
-          </span>
-        )}
-      </div>
-    </div>
-  );
-}
-
-// ── GitHub Connect CTA ───────────────────────────────────────────────
-
-function ConnectGitHubCard() {
-  const [connecting, setConnecting] = useState(false);
-
-  const handleConnect = useCallback(() => {
-    setConnecting(true);
-    void (async () => {
-      try {
-        const { getAuth } = await import("firebase/auth");
-        const currentUser = getAuth().currentUser;
-        if (!currentUser) {
-          toast.error("Please sign in to connect GitHub.");
-          setConnecting(false);
-          return;
-        }
-        const token = await currentUser.getIdToken();
-        const res = await fetch("/api/github/connect", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!res.ok) {
-          const err = (await res.json().catch(() => ({}))) as {
-            error?: string;
-          };
-          toast.error(
-            err.error || "GitHub connection is not available right now.",
-          );
-          setConnecting(false);
-          return;
-        }
-        const data = (await res.json()) as { url?: string };
-        if (data.url) {
-          window.location.href = data.url;
-          return;
-        }
-        toast.error("Could not start GitHub connection. Please try again.");
-        setConnecting(false);
-      } catch (err) {
-        console.error("Failed to res:", err);
-        toast.error("Something went wrong connecting to GitHub.");
-        setConnecting(false);
-      }
-    })();
-  }, []);
-
-  return (
-    <div className="rounded-xl border border-dashed border-primary/30 bg-primary/[0.03] p-5">
-      <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-          <IconBrandGithub size={20} className="text-primary" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-foreground">
-            Connect GitHub
-          </p>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Your repos, languages, and commits automatically populate your
-            dashboard.
-          </p>
-        </div>
-        <button
-          onClick={handleConnect}
-          disabled={connecting}
-          className="shrink-0 rounded-lg bg-primary px-4 py-2 text-xs font-medium text-foreground hover:brightness-110 transition-all disabled:opacity-50"
-        >
-          {connecting ? "Connecting..." : "Connect"}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-// ── Project Cards (auto-populated) ───────────────────────────────────
-
-function ProjectCard({
-  title,
-  description,
-  badge,
-  url,
-  activityCount,
-}: {
-  title: string;
-  description: string;
-  badge?: string;
-  url?: string;
-  activityCount?: number;
-}) {
-  return (
-    <m.div
-      variants={staggerItem}
-      {...liftHover}
-      className="rounded-xl border border-border bg-card p-4 transition-colors hover:border-foreground/10"
-    >
-      <div className="flex items-start justify-between gap-2 mb-1.5">
-        <p className="text-sm font-semibold text-foreground truncate">
-          {title}
-        </p>
-        <div className="flex items-center gap-1.5 shrink-0">
-          {activityCount != null && activityCount > 0 && (
-            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[9px] font-medium text-primary tabular-nums">
-              {activityCount} entr{activityCount !== 1 ? "ies" : "y"}
-            </span>
-          )}
-          {badge && (
-            <span className="rounded-full bg-secondary px-2 py-0.5 text-[9px] font-medium text-muted-foreground uppercase tracking-wider">
-              {badge}
-            </span>
-          )}
-        </div>
-      </div>
-      <p className="text-xs text-muted-foreground line-clamp-2">
-        {description}
-      </p>
-      {url && (
-        <a
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-[10px] text-primary hover:text-primary/80 transition-colors no-underline mt-2"
-        >
-          Visit <IconExternalLink size={10} />
-        </a>
-      )}
-    </m.div>
-  );
-}
-
-function ProjectsSection({
-  projects,
-  legacyWorkspaces,
-  githubRepos,
-  workEntries = [],
-}: {
-  projects: Project[];
-  legacyWorkspaces: LegacyWorkspace[];
-  githubRepos: GitHubStats["topRepos"];
-  workEntries?: WorkEntry[];
-}) {
-  // Build a map of projectId → entry count for activity badges
-  const activityByProject = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const entry of workEntries) {
-      if (entry.projectId) {
-        counts.set(entry.projectId, (counts.get(entry.projectId) ?? 0) + 1);
-      }
-    }
-    return counts;
-  }, [workEntries]);
-  const hasContent =
-    projects.length > 0 ||
-    legacyWorkspaces.length > 0 ||
-    githubRepos.length > 0;
-
-  if (!hasContent) {
-    return (
-      <div className="rounded-xl border border-dashed border-border bg-card/50 p-6 text-center">
-        <IconFolders
-          size={24}
-          className="text-muted-foreground/30 mx-auto mb-2"
-        />
-        <p className="text-sm text-muted-foreground">No projects yet.</p>
-        <Link
-          href="/dashboard/projects"
-          className="text-xs text-primary hover:text-primary/80 transition-colors no-underline mt-1 inline-block"
-        >
-          Add your first project &rarr;
-        </Link>
-      </div>
-    );
-  }
-
-  return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-          Your Projects
-        </p>
-        <Link
-          href="/dashboard/projects"
-          className="text-[10px] text-primary hover:text-primary/80 transition-colors no-underline"
-        >
-          Manage &rarr;
-        </Link>
-      </div>
-
-      <m.div
-        variants={staggerContainer}
-        initial="initial"
-        animate="animate"
-        className="grid grid-cols-1 md:grid-cols-2 gap-3"
-      >
-        {/* Builder projects (new system) */}
-        {projects.map((p) => (
-          <ProjectCard
-            key={p.id}
-            title={p.title}
-            description={p.description || "No description"}
-            url={p.projectUrl}
-            activityCount={activityByProject.get(p.id)}
-          />
-        ))}
-
-        {/* Legacy workspaces (old data — months ago) */}
-        {legacyWorkspaces.map((ws) => (
-          <ProjectCard
-            key={ws.id}
-            title={ws.projectName || "Untitled Project"}
-            description={
-              ws.oneLiner ||
-              ws.valueProposition ||
-              ws.description ||
-              "Project from your workspace"
-            }
-            badge={ws.stage}
-            url={ws.projectUrl}
-          />
-        ))}
-
-        {/* GitHub repos (auto-populated from integration) */}
-        {githubRepos.map((repo) => (
-          <ProjectCard
-            key={repo.name}
-            title={repo.name}
-            description={
-              repo.description || `${repo.language || "Code"} repository`
-            }
-            badge="github"
-            url={repo.url}
-          />
-        ))}
-      </m.div>
-    </div>
-  );
-}
-
-// ── Cohort Join CTA ─────────────────────────────────────────────────
-
-interface UpcomingCohort {
-  id: string;
-  name: string;
-  status: "upcoming" | "active";
-}
-
-function CohortJoinCard({ builder }: { builder: Builder }) {
-  const router = useRouter();
-  const [cohort, setCohort] = useState<UpcomingCohort | null>(null);
-  const [loaded, setLoaded] = useState(false);
-  const [joining, setJoining] = useState(false);
-
-  useEffect(() => {
-    // Don't fetch if already in a cohort
-    if (builder.mode === "cohort") {
-      setLoaded(true);
-      return;
-    }
-
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 10000);
-
-    fetch("/api/cohorts/active", { signal: controller.signal })
-      .then(async (res) => {
-        if (res.ok) {
-          const data = (await res.json()) as { cohort: UpcomingCohort | null };
-          setCohort(data.cohort ?? null);
-        }
-      })
-      .catch(() => {
-        // Non-critical -- fail silently
-      })
-      .finally(() => {
-        clearTimeout(timeout);
-        setLoaded(true);
-      });
-
-    return () => {
-      controller.abort();
-      clearTimeout(timeout);
-    };
-  }, [builder.mode]);
-
-  const handleJoin = useCallback(async () => {
-    if (!cohort) {
-      return;
-    }
-    setJoining(true);
-
-    try {
-      const { getAuth } = await import("firebase/auth");
-      const currentUser = getAuth().currentUser;
-      if (!currentUser) {
-        toast.error("Please sign in to join.");
-        setJoining(false);
-        return;
-      }
-      const token = await currentUser.getIdToken();
-      const res = await fetch(`/api/cohorts/${cohort.id}/join`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ track: builder.track || "builder" }),
-      });
-
-      if (!res.ok) {
-        const err = (await res.json().catch(() => ({}))) as { error?: string };
-        toast.error(err.error || "Could not join cohort. Please try again.");
-        setJoining(false);
-        return;
-      }
-
-      const data = (await res.json()) as { podName: string };
-      toast.success(`Joined ${cohort.name}! You're in ${data.podName}.`);
-      router.push("/dashboard/pod");
-    } catch {
-      toast.error("Something went wrong. Please try again.");
-      setJoining(false);
-    }
-  }, [cohort, builder.track, router]);
-
-  // Already in a cohort -- show pod link instead
-  if (builder.mode === "cohort") {
-    return (
-      <Link
-        href="/dashboard/pod"
-        className="block rounded-xl border border-primary/20 bg-primary/[0.03] p-5 hover:border-primary/40 transition-all no-underline"
-      >
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-            <IconUsers size={20} className="text-primary" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-foreground">My Pod</p>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Check in with your cohort pod
-            </p>
-          </div>
-          <span className="text-primary text-xs">&rarr;</span>
-        </div>
-      </Link>
-    );
-  }
-
-  if (!loaded) {
-    return null;
-  }
-
-  // No joinable cohort — show nothing
-  if (!cohort) {
-    return null;
-  }
-
-  // Joinable cohort available
-  return (
-    <div className="rounded-xl border border-dashed border-primary/30 bg-primary/[0.03] p-5">
-      <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-          <IconUsers size={20} className="text-primary" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-foreground">
-            Join {cohort.name}
-          </p>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Get matched to a pod and start the 5-week program.
-          </p>
-        </div>
-        <button
-          onClick={() => void handleJoin()}
-          disabled={joining}
-          className="shrink-0 rounded-lg bg-primary px-4 py-2 text-xs font-medium text-foreground hover:brightness-110 transition-all disabled:opacity-50"
-        >
-          {joining ? "Joining..." : "Join"}
-        </button>
-      </div>
-    </div>
-  );
 }
 
 // ── Onboarding (for brand new users) ────────────────────────────────
@@ -692,13 +130,180 @@ function OnboardingChecklist({
   );
 }
 
-// ── Main Dashboard ──────────────────────────────────────────────────
+// ── Build Streak ────────────────────────────────────────────────────
+
+function BuildStreak({ workEntries }: { workEntries: WorkEntry[] }) {
+  const { streak, cells } = useMemo(() => {
+    const today = new Date();
+    const entryDays = new Set(workEntries.map((e) => e.dateKey));
+
+    // Compute streak (consecutive days ending today or yesterday)
+    let streakCount = 0;
+    const d = new Date(today);
+    // Allow streak to count today even if it's still ongoing
+    for (let i = 0; i < 365; i++) {
+      const key = d.toISOString().slice(0, 10);
+      if (entryDays.has(key)) {
+        streakCount++;
+        d.setDate(d.getDate() - 1);
+      } else if (i === 0) {
+        // Today has no entries yet — check from yesterday
+        d.setDate(d.getDate() - 1);
+        continue;
+      } else {
+        break;
+      }
+    }
+
+    // Build 28-day cell grid (4 weeks)
+    const dayCells: { key: string; count: number }[] = [];
+    for (let i = 27; i >= 0; i--) {
+      const cellDate = new Date(today);
+      cellDate.setDate(cellDate.getDate() - i);
+      const key = cellDate.toISOString().slice(0, 10);
+      const count = workEntries.filter((e) => e.dateKey === key).length;
+      dayCells.push({ key, count });
+    }
+
+    const maxCount = Math.max(...dayCells.map((c) => c.count), 1);
+
+    return {
+      streak: streakCount,
+      cells: dayCells.map((c) => ({
+        ...c,
+        level:
+          c.count === 0
+            ? 0
+            : c.count / maxCount < 0.25
+              ? 1
+              : c.count / maxCount < 0.5
+                ? 2
+                : c.count / maxCount < 0.75
+                  ? 3
+                  : 4,
+      })),
+    };
+  }, [workEntries]);
+
+  const streakColors = [
+    "bg-card",
+    "bg-emerald-500/20",
+    "bg-emerald-500/40",
+    "bg-emerald-500/60",
+    "bg-emerald-500/85",
+  ];
+
+  return (
+    <div className="flex items-center gap-3">
+      <div className="flex items-end gap-[2px]">
+        {cells.map((cell) => (
+          <div
+            key={cell.key}
+            className={`h-2.5 w-2.5 rounded-sm ${streakColors[cell.level]}`}
+            title={`${cell.key}: ${cell.count} entries`}
+          />
+        ))}
+      </div>
+      <span className="text-xs font-mono text-muted-foreground whitespace-nowrap">
+        {streak > 0 ? `${streak}-day streak` : "Start your streak"}
+      </span>
+    </div>
+  );
+}
+
+// ── Studio Project Card ─────────────────────────────────────────────
+
+function StudioProjectCard({
+  id,
+  title,
+  description,
+  entryCount,
+  lastActive,
+  recentDays,
+}: {
+  id: string;
+  title: string;
+  description: string;
+  entryCount: number;
+  lastActive?: Date;
+  recentDays: Set<string>;
+}) {
+  // Mini 7-day streak for this project
+  const miniCells = useMemo(() => {
+    const today = new Date();
+    const cells: boolean[] = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(d.getDate() - i);
+      cells.push(recentDays.has(d.toISOString().slice(0, 10)));
+    }
+    return cells;
+  }, [recentDays]);
+
+  const lastActiveLabel = lastActive
+    ? (() => {
+        const diff = Date.now() - new Date(lastActive).getTime();
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        if (days === 0) { return "today"; }
+        if (days === 1) { return "yesterday"; }
+        if (days < 7) { return `${days}d ago`; }
+        if (days < 30) { return `${Math.floor(days / 7)}w ago`; }
+        return `${Math.floor(days / 30)}mo ago`;
+      })()
+    : null;
+
+  return (
+    <Link
+      href={`/dashboard/projects/${id}`}
+      className="block no-underline group"
+    >
+      <m.div
+        variants={staggerItem}
+        className="rounded-xl border border-border bg-card p-4 transition-colors hover:border-foreground/10"
+      >
+        <div className="flex items-start justify-between gap-2 mb-2">
+          <p className="text-sm font-semibold text-foreground truncate group-hover:text-primary transition-colors">
+            {title}
+          </p>
+          {lastActiveLabel && (
+            <span className="text-[10px] text-muted-foreground whitespace-nowrap shrink-0">
+              {lastActiveLabel}
+            </span>
+          )}
+        </div>
+
+        {/* Mini 7-day streak + entry count */}
+        <div className="flex items-center gap-2 mb-2">
+          <div className="flex gap-[2px]">
+            {miniCells.map((active, i) => (
+              <div
+                key={i}
+                className={`h-2 w-2 rounded-sm ${active ? "bg-emerald-500/60" : "bg-card"}`}
+              />
+            ))}
+          </div>
+          {entryCount > 0 && (
+            <span className="text-[10px] font-mono text-muted-foreground">
+              {entryCount} entr{entryCount !== 1 ? "ies" : "y"}
+            </span>
+          )}
+        </div>
+
+        <p className="text-xs text-muted-foreground line-clamp-2">
+          {description || "No description yet"}
+        </p>
+      </m.div>
+    </Link>
+  );
+}
+
+// ── Main Dashboard (Studio Layout) ──────────────────────────────────
 
 export function SoloDashboard({
   builder,
   displayName,
   projects = [],
-  vouches = [],
+  vouches: _vouches = [],
   workEntries = [],
   organizations = [],
   legacyWorkspaces = [],
@@ -706,94 +311,82 @@ export function SoloDashboard({
   onProjectsUpdated,
 }: SoloDashboardProps) {
   const hasGithub = !!builder.githubUsername;
-  const hasGithubStats = hasGithub && !!builder.githubStats;
   const hasProjects = projects.length > 0 || legacyWorkspaces.length > 0;
   const isNew = !hasGithub && !hasProjects && workEntries.length === 0;
   const [showImportPicker, setShowImportPicker] = useState(
     justConnectedGithub && hasGithub,
   );
 
-  const workEntryDetail = useMemo(() => {
-    const now = new Date();
-    const last7 = new Date(now);
-    last7.setDate(last7.getDate() - 7);
-    const nowKey = now.toISOString().slice(0, 10);
-    const last7Key = last7.toISOString().slice(0, 10);
-    const recentCount = workEntries.filter(
-      (e) => e.dateKey >= last7Key && e.dateKey <= nowKey,
-    ).length;
-    return `${recentCount} this week`;
+  // Build a map of projectId → entry days for mini streaks
+  const entryDaysByProject = useMemo(() => {
+    const map = new Map<string, Set<string>>();
+    for (const entry of workEntries) {
+      if (entry.projectId) {
+        if (!map.has(entry.projectId)) {
+          map.set(entry.projectId, new Set());
+        }
+        map.get(entry.projectId)!.add(entry.dateKey);
+      }
+    }
+    return map;
   }, [workEntries]);
 
-  const projectCount = projects.length + legacyWorkspaces.length;
-
-  // Only show top repos that aren't already represented as builder projects
-  const githubRepos = useMemo(() => {
-    if (!builder.githubStats?.topRepos) {
-      return [];
+  // Entry counts per project
+  const entryCountByProject = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const entry of workEntries) {
+      if (entry.projectId) {
+        counts.set(entry.projectId, (counts.get(entry.projectId) ?? 0) + 1);
+      }
     }
-    const existingUrls = new Set(
-      projects.filter((p) => p.githubRepoUrl).map((p) => p.githubRepoUrl),
-    );
-    return builder.githubStats.topRepos
-      .filter((r) => !existingUrls.has(r.url))
-      .slice(0, 4);
-  }, [builder.githubStats, projects]);
-
-  const subtitle = isNew ? (
-    "Your dashboard builds itself as you connect tools."
-  ) : (
-    <>
-      {projectCount} project{projectCount !== 1 ? "s" : ""} &middot;{" "}
-      {workEntries.length} entr{workEntries.length !== 1 ? "ies" : "y"}
-      {hasGithubStats && builder.githubStats
-        ? ` \u00b7 ${builder.githubStats.repoCount} repos`
-        : ""}
-    </>
-  );
+    return counts;
+  }, [workEntries]);
 
   return (
-    <div className="h-[calc(100vh-3rem)] flex flex-col overflow-y-auto md:overflow-hidden text-foreground selection:bg-primary/20">
+    <div className="h-[calc(100vh-3rem)] flex flex-col overflow-y-auto text-foreground selection:bg-primary/20">
       {/* ── Header ──────────────────────────────────────────── */}
       <m.div
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={butterTransition}
-        className="shrink-0 px-5 pt-5 pb-3 md:px-6 md:pt-6"
+        className="shrink-0 px-5 pt-5 pb-4 md:px-6 md:pt-6"
       >
-        <div className="max-w-6xl mx-auto flex items-start justify-between gap-4">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight md:text-2xl">
-              Hey, {displayName}
-            </h1>
-            <div className="mt-1 text-xs text-muted-foreground">{subtitle}</div>
-          </div>
-          <div className="flex items-center gap-3 shrink-0">
-            {!isNew && <BuilderPulse workEntries={workEntries} />}
-            {builder.handle && (
-              <Link
-                href={`/b/${builder.handle}`}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-primary/20 bg-primary/[0.05] px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/10 transition-colors no-underline"
-              >
-                View your page
-                <IconExternalLink size={12} stroke={1.5} />
-              </Link>
-            )}
+        <div className="max-w-3xl mx-auto">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h1 className="text-xl font-semibold tracking-tight md:text-2xl">
+                {displayName}
+              </h1>
+              <div className="mt-2">
+                <BuildStreak workEntries={workEntries} />
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              {builder.handle && (
+                <Link
+                  href={`/b/${builder.handle}`}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground-secondary hover:border-foreground/10 transition-colors no-underline"
+                >
+                  View your page
+                  <IconExternalLink size={12} stroke={1.5} />
+                </Link>
+              )}
+            </div>
           </div>
         </div>
       </m.div>
 
-      {/* ── Bento Grid ──────────────────────────────────────── */}
+      {/* ── Studio Content ─────────────────────────────────── */}
       <m.div
         variants={dashboardStagger}
         initial="initial"
         animate="animate"
-        className="flex-1 min-h-0 px-5 pb-5 md:px-6 md:pb-6"
+        className="flex-1 min-h-0 px-5 pb-6 md:px-6"
       >
-        <div className="max-w-6xl mx-auto h-full grid grid-cols-1 md:grid-cols-2 gap-4 md:grid-rows-[auto_1fr_auto]">
-          {/* Onboarding — full width, new users only */}
+        <div className="max-w-3xl mx-auto space-y-6">
+          {/* Onboarding — new users only */}
           {isNew && (
-            <m.div variants={staggerItem} className="md:col-span-2">
+            <m.div variants={staggerItem}>
               <OnboardingChecklist
                 hasGithub={hasGithub}
                 hasProject={projects.length > 0}
@@ -802,60 +395,9 @@ export function SoloDashboard({
             </m.div>
           )}
 
-          {/* Stats row — full width */}
-          {!isNew && (
-            <m.div
-              variants={staggerItem}
-              className="md:col-span-2 grid grid-cols-2 sm:grid-cols-3 gap-3"
-            >
-              <StatCard
-                label="Projects"
-                value={projectCount}
-                detail={
-                  githubRepos.length > 0
-                    ? `+ ${githubRepos.length} from GitHub`
-                    : undefined
-                }
-              />
-              <StatCard
-                label="Work Entries"
-                value={workEntries.length}
-                detail={workEntryDetail}
-              />
-              <StatCard label="Vouches" value={vouches.length} />
-            </m.div>
-          )}
-
-          {/* GitHub — left column, main row */}
-          <m.div variants={staggerItem} className="min-h-0">
-            {hasGithubStats && builder.githubStats ? (
-              <GitHubSection
-                stats={builder.githubStats}
-                username={builder.githubUsername!}
-              />
-            ) : hasGithub ? (
-              <div className="rounded-xl border border-border bg-card p-4 h-full">
-                <div className="flex items-center gap-2">
-                  <IconBrandGithub size={16} className="text-primary" />
-                  <p className="text-sm font-semibold text-foreground">
-                    GitHub connected as @{builder.githubUsername}
-                  </p>
-                </div>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Syncing your activity data... Refresh in a moment.
-                </p>
-              </div>
-            ) : (
-              <ConnectGitHubCard />
-            )}
-          </m.div>
-
-          {/* Projects — right column, main row */}
-          <m.div
-            variants={staggerItem}
-            className="min-h-0 overflow-y-auto rounded-xl"
-          >
-            {showImportPicker && hasGithub ? (
+          {/* GitHub Import Picker — shown after first GitHub connect */}
+          {showImportPicker && hasGithub && (
+            <m.div variants={staggerItem}>
               <GitHubImportPicker
                 onClose={() => setShowImportPicker(false)}
                 onImported={(imported) => {
@@ -863,46 +405,137 @@ export function SoloDashboard({
                   onProjectsUpdated?.(imported);
                 }}
               />
+            </m.div>
+          )}
+
+          {/* Projects — the main content */}
+          <m.div variants={staggerItem}>
+            <div className="flex items-center justify-between mb-3">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                Your Projects
+              </p>
+              <Link
+                href="/dashboard/projects"
+                className="text-[11px] text-primary hover:text-primary/80 transition-colors no-underline"
+              >
+                Manage &rarr;
+              </Link>
+            </div>
+
+            {!hasProjects ? (
+              <div className="rounded-xl border border-dashed border-border bg-card/50 p-8 text-center">
+                <IconFolders
+                  size={24}
+                  className="text-muted-foreground/30 mx-auto mb-2"
+                />
+                <p className="text-sm text-foreground mb-1">No projects yet</p>
+                <p className="text-xs text-muted-foreground mb-3">
+                  Add a project to start logging your work.
+                </p>
+                <Link
+                  href="/dashboard/projects"
+                  className="inline-flex items-center rounded-md bg-primary px-4 py-2 text-xs font-medium text-primary-foreground hover:brightness-110 transition-all no-underline"
+                >
+                  Add your first project
+                </Link>
+              </div>
             ) : (
-              <ProjectsSection
-                projects={projects}
-                legacyWorkspaces={legacyWorkspaces}
-                githubRepos={githubRepos}
-                workEntries={workEntries}
-              />
+              <m.div
+                variants={staggerContainer}
+                initial="initial"
+                animate="animate"
+                className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+              >
+                {projects.map((p) => (
+                  <StudioProjectCard
+                    key={p.id}
+                    id={p.id}
+                    title={p.title}
+                    description={p.description}
+                    entryCount={entryCountByProject.get(p.id) ?? 0}
+                    lastActive={p.lastActiveAt}
+                    recentDays={entryDaysByProject.get(p.id) ?? new Set()}
+                  />
+                ))}
+
+                {legacyWorkspaces.map((ws) => (
+                  <m.div
+                    key={ws.id}
+                    variants={staggerItem}
+                    className="rounded-xl border border-border bg-card p-4"
+                  >
+                    <p className="text-sm font-semibold text-foreground truncate mb-1">
+                      {ws.projectName || "Untitled Project"}
+                    </p>
+                    <p className="text-xs text-muted-foreground line-clamp-2">
+                      {ws.oneLiner || ws.description || "Legacy project"}
+                    </p>
+                    {ws.stage && (
+                      <span className="mt-2 inline-block rounded-full bg-secondary px-2 py-0.5 text-[9px] font-medium text-muted-foreground uppercase tracking-wider">
+                        {ws.stage}
+                      </span>
+                    )}
+                  </m.div>
+                ))}
+
+                {/* New project CTA card */}
+                <Link href="/dashboard/projects" className="no-underline block">
+                  <div className="rounded-xl border border-dashed border-border bg-transparent p-4 h-full flex items-center justify-center min-h-[100px] hover:border-foreground/10 transition-colors">
+                    <span className="text-xs text-muted-foreground">
+                      + New project
+                    </span>
+                  </div>
+                </Link>
+              </m.div>
             )}
           </m.div>
 
-          {/* Recent Activity — left bottom */}
-          <m.div variants={staggerItem}>
-            <RecentActivityStrip
-              workEntries={workEntries}
-              projects={projects}
-            />
-          </m.div>
+          {/* Quick Actions */}
+          {!isNew && (
+            <m.div variants={staggerItem} className="flex flex-wrap gap-2 pt-2">
+              <Link
+                href="/dashboard/log"
+                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-2 text-xs text-muted-foreground hover:text-foreground hover:border-foreground/10 transition-colors no-underline"
+              >
+                Activity log
+              </Link>
+              <Link
+                href="/dashboard/integrations"
+                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-2 text-xs text-muted-foreground hover:text-foreground hover:border-foreground/10 transition-colors no-underline"
+              >
+                {hasGithub ? "Integrations" : "Connect GitHub"}
+              </Link>
+              <Link
+                href="/dashboard/settings"
+                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-2 text-xs text-muted-foreground hover:text-foreground hover:border-foreground/10 transition-colors no-underline"
+              >
+                Settings
+              </Link>
+            </m.div>
+          )}
 
-          {/* Cohort + Orgs — right bottom */}
-          <m.div variants={staggerItem} className="space-y-3">
-            {/* Cohort join / pod link */}
-            <CohortJoinCard builder={builder} />
-
-            {/* Organizations */}
-            {organizations.length > 0 &&
-              organizations.map((org) => (
+          {/* Organizations (if any) */}
+          {organizations.length > 0 && (
+            <m.div variants={staggerItem} className="space-y-2">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                Organizations
+              </p>
+              {organizations.map((org) => (
                 <Link
                   key={org.id}
                   href={`/org/${org.slug}`}
-                  className="block rounded-lg border border-border bg-card p-3 hover:border-primary/30 transition-all no-underline"
+                  className="block rounded-xl border border-border bg-card p-3 hover:border-foreground/10 transition-all no-underline"
                 >
                   <p className="text-xs font-semibold text-foreground">
                     {org.name}
                   </p>
                   <p className="text-[10px] text-primary mt-0.5">
-                    View org dashboard &rarr;
+                    View dashboard &rarr;
                   </p>
                 </Link>
               ))}
-          </m.div>
+            </m.div>
+          )}
         </div>
       </m.div>
     </div>

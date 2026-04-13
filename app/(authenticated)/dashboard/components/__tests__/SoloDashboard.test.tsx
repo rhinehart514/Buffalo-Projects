@@ -105,8 +105,8 @@ function makeWorkEntry(overrides: Partial<WorkEntry> = {}): WorkEntry {
   };
 }
 
-describe("SoloDashboard", () => {
-  it("shows personalized greeting", () => {
+describe("SoloDashboard (Studio layout)", () => {
+  it("shows builder name in header", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
@@ -116,39 +116,7 @@ describe("SoloDashboard", () => {
       />,
     );
 
-    expect(screen.getByText("Hey, Test")).toBeInTheDocument();
-  });
-
-  it("shows auto-building subtitle for new users", () => {
-    render(
-      <SoloDashboard
-        builder={makeBuilder()}
-        displayName="Test"
-        milestones={[]}
-        opportunities={[]}
-      />,
-    );
-
-    expect(
-      screen.getByText("Your dashboard builds itself as you connect tools."),
-    ).toBeInTheDocument();
-  });
-
-  it("shows Connect GitHub CTA when not connected", () => {
-    render(
-      <SoloDashboard
-        builder={makeBuilder()}
-        displayName="Test"
-        milestones={[]}
-        opportunities={[]}
-        projects={[]}
-        workEntries={[]}
-      />,
-    );
-
-    expect(screen.getAllByText("Connect GitHub").length).toBeGreaterThanOrEqual(
-      1,
-    );
+    expect(screen.getByText("Test")).toBeInTheDocument();
   });
 
   it("shows onboarding checklist for new users", () => {
@@ -164,28 +132,11 @@ describe("SoloDashboard", () => {
     );
 
     expect(screen.getByText("Get started")).toBeInTheDocument();
-    // Two onboarding steps: Connect GitHub + Add a project
+    expect(screen.getByText("Connect GitHub")).toBeInTheDocument();
     expect(screen.getByText("Add a project")).toBeInTheDocument();
   });
 
-  it("shows stat cards for returning users with work entries", () => {
-    render(
-      <SoloDashboard
-        builder={makeBuilder()}
-        displayName="Test"
-        milestones={[]}
-        opportunities={[]}
-        projects={[]}
-        vouches={[]}
-        workEntries={[makeWorkEntry()]}
-      />,
-    );
-
-    expect(screen.getByText("Work Entries")).toBeInTheDocument();
-    expect(screen.getByText("Vouches")).toBeInTheDocument();
-  });
-
-  it("shows empty projects state with link to add", () => {
+  it("shows empty projects state", () => {
     render(
       <SoloDashboard
         builder={makeBuilder()}
@@ -197,8 +148,8 @@ describe("SoloDashboard", () => {
       />,
     );
 
-    expect(screen.getByText("No projects yet.")).toBeInTheDocument();
-    expect(screen.getByText("Add your first project →")).toBeInTheDocument();
+    expect(screen.getByText("No projects yet")).toBeInTheDocument();
+    expect(screen.getByText("Add your first project")).toBeInTheDocument();
   });
 
   it("shows legacy workspaces as project cards", () => {
@@ -227,5 +178,52 @@ describe("SoloDashboard", () => {
     expect(screen.getByText("Old Project")).toBeInTheDocument();
     expect(screen.getByText("My old pitch")).toBeInTheDocument();
     expect(screen.getByText("prototype")).toBeInTheDocument();
+  });
+
+  it("shows build streak for users with entries", () => {
+    render(
+      <SoloDashboard
+        builder={makeBuilder()}
+        displayName="Test"
+        milestones={[]}
+        opportunities={[]}
+        projects={[]}
+        workEntries={[makeWorkEntry()]}
+      />,
+    );
+
+    // Streak should show since there's an entry today
+    expect(screen.getByText(/streak/)).toBeInTheDocument();
+  });
+
+  it("shows View your page link when builder has handle", () => {
+    render(
+      <SoloDashboard
+        builder={makeBuilder({ handle: "testbuilder" })}
+        displayName="Test"
+        milestones={[]}
+        opportunities={[]}
+        projects={[]}
+        workEntries={[makeWorkEntry()]}
+      />,
+    );
+
+    const link = screen.getByRole("link", { name: /View your page/ });
+    expect(link).toHaveAttribute("href", "/b/testbuilder");
+  });
+
+  it("shows Your Projects label for non-new users", () => {
+    render(
+      <SoloDashboard
+        builder={makeBuilder()}
+        displayName="Test"
+        milestones={[]}
+        opportunities={[]}
+        projects={[]}
+        workEntries={[makeWorkEntry()]}
+      />,
+    );
+
+    expect(screen.getByText("Your Projects")).toBeInTheDocument();
   });
 });

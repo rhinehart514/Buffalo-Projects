@@ -1,6 +1,6 @@
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   BUFFALO PROJECTS - APPLE-AESTHETIC DESIGN SYSTEM
-   Black. White. Sharp. Premium.
+   BUFFALO PROJECTS — THE STUDIO
+   Black. Blue accent. Sharp. Premium.
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 @tailwind base;
@@ -88,6 +88,7 @@
   }
 
   .dark {
+    /* Buffalo Projects — original dark palette */
     --background: 0 0% 0%;
     --foreground: 0 0% 100%;
     --card: 0 0% 0%;

@@ -412,5 +412,15 @@ export async function createManualWorkEntry(
     createdAt: FieldValue.serverTimestamp(),
   });
 
+  // Update project lastActiveAt when entry is linked to a project
+  if (data.projectId) {
+    const projectRef = adminDb
+      .collection("builders")
+      .doc(builderId)
+      .collection("projects")
+      .doc(data.projectId);
+    await projectRef.update({ lastActiveAt: FieldValue.serverTimestamp() });
+  }
+
   return { id: ref.id, ...entry };
 }
