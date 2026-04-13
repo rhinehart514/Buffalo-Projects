@@ -39,7 +39,11 @@ export function ThisWeek({
   const [showForm, setShowForm] = useState(false);
   const [editingWeek, setEditingWeek] = useState<Week | null>(null);
   const currentWeek = builder.currentWeek ?? 1;
-  const curriculum = WEEK_CURRICULUM[currentWeek][builder.track];
+  const weekCurriculum = WEEK_CURRICULUM[currentWeek];
+  const curriculum =
+    builder.track in weekCurriculum
+      ? weekCurriculum[builder.track as keyof typeof weekCurriculum]
+      : weekCurriculum.builder;
   const currentMilestone = milestones.find((m) => m.week === currentWeek);
   const completedWeeks = new Set(milestones.map((m) => m.week));
   const isCompleted = builder.status === "completed" || milestones.length >= 5;

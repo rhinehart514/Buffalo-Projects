@@ -90,10 +90,11 @@ export function SignUpScreen() {
       >
         <div className="space-y-1 mb-6">
           <h3 className="font-display text-3xl font-semibold tracking-tight text-foreground">
-            Create your page
+            Join Buffalo Projects
           </h3>
           <p className="text-sm text-muted-foreground">
-            Connect your GitHub. Get vouches. Start getting found.
+            Create your page. Add what you&apos;re working on. Start getting
+            found.
           </p>
         </div>
 

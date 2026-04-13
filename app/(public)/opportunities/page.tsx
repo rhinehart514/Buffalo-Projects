@@ -3,13 +3,13 @@ import type { Metadata } from "next";
 import { OpportunitiesBoard } from "./OpportunitiesBoard";
 
 export const metadata: Metadata = {
-  title: "Opportunities — Buffalo Projects",
+  title: "Opportunities — Buffalo",
   description:
-    "Internships, jobs, grants, mentorships, and more from the Buffalo Projects community. Find opportunities that match what you're building.",
+    "Internships, jobs, grants, mentorships, and more from the Buffalo community. Find opportunities that match what you're building.",
   openGraph: {
-    title: "Opportunities — Buffalo Projects",
+    title: "Opportunities — Buffalo",
     description:
-      "Internships, jobs, grants, mentorships, and more from the Buffalo Projects community.",
+      "Internships, jobs, grants, mentorships, and more from the Buffalo community.",
   },
 };
 
@@ -17,9 +17,9 @@ export default function OpportunitiesPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "Buffalo Projects Opportunities",
+    name: "Buffalo Opportunities",
     description:
-      "Internships, jobs, grants, mentorships, and more from the Buffalo Projects community.",
+      "Internships, jobs, grants, mentorships, and more from the Buffalo community.",
   };
 
   return (

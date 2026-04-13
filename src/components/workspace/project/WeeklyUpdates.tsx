@@ -123,7 +123,11 @@ export function WeeklyUpdates() {
           week > (builder.currentWeek ?? 0) && !completedWeeks.has(week);
         const isCompleted = completedWeeks.has(week);
         const isExpanded = expandedWeek === week;
-        const prompt = WEEK_PROMPTS[week][track];
+        const weekPrompts = WEEK_PROMPTS[week];
+        const prompt =
+          track in weekPrompts
+            ? weekPrompts[track as keyof typeof weekPrompts]
+            : weekPrompts.builder;
 
         return (
           <div

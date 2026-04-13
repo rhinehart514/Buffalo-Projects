@@ -246,7 +246,7 @@ async function extractFromJSON(file: File): Promise<ImportResult> {
         extractedFields: Object.keys(data.bmcData || {}),
         warnings: [],
         suggestions: [
-          "This is a Buffalo Projects export. All data imported successfully.",
+          "This is a Buffalo export. All data imported successfully.",
         ],
         originalFile: file,
       };

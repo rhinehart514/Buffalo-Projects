@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const builder = await getBuilderByHandle(handle);
 
   if (!builder) {
-    return { title: "Project Not Found — Buffalo Projects" };
+    return { title: "Project Not Found — Buffalo" };
   }
 
   const title = builder.projectTitle || `${builder.name}'s Project`;
@@ -54,16 +54,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const siteUrl = getSiteUrl();
 
   return {
-    title: `${title} by ${builder.name} — Buffalo Projects`,
+    title: `${title} by ${builder.name} — Buffalo`,
     description,
     openGraph: {
-      title: `${title} by ${builder.name} — Buffalo Projects`,
+      title: `${title} by ${builder.name} — Buffalo`,
       description,
       images: [`${siteUrl}/api/og/builder/${handle}`],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} by ${builder.name} — Buffalo Projects`,
+      title: `${title} by ${builder.name} — Buffalo`,
       description,
       images: [`${siteUrl}/api/og/builder/${handle}`],
     },
@@ -225,8 +225,12 @@ export default async function ProjectPage({ params }: Props) {
           {sortedMilestones.length > 0 ? (
             <div className="space-y-6">
               {sortedMilestones.map((m) => {
-                const weekPrompt =
-                  WEEK_PROMPTS[m.week]?.[builder.track] ?? null;
+                const weekData = WEEK_PROMPTS[m.week];
+                const weekPrompt = weekData
+                  ? builder.track in weekData
+                    ? weekData[builder.track as keyof typeof weekData]
+                    : weekData.builder
+                  : null;
                 const dateStr = m.submittedAt ? formatDate(m.submittedAt) : "";
 
                 return (
@@ -413,7 +417,7 @@ export default async function ProjectPage({ params }: Props) {
               href="/"
               className="text-muted-foreground hover:text-blue-400 transition-colors"
             >
-              Buffalo Projects
+              Buffalo
             </Link>
           </p>
           <Link

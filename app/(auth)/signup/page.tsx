@@ -3,9 +3,9 @@ import { Suspense } from "react";
 import { SignUpScreen } from "./screen";
 
 export const metadata = {
-  title: "Sign Up — Buffalo Projects",
+  title: "Join Buffalo Projects",
   description:
-    "Create your free account. Start building, log milestones, and let opportunities find you.",
+    "Create your page. Add what you're working on. Start getting found by people and opportunities in WNY.",
 };
 
 export default function SignUpPage() {

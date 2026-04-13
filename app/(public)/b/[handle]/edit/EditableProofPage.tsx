@@ -111,7 +111,7 @@ export function EditableProofPage({ handle }: Props) {
           href="/"
           className="inline-flex items-center gap-1.5 text-xs text-muted-foreground/50 hover:text-muted-foreground transition-colors font-mono"
         >
-          &larr; Buffalo Projects
+          &larr; Buffalo
         </Link>
 
         {/* ── Identity (always first, not reorderable) ──────────── */}
@@ -292,7 +292,7 @@ export function EditableProofPage({ handle }: Props) {
               href="/"
               className="text-muted-foreground hover:text-primary transition-colors"
             >
-              Buffalo Projects
+              Buffalo
             </Link>
           </p>
         </div>

@@ -1,6 +1,5 @@
 "use client";
 
-import type { ReactNode } from "react";
 import {
   IconCopy,
   IconExternalLink,
@@ -14,6 +13,7 @@ import {
 import { m } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 

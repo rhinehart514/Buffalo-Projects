@@ -103,7 +103,7 @@ describe("POST /api/apply", () => {
     expect(vi.mocked(transporter.sendMail)).toHaveBeenCalledWith(
       expect.objectContaining({
         to: "jane@example.com",
-        subject: "Got your application — Buffalo Projects",
+        subject: "Got your application — Buffalo",
       }),
     );
   });

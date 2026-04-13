@@ -53,7 +53,7 @@ export function PrivacyGate({ builderUid, builderName, children }: Props) {
           href="/"
           className="mt-6 text-xs text-primary/60 hover:text-primary transition-colors"
         >
-          &larr; Buffalo Projects
+          &larr; Buffalo
         </Link>
       </div>
     );

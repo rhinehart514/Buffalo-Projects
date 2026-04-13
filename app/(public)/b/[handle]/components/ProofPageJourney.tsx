@@ -367,8 +367,12 @@ export function ProofPageJourney({
             {milestones
               .sort((a, b) => a.week - b.week)
               .map((m) => {
-                const weekPrompt =
-                  WEEK_PROMPTS[m.week]?.[builder.track] ?? null;
+                const weekData = WEEK_PROMPTS[m.week];
+                const weekPrompt = weekData
+                  ? builder.track in weekData
+                    ? weekData[builder.track as keyof typeof weekData]
+                    : weekData.builder
+                  : null;
                 return (
                   <AnimatedMilestoneCard key={m.id}>
                     <div className="rounded-lg border border-border bg-card p-4 mb-3 space-y-2">

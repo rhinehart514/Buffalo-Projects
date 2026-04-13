@@ -51,7 +51,7 @@ async function sendConfirmationEmail(
     <tr><td>
       <table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;">
         <tr><td style="padding-bottom:8px;">
-          <span style="font-family:monospace;font-size:11px;letter-spacing:0.3em;text-transform:uppercase;color:rgba(96,165,250,0.7);">Buffalo Projects</span>
+          <span style="font-family:monospace;font-size:11px;letter-spacing:0.3em;text-transform:uppercase;color:rgba(96,165,250,0.7);">Buffalo</span>
         </td></tr>
         <tr><td style="padding-bottom:32px;border-bottom:1px solid rgba(255,255,255,0.06);">
           <h1 style="margin:0;font-size:32px;font-weight:700;letter-spacing:-0.5px;color:#fff;">
@@ -72,7 +72,7 @@ async function sendConfirmationEmail(
           </a>
         </td></tr>
         <tr><td style="border-top:1px solid rgba(255,255,255,0.06);padding-top:32px;">
-          <p style="margin:0;font-size:14px;color:rgba(255,255,255,0.3);">— Laney, Buffalo Projects</p>
+          <p style="margin:0;font-size:14px;color:rgba(255,255,255,0.3);">— Laney, Buffalo</p>
         </td></tr>
       </table>
     </td></tr>
@@ -84,7 +84,7 @@ async function sendConfirmationEmail(
   await transporter.sendMail({
     from: SMTP_FROM,
     to: email,
-    subject: "Got your application — Buffalo Projects",
+    subject: "Got your application — Buffalo",
     html,
   });
 }

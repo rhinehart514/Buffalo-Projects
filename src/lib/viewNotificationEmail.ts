@@ -76,7 +76,7 @@ export function generateViewNotificationEmail(
           <!-- Header -->
           <tr>
             <td style="padding: 0 0 24px 0;">
-              <h1 style="margin: 0; font-size: 20px; font-weight: 700; color: #f9fafb;">Buffalo Projects</h1>
+              <h1 style="margin: 0; font-size: 20px; font-weight: 700; color: #f9fafb;">Buffalo</h1>
               <p style="margin: 4px 0 0 0; font-size: 14px; color: #6b7280;">Project Page Activity</p>
             </td>
           </tr>
@@ -121,7 +121,7 @@ export function generateViewNotificationEmail(
           <tr>
             <td style="padding: 24px 0 0 0; border-top: 1px solid #1f2937;">
               <p style="margin: 0; font-size: 12px; color: #4b5563; line-height: 1.5;">
-                You are receiving this email because someone viewed your Buffalo Projects project page.
+                You are receiving this email because someone viewed your Buffalo project page.
                 To unsubscribe from view notifications, update your notification preferences in your
                 <a href="${siteUrl}/dashboard/settings" style="color: #6b7280; text-decoration: underline;">dashboard settings</a>.
               </p>

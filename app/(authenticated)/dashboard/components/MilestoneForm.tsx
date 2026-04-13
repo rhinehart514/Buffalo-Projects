@@ -39,7 +39,11 @@ export function MilestoneForm({
   submitLabel,
   onCancelEdit,
 }: MilestoneFormProps) {
-  const prompt = WEEK_PROMPTS[week][track];
+  const weekPrompts = WEEK_PROMPTS[week];
+  const prompt =
+    track in weekPrompts
+      ? weekPrompts[track as keyof typeof weekPrompts]
+      : weekPrompts.builder;
   const [shipped, setShipped] = useState(initialValues?.shipped ?? "");
   const [learned, setLearned] = useState(initialValues?.learned ?? "");
   const [next, setNext] = useState(initialValues?.next ?? "");

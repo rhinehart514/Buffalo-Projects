@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
-  title: "Settings — Buffalo Projects",
+  title: "Settings — Buffalo",
 };
 
 export default function SettingsLayout({ children }: { children: ReactNode }) {

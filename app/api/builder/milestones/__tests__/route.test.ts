@@ -5,13 +5,13 @@ const {
   mockTxGet,
   mockTxSet,
   mockTxUpdate,
-  mockBuilderDoc,
+  mockBuilderDoc: _mockBuilderDoc,
   _mockSubmissionDoc,
-  mockSubmissionGetDoc,
+  mockSubmissionGetDoc: _mockSubmissionGetDoc,
   mockRunTransaction,
   mockCollectionFn,
   mockBuilderUpdate,
-  mockMilestoneDoc,
+  mockMilestoneDoc: _mockMilestoneDoc,
   mockMilestoneDocGet,
 } = vi.hoisted(() => {
   const mockTxGet = vi.fn();

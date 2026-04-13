@@ -88,7 +88,7 @@ function buildViewEmailHtml(
         <a href="${profileUrl}" style="display: inline-block; padding: 10px 18px; background: #7c3aed; color: #fff; border-radius: 999px; text-decoration: none;">View your page &rarr;</a>
       </p>
       <p style="margin-top: 24px; font-size: 13px; color: #475569;">
-        You're receiving this because view notifications are enabled in your Buffalo Projects settings.
+        You're receiving this because view notifications are enabled in your Buffalo settings.
       </p>
     </div>
   `;

@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const builder = await getBuilderByHandle(handle, { includePrivate: true });
 
   if (!builder) {
-    return { title: "Builder Not Found — Buffalo Projects" };
+    return { title: "Profile Not Found — Buffalo" };
   }
 
   const description =
@@ -59,7 +59,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const siteUrl = getSiteUrl();
 
   return {
-    title: `${builder.name} — Buffalo Projects`,
+    title: `${builder.name} — Buffalo`,
     description,
     alternates: {
       types: {
@@ -67,13 +67,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       },
     },
     openGraph: {
-      title: `${builder.name} — Buffalo Projects`,
+      title: `${builder.name} — Buffalo`,
       description,
       images: [`${siteUrl}/api/og/builder/${handle}`],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${builder.name} — Buffalo Projects`,
+      title: `${builder.name} — Buffalo`,
       description,
       images: [`${siteUrl}/api/og/builder/${handle}`],
     },
@@ -464,7 +464,7 @@ export default async function BuilderProofPage({
           href="/"
           className="inline-flex items-center gap-1.5 text-xs text-muted-foreground/50 hover:text-muted-foreground transition-colors font-mono"
         >
-          &larr; Buffalo Projects
+          &larr; Buffalo
         </Link>
 
         {/* ── Identity (always first, not reorderable) ─────────────── */}
@@ -493,7 +493,7 @@ export default async function BuilderProofPage({
               href="/"
               className="text-muted-foreground hover:text-primary transition-colors"
             >
-              Buffalo Projects
+              Buffalo
             </Link>
           </p>
           <div className="flex items-center justify-center gap-4">

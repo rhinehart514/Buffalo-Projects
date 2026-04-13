@@ -28,7 +28,9 @@ export function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
   const [name, setName] = useState(user?.displayName ?? "");
   const avatarUrl = user?.photoURL ?? null;
   const [projectTitle, setProjectTitle] = useState("");
-  const [track, setTrack] = useState<"builder" | "operator">("builder");
+  const [track, setTrack] = useState<"builder" | "creator" | "explorer">(
+    "builder",
+  );
   const [tags, setTags] = useState("");
   const [seekingTypes, setSeekingTypes] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
@@ -67,9 +69,12 @@ export function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
           }
           if (
             data.application.track === "builder" ||
-            data.application.track === "operator"
+            data.application.track === "creator" ||
+            data.application.track === "explorer"
           ) {
             setTrack(data.application.track);
+          } else if (data.application.track === "operator") {
+            setTrack("creator"); // legacy "operator" maps to "creator"
           }
           if (data.application.whatToBuild) {
             setProjectTitle(data.application.whatToBuild);
@@ -136,8 +141,8 @@ export function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
       <div>
         <h1 className="font-display text-3xl md:text-4xl font-bold tracking-tight">
           {fromJoin || hasApplicationData
-            ? "Welcome back — let\u2019s finish setup"
-            : "Welcome to Buffalo Projects"}
+            ? "Welcome back\u2014let\u2019s finish setup"
+            : "Welcome to Buffalo"}
         </h1>
         <p className="mt-3 text-base text-muted-foreground">
           {fromJoin || hasApplicationData
@@ -221,27 +226,43 @@ export function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
         <div className="space-y-4">
           <div className="space-y-1.5">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Your track
+              What describes you best?
             </p>
-            <div className="grid grid-cols-2 gap-3">
-              {(["builder", "operator"] as const).map((t) => (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {(
+                [
+                  {
+                    value: "builder",
+                    label: "Builder",
+                    detail: "Making something: an app, a product, a business",
+                  },
+                  {
+                    value: "creator",
+                    label: "Creator",
+                    detail: "Designing, writing, researching, or organizing",
+                  },
+                  {
+                    value: "explorer",
+                    label: "Explorer",
+                    detail: "Figuring it out\u2014here to find your thing",
+                  },
+                ] as const
+              ).map((t) => (
                 <button
-                  key={t}
+                  key={t.value}
                   type="button"
-                  onClick={() => setTrack(t)}
+                  onClick={() => setTrack(t.value)}
                   className={`rounded-lg border p-4 text-left transition-all ${
-                    track === t
+                    track === t.value
                       ? "border-primary/40 bg-primary/[0.08]"
                       : "border-border bg-card hover:border-border-hover"
                   }`}
                 >
                   <p className="text-sm font-medium text-foreground">
-                    {t === "builder" ? "Startup Builder" : "Operator Builder"}
+                    {t.label}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {t === "builder"
-                      ? "Building a product or company"
-                      : "Solving problems with tools & systems"}
+                    {t.detail}
                   </p>
                 </button>
               ))}
@@ -328,7 +349,7 @@ export function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
       )}
 
       <p className="text-xs text-foreground/30">
-        Your profile page will be live at buffaloprojects.com/b/your-handle
+        Your page will be live at buffaloprojects.com/b/your-handle
       </p>
     </div>
   );

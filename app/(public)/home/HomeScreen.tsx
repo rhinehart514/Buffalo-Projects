@@ -1,144 +1,180 @@
 "use client";
 
 import gsap from "gsap";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 import { useAuthStore } from "@/stores/authStore";
 
-/* ── grain SVG (inline, ~200 bytes) ───────────── */
-
-function GrainOverlay() {
-  return (
-    <svg className="pointer-events-none fixed inset-0 z-50 h-full w-full opacity-[0.03]">
-      <filter id="grain">
-        <feTurbulence
-          type="fractalNoise"
-          baseFrequency="0.8"
-          numOctaves="4"
-          stitchTiles="stitch"
-        />
-      </filter>
-      <rect width="100%" height="100%" filter="url(#grain)" />
-    </svg>
-  );
+export interface BuilderShowcaseData {
+  name: string;
+  handle: string;
+  oneLiner?: string;
+  avatarUrl?: string;
+  languages?: Record<string, number>;
+  projects: { name: string; meta: string }[];
+  vouches: { text: string; author: string }[];
 }
 
-/* ── fake builder page for the product visual ── */
+const LANG_COLORS: Record<string, string> = {
+  TypeScript: "#3178c6",
+  JavaScript: "#f1e05a",
+  Python: "#3572A5",
+  HTML: "#e34c26",
+  CSS: "#563d7c",
+  Go: "#00ADD8",
+  Rust: "#dea584",
+  Shell: "#89e051",
+};
 
-function ProductMockup() {
+function BuilderShowcase({ data }: { data: BuilderShowcaseData }) {
+  const topLanguages = data.languages
+    ? Object.entries(data.languages)
+        .sort(([, a], [, b]) => b - a)
+        .slice(0, 5)
+    : [];
+
   return (
-    <div className="mx-auto mt-16 w-full max-w-4xl px-4">
-      <div className="overflow-hidden rounded-xl border border-border bg-[#151413] shadow-2xl shadow-black/50">
-        {/* Browser chrome */}
-        <div className="flex items-center gap-2 border-b border-border px-4 py-3">
-          <div className="h-2.5 w-2.5 rounded-full bg-[#ef4444]/60" />
-          <div className="h-2.5 w-2.5 rounded-full bg-[#eab308]/60" />
-          <div className="h-2.5 w-2.5 rounded-full bg-[#22c55e]/60" />
-          <div className="ml-3 flex-1 rounded-md bg-[rgba(240,237,230,0.05)] px-3 py-1">
+    <div data-hero-mockup className="mt-12 w-full sm:mt-16">
+      <Link href={`/b/${data.handle}`} className="group block">
+        <div className="overflow-hidden rounded-xl border border-[rgba(240,237,230,0.08)] bg-[#151413] transition-colors group-hover:border-[rgba(240,237,230,0.14)]">
+          {/* URL bar — no fake browser chrome dots */}
+          <div className="border-b border-[rgba(240,237,230,0.06)] px-4 py-2.5 sm:px-5">
             <span className="font-mono text-[11px] text-[#6b6862]">
-              buffaloprojects.com/b/
-              <span className="text-[#a8a49c]">your-handle</span>
+              buffalo.dev/b/
+              <span className="text-[#a8a49c]">{data.handle}</span>
             </span>
           </div>
-        </div>
 
-        {/* Mock builder page content */}
-        <div className="p-6 sm:p-8">
-          {/* Header row */}
-          <div className="flex items-start gap-4">
-            <div className="h-14 w-14 flex-shrink-0 rounded-full bg-[rgba(99,102,241,0.15)]" />
-            <div className="flex-1">
-              <div className="h-5 w-36 rounded bg-[rgba(240,237,230,0.12)]" />
-              <div className="mt-2 h-3 w-52 rounded bg-[rgba(240,237,230,0.06)]" />
-            </div>
-            <div className="rounded-full bg-[rgba(99,102,241,0.10)] px-3 py-1">
-              <span className="text-xs font-medium text-[#6366f1]">
-                3 vouches
-              </span>
-            </div>
-          </div>
-
-          {/* Language bar */}
-          <div className="mt-6 flex h-2 overflow-hidden rounded-full">
-            <div className="w-[45%] bg-[#6366f1]" />
-            <div className="w-[25%] bg-[#22c55e]" />
-            <div className="w-[15%] bg-[#eab308]" />
-            <div className="w-[15%] bg-[rgba(240,237,230,0.08)]" />
-          </div>
-
-          {/* Project cards */}
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            {[
-              { name: "campus-events-app", lang: "TypeScript", commits: 47 },
-              { name: "nonprofit-dashboard", lang: "React", commits: 23 },
-            ].map((p) => (
-              <div
-                key={p.name}
-                className="rounded-lg border border-border bg-[rgba(240,237,230,0.02)] p-4"
-              >
-                <div className="font-mono text-sm text-[#f0ede6]">{p.name}</div>
-                <div className="mt-2 flex items-center gap-3 text-xs text-[#6b6862]">
-                  <span className="flex items-center gap-1">
-                    <span className="inline-block h-2 w-2 rounded-full bg-[#6366f1]" />
-                    {p.lang}
-                  </span>
-                  <span>{p.commits} commits</span>
+          <div className="grid gap-4 p-4 sm:grid-cols-[1.2fr_0.8fr] sm:p-5">
+            {/* Profile + projects */}
+            <div className="space-y-4">
+              <div className="flex items-start gap-3.5">
+                {data.avatarUrl ? (
+                  <div
+                    className="h-11 w-11 shrink-0 rounded-full bg-[rgba(240,237,230,0.06)] bg-cover bg-center"
+                    style={{ backgroundImage: `url(${data.avatarUrl})` }}
+                  />
+                ) : (
+                  <div className="h-11 w-11 shrink-0 rounded-full bg-[rgba(240,237,230,0.06)]" />
+                )}
+                <div className="min-w-0">
+                  <h3 className="font-display text-lg font-semibold tracking-[-0.02em] text-[#f0ede6]">
+                    {data.name}
+                  </h3>
+                  {data.oneLiner && (
+                    <p className="mt-0.5 text-sm leading-relaxed text-[#a8a49c]">
+                      {data.oneLiner}
+                    </p>
+                  )}
                 </div>
               </div>
-            ))}
-          </div>
 
-          {/* Activity streak row */}
-          <div className="mt-6 flex items-center gap-1">
-            {[0, 1, 0, 2, 3, 2, 1, 0, 1, 3, 4, 2, 1, 0].map((level, i) => {
-              const opacities = [0.04, 0.2, 0.4, 0.6, 0.85] as const;
-              return (
-                <div
-                  key={i}
-                  className="h-3 flex-1 rounded-sm"
-                  style={{
-                    backgroundColor:
-                      level === 0
-                        ? "rgba(240,237,230,0.04)"
-                        : `rgba(34,197,94,${opacities[level]})`,
-                  }}
-                />
-              );
-            })}
+              {topLanguages.length > 0 && (
+                <div>
+                  <div className="flex h-1.5 overflow-hidden rounded-full bg-[rgba(240,237,230,0.04)]">
+                    {topLanguages.map(([lang, pct]) => (
+                      <div
+                        key={lang}
+                        style={{
+                          width: `${pct}%`,
+                          backgroundColor: LANG_COLORS[lang] ?? "#6366f1",
+                        }}
+                      />
+                    ))}
+                  </div>
+                  <div className="mt-1.5 flex flex-wrap gap-x-3">
+                    {topLanguages.map(([lang, pct]) => (
+                      <span
+                        key={lang}
+                        className="flex items-center text-[10px] text-[#6b6862]"
+                      >
+                        <span
+                          className="mr-1 inline-block h-1.5 w-1.5 rounded-full"
+                          style={{
+                            backgroundColor: LANG_COLORS[lang] ?? "#6366f1",
+                          }}
+                        />
+                        {lang} {Math.round(pct)}%
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {data.projects.length > 0 && (
+                <div className="grid gap-2.5 sm:grid-cols-2">
+                  {data.projects.map((project) => (
+                    <div
+                      key={project.name}
+                      className="rounded-lg border border-[rgba(240,237,230,0.06)] bg-[rgba(240,237,230,0.015)] px-3.5 py-3"
+                    >
+                      <div className="font-mono text-[13px] text-[#f0ede6]">
+                        {project.name}
+                      </div>
+                      {project.meta && (
+                        <div className="mt-1 text-xs leading-relaxed text-[#6b6862] line-clamp-2">
+                          {project.meta}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Vouches + opportunity */}
+            <div className="space-y-3">
+              {data.vouches.length > 0 && (
+                <div className="space-y-2.5">
+                  <div className="text-[10px] font-medium uppercase tracking-[0.04em] text-[#6b6862]">
+                    Vouches
+                  </div>
+                  {data.vouches.map((vouch, i) => (
+                    <div
+                      key={i}
+                      className="rounded-lg border border-[rgba(240,237,230,0.06)] bg-[rgba(240,237,230,0.015)] px-3.5 py-2.5"
+                    >
+                      <p className="text-[13px] leading-relaxed text-[#a8a49c]">
+                        &ldquo;{vouch.text}&rdquo;
+                      </p>
+                      <div className="mt-1 text-[10px] text-[#6b6862]">
+                        {vouch.author}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="rounded-lg border border-[rgba(99,102,241,0.15)] bg-[rgba(99,102,241,0.06)] px-3.5 py-3">
+                <div className="text-[10px] font-medium uppercase tracking-[0.04em] text-[#a5b4fc]">
+                  Matched opportunity
+                </div>
+                <div className="mt-1.5 text-sm font-medium text-[#f0ede6]">
+                  Based on what you build
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-[#a8a49c]">
+                  Internships, grants, and collabs surface when your work
+                  matches what someone needs.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      </Link>
     </div>
   );
 }
 
-/* ── value prop block ─────────────────────────── */
-
-function ValueProp({ headline, body }: { headline: string; body: string }) {
-  return (
-    <div data-value-prop className="text-center">
-      <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-        {headline}
-      </h2>
-      <p className="mx-auto mt-3 max-w-xl text-lg text-muted-foreground">
-        {body}
-      </p>
-    </div>
-  );
-}
-
-/* ── page ─────────────────────────────────────── */
-
-export function HomeScreen() {
-  const { user, loading: authLoading } = useAuthStore();
+export function HomeScreen({ showcase }: { showcase?: BuilderShowcaseData }) {
+  const { user, loading } = useAuthStore();
   const router = useRouter();
-  const isAuthenticated = !authLoading && !!user;
+  const isAuthenticated = !loading && !!user;
   const containerRef = useRef<HTMLDivElement>(null);
 
-  /* ── GSAP entrance animations ── */
   useEffect(() => {
-    if (authLoading) {
+    if (loading) {
       return;
     }
 
@@ -153,116 +189,155 @@ export function HomeScreen() {
 
       gsap.from("[data-hero-title]", {
         opacity: 0,
-        y: 24,
-        duration: 0.8,
-        delay: 0.15,
+        y: 16,
+        duration: 0.7,
+        delay: 0.1,
         ease: "power3.out",
       });
+
       gsap.from("[data-hero-sub]", {
         opacity: 0,
         y: 12,
-        duration: 0.8,
-        delay: 0.35,
+        duration: 0.7,
+        delay: 0.24,
         ease: "power3.out",
       });
+
       gsap.from("[data-hero-ctas]", {
         opacity: 0,
-        y: 16,
-        duration: 0.8,
-        delay: 0.55,
+        y: 12,
+        duration: 0.7,
+        delay: 0.38,
         ease: "power3.out",
       });
+
       gsap.from("[data-hero-mockup]", {
         opacity: 0,
-        y: 32,
-        scale: 0.98,
-        duration: 1,
-        delay: 0.75,
+        y: 24,
+        duration: 0.9,
+        delay: 0.52,
+        ease: "power3.out",
+      });
+
+      gsap.from("[data-value-prop]", {
+        opacity: 0,
+        y: 16,
+        duration: 0.7,
+        stagger: 0.1,
+        scrollTrigger: undefined,
         ease: "power3.out",
       });
     }, containerRef);
 
     return () => ctx.revert();
-  }, [authLoading]);
+  }, [loading]);
 
-  const handleGetIn = () => {
-    router.push(isAuthenticated ? "/dashboard" : "/signup");
-  };
-
-  if (authLoading) {
+  if (loading) {
     return <div className="min-h-screen bg-background" />;
   }
 
+  const primaryHref = isAuthenticated ? "/dashboard" : "/signup";
+  const primaryLabel = isAuthenticated ? "Open dashboard" : "Start building";
+
   return (
     <div ref={containerRef} className="relative bg-background">
-      <GrainOverlay />
-
-      {/* Warm radial glow */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute left-1/3 top-1/4 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.04] blur-[140px]" />
-      </div>
-
-      {/* ── Section 1: Hero ── */}
-      <section className="relative z-10 flex min-h-[calc(100dvh-3.5rem)] flex-col items-center justify-center px-6">
+      <section className="mx-auto w-full max-w-5xl px-6 pb-16 pt-28 sm:px-8 sm:pt-36 lg:px-10">
         <h1
           data-hero-title
-          className="max-w-4xl text-center font-display text-4xl font-semibold tracking-[-0.04em] text-foreground sm:text-5xl md:text-7xl lg:text-8xl"
+          className="max-w-3xl font-display text-[clamp(2.25rem,5vw,4.5rem)] font-semibold leading-[1.05] tracking-[-0.04em] text-[#f0ede6]"
         >
           You built something real.
           <br />
-          <span className="text-primary">Make it count.</span>
+          <span className="text-[#a8a49c]">Make it count.</span>
         </h1>
 
         <p
           data-hero-sub
-          className="mt-8 max-w-2xl text-center text-lg text-muted-foreground md:text-xl"
+          className="mt-5 max-w-lg text-[15px] leading-relaxed text-[#a8a49c]"
         >
-          Connect what you build. Get vouched by peers. Access opportunities
-          you&apos;d never find cold.
+          Your work becomes a live page. Your peers vouch for it. Opportunities
+          find you. No portfolio maintenance.
         </p>
 
-        <div data-hero-ctas className="mt-12">
+        <div data-hero-ctas className="mt-8 flex items-center gap-3">
           <button
-            onClick={handleGetIn}
-            className="rounded-full bg-primary px-8 py-3 text-sm font-medium text-foreground transition-all hover:brightness-110"
+            onClick={() => router.push(primaryHref)}
+            className="rounded-md bg-[#f0ede6] px-5 py-2.5 text-sm font-medium text-[#0d0c0b] shadow-[rgba(255,255,255,0.2)_0px_0.5px_0px_0px_inset,rgba(0,0,0,0.3)_0px_0px_0px_0.5px_inset] transition-opacity hover:opacity-85"
           >
-            Get in
+            {primaryLabel}
           </button>
+          <Link
+            href="/opportunities"
+            className="rounded-md px-5 py-2.5 text-sm font-medium text-[#a8a49c] transition-colors hover:text-[#f0ede6]"
+          >
+            Browse opportunities
+          </Link>
         </div>
 
-        <div data-hero-mockup>
-          <ProductMockup />
+        {showcase && <BuilderShowcase data={showcase} />}
+      </section>
+
+      {/* Value props — tight, no cards, just text */}
+      <section className="mx-auto w-full max-w-5xl border-t border-[rgba(240,237,230,0.06)] px-6 py-20 sm:px-8 lg:px-10">
+        <div className="grid gap-12 sm:grid-cols-3 sm:gap-8">
+          <div data-value-prop>
+            <h2 className="font-display text-lg font-semibold tracking-[-0.02em] text-[#f0ede6]">
+              A page that builds itself.
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-[#6b6862]">
+              Connect your GitHub. Keep shipping. Your page stays current
+              without you touching it.
+            </p>
+          </div>
+          <div data-value-prop>
+            <h2 className="font-display text-lg font-semibold tracking-[-0.02em] text-[#f0ede6]">
+              Proof from people who saw it.
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-[#6b6862]">
+              Vouches are specific, human, and attached to work that actually
+              happened.
+            </p>
+          </div>
+          <div data-value-prop>
+            <h2 className="font-display text-lg font-semibold tracking-[-0.02em] text-[#f0ede6]">
+              A warmer path to opportunity.
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-[#6b6862]">
+              Internships, grants, and collabs connect to what you make — not
+              resume theater.
+            </p>
+          </div>
         </div>
       </section>
 
-      {/* ── Section 2: Value props ── */}
-      <section className="relative z-10 mx-auto max-w-3xl space-y-20 px-6 py-32">
-        <ValueProp
-          headline="Your work becomes a live page."
-          body="Connect GitHub, link projects, or log what you build. Your page updates as you ship. No portfolio rebuilds."
-        />
-        <ValueProp
-          headline="Peers back your work."
-          body="Specific vouches from people who saw what you built. Not generic endorsements — real proof from real people."
-        />
-        <ValueProp
-          headline="Opportunities come to you."
-          body="Internships, grants, jobs, and collabs filtered by what you've actually done. Not another board you spray into."
-        />
+      {/* Bottom CTA + Footer */}
+      <section className="mx-auto w-full max-w-5xl px-6 pb-12 sm:px-8 lg:px-10">
+        <div className="text-center">
+          <p className="text-sm text-[#6b6862]">
+            Free · No CS degree required · Buffalo, NY
+          </p>
+        </div>
       </section>
 
-      {/* ── Section 3: Closing CTA ── */}
-      <section className="relative z-10 flex flex-col items-center px-6 pb-24 pt-8">
-        <button
-          onClick={handleGetIn}
-          className="rounded-full bg-primary px-8 py-3 text-sm font-medium text-foreground transition-all hover:brightness-110"
-        >
-          Get in
-        </button>
-        <p className="mt-6 font-mono text-xs uppercase tracking-wider text-muted-foreground/40">
-          Free. Open source. Built in Buffalo.
-        </p>
-      </section>
+      <footer className="mx-auto w-full max-w-5xl px-6 pb-16 sm:px-8 lg:px-10">
+        <div className="flex items-center justify-center gap-4 text-xs text-[#6b6862]/60">
+          <span>&copy; {new Date().getFullYear()} Buffalo Projects</span>
+          <span className="text-[#6b6862]/30">·</span>
+          <Link
+            href="/legal/terms"
+            className="hover:text-[#6b6862] transition-colors"
+          >
+            Terms
+          </Link>
+          <span className="text-[#6b6862]/30">·</span>
+          <Link
+            href="/legal/privacy"
+            className="hover:text-[#6b6862] transition-colors"
+          >
+            Privacy
+          </Link>
+        </div>
+      </footer>
     </div>
   );
 }

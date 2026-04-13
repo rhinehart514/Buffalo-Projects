@@ -42,13 +42,17 @@ interface PublicOpportunity {
 }
 
 type FetchStatus = "loading" | "loaded" | "error";
+type OpportunityIconProps = {
+  size?: number | string;
+  stroke?: number | string;
+  className?: string;
+};
 
 /* ── Type badge config ── */
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const TYPE_CONFIG: Record<
   string,
-  { label: string; icon: ComponentType<any>; color: string }
+  { label: string; icon: ComponentType<OpportunityIconProps>; color: string }
 > = {
   job: {
     label: "Job",

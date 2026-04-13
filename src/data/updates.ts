@@ -76,9 +76,9 @@ export const PLATFORM_UPDATES: PlatformUpdate[] = [
     id: "update-2025-11-15-1",
     version: "1.0.0",
     type: "announcement",
-    title: "Buffalo Projects Launch",
+    title: "Buffalo Launch",
     description:
-      "Welcome to Buffalo Projects — a free, open-source builder accelerator. Join a 10-week cohort, hit weekly milestones with your pod, and launch at Demo Day.",
+      "Welcome to Buffalo — a free, open accelerator for students who build. Join a cohort, ship real projects, and get connected to WNY opportunities.",
     date: "2025-11-15T00:00:00Z",
   },
 ];

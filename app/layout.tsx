@@ -18,19 +18,19 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 export const metadata: Metadata = {
   metadataBase: new URL("https://buffaloprojects.com"),
   title: {
-    default: "Buffalo Projects — Your work is the resume",
+    default: "Buffalo Projects — Where students who build get found",
     template: "%s | Buffalo Projects",
   },
   description:
-    "Show what you've built, not what you claim. Buffalo Projects turns your GitHub commits, shipped projects, and peer vouches into a living credential.",
+    "Your projects, your vouches, your opportunities — one page that stays current. Buffalo Projects is WNY's open accelerator for students who make things.",
   keywords: [
-    "builder portfolio",
-    "developer portfolio",
-    "GitHub portfolio",
+    "student accelerator",
     "Buffalo NY",
-    "tech jobs Buffalo",
-    "self-taught developer",
+    "college opportunities",
+    "student portfolio",
+    "WNY internships",
     "project showcase",
+    "peer vouches",
   ],
   authors: [{ name: "Buffalo Projects" }],
   creator: "Buffalo Projects",
@@ -40,23 +40,23 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://buffaloprojects.com",
     siteName: "Buffalo Projects",
-    title: "Buffalo Projects — Your work is the resume",
+    title: "Buffalo Projects — Where students who build get found",
     description:
-      "Show what you've built, not what you claim. GitHub commits, shipped projects, and peer vouches become your living credential.",
+      "Your projects, your vouches, your opportunities — one page that stays current. WNY's open accelerator for students who make things.",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Buffalo Projects — Your work is the resume",
+        alt: "Buffalo Projects — Where students who build get found",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buffalo Projects — Your work is the resume",
+    title: "Buffalo Projects — Where students who build get found",
     description:
-      "Show what you've built, not what you claim. GitHub commits, shipped projects, and peer vouches become your living credential.",
+      "Your projects, your vouches, your opportunities — one page that stays current. WNY's open accelerator for students who make things.",
     images: ["/og-image.png"],
     creator: "@buffaloprojects",
   },

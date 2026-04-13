@@ -152,7 +152,7 @@ export function AdaptiveNav() {
             href="/"
             className={`text-sm font-mono text-muted-foreground tracking-wider hover:text-foreground transition-colors ${focusRing}`}
           >
-            Buffalo Projects
+            Buffalo
           </Link>
           <div className="h-4 w-20 animate-pulse rounded bg-border" />
         </div>
@@ -213,7 +213,7 @@ export function AdaptiveNav() {
             href="/"
             className={`text-sm font-mono text-muted-foreground tracking-wider hover:text-foreground transition-colors py-3 ${focusRing}`}
           >
-            Buffalo Projects
+            Buffalo
           </Link>
 
           <div className="flex items-center gap-6">

@@ -208,7 +208,7 @@ export function PublicNav() {
                   href="/signup"
                   className={`hidden text-sm font-medium text-foreground bg-primary px-4 py-1.5 rounded-full hover:brightness-110 transition-all sm:inline-flex ${focusRing}`}
                 >
-                  Get started
+                  Apply
                 </Link>
               </>
             )}
@@ -288,7 +288,7 @@ export function PublicNav() {
                   className={`text-sm text-primary font-medium transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  Get started &rarr;
+                  Apply &rarr;
                 </Link>
               </>
             )}

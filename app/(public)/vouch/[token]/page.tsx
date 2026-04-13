@@ -119,7 +119,7 @@ export default function VouchPage() {
           href="/"
           className="inline-block text-sm text-primary hover:text-primary/80 transition-colors"
         >
-          Go to Buffalo Projects
+          Go to Buffalo
         </Link>
       </div>
     );
@@ -139,7 +139,7 @@ export default function VouchPage() {
           href="/"
           className="inline-block text-sm text-primary hover:text-primary/80 transition-colors"
         >
-          Learn about Buffalo Projects
+          Learn about Buffalo
         </Link>
       </div>
     );

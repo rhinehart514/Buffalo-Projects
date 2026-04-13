@@ -62,7 +62,9 @@ function QuickCapture({
 
   const handleSubmit = useCallback(async () => {
     const title = value.trim();
-    if (!title) {return;}
+    if (!title) {
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -183,21 +185,35 @@ const TYPE_COLORS: Record<string, string> = {
 };
 
 function isUrgent(dateStr?: string): boolean {
-  if (!dateStr) {return false;}
+  if (!dateStr) {
+    return false;
+  }
   const d = new Date(dateStr);
-  if (isNaN(d.getTime())) {return false;}
+  if (isNaN(d.getTime())) {
+    return false;
+  }
   const days = Math.ceil((d.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
   return days >= 0 && days <= 3;
 }
 
 function formatDeadline(dateStr: string): string {
   const d = new Date(dateStr);
-  if (isNaN(d.getTime())) {return dateStr;}
+  if (isNaN(d.getTime())) {
+    return dateStr;
+  }
   const days = Math.ceil((d.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
-  if (days < 0) {return "Closed";}
-  if (days === 0) {return "Today";}
-  if (days === 1) {return "Tomorrow";}
-  if (days <= 7) {return `${days}d left`;}
+  if (days < 0) {
+    return "Closed";
+  }
+  if (days === 0) {
+    return "Today";
+  }
+  if (days === 1) {
+    return "Tomorrow";
+  }
+  if (days <= 7) {
+    return `${days}d left`;
+  }
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
@@ -386,10 +402,18 @@ function StudioProjectCard({
     ? (() => {
         const diff = Date.now() - new Date(lastActive).getTime();
         const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-        if (days === 0) {return "today";}
-        if (days === 1) {return "yesterday";}
-        if (days < 7) {return `${days}d ago`;}
-        if (days < 30) {return `${Math.floor(days / 7)}w ago`;}
+        if (days === 0) {
+          return "today";
+        }
+        if (days === 1) {
+          return "yesterday";
+        }
+        if (days < 7) {
+          return `${days}d ago`;
+        }
+        if (days < 30) {
+          return `${Math.floor(days / 7)}w ago`;
+        }
         return `${Math.floor(days / 30)}mo ago`;
       })()
     : null;
@@ -539,7 +563,9 @@ export function SoloDashboard({
 
   // Recent entries for the active project module
   const recentEntries = useMemo(() => {
-    if (!activeProject) {return allEntries.slice(0, 5);}
+    if (!activeProject) {
+      return allEntries.slice(0, 5);
+    }
     const projectEntries = allEntries.filter(
       (e) => e.projectId === activeProject.id,
     );
@@ -551,11 +577,18 @@ export function SoloDashboard({
   // Sorted opportunities: featured first, then by deadline
   const sortedOpportunities = useMemo(() => {
     return [...opportunities].sort((a, b) => {
-      if (a.featured && !b.featured) {return -1;}
-      if (!a.featured && b.featured) {return 1;}
-      if (a.deadline && b.deadline)
-        {return new Date(a.deadline).getTime() - new Date(b.deadline).getTime();}
-      if (a.deadline) {return -1;}
+      if (a.featured && !b.featured) {
+        return -1;
+      }
+      if (!a.featured && b.featured) {
+        return 1;
+      }
+      if (a.deadline && b.deadline) {
+        return new Date(a.deadline).getTime() - new Date(b.deadline).getTime();
+      }
+      if (a.deadline) {
+        return -1;
+      }
       return 0;
     });
   }, [opportunities]);

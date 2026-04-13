@@ -1,12 +1,21 @@
 import type { Metadata } from "next";
 
+import {
+  getBuilderByHandle,
+  getBuilderProjects,
+  getVouchesForBuilder,
+} from "@/services/acceleratorService";
+
 import { HomeScreen } from "./home/HomeScreen";
+import type { BuilderShowcaseData } from "./home/HomeScreen";
+
+export const revalidate = 300;
 
 const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 
 const DESCRIPTION =
-  "You built something real — make it count. Buffalo turns your work into a live page, backed by peer vouches and connected to real opportunities.";
+  "WNY's first open accelerator for students who build. Your projects, your vouches, your opportunities — one page that stays current.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -33,10 +42,10 @@ const jsonLd = {
 };
 
 export const metadata: Metadata = {
-  title: "Buffalo Projects — You built something real. Make it count.",
+  title: "Buffalo Projects — Where students who build get found",
   description: DESCRIPTION,
   openGraph: {
-    title: "Buffalo Projects — You built something real. Make it count.",
+    title: "Buffalo Projects — Where students who build get found",
     description: DESCRIPTION,
     url: SITE_URL,
     siteName: SITE_NAME,
@@ -45,7 +54,7 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/og.png`,
         width: 1200,
         height: 630,
-        alt: "Buffalo Projects — You built something real. Make it count.",
+        alt: "Buffalo Projects — Where students who build get found",
       },
     ],
     type: "website",
@@ -53,7 +62,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buffalo Projects — You built something real. Make it count.",
+    title: "Buffalo Projects — Where students who build get found",
     description: DESCRIPTION,
     images: [`${SITE_URL}/og.png`],
   },
@@ -73,14 +82,78 @@ export const metadata: Metadata = {
   },
 };
 
-export default function LandingPage() {
+const FALLBACK_SHOWCASE: BuilderShowcaseData = {
+  name: "Jacob Rhinehart",
+  handle: "jacob-rhinehart",
+  oneLiner: "Building tools that connect student work to real opportunity.",
+  languages: { TypeScript: 52, Python: 24, JavaScript: 14, CSS: 10 },
+  projects: [
+    { name: "buffalo-platform", meta: "Open accelerator for student builders" },
+    { name: "signal-board", meta: "Match opportunities to proof of work" },
+  ],
+  vouches: [
+    {
+      text: "Showed up consistently and made the work easy to follow.",
+      author: "Laney F., Product",
+    },
+    {
+      text: "Turned a rough idea into something people could actually back.",
+      author: "Mike R., Engineering",
+    },
+  ],
+};
+
+async function getShowcaseBuilder(): Promise<BuilderShowcaseData> {
+  try {
+    const builder = await getBuilderByHandle("jacob-rhinehart", {
+      includePrivate: false,
+    });
+
+    if (!builder) {
+      return FALLBACK_SHOWCASE;
+    }
+
+    const [projects, vouches] = await Promise.all([
+      getBuilderProjects(builder.uid),
+      getVouchesForBuilder(builder.uid),
+    ]);
+
+    return {
+      name: builder.name,
+      handle: "jacob-rhinehart",
+      oneLiner: builder.oneLiner || builder.projectDescription,
+      avatarUrl: builder.avatarUrl,
+      languages: builder.githubStats?.languages,
+      projects: projects
+        .filter((p) => p.privacy === "public")
+        .slice(0, 2)
+        .map((p) => ({
+          name: p.title || p.id,
+          meta: p.description || "",
+        })),
+      vouches: vouches
+        .filter((v) => v.text)
+        .slice(0, 2)
+        .map((v) => ({
+          text: v.text!,
+          author: `${v.authorName}${v.authorRole ? `, ${v.authorRole}` : ""}`,
+        })),
+    };
+  } catch {
+    return FALLBACK_SHOWCASE;
+  }
+}
+
+export default async function LandingPage() {
+  const showcase = await getShowcaseBuilder();
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <HomeScreen />
+      <HomeScreen showcase={showcase} />
     </>
   );
 }

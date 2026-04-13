@@ -61,7 +61,7 @@ const buildOgImage = (
   const title = sanitizeText(rawDetails.title, "Buffalo Projects");
   const description = sanitizeText(
     rawDetails.description,
-    "Discover Buffalo’s builders in public.",
+    "Discover Buffalo Projects builders in public.",
   );
   const stage = sanitizeOptionalText(rawDetails.stage);
   const tags = sanitizeTags(rawDetails.tags);
@@ -196,7 +196,7 @@ export async function GET(
   if (!slug) {
     return buildOgImage({
       title: "Buffalo Projects",
-      description: "Discover Buffalo’s builders in public.",
+      description: "Discover Buffalo Projects builders in public.",
     });
   }
 
@@ -215,7 +215,7 @@ export async function GET(
       description:
         workspace.description ||
         workspace.projectDescription ||
-        "Follow every pivot, experiment, and milestone from Buffalo’s builders.",
+        "Follow every pivot, experiment, and milestone from Buffalo Projects builders.",
       ...(workspace.stage ? { stage: workspace.stage } : {}),
       ...(workspace.tags ? { tags: workspace.tags } : {}),
     });
@@ -224,7 +224,7 @@ export async function GET(
     console.error("Failed to generate OG image", reason);
     return buildOgImage({
       title: "Buffalo Projects",
-      description: "Follow Buffalo’s builders in public.",
+      description: "Follow Buffalo Projects builders in public.",
     });
   }
 }

@@ -1,6 +1,6 @@
 import { EditableProofPage } from "./EditableProofPage";
 
-export const metadata = { title: "Edit Your Project Page — Buffalo Projects" };
+export const metadata = { title: "Edit Your Page — Buffalo" };
 
 interface Props {
   params: Promise<{ handle: string }>;

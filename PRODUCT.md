@@ -129,6 +129,7 @@ domain check:
 
 - 2026-04-13: 2026-04-13: /design home page — Hero+CTA+scroll pattern, primary: product screenshot of builder page, feel: warm/direct/fast. Removed mentor/org CTA (dead thesis). Reframed away from GitHub-specific to any-builder differentiation through proof of work.
 
+- 2026-04-13: 2026-04-13: /design full product surface — broadened from dev-builder to any college student. Renamed 'Buffalo Projects' → 'Buffalo' across all surfaces. Home page: cohort-first pitch (Summer 2026, 20 spots, free). Onboarding: 3 tracks (Builder/Creator/Explorer) replacing 2. Dashboard: 'Add what you're working on' before 'Connect GitHub (optional)'. SEO: student accelerator keywords replace developer portfolio. Emails updated. Track type extended (backward-compatible with existing 'operator' data).
 ## Signals
 
 _(captured via /scout)_

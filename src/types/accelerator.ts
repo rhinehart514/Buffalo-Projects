@@ -9,7 +9,7 @@ export type ProjectPrivacy = "private" | "link" | "public" | "encrypted";
 
 // ── Tracks ──────────────────────────────────────────────────────────
 
-export type Track = "builder" | "operator";
+export type Track = "builder" | "creator" | "explorer" | "operator";
 
 export type BuilderRole = "builder" | "pod-lead" | "admin";
 
