@@ -7,11 +7,9 @@ import {
   IconSettings,
   IconLogout,
   IconPlugConnected,
-  IconHeart,
   IconChevronUp,
   IconExternalLink,
   IconActivity,
-  IconUsers,
 } from "@tabler/icons-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -41,7 +39,6 @@ import {
   SidebarSeparator,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { Switch } from "@/components/ui/switch";
 import { useAuthStore } from "@/stores/authStore";
 
 interface NavItem {
@@ -53,75 +50,77 @@ interface NavItem {
   exactMatch?: boolean;
 }
 
-function getNavItems(
-  builderHandle: string | null,
-  builderMode: string | null,
-): NavItem[] {
-  const items: NavItem[] = [
+// ── Studio nav sections ──────────────────────────────────────────────
+
+interface NavSection {
+  label?: string;
+  items: NavItem[];
+}
+
+function getNavSections(builderHandle: string | null): NavSection[] {
+  return [
     {
-      title: "My Project Page",
-      href: builderHandle ? `/b/${builderHandle}` : "/dashboard",
-      icon: IconExternalLink,
-      match: builderHandle ? `/b/${builderHandle}` : "__never__",
+      items: [
+        {
+          title: "Your Page",
+          href: builderHandle ? `/b/${builderHandle}` : "/dashboard",
+          icon: IconExternalLink,
+          match: builderHandle ? `/b/${builderHandle}` : "__never__",
+        },
+      ],
     },
     {
-      title: "Dashboard",
-      href: "/dashboard",
-      icon: IconLayoutDashboard,
-      match: "/dashboard",
-      exactMatch: true,
+      label: "Studio",
+      items: [
+        {
+          title: "Home",
+          href: "/dashboard",
+          icon: IconLayoutDashboard,
+          match: "/dashboard",
+          exactMatch: true,
+        },
+        {
+          title: "Projects",
+          href: "/dashboard/projects",
+          icon: IconFolders,
+          match: "/dashboard/projects",
+        },
+        {
+          title: "Activity",
+          href: "/dashboard/log",
+          icon: IconActivity,
+          match: "/dashboard/log",
+        },
+      ],
+    },
+    {
+      label: "Discover",
+      items: [
+        {
+          title: "Opportunities",
+          href: "/dashboard/opportunities",
+          icon: IconBriefcase,
+          match: "/dashboard/opportunities",
+        },
+      ],
+    },
+    {
+      label: "Connect",
+      items: [
+        {
+          title: "Integrations",
+          href: "/dashboard/integrations",
+          icon: IconPlugConnected,
+          match: "/dashboard/integrations",
+        },
+      ],
     },
   ];
-
-  if (builderMode === "cohort") {
-    items.push({
-      title: "My Pod",
-      href: "/dashboard/pod",
-      icon: IconUsers,
-      match: "/dashboard/pod",
-    });
-  }
-
-  items.push(
-    {
-      title: "Projects",
-      href: "/dashboard/projects",
-      icon: IconFolders,
-      match: "/dashboard/projects",
-    },
-    {
-      title: "Activity",
-      href: "/dashboard/log",
-      icon: IconActivity,
-      match: "/dashboard/log",
-    },
-    {
-      title: "Integrations",
-      href: "/dashboard/integrations",
-      icon: IconPlugConnected,
-      match: "/dashboard/integrations",
-    },
-    {
-      title: "Opportunities",
-      href: "/dashboard/opportunities",
-      icon: IconBriefcase,
-      match: "/dashboard/opportunities",
-    },
-  );
-
-  return items;
 }
 
 export function AppSidebar() {
   const pathname = usePathname();
-  const {
-    user,
-    signOut,
-    mentorMode,
-    setMentorMode,
-    builderHandle,
-    builderMode,
-  } = useAuthStore();
+  const { user, signOut, builderHandle } = useAuthStore();
   const { isMobile, setOpenMobile } = useSidebar();
 
   const handleSignOut = useCallback(() => {
@@ -134,16 +133,10 @@ export function AppSidebar() {
     }
   }, [isMobile, setOpenMobile]);
 
-  const toggleMentorMode = useCallback(() => {
-    const next = !mentorMode;
-    setMentorMode(next);
-    toast.success(next ? "Mentor mode on" : "Mentor mode off");
-  }, [mentorMode, setMentorMode]);
-
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(href + "/");
 
-  const navItems = getNavItems(builderHandle, builderMode);
+  const navSections = getNavSections(builderHandle);
   const userInitial = user?.email?.charAt(0).toUpperCase() ?? "?";
   const displayName =
     user?.displayName || user?.email?.split("@")[0] || "Builder";
@@ -172,52 +165,59 @@ export function AppSidebar() {
 
       <SidebarSeparator />
 
-      {/* ── Main nav ── */}
+      {/* ── Main nav (sections) ── */}
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {navItems.map((item) => {
-                const active = item.exactMatch
-                  ? pathname === item.href
-                  : isActive(item.match);
-                const isProjectPage =
-                  item.title === "My Project Page" && builderHandle;
-                return (
-                  <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton
-                      asChild
-                      isActive={active}
-                      tooltip={item.title}
-                    >
-                      <Link
-                        href={item.href}
-                        onClick={closeMobileOnNav}
-                        className={
-                          isProjectPage
-                            ? "text-primary font-medium hover:text-primary"
-                            : undefined
-                        }
-                        {...(isProjectPage
-                          ? { target: "_blank", rel: "noopener noreferrer" }
-                          : {})}
+        {navSections.map((section, sIdx) => (
+          <SidebarGroup key={section.label ?? `section-${sIdx}`}>
+            {section.label && (
+              <p className="px-3 pt-3 pb-1 text-[10px] font-medium uppercase tracking-wider text-sidebar-foreground/40 group-data-[collapsible=icon]:hidden">
+                {section.label}
+              </p>
+            )}
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {section.items.map((item) => {
+                  const active = item.exactMatch
+                    ? pathname === item.href
+                    : isActive(item.match);
+                  const isPageLink =
+                    item.title === "Your Page" && builderHandle;
+                  return (
+                    <SidebarMenuItem key={item.title}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={active}
+                        tooltip={item.title}
                       >
-                        <item.icon
-                          size={18}
-                          stroke={1.5}
-                          className={isProjectPage ? "text-primary" : undefined}
-                        />
-                        <span className="flex items-center gap-1.5">
-                          {item.title}
-                        </span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+                        <Link
+                          href={item.href}
+                          onClick={closeMobileOnNav}
+                          className={
+                            isPageLink
+                              ? "text-primary font-medium hover:text-primary"
+                              : undefined
+                          }
+                          {...(isPageLink
+                            ? { target: "_blank", rel: "noopener noreferrer" }
+                            : {})}
+                        >
+                          <item.icon
+                            size={18}
+                            stroke={1.5}
+                            className={
+                              isPageLink ? "text-primary" : undefined
+                            }
+                          />
+                          <span>{item.title}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
 
       {/* ── Footer: settings + user ── */}
@@ -290,7 +290,7 @@ export function AppSidebar() {
                       : {})}
                   >
                     <IconExternalLink size={14} stroke={1.5} className="mr-2" />
-                    Your Project Page
+                    Your Page
                   </Link>
                 </DropdownMenuItem>
 
@@ -304,38 +304,6 @@ export function AppSidebar() {
                     Settings
                   </Link>
                 </DropdownMenuItem>
-
-                <DropdownMenuSeparator />
-
-                <div
-                  className="flex items-center justify-between px-2 py-1.5 cursor-pointer rounded-sm hover:bg-accent"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    toggleMentorMode();
-                  }}
-                >
-                  <div className="flex items-center gap-2">
-                    <IconHeart
-                      size={14}
-                      stroke={1.5}
-                      className={
-                        mentorMode ? "text-amber-400" : "text-muted-foreground"
-                      }
-                    />
-                    <span className="text-sm">Mentor mode</span>
-                  </div>
-                  <Switch
-                    checked={mentorMode}
-                    onCheckedChange={(checked) => {
-                      setMentorMode(checked);
-                      toast.success(
-                        checked ? "Mentor mode on" : "Mentor mode off",
-                      );
-                    }}
-                    onClick={(e) => e.stopPropagation()}
-                    className="scale-75 origin-right data-[state=checked]:bg-amber-500/70 data-[state=checked]:border-amber-500/80"
-                  />
-                </div>
 
                 <DropdownMenuSeparator />
 
