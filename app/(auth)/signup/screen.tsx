@@ -1,12 +1,14 @@
 "use client";
 
 import { getAuth } from "firebase/auth";
+import { m } from "framer-motion";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { LinkedInButton } from "@/components/auth/LinkedInButton";
 import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
+import { scaleIn, butterTransition } from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
 
 // ── SignUpScreen ────────────────────────────────────────────────────────
@@ -79,7 +81,13 @@ export function SignUpScreen() {
 
   return (
     <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4 pt-16">
-      <div className="w-full max-w-md rounded-card border border-border bg-surface p-8 md:p-10">
+      <m.div
+        variants={scaleIn}
+        initial="initial"
+        animate="animate"
+        transition={butterTransition}
+        className="w-full max-w-md rounded-card border border-border bg-surface p-8 md:p-10"
+      >
         <div className="space-y-1 mb-6">
           <h3 className="font-display text-3xl font-semibold tracking-tight text-foreground">
             Create your page
@@ -216,13 +224,15 @@ export function SignUpScreen() {
           </div>
 
           <div className="mt-6 flex flex-col gap-4">
-            <button
+            <m.button
               type="submit"
+              whileTap={{ scale: 0.97 }}
+              transition={{ duration: 0.1 }}
               className="min-h-[44px] w-full rounded-button bg-primary px-6 text-base font-medium text-primary-foreground hover:bg-primary-hover transition-colors disabled:opacity-50"
               disabled={loading}
             >
               {loading ? "Creating account\u2026" : "Create account"}
-            </button>
+            </m.button>
 
             <p className="text-center text-sm text-muted-foreground">
               Already have an account?{" "}
@@ -235,7 +245,7 @@ export function SignUpScreen() {
             </p>
           </div>
         </form>
-      </div>
+      </m.div>
     </div>
   );
 }

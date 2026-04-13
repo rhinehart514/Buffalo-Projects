@@ -1,11 +1,13 @@
 "use client";
 
+import { m } from "framer-motion";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, useEffect, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { LinkedInButton } from "@/components/auth/LinkedInButton";
+import { scaleIn, butterTransition } from "@/lib/animations";
 import { authService } from "@/services/firebaseAuth";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -70,7 +72,13 @@ export function SignInScreen() {
 
   return (
     <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4 pt-16">
-      <div className="w-full max-w-md rounded-card border border-border bg-surface p-8 md:p-10">
+      <m.div
+        variants={scaleIn}
+        initial="initial"
+        animate="animate"
+        transition={butterTransition}
+        className="w-full max-w-md rounded-card border border-border bg-surface p-8 md:p-10"
+      >
         <div className="space-y-1 mb-6">
           <h3 className="font-display text-3xl font-semibold tracking-tight text-foreground">
             Sign in
@@ -189,13 +197,15 @@ export function SignInScreen() {
           </div>
 
           <div className="mt-6 flex flex-col gap-4">
-            <button
+            <m.button
               type="submit"
+              whileTap={{ scale: 0.97 }}
+              transition={{ duration: 0.1 }}
               className="h-12 w-full rounded-button bg-primary text-base font-medium text-primary-foreground hover:bg-primary-hover transition-all disabled:opacity-50 min-h-[44px]"
               disabled={loading}
             >
               {loading ? "Signing in\u2026" : "Sign in"}
-            </button>
+            </m.button>
 
             <p className="text-center text-sm text-muted-foreground">
               Don&apos;t have an account?{" "}
@@ -208,7 +218,7 @@ export function SignInScreen() {
             </p>
           </div>
         </form>
-      </div>
+      </m.div>
     </div>
   );
 }

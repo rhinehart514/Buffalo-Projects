@@ -1,5 +1,6 @@
 "use client";
 
+import { m } from "framer-motion";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
@@ -7,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { PageShell } from "@/components/page-shell";
+import { dashboardStagger, staggerItem } from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
 import type { Builder } from "@/types/accelerator";
 
@@ -521,7 +523,14 @@ export default function SettingsPage() {
       }
       maxWidth="2xl"
     >
+      <m.div
+        variants={dashboardStagger}
+        initial="initial"
+        animate="animate"
+        className="space-y-8"
+      >
       {/* ── Profile ──────────────────────────────────────────────── */}
+      <m.div variants={staggerItem}>
       <Section title="Profile">
         <Field
           label="Handle"
@@ -579,7 +588,9 @@ export default function SettingsPage() {
           type="url"
         />
       </Section>
+      </m.div>
 
+      <m.div variants={staggerItem}>
       <div className="border-t border-border" />
 
       {/* ── Project ──────────────────────────────────────────────── */}
@@ -663,7 +674,9 @@ export default function SettingsPage() {
           instantly.
         </p>
       </Section>
+      </m.div>
 
+      <m.div variants={staggerItem}>
       <div className="border-t border-border" />
 
       {/* ── Tags & Skills ────────────────────────────────────────── */}
@@ -810,7 +823,9 @@ export default function SettingsPage() {
           </p>
         </div>
       </Section>
+      </m.div>
 
+      <m.div variants={staggerItem}>
       <div className="border-t border-border" />
 
       {/* ── Social Links ─────────────────────────────────────────── */}
@@ -848,7 +863,9 @@ export default function SettingsPage() {
           type="url"
         />
       </Section>
+      </m.div>
 
+      <m.div variants={staggerItem}>
       <div className="border-t border-border" />
 
       {/* ── Privacy ──────────────────────────────────────────────── */}
@@ -877,7 +894,9 @@ export default function SettingsPage() {
           </button>
         </div>
       </Section>
+      </m.div>
 
+      <m.div variants={staggerItem}>
       <div className="border-t border-border" />
 
       {/* ── Integrations ─────────────────────────────────────────── */}
@@ -987,7 +1006,9 @@ export default function SettingsPage() {
           )}
         </div>
       </Section>
+      </m.div>
 
+      <m.div variants={staggerItem}>
       <div className="border-t border-border" />
 
       {/* ── Vouches ────────────────────────────────────────────── */}
@@ -1057,17 +1078,23 @@ export default function SettingsPage() {
           </div>
         )}
       </Section>
+      </m.div>
 
       {/* ── Save button — sticky on mobile ───────────────────────── */}
+      <m.div variants={staggerItem}>
       <div className="sticky bottom-0 z-10 -mx-4 bg-background/95 backdrop-blur-sm border-t border-border px-4 py-4 sm:relative sm:mx-0 sm:border-0 sm:bg-transparent sm:backdrop-blur-none sm:px-0 sm:pb-16 sm:pt-0">
-        <button
+        <m.button
           onClick={() => void handleSave()}
           disabled={saving || !!handleError}
+          whileTap={{ scale: 0.97 }}
+          transition={{ duration: 0.1 }}
           className="h-12 w-full sm:w-auto rounded-lg bg-primary px-8 text-sm font-semibold text-foreground hover:bg-primary-hover transition-all disabled:opacity-50"
         >
           {saving ? "Saving..." : "Save changes"}
-        </button>
+        </m.button>
       </div>
+      </m.div>
+      </m.div>
     </PageShell>
   );
 }

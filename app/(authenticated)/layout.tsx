@@ -1,18 +1,36 @@
 "use client";
 
-import { m } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
-import { AppSidebar } from "@/components/app-sidebar";
-import {
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
-} from "@/components/ui/sidebar";
+import { AppDock } from "@/components/app-dock";
 import { AdaptiveNav } from "@/components/unified/AdaptiveNav";
-import { smoothTransition } from "@/lib/animations";
+import { slideUp, smoothTransition } from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
+
+function PageTransition({
+  children,
+  pathname,
+}: {
+  children: ReactNode;
+  pathname: string;
+}) {
+  return (
+    <AnimatePresence mode="wait">
+      <m.div
+        key={pathname}
+        variants={slideUp}
+        initial="initial"
+        animate="animate"
+        exit="exit"
+        transition={smoothTransition}
+      >
+        {children}
+      </m.div>
+    </AnimatePresence>
+  );
+}
 
 export default function AuthenticatedLayout({
   children,
@@ -34,8 +52,7 @@ export default function AuthenticatedLayout({
     return () => clearTimeout(t);
   }, [loading]);
 
-  // Activate mentor mode from URL param with a delay so the sidebar
-  // renders in builder mode first, then animates to mentor nav
+  // Activate mentor mode from URL param
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("mode") === "mentor" && user) {
@@ -97,25 +114,13 @@ export default function AuthenticatedLayout({
     );
   }
 
-  // Standard authenticated mode: sidebar shell
+  // Standard authenticated mode: dock + content
   return (
-    <SidebarProvider>
-      <AppSidebar />
-      <SidebarInset>
-        {/* Thin top bar with sidebar toggle */}
-        <header className="flex h-12 items-center gap-2 border-b border-sidebar-border/50 px-4">
-          <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
-        </header>
-        <m.main
-          id="main-content"
-          className="flex-1"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={smoothTransition}
-        >
-          {children}
-        </m.main>
-      </SidebarInset>
-    </SidebarProvider>
+    <>
+      <AppDock />
+      <main id="main-content" className="ml-[52px] min-h-dvh">
+        <PageTransition pathname={pathname}>{children}</PageTransition>
+      </main>
+    </>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { IconPlus } from "@tabler/icons-react";
+import { m } from "framer-motion";
 import Link from "next/link";
 import { useState, useCallback, useEffect, useMemo } from "react";
 import { toast } from "sonner";
@@ -9,6 +10,7 @@ import { ActivityFeed } from "../components/ActivityFeed";
 import { ActivityStreak } from "../components/ActivityStreak";
 
 import { PageShell } from "@/components/page-shell";
+import { dashboardStagger, scaleHover, staggerItem } from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
 import type { WorkEntry, WorkEntrySource } from "@/types/accelerator";
 
@@ -251,10 +253,17 @@ export function LogWorkScreen() {
 
   return (
     <PageShell title="Activity" subtitle={subtitle} maxWidth="3xl">
-      <div className="space-y-8">
-        <ActivityStreak workEntries={entries} />
+      <m.div
+        variants={dashboardStagger}
+        initial="initial"
+        animate="animate"
+        className="space-y-8"
+      >
+        <m.div variants={staggerItem}>
+          <ActivityStreak workEntries={entries} />
+        </m.div>
 
-        <div className="flex items-center gap-3">
+        <m.div variants={staggerItem} className="flex items-center gap-3">
           <input
             type="text"
             value={newTitle}
@@ -268,16 +277,18 @@ export function LogWorkScreen() {
               }
             }}
           />
-          <button
+          <m.button
             onClick={() => void handleAddEntry()}
             disabled={submitting || !newTitle.trim()}
+            {...scaleHover}
             className="flex items-center gap-1.5 rounded-xl bg-primary/10 border border-primary/20 px-4 py-3 text-sm text-primary hover:bg-primary/20 transition-colors disabled:opacity-50"
           >
             <IconPlus size={16} />
             Add
-          </button>
-        </div>
+          </m.button>
+        </m.div>
 
+        <m.div variants={staggerItem}>
         {entries.length > 0 && (
           <div className="flex items-center gap-2 flex-wrap">
             {SOURCE_FILTERS.filter(
@@ -298,8 +309,9 @@ export function LogWorkScreen() {
             ))}
           </div>
         )}
+        </m.div>
 
-        <div className="border-l-2 border-border/50 pl-4 ml-1">
+        <m.div variants={staggerItem} className="border-l-2 border-border/50 pl-4 ml-1">
           <ActivityFeed
             entries={filteredEntries}
             onUpdate={handleUpdate}
@@ -307,8 +319,8 @@ export function LogWorkScreen() {
             onConnectGithub={handleConnectGithub}
             connectingGithub={connectingGithub}
           />
-        </div>
-      </div>
+        </m.div>
+      </m.div>
     </PageShell>
   );
 }

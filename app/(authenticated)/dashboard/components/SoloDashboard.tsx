@@ -468,7 +468,7 @@ export function SoloDashboard({
   const publicCount = allProjects.filter((p) => p.privacy === "public").length;
 
   return (
-    <div className="h-[calc(100vh-3rem)] flex flex-col overflow-y-auto text-foreground selection:bg-primary/20">
+    <div className="h-dvh flex flex-col overflow-y-auto text-foreground selection:bg-primary/20">
       {/* ── Header ──────────────────────────────────────────── */}
       <m.div
         initial={{ opacity: 0, y: -8 }}

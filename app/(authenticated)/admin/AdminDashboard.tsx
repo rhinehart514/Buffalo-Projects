@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, m } from "framer-motion";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -10,6 +11,12 @@ import { OrgsPanel } from "./components/OrgsPanel";
 import type { Application, BuilderItem, Tab } from "./types";
 
 import { PageShell } from "@/components/page-shell";
+import {
+  dashboardStagger,
+  slideUp,
+  smoothTransition,
+  staggerItem,
+} from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -259,34 +266,47 @@ export function AdminDashboard() {
         ))}
       </div>
 
+      <AnimatePresence mode="wait">
       {tab === "applications" && (
-        <>
-          <div className="mt-8 grid grid-cols-3 gap-2 sm:gap-4">
-            <div className="border border-border p-3 sm:p-4">
+        <m.div
+          key="applications"
+          variants={slideUp}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          transition={smoothTransition}
+        >
+          <m.div
+            variants={dashboardStagger}
+            initial="initial"
+            animate="animate"
+            className="mt-8 grid grid-cols-3 gap-2 sm:gap-4"
+          >
+            <m.div variants={staggerItem} className="border border-border p-3 sm:p-4">
               <p className="text-xl sm:text-2xl font-bold text-yellow-400">
                 {counts.pending}
               </p>
               <p className="text-[10px] sm:text-xs uppercase tracking-[0.15em] text-muted-foreground">
                 pending
               </p>
-            </div>
-            <div className="border border-border p-3 sm:p-4">
+            </m.div>
+            <m.div variants={staggerItem} className="border border-border p-3 sm:p-4">
               <p className="text-xl sm:text-2xl font-bold text-green-400">
                 {counts.accepted}
               </p>
               <p className="text-[10px] sm:text-xs uppercase tracking-[0.15em] text-muted-foreground">
                 accepted
               </p>
-            </div>
-            <div className="border border-border p-3 sm:p-4">
+            </m.div>
+            <m.div variants={staggerItem} className="border border-border p-3 sm:p-4">
               <p className="text-xl sm:text-2xl font-bold text-red-400">
                 {counts.rejected}
               </p>
               <p className="text-[10px] sm:text-xs uppercase tracking-[0.15em] text-muted-foreground">
                 rejected
               </p>
-            </div>
-          </div>
+            </m.div>
+          </m.div>
 
           <div className="mt-6 flex flex-wrap gap-2">
             {(["all", "pending", "accepted", "rejected"] as const).map((f) => (
@@ -323,11 +343,19 @@ export function AdminDashboard() {
               ))
             )}
           </div>
-        </>
+        </m.div>
       )}
 
       {tab === "builders" && (
-        <div className="mt-8 space-y-4">
+        <m.div
+          key="builders"
+          variants={slideUp}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          transition={smoothTransition}
+          className="mt-8 space-y-4"
+        >
           <p className="text-sm text-muted-foreground">
             {builders.length} builder{builders.length === 1 ? "" : "s"}
           </p>
@@ -376,14 +404,27 @@ export function AdminDashboard() {
               ))}
             </div>
           )}
-        </div>
+        </m.div>
       )}
 
-      {tab === "cohorts" && <CohortsPanel />}
+      {tab === "cohorts" && (
+        <m.div key="cohorts" variants={slideUp} initial="initial" animate="animate" exit="exit" transition={smoothTransition}>
+          <CohortsPanel />
+        </m.div>
+      )}
 
-      {tab === "opportunities" && <OpportunitiesPanel />}
+      {tab === "opportunities" && (
+        <m.div key="opportunities" variants={slideUp} initial="initial" animate="animate" exit="exit" transition={smoothTransition}>
+          <OpportunitiesPanel />
+        </m.div>
+      )}
 
-      {tab === "orgs" && <OrgsPanel />}
+      {tab === "orgs" && (
+        <m.div key="orgs" variants={slideUp} initial="initial" animate="animate" exit="exit" transition={smoothTransition}>
+          <OrgsPanel />
+        </m.div>
+      )}
+      </AnimatePresence>
     </PageShell>
   );
 }
