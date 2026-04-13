@@ -143,7 +143,7 @@ export function AppDock() {
       match: "/dashboard/opportunities",
     },
     {
-      title: "Integrations",
+      title: "Accounts",
       href: "/dashboard/integrations",
       icon: IconPlugConnected,
       match: "/dashboard/integrations",

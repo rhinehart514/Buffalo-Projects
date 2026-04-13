@@ -102,7 +102,7 @@ function getBuilderNavSections(builderHandle: string | null): NavSection[] {
       label: "Connect",
       items: [
         {
-          title: "Integrations",
+          title: "Accounts",
           href: "/dashboard/integrations",
           icon: IconPlugConnected,
           match: "/dashboard/integrations",
