@@ -1,10 +1,12 @@
 "use client";
 
 import {
+  IconBrandGithub,
   IconDownload,
   IconExternalLink,
   IconFolders,
   IconPlus,
+  IconPlugConnected,
 } from "@tabler/icons-react";
 import { m } from "framer-motion";
 import Link from "next/link";
@@ -467,234 +469,330 @@ export function SoloDashboard({
   // Project count summary
   const publicCount = allProjects.filter((p) => p.privacy === "public").length;
 
+  // Streak: count unique active days in the last 7 days
+  const streakDays = useMemo(() => {
+    const today = new Date();
+    const days = new Set<string>();
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(today);
+      d.setDate(d.getDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      if (workEntries.some((e) => e.dateKey === key)) {
+        days.add(key);
+      }
+    }
+    return days.size;
+  }, [workEntries]);
+
   return (
     <div className="h-dvh flex flex-col overflow-y-auto text-foreground selection:bg-primary/20">
-      {/* ── Header ──────────────────────────────────────────── */}
       <m.div
-        initial={{ opacity: 0, y: -8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={butterTransition}
-        className="shrink-0 px-5 pt-5 pb-4 md:px-6 md:pt-6"
+        variants={dashboardStagger}
+        initial="initial"
+        animate="animate"
+        className="flex-1 min-h-0 px-5 py-6 md:px-8"
       >
-        <div className="max-w-3xl mx-auto">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h1 className="text-xl font-semibold tracking-tight md:text-2xl">
-                {displayName}
-              </h1>
-              {allProjects.length > 0 && (
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {allProjects.length} project
-                  {allProjects.length !== 1 ? "s" : ""}
-                  {publicCount > 0 && (
-                    <span className="text-emerald-400/70">
-                      {" "}
-                      &middot; {publicCount} public
-                    </span>
-                  )}
-                  {workEntries.length > 0 && (
-                    <span>
-                      {" "}
-                      &middot; {workEntries.length} entr
-                      {workEntries.length !== 1 ? "ies" : "y"}
-                    </span>
-                  )}
+        <div className="mx-auto max-w-5xl">
+          {/* ── Hero Bar ─────────────────────────────────────── */}
+          <m.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={butterTransition}
+            className="mb-8"
+          >
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
+                  {displayName}
+                </h1>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {builder.oneLiner || "Your studio"}
                 </p>
-              )}
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
+              </div>
               {builder.handle && (
                 <Link
                   href={`/b/${builder.handle}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-foreground/10 transition-colors no-underline"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-foreground/10 transition-colors no-underline shrink-0"
                 >
                   Preview page
                   <IconExternalLink size={12} stroke={1.5} />
                 </Link>
               )}
             </div>
-          </div>
-        </div>
-      </m.div>
 
-      {/* ── Studio Content ─────────────────────────────────── */}
-      <m.div
-        variants={dashboardStagger}
-        initial="initial"
-        animate="animate"
-        className="flex-1 min-h-0 px-5 pb-6 md:px-6"
-      >
-        <div className="max-w-3xl mx-auto space-y-6">
-          {/* Onboarding — new users only */}
-          {isNew && (
-            <m.div variants={staggerItem}>
-              <OnboardingChecklist
-                hasGithub={hasGithub}
-                hasProject={allProjects.length > 0}
-              />
-            </m.div>
-          )}
-
-          {/* GitHub Import Picker — shown after first GitHub connect */}
-          {showImportPicker && hasGithub && (
-            <m.div variants={staggerItem}>
-              <GitHubImportPicker
-                onClose={() => setShowImportPicker(false)}
-                onImported={(imported) => {
-                  setShowImportPicker(false);
-                  setLocalProjects((prev) => [...prev, ...imported]);
-                  onProjectsUpdated?.(imported);
-                }}
-              />
-            </m.div>
-          )}
-
-          {/* ── Projects Section ─────────────────────────────── */}
-          <m.div variants={staggerItem}>
-            <div className="flex items-center justify-between mb-3">
-              <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                Projects
-              </p>
-              <div className="flex items-center gap-2">
-                {hasGithub && !showImportPicker && (
-                  <button
-                    onClick={() => {
-                      setShowImportPicker(true);
-                      setShowCreateForm(false);
-                    }}
-                    className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    <IconDownload size={12} />
-                    Import
-                  </button>
-                )}
-                <button
-                  onClick={() => {
-                    setShowCreateForm((v) => !v);
-                    setShowImportPicker(false);
-                  }}
-                  className="inline-flex items-center gap-1 text-[11px] text-primary hover:text-primary/80 transition-colors"
-                >
-                  <IconPlus size={12} />
-                  Add project
-                </button>
-              </div>
-            </div>
-
-            {/* Inline create form */}
-            {showCreateForm && (
-              <div className="mb-3">
-                <InlineCreateProject
-                  onCreated={(project) => {
-                    setLocalProjects((prev) => [...prev, project]);
-                    onProjectsUpdated?.([project]);
-                    setShowCreateForm(false);
-                  }}
-                  onCancel={() => setShowCreateForm(false)}
-                />
-              </div>
-            )}
-
-            {sortedProjects.length === 0 &&
-            legacyWorkspaces.length === 0 &&
-            !showCreateForm ? (
-              <div className="rounded-xl border border-dashed border-border bg-card/50 p-8 text-center">
-                <IconFolders
-                  size={24}
-                  className="text-muted-foreground/30 mx-auto mb-2"
-                />
-                <p className="text-sm text-foreground mb-1">No projects yet</p>
-                <p className="text-xs text-muted-foreground mb-3">
-                  Add a project to start curating your work.
-                </p>
-                <div className="flex items-center justify-center gap-3">
-                  {hasGithub && (
-                    <button
-                      onClick={() => setShowImportPicker(true)}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-4 py-2 text-xs font-medium text-foreground hover:bg-secondary transition-all"
-                    >
-                      <IconDownload size={14} />
-                      Import from GitHub
-                    </button>
-                  )}
-                  <button
-                    onClick={() => setShowCreateForm(true)}
-                    className="inline-flex items-center rounded-md bg-primary px-4 py-2 text-xs font-medium text-primary-foreground hover:brightness-110 transition-all"
-                  >
-                    Add manually
-                  </button>
+            {/* Quick stats row */}
+            <div className="mt-4 flex items-center gap-6">
+              {allProjects.length > 0 && (
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-lg font-semibold tabular-nums">
+                    {allProjects.length}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    project{allProjects.length !== 1 ? "s" : ""}
+                  </span>
                 </div>
-              </div>
-            ) : sortedProjects.length > 0 || legacyWorkspaces.length > 0 ? (
-              <m.div
-                variants={staggerContainer}
-                initial="initial"
-                animate="animate"
-                className="grid grid-cols-1 sm:grid-cols-2 gap-3"
-              >
-                {sortedProjects.map((p) => (
-                  <StudioProjectCard
-                    key={p.id}
-                    id={p.id}
-                    title={p.title}
-                    description={p.description}
-                    privacy={p.privacy}
-                    entryCount={entryCountByProject.get(p.id) ?? 0}
-                    lastActive={p.lastActiveAt}
-                    recentDays={entryDaysByProject.get(p.id) ?? new Set()}
-                  />
-                ))}
-
-                {legacyWorkspaces.map((ws) => (
-                  <m.div
-                    key={ws.id}
-                    variants={staggerItem}
-                    className="rounded-xl border border-border bg-card p-4"
-                  >
-                    <p className="text-sm font-semibold text-foreground truncate mb-1">
-                      {ws.projectName || "Untitled Project"}
-                    </p>
-                    <p className="text-xs text-muted-foreground line-clamp-2">
-                      {ws.oneLiner || ws.description || "Legacy project"}
-                    </p>
-                    {ws.stage && (
-                      <span className="mt-2 inline-block rounded-full bg-secondary px-2 py-0.5 text-[9px] font-medium text-muted-foreground uppercase tracking-wider">
-                        {ws.stage}
-                      </span>
-                    )}
-                  </m.div>
-                ))}
-              </m.div>
-            ) : null}
+              )}
+              {publicCount > 0 && (
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-lg font-semibold tabular-nums text-emerald-400">
+                    {publicCount}
+                  </span>
+                  <span className="text-xs text-muted-foreground">public</span>
+                </div>
+              )}
+              {workEntries.length > 0 && (
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-lg font-semibold tabular-nums">
+                    {workEntries.length}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    entr{workEntries.length !== 1 ? "ies" : "y"}
+                  </span>
+                </div>
+              )}
+              {streakDays > 0 && (
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-lg font-semibold tabular-nums text-primary">
+                    {streakDays}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    day{streakDays !== 1 ? "s" : ""} this week
+                  </span>
+                </div>
+              )}
+            </div>
           </m.div>
 
-          {/* ── Recent Activity ───────────────────────────────── */}
-          <RecentActivity entries={workEntries} />
+          {/* ── Two-panel layout ──────────────────────────────── */}
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-8">
+            {/* ── Main: Projects ──────────────────────────────── */}
+            <div className="min-w-0 space-y-6">
+              {/* Onboarding — new users only */}
+              {isNew && (
+                <m.div variants={staggerItem}>
+                  <OnboardingChecklist
+                    hasGithub={hasGithub}
+                    hasProject={allProjects.length > 0}
+                  />
+                </m.div>
+              )}
 
-          {/* ── Organizations ─────────────────────────────────── */}
-          {organizations.length > 0 && (
-            <m.div variants={staggerItem} className="space-y-2">
-              <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                Organizations
-              </p>
-              {organizations.map((org) => (
-                <Link
-                  key={org.id}
-                  href={`/org/${org.slug}`}
-                  className="block rounded-xl border border-border bg-card p-3 hover:border-foreground/10 transition-all no-underline"
-                >
-                  <p className="text-xs font-semibold text-foreground">
-                    {org.name}
+              {/* GitHub Import Picker */}
+              {showImportPicker && hasGithub && (
+                <m.div variants={staggerItem}>
+                  <GitHubImportPicker
+                    onClose={() => setShowImportPicker(false)}
+                    onImported={(imported) => {
+                      setShowImportPicker(false);
+                      setLocalProjects((prev) => [...prev, ...imported]);
+                      onProjectsUpdated?.(imported);
+                    }}
+                  />
+                </m.div>
+              )}
+
+              {/* Projects header */}
+              <m.div variants={staggerItem}>
+                <div className="flex items-center justify-between mb-4">
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                    Projects
                   </p>
-                  <p className="text-[10px] text-primary mt-0.5">
-                    View dashboard &rarr;
+                  <div className="flex items-center gap-2">
+                    {hasGithub && !showImportPicker && (
+                      <button
+                        onClick={() => {
+                          setShowImportPicker(true);
+                          setShowCreateForm(false);
+                        }}
+                        className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        <IconDownload size={12} />
+                        Import
+                      </button>
+                    )}
+                    <button
+                      onClick={() => {
+                        setShowCreateForm((v) => !v);
+                        setShowImportPicker(false);
+                      }}
+                      className="inline-flex items-center gap-1 text-[11px] text-primary hover:text-primary/80 transition-colors"
+                    >
+                      <IconPlus size={12} />
+                      Add project
+                    </button>
+                  </div>
+                </div>
+
+                {/* Inline create form */}
+                {showCreateForm && (
+                  <div className="mb-4">
+                    <InlineCreateProject
+                      onCreated={(project) => {
+                        setLocalProjects((prev) => [...prev, project]);
+                        onProjectsUpdated?.([project]);
+                        setShowCreateForm(false);
+                      }}
+                      onCancel={() => setShowCreateForm(false)}
+                    />
+                  </div>
+                )}
+
+                {sortedProjects.length === 0 &&
+                legacyWorkspaces.length === 0 &&
+                !showCreateForm ? (
+                  <div className="rounded-xl border border-dashed border-border bg-card/50 p-10 text-center">
+                    <IconFolders
+                      size={28}
+                      className="text-muted-foreground/20 mx-auto mb-3"
+                    />
+                    <p className="text-sm font-medium text-foreground mb-1">
+                      No projects yet
+                    </p>
+                    <p className="text-xs text-muted-foreground mb-4">
+                      Add a project to start curating your work.
+                    </p>
+                    <div className="flex items-center justify-center gap-3">
+                      {hasGithub && (
+                        <button
+                          onClick={() => setShowImportPicker(true)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-4 py-2.5 text-xs font-medium text-foreground hover:bg-secondary transition-all"
+                        >
+                          <IconDownload size={14} />
+                          Import from GitHub
+                        </button>
+                      )}
+                      <button
+                        onClick={() => setShowCreateForm(true)}
+                        className="inline-flex items-center rounded-lg bg-primary px-4 py-2.5 text-xs font-medium text-primary-foreground hover:brightness-110 transition-all"
+                      >
+                        Add manually
+                      </button>
+                    </div>
+                  </div>
+                ) : sortedProjects.length > 0 || legacyWorkspaces.length > 0 ? (
+                  <m.div
+                    variants={staggerContainer}
+                    initial="initial"
+                    animate="animate"
+                    className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+                  >
+                    {sortedProjects.map((p) => (
+                      <StudioProjectCard
+                        key={p.id}
+                        id={p.id}
+                        title={p.title}
+                        description={p.description}
+                        privacy={p.privacy}
+                        entryCount={entryCountByProject.get(p.id) ?? 0}
+                        lastActive={p.lastActiveAt}
+                        recentDays={entryDaysByProject.get(p.id) ?? new Set()}
+                      />
+                    ))}
+
+                    {legacyWorkspaces.map((ws) => (
+                      <m.div
+                        key={ws.id}
+                        variants={staggerItem}
+                        className="rounded-xl border border-border bg-card p-4"
+                      >
+                        <p className="text-sm font-semibold text-foreground truncate mb-1">
+                          {ws.projectName || "Untitled Project"}
+                        </p>
+                        <p className="text-xs text-muted-foreground line-clamp-2">
+                          {ws.oneLiner || ws.description || "Legacy project"}
+                        </p>
+                        {ws.stage && (
+                          <span className="mt-2 inline-block rounded-full bg-secondary px-2 py-0.5 text-[9px] font-medium text-muted-foreground uppercase tracking-wider">
+                            {ws.stage}
+                          </span>
+                        )}
+                      </m.div>
+                    ))}
+                  </m.div>
+                ) : null}
+              </m.div>
+            </div>
+
+            {/* ── Side Panel ──────────────────────────────────── */}
+            <aside className="space-y-6">
+              {/* Activity feed */}
+              <RecentActivity entries={workEntries} />
+
+              {/* Integrations status */}
+              <m.div variants={staggerItem}>
+                <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground mb-3">
+                  Integrations
+                </p>
+                <div className="space-y-2">
+                  <Link
+                    href="/dashboard/integrations"
+                    className="flex items-center gap-2.5 rounded-lg border border-border bg-card px-3 py-2.5 transition-colors hover:border-foreground/10 no-underline"
+                  >
+                    <IconBrandGithub
+                      size={16}
+                      stroke={1.5}
+                      className={
+                        hasGithub
+                          ? "text-foreground"
+                          : "text-muted-foreground/40"
+                      }
+                    />
+                    <span className="text-xs text-foreground flex-1">
+                      GitHub
+                    </span>
+                    <span
+                      className={`text-[9px] font-medium uppercase tracking-wider ${hasGithub ? "text-emerald-400" : "text-muted-foreground/50"}`}
+                    >
+                      {hasGithub ? "Connected" : "Connect"}
+                    </span>
+                  </Link>
+                  <Link
+                    href="/dashboard/integrations"
+                    className="flex items-center gap-2.5 rounded-lg border border-border bg-card px-3 py-2.5 transition-colors hover:border-foreground/10 no-underline"
+                  >
+                    <IconPlugConnected
+                      size={16}
+                      stroke={1.5}
+                      className="text-muted-foreground/40"
+                    />
+                    <span className="text-xs text-muted-foreground flex-1">
+                      More integrations
+                    </span>
+                    <span className="text-[10px] text-muted-foreground/50">
+                      &rarr;
+                    </span>
+                  </Link>
+                </div>
+              </m.div>
+
+              {/* Organizations */}
+              {organizations.length > 0 && (
+                <m.div variants={staggerItem}>
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground mb-3">
+                    Organizations
                   </p>
-                </Link>
-              ))}
-            </m.div>
-          )}
+                  <div className="space-y-2">
+                    {organizations.map((org) => (
+                      <Link
+                        key={org.id}
+                        href={`/org/${org.slug}`}
+                        className="block rounded-lg border border-border bg-card p-3 hover:border-foreground/10 transition-all no-underline"
+                      >
+                        <p className="text-xs font-semibold text-foreground">
+                          {org.name}
+                        </p>
+                        <p className="text-[10px] text-primary mt-0.5">
+                          View dashboard &rarr;
+                        </p>
+                      </Link>
+                    ))}
+                  </div>
+                </m.div>
+              )}
+            </aside>
+          </div>
         </div>
       </m.div>
     </div>

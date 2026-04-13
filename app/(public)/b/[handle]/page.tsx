@@ -12,6 +12,7 @@ import { ProofPageProject } from "./components/ProofPageProject";
 import { TopRepos } from "./components/TopRepos";
 import EvaluatorBanner from "./EvaluatorBanner";
 import { OwnerToolbar } from "./OwnerToolbar";
+import { PrivacyGate } from "./PrivacyGate";
 import { QRButton } from "./QRButton";
 import { ScrollReveal } from "./ScrollReveal";
 import { ShareButton } from "./ShareButton";
@@ -86,14 +87,21 @@ export default async function BuilderProofPage({
   const { handle } = await params;
   const { token } = await searchParams;
 
-  // Try to load builder — supports public, link-sharing, and private access
+  // Always load builder data — privacy is enforced client-side so owners
+  // can view their own page. A true 404 (handle doesn't exist) still 404s.
   const builder = await getBuilderByHandle(handle, {
+    includePrivate: true,
     shareToken: token,
   });
 
   if (!builder) {
     notFound();
   }
+
+  // Determine if the page should show a privacy gate to non-owners
+  const privacy =
+    builder.privacy ?? (builder.profilePublic === false ? "private" : "public");
+  const isPrivate = privacy === "private";
 
   let legacyMilestones: WeeklyMilestone[] = [];
   let newMilestones: Milestone[] = [];
@@ -444,7 +452,7 @@ export default async function BuilderProofPage({
       ) : null,
   };
 
-  return (
+  const pageContent = (
     <>
       <script
         type="application/ld+json"
@@ -503,4 +511,15 @@ export default async function BuilderProofPage({
       <OwnerToolbar builderUid={builder.uid} />
     </>
   );
+
+  // Private profiles gate content behind client-side auth check
+  if (isPrivate) {
+    return (
+      <PrivacyGate builderUid={builder.uid} builderName={builder.name}>
+        {pageContent}
+      </PrivacyGate>
+    );
+  }
+
+  return pageContent;
 }
