@@ -772,7 +772,7 @@ export function JoinScreen() {
               href="/signup"
               className="text-sm text-primary/70 hover:text-primary transition-colors"
             >
-              Apply for the next cohort
+              Create an account
             </a>
             <a
               href="/signin"

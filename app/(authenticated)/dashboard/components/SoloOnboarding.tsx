@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -329,14 +328,7 @@ export function SoloOnboarding({ onComplete }: { onComplete: () => void }) {
       )}
 
       <p className="text-xs text-foreground/30">
-        Want more structure?{" "}
-        <Link
-          href="/signup"
-          className="text-primary/60 hover:text-primary transition-colors"
-        >
-          Sign up for a cohort
-        </Link>{" "}
-        for weekly sessions, pods, and Demo Day.
+        Your profile page will be live at buffaloprojects.com/b/your-handle
       </p>
     </div>
   );

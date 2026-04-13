@@ -272,36 +272,19 @@ export function HomeScreen() {
         </div>
       </section>
 
-      {/* ─── 4. Social proof (placeholder) ─── */}
+      {/* ─── 4. Open source ─── */}
       <section
         data-proof
         className="relative z-10 border-t border-border/40 px-6 py-24"
       >
         <div className="mx-auto max-w-5xl text-center">
           <p className="font-mono text-xs uppercase tracking-[0.3em] text-primary/70">
-            From the community
+            Open source
           </p>
-          <div className="mx-auto mt-12 grid max-w-3xl gap-8 md:grid-cols-2">
-            <blockquote className="rounded-xl border border-border/50 bg-card/50 px-6 py-6 text-left">
-              <p className="text-sm italic leading-relaxed text-muted-foreground">
-                &ldquo;I&apos;ve been building for years and had nothing to
-                point to. Now I have a page that actually shows what I&apos;ve
-                done.&rdquo;
-              </p>
-              <footer className="mt-4 text-xs text-muted-foreground/70">
-                &mdash; Early builder
-              </footer>
-            </blockquote>
-            <blockquote className="rounded-xl border border-border/50 bg-card/50 px-6 py-6 text-left">
-              <p className="text-sm italic leading-relaxed text-muted-foreground">
-                &ldquo;Vouches from real collaborators say more than any
-                recommendation letter.&rdquo;
-              </p>
-              <footer className="mt-4 text-xs text-muted-foreground/70">
-                &mdash; Early builder
-              </footer>
-            </blockquote>
-          </div>
+          <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
+            Buffalo is free and open source. Your page is yours. Your data is
+            yours. We&apos;re building this with the community, not for it.
+          </p>
         </div>
       </section>
 

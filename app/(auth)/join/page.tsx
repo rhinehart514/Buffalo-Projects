@@ -5,7 +5,7 @@ import { JoinScreen } from "./screen";
 
 export const metadata: Metadata = {
   title: "Join • Buffalo Projects",
-  description: "Set up your account and join Buffalo Projects Cohort 1.",
+  description: "Set up your account and join Buffalo Projects.",
 };
 
 export const dynamic = "force-dynamic";

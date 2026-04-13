@@ -2,8 +2,8 @@
 
 import {
   IconBrandGithub,
-  IconFolders,
   IconExternalLink,
+  IconFolders,
   IconUsers,
 } from "@tabler/icons-react";
 import { m } from "framer-motion";
@@ -569,25 +569,9 @@ function CohortJoinCard({ builder }: { builder: Builder }) {
     return null;
   }
 
-  // No joinable cohort
+  // No joinable cohort — show nothing
   if (!cohort) {
-    return (
-      <div className="rounded-xl border border-border bg-card/50 p-5">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted-foreground/10">
-            <IconUsers size={20} className="text-muted-foreground" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-foreground">
-              Next cohort coming soon
-            </p>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              We will announce the next cohort on our site.
-            </p>
-          </div>
-        </div>
-      </div>
-    );
+    return null;
   }
 
   // Joinable cohort available
@@ -784,7 +768,18 @@ export function SoloDashboard({
             </h1>
             <div className="mt-1 text-xs text-muted-foreground">{subtitle}</div>
           </div>
-          {!isNew && <BuilderPulse workEntries={workEntries} />}
+          <div className="flex items-center gap-3 shrink-0">
+            {!isNew && <BuilderPulse workEntries={workEntries} />}
+            {builder.handle && (
+              <Link
+                href={`/b/${builder.handle}`}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-primary/20 bg-primary/[0.05] px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/10 transition-colors no-underline"
+              >
+                View your page
+                <IconExternalLink size={12} stroke={1.5} />
+              </Link>
+            )}
+          </div>
         </div>
       </m.div>
 

@@ -73,7 +73,7 @@ export function SignUpScreen() {
       );
     }
 
-    toast.success("You're in. We'll let you know when it's time to build.");
+    toast.success("You're in. Head to your dashboard to get started.");
     window.location.href = "/dashboard";
   };
 
@@ -82,11 +82,10 @@ export function SignUpScreen() {
       <div className="w-full max-w-md rounded-card border border-border bg-surface p-8 md:p-10">
         <div className="space-y-1 mb-6">
           <h3 className="font-display text-3xl font-semibold tracking-tight text-foreground">
-            Get early access
+            Create your page
           </h3>
           <p className="text-sm text-muted-foreground">
-            We&apos;re building in public. Create your account and be first in
-            line.
+            Connect your GitHub. Get vouches. Start getting found.
           </p>
         </div>
 
