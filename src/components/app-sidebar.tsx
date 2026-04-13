@@ -204,9 +204,7 @@ export function AppSidebar() {
                           <item.icon
                             size={18}
                             stroke={1.5}
-                            className={
-                              isPageLink ? "text-primary" : undefined
-                            }
+                            className={isPageLink ? "text-primary" : undefined}
                           />
                           <span>{item.title}</span>
                         </Link>
