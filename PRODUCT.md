@@ -6,27 +6,48 @@
 
 ## Frame
 
-> Last run: /frame 2026-04-12. Corrected: primary user is the builder (students + community), not the evaluator.
+> Last updated: 2026-04-18. Reframe: GitHub-forward portfolio → open-source accelerator platform for student entrepreneurs. Path A (multi-year platform build, waved).
 
-**The thesis:** I believe students and community builders in WNY who are shipping real work but have no structured way to get visible or access opportunities will use Buffalo as their open source accelerator — a place where their GitHub activity becomes a live project page, peers vouch for their work, and real local opportunities come to them — and I'll know this is true if 5 real builders activate profiles and at least 2 apply to or engage with a seeded opportunity within 30 days.
+**The thesis:** WNY student entrepreneurs — at any stage, including pre-launch with nothing shipped yet — need structured weekly motion, a public record of their arc, a circle that vouches for them as people (not just their output), and a continuous flow of local opportunities, mentors, and customers. Buffalo is the open-source accelerator that provides all of this: always-on (no cohort gates), public by default, contribution-compounding, multi-sided, built so the student's page grows *through* participation, not as a prerequisite.
 
-**I'd be wrong if** WNY students and builders don't feel invisible enough to activate, or if they already have a community/platform that connects them to local opportunities effectively.
+**The pivot from prior frame:** Earlier version was a proof-of-work portfolio platform (GitHub-forward). That framing excluded ~90% of the target audience because student entrepreneurs at the pre-launch stage *have no proof of work yet*. An accelerator's job is to take people with nothing and give them the path. Evidence emerges through the weekly motion, not at the door.
 
-**Who specifically:** A student or self-taught builder in WNY who has shipped something (a repo, a side project, a deployed thing) and has no structured path to local opportunities. They're in the community — Code Buffalo, Buffalo Devs, university CS programs, 43North orbit — but the community doesn't have infrastructure that turns their work into access. They apply cold, get ghosted, and don't know what opportunities exist locally.
+**Who specifically:** A student entrepreneur at a WNY university (UB, Canisius, Buff State, D'Youville, ECC, Niagara, Medaille) building *something real* — a D2C brand, a campus service, a content product, a community, a nonprofit, a software app. They may have a thesis and nothing shipped; a waitlist; a working prototype; or revenue. All stages served. GitHub is one optional evidence source among many.
 
-**The one thing nothing else does:** An open source accelerator that connects real work to real opportunities. Your GitHub syncs into a project page that stays current. People who saw your work vouch for it. Local opportunities (internships, grants, collabs, jobs) are surfaced and matched to what you actually build. Not a job board you spray resumes into. Not a portfolio you rebuild every 6 months. A living page backed by real activity and real people, connected to real WNY opportunities.
+**The one thing nothing else does:** An open-source accelerator where your weekly motion becomes your public credential. No cohort application. No closed dealflow. Anyone contributes opportunities, mentors, resources. Students show up, check in weekly, get matched to real WNY opportunities, get vouched for by real people, compound a public arc. Distinct from: YC (closed cohort, equity, national), LinkedIn (resume theater, no motion signal), portfolio tools (assume output), job boards (assume finished product).
 
-**What this refuses:** Not a hiring platform (orgs benefit, but builders are the user). Not a resume builder. Not nationwide (WNY community density is the moat). Not a course or bootcamp.
+**What this refuses:** Not cohort-based. Not equity-taking. Not national (WNY density is the moat). Not a resume builder. Not GitHub-only. Not a course. Not a Discord. Not a pitch-comp platform.
 
-**Expansion path:** Builders activate pages → opportunities get seeded from WNY orgs → builders apply/connect → orgs start posting directly → Buffalo becomes the default place WNY builders and orgs find each other. The builder page is the entry point. The opportunity connection is the retention loop.
+**Expansion path (see Wave Plan):** Wave 1 builder core → Wave 2 opportunity marketplace → Wave 3 mentor layer → Wave 4 ecosystem + content → Wave 5 contribution + governance → Wave 6 platform extension. Each wave opens a new side of the platform and is gated by the prior wave's validation.
 
-**Why now:** Application black holes (242 apps per opening, 0.4% callback). AI resume inflation means polish is noise — verified work is signal. WNY tech ecosystem hitting density (43North, TechBuffalo, Code Buffalo) but no infrastructure connecting builders to opportunities. The community exists. The connective tissue doesn't.
+**Why now:** Application black holes (242 apps per opening, 0.4% callback). AI resume inflation has destroyed polish as signal. WNY tech ecosystem has hit density (43North, TechBuffalo, Code Buffalo, 8+ universities, 50k+ students) but lacks connective tissue. The community exists. The infrastructure doesn't.
 
-**Falsification:** I'd be wrong if WNY builders don't activate even when handed a working product, or if the local opportunity pool is too thin to sustain engagement.
+**Falsification:** Wave 1 fails if WNY student entrepreneurs won't adopt a weekly check-in rhythm even when the UX is right. Path A fails if validated Wave 1 doesn't attract mentor/org supply by month 6.
 
-## Current Bet (Wedge)
+## Current Bet (Wedge — Wave 1)
 
-Builder-first. The accelerator works when a student or community builder signs up, connects GitHub, gets a live page, and finds a real opportunity they wouldn't have found otherwise. The builder page is the entry point. Opportunities are the retention loop. Orgs benefit, but the person we serve is the builder.
+**The weekly check-in is the wedge.** Every week, every builder posts what they shipped, what they learned, what they're stuck on, and what they're asking for. That single behavior creates the content of their public page, the signal for matching, the hook for mentors, and the evidence that compounds over time. Wave 1 ships *only* the surfaces needed to make that behavior real and rewarding. Everything else is downstream.
+
+## Strategic Path
+
+**Path: A — Multi-year platform build.** Full open-source accelerator platform across ~200 surfaces, 5 user types (builder, mentor, partner org, contributor, admin), sequenced into 6 waves over 18–36 months. Vision committed 2026-04-18.
+
+**Known open constraint:** team + funding. Solo founder can ship Wave 1. Wave 2+ requires a second engineer or 6–9 months. Wave 3+ requires a team of 3–5. To be resolved in parallel with Wave 1 execution. If unresolved by Wave 1 gate, the platform plan stalls at Wave 2.
+
+## Wave Plan
+
+| Wave | Months | Surfaces | User types | Validation gate |
+|------|--------|----------|-----------|-----------------|
+| **1 — Builder core** | 1–3 | `/dashboard/week`, `/dashboard/bet`, `/dashboard/projects`, `/dashboard/circle`, `/b/[handle]` motion-first redesign, `/b/[handle]/week/[n]` permalinks, `/api/evidence/url`, onboarding rewrite | builder, admin | 20 active builders, 60%+ weekly retention over 4 weeks, 5 builders with 8+ week arc |
+| **2 — Opportunity marketplace** | 4–6 | `/orgs/[slug]/dashboard`, `/orgs/[slug]/opportunities/*`, `/api/builders` search (ceiling Move 2), match engine, `/o/[slug]` shareable pages, `/contribute/opportunity` | + partner org, opportunity contributor | 10 orgs posting, 30 matches, 5 closed engagements |
+| **3 — Mentor layer** | 7–9 | `/mentor/dashboard`, `/m/[handle]`, `/dashboard/mentors`, `/contribute/mentor`, matching | + mentor | 20 mentors, 50 sessions logged, positive NPS both sides |
+| **4 — Ecosystem + content** | 10–12 | `/builders` directory + filters, `/leaderboard`, `/launches`, `/now`, `/stories`, `/events`, `/blog`, `/partners`, `/map`, `/resources` | + ambient (public, press, researchers) | Sustained organic traffic, non-WNY inbound, press/university coverage |
+| **5 — Contribution + governance** | 13–15 | `/contribute/*`, `/contribute/proposals`, `/contribute/governance`, RFC flow, `/data/*`, public API docs | + external contributor | 5+ external contributors, 2+ accepted RFCs, working governance |
+| **6 — Platform extension** | 16–18+ | Connectors (Stripe, Notion, Figma, Substack, X, LinkedIn, Instagram), mobile, `/embed`, full public API, webhooks, extensions, bots | + developers, integrators | Cash-flowing or funded, measurable network effects |
+
+**Cross-cutting (every wave):** auth consolidation, observability (telemetry, error tracking, uptime), Firestore indexing + rules at scale, security + audit logs, performance, accessibility, legal, admin panel evolution, moderation tooling.
+
+**Gates are hard.** If a wave misses its gate, we diagnose before advancing. No parallel wave work.
 
 ## State (2026-04-09)
 
@@ -348,11 +369,12 @@ One backend gap: `createManualWorkEntry` doesn't update `Project.lastActiveAt`. 
 
 ## Status
 
-stage: skeleton (advancing)
-last: build 2026-04-18 (System Release v0 — W1–W4 executed, W5 skipped per cut line)
-next: activate founder builder profile on buffaloprojects.com to validate Studio v0 curation loop with real data
+stage: skeleton (advancing) — entering Wave 1 of Path A platform build
+last: reframe 2026-04-18 (Path A committed — full open-source accelerator platform, 6 waves, Wave 1 scope next)
+next: /scope Wave 1 (builder core) → /todo work graph → build the weekly check-in surface as the wedge. In parallel: 5 conversations with WNY student entrepreneurs before code ships.
 
 **System Release v0 — shipped 2026-04-18:**
+
 - LOC: 84,592 → 53,207 (**-37%, ~31k lines removed**)
 - Routes: 87 → 62 (**-29%**)
 - Services: 30 → 15 (**-50%**)
@@ -703,6 +725,10 @@ New deferrals for System Release v0:
 - 2026-04-18 — SHIPPED: System Release v0 across 6 commits. W1 dead routes (cohorts, linkedin, org, share, builders, p, admin panels). W2a orphan services. W3 workspace/BMC surgery (44 workspace components, 11 import components, 5 workspace stores, database/ module, 10+ services, BMC block on public page, workspace creation in auth routes). W3b pod/legacyWorkspaces dashboard plumbing. W4 dead acceleratorService functions (pods, orgs, addComment, getPodMilestones). W5 component layer collapse skipped — consumers live, risk > reward. Net: -31,385 LOC (-37%), 25 routes deleted (-29%), 15 services deleted (-50%). Typecheck clean. 638 tests passing.
 - 2026-04-18 — DEFERRED: component layer collapse (ui-next, unified, buffalo-implicit) — consumers are live, layers not actively harming product. Revisit when touching nav or primitives for product reasons.
 - 2026-04-18 — NOTE: god object split in W4 was pruning-only, not splitting. acceleratorService stays as single file at 417 LOC. Ceiling Moves 2–3 (builder search, org self-serve) will decide whether to split when building new primitives on top.
+- 2026-04-18 — MAJOR REFRAME: Path A committed. Product is now explicitly a multi-sided open-source accelerator platform for WNY student entrepreneurs (all stages, pre-launch included). GitHub demoted to one connector. Weekly check-in becomes the wedge behavior. Sitemap expanded from portfolio-tool scope (~30 surfaces) to platform scope (~200 surfaces across 5 user types). Sequenced into 6 waves over 18–36 months with hard validation gates between waves. Wave 1 = builder core; Waves 2–6 deferred until predecessor gate opens.
+- 2026-04-18 — PIVOT CHAIN LOGGED: within a single session the frame shifted 5 times (features-and-systems → github-sync-issues → broaden-to-student-entrepreneurs → reframe-GitHub-as-one-road → commit-to-full-platform). Stacked, this is the archaeologist's exact failure pattern. Decision was taken anyway because founder explicitly chose Path A and committed. Risk logged: zero validated users, no team/funding resolved. If Wave 1 doesn't hit its gate, the pattern is the finding.
+- 2026-04-18 — OPEN CONSTRAINT: team + funding unresolved. Solo founder can ship Wave 1 over 3 months. Wave 2+ requires second engineer or 6–9 month solo extension. Wave 3+ requires team. To be resolved in parallel; if unresolved by Wave 1 gate, plan stalls at Wave 2.
+- 2026-04-18 — NEW VERSION TARGET: Wave 1 — Builder core. Next action: /scope to formally cut Wave 1 (IN/OUT, proves-it-when, build order), then /todo to rebuild work graph.
 - 2026-04-12 — IDENTIFIED: commit 469ab84 also replaced fake dashboard opportunities page (hardcoded "Coming Soon") with real board fetching live data. Added "View your page" link in dashboard header. Neither tracked as tasks but worth noting.
 - 2026-04-12 — REBUILT: work graph for Studio v0 curation framing. 10 tasks across 4 workstreams (3 done, 7 todo). 6-task critical path. Prior graph (build log framing) superseded — W2 restructured from check-in to curation (annotation + visibility), W3 (build streak) moved to deferred, new W3 (public page output verification) added. Core insight: curation surface is the only missing layer; all backend primitives exist.
 - 2026-04-12 — CONFIRMED: `ProofPageJourney.tsx:277-280` already renders `entry.annotation` as italic subtext when present. T3.1 is verification, not implementation.
