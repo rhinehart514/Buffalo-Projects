@@ -131,7 +131,6 @@ domain check:
 
 - 2026-04-13: 2026-04-13: /design full product surface — broadened from dev-builder to any college student. Renamed 'Buffalo Projects' → 'Buffalo' across all surfaces. Home page: cohort-first pitch (Summer 2026, 20 spots, free). Onboarding: 3 tracks (Builder/Creator/Explorer) replacing 2. Dashboard: 'Add what you're working on' before 'Connect GitHub (optional)'. SEO: student accelerator keywords replace developer portfolio. Emails updated. Track type extended (backward-compatible with existing 'operator' data).
 
-
 ## Signals
 
 _(captured via /scout)_
@@ -413,27 +412,32 @@ Remove all killed-thesis code and collapse redundant layers so the codebase only
 Lowest risk. No downstream consumers. Features already 404 in production.
 
 **T1.1** — Delete `app/api/cohorts/`
+
 - Why: cohort thesis killed; route files still ship.
 - Done means: directory gone, `pnpm typecheck` clean, grep for `api/cohorts` returns no callers.
 - Status: **TODO**
 
 **T1.2** — Delete `app/api/linkedin/`
+
 - Why: premature distribution surface, cut.
 - Done means: directory gone, typecheck clean, LinkedIn OAuth (in `firebaseAuth`) untouched and still works on signin.
 - Status: **TODO**
 
 **T1.3** — Delete `app/api/org/` and `app/api/organizations/`
+
 - Why: org onboarding deferred; Move 3 will build clean.
 - Done means: both directories gone, typecheck clean, admin panel org admin (if any) verified.
 - Status: **TODO**
 
 **T1.4** — Delete dead public pages: `app/(public)/builders`, `app/(public)/share`, `app/(public)/p`
+
 - Why: empty directory, LinkedIn share, dead project route.
 - Done means: directories gone, typecheck clean, middleware doesn't reference them.
 - Prerequisite: grep `/p/`, `/builders`, `/share` to confirm no active links in nav/footer/landing.
 - Status: **TODO**
 
 **T1.5** — Verify post-Phase-1: boot dev, walk login → dashboard → project detail → `/b/[handle]`
+
 - Done means: no regression; commit "chore: delete dead routes (cohorts, linkedin, org, share, builders)".
 - Prerequisite: T1.1–T1.4
 - Status: **TODO**
@@ -445,37 +449,44 @@ Lowest risk. No downstream consumers. Features already 404 in production.
 Services with zero consumers on the wedge. Grep-verify each before delete.
 
 **T2.1** — Delete `cohortService.ts`
+
 - Done means: file gone, grep `cohortService` returns 0 imports, typecheck clean.
 - Status: **TODO**
 
 **T2.2** — Delete `groupService.ts`, `localGroupService.ts`, `localGroupService.test.ts`
+
 - Why: group primitive from dead cohort/workspace thesis.
 - Done means: files gone, zero imports, typecheck clean.
 - Status: **TODO**
 
 **T2.3** — Delete `localWorkspaceService.ts`, `localWorkspaceService.test.ts`, `workspaceMetricsService.ts`
+
 - Why: workspace thesis dead; only consumed by workspace/ components (deleted in W3).
 - Done means: files gone, typecheck clean after W3 or shimmed to avoid order dependency.
 - Prerequisite: W3 complete, or grep shows only workspace/ consumers.
 - Status: **TODO**
 
 **T2.4** — Delete `geminiService.ts`
+
 - Why: AI chat cut.
 - Done means: file gone, `AIChatWidget` already deleted in W3, zero imports, typecheck clean.
 - Prerequisite: W3.T3.2
 - Status: **TODO**
 
 **T2.5** — Delete `urlAnalyzerService.ts`, `webScraperService.ts`
+
 - Why: no consumers on wedge (per 2026-04-10 audit).
 - Done means: files gone, zero imports, typecheck clean. If a consumer surfaces, re-evaluate.
 - Status: **TODO**
 
 **T2.6** — Delete stray `src/services/AI_EXTRACTION_IMPROVEMENTS.md`
+
 - Why: doc in services/ folder, not code.
 - Done means: file gone.
 - Status: **TODO**
 
 **T2.7** — Post-W2 verification
+
 - Done means: full test suite passes; commit "chore: delete dead services".
 - Prerequisite: T2.1–T2.6
 - Status: **TODO**
@@ -487,22 +498,26 @@ Services with zero consumers on the wedge. Grep-verify each before delete.
 The biggest single deletion. Unblocks `ui-next/` collapse in W5.
 
 **T3.1** — Delete `src/components/workspace/` (44 files)
+
 - Why: entire cohort workspace UI for killed thesis; consumed by exactly 1 page.
 - Done means: directory gone; delete or simplify the sole consumer (`edit/[code]/page.tsx`); typecheck clean.
 - Prerequisite: identify and handle the one consumer page — likely delete the route entirely.
 - Status: **TODO**
 
 **T3.2** — Delete `src/components/chat/AIChatWidget.tsx` and its import from `layout.tsx`
+
 - Why: AI chat cut.
 - Done means: component and import gone, typecheck clean, layout renders.
 - Status: **TODO**
 
 **T3.3** — Delete any remaining `/api/ai/chat` route if present
+
 - Done means: no ai chat routes remain.
 - Prerequisite: T3.2
 - Status: **TODO**
 
 **T3.4** — Post-W3 verification: click-through dashboard + project detail + public page
+
 - Done means: no regression; commit "chore: delete workspace + chat components".
 - Prerequisite: T3.1–T3.3
 - Status: **TODO**
@@ -514,27 +529,33 @@ The biggest single deletion. Unblocks `ui-next/` collapse in W5.
 `acceleratorService.ts` is 764 LOC mixing builders, vouches, opportunities, orgs. Split into domain services. Keep a shim for import stability.
 
 **T4.1** — Create `src/services/builderService.ts` with builder CRUD, handle, privacy, tags functions moved from acceleratorService
+
 - Done means: file exists, moved functions work identically, tests updated or passing.
 - Status: **TODO**
 
 **T4.2** — Create `src/services/vouchService.ts` with vouch token flow + storage
+
 - Done means: file exists, functions moved, consumers import from new path OR acceleratorService re-exports.
 - Status: **TODO**
 
 **T4.3** — Create `src/services/opportunityService.ts` with opportunity CRUD + applications
+
 - Done means: file exists, functions moved, admin panel + public board still work.
 - Status: **TODO**
 
 **T4.4** — Create `src/services/orgService.ts` with org entity CRUD (thin; Move 3 expands later)
+
 - Done means: file exists, only the minimum kept (CRUD, slug).
 - Status: **TODO**
 
 **T4.5** — Convert `acceleratorService.ts` to re-export shim (<20 lines)
+
 - Done means: file only re-exports from domain services; all existing imports still work; typecheck clean.
 - Prerequisite: T4.1–T4.4
 - Status: **TODO**
 
 **T4.6** — Full test suite + click-through after split
+
 - Done means: tests pass; login → create project → annotate entry → view public page works.
 - Prerequisite: T4.5
 - Status: **TODO**
@@ -546,24 +567,29 @@ The biggest single deletion. Unblocks `ui-next/` collapse in W5.
 Target: `ui/` (primitives) + `motion/` (animation only). Delete `ui-next/`, merge `unified/` + `buffalo-implicit/` into `ui/`.
 
 **T5.1** — Grep `ui-next/` consumers; confirm only workspace/ (deleted) or trivial common uses
+
 - Done means: inventory of every import from `ui-next/`.
 - Prerequisite: W3 complete
 - Status: **TODO**
 
 **T5.2** — Delete `ui-next/` (move any kept primitives into `ui/`)
+
 - Done means: directory gone, imports rewritten, typecheck clean.
 - Prerequisite: T5.1
 - Status: **TODO**
 
 **T5.3** — Merge `unified/` into `ui/`
+
 - Done means: `unified/` directory gone, imports updated.
 - Status: **TODO**
 
 **T5.4** — Merge `buffalo-implicit/` into `ui/`
+
 - Done means: `buffalo-implicit/` gone, imports updated.
 - Status: **TODO**
 
 **T5.5** — Post-W5 click-through: every page that renders in production still renders locally
+
 - Done means: no visual or functional regression.
 - Prerequisite: T5.1–T5.4
 - Status: **TODO**
@@ -573,14 +599,17 @@ Target: `ui/` (primitives) + `motion/` (animation only). Delete `ui-next/`, merg
 #### W6: Measure + Record
 
 **T6.1** — LOC before/after, route count before/after, service count before/after
+
 - Done means: numbers captured in PRODUCT.md Log.
 - Status: **TODO**
 
 **T6.2** — Update PRODUCT.md Architecture section to match new reality
+
 - Done means: Drift section reflects post-cleanup state; god object split documented.
 - Status: **TODO**
 
 **T6.3** — Reconcile coverage thresholds if needed
+
 - Done means: CI green; no artificially-lowered thresholds masking deletion gaps.
 - Status: **TODO**
 

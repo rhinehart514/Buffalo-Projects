@@ -239,13 +239,7 @@ export function AdminDashboard() {
         role="tablist"
         className="flex gap-0.5 sm:gap-1 border-b border-border overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0"
       >
-        {(
-          [
-            "applications",
-            "builders",
-            "opportunities",
-          ] as const
-        ).map((t) => (
+        {(["applications", "builders", "opportunities"] as const).map((t) => (
           <button
             key={t}
             role="tab"
@@ -428,7 +422,6 @@ export function AdminDashboard() {
             <OpportunitiesPanel />
           </m.div>
         )}
-
       </AnimatePresence>
     </PageShell>
   );

@@ -20,10 +20,7 @@ export interface Application {
   score?: number;
 }
 
-export type Tab =
-  | "applications"
-  | "builders"
-  | "opportunities";
+export type Tab = "applications" | "builders" | "opportunities";
 
 export interface CohortItem {
   id: string;

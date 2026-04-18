@@ -9,7 +9,6 @@
 // ── Re-export service delegations that the original file forwarded ──
 export { mediaUploadService } from "../mediaUploadService";
 export { userDataService } from "../userDataService";
-export { workspaceMetricsService } from "../workspaceMetricsService";
 
 // ── Re-export types ──
 export type {
@@ -60,17 +59,10 @@ export {
   deleteUserData,
 } from "./builders";
 
-export {
-  incrementViewCount,
-  incrementAppreciation,
-  adjustCommentCount,
-} from "./analytics";
-
 // ── Singleton object for backwards compatibility ──
 // Existing code uses `firebaseDatabase.methodName(...)` — this object
 // maps every method so those call sites keep working.
 
-import * as analytics from "./analytics";
 import * as builders from "./builders";
 import * as documents from "./documents";
 import * as journal from "./journal";
@@ -117,8 +109,4 @@ export const firebaseDatabase = {
   removeProjectFromShortlist: builders.removeProjectFromShortlist,
   deleteUserData: builders.deleteUserData,
 
-  // Analytics (deprecated)
-  incrementViewCount: analytics.incrementViewCount,
-  incrementAppreciation: analytics.incrementAppreciation,
-  adjustCommentCount: analytics.adjustCommentCount,
 } as const;

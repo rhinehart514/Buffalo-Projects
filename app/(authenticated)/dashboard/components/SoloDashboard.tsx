@@ -1000,7 +1000,6 @@ export function SoloDashboard({
               </Link>
             </div>
           </m.div>
-
         </div>
       </m.div>
     </div>
