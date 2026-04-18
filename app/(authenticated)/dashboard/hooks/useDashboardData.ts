@@ -7,7 +7,6 @@ import { celebrateMilestone } from "@/lib/celebrate";
 import { useAuthStore } from "@/stores/authStore";
 import type {
   Builder,
-  Organization,
   Pod,
   Project,
   Vouch,
@@ -60,7 +59,6 @@ export function useDashboardData() {
   const [podMilestones, setPodMilestones] = useState<WeeklyMilestone[]>([]);
   const [pod, setPod] = useState<Pod | null>(null);
   const [vouches, setVouches] = useState<Vouch[]>([]);
-  const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [workEntries, setWorkEntries] = useState<WorkEntry[]>([]);
   const [legacyWorkspaces, setLegacyWorkspaces] = useState<LegacyWorkspace[]>(
     [],
@@ -174,9 +172,6 @@ export function useDashboardData() {
         fetch("/api/opportunities", { headers, signal }).catch(() => null),
         fetch("/api/builder/projects", { headers, signal }).catch(() => null),
         fetch("/api/builder/vouches", { headers, signal }).catch(() => null),
-        fetch("/api/builder/organizations", { headers, signal }).catch(
-          () => null,
-        ),
         fetch("/api/builder/work-entries?limit=50", { headers, signal }).catch(
           () => null,
         ),
@@ -195,7 +190,6 @@ export function useDashboardData() {
         oppsRes,
         projectsRes,
         vouchesRes,
-        orgsRes,
         workEntriesRes,
         workspacesRes,
         podRes,
@@ -231,13 +225,6 @@ export function useDashboardData() {
           vouches: Vouch[];
         };
         setVouches(vouchesData.vouches ?? []);
-      }
-
-      if (orgsRes?.ok) {
-        const orgsData = (await orgsRes.json()) as {
-          organizations: Organization[];
-        };
-        setOrganizations(orgsData.organizations ?? []);
       }
 
       if (workEntriesRes?.ok) {
@@ -465,7 +452,6 @@ export function useDashboardData() {
     setMilestones,
     opportunities,
     vouches,
-    organizations,
     workEntries,
     legacyWorkspaces,
     podMembers,

@@ -23,9 +23,7 @@ export interface Application {
 export type Tab =
   | "applications"
   | "builders"
-  | "cohorts"
-  | "opportunities"
-  | "orgs";
+  | "opportunities";
 
 export interface CohortItem {
   id: string;

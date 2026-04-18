@@ -130,6 +130,8 @@ domain check:
 - 2026-04-13: 2026-04-13: /design home page — Hero+CTA+scroll pattern, primary: product screenshot of builder page, feel: warm/direct/fast. Removed mentor/org CTA (dead thesis). Reframed away from GitHub-specific to any-builder differentiation through proof of work.
 
 - 2026-04-13: 2026-04-13: /design full product surface — broadened from dev-builder to any college student. Renamed 'Buffalo Projects' → 'Buffalo' across all surfaces. Home page: cohort-first pitch (Summer 2026, 20 spots, free). Onboarding: 3 tracks (Builder/Creator/Explorer) replacing 2. Dashboard: 'Add what you're working on' before 'Connect GitHub (optional)'. SEO: student accelerator keywords replace developer portfolio. Emails updated. Track type extended (backward-compatible with existing 'operator' data).
+
+
 ## Signals
 
 _(captured via /scout)_
@@ -348,8 +350,8 @@ One backend gap: `createManualWorkEntry` doesn't update `Project.lastActiveAt`. 
 ## Status
 
 stage: skeleton (advancing)
-last: build 2026-04-12 (Studio v0 — all 10 tasks complete across 4 workstreams)
-next: deploy + activate own builder profile to test curation loop with real data
+last: todo 2026-04-18 (System Release v0 — 24 tasks across 6 workstreams, Create mode)
+next: execute W1 (dead routes, ~15 min, lowest risk) — in parallel, activate founder profile for Studio v0 validation
 
 ## Architecture
 
@@ -390,139 +392,250 @@ Verdict: Drifting. The codebase carries ~40% dead weight from killed theses (coh
 
 ## Todo
 
-> Mode: **Create** — Prior graph (build log framing) superseded by scope reframe to curation + credential. Rebuilt from `/scope` (Studio v0 curation, 2026-04-12) and codebase verification (2026-04-12).
+> Mode: **Create** — Prior Studio v0 graph complete (10/10 DONE). New version target: System Release v0. Rebuilt from `/build` spec (2026-04-18) and codebase verification (2026-04-18: `src/domain/` and `packages/mcp-server/` confirmed already deleted; workspace/ = 44 files; acceleratorService = 764 LOC).
 
 ### Version Target
 
-**Studio v0** — curation as the core dashboard behavior
+**System Release v0** — fully clean codebase, one component layer, god object split
 
-Release type: Proof
+Release type: System
 
 ### Version Objective
 
-Test whether builders will annotate and publish auto-captured GitHub activity on their project page — making the page grow from real work without portfolio maintenance.
+Remove all killed-thesis code and collapse redundant layers so the codebase only contains surfaces that serve Studio (curation) and the ceiling direction (AI-queryable credential). Make the next product version cheaper to ship.
 
 ### Workstreams
 
 ---
 
-#### W1: Dashboard Restructure (project cards as primary surface)
+#### W1: Dead Routes (API + public pages)
 
-The dashboard today shows a stats row + GitHub section + project cards in a bento grid. Studio v0 makes the project list the primary surface — each card is a door into the project's work entries.
+Lowest risk. No downstream consumers. Features already 404 in production.
 
-**T1.1** — Replace stats cockpit + GitHub section with project card grid as dashboard home
+**T1.1** — Delete `app/api/cohorts/`
+- Why: cohort thesis killed; route files still ship.
+- Done means: directory gone, `pnpm typecheck` clean, grep for `api/cohorts` returns no callers.
+- Status: **TODO**
 
-- Why: IN item #1. The current dashboard leads with StatCards and a GitHub heatmap. The builder's projects should be the hero — each card is a door to curate work. Stats and GitHub section become secondary or removed.
-- Prerequisite: none
-- Done means: `SoloDashboard.tsx` renders project cards as the primary content area. Stats row removed or collapsed to a single-line summary. GitHub section removed from dashboard home (lives on `/b/[handle]`). Empty state still links to `/dashboard/projects` to create first project.
-- Status: **DONE** — SoloDashboard rewritten. Project cards are hero surface with inline create/import, recent activity strip, sorted by recency. Sidebar simplified to just "Home" under Studio. Build streak moved to OUT per scope.
-- Files: `app/(authenticated)/dashboard/components/SoloDashboard.tsx`, `src/components/app-sidebar.tsx`
+**T1.2** — Delete `app/api/linkedin/`
+- Why: premature distribution surface, cut.
+- Done means: directory gone, typecheck clean, LinkedIn OAuth (in `firebaseAuth`) untouched and still works on signin.
+- Status: **TODO**
 
-**T1.2** — Make project cards navigate to project detail view
+**T1.3** — Delete `app/api/org/` and `app/api/organizations/`
+- Why: org onboarding deferred; Move 3 will build clean.
+- Done means: both directories gone, typecheck clean, admin panel org admin (if any) verified.
+- Status: **TODO**
 
-- Status: **DONE** — StudioProjectCard links to `/dashboard/projects/[id]` by design.
+**T1.4** — Delete dead public pages: `app/(public)/builders`, `app/(public)/share`, `app/(public)/p`
+- Why: empty directory, LinkedIn share, dead project route.
+- Done means: directories gone, typecheck clean, middleware doesn't reference them.
+- Prerequisite: grep `/p/`, `/builders`, `/share` to confirm no active links in nav/footer/landing.
+- Status: **TODO**
 
-**T1.3** — Remove CohortJoinCard from solo dashboard
-
-- Status: **DONE** — Already removed in prior cleanup. No cohort references in SoloDashboard.
-
----
-
-#### W2: Work Entry List + Curation (the core bet)
-
-The builder sees auto-captured entries inside a project, annotates them with context, and toggles visibility. This is the primary behavior Studio v0 tests.
-
-**T2.1** — Show work entries in ProjectDetailScreen filtered by project
-
-- Why: IN item #2. `ProjectDetailScreen` currently only shows project metadata editing (title, description, URLs). It has zero work entry awareness. The builder needs to see what's been captured (GitHub commits, releases, manual entries) inside the project context. `getWorkEntries(builderId, {projectId})` already supports this query.
-- Prerequisite: none
-- Done means: `ProjectDetailScreen.tsx` fetches work entries for the current project via `GET /api/builder/work-entries?projectId=X`. Entries render chronologically (newest first) with title, date, source badge (github_commit / github_release / manual). Empty state: "No entries yet. Connect GitHub or add one manually."
-- Status: **DONE** — ProjectWorkLog component already exists in ProjectDetailScreen.tsx with entry fetching by projectId, chronological display, source badges.
-
-**T2.2** — Add inline annotation + visibility controls to each work entry
-
-- Status: **DONE** — InlineAnnotation component added: click-to-edit annotation field (saves on blur/enter via PUT), public/private visibility toggle with optimistic UI. Both use existing `updateWorkEntry` API.
-- Files: `app/(authenticated)/dashboard/projects/[projectId]/ProjectDetailScreen.tsx`
-
-**T2.3** — Add manual work entry input as secondary action
-
-- Status: **DONE** — Already built. ProjectWorkLog has check-in input that POSTs to `/api/builder/work-entries` with `{title, projectId}`.
-
-**T2.4** — Update `lastActiveAt` on project after work entry creation
-
-- Status: **DONE** — Already implemented at `workEntryService.ts:416-423`. `createManualWorkEntry` updates `lastActiveAt` to `serverTimestamp()` when `projectId` is provided.
+**T1.5** — Verify post-Phase-1: boot dev, walk login → dashboard → project detail → `/b/[handle]`
+- Done means: no regression; commit "chore: delete dead routes (cohorts, linkedin, org, share, builders)".
+- Prerequisite: T1.1–T1.4
+- Status: **TODO**
 
 ---
 
-#### W3: Public Page Curation Output
+#### W2: Dead Services
 
-The payoff: curated entries with annotations render on the public project page so the builder can see the result of their curation.
+Services with zero consumers on the wedge. Grep-verify each before delete.
 
-**T3.1** — Verify annotation rendering on public project page
+**T2.1** — Delete `cohortService.ts`
+- Done means: file gone, grep `cohortService` returns 0 imports, typecheck clean.
+- Status: **TODO**
 
-- Why: IN item #5. `ProofPageJourney` already checks `entry.annotation` and renders it as italic subtext below the entry title (`ProofPageJourney.tsx:277-280`). This should already work. Task is verification + any polish needed, not new implementation.
-- Prerequisite: T2.2 (annotations must be saveable before they can render)
-- Done means: A work entry with `visibility: "public"` and a non-null `annotation` renders on `/b/[handle]` with annotation visible below the entry title. Verified in browser with real data.
-- Status: **DONE** — Verified. Full pipeline: PUT annotation → Firestore → `getWorkEntries(uid, {publicOnly:true})` → `ProofPageJourney` renders `entry.annotation` as italic subtext (line 277-280). Zero changes needed.
+**T2.2** — Delete `groupService.ts`, `localGroupService.ts`, `localGroupService.test.ts`
+- Why: group primitive from dead cohort/workspace thesis.
+- Done means: files gone, zero imports, typecheck clean.
+- Status: **TODO**
+
+**T2.3** — Delete `localWorkspaceService.ts`, `localWorkspaceService.test.ts`, `workspaceMetricsService.ts`
+- Why: workspace thesis dead; only consumed by workspace/ components (deleted in W3).
+- Done means: files gone, typecheck clean after W3 or shimmed to avoid order dependency.
+- Prerequisite: W3 complete, or grep shows only workspace/ consumers.
+- Status: **TODO**
+
+**T2.4** — Delete `geminiService.ts`
+- Why: AI chat cut.
+- Done means: file gone, `AIChatWidget` already deleted in W3, zero imports, typecheck clean.
+- Prerequisite: W3.T3.2
+- Status: **TODO**
+
+**T2.5** — Delete `urlAnalyzerService.ts`, `webScraperService.ts`
+- Why: no consumers on wedge (per 2026-04-10 audit).
+- Done means: files gone, zero imports, typecheck clean. If a consumer surfaces, re-evaluate.
+- Status: **TODO**
+
+**T2.6** — Delete stray `src/services/AI_EXTRACTION_IMPROVEMENTS.md`
+- Why: doc in services/ folder, not code.
+- Done means: file gone.
+- Status: **TODO**
+
+**T2.7** — Post-W2 verification
+- Done means: full test suite passes; commit "chore: delete dead services".
+- Prerequisite: T2.1–T2.6
+- Status: **TODO**
 
 ---
 
-#### W4: Cleanup / Dead Surface Removal
+#### W3: Dead Components (workspace + chat)
 
-Dead cohort plumbing still makes network requests on active surfaces.
+The biggest single deletion. Unblocks `ui-next/` collapse in W5.
 
-**T4.1** — Remove fake testimonials from landing page — **DONE** (469ab84)
+**T3.1** — Delete `src/components/workspace/` (44 files)
+- Why: entire cohort workspace UI for killed thesis; consumed by exactly 1 page.
+- Done means: directory gone; delete or simplify the sole consumer (`edit/[code]/page.tsx`); typecheck clean.
+- Prerequisite: identify and handle the one consumer page — likely delete the route entirely.
+- Status: **TODO**
 
-**T4.2** — Fix "Apply for the next cohort" CTA on join error page — **DONE** (469ab84)
+**T3.2** — Delete `src/components/chat/AIChatWidget.tsx` and its import from `layout.tsx`
+- Why: AI chat cut.
+- Done means: component and import gone, typecheck clean, layout renders.
+- Status: **TODO**
 
-**T4.3** — Fix join page metadata referencing "Cohort 1" — **DONE** (469ab84)
+**T3.3** — Delete any remaining `/api/ai/chat` route if present
+- Done means: no ai chat routes remain.
+- Prerequisite: T3.2
+- Status: **TODO**
 
-**T4.4** — Remove cohort-join plumbing from join/screen done step — **DONE** (already clean, no cohort references in current file)
+**T3.4** — Post-W3 verification: click-through dashboard + project detail + public page
+- Done means: no regression; commit "chore: delete workspace + chat components".
+- Prerequisite: T3.1–T3.3
+- Status: **TODO**
 
 ---
+
+#### W4: God Object Split
+
+`acceleratorService.ts` is 764 LOC mixing builders, vouches, opportunities, orgs. Split into domain services. Keep a shim for import stability.
+
+**T4.1** — Create `src/services/builderService.ts` with builder CRUD, handle, privacy, tags functions moved from acceleratorService
+- Done means: file exists, moved functions work identically, tests updated or passing.
+- Status: **TODO**
+
+**T4.2** — Create `src/services/vouchService.ts` with vouch token flow + storage
+- Done means: file exists, functions moved, consumers import from new path OR acceleratorService re-exports.
+- Status: **TODO**
+
+**T4.3** — Create `src/services/opportunityService.ts` with opportunity CRUD + applications
+- Done means: file exists, functions moved, admin panel + public board still work.
+- Status: **TODO**
+
+**T4.4** — Create `src/services/orgService.ts` with org entity CRUD (thin; Move 3 expands later)
+- Done means: file exists, only the minimum kept (CRUD, slug).
+- Status: **TODO**
+
+**T4.5** — Convert `acceleratorService.ts` to re-export shim (<20 lines)
+- Done means: file only re-exports from domain services; all existing imports still work; typecheck clean.
+- Prerequisite: T4.1–T4.4
+- Status: **TODO**
+
+**T4.6** — Full test suite + click-through after split
+- Done means: tests pass; login → create project → annotate entry → view public page works.
+- Prerequisite: T4.5
+- Status: **TODO**
+
+---
+
+#### W5: Component Layer Collapse
+
+Target: `ui/` (primitives) + `motion/` (animation only). Delete `ui-next/`, merge `unified/` + `buffalo-implicit/` into `ui/`.
+
+**T5.1** — Grep `ui-next/` consumers; confirm only workspace/ (deleted) or trivial common uses
+- Done means: inventory of every import from `ui-next/`.
+- Prerequisite: W3 complete
+- Status: **TODO**
+
+**T5.2** — Delete `ui-next/` (move any kept primitives into `ui/`)
+- Done means: directory gone, imports rewritten, typecheck clean.
+- Prerequisite: T5.1
+- Status: **TODO**
+
+**T5.3** — Merge `unified/` into `ui/`
+- Done means: `unified/` directory gone, imports updated.
+- Status: **TODO**
+
+**T5.4** — Merge `buffalo-implicit/` into `ui/`
+- Done means: `buffalo-implicit/` gone, imports updated.
+- Status: **TODO**
+
+**T5.5** — Post-W5 click-through: every page that renders in production still renders locally
+- Done means: no visual or functional regression.
+- Prerequisite: T5.1–T5.4
+- Status: **TODO**
+
+---
+
+#### W6: Measure + Record
+
+**T6.1** — LOC before/after, route count before/after, service count before/after
+- Done means: numbers captured in PRODUCT.md Log.
+- Status: **TODO**
+
+**T6.2** — Update PRODUCT.md Architecture section to match new reality
+- Done means: Drift section reflects post-cleanup state; god object split documented.
+- Status: **TODO**
+
+**T6.3** — Reconcile coverage thresholds if needed
+- Done means: CI green; no artificially-lowered thresholds masking deletion gaps.
+- Status: **TODO**
 
 ### Critical Path
 
 ```
-T1.1 (project cards replace stats cockpit)
-  → T1.2 (cards navigate to detail view)
-    → T2.1 (work entries visible in project detail)
-      → T2.2 (annotate + visibility controls — THE BET)
-        → T2.3 (manual entry input)
-          → T3.1 (verify annotation renders on public page)
+W1 (dead routes)
+  → W2 (dead services, minus workspace-dependent T2.3)
+    → W3 (workspace + chat components)
+      → W2.T2.3 (workspace services now safe to delete)
+        → W4 (god object split)
+          → W5 (component layer collapse)
+            → W6 (measure + document)
 ```
 
-**All tasks complete.** 10/10 done across 4 workstreams. Many primitives (T2.1, T2.3, T2.4, T4.4) were already built — the implementation gap was smaller than the todo graph suggested. New work: SoloDashboard rewrite (T1.1), InlineAnnotation curation UI (T2.2), sidebar simplification.
+**Cut line:** If W4 (god object) gets hairy, stop at W3. Dead-code deletion is 80% of the win. Splitting the god object is polish.
+
+---
+
+#### Studio v0 — ARCHIVED (all 10/10 DONE)
+
+Studio v0 (curation) graph retired 2026-04-18. See Log entries 2026-04-12 for history. Curation pipeline shipped: project cards dashboard, InlineAnnotation controls, public page annotation rendering. Awaiting activation with real user.
 
 ## Blockers
 
-1. **No real builder profile exists in production** — Studio v0 can be built and deployed, but "proves it when" requires a real human annotating 3+ entries in 14 days. Unblocked by: founder activates own profile first with GitHub connected, generating auto-captured entries to curate.
+1. **No real builder profile activates the curation loop** — Studio v0 is code-complete but unvalidated. Founder must connect own GitHub + curate 3+ entries to produce the first live instance. This blocker predates System Release v0 and is not resolved by cleanup. Parallel, not sequential.
 
-2. **ProjectDetailScreen has zero work entry awareness** — The current component is a metadata editor (title, description, URLs, visibility, cover image). Adding work entry list + curation UI is the largest single change in this version. Not blocked by anything external — just the biggest task.
+2. **Workspace service deletion (T2.3) depends on workspace component deletion (W3)** — `localWorkspaceService` and `workspaceMetricsService` are consumed primarily by `src/components/workspace/`. Must delete components first, then services. Handled in critical path.
+
+3. **God object split (W4) may expose hidden coupling** — `acceleratorService.ts` is imported in 45+ places per 2026-04-10 audit. Splitting may surface functions that reach across domain boundaries. Mitigation: keep re-export shim in place; do not force every consumer to migrate this release.
 
 ## Deferred
 
-1. **Build streak / activity grid** — Motivation, not mechanism. Returns as Studio v1 if curation proves sticky and frequency needs boosting.
+Still deferred from Studio v0 (unchanged):
 
-2. **Credential health indicator** — Second behavior stacked on curation. Returns after proving builders curate unprompted.
-
-3. **AI suggestions / description drafting** — Different hypothesis ("will builders accept AI content?"). Returns as Studio v2.
-
-4. **Multi-source auto-capture (Notion, Figma, Google)** — Each connector serves ~5% of builders. GitHub covers the majority. Returns after proving curation with GitHub entries.
-
+1. **Build streak / activity grid** — Motivation, not mechanism. Returns as Studio v1 if curation proves sticky.
+2. **Credential health indicator** — Second behavior stacked on curation.
+3. **AI suggestions / description drafting** — Different hypothesis. Returns as Studio v2.
+4. **Multi-source auto-capture** — GitHub covers majority. Returns after curation validated.
 5. **Vouch quick action on dashboard** — Button relocation, not the bet.
-
 6. **Cohort feed / social features** — Individual proof-of-work is the wedge.
+7. **Opportunity seeding** — Retention, not activation. Seed after curation loop proves out.
+8. **Manual outreach / recruiting builders** — After Studio activates with founder's own profile.
 
-7. **Dead code purge (40%)** — Real debt. System release after Studio proves curation.
+New deferrals for System Release v0:
 
-8. **Opportunity seeding** — Retention, not activation. After curation loop proves out.
+9. **Ceiling Move 2 — `/api/builders/search`** — Queryable builders endpoint. Built on top of cleaned `builderService` (W4). Next version target after System Release.
+10. **Ceiling Move 3 — Org self-serve onboarding** — Orgs post needs, see matched builders. Built on top of cleaned `orgService` (W4). Version after Move 2.
+11. **Full consumer migration off `acceleratorService` shim** — Keep shim permanently this release. Migrate when touching each consumer for product reasons.
+12. **Legal pages, domain rename, mobile polish** — Carried from prior.
 
-9. **LogWorkScreen refactor** — `/dashboard/log` has its own check-in input. May become redundant after Studio (curation moves to project detail). Evaluate post-ship.
+## Stale / Kill
 
-10. **Manual outreach (old T5.1-T5.3)** — Recruiting builders is next AFTER Studio ships. Activate own profile first.
-
-11. **Legal pages, domain rename, mobile polish** — Carried from prior deferrals. Same reasoning.
+- Studio v0 active tasks — all DONE, moved to archive block above.
+- Prior "Dead code purge (40%)" deferral — now promoted to this version's active scope (W1–W5).
 
 ## Log
 
@@ -543,6 +656,11 @@ T1.1 (project cards replace stats cockpit)
 - 2026-04-12 — CONFIRMED: `WorkEntry.annotation` field exists. `updateWorkEntry(builderId, entryId, {annotation, visibility})` exists (`workEntryService.ts:383`). Public page fetches with `publicOnly: true` (`b/[handle]/page.tsx:120`). Full curation pipeline needs zero schema changes.
 - 2026-04-12 — DONE: T4.1 (fake testimonials), T4.2 (cohort CTA), T4.3 (cohort metadata) — all completed in commit 469ab84. Landing page now shows open source statement. Join flow says "Create an account." Join metadata says "join Buffalo Projects."
 - 2026-04-12 — IDENTIFIED: `join/screen.tsx` still has full cohort-join plumbing in done step (ActiveCohort type, fetch, join handler, UI) despite text fix. Added as T4.4.
+- 2026-04-18 — NEW VERSION TARGET: System Release v0. User asked to restructure for scale (product shape + architecture). Routed to architecture first, product shape (ceiling Moves 2–3) deferred until base is clean.
+- 2026-04-18 — VERIFIED: `src/domain/` (1766 LOC DDD layer) and `packages/mcp-server/` already deleted. PRODUCT.md Architecture drift section overstated remaining debt. Current targets: workspace/ (44 files), acceleratorService (764 LOC), 4 dead API route dirs, 3 dead public page dirs, ~8 dead services, `ui-next`/`unified`/`buffalo-implicit` layers.
+- 2026-04-18 — CREATED: work graph for System Release v0. 24 tasks across 6 workstreams. Critical path: W1 → W2 (partial) → W3 → W2.T2.3 → W4 → W5 → W6. Cut line at W3 if W4 split gets hairy.
+- 2026-04-18 — SCOPE NOTE: god object split (W4) uses re-export shim strategy. `acceleratorService.ts` becomes ~20-line shim, consumers unchanged this release. Full migration deferred to organic touches.
+- 2026-04-18 — PROMOTED: "Dead code purge (40%)" from deferred (since 2026-04-12) to active scope as System Release v0. Studio v0 proved out the curation primitives; base is stable enough to cut.
 - 2026-04-12 — IDENTIFIED: commit 469ab84 also replaced fake dashboard opportunities page (hardcoded "Coming Soon") with real board fetching live data. Added "View your page" link in dashboard header. Neither tracked as tasks but worth noting.
 - 2026-04-12 — REBUILT: work graph for Studio v0 curation framing. 10 tasks across 4 workstreams (3 done, 7 todo). 6-task critical path. Prior graph (build log framing) superseded — W2 restructured from check-in to curation (annotation + visibility), W3 (build streak) moved to deferred, new W3 (public page output verification) added. Core insight: curation surface is the only missing layer; all backend primitives exist.
 - 2026-04-12 — CONFIRMED: `ProofPageJourney.tsx:277-280` already renders `entry.annotation` as italic subtext when present. T3.1 is verification, not implementation.

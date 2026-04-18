@@ -5,9 +5,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { ApplicationCard } from "./components/ApplicationCard";
-import { CohortsPanel } from "./components/CohortsPanel";
 import { OpportunitiesPanel } from "./components/OpportunitiesPanel";
-import { OrgsPanel } from "./components/OrgsPanel";
 import type { Application, BuilderItem, Tab } from "./types";
 
 import { PageShell } from "@/components/page-shell";
@@ -245,9 +243,7 @@ export function AdminDashboard() {
           [
             "applications",
             "builders",
-            "cohorts",
             "opportunities",
-            "orgs",
           ] as const
         ).map((t) => (
           <button
@@ -420,19 +416,6 @@ export function AdminDashboard() {
           </m.div>
         )}
 
-        {tab === "cohorts" && (
-          <m.div
-            key="cohorts"
-            variants={slideUp}
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            transition={smoothTransition}
-          >
-            <CohortsPanel />
-          </m.div>
-        )}
-
         {tab === "opportunities" && (
           <m.div
             key="opportunities"
@@ -446,18 +429,6 @@ export function AdminDashboard() {
           </m.div>
         )}
 
-        {tab === "orgs" && (
-          <m.div
-            key="orgs"
-            variants={slideUp}
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            transition={smoothTransition}
-          >
-            <OrgsPanel />
-          </m.div>
-        )}
       </AnimatePresence>
     </PageShell>
   );

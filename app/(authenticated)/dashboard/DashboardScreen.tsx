@@ -51,7 +51,6 @@ export function DashboardScreen() {
     milestones,
     opportunities,
     vouches,
-    organizations,
     workEntries,
     legacyWorkspaces,
     fetchData,
@@ -178,7 +177,6 @@ export function DashboardScreen() {
           projects={projects}
           vouches={vouches}
           workEntries={workEntries}
-          organizations={organizations}
           legacyWorkspaces={legacyWorkspaces}
           justConnectedGithub={searchParams.get("github") === "connected"}
           onProjectsUpdated={(imported) =>
