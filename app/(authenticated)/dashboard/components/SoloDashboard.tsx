@@ -15,6 +15,8 @@ import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { GitHubImportPicker } from "./GitHubImportPicker";
+import { StandoutCard } from "./StandoutCard";
+import { StudentIdentityCard } from "./StudentIdentityCard";
 
 import {
   butterTransition,
@@ -599,6 +601,12 @@ export function SoloDashboard({
         className="flex-1 min-h-0 px-5 py-6 md:px-8"
       >
         <div className="mx-auto max-w-3xl space-y-6">
+          {/* ── Student Identity (W1) ─────────────────────────────── */}
+          <StudentIdentityCard builder={builder} />
+
+          {/* ── Standout Score (W2) ───────────────────────────────── */}
+          <StandoutCard />
+
           {/* ── Active Project Module (dominant) ────────────────── */}
           <m.div
             initial={{ opacity: 0, y: -8 }}

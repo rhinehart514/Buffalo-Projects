@@ -138,6 +138,8 @@ export function middleware(request: NextRequest) {
     "/showcase", // Creation flow + legacy redirects
     "/project", // Legacy redirects only
     "/admin", // Admin dashboard
+    "/employer", // Employer surface (W3)
+    "/university", // University surface (W4)
   ] as const;
 
   // Standard Firebase auth cookie (preferred)

@@ -7,6 +7,8 @@ import { FieldValue } from "firebase-admin/firestore";
 
 import { adminDb } from "@/services/firebaseAdmin";
 import type {
+  AITool,
+  Availability,
   Builder,
   BuilderMode,
   Organization,
@@ -145,6 +147,12 @@ export async function createBuilder(data: {
   seekingTypes?: string[];
   projectTitle?: string;
   projectDescription?: string;
+  school?: string;
+  major?: string;
+  gradYear?: number;
+  targetRoles?: string[];
+  aiTools?: AITool[];
+  availability?: Availability;
 }): Promise<Builder> {
   const handle = data.name
     .toLowerCase()
@@ -166,6 +174,12 @@ export async function createBuilder(data: {
       : { currentWeek: 1 as Week }),
     tags: data.tags ?? [],
     ...(data.seekingTypes ? { seekingTypes: data.seekingTypes } : {}),
+    ...(data.school ? { school: data.school } : {}),
+    ...(data.major ? { major: data.major } : {}),
+    ...(data.gradYear ? { gradYear: data.gradYear } : {}),
+    ...(data.targetRoles?.length ? { targetRoles: data.targetRoles } : {}),
+    ...(data.aiTools?.length ? { aiTools: data.aiTools } : {}),
+    ...(data.availability ? { availability: data.availability } : {}),
     projectTitle: data.projectTitle ?? "",
     projectDescription: data.projectDescription ?? "",
     profilePublic: true,

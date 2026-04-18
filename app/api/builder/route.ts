@@ -9,7 +9,29 @@ import {
 } from "@/services/acceleratorService";
 import { adminDb } from "@/services/firebaseAdmin";
 import { createProject } from "@/services/projectService";
-import type { Track } from "@/types/accelerator";
+import type { AITool, Availability, Track } from "@/types/accelerator";
+
+const AVAILABILITY_VALUES: readonly Availability[] = [
+  "internship",
+  "full-time",
+  "freelance",
+  "not-looking",
+];
+
+const AI_TOOL_VALUES: readonly AITool[] = [
+  "claude",
+  "chatgpt",
+  "gemini",
+  "copilot",
+  "cursor",
+  "v0",
+  "replit",
+  "lovable",
+  "n8n",
+  "zapier",
+  "make",
+  "other",
+];
 
 export async function GET(request: Request) {
   const decoded = (await verifyAuth(request)) ?? (await verifyApiKey(request));
@@ -81,6 +103,12 @@ export async function POST(request: Request) {
       cohort?: string;
       tags?: string[];
       seekingTypes?: string[];
+      school?: string;
+      major?: string;
+      gradYear?: number;
+      targetRoles?: string[];
+      aiTools?: string[];
+      availability?: string;
     };
 
     if (!body.name?.trim()) {
@@ -100,6 +128,19 @@ export async function POST(request: Request) {
 
     const projectTitle = body.projectTitle?.trim() ?? "";
 
+    const aiTools = (body.aiTools ?? [])
+      .filter((t): t is AITool => AI_TOOL_VALUES.includes(t as AITool))
+      .slice(0, 12);
+    const availability: Availability | undefined =
+      body.availability &&
+      AVAILABILITY_VALUES.includes(body.availability as Availability)
+        ? (body.availability as Availability)
+        : undefined;
+    const targetRoles = (body.targetRoles ?? [])
+      .filter((r): r is string => typeof r === "string" && r.trim().length > 0)
+      .map((r) => r.trim())
+      .slice(0, 5);
+
     const builder = await createBuilder({
       uid: decoded.uid,
       name: body.name.trim(),
@@ -114,6 +155,16 @@ export async function POST(request: Request) {
       seekingTypes: (body.seekingTypes ?? []).slice(0, 7),
       projectTitle,
       projectDescription: body.projectDescription?.trim() ?? "",
+      ...(body.school?.trim() ? { school: body.school.trim() } : {}),
+      ...(body.major?.trim() ? { major: body.major.trim() } : {}),
+      ...(typeof body.gradYear === "number" &&
+      body.gradYear >= 2020 &&
+      body.gradYear <= 2040
+        ? { gradYear: body.gradYear }
+        : {}),
+      ...(targetRoles.length ? { targetRoles } : {}),
+      ...(aiTools.length ? { aiTools } : {}),
+      ...(availability ? { availability } : {}),
     });
 
     // Create default project in subcollection
@@ -148,6 +199,8 @@ const ALLOWED_STRING_FIELDS = [
   "avatarUrl",
   "metricLabel",
   "metricValue",
+  "school",
+  "major",
 ] as const;
 
 const MAX_TAGS = 10;
@@ -355,6 +408,64 @@ export async function PUT(request: Request) {
         },
       );
       updates["sectionOrder"] = order;
+    }
+
+    // ── Student identity fields ────────────────────────────────────
+    if ("gradYear" in body) {
+      const v = body["gradYear"];
+      if (v === null || v === undefined) {
+        // skip
+      } else if (typeof v !== "number" || v < 2020 || v > 2040) {
+        return NextResponse.json(
+          { error: "gradYear must be a number between 2020 and 2040" },
+          { status: 400 },
+        );
+      } else {
+        updates["gradYear"] = v;
+      }
+    }
+
+    if ("targetRoles" in body) {
+      if (!Array.isArray(body["targetRoles"])) {
+        return NextResponse.json(
+          { error: "targetRoles must be an array" },
+          { status: 400 },
+        );
+      }
+      updates["targetRoles"] = (body["targetRoles"] as unknown[])
+        .filter((r): r is string => typeof r === "string")
+        .map((r) => r.trim())
+        .filter((r) => r.length > 0 && r.length <= 80)
+        .slice(0, 5);
+    }
+
+    if ("aiTools" in body) {
+      if (!Array.isArray(body["aiTools"])) {
+        return NextResponse.json(
+          { error: "aiTools must be an array" },
+          { status: 400 },
+        );
+      }
+      updates["aiTools"] = (body["aiTools"] as unknown[])
+        .filter(
+          (t): t is AITool =>
+            typeof t === "string" && AI_TOOL_VALUES.includes(t as AITool),
+        )
+        .slice(0, 12);
+    }
+
+    if ("availability" in body && body["availability"] !== undefined) {
+      const v = body["availability"];
+      if (
+        typeof v !== "string" ||
+        !AVAILABILITY_VALUES.includes(v as Availability)
+      ) {
+        return NextResponse.json(
+          { error: "availability invalid" },
+          { status: 400 },
+        );
+      }
+      updates["availability"] = v;
     }
 
     // ── Metric timestamp ────────────────────────────────────────────

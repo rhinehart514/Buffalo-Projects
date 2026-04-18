@@ -164,6 +164,28 @@ export interface LinkedInProfile {
   syncedAt: string; // ISO
 }
 
+// ── Student Identity ────────────────────────────────────────────────
+
+export type Availability =
+  | "internship"
+  | "full-time"
+  | "freelance"
+  | "not-looking";
+
+export type AITool =
+  | "claude"
+  | "chatgpt"
+  | "gemini"
+  | "copilot"
+  | "cursor"
+  | "v0"
+  | "replit"
+  | "lovable"
+  | "n8n"
+  | "zapier"
+  | "make"
+  | "other";
+
 // ── Builder ─────────────────────────────────────────────────────────
 
 export interface Builder {
@@ -174,6 +196,13 @@ export interface Builder {
   track: Track;
   role: BuilderRole;
   mode: BuilderMode;
+  // Student identity (W1) — optional for legacy docs, required at new-user onboarding
+  school?: string;
+  major?: string;
+  gradYear?: number;
+  targetRoles?: string[];
+  aiTools?: AITool[];
+  availability?: Availability;
   podId?: string;
   cohort?: string; // "spring-2026"
   currentWeek?: Week;
@@ -403,6 +432,7 @@ export type OrgType =
   | "accelerator"
   | "vc"
   | "employer"
+  | "university"
   | "nonprofit"
   | "community"
   | "government";
