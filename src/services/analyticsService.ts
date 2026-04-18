@@ -249,18 +249,6 @@ class AnalyticsService {
     });
   }
 
-  // Track workspace events
-  static trackWorkspace(
-    action: string,
-    workspaceCode: string,
-    details?: AnalyticsProperties,
-  ) {
-    this.track(`workspace_${action}`, {
-      workspace_code: workspaceCode,
-      ...details,
-    });
-  }
-
   // Track tool usage
   static trackToolUsage(
     toolName: string,

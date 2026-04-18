@@ -38,7 +38,6 @@ function toProject(doc: DocumentSnapshot, builderId: string): Project {
     description,
     privacy,
     shareToken: data["shareToken"] as string | undefined,
-    workspaceCode: data["workspaceCode"] as string | undefined,
     projectUrl: data["projectUrl"] as string | undefined,
     githubRepoUrl: data["githubRepoUrl"] as string | undefined,
     projectUrlStatus: data["projectUrlStatus"] as
@@ -102,7 +101,6 @@ export async function createProject(
     title: string;
     description?: string;
     privacy?: ProjectPrivacy;
-    workspaceCode?: string;
     projectUrl?: string;
     githubRepoUrl?: string;
   },
@@ -126,7 +124,6 @@ export async function createProject(
     title: data.title,
     description: storedDescription,
     privacy,
-    workspaceCode: data.workspaceCode ?? null,
     projectUrl: data.projectUrl ?? null,
     githubRepoUrl: data.githubRepoUrl ?? null,
     coverImageUrl: null,
@@ -143,7 +140,6 @@ export async function createProject(
     title: data.title,
     description: data.description ?? "",
     privacy: data.privacy ?? "private",
-    workspaceCode: data.workspaceCode,
     projectUrl: data.projectUrl,
     githubRepoUrl: data.githubRepoUrl,
     order,

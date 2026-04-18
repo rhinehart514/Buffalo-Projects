@@ -33,7 +33,6 @@ export async function POST(request: Request) {
       title?: string;
       description?: string;
       privacy?: string;
-      workspaceCode?: string;
       projectUrl?: string;
       githubRepoUrl?: string;
     };
@@ -66,7 +65,6 @@ export async function POST(request: Request) {
       title: body.title.trim(),
       description: body.description?.trim(),
       privacy,
-      workspaceCode: body.workspaceCode,
       projectUrl: body.projectUrl?.trim(),
       githubRepoUrl: body.githubRepoUrl?.trim(),
     });

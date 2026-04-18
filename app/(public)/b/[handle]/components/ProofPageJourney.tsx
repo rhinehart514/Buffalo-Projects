@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { ActivityHeatmapWrapper } from "../ActivityHeatmapWrapper";
 import {
   AnimatedMilestoneCard,
@@ -182,7 +180,6 @@ export function ProofPageJourney({
   newMilestones = [],
   projects = [],
   workEntries = [],
-  handle,
   commitActivity,
 }: Props) {
   const isSolo = builder.mode === "solo";
@@ -211,12 +208,6 @@ export function ProofPageJourney({
           <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
             THE JOURNEY
           </p>
-          <Link
-            href={`/b/${handle}/project`}
-            className="text-xs text-primary/60 hover:text-primary transition-colors"
-          >
-            View full project &rarr;
-          </Link>
         </div>
 
         {/* Only show the heatmap when there's actual activity to display.

@@ -26,9 +26,7 @@ import {
   getMatchedOpportunities,
   getMilestones as getLegacyMilestones,
   getVouchesForBuilder,
-  getWorkspaceByCode,
 } from "@/services/acceleratorService";
-import type { WorkspaceData } from "@/services/acceleratorService";
 import { getMilestones as getNewMilestones } from "@/services/milestoneService";
 import { getWorkEntries } from "@/services/workEntryService";
 import type {
@@ -107,7 +105,6 @@ export default async function BuilderProofPage({
   let newMilestones: Milestone[] = [];
   let opportunities: Awaited<ReturnType<typeof getMatchedOpportunities>> = [];
   let vouches: Awaited<ReturnType<typeof getVouchesForBuilder>> = [];
-  let workspace: WorkspaceData | null = null;
   let projects: Awaited<ReturnType<typeof getBuilderProjects>> = [];
   let workEntries: WorkEntry[] = [];
 
@@ -127,10 +124,6 @@ export default async function BuilderProofPage({
       getBuilderProjects(builder.uid),
       getWorkEntries(builder.uid, { publicOnly: true, limit: 50 }),
     ]);
-    // Fetch workspace data if builder has one (for canvas → project page sync)
-    if (builder.workspaceCode) {
-      workspace = await getWorkspaceByCode(builder.workspaceCode);
-    }
   } catch (_err) {
     // Firestore indexes may not be ready yet — degrade gracefully
   }
@@ -254,85 +247,7 @@ export default async function BuilderProofPage({
         </div>
       ) : null,
 
-    "project-thinking": workspace?.bmcData
-      ? (() => {
-          const blocks = Object.entries(workspace.bmcData);
-          const filledBlocks = blocks.filter(
-            ([, v]) => v.items && v.items.length > 0,
-          );
-          if (filledBlocks.length === 0) {
-            return null;
-          }
-
-          const valueProp = workspace.bmcData["valuePropositions"]?.items;
-          const customers = workspace.bmcData["customerSegments"]?.items;
-          const solution = workspace.bmcData["yourSolution"]?.items;
-          const stakeholders = workspace.bmcData["stakeholders"]?.items;
-
-          return (
-            <ScrollReveal>
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                    PROJECT THINKING
-                  </p>
-                  <Link
-                    href={`/b/${handle}/project`}
-                    className="text-xs text-primary/60 hover:text-primary transition-colors"
-                  >
-                    See full project →
-                  </Link>
-                </div>
-                <div className="rounded-lg border border-border bg-card p-4 space-y-3">
-                  {valueProp && valueProp.length > 0 && (
-                    <div>
-                      <p className="text-[10px] text-muted-foreground uppercase mb-1">
-                        Value Proposition
-                      </p>
-                      <p className="text-sm text-foreground/70">
-                        {valueProp.join(", ")}
-                      </p>
-                    </div>
-                  )}
-                  {solution && solution.length > 0 && (
-                    <div>
-                      <p className="text-[10px] text-muted-foreground uppercase mb-1">
-                        Solution
-                      </p>
-                      <p className="text-sm text-foreground/70">
-                        {solution.join(", ")}
-                      </p>
-                    </div>
-                  )}
-                  {customers && customers.length > 0 && (
-                    <div>
-                      <p className="text-[10px] text-muted-foreground uppercase mb-1">
-                        Customer Segments
-                      </p>
-                      <p className="text-sm text-foreground/70">
-                        {customers.join(", ")}
-                      </p>
-                    </div>
-                  )}
-                  {stakeholders && stakeholders.length > 0 && (
-                    <div>
-                      <p className="text-[10px] text-muted-foreground uppercase mb-1">
-                        Stakeholders
-                      </p>
-                      <p className="text-sm text-foreground/70">
-                        {stakeholders.join(", ")}
-                      </p>
-                    </div>
-                  )}
-                  <p className="text-[10px] text-foreground/30">
-                    {filledBlocks.length} of {blocks.length} blocks explored
-                  </p>
-                </div>
-              </div>
-            </ScrollReveal>
-          );
-        })()
-      : null,
+    "project-thinking": null,
 
     vouches:
       vouches.length > 0 ? (

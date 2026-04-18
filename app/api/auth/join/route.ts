@@ -179,12 +179,6 @@ export async function POST(request: Request) {
       displayName: appData.name,
     });
 
-    const chars = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
-    let workspaceCode = "BUF-";
-    for (let i = 0; i < 4; i++) {
-      workspaceCode += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-
     const projectTitle = appData.whatToBuild || appData.startupStatus || "";
 
     let handle = appData.name
@@ -210,67 +204,13 @@ export async function POST(request: Request) {
         email: normalizedEmail,
         track,
         role: "builder",
-        podId: appData.podId || "",
-        cohort: "spring-2026",
-        currentWeek: 1,
         status: "active",
         tags: track === "builder" ? ["startup"] : ["operations", "automation"],
-        workspaceCode,
         projectTitle,
         projectDescription: "",
         profilePublic: false,
         createdAt: new Date(),
         lastActiveAt: new Date(),
-      });
-
-      batch.set(adminDb.collection("workspaces").doc(workspaceCode), {
-        code: workspaceCode,
-        projectName: projectTitle || "My Project",
-        description: projectTitle,
-        projectDescription: projectTitle,
-        oneLiner: "",
-        slug: handle,
-        creator: appData.name,
-        userId: userRecord.uid,
-        tags: track === "builder" ? ["startup"] : ["operations", "automation"],
-        stage: "idea",
-        category: track === "builder" ? "startup" : "other",
-        isPublic: false,
-        visibility: "private",
-        bmcData:
-          track === "builder"
-            ? {
-                keyPartners: { items: [] },
-                keyActivities: { items: [] },
-                keyResources: { items: [] },
-                valuePropositions: { items: [] },
-                customerRelationships: { items: [] },
-                channels: { items: [] },
-                customerSegments: { items: [] },
-                costStructure: { items: [] },
-                revenueStreams: { items: [] },
-              }
-            : {
-                // Impact Canvas — 6 blocks for operator track
-                currentState: { items: [] },
-                rootCauses: { items: [] },
-                stakeholders: { items: [] },
-                desiredState: { items: [] },
-                yourSolution: { items: [] },
-                impactMetrics: { items: [] },
-              },
-        journal: [],
-        versions: [],
-        pivots: [],
-        chatMessages: [],
-        documents: [],
-        contextNotes: [],
-        gives: [],
-        asks: [],
-        assets: [],
-        embeds: [],
-        createdAt: new Date().toISOString(),
-        lastModified: new Date().toISOString(),
       });
 
       batch.update(appDoc.ref, { inviteStatus: "claimed" });

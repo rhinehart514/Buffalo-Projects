@@ -190,11 +190,8 @@ describe("POST /api/builder", () => {
       track: "builder",
       tags: [],
     };
-    const updatedWithWorkspace = { ...created, workspaceCode: "BUF-XXXX" };
     vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
-    vi.mocked(getBuilder)
-      .mockResolvedValueOnce(null) // first call: check if exists
-      .mockResolvedValueOnce(updatedWithWorkspace as any); // second call: after workspace creation
+    vi.mocked(getBuilder).mockResolvedValue(null);
     vi.mocked(createBuilder).mockResolvedValue(created as any);
     vi.mocked(updateBuilder).mockResolvedValue(undefined);
 
@@ -202,7 +199,7 @@ describe("POST /api/builder", () => {
     const data = await res.json();
 
     expect(res.status).toBe(201);
-    expect(data.builder).toEqual(updatedWithWorkspace);
+    expect(data.builder).toEqual(created);
     expect(vi.mocked(createBuilder)).toHaveBeenCalledWith(
       expect.objectContaining({
         uid: "user-1",
@@ -212,24 +209,11 @@ describe("POST /api/builder", () => {
         mode: "solo",
       }),
     );
-    // Verify workspace was created in Firestore
-    expect(mockSet).toHaveBeenCalledWith(
-      expect.objectContaining({
-        userId: "user-1",
-        projectName: "My Project",
-      }),
-    );
-    // Verify builder was updated with defaultProjectId and workspaceCode
+    // Verify default project was linked to builder
     expect(vi.mocked(updateBuilder)).toHaveBeenCalledWith(
       "user-1",
       expect.objectContaining({
         defaultProjectId: "proj-1",
-      }),
-    );
-    expect(vi.mocked(updateBuilder)).toHaveBeenCalledWith(
-      "user-1",
-      expect.objectContaining({
-        workspaceCode: expect.stringMatching(/^BUF-/),
       }),
     );
   });
@@ -294,9 +278,7 @@ describe("POST /api/builder", () => {
 
   it("sanitizes tags: trims, lowercases, limits to 10", async () => {
     vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
-    vi.mocked(getBuilder)
-      .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce({ uid: "user-1", tags: [] } as any);
+    vi.mocked(getBuilder).mockResolvedValue(null);
     vi.mocked(createBuilder).mockResolvedValue({
       uid: "user-1",
       handle: "jane",
@@ -319,9 +301,7 @@ describe("POST /api/builder", () => {
 
   it("defaults track to builder when invalid", async () => {
     vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
-    vi.mocked(getBuilder)
-      .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce({ uid: "user-1" } as any);
+    vi.mocked(getBuilder).mockResolvedValue(null);
     vi.mocked(createBuilder).mockResolvedValue({
       uid: "user-1",
       handle: "jane",

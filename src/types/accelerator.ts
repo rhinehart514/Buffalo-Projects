@@ -56,7 +56,6 @@ export interface Project {
   description: string;
   privacy: ProjectPrivacy;
   shareToken?: string; // nanoid(21) for link-sharing
-  workspaceCode?: string; // optional link to BMC workspace
   projectUrl?: string;
   githubRepoUrl?: string;
   projectUrlStatus?: "live" | "down" | "unknown";
@@ -181,7 +180,6 @@ export interface Builder {
   status?: "active" | "completed";
   tags: string[];
   seekingTypes?: string[];
-  workspaceCode?: string;
   /** @deprecated Use projects subcollection instead */
   projectTitle: string;
   /** @deprecated Use projects subcollection instead */

@@ -414,7 +414,7 @@ function sectionHasContent(sectionId: string, builder: Builder): boolean {
     case "projects":
       return !!builder.projectUrl;
     case "project-thinking":
-      return !!builder.workspaceCode;
+      return false;
     case "vouches":
       return false; // Can't check from builder data alone
     case "journey":
@@ -603,29 +603,6 @@ function SectionContent({
             ) : (
               <span className="text-muted-foreground/50">
                 Add a project URL in the dashboard to show your work here.
-              </span>
-            )}
-          </div>
-        </div>
-      );
-
-    case "project-thinking":
-      return (
-        <div className="space-y-2">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-            PROJECT THINKING
-          </p>
-          <div className="rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground">
-            {builder.workspaceCode ? (
-              <span>
-                Linked to workspace{" "}
-                <span className="font-mono text-xs">
-                  {builder.workspaceCode}
-                </span>
-              </span>
-            ) : (
-              <span className="text-muted-foreground/50">
-                Link a workspace to show your strategic thinking.
               </span>
             )}
           </div>

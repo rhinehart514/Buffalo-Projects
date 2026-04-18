@@ -261,35 +261,6 @@ export async function listBuildersByPod(podId: string): Promise<Builder[]> {
   );
 }
 
-// ── Workspaces (server-side read for project page sync) ───────────────
-
-export interface WorkspaceData {
-  bmcData?: Record<string, { items: string[] }>;
-  projectName?: string;
-  description?: string;
-  versions?: unknown[];
-  pivots?: unknown[];
-  stage?: string;
-}
-
-export async function getWorkspaceByCode(
-  code: string,
-): Promise<WorkspaceData | null> {
-  const snap = await adminDb.collection("workspaces").doc(code).get();
-  if (!snap.exists) {
-    return null;
-  }
-  const data = snap.data() as Record<string, unknown>;
-  return {
-    bmcData: data["bmcData"] as WorkspaceData["bmcData"],
-    projectName: data["projectName"] as string | undefined,
-    description: data["description"] as string | undefined,
-    versions: data["versions"] as unknown[] | undefined,
-    pivots: data["pivots"] as unknown[] | undefined,
-    stage: data["stage"] as string | undefined,
-  };
-}
-
 // ── Pods ────────────────────────────────────────────────────────────
 
 export async function getPod(podId: string): Promise<Pod | null> {
