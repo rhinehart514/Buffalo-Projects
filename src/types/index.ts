@@ -783,4 +783,3 @@ export interface UserPreferences {
   notifications: boolean;
   emailNotifications?: boolean;
 }
-

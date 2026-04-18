@@ -14,8 +14,6 @@ import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import type { LegacyWorkspace } from "../hooks/useDashboardData";
-
 import { GitHubImportPicker } from "./GitHubImportPicker";
 
 import {
@@ -41,7 +39,6 @@ interface SoloDashboardProps {
   projects?: Project[];
   vouches?: Vouch[];
   workEntries?: WorkEntry[];
-  legacyWorkspaces?: LegacyWorkspace[];
   justConnectedGithub?: boolean;
   onProjectsUpdated?: (projects: Project[]) => void;
 }
@@ -484,7 +481,6 @@ export function SoloDashboard({
   vouches: _vouches = [],
   workEntries = [],
   opportunities = [],
-  legacyWorkspaces = [],
   justConnectedGithub = false,
   onProjectsUpdated,
 }: SoloDashboardProps) {
@@ -540,7 +536,7 @@ export function SoloDashboard({
 
   const activeProject = sortedProjects[0] ?? null;
   const otherProjects = sortedProjects.slice(1);
-  const hasProjects = allProjects.length > 0 || legacyWorkspaces.length > 0;
+  const hasProjects = allProjects.length > 0;
 
   // Stats
   const publicCount = allProjects.filter((p) => p.privacy === "public").length;
@@ -877,7 +873,7 @@ export function SoloDashboard({
           )}
 
           {/* ── Other Projects ─────────────────────────────────── */}
-          {(otherProjects.length > 0 || legacyWorkspaces.length > 0) && (
+          {otherProjects.length > 0 && (
             <m.div variants={staggerItem}>
               <div className="flex items-center justify-between mb-3">
                 <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
@@ -939,25 +935,6 @@ export function SoloDashboard({
                     lastActive={p.lastActiveAt}
                     recentDays={entryDaysByProject.get(p.id) ?? new Set()}
                   />
-                ))}
-                {legacyWorkspaces.map((ws) => (
-                  <m.div
-                    key={ws.id}
-                    variants={staggerItem}
-                    className="rounded-xl border border-border bg-card p-4"
-                  >
-                    <p className="text-sm font-semibold text-foreground truncate mb-1">
-                      {ws.projectName || "Untitled Project"}
-                    </p>
-                    <p className="text-xs text-muted-foreground line-clamp-2">
-                      {ws.oneLiner || ws.description || "Legacy project"}
-                    </p>
-                    {ws.stage && (
-                      <span className="mt-2 inline-block rounded-full bg-secondary px-2 py-0.5 text-[9px] font-medium text-muted-foreground uppercase tracking-wider">
-                        {ws.stage}
-                      </span>
-                    )}
-                  </m.div>
                 ))}
               </m.div>
             </m.div>

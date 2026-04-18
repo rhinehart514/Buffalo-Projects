@@ -253,7 +253,7 @@ export interface Comment {
 export interface WeeklyMilestone {
   id: string; // `${builderId}_week${week}`
   builderId: string;
-  podId: string;
+  podId?: string;
   week: Week;
   shipped: string;
   learned: string;

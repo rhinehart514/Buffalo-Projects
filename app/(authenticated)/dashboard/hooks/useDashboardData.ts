@@ -7,7 +7,6 @@ import { celebrateMilestone } from "@/lib/celebrate";
 import { useAuthStore } from "@/stores/authStore";
 import type {
   Builder,
-  Pod,
   Project,
   Vouch,
   Week,
@@ -15,30 +14,6 @@ import type {
   WorkEntry,
   Opportunity,
 } from "@/types/accelerator";
-
-export interface LegacyWorkspace {
-  id: string;
-  code?: string;
-  projectName?: string;
-  description?: string;
-  oneLiner?: string;
-  stage?: string;
-  category?: string;
-  isPublic?: boolean;
-  projectUrl?: string;
-  valueProposition?: string;
-  lastModified: string | null;
-  createdAt: string | null;
-}
-
-interface PodMember {
-  uid: string;
-  name: string;
-  handle: string;
-  track: string;
-  currentWeek?: number;
-  [key: string]: unknown;
-}
 
 type ViewState =
   | "loading"
@@ -55,15 +30,8 @@ export function useDashboardData() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [milestones, setMilestones] = useState<WeeklyMilestone[]>([]);
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
-  const [podMembers, setPodMembers] = useState<PodMember[]>([]);
-  const [podMilestones, setPodMilestones] = useState<WeeklyMilestone[]>([]);
-  const [pod, setPod] = useState<Pod | null>(null);
   const [vouches, setVouches] = useState<Vouch[]>([]);
   const [workEntries, setWorkEntries] = useState<WorkEntry[]>([]);
-  const [legacyWorkspaces, setLegacyWorkspaces] = useState<LegacyWorkspace[]>(
-    [],
-  );
-  const [podNewComments, setPodNewComments] = useState(0);
   const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(
     null,
   );
@@ -89,38 +57,6 @@ export function useDashboardData() {
     const id = setInterval(tick, 10000);
     return () => clearInterval(id);
   }, [lastRefreshed]);
-
-  // Compute new-comment count from pod milestones
-  useEffect(() => {
-    if (!pod || podMilestones.length === 0) {
-      return;
-    }
-    const key = `buffalo-pod-seen-${pod.id}`;
-    const stored = localStorage.getItem(key);
-    const lastSeen = stored ? Number(stored) : 0;
-    if (!lastSeen) {
-      return;
-    }
-    let total = 0;
-    for (const m of podMilestones) {
-      if (!m.comments) {
-        continue;
-      }
-      for (const c of m.comments) {
-        if (!c.createdAt) {
-          continue;
-        }
-        const ts =
-          c.createdAt instanceof Date
-            ? c.createdAt.getTime()
-            : new Date(String(c.createdAt)).getTime();
-        if (!isNaN(ts) && ts > lastSeen) {
-          total++;
-        }
-      }
-    }
-    setPodNewComments(total);
-  }, [pod, podMilestones]);
 
   const fetchData = useCallback(async () => {
     const controller = new AbortController();
@@ -175,15 +111,7 @@ export function useDashboardData() {
         fetch("/api/builder/work-entries?limit=50", { headers, signal }).catch(
           () => null,
         ),
-        fetch("/api/builder/workspaces", { headers, signal }).catch(() => null),
       ];
-
-      // Fetch pod data if builder has a pod
-      if (builderData.builder.podId) {
-        parallelFetches.push(
-          fetch("/api/pod", { headers, signal }).catch(() => null),
-        );
-      }
 
       const [
         milestonesRes,
@@ -191,8 +119,6 @@ export function useDashboardData() {
         projectsRes,
         vouchesRes,
         workEntriesRes,
-        workspacesRes,
-        podRes,
       ] = await Promise.all(parallelFetches);
 
       if (milestonesRes?.ok) {
@@ -232,24 +158,6 @@ export function useDashboardData() {
           entries: WorkEntry[];
         };
         setWorkEntries(workEntriesData.entries ?? []);
-      }
-
-      if (workspacesRes?.ok) {
-        const workspacesData = (await workspacesRes.json()) as {
-          workspaces: LegacyWorkspace[];
-        };
-        setLegacyWorkspaces(workspacesData.workspaces ?? []);
-      }
-
-      if (podRes?.ok) {
-        const podData = (await podRes.json()) as {
-          pod: Pod | null;
-          members: PodMember[];
-          milestones: WeeklyMilestone[];
-        };
-        setPod(podData.pod);
-        setPodMembers(podData.members ?? []);
-        setPodMilestones(podData.milestones ?? []);
       }
 
       setViewState("dashboard");
@@ -318,7 +226,6 @@ export function useDashboardData() {
       const optimisticMilestone: WeeklyMilestone = {
         id: `${builder.uid}_week${week}`,
         builderId: builder.uid,
-        podId: builder.podId ?? "",
         week,
         shipped: data.shipped,
         learned: data.learned,
@@ -453,11 +360,6 @@ export function useDashboardData() {
     opportunities,
     vouches,
     workEntries,
-    legacyWorkspaces,
-    podMembers,
-    podMilestones,
-    pod,
-    podNewComments,
     refreshAgo,
     fetchData,
     handleSubmitMilestone,

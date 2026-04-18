@@ -228,34 +228,6 @@ describe("SoloDashboard (Command Center)", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows legacy workspaces", () => {
-    render(
-      <SoloDashboard
-        builder={makeBuilder()}
-        displayName="Test"
-        milestones={[]}
-        opportunities={[]}
-        projects={[makeProject()]}
-        workEntries={[]}
-        legacyWorkspaces={[
-          {
-            id: "ws1",
-            projectName: "Old Project",
-            description: "From months ago",
-            oneLiner: "My old pitch",
-            stage: "prototype",
-            lastModified: null,
-            createdAt: null,
-          },
-        ]}
-      />,
-    );
-
-    expect(screen.getByText("Old Project")).toBeInTheDocument();
-    expect(screen.getByText("My old pitch")).toBeInTheDocument();
-    expect(screen.getByText("prototype")).toBeInTheDocument();
-  });
-
   it("shows integrations section with GitHub status", () => {
     render(
       <SoloDashboard
