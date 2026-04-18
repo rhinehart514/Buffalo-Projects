@@ -113,13 +113,8 @@ export function useDashboardData() {
         ),
       ];
 
-      const [
-        milestonesRes,
-        oppsRes,
-        projectsRes,
-        vouchesRes,
-        workEntriesRes,
-      ] = await Promise.all(parallelFetches);
+      const [milestonesRes, oppsRes, projectsRes, vouchesRes, workEntriesRes] =
+        await Promise.all(parallelFetches);
 
       if (milestonesRes?.ok) {
         const milestonesData = (await milestonesRes.json()) as {

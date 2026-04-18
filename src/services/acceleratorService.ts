@@ -1,6 +1,6 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // BUFFALO PROJECTS — ACCELERATOR SERVICE
-// Firebase CRUD for builders, pods, milestones, opportunities
+// Firebase CRUD for builders, milestones, opportunities, vouches
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import { FieldValue } from "firebase-admin/firestore";
@@ -10,18 +10,14 @@ import type {
   Builder,
   BuilderMode,
   Organization,
-  OrgType,
-  OrgStatus,
-  Pod,
   Project,
   WeeklyMilestone,
   Opportunity,
   Application,
-  Comment,
   Track,
   BuilderRole,
-  Week,
   Vouch,
+  Week,
 } from "@/types/accelerator";
 
 // ── Helpers ─────────────────────────────────────────────────────────
@@ -251,68 +247,6 @@ export async function listPublicBuilders(): Promise<Builder[]> {
   return builders.slice(0, 100);
 }
 
-export async function listBuildersByPod(podId: string): Promise<Builder[]> {
-  const snap = await adminDb
-    .collection("builders")
-    .where("podId", "==", podId)
-    .get();
-  return snap.docs.map((d) =>
-    stripSensitiveFields({ uid: d.id, ...d.data() } as Builder),
-  );
-}
-
-// ── Pods ────────────────────────────────────────────────────────────
-
-export async function getPod(podId: string): Promise<Pod | null> {
-  const snap = await adminDb.collection("pods").doc(podId).get();
-  if (!snap.exists) {
-    return null;
-  }
-  return { id: snap.id, ...snap.data() } as Pod;
-}
-
-export async function createPod(data: {
-  name: string;
-  leadId: string;
-  memberIds: string[];
-  cohortId?: string;
-}): Promise<Pod> {
-  const cohortId = data.cohortId ?? "spring-2026";
-  const ref = await adminDb.collection("pods").add({
-    ...data,
-    cohortId,
-    cohort: cohortId, // backward compat
-    createdAt: FieldValue.serverTimestamp(),
-  });
-  return {
-    id: ref.id,
-    ...data,
-    cohortId,
-    cohort: cohortId,
-    createdAt: new Date(),
-  };
-}
-
-export async function addToPod(
-  podId: string,
-  builderId: string,
-): Promise<void> {
-  await adminDb
-    .collection("pods")
-    .doc(podId)
-    .update({
-      memberIds: FieldValue.arrayUnion(builderId),
-    });
-}
-
-export async function listPods(cohort = "spring-2026"): Promise<Pod[]> {
-  const snap = await adminDb
-    .collection("pods")
-    .where("cohort", "==", cohort)
-    .get();
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Pod);
-}
-
 // ── Weekly Milestones ───────────────────────────────────────────────
 
 export async function getMilestones(
@@ -324,40 +258,6 @@ export async function getMilestones(
     .orderBy("week", "asc")
     .get();
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as WeeklyMilestone);
-}
-
-export async function getPodMilestones(
-  podId: string,
-  week?: Week,
-): Promise<WeeklyMilestone[]> {
-  let q = adminDb
-    .collection("submissions")
-    .where("podId", "==", podId)
-    .orderBy("week", "asc");
-  if (week !== undefined) {
-    q = adminDb
-      .collection("submissions")
-      .where("podId", "==", podId)
-      .where("week", "==", week)
-      .orderBy("submittedAt", "desc");
-  }
-  const snap = await q.get();
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as WeeklyMilestone);
-}
-
-export async function addComment(
-  submissionId: string,
-  comment: Comment,
-): Promise<void> {
-  await adminDb
-    .collection("submissions")
-    .doc(submissionId)
-    .update({
-      comments: FieldValue.arrayUnion({
-        ...comment,
-        createdAt: new Date().toISOString(),
-      }),
-    });
 }
 
 // ── Opportunities ───────────────────────────────────────────────────
@@ -590,39 +490,6 @@ export async function getVouchesForBuilder(
 
 // ── Organizations ───────────────────────────────────────────────────
 
-export async function createOrganization(data: {
-  name: string;
-  slug: string;
-  type?: OrgType;
-  logoUrl?: string;
-  websiteUrl?: string;
-  contactEmail?: string;
-  contactName?: string;
-  linkedinUrl?: string;
-  description?: string;
-  howToWork?: string;
-  status?: OrgStatus;
-  memberUids: string[];
-  createdBy: string;
-}): Promise<Organization> {
-  // Check slug uniqueness
-  const existing = await adminDb
-    .collection("organizations")
-    .where("slug", "==", data.slug)
-    .limit(1)
-    .get();
-  if (!existing.empty) {
-    throw new Error("An organization with this slug already exists");
-  }
-
-  const ref = await adminDb.collection("organizations").add({
-    ...data,
-    createdAt: FieldValue.serverTimestamp(),
-  });
-
-  return { id: ref.id, ...data, createdAt: new Date() };
-}
-
 export async function getOrganization(
   id: string,
 ): Promise<Organization | null> {
@@ -633,62 +500,6 @@ export async function getOrganization(
   return { id: snap.id, ...snap.data() } as Organization;
 }
 
-export async function getOrganizationBySlug(
-  slug: string,
-): Promise<Organization | null> {
-  const snap = await adminDb
-    .collection("organizations")
-    .where("slug", "==", slug)
-    .limit(1)
-    .get();
-  if (snap.empty) {
-    return null;
-  }
-  const d = snap.docs[0]!;
-  return { id: d.id, ...d.data() } as Organization;
-}
-
-export async function listOrganizations(): Promise<Organization[]> {
-  const snap = await adminDb
-    .collection("organizations")
-    .orderBy("createdAt", "desc")
-    .get();
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Organization);
-}
-
-export async function listApprovedOrganizations(): Promise<Organization[]> {
-  const all = await listOrganizations();
-  return all.filter((o) => o.status !== "pending");
-}
-
-export async function updateOrganization(
-  id: string,
-  data: Partial<Omit<Organization, "id" | "createdAt" | "createdBy">>,
-): Promise<void> {
-  await adminDb.collection("organizations").doc(id).update(data);
-}
-
-export async function addOrgMember(orgId: string, uid: string): Promise<void> {
-  await adminDb
-    .collection("organizations")
-    .doc(orgId)
-    .update({
-      memberUids: FieldValue.arrayUnion(uid),
-    });
-}
-
-export async function removeOrgMember(
-  orgId: string,
-  uid: string,
-): Promise<void> {
-  await adminDb
-    .collection("organizations")
-    .doc(orgId)
-    .update({
-      memberUids: FieldValue.arrayRemove(uid),
-    });
-}
-
 export async function getOrganizationsForUser(
   uid: string,
 ): Promise<Organization[]> {
@@ -697,39 +508,4 @@ export async function getOrganizationsForUser(
     .where("memberUids", "array-contains", uid)
     .get();
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Organization);
-}
-
-export async function getOrgOpportunities(
-  orgId: string,
-): Promise<Opportunity[]> {
-  const snap = await adminDb
-    .collection("opportunities")
-    .where("orgId", "==", orgId)
-    .orderBy("createdAt", "desc")
-    .get();
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Opportunity);
-}
-
-export async function getOrgMatchedBuilders(
-  orgId: string,
-): Promise<
-  { opportunity: Opportunity; builders: Builder[]; matchedTags: string[][] }[]
-> {
-  const opportunities = await getOrgOpportunities(orgId);
-  const publicBuilders = await listPublicBuilders();
-
-  return opportunities.map((opp) => {
-    const matched: Builder[] = [];
-    const matchedTags: string[][] = [];
-    for (const builder of publicBuilders) {
-      const overlap = builder.tags.filter((t) =>
-        opp.tags.some((ot) => ot.toLowerCase() === t.toLowerCase()),
-      );
-      if (overlap.length > 0) {
-        matched.push(builder);
-        matchedTags.push(overlap);
-      }
-    }
-    return { opportunity: opp, builders: matched, matchedTags };
-  });
 }

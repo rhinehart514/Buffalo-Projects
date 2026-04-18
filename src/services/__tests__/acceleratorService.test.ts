@@ -116,8 +116,6 @@ import {
   listBuilders,
   listPublicBuilders,
   getMilestones,
-  getPodMilestones,
-  addComment,
   listOpportunities,
   createOpportunity,
   getMatchedOpportunities,
@@ -433,54 +431,6 @@ describe("getMilestones", () => {
   });
 });
 
-// =====================================================================
-// getPodMilestones
-// =====================================================================
-describe("getPodMilestones", () => {
-  it("returns all pod milestones when no week filter", async () => {
-    setSnap({ docs: [makeDocSnap("pm1", { podId: "pod-1", week: 1 })] });
-    const result = await getPodMilestones("pod-1");
-    expect(result).toHaveLength(1);
-    expect(wasCalledWith(whereSpy, "podId", "==", "pod-1")).toBe(true);
-    expect(wasCalledWith(orderBySpy, "week", "asc")).toBe(true);
-  });
-
-  it("filters by week when provided", async () => {
-    setSnap({ docs: [makeDocSnap("pm2", { podId: "pod-1", week: 3 })] });
-    const result = await getPodMilestones("pod-1", 3);
-    expect(result).toHaveLength(1);
-    expect(wasCalledWith(whereSpy, "week", "==", 3)).toBe(true);
-    expect(wasCalledWith(orderBySpy, "submittedAt", "desc")).toBe(true);
-  });
-});
-
-// =====================================================================
-// addComment
-// =====================================================================
-describe("addComment", () => {
-  it("appends comment with arrayUnion and ISO timestamp", async () => {
-    const comment = {
-      authorId: "a1",
-      authorName: "Alice",
-      text: "Great work!",
-      createdAt: "",
-    };
-    await addComment("sub-1", comment);
-    expect(wasCalledWith(collectionSpy, "submissions")).toBe(true);
-    expect(mockDocRef.update).toHaveBeenCalledWith({
-      comments: expect.objectContaining({
-        _arrayUnion: [
-          expect.objectContaining({
-            authorId: "a1",
-            authorName: "Alice",
-            text: "Great work!",
-            createdAt: expect.any(String),
-          }),
-        ],
-      }),
-    });
-  });
-});
 
 // =====================================================================
 // listOpportunities
