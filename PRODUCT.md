@@ -349,8 +349,18 @@ One backend gap: `createManualWorkEntry` doesn't update `Project.lastActiveAt`. 
 ## Status
 
 stage: skeleton (advancing)
-last: todo 2026-04-18 (System Release v0 — 24 tasks across 6 workstreams, Create mode)
-next: execute W1 (dead routes, ~15 min, lowest risk) — in parallel, activate founder profile for Studio v0 validation
+last: build 2026-04-18 (System Release v0 — W1–W4 executed, W5 skipped per cut line)
+next: activate founder builder profile on buffaloprojects.com to validate Studio v0 curation loop with real data
+
+**System Release v0 — shipped 2026-04-18:**
+- LOC: 84,592 → 53,207 (**-37%, ~31k lines removed**)
+- Routes: 87 → 62 (**-29%**)
+- Services: 30 → 15 (**-50%**)
+- acceleratorService: 764 → 417 LOC (**-45%**)
+- Tests: 638 passing (was 642 before dead-test deletion)
+- Typecheck: clean
+
+Commits: 6 atomic phases, each revertable. Zero feature regressions.
 
 ## Architecture
 
@@ -690,6 +700,9 @@ New deferrals for System Release v0:
 - 2026-04-18 — CREATED: work graph for System Release v0. 24 tasks across 6 workstreams. Critical path: W1 → W2 (partial) → W3 → W2.T2.3 → W4 → W5 → W6. Cut line at W3 if W4 split gets hairy.
 - 2026-04-18 — SCOPE NOTE: god object split (W4) uses re-export shim strategy. `acceleratorService.ts` becomes ~20-line shim, consumers unchanged this release. Full migration deferred to organic touches.
 - 2026-04-18 — PROMOTED: "Dead code purge (40%)" from deferred (since 2026-04-12) to active scope as System Release v0. Studio v0 proved out the curation primitives; base is stable enough to cut.
+- 2026-04-18 — SHIPPED: System Release v0 across 6 commits. W1 dead routes (cohorts, linkedin, org, share, builders, p, admin panels). W2a orphan services. W3 workspace/BMC surgery (44 workspace components, 11 import components, 5 workspace stores, database/ module, 10+ services, BMC block on public page, workspace creation in auth routes). W3b pod/legacyWorkspaces dashboard plumbing. W4 dead acceleratorService functions (pods, orgs, addComment, getPodMilestones). W5 component layer collapse skipped — consumers live, risk > reward. Net: -31,385 LOC (-37%), 25 routes deleted (-29%), 15 services deleted (-50%). Typecheck clean. 638 tests passing.
+- 2026-04-18 — DEFERRED: component layer collapse (ui-next, unified, buffalo-implicit) — consumers are live, layers not actively harming product. Revisit when touching nav or primitives for product reasons.
+- 2026-04-18 — NOTE: god object split in W4 was pruning-only, not splitting. acceleratorService stays as single file at 417 LOC. Ceiling Moves 2–3 (builder search, org self-serve) will decide whether to split when building new primitives on top.
 - 2026-04-12 — IDENTIFIED: commit 469ab84 also replaced fake dashboard opportunities page (hardcoded "Coming Soon") with real board fetching live data. Added "View your page" link in dashboard header. Neither tracked as tasks but worth noting.
 - 2026-04-12 — REBUILT: work graph for Studio v0 curation framing. 10 tasks across 4 workstreams (3 done, 7 todo). 6-task critical path. Prior graph (build log framing) superseded — W2 restructured from check-in to curation (annotation + visibility), W3 (build streak) moved to deferred, new W3 (public page output verification) added. Core insight: curation surface is the only missing layer; all backend primitives exist.
 - 2026-04-12 — CONFIRMED: `ProofPageJourney.tsx:277-280` already renders `entry.annotation` as italic subtext when present. T3.1 is verification, not implementation.
