@@ -8,11 +8,11 @@
 
 > Last updated: 2026-04-18. Reframe: GitHub-forward portfolio → open-source accelerator platform for student entrepreneurs. Path A (multi-year platform build, waved).
 
-**The thesis:** WNY student entrepreneurs — at any stage, including pre-launch with nothing shipped yet — need structured weekly motion, a public record of their arc, a circle that vouches for them as people (not just their output), and a continuous flow of local opportunities, mentors, and customers. Buffalo is the open-source accelerator that provides all of this: always-on (no cohort gates), public by default, contribution-compounding, multi-sided, built so the student's page grows *through* participation, not as a prerequisite.
+**The thesis:** WNY student entrepreneurs — at any stage, including pre-launch with nothing shipped yet — need structured weekly motion, a public record of their arc, a circle that vouches for them as people (not just their output), and a continuous flow of local opportunities, mentors, and customers. Buffalo is the open-source accelerator that provides all of this: always-on (no cohort gates), public by default, contribution-compounding, multi-sided, built so the student's page grows _through_ participation, not as a prerequisite.
 
-**The pivot from prior frame:** Earlier version was a proof-of-work portfolio platform (GitHub-forward). That framing excluded ~90% of the target audience because student entrepreneurs at the pre-launch stage *have no proof of work yet*. An accelerator's job is to take people with nothing and give them the path. Evidence emerges through the weekly motion, not at the door.
+**The pivot from prior frame:** Earlier version was a proof-of-work portfolio platform (GitHub-forward). That framing excluded ~90% of the target audience because student entrepreneurs at the pre-launch stage _have no proof of work yet_. An accelerator's job is to take people with nothing and give them the path. Evidence emerges through the weekly motion, not at the door.
 
-**Who specifically:** A student entrepreneur at a WNY university (UB, Canisius, Buff State, D'Youville, ECC, Niagara, Medaille) building *something real* — a D2C brand, a campus service, a content product, a community, a nonprofit, a software app. They may have a thesis and nothing shipped; a waitlist; a working prototype; or revenue. All stages served. GitHub is one optional evidence source among many.
+**Who specifically:** A student entrepreneur at a WNY university (UB, Canisius, Buff State, D'Youville, ECC, Niagara, Medaille) building _something real_ — a D2C brand, a campus service, a content product, a community, a nonprofit, a software app. They may have a thesis and nothing shipped; a waitlist; a working prototype; or revenue. All stages served. GitHub is one optional evidence source among many.
 
 **The one thing nothing else does:** An open-source accelerator where your weekly motion becomes your public credential. No cohort application. No closed dealflow. Anyone contributes opportunities, mentors, resources. Students show up, check in weekly, get matched to real WNY opportunities, get vouched for by real people, compound a public arc. Distinct from: YC (closed cohort, equity, national), LinkedIn (resume theater, no motion signal), portfolio tools (assume output), job boards (assume finished product).
 
@@ -26,7 +26,7 @@
 
 ## Current Bet (Wedge — Wave 1)
 
-**The weekly check-in is the wedge.** Every week, every builder posts what they shipped, what they learned, what they're stuck on, and what they're asking for. That single behavior creates the content of their public page, the signal for matching, the hook for mentors, and the evidence that compounds over time. Wave 1 ships *only* the surfaces needed to make that behavior real and rewarding. Everything else is downstream.
+**The weekly check-in is the wedge.** Every week, every builder posts what they shipped, what they learned, what they're stuck on, and what they're asking for. That single behavior creates the content of their public page, the signal for matching, the hook for mentors, and the evidence that compounds over time. Wave 1 ships _only_ the surfaces needed to make that behavior real and rewarding. Everything else is downstream.
 
 ## Strategic Path
 
@@ -36,14 +36,14 @@
 
 ## Wave Plan
 
-| Wave | Months | Surfaces | User types | Validation gate |
-|------|--------|----------|-----------|-----------------|
-| **1 — Builder core** | 1–3 | `/dashboard/week`, `/dashboard/bet`, `/dashboard/projects`, `/dashboard/circle`, `/b/[handle]` motion-first redesign, `/b/[handle]/week/[n]` permalinks, `/api/evidence/url`, onboarding rewrite | builder, admin | 20 active builders, 60%+ weekly retention over 4 weeks, 5 builders with 8+ week arc |
-| **2 — Opportunity marketplace** | 4–6 | `/orgs/[slug]/dashboard`, `/orgs/[slug]/opportunities/*`, `/api/builders` search (ceiling Move 2), match engine, `/o/[slug]` shareable pages, `/contribute/opportunity` | + partner org, opportunity contributor | 10 orgs posting, 30 matches, 5 closed engagements |
-| **3 — Mentor layer** | 7–9 | `/mentor/dashboard`, `/m/[handle]`, `/dashboard/mentors`, `/contribute/mentor`, matching | + mentor | 20 mentors, 50 sessions logged, positive NPS both sides |
-| **4 — Ecosystem + content** | 10–12 | `/builders` directory + filters, `/leaderboard`, `/launches`, `/now`, `/stories`, `/events`, `/blog`, `/partners`, `/map`, `/resources` | + ambient (public, press, researchers) | Sustained organic traffic, non-WNY inbound, press/university coverage |
-| **5 — Contribution + governance** | 13–15 | `/contribute/*`, `/contribute/proposals`, `/contribute/governance`, RFC flow, `/data/*`, public API docs | + external contributor | 5+ external contributors, 2+ accepted RFCs, working governance |
-| **6 — Platform extension** | 16–18+ | Connectors (Stripe, Notion, Figma, Substack, X, LinkedIn, Instagram), mobile, `/embed`, full public API, webhooks, extensions, bots | + developers, integrators | Cash-flowing or funded, measurable network effects |
+| Wave                              | Months | Surfaces                                                                                                                                                                                         | User types                             | Validation gate                                                                     |
+| --------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- | ----------------------------------------------------------------------------------- |
+| **1 — Builder core**              | 1–3    | `/dashboard/week`, `/dashboard/bet`, `/dashboard/projects`, `/dashboard/circle`, `/b/[handle]` motion-first redesign, `/b/[handle]/week/[n]` permalinks, `/api/evidence/url`, onboarding rewrite | builder, admin                         | 20 active builders, 60%+ weekly retention over 4 weeks, 5 builders with 8+ week arc |
+| **2 — Opportunity marketplace**   | 4–6    | `/orgs/[slug]/dashboard`, `/orgs/[slug]/opportunities/*`, `/api/builders` search (ceiling Move 2), match engine, `/o/[slug]` shareable pages, `/contribute/opportunity`                          | + partner org, opportunity contributor | 10 orgs posting, 30 matches, 5 closed engagements                                   |
+| **3 — Mentor layer**              | 7–9    | `/mentor/dashboard`, `/m/[handle]`, `/dashboard/mentors`, `/contribute/mentor`, matching                                                                                                         | + mentor                               | 20 mentors, 50 sessions logged, positive NPS both sides                             |
+| **4 — Ecosystem + content**       | 10–12  | `/builders` directory + filters, `/leaderboard`, `/launches`, `/now`, `/stories`, `/events`, `/blog`, `/partners`, `/map`, `/resources`                                                          | + ambient (public, press, researchers) | Sustained organic traffic, non-WNY inbound, press/university coverage               |
+| **5 — Contribution + governance** | 13–15  | `/contribute/*`, `/contribute/proposals`, `/contribute/governance`, RFC flow, `/data/*`, public API docs                                                                                         | + external contributor                 | 5+ external contributors, 2+ accepted RFCs, working governance                      |
+| **6 — Platform extension**        | 16–18+ | Connectors (Stripe, Notion, Figma, Substack, X, LinkedIn, Instagram), mobile, `/embed`, full public API, webhooks, extensions, bots                                                              | + developers, integrators              | Cash-flowing or funded, measurable network effects                                  |
 
 **Cross-cutting (every wave):** auth consolidation, observability (telemetry, error tracking, uptime), Firestore indexing + rules at scale, security + audit logs, performance, accessibility, legal, admin panel evolution, moderation tooling.
 
@@ -296,61 +296,68 @@ PRODUCT.md says "building." Landing copy says "building in public" and "Get earl
 
 ## Scope
 
-> Last run: /scope 2026-04-12 (Studio v0 — reframed from build log to curation + credential)
-> Prior scope (build log) superseded. Reason: /think ran all 6 innovation lenses — 4 of 6 converged on curation over journaling. Logging asks builders to do a new chore. Curation asks them to shape work that already exists. Lower friction, higher signal.
+## Scope
 
-**Release type:** Proof — zero users have touched the product. The curation behavior is untested. This release tests whether a builder will annotate and publish auto-captured work entries without being prompted.
+**Version:** Wave 1 — Builder core
+**Cut on:** 2026-04-18
+**Release type:** Wedge — tests whether the single load-bearing behavior of the open-source accelerator (weekly check-in by WNY student entrepreneurs at any stage) is real, on the narrowest coherent surface that could compound into the rest of Path A.
 
-**Release claim:** This version exists to test whether builders will curate their auto-captured GitHub activity into annotated, published entries on their project page — making the page grow from real work without portfolio maintenance.
+**Release claim:**
+Wave 1 exists to prove that WNY student entrepreneurs — including those who have nothing shipped yet — will adopt the weekly check-in as their primary cadence, by providing the smallest coherent surface where they can state a bet, post weekly motion, attach any URL as evidence, and see it compound into a public page that honors pre-launch work.
 
-**IN:**
+**IN** (4/5):
 
-1. Builder can see their projects as the primary dashboard surface (project cards replace stats cockpit + GitHub heatmap — each card is a door into the project)
-2. Builder can see captured work entries inside a project's detail view (GitHub commits/releases matched by repo, plus manual entries, displayed chronologically — this is the raw material to curate)
-3. Builder can annotate and set visibility on any work entry (tap entry, add one-line annotation, toggle public/private — uses existing `updateWorkEntry` API, zero schema changes)
-4. Builder can manually add a work entry when no auto-captured entry exists (for non-code work — uses existing `createManualWorkEntry`, secondary to curation)
-5. Public project page shows curated entries with annotations as a build log (ProofPageJourney already renders public entries — annotations transform raw commits into narrative)
+- **Builder posts a weekly check-in (shipped / learned / stuck / asking) and it renders immediately on their public page with a shareable permalink.** — Cites Frame: "The weekly check-in is the wedge. Every week, every builder posts what they shipped, what they learned, what they're stuck on, and what they're asking for." This is the wedge behavior.
+- **Builder states a bet (one-paragraph thesis + why-now + who-for) and can edit it; bet renders as the frame on their public page, above weekly motion.** — Cites Frame: "built so the student's page grows through participation, not as a prerequisite." Without the bet, week-1 posts from a pre-launch student are contextless. The bet is how "I interviewed 3 people" becomes meaningful.
+- **Builder attaches any URL as evidence to a project or check-in; OG metadata is auto-captured and the entry renders on the public page regardless of source.** — Cites Frame: "GitHub is one optional evidence source among many." Makes the product usable by non-dev student entrepreneurs on day one.
+- **Public page `/b/[handle]` is redesigned motion-first: bet above the fold, this week's check-in as hero, journey view below, evidence + vouches as supporting. GitHub-specific components are demoted or hidden for builders without GitHub connected.** — Cites Frame: "a public record of their arc" + refuses "GitHub-only." The page is the artifact that recruits the next builder and feeds Wave 2's org demand.
 
 **OUT:**
 
-- Build streak / activity grid — tests motivation, not curation. The bet is whether builders curate, not whether a streak counter drives return visits. Returns as Studio v1 if curation proves sticky and we need to boost frequency.
-- AI suggestions / description drafting — tests "will builders accept AI content?" not "will builders curate?" Bundling weakens both. Returns as Studio v2.
-- Credential health indicator ("your page is missing X") — compelling direction from /think elevate lens, but adds a second behavior (responding to prompts) on top of curation. Returns after proving builders curate unprompted.
-- Multi-source auto-capture (Notion, Figma, Google) — each connector serves ~5% of builders. GitHub covers the majority. Returns after proving curation with GitHub entries.
-- Vouch quick action — button relocation, not the bet.
-- Cohort feed / social features — individual proof-of-work is the wedge.
-- Task management / notes / kanban — not this product. Ever.
-- Dead code purge (40%) — real debt, doesn't serve this bet. System release after Studio proves curation.
-- Opportunity seeding — opportunities are retention, not activation. Returns after Studio v0 proves the curation loop.
+- **Screenshot capture on URL evidence** — Puppeteer/Browserless infra, storage, queues. OG scrape alone covers ~80% of visual evidence. Defer. **Return trigger:** a specific class of evidence (e.g., Stripe dashboards, Figma files without OG tags) is repeatedly needed by live builders.
+- **Active vouch-collection as measured behavior** — existing vouch UI stays functional, but requesting/receiving vouches is not a Wave 1 success criterion. **Return trigger:** check-in behavior is proven and we move to optimizing trust signals.
+- **Opportunity matching engine + org dashboards + `/orgs/[slug]/*` surfaces** — Wave 2 territory. **Return trigger:** Wave 1 gate hit (20 active builders, 60% retention).
+- **Mentor surfaces (`/mentor/*`, `/dashboard/mentors`, matching)** — Wave 3. **Return trigger:** Wave 2 gate hit.
+- **Public directories, leaderboard, launches, stories, blog, events, partners, map, `/now` feed** — Wave 4 ambient ecosystem layer. Empty without critical mass. **Return trigger:** Wave 3 gate hit + 50+ active builders.
+- **Contribution flow, RFCs, governance, public API docs, data portal** — Wave 5. **Return trigger:** external parties asking how to contribute opportunities or resources.
+- **Connectors beyond GitHub (Stripe, Notion, Figma, Substack, X, LinkedIn, Instagram, mobile, embeds)** — Wave 6. URL-paste covers 80% of the use without any connector. **Return trigger:** a specific connector is requested by 3+ live builders.
+- **AI annotation suggestions / description generation** — different hypothesis ("will builders accept AI content"). **Return trigger:** curation volume high enough to justify assistance.
+- **Streaks / gamification / completion scores / health indicator** — motivation before mechanism. **Return trigger:** retention proven, frequency boost is the actual problem.
+- **GitHub sync hardening (webhook signature verification, heatmap drift, topRepos freshness, author attribution)** — 6 known issues documented in session of 2026-04-18. **Return trigger:** a specific live builder files a specific bug.
+- **Notification / email digests** — can't nudge users you don't have. **Return trigger:** 10+ active builders and a measured drop-off point.
+- **Bet history / pivot log** — secondary surface. **Return trigger:** builders report wanting to show how their thesis evolved.
+- **Custom domain support, pro tier, paid anything** — premature. **Return trigger:** free-tier cohort proves retention.
 
-**Proves it when:** One builder annotates 3+ auto-captured entries and publishes them to their public project page within 14 days — without being prompted by the founder.
+**Proves it when:**
+By 2026-07-18, **20 WNY student entrepreneurs** have an active Wave 1 profile (bet filled in + at least one published check-in), **12 of them (60%) publish check-ins in each of weeks 2, 3, and 4** after their first post, and **5 of them reach 8+ consecutive weekly check-ins**. All organic or from direct founder outreach — no synthetic users, no paid incentives. At least **3 of the 5 long-arc builders identify as non-developers** (no GitHub connected, evidence is URLs + manual entries only).
 
-**Primary movement:** Annotation rate — work entries with non-null `annotation` / total captured entries per builder per week. Currently zero (no users). Target: 20%+ of captured entries get annotated.
-
-**System truth required:** None. Zero schema changes.
-
-| Primitive                                       | Exists | Location                               |
-| ----------------------------------------------- | ------ | -------------------------------------- |
-| `WorkEntry.annotation`                          | Yes    | `src/types/accelerator.ts`             |
-| `WorkEntry.visibility`                          | Yes    | `src/types/accelerator.ts`             |
-| `updateWorkEntry(id, {annotation, visibility})` | Yes    | `src/services/workEntryService.ts:383` |
-| `createManualWorkEntry(id, {title, projectId})` | Yes    | `src/services/workEntryService.ts:393` |
-| `getWorkEntries(id, {projectId, publicOnly})`   | Yes    | `src/services/workEntryService.ts`     |
-| `Project.lastActiveAt`                          | Yes    | `src/types/accelerator.ts`             |
-| Public page fetches public entries              | Yes    | `app/(public)/b/[handle]/page.tsx:120` |
-
-One backend gap: `createManualWorkEntry` doesn't update `Project.lastActiveAt`. One line.
+**Primary movement:**
+The one behavior: weekly check-in rate per active builder. Baseline: 0 (behavior does not exist today). Target: 60%+ of active builders post a check-in in a given week, measured across weeks 2–4 after signup, sustained.
 
 **Build order:**
 
-1. Project cards on dashboard home — replace SoloDashboard stats cockpit + GitHub section with project card grid
-2. Work entry list in project detail view — fetch entries by projectId, display chronologically with source badges
-3. Annotate + visibility controls on entries — inline edit UI, existing `updateWorkEntry` API
-4. Manual check-in input as secondary action — existing `createManualWorkEntry` API, new surface below entry list
-5. Annotation rendering on public page build log — ProofPageJourney displays `annotation` field on curated entries
+1. **System truth first** — introduce `CheckIn` entity (`builders/{uid}/check-ins/{weekKey}`), add `bet` fields to Builder, extend `WorkEntry` with URL-evidence fields. Migration + types before UI. Blocks everything below.
+2. **Bet editor** (`/dashboard/bet`) — simplest UI, three fields, saves to Builder. Ships independently.
+3. **Weekly check-in surface** (`/dashboard/week`) — the core. Depends on CheckIn entity. Ships with the permalink route `/b/[handle]/week/[weekKey]`.
+4. **URL evidence flow** (`/api/evidence/url` + paste UI inside project detail) — depends on WorkEntry schema extension. Ships independently of check-in.
+5. **Public page redesign** (`/b/[handle]`) — depends on CheckIn + Bet data existing. Ships last.
+6. **Onboarding rewrite** — shifts the landing → signup → first-bet → first-check-in flow. Drops GitHub-first framing. Depends on steps 2 + 3.
+7. **Measurement instrumentation** — events for bet-created, check-in-published, evidence-attached, public-page-viewed. Must land with UI, not after.
+8. **Cross-cutting (continuous):** auth consolidation check (no new consolidation — just verify invite/email/LinkedIn flow is not drifting), privacy rules for CheckIn, rate limiting on `/api/evidence/url` (scraping abuse).
 
-**Cut line:** If time pressure hits, cut step 5 (public annotation rendering). Curation behavior can be tested before the public output changes. But motivation weakens — the builder can't see the payoff on their page.
+**System truth required:**
 
+The current data model encodes a cohort-era, output-first product. Wave 1 needs three concrete changes:
+
+1. **`CheckIn` is a first-class entity.** New collection `builders/{uid}/check-ins/{weekKey}` with fields `{ weekOf: ISODate, shipped: string, learned: string, stuck: string, asking: string, publishedAt: Timestamp, visibility: "public" | "private", projectId?: string }`. Existing `WeeklyMilestone` (pod-tied, cohort legacy) is retired, not repurposed — its shape is wrong (`next` vs `stuck/asking`, hard `podId`). Migration: leave WeeklyMilestone collection read-only for any existing data; new writes go to check-ins. Delete type after no reads remain.
+2. **`Bet` on Builder.** Add fields `betThesis: string`, `betWhyNow: string`, `betWhoFor: string`, `betUpdatedAt: Timestamp` directly on Builder. Existing `projectTitle` / `projectDescription` are per-default-project and stay (different concept). Bet is builder-level identity.
+3. **URL evidence on `WorkEntry`.** Extend the `source` enum with `"url"`. Add optional fields `url: string`, `ogTitle?: string`, `ogDescription?: string`, `ogImage?: string`. Existing `annotation`, `visibility`, `projectId` are reused. Backward-compatible — existing GitHub entries untouched.
+
+Not system truth for this wave: full god-object split, component layer collapse, GitHub sync rebuild, mentor/org schemas, payments, public API. Those belong to later waves or the cross-cutting track.
+
+**Cut line:**
+
+**Screenshot infrastructure on URL evidence.** OG scrape alone captures metadata for 80%+ of likely evidence (Substack posts, Instagram posts, YouTube videos, Product Hunt launches, X posts, Notion docs with public access, landing pages). The remaining 20% — Stripe dashboards, private Figma files, analytics screenshots — usually don't have OG tags anyway and would require user-uploaded images (different feature). Shipping screenshot capture (Puppeteer/Browserless + storage + queue + retries + CDN) is easily 1-2 weeks of infra for a v0.5 feature, and it competes directly with shipping the check-in surface on time. If Wave 1 proves out and builders explicitly request screenshots, it returns as a focused system release (Wave 1.5). Cut now.
 ## Cut
 
 - Build log framing (Studio v0 prior scope) — superseded by curation framing. Logging is a chore; curation is natural. /think 6-lens convergence, 2026-04-12.
@@ -366,6 +373,22 @@ One backend gap: `createManualWorkEntry` doesn't update `Project.lastActiveAt`. 
 - AI background jobs — on-demand is sufficient for v0.
 - Opportunity seeding — retention, not activation. After curation loop proves out.
 - All features flagged as cut in Notes section (AI chat, badges, digest, PDF, GBP, LinkedIn share, mentor, classes, workspace)
+
+### Cut from Wave 1 scope (2026-04-18)
+
+- Screenshot capture on URL evidence — cut line; OG scrape alone. Returns when specific evidence class forces it (Wave 1.5).
+- Active vouch collection as measured behavior — existing UI stays, not a success criterion. Returns after check-in behavior proves.
+- Opportunity matching / org dashboards — Wave 2. Returns when Wave 1 gate hit.
+- Mentor surfaces — Wave 3.
+- Public directories, leaderboard, launches, stories, blog, events, partners, map, `/now` feed — Wave 4.
+- Contribution / RFCs / governance / public API docs / data portal — Wave 5.
+- Connectors beyond GitHub (Stripe, Notion, Figma, Substack, X, LinkedIn, Instagram, mobile, embeds) — Wave 6.
+- AI annotation suggestions / description generation — different hypothesis.
+- Streaks / gamification / completion scores / health indicator — motivation before mechanism.
+- GitHub sync hardening (6 known issues) — out until a live builder files a specific bug.
+- Notification / email digests — can't nudge users you don't have.
+- Bet history / pivot log — secondary surface.
+- Custom domain, pro tier, paid anything — premature.
 
 ## Status
 
@@ -729,6 +752,7 @@ New deferrals for System Release v0:
 - 2026-04-18 — PIVOT CHAIN LOGGED: within a single session the frame shifted 5 times (features-and-systems → github-sync-issues → broaden-to-student-entrepreneurs → reframe-GitHub-as-one-road → commit-to-full-platform). Stacked, this is the archaeologist's exact failure pattern. Decision was taken anyway because founder explicitly chose Path A and committed. Risk logged: zero validated users, no team/funding resolved. If Wave 1 doesn't hit its gate, the pattern is the finding.
 - 2026-04-18 — OPEN CONSTRAINT: team + funding unresolved. Solo founder can ship Wave 1 over 3 months. Wave 2+ requires second engineer or 6–9 month solo extension. Wave 3+ requires team. To be resolved in parallel; if unresolved by Wave 1 gate, plan stalls at Wave 2.
 - 2026-04-18 — NEW VERSION TARGET: Wave 1 — Builder core. Next action: /scope to formally cut Wave 1 (IN/OUT, proves-it-when, build order), then /todo to rebuild work graph.
+- 2026-04-18 — /scope Wave 1 — Builder core. Release type: Wedge. 4 IN items (check-in, bet, URL evidence, public page redesign). 13 OUT items spanning Waves 2–6 plus premature cross-cutting. Proves-it-when: 20 active builders, 60%+ weekly retention over weeks 2–4, 5 with 8+ week arc, ≥3 non-developers. System truth: `CheckIn` entity + `Bet` fields + URL-evidence fields on WorkEntry. Cut line: screenshot infrastructure (OG scrape alone). Prior Studio v0 scope superseded — that bet (curation) was never validated with users; Wave 1 subsumes curation into the check-in behavior with a broader audience frame.
 - 2026-04-12 — IDENTIFIED: commit 469ab84 also replaced fake dashboard opportunities page (hardcoded "Coming Soon") with real board fetching live data. Added "View your page" link in dashboard header. Neither tracked as tasks but worth noting.
 - 2026-04-12 — REBUILT: work graph for Studio v0 curation framing. 10 tasks across 4 workstreams (3 done, 7 todo). 6-task critical path. Prior graph (build log framing) superseded — W2 restructured from check-in to curation (annotation + visibility), W3 (build streak) moved to deferred, new W3 (public page output verification) added. Core insight: curation surface is the only missing layer; all backend primitives exist.
 - 2026-04-12 — CONFIRMED: `ProofPageJourney.tsx:277-280` already renders `entry.annotation` as italic subtext when present. T3.1 is verification, not implementation.
