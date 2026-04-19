@@ -145,8 +145,6 @@ export async function createBuilder(data: {
   cohort?: string;
   tags?: string[];
   seekingTypes?: string[];
-  projectTitle?: string;
-  projectDescription?: string;
   school?: string;
   major?: string;
   gradYear?: number;
@@ -180,8 +178,6 @@ export async function createBuilder(data: {
     ...(data.targetRoles?.length ? { targetRoles: data.targetRoles } : {}),
     ...(data.aiTools?.length ? { aiTools: data.aiTools } : {}),
     ...(data.availability ? { availability: data.availability } : {}),
-    projectTitle: data.projectTitle ?? "",
-    projectDescription: data.projectDescription ?? "",
     profilePublic: true,
     privacy: "public",
     createdAt: new Date(),

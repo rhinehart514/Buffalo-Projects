@@ -153,8 +153,6 @@ export async function POST(request: Request) {
         .slice(0, 10)
         .map((t: string) => t.trim().toLowerCase()),
       seekingTypes: (body.seekingTypes ?? []).slice(0, 7),
-      projectTitle,
-      projectDescription: body.projectDescription?.trim() ?? "",
       ...(body.school?.trim() ? { school: body.school.trim() } : {}),
       ...(body.major?.trim() ? { major: body.major.trim() } : {}),
       ...(typeof body.gradYear === "number" &&
@@ -191,8 +189,6 @@ const ALLOWED_STRING_FIELDS = [
   "name",
   "oneLiner",
   "bio",
-  "projectTitle",
-  "projectDescription",
   "projectUrl",
   "githubUsername",
   "githubRepoUrl",
@@ -247,13 +243,7 @@ export async function PUT(request: Request) {
             );
           }
           const trimmed = val.trim();
-          if (field === "projectDescription" && trimmed.length > 2000) {
-            return NextResponse.json(
-              { error: "projectDescription must be under 2000 characters" },
-              { status: 400 },
-            );
-          }
-          if (field !== "projectDescription" && trimmed.length > 500) {
+          if (trimmed.length > 500) {
             return NextResponse.json(
               { error: `${field} must be under 500 characters` },
               { status: 400 },

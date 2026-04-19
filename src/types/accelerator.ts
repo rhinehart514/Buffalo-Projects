@@ -63,6 +63,21 @@ export interface Project {
   metricLabel?: string;
   metricValue?: string;
   order: number;
+  /** Which external sources feed evidence into THIS project. */
+  evidenceBindings?: {
+    githubRepo?: string; // "user/repo"
+    squareCatalogCategory?: string;
+    instagramHandle?: string; // "@handle"
+    substackUrl?: string;
+    customUrls?: string[];
+  };
+  /** Page-section visibility overrides on /b/[handle]/p/[slug]. */
+  pageConfig?: {
+    showMetrics: boolean;
+    showActivity: boolean;
+    showCanvas: boolean;
+    featuredMilestoneIds: string[];
+  };
   createdAt: Date;
   lastActiveAt: Date;
 }
@@ -209,10 +224,6 @@ export interface Builder {
   status?: "active" | "completed";
   tags: string[];
   seekingTypes?: string[];
-  /** @deprecated Use projects subcollection instead */
-  projectTitle: string;
-  /** @deprecated Use projects subcollection instead */
-  projectDescription: string;
   projectUrl?: string;
   avatarUrl?: string;
   bio?: string;
@@ -252,6 +263,24 @@ export interface Builder {
   gbpStats?: GBPStats;
   // LinkedIn integration (beyond auth — profile enrichment)
   linkedinProfile?: LinkedInProfile;
+  // ── v1 expansion: chapter affiliation, evidence track, coach prefs, alumni ──
+  /** Which chapter this builder is affiliated with. Backfilled to 'buffalo-flagship' for legacy docs. */
+  chapterId?: string;
+  /** Evidence-source-aware track. Coexists with existing `track`. */
+  evidenceTrack?: "code" | "product" | "content" | "service" | "impact";
+  /** Coach Agent preferences. */
+  coach?: {
+    enabled: boolean;
+    nudgeFrequency: "weekly" | "biweekly" | "off";
+    autoDraftMilestones: boolean;
+    autoDraftPitch: boolean;
+  };
+  /** Last Coach Agent run. Rate-limits future invocations. */
+  coachLastRunAt?: Date;
+  /** Cohort IDs this builder has graduated from. */
+  alumniOf?: string[];
+  /** Builder-maintained availability, independent of cohort status. */
+  openTo?: Array<"hiring" | "collab" | "mentoring" | "feedback">;
   createdAt: Date;
   lastActiveAt: Date;
 }
@@ -312,6 +341,42 @@ export interface Milestone {
   cohortId?: string;
   podId?: string;
   week?: Week;
+  // ── v1 expansion: source attribution, agent drafts, verifier ──
+  /** Primary source that produced this milestone. */
+  source?:
+    | "manual"
+    | "github"
+    | "square"
+    | "instagram"
+    | "substack"
+    | "gbp"
+    | "linkedin"
+    | "sms"
+    | "email"
+    | "agent-draft";
+  /** Provider-specific reference for idempotency/dedup. */
+  sourceRef?: string;
+  /** Firebase Storage URLs. */
+  photoUrls?: string[];
+  /** Numeric metric carried by this milestone, if any. */
+  metric?: {
+    label: string;
+    value: number;
+    unit: "usd" | "count" | "percent";
+  };
+  /** True if this was drafted by a Coach Agent invocation. */
+  agentDrafted?: boolean;
+  /**
+   * Published iff non-null. Only published milestones render on /b/[handle].
+   * Invariant: append-only once set (except author un-publish / verifier admin).
+   */
+  publishedAt?: Date;
+  /** Edit distance from original agent draft, 0 (accepted as-is) to 1.0 (fully rewritten). */
+  editDiffPct?: number;
+  /** Verifier agent confidence score for any numeric claim (v2). */
+  verifierScore?: number;
+  /** Verifier reason codes attached to this milestone (v2). */
+  verifierFlags?: string[];
   createdAt: Date;
 }
 
@@ -466,6 +531,14 @@ export type WorkEntrySource =
   | "gbp_milestone"
   | "linkedin_import"
   | "linkedin_post"
+  | "square_order"
+  | "square_catalog"
+  | "instagram_post"
+  | "instagram_metric"
+  | "substack_post"
+  | "substack_subscriber"
+  | "sms"
+  | "email"
   | "manual";
 
 export interface WorkEntry {
@@ -756,3 +829,437 @@ export const WEEK_PROMPTS: Record<
     },
   },
 };
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// V1 EXPANSION — CHAPTER / SPONSOR / EVIDENCE / AGENTS / PARTNERS
+// Per docs/specs/backend/01-data-model.md
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+// ── Chapter (top-level: chapters/{chapterId}) ────────────────────────
+
+export type ChapterStatus = "active" | "paused" | "archived";
+
+export type ChapterCertification = "buffalo-certified" | "chapter-unverified";
+
+export interface Chapter {
+  id: string; // e.g. 'buffalo-flagship', 'pittsburgh-001'
+  name: string;
+  city: string;
+  region?: string;
+  website?: string;
+  logoUrl?: string;
+  organizerUids: string[];
+  isFlagship: boolean;
+  certification: ChapterCertification;
+  certificationLastEvaluatedAt?: Date;
+  /** Parent chapter ID if this was forked. */
+  forkedFrom?: string;
+  /** Curriculum playbook version this chapter runs. */
+  playbookVersion: string;
+  startedAt: Date;
+  status: ChapterStatus;
+  /** Denormalized, refreshed nightly. */
+  stats?: {
+    activeCohortId?: string;
+    totalBuilders: number;
+    totalAlumni: number;
+    lastCohortShipRate?: number;
+  };
+}
+
+// ── Sponsor (subcollection: chapters/{chapterId}/sponsors/{id}) ──────
+
+export type SponsorStage =
+  | "prospect"
+  | "meeting"
+  | "committed"
+  | "paid"
+  | "declined";
+
+export type SponsorTier = "bronze" | "silver" | "gold" | "custom";
+
+export interface Sponsor {
+  id: string;
+  chapterId: string;
+  /** Optional — sponsors can sponsor a chapter or a specific cohort. */
+  cohortId?: string;
+  companyName: string;
+  contactName: string;
+  contactEmail: string;
+  contactPhone?: string;
+  stage: SponsorStage;
+  tier?: SponsorTier;
+  /** USD cents. */
+  amount: number;
+  amountCurrency: "USD";
+  demoDayAccess: boolean;
+  recruitingAccess: boolean;
+  logoUrl?: string;
+  websiteUrl?: string;
+  notes?: string;
+  lastTouch?: Date;
+  /** Organizer UID. */
+  lastTouchBy?: string;
+  committedAt?: Date;
+  paidAt?: Date;
+  invoiceUrl?: string;
+  createdAt: Date;
+  createdBy: string;
+}
+
+// ── EvidenceSource (subcollection: builders/{uid}/evidenceSources/{id}) ──
+
+export type EvidenceProvider =
+  | "github"
+  | "square"
+  | "instagram"
+  | "substack"
+  | "gbp"
+  | "stripe"
+  | "shopify"
+  | "linkedin";
+
+export type EvidenceSourceStatus =
+  | "connected"
+  | "stale"
+  | "disconnected"
+  | "error";
+
+export interface EvidenceSource {
+  id: string; // provider name
+  builderId: string;
+  provider: EvidenceProvider;
+  status: EvidenceSourceStatus;
+  externalId: string;
+  externalHandle?: string;
+  /** Encrypted via src/lib/tokenEncryption. Never returned to client. */
+  encryptedAccessToken?: string;
+  encryptedRefreshToken?: string;
+  tokenExpiresAt?: Date;
+  scopes?: string[];
+  webhookId?: string;
+  lastSyncedAt?: Date;
+  lastSyncError?: string;
+  syncCount: number;
+  connectedAt: Date;
+  disconnectedAt?: Date;
+}
+
+// ── Metric (subcollection: builders/{uid}/metrics/{id}) ──────────────
+
+export type MetricLabel =
+  | "monthly_revenue"
+  | "followers"
+  | "subscribers"
+  | "orders"
+  | "reviews"
+  | "rating"
+  | "users"
+  | "mrr"
+  | "custom";
+
+export type MetricUnit = "usd" | "count" | "percent" | "rating";
+
+export type MetricSource =
+  | "square"
+  | "instagram"
+  | "substack"
+  | "gbp"
+  | "stripe"
+  | "manual"
+  | "shopify";
+
+export interface Metric {
+  id: string;
+  builderId: string;
+  projectId?: string;
+  label: MetricLabel;
+  /** Set when label === 'custom'. */
+  customLabel?: string;
+  value: number;
+  unit: MetricUnit;
+  source: MetricSource;
+  recordedAt: Date;
+  /** For range metrics (e.g. monthly revenue). */
+  periodStart?: Date;
+  periodEnd?: Date;
+  sourceRef?: string;
+}
+
+// ── AgentAction (top-level: agentActions/{id}) ───────────────────────
+
+export type AgentType = "coach" | "operator" | "verifier" | "matcher";
+
+export type AgentActionOutcome =
+  | "published"
+  | "edited"
+  | "rejected"
+  | "sent"
+  | "failed";
+
+export interface AgentActionCost {
+  inputTokens: number;
+  outputTokens: number;
+  cachedInputTokens?: number;
+  /** USD, computed at invocation time. */
+  usd: number;
+  /** e.g. 'claude-sonnet-4-6', 'claude-haiku-4-5-20251001'. */
+  model: string;
+}
+
+export interface AgentAction {
+  id: string;
+  agentType: AgentType;
+  /** User UID if manually triggered. */
+  invokedBy?: string;
+  invokedFor: {
+    builderId?: string;
+    cohortId?: string;
+    chapterId?: string;
+    partnerId?: string;
+  };
+  /** e.g. 'draftMilestone', 'proposePodAssignment'. */
+  action: string;
+  /** Redacted if sensitive. */
+  input: Record<string, unknown>;
+  output: Record<string, unknown>;
+  /** null = no approval needed; true = approved; false = rejected. */
+  approved: boolean | null;
+  approvedBy?: string;
+  approvedAt?: Date;
+  outcome?: AgentActionOutcome;
+  editDiffPct?: number;
+  cost: AgentActionCost;
+  latencyMs: number;
+  createdAt: Date;
+}
+
+// ── EmployerMatch (top-level: employerMatches/{id}) ──────────────────
+
+export type EmployerMatchStatus =
+  | "proposed"
+  | "approved"
+  | "sent"
+  | "responded"
+  | "meeting-booked"
+  | "hired"
+  | "declined"
+  | "expired";
+
+export type RecruitingFeeStatus = "unbilled" | "invoiced" | "paid";
+
+export interface EmployerMatch {
+  id: string;
+  builderId: string;
+  /** organizations/{id} for the employer. */
+  partnerId: string;
+  jobPostingTitle?: string;
+  jobPostingUrl?: string;
+  /** 0-1 from matcher agent. */
+  score: number;
+  reasoning: string;
+  status: EmployerMatchStatus;
+  /** Agent-drafted, organizer-edited. */
+  draftIntroEmail?: string;
+  /** Organizer UID. */
+  approvedBy?: string;
+  approvedAt?: Date;
+  sentAt?: Date;
+  respondedAt?: Date;
+  hiredAt?: Date;
+  /** USD cents if hired. */
+  recruitingFeeOwed?: number;
+  recruitingFeeStatus?: RecruitingFeeStatus;
+  createdAt: Date;
+}
+
+// ── PartnerAgreement (top-level: partnerAgreements/{id}) ─────────────
+
+export type PartnerAgreementType =
+  | "university-partnership"
+  | "employer-recruiting"
+  | "sponsor";
+
+export type PartnerAgreementStage = "draft" | "signed" | "active" | "ended";
+
+export interface PartnerAgreement {
+  id: string;
+  chapterId: string;
+  /** organizations/{id}. */
+  partnerId: string;
+  type: PartnerAgreementType;
+  stage: PartnerAgreementStage;
+  termStart?: Date;
+  termEnd?: Date;
+  /** Markdown. */
+  terms?: string;
+  signedBy?: string;
+  signedAt?: Date;
+  /** Organizer UID. */
+  signedByChapter?: string;
+  signedByChapterAt?: Date;
+  // Denormalized for list views.
+  partnerName?: string;
+  chapterName?: string;
+  createdAt: Date;
+}
+
+// ── WebhookDelivery (top-level: webhookDeliveries/{id}) ──────────────
+
+export type WebhookProvider =
+  | "github"
+  | "square"
+  | "instagram"
+  | "substack"
+  | "twilio"
+  | "resend-inbound";
+
+export type WebhookProcessedStatus = "ok" | "skipped" | "failed";
+
+export interface WebhookDelivery {
+  /** `${provider}_${providerEventId}` for idempotency. */
+  id: string;
+  provider: WebhookProvider;
+  providerEventId: string;
+  receivedAt: Date;
+  signatureValid: boolean;
+  /** Firebase Storage path for large payloads. */
+  bodyStoragePath?: string;
+  /** Small payloads inline. */
+  bodyInline?: Record<string, unknown>;
+  processedAt?: Date;
+  processedStatus?: WebhookProcessedStatus;
+  processError?: string;
+  createdMilestoneIds?: string[];
+  createdWorkEntryIds?: string[];
+}
+
+// ── VerifierFlag (top-level: verifierFlags/{id}) ─────────────────────
+
+export type VerifierTargetType = "vouch" | "milestone" | "metric";
+
+export type VerifierSeverity = "info" | "warn" | "block";
+
+export type VerifierFlagStatus =
+  | "open"
+  | "reviewed-ok"
+  | "reviewed-removed"
+  | "dismissed";
+
+export interface VerifierFlag {
+  id: string;
+  targetType: VerifierTargetType;
+  targetId: string;
+  /** Whose content this is about. */
+  builderId: string;
+  /** Organizer jurisdiction for review. */
+  chapterId: string;
+  agentActionId: string;
+  severity: VerifierSeverity;
+  /** Structured reason codes. */
+  reasons: string[];
+  reasonNotes?: string;
+  status: VerifierFlagStatus;
+  reviewedBy?: string;
+  reviewedAt?: Date;
+  createdAt: Date;
+}
+
+// ── NotificationPreference (subcollection: builders/{uid}/notificationPrefs/default) ──
+
+export interface NotificationPreference {
+  builderId: string;
+  email: {
+    /** Password resets, invites — always true in UI. */
+    transactional: boolean;
+    coachDrafts: boolean;
+    podActivity: boolean;
+    vouchRequests: boolean;
+    viewNotifications: boolean;
+    weeklyDigest: boolean;
+    alumniNetwork: boolean;
+  };
+  sms: {
+    enabled: boolean;
+    /** E.164. */
+    phoneNumber?: string;
+    phoneVerified: boolean;
+    phoneVerifiedAt?: Date;
+    driftNudge: boolean;
+    demoDayReminder: boolean;
+  };
+  quietHours?: {
+    /** Local "HH:mm". */
+    start: string;
+    end: string;
+    /** IANA tz. */
+    timezone: string;
+  };
+  updatedAt: Date;
+}
+
+// ── InboundMessage (top-level: inboundMessages/{id}) ─────────────────
+
+export type InboundChannel = "sms" | "email";
+
+export type InboundProcessedStatus =
+  | "created-milestone"
+  | "skipped-no-match"
+  | "skipped-duplicate"
+  | "failed";
+
+export interface InboundAttachment {
+  storagePath: string;
+  mimeType: string;
+  bytes: number;
+  originalName?: string;
+}
+
+export interface InboundMessage {
+  id: string;
+  channel: InboundChannel;
+  /** E.164 phone or email address. */
+  from: string;
+  /** Resolved via phone/email lookup. */
+  matchedBuilderId?: string;
+  /** Email only. */
+  subject?: string;
+  body: string;
+  attachments?: InboundAttachment[];
+  providerEventId: string;
+  receivedAt: Date;
+  processedAt?: Date;
+  processedStatus?: InboundProcessedStatus;
+  createdMilestoneId?: string;
+  processError?: string;
+}
+
+// ── DemoDayConfig (subcollection doc: cohorts/{id}/demoDay/config) ───
+
+export interface DemoDayConfig {
+  cohortId: string;
+  scheduledAt?: Date;
+  venue?: string;
+  streamUrl?: string;
+  partnerRsvpList?: Array<{
+    partnerId: string;
+    partnerName: string;
+    rsvpStatus: "invited" | "attending" | "declined";
+    seats: number;
+  }>;
+  builderOrder?: string[];
+  updatedAt: Date;
+}
+
+// ── VouchToken (top-level: vouchTokens/{token}) ──────────────────────
+
+export interface VouchToken {
+  /** The opaque token string. Used as doc ID. */
+  token: string;
+  builderId: string;
+  /** When the vouch was generated/shared. */
+  createdAt: Date;
+  /** If redeemed, the resulting vouch doc id. */
+  redeemedVouchId?: string;
+  redeemedAt?: Date;
+}

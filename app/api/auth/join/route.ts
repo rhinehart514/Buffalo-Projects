@@ -179,8 +179,6 @@ export async function POST(request: Request) {
       displayName: appData.name,
     });
 
-    const projectTitle = appData.whatToBuild || appData.startupStatus || "";
-
     let handle = appData.name
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
@@ -206,8 +204,6 @@ export async function POST(request: Request) {
         role: "builder",
         status: "active",
         tags: track === "builder" ? ["startup"] : ["operations", "automation"],
-        projectTitle,
-        projectDescription: "",
         profilePublic: false,
         createdAt: new Date(),
         lastActiveAt: new Date(),

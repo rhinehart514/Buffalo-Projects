@@ -69,7 +69,7 @@ export interface BuilderItem {
   currentWeek?: number;
   status?: string;
   tags: string[];
-  projectTitle: string;
+  oneLiner?: string;
 }
 
 export interface OpportunityItem {

@@ -14,7 +14,7 @@ export async function GET(request: Request) {
     const publicBuilders = builders.map((b) => ({
       handle: b.handle,
       name: b.name,
-      projectTitle: b.projectTitle,
+      oneLiner: b.oneLiner ?? null,
       track: b.track,
       tags: b.tags,
       avatarUrl: b.avatarUrl ?? null,

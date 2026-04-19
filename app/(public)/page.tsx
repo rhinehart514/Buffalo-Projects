@@ -121,7 +121,7 @@ async function getShowcaseBuilder(): Promise<BuilderShowcaseData> {
     return {
       name: builder.name,
       handle: "jacob-rhinehart",
-      oneLiner: builder.oneLiner || builder.projectDescription,
+      oneLiner: builder.oneLiner,
       avatarUrl: builder.avatarUrl,
       languages: builder.githubStats?.languages,
       projects: projects

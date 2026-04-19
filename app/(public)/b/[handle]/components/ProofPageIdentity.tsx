@@ -62,7 +62,7 @@ interface Props {
 }
 
 export function ProofPageIdentity({ builder }: Props) {
-  const displayOneLiner = builder.oneLiner || builder.projectTitle;
+  const displayOneLiner = builder.oneLiner;
   const uniqueTags = [...new Set(builder.tags)];
   const maxTags = 6;
   const visibleTags = uniqueTags.slice(0, maxTags);
@@ -136,20 +136,12 @@ export function ProofPageIdentity({ builder }: Props) {
         </div>
       )}
 
-      {/* Bio + About */}
-      {(builder.bio || builder.projectDescription) && (
+      {/* Bio */}
+      {builder.bio && (
         <div>
-          {builder.bio && (
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              {builder.bio}
-            </p>
-          )}
-          {builder.projectDescription &&
-            builder.projectDescription !== builder.bio && (
-              <p className="text-sm text-muted-foreground leading-relaxed mt-2">
-                {builder.projectDescription}
-              </p>
-            )}
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            {builder.bio}
+          </p>
         </div>
       )}
 

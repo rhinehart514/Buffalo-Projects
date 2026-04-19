@@ -63,7 +63,7 @@ export async function GET(
       : builder.currentWeek
         ? `Week ${builder.currentWeek} of 5`
         : "Solo Builder";
-    const subtitle = builder.oneLiner || builder.projectTitle;
+    const subtitle = builder.oneLiner;
     const tags = builder.tags.slice(0, 3);
 
     return new ImageResponse(

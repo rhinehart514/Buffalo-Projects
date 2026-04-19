@@ -90,10 +90,7 @@ export function EditableProofPage({ handle }: Props) {
   // ── Effective values ───────────────────────────────────────────────
   const name = (eff(builder, draft, "name") as string) ?? builder.name;
   const oneLiner =
-    (eff(builder, draft, "oneLiner") as string) ??
-    builder.oneLiner ??
-    builder.projectTitle ??
-    "";
+    (eff(builder, draft, "oneLiner") as string) ?? builder.oneLiner ?? "";
   const bio = (eff(builder, draft, "bio") as string) ?? builder.bio ?? "";
   const tags = (eff(builder, draft, "tags") as string[]) ?? builder.tags ?? [];
   const metricLabel =

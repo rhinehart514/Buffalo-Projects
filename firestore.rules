@@ -489,6 +489,70 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // ── Vouch Tokens (redemption map, server-only) ──────────────
+    // Opaque tokens consumed server-side; never exposed to clients.
+    match /vouchTokens/{token} {
+      allow read, write: if false;
+    }
+
+    // ── Chapters (public read, admin-SDK write) ─────────────────
+    match /chapters/{chapterId} {
+      allow read: if true;
+      allow write: if false;
+
+      // Sponsors are organizer-only; enforced at API layer.
+      match /sponsors/{sponsorId} {
+        allow read, write: if false;
+      }
+    }
+
+    // ── Builder-owned subcollections ────────────────────────────
+    // Metrics are publicly readable (sparklines on profile pages).
+    // Writes come from webhooks via admin SDK.
+    match /builders/{uid}/metrics/{metricId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Evidence sources hold encrypted tokens — never client-readable.
+    match /builders/{uid}/evidenceSources/{sourceId} {
+      allow read, write: if false;
+    }
+
+    // Notification preferences: builder owns; admin SDK for bulk defaults.
+    match /builders/{uid}/notificationPrefs/{docId} {
+      allow read, update: if isAuthenticated() && request.auth.uid == uid;
+      allow create, delete: if false;
+    }
+
+    // ── Agent + integrity (server-only) ─────────────────────────
+    match /agentActions/{actionId} {
+      allow read, write: if false;
+    }
+
+    match /verifierFlags/{flagId} {
+      allow read, write: if false;
+    }
+
+    // ── Webhook + inbound logs (server-only) ────────────────────
+    match /webhookDeliveries/{deliveryId} {
+      allow read, write: if false;
+    }
+
+    match /inboundMessages/{messageId} {
+      allow read, write: if false;
+    }
+
+    // ── Partner domain (server-only) ────────────────────────────
+    // Dashboards read via API using verifyRole + partner org membership.
+    match /employerMatches/{matchId} {
+      allow read, write: if false;
+    }
+
+    match /partnerAgreements/{agreementId} {
+      allow read, write: if false;
+    }
+
     // Catch-all deny rule
     match /{document=**} {
       allow read, write: if false;

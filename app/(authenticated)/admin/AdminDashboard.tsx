@@ -398,9 +398,9 @@ export function AdminDashboard() {
                       {b.currentWeek && <span>week {b.currentWeek}</span>}
                       <span>{b.status ?? "active"}</span>
                     </div>
-                    {b.projectTitle && (
+                    {b.oneLiner && (
                       <p className="mt-2 text-xs text-muted-foreground truncate">
-                        {b.projectTitle}
+                        {b.oneLiner}
                       </p>
                     )}
                   </a>

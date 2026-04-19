@@ -197,8 +197,6 @@ export default function SettingsPage() {
   const [avatarUrl, setAvatarUrl] = useState("");
 
   // Form fields — project
-  const [projectTitle, setProjectTitle] = useState("");
-  const [projectDescription, setProjectDescription] = useState("");
   const [projectUrl, setProjectUrl] = useState("");
   const [githubRepoUrl, setGithubRepoUrl] = useState("");
 
@@ -231,8 +229,6 @@ export default function SettingsPage() {
     setOneLiner(b.oneLiner ?? "");
     setBio(b.bio ?? "");
     setAvatarUrl(b.avatarUrl ?? "");
-    setProjectTitle(b.projectTitle ?? "");
-    setProjectDescription(b.projectDescription ?? "");
     setProjectUrl(b.projectUrl ?? "");
     setGithubRepoUrl(b.githubRepoUrl ?? "");
     setTagsInput((b.tags ?? []).join(", "));
@@ -418,8 +414,6 @@ export default function SettingsPage() {
         oneLiner: oneLiner.trim(),
         bio: bio.trim(),
         avatarUrl: avatarUrl.trim(),
-        projectTitle: projectTitle.trim(),
-        projectDescription: projectDescription.trim(),
         projectUrl: projectUrl.trim(),
         githubRepoUrl: githubRepoUrl.trim(),
         tags,
@@ -594,23 +588,8 @@ export default function SettingsPage() {
           <div className="border-t border-border" />
 
           {/* ── Project ──────────────────────────────────────────────── */}
+          {/* Title + description live on projects/{id} now. Edit via /b/[handle]/edit. */}
           <Section title="Project">
-            <Field
-              label="Project title"
-              id="settings-project-title"
-              value={projectTitle}
-              onChange={setProjectTitle}
-              placeholder="My awesome project"
-            />
-            <TextareaField
-              label="Project description"
-              id="settings-project-desc"
-              value={projectDescription}
-              onChange={setProjectDescription}
-              placeholder="What does your project do?"
-              maxLength={2000}
-              rows={4}
-            />
             <Field
               label="Project URL"
               id="settings-project-url"

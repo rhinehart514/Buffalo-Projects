@@ -9,6 +9,8 @@ import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "@/services/firebaseAdmin";
 import type { Milestone, Week } from "@/types/accelerator";
 
+type MilestoneSource = NonNullable<Milestone["source"]>;
+
 // ── Helpers ─────────────────────────────────────────────────────────
 
 function milestonesRef(builderId: string) {
@@ -41,19 +43,58 @@ export async function createMilestone(
     next: string;
     projectId?: string;
     evidenceLinks?: string[];
+    /** Preferred: spec §01 Milestone.photoUrls. `photos` accepted for legacy callers. */
+    photoUrls?: string[];
     photos?: string[];
     cohortId?: string;
     podId?: string;
     week?: Week;
+    /** Provenance; defaults to 'manual'. */
+    source?: MilestoneSource;
+    /** Provider-specific id for idempotency (commit sha, post id, etc.). */
+    sourceRef?: string;
+    /** Whether a Coach Agent drafted this. Drafts should also set asDraft=true. */
+    agentDrafted?: boolean;
+    /** If true, leaves publishedAt=null so /b/[handle] won't render it until the builder publishes. */
+    asDraft?: boolean;
   },
 ): Promise<Milestone> {
-  const ref = await milestonesRef(builderId).add({
-    builderId,
-    ...data,
-    comments: [],
-    createdAt: FieldValue.serverTimestamp(),
-  });
+  const {
+    photos,
+    photoUrls,
+    source,
+    sourceRef,
+    agentDrafted,
+    asDraft,
+    ...rest
+  } = data;
 
+  const resolvedPhotoUrls = photoUrls ?? photos;
+  const resolvedSource: MilestoneSource = source ?? "manual";
+  const nowTimestamp = FieldValue.serverTimestamp();
+
+  const payload: Record<string, unknown> = {
+    builderId,
+    ...rest,
+    comments: [],
+    source: resolvedSource,
+    agentDrafted: agentDrafted ?? false,
+    createdAt: nowTimestamp,
+  };
+  if (resolvedPhotoUrls !== undefined) {
+    payload["photoUrls"] = resolvedPhotoUrls;
+  }
+  if (sourceRef !== undefined) {
+    payload["sourceRef"] = sourceRef;
+  }
+  // Drafts remain unpublished until publishMilestone(); everything else is published on write.
+  if (!asDraft) {
+    payload["publishedAt"] = nowTimestamp;
+  }
+
+  const ref = await milestonesRef(builderId).add(payload);
+
+  const now = new Date();
   return {
     id: ref.id,
     builderId,
@@ -62,12 +103,31 @@ export async function createMilestone(
     next: data.next,
     projectId: data.projectId,
     evidenceLinks: data.evidenceLinks,
+    photoUrls: resolvedPhotoUrls,
     cohortId: data.cohortId,
     podId: data.podId,
     week: data.week,
+    source: resolvedSource,
+    sourceRef,
+    agentDrafted: agentDrafted ?? false,
+    publishedAt: asDraft ? undefined : now,
     comments: [],
-    createdAt: new Date(),
+    createdAt: now,
   };
+}
+
+/**
+ * Flip an agent-drafted milestone from draft to published.
+ * Safe to call on already-published milestones (no-op beyond timestamp refresh).
+ */
+export async function publishMilestone(
+  builderId: string,
+  milestoneId: string,
+): Promise<void> {
+  await milestonesRef(builderId).doc(milestoneId).update({
+    publishedAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
+  });
 }
 
 export async function getMilestones(builderId: string): Promise<Milestone[]> {
@@ -96,15 +156,22 @@ export async function updateMilestone(
     learned?: string;
     next?: string;
     evidenceLinks?: string[];
+    /** Preferred: spec §01 Milestone.photoUrls. `photos` accepted for legacy callers. */
+    photoUrls?: string[];
     photos?: string[];
   },
 ): Promise<void> {
-  await milestonesRef(builderId)
-    .doc(milestoneId)
-    .update({
-      ...data,
-      updatedAt: FieldValue.serverTimestamp(),
-    });
+  const { photos, photoUrls, ...rest } = data;
+  const payload: Record<string, unknown> = {
+    ...rest,
+    updatedAt: FieldValue.serverTimestamp(),
+  };
+  const resolvedPhotoUrls = photoUrls ?? photos;
+  if (resolvedPhotoUrls !== undefined) {
+    payload["photoUrls"] = resolvedPhotoUrls;
+  }
+
+  await milestonesRef(builderId).doc(milestoneId).update(payload);
 }
 
 export async function deleteMilestone(

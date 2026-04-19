@@ -307,7 +307,7 @@ describe("createBuilder", () => {
     expect(result.mode).toBe("alumni");
   });
 
-  it("sets default values for tags, projectTitle, projectDescription", async () => {
+  it("sets default values for tags, role, privacy", async () => {
     const result = await createBuilder({
       uid: "uid-8",
       name: "Default Dave",
@@ -315,8 +315,6 @@ describe("createBuilder", () => {
       track: "builder",
     });
     expect(result.tags).toEqual([]);
-    expect(result.projectTitle).toBe("");
-    expect(result.projectDescription).toBe("");
     expect(result.profilePublic).toBe(true);
     expect(result.privacy).toBe("public");
     expect(result.role).toBe("builder");

@@ -50,9 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const description =
-    builder.oneLiner ||
-    builder.projectDescription ||
-    `${builder.name}'s builder journey`;
+    builder.oneLiner || `${builder.name}'s builder journey`;
 
   const siteUrl = getSiteUrl();
 
@@ -213,7 +211,7 @@ export default async function BuilderProofPage({
           <div className="aspect-video bg-input overflow-hidden relative">
             <iframe
               src={builder.projectUrl}
-              title={`${builder.projectTitle || "Project"} preview`}
+              title={`${builder.name}'s project preview`}
               className="w-full h-full border-0 pointer-events-none"
               sandbox="allow-scripts allow-same-origin"
               loading="lazy"
