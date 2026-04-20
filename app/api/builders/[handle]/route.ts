@@ -1,0 +1,83 @@
+import { NextResponse } from "next/server";
+
+import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import {
+  getBuilderByHandle,
+  getBuilderProjects,
+} from "@/services/acceleratorService";
+import { resolvePrivacy, isLinkAccessible } from "@/lib/privacy";
+
+interface Params {
+  params: Promise<{ handle: string }>;
+}
+
+export async function GET(request: Request, { params }: Params) {
+  const rateLimit = await enforceApiRateLimit(request);
+  if (!rateLimit.allowed && rateLimit.response) {
+    return rateLimit.response;
+  }
+
+  const { handle } = await params;
+  const url = new URL(request.url);
+  const shareToken = url.searchParams.get("token") ?? undefined;
+
+  const builder = await getBuilderByHandle(handle, { shareToken });
+  if (!builder) {
+    return NextResponse.json({ error: "Builder not found" }, { status: 404 });
+  }
+
+  const privacy = resolvePrivacy(builder.privacy, builder.profilePublic);
+  if (privacy === "private") {
+    return NextResponse.json({ error: "Builder not found" }, { status: 404 });
+  }
+
+  if (privacy === "link" && !shareToken) {
+    return NextResponse.json({ error: "Builder not found" }, { status: 404 });
+  }
+
+  const projects = await getBuilderProjects(builder.uid);
+  const publicProjects = projects.filter((p) => {
+    const pPrivacy = p.privacy ?? "public";
+    return isLinkAccessible(pPrivacy);
+  });
+
+  const publicBuilder = {
+    handle: builder.handle,
+    name: builder.name,
+    oneLiner: builder.oneLiner ?? null,
+    bio: builder.bio ?? null,
+    avatarUrl: builder.avatarUrl ?? null,
+    track: builder.track,
+    tags: builder.tags,
+    socialLinks: builder.socialLinks ?? null,
+    mode: builder.mode,
+    school: builder.school ?? null,
+    gradYear: builder.gradYear ?? null,
+    targetRoles: builder.targetRoles ?? [],
+    aiTools: builder.aiTools ?? [],
+    availability: builder.availability ?? null,
+    sectionOrder: builder.sectionOrder ?? null,
+    githubUsername: builder.githubUsername ?? null,
+    githubStats: builder.githubStats ?? null,
+    projectUrl: builder.projectUrl ?? null,
+    projectUrlStatus: builder.projectUrlStatus ?? null,
+    metricLabel: builder.metricLabel ?? null,
+    metricValue: builder.metricValue ?? null,
+    evidenceTrack: builder.evidenceTrack ?? null,
+    openTo: builder.openTo ?? [],
+  };
+
+  return NextResponse.json({
+    builder: publicBuilder,
+    projects: publicProjects.map((p) => ({
+      id: p.id,
+      title: p.title,
+      description: p.description,
+      projectUrl: p.projectUrl ?? null,
+      githubRepoUrl: p.githubRepoUrl ?? null,
+      coverImageUrl: p.coverImageUrl ?? null,
+      metricLabel: p.metricLabel ?? null,
+      metricValue: p.metricValue ?? null,
+    })),
+  });
+}
