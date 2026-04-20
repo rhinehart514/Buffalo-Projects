@@ -25,11 +25,11 @@ Post-cohort, Buffalo has a pool of alumni with verified work and an employer par
 
 ## Model strategy
 
-| Task | Model |
-|---|---|
-| Match scoring | `claude-sonnet-4-6` (quality matters) |
-| Intro email drafting | `claude-sonnet-4-6` |
-| Posting parsing (normalize employer job postings) | `claude-haiku-4-5-20251001` |
+| Task                                              | Model                                 |
+| ------------------------------------------------- | ------------------------------------- |
+| Match scoring                                     | `claude-sonnet-4-6` (quality matters) |
+| Intro email drafting                              | `claude-sonnet-4-6`                   |
+| Posting parsing (normalize employer job postings) | `claude-haiku-4-5-20251001`           |
 
 ## Surface map
 
@@ -66,15 +66,21 @@ Employers can post openings in two ways:
 2. **URL-only:** paste a job posting URL. Matcher Haiku parses it into structured form.
 
 Postings stored in `employerPostings/{id}`:
+
 ```ts
 interface EmployerPosting {
-  id, partnerId, title,
-  description,
-  externalUrl?,
-  location, workMode: 'remote' | 'hybrid' | 'onsite',
-  skills: string[], level: 'intern' | 'new-grad' | 'mid' | 'senior',
-  status: 'active' | 'filled' | 'expired',
-  createdAt, expiresAt
+  id;
+  partnerId;
+  title;
+  description;
+  externalUrl?;
+  location;
+  workMode: "remote" | "hybrid" | "onsite";
+  skills: string[];
+  level: "intern" | "new-grad" | "mid" | "senior";
+  status: "active" | "filled" | "expired";
+  createdAt;
+  expiresAt;
 }
 ```
 
@@ -87,6 +93,7 @@ All builders where `Builder.alumniOf.length > 0` AND `openTo` contains `'hiring'
 Nightly cron rebuilds a sparse match table:
 
 `POST /api/cron/matcher-rebuild`
+
 - For each `active` posting in each chapter:
   - Select top 100 alumni by light heuristic (skills overlap).
   - For each candidate, invoke scoring prompt.
@@ -143,6 +150,7 @@ Temperature: 0.2. Some variance desirable for exploring borderline candidates.
 ## 10.3 Intro drafting
 
 Triggered when:
+
 - Employer hits `/api/partners/[orgId]/intros` with a candidate request.
 - OR organizer sees a high-score match (≥ 0.7) in queue and decides to pre-draft.
 
@@ -194,6 +202,7 @@ OUTPUT:
 Alumni receive notification before the intro sends (5-minute delay by default, configurable). They can opt out:
 
 `POST /api/builder/me/matcher/intros/[id]/opt-out`
+
 - Auth: self.
 - Body: `{ reason?: string }`.
 - Flow: set `EmployerMatch.status: 'declined-by-candidate'`; email organizer to revoke if send not yet fired.
@@ -213,14 +222,17 @@ Status lifecycle: `proposed → approved → sent → responded → meeting-book
 ### Employer-side updates
 
 `POST /api/partners/[orgId]/matches/[id]/respond`
+
 - Auth: partner-employer.
 - Body: `{ response: 'interested' | 'not-now' | 'decline', note? }`.
 - Flow: update status to `responded` with detail.
 
 `POST /api/partners/[orgId]/matches/[id]/booked`
+
 - Body: `{ meetingAt: ISO, notes? }`.
 
 `POST /api/partners/[orgId]/matches/[id]/hired`
+
 - Body: `{ hiredAt: ISO, role, startDate, recruitingFeeOwed? }`.
 - Flow:
   1. Status → `hired`.
@@ -233,6 +245,7 @@ Status lifecycle: `proposed → approved → sent → responded → meeting-book
 Organizer can update status manually if employer doesn't:
 
 `POST /api/organize/chapters/[chapter]/matcher/matches/[id]/status`
+
 - Auth: organizer.
 - Body: `{ status, note? }`.
 
@@ -250,18 +263,19 @@ Organizer can update status manually if employer doesn't:
 
 ## 10.7 Evals
 
-| Metric | Target |
-|---|---|
-| Score precision at 0.7 threshold | ≥ 70% (employers find ≥ 7 of 10 high-scored candidates worth a call) |
-| Intro draft send-without-edit rate | ≥ 50% |
-| Intro draft edit-diff median | ≤ 30% |
-| Intro → employer response rate | ≥ 30% |
-| Response → meeting-booked rate | ≥ 40% |
-| Meeting-booked → hired rate | ≥ 15% (lower bound; industry typical) |
-| Candidate opt-out rate | < 10% (if higher, tuning problem) |
-| False "hired" rate (reversals) | < 2% |
+| Metric                             | Target                                                               |
+| ---------------------------------- | -------------------------------------------------------------------- |
+| Score precision at 0.7 threshold   | ≥ 70% (employers find ≥ 7 of 10 high-scored candidates worth a call) |
+| Intro draft send-without-edit rate | ≥ 50%                                                                |
+| Intro draft edit-diff median       | ≤ 30%                                                                |
+| Intro → employer response rate     | ≥ 30%                                                                |
+| Response → meeting-booked rate     | ≥ 40%                                                                |
+| Meeting-booked → hired rate        | ≥ 15% (lower bound; industry typical)                                |
+| Candidate opt-out rate             | < 10% (if higher, tuning problem)                                    |
+| False "hired" rate (reversals)     | < 2%                                                                 |
 
 Weekly eval loop:
+
 - For each completed match (hired or declined), organizer rates the quality of the initial score in retrospect.
 - Inputs feed back into prompt tuning.
 
@@ -283,14 +297,17 @@ Economically negligible vs. recruiting fee revenue.
 ## 10.9 Testing
 
 ### Unit
+
 - Matching score aggregation from dimension scores.
 - Intro draft citations resolve to real milestones.
 - Status transition guards.
 
 ### Integration
+
 - Full loop: posting added → matches computed → organizer drafts intro → candidate opt-out window → employer responds → booked → hired → fee tracked.
 
 ### Adversarial
+
 - Candidate has `openTo == []` → never appears in matches.
 - Candidate `privacy == 'private'` → never appears.
 - Posting from org A appears in scoring for alumni of different chapter → isolated per chapter unless federation share enabled.
@@ -299,16 +316,16 @@ Economically negligible vs. recruiting fee revenue.
 
 ## 10.10 Estimate
 
-| Area | Days |
-|---|---|
-| Postings ingestion (structured + URL-parse) | 2 |
-| Match scoring prompt + pipeline | 3 |
-| Nightly match rebuild cron | 1.5 |
-| Intro drafter prompt + queue integration | 2 |
-| Outcome lifecycle endpoints | 2 |
-| Candidate opt-out surface | 1.5 |
-| Recruiting fee invoice hook | 1 |
-| Evals + feedback loop | 2 |
-| Tests | 2 |
+| Area                                        | Days |
+| ------------------------------------------- | ---- |
+| Postings ingestion (structured + URL-parse) | 2    |
+| Match scoring prompt + pipeline             | 3    |
+| Nightly match rebuild cron                  | 1.5  |
+| Intro drafter prompt + queue integration    | 2    |
+| Outcome lifecycle endpoints                 | 2    |
+| Candidate opt-out surface                   | 1.5  |
+| Recruiting fee invoice hook                 | 1    |
+| Evals + feedback loop                       | 2    |
+| Tests                                       | 2    |
 
 **Total: ~17 engineering-days** (v2.5 — built after cohort 2).

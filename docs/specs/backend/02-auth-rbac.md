@@ -18,15 +18,15 @@ Define who can do what. Single place that maps "this user + this request" to "al
 
 Seven roles. Users can hold multiple simultaneously.
 
-| Role | Who | Source of truth | Scope |
-|---|---|---|---|
-| `builder` | Every authenticated user by default | Firebase Auth user exists + `builders/{uid}` doc | Own profile + subcollections |
-| `pod-lead` | Appointed per-cohort by an organizer | `Builder.role === 'pod-lead'` + `Pod.leadId` | Own pod (read pod members' public work) |
-| `organizer` | Chapter operators | `Chapter.organizerUids` contains UID | Chapter admin — all cohorts, pods, sponsors, partners within chapter |
-| `partner-university` | University career services | `Organization.type === 'university'` AND `Organization.memberUids` contains UID | Read roster for their school; read outcomes |
-| `partner-employer` | Employer recruiting | `Organization.type === 'employer'` AND `Organization.memberUids` contains UID | Search public candidates; request intros |
-| `sponsor` | Sponsor contacts (limited access) | `Sponsor.contactEmail` matches Firebase Auth email; `stage === 'paid'` | View own agreement; view cohort roster (if bundled) |
-| `admin` | Staff | Env allowlist `ADMIN_EMAILS` OR `Builder.role === 'admin'` | Everything |
+| Role                 | Who                                  | Source of truth                                                                 | Scope                                                                |
+| -------------------- | ------------------------------------ | ------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `builder`            | Every authenticated user by default  | Firebase Auth user exists + `builders/{uid}` doc                                | Own profile + subcollections                                         |
+| `pod-lead`           | Appointed per-cohort by an organizer | `Builder.role === 'pod-lead'` + `Pod.leadId`                                    | Own pod (read pod members' public work)                              |
+| `organizer`          | Chapter operators                    | `Chapter.organizerUids` contains UID                                            | Chapter admin — all cohorts, pods, sponsors, partners within chapter |
+| `partner-university` | University career services           | `Organization.type === 'university'` AND `Organization.memberUids` contains UID | Read roster for their school; read outcomes                          |
+| `partner-employer`   | Employer recruiting                  | `Organization.type === 'employer'` AND `Organization.memberUids` contains UID   | Search public candidates; request intros                             |
+| `sponsor`            | Sponsor contacts (limited access)    | `Sponsor.contactEmail` matches Firebase Auth email; `stage === 'paid'`          | View own agreement; view cohort roster (if bundled)                  |
+| `admin`              | Staff                                | Env allowlist `ADMIN_EMAILS` OR `Builder.role === 'admin'`                      | Everything                                                           |
 
 ## Identity flow
 
@@ -46,7 +46,7 @@ Every API handler calls `decodeBearer(request)` (see `src/lib/roleAuth.ts`). Pat
 
 ```ts
 // app/api/some/resource/route.ts
-import { requireAuth, requireRole } from '@/lib/roleAuth';
+import { requireAuth, requireRole } from "@/lib/roleAuth";
 
 export async function GET(request: Request) {
   const decoded = await requireAuth(request);
@@ -55,7 +55,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const decoded = await requireRole(request, 'organizer', { chapterId: params.chapter });
+  const decoded = await requireRole(request, "organizer", {
+    chapterId: params.chapter,
+  });
   if (!decoded) return forbidden();
   // ...
 }
@@ -67,25 +69,29 @@ Current file exports `verifyRole(request, 'employer' | 'university')`. Rewrite s
 
 ```ts
 export type RoleKey =
-  | 'builder'
-  | 'pod-lead'
-  | 'organizer'
-  | 'partner-university'
-  | 'partner-employer'
-  | 'sponsor'
-  | 'admin';
+  | "builder"
+  | "pod-lead"
+  | "organizer"
+  | "partner-university"
+  | "partner-employer"
+  | "sponsor"
+  | "admin";
 
 export interface RoleScope {
-  chapterId?: string;        // for organizer / sponsor
-  cohortId?: string;         // for organizer / pod-lead
-  podId?: string;            // for pod-lead
-  organizationId?: string;   // for partner / sponsor
-  builderId?: string;        // for self-access checks
+  chapterId?: string; // for organizer / sponsor
+  cohortId?: string; // for organizer / pod-lead
+  podId?: string; // for pod-lead
+  organizationId?: string; // for partner / sponsor
+  builderId?: string; // for self-access checks
 }
 
-export async function decodeBearer(request: Request): Promise<DecodedIdToken | null>;
+export async function decodeBearer(
+  request: Request,
+): Promise<DecodedIdToken | null>;
 
-export async function requireAuth(request: Request): Promise<DecodedIdToken | null>;
+export async function requireAuth(
+  request: Request,
+): Promise<DecodedIdToken | null>;
 
 export async function requireRole(
   request: Request,
@@ -97,7 +103,7 @@ export async function requireRole(
 // Maps 'employer' -> 'partner-employer', 'university' -> 'partner-university'
 export async function verifyRole(
   request: Request,
-  role: 'employer' | 'university',
+  role: "employer" | "university",
 ): Promise<DecodedIdToken | null>;
 ```
 
@@ -157,6 +163,7 @@ Claim shape:
 ```
 
 Setter: `src/services/authClaimsService.ts` (NEW). Functions:
+
 - `grantOrganizerRole(uid, chapterId)` — updates `chapters/{chapterId}.organizerUids`, then refreshes claims via `adminAuth.setCustomUserClaims`.
 - `revokeOrganizerRole(uid, chapterId)` — same, inverse.
 - `refreshClaims(uid)` — recompute all claims from Firestore and write them.
@@ -172,15 +179,27 @@ Setter: `src/services/authClaimsService.ts` (NEW). Functions:
 
 ```js
 // firestore.rules
-function isSignedIn() { return request.auth != null; }
-function uid() { return request.auth.uid; }
-function hasClaim(name) { return request.auth.token[name] == true; }
-function isAdmin() { return hasClaim('admin'); }
+function isSignedIn() {
+  return request.auth != null;
+}
+function uid() {
+  return request.auth.uid;
+}
+function hasClaim(name) {
+  return request.auth.token[name] == true;
+}
+function isAdmin() {
+  return hasClaim("admin");
+}
 function isOrganizer(chapterId) {
   return chapterId in (request.auth.token.organizerOf || []);
 }
-function isSelf(builderId) { return uid() == builderId; }
-function isPublic(doc) { return doc.data.privacy == 'public'; }
+function isSelf(builderId) {
+  return uid() == builderId;
+}
+function isPublic(doc) {
+  return doc.data.privacy == "public";
+}
 ```
 
 ### Collection-by-collection rules (summary — see `firestore.rules` for full)
@@ -275,22 +294,26 @@ inboundMessages/{messageId}
 
 Every authenticated API route passes through Upstash rate limiter. Limits (per uid per minute unless noted):
 
-| Endpoint class | Limit |
-|---|---|
-| Read (GET) | 120 |
-| Write (POST/PUT/PATCH/DELETE) | 30 |
-| Agent invocation | 10 |
-| Evidence OAuth callback | 5 per hour |
-| Vouch submission (public, per IP) | 5 per hour |
-| Webhook inbound | unlimited (signatures gate; internal usage) |
-| Admin endpoints | 60 |
+| Endpoint class                    | Limit                                       |
+| --------------------------------- | ------------------------------------------- |
+| Read (GET)                        | 120                                         |
+| Write (POST/PUT/PATCH/DELETE)     | 30                                          |
+| Agent invocation                  | 10                                          |
+| Evidence OAuth callback           | 5 per hour                                  |
+| Vouch submission (public, per IP) | 5 per hour                                  |
+| Webhook inbound                   | unlimited (signatures gate; internal usage) |
+| Admin endpoints                   | 60                                          |
 
 Service: `src/lib/rateLimit.ts` (extend existing). Pattern:
 
 ```ts
-const limiter = getLimiter('api.builder.write');   // cached Upstash RateLimit instance
+const limiter = getLimiter("api.builder.write"); // cached Upstash RateLimit instance
 const { success, reset } = await limiter.limit(decoded.uid);
-if (!success) return new NextResponse('Too many requests', { status: 429, headers: { 'Retry-After': String(reset) } });
+if (!success)
+  return new NextResponse("Too many requests", {
+    status: 429,
+    headers: { "Retry-After": String(reset) },
+  });
 ```
 
 ## Auth for public endpoints

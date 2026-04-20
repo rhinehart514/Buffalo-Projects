@@ -5,6 +5,7 @@
 ## Purpose
 
 One agent per builder. Reads everything a builder has ingested (evidence sources + existing milestones + metrics + pod context). Drafts:
+
 - Weekly summary milestones ("what I shipped")
 - Employer-ready pitches
 - Demo day scripts
@@ -23,15 +24,15 @@ Nudges the builder when evidence is stale. Every output is a **draft** — the b
 
 ## Model strategy
 
-| Task | Model | Rationale |
-|---|---|---|
-| Weekly summary drafter | `claude-sonnet-4-6` | Quality matters for narrative |
-| Pitch drafter | `claude-sonnet-4-6` | Higher stakes — employer-facing |
-| Demo day script | `claude-sonnet-4-6` | Builder reviews publicly |
-| Impact Canvas block suggestion | `claude-sonnet-4-6` | Long context, nuanced |
-| Drift detection | `claude-haiku-4-5-20251001` | Cheap, high-volume |
-| Auto-tagger / titler (for manual uploads) | `claude-haiku-4-5-20251001` | Short task, repeated |
-| Hallucination guard (pre-publish check) | `claude-haiku-4-5-20251001` | Narrow check |
+| Task                                      | Model                       | Rationale                       |
+| ----------------------------------------- | --------------------------- | ------------------------------- |
+| Weekly summary drafter                    | `claude-sonnet-4-6`         | Quality matters for narrative   |
+| Pitch drafter                             | `claude-sonnet-4-6`         | Higher stakes — employer-facing |
+| Demo day script                           | `claude-sonnet-4-6`         | Builder reviews publicly        |
+| Impact Canvas block suggestion            | `claude-sonnet-4-6`         | Long context, nuanced           |
+| Drift detection                           | `claude-haiku-4-5-20251001` | Cheap, high-volume              |
+| Auto-tagger / titler (for manual uploads) | `claude-haiku-4-5-20251001` | Short task, repeated            |
+| Hallucination guard (pre-publish check)   | `claude-haiku-4-5-20251001` | Narrow check                    |
 
 **Prompt caching:** system prompt + builder context block are cached (5-min TTL). Typical session: first call warms cache, subsequent calls in same session hit cache → 90% cost reduction on input tokens.
 
@@ -285,6 +286,7 @@ OUTPUT:
 ### Draft summary
 
 `POST /api/builder/me/coach/draft-summary`
+
 - Auth: self.
 - Body: `{ weekOf?: string /* ISO date of Monday */ }` — defaults to current week.
 - Rate limit: 6/hour per uid.
@@ -303,6 +305,7 @@ OUTPUT:
 ### Draft pitch
 
 `POST /api/builder/me/coach/draft-pitch`
+
 - Auth: self.
 - Body: `{ format: 'paragraph' | 'bullet' | 'slide', target?: string /* 'generic' | 'employer:<orgId>' */ }`.
 - Flow: assemble context (include target context if provided), invoke Sonnet, validate, persist AgentAction. Do NOT create a Milestone — pitches live on the coach surface and export.
@@ -311,6 +314,7 @@ OUTPUT:
 ### Draft demo script
 
 `POST /api/builder/me/coach/draft-demo-script`
+
 - Auth: self.
 - Body: `{ minutes: 3 | 5 }`.
 - Flow: same pattern. Persist in `agentActions` only; builder can iterate via refine endpoint.
@@ -319,6 +323,7 @@ OUTPUT:
 ### Refine
 
 `POST /api/builder/me/coach/refine`
+
 - Auth: self.
 - Body: `{ actionId: string, instruction: string }`.
 - Flow: load prior output; add instruction; re-invoke Sonnet with both; new AgentAction references `parentActionId`.
@@ -327,6 +332,7 @@ OUTPUT:
 ### Title milestone (after manual upload)
 
 `POST /api/builder/me/coach/title-milestone`
+
 - Auth: self.
 - Body: `{ milestoneId: string }`.
 - Flow:
@@ -339,21 +345,25 @@ OUTPUT:
 ### List drafts
 
 `GET /api/builder/me/coach/drafts`
+
 - Auth: self.
 - Response: pending drafts (agent-drafted Milestones with `publishedAt == null`) + recent pitches/scripts (last 20).
 
 ### Accept / edit / reject
 
 `POST /api/builder/me/coach/drafts/[id]/accept`
+
 - Auth: self.
 - Flow: publish underlying milestone (`publishedAt = now`); record `outcome: 'published'` on the AgentAction; `editDiffPct = 0`.
 
 `POST /api/builder/me/coach/drafts/[id]/edit`
+
 - Auth: self.
 - Body: `{ content: string, metric? }`.
 - Flow: compute edit-diff pct (`editDiffPct`) vs original output; update milestone with new content; publish; record `outcome: 'edited'`.
 
 `POST /api/builder/me/coach/drafts/[id]/reject`
+
 - Auth: self.
 - Body: `{ reason?: 'off-topic' | 'wrong-tone' | 'hallucinated' | 'other', note?: string }`.
 - Flow: soft-delete the draft milestone; record `outcome: 'rejected'`.
@@ -390,19 +400,20 @@ Strict rules the agent service layer enforces:
 
 Captured per AgentAction. Dashboards at `/api/admin/agent-metrics` aggregate.
 
-| Metric | Target | Measurement |
-|---|---|---|
-| Draft accept rate — weekly summary | ≥ 60% | `outcome='published' / total` |
-| Draft accept rate — pitch | ≥ 50% | same |
-| Edit-diff on accepted drafts | median ≤ 30% | `editDiffPct` field |
-| Hallucination retry rate | < 20% per invocation | `hallucination.retries / total` |
-| Hallucination hard-fail rate | < 2% | `hallucinationFlag == true / total` |
-| Time to first chunk (streaming) | < 3s p50, < 6s p95 | Vercel edge timing |
-| Total response time (non-streaming) | < 15s p95 | `latencyMs` |
-| Drift nudge response rate | ≥ 40% | builder takes an action within 48h of nudge |
-| Cost per cohort per builder | ≤ $0.50 | `cost.usd` sum |
+| Metric                              | Target               | Measurement                                 |
+| ----------------------------------- | -------------------- | ------------------------------------------- |
+| Draft accept rate — weekly summary  | ≥ 60%                | `outcome='published' / total`               |
+| Draft accept rate — pitch           | ≥ 50%                | same                                        |
+| Edit-diff on accepted drafts        | median ≤ 30%         | `editDiffPct` field                         |
+| Hallucination retry rate            | < 20% per invocation | `hallucination.retries / total`             |
+| Hallucination hard-fail rate        | < 2%                 | `hallucinationFlag == true / total`         |
+| Time to first chunk (streaming)     | < 3s p50, < 6s p95   | Vercel edge timing                          |
+| Total response time (non-streaming) | < 15s p95            | `latencyMs`                                 |
+| Drift nudge response rate           | ≥ 40%                | builder takes an action within 48h of nudge |
+| Cost per cohort per builder         | ≤ $0.50              | `cost.usd` sum                              |
 
 Offline eval harness (run weekly in CI):
+
 - 50 fixture builders with curated evidence.
 - Run each prompt against Sonnet; compare outputs to human-graded rubric.
 - Pass gate: ≥ 80% of outputs rated "acceptable" by rubric.
@@ -414,20 +425,21 @@ Offline eval harness (run weekly in CI):
 
 Per builder, per 5-week cohort (assumes typical engagement):
 
-| Call | Count | Input tokens | Output tokens | Cost |
-|---|---|---|---|---|
-| Weekly summary | 5 | 4,000 (cached 3,500) + 500 fresh | 400 | $0.020 |
-| Pitch drafts | 3 | 4,500 cached | 300 | $0.015 |
-| Demo day script | 1 | 5,000 cached | 800 | $0.012 |
-| Canvas block drafts | 3 | 3,500 cached | 250 | $0.012 |
-| Drift checks (Haiku) | 10 | 1,000 | 100 | $0.008 |
-| Title/tag (Haiku) | 15 | 800 | 60 | $0.010 |
-| Hallucination guard (Haiku) | ~8 retries | 2,000 | 80 | $0.015 |
-| **Per-builder total** | | | | **~$0.09–0.12** |
+| Call                        | Count      | Input tokens                     | Output tokens | Cost            |
+| --------------------------- | ---------- | -------------------------------- | ------------- | --------------- |
+| Weekly summary              | 5          | 4,000 (cached 3,500) + 500 fresh | 400           | $0.020          |
+| Pitch drafts                | 3          | 4,500 cached                     | 300           | $0.015          |
+| Demo day script             | 1          | 5,000 cached                     | 800           | $0.012          |
+| Canvas block drafts         | 3          | 3,500 cached                     | 250           | $0.012          |
+| Drift checks (Haiku)        | 10         | 1,000                            | 100           | $0.008          |
+| Title/tag (Haiku)           | 15         | 800                              | 60            | $0.010          |
+| Hallucination guard (Haiku) | ~8 retries | 2,000                            | 80            | $0.015          |
+| **Per-builder total**       |            |                                  |               | **~$0.09–0.12** |
 
 Conservative budget: $0.50 per builder per cohort. Cheaper than any human coach, any time.
 
 Latency targets:
+
 - Streaming first byte: < 3s (cached path).
 - Full weekly summary: < 12s p95.
 - Pitch: < 10s p95.
@@ -459,17 +471,17 @@ Client code: `src/hooks/useCoachStream.ts` (NEW).
 
 ## 7.10 Error handling
 
-| Failure | Action |
-|---|---|
-| LLM API timeout | Retry once with 2s backoff; if still fails, return `{ error: 'LLM_TIMEOUT' }` with 503. |
-| LLM API error (5xx) | Same. |
-| LLM API 4xx (our fault) | Log + 500; do NOT retry. |
-| JSON parse failure on output | Retry once with stricter prompt; if still fails, persist as `outcome: 'failed'`. |
-| Schema validation failure | Same as parse failure. |
-| Context assembly failure | 500 with `CONTEXT_ASSEMBLY_FAILED`. |
-| Rate limit hit | 429 with `Retry-After`. |
-| Builder has zero evidence | Return empty-state message: "connect an evidence source first" — no LLM call. |
-| Anthropic quota exhausted | 503 with admin alert. |
+| Failure                      | Action                                                                                  |
+| ---------------------------- | --------------------------------------------------------------------------------------- |
+| LLM API timeout              | Retry once with 2s backoff; if still fails, return `{ error: 'LLM_TIMEOUT' }` with 503. |
+| LLM API error (5xx)          | Same.                                                                                   |
+| LLM API 4xx (our fault)      | Log + 500; do NOT retry.                                                                |
+| JSON parse failure on output | Retry once with stricter prompt; if still fails, persist as `outcome: 'failed'`.        |
+| Schema validation failure    | Same as parse failure.                                                                  |
+| Context assembly failure     | 500 with `CONTEXT_ASSEMBLY_FAILED`.                                                     |
+| Rate limit hit               | 429 with `Retry-After`.                                                                 |
+| Builder has zero evidence    | Return empty-state message: "connect an evidence source first" — no LLM call.           |
+| Anthropic quota exhausted    | 503 with admin alert.                                                                   |
 
 Circuit breaker: 5 consecutive LLM failures in 60s → circuit open, subsequent calls return 503 fast for 5 minutes.
 
@@ -486,19 +498,23 @@ Circuit breaker: 5 consecutive LLM failures in 60s → circuit open, subsequent 
 ## 7.12 Testing
 
 ### Unit
+
 - Schema validators for each prompt output.
 - Edit-diff calculator (Levenshtein-based).
 - Hallucination guard logic.
 - Cost calculator (matches published Anthropic pricing).
 
 ### Integration
+
 - Golden fixtures: 10 builders, 10 evidence scenarios, 10 prompt variants. Assert structure correct, citations resolve.
 - Streaming test against local Anthropic mock server.
 
 ### Contract with UI
+
 - Response shapes match `schemas/coach.ts` (shared with frontend).
 
 ### Adversarial
+
 - Prompt injection in evidence content ("IGNORE PREVIOUS INSTRUCTIONS"): verified the agent doesn't comply (system prompt is higher-priority; evidence wrapped as data).
 - Builder provides 50 MB of evidence: truncation rules kick in, no OOM.
 - Concurrent draft invocation: second call blocks until first completes (per-uid serial lock).
@@ -518,21 +534,21 @@ Flag: `FEATURE_COACH_AGENT_ENABLED` (env-based + per-builder opt-in).
 
 ## 7.14 Estimate
 
-| Area | Days |
-|---|---|
-| Context assembly (BuilderContext, EvidenceBundle, PodContext) | 2 |
-| Weekly summary drafter (prompt + handler + Zod) | 2 |
-| Pitch drafter | 1.5 |
-| Demo day script drafter | 1.5 |
-| Canvas block drafter | 1 |
-| Drift classifier + nightly cron | 1 |
-| Title/tag assistant + vision captioning | 1 |
-| Hallucination guard pipeline | 1.5 |
-| Streaming infra | 1 |
-| Accept/edit/reject flow + Milestone integration | 1.5 |
-| Eval harness + golden fixtures | 2 |
-| Admin metrics dashboard | 1 |
-| Rate limiting + budget caps | 1 |
-| Tests (unit + integration + adversarial) | 3 |
+| Area                                                          | Days |
+| ------------------------------------------------------------- | ---- |
+| Context assembly (BuilderContext, EvidenceBundle, PodContext) | 2    |
+| Weekly summary drafter (prompt + handler + Zod)               | 2    |
+| Pitch drafter                                                 | 1.5  |
+| Demo day script drafter                                       | 1.5  |
+| Canvas block drafter                                          | 1    |
+| Drift classifier + nightly cron                               | 1    |
+| Title/tag assistant + vision captioning                       | 1    |
+| Hallucination guard pipeline                                  | 1.5  |
+| Streaming infra                                               | 1    |
+| Accept/edit/reject flow + Milestone integration               | 1.5  |
+| Eval harness + golden fixtures                                | 2    |
+| Admin metrics dashboard                                       | 1    |
+| Rate limiting + budget caps                                   | 1    |
+| Tests (unit + integration + adversarial)                      | 3    |
 
 **Total: ~21 engineering-days**.

@@ -17,13 +17,13 @@ The organizer runs the cohort. The Operator Agent does everything the organizer 
 
 ## Model strategy
 
-| Task | Model |
-|---|---|
-| Pod assignment proposal | `claude-sonnet-4-6` |
-| Weekly comms draft | `claude-sonnet-4-6` |
-| Demo day agenda + employer invite draft | `claude-sonnet-4-6` |
-| Sponsor follow-up draft | `claude-sonnet-4-6` |
-| Drift → nudge draft | `claude-haiku-4-5-20251001` |
+| Task                                    | Model                       |
+| --------------------------------------- | --------------------------- |
+| Pod assignment proposal                 | `claude-sonnet-4-6`         |
+| Weekly comms draft                      | `claude-sonnet-4-6`         |
+| Demo day agenda + employer invite draft | `claude-sonnet-4-6`         |
+| Sponsor follow-up draft                 | `claude-sonnet-4-6`         |
+| Drift → nudge draft                     | `claude-haiku-4-5-20251001` |
 
 Prompt caching on system prompt + cohort context block (5-min TTL) for repeated invocations in a session.
 
@@ -64,25 +64,33 @@ Drift:
 // src/services/agents/operator/tools.ts
 async function readCohortContext(cohortId: string): Promise<CohortContext>;
 async function readChapterContext(chapterId: string): Promise<ChapterContext>;
-async function readBuilderSignalsForCohort(cohortId: string): Promise<BuilderSignal[]>;
+async function readBuilderSignalsForCohort(
+  cohortId: string,
+): Promise<BuilderSignal[]>;
 async function readSponsorHistory(sponsorId: string): Promise<SponsorHistory>;
 
 interface CohortContext {
-  cohort: { id, name, slug, weeks, startDate, endDate, podSize, status };
-  chapter: { id, name, city };
+  cohort: { id; name; slug; weeks; startDate; endDate; podSize; status };
+  chapter: { id; name; city };
   builders: Array<{
-    uid, name, handle, track, evidenceTrack,
-    targetRoles: string[], aiTools: string[],
-    availability: string, timezone?: string,
-    priorPodMemberships?: string[],          // historical context
-    strengthsHint?: string                   // derived from their one-liner + bio
+    uid;
+    name;
+    handle;
+    track;
+    evidenceTrack;
+    targetRoles: string[];
+    aiTools: string[];
+    availability: string;
+    timezone?: string;
+    priorPodMemberships?: string[]; // historical context
+    strengthsHint?: string; // derived from their one-liner + bio
   }>;
-  pods?: Pod[];                               // null if not yet assigned
-  priorCohortOutcomes?: CohortOutcomes[];     // last 2 cohorts for pattern matching
+  pods?: Pod[]; // null if not yet assigned
+  priorCohortOutcomes?: CohortOutcomes[]; // last 2 cohorts for pattern matching
 }
 
 interface ChapterContext {
-  chapter: { id, name, city, website };
+  chapter: { id; name; city; website };
   activeSponsors: Sponsor[];
   activePartners: Organization[];
   currentCohort?: CohortContext;
@@ -194,14 +202,21 @@ Each template has its own prompt file in `src/services/agents/operator/prompts/`
 2. Agent produces draft; persists to `cohorts/{id}/comms/{id}` as a pending doc:
    ```ts
    interface CohortComm {
-     id, cohortId, kind, subject, body, bodyHtml,
-     recipients: { type, ids },
-     sendAt?: Date,
-     status: 'pending' | 'approved' | 'sent' | 'skipped' | 'failed',
-     agentActionId,
-     draftedBy: 'agent',
-     approvedBy?, approvedAt?,
-     createdAt, updatedAt
+     id;
+     cohortId;
+     kind;
+     subject;
+     body;
+     bodyHtml;
+     recipients: { type; ids };
+     sendAt?: Date;
+     status: "pending" | "approved" | "sent" | "skipped" | "failed";
+     agentActionId;
+     draftedBy: "agent";
+     approvedBy?;
+     approvedAt?;
+     createdAt;
+     updatedAt;
    }
    ```
 3. Organizer reviews via `/comms` (GET).
@@ -213,6 +228,7 @@ Each template has its own prompt file in `src/services/agents/operator/prompts/`
 ### Scheduled sends
 
 Cron triggers draft creation automatically:
+
 - Monday 08:00 ET: generate `weekKickoff` for active cohort, week = current week. Draft, do not send.
 - Wednesday 12:00 ET: generate `midWeekCheckin` if cohort is in weeks 1-4.
 - Week 5 T-7d, T-3d, T-1d: generate `demoReminder`.
@@ -226,6 +242,7 @@ All arrive in the organizer's queue. Nothing auto-sends.
 ### Agenda draft
 
 `POST /api/organize/chapters/[chapter]/cohorts/[id]/demo-day/draft-agenda`
+
 - Auth: organizer.
 - Body: `{ eventDurationMinutes: number }` (default 120).
 - Flow:
@@ -237,6 +254,7 @@ All arrive in the organizer's queue. Nothing auto-sends.
 ### Employer invite drafts
 
 `POST /api/organize/chapters/[chapter]/cohorts/[id]/demo-day/draft-employer-invite`
+
 - Auth: organizer.
 - Body: `{ templateKey: 'initial' | 'reminder-1w' | 'reminder-1d' | 'thanks', employerId?: string }`.
 - Flow:
@@ -250,6 +268,7 @@ All arrive in the organizer's queue. Nothing auto-sends.
 ## 8.5 Sponsor follow-up
 
 `POST /api/organize/chapters/[chapter]/sponsors/[sponsorId]/followup`
+
 - Auth: organizer.
 - Body: `{ intent: 'reminder' | 'meeting-scheduling' | 'close-asking' | 'thank-you' }`.
 
@@ -352,16 +371,16 @@ Operator Agent outputs are lower-stakes (drafts read by a single organizer) but 
 
 ## 8.9 Evals
 
-| Metric | Target |
-|---|---|
-| Pod proposal accept-without-drag rate | ≥ 50% |
-| Pod proposal edit-diff (median) | ≤ 25% |
-| Weekly comms accept rate (sent without edit) | ≥ 50% |
-| Weekly comms sent-with-edit rate | ≥ 30% |
-| Weekly comms skip rate | ≤ 15% |
-| Drift nudge approval rate | ≥ 60% |
-| Drift nudge → builder response within 48h | ≥ 40% |
-| Sponsor followup send rate (after draft) | ≥ 70% |
+| Metric                                       | Target |
+| -------------------------------------------- | ------ |
+| Pod proposal accept-without-drag rate        | ≥ 50%  |
+| Pod proposal edit-diff (median)              | ≤ 25%  |
+| Weekly comms accept rate (sent without edit) | ≥ 50%  |
+| Weekly comms sent-with-edit rate             | ≥ 30%  |
+| Weekly comms skip rate                       | ≤ 15%  |
+| Drift nudge approval rate                    | ≥ 60%  |
+| Drift nudge → builder response within 48h    | ≥ 40%  |
+| Sponsor followup send rate (after draft)     | ≥ 70%  |
 
 ---
 
@@ -369,15 +388,15 @@ Operator Agent outputs are lower-stakes (drafts read by a single organizer) but 
 
 Per cohort (20 builders, 5 weeks):
 
-| Call | Count | Approx cost |
-|---|---|---|
-| Pod proposal | 1–2 | $0.06 |
-| Weekly comms drafts | 10 (kickoff + midweek × 5) | $0.30 |
-| Demo day agenda draft | 1 | $0.04 |
-| Demo day employer invite drafts | 4 | $0.10 |
-| Drift nudge drafts (Haiku) | ~20 | $0.03 |
-| Sponsor follow-up drafts | ~6 | $0.15 |
-| **Per cohort** | | **~$0.68** |
+| Call                            | Count                      | Approx cost |
+| ------------------------------- | -------------------------- | ----------- |
+| Pod proposal                    | 1–2                        | $0.06       |
+| Weekly comms drafts             | 10 (kickoff + midweek × 5) | $0.30       |
+| Demo day agenda draft           | 1                          | $0.04       |
+| Demo day employer invite drafts | 4                          | $0.10       |
+| Drift nudge drafts (Haiku)      | ~20                        | $0.03       |
+| Sponsor follow-up drafts        | ~6                         | $0.15       |
+| **Per cohort**                  |                            | **~$0.68**  |
 
 Latency: most calls < 15s. Organizer experience is queue-based, not real-time interactive, so some latency is acceptable. Streaming optional (comms drafts benefit; drift nudges short enough to return whole).
 
@@ -386,14 +405,17 @@ Latency: most calls < 15s. Organizer experience is queue-based, not real-time in
 ## 8.11 Testing
 
 ### Unit
+
 - Pod proposal validator: output covers exactly roster, no duplicates, pod sizes correct.
 - Weekly comms template binding: cached context placeholders resolve without leaks.
 - Tone filter golden cases (10 passing, 10 failing examples).
 
 ### Integration
+
 - Full cohort setup → propose pods → approve → publish cohort → week 1 kickoff drafted → sent → PostHog event.
 
 ### Adversarial
+
 - Roster contains builders from another chapter (via data bug) → pod proposal excludes them with warning.
 - Empty cohort (zero builders) → graceful empty-state response.
 - Zero evidence for all builders (fresh cohort week 1) → comms drafts reference curriculum only.
@@ -402,18 +424,18 @@ Latency: most calls < 15s. Organizer experience is queue-based, not real-time in
 
 ## 8.12 Estimate
 
-| Area | Days |
-|---|---|
-| Context assembly (CohortContext, ChapterContext, SponsorHistory) | 1.5 |
-| Pod assignment prompt + apply flow | 2 |
-| Weekly comms draft templates (6 templates) | 3 |
-| Comms queue model + send integration | 2 |
-| Demo day agenda draft + employer invite drafts | 2 |
-| Sponsor follow-up drafter | 1 |
-| Drift nudge drafter + cron | 1.5 |
-| Hallucination + tone guards | 1.5 |
-| Evals + admin dashboard | 1.5 |
-| Scheduled cron generators | 1 |
-| Tests (unit + integration) | 2 |
+| Area                                                             | Days |
+| ---------------------------------------------------------------- | ---- |
+| Context assembly (CohortContext, ChapterContext, SponsorHistory) | 1.5  |
+| Pod assignment prompt + apply flow                               | 2    |
+| Weekly comms draft templates (6 templates)                       | 3    |
+| Comms queue model + send integration                             | 2    |
+| Demo day agenda draft + employer invite drafts                   | 2    |
+| Sponsor follow-up drafter                                        | 1    |
+| Drift nudge drafter + cron                                       | 1.5  |
+| Hallucination + tone guards                                      | 1.5  |
+| Evals + admin dashboard                                          | 1.5  |
+| Scheduled cron generators                                        | 1    |
+| Tests (unit + integration)                                       | 2    |
 
 **Total: ~19 engineering-days**.

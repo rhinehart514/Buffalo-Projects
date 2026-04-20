@@ -49,8 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: "Profile Not Found — Buffalo" };
   }
 
-  const description =
-    builder.oneLiner || `${builder.name}'s builder journey`;
+  const description = builder.oneLiner || `${builder.name}'s builder journey`;
 
   const siteUrl = getSiteUrl();
 

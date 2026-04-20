@@ -59,6 +59,7 @@ Organizations predate this spec. Extend the existing `Organization` type per `01
 ### Org creation
 
 `POST /api/admin/organizations`
+
 - Auth: admin.
 - Body:
   ```ts
@@ -84,6 +85,7 @@ Organizations predate this spec. Extend the existing `Organization` type per `01
 ### Member add/remove
 
 `POST /api/admin/organizations/[orgId]/members`
+
 - Auth: admin OR existing member of the org.
 - Body: `{ email: string, action: 'add' | 'remove' }`.
 - Flow:
@@ -103,6 +105,7 @@ Let a legit partner claim their own org via domain verification (email matches d
 ### Dashboard summary
 
 `GET /api/partners/[orgId]`
+
 - Auth: `partner-university` scoped to orgId.
 - Flow:
   1. Resolve org → derive scope (`school` field if set on org; otherwise infer from roster filter).
@@ -125,6 +128,7 @@ Let a legit partner claim their own org via domain verification (email matches d
 ### Roster (extend existing)
 
 `GET /api/partners/[orgId]/roster`
+
 - Auth: `partner-university` scoped.
 - Query: `?school=&major=&gradYear=&track=&availability=&cohort=&limit=&cursor=`.
 - Flow:
@@ -137,6 +141,7 @@ Let a legit partner claim their own org via domain verification (email matches d
 ### Outcomes
 
 `GET /api/partners/[orgId]/outcomes`
+
 - Auth: partner-university.
 - Query: `?from=&to=&cohortId=`.
 - Flow:
@@ -155,6 +160,7 @@ Let a legit partner claim their own org via domain verification (email matches d
 ### Export
 
 `GET /api/partners/[orgId]/outcomes/export?format=pdf|csv|xlsx`
+
 - Auth: partner-university.
 - Rate limit: 10/hour.
 - Flow: render via server PDF/CSV renderer; store to Firebase Storage; return signed URL (10-minute expiry).
@@ -167,6 +173,7 @@ Let a legit partner claim their own org via domain verification (email matches d
 ### Dashboard summary
 
 `GET /api/partners/[orgId]`
+
 - Auth: `partner-employer` scoped.
 - Response:
   ```ts
@@ -188,6 +195,7 @@ Let a legit partner claim their own org via domain verification (email matches d
 Current route: `/api/employer/candidates`. Keep the handler logic; add scoping and additional filters.
 
 `GET /api/partners/[orgId]/search`
+
 - Auth: partner-employer scoped.
 - Query: `?q=&school=&role=&availability=&aiTool=&cohort=&track=&evidenceTrack=&minVouches=&limit=`.
 - Flow:
@@ -202,6 +210,7 @@ Current route: `/api/employer/candidates`. Keep the handler logic; add scoping a
 ### Candidate detail
 
 `GET /api/partners/[orgId]/candidates/[uid]`
+
 - Auth: partner-employer.
 - Flow:
   1. Verify target builder has `openTo` including `'hiring'`.
@@ -212,15 +221,18 @@ Current route: `/api/employer/candidates`. Keep the handler logic; add scoping a
 ### Saved searches
 
 `GET /api/partners/[orgId]/saved-searches`
+
 - Response: list.
 
 `POST /api/partners/[orgId]/saved-searches`
+
 - Body: `{ name, filters: <same as search query> }`.
 - Flow: persist. Weekly digest fires per saved search with new matches.
 
 ### Intro request
 
 `POST /api/partners/[orgId]/intros`
+
 - Auth: partner-employer.
 - Body: `{ candidateUid: string, jobTitle?: string, jobUrl?: string, message?: string }`.
 - Rate limit: 10/day per org.
@@ -233,6 +245,7 @@ Current route: `/api/employer/candidates`. Keep the handler logic; add scoping a
 ### Demo day RSVP
 
 `POST /api/partners/[orgId]/demo-day-rsvp/[cohortId]`
+
 - Auth: partner-employer.
 - Body: `{ response: 'yes' | 'no' | 'maybe', attendees?: number }`.
 - Flow: update or create an entry in that cohort's DemoDayConfig.employerInvites keyed by orgId.
@@ -245,6 +258,7 @@ Current route: `/api/employer/candidates`. Keep the handler logic; add scoping a
 ### Pipeline list
 
 `GET /api/organize/chapters/[chapterId]/sponsors`
+
 - Auth: organizer.
 - Query: `?stage=&cohortId=&sort=`.
 - Response: `{ sponsors: Sponsor[] }` grouped by stage by default.
@@ -252,6 +266,7 @@ Current route: `/api/employer/candidates`. Keep the handler logic; add scoping a
 ### Create
 
 `POST /api/organize/chapters/[chapterId]/sponsors`
+
 - Auth: organizer.
 - Body:
   ```ts
@@ -269,6 +284,7 @@ Current route: `/api/employer/candidates`. Keep the handler logic; add scoping a
 ### Update
 
 `PATCH /api/organize/chapters/[chapterId]/sponsors/[sponsorId]`
+
 - Auth: organizer.
 - Body: partial Sponsor.
 - Flow:
@@ -280,6 +296,7 @@ Current route: `/api/employer/candidates`. Keep the handler logic; add scoping a
 ### Follow-up draft (agent)
 
 `POST /api/organize/chapters/[chapterId]/sponsors/[sponsorId]/followup`
+
 - Auth: organizer.
 - Body: `{ intent: 'reminder' | 'meeting-scheduling' | 'close-asking' | 'thank-you' }`.
 - Flow: invoke Operator Agent with sponsor context; return draft. Organizer edits + sends via comms queue.
@@ -288,12 +305,14 @@ Current route: `/api/employer/candidates`. Keep the handler logic; add scoping a
 ### Invoice + payment
 
 `POST /api/organize/chapters/[chapterId]/sponsors/[sponsorId]/invoice`
+
 - Auth: organizer.
 - Body: `{ invoiceNumber, invoiceUrl? (uploaded PDF), dueDate }`.
 - Flow: persist invoice metadata; no payment processor in v1.
 - Response: 200.
 
 `POST /api/organize/chapters/[chapterId]/sponsors/[sponsorId]/mark-paid`
+
 - Auth: organizer.
 - Body: `{ paidAt: ISO, amountReceived: number (cents), method: 'wire' | 'check' | 'ach' | 'other', reference?: string }`.
 - Flow: update stage → paid; log ledger entry in `sponsors/{id}/payments/{id}`.
@@ -302,6 +321,7 @@ Current route: `/api/employer/candidates`. Keep the handler logic; add scoping a
 ### Public sponsor display
 
 `GET /api/chapters/[chapterId]/sponsors`
+
 - Auth: none.
 - Flow: return sponsors with `stage == 'paid'` and `demoDayAccess || tier != null`; safe fields only.
 - Used on: `/sponsors` page, chapter public page, demo day event page.
@@ -315,6 +335,7 @@ Distinct from Organizations: an agreement is a contract between a chapter and a 
 ### Create
 
 `POST /api/organize/chapters/[chapterId]/agreements`
+
 - Auth: organizer.
 - Body:
   ```ts
@@ -331,6 +352,7 @@ Distinct from Organizations: an agreement is a contract between a chapter and a 
 ### Sign
 
 `POST /api/organize/chapters/[chapterId]/agreements/[id]/sign`
+
 - Auth: organizer OR partner member (of the party not yet signed).
 - Body: `{ side: 'chapter' | 'partner' }`.
 - Flow:
@@ -341,6 +363,7 @@ Distinct from Organizations: an agreement is a contract between a chapter and a 
 ### End
 
 `POST /api/organize/chapters/[chapterId]/agreements/[id]/end`
+
 - Auth: admin OR mutual consent from both.
 - Flow: set `stage: 'ended'`, `termEnd: now`.
 
@@ -356,6 +379,7 @@ Distinct from Organizations: an agreement is a contract between a chapter and a 
 When an EmployerMatch reaches `hired`:
 
 `POST /api/organize/chapters/[chapterId]/matches/[matchId]/record-hire`
+
 - Auth: organizer (confirmed by employer contact via email link in v2).
 - Body: `{ hiredAt: ISO, role, startDate, recruitingFeeOwed: number (cents) }`.
 - Flow:
@@ -382,16 +406,19 @@ Tracking only; no payment flow in v1.
 ## 6.8 Testing
 
 ### Unit
+
 - `stripForPartner` never leaks private fields (property-based test: every projection hides tokens/email/non-opt-in).
 - `openTo` gating: builder without `'hiring'` never returned by employer search.
 - Sponsor stage transition validator.
 
 ### Integration
+
 - University partner flow: admin creates org → adds member → member hits `/partners/[orgId]` → receives roster for their school only.
 - Employer partner flow: saved search → digest email fires with new matches → click intro → EmployerMatch created → organizer reviews → matcher agent drafts intro.
 - Sponsor lifecycle: prospect → meeting → committed → invoice → paid → appears on public sponsors list.
 
 ### Adversarial
+
 - Partner-employer of org A queries `/partners/[orgB]/search` → 403.
 - University partner tries to query builders from a different school → 403.
 - Sponsor role attempts to hit organizer endpoints → 403.
@@ -401,16 +428,16 @@ Tracking only; no payment flow in v1.
 
 ## 6.9 Estimate
 
-| Area | Days |
-|---|---|
-| Org CRUD + member mgmt | 2 |
-| University dashboard + roster + outcomes + export | 4 |
-| Employer dashboard + search extensions + saved searches | 3 |
-| Intro request flow + EmployerMatch | 2 |
-| Sponsor pipeline CRUD + stage transitions | 2 |
-| Sponsor followup agent hook | 1 |
-| Partner agreements + sign flow | 2 |
-| Sponsor public display + invoicing | 2 |
-| Builder `openTo` consent + enforcement | 1 |
+| Area                                                    | Days |
+| ------------------------------------------------------- | ---- |
+| Org CRUD + member mgmt                                  | 2    |
+| University dashboard + roster + outcomes + export       | 4    |
+| Employer dashboard + search extensions + saved searches | 3    |
+| Intro request flow + EmployerMatch                      | 2    |
+| Sponsor pipeline CRUD + stage transitions               | 2    |
+| Sponsor followup agent hook                             | 1    |
+| Partner agreements + sign flow                          | 2    |
+| Sponsor public display + invoicing                      | 2    |
+| Builder `openTo` consent + enforcement                  | 1    |
 
 **Total: ~19 engineering-days**.

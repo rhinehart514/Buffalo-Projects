@@ -45,6 +45,7 @@ notificationService.send*  →  preferenceCheck → templateRender → enqueue
 ```
 
 Inbound:
+
 ```
 Provider webhook (Resend inbound / Twilio)
   │
@@ -104,6 +105,7 @@ Primary: **Resend** (`@resend/node` or via `emailTransport.ts` wrapper).
 Fallback: SMTP via Nodemailer (existing).
 
 `From` identity:
+
 - `Buffalo <noreply@buffalo.build>` for transactional + agent-drafted comms sent from chapter accounts.
 - `[Chapter] via Buffalo <[slug]@buffalo.build>` for chapter-specific comms.
 - Reply-to: always the organizer's actual email for chapter comms.
@@ -129,29 +131,35 @@ Web Push via VAPID. Enrolled per-browser. Optional.
 ```ts
 // src/services/notificationService.ts (extend existing)
 
-type Channel = 'email' | 'sms' | 'push';
+type Channel = "email" | "sms" | "push";
 
 interface SendInput {
   channel: Channel;
   template: TemplateKey;
   recipients: {
-    type: 'builder' | 'email' | 'phone' | 'cohort' | 'pod';
+    type: "builder" | "email" | "phone" | "cohort" | "pod";
     ids: string[];
   };
-  data: Record<string, unknown>;                // template variables
+  data: Record<string, unknown>; // template variables
   triggerSource: {
-    kind: 'transactional' | 'digest' | 'cohortComm' | 'sponsorComm' | 'driftNudge' | 'agentDraft';
-    agentActionId?: string;                    // if agent-drafted
-    organizerUid?: string;                     // if organizer-approved
+    kind:
+      | "transactional"
+      | "digest"
+      | "cohortComm"
+      | "sponsorComm"
+      | "driftNudge"
+      | "agentDraft";
+    agentActionId?: string; // if agent-drafted
+    organizerUid?: string; // if organizer-approved
   };
-  scheduleAt?: Date;                           // null = send now
-  respectQuietHours?: boolean;                 // default true except transactional
-  bypassPreferences?: boolean;                 // NEVER set true except for true transactional (password reset, verify)
+  scheduleAt?: Date; // null = send now
+  respectQuietHours?: boolean; // default true except transactional
+  bypassPreferences?: boolean; // NEVER set true except for true transactional (password reset, verify)
 }
 
 interface SendResult {
   queued: number;
-  skipped: Array<{ recipientId: string, reason: string }>;
+  skipped: Array<{ recipientId: string; reason: string }>;
   deliveryIds: string[];
 }
 
@@ -161,6 +169,7 @@ async function send(input: SendInput): Promise<SendResult>;
 ### Preference check
 
 Before enqueueing, for each recipient:
+
 1. Load `NotificationPreference` doc.
 2. Check channel enabled.
 3. Check per-template toggle (e.g. `email.weeklyDigest`).
@@ -187,18 +196,21 @@ Templates live in `src/notifications/templates/<key>.ts`:
 interface Template<Data> {
   key: TemplateKey;
   channel: Channel;
-  subject?: (data: Data, ctx: RenderContext) => string;      // email only
+  subject?: (data: Data, ctx: RenderContext) => string; // email only
   plainText: (data: Data, ctx: RenderContext) => string;
   html: (data: Data, ctx: RenderContext) => string;
-  smsBody?: (data: Data, ctx: RenderContext) => string;      // sms only
-  categoryKey: keyof NotificationPreference['email'] | keyof NotificationPreference['sms'];
-  transactional?: boolean;                                   // skip preference checks when true
+  smsBody?: (data: Data, ctx: RenderContext) => string; // sms only
+  categoryKey:
+    | keyof NotificationPreference["email"]
+    | keyof NotificationPreference["sms"];
+  transactional?: boolean; // skip preference checks when true
 }
 ```
 
 ### v1 template list
 
 Email:
+
 - `transactional.emailVerify`, `transactional.passwordReset`, `transactional.inviteCohort`, `transactional.inviteOrg`.
 - `vouch.thankYou`, `vouch.received` (to builder).
 - `view.notification` (builder's page viewed — existing).
@@ -213,6 +225,7 @@ Email:
 - `employment.introReceived` (to employer).
 
 SMS:
+
 - `drift.nudgeBuilder` (short form).
 - `demoDay.reminder`.
 - `inbound.ack` (reply after inbound SMS processed).
@@ -224,6 +237,7 @@ Email templates render via `react-email` or a similar templating lib (not yet in
 Keep HTML inline-styled (Gmail/Outlook quirks). No external CSS.
 
 All templates include:
+
 - Footer with:
   - Link to preferences page.
   - One-click unsubscribe link (via `/api/notifications/unsubscribe/[token]`).
@@ -238,11 +252,11 @@ Triggered directly by service calls, bypass queue for time-critical:
 
 ```ts
 await notificationService.send({
-  channel: 'email',
-  template: 'transactional.emailVerify',
-  recipients: { type: 'email', ids: [email] },
+  channel: "email",
+  template: "transactional.emailVerify",
+  recipients: { type: "email", ids: [email] },
   data: { verifyUrl, name },
-  triggerSource: { kind: 'transactional' },
+  triggerSource: { kind: "transactional" },
   respectQuietHours: false,
   bypassPreferences: true,
 });
@@ -257,6 +271,7 @@ Rate-limited at the generator (e.g. max 5 password-reset sends per email per hou
 ### Weekly builder digest
 
 `POST /api/cron/digest-weekly-builder` (Friday 17:00 ET per recipient timezone)
+
 - For each active builder (not paused):
   - Compute: new views on project page this week, new vouches, pod momentum, drift status.
   - Assemble data; render template `digest.weeklyBuilder`.
@@ -266,6 +281,7 @@ Rate-limited at the generator (e.g. max 5 password-reset sends per email per hou
 ### Weekly employer digest
 
 `POST /api/cron/digest-weekly-employer` (Monday 09:00 ET)
+
 - For each employer partner:
   - Compute new matches against their saved searches.
   - Compute newly-eligible alumni (graduated this week).
@@ -275,6 +291,7 @@ Rate-limited at the generator (e.g. max 5 password-reset sends per email per hou
 ### Weekly organizer digest
 
 `POST /api/cron/digest-weekly-organizer` (Monday 07:00 ET)
+
 - For each organizer of each active chapter:
   - Cohort state: drift summary, this week's comms queue status, pending sponsor follow-ups.
   - Key upcoming events (sessions, demo day).
@@ -304,11 +321,18 @@ interface NotificationDelivery {
   id;
   channel: Channel;
   template: TemplateKey;
-  to: string;                     // email, phone, or builderId
+  to: string; // email, phone, or builderId
   recipientBuilderId?: string;
-  triggerSource: SendInput['triggerSource'];
-  status: 'queued' | 'sending' | 'delivered' | 'bounced' | 'complained' | 'failed' | 'skipped';
-  provider: 'resend' | 'smtp' | 'twilio';
+  triggerSource: SendInput["triggerSource"];
+  status:
+    | "queued"
+    | "sending"
+    | "delivered"
+    | "bounced"
+    | "complained"
+    | "failed"
+    | "skipped";
+  provider: "resend" | "smtp" | "twilio";
   providerMessageId?: string;
   attempts: number;
   queuedAt: Date;
@@ -317,7 +341,7 @@ interface NotificationDelivery {
   failedAt?: Date;
   lastError?: string;
   skippedReason?: string;
-  chapterId?: string;             // for chapter-scoped denormalization
+  chapterId?: string; // for chapter-scoped denormalization
   cohortId?: string;
 }
 ```
@@ -327,6 +351,7 @@ Retention: 90 days.
 ### Provider webhooks
 
 `POST /api/webhook/resend/events`
+
 - Auth: Resend signature.
 - Events: `email.delivered`, `email.bounced`, `email.complained`, `email.opened`, `email.clicked`.
 - Flow:
@@ -336,6 +361,7 @@ Retention: 90 days.
   - `opened`/`clicked`: update engagement metrics (used to compute template health).
 
 `POST /api/webhook/twilio/status`
+
 - Auth: Twilio signature validate.
 - Events: `delivered`, `failed`, `undelivered`.
 - Flow: update delivery doc.
@@ -353,6 +379,7 @@ Retention: 90 days.
 One-click, token-based.
 
 `GET /api/notifications/unsubscribe/[token]`
+
 - Auth: none.
 - Flow:
   1. Look up token → recipient + template-or-global scope.
@@ -376,6 +403,7 @@ Tokens are HMAC-signed over `{builderId + templateKey + issuedAt}` with a 1-year
 ### Handler
 
 `POST /api/webhook/email-inbound`
+
 - Auth: Resend HMAC.
 - Body: parsed email `{ from, to, subject, text, html, attachments[] }`.
 - Flow:
@@ -405,6 +433,7 @@ Tokens are HMAC-signed over `{builderId + templateKey + issuedAt}` with a 1-year
 ### Handler
 
 `POST /api/webhook/twilio-sms`
+
 - Auth: `X-Twilio-Signature` validated.
 - Body: Twilio form-encoded payload.
 - Flow:
@@ -422,12 +451,14 @@ Tokens are HMAC-signed over `{builderId + templateKey + issuedAt}` with a 1-year
 ### Phone verification flow
 
 `POST /api/builder/me/notifications/phone/verify-start`
+
 - Auth: self.
 - Body: `{ phoneNumber: string (E.164) }`.
 - Flow: generate 6-digit code, store in `phoneVerifications/{uid}` with 10-min TTL + 3-try cap, send via Twilio.
 - Response: 200.
 
 `POST /api/builder/me/notifications/phone/verify-complete`
+
 - Auth: self.
 - Body: `{ code: string }`.
 - Flow: verify code; on success set `NotificationPreference.sms.phoneNumber` + `phoneVerified: true`.
@@ -438,16 +469,19 @@ Tokens are HMAC-signed over `{builderId + templateKey + issuedAt}` with a 1-year
 ## 12.11 Preferences management
 
 `GET /api/builder/me/notifications`
+
 - Auth: self.
 - Response: current `NotificationPreference`.
 
 `PATCH /api/builder/me/notifications`
+
 - Auth: self.
 - Body: subset of preferences.
 - Validation: cannot set transactional preferences to `false` (always on).
 - Response: updated preferences.
 
 Defaults on account creation:
+
 - Email: transactional on, digest on, view notifications on, everything else off.
 - SMS: disabled (requires explicit phone verify + opt-in).
 - Quiet hours: 22:00-07:00 in detected timezone (or unset).
@@ -457,17 +491,20 @@ Defaults on account creation:
 ## 12.12 Testing
 
 ### Unit
+
 - Preference check for every template × channel combination.
 - Quiet hours time-window math (including timezone boundaries).
 - Bounce handling state machine.
 - Template render: every template produces valid HTML + text fallback.
 
 ### Integration
+
 - Full send → delivered → provider webhook → delivery record updated.
 - Full inbound SMS: Twilio → webhook → InboundMessage → Coach Agent draft → appears in dashboard.
 - Unsubscribe: click link → flag flipped → subsequent send skipped with reason.
 
 ### Adversarial
+
 - Spoofed `From` email without DKIM → rejected.
 - Twilio webhook with invalid signature → 401.
 - 10,000 inbound SMS in 60s (abuse) → rate-limit cleanly.
@@ -486,11 +523,13 @@ Defaults on account creation:
 ## 12.14 Observability
 
 PostHog events:
+
 - `notification.queued`, `notification.sent`, `notification.delivered`, `notification.bounced`, `notification.clicked`, `notification.unsubscribed`.
 - Template-level click-through + open rates tracked.
 - Dashboard per template: delivery rate, bounce rate, complaint rate, engagement.
 
 Alerts:
+
 - Bounce rate > 5% on any template in 24h → PagerDuty (or Slack webhook).
 - Resend API error rate > 10% in 5min → same.
 - Twilio error rate > 10% in 5min → same.
@@ -499,18 +538,18 @@ Alerts:
 
 ## 12.15 Estimate
 
-| Area | Days |
-|---|---|
-| Notification service interface + preference checks + quiet hours | 3 |
-| Template system + v1 template library | 4 |
-| Outbound queue + worker + retries | 2 |
-| Delivery tracking + provider webhooks | 2 |
-| Digest crons (builder, employer, organizer) | 3 |
-| Unsubscribe flow | 1 |
-| Inbound email handler | 3 |
-| Inbound SMS handler + phone verification | 2 |
-| Preference management endpoints | 1.5 |
-| Compliance hardening (CAN-SPAM footer, STOP keyword, deletion flow) | 1.5 |
-| Tests (unit + integration + adversarial) | 3 |
+| Area                                                                | Days |
+| ------------------------------------------------------------------- | ---- |
+| Notification service interface + preference checks + quiet hours    | 3    |
+| Template system + v1 template library                               | 4    |
+| Outbound queue + worker + retries                                   | 2    |
+| Delivery tracking + provider webhooks                               | 2    |
+| Digest crons (builder, employer, organizer)                         | 3    |
+| Unsubscribe flow                                                    | 1    |
+| Inbound email handler                                               | 3    |
+| Inbound SMS handler + phone verification                            | 2    |
+| Preference management endpoints                                     | 1.5  |
+| Compliance hardening (CAN-SPAM footer, STOP keyword, deletion flow) | 1.5  |
+| Tests (unit + integration + adversarial)                            | 3    |
 
 **Total: ~26 engineering-days** (v1 scope).

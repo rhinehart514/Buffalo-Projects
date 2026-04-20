@@ -27,15 +27,18 @@ As Buffalo accumulates verified artifacts, the incentive to fake one grows. Veri
 Three classes of content to verify:
 
 ### 1. Vouches
+
 - Vouch plausibility: does the voucher look real? Does the vouch content match the builder's actual work?
 - Triangulation: can we find the voucher elsewhere (LinkedIn, past cohort membership, domain affiliation)?
 
 ### 2. Metric claims on milestones
+
 - Claimed revenue vs. Square-sourced metric within tolerance.
 - Claimed followers vs. Instagram metric.
 - Claimed "X users" vs. last metric record with that label.
 
 ### 3. URL evidence
+
 - URL resolves.
 - Page content matches the claim (title, OG metadata, presence of claimed element).
 
@@ -68,23 +71,36 @@ Admin (oversight):
 // src/services/agents/verifier/tools.ts
 async function checkVouchPlausibility(vouchId: string): Promise<CheckResult>;
 async function checkMetricClaim(milestoneId: string): Promise<CheckResult>;
-async function checkUrlEvidence(milestoneId: string, url: string): Promise<CheckResult>;
+async function checkUrlEvidence(
+  milestoneId: string,
+  url: string,
+): Promise<CheckResult>;
 
-async function triangulateVoucher(voucherEmail?: string, voucherName?: string, context: {builderId, cohortId?}): Promise<TriangulationResult>;
+async function triangulateVoucher(
+  voucherEmail?: string,
+  voucherName?: string,
+  context: { builderId; cohortId? },
+): Promise<TriangulationResult>;
 async function fetchUrlMetadata(url: string): Promise<UrlMetadata>;
-async function readMetricHistory(builderId: string, label: string): Promise<Metric[]>;
+async function readMetricHistory(
+  builderId: string,
+  label: string,
+): Promise<Metric[]>;
 
 interface CheckResult {
-  score: number;                   // 0-1, higher = more plausible
-  severity: 'info' | 'warn' | 'block';
-  reasons: string[];               // structured codes
-  humanExplanation: string;        // displayed in review UI
+  score: number; // 0-1, higher = more plausible
+  severity: "info" | "warn" | "block";
+  reasons: string[]; // structured codes
+  humanExplanation: string; // displayed in review UI
 }
 
 interface TriangulationResult {
   found: boolean;
-  confidence: number;              // 0-1
-  sources: Array<{ source: 'linkedin' | 'past-cohort' | 'email-domain' | 'org-membership', detail: string }>;
+  confidence: number; // 0-1
+  sources: Array<{
+    source: "linkedin" | "past-cohort" | "email-domain" | "org-membership";
+    detail: string;
+  }>;
 }
 ```
 
@@ -144,6 +160,7 @@ else → severity: 'info' (just a score in the audit trail)
 ### Triangulation (optional, higher-confidence)
 
 If voucher email is provided:
+
 - Check against cohort roster (is this a pod member? co-cohort?).
 - Check against LinkedIn (if we have a cached LinkedIn URL for that email).
 - Check against past vouches (has this voucher vouched for others? pattern?).
@@ -205,18 +222,19 @@ Every check produces a `VerifierFlag`:
 
 ```ts
 interface VerifierFlag {
-  id,
-  targetType: 'vouch' | 'milestone' | 'metric',
-  targetId,
-  builderId,                     // whose content
-  chapterId,                     // organizer jurisdiction
-  agentActionId,
-  severity: 'info' | 'warn' | 'block',
-  reasons: string[],              // structured codes
-  reasonNotes?: string,
-  status: 'open' | 'reviewed-ok' | 'reviewed-removed' | 'dismissed',
-  reviewedBy?: string, reviewedAt?: Date,
-  createdAt
+  id;
+  targetType: "vouch" | "milestone" | "metric";
+  targetId;
+  builderId; // whose content
+  chapterId; // organizer jurisdiction
+  agentActionId;
+  severity: "info" | "warn" | "block";
+  reasons: string[]; // structured codes
+  reasonNotes?: string;
+  status: "open" | "reviewed-ok" | "reviewed-removed" | "dismissed";
+  reviewedBy?: string;
+  reviewedAt?: Date;
+  createdAt;
 }
 ```
 
@@ -229,11 +247,13 @@ interface VerifierFlag {
 ## 9.6 Review queue
 
 `GET /api/organize/chapters/[chapter]/verifier/queue`
+
 - Auth: organizer.
 - Query: `?severity=&status=&since=`.
 - Response: flags sorted by severity desc, createdAt desc, with preview of the underlying content + structured reasons + human explanation.
 
 `POST /api/organize/chapters/[chapter]/verifier/flags/[id]/review`
+
 - Auth: organizer.
 - Body: `{ decision: 'ok' | 'remove' | 'dismiss', note?: string }`.
 - Flow:
@@ -250,12 +270,14 @@ interface VerifierFlag {
 Builders see flags on their own content:
 
 `GET /api/builder/me/verifier/flags`
+
 - Auth: self.
 - Response: flags on own content with explanation.
 
 Purpose: transparency. A builder whose vouch is flagged knows and can intervene (e.g. ask the voucher to revise).
 
 `POST /api/builder/me/verifier/flags/[id]/acknowledge`
+
 - Auth: self.
 - Flow: no data change, just logs that builder saw it. Used for tracking "did we communicate this clearly?"
 
@@ -268,17 +290,18 @@ Regressions matter here more than features. Hold harness with seeded adversarial
 ### Fixture set
 
 `tests/fixtures/verifier/` contains:
+
 - 30 legitimate vouches (expect `severity: 'info'`).
 - 30 obviously-fake vouches (generic, template-y, LLM-generated; expect `severity: 'warn'` or `block`).
 - 20 borderline cases (human-labeled: OK, FLAG).
 
 ### Metrics
 
-| Metric | Target |
-|---|---|
-| FP rate (legit flagged as warn/block) | < 5% |
-| FN rate (fake passed as info) | < 10% |
-| Latency per check | < 5s p95 |
+| Metric                                 | Target                        |
+| -------------------------------------- | ----------------------------- |
+| FP rate (legit flagged as warn/block)  | < 5%                          |
+| FN rate (fake passed as info)          | < 10%                         |
+| Latency per check                      | < 5s p95                      |
 | Organizer disagreement rate with agent | tracked; drives prompt tuning |
 
 Weekly: replay full fixture set; assert FP and FN within thresholds. Block deploy if regression.
@@ -288,6 +311,7 @@ Weekly: replay full fixture set; assert FP and FN within thresholds. Block deplo
 ## 9.9 Cost
 
 Per check:
+
 - Server-side signals: $0
 - Haiku judgement: ~$0.002
 - URL fetch + parse: ~$0.001
@@ -310,14 +334,17 @@ Total per cohort of 20: ~$0.80.
 ## 9.11 Testing
 
 ### Unit
+
 - Each signal computation (disposable-email check, domain check, triangulation) isolated test.
 - Composite scoring with table-driven inputs.
 
 ### Integration
+
 - Full flow: submit vouch → check fires → flag persists → organizer reviews → decision → content updates.
 - URL check: URL returns 200 with matching content → info; URL returns 404 → warn `url_dead`.
 
 ### Adversarial
+
 - Prompt injection in vouch content trying to override system prompt → rejected.
 - Voucher email from a trusted domain but content is generic → should still warn.
 - Metric claim that matches Square data exactly → passes with `info`.
@@ -338,16 +365,16 @@ Kill switch: `FEATURE_VERIFIER_AGENT_BLOCK_ENABLED` env to revert to flag-only m
 
 ## 9.13 Estimate
 
-| Area | Days |
-|---|---|
-| Server-side signals (domain, disposable email, fingerprint, duplicate) | 2 |
-| LLM vouch plausibility prompt + validator | 1.5 |
-| Metric consistency checks | 1.5 |
-| URL evidence check (HEAD + content Haiku) | 2 |
-| Triangulation stub (LinkedIn / past cohort) | 1 |
-| Flag persistence + review queue | 2 |
-| Builder-facing transparency surface | 1 |
-| Eval harness + fixtures | 2 |
-| Tests (adversarial-heavy) | 2 |
+| Area                                                                   | Days |
+| ---------------------------------------------------------------------- | ---- |
+| Server-side signals (domain, disposable email, fingerprint, duplicate) | 2    |
+| LLM vouch plausibility prompt + validator                              | 1.5  |
+| Metric consistency checks                                              | 1.5  |
+| URL evidence check (HEAD + content Haiku)                              | 2    |
+| Triangulation stub (LinkedIn / past cohort)                            | 1    |
+| Flag persistence + review queue                                        | 2    |
+| Builder-facing transparency surface                                    | 1    |
+| Eval harness + fixtures                                                | 2    |
+| Tests (adversarial-heavy)                                              | 2    |
 
 **Total: ~15 engineering-days** (v2 — not in 90-day plan).

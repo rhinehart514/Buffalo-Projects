@@ -54,6 +54,7 @@ Chapters are the top-level federation unit.
 ### Create (admin only, v1)
 
 `POST /api/admin/chapters`
+
 - Auth: admin.
 - Body:
   ```ts
@@ -81,6 +82,7 @@ Chapters are the top-level federation unit.
 ### Update
 
 `PATCH /api/organize/chapters/[chapterId]`
+
 - Auth: organizer on that chapter.
 - Body: subset of Chapter fields.
 - Flow: merge-update. Organizer roster changes go through dedicated endpoint (below).
@@ -88,6 +90,7 @@ Chapters are the top-level federation unit.
 ### Organizer management
 
 `POST /api/organize/chapters/[chapterId]/organizers`
+
 - Auth: organizer on chapter OR admin.
 - Body: `{ uid: string, action: 'add' | 'remove' }`.
 - Flow:
@@ -103,6 +106,7 @@ Chapters are the top-level federation unit.
 Computed by scheduled job, not manually set.
 
 `POST /api/cron/chapter-certification` (daily)
+
 - Auth: cron.
 - Flow: for each chapter:
   1. Compute last 2 cohorts' stats (ship rate, demo day attendance, vouches per builder).
@@ -123,6 +127,7 @@ States: `upcoming → active → completed`. Transitions are explicit.
 ### Create (draft)
 
 `POST /api/organize/chapters/[chapterId]/cohorts`
+
 - Auth: organizer on chapter.
 - Body:
   ```ts
@@ -148,6 +153,7 @@ States: `upcoming → active → completed`. Transitions are explicit.
 ### Publish (upcoming → active)
 
 `POST /api/organize/chapters/[chapterId]/cohorts/[id]/publish`
+
 - Auth: organizer.
 - Guard: must have ≥ 1 builder enrolled; `startDate <= now + 14 days`.
 - Flow:
@@ -159,6 +165,7 @@ States: `upcoming → active → completed`. Transitions are explicit.
 ### Close (active → completed)
 
 `POST /api/organize/chapters/[chapterId]/cohorts/[id]/close`
+
 - Auth: organizer.
 - Guard: `endDate <= now`.
 - Flow:
@@ -176,6 +183,7 @@ Only allowed while `status === 'upcoming'` and zero enrolled builders. Otherwise
 ### Read public
 
 `GET /api/cohorts/[season]-[year]`
+
 - Auth: none.
 - Flow: resolve cohort by slug; return `{ cohort, builderSummaries[] }` where builder summaries are public-only fields. Only builders with `privacy != 'private'` appear.
 - Response: cohort showcase data.
@@ -189,6 +197,7 @@ Two paths: invite-based and application-based.
 ### Invite flow (v1 default)
 
 `POST /api/organize/chapters/[chapterId]/cohorts/[id]/invite`
+
 - Auth: organizer.
 - Body: `{ invites: [{ email: string, name?: string }] }` (max 50 per call).
 - Rate limit: 5 calls/hour.
@@ -199,6 +208,7 @@ Two paths: invite-based and application-based.
 - Response: 200 `{ sentCount, skippedCount }`.
 
 `POST /api/builder/me/cohort/accept-invite/[token]`
+
 - Auth: Firebase session (user must be signed in).
 - Flow:
   1. Look up invite by token; must not be expired or redeemed.
@@ -216,6 +226,7 @@ Already handled by `Application` type + `/api/apply/*` routes. Post-acceptance, 
 ## 5.4 Roster
 
 `GET /api/organize/chapters/[chapterId]/cohorts/[id]/roster`
+
 - Auth: organizer.
 - Query: `?track=&driftLevel=&sort=`.
 - Flow: query `builders` where `cohortId == id`; enrich with drift signal (see 5.7) and milestone counts.
@@ -223,11 +234,18 @@ Already handled by `Application` type + `/api/apply/*` routes. Post-acceptance, 
   ```ts
   {
     builders: Array<{
-      uid, handle, name, avatarUrl, track, podId?,
-      drift: 'green' | 'yellow' | 'red',
-      lastActiveAt, publishedMilestoneCount, vouchCount,
-      evidenceSourceCount
-    }>
+      uid;
+      handle;
+      name;
+      avatarUrl;
+      track;
+      podId?;
+      drift: "green" | "yellow" | "red";
+      lastActiveAt;
+      publishedMilestoneCount;
+      vouchCount;
+      evidenceSourceCount;
+    }>;
   }
   ```
 
@@ -238,6 +256,7 @@ Already handled by `Application` type + `/api/apply/*` routes. Post-acceptance, 
 ### Auto-propose (Operator Agent)
 
 `POST /api/organize/chapters/[chapterId]/cohorts/[id]/pods/propose`
+
 - Auth: organizer.
 - Body: `{ constraints?: { mixTracks?: boolean, honorPreviousPods?: boolean } }`.
 - Flow: invokes Operator Agent's `proposePodAssignment` tool. Returns proposal without writing.
@@ -246,6 +265,7 @@ Already handled by `Application` type + `/api/apply/*` routes. Post-acceptance, 
 ### Apply proposal
 
 `POST /api/organize/chapters/[chapterId]/cohorts/[id]/pods`
+
 - Auth: organizer.
 - Body: `{ pods: [{ name, leadUid?, memberUids[], accountabilityPairs? }], applyProposalId?: string }`.
 - Flow:
@@ -257,11 +277,13 @@ Already handled by `Application` type + `/api/apply/*` routes. Post-acceptance, 
 ### Single pod ops
 
 `PATCH /api/organize/chapters/[chapterId]/cohorts/[id]/pods/[podId]`
+
 - Auth: organizer.
 - Body: name, lead change, membership edits.
 - Flow: transaction to keep `Builder.podId` in sync.
 
 `DELETE /api/organize/chapters/[chapterId]/cohorts/[id]/pods/[podId]`
+
 - Auth: organizer.
 - Flow: clear `Builder.podId` for members; delete pod.
 
@@ -282,6 +304,7 @@ Cohort meetings: kickoff, weekly workshops, office hours, peer review, demo day.
 ### CRUD
 
 `POST /api/organize/chapters/[chapterId]/cohorts/[id]/sessions`
+
 - Auth: organizer.
 - Body:
   ```ts
@@ -296,6 +319,7 @@ Cohort meetings: kickoff, weekly workshops, office hours, peer review, demo day.
 ### Recording upload
 
 `POST /api/organize/chapters/[chapterId]/cohorts/[id]/sessions/[sessionId]/recording`
+
 - Auth: organizer.
 - Body: `{ recordingUrl: string }` (external URL, not upload — Zoom or similar).
 - Response: 200.
@@ -311,12 +335,14 @@ Session list is visible to cohort members only via `/api/builder/me/cohort/sessi
 Drift = builder appears to have stalled; they need attention.
 
 Signals:
+
 - Days since last published milestone.
 - Days since last WorkEntry (any source).
 - Days since last evidence-source sync (connected but quiet).
 - Has NOT connected any evidence sources 48h+ after cohort start.
 
 Scoring:
+
 - `green` — activity within 3 days, ≥ 1 published milestone last week.
 - `yellow` — 4-7 days silent OR no published milestone this week.
 - `red` — 8+ days silent OR no published milestone in 2+ weeks.
@@ -324,6 +350,7 @@ Scoring:
 ### Endpoint
 
 `GET /api/organize/chapters/[chapterId]/cohorts/[id]/drift`
+
 - Auth: organizer.
 - Flow: compute real-time (cheap; iterates cohort roster).
 - Response: `{ builders: [{ uid, handle, name, driftLevel, daysSinceLastActivity, signals: [...] }] }`.
@@ -331,6 +358,7 @@ Scoring:
 ### Nightly job
 
 `POST /api/cron/drift-detect` (nightly)
+
 - Auth: cron.
 - Flow: for each active cohort, compute drift; if builder newly enters `yellow` or `red`, invoke Operator Agent to draft a nudge. Organizer approves via comms queue.
 
@@ -343,6 +371,7 @@ The culminating event. Structured enough to be runbook-able.
 ### Config
 
 `GET/PATCH /api/organize/chapters/[chapterId]/cohorts/[id]/demo-day`
+
 - Auth: organizer.
 - Shape:
   ```ts
@@ -352,25 +381,26 @@ The culminating event. Structured enough to be runbook-able.
     livestreamUrl?: string;
     capacity?: number;
     agenda: Array<{
-      slot: number;           // ordered
-      builderId?: string;     // null for breaks, intros
+      slot: number; // ordered
+      builderId?: string; // null for breaks, intros
       durationMinutes: number;
-      title?: string;         // for non-builder slots
+      title?: string; // for non-builder slots
     }>;
     employerInvites: Array<{
       orgId?: string;
       email: string;
       name?: string;
-      rsvp: 'invited' | 'yes' | 'no' | 'maybe' | 'attended';
+      rsvp: "invited" | "yes" | "no" | "maybe" | "attended";
       notes?: string;
     }>;
-    publicEventPageSlug?: string;   // /events/[slug]
+    publicEventPageSlug?: string; // /events/[slug]
   }
   ```
 
 ### Employer invites
 
 `POST /api/organize/chapters/[chapterId]/cohorts/[id]/demo-day/invites`
+
 - Auth: organizer.
 - Body: `{ invites: [{ orgId?, email, name? }], templateKey: 'initial' | 'reminder-1w' | 'reminder-1d' }`.
 - Flow: enqueue emails via notification service with demo day event payload.
@@ -378,6 +408,7 @@ The culminating event. Structured enough to be runbook-able.
 ### Public event page
 
 `GET /api/cohorts/[cohortId]/demo-day`
+
 - Auth: none.
 - Flow: read public fields of DemoDayConfig + cohort roster (public-only).
 - Response: renderable event data.
@@ -385,6 +416,7 @@ The culminating event. Structured enough to be runbook-able.
 ### Post-event
 
 `POST /api/organize/chapters/[chapterId]/cohorts/[id]/demo-day/record`
+
 - Auth: organizer.
 - Body: `{ attendanceCount: number, employerAttendances: [{ orgId, attended: boolean }], meetings: [{ builderId, employerOrgId, outcome: string }] }`.
 - Flow: persist outcomes; feed `cohorts/{id}/outcomes`; notify demo-day-matched candidates via matcher-agent-like intro flow (v2).
@@ -392,15 +424,16 @@ The culminating event. Structured enough to be runbook-able.
 ### Outcomes snapshot
 
 Computed on cohort close. Stored at `cohorts/{id}/outcomes`:
+
 ```ts
 interface CohortOutcomes {
   cohortId: string;
-  shipRate: number;                    // % with ≥ 1 published milestone week 5
+  shipRate: number; // % with ≥ 1 published milestone week 5
   demoDayAttendance: number;
   employerAttendance: number;
   vouchMedian: number;
   evidenceSourceMedian: number;
-  employmentAt30d?: number;            // filled async from followup survey
+  employmentAt30d?: number; // filled async from followup survey
   employmentAt90d?: number;
   snapshotAt: Date;
 }
@@ -413,6 +446,7 @@ interface CohortOutcomes {
 For partners/sponsors/dean reports.
 
 `GET /api/organize/chapters/[chapterId]/cohorts/[id]/export?format=pdf|csv|json`
+
 - Auth: organizer.
 - Flow:
   1. Read cohort + roster + outcomes.
@@ -438,32 +472,35 @@ For partners/sponsors/dean reports.
 ## 5.11 Testing
 
 ### Unit
+
 - Date-window validations.
 - Pod size + membership invariants under concurrent edits (transaction tests).
 - Drift classifier: table-driven tests (date patterns → expected level).
 - Outcomes snapshot calculation.
 
 ### Integration
+
 - Full lifecycle: create cohort → invite 3 → 2 accept → publish → week 2 milestone → drift flag on 1 missing → close → outcomes snapshot → alumni transition.
 - Demo day: create config → invite 10 employers → 5 RSVP yes → record 4 attendance → outcomes reflects.
 
 ### Adversarial
+
 - Organizer from chapter A tries to edit chapter B's cohort → 403.
 - Builder accepts an invite but email mismatches → 403.
 - Pod with 10 members → write rejected.
 
 ## 5.12 Estimate
 
-| Area | Days |
-|---|---|
-| Chapter CRUD + organizer mgmt | 2 |
-| Cohort CRUD + lifecycle + transitions | 3 |
-| Roster read + enrichment | 1 |
-| Pod CRUD + proposal apply | 2 |
-| Sessions CRUD | 1 |
-| Drift detection + nightly job | 2 |
-| Demo day config + invites + public event | 3 |
-| Outcomes snapshot + export (PDF, CSV) | 2 |
-| Invite + application linkage | 1 |
+| Area                                     | Days |
+| ---------------------------------------- | ---- |
+| Chapter CRUD + organizer mgmt            | 2    |
+| Cohort CRUD + lifecycle + transitions    | 3    |
+| Roster read + enrichment                 | 1    |
+| Pod CRUD + proposal apply                | 2    |
+| Sessions CRUD                            | 1    |
+| Drift detection + nightly job            | 2    |
+| Demo day config + invites + public event | 3    |
+| Outcomes snapshot + export (PDF, CSV)    | 2    |
+| Invite + application linkage             | 1    |
 
 **Total: ~17 engineering-days**.

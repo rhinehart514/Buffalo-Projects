@@ -53,6 +53,7 @@ This is the spec an engineer builds against. Not a pitch deck.
 ### 4. Agents
 
 Agents are deterministic scaffolds around LLM calls. Each agent has:
+
 - A **fixed tool surface** (functions the agent may call; nothing outside the list).
 - A **system prompt** versioned in code, with prompt cache markers.
 - **Structured output** (JSON schema enforced by Zod) — no free-form text consumed downstream.
@@ -64,6 +65,7 @@ See `07-coach-agent.md` through `10-matcher-agent.md`.
 ### 5. Webhooks
 
 Every inbound webhook:
+
 1. Verifies a provider-specific signature (HMAC for GitHub/Square; capability-based URL tokens for Substack polling).
 2. Idempotency key applied (provider event ID + our namespace). Duplicate event → 200 noop.
 3. Persisted raw to `webhookDeliveries/{id}` for replay/audit.
@@ -101,20 +103,20 @@ Each doc ends with an **estimate** (in engineering-days). The build order minimi
 
 ## Directory index
 
-| Doc | Module | Status |
-|---|---|---|
-| [01-data-model.md](./01-data-model.md) | Firestore schema, entity types, indexes, migrations | v1 |
-| [02-auth-rbac.md](./02-auth-rbac.md) | Roles, custom claims, verifyRole, security rules | v1 |
-| [03-evidence-ingestion.md](./03-evidence-ingestion.md) | GitHub, Square, Instagram, Substack, Manual, SMS/Email | v1 |
-| [04-builder-domain.md](./04-builder-domain.md) | Profile, projects, milestones, vouches, metrics | v1 |
-| [05-cohort-domain.md](./05-cohort-domain.md) | Chapters, cohorts, pods, demo day, sessions | v1 |
-| [06-partner-domain.md](./06-partner-domain.md) | University roster, employer candidates, outcomes, sponsors | v1 |
-| [07-coach-agent.md](./07-coach-agent.md) | Builder-facing LLM agent (pitches, summaries, drift) | v1 |
-| [08-operator-agent.md](./08-operator-agent.md) | Organizer-facing LLM agent (pods, comms, follow-ups) | v1 |
-| [09-verifier-agent.md](./09-verifier-agent.md) | Integrity agent (vouch/metric/URL plausibility) | v2 |
-| [10-matcher-agent.md](./10-matcher-agent.md) | Employer matcher (alumni ↔ postings, intros) | v2.5 |
-| [11-federation.md](./11-federation.md) | Chapter CRUD, forking, cross-chapter alumni | v2 |
-| [12-notifications.md](./12-notifications.md) | Email outbound + inbound, SMS, digests | v1 |
+| Doc                                                    | Module                                                     | Status |
+| ------------------------------------------------------ | ---------------------------------------------------------- | ------ |
+| [01-data-model.md](./01-data-model.md)                 | Firestore schema, entity types, indexes, migrations        | v1     |
+| [02-auth-rbac.md](./02-auth-rbac.md)                   | Roles, custom claims, verifyRole, security rules           | v1     |
+| [03-evidence-ingestion.md](./03-evidence-ingestion.md) | GitHub, Square, Instagram, Substack, Manual, SMS/Email     | v1     |
+| [04-builder-domain.md](./04-builder-domain.md)         | Profile, projects, milestones, vouches, metrics            | v1     |
+| [05-cohort-domain.md](./05-cohort-domain.md)           | Chapters, cohorts, pods, demo day, sessions                | v1     |
+| [06-partner-domain.md](./06-partner-domain.md)         | University roster, employer candidates, outcomes, sponsors | v1     |
+| [07-coach-agent.md](./07-coach-agent.md)               | Builder-facing LLM agent (pitches, summaries, drift)       | v1     |
+| [08-operator-agent.md](./08-operator-agent.md)         | Organizer-facing LLM agent (pods, comms, follow-ups)       | v1     |
+| [09-verifier-agent.md](./09-verifier-agent.md)         | Integrity agent (vouch/metric/URL plausibility)            | v2     |
+| [10-matcher-agent.md](./10-matcher-agent.md)           | Employer matcher (alumni ↔ postings, intros)              | v2.5   |
+| [11-federation.md](./11-federation.md)                 | Chapter CRUD, forking, cross-chapter alumni                | v2     |
+| [12-notifications.md](./12-notifications.md)           | Email outbound + inbound, SMS, digests                     | v1     |
 
 ## Non-goals for v1
 
@@ -129,6 +131,7 @@ Explicitly deferred so no one builds them by accident:
 ## Definition of done (per doc)
 
 A backend spec is "done" when:
+
 1. Data model is explicit (types + collection paths + indexes).
 2. Every endpoint has method, path, auth, request shape, response shape, error cases.
 3. Every business rule is named with a rationale.
@@ -142,29 +145,29 @@ Roll-up of the per-doc estimates. Sequential worst case; several modules paralle
 
 **v1 — everything needed to run a flagship cohort end-to-end:**
 
-| Module | Days |
-|---|---|
-| 01-data-model | 4.5 |
-| 02-auth-rbac | 5.5 |
-| 03-evidence-ingestion | 32 |
-| 04-builder-domain | 17 |
-| 05-cohort-domain | 17 |
-| 06-partner-domain | 19 |
-| 07-coach-agent | 21 |
-| 08-operator-agent | 19 |
-| 12-notifications | 26 |
-| **v1 total** | **~161 eng-days** |
+| Module                | Days              |
+| --------------------- | ----------------- |
+| 01-data-model         | 4.5               |
+| 02-auth-rbac          | 5.5               |
+| 03-evidence-ingestion | 32                |
+| 04-builder-domain     | 17                |
+| 05-cohort-domain      | 17                |
+| 06-partner-domain     | 19                |
+| 07-coach-agent        | 21                |
+| 08-operator-agent     | 19                |
+| 12-notifications      | 26                |
+| **v1 total**          | **~161 eng-days** |
 
 Longest pole: Instagram graph API review inside 03-evidence-ingestion (calendar weeks, not eng-days). Start it week 1 regardless of build order.
 
 **Deferred (v2 / v2.5):**
 
-| Module | Days | Gate |
-|---|---|---|
-| 09-verifier-agent | 15 | after first integrity incident or scale past 1K builders |
-| 10-matcher-agent | 17 | after cohort 2 ships with employer partners |
-| 11-federation | 20 | after a second chapter commits to running a cohort |
-| **deferred total** | **~52 eng-days** | |
+| Module             | Days             | Gate                                                     |
+| ------------------ | ---------------- | -------------------------------------------------------- |
+| 09-verifier-agent  | 15               | after first integrity incident or scale past 1K builders |
+| 10-matcher-agent   | 17               | after cohort 2 ships with employer partners              |
+| 11-federation      | 20               | after a second chapter commits to running a cohort       |
+| **deferred total** | **~52 eng-days** |                                                          |
 
 ## Glossary
 

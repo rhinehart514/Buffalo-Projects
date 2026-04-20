@@ -5,6 +5,7 @@
 ## Purpose
 
 Buffalo is not a single program. It's a protocol that any city can run. Federation is the infrastructure that:
+
 - Provisions a new chapter from a fork in < 60 days.
 - Keeps alumni records queryable across chapters.
 - Enforces a minimum quality bar via certification.
@@ -63,6 +64,7 @@ Forking a chapter is a deliberate provisioning workflow, not a pure git fork.
 ### Request
 
 `POST /api/federation/chapters/fork`
+
 - Auth: any authenticated user (prospective organizer).
 - Body:
   ```ts
@@ -85,6 +87,7 @@ Forking a chapter is a deliberate provisioning workflow, not a pure git fork.
 ### Approval
 
 `POST /api/federation/chapters/[id]/approve-fork`
+
 - Auth: admin only (flagship).
 - Body: `{ requestId, decision: 'approve' | 'decline', note?: string }`.
 - On approve:
@@ -109,6 +112,7 @@ npx create-buffalo-chapter pittsburgh-001
 ```
 
 This script:
+
 1. Clones the Buffalo repo to a target dir.
 2. Sets env vars for Firebase (separate project per self-hosted chapter) or shared project with chapter-scoped queries.
 3. Deploys to Vercel.
@@ -119,9 +123,11 @@ Federation federation: self-hosted chapters still pull alumni records from flags
 ## 11.2 Chapter public & internal reads
 
 `GET /api/chapters/[id]` (public)
+
 - Response: safe chapter data, current cohort, upcoming demo day, active sponsors (names + logos), certification badge.
 
 `GET /api/federation/chapters/[id]` (organizer or admin)
+
 - Response: chapter + all cohorts + roster aggregates + sponsor pipeline summary + outcomes history.
 
 ---
@@ -133,6 +139,7 @@ Federation federation: self-hosted chapters still pull alumni records from flags
 Published doc at `/api/federation/certification/standards` (markdown). Visible to all.
 
 v1 standards:
+
 - ≥ 2 consecutive cohorts complete.
 - Each cohort: ship rate ≥ 70%, demo day ≥ 10 employer attendees, vouches median ≥ 3 per builder.
 - Chapter organizer has run ≥ 1 cohort themselves (no purely-delegated chapters).
@@ -142,12 +149,14 @@ v1 standards:
 ### Evaluation
 
 `POST /api/cron/chapter-certification` (daily):
+
 - For each chapter, recompute standards.
 - Flip `Chapter.certification` if status changes.
 - Log to `chapters/{id}/certificationHistory/{id}` with `evaluatedAt`, `standardsVersion`, `result`, `unmetCriteria`.
 
 Manual re-evaluation:
 `POST /api/federation/chapters/[id]/certify`
+
 - Auth: admin.
 - Body: `{ force?: 'certified' | 'unverified', note }` — admin override with audit trail.
 
@@ -163,6 +172,7 @@ Manual re-evaluation:
 ### Cross-chapter alumni directory
 
 `GET /api/federation/alumni`
+
 - Auth: any organizer OR any partner with a reciprocity agreement.
 - Query: `?chapter=&track=&graduatedAfter=&availability=&openTo=&limit=&cursor=`.
 - Flow: query across all chapters. Apply `privacy` + `openTo` filters. Strip sensitive fields.
@@ -173,6 +183,7 @@ Manual re-evaluation:
 Sharing between chapters is opt-in and bidirectional.
 
 `POST /api/federation/reciprocity`
+
 - Auth: organizers of both chapters; both must ratify.
 - Body:
   ```ts
@@ -228,14 +239,17 @@ playbooks/
 ### Endpoints
 
 `GET /api/federation/playbooks`
+
 - Auth: none.
 - Response: list of published versions with changelog summary.
 
 `GET /api/federation/playbooks/[version]`
+
 - Auth: none.
 - Response: full structured content.
 
 `POST /api/federation/chapters/[id]/upgrade-playbook`
+
 - Auth: organizer on chapter.
 - Body: `{ toVersion: string, applyToNextCohort: boolean }`.
 - Flow:
@@ -248,6 +262,7 @@ playbooks/
 ### Publishing a new version (admin only)
 
 `POST /api/admin/federation/playbooks`
+
 - Auth: admin.
 - Body: `{ version, changelog, source: 'github-tag' | 'manual' }`.
 - Flow: materialize from repo tag or admin-supplied content; snapshot into Storage at `playbooks/{version}/*`.
@@ -260,6 +275,7 @@ playbooks/
 Federation publishes an aggregate financial state.
 
 `GET /api/federation/financials/public`
+
 - Auth: none.
 - Response:
   ```ts
@@ -309,15 +325,18 @@ Same queue-and-approve pattern as within-chapter comms.
 ## 11.9 Testing
 
 ### Unit
+
 - Chapter ID validator + uniqueness transaction.
 - Certification evaluation with fixture cohorts.
 - Reciprocity ratification transition.
 
 ### Integration
+
 - Full fork: request → admin approve → organizer invites accepted → first cohort created → outcomes recorded → certification evaluated.
 - Reciprocity: create agreement → both sides ratify → alumni search from chapter B sees chapter A alumni.
 
 ### Adversarial
+
 - Chapter A organizer tries to edit chapter B's Chapter doc → 403.
 - Reciprocity A ↔ B but query includes unratified chapter C → excluded.
 - Alumni with `privacy == 'private'` → never appears in federation directory.
@@ -326,17 +345,17 @@ Same queue-and-approve pattern as within-chapter comms.
 
 ## 11.10 Estimate
 
-| Area | Days |
-|---|---|
-| Chapter fork request + approval flow | 2 |
-| Chapter provisioning + organizer invite | 2 |
-| One-command deploy script (self-host) | 3 |
-| Certification evaluator + cron + history | 2 |
-| Alumni federation search | 2 |
-| Reciprocity agreements + enforcement | 2 |
-| Playbook versioning + upgrade flow | 3 |
-| Financial transparency endpoint | 1.5 |
-| Governance proposal model (data only) | 1 |
-| Tests | 2 |
+| Area                                     | Days |
+| ---------------------------------------- | ---- |
+| Chapter fork request + approval flow     | 2    |
+| Chapter provisioning + organizer invite  | 2    |
+| One-command deploy script (self-host)    | 3    |
+| Certification evaluator + cron + history | 2    |
+| Alumni federation search                 | 2    |
+| Reciprocity agreements + enforcement     | 2    |
+| Playbook versioning + upgrade flow       | 3    |
+| Financial transparency endpoint          | 1.5  |
+| Governance proposal model (data only)    | 1    |
+| Tests                                    | 2    |
 
 **Total: ~20 engineering-days** (v2 — build after cohort 1+2 succeed at flagship).

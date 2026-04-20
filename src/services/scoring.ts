@@ -57,10 +57,13 @@ function momentum(entries: WorkEntry[]): number {
   const cutoff = Date.now() - 28 * DAY_MS;
   const days = new Set<string>();
   for (const e of entries) {
-    const t = e.occurredAt instanceof Date
-      ? e.occurredAt.getTime()
-      : Date.parse(String(e.occurredAt));
-    if (!Number.isFinite(t) || t < cutoff) {continue;}
+    const t =
+      e.occurredAt instanceof Date
+        ? e.occurredAt.getTime()
+        : Date.parse(String(e.occurredAt));
+    if (!Number.isFinite(t) || t < cutoff) {
+      continue;
+    }
     days.add(e.dateKey ?? new Date(t).toISOString().slice(0, 10));
   }
   return Math.min(1, days.size / 14); // 14 active days in 28 = 1.0
@@ -75,26 +78,47 @@ function recency(entries: WorkEntry[]): number {
     )
     .filter(Number.isFinite)
     .sort((a, b) => b - a)[0];
-  if (!mostRecent) {return 0;}
+  if (!mostRecent) {
+    return 0;
+  }
   const days = (Date.now() - mostRecent) / DAY_MS;
-  if (days <= 3) {return 1;}
-  if (days <= 7) {return 0.8;}
-  if (days <= 14) {return 0.55;}
-  if (days <= 30) {return 0.3;}
+  if (days <= 3) {
+    return 1;
+  }
+  if (days <= 7) {
+    return 0.8;
+  }
+  if (days <= 14) {
+    return 0.55;
+  }
+  if (days <= 30) {
+    return 0.3;
+  }
   return 0.1;
 }
 
 function projectDepth(projects: Project[]): number {
   // more public/link-shared, with URLs + descriptions, scores higher
-  if (!projects.length) {return 0;}
+  if (!projects.length) {
+    return 0;
+  }
   let score = 0;
   for (const p of projects) {
     let s = 0;
-    if (p.privacy === "public") {s += 0.5;}
-    else if (p.privacy === "link") {s += 0.25;}
-    if (p.projectUrl) {s += 0.2;}
-    if (p.githubRepoUrl) {s += 0.2;}
-    if (p.description && p.description.length > 80) {s += 0.1;}
+    if (p.privacy === "public") {
+      s += 0.5;
+    } else if (p.privacy === "link") {
+      s += 0.25;
+    }
+    if (p.projectUrl) {
+      s += 0.2;
+    }
+    if (p.githubRepoUrl) {
+      s += 0.2;
+    }
+    if (p.description && p.description.length > 80) {
+      s += 0.1;
+    }
     score += Math.min(1, s);
   }
   return Math.min(1, score / 3); // 3 solid projects = 1.0
@@ -102,22 +126,34 @@ function projectDepth(projects: Project[]): number {
 
 function aiToolsSignal(b: Builder): number {
   const n = b.aiTools?.length ?? 0;
-  if (n === 0) {return 0;}
-  if (n >= 4) {return 1;}
+  if (n === 0) {
+    return 0;
+  }
+  if (n >= 4) {
+    return 1;
+  }
   return n / 4;
 }
 
 function vouchesSignal(vouches: Vouch[]): number {
   const complete = vouches.filter((v) => v.completedAt && v.text).length;
-  if (complete === 0) {return 0;}
-  if (complete >= 3) {return 1;}
+  if (complete === 0) {
+    return 0;
+  }
+  if (complete >= 3) {
+    return 1;
+  }
   return complete / 3;
 }
 
 function communicationSignal(b: Builder, projects: Project[]): number {
   let score = 0;
-  if (b.oneLiner && b.oneLiner.length >= 20) {score += 0.3;}
-  if (b.bio && b.bio.length >= 80) {score += 0.3;}
+  if (b.oneLiner && b.oneLiner.length >= 20) {
+    score += 0.3;
+  }
+  if (b.bio && b.bio.length >= 80) {
+    score += 0.3;
+  }
   const described = projects.filter(
     (p) => p.description && p.description.length >= 80,
   ).length;
@@ -129,31 +165,55 @@ function shippedSignal(milestones: Milestone[]): number {
   const shipped = milestones.filter(
     (m) => m.shipped && m.shipped.length >= 20,
   ).length;
-  if (!shipped) {return 0;}
-  if (shipped >= 5) {return 1;}
+  if (!shipped) {
+    return 0;
+  }
+  if (shipped >= 5) {
+    return 1;
+  }
   return shipped / 5;
 }
 
 function githubSignal(b: Builder): number {
   const g = b.githubStats;
-  if (!g) {return 0;}
+  if (!g) {
+    return 0;
+  }
   let score = 0;
-  if (g.repoCount >= 3) {score += 0.4;}
-  else {score += (g.repoCount / 3) * 0.4;}
+  if (g.repoCount >= 3) {
+    score += 0.4;
+  } else {
+    score += (g.repoCount / 3) * 0.4;
+  }
   const recentWeeks = g.commitActivity.slice(-8).reduce((s, n) => s + n, 0);
-  if (recentWeeks >= 20) {score += 0.4;}
-  else {score += (recentWeeks / 20) * 0.4;}
-  if ((g.recentCommits?.length ?? 0) > 0) {score += 0.2;}
+  if (recentWeeks >= 20) {
+    score += 0.4;
+  } else {
+    score += (recentWeeks / 20) * 0.4;
+  }
+  if ((g.recentCommits?.length ?? 0) > 0) {
+    score += 0.2;
+  }
   return Math.min(1, score);
 }
 
 function identitySignal(b: Builder): number {
   let score = 0;
-  if (b.school) {score += 0.2;}
-  if (b.major) {score += 0.2;}
-  if (b.gradYear) {score += 0.2;}
-  if (b.targetRoles?.length) {score += 0.2;}
-  if (b.availability) {score += 0.2;}
+  if (b.school) {
+    score += 0.2;
+  }
+  if (b.major) {
+    score += 0.2;
+  }
+  if (b.gradYear) {
+    score += 0.2;
+  }
+  if (b.targetRoles?.length) {
+    score += 0.2;
+  }
+  if (b.availability) {
+    score += 0.2;
+  }
   return score;
 }
 
@@ -273,7 +333,8 @@ export function computeScores(input: ScoringInputs): ScoreBreakdown {
     {
       label: "Student identity",
       value: sig.identity,
-      gapAction: "Complete school, major, grad year, target roles, availability.",
+      gapAction:
+        "Complete school, major, grad year, target roles, availability.",
     },
   ];
 

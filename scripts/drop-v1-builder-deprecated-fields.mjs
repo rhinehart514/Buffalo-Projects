@@ -55,7 +55,8 @@ async function drop() {
   let missingDefault = 0;
   for (const doc of snap.docs) {
     const data = doc.data();
-    const hasLegacyFields = "projectTitle" in data || "projectDescription" in data;
+    const hasLegacyFields =
+      "projectTitle" in data || "projectDescription" in data;
     if (!hasLegacyFields) continue;
     candidates++;
     if (typeof data["defaultProjectId"] !== "string") missingDefault++;
@@ -91,7 +92,8 @@ async function drop() {
 
   for (const doc of snap.docs) {
     const data = doc.data();
-    const hasLegacyFields = "projectTitle" in data || "projectDescription" in data;
+    const hasLegacyFields =
+      "projectTitle" in data || "projectDescription" in data;
     if (!hasLegacyFields) continue;
 
     batch.update(doc.ref, {

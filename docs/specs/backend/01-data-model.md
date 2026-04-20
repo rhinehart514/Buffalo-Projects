@@ -80,24 +80,24 @@ interface Builder {
   chapterId?: string;
 
   /** Evidence-source aware track. Coexists with existing `track` field. */
-  evidenceTrack?: 'code' | 'product' | 'content' | 'service' | 'impact';
+  evidenceTrack?: "code" | "product" | "content" | "service" | "impact";
 
   /** Coach Agent preferences. */
   coach?: {
-    enabled: boolean;                    // opt-out possible but on by default
-    nudgeFrequency: 'weekly' | 'biweekly' | 'off';
-    autoDraftMilestones: boolean;        // default true
-    autoDraftPitch: boolean;             // default false (higher-stakes)
+    enabled: boolean; // opt-out possible but on by default
+    nudgeFrequency: "weekly" | "biweekly" | "off";
+    autoDraftMilestones: boolean; // default true
+    autoDraftPitch: boolean; // default false (higher-stakes)
   };
 
   /** Last Coach Agent run timestamp — rate-limits future invocations. */
   coachLastRunAt?: Date;
 
   /** Alumni marker — set when the builder's cohort ends successfully. */
-  alumniOf?: string[];                   // array of cohort IDs
+  alumniOf?: string[]; // array of cohort IDs
 
   /** Builder-maintained availability, independent of cohort status. */
-  openTo?: Array<'hiring' | 'collab' | 'mentoring' | 'feedback'>;
+  openTo?: Array<"hiring" | "collab" | "mentoring" | "feedback">;
 }
 ```
 
@@ -111,11 +111,11 @@ interface Project {
 
   /** Which evidence sources feed THIS project specifically. */
   evidenceBindings?: {
-    githubRepo?: string;                 // e.g. "user/repo"
-    squareCatalogCategory?: string;      // Square catalog category id
-    instagramHandle?: string;            // @handle for this project
+    githubRepo?: string; // e.g. "user/repo"
+    squareCatalogCategory?: string; // Square catalog category id
+    instagramHandle?: string; // @handle for this project
     substackUrl?: string;
-    customUrls?: string[];               // arbitrary URLs to health-check
+    customUrls?: string[]; // arbitrary URLs to health-check
   };
 
   /** Page-section visibility overrides. */
@@ -123,7 +123,7 @@ interface Project {
     showMetrics: boolean;
     showActivity: boolean;
     showCanvas: boolean;
-    featuredMilestoneIds: string[];      // pinned to top of journey
+    featuredMilestoneIds: string[]; // pinned to top of journey
   };
 }
 ```
@@ -135,32 +135,42 @@ interface Milestone {
   // ... existing fields (id, builderId, projectId, shipped, learned, next, evidenceLinks, comments, cohortId, podId, week, createdAt) ...
 
   /** Primary source that produced this milestone. */
-  source?: 'manual' | 'github' | 'square' | 'instagram' | 'substack' | 'gbp' | 'linkedin' | 'sms' | 'email' | 'agent-draft';
+  source?:
+    | "manual"
+    | "github"
+    | "square"
+    | "instagram"
+    | "substack"
+    | "gbp"
+    | "linkedin"
+    | "sms"
+    | "email"
+    | "agent-draft";
 
   /** Provider-specific reference to enable idempotency / dedup. */
-  sourceRef?: string;                    // commit SHA, order id, post id, webhook delivery id
+  sourceRef?: string; // commit SHA, order id, post id, webhook delivery id
 
   /** Photo URLs (Firebase Storage). */
   photoUrls?: string[];
 
   /** Numeric metric (if this milestone carries one). */
   metric?: {
-    label: string;                       // e.g. 'monthly_revenue', 'followers'
+    label: string; // e.g. 'monthly_revenue', 'followers'
     value: number;
-    unit: 'usd' | 'count' | 'percent';
+    unit: "usd" | "count" | "percent";
   };
 
   /** Was this drafted by an agent? Tracks attribution + eval. */
   agentDrafted?: boolean;
 
   /** If agent-drafted, when did the builder accept/publish? */
-  publishedAt?: Date;                    // null = still a draft
+  publishedAt?: Date; // null = still a draft
 
   /** Edit distance from original agent draft (for eval). */
-  editDiffPct?: number;                  // 0 = accepted as-is, 1.0 = fully rewritten
+  editDiffPct?: number; // 0 = accepted as-is, 1.0 = fully rewritten
 
   /** Verifier agent score for any numeric claim (v2). */
-  verifierScore?: number;                // 0-1
+  verifierScore?: number; // 0-1
   verifierFlags?: string[];
 }
 ```
@@ -173,35 +183,43 @@ Add sources for new evidence types:
 
 ```ts
 type WorkEntrySource =
-  | 'github_commit' | 'github_release'
-  | 'gbp_review' | 'gbp_milestone'
-  | 'linkedin_import' | 'linkedin_post'
-  | 'square_order' | 'square_catalog'          // NEW
-  | 'instagram_post' | 'instagram_metric'       // NEW
-  | 'substack_post' | 'substack_subscriber'    // NEW
-  | 'manual'
-  | 'sms' | 'email';                           // NEW
+  | "github_commit"
+  | "github_release"
+  | "gbp_review"
+  | "gbp_milestone"
+  | "linkedin_import"
+  | "linkedin_post"
+  | "square_order"
+  | "square_catalog" // NEW
+  | "instagram_post"
+  | "instagram_metric" // NEW
+  | "substack_post"
+  | "substack_subscriber" // NEW
+  | "manual"
+  | "sms"
+  | "email"; // NEW
 ```
 
 ### NEW: Chapter
 
 ```ts
 interface Chapter {
-  id: string;                            // e.g. 'buffalo-flagship', 'pittsburgh-001'
-  name: string;                          // 'Buffalo'
+  id: string; // e.g. 'buffalo-flagship', 'pittsburgh-001'
+  name: string; // 'Buffalo'
   city: string;
-  region?: string;                       // 'WNY', 'Western PA'
+  region?: string; // 'WNY', 'Western PA'
   website?: string;
   logoUrl?: string;
-  organizerUids: string[];               // user IDs with organizer role for this chapter
+  organizerUids: string[]; // user IDs with organizer role for this chapter
   isFlagship: boolean;
-  certification: 'buffalo-certified' | 'chapter-unverified';
+  certification: "buffalo-certified" | "chapter-unverified";
   certificationLastEvaluatedAt?: Date;
-  forkedFrom?: string;                   // parent chapter ID if forked
-  playbookVersion: string;               // 'v1.0.0' — which curriculum version they're running
+  forkedFrom?: string; // parent chapter ID if forked
+  playbookVersion: string; // 'v1.0.0' — which curriculum version they're running
   startedAt: Date;
-  status: 'active' | 'paused' | 'archived';
-  stats?: {                              // denormalized, updated nightly
+  status: "active" | "paused" | "archived";
+  stats?: {
+    // denormalized, updated nightly
     activeCohortId?: string;
     totalBuilders: number;
     totalAlumni: number;
@@ -216,25 +234,25 @@ interface Chapter {
 interface Sponsor {
   id: string;
   chapterId: string;
-  cohortId?: string;                     // optional — sponsors can sponsor a chapter or a specific cohort
+  cohortId?: string; // optional — sponsors can sponsor a chapter or a specific cohort
   companyName: string;
   contactName: string;
   contactEmail: string;
   contactPhone?: string;
-  stage: 'prospect' | 'meeting' | 'committed' | 'paid' | 'declined';
-  tier?: 'bronze' | 'silver' | 'gold' | 'custom';
-  amount: number;                        // USD cents
-  amountCurrency: 'USD';
+  stage: "prospect" | "meeting" | "committed" | "paid" | "declined";
+  tier?: "bronze" | "silver" | "gold" | "custom";
+  amount: number; // USD cents
+  amountCurrency: "USD";
   demoDayAccess: boolean;
   recruitingAccess: boolean;
   logoUrl?: string;
   websiteUrl?: string;
   notes?: string;
   lastTouch?: Date;
-  lastTouchBy?: string;                  // organizer UID
+  lastTouchBy?: string; // organizer UID
   committedAt?: Date;
   paidAt?: Date;
-  invoiceUrl?: string;                   // uploaded PDF
+  invoiceUrl?: string; // uploaded PDF
   createdAt: Date;
   createdBy: string;
 }
@@ -246,20 +264,28 @@ Per-builder record of each connected external source.
 
 ```ts
 interface EvidenceSource {
-  id: string;                            // provider name: 'github', 'square', 'instagram', 'substack', 'gbp', 'stripe'
+  id: string; // provider name: 'github', 'square', 'instagram', 'substack', 'gbp', 'stripe'
   builderId: string;
-  provider: 'github' | 'square' | 'instagram' | 'substack' | 'gbp' | 'stripe' | 'shopify' | 'linkedin';
-  status: 'connected' | 'stale' | 'disconnected' | 'error';
-  externalId: string;                    // provider's user/merchant/account id
-  externalHandle?: string;               // user-facing name ('@handle', merchant name)
-  encryptedAccessToken?: string;         // encrypted via tokenEncryption
+  provider:
+    | "github"
+    | "square"
+    | "instagram"
+    | "substack"
+    | "gbp"
+    | "stripe"
+    | "shopify"
+    | "linkedin";
+  status: "connected" | "stale" | "disconnected" | "error";
+  externalId: string; // provider's user/merchant/account id
+  externalHandle?: string; // user-facing name ('@handle', merchant name)
+  encryptedAccessToken?: string; // encrypted via tokenEncryption
   encryptedRefreshToken?: string;
   tokenExpiresAt?: Date;
   scopes?: string[];
-  webhookId?: string;                    // provider's webhook registration id
+  webhookId?: string; // provider's webhook registration id
   lastSyncedAt?: Date;
   lastSyncError?: string;
-  syncCount: number;                     // running tally for debugging
+  syncCount: number; // running tally for debugging
   connectedAt: Date;
   disconnectedAt?: Date;
 }
@@ -274,13 +300,29 @@ interface Metric {
   id: string;
   builderId: string;
   projectId?: string;
-  label: 'monthly_revenue' | 'followers' | 'subscribers' | 'orders' | 'reviews' | 'rating' | 'users' | 'mrr' | 'custom';
-  customLabel?: string;                  // when label === 'custom'
+  label:
+    | "monthly_revenue"
+    | "followers"
+    | "subscribers"
+    | "orders"
+    | "reviews"
+    | "rating"
+    | "users"
+    | "mrr"
+    | "custom";
+  customLabel?: string; // when label === 'custom'
   value: number;
-  unit: 'usd' | 'count' | 'percent' | 'rating';
-  source: 'square' | 'instagram' | 'substack' | 'gbp' | 'stripe' | 'manual' | 'shopify';
+  unit: "usd" | "count" | "percent" | "rating";
+  source:
+    | "square"
+    | "instagram"
+    | "substack"
+    | "gbp"
+    | "stripe"
+    | "manual"
+    | "shopify";
   recordedAt: Date;
-  periodStart?: Date;                    // for range metrics (e.g. monthly revenue)
+  periodStart?: Date; // for range metrics (e.g. monthly revenue)
   periodEnd?: Date;
   sourceRef?: string;
 }
@@ -293,28 +335,28 @@ interface Metric {
 ```ts
 interface AgentAction {
   id: string;
-  agentType: 'coach' | 'operator' | 'verifier' | 'matcher';
-  invokedBy?: string;                    // user UID if manually triggered
+  agentType: "coach" | "operator" | "verifier" | "matcher";
+  invokedBy?: string; // user UID if manually triggered
   invokedFor: {
     builderId?: string;
     cohortId?: string;
     chapterId?: string;
     partnerId?: string;
   };
-  action: string;                        // 'draftMilestone', 'proposePodAssignment', etc.
-  input: Record<string, unknown>;        // redacted if sensitive
-  output: Record<string, unknown>;       // structured output
-  approved: boolean | null;              // null = no approval needed, true = approved, false = rejected
+  action: string; // 'draftMilestone', 'proposePodAssignment', etc.
+  input: Record<string, unknown>; // redacted if sensitive
+  output: Record<string, unknown>; // structured output
+  approved: boolean | null; // null = no approval needed, true = approved, false = rejected
   approvedBy?: string;
   approvedAt?: Date;
-  outcome?: 'published' | 'edited' | 'rejected' | 'sent' | 'failed';
-  editDiffPct?: number;                  // if the human edited before accepting
+  outcome?: "published" | "edited" | "rejected" | "sent" | "failed";
+  editDiffPct?: number; // if the human edited before accepting
   cost: {
     inputTokens: number;
     outputTokens: number;
     cachedInputTokens?: number;
-    usd: number;                         // computed at invocation time
-    model: string;                       // 'claude-sonnet-4-6', 'claude-haiku-4-5-20251001'
+    usd: number; // computed at invocation time
+    model: string; // 'claude-sonnet-4-6', 'claude-haiku-4-5-20251001'
   };
   latencyMs: number;
   createdAt: Date;
@@ -329,41 +371,49 @@ interface AgentAction {
 interface EmployerMatch {
   id: string;
   builderId: string;
-  partnerId: string;                     // employer org id
+  partnerId: string; // employer org id
   jobPostingTitle?: string;
   jobPostingUrl?: string;
-  score: number;                         // 0-1 from matcher agent
-  reasoning: string;                     // agent's explanation
-  status: 'proposed' | 'approved' | 'sent' | 'responded' | 'meeting-booked' | 'hired' | 'declined' | 'expired';
-  draftIntroEmail?: string;              // agent-drafted, organizer-edited
-  approvedBy?: string;                   // organizer UID
+  score: number; // 0-1 from matcher agent
+  reasoning: string; // agent's explanation
+  status:
+    | "proposed"
+    | "approved"
+    | "sent"
+    | "responded"
+    | "meeting-booked"
+    | "hired"
+    | "declined"
+    | "expired";
+  draftIntroEmail?: string; // agent-drafted, organizer-edited
+  approvedBy?: string; // organizer UID
   approvedAt?: Date;
   sentAt?: Date;
   respondedAt?: Date;
   hiredAt?: Date;
-  recruitingFeeOwed?: number;            // USD cents if hired
-  recruitingFeeStatus?: 'unbilled' | 'invoiced' | 'paid';
+  recruitingFeeOwed?: number; // USD cents if hired
+  recruitingFeeStatus?: "unbilled" | "invoiced" | "paid";
   createdAt: Date;
 }
 ```
 
 ### NEW: PartnerAgreement
 
-Separate from `Organization` — an agreement records a *commitment* between a partner and a chapter.
+Separate from `Organization` — an agreement records a _commitment_ between a partner and a chapter.
 
 ```ts
 interface PartnerAgreement {
   id: string;
   chapterId: string;
-  partnerId: string;                     // organizations/{id}
-  type: 'university-partnership' | 'employer-recruiting' | 'sponsor';
-  stage: 'draft' | 'signed' | 'active' | 'ended';
+  partnerId: string; // organizations/{id}
+  type: "university-partnership" | "employer-recruiting" | "sponsor";
+  stage: "draft" | "signed" | "active" | "ended";
   termStart?: Date;
   termEnd?: Date;
-  terms?: string;                        // markdown
-  signedBy?: string;                     // UID of the partner signer
+  terms?: string; // markdown
+  signedBy?: string; // UID of the partner signer
   signedAt?: Date;
-  signedByChapter?: string;              // organizer UID
+  signedByChapter?: string; // organizer UID
   signedByChapterAt?: Date;
   // denormalized for list views
   partnerName?: string;
@@ -376,15 +426,21 @@ interface PartnerAgreement {
 
 ```ts
 interface WebhookDelivery {
-  id: string;                            // `${provider}_${providerEventId}` for idempotency
-  provider: 'github' | 'square' | 'instagram' | 'substack' | 'twilio' | 'resend-inbound';
+  id: string; // `${provider}_${providerEventId}` for idempotency
+  provider:
+    | "github"
+    | "square"
+    | "instagram"
+    | "substack"
+    | "twilio"
+    | "resend-inbound";
   providerEventId: string;
   receivedAt: Date;
   signatureValid: boolean;
-  bodyStoragePath?: string;              // Firebase Storage path for large payloads
-  bodyInline?: Record<string, unknown>;  // small payloads inline
+  bodyStoragePath?: string; // Firebase Storage path for large payloads
+  bodyInline?: Record<string, unknown>; // small payloads inline
   processedAt?: Date;
-  processedStatus?: 'ok' | 'skipped' | 'failed';
+  processedStatus?: "ok" | "skipped" | "failed";
   processError?: string;
   createdMilestoneIds?: string[];
   createdWorkEntryIds?: string[];
@@ -398,15 +454,15 @@ interface WebhookDelivery {
 ```ts
 interface VerifierFlag {
   id: string;
-  targetType: 'vouch' | 'milestone' | 'metric';
+  targetType: "vouch" | "milestone" | "metric";
   targetId: string;
-  builderId: string;                     // whose content this is about
-  chapterId: string;                     // organizer jurisdiction for review
-  agentActionId: string;                 // link back to the invocation that produced the flag
-  severity: 'info' | 'warn' | 'block';
-  reasons: string[];                     // structured reason codes
+  builderId: string; // whose content this is about
+  chapterId: string; // organizer jurisdiction for review
+  agentActionId: string; // link back to the invocation that produced the flag
+  severity: "info" | "warn" | "block";
+  reasons: string[]; // structured reason codes
   reasonNotes?: string;
-  status: 'open' | 'reviewed-ok' | 'reviewed-removed' | 'dismissed';
+  status: "open" | "reviewed-ok" | "reviewed-removed" | "dismissed";
   reviewedBy?: string;
   reviewedAt?: Date;
   createdAt: Date;
@@ -419,8 +475,8 @@ interface VerifierFlag {
 interface NotificationPreference {
   builderId: string;
   email: {
-    transactional: boolean;              // password resets, invites — always true
-    coachDrafts: boolean;                // when agent has drafts to review
+    transactional: boolean; // password resets, invites — always true
+    coachDrafts: boolean; // when agent has drafts to review
     podActivity: boolean;
     vouchRequests: boolean;
     viewNotifications: boolean;
@@ -429,16 +485,16 @@ interface NotificationPreference {
   };
   sms: {
     enabled: boolean;
-    phoneNumber?: string;                // E.164
+    phoneNumber?: string; // E.164
     phoneVerified: boolean;
     phoneVerifiedAt?: Date;
     driftNudge: boolean;
     demoDayReminder: boolean;
   };
   quietHours?: {
-    start: string;                       // '22:00' local to timezone
+    start: string; // '22:00' local to timezone
     end: string;
-    timezone: string;                    // IANA
+    timezone: string; // IANA
   };
   updatedAt: Date;
 }
@@ -451,11 +507,11 @@ Normalized record for inbound SMS + email (forwarded receipts, `log@buffalo.buil
 ```ts
 interface InboundMessage {
   id: string;
-  channel: 'sms' | 'email';
-  from: string;                          // phone E.164 or email address
-  matchedBuilderId?: string;             // resolved via phone/email lookup
-  subject?: string;                      // email only
-  body: string;                          // plaintext
+  channel: "sms" | "email";
+  from: string; // phone E.164 or email address
+  matchedBuilderId?: string; // resolved via phone/email lookup
+  subject?: string; // email only
+  body: string; // plaintext
   attachments?: Array<{
     storagePath: string;
     mimeType: string;
@@ -465,7 +521,11 @@ interface InboundMessage {
   providerEventId: string;
   receivedAt: Date;
   processedAt?: Date;
-  processedStatus?: 'created-milestone' | 'skipped-no-match' | 'skipped-duplicate' | 'failed';
+  processedStatus?:
+    | "created-milestone"
+    | "skipped-no-match"
+    | "skipped-duplicate"
+    | "failed";
   createdMilestoneId?: string;
   processError?: string;
 }

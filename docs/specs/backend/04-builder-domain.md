@@ -65,10 +65,12 @@ Builder (self, auth):
 ### Read
 
 `GET /api/builder/me`
+
 - Auth: `requireAuth`.
 - Response: full `Builder` doc with encrypted tokens stripped.
 
 `GET /api/builders/[handle]` (public)
+
 - Auth: none.
 - Flow:
   1. Lookup builder by `handle` (single-field index, already built).
@@ -82,6 +84,7 @@ Builder (self, auth):
 ### Update
 
 `PATCH /api/builder/me`
+
 - Auth: self.
 - Body: partial `Builder` (Zod-validated). Disallowed fields to mutate: `uid`, `email` (auth-gated), `role`, `chapterId` (organizer-set), `createdAt`, `cohortId` (cohort-domain controls), `apiKeyHash`, any `*AccessToken`.
 - Flow:
@@ -95,6 +98,7 @@ Builder (self, auth):
 ### Handle change
 
 `POST /api/builder/me/handle`
+
 - Auth: self.
 - Body: `{ handle: string }`.
 - Rate limit: 3 per 30 days per uid.
@@ -115,6 +119,7 @@ Builder (self, auth):
 ### Privacy change
 
 `POST /api/builder/me/privacy`
+
 - Auth: self.
 - Body: `{ privacy: 'private' | 'link' | 'public' }`.
 - Flow:
@@ -126,6 +131,7 @@ Builder (self, auth):
 ### Account deletion
 
 `DELETE /api/builder/me`
+
 - Auth: self + confirmation header `X-Confirm-Delete: <handle>` (fat-finger guard).
 - Flow:
   1. Soft-delete: set `Builder.deletedAt`, `privacy: 'private'`, clear OAuth tokens, revoke encrypted tokens at providers.
@@ -138,11 +144,13 @@ Builder (self, auth):
 Existing `src/services/scoring.ts` drives the "page strength" indicator. Keep logic; surface via:
 
 `GET /api/builder/me/page-strength`
+
 - Auth: self.
 - Response: `{ score: number (0-100), breakdown: { field: string, points: number, max: number, met: boolean, suggestion: string }[] }`.
 - Caching: 5 min in-memory per uid.
 
 Fields scored (v1):
+
 - Name, avatar, one-liner, bio, handle, at least one project: +5 each (30).
 - GitHub or other evidence source connected: +10 (10).
 - At least 3 milestones published: +15 (15).
@@ -161,11 +169,13 @@ Existing `Project` subcollection. Extend per `01-data-model.md` with `evidenceBi
 ### List + create
 
 `GET /api/builder/me/projects`
+
 - Auth: self.
 - Query: `?includePrivate=1` (default includes all owned).
 - Response: `{ projects: Project[] }` sorted by `order ASC, createdAt ASC`.
 
 `POST /api/builder/me/projects`
+
 - Auth: self.
 - Body: `{ title, description?, privacy, projectUrl?, githubRepoUrl?, evidenceBindings? }`.
 - Validation:
@@ -184,6 +194,7 @@ Existing `Project` subcollection. Extend per `01-data-model.md` with `evidenceBi
 ### Read / update / delete
 
 `GET /api/builder/me/projects/[id]`, `PATCH /api/builder/me/projects/[id]`, `DELETE /api/builder/me/projects/[id]`
+
 - Auth: self.
 - Delete flow: soft-delete via `deletedAt`; orphaned milestones stay but their `projectId` nulled; after 30 days, hard-delete.
 
@@ -194,6 +205,7 @@ Deferred. V1 surfaces project data only through `/b/[handle]`'s sections.
 ### Milestone linking
 
 Milestones can specify a `projectId`. Backend enforces:
+
 - Write-time: `projectId` must belong to same builder.
 - Read-time for project page: query `milestones.where('projectId', '==', projectId)`.
 
@@ -206,6 +218,7 @@ The unified weekly-narrative entity. V1 critical path.
 ### Create
 
 `POST /api/builder/me/milestones`
+
 - Auth: self.
 - Body:
   ```ts
@@ -233,6 +246,7 @@ The unified weekly-narrative entity. V1 critical path.
 ### Update / publish / unpublish
 
 `PATCH /api/builder/me/milestones/[id]`
+
 - Auth: self.
 - Body: partial milestone (content, evidenceLinks, photoUrls, metric).
 - Flow:
@@ -242,6 +256,7 @@ The unified weekly-narrative entity. V1 critical path.
 - Response: 200.
 
 `POST /api/builder/me/milestones/[id]/publish`
+
 - Auth: self.
 - Flow:
   1. Verify milestone exists and `publishedAt == null`.
@@ -251,6 +266,7 @@ The unified weekly-narrative entity. V1 critical path.
 - Response: 200.
 
 `POST /api/builder/me/milestones/[id]/unpublish`
+
 - Auth: self.
 - Flow: set `publishedAt = null`. Emit event.
 - Response: 200.
@@ -258,6 +274,7 @@ The unified weekly-narrative entity. V1 critical path.
 ### Delete
 
 `DELETE /api/builder/me/milestones/[id]`
+
 - Auth: self.
 - Flow: hard-delete within 1 hour of creation; soft-delete (`deletedAt`) after that, purged by scheduled job after 30 days.
 - Response: 204.
@@ -265,6 +282,7 @@ The unified weekly-narrative entity. V1 critical path.
 ### Public reads
 
 `GET /api/builders/[handle]/milestones`
+
 - Auth: none; respects builder privacy.
 - Query: `?projectId=<id>&week=<n>&limit=<n>&cursor=<ts>`.
 - Response: only `publishedAt != null` milestones. Include linked project summary.
@@ -284,12 +302,14 @@ The unified weekly-narrative entity. V1 critical path.
 ### Automatic (via evidence ingestion)
 
 Webhooks from Square/Instagram/Substack/GBP create Metric records directly. Rules:
+
 - Nightly aggregation job rolls up point metrics into period metrics (e.g. 30 daily revenue points â†’ one `monthly_revenue` metric).
 - Raw source Metrics kept for 90 days; aggregates kept 2 years.
 
 ### Manual
 
 `POST /api/builder/me/metrics`
+
 - Auth: self.
 - Body: `{ projectId?, label, customLabel?, value, unit, recordedAt?, source: 'manual' }`.
 - Validation:
@@ -302,11 +322,13 @@ Webhooks from Square/Instagram/Substack/GBP create Metric records directly. Rule
 ### Read
 
 `GET /api/builder/me/metrics`
+
 - Auth: self.
 - Query: `?label=&since=&limit=&cursor=`.
 - Response: `{ metrics: Metric[] }`.
 
 `GET /api/builder/me/metrics/[label]`
+
 - Auth: self.
 - Response: sparkline-ready time series, `{ points: [{ recordedAt, value }], aggregation: { min, max, avg, latest, delta30d } }`.
 
@@ -321,6 +343,7 @@ Project page reads aggregate metrics only (most recent of each label). No raw so
 Builder-facing view only. Builders can't edit raw events (they're immutable feed items).
 
 `GET /api/builder/me/workEntries`
+
 - Auth: self.
 - Query: `?projectId=&source=&since=&limit=`.
 - Response: `{ workEntries: WorkEntry[] }` sorted by `occurredAt DESC`.
@@ -329,6 +352,7 @@ Builder-facing view only. Builders can't edit raw events (they're immutable feed
 Builders can mark a work entry as `visibility: 'private'` (already in schema) â€” excludes it from public page.
 
 `POST /api/builder/me/workEntries/[id]/visibility`
+
 - Auth: self.
 - Body: `{ visibility: 'public' | 'private' }`.
 - Response: 200.
@@ -340,6 +364,7 @@ Builders can mark a work entry as `visibility: 'private'` (already in schema) â€
 ### Public submission
 
 `POST /api/vouch/[token]`
+
 - Auth: token only (public endpoint).
 - Body:
   ```ts
@@ -364,6 +389,7 @@ Builders can mark a work entry as `visibility: 'private'` (already in schema) â€
 ### Token generation
 
 `POST /api/builder/me/vouch-tokens`
+
 - Auth: self.
 - Body: `{ note?, expiresInDays? }` (default 30 days, max 90).
 - Flow: create `vouchTokens/{token}` doc with `builderId, createdAt, expiresAt, redeemed: false`.
@@ -372,9 +398,11 @@ Builders can mark a work entry as `visibility: 'private'` (already in schema) â€
 ### List + revoke
 
 `GET /api/builder/me/vouch-tokens`
+
 - Response: active + redeemed tokens with state.
 
 `DELETE /api/builder/me/vouch-tokens/[id]`
+
 - Flow: mark redeemed (unusable) without creating a vouch.
 
 ### Display
@@ -400,15 +428,16 @@ Stored at `builders/{uid}/canvas/default` (single doc).
 interface ImpactCanvas {
   builderId: string;
   blocks: {
-    whoIServe: string;       // markdown, up to 2000 chars
+    whoIServe: string; // markdown, up to 2000 chars
     whatIShip: string;
     howIMeasure: string;
     whoVerifies: string;
     whatsNext: string;
   };
-  versions: Array<{          // version history (max 10)
+  versions: Array<{
+    // version history (max 10)
     timestamp: Date;
-    blocks: ImpactCanvas['blocks'];
+    blocks: ImpactCanvas["blocks"];
   }>;
   updatedAt: Date;
 }
@@ -462,16 +491,16 @@ interface ImpactCanvas {
 
 ## Estimate
 
-| Area | Days |
-|---|---|
-| Builder profile + handle change | 2 |
-| Projects CRUD + evidence bindings | 2 |
-| Milestone lifecycle + publish/unpublish | 3 |
-| Metrics ingestion + query | 2 |
-| Vouch generation + redemption + Turnstile | 2 |
-| Impact Canvas | 2 |
-| Page-strength scoring + breakdown | 1 |
-| Public read handlers + caching | 2 |
-| Cleanup scheduled jobs (soft-delete purge, metric rollup) | 1 |
+| Area                                                      | Days |
+| --------------------------------------------------------- | ---- |
+| Builder profile + handle change                           | 2    |
+| Projects CRUD + evidence bindings                         | 2    |
+| Milestone lifecycle + publish/unpublish                   | 3    |
+| Metrics ingestion + query                                 | 2    |
+| Vouch generation + redemption + Turnstile                 | 2    |
+| Impact Canvas                                             | 2    |
+| Page-strength scoring + breakdown                         | 1    |
+| Public read handlers + caching                            | 2    |
+| Cleanup scheduled jobs (soft-delete purge, metric rollup) | 1    |
 
 **Total: ~17 engineering-days**.

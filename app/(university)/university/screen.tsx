@@ -45,9 +45,13 @@ export function UniversityScreen() {
     try {
       const { getAuth } = await import("firebase/auth");
       const idToken = await getAuth().currentUser?.getIdToken();
-      if (!idToken) {return;}
+      if (!idToken) {
+        return;
+      }
       const params = new URLSearchParams();
-      if (schoolOverride) {params.set("school", schoolOverride);}
+      if (schoolOverride) {
+        params.set("school", schoolOverride);
+      }
       const res = await fetch(`/api/university/roster?${params}`, {
         headers: { Authorization: `Bearer ${idToken}` },
       });
@@ -80,7 +84,8 @@ export function UniversityScreen() {
               {data?.school || "Campus dashboard"}
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">
-              Your students, what they&apos;re building, and how employable they look.
+              Your students, what they&apos;re building, and how employable they
+              look.
             </p>
           </div>
           <form
@@ -213,13 +218,7 @@ export function UniversityScreen() {
   );
 }
 
-function Metric({
-  label,
-  value,
-}: {
-  label: string;
-  value: number | string;
-}) {
+function Metric({ label, value }: { label: string; value: number | string }) {
   return (
     <div className="rounded-xl border border-border bg-surface p-4">
       <div className="text-2xl font-semibold tabular-nums text-foreground">
