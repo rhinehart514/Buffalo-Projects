@@ -42,16 +42,24 @@ export async function recordInbound(
     providerEventId: input.providerEventId,
     receivedAt: FieldValue.serverTimestamp(),
   };
-  if (input.subject) {data["subject"] = input.subject.slice(0, 400);}
-  if (input.matchedBuilderId) {data["matchedBuilderId"] = input.matchedBuilderId;}
-  if (input.attachments?.length) {data["attachments"] = input.attachments;}
+  if (input.subject) {
+    data["subject"] = input.subject.slice(0, 400);
+  }
+  if (input.matchedBuilderId) {
+    data["matchedBuilderId"] = input.matchedBuilderId;
+  }
+  if (input.attachments?.length) {
+    data["attachments"] = input.attachments;
+  }
 
   try {
     await ref.create(data);
     return { created: true };
   } catch (err) {
     const code = (err as { code?: number | string }).code;
-    if (code === 6 || code === "already-exists") {return { created: false };}
+    if (code === 6 || code === "already-exists") {
+      return { created: false };
+    }
     throw err;
   }
 }
@@ -84,7 +92,9 @@ export async function resolveBuilderByPhone(
     .where("sms.phoneVerified", "==", true)
     .limit(1)
     .get();
-  if (snap.empty) {return null;}
+  if (snap.empty) {
+    return null;
+  }
   return (snap.docs[0]!.data()["builderId"] as string) ?? null;
 }
 
@@ -96,6 +106,8 @@ export async function resolveBuilderByEmail(
     .where("email", "==", email.toLowerCase())
     .limit(1)
     .get();
-  if (snap.empty) {return null;}
+  if (snap.empty) {
+    return null;
+  }
   return snap.docs[0]!.id;
 }

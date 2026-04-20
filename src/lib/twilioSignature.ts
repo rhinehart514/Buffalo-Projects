@@ -15,7 +15,9 @@ export function verifyTwilioSignature(opts: {
   signature: string | null;
   authToken: string;
 }): boolean {
-  if (!opts.signature || !opts.authToken) {return false;}
+  if (!opts.signature || !opts.authToken) {
+    return false;
+  }
   const keys = Object.keys(opts.params).sort();
   let buf = opts.url;
   for (const key of keys) {
@@ -27,6 +29,8 @@ export function verifyTwilioSignature(opts: {
     .digest("base64");
   const a = Buffer.from(opts.signature);
   const b = Buffer.from(expected);
-  if (a.length !== b.length) {return false;}
+  if (a.length !== b.length) {
+    return false;
+  }
   return crypto.timingSafeEqual(a, b);
 }

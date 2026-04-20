@@ -43,11 +43,21 @@ export async function writeMetric(input: WriteMetricInput): Promise<string> {
     source: input.source,
     recordedAt: FieldValue.serverTimestamp(),
   };
-  if (input.projectId) {data["projectId"] = input.projectId;}
-  if (input.customLabel) {data["customLabel"] = input.customLabel;}
-  if (input.periodStart) {data["periodStart"] = input.periodStart;}
-  if (input.periodEnd) {data["periodEnd"] = input.periodEnd;}
-  if (input.sourceRef) {data["sourceRef"] = input.sourceRef;}
+  if (input.projectId) {
+    data["projectId"] = input.projectId;
+  }
+  if (input.customLabel) {
+    data["customLabel"] = input.customLabel;
+  }
+  if (input.periodStart) {
+    data["periodStart"] = input.periodStart;
+  }
+  if (input.periodEnd) {
+    data["periodEnd"] = input.periodEnd;
+  }
+  if (input.sourceRef) {
+    data["sourceRef"] = input.sourceRef;
+  }
 
   await metricsRef(input.builderId).doc(id).set(data, { merge: true });
   return id;

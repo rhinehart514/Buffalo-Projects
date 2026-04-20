@@ -89,13 +89,17 @@ export async function POST(request: Request) {
     const url = params[`MediaUrl${i}`];
     const mimeType =
       params[`MediaContentType${i}`] ?? "application/octet-stream";
-    if (!url) {continue;}
+    if (!url) {
+      continue;
+    }
     try {
       const auth = Buffer.from(`${accountSid}:${authToken}`).toString("base64");
       const res = await fetch(url, {
         headers: { Authorization: `Basic ${auth}` },
       });
-      if (!res.ok) {continue;}
+      if (!res.ok) {
+        continue;
+      }
       const buffer = Buffer.from(await res.arrayBuffer());
       const up = await uploadEvidence({
         builderId,

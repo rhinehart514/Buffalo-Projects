@@ -72,7 +72,9 @@ export async function POST(request: Request) {
       let posts = 0;
       for (const item of mediaJson.data ?? []) {
         const r = await normalizeInstagramMedia(source.builderId, item);
-        if (r.workEntryId) {posts++;}
+        if (r.workEntryId) {
+          posts++;
+        }
       }
       await incrementSyncCount(source.builderId, "instagram");
       results.push({ builderId: source.builderId, posts });

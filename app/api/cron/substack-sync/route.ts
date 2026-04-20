@@ -70,9 +70,13 @@ export async function POST(request: Request) {
       const since = source.lastSyncedAt?.getTime() ?? 0;
       let newPosts = 0;
       for (const item of feed.items) {
-        if (item.pubDate && item.pubDate.getTime() < since) {continue;}
+        if (item.pubDate && item.pubDate.getTime() < since) {
+          continue;
+        }
         const r = await normalizeSubstackItem(source.builderId, item);
-        if (r.workEntryId) {newPosts++;}
+        if (r.workEntryId) {
+          newPosts++;
+        }
       }
       // Cumulative post count metric (daily bucket).
       await writeMetric({

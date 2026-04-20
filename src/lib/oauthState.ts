@@ -49,9 +49,13 @@ export function verifyOAuthState(
   maxAgeSeconds = 600,
 ): { uid: string } | null {
   const secret = getSecret();
-  if (!secret || !state) {return null;}
+  if (!secret || !state) {
+    return null;
+  }
   const [encoded, mac] = state.split(".");
-  if (!encoded || !mac) {return null;}
+  if (!encoded || !mac) {
+    return null;
+  }
   const expected = crypto
     .createHmac("sha256", secret)
     .update(encoded)
@@ -63,12 +67,20 @@ export function verifyOAuthState(
   }
   const payload = b64urlDecode(encoded).toString("utf8");
   const parts = payload.split(":");
-  if (parts.length !== 4) {return null;}
+  if (parts.length !== 4) {
+    return null;
+  }
   const [uid, storedProvider, , issuedAtStr] = parts;
-  if (storedProvider !== provider) {return null;}
+  if (storedProvider !== provider) {
+    return null;
+  }
   const issuedAt = Number(issuedAtStr);
-  if (!Number.isFinite(issuedAt)) {return null;}
+  if (!Number.isFinite(issuedAt)) {
+    return null;
+  }
   const ageSec = Math.floor(Date.now() / 1000) - issuedAt;
-  if (ageSec > maxAgeSeconds) {return null;}
+  if (ageSec > maxAgeSeconds) {
+    return null;
+  }
   return { uid: uid as string };
 }

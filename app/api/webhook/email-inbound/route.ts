@@ -98,7 +98,9 @@ export async function POST(request: Request) {
   }> = [];
   for (const att of body.attachments ?? []) {
     try {
-      if (!att.content) {continue;}
+      if (!att.content) {
+        continue;
+      }
       const buffer = Buffer.from(att.content, "base64");
       const up = await uploadEvidence({
         builderId,

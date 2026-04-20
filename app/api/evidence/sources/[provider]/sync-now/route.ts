@@ -26,7 +26,9 @@ export async function POST(
   const { provider } = await params;
 
   const rl = await enforce("api.write", `sync-now:${decoded.uid}:${provider}`);
-  if (rl) {return rl;}
+  if (rl) {
+    return rl;
+  }
 
   const source = await getEvidenceSource(
     decoded.uid,

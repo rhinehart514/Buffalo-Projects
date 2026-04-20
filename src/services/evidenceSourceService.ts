@@ -177,8 +177,12 @@ export async function listConnectedForProvider(
 
 function hydrate(id: string, raw: Record<string, unknown>): EvidenceSource {
   const toDate = (v: unknown): Date | undefined => {
-    if (!v) {return undefined;}
-    if (v instanceof Date) {return v;}
+    if (!v) {
+      return undefined;
+    }
+    if (v instanceof Date) {
+      return v;
+    }
     if (typeof (v as Timestamp).toDate === "function") {
       return (v as Timestamp).toDate();
     }

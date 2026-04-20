@@ -94,7 +94,9 @@ async function resolveBuilderIdByMerchant(
     .where("externalId", "==", merchantId)
     .limit(1)
     .get();
-  if (snap.empty) {return null;}
+  if (snap.empty) {
+    return null;
+  }
   return (snap.docs[0]!.data()["builderId"] as string) ?? null;
 }
 

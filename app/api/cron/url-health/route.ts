@@ -43,10 +43,14 @@ export async function POST(request: Request) {
     for (const doc of projectsSnap.docs) {
       const data = doc.data() as Record<string, unknown>;
       const url = data["projectUrl"] as string | undefined;
-      if (!url) {continue;}
+      if (!url) {
+        continue;
+      }
       const parentPath = doc.ref.parent.parent?.path;
       const builderId = parentPath?.split("/")[1] ?? "";
-      if (!builderId) {continue;}
+      if (!builderId) {
+        continue;
+      }
       targets.push({
         url,
         kind: "project",
@@ -71,9 +75,13 @@ export async function POST(request: Request) {
         (data["builderId"] as string | undefined) ??
         doc.ref.parent.parent?.id ??
         "";
-      if (!builderId) {continue;}
+      if (!builderId) {
+        continue;
+      }
       for (const url of links) {
-        if (!url) {continue;}
+        if (!url) {
+          continue;
+        }
         targets.push({
           url,
           kind: "milestone-link",
@@ -91,7 +99,9 @@ export async function POST(request: Request) {
   }> = [];
 
   for (const t of targets.slice(0, MAX_CHECKS_PER_RUN)) {
-    if (Date.now() > deadlineMs) {break;}
+    if (Date.now() > deadlineMs) {
+      break;
+    }
     await limiter.waitFor(registrableDomain(t.url));
     const res = await checkUrl(t.url);
     checked.push({

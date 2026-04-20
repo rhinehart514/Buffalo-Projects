@@ -22,7 +22,9 @@ interface CaptureOpts {
 
 function getPostHogConfig(): { key: string; host: string } | null {
   const key = process.env["POSTHOG_SERVER_KEY"];
-  if (!key) {return null;}
+  if (!key) {
+    return null;
+  }
   const host =
     process.env["POSTHOG_HOST"] ||
     process.env["NEXT_PUBLIC_POSTHOG_HOST"] ||
@@ -35,7 +37,9 @@ function getPostHogConfig(): { key: string; host: string } | null {
  */
 export async function capture(opts: CaptureOpts): Promise<void> {
   const cfg = getPostHogConfig();
-  if (!cfg) {return;}
+  if (!cfg) {
+    return;
+  }
   try {
     await fetch(`${cfg.host}/capture/`, {
       method: "POST",

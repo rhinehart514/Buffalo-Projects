@@ -83,8 +83,12 @@ async function probe(
 }
 
 function classify(httpStatus: number): UrlStatus {
-  if (httpStatus >= 200 && httpStatus < 400) {return "live";}
-  if (httpStatus === 429) {return "unknown";} // rate-limited, inconclusive
+  if (httpStatus >= 200 && httpStatus < 400) {
+    return "live";
+  }
+  if (httpStatus === 429) {
+    return "unknown";
+  } // rate-limited, inconclusive
   return "down";
 }
 

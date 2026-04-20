@@ -26,14 +26,18 @@ export async function POST(request: Request) {
 
   for (const source of sources) {
     const expires = source.tokenExpiresAt?.getTime() ?? 0;
-    if (expires - Date.now() > REFRESH_WINDOW_MS) {continue;}
+    if (expires - Date.now() > REFRESH_WINDOW_MS) {
+      continue;
+    }
 
     try {
       const token = await getDecryptedAccessToken(
         source.builderId,
         "instagram",
       );
-      if (!token) {continue;}
+      if (!token) {
+        continue;
+      }
 
       const res = await fetch(
         `https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(token)}`,

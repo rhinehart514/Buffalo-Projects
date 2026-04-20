@@ -38,7 +38,9 @@ export async function POST(request: Request) {
   }
 
   const rl = await enforce("api.write", `manual-evidence:${decoded.uid}`);
-  if (rl) {return rl;}
+  if (rl) {
+    return rl;
+  }
 
   let form: FormData;
   try {
@@ -189,7 +191,9 @@ export async function POST(request: Request) {
 }
 
 function parseUrlList(raw: string | null): string[] {
-  if (!raw) {return [];}
+  if (!raw) {
+    return [];
+  }
   // Accept JSON array or comma-separated.
   try {
     const parsed: unknown = JSON.parse(raw);

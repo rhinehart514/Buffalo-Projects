@@ -25,7 +25,9 @@ export async function POST(request: Request) {
     );
   }
   const rl = await enforce("api.write", `phone-verify-confirm:${decoded.uid}`);
-  if (rl) {return rl;}
+  if (rl) {
+    return rl;
+  }
 
   const raw: unknown = await request.json().catch(() => null);
   const parsed = Body.safeParse(raw);

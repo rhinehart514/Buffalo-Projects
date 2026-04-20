@@ -37,7 +37,9 @@ function extractCData(str: string): string {
 function firstTag(xml: string, tag: string): string | undefined {
   const re = new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, "i");
   const m = xml.match(re);
-  if (!m) {return undefined;}
+  if (!m) {
+    return undefined;
+  }
   return extractCData(m[1] ?? "").trim();
 }
 

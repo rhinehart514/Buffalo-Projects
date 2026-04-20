@@ -68,7 +68,9 @@ const EXT_BY_MIME: Record<string, string> = {
 function extractExtension(originalName?: string, contentType?: string): string {
   if (originalName) {
     const m = originalName.match(/\.([a-z0-9]{1,6})$/i);
-    if (m) {return `.${m[1]!.toLowerCase()}`;}
+    if (m) {
+      return `.${m[1]!.toLowerCase()}`;
+    }
   }
   if (contentType && EXT_BY_MIME[contentType]) {
     return EXT_BY_MIME[contentType];
@@ -81,19 +83,25 @@ function extractExtension(originalName?: string, contentType?: string): string {
  * doesn't match the file signature.
  */
 export function detectMimeFromMagicBytes(buffer: Buffer): string | null {
-  if (buffer.length < 4) {return null;}
+  if (buffer.length < 4) {
+    return null;
+  }
   const b0 = buffer[0];
   const b1 = buffer[1];
   const b2 = buffer[2];
   const b3 = buffer[3];
   // JPEG: FF D8 FF
-  if (b0 === 0xff && b1 === 0xd8 && b2 === 0xff) {return "image/jpeg";}
+  if (b0 === 0xff && b1 === 0xd8 && b2 === 0xff) {
+    return "image/jpeg";
+  }
   // PNG: 89 50 4E 47
-  if (b0 === 0x89 && b1 === 0x50 && b2 === 0x4e && b3 === 0x47)
-    {return "image/png";}
+  if (b0 === 0x89 && b1 === 0x50 && b2 === 0x4e && b3 === 0x47) {
+    return "image/png";
+  }
   // GIF: 47 49 46 38
-  if (b0 === 0x47 && b1 === 0x49 && b2 === 0x46 && b3 === 0x38)
-    {return "image/gif";}
+  if (b0 === 0x47 && b1 === 0x49 && b2 === 0x46 && b3 === 0x38) {
+    return "image/gif";
+  }
   // WEBP: 52 49 46 46 ... 57 45 42 50
   if (
     b0 === 0x52 &&
@@ -105,10 +113,12 @@ export function detectMimeFromMagicBytes(buffer: Buffer): string | null {
     buffer[9] === 0x45 &&
     buffer[10] === 0x42 &&
     buffer[11] === 0x50
-  )
-    {return "image/webp";}
+  ) {
+    return "image/webp";
+  }
   // PDF: 25 50 44 46
-  if (b0 === 0x25 && b1 === 0x50 && b2 === 0x44 && b3 === 0x46)
-    {return "application/pdf";}
+  if (b0 === 0x25 && b1 === 0x50 && b2 === 0x44 && b3 === 0x46) {
+    return "application/pdf";
+  }
   return null;
 }
