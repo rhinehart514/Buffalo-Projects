@@ -80,7 +80,7 @@ export async function GET(request: Request) {
 
   const hasMore = snap.docs.length > limit;
   const nextCursor = hasMore
-    ? metrics[metrics.length - 1]?.recordedAt ?? null
+    ? (metrics[metrics.length - 1]?.recordedAt ?? null)
     : null;
 
   return NextResponse.json({ metrics, nextCursor });
@@ -129,9 +129,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const recordedAt = body.recordedAt
-    ? new Date(body.recordedAt)
-    : new Date();
+  const recordedAt = body.recordedAt ? new Date(body.recordedAt) : new Date();
 
   if (isNaN(recordedAt.getTime())) {
     return NextResponse.json(

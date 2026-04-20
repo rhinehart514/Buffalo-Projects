@@ -86,7 +86,7 @@ export async function GET(request: Request, { params }: Params) {
 
   const hasMore = snap.docs.length > limit;
   const nextCursor = hasMore
-    ? milestones[milestones.length - 1]?.publishedAt ?? null
+    ? (milestones[milestones.length - 1]?.publishedAt ?? null)
     : null;
 
   return NextResponse.json({

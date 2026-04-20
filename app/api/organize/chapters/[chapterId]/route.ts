@@ -20,7 +20,9 @@ export async function GET(request: Request, { params }: Params) {
     return NextResponse.json({ error: "Chapter not found" }, { status: 404 });
   }
 
-  return NextResponse.json({ chapter: { id: chapterSnap.id, ...chapterSnap.data() } });
+  return NextResponse.json({
+    chapter: { id: chapterSnap.id, ...chapterSnap.data() },
+  });
 }
 
 export async function PATCH(request: Request, { params }: Params) {
@@ -74,5 +76,7 @@ export async function PATCH(request: Request, { params }: Params) {
   await adminDb.collection("chapters").doc(chapterId).update(updates);
 
   const updatedSnap = await adminDb.collection("chapters").doc(chapterId).get();
-  return NextResponse.json({ chapter: { id: chapterId, ...updatedSnap.data() } });
+  return NextResponse.json({
+    chapter: { id: chapterId, ...updatedSnap.data() },
+  });
 }

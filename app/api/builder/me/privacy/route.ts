@@ -9,10 +9,7 @@ const VALID_PRIVACY = ["private", "link", "public"] as const;
 type Privacy = (typeof VALID_PRIVACY)[number];
 
 function isValidPrivacy(value: unknown): value is Privacy {
-  return (
-    typeof value === "string" &&
-    VALID_PRIVACY.includes(value as Privacy)
-  );
+  return typeof value === "string" && VALID_PRIVACY.includes(value as Privacy);
 }
 
 export async function POST(request: Request) {

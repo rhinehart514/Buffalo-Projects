@@ -25,10 +25,7 @@ export async function POST(request: Request) {
 
   const body = (await request.json()) as { handle?: string };
   if (!body.handle || typeof body.handle !== "string") {
-    return NextResponse.json(
-      { error: "handle is required" },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: "handle is required" }, { status: 400 });
   }
 
   const handle = suggestHandle(body.handle);
@@ -83,7 +80,10 @@ export async function POST(request: Request) {
         tx.delete(oldHandleIndexRef);
       }
 
-      tx.update(builderRef, { handle, handleUpdatedAt: FieldValue.serverTimestamp() });
+      tx.update(builderRef, {
+        handle,
+        handleUpdatedAt: FieldValue.serverTimestamp(),
+      });
 
       tx.set(historyRef, {
         oldHandle: builder.handle ?? null,

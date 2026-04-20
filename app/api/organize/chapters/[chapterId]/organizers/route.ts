@@ -67,11 +67,16 @@ export async function POST(request: Request, { params }: Params) {
   } catch (err) {
     if (err instanceof Error) {
       if (err.message === "CHAPTER_NOT_FOUND") {
-        return NextResponse.json({ error: "Chapter not found" }, { status: 404 });
+        return NextResponse.json(
+          { error: "Chapter not found" },
+          { status: 404 },
+        );
       }
       if (err.message === "LAST_ORGANIZER") {
         return NextResponse.json(
-          { error: "Cannot remove the last organizer. Add a replacement first." },
+          {
+            error: "Cannot remove the last organizer. Add a replacement first.",
+          },
           { status: 400 },
         );
       }

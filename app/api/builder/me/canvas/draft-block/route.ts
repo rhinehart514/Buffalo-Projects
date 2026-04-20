@@ -28,7 +28,8 @@ export async function POST(request: Request) {
 
   return NextResponse.json(
     {
-      error: "Coach Agent not yet implemented. Draft will be available in a future release.",
+      error:
+        "Coach Agent not yet implemented. Draft will be available in a future release.",
     },
     { status: 501 },
   );

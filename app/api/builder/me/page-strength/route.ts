@@ -17,7 +17,10 @@ interface BreakdownItem {
   suggestion: string;
 }
 
-const cache = new Map<string, { score: number; breakdown: BreakdownItem[]; ts: number }>();
+const cache = new Map<
+  string,
+  { score: number; breakdown: BreakdownItem[]; ts: number }
+>();
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const MAX_CACHE_SIZE = 1000;
 
@@ -45,7 +48,10 @@ export async function GET(request: Request) {
 
   const cached = cache.get(decoded.uid);
   if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
-    return NextResponse.json({ score: cached.score, breakdown: cached.breakdown });
+    return NextResponse.json({
+      score: cached.score,
+      breakdown: cached.breakdown,
+    });
   }
 
   const builder = await getBuilder(decoded.uid);

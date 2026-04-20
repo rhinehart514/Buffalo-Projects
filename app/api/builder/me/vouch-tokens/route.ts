@@ -85,5 +85,8 @@ export async function POST(request: Request) {
   const baseUrl = process.env["NEXT_PUBLIC_APP_URL"] ?? "https://buffalo.build";
   const url = `${baseUrl}/vouch/${token}`;
 
-  return NextResponse.json({ token, url, expiresAt: expiresAt.toISOString() }, { status: 201 });
+  return NextResponse.json(
+    { token, url, expiresAt: expiresAt.toISOString() },
+    { status: 201 },
+  );
 }

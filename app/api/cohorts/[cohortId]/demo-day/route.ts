@@ -24,7 +24,10 @@ export async function GET(_request: Request, { params }: Params) {
 
   const demoDaySnap = await demoDayRef.get();
   if (!demoDaySnap.exists) {
-    return NextResponse.json({ error: "Demo day not configured" }, { status: 404 });
+    return NextResponse.json(
+      { error: "Demo day not configured" },
+      { status: 404 },
+    );
   }
 
   const demoDayData = demoDaySnap.data() as Record<string, unknown>;

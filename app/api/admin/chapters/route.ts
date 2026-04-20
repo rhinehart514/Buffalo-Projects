@@ -27,7 +27,10 @@ export async function POST(request: Request) {
 
   if (!body.id || !SLUG_REGEX.test(body.id)) {
     return NextResponse.json(
-      { error: "id must be a valid slug (3-64 chars, lowercase alphanumeric and hyphens)" },
+      {
+        error:
+          "id must be a valid slug (3-64 chars, lowercase alphanumeric and hyphens)",
+      },
       { status: 400 },
     );
   }
@@ -79,5 +82,8 @@ export async function POST(request: Request) {
 
   await adminDb.collection("chapters").doc(body.id).set(chapter);
 
-  return NextResponse.json({ chapter: { ...chapter, id: body.id } }, { status: 201 });
+  return NextResponse.json(
+    { chapter: { ...chapter, id: body.id } },
+    { status: 201 },
+  );
 }

@@ -93,7 +93,10 @@ export async function PATCH(request: Request, { params }: Params) {
   }
 
   if (body.evidenceLinks !== undefined) {
-    updates["evidenceLinks"] = sanitizeUrls(body.evidenceLinks, MAX_EVIDENCE_LINKS);
+    updates["evidenceLinks"] = sanitizeUrls(
+      body.evidenceLinks,
+      MAX_EVIDENCE_LINKS,
+    );
   }
 
   if (body.photoUrls !== undefined) {
@@ -139,7 +142,9 @@ export async function DELETE(request: Request, { params }: Params) {
   }
 
   const data = docSnap.data() as Record<string, unknown>;
-  const createdAtField = data["createdAt"] as { toDate?: () => Date } | undefined;
+  const createdAtField = data["createdAt"] as
+    | { toDate?: () => Date }
+    | undefined;
   const createdAt = createdAtField?.toDate?.() ?? new Date(0);
   const ageMs = Date.now() - createdAt.getTime();
 
