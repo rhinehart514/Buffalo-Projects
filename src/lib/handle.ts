@@ -5,6 +5,52 @@
 
 export const HANDLE_REGEX = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/;
 
+export const RESERVED_HANDLES = new Set([
+  "admin",
+  "api",
+  "about",
+  "auth",
+  "apply",
+  "builder",
+  "builders",
+  "buffalo",
+  "cohort",
+  "cohorts",
+  "dashboard",
+  "demo",
+  "docs",
+  "employer",
+  "employers",
+  "help",
+  "home",
+  "join",
+  "login",
+  "logout",
+  "me",
+  "new",
+  "onboarding",
+  "opportunities",
+  "partner",
+  "partners",
+  "pod",
+  "pods",
+  "privacy",
+  "profile",
+  "projects",
+  "resources",
+  "settings",
+  "signup",
+  "sponsor",
+  "sponsors",
+  "support",
+  "terms",
+  "university",
+  "user",
+  "users",
+  "vouch",
+  "www",
+]);
+
 /** Derive a URL-safe handle suggestion from a display name. */
 export function suggestHandle(name: string): string {
   return name
@@ -27,6 +73,9 @@ export function validateHandle(handle: string): string | null {
   }
   if (!HANDLE_REGEX.test(handle)) {
     return "Lowercase letters, numbers, and hyphens only";
+  }
+  if (RESERVED_HANDLES.has(handle)) {
+    return "This handle is reserved";
   }
   return null;
 }
