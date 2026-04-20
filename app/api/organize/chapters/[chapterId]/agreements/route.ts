@@ -8,7 +8,11 @@ interface Params {
   params: Promise<{ chapterId: string }>;
 }
 
-const VALID_TYPES = ["university-partnership", "employer-recruiting", "sponsor"];
+const VALID_TYPES = [
+  "university-partnership",
+  "employer-recruiting",
+  "sponsor",
+];
 
 export async function GET(request: Request, { params }: Params) {
   const { chapterId } = await params;

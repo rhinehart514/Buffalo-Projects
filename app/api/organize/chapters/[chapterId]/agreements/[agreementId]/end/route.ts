@@ -29,10 +29,7 @@ export async function POST(request: Request, { params }: Params) {
 
   const agreementSnap = await agreementRef.get();
   if (!agreementSnap.exists) {
-    return NextResponse.json(
-      { error: "Agreement not found" },
-      { status: 404 },
-    );
+    return NextResponse.json({ error: "Agreement not found" }, { status: 404 });
   }
 
   const agreementData = agreementSnap.data() as Record<string, unknown>;
