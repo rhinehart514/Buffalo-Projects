@@ -84,26 +84,28 @@ export async function POST(request: Request, { params }: Params) {
     );
   }
 
-  await adminDb.runTransaction((tx) => {
-    tx.update(adminDb.collection("cohortInvites").doc(token), {
-      redeemed: true,
-      redeemedAt: FieldValue.serverTimestamp(),
-      redeemedBy: decoded.uid,
-    });
+  const batch = adminDb.batch();
 
-    tx.update(adminDb.collection("builders").doc(decoded.uid), {
-      cohortId,
-      chapterId: cohortData["chapterId"],
-      mode: "cohort",
-      currentWeek: 1,
-      updatedAt: FieldValue.serverTimestamp(),
-    });
-
-    tx.update(adminDb.collection("cohorts").doc(cohortId), {
-      builderIds: FieldValue.arrayUnion(decoded.uid),
-      updatedAt: FieldValue.serverTimestamp(),
-    });
+  batch.update(adminDb.collection("cohortInvites").doc(token), {
+    redeemed: true,
+    redeemedAt: FieldValue.serverTimestamp(),
+    redeemedBy: decoded.uid,
   });
+
+  batch.update(adminDb.collection("builders").doc(decoded.uid), {
+    cohortId,
+    chapterId: cohortData["chapterId"],
+    mode: "cohort",
+    currentWeek: 1,
+    updatedAt: FieldValue.serverTimestamp(),
+  });
+
+  batch.update(adminDb.collection("cohorts").doc(cohortId), {
+    builderIds: FieldValue.arrayUnion(decoded.uid),
+    updatedAt: FieldValue.serverTimestamp(),
+  });
+
+  await batch.commit();
 
   return NextResponse.json({
     success: true,
