@@ -23,7 +23,9 @@ export class AppError extends Error {
     this.name = "AppError";
     this.status = status;
     this.code = code;
-    if (details !== undefined) {this.details = details;}
+    if (details !== undefined) {
+      this.details = details;
+    }
   }
 }
 
@@ -86,7 +88,9 @@ export function handleAppError(err: unknown): NextResponse {
       error: err.message,
       code: err.code,
     };
-    if (err.details) {body["details"] = err.details;}
+    if (err.details) {
+      body["details"] = err.details;
+    }
     return NextResponse.json(body, { status: err.status });
   }
   // Unknown error — don't leak internals.
@@ -112,6 +116,8 @@ export const badRequest = (
   details?: Record<string, unknown>,
 ) => {
   const body: Record<string, unknown> = { error: message, code };
-  if (details) {body["details"] = details;}
+  if (details) {
+    body["details"] = details;
+  }
   return NextResponse.json(body, { status: 400 });
 };

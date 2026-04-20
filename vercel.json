@@ -22,5 +22,12 @@
       ]
     }
   ],
-  "crons": [{ "path": "/api/notifications/views", "schedule": "0 14 * * 1" }]
+  "crons": [
+    { "path": "/api/notifications/views", "schedule": "0 14 * * 1" },
+    { "path": "/api/cron/process-queue", "schedule": "* * * * *" },
+    { "path": "/api/cron/instagram-sync", "schedule": "0 */6 * * *" },
+    { "path": "/api/cron/substack-sync", "schedule": "0 12 * * *" },
+    { "path": "/api/cron/url-health", "schedule": "15 * * * *" },
+    { "path": "/api/cron/instagram-token-refresh", "schedule": "30 3 * * *" }
+  ]
 }

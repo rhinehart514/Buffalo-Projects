@@ -340,12 +340,12 @@ GBP webhooks are unreliable. Continue with polling.
 
 ### Normalization rules
 
-| GBP item                      | Output                                                                                                                                                                       |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| New review                    | WorkEntry `source='gbp_review'`, `title='New review: 5★ — "great cookies"'`, `occurredAt=review.createTime`, `evidenceLinks=[review.url]`                                    |
-| Daily impressions / actions   | `Metric { label: 'custom', customLabel: 'gbp_impressions', value, unit: 'count', source: 'gbp', periodStart, periodEnd }` (one row per day)                                  |
-| Average rating change         | `Metric { label: 'rating', value, unit: 'rating', source: 'gbp' }` whenever the rolling rating moves                                                                         |
-| Booking confirmed (if scoped) | WorkEntry `source='gbp_milestone'`                                                                                                                                           |
+| GBP item                      | Output                                                                                                                                      |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| New review                    | WorkEntry `source='gbp_review'`, `title='New review: 5★ — "great cookies"'`, `occurredAt=review.createTime`, `evidenceLinks=[review.url]`   |
+| Daily impressions / actions   | `Metric { label: 'custom', customLabel: 'gbp_impressions', value, unit: 'count', source: 'gbp', periodStart, periodEnd }` (one row per day) |
+| Average rating change         | `Metric { label: 'rating', value, unit: 'rating', source: 'gbp' }` whenever the rolling rating moves                                        |
+| Booking confirmed (if scoped) | WorkEntry `source='gbp_milestone'`                                                                                                          |
 
 ### Testing
 
@@ -537,19 +537,19 @@ Implementation:
 
 Per `00-README.md` convention 7, every error returned to a caller carries a stable `code` field.
 
-| Failure                   | Code                          | HTTP | Action                                                                                                                        |
-| ------------------------- | ----------------------------- | ---- | ----------------------------------------------------------------------------------------------------------------------------- |
-| OAuth token expired       | `EVIDENCE_TOKEN_STALE`        | 200* | Mark `evidenceSources/{provider}.status = 'stale'`. Email builder to reconnect. Surface in `/dashboard/evidence` with banner. |
-| OAuth callback state bad  | `EVIDENCE_OAUTH_STATE_INVALID`| 400  | Reject; force restart from `/api/oauth/{provider}/start`.                                                                     |
-| Webhook signature invalid | `EVIDENCE_WEBHOOK_BAD_SIG`    | 401  | Log + 401. Monitor: > 5 failures/hour pages an admin.                                                                         |
-| Provider rate-limited us  | `EVIDENCE_PROVIDER_RATE_LIMIT`| 200  | Back off exponentially; retry via queue. Surface to builder only after 3 retries fail.                                        |
-| Large payload (> 1MB)     | n/a                           | 200  | Persist to Firebase Storage, inline reference in `WebhookDelivery.bodyStoragePath`.                                           |
-| Duplicate event           | n/a                           | 200  | Idempotent noop.                                                                                                              |
-| Unknown event type        | n/a                           | 200  | Noop; log at info level.                                                                                                      |
-| Normalization failed      | `EVIDENCE_NORMALIZE_FAILED`   | n/a  | Persist `WebhookDelivery.processedStatus = 'failed'` with `processError`; route to DLQ after 3 retries.                       |
-| Sync-now over rate limit  | `EVIDENCE_SYNC_RATE_LIMITED`  | 429  | Reject; tell user when window resets.                                                                                         |
-| Manual upload too large   | `EVIDENCE_UPLOAD_TOO_LARGE`   | 413  | Reject; client compresses harder.                                                                                             |
-| Manual MIME mismatch      | `EVIDENCE_MIME_MISMATCH`      | 400  | Reject (magic bytes don't match claimed type — likely polyglot upload).                                                       |
+| Failure                   | Code                           | HTTP  | Action                                                                                                                        |
+| ------------------------- | ------------------------------ | ----- | ----------------------------------------------------------------------------------------------------------------------------- |
+| OAuth token expired       | `EVIDENCE_TOKEN_STALE`         | 200\* | Mark `evidenceSources/{provider}.status = 'stale'`. Email builder to reconnect. Surface in `/dashboard/evidence` with banner. |
+| OAuth callback state bad  | `EVIDENCE_OAUTH_STATE_INVALID` | 400   | Reject; force restart from `/api/oauth/{provider}/start`.                                                                     |
+| Webhook signature invalid | `EVIDENCE_WEBHOOK_BAD_SIG`     | 401   | Log + 401. Monitor: > 5 failures/hour pages an admin.                                                                         |
+| Provider rate-limited us  | `EVIDENCE_PROVIDER_RATE_LIMIT` | 200   | Back off exponentially; retry via queue. Surface to builder only after 3 retries fail.                                        |
+| Large payload (> 1MB)     | n/a                            | 200   | Persist to Firebase Storage, inline reference in `WebhookDelivery.bodyStoragePath`.                                           |
+| Duplicate event           | n/a                            | 200   | Idempotent noop.                                                                                                              |
+| Unknown event type        | n/a                            | 200   | Noop; log at info level.                                                                                                      |
+| Normalization failed      | `EVIDENCE_NORMALIZE_FAILED`    | n/a   | Persist `WebhookDelivery.processedStatus = 'failed'` with `processError`; route to DLQ after 3 retries.                       |
+| Sync-now over rate limit  | `EVIDENCE_SYNC_RATE_LIMITED`   | 429   | Reject; tell user when window resets.                                                                                         |
+| Manual upload too large   | `EVIDENCE_UPLOAD_TOO_LARGE`    | 413   | Reject; client compresses harder.                                                                                             |
+| Manual MIME mismatch      | `EVIDENCE_MIME_MISMATCH`       | 400   | Reject (magic bytes don't match claimed type — likely polyglot upload).                                                       |
 
 \* Webhook handlers always return 2xx so the provider doesn't retry; the failure is recorded server-side and surfaced to the builder out-of-band.
 

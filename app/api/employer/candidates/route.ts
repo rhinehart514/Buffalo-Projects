@@ -9,10 +9,14 @@ import type { Builder } from "@/types/accelerator";
 // GET /api/employer/candidates?q=&school=&role=&availability=&aiTool=&cohort=1&limit=50
 export async function GET(request: Request) {
   const decoded = await requireRole(request, "partner-employer");
-  if (!decoded) {return forbidden("Forbidden — employer access required");}
+  if (!decoded) {
+    return forbidden("Forbidden — employer access required");
+  }
 
   const rl = await enforce("api.read", decoded.uid);
-  if (rl) {return rl;}
+  if (rl) {
+    return rl;
+  }
 
   try {
     const url = new URL(request.url);

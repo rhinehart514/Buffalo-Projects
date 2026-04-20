@@ -46,7 +46,9 @@ const { mockAdminAuth, mockAdminDb } = vi.hoisted(() => {
       },
     };
     const result = await fn(tx);
-    for (const u of updates) {await u();}
+    for (const u of updates) {
+      await u();
+    }
     return result;
   };
 
@@ -130,7 +132,9 @@ const { mockAdminAuth, mockAdminDb } = vi.hoisted(() => {
       throw new Error(`unexpected collection ${name}`);
     },
     collectionGroup(name: string) {
-      if (name !== "pods") {throw new Error("unexpected group");}
+      if (name !== "pods") {
+        throw new Error("unexpected group");
+      }
       return {
         where(_field: string, _op: string, value: unknown) {
           return {

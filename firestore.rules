@@ -697,6 +697,13 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // ── Job queue (server-only) ─────────────────────────────────
+    // Written by admin SDK, drained by /api/cron/process-queue.
+    match /jobs/{jobId} {
+      allow read: if isAccAdmin();
+      allow write: if false;
+    }
+
     // ── Partner domain ──────────────────────────────────────────
     match /employerMatches/{matchId} {
       allow read: if isAccAdmin() ||

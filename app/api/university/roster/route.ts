@@ -12,10 +12,14 @@ import type { Builder } from "@/types/accelerator";
 // field), or falls back to the user's own builder.school.
 export async function GET(request: Request) {
   const decoded = await requireRole(request, "partner-university");
-  if (!decoded) {return forbidden("Forbidden — university access required");}
+  if (!decoded) {
+    return forbidden("Forbidden — university access required");
+  }
 
   const rl = await enforce("api.read", decoded.uid);
-  if (rl) {return rl;}
+  if (rl) {
+    return rl;
+  }
 
   try {
     const url = new URL(request.url);

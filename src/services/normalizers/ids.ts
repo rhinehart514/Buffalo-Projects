@@ -1,0 +1,36 @@
+import crypto from "node:crypto";
+
+import type { WorkEntrySource } from "@/types/accelerator";
+
+/**
+ * Deterministic WorkEntry id: `hash(builderId + source + sourceRef)`.
+ * Guarantees at most one WorkEntry per external event.
+ */
+export function workEntryId(
+  builderId: string,
+  source: WorkEntrySource,
+  sourceRef: string,
+): string {
+  const hash = crypto
+    .createHash("sha256")
+    .update(`${builderId}|${source}|${sourceRef}`)
+    .digest("hex");
+  // 32 hex chars is plenty for collision resistance + shorter than full 64.
+  return `we_${hash.slice(0, 32)}`;
+}
+
+/**
+ * Deterministic Metric id for rolled-up / period-keyed metrics.
+ * Pass a bucket key (e.g. 'monthly' + ISO month).
+ */
+export function metricId(
+  builderId: string,
+  label: string,
+  periodKey: string,
+): string {
+  const hash = crypto
+    .createHash("sha256")
+    .update(`${builderId}|${label}|${periodKey}`)
+    .digest("hex");
+  return `m_${hash.slice(0, 32)}`;
+}

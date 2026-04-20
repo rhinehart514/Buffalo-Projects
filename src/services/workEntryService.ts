@@ -7,6 +7,7 @@
 import { FieldValue } from "firebase-admin/firestore";
 
 import { adminDb } from "@/services/firebaseAdmin";
+import { workEntryId } from "@/services/normalizers/ids";
 import type { Project, WorkEntry } from "@/types/accelerator";
 
 function workEntriesRef(builderId: string) {
@@ -28,6 +29,44 @@ function matchProject(
   return projects.find(
     (p) => p.githubRepoUrl?.replace(/\/$/, "").toLowerCase() === normalized,
   )?.id;
+}
+
+// ── Idempotent creation (canonical for v1 evidence ingestion) ────
+
+/**
+ * Create a WorkEntry at a deterministic id derived from (builderId, source,
+ * sourceRef). Uses Firestore `create()` so duplicate events are a safe noop —
+ * returns `{ created: false }` without overwriting existing fields.
+ */
+export async function createWorkEntryIdempotent(
+  builderId: string,
+  sourceRef: string,
+  data: Omit<WorkEntry, "id" | "builderId" | "dateKey" | "createdAt">,
+): Promise<{ id: string; created: boolean }> {
+  const id = workEntryId(builderId, data.source, sourceRef);
+  const occurredAt = data.occurredAt ?? new Date();
+  const entry: Omit<WorkEntry, "id"> = {
+    builderId,
+    ...data,
+    dateKey: toDateKey(occurredAt),
+    occurredAt,
+    createdAt: new Date(),
+  };
+  const payload: Record<string, unknown> = {
+    ...entry,
+    occurredAt,
+    createdAt: FieldValue.serverTimestamp(),
+  };
+  try {
+    await workEntriesRef(builderId).doc(id).create(payload);
+    return { id, created: true };
+  } catch (err) {
+    const code = (err as { code?: number | string }).code;
+    if (code === 6 || code === "already-exists") {
+      return { id, created: false };
+    }
+    throw err;
+  }
 }
 
 // ── Create from GitHub commits ────────────────────────────────────

@@ -67,25 +67,38 @@ export async function refreshClaims(uid: string): Promise<AuthClaims> {
 
   // Organizer
   const organizerOf = chaptersSnap.docs.map((d) => d.id);
-  if (organizerOf.length) {claims.organizerOf = organizerOf;}
+  if (organizerOf.length) {
+    claims.organizerOf = organizerOf;
+  }
 
   // Pod lead — collection group results include full path `cohorts/{c}/pods/{p}`
   const podLeadOf = podsSnap.docs.map((d) => d.id);
-  if (podLeadOf.length) {claims.podLeadOf = podLeadOf;}
+  if (podLeadOf.length) {
+    claims.podLeadOf = podLeadOf;
+  }
 
   // Partner memberships, split by org type
   const universityOrgs: string[] = [];
   const employerOrgs: string[] = [];
   for (const orgDoc of orgsSnap.docs) {
     const data = orgDoc.data();
-    if (data["type"] === "university") {universityOrgs.push(orgDoc.id);}
-    else if (data["type"] === "employer") {employerOrgs.push(orgDoc.id);}
+    if (data["type"] === "university") {
+      universityOrgs.push(orgDoc.id);
+    } else if (data["type"] === "employer") {
+      employerOrgs.push(orgDoc.id);
+    }
   }
-  if (universityOrgs.length) {claims.partnerUniversityOf = universityOrgs;}
-  if (employerOrgs.length) {claims.partnerEmployerOf = employerOrgs;}
+  if (universityOrgs.length) {
+    claims.partnerUniversityOf = universityOrgs;
+  }
+  if (employerOrgs.length) {
+    claims.partnerEmployerOf = employerOrgs;
+  }
 
   // Home chapter for the builder
-  if (builder["chapterId"]) {claims.chapterId = builder["chapterId"] as string;}
+  if (builder["chapterId"]) {
+    claims.chapterId = builder["chapterId"] as string;
+  }
 
   // Alumni list (denormalized from builder doc)
   if (Array.isArray(builder["alumniOf"]) && builder["alumniOf"].length) {
@@ -121,7 +134,9 @@ export async function revokeOrganizerRole(
   const ref = adminDb.collection("chapters").doc(chapterId);
   await adminDb.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
-    if (!snap.exists) {return;}
+    if (!snap.exists) {
+      return;
+    }
     const uids = (snap.data()?.["organizerUids"] ?? []) as string[];
     const next = uids.filter((u) => u !== uid);
     if (next.length !== uids.length) {
@@ -156,7 +171,9 @@ export async function revokePartnerRole(
   const ref = adminDb.collection("organizations").doc(organizationId);
   await adminDb.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
-    if (!snap.exists) {return;}
+    if (!snap.exists) {
+      return;
+    }
     const uids = (snap.data()?.["memberUids"] ?? []) as string[];
     const next = uids.filter((u) => u !== uid);
     if (next.length !== uids.length) {

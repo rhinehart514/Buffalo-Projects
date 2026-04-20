@@ -15,10 +15,18 @@ const { mockVerifyIdToken, mockAdminDb } = vi.hoisted(() => {
     _cohorts: new Map<string, { chapterId: string }>(),
     collection(name: string) {
       const db: any = mockAdminDb;
-      if (name === "builders") {return db.buildersColl();}
-      if (name === "chapters") {return db.chaptersColl();}
-      if (name === "organizations") {return db.orgsColl();}
-      if (name === "cohorts") {return db.cohortsColl();}
+      if (name === "builders") {
+        return db.buildersColl();
+      }
+      if (name === "chapters") {
+        return db.chaptersColl();
+      }
+      if (name === "organizations") {
+        return db.orgsColl();
+      }
+      if (name === "cohorts") {
+        return db.cohortsColl();
+      }
       throw new Error(`unexpected collection ${name}`);
     },
     buildersColl() {
@@ -35,7 +43,9 @@ const { mockVerifyIdToken, mockAdminDb } = vi.hoisted(() => {
           const data = mockAdminDb._chapters.get(chapterId);
           return {
             collection(sub: string) {
-              if (sub !== "sponsors") {throw new Error("unexpected sub");}
+              if (sub !== "sponsors") {
+                throw new Error("unexpected sub");
+              }
               return {
                 where(field: string, op: string, value: unknown) {
                   const preds: Array<{
@@ -86,7 +96,9 @@ const { mockVerifyIdToken, mockAdminDb } = vi.hoisted(() => {
               data: () => mockAdminDb._cohorts.get(cohortId),
             }),
             collection(sub: string) {
-              if (sub !== "pods") {throw new Error("unexpected");}
+              if (sub !== "pods") {
+                throw new Error("unexpected");
+              }
               return {
                 doc(podId: string) {
                   return {

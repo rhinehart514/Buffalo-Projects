@@ -73,9 +73,13 @@ export async function requireRole(
   scope: RoleScope = {},
 ): Promise<DecodedIdToken | null> {
   const decoded = await decodeBearer(request);
-  if (!decoded) {return null;}
+  if (!decoded) {
+    return null;
+  }
 
-  if (await isAdmin(decoded)) {return decoded;}
+  if (await isAdmin(decoded)) {
+    return decoded;
+  }
 
   switch (role) {
     case "admin":
@@ -104,8 +108,12 @@ export async function requireRole(
 
 async function isAdmin(decoded: DecodedIdToken): Promise<boolean> {
   const email = (decoded.email ?? "").toLowerCase();
-  if (email && ADMIN_EMAILS.includes(email)) {return true;}
-  if (decoded["admin"] === true) {return true;}
+  if (email && ADMIN_EMAILS.includes(email)) {
+    return true;
+  }
+  if (decoded["admin"] === true) {
+    return true;
+  }
   const builderDoc = await adminDb
     .collection("builders")
     .doc(decoded.uid)
@@ -114,7 +122,9 @@ async function isAdmin(decoded: DecodedIdToken): Promise<boolean> {
 }
 
 function checkBuilder(decoded: DecodedIdToken, scope: RoleScope): boolean {
-  if (!scope.builderId) {return true;}
+  if (!scope.builderId) {
+    return true;
+  }
   return decoded.uid === scope.builderId;
 }
 
@@ -122,7 +132,9 @@ async function checkOrganizer(
   decoded: DecodedIdToken,
   scope: RoleScope,
 ): Promise<boolean> {
-  if (!scope.chapterId) {return false;}
+  if (!scope.chapterId) {
+    return false;
+  }
   const chapterDoc = await adminDb
     .collection("chapters")
     .doc(scope.chapterId)
@@ -136,7 +148,9 @@ async function checkPodLead(
   decoded: DecodedIdToken,
   scope: RoleScope,
 ): Promise<boolean> {
-  if (!scope.podId || !scope.cohortId) {return false;}
+  if (!scope.podId || !scope.cohortId) {
+    return false;
+  }
   const podDoc = await adminDb
     .collection("cohorts")
     .doc(scope.cohortId)
@@ -144,15 +158,21 @@ async function checkPodLead(
     .doc(scope.podId)
     .get();
   const data = podDoc.data();
-  if (!data) {return false;}
-  if (data["leadId"] === decoded.uid) {return true;}
+  if (!data) {
+    return false;
+  }
+  if (data["leadId"] === decoded.uid) {
+    return true;
+  }
   // Organizer of the cohort's chapter also passes.
   const cohortDoc = await adminDb
     .collection("cohorts")
     .doc(scope.cohortId)
     .get();
   const chapterId = cohortDoc.data()?.["chapterId"] as string | undefined;
-  if (!chapterId) {return false;}
+  if (!chapterId) {
+    return false;
+  }
   return checkOrganizer(decoded, { chapterId });
 }
 
@@ -163,7 +183,9 @@ async function checkPartner(
 ): Promise<boolean> {
   const email = (decoded.email ?? "").toLowerCase();
   const envList = type === "employer" ? EMPLOYER_EMAILS : UNIVERSITY_EMAILS;
-  if (email && envList.includes(email)) {return true;}
+  if (email && envList.includes(email)) {
+    return true;
+  }
 
   if (scope.organizationId) {
     const orgDoc = await adminDb
@@ -171,8 +193,12 @@ async function checkPartner(
       .doc(scope.organizationId)
       .get();
     const data = orgDoc.data();
-    if (!data) {return false;}
-    if (data["type"] !== type) {return false;}
+    if (!data) {
+      return false;
+    }
+    if (data["type"] !== type) {
+      return false;
+    }
     const memberUids = (data["memberUids"] ?? []) as string[];
     return memberUids.includes(decoded.uid);
   }
@@ -188,11 +214,17 @@ async function checkSponsor(
   decoded: DecodedIdToken,
   scope: RoleScope,
 ): Promise<boolean> {
-  if (!scope.chapterId) {return false;}
+  if (!scope.chapterId) {
+    return false;
+  }
   // Organizer of the chapter always passes.
-  if (await checkOrganizer(decoded, scope)) {return true;}
+  if (await checkOrganizer(decoded, scope)) {
+    return true;
+  }
   const email = (decoded.email ?? "").toLowerCase();
-  if (!email) {return false;}
+  if (!email) {
+    return false;
+  }
   const sponsorsSnap = await adminDb
     .collection("chapters")
     .doc(scope.chapterId)

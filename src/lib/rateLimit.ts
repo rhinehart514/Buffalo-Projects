@@ -41,7 +41,9 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
 
 let cachedRedis: Redis | null | undefined;
 function getRedis(): Redis | null {
-  if (cachedRedis !== undefined) {return cachedRedis;}
+  if (cachedRedis !== undefined) {
+    return cachedRedis;
+  }
   const cfg = getRateLimitConfig();
   if (!cfg.enabled || !cfg.redisUrl || !cfg.redisToken) {
     cachedRedis = null;
@@ -54,7 +56,9 @@ function getRedis(): Redis | null {
 const limiterCache = new Map<RateLimitClass, Ratelimit | null>();
 
 export function getLimiter(cls: RateLimitClass): Ratelimit | null {
-  if (limiterCache.has(cls)) {return limiterCache.get(cls) ?? null;}
+  if (limiterCache.has(cls)) {
+    return limiterCache.get(cls) ?? null;
+  }
   const redis = getRedis();
   if (!redis) {
     limiterCache.set(cls, null);
@@ -133,7 +137,9 @@ export async function enforce(
   identifier: string,
 ): Promise<NextResponse | null> {
   const outcome = await checkRateLimit(cls, identifier);
-  if (outcome.allowed) {return null;}
+  if (outcome.allowed) {
+    return null;
+  }
   return NextResponse.json(
     {
       error: "Too many requests",
@@ -157,12 +163,16 @@ export function ipIdentifier(request: Request): string {
   const forwardedFor = request.headers.get("x-forwarded-for");
   if (forwardedFor) {
     const [first] = forwardedFor.split(",").map((v) => v.trim());
-    if (first) {return `ip:${first}`;}
+    if (first) {
+      return `ip:${first}`;
+    }
   }
   const realIp =
     request.headers.get("x-real-ip") ??
     request.headers.get("cf-connecting-ip") ??
     request.headers.get("x-client-ip");
-  if (realIp) {return `ip:${realIp}`;}
+  if (realIp) {
+    return `ip:${realIp}`;
+  }
   return "ip:anonymous";
 }
