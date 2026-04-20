@@ -12,6 +12,69 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == ownerId;
     }
 
+    // =========================================
+    // Accelerator RBAC helpers (backed by custom claims;
+    // see src/services/authClaimsService.ts). Claims are the hot path;
+    // API layer re-verifies against Firestore for writes that matter.
+    // =========================================
+
+    function hasClaim(name) {
+      return isAuthenticated() && request.auth.token[name] == true;
+    }
+
+    function isAccAdmin() {
+      return hasClaim('admin');
+    }
+
+    function isSelf(builderId) {
+      return isAuthenticated() && request.auth.uid == builderId;
+    }
+
+    function isOrganizerOf(chapterId) {
+      return isAuthenticated() &&
+             chapterId is string &&
+             chapterId in (request.auth.token.organizerOf != null
+                           ? request.auth.token.organizerOf
+                           : []);
+    }
+
+    function isPodLeadOf(podId) {
+      return isAuthenticated() &&
+             podId is string &&
+             podId in (request.auth.token.podLeadOf != null
+                       ? request.auth.token.podLeadOf
+                       : []);
+    }
+
+    function isPartnerUniversityOf(orgId) {
+      return isAuthenticated() &&
+             orgId is string &&
+             orgId in (request.auth.token.partnerUniversityOf != null
+                       ? request.auth.token.partnerUniversityOf
+                       : []);
+    }
+
+    function isPartnerEmployerOf(orgId) {
+      return isAuthenticated() &&
+             orgId is string &&
+             orgId in (request.auth.token.partnerEmployerOf != null
+                       ? request.auth.token.partnerEmployerOf
+                       : []);
+    }
+
+    function isAnyPartner() {
+      return isAuthenticated() && (
+        (request.auth.token.partnerUniversityOf != null &&
+         request.auth.token.partnerUniversityOf.size() > 0) ||
+        (request.auth.token.partnerEmployerOf != null &&
+         request.auth.token.partnerEmployerOf.size() > 0)
+      );
+    }
+
+    function builderIsPublic(data) {
+      return data.privacy == 'public';
+    }
+
     function isCollaborator(collaborators) {
       return isAuthenticated() &&
              collaborators != null &&
@@ -416,11 +479,73 @@ service cloud.firestore {
 
     // ── Builders ──────────────────────────────────────────────────
     match /builders/{uid} {
-      // Public profiles readable by anyone (for /builders directory + proof pages)
-      allow read: if true;
-      // Only the builder can write their own profile
-      allow create, update: if isAuthenticated() && request.auth.uid == uid;
-      allow delete: if false;
+      // Readable by: public builders, self, admin, organizer of the builder's
+      // chapter, or any partner (partner dashboards filter to public in-app).
+      allow read: if builderIsPublic(resource.data) ||
+                     isSelf(uid) ||
+                     isAccAdmin() ||
+                     isOrganizerOf(resource.data.chapterId) ||
+                     isAnyPartner();
+      // Builder self-creates on first signup; only admins may change role.
+      allow create: if isSelf(uid);
+      allow update: if (isSelf(uid) &&
+                        request.resource.data.role == resource.data.role) ||
+                       isAccAdmin();
+      allow delete: if isAccAdmin();
+
+      // Projects: readable if the parent builder is readable; writable by self/admin.
+      match /projects/{projectId} {
+        allow read: if isSelf(uid) ||
+                       isAccAdmin() ||
+                       builderIsPublic(get(/databases/$(database)/documents/builders/$(uid)).data);
+        allow write: if isSelf(uid) || isAccAdmin();
+      }
+
+      // Milestones: public read iff parent builder is public AND milestone
+      // is published (publishedAt != null). Self/admin can read drafts too.
+      match /milestones/{milestoneId} {
+        allow read: if isSelf(uid) ||
+                       isAccAdmin() ||
+                       (builderIsPublic(get(/databases/$(database)/documents/builders/$(uid)).data) &&
+                        resource.data.publishedAt != null);
+        // Once publishedAt is set, only self or admin can clear it.
+        allow create: if isSelf(uid) || isAccAdmin();
+        allow update: if (isSelf(uid) &&
+                          (resource.data.publishedAt == null ||
+                           request.resource.data.publishedAt != null)) ||
+                         isAccAdmin();
+        allow delete: if isAccAdmin();
+      }
+
+      // Work entries: private to the builder. Organizers of their chapter
+      // can read if the builder is in an active cohort.
+      match /workEntries/{entryId} {
+        allow read: if isSelf(uid) ||
+                       isAccAdmin() ||
+                       isOrganizerOf(
+                         get(/databases/$(database)/documents/builders/$(uid)).data.chapterId);
+        // Webhooks write via admin SDK (bypasses rules).
+        allow write: if false;
+      }
+
+      // Metrics: public on public builder pages; webhooks write via admin.
+      match /metrics/{metricId} {
+        allow read: if isSelf(uid) ||
+                       isAccAdmin() ||
+                       builderIsPublic(get(/databases/$(database)/documents/builders/$(uid)).data);
+        allow write: if false;
+      }
+
+      // Evidence sources hold encrypted OAuth tokens — never client-readable.
+      match /evidenceSources/{sourceId} {
+        allow read, write: if false;
+      }
+
+      // Notification preferences: builder owns; admin SDK for bulk defaults.
+      match /notificationPrefs/{docId} {
+        allow read, update: if isSelf(uid) || isAccAdmin();
+        allow create, delete: if false;
+      }
     }
 
     // ── Opportunities ───────────────────────────────────────────
@@ -432,29 +557,60 @@ service cloud.firestore {
       // Only the creator can update their own opportunity
       allow update: if isAuthenticated() &&
                        resource.data.createdBy == request.auth.uid;
-      allow delete: if false;
+      allow delete: if isAccAdmin();
     }
 
-    // ── Applications ────────────────────────────────────────────
+    // ── Applications (cohort admission) ─────────────────────────
     match /applications/{applicationId} {
-      // Applicants can read their own application
-      allow read: if isAuthenticated() &&
-                     resource.data.email == request.auth.token.email;
+      // Applicants can read their own application by matching email claim.
+      allow read: if (isAuthenticated() &&
+                      resource.data.email == request.auth.token.email) ||
+                     isAccAdmin();
       // Anyone can create (public application form)
       allow create: if true;
-      allow update, delete: if false;
+      allow update, delete: if isAccAdmin();
     }
 
     // ── Cohorts ─────────────────────────────────────────────────
     match /cohorts/{cohortId} {
-      allow read: if true;
-      allow write: if false; // Admin-only via Admin SDK
+      allow read: if isAuthenticated();
+      allow write: if isOrganizerOf(resource.data.chapterId) || isAccAdmin();
+
+      // Sessions + demoDay config: readable by any signed-in user.
+      match /sessions/{sessionId} {
+        allow read: if isAuthenticated();
+        allow write: if isOrganizerOf(
+          get(/databases/$(database)/documents/cohorts/$(cohortId)).data.chapterId) ||
+                        isAccAdmin();
+      }
+
+      match /pods/{podId} {
+        allow read: if isAuthenticated();
+        allow write: if isOrganizerOf(
+          get(/databases/$(database)/documents/cohorts/$(cohortId)).data.chapterId) ||
+                        isAccAdmin();
+
+        match /comments/{commentId} {
+          allow read: if isAuthenticated();
+          allow create: if isAuthenticated();
+          allow update, delete: if isAccAdmin();
+        }
+      }
+
+      match /demoDay/{docId} {
+        allow read: if isAuthenticated();
+        allow write: if isOrganizerOf(
+          get(/databases/$(database)/documents/cohorts/$(cohortId)).data.chapterId) ||
+                        isAccAdmin();
+      }
     }
 
-    // ── Pods ────────────────────────────────────────────────────
+    // Legacy top-level /pods/ and /milestones/ — retained for backward
+    // compatibility during v1 migration (see 01-data-model.md §Migration).
+    // Drop after WeeklyMilestone sunset.
     match /pods/{podId} {
       allow read: if isAuthenticated();
-      allow write: if false; // Admin-only via Admin SDK
+      allow write: if false;
 
       match /comments/{commentId} {
         allow read: if isAuthenticated();
@@ -463,9 +619,7 @@ service cloud.firestore {
       }
     }
 
-    // ── Milestones ──────────────────────────────────────────────
     match /milestones/{milestoneId} {
-      // Builders can read their own milestones; public for proof pages
       allow read: if true;
       allow create: if isAuthenticated();
       allow update: if isAuthenticated() &&
@@ -475,82 +629,94 @@ service cloud.firestore {
 
     // ── Organizations ─────────────────────────────────────────────
     match /organizations/{orgId} {
-      // Members can read their own org
       allow read: if isAuthenticated() &&
-                     request.auth.uid in resource.data.memberUids;
-      // All writes via Admin SDK only (admin panel)
-      allow create, update, delete: if false;
+                     (isAccAdmin() ||
+                      request.auth.uid in resource.data.memberUids ||
+                      isPartnerEmployerOf(orgId) ||
+                      isPartnerUniversityOf(orgId));
+      allow create, update, delete: if isAccAdmin();
     }
 
     // ── Vouches ─────────────────────────────────────────────────
+    // Target builder determines visibility; vouches on public builders
+    // are public for the proof page.
     match /vouches/{vouchId} {
       allow read: if true;
-      allow create: if true; // Vouch links are public
-      allow update, delete: if false;
+      // Public create blocked at rules — server endpoint redeems vouchToken
+      // and writes via admin SDK.
+      allow create, update, delete: if isAccAdmin();
     }
 
-    // ── Vouch Tokens (redemption map, server-only) ──────────────
-    // Opaque tokens consumed server-side; never exposed to clients.
     match /vouchTokens/{token} {
       allow read, write: if false;
     }
 
-    // ── Chapters (public read, admin-SDK write) ─────────────────
+    // ── Chapters ────────────────────────────────────────────────
     match /chapters/{chapterId} {
-      allow read: if true;
-      allow write: if false;
+      allow read: if isAuthenticated();
+      allow write: if isOrganizerOf(chapterId) || isAccAdmin();
 
-      // Sponsors are organizer-only; enforced at API layer.
       match /sponsors/{sponsorId} {
-        allow read, write: if false;
+        // Organizers of the chapter + the sponsor contact (server matches
+        // email at API layer) + admin.
+        allow read: if isOrganizerOf(chapterId) ||
+                       isAccAdmin() ||
+                       (isAuthenticated() &&
+                        resource.data.contactEmail == request.auth.token.email);
+        allow write: if isOrganizerOf(chapterId) || isAccAdmin();
       }
     }
 
-    // ── Builder-owned subcollections ────────────────────────────
-    // Metrics are publicly readable (sparklines on profile pages).
-    // Writes come from webhooks via admin SDK.
-    match /builders/{uid}/metrics/{metricId} {
-      allow read: if true;
+    // ── Agent actions ───────────────────────────────────────────
+    // Readable by the subject builder or an organizer of the subject
+    // builder's chapter (for scoped audit views). Writes only via admin SDK.
+    match /agentActions/{actionId} {
+      allow read: if isAccAdmin() ||
+                     (resource.data.invokedFor.builderId != null &&
+                      isSelf(resource.data.invokedFor.builderId)) ||
+                     (resource.data.invokedFor.chapterId != null &&
+                      isOrganizerOf(resource.data.invokedFor.chapterId));
       allow write: if false;
     }
 
-    // Evidence sources hold encrypted tokens — never client-readable.
-    match /builders/{uid}/evidenceSources/{sourceId} {
-      allow read, write: if false;
-    }
-
-    // Notification preferences: builder owns; admin SDK for bulk defaults.
-    match /builders/{uid}/notificationPrefs/{docId} {
-      allow read, update: if isAuthenticated() && request.auth.uid == uid;
-      allow create, delete: if false;
-    }
-
-    // ── Agent + integrity (server-only) ─────────────────────────
-    match /agentActions/{actionId} {
-      allow read, write: if false;
-    }
-
     match /verifierFlags/{flagId} {
-      allow read, write: if false;
+      allow read: if isAccAdmin() ||
+                     isOrganizerOf(resource.data.chapterId) ||
+                     isSelf(resource.data.builderId);
+      allow write: if false;
     }
 
     // ── Webhook + inbound logs (server-only) ────────────────────
     match /webhookDeliveries/{deliveryId} {
-      allow read, write: if false;
+      allow read: if isAccAdmin();
+      allow write: if false;
     }
 
     match /inboundMessages/{messageId} {
-      allow read, write: if false;
+      allow read: if isAccAdmin();
+      allow write: if false;
     }
 
-    // ── Partner domain (server-only) ────────────────────────────
-    // Dashboards read via API using verifyRole + partner org membership.
+    // ── Partner domain ──────────────────────────────────────────
     match /employerMatches/{matchId} {
-      allow read, write: if false;
+      allow read: if isAccAdmin() ||
+                     isSelf(resource.data.builderId) ||
+                     isPartnerEmployerOf(resource.data.partnerId);
+      allow write: if false;
     }
 
     match /partnerAgreements/{agreementId} {
-      allow read, write: if false;
+      allow read: if isAccAdmin() ||
+                     isOrganizerOf(resource.data.chapterId) ||
+                     isPartnerEmployerOf(resource.data.partnerId) ||
+                     isPartnerUniversityOf(resource.data.partnerId);
+      allow write: if isAccAdmin() || isOrganizerOf(resource.data.chapterId);
+    }
+
+    // ── Admin audit log ─────────────────────────────────────────
+    match /adminActions/{actionId} {
+      allow read: if isAccAdmin();
+      allow write: if false;
     }
 
     // Catch-all deny rule

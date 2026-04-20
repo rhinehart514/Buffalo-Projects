@@ -1,18 +1,18 @@
 import { NextResponse } from "next/server";
 
-import { verifyRole } from "@/lib/roleAuth";
+import { forbidden } from "@/lib/appError";
+import { enforce } from "@/lib/rateLimit";
+import { requireRole } from "@/lib/roleAuth";
 import { adminDb } from "@/services/firebaseAdmin";
 import type { Builder } from "@/types/accelerator";
 
 // GET /api/employer/candidates?q=&school=&role=&availability=&aiTool=&cohort=1&limit=50
 export async function GET(request: Request) {
-  const decoded = await verifyRole(request, "employer");
-  if (!decoded) {
-    return NextResponse.json(
-      { error: "Forbidden — employer access required" },
-      { status: 403 },
-    );
-  }
+  const decoded = await requireRole(request, "partner-employer");
+  if (!decoded) {return forbidden("Forbidden — employer access required");}
+
+  const rl = await enforce("api.read", decoded.uid);
+  if (rl) {return rl;}
 
   try {
     const url = new URL(request.url);
@@ -29,13 +29,17 @@ export async function GET(request: Request) {
 
     // Always filter to public builders for employer search.
     // Additional filters narrow the set; text search runs in-memory.
-    let query = adminDb
-      .collection("builders")
-      .where("privacy", "==", "public");
+    let query = adminDb.collection("builders").where("privacy", "==", "public");
 
-    if (school) {query = query.where("school", "==", school);}
-    if (availability) {query = query.where("availability", "==", availability);}
-    if (cohortOnly) {query = query.where("mode", "==", "cohort");}
+    if (school) {
+      query = query.where("school", "==", school);
+    }
+    if (availability) {
+      query = query.where("availability", "==", availability);
+    }
+    if (cohortOnly) {
+      query = query.where("mode", "==", "cohort");
+    }
 
     const snap = await query.limit(limit * 2).get();
 
@@ -62,7 +66,9 @@ export async function GET(request: Request) {
             .filter(Boolean)
             .join(" ")
             .toLowerCase();
-          if (!hay.includes(q)) {return false;}
+          if (!hay.includes(q)) {
+            return false;
+          }
         }
         return true;
       })

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 
-import { verifyRole } from "@/lib/roleAuth";
+import { forbidden } from "@/lib/appError";
+import { enforce } from "@/lib/rateLimit";
+import { requireRole } from "@/lib/roleAuth";
 import { adminDb } from "@/services/firebaseAdmin";
 import type { Builder } from "@/types/accelerator";
 
@@ -9,13 +11,11 @@ import type { Builder } from "@/types/accelerator";
 // calling user's organizations (first org of type=university with a "school"
 // field), or falls back to the user's own builder.school.
 export async function GET(request: Request) {
-  const decoded = await verifyRole(request, "university");
-  if (!decoded) {
-    return NextResponse.json(
-      { error: "Forbidden — university access required" },
-      { status: 403 },
-    );
-  }
+  const decoded = await requireRole(request, "partner-university");
+  if (!decoded) {return forbidden("Forbidden — university access required");}
+
+  const rl = await enforce("api.read", decoded.uid);
+  if (rl) {return rl;}
 
   try {
     const url = new URL(request.url);
@@ -25,7 +25,9 @@ export async function GET(request: Request) {
       // Try the caller's own builder.school for scoping.
       const me = await adminDb.collection("builders").doc(decoded.uid).get();
       const meData = (me.data() ?? {}) as { school?: string };
-      if (meData.school) {school = meData.school;}
+      if (meData.school) {
+        school = meData.school;
+      }
     }
 
     if (!school) {
