@@ -1,0 +1,89 @@
+import { FieldValue } from "firebase-admin/firestore";
+import { nanoid } from "nanoid";
+import { NextResponse } from "next/server";
+
+import { verifyAuth } from "@/lib/auth";
+import { adminDb } from "@/services/firebaseAdmin";
+
+const DEFAULT_EXPIRY_DAYS = 30;
+const MAX_EXPIRY_DAYS = 90;
+
+export async function GET(request: Request) {
+  const decoded = await verifyAuth(request);
+  if (!decoded) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const snap = await adminDb
+    .collection("vouchTokens")
+    .where("builderId", "==", decoded.uid)
+    .orderBy("createdAt", "desc")
+    .limit(50)
+    .get();
+
+  const tokens = snap.docs.map((d) => {
+    const data = d.data() as Record<string, unknown>;
+    const createdAtField = data["createdAt"] as
+      | { toDate?: () => Date }
+      | undefined;
+    const expiresAtField = data["expiresAt"] as
+      | { toDate?: () => Date }
+      | undefined;
+    const redeemedAtField = data["redeemedAt"] as
+      | { toDate?: () => Date }
+      | undefined;
+
+    return {
+      id: d.id,
+      token: data["token"],
+      note: data["note"] ?? null,
+      createdAt: createdAtField?.toDate?.()?.toISOString() ?? null,
+      expiresAt: expiresAtField?.toDate?.()?.toISOString() ?? null,
+      redeemed: !!data["redeemedVouchId"],
+      redeemedAt: redeemedAtField?.toDate?.()?.toISOString() ?? null,
+    };
+  });
+
+  return NextResponse.json({ tokens });
+}
+
+export async function POST(request: Request) {
+  const decoded = await verifyAuth(request);
+  if (!decoded) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const body = (await request.json()) as {
+    note?: string;
+    expiresInDays?: number;
+  };
+
+  const expiresInDays = Math.min(
+    Math.max(body.expiresInDays ?? DEFAULT_EXPIRY_DAYS, 1),
+    MAX_EXPIRY_DAYS,
+  );
+
+  const expiresAt = new Date();
+  expiresAt.setDate(expiresAt.getDate() + expiresInDays);
+
+  const token = nanoid(21);
+
+  const payload: Record<string, unknown> = {
+    token,
+    builderId: decoded.uid,
+    createdAt: FieldValue.serverTimestamp(),
+    expiresAt,
+    redeemed: false,
+  };
+
+  if (body.note) {
+    payload["note"] = body.note.slice(0, 200);
+  }
+
+  await adminDb.collection("vouchTokens").doc(token).set(payload);
+
+  const baseUrl = process.env["NEXT_PUBLIC_APP_URL"] ?? "https://buffalo.build";
+  const url = `${baseUrl}/vouch/${token}`;
+
+  return NextResponse.json({ token, url, expiresAt: expiresAt.toISOString() }, { status: 201 });
+}
