@@ -17,6 +17,127 @@ Every outbound communication from Buffalo runs through this layer. Transactional
 - `nodemailer` (existing) + Resend primary provider
 - `twilio` (NEW) for SMS
 
+## Data model
+
+### Collection paths
+
+```
+notificationPreferences/{uid}
+notificationDeliveries/{id}
+inboundMessages/{id}
+bounceHistory/{email-or-phone}
+phoneVerifications/{uid}
+```
+
+### Interfaces
+
+```ts
+interface NotificationPreference {
+  uid: string;
+  email: {
+    address: string;
+    verified: boolean;
+    transactional: boolean; // always true, cannot disable
+    weeklyDigest: boolean;
+    viewNotifications: boolean;
+    cohortComms: boolean;
+    vouchNotifications: boolean;
+    driftNudges: boolean;
+    employmentUpdates: boolean;
+  };
+  sms: {
+    phoneNumber?: string; // E.164 format
+    phoneVerified: boolean;
+    driftNudges: boolean;
+    demoDayReminders: boolean;
+  };
+  push: {
+    // v2
+    enabled: boolean;
+    subscriptions: PushSubscription[];
+  };
+  quietHours: {
+    enabled: boolean;
+    start: string; // HH:mm, e.g. '22:00'
+    end: string; // HH:mm, e.g. '07:00'
+    timezone: string; // IANA, e.g. 'America/New_York'
+  };
+  globalUnsubscribe: boolean; // emergency off-switch
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+interface InboundMessage {
+  id: string;
+  channel: "email" | "sms";
+  from: string; // email address or phone number
+  to: string; // receiving address/number
+  matchedBuilderId?: string; // null if no match
+  chapterId?: string; // resolved from 'to' address
+  subject?: string; // email only
+  body: string;
+  bodyHtml?: string; // email only
+  attachments: Array<{
+    filename: string;
+    contentType: string;
+    size: number;
+    storageUrl?: string; // after upload to Firebase Storage
+  }>;
+  processedStatus:
+    | "pending"
+    | "processed"
+    | "skipped-no-match"
+    | "skipped-rate-limit"
+    | "skipped-dkim-fail"
+    | "error";
+  processedAt?: Date;
+  createdWorkEntryId?: string;
+  createdMilestoneId?: string;
+  errorMessage?: string;
+  providerMessageId?: string;
+  dkimPass?: boolean; // email only
+  receivedAt: Date;
+  createdAt: Date;
+}
+
+interface BounceHistoryEntry {
+  id: string;
+  address: string; // email or phone
+  channel: "email" | "sms";
+  bounceType: "hard" | "soft" | "complaint";
+  providerMessageId?: string;
+  providerReason?: string;
+  deliveryId: string; // reference to NotificationDelivery
+  autoDisabled: boolean; // whether we auto-disabled the channel
+  occurredAt: Date;
+  createdAt: Date;
+}
+
+interface PhoneVerification {
+  uid: string;
+  phoneNumber: string;
+  code: string; // 6-digit
+  attemptsRemaining: number; // starts at 3
+  expiresAt: Date; // 10 min TTL
+  createdAt: Date;
+}
+```
+
+### Indexes
+
+```
+notificationDeliveries:(recipientBuilderId, createdAt) — delivery history per user
+notificationDeliveries:(template, status, createdAt) — template health dashboard
+notificationDeliveries:(chapterId, status, createdAt) — chapter-scoped delivery
+notificationDeliveries:(cohortId, status) — cohort comm tracking
+notificationDeliveries:(providerMessageId) — webhook lookups
+inboundMessages:(matchedBuilderId, createdAt) — builder's inbound history
+inboundMessages:(processedStatus, createdAt) — processing queue / errors
+bounceHistory:(address) — bounce lookup by email/phone
+bounceHistory:(channel, occurredAt) — bounce rate monitoring
+phoneVerifications:(uid) — lookup active verification
+```
+
 ## Architecture
 
 ```
@@ -485,6 +606,28 @@ Defaults on account creation:
 - Email: transactional on, digest on, view notifications on, everything else off.
 - SMS: disabled (requires explicit phone verify + opt-in).
 - Quiet hours: 22:00-07:00 in detected timezone (or unset).
+
+---
+
+## 12.11.1 Error cases
+
+| Endpoint                                                   | Code | Condition                                                  |
+| ---------------------------------------------------------- | ---- | ---------------------------------------------------------- |
+| `GET /api/builder/me/notifications`                        | 401  | Not authenticated                                          |
+| `PATCH /api/builder/me/notifications`                      | 400  | Invalid preference values, trying to disable transactional |
+| `POST /api/builder/me/notifications/phone/verify-start`    | 400  | Invalid E.164 phone number                                 |
+| `POST /api/builder/me/notifications/phone/verify-start`    | 429  | Rate limit: max 3 verify attempts per hour                 |
+| `POST /api/builder/me/notifications/phone/verify-complete` | 400  | Invalid or expired code                                    |
+| `POST /api/builder/me/notifications/phone/verify-complete` | 429  | Max attempts exceeded                                      |
+| `POST /api/notifications/unsubscribe/[token]`              | 400  | Invalid token signature                                    |
+| `POST /api/notifications/unsubscribe/[token]`              | 410  | Token expired (> 1 year)                                   |
+| `POST /api/webhook/twilio-sms`                             | 401  | Invalid Twilio signature                                   |
+| `POST /api/webhook/twilio-sms`                             | 429  | Rate limit: > 10 inbound/hour from same number             |
+| `POST /api/webhook/email-inbound`                          | 401  | Invalid Resend signature or DKIM failure                   |
+| `POST /api/webhook/email-inbound`                          | 413  | Attachment too large (> 25 MB)                             |
+| `POST /api/webhook/email-inbound`                          | 429  | Rate limit: > 10 inbound/hour from same address            |
+| `POST /api/webhook/resend/events`                          | 401  | Invalid Resend signature                                   |
+| `POST /api/webhook/twilio/status`                          | 401  | Invalid Twilio signature                                   |
 
 ---
 

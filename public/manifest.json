@@ -1,26 +1,63 @@
 {
-  "name": "Buffalo Projects - Student Entrepreneurship Platform",
-  "short_name": "Buffalo Projects",
-  "description": "Free entrepreneurship tools for Buffalo students - Business Model Canvas, Pivot Tracking, and more",
-  "start_url": "/",
+  "name": "Buffalo",
+  "short_name": "Buffalo",
+  "description": "Build in public. Prove your work.",
+  "start_url": "/dashboard",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#3B82F6",
-  "orientation": "portrait",
+  "theme_color": "#1a1a1a",
+  "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/favicon.ico",
-      "sizes": "32x32",
-      "type": "image/png"
-    },
-    {
-      "src": "/logo.png",
-      "sizes": "1024x1024",
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
     }
   ],
-  "categories": ["education", "business", "productivity"],
+  "categories": ["productivity", "business"],
+  "shortcuts": [
+    {
+      "name": "Quick Log",
+      "short_name": "Log",
+      "url": "/dashboard/log",
+      "icons": [{ "src": "/icons/shortcut-log.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "My Projects",
+      "short_name": "Projects",
+      "url": "/dashboard/projects",
+      "icons": [{ "src": "/icons/shortcut-projects.png", "sizes": "96x96" }]
+    }
+  ],
+  "share_target": {
+    "action": "/api/share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "media",
+          "accept": ["image/*", "video/*"]
+        }
+      ]
+    }
+  },
   "prefer_related_applications": false,
   "related_applications": []
 }

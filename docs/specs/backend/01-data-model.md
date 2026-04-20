@@ -623,9 +623,45 @@ collection: verifierFlags
 
 ## Testing
 
-- **Schema tests** (`src/types/__tests__/`): Zod schemas derived from TypeScript interfaces; round-trip serialize/parse.
-- **Rules tests** (`firestore.rules`): `@firebase/rules-unit-testing` — every new collection has allow/deny tests for each role.
-- **Migration tests**: run the backfill script against a seeded emulator database; assert idempotency (running twice is a no-op).
+### Unit
+
+**Happy path:**
+
+- Builder schema validates complete builder document with all optional fields.
+- Metric schema accepts all valid metric types and sources.
+- VerifierFlag schema validates all severity levels and status transitions.
+
+**Edge cases:**
+
+- Builder with `alumniOf` containing 10+ cohort IDs validates correctly.
+- Metric with value at boundary (0, MAX_SAFE_INTEGER) passes validation.
+- NotificationPreference with complex quietHours timezone validates.
+
+### Integration
+
+**Happy path:**
+
+- Create Builder → add Project → add Milestone → verify all relationships resolve.
+- Create Chapter → add Sponsor → create PartnerAgreement → verify cross-references.
+
+**Edge cases:**
+
+- Concurrent writes to same Builder document → last-write-wins, no corruption.
+- Transaction rollback on partial failure leaves no orphaned documents.
+
+### Rules tests
+
+`@firebase/rules-unit-testing` coverage:
+
+- Every new collection (EvidenceSource, Metric, AgentAction, VerifierFlag, etc.) has allow/deny tests for each role (builder, organizer, partner, admin).
+- Cross-builder access denied for subcollection reads.
+- Organizer can read but not write builder-owned data.
+
+### Migration tests
+
+- Run backfill script against seeded emulator database.
+- Assert idempotency: running twice produces identical state.
+- Assert backward compatibility: old docs without new fields still read correctly.
 
 ## Estimate
 

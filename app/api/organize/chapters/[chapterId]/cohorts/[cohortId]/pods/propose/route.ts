@@ -1,12 +1,22 @@
 import { NextResponse } from "next/server";
 
 import { requireRole } from "@/lib/roleAuth";
-import { adminDb } from "@/services/firebaseAdmin";
+import {
+  proposePodAssignment,
+  type PodProposalConstraints,
+} from "@/services/agents/operatorAgent";
+import { logger } from "@/utils/logger";
 
 interface Params {
   params: Promise<{ chapterId: string; cohortId: string }>;
 }
 
+/**
+ * POST /api/organize/chapters/[chapterId]/cohorts/[cohortId]/pods/propose
+ *
+ * Generate AI pod assignment proposal for organizer review.
+ * Per docs/specs/backend/08-operator-agent.md
+ */
 export async function POST(request: Request, { params }: Params) {
   const { chapterId, cohortId } = await params;
   const decoded = await requireRole(request, "organizer", { chapterId });
@@ -14,18 +24,38 @@ export async function POST(request: Request, { params }: Params) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const cohortSnap = await adminDb.collection("cohorts").doc(cohortId).get();
-  if (!cohortSnap.exists) {
-    return NextResponse.json({ error: "Cohort not found" }, { status: 404 });
-  }
+  const body = (await request.json().catch(() => ({}))) as {
+    constraints?: PodProposalConstraints;
+  };
 
-  const cohortData = cohortSnap.data() as Record<string, unknown>;
-  if (cohortData["chapterId"] !== chapterId) {
-    return NextResponse.json({ error: "Cohort not found" }, { status: 404 });
-  }
+  try {
+    const result = await proposePodAssignment(
+      cohortId,
+      chapterId,
+      decoded.uid,
+      body.constraints,
+    );
 
-  return NextResponse.json(
-    { error: "Operator Agent pod proposal not yet implemented" },
-    { status: 501 },
-  );
+    return NextResponse.json({
+      proposal: result.proposal,
+      agentActionId: result.agentActionId,
+      cost: result.cost,
+    });
+  } catch (err) {
+    logger.error("Pod proposal generation failed", { cohortId, error: err });
+
+    if (err instanceof Error) {
+      if (err.message.includes("not found")) {
+        return NextResponse.json({ error: err.message }, { status: 404 });
+      }
+      if (err.message.includes("No builders")) {
+        return NextResponse.json({ error: err.message }, { status: 400 });
+      }
+    }
+
+    return NextResponse.json(
+      { error: "Failed to generate pod proposal" },
+      { status: 500 },
+    );
+  }
 }

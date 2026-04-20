@@ -359,13 +359,30 @@ Operator Agent outputs are lower-stakes (drafts read by a single organizer) but 
 
 ---
 
-## 8.8 Autonomy boundaries
+## 8.8 Autonomy level
+
+**Classification: Human-in-the-loop (HITL)**
+
+The Operator Agent is advisory only. Every action requires explicit organizer approval before execution.
+
+### Boundaries
 
 1. **No auto-send, ever.** Every outbound from the agent lands in a queue.
 2. **No financial actions.** Agent does not draft invoices, does not mark payments.
 3. **No partner agreements.** Agent does not draft legal text beyond standard templates approved by admin.
 4. **Scope isolation.** Agent may only read/write within the specified chapter context. Cross-chapter queries rejected.
 5. **Strict tool list.** No network calls outside the agent's declared tools.
+
+### Approval gates
+
+| Action                 | Approval required | Approver        |
+| ---------------------- | ----------------- | --------------- |
+| Pod assignment         | Explicit          | Organizer       |
+| Weekly comms send      | Explicit          | Organizer       |
+| Drift nudge send       | Explicit          | Organizer       |
+| Sponsor follow-up send | Explicit          | Organizer       |
+| Demo day invite send   | Explicit          | Organizer       |
+| Data reads (context)   | None              | N/A (read-only) |
 
 ---
 
@@ -406,19 +423,39 @@ Latency: most calls < 15s. Organizer experience is queue-based, not real-time in
 
 ### Unit
 
+**Happy path:**
+
 - Pod proposal validator: output covers exactly roster, no duplicates, pod sizes correct.
 - Weekly comms template binding: cached context placeholders resolve without leaks.
-- Tone filter golden cases (10 passing, 10 failing examples).
+- Drift nudge generates valid JSON with channel and body.
+
+**Edge cases:**
+
+- Pod proposal with 7 builders creates one pod of 4 and one of 3.
+- Weekly comms for week 1 (no prior data) uses curriculum-only context.
+- Sponsor followup for sponsor with empty notes still generates valid draft.
 
 ### Integration
 
+**Happy path:**
+
 - Full cohort setup → propose pods → approve → publish cohort → week 1 kickoff drafted → sent → PostHog event.
+- Drift cron fires → nudges generated for red/yellow builders → organizer approves → notification sent.
+- Sponsor marked `meeting` → followup scheduled → draft generated → organizer sends.
+
+**Edge cases:**
+
+- Cohort with exactly 5 builders → single pod, no edge-case split.
+- All builders green (no drift) → drift cron produces zero nudges.
+- Demo day with zero RSVPs → agenda draft acknowledges empty state.
 
 ### Adversarial
 
 - Roster contains builders from another chapter (via data bug) → pod proposal excludes them with warning.
 - Empty cohort (zero builders) → graceful empty-state response.
 - Zero evidence for all builders (fresh cohort week 1) → comms drafts reference curriculum only.
+- Prompt injection in builder bio → sanitized before context assembly.
+- Malformed LLM response → Zod validation fails, logged, retry with fallback.
 
 ---
 

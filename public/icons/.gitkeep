@@ -1,0 +1,11 @@
+# PWA Icons Required
+#
+# Create the following icon files for PWA functionality:
+# - icon-192.png (192x192) - Main app icon, maskable
+# - icon-512.png (512x512) - Large app icon, maskable
+# - icon-1024.png (1024x1024) - Extra large icon
+# - shortcut-log.png (96x96) - Quick Log shortcut icon
+# - shortcut-projects.png (96x96) - My Projects shortcut icon
+#
+# Icons should be square PNG files with transparent backgrounds.
+# Maskable icons should have safe zone padding (10% minimum).

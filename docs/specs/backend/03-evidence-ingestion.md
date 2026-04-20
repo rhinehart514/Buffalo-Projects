@@ -566,9 +566,52 @@ PostHog events (server-side):
 
 ## Testing
 
-- **Replay fixtures** for each provider (`tests/fixtures/evidence/<provider>/*.json`). Every normalization function testable in isolation.
-- **Integration**: Firestore emulator + webhook replay scripts.
-- **Adversarial**: invalid signatures, oversized payloads, duplicate deliveries, OAuth token refresh storms.
+### Unit
+
+**Happy path:**
+
+- GitHub commit webhook normalizes to WorkEntry with correct sourceRef.
+- Square payment webhook extracts revenue metric accurately.
+- Instagram media webhook creates WorkEntry with photo URL.
+- Substack RSS poll creates WorkEntry for new posts only.
+
+**Edge cases:**
+
+- GitHub commit with empty message → WorkEntry with fallback title.
+- Square payment with refund (negative amount) → metric handled correctly.
+- Instagram webhook with multiple media items → multiple WorkEntries created.
+
+### Integration
+
+**Happy path:**
+
+- OAuth flow: start → callback → token stored encrypted → source connected.
+- Webhook delivery: receive → verify signature → create WebhookDelivery → normalize → WorkEntry created.
+- Sync-now: trigger → job queued → items fetched → WorkEntries created → status returned.
+
+**Edge cases:**
+
+- OAuth callback with expired state → redirect to restart flow.
+- Duplicate webhook delivery (same providerEventId) → idempotent noop.
+- Token refresh during sync → refreshed token stored, sync continues.
+
+### Adversarial
+
+- Invalid HMAC signature → 401, logged, no side effects.
+- Oversized payload (> 1MB) → stored in Firebase Storage, not inline.
+- Malformed JSON body → 400 with clear error, logged.
+- OAuth token refresh storm (10 concurrent) → single refresh executed.
+- Provider returns HTML instead of JSON → graceful failure, DLQ.
+
+### Replay fixtures
+
+Located at `tests/fixtures/evidence/<provider>/*.json`:
+
+- `github-push.json`, `github-release.json`, `github-deployment.json`
+- `square-payment.json`, `square-refund.json`
+- `instagram-media.json`, `instagram-story.json`
+- `twilio-sms-inbound.json`
+- `resend-email-inbound.json`
 
 ## Total estimate
 

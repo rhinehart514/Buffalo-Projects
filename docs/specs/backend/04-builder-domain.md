@@ -453,6 +453,33 @@ interface ImpactCanvas {
 
 ---
 
+## 4.7.1 Error cases
+
+| Endpoint                                       | Code | Condition                                       |
+| ---------------------------------------------- | ---- | ----------------------------------------------- |
+| `GET /api/builders/[handle]`                   | 404  | Handle not found or builder is private          |
+| `GET /api/builders/[handle]`                   | 403  | Privacy `link` and no valid token               |
+| `PATCH /api/builder/me`                        | 400  | Invalid field values, disallowed field mutation |
+| `POST /api/builder/me/handle`                  | 400  | Invalid handle format (chars, length)           |
+| `POST /api/builder/me/handle`                  | 409  | Handle already taken                            |
+| `POST /api/builder/me/handle`                  | 429  | Rate limited (max 2 changes per 30 days)        |
+| `DELETE /api/builder/me`                       | 400  | Builder has active cohort enrollment            |
+| `POST /api/builder/me/projects`                | 400  | Missing required fields, invalid URL format     |
+| `POST /api/builder/me/projects`                | 429  | Max 20 projects per builder                     |
+| `PATCH /api/builder/me/projects/[id]`          | 404  | Project not found or not owned by builder       |
+| `POST /api/builder/me/milestones`              | 400  | Missing projectId or invalid milestone data     |
+| `POST /api/builder/me/milestones/[id]/publish` | 400  | Milestone already published                     |
+| `POST /api/builder/me/milestones/[id]/publish` | 400  | Project is private (cannot publish)             |
+| `POST /api/builder/me/metrics`                 | 400  | Invalid metric type, value, or label            |
+| `POST /api/builder/me/metrics`                 | 429  | Rate limited (max 100 manual metrics per day)   |
+| `POST /api/vouch/[token]`                      | 400  | Invalid Turnstile token                         |
+| `POST /api/vouch/[token]`                      | 404  | Vouch token not found or expired                |
+| `POST /api/vouch/[token]`                      | 429  | Rate limited (max 5 vouches per IP per hour)    |
+| `POST /api/builder/me/vouch-tokens`            | 429  | Max 10 active tokens per builder                |
+| `POST /api/builder/me/canvas`                  | 400  | Block content exceeds 2000 chars                |
+
+---
+
 ## 4.8 Business rules (invariants)
 
 1. **Handle uniqueness is transactional.** No admin path bypasses `handleIndex`.

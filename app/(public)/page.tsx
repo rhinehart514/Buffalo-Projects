@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 
+import { HomeScreen } from "./home/HomeScreen";
+import type { BuilderShowcaseData } from "./home/HomeScreen";
+
 import {
   getBuilderByHandle,
   getBuilderProjects,
   getVouchesForBuilder,
 } from "@/services/acceleratorService";
-
-import { HomeScreen } from "./home/HomeScreen";
-import type { BuilderShowcaseData } from "./home/HomeScreen";
 
 export const revalidate = 300;
 

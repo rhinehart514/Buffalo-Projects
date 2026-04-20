@@ -20,6 +20,119 @@ Buffalo is not a single program. It's a protocol that any city can run. Federati
 - `05-cohort-domain.md` — cohorts belong to chapters; outcomes feed certification
 - `06-partner-domain.md` — sponsor + partner sharing across chapters
 
+## Data model
+
+### Collection paths
+
+```
+chapters/{chapterId}
+chapters/{chapterId}/certificationHistory/{id}
+chapters/{chapterId}/playbook/{version}/*
+chapterForkRequests/{id}
+federationAgreements/{id}
+federationProposals/{id}
+playbooks/{version}/*
+```
+
+### Interfaces
+
+```ts
+interface Chapter {
+  id: string; // slug, e.g. 'pittsburgh-001'
+  name: string;
+  city: string;
+  region?: string;
+  isFlagship: boolean;
+  forkedFrom?: string; // chapter ID
+  certification: "certified" | "chapter-unverified";
+  status: "pending" | "active" | "suspended";
+  playbookVersion: string;
+  organizerUids: string[];
+  deploymentUrl?: string; // for self-hosted
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+interface ChapterForkRequest {
+  id: string;
+  chapterId: string; // proposed
+  name: string;
+  city: string;
+  region?: string;
+  initialOrganizerEmails: string[];
+  playbookVersion: string;
+  applicationNotes: string;
+  requestedByUid: string;
+  status: "pending" | "approved" | "declined";
+  reviewNote?: string;
+  reviewedByUid?: string;
+  createdAt: Date;
+  reviewedAt?: Date;
+}
+
+interface CertificationHistoryEntry {
+  id: string;
+  evaluatedAt: Date;
+  standardsVersion: string;
+  result: "certified" | "unverified";
+  previousResult?: "certified" | "unverified";
+  metCriteria: string[];
+  unmetCriteria: string[];
+  overrideBy?: string; // uid if admin override
+  overrideNote?: string;
+}
+
+interface FederationAgreement {
+  id: string;
+  chapterA: string;
+  chapterB: string;
+  scope: (
+    | "alumni-search"
+    | "sponsor-share"
+    | "employer-share"
+    | "demo-day-invites"
+  )[];
+  terms?: string;
+  termStart?: Date;
+  termEnd?: Date;
+  ratifiedByA: boolean;
+  ratifiedByB: boolean;
+  ratifiedByAAt?: Date;
+  ratifiedByBAt?: Date;
+  status: "pending" | "active" | "revoked";
+  revokedBy?: string; // chapter ID that revoked
+  revokedAt?: Date;
+  revokedReason?: string;
+  createdAt: Date;
+}
+
+interface FederationProposal {
+  id: string;
+  title: string;
+  description: string;
+  proposedByUid: string;
+  proposedByChapter: string;
+  votes: Record<string, "yes" | "no" | "abstain">; // chapterId → vote
+  status: "draft" | "open" | "passed" | "failed" | "withdrawn";
+  quorumRequired: number;
+  votingDeadline: Date;
+  createdAt: Date;
+  closedAt?: Date;
+}
+```
+
+### Indexes
+
+```
+chapters:           (status, certification) — list certified chapters
+chapters:           (isFlagship) — flagship lookup
+chapterForkRequests:(status, createdAt) — admin review queue
+federationAgreements:(chapterA, status) — lookup by chapter
+federationAgreements:(chapterB, status) — lookup by chapter
+federationAgreements:(status) — active agreements
+federationProposals:(status, votingDeadline) — open proposals
+```
+
 ## Federation model
 
 - **Flagship:** `buffalo-flagship` chapter. Runs the canonical platform; publishes playbook versions; manages certification standards.
@@ -319,6 +432,35 @@ Same queue-and-approve pattern as within-chapter comms.
 4. **Playbook upgrades are additive.** An upgrade does not mutate historical cohorts' curriculum records.
 5. **Certification is transparent.** Every evaluation logged with reasons; drop events notified to organizers in advance (14 days warning).
 6. **Reciprocity requires both sides.** No unilateral data pulls.
+7. **Unilateral revocation ends the agreement.** Either chapter can revoke a reciprocity agreement at any time. On revocation:
+   - `FederationAgreement.status` → `'revoked'`, `revokedBy` set to revoking chapter.
+   - Immediate effect: all scoped access terminates (no grace period).
+   - Notify organizers of both chapters via email.
+   - 30-day cooldown before the same pair can create a new agreement (prevents on/off gaming).
+   - Historical data accessed under the agreement remains (can't un-ring the bell), but no new queries.
+
+---
+
+## 11.8.1 Error cases
+
+| Endpoint                                              | Code | Condition                                        |
+| ----------------------------------------------------- | ---- | ------------------------------------------------ |
+| `POST /api/federation/chapters/fork`                  | 400  | Invalid chapterId format, missing fields         |
+| `POST /api/federation/chapters/fork`                  | 409  | chapterId already exists or pending              |
+| `POST /api/federation/chapters/[id]/approve-fork`     | 403  | Not admin                                        |
+| `POST /api/federation/chapters/[id]/approve-fork`     | 404  | Request not found or already processed           |
+| `GET /api/federation/chapters/[id]`                   | 403  | Not organizer of chapter or admin                |
+| `GET /api/federation/chapters/[id]`                   | 404  | Chapter not found                                |
+| `PATCH /api/federation/chapters/[id]`                 | 403  | Not organizer of chapter                         |
+| `POST /api/federation/chapters/[id]/certify`          | 403  | Not admin                                        |
+| `GET /api/federation/alumni`                          | 403  | Not organizer or partner with reciprocity        |
+| `POST /api/federation/reciprocity`                    | 400  | Invalid scope, missing fields                    |
+| `POST /api/federation/reciprocity`                    | 403  | Not organizer of one of the chapters             |
+| `POST /api/federation/reciprocity`                    | 409  | Active agreement already exists between chapters |
+| `POST /api/federation/reciprocity`                    | 429  | Within 30-day cooldown after revocation          |
+| `POST /api/federation/chapters/[id]/upgrade-playbook` | 403  | Not organizer                                    |
+| `POST /api/federation/chapters/[id]/upgrade-playbook` | 404  | Target version not published                     |
+| `DELETE /api/federation/reciprocity/[id]`             | 403  | Not organizer of either chapter                  |
 
 ---
 

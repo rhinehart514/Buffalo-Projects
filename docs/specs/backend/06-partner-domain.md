@@ -392,6 +392,72 @@ Tracking only; no payment flow in v1.
 
 ---
 
+## 6.6.1 Indexes
+
+Add to `firestore.indexes.json`:
+
+```
+collection: organizations
+  fields: type ASC, status ASC, createdAt DESC
+  purpose: admin org list by type
+
+collection: organizations
+  fields: type ASC, chapterId ASC, status ASC
+  purpose: chapter partner list
+
+collectionGroup: sponsors
+  fields: chapterId ASC, stage ASC, nextFollowUp ASC
+  purpose: organizer pipeline with follow-up priority
+
+collectionGroup: sponsors
+  fields: chapterId ASC, stage ASC, amount DESC
+  purpose: sponsor list by tier
+
+collection: partnerAgreements
+  fields: chapterId ASC, stage ASC, termEnd ASC
+  purpose: chapter agreements by status
+
+collection: partnerAgreements
+  fields: partnerId ASC, stage ASC
+  purpose: org's agreements
+
+collection: employerMatches
+  fields: partnerId ASC, status ASC, score DESC
+  purpose: employer pipeline by score
+
+collection: employerMatches
+  fields: builderId ASC, status ASC, createdAt DESC
+  purpose: builder's intro history
+```
+
+---
+
+## 6.6.2 Error cases
+
+| Endpoint                                                          | Code | Condition                                    |
+| ----------------------------------------------------------------- | ---- | -------------------------------------------- |
+| `GET /api/partners/[orgId]`                                       | 403  | User not member of org                       |
+| `GET /api/partners/[orgId]`                                       | 404  | Org not found                                |
+| `GET /api/partners/[orgId]/roster`                                | 403  | Org type not `university`                    |
+| `GET /api/partners/[orgId]/search`                                | 403  | Org type not `employer`                      |
+| `GET /api/partners/[orgId]/candidates/[uid]`                      | 403  | Builder does not have `openTo: 'hiring'`     |
+| `GET /api/partners/[orgId]/candidates/[uid]`                      | 404  | Builder not found or private                 |
+| `POST /api/partners/[orgId]/intros`                               | 400  | Missing builderId or message                 |
+| `POST /api/partners/[orgId]/intros`                               | 409  | Intro already pending for this builder       |
+| `POST /api/partners/[orgId]/intros`                               | 429  | Rate limited (max 10 intros per day per org) |
+| `POST /api/partners/[orgId]/saved-searches`                       | 400  | Invalid search criteria                      |
+| `POST /api/partners/[orgId]/saved-searches`                       | 429  | Max 20 saved searches per org                |
+| `GET /api/organize/chapters/[chapterId]/sponsors`                 | 403  | Not organizer of chapter                     |
+| `POST /api/organize/chapters/[chapterId]/sponsors`                | 400  | Missing required fields (name, contact)      |
+| `PATCH /api/organize/chapters/[chapterId]/sponsors/[id]`          | 400  | Invalid stage transition                     |
+| `POST /api/organize/chapters/[chapterId]/sponsors/[id]/mark-paid` | 400  | Stage not `committed`                        |
+| `POST /api/organize/chapters/[chapterId]/agreements`              | 400  | Missing partnerId or type                    |
+| `POST /api/organize/chapters/[chapterId]/agreements/[id]/sign`    | 400  | Already signed by this party                 |
+| `POST /api/admin/organizations`                                   | 400  | Missing required fields                      |
+| `POST /api/admin/organizations/[orgId]/members`                   | 404  | User email not found                         |
+
+---
+
 ## 6.7 Business rules
 
 1. **Partner scope is strict.** A partner-university can only see builders in its school. A partner-employer sees only builders with `openTo` = 'hiring'.
@@ -407,15 +473,31 @@ Tracking only; no payment flow in v1.
 
 ### Unit
 
-- `stripForPartner` never leaks private fields (property-based test: every projection hides tokens/email/non-opt-in).
-- `openTo` gating: builder without `'hiring'` never returned by employer search.
-- Sponsor stage transition validator.
+**Happy path:**
+
+- `stripForPartner` returns only public fields for valid builder.
+- Employer search returns builders with `openTo: 'hiring'` and matching criteria.
+- Sponsor stage transition from `prospect` to `meeting` succeeds.
+
+**Edge cases:**
+
+- `stripForPartner` with builder missing optional fields returns valid partial object.
+- Search with zero matches returns empty array, not error.
+- Sponsor with `amount: 0` (in-kind sponsor) handles correctly.
 
 ### Integration
+
+**Happy path:**
 
 - University partner flow: admin creates org → adds member → member hits `/partners/[orgId]` → receives roster for their school only.
 - Employer partner flow: saved search → digest email fires with new matches → click intro → EmployerMatch created → organizer reviews → matcher agent drafts intro.
 - Sponsor lifecycle: prospect → meeting → committed → invoice → paid → appears on public sponsors list.
+
+**Edge cases:**
+
+- Partner with zero roster entries gets empty state, not error.
+- Expired agreement still visible in history but marked inactive.
+- Sponsor with multiple cohort sponsorships aggregates correctly.
 
 ### Adversarial
 

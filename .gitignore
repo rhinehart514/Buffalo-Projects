@@ -73,6 +73,7 @@ pnpm-lock.yaml
 .playwright-mcp/
 .claude/
 agents/
+!src/services/agents/
 taste-*.png
 taste-audit/
 signin-page.png

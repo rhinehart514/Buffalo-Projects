@@ -1,56 +1,76 @@
 // Service Worker for Buffalo Projects PWA
-// Version 1.0.0 - Student-First Edition
+// Version 2.0.0 - PWA Infrastructure
 
-const CACHE_NAME = "buffalo-projects-v1";
-const DYNAMIC_CACHE = "buffalo-projects-dynamic-v1";
+const CACHE_VERSION = "v2";
+const STATIC_CACHE = `buffalo-static-${CACHE_VERSION}`;
+const DYNAMIC_CACHE = `buffalo-dynamic-${CACHE_VERSION}`;
+const API_CACHE = `buffalo-api-${CACHE_VERSION}`;
+const IMAGE_CACHE = `buffalo-images-${CACHE_VERSION}`;
 
-// Core files to cache for offline use - only real files
-const STATIC_ASSETS = ["/", "/manifest.json"];
+// Core files to pre-cache for offline use
+const PRECACHE_ASSETS = [
+  "/",
+  "/dashboard",
+  "/dashboard/log",
+  "/offline",
+  "/manifest.json",
+];
 
-// Install event - cache static assets
+// API timeout for NetworkFirst strategy (ms)
+const API_TIMEOUT = 10000;
+
+// Cache expiration settings (seconds)
+const CACHE_MAX_AGE = {
+  api: 5 * 60, // 5 minutes
+  images: 30 * 24 * 60 * 60, // 30 days
+  static: 365 * 24 * 60 * 60, // 1 year
+};
+
+// Install event - pre-cache static assets
 self.addEventListener("install", (event) => {
-  console.log("[Service Worker] Installing...");
+  console.log("[SW] Installing...");
 
   event.waitUntil(
     caches
-      .open(CACHE_NAME)
+      .open(STATIC_CACHE)
       .then((cache) => {
-        console.log("[Service Worker] Caching static assets");
-        return cache.addAll(STATIC_ASSETS);
+        console.log("[SW] Pre-caching app shell");
+        return cache.addAll(PRECACHE_ASSETS);
       })
       .catch((error) => {
-        console.error("[Service Worker] Failed to cache static assets:", error);
+        console.error("[SW] Pre-cache failed:", error);
       }),
   );
 
-  // Force the new service worker to activate
+  // Activate immediately
   self.skipWaiting();
 });
 
 // Activate event - clean up old caches
 self.addEventListener("activate", (event) => {
-  console.log("[Service Worker] Activating...");
+  console.log("[SW] Activating...");
 
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames
-          .filter((cacheName) => {
-            return cacheName !== CACHE_NAME && cacheName !== DYNAMIC_CACHE;
+          .filter((name) => {
+            // Remove old version caches
+            return name.startsWith("buffalo-") && !name.endsWith(CACHE_VERSION);
           })
-          .map((cacheName) => {
-            console.log("[Service Worker] Removing old cache:", cacheName);
-            return caches.delete(cacheName);
+          .map((name) => {
+            console.log("[SW] Removing old cache:", name);
+            return caches.delete(name);
           }),
       );
     }),
   );
 
-  // Take control of all clients immediately
+  // Take control immediately
   self.clients.claim();
 });
 
-// Fetch event - serve from cache, fallback to network
+// Fetch event - route requests to appropriate strategy
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
@@ -60,142 +80,223 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Skip external requests (like analytics, external APIs)
+  // Skip external requests
   if (!url.origin.includes(self.location.origin)) {
+    // Exception: Google Fonts
+    if (
+      url.hostname === "fonts.googleapis.com" ||
+      url.hostname === "fonts.gstatic.com"
+    ) {
+      event.respondWith(cacheFirst(request, STATIC_CACHE));
+      return;
+    }
     return;
   }
 
-  // Handle API calls differently (network first)
+  // API requests: NetworkFirst with timeout
   if (url.pathname.startsWith("/api/")) {
-    event.respondWith(networkFirst(request));
+    event.respondWith(networkFirstWithTimeout(request, API_CACHE, API_TIMEOUT));
     return;
   }
 
-  // For everything else, use cache first strategy
-  event.respondWith(cacheFirst(request));
+  // Images: StaleWhileRevalidate
+  if (isImageRequest(request)) {
+    event.respondWith(staleWhileRevalidate(request, IMAGE_CACHE));
+    return;
+  }
+
+  // Static assets (JS/CSS): CacheFirst
+  if (isStaticAsset(request)) {
+    event.respondWith(cacheFirst(request, STATIC_CACHE));
+    return;
+  }
+
+  // App shell / HTML: NetworkFirst
+  event.respondWith(networkFirst(request, DYNAMIC_CACHE));
 });
 
-// Cache first strategy - ideal for static assets
-async function cacheFirst(request) {
+// Background sync handler
+self.addEventListener("sync", (event) => {
+  console.log("[SW] Background sync:", event.tag);
+
+  if (event.tag === "buffalo-sync") {
+    event.waitUntil(processPendingOperations());
+  }
+});
+
+// Push notification handler
+self.addEventListener("push", (event) => {
+  const data = event.data?.json() || {};
+  const options = {
+    body: data.body || "New update from Buffalo",
+    icon: "/icons/icon-192.png",
+    badge: "/icons/icon-192.png",
+    vibrate: [100, 50, 100],
+    data: {
+      url: data.url || "/dashboard",
+      timestamp: Date.now(),
+    },
+    actions: data.actions || [],
+  };
+
+  event.waitUntil(
+    self.registration.showNotification(data.title || "Buffalo", options),
+  );
+});
+
+// Notification click handler
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+
+  const url = event.notification.data?.url || "/dashboard";
+
+  event.waitUntil(
+    clients.matchAll({ type: "window" }).then((clientList) => {
+      // Focus existing window if open
+      for (const client of clientList) {
+        if (client.url.includes(url) && "focus" in client) {
+          return client.focus();
+        }
+      }
+      // Open new window
+      if (clients.openWindow) {
+        return clients.openWindow(url);
+      }
+    }),
+  );
+});
+
+// --- Caching Strategies ---
+
+// CacheFirst: Return cached, fallback to network
+async function cacheFirst(request, cacheName) {
+  const cache = await caches.open(cacheName);
+  const cached = await cache.match(request);
+
+  if (cached) {
+    return cached;
+  }
+
   try {
-    const cache = await caches.open(CACHE_NAME);
-    const cached = await cache.match(request);
-
-    if (cached) {
-      // Return cached version
-      return cached;
-    }
-
-    // If not in cache, fetch from network
     const response = await fetch(request);
-
-    // Cache successful responses
     if (response.ok) {
-      const dynamicCache = await caches.open(DYNAMIC_CACHE);
-      dynamicCache.put(request, response.clone());
+      cache.put(request, response.clone());
     }
-
     return response;
   } catch (error) {
-    console.error("[Service Worker] Cache first failed:", error);
-
-    // Return offline page if available
-    const cache = await caches.open(CACHE_NAME);
-    const offline = await cache.match("/offline.html");
-    if (offline) {
-      return offline;
-    }
-
-    // Return a basic offline response
-    return new Response("Offline - Please check your connection", {
-      status: 503,
-      statusText: "Service Unavailable",
-      headers: new Headers({
-        "Content-Type": "text/plain",
-      }),
-    });
+    return offlineFallback(request);
   }
 }
 
-// Network first strategy - ideal for API calls
-async function networkFirst(request) {
-  try {
-    // Try network first
-    const response = await fetch(request);
+// NetworkFirst: Try network, fallback to cache
+async function networkFirst(request, cacheName) {
+  const cache = await caches.open(cacheName);
 
-    // Cache successful responses
+  try {
+    const response = await fetch(request);
     if (response.ok) {
-      const cache = await caches.open(DYNAMIC_CACHE);
       cache.put(request, response.clone());
     }
-
     return response;
   } catch (error) {
-    // If network fails, try cache
-    const cache = await caches.open(DYNAMIC_CACHE);
     const cached = await cache.match(request);
+    if (cached) {
+      return cached;
+    }
+    return offlineFallback(request);
+  }
+}
 
+// NetworkFirst with timeout: Try network with timeout, fallback to cache
+async function networkFirstWithTimeout(request, cacheName, timeout) {
+  const cache = await caches.open(cacheName);
+
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeout);
+
+    const response = await fetch(request, { signal: controller.signal });
+    clearTimeout(timeoutId);
+
+    if (response.ok) {
+      cache.put(request, response.clone());
+    }
+    return response;
+  } catch (error) {
+    const cached = await cache.match(request);
     if (cached) {
       return cached;
     }
 
-    // Return error response
+    // Return JSON error for API requests
     return new Response(
       JSON.stringify({
-        error: "Offline - Data may be outdated",
+        error: "Offline",
+        message: "Unable to fetch data. Please check your connection.",
         cached: false,
       }),
       {
         status: 503,
-        headers: new Headers({
-          "Content-Type": "application/json",
-        }),
+        headers: { "Content-Type": "application/json" },
       },
     );
   }
 }
 
-// Handle background sync for offline form submissions
-self.addEventListener("sync", (event) => {
-  if (event.tag === "sync-workspace") {
-    event.waitUntil(syncWorkspaceData());
-  }
-});
+// StaleWhileRevalidate: Return cached immediately, update in background
+async function staleWhileRevalidate(request, cacheName) {
+  const cache = await caches.open(cacheName);
+  const cached = await cache.match(request);
 
-async function syncWorkspaceData() {
-  try {
-    // Get any pending workspace updates from IndexedDB
-    // This would sync with your backend when it's available
-    console.log("[Service Worker] Syncing workspace data...");
-    // Implementation depends on your backend
-  } catch (error) {
-    console.error("[Service Worker] Sync failed:", error);
+  const fetchPromise = fetch(request)
+    .then((response) => {
+      if (response.ok) {
+        cache.put(request, response.clone());
+      }
+      return response;
+    })
+    .catch(() => null);
+
+  return cached || (await fetchPromise) || offlineFallback(request);
+}
+
+// --- Helpers ---
+
+function isImageRequest(request) {
+  const url = new URL(request.url);
+  return /\.(jpg|jpeg|gif|png|svg|ico|webp)$/i.test(url.pathname);
+}
+
+function isStaticAsset(request) {
+  const url = new URL(request.url);
+  return /\.(js|css|woff|woff2|ttf|eot)$/i.test(url.pathname);
+}
+
+async function offlineFallback(request) {
+  // For navigation requests, show offline page
+  if (request.mode === "navigate") {
+    const cache = await caches.open(STATIC_CACHE);
+    const offline = await cache.match("/offline");
+    if (offline) {
+      return offline;
+    }
+  }
+
+  // Generic offline response
+  return new Response("Offline - Please check your connection", {
+    status: 503,
+    statusText: "Service Unavailable",
+    headers: { "Content-Type": "text/plain" },
+  });
+}
+
+// Process pending operations from IndexedDB
+async function processPendingOperations() {
+  // This communicates with the main thread to process the queue
+  const clients = await self.clients.matchAll();
+  for (const client of clients) {
+    client.postMessage({ type: "PROCESS_SYNC_QUEUE" });
   }
 }
 
-// Handle push notifications (for future use)
-self.addEventListener("push", (event) => {
-  const options = {
-    body: event.data ? event.data.text() : "New update from Buffalo Projects",
-    icon: "/icon-192x192.png",
-    badge: "/icon-72x72.png",
-    vibrate: [100, 50, 100],
-    data: {
-      dateOfArrival: Date.now(),
-      primaryKey: 1,
-    },
-  };
-
-  event.waitUntil(
-    self.registration.showNotification("Buffalo Projects", options),
-  );
-});
-
-// Handle notification clicks
-self.addEventListener("notificationclick", (event) => {
-  event.notification.close();
-
-  event.waitUntil(clients.openWindow("/"));
-});
-
-console.log("[Service Worker] Loaded successfully");
+console.log("[SW] Service worker loaded");

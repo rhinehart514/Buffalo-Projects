@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import AccessibilityProvider from "@/components/AccessibilityProvider";
 import ConsentBanner from "@/components/common/ConsentBanner";
 import { LazyMotionProvider, MotionProvider } from "@/components/motion";
+import { ServiceWorkerRegistration } from "@/components/pwa";
 import { Toaster } from "@/components/ui/sonner";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -27,6 +28,7 @@ export function Providers({ children }: ProvidersProps) {
       <AccessibilityProvider>
         <LazyMotionProvider>
           <MotionProvider>
+            <ServiceWorkerRegistration />
             <ConsentBanner />
             {children}
             <Toaster />

@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 
+import { resolvePrivacy, isLinkAccessible } from "@/lib/privacy";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import {
   getBuilderByHandle,
   getBuilderProjects,
 } from "@/services/acceleratorService";
-import { resolvePrivacy, isLinkAccessible } from "@/lib/privacy";
 
 interface Params {
   params: Promise<{ handle: string }>;
