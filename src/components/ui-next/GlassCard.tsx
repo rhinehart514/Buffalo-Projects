@@ -35,33 +35,33 @@ interface GlassCardProps
 
 const VARIANT_STYLES: Record<GlassCardVariant, string> = {
   default: `
-    bg-[rgba(255,255,255,0.024)]
-    border border-[rgba(255,255,255,0.063)]
+    bg-glass-fill
+    border border-glass-border
     shadow-[0_8px_40px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.03)]
   `,
   elevated: `
-    bg-[rgba(255,255,255,0.04)]
-    border border-[rgba(255,255,255,0.075)]
+    bg-glass-fill-elevated
+    border border-glass-border-hover
     shadow-[0_8px_40px_rgba(0,0,0,0.15),inset_0_1px_0_rgba(255,255,255,0.04)]
   `,
   accent: `
-    bg-[rgba(255,255,255,0.04)]
-    border border-[rgba(59,130,246,0.094)]
-    shadow-[0_8px_40px_rgba(59,130,246,0.05),inset_0_1px_0_rgba(59,130,246,0.06)]
+    bg-glass-fill-elevated
+    border border-glass-accent-border
+    shadow-[0_8px_40px_hsl(var(--glow-accent)),inset_0_1px_0_hsl(var(--glow-accent))]
   `,
   stat: `
-    bg-[rgba(255,255,255,0.05)]
-    border border-[rgba(255,255,255,0.094)]
+    bg-glass-fill-strong
+    border border-glass-border-strong
     shadow-[0_6px_32px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.04)]
   `,
   row: `
-    bg-[rgba(255,255,255,0.02)]
-    border border-[rgba(255,255,255,0.032)]
+    bg-glass-fill/50
+    border border-glass-border/50
   `,
   session: `
-    bg-[rgba(255,255,255,0.05)]
-    border border-[rgba(59,130,246,0.15)]
-    shadow-[0_8px_40px_rgba(59,130,246,0.08),inset_0_1px_0_rgba(59,130,246,0.08)]
+    bg-glass-fill-strong
+    border border-primary/15
+    shadow-[0_8px_40px_hsl(var(--glow-accent)),inset_0_1px_0_hsl(var(--glow-accent))]
   `,
 };
 
@@ -74,8 +74,8 @@ const SIZE_STYLES: Record<GlassCardSize, string> = {
 const INTERACTIVE_STYLES = `
   cursor-pointer
   transition-all duration-200
-  hover:bg-[rgba(255,255,255,0.04)]
-  hover:border-[rgba(255,255,255,0.1)]
+  hover:bg-glass-fill-elevated
+  hover:border-glass-border-hover
   hover:shadow-[0_12px_48px_rgba(0,0,0,0.15),inset_0_1px_0_rgba(255,255,255,0.05)]
 `;
 
@@ -150,11 +150,11 @@ export function StatCard({
       {...props}
     >
       <div className="flex items-center justify-between">
-        <span className="text-[13px] font-normal text-[#8B8FA5]">{label}</span>
-        {icon && <span className="text-[#5C6078]">{icon}</span>}
+        <span className="text-[13px] font-normal text-foreground-secondary">{label}</span>
+        {icon && <span className="text-muted-foreground">{icon}</span>}
       </div>
       <div className="flex items-end gap-2">
-        <span className="font-[Geist] text-4xl font-bold text-[#EAEDF3]">
+        <span className="font-sans text-4xl font-bold text-foreground">
           {value}
         </span>
       </div>
@@ -164,13 +164,13 @@ export function StatCard({
             <span
               className={cn(
                 "font-medium",
-                change.positive ? "text-[#5CB85C]" : "text-[#E85D5D]",
+                change.positive ? "text-success" : "text-destructive",
               )}
             >
               {change.value}
             </span>
           )}
-          {subtitle && <span className="text-[#5C6078]">{subtitle}</span>}
+          {subtitle && <span className="text-muted-foreground">{subtitle}</span>}
         </div>
       )}
     </GlassCard>
@@ -206,13 +206,13 @@ export function SessionCard({
     >
       <div className="flex items-start justify-between">
         <div className="flex flex-col gap-1">
-          <h3 className="font-[Geist] text-base font-semibold text-[#EAEDF3]">
+          <h3 className="font-sans text-base font-semibold text-foreground">
             {title}
           </h3>
-          {subtitle && <p className="text-sm text-[#8B8FA5]">{subtitle}</p>}
+          {subtitle && <p className="text-sm text-foreground-secondary">{subtitle}</p>}
         </div>
         {meta && (
-          <span className="text-xs font-medium text-[#3B82F6]">{meta}</span>
+          <span className="text-xs font-medium text-primary">{meta}</span>
         )}
       </div>
       {children}
@@ -247,23 +247,23 @@ export function VouchCard({
       className={cn("flex flex-col gap-4", className)}
       {...props}
     >
-      <p className="text-[15px] leading-relaxed text-[#EAEDF3]">
+      <p className="text-[15px] leading-relaxed text-foreground">
         &ldquo;{quote}&rdquo;
       </p>
       <div className="flex items-center gap-3">
         {avatar ? (
           <div
-            className="h-9 w-9 rounded-full bg-[rgba(255,255,255,0.06)] bg-cover bg-center"
+            className="h-9 w-9 rounded-full bg-glass-fill-elevated bg-cover bg-center"
             style={{ backgroundImage: `url(${avatar})` }}
           />
         ) : (
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[rgba(255,255,255,0.06)] text-sm font-medium text-[#8B8FA5]">
+          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-glass-fill-elevated text-sm font-medium text-foreground-secondary">
             {author.charAt(0)}
           </div>
         )}
         <div className="flex flex-col">
-          <span className="text-sm font-medium text-[#EAEDF3]">{author}</span>
-          {role && <span className="text-xs text-[#5C6078]">{role}</span>}
+          <span className="text-sm font-medium text-foreground">{author}</span>
+          {role && <span className="text-xs text-muted-foreground">{role}</span>}
         </div>
       </div>
     </GlassCard>
@@ -292,9 +292,9 @@ export function ProjectCard({
   ...props
 }: ProjectCardProps) {
   const statusColors = {
-    live: "bg-[#5CB85C]",
-    building: "bg-[#3B82F6]",
-    archived: "bg-[#5C6078]",
+    live: "bg-success",
+    building: "bg-primary",
+    archived: "bg-muted-foreground",
   };
 
   return (
@@ -307,13 +307,13 @@ export function ProjectCard({
     >
       {image && (
         <div
-          className="h-40 w-full rounded-xl bg-[rgba(255,255,255,0.02)] bg-cover bg-center"
+          className="h-40 w-full rounded-xl bg-glass-fill bg-cover bg-center"
           style={{ backgroundImage: `url(${image})` }}
         />
       )}
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
-          <h3 className="font-[Geist] text-base font-semibold text-[#EAEDF3]">
+          <h3 className="font-sans text-base font-semibold text-foreground">
             {title}
           </h3>
           {status && (
@@ -323,7 +323,7 @@ export function ProjectCard({
           )}
         </div>
         {description && (
-          <p className="text-sm leading-relaxed text-[#8B8FA5] line-clamp-2">
+          <p className="text-sm leading-relaxed text-foreground-secondary line-clamp-2">
             {description}
           </p>
         )}
@@ -333,7 +333,7 @@ export function ProjectCard({
           {tags.map((tag) => (
             <span
               key={tag}
-              className="rounded-full bg-[rgba(59,130,246,0.06)] px-2.5 py-1 text-xs text-[#3B82F6]"
+              className="rounded-full bg-primary/[0.06] px-2.5 py-1 text-xs text-primary"
             >
               {tag}
             </span>

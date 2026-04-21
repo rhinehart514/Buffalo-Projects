@@ -45,8 +45,8 @@ export function Filter({
         "inline-flex h-9 items-center justify-center rounded-full px-4",
         "text-sm font-medium transition-all duration-150",
         active
-          ? "bg-[#3B82F6] text-white shadow-[0_0_8px_rgba(59,130,246,0.3)]"
-          : "bg-[rgba(255,255,255,0.024)] text-[#EAEDF3] border border-[rgba(255,255,255,0.063)] hover:bg-[rgba(255,255,255,0.04)] hover:border-[rgba(255,255,255,0.1)]",
+          ? "bg-primary text-primary-foreground shadow-[0_0_8px_hsl(var(--glow-accent))]"
+          : "bg-glass-fill text-foreground border border-glass-border hover:bg-glass-fill-elevated hover:border-glass-border-hover",
         className,
       )}
       {...animationProps}

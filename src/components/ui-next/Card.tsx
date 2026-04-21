@@ -32,35 +32,35 @@ interface CardProps
 
 const VARIANT_STYLES = {
   default: `
-    bg-black
-    border border-white/10
+    bg-background
+    border border-glass-border
   `,
   elevated: `
-    bg-[#0A0A0A]
-    border border-white/10
+    bg-surface
+    border border-glass-border
     shadow-lg
   `,
   interactive: `
-    bg-black
-    border border-white/10
+    bg-background
+    border border-glass-border
     cursor-pointer
-    hover:bg-[#0A0A0A]
-    hover:border-white/20
+    hover:bg-surface
+    hover:border-glass-border-hover
     hover:shadow-lg
   `,
   minimal: `
     bg-transparent
-    border border-white/5
-    hover:border-white/10
+    border border-divider
+    hover:border-glass-border
   `,
   ghost: `
     bg-transparent
     border border-transparent
-    hover:border-white/10
+    hover:border-glass-border
   `,
   outline: `
     bg-transparent
-    border border-white/15
+    border border-glass-border-hover
   `,
   feature: `
     border border-purple-500/30
@@ -68,9 +68,9 @@ const VARIANT_STYLES = {
     hover:border-purple-500/50
   `,
   light: `
-    border border-white/10
-    bg-white/5
-    text-white
+    border border-glass-border
+    bg-glass-fill
+    text-foreground
   `,
 } as const;
 

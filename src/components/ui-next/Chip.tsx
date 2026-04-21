@@ -36,24 +36,24 @@ interface ChipProps
 
 const VARIANT_STYLES: Record<ChipVariant, string> = {
   default: `
-    bg-[rgba(255,255,255,0.024)]
-    border border-[rgba(255,255,255,0.063)]
-    text-[#EAEDF3]
+    bg-glass-fill
+    border border-glass-border
+    text-foreground
   `,
   skill: `
-    bg-[rgba(59,130,246,0.06)]
-    border border-[rgba(59,130,246,0.125)]
-    text-[#3B82F6]
+    bg-primary/[0.06]
+    border border-primary/[0.125]
+    text-primary
   `,
   avatar: `
-    bg-[rgba(255,255,255,0.024)]
-    border border-[rgba(255,255,255,0.063)]
-    text-[#EAEDF3]
+    bg-glass-fill
+    border border-glass-border
+    text-foreground
   `,
   status: `
-    bg-[rgba(255,255,255,0.024)]
-    border border-[rgba(255,255,255,0.063)]
-    text-[#8B8FA5]
+    bg-glass-fill
+    border border-glass-border
+    text-foreground-secondary
   `,
 };
 
@@ -102,7 +102,7 @@ export function Chip({
       {avatar && (
         <div
           className={cn(
-            "rounded-full bg-[rgba(255,255,255,0.06)] bg-cover bg-center",
+            "rounded-full bg-glass-fill-elevated bg-cover bg-center",
             size === "sm" && "h-5 w-5",
             size === "md" && "h-7 w-7",
             size === "lg" && "h-8 w-8",

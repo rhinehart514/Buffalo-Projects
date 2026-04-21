@@ -67,7 +67,7 @@ export function OpportunityRow({
     <Component
       className={cn(
         "flex items-center justify-between gap-4 rounded-2xl p-5",
-        "bg-[rgba(255,255,255,0.024)] border border-[rgba(255,255,255,0.063)]",
+        "bg-glass-fill border border-glass-border",
         "backdrop-blur-[32px] cursor-pointer transition-all duration-200",
         "shadow-[0_4px_16px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.02)]",
         className,
@@ -77,10 +77,10 @@ export function OpportunityRow({
       {...props}
     >
       <div className="flex flex-col gap-2 min-w-0">
-        <h4 className="font-[Geist] text-[15px] font-semibold text-[#EAEDF3] truncate">
+        <h4 className="font-sans text-[15px] font-semibold text-foreground truncate">
           {title}
         </h4>
-        <p className="text-sm text-[#5C6078]">{meta}</p>
+        <p className="text-sm text-muted-foreground">{meta}</p>
         {tags.length > 0 && (
           <div className="flex flex-wrap gap-2 mt-1">
             {tags.slice(0, 3).map((tag) => (
@@ -99,7 +99,7 @@ export function OpportunityRow({
             }}
             className={cn(
               "p-2 rounded-lg transition-colors",
-              saved ? "text-[#3B82F6]" : "text-[#5C6078] hover:text-[#8B8FA5]",
+              saved ? "text-primary" : "text-muted-foreground hover:text-foreground-secondary",
             )}
           >
             <Bookmark
@@ -108,7 +108,7 @@ export function OpportunityRow({
             />
           </button>
         )}
-        <ChevronRight className="h-5 w-5 text-[#5C6078]" />
+        <ChevronRight className="h-5 w-5 text-muted-foreground" />
       </div>
     </Component>
   );
@@ -139,11 +139,11 @@ interface ActivityRowProps
 }
 
 const ACTIVITY_BORDER_COLORS: Record<ActivityType, string> = {
-  commit: "border-l-[#5CB85C]",
-  milestone: "border-l-[#3B82F6]",
-  vouch: "border-l-[#8B5CF6]",
-  opportunity: "border-l-[#F59E0B]",
-  default: "border-l-[#5C6078]",
+  commit: "border-l-success",
+  milestone: "border-l-primary",
+  vouch: "border-l-purple-500",
+  opportunity: "border-l-warning",
+  default: "border-l-muted-foreground",
 };
 
 export function ActivityRow({
@@ -179,20 +179,20 @@ export function ActivityRow({
       {...props}
     >
       {icon && (
-        <span className="flex shrink-0 items-center justify-center text-[#8B8FA5]">
+        <span className="flex shrink-0 items-center justify-center text-foreground-secondary">
           {icon}
         </span>
       )}
       <div className="flex flex-col gap-0.5 min-w-0 flex-1">
-        <span className="text-sm font-medium text-[#EAEDF3] truncate">
+        <span className="text-sm font-medium text-foreground truncate">
           {title}
         </span>
         {subtitle && (
-          <span className="text-xs text-[#5C6078] truncate">{subtitle}</span>
+          <span className="text-xs text-muted-foreground truncate">{subtitle}</span>
         )}
       </div>
       {timestamp && (
-        <span className="text-xs text-[#5C6078] shrink-0">{timestamp}</span>
+        <span className="text-xs text-muted-foreground shrink-0">{timestamp}</span>
       )}
     </Component>
   );
@@ -239,16 +239,16 @@ export function ActionItemRow({
       className={cn(
         "flex items-center gap-3 w-full py-3.5 px-4 text-left",
         "rounded-xl transition-colors",
-        "hover:bg-[rgba(255,255,255,0.02)]",
+        "hover:bg-glass-fill",
         completed && "opacity-50",
         className,
       )}
       {...animationProps}
       {...props}
     >
-      <span className="flex shrink-0 items-center justify-center text-[#8B8FA5]">
+      <span className="flex shrink-0 items-center justify-center text-foreground-secondary">
         {completed ? (
-          <CheckCircle2 className="h-5 w-5 text-[#5CB85C]" />
+          <CheckCircle2 className="h-5 w-5 text-success" />
         ) : icon ? (
           icon
         ) : (
@@ -259,16 +259,16 @@ export function ActionItemRow({
         <span
           className={cn(
             "text-sm font-medium",
-            completed ? "text-[#5C6078] line-through" : "text-[#EAEDF3]",
+            completed ? "text-muted-foreground line-through" : "text-foreground",
           )}
         >
           {label}
         </span>
         {description && (
-          <span className="text-xs text-[#5C6078]">{description}</span>
+          <span className="text-xs text-muted-foreground">{description}</span>
         )}
       </div>
-      <ArrowRight className="h-4 w-4 text-[#5C6078] shrink-0" />
+      <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
     </Component>
   );
 }
@@ -314,20 +314,20 @@ export function MilestoneRow({
     <Component
       className={cn(
         "flex items-start gap-3 py-3.5 px-4",
-        "border-b border-[rgba(255,255,255,0.05)]",
+        "border-b border-divider",
         className,
       )}
       {...animationProps}
       {...props}
     >
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[rgba(59,130,246,0.1)] text-xs font-semibold text-[#3B82F6]">
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-info-muted text-xs font-semibold text-primary">
         {week}
       </span>
       <div className="flex flex-col gap-1 min-w-0 flex-1">
-        <span className="text-sm font-medium text-[#EAEDF3]">{shipped}</span>
-        {learned && <span className="text-xs text-[#5C6078]">{learned}</span>}
+        <span className="text-sm font-medium text-foreground">{shipped}</span>
+        {learned && <span className="text-xs text-muted-foreground">{learned}</span>}
       </div>
-      {date && <span className="text-xs text-[#5C6078] shrink-0">{date}</span>}
+      {date && <span className="text-xs text-muted-foreground shrink-0">{date}</span>}
     </Component>
   );
 }

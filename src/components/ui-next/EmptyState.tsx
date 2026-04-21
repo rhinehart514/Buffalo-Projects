@@ -29,14 +29,14 @@ export function EmptyState({
 
   return (
     <div
-      className={`rounded-2xl border border-dashed border-[rgba(255,255,255,0.063)] bg-[rgba(255,255,255,0.012)] backdrop-blur-[32px] p-8 text-center ${className}`}
+      className={`rounded-2xl border border-dashed border-glass-border bg-glass-fill/50 backdrop-blur-[32px] p-8 text-center ${className}`}
     >
       {icon && (
-        <div className="mb-3 flex justify-center text-[#5C6078]">{icon}</div>
+        <div className="mb-3 flex justify-center text-muted-foreground">{icon}</div>
       )}
-      <p className="text-sm font-medium text-[#EAEDF3]">{title}</p>
+      <p className="text-sm font-medium text-foreground">{title}</p>
       {description && (
-        <p className="mt-1 text-xs text-[#8B8FA5] max-w-sm mx-auto">
+        <p className="mt-1 text-xs text-foreground-secondary max-w-sm mx-auto">
           {description}
         </p>
       )}
@@ -45,7 +45,7 @@ export function EmptyState({
           {isLinkAction ? (
             <Link
               href={(action as { href: string }).href}
-              className="inline-flex items-center rounded-full bg-[#3B82F6] px-5 py-2 text-xs font-medium text-white hover:bg-[#3B82F6]/90 transition-colors no-underline"
+              className="inline-flex items-center rounded-full bg-primary px-5 py-2 text-xs font-medium text-primary-foreground hover:bg-primary/90 transition-colors no-underline"
             >
               {(action as { label: string }).label}
             </Link>
