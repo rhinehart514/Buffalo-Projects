@@ -150,7 +150,9 @@ export function StatCard({
       {...props}
     >
       <div className="flex items-center justify-between">
-        <span className="text-[13px] font-normal text-foreground-secondary">{label}</span>
+        <span className="text-[13px] font-normal text-foreground-secondary">
+          {label}
+        </span>
         {icon && <span className="text-muted-foreground">{icon}</span>}
       </div>
       <div className="flex items-end gap-2">
@@ -170,7 +172,9 @@ export function StatCard({
               {change.value}
             </span>
           )}
-          {subtitle && <span className="text-muted-foreground">{subtitle}</span>}
+          {subtitle && (
+            <span className="text-muted-foreground">{subtitle}</span>
+          )}
         </div>
       )}
     </GlassCard>
@@ -209,7 +213,9 @@ export function SessionCard({
           <h3 className="font-sans text-base font-semibold text-foreground">
             {title}
           </h3>
-          {subtitle && <p className="text-sm text-foreground-secondary">{subtitle}</p>}
+          {subtitle && (
+            <p className="text-sm text-foreground-secondary">{subtitle}</p>
+          )}
         </div>
         {meta && (
           <span className="text-xs font-medium text-primary">{meta}</span>
@@ -263,7 +269,9 @@ export function VouchCard({
         )}
         <div className="flex flex-col">
           <span className="text-sm font-medium text-foreground">{author}</span>
-          {role && <span className="text-xs text-muted-foreground">{role}</span>}
+          {role && (
+            <span className="text-xs text-muted-foreground">{role}</span>
+          )}
         </div>
       </div>
     </GlassCard>

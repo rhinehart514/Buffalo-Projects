@@ -32,7 +32,9 @@ export function EmptyState({
       className={`rounded-2xl border border-dashed border-glass-border bg-glass-fill/50 backdrop-blur-[32px] p-8 text-center ${className}`}
     >
       {icon && (
-        <div className="mb-3 flex justify-center text-muted-foreground">{icon}</div>
+        <div className="mb-3 flex justify-center text-muted-foreground">
+          {icon}
+        </div>
       )}
       <p className="text-sm font-medium text-foreground">{title}</p>
       {description && (

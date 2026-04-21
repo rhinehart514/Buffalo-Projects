@@ -99,7 +99,9 @@ export function OpportunityRow({
             }}
             className={cn(
               "p-2 rounded-lg transition-colors",
-              saved ? "text-primary" : "text-muted-foreground hover:text-foreground-secondary",
+              saved
+                ? "text-primary"
+                : "text-muted-foreground hover:text-foreground-secondary",
             )}
           >
             <Bookmark
@@ -188,11 +190,15 @@ export function ActivityRow({
           {title}
         </span>
         {subtitle && (
-          <span className="text-xs text-muted-foreground truncate">{subtitle}</span>
+          <span className="text-xs text-muted-foreground truncate">
+            {subtitle}
+          </span>
         )}
       </div>
       {timestamp && (
-        <span className="text-xs text-muted-foreground shrink-0">{timestamp}</span>
+        <span className="text-xs text-muted-foreground shrink-0">
+          {timestamp}
+        </span>
       )}
     </Component>
   );
@@ -259,7 +265,9 @@ export function ActionItemRow({
         <span
           className={cn(
             "text-sm font-medium",
-            completed ? "text-muted-foreground line-through" : "text-foreground",
+            completed
+              ? "text-muted-foreground line-through"
+              : "text-foreground",
           )}
         >
           {label}
@@ -325,9 +333,13 @@ export function MilestoneRow({
       </span>
       <div className="flex flex-col gap-1 min-w-0 flex-1">
         <span className="text-sm font-medium text-foreground">{shipped}</span>
-        {learned && <span className="text-xs text-muted-foreground">{learned}</span>}
+        {learned && (
+          <span className="text-xs text-muted-foreground">{learned}</span>
+        )}
       </div>
-      {date && <span className="text-xs text-muted-foreground shrink-0">{date}</span>}
+      {date && (
+        <span className="text-xs text-muted-foreground shrink-0">{date}</span>
+      )}
     </Component>
   );
 }
