@@ -193,17 +193,17 @@ export function LogWorkScreen() {
 
   if (!authLoading && !user) {
     return (
-      <div className="min-h-screen bg-[#080C16] flex items-center justify-center px-6">
+      <div className="min-h-screen bg-background flex items-center justify-center px-6">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-[#EAEDF3]">
+          <h1 className="text-2xl font-bold text-foreground">
             Sign in required
           </h1>
-          <p className="mt-3 text-sm text-[#8B8FA5]">
+          <p className="mt-3 text-sm text-foreground-secondary">
             You need to be signed in to view your activity.
           </p>
           <Link
             href="/signin"
-            className="mt-6 inline-block rounded-full bg-[#3B82F6] px-6 py-3 text-sm font-medium text-white"
+            className="mt-6 inline-block rounded-full bg-primary px-6 py-3 text-sm font-medium text-white"
           >
             Sign in
           </Link>
@@ -260,10 +260,10 @@ export function LogWorkScreen() {
           animate={{ opacity: 1, y: 0 }}
           className="mb-8"
         >
-          <h1 className="text-2xl font-bold text-[#EAEDF3] tracking-tight">
+          <h1 className="text-2xl font-bold text-foreground tracking-tight">
             Activity
           </h1>
-          <p className="mt-1 text-sm text-[#5C6078]">
+          <p className="mt-1 text-sm text-muted-foreground">
             {entries.length} entries
             {streakDays > 0 && ` · ${streakDays}-day streak`}
           </p>
@@ -277,20 +277,14 @@ export function LogWorkScreen() {
           className="mb-8"
         >
           <div
-            className="flex items-center gap-3 rounded-2xl px-5 py-3 border"
-            style={{
-              background: "rgba(255,255,255,0.024)",
-              borderColor: "rgba(255,255,255,0.08)",
-              backdropFilter: "blur(24px)",
-              WebkitBackdropFilter: "blur(24px)",
-            }}
+            className="flex items-center gap-3 rounded-2xl px-5 py-3 border bg-glass-fill border-glass-border backdrop-blur-xl"
           >
             <input
               type="text"
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               placeholder="What did you ship?"
-              className="flex-1 bg-transparent text-sm text-[#EAEDF3] placeholder:text-[#5C6078] outline-none"
+              className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none"
               maxLength={200}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !submitting) {
@@ -301,7 +295,7 @@ export function LogWorkScreen() {
             <button
               onClick={() => void handleAddEntry()}
               disabled={submitting || !newTitle.trim()}
-              className="flex items-center justify-center w-9 h-9 rounded-xl bg-[#3B82F6] text-white disabled:opacity-30 transition-opacity"
+              className="flex items-center justify-center w-9 h-9 rounded-xl bg-primary text-white disabled:opacity-30 transition-opacity"
             >
               <IconSend size={16} />
             </button>
@@ -325,8 +319,8 @@ export function LogWorkScreen() {
                 onClick={() => setSourceFilter(filter.value)}
                 className={`rounded-full px-4 py-2 text-xs font-medium transition-all ${
                   sourceFilter === filter.value
-                    ? "bg-[#3B82F6] text-white shadow-[0_0_12px_rgba(59,130,246,0.3)]"
-                    : "bg-[rgba(255,255,255,0.024)] text-[#8B8FA5] border border-[rgba(255,255,255,0.06)] hover:bg-[rgba(255,255,255,0.04)]"
+                    ? "bg-primary text-white shadow-[0_0_12px_rgba(59,130,246,0.3)]"
+                    : "bg-glass-fill text-foreground-secondary border border-glass-border hover:bg-glass-fill-elevated"
                 }`}
               >
                 {filter.label}
@@ -341,8 +335,7 @@ export function LogWorkScreen() {
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-16 rounded-xl animate-pulse"
-                style={{ background: "rgba(255,255,255,0.03)" }}
+                className="h-16 rounded-xl animate-pulse bg-glass-fill"
               />
             ))}
           </div>
@@ -355,14 +348,14 @@ export function LogWorkScreen() {
             animate={{ opacity: 1, y: 0 }}
             className="text-center py-16"
           >
-            <p className="text-sm text-[#8B8FA5]">No activity yet.</p>
-            <p className="mt-1 text-xs text-[#5C6078]">
+            <p className="text-sm text-foreground-secondary">No activity yet.</p>
+            <p className="mt-1 text-xs text-muted-foreground">
               Log what you shipped or connect GitHub to auto-sync.
             </p>
             {!hasGithub && (
               <Link
                 href="/dashboard/integrations"
-                className="inline-flex items-center gap-2 mt-4 text-xs text-[#3B82F6] hover:text-[#3B82F6]/80 transition-colors"
+                className="inline-flex items-center gap-2 mt-4 text-xs text-primary hover:text-primary/80 transition-colors"
               >
                 <IconBrandGithub size={14} />
                 Connect GitHub
@@ -383,38 +376,38 @@ export function LogWorkScreen() {
               >
                 {/* Time label */}
                 <div className="flex items-center gap-3 mb-3">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-[#5C6078]">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
                     {group.label}
                   </span>
-                  <div className="flex-1 h-px bg-[rgba(255,255,255,0.06)]" />
+                  <div className="flex-1 h-px bg-glass-border" />
                 </div>
 
                 {/* Entries */}
-                <div className="space-y-1 pl-3 border-l-2 border-[rgba(255,255,255,0.06)]">
+                <div className="space-y-1 pl-3 border-l-2 border-glass-border">
                   {group.entries.map((entry) => (
                     <div
                       key={entry.id}
-                      className="group flex items-start gap-3 py-2.5 px-3 -ml-3 rounded-xl hover:bg-[rgba(255,255,255,0.02)] transition-colors"
+                      className="group flex items-start gap-3 py-2.5 px-3 -ml-3 rounded-xl hover:bg-glass-fill/50 transition-colors"
                     >
                       {/* Source indicator */}
                       <div className="shrink-0 mt-0.5">
                         {entry.source.startsWith("github") ? (
                           <IconBrandGithub
                             size={14}
-                            className="text-[#5C6078]"
+                            className="text-muted-foreground"
                           />
                         ) : (
-                          <div className="w-3.5 h-3.5 rounded-full bg-[#3B82F6]/20 border border-[#3B82F6]/30" />
+                          <div className="w-3.5 h-3.5 rounded-full bg-primary/20 border border-primary/30" />
                         )}
                       </div>
 
                       {/* Content */}
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm text-[#EAEDF3] leading-snug">
+                        <p className="text-sm text-foreground leading-snug">
                           {entry.title}
                         </p>
                         {entry.annotation && (
-                          <p className="mt-0.5 text-xs text-[#5C6078]">
+                          <p className="mt-0.5 text-xs text-muted-foreground">
                             {entry.annotation}
                           </p>
                         )}
@@ -423,11 +416,11 @@ export function LogWorkScreen() {
                       {/* Meta */}
                       <div className="shrink-0 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                         {entry.visibility === "public" ? (
-                          <IconWorld size={12} className="text-[#5CB85C]" />
+                          <IconWorld size={12} className="text-success" />
                         ) : (
-                          <IconLock size={12} className="text-[#5C6078]" />
+                          <IconLock size={12} className="text-muted-foreground" />
                         )}
-                        <span className="text-[10px] font-mono text-[#5C6078]">
+                        <span className="text-[10px] font-mono text-muted-foreground">
                           {SOURCE_LABELS[entry.source] ?? entry.source}
                         </span>
                       </div>
@@ -448,19 +441,15 @@ export function LogWorkScreen() {
             className="mt-12 text-center"
           >
             <div
-              className="inline-flex items-center gap-3 rounded-2xl px-5 py-3 border"
-              style={{
-                background: "rgba(255,255,255,0.02)",
-                borderColor: "rgba(255,255,255,0.06)",
-              }}
+              className="inline-flex items-center gap-3 rounded-2xl px-5 py-3 border bg-glass-fill/50 border-glass-border"
             >
-              <IconBrandGithub size={18} className="text-[#5C6078]" />
-              <span className="text-sm text-[#8B8FA5]">
+              <IconBrandGithub size={18} className="text-muted-foreground" />
+              <span className="text-sm text-foreground-secondary">
                 Connect GitHub to auto-sync commits
               </span>
               <Link
                 href="/dashboard/integrations"
-                className="text-xs font-medium text-[#3B82F6]"
+                className="text-xs font-medium text-primary"
               >
                 Connect
               </Link>

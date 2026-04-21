@@ -178,7 +178,7 @@ function OpportunityCard({
             {opp.deadline && (
               <span
                 className={`inline-flex items-center gap-1 text-[10px] font-medium ${
-                  urgent ? "text-[#F59E0B]" : "text-[#5C6078]"
+                  urgent ? "text-warning" : "text-muted-foreground"
                 }`}
               >
                 {urgent && <IconFlame size={10} stroke={1.5} />}
@@ -187,11 +187,11 @@ function OpportunityCard({
             )}
             <button
               onClick={() => onToggleSave(opp.id)}
-              className="text-[#5C6078] hover:text-[#3B82F6] transition-colors"
+              className="text-muted-foreground hover:text-primary transition-colors"
               aria-label={saved ? "Unsave opportunity" : "Save opportunity"}
             >
               {saved ? (
-                <IconBookmarkFilled size={14} className="text-[#3B82F6]" />
+                <IconBookmarkFilled size={14} className="text-primary" />
               ) : (
                 <IconBookmark size={14} stroke={1.5} />
               )}
@@ -201,19 +201,19 @@ function OpportunityCard({
 
         {/* Title */}
         <div className="space-y-1">
-          <h3 className="text-sm font-semibold text-[#EAEDF3] leading-snug line-clamp-2">
+          <h3 className="text-sm font-semibold text-foreground leading-snug line-clamp-2">
             {opp.featured && (
-              <span className="text-[#3B82F6] mr-1" aria-label="Featured">
+              <span className="text-primary mr-1" aria-label="Featured">
                 *
               </span>
             )}
             {opp.title}
           </h3>
-          <p className="text-xs text-[#8B8FA5]">{opp.organization}</p>
+          <p className="text-xs text-foreground-secondary">{opp.organization}</p>
         </div>
 
         {/* Description */}
-        <p className="text-xs text-[#5C6078] leading-relaxed line-clamp-2">
+        <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
           {opp.description}
         </p>
 
@@ -230,7 +230,7 @@ function OpportunityCard({
               />
             ))}
             {opp.tags.length > 4 && (
-              <span className="px-1 py-0.5 text-[10px] text-[#5C6078]">
+              <span className="px-1 py-0.5 text-[10px] text-muted-foreground">
                 +{opp.tags.length - 4}
               </span>
             )}
@@ -243,7 +243,7 @@ function OpportunityCard({
             href={opp.link}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#3B82F6] hover:text-[#3B82F6]/80 transition-colors pt-1"
+            className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:text-primary/80 transition-colors pt-1"
           >
             Learn more
             <IconExternalLink size={11} stroke={1.5} />
@@ -434,7 +434,7 @@ export function OpportunitiesScreen() {
                   size="sm"
                   className={`cursor-pointer transition-all ${
                     activeTag === tag
-                      ? "ring-1 ring-[#3B82F6] ring-offset-1 ring-offset-transparent"
+                      ? "ring-1 ring-primary ring-offset-1 ring-offset-transparent"
                       : ""
                   }`}
                   onClick={() => handleTagClick(tag)}
@@ -450,10 +450,10 @@ export function OpportunitiesScreen() {
         <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <GlassCard key={i} className="p-5 space-y-3 animate-pulse">
-              <div className="h-4 w-16 rounded-full bg-[rgba(255,255,255,0.06)]" />
-              <div className="h-4 w-3/4 rounded bg-[rgba(255,255,255,0.06)]" />
-              <div className="h-3 w-1/2 rounded bg-[rgba(255,255,255,0.06)]" />
-              <div className="h-3 w-full rounded bg-[rgba(255,255,255,0.06)]" />
+              <div className="h-4 w-16 rounded-full bg-glass-fill-elevated" />
+              <div className="h-4 w-3/4 rounded bg-glass-fill-elevated" />
+              <div className="h-3 w-1/2 rounded bg-glass-fill-elevated" />
+              <div className="h-3 w-full rounded bg-glass-fill-elevated" />
             </GlassCard>
           ))}
         </div>
@@ -461,11 +461,11 @@ export function OpportunitiesScreen() {
 
       {/* Error */}
       {status === "error" && (
-        <GlassCard className="p-8 text-center space-y-2 border-[rgba(232,93,93,0.2)]">
-          <p className="text-sm font-medium text-[#EAEDF3]">
+        <GlassCard className="p-8 text-center space-y-2 border-destructive/20">
+          <p className="text-sm font-medium text-foreground">
             Failed to load opportunities.
           </p>
-          <p className="text-xs text-[#5C6078]">Try refreshing the page.</p>
+          <p className="text-xs text-muted-foreground">Try refreshing the page.</p>
         </GlassCard>
       )}
 
@@ -506,16 +506,16 @@ export function OpportunitiesScreen() {
 
       {/* Submit CTA */}
       <GlassCard className="mt-10 p-8 text-center space-y-2 border-dashed">
-        <p className="text-sm font-medium text-[#EAEDF3]">
+        <p className="text-sm font-medium text-foreground">
           Know an opportunity we should list?
         </p>
-        <p className="text-xs text-[#5C6078] max-w-md mx-auto">
+        <p className="text-xs text-muted-foreground max-w-md mx-auto">
           We&apos;re curating grants, programs, and resources for Buffalo
           builders. Reach out to add yours.
         </p>
         <a
           href="mailto:laney@buffaloprojects.com?subject=Opportunity Submission"
-          className="inline-block mt-2 text-xs font-medium text-[#3B82F6] hover:text-[#3B82F6]/80 transition-colors"
+          className="inline-block mt-2 text-xs font-medium text-primary hover:text-primary/80 transition-colors"
         >
           Submit an opportunity &rarr;
         </a>

@@ -116,13 +116,13 @@ export function ProjectsScreen() {
     return (
       <PageShell title="Projects" maxWidth="4xl">
         <div className="animate-pulse space-y-4">
-          <div className="h-4 bg-[rgba(255,255,255,0.06)] rounded w-1/3" />
+          <div className="h-4 bg-glass-fill-elevated rounded w-1/3" />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {Array.from({ length: 4 }).map((_, i) => (
               <GlassCard key={i} className="p-5 space-y-3">
-                <div className="h-5 bg-[rgba(255,255,255,0.06)] rounded w-2/3" />
-                <div className="h-3 bg-[rgba(255,255,255,0.06)] rounded w-full" />
-                <div className="h-3 bg-[rgba(255,255,255,0.06)] rounded w-1/2" />
+                <div className="h-5 bg-glass-fill-elevated rounded w-2/3" />
+                <div className="h-3 bg-glass-fill-elevated rounded w-full" />
+                <div className="h-3 bg-glass-fill-elevated rounded w-1/2" />
               </GlassCard>
             ))}
           </div>
@@ -242,7 +242,7 @@ export function ProjectsScreen() {
         {/* ── Add Project Form ──────────────────────────────────── */}
         {showForm && (
           <GlassCard className="p-5 space-y-4">
-            <h3 className="text-sm font-medium text-[#EAEDF3]">New Project</h3>
+            <h3 className="text-sm font-medium text-foreground">New Project</h3>
             <div className="space-y-3">
               <div>
                 <label
@@ -468,10 +468,10 @@ function ProjectCard({
         href={`/dashboard/projects/${project.id}`}
         className="block no-underline cursor-pointer"
       >
-        <GlassCard className="p-5 space-y-3 hover:border-[rgba(255,255,255,0.1)]">
+        <GlassCard className="p-5 space-y-3 hover:border-glass-border">
           {/* Title + Privacy */}
           <div className="flex items-start justify-between gap-3">
-            <h3 className="font-semibold text-[#EAEDF3] tracking-tight">
+            <h3 className="font-semibold text-foreground tracking-tight">
               {project.title}
             </h3>
             <InlineBadge
@@ -485,13 +485,13 @@ function ProjectCard({
 
           {/* Description */}
           {project.description && (
-            <p className="text-sm text-[#8B8FA5] line-clamp-3 leading-relaxed">
+            <p className="text-sm text-foreground-secondary line-clamp-3 leading-relaxed">
               {project.description}
             </p>
           )}
 
           {/* Meta row */}
-          <div className="flex items-center gap-3 text-[10px] text-[#5C6078]">
+          <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
             {lastActive && (
               <span className="flex items-center gap-1">
                 <IconClock size={10} />
@@ -516,7 +516,7 @@ function ProjectCard({
                   href={project.projectUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 rounded-full bg-[rgba(59,130,246,0.06)] border border-[rgba(59,130,246,0.125)] px-3 py-1 text-xs text-[#3B82F6]/80 hover:text-[#3B82F6] transition-all"
+                  className="flex items-center gap-1.5 rounded-full bg-primary/5 border border-primary/10 px-3 py-1 text-xs text-primary/80 hover:text-primary transition-all"
                 >
                   <IconExternalLink size={12} />
                   <span>Site</span>
@@ -527,7 +527,7 @@ function ProjectCard({
                   href={project.githubRepoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 rounded-full bg-[rgba(255,255,255,0.024)] border border-[rgba(255,255,255,0.063)] px-3 py-1 text-xs text-[#8B8FA5] hover:text-[#EAEDF3] transition-all"
+                  className="flex items-center gap-1.5 rounded-full bg-glass-fill border border-glass-border px-3 py-1 text-xs text-foreground-secondary hover:text-foreground transition-all"
                 >
                   <IconBrandGithub size={12} />
                   <span>GitHub</span>

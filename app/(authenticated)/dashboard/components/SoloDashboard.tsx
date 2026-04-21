@@ -225,11 +225,11 @@ function CompactOpportunityCard({ opp }: { opp: Opportunity }) {
       rel={opp.link ? "noopener noreferrer" : undefined}
       className="block no-underline group shrink-0 w-72"
     >
-      <GlassCard className="p-4 h-full space-y-2 hover:border-[rgba(59,130,246,0.2)]">
+      <GlassCard className="p-4 h-full space-y-2 hover:border-primary/20">
         <div className="flex items-center justify-between gap-2">
           <span
             className={`text-[9px] font-medium uppercase tracking-wider ${
-              TYPE_COLORS[opp.type] ?? "text-[#8B8FA5]"
+              TYPE_COLORS[opp.type] ?? "text-foreground-secondary"
             }`}
           >
             {opp.type}
@@ -237,7 +237,7 @@ function CompactOpportunityCard({ opp }: { opp: Opportunity }) {
           {opp.deadline && (
             <span
               className={`inline-flex items-center gap-1 text-[10px] font-medium ${
-                urgent ? "text-[#F59E0B]" : "text-[#5C6078]"
+                urgent ? "text-warning" : "text-muted-foreground"
               }`}
             >
               {urgent && <IconFlame size={10} stroke={1.5} />}
@@ -245,10 +245,10 @@ function CompactOpportunityCard({ opp }: { opp: Opportunity }) {
             </span>
           )}
         </div>
-        <p className="text-sm font-medium text-[#EAEDF3] leading-snug line-clamp-2 group-hover:text-[#3B82F6] transition-colors">
+        <p className="text-sm font-medium text-foreground leading-snug line-clamp-2 group-hover:text-primary transition-colors">
           {opp.title}
         </p>
-        <p className="text-[11px] text-[#8B8FA5]">{opp.organization}</p>
+        <p className="text-[11px] text-foreground-secondary">{opp.organization}</p>
       </GlassCard>
     </Link>
   );
@@ -422,15 +422,15 @@ function StudioProjectCard({
       className="block no-underline group"
     >
       <m.div variants={staggerItem}>
-        <GlassCard className="p-4 h-full hover:border-[rgba(255,255,255,0.1)]">
+        <GlassCard className="p-4 h-full hover:border-glass-border-hover">
           <div className="flex items-start justify-between gap-2 mb-2">
-            <p className="text-sm font-semibold text-[#EAEDF3] truncate group-hover:text-[#3B82F6] transition-colors">
+            <p className="text-sm font-semibold text-foreground truncate group-hover:text-primary transition-colors">
               {title}
             </p>
             <div className="flex items-center gap-2 shrink-0">
               {privacy === "public" && <StatusDot status="online" size="sm" />}
               {lastActiveLabel && (
-                <span className="text-[10px] text-[#5C6078] whitespace-nowrap">
+                <span className="text-[10px] text-muted-foreground whitespace-nowrap">
                   {lastActiveLabel}
                 </span>
               )}
@@ -441,17 +441,17 @@ function StudioProjectCard({
               {miniCells.map((active, i) => (
                 <div
                   key={i}
-                  className={`h-2 w-2 rounded-sm ${active ? "bg-[#5CB85C]/60" : "bg-[rgba(255,255,255,0.024)]"}`}
+                  className={`h-2 w-2 rounded-sm ${active ? "bg-success/60" : "bg-glass-fill"}`}
                 />
               ))}
             </div>
             {entryCount > 0 && (
-              <span className="text-[10px] font-mono text-[#8B8FA5]">
+              <span className="text-[10px] font-mono text-foreground-secondary">
                 {entryCount} entr{entryCount !== 1 ? "ies" : "y"}
               </span>
             )}
           </div>
-          <p className="text-xs text-[#5C6078] line-clamp-2">
+          <p className="text-xs text-muted-foreground line-clamp-2">
             {description || "No description yet"}
           </p>
         </GlassCard>
@@ -692,7 +692,7 @@ export function SoloDashboard({
 
                 {/* No entries yet */}
                 {recentEntries.length === 0 && (
-                  <p className="text-xs text-[#5C6078] px-3">
+                  <p className="text-xs text-muted-foreground px-3">
                     No activity yet. Push a commit or log what you shipped.
                   </p>
                 )}
@@ -701,10 +701,10 @@ export function SoloDashboard({
               /* ── Empty: No Projects (Onboarding-as-layout) ──── */
               <GlassCard variant="accent" className="p-8 space-y-5">
                 <div>
-                  <h1 className="text-2xl font-semibold tracking-tight text-[#EAEDF3] md:text-3xl">
+                  <h1 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
                     {displayName}
                   </h1>
-                  <p className="mt-2 text-sm text-[#8B8FA5]">
+                  <p className="mt-2 text-sm text-foreground-secondary">
                     Your page builds itself as you add projects and connect
                     tools.
                   </p>
@@ -712,7 +712,7 @@ export function SoloDashboard({
 
                 {!showCreateForm ? (
                   <div className="space-y-4">
-                    <p className="text-base font-medium text-[#EAEDF3]">
+                    <p className="text-base font-medium text-foreground">
                       What are you building?
                     </p>
                     <div className="flex items-center gap-3">
@@ -733,7 +733,7 @@ export function SoloDashboard({
                     {!hasGithub && (
                       <Link
                         href="/dashboard/integrations"
-                        className="inline-flex items-center gap-1.5 text-xs text-[#8B8FA5] hover:text-[#EAEDF3] transition-colors no-underline"
+                        className="inline-flex items-center gap-1.5 text-xs text-foreground-secondary hover:text-foreground transition-colors no-underline"
                       >
                         <IconBrandGithub size={14} stroke={1.5} />
                         Connect GitHub to auto-import repos
@@ -808,11 +808,11 @@ export function SoloDashboard({
                 {/* Page health */}
                 {builder.handle && (
                   <GlassCard className="p-4 space-y-2">
-                    <p className="text-[10px] font-mono uppercase tracking-wider text-[#8B8FA5]">
+                    <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
                       Your Page
                     </p>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono text-[#EAEDF3]/80 truncate">
+                      <span className="text-xs font-mono text-foreground/80 truncate">
                         buffaloprojects.com/b/{builder.handle}
                       </span>
                       <StatusDot
@@ -820,7 +820,7 @@ export function SoloDashboard({
                         size="sm"
                       />
                       <span
-                        className={`text-[9px] font-medium uppercase tracking-wider ${publicCount > 0 ? "text-[#5CB85C]" : "text-[#5C6078]"}`}
+                        className={`text-[9px] font-medium uppercase tracking-wider ${publicCount > 0 ? "text-success" : "text-muted-foreground"}`}
                       >
                         {publicCount > 0 ? "Live" : "Draft"}
                       </span>
@@ -829,7 +829,7 @@ export function SoloDashboard({
                       href={`/b/${builder.handle}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[11px] text-[#3B82F6] hover:text-[#3B82F6]/80 transition-colors no-underline"
+                      className="inline-flex items-center gap-1 text-[11px] text-primary hover:text-primary/80 transition-colors no-underline"
                     >
                       Preview
                       <IconExternalLink size={11} stroke={1.5} />
@@ -839,34 +839,34 @@ export function SoloDashboard({
 
                 {/* Quick stats */}
                 <GlassCard className="p-4 space-y-2">
-                  <p className="text-[10px] font-mono uppercase tracking-wider text-[#8B8FA5]">
+                  <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
                     Stats
                   </p>
                   <div className="flex items-center gap-5">
                     <div className="flex items-baseline gap-1">
-                      <span className="text-lg font-semibold tabular-nums text-[#EAEDF3]">
+                      <span className="text-lg font-semibold tabular-nums text-foreground">
                         {allProjects.length}
                       </span>
-                      <span className="text-[10px] text-[#5C6078]">
+                      <span className="text-[10px] text-muted-foreground">
                         project{allProjects.length !== 1 ? "s" : ""}
                       </span>
                     </div>
                     {allEntries.length > 0 && (
                       <div className="flex items-baseline gap-1">
-                        <span className="text-lg font-semibold tabular-nums text-[#EAEDF3]">
+                        <span className="text-lg font-semibold tabular-nums text-foreground">
                           {allEntries.length}
                         </span>
-                        <span className="text-[10px] text-[#5C6078]">
+                        <span className="text-[10px] text-muted-foreground">
                           entries
                         </span>
                       </div>
                     )}
                     {streakDays > 0 && (
                       <div className="flex items-baseline gap-1">
-                        <span className="text-lg font-semibold tabular-nums text-[#3B82F6]">
+                        <span className="text-lg font-semibold tabular-nums text-primary">
                           {streakDays}
                         </span>
-                        <span className="text-[10px] text-[#5C6078]">
+                        <span className="text-[10px] text-muted-foreground">
                           day{streakDays !== 1 ? "s" : ""} this week
                         </span>
                       </div>
@@ -947,18 +947,18 @@ export function SoloDashboard({
 
           {/* ── Integrations ───────────────────────────────────── */}
           <m.div variants={staggerItem}>
-            <p className="text-[10px] font-mono uppercase tracking-wider text-[#8B8FA5] mb-3">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary mb-3">
               Integrations
             </p>
             <div className="flex items-center gap-3">
               <Link href="/dashboard/integrations" className="no-underline">
-                <GlassCard className="flex items-center gap-2 px-3 py-2.5 hover:border-[rgba(255,255,255,0.1)]">
+                <GlassCard className="flex items-center gap-2 px-3 py-2.5 hover:border-glass-border-hover">
                   <IconBrandGithub
                     size={14}
                     stroke={1.5}
-                    className={hasGithub ? "text-[#EAEDF3]" : "text-[#5C6078]"}
+                    className={hasGithub ? "text-foreground" : "text-muted-foreground"}
                   />
-                  <span className="text-xs text-[#EAEDF3]">GitHub</span>
+                  <span className="text-xs text-foreground">GitHub</span>
                   <StatusDot
                     status={hasGithub ? "online" : "offline"}
                     size="sm"
@@ -966,13 +966,13 @@ export function SoloDashboard({
                 </GlassCard>
               </Link>
               <Link href="/dashboard/integrations" className="no-underline">
-                <GlassCard className="flex items-center gap-2 px-3 py-2.5 hover:border-[rgba(255,255,255,0.1)]">
+                <GlassCard className="flex items-center gap-2 px-3 py-2.5 hover:border-glass-border-hover">
                   <IconPlugConnected
                     size={14}
                     stroke={1.5}
-                    className="text-[#5C6078]"
+                    className="text-muted-foreground"
                   />
-                  <span className="text-xs text-[#8B8FA5]">More</span>
+                  <span className="text-xs text-foreground-secondary">More</span>
                 </GlassCard>
               </Link>
             </div>

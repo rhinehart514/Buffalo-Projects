@@ -55,21 +55,21 @@ function IntegrationRow({
       {/* Content */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <p className="text-sm font-medium text-[#EAEDF3]">{name}</p>
+          <p className="text-sm font-medium text-foreground">{name}</p>
           {comingSoon && (
-            <span className="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-[rgba(255,255,255,0.04)] text-[#5C6078]">
+            <span className="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-glass-fill-elevated text-muted-foreground">
               Soon
             </span>
           )}
         </div>
-        <p className="text-xs text-[#5C6078] mt-0.5">{description}</p>
+        <p className="text-xs text-muted-foreground mt-0.5">{description}</p>
       </div>
 
       {/* Status / Action */}
       {connected ? (
         <div className="shrink-0 flex items-center gap-2">
-          <span className="text-xs text-[#5C6078]">{detail}</span>
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[rgba(34,197,94,0.1)] border border-[rgba(34,197,94,0.2)]">
+          <span className="text-xs text-muted-foreground">{detail}</span>
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-muted border border-success/20">
             <IconCheck size={12} className="text-emerald-400" />
             <span className="text-[11px] font-medium text-emerald-400">
               Connected
@@ -78,13 +78,13 @@ function IntegrationRow({
         </div>
       ) : comingSoon ? (
         <div className="shrink-0">
-          <span className="text-xs text-[#5C6078]">Notify me</span>
+          <span className="text-xs text-muted-foreground">Notify me</span>
         </div>
       ) : (
         <button
           onClick={onConnect}
           disabled={connecting}
-          className="shrink-0 flex items-center gap-1 text-sm text-[#3B82F6] hover:text-[#3B82F6]/80 transition-colors disabled:opacity-50"
+          className="shrink-0 flex items-center gap-1 text-sm text-primary hover:text-primary/80 transition-colors disabled:opacity-50"
         >
           {connecting ? "Connecting..." : "Connect"}
           <IconChevronRight size={14} />
@@ -109,19 +109,17 @@ function SectionGroup({
       animate={{ opacity: 1, y: 0 }}
       className="space-y-2"
     >
-      <h2 className="text-[10px] font-mono uppercase tracking-wider text-[#5C6078] px-1">
+      <h2 className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground px-1">
         {title}
       </h2>
       <div
-        className="rounded-2xl border overflow-hidden"
+        className="rounded-2xl border border-glass-border bg-glass-fill overflow-hidden"
         style={{
-          background: "rgba(255,255,255,0.024)",
-          borderColor: "rgba(255,255,255,0.063)",
           backdropFilter: "blur(56px)",
           WebkitBackdropFilter: "blur(56px)",
         }}
       >
-        <div className="divide-y divide-[rgba(255,255,255,0.04)] px-4">
+        <div className="divide-y divide-divider px-4">
           {children}
         </div>
       </div>
@@ -229,17 +227,17 @@ export function IntegrationsScreen() {
   // Auth check screens
   if (!authLoading && !user) {
     return (
-      <div className="min-h-screen bg-[#080C16] flex items-center justify-center px-6">
+      <div className="min-h-screen bg-background flex items-center justify-center px-6">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-[#EAEDF3]">
+          <h1 className="text-2xl font-bold text-foreground">
             Sign in required
           </h1>
-          <p className="mt-3 text-sm text-[#8B8FA5]">
+          <p className="mt-3 text-sm text-foreground-secondary">
             You need to be signed in to connect accounts.
           </p>
           <Link
             href="/signin"
-            className="mt-6 inline-block rounded-full bg-[#3B82F6] px-6 py-3 text-sm font-medium text-white"
+            className="mt-6 inline-block rounded-full bg-primary px-6 py-3 text-sm font-medium text-white"
           >
             Sign in
           </Link>
@@ -263,8 +261,7 @@ export function IntegrationsScreen() {
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-20 rounded-2xl animate-pulse"
-                style={{ background: "rgba(255,255,255,0.03)" }}
+                className="h-20 rounded-2xl animate-pulse bg-glass-fill"
               />
             ))}
           </div>
@@ -275,16 +272,16 @@ export function IntegrationsScreen() {
 
   if (viewState === "error" || viewState === "not-builder") {
     return (
-      <div className="min-h-screen bg-[#080C16] flex items-center justify-center px-6">
+      <div className="min-h-screen bg-background flex items-center justify-center px-6">
         <div className="text-center">
-          <h1 className="text-xl font-bold text-[#EAEDF3]">
+          <h1 className="text-xl font-bold text-foreground">
             {viewState === "not-builder"
               ? "Complete onboarding first"
               : "Something went wrong"}
           </h1>
           <Link
             href="/dashboard"
-            className="mt-4 inline-block text-sm text-[#3B82F6]"
+            className="mt-4 inline-block text-sm text-primary"
           >
             Back to Dashboard
           </Link>
@@ -336,10 +333,10 @@ export function IntegrationsScreen() {
           animate={{ opacity: 1, y: 0 }}
           className="mb-10"
         >
-          <h1 className="text-2xl font-bold text-[#EAEDF3] tracking-tight">
+          <h1 className="text-2xl font-bold text-foreground tracking-tight">
             Connected Accounts
           </h1>
-          <p className="mt-2 text-sm text-[#5C6078]">
+          <p className="mt-2 text-sm text-muted-foreground">
             Link your tools to auto-populate your builder page.
           </p>
         </m.div>
@@ -350,7 +347,7 @@ export function IntegrationsScreen() {
           <SectionGroup title="Developer Tools">
             <IntegrationRow
               icon={<IconBrandGithub size={20} className="text-white" />}
-              iconBg="rgba(255,255,255,0.1)"
+              iconBg="var(--glass-fill-strong)"
               name="GitHub"
               description="Sync repos, languages, and commit activity"
               connected={hasGithub}
@@ -380,10 +377,10 @@ export function IntegrationsScreen() {
                     <IconBrandLinkedin size={20} className="text-[#0a66c2]" />
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-[#EAEDF3]">
+                    <p className="text-sm font-medium text-foreground">
                       LinkedIn
                     </p>
-                    <p className="text-xs text-[#5C6078]">
+                    <p className="text-xs text-muted-foreground">
                       Paste your profile URL
                     </p>
                   </div>
@@ -394,16 +391,12 @@ export function IntegrationsScreen() {
                     value={linkedinUrl}
                     onChange={(e) => setLinkedinUrl(e.target.value)}
                     placeholder="https://linkedin.com/in/your-handle"
-                    className="flex-1 h-10 rounded-xl border bg-transparent px-4 text-sm text-[#EAEDF3] placeholder:text-[#5C6078] outline-none transition-colors"
-                    style={{
-                      borderColor: "rgba(255,255,255,0.08)",
-                      background: "rgba(255,255,255,0.02)",
-                    }}
+                    className="flex-1 h-10 rounded-xl border border-glass-border bg-glass-fill/50 px-4 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors"
                   />
                   <button
                     onClick={() => void handleLinkedInSave()}
                     disabled={!linkedinUrl.trim() || connecting === "linkedin"}
-                    className="shrink-0 h-10 px-5 rounded-xl bg-[#3B82F6] text-sm font-medium text-white disabled:opacity-40 transition-opacity"
+                    className="shrink-0 h-10 px-5 rounded-xl bg-primary text-sm font-medium text-white disabled:opacity-40 transition-opacity"
                   >
                     {connecting === "linkedin" ? "Saving..." : "Save"}
                   </button>
@@ -453,7 +446,7 @@ export function IntegrationsScreen() {
           >
             <Link
               href={`/b/${builder.handle}`}
-              className="text-sm text-[#3B82F6] hover:text-[#3B82F6]/80 transition-colors"
+              className="text-sm text-primary hover:text-primary/80 transition-colors"
             >
               View your builder page &rarr;
             </Link>

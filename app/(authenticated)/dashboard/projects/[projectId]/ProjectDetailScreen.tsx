@@ -54,13 +54,7 @@ function GlassCard({
 }) {
   return (
     <div
-      className={`rounded-2xl border p-5 ${className}`}
-      style={{
-        background: "rgba(255,255,255,0.024)",
-        borderColor: "rgba(255,255,255,0.063)",
-        backdropFilter: "blur(56px)",
-        WebkitBackdropFilter: "blur(56px)",
-      }}
+      className={`rounded-2xl border bg-glass-fill border-glass-border backdrop-blur-[56px] p-5 ${className}`}
     >
       {children}
     </div>
@@ -85,8 +79,8 @@ function TabButton({
       onClick={onClick}
       className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
         active
-          ? "bg-[#3B82F6] text-white shadow-[0_0_20px_rgba(59,130,246,0.25)]"
-          : "text-[#8B8FA5] hover:text-[#EAEDF3] hover:bg-[rgba(255,255,255,0.04)]"
+          ? "bg-primary text-white shadow-[0_0_20px_rgba(59,130,246,0.25)]"
+          : "text-foreground-secondary hover:text-foreground hover:bg-glass-fill-elevated"
       }`}
     >
       <Icon size={16} />
@@ -118,14 +112,14 @@ function PrivacyOption({
       onClick={onClick}
       className={`flex items-center gap-3 p-4 rounded-xl border text-left transition-all ${
         active
-          ? "border-[#3B82F6]/40 bg-[#3B82F6]/[0.08]"
-          : "border-[rgba(255,255,255,0.06)] bg-[rgba(255,255,255,0.02)] hover:border-[rgba(255,255,255,0.1)]"
+          ? "border-primary/40 bg-primary/[0.08]"
+          : "border-glass-border bg-glass-fill hover:border-glass-border-hover"
       }`}
     >
-      <Icon size={18} className={active ? option.color : "text-[#5C6078]"} />
+      <Icon size={18} className={active ? option.color : "text-muted-foreground"} />
       <div>
-        <p className="text-sm font-medium text-[#EAEDF3]">{option.label}</p>
-        <p className="text-[11px] text-[#5C6078] leading-tight">
+        <p className="text-sm font-medium text-foreground">{option.label}</p>
+        <p className="text-[11px] text-muted-foreground leading-tight">
           {option.desc}
         </p>
       </div>
@@ -156,19 +150,14 @@ function EditableField({
   icon?: ReactNode;
   saved?: boolean;
 }) {
-  const inputStyles = {
-    background: "rgba(255,255,255,0.02)",
-    borderColor: "rgba(255,255,255,0.08)",
-  };
-
   return (
     <div>
-      <label className="flex items-center gap-2 text-xs font-medium text-[#8B8FA5] mb-2">
+      <label className="flex items-center gap-2 text-xs font-medium text-foreground-secondary mb-2">
         {icon}
         {label}
-        {required && <span className="text-red-400">*</span>}
+        {required && <span className="text-destructive">*</span>}
         {saved && (
-          <span className="flex items-center gap-0.5 text-emerald-400 text-[10px]">
+          <span className="flex items-center gap-0.5 text-success text-[10px]">
             <IconCheck size={10} />
             saved
           </span>
@@ -180,8 +169,7 @@ function EditableField({
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           rows={4}
-          className="w-full rounded-xl border px-4 py-3 text-sm text-[#EAEDF3] placeholder:text-[#5C6078] outline-none resize-none transition-colors focus:border-[#3B82F6]/40"
-          style={inputStyles}
+          className="w-full rounded-xl border bg-glass-fill border-glass-border px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none resize-none transition-colors focus:border-primary/40"
         />
       ) : (
         <input
@@ -189,8 +177,7 @@ function EditableField({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="w-full h-11 rounded-xl border px-4 text-sm text-[#EAEDF3] placeholder:text-[#5C6078] outline-none transition-colors focus:border-[#3B82F6]/40"
-          style={inputStyles}
+          className="w-full h-11 rounded-xl border bg-glass-fill border-glass-border px-4 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-primary/40"
         />
       )}
     </div>
@@ -417,14 +404,14 @@ export function ProjectDetailScreen() {
 
   if (!project) {
     return (
-      <div className="min-h-screen bg-[#080C16] flex items-center justify-center px-6">
+      <div className="min-h-screen bg-background flex items-center justify-center px-6">
         <div className="text-center">
-          <h1 className="text-xl font-bold text-[#EAEDF3]">
+          <h1 className="text-xl font-bold text-foreground">
             Project not found
           </h1>
           <Link
             href="/dashboard/projects"
-            className="mt-4 inline-block text-sm text-[#3B82F6]"
+            className="mt-4 inline-block text-sm text-primary"
           >
             Back to Projects
           </Link>
@@ -445,7 +432,7 @@ export function ProjectDetailScreen() {
       icon: IconLock,
       label: "Private",
       desc: "Only you",
-      color: "text-[#8B8FA5]",
+      color: "text-foreground-secondary",
     },
     {
       key: "link",
@@ -510,7 +497,7 @@ export function ProjectDetailScreen() {
         >
           <Link
             href="/dashboard/projects"
-            className="inline-flex items-center gap-1.5 text-sm text-[#5C6078] hover:text-[#EAEDF3] transition-colors"
+            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
             <IconArrowLeft size={16} />
             Projects
@@ -532,24 +519,23 @@ export function ProjectDetailScreen() {
             />
           ) : (
             <div
-              className="h-32 rounded-2xl mb-6 flex items-center justify-center"
+              className="h-32 rounded-2xl mb-6 flex items-center justify-center border border-dashed border-glass-border"
               style={{
                 background:
                   "linear-gradient(135deg, rgba(59,130,246,0.1) 0%, rgba(99,102,241,0.05) 100%)",
-                border: "1px dashed rgba(255,255,255,0.1)",
               }}
             >
-              <IconPhoto size={32} className="text-[#5C6078]" />
+              <IconPhoto size={32} className="text-muted-foreground" />
             </div>
           )}
 
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h1 className="text-2xl md:text-3xl font-bold text-[#EAEDF3] tracking-tight">
+              <h1 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight">
                 {project.title}
               </h1>
               {project.description && (
-                <p className="mt-2 text-sm text-[#8B8FA5] max-w-xl">
+                <p className="mt-2 text-sm text-foreground-secondary max-w-xl">
                   {project.description}
                 </p>
               )}
@@ -562,7 +548,7 @@ export function ProjectDetailScreen() {
                       href={form.projectUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs text-[#3B82F6] hover:text-[#3B82F6]/80 transition-colors"
+                      className="inline-flex items-center gap-1.5 text-xs text-primary hover:text-primary/80 transition-colors"
                     >
                       <IconExternalLink size={14} />
                       Visit site
@@ -573,7 +559,7 @@ export function ProjectDetailScreen() {
                       href={form.githubRepoUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs text-[#8B8FA5] hover:text-[#EAEDF3] transition-colors"
+                      className="inline-flex items-center gap-1.5 text-xs text-foreground-secondary hover:text-foreground transition-colors"
                     >
                       <IconBrandGithub size={14} />
                       View code
@@ -587,7 +573,7 @@ export function ProjectDetailScreen() {
             <button
               onClick={() => void handleSave()}
               disabled={dirty.size === 0 || saving}
-              className="shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#3B82F6] text-sm font-medium text-white disabled:opacity-30 transition-opacity"
+              className="shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-sm font-medium text-white disabled:opacity-30 transition-opacity"
             >
               <IconDeviceFloppy size={16} />
               {saving ? "Saving..." : "Save"}
@@ -626,7 +612,7 @@ export function ProjectDetailScreen() {
               {/* Left Column */}
               <div className="space-y-6">
                 <GlassCard>
-                  <h3 className="text-sm font-semibold text-[#EAEDF3] mb-4">
+                  <h3 className="text-sm font-semibold text-foreground mb-4">
                     Details
                   </h3>
                   <div className="space-y-4">
@@ -649,7 +635,7 @@ export function ProjectDetailScreen() {
                 </GlassCard>
 
                 <GlassCard>
-                  <h3 className="text-sm font-semibold text-[#EAEDF3] mb-4">
+                  <h3 className="text-sm font-semibold text-foreground mb-4">
                     Links
                   </h3>
                   <div className="space-y-4">
@@ -668,7 +654,7 @@ export function ProjectDetailScreen() {
                       placeholder="https://github.com/you/repo"
                       type="url"
                       icon={
-                        <IconBrandGithub size={12} className="text-[#5C6078]" />
+                        <IconBrandGithub size={12} className="text-muted-foreground" />
                       }
                       saved={savedFields.has("githubRepoUrl")}
                     />
@@ -678,7 +664,7 @@ export function ProjectDetailScreen() {
                       onChange={(v) => updateField("coverImageUrl", v)}
                       placeholder="https://example.com/image.png"
                       type="url"
-                      icon={<IconPhoto size={12} className="text-[#5C6078]" />}
+                      icon={<IconPhoto size={12} className="text-muted-foreground" />}
                       saved={savedFields.has("coverImageUrl")}
                     />
                   </div>
@@ -688,10 +674,10 @@ export function ProjectDetailScreen() {
               {/* Right Column */}
               <div className="space-y-6">
                 <GlassCard>
-                  <h3 className="text-sm font-semibold text-[#EAEDF3] mb-3">
+                  <h3 className="text-sm font-semibold text-foreground mb-3">
                     Impact Metric
                   </h3>
-                  <p className="text-xs text-[#5C6078] mb-4">
+                  <p className="text-xs text-muted-foreground mb-4">
                     Show a key number on your project page.
                   </p>
                   <div className="grid grid-cols-2 gap-3">
@@ -713,7 +699,7 @@ export function ProjectDetailScreen() {
                 </GlassCard>
 
                 <GlassCard>
-                  <h3 className="text-sm font-semibold text-[#EAEDF3] mb-4">
+                  <h3 className="text-sm font-semibold text-foreground mb-4">
                     Visibility
                   </h3>
                   <div className="grid grid-cols-2 gap-2">
@@ -752,10 +738,10 @@ export function ProjectDetailScreen() {
               <GlassCard className="text-center py-12">
                 <IconChartBar
                   size={32}
-                  className="mx-auto text-[#5C6078] mb-3"
+                  className="mx-auto text-muted-foreground mb-3"
                 />
-                <p className="text-sm text-[#8B8FA5]">Insights coming soon</p>
-                <p className="text-xs text-[#5C6078] mt-1">
+                <p className="text-sm text-foreground-secondary">Insights coming soon</p>
+                <p className="text-xs text-muted-foreground mt-1">
                   Track views, clicks, and engagement
                 </p>
               </GlassCard>
@@ -769,31 +755,31 @@ export function ProjectDetailScreen() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
             >
-              <GlassCard className="border-red-500/20">
-                <h3 className="text-sm font-semibold text-red-400 mb-3">
+              <GlassCard className="border-destructive/20">
+                <h3 className="text-sm font-semibold text-destructive mb-3">
                   Danger Zone
                 </h3>
                 {!confirmDelete ? (
                   <button
                     onClick={() => setConfirmDelete(true)}
-                    className="flex items-center gap-2 px-4 py-2 rounded-xl border border-red-500/20 text-sm text-red-400 hover:bg-red-500/10 transition-colors"
+                    className="flex items-center gap-2 px-4 py-2 rounded-xl border border-destructive/20 text-sm text-destructive hover:bg-destructive/10 transition-colors"
                   >
                     <IconTrash size={16} />
                     Delete this project
                   </button>
                 ) : (
                   <div className="flex items-center gap-3">
-                    <p className="text-sm text-[#8B8FA5]">Are you sure?</p>
+                    <p className="text-sm text-foreground-secondary">Are you sure?</p>
                     <button
                       onClick={() => void handleDelete()}
                       disabled={deleting}
-                      className="px-4 py-2 rounded-xl bg-red-500 text-sm font-medium text-white disabled:opacity-50"
+                      className="px-4 py-2 rounded-xl bg-destructive text-sm font-medium text-white disabled:opacity-50"
                     >
                       {deleting ? "Deleting..." : "Yes, delete"}
                     </button>
                     <button
                       onClick={() => setConfirmDelete(false)}
-                      className="px-4 py-2 rounded-xl border border-[rgba(255,255,255,0.1)] text-sm text-[#8B8FA5]"
+                      className="px-4 py-2 rounded-xl border border-glass-border text-sm text-foreground-secondary"
                     >
                       Cancel
                     </button>
@@ -968,7 +954,7 @@ function ProjectWorkLog({ projectId }: { projectId: string }) {
 
   return (
     <GlassCard>
-      <h3 className="text-sm font-semibold text-[#EAEDF3] mb-4">Work Log</h3>
+      <h3 className="text-sm font-semibold text-foreground mb-4">Work Log</h3>
 
       {/* Check-in input */}
       <form
@@ -984,16 +970,12 @@ function ProjectWorkLog({ projectId }: { projectId: string }) {
           onChange={(e) => setInput(e.target.value)}
           placeholder="What did you ship today?"
           disabled={submitting}
-          className="flex-1 h-11 rounded-xl border px-4 text-sm text-[#EAEDF3] placeholder:text-[#5C6078] outline-none transition-colors focus:border-[#3B82F6]/40 disabled:opacity-50"
-          style={{
-            background: "rgba(255,255,255,0.02)",
-            borderColor: "rgba(255,255,255,0.08)",
-          }}
+          className="flex-1 h-11 rounded-xl border bg-glass-fill border-glass-border px-4 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-primary/40 disabled:opacity-50"
         />
         <button
           type="submit"
           disabled={!input.trim() || submitting}
-          className="shrink-0 h-11 px-5 rounded-xl bg-[#3B82F6] text-sm font-medium text-white disabled:opacity-30"
+          className="shrink-0 h-11 px-5 rounded-xl bg-primary text-sm font-medium text-white disabled:opacity-30"
         >
           {submitting ? "..." : "Log it"}
         </button>
@@ -1011,7 +993,7 @@ function ProjectWorkLog({ projectId }: { projectId: string }) {
           ))}
         </div>
       ) : entries.length === 0 ? (
-        <p className="text-sm text-[#5C6078] text-center py-8">
+        <p className="text-sm text-muted-foreground text-center py-8">
           No entries yet. Log your first shipment above.
         </p>
       ) : (
@@ -1019,13 +1001,13 @@ function ProjectWorkLog({ projectId }: { projectId: string }) {
           {entries.slice(0, 20).map((entry) => (
             <div
               key={entry.id}
-              className="flex items-center gap-3 py-3 px-2 rounded-xl hover:bg-[rgba(255,255,255,0.02)] transition-colors group"
+              className="flex items-center gap-3 py-3 px-2 rounded-xl hover:bg-glass-fill transition-colors group"
             >
               <button
                 onClick={() =>
                   void handleToggleVisibility(entry.id, entry.visibility)
                 }
-                className="shrink-0 text-[#5C6078] hover:text-[#EAEDF3] transition-colors"
+                className="shrink-0 text-muted-foreground hover:text-foreground transition-colors"
               >
                 {entry.visibility === "public" ? (
                   <IconWorld size={14} />
@@ -1034,11 +1016,11 @@ function ProjectWorkLog({ projectId }: { projectId: string }) {
                 )}
               </button>
 
-              <p className="flex-1 text-sm text-[#EAEDF3] truncate">
+              <p className="flex-1 text-sm text-foreground truncate">
                 {entry.title}
               </p>
 
-              <span className="shrink-0 text-[11px] font-mono text-[#5C6078]">
+              <span className="shrink-0 text-[11px] font-mono text-muted-foreground">
                 {formatTime(entry.createdAt)}
               </span>
             </div>
@@ -1046,7 +1028,7 @@ function ProjectWorkLog({ projectId }: { projectId: string }) {
           {entries.length > 20 && (
             <Link
               href="/dashboard/log"
-              className="block text-center text-xs text-[#3B82F6] pt-3"
+              className="block text-center text-xs text-primary pt-3"
             >
               View all {entries.length} entries &rarr;
             </Link>
