@@ -114,7 +114,9 @@ export function LogWorkScreen() {
   }, []);
 
   useEffect(() => {
-    if (authLoading) {return;}
+    if (authLoading) {
+      return;
+    }
     if (!user) {
       setLoading(false);
       return;
@@ -123,7 +125,9 @@ export function LogWorkScreen() {
   }, [user, authLoading, fetchEntries]);
 
   const handleAddEntry = useCallback(async () => {
-    if (!newTitle.trim()) {return;}
+    if (!newTitle.trim()) {
+      return;
+    }
     setSubmitting(true);
     try {
       const token = await getIdToken();

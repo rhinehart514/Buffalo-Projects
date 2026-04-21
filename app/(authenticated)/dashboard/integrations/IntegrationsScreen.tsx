@@ -183,7 +183,9 @@ export function IntegrationsScreen() {
   }, []);
 
   const handleLinkedInSave = useCallback(async () => {
-    if (!linkedinUrl.trim()) {return;}
+    if (!linkedinUrl.trim()) {
+      return;
+    }
 
     setConnecting("linkedin");
     try {

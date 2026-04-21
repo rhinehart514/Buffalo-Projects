@@ -227,7 +227,9 @@ export function ProjectDetailScreen() {
     void (async () => {
       try {
         const idToken = await getIdToken();
-        if (!idToken) {return;}
+        if (!idToken) {
+          return;
+        }
 
         const res = await fetch(`/api/builder/projects/${projectId}`, {
           headers: { Authorization: `Bearer ${idToken}` },
@@ -270,12 +272,16 @@ export function ProjectDetailScreen() {
   }, []);
 
   const handleSave = useCallback(async () => {
-    if (dirty.size === 0) {return;}
+    if (dirty.size === 0) {
+      return;
+    }
 
     setSaving(true);
     try {
       const idToken = await getIdToken();
-      if (!idToken) {return;}
+      if (!idToken) {
+        return;
+      }
 
       const updates: Record<string, string> = {};
       for (const field of dirty) {
@@ -316,7 +322,9 @@ export function ProjectDetailScreen() {
     setDeleting(true);
     try {
       const idToken = await getIdToken();
-      if (!idToken) {return;}
+      if (!idToken) {
+        return;
+      }
 
       const res = await fetch(`/api/builder/projects/${projectId}`, {
         method: "DELETE",
@@ -340,11 +348,15 @@ export function ProjectDetailScreen() {
 
   const handlePrivacyChange = useCallback(
     async (privacy: ProjectPrivacy) => {
-      if (!project || privacy === project.privacy) {return;}
+      if (!project || privacy === project.privacy) {
+        return;
+      }
 
       try {
         const idToken = await getIdToken();
-        if (!idToken) {return;}
+        if (!idToken) {
+          return;
+        }
 
         const res = await fetch(`/api/builder/projects/${projectId}`, {
           method: "PUT",
@@ -810,7 +822,9 @@ function ProjectWorkLog({ projectId }: { projectId: string }) {
     void (async () => {
       try {
         const token = await getIdToken();
-        if (!token) {return;}
+        if (!token) {
+          return;
+        }
 
         const res = await fetch(
           `/api/builder/work-entries?projectId=${projectId}`,
@@ -838,7 +852,9 @@ function ProjectWorkLog({ projectId }: { projectId: string }) {
 
   const handleSubmit = useCallback(async () => {
     const title = input.trim();
-    if (!title) {return;}
+    if (!title) {
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -889,7 +905,9 @@ function ProjectWorkLog({ projectId }: { projectId: string }) {
 
       try {
         const token = await getIdToken();
-        if (!token) {return;}
+        if (!token) {
+          return;
+        }
 
         const res = await fetch(`/api/builder/work-entries/${entryId}`, {
           method: "PUT",
@@ -931,12 +949,20 @@ function ProjectWorkLog({ projectId }: { projectId: string }) {
     const now = new Date();
     const diff = now.getTime() - d.getTime();
     const mins = Math.floor(diff / 60000);
-    if (mins < 1) {return "just now";}
-    if (mins < 60) {return `${mins}m ago`;}
+    if (mins < 1) {
+      return "just now";
+    }
+    if (mins < 60) {
+      return `${mins}m ago`;
+    }
     const hours = Math.floor(mins / 60);
-    if (hours < 24) {return `${hours}h ago`;}
+    if (hours < 24) {
+      return `${hours}h ago`;
+    }
     const days = Math.floor(hours / 24);
-    if (days < 7) {return `${days}d ago`;}
+    if (days < 7) {
+      return `${days}d ago`;
+    }
     return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
   };
 
