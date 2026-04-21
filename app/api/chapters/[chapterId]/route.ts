@@ -4,7 +4,7 @@ import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import { adminDb } from "@/services/firebaseAdmin";
 
 interface Params {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ chapterId: string }>;
 }
 
 export async function GET(request: Request, { params }: Params) {
@@ -13,9 +13,9 @@ export async function GET(request: Request, { params }: Params) {
     return rateLimit.response;
   }
 
-  const { slug } = await params;
+  const { chapterId } = await params;
 
-  const chapterSnap = await adminDb.collection("chapters").doc(slug).get();
+  const chapterSnap = await adminDb.collection("chapters").doc(chapterId).get();
   if (!chapterSnap.exists) {
     return NextResponse.json({ error: "Chapter not found" }, { status: 404 });
   }
@@ -28,7 +28,7 @@ export async function GET(request: Request, { params }: Params) {
 
   const cohortsSnap = await adminDb
     .collection("cohorts")
-    .where("chapterId", "==", slug)
+    .where("chapterId", "==", chapterId)
     .where("status", "in", ["active", "completed"])
     .orderBy("startDate", "desc")
     .limit(10)
