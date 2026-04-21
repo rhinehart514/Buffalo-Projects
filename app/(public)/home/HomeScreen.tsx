@@ -255,8 +255,9 @@ export function HomeScreen({ showcase }: { showcase?: BuilderShowcaseData }) {
           data-hero-sub
           className="mt-5 max-w-lg text-[15px] leading-relaxed text-[#a8a49c]"
         >
-          The open-source accelerator for student entrepreneurs and differentiators.
-          Your work becomes a live page. Your peers vouch for it. Opportunities find you.
+          The open-source accelerator for student entrepreneurs and
+          differentiators. Your work becomes a live page. Your peers vouch for
+          it. Opportunities find you.
         </p>
 
         <div data-hero-ctas className="mt-8 flex items-center gap-3">

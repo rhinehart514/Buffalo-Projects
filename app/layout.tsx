@@ -18,7 +18,8 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 export const metadata: Metadata = {
   metadataBase: new URL("https://buffaloprojects.com"),
   title: {
-    default: "Buffalo Projects — The open-source accelerator for student entrepreneurs",
+    default:
+      "Buffalo Projects — The open-source accelerator for student entrepreneurs",
     template: "%s | Buffalo Projects",
   },
   description:
@@ -64,7 +65,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buffalo Projects — The open-source accelerator for student entrepreneurs",
+    title:
+      "Buffalo Projects — The open-source accelerator for student entrepreneurs",
     description:
       "An open-source accelerator for student entrepreneurs and differentiators. Your projects, your vouches, your opportunities — one page that stays current. Open to any student.",
     images: ["/og-image.png"],

@@ -42,10 +42,12 @@ const jsonLd = {
 };
 
 export const metadata: Metadata = {
-  title: "Buffalo Projects — The open-source accelerator for student entrepreneurs",
+  title:
+    "Buffalo Projects — The open-source accelerator for student entrepreneurs",
   description: DESCRIPTION,
   openGraph: {
-    title: "Buffalo Projects — The open-source accelerator for student entrepreneurs",
+    title:
+      "Buffalo Projects — The open-source accelerator for student entrepreneurs",
     description: DESCRIPTION,
     url: SITE_URL,
     siteName: SITE_NAME,
@@ -62,7 +64,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buffalo Projects — The open-source accelerator for student entrepreneurs",
+    title:
+      "Buffalo Projects — The open-source accelerator for student entrepreneurs",
     description: DESCRIPTION,
     images: [`${SITE_URL}/og.png`],
   },

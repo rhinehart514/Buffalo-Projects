@@ -8,17 +8,17 @@ Every surface is a frosted glass panel floating over a dark void. Translucent fi
 
 ## Colors
 
-| Token | Value | Usage |
-|-------|-------|-------|
-| `--background` | `#0A0D14` | App background, deepest layer |
-| `--surface` | `#0E1119` | Base surface |
-| `--foreground` | `#EAEDF3` | Headlines, primary text |
-| `--foreground-secondary` | `#8B8FA5` | Supporting text, labels |
-| `--muted-foreground` | `#5C6078` | De-emphasized, timestamps, metadata |
-| `--primary` | `#3B82F6` | Blue accent — links, active states, icons |
-| `--success` | `#5CB85C` | Success states |
-| `--warning` | `#F59E0B` | Warning states |
-| `--destructive` | `#E85D5D` | Error/destructive states |
+| Token                    | Value     | Usage                                     |
+| ------------------------ | --------- | ----------------------------------------- |
+| `--background`           | `#0A0D14` | App background, deepest layer             |
+| `--surface`              | `#0E1119` | Base surface                              |
+| `--foreground`           | `#EAEDF3` | Headlines, primary text                   |
+| `--foreground-secondary` | `#8B8FA5` | Supporting text, labels                   |
+| `--muted-foreground`     | `#5C6078` | De-emphasized, timestamps, metadata       |
+| `--primary`              | `#3B82F6` | Blue accent — links, active states, icons |
+| `--success`              | `#5CB85C` | Success states                            |
+| `--warning`              | `#F59E0B` | Warning states                            |
+| `--destructive`          | `#E85D5D` | Error/destructive states                  |
 
 ### Text Hierarchy
 
@@ -34,28 +34,30 @@ Every card, panel, and container uses glass treatment. No opaque card background
 ### Default Glass Card
 
 ```css
-background: rgba(255, 255, 255, 0.024);       /* .glass */
+background: rgba(255, 255, 255, 0.024); /* .glass */
 border: 1px solid rgba(255, 255, 255, 0.063);
 backdrop-filter: blur(56px);
-box-shadow: 0 8px 40px rgba(0,0,0,0.1),
-            inset 0 1px 0 rgba(255,255,255,0.03);
+box-shadow:
+  0 8px 40px rgba(0, 0, 0, 0.1),
+  inset 0 1px 0 rgba(255, 255, 255, 0.03);
 border-radius: 20px;
 ```
 
 ### Elevated Glass (stat cards, modals)
 
 ```css
-background: rgba(255, 255, 255, 0.05);        /* .glass-strong */
+background: rgba(255, 255, 255, 0.05); /* .glass-strong */
 border: 1px solid rgba(255, 255, 255, 0.094);
 ```
 
 ### Accent Glass (featured content, session cards)
 
 ```css
-background: rgba(255, 255, 255, 0.04);        /* .glass-accent */
+background: rgba(255, 255, 255, 0.04); /* .glass-accent */
 border: 1px solid rgba(59, 130, 246, 0.094);
-box-shadow: 0 8px 40px rgba(59,130,246,0.05),
-            inset 0 1px 0 rgba(59,130,246,0.06);
+box-shadow:
+  0 8px 40px rgba(59, 130, 246, 0.05),
+  inset 0 1px 0 rgba(59, 130, 246, 0.06);
 ```
 
 ### Glass Row Items (list items, opportunity rows)
@@ -68,23 +70,23 @@ border-radius: 14px;
 
 ### CSS Utility Classes
 
-| Class | Fill | Border | Usage |
-|-------|------|--------|-------|
-| `.glass` | `0.024` | `0.063` | Default cards, panels |
-| `.glass-elevated` | `0.04` | `0.075` | Prominent elements |
-| `.glass-strong` | `0.05` | `0.094` | Stat cards, modals |
-| `.glass-accent` | `0.04` | blue `0.094` | Featured/highlighted content |
+| Class             | Fill    | Border       | Usage                        |
+| ----------------- | ------- | ------------ | ---------------------------- |
+| `.glass`          | `0.024` | `0.063`      | Default cards, panels        |
+| `.glass-elevated` | `0.04`  | `0.075`      | Prominent elements           |
+| `.glass-strong`   | `0.05`  | `0.094`      | Stat cards, modals           |
+| `.glass-accent`   | `0.04`  | blue `0.094` | Featured/highlighted content |
 
 ## Corner Radii
 
-| Radius | CSS Variable | Usage |
-|--------|-------------|-------|
-| `8px` | `--radius-sm` | Small inputs, tags |
-| `12px` | `--radius-button` / `--radius-input` | Buttons, form inputs |
-| `14px` | — | Row items, list items |
-| `20px` | `--radius-card` | Cards, panels, modals |
-| `28px` | — | Dock, large containers |
-| `9999px` | `--radius-full` | Badges, pills, progress bars, avatars |
+| Radius   | CSS Variable                         | Usage                                 |
+| -------- | ------------------------------------ | ------------------------------------- |
+| `8px`    | `--radius-sm`                        | Small inputs, tags                    |
+| `12px`   | `--radius-button` / `--radius-input` | Buttons, form inputs                  |
+| `14px`   | —                                    | Row items, list items                 |
+| `20px`   | `--radius-card`                      | Cards, panels, modals                 |
+| `28px`   | —                                    | Dock, large containers                |
+| `9999px` | `--radius-full`                      | Badges, pills, progress bars, avatars |
 
 ## Spacing
 
@@ -92,28 +94,28 @@ border-radius: 14px;
 
 Common values: `4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 60`
 
-| Context | Value |
-|---------|-------|
-| Card padding | `24px` |
-| Section gap | `24px` |
-| Row gap within cards | `8-12px` |
-| Content padding from edges | `32px` |
-| Dock clearance (left padding) | `96px` |
+| Context                       | Value    |
+| ----------------------------- | -------- |
+| Card padding                  | `24px`   |
+| Section gap                   | `24px`   |
+| Row gap within cards          | `8-12px` |
+| Content padding from edges    | `32px`   |
+| Dock clearance (left padding) | `96px`   |
 
 ## Typography
 
 Two font families. Geist for UI, Inter for body.
 
-| Style | Font | Size | Weight | Usage |
-|-------|------|------|--------|-------|
-| Page title | Geist | 28px | 700 | "Welcome back, Laney" |
-| Card heading | Geist | 16-18px | 600 | Section headers |
-| Stat value | Geist | 36px | 700 | "2,847", "14 days" |
-| Body text | Inter | 13-14px | 400 | Descriptions, list content |
-| Label | Geist | 13px | 500 | Form labels, metadata |
-| Section label | Geist | 13px, 1.2px tracking | 600 | Design kit section headers (uppercase) |
-| Timestamp | Inter | 12px | 400-500 | "1h ago", "Tue, Apr 22" |
-| Overline | Geist | 11px, 1px tracking | 700 | "UPCOMING" labels |
+| Style         | Font  | Size                 | Weight  | Usage                                  |
+| ------------- | ----- | -------------------- | ------- | -------------------------------------- |
+| Page title    | Geist | 28px                 | 700     | "Welcome back, Laney"                  |
+| Card heading  | Geist | 16-18px              | 600     | Section headers                        |
+| Stat value    | Geist | 36px                 | 700     | "2,847", "14 days"                     |
+| Body text     | Inter | 13-14px              | 400     | Descriptions, list content             |
+| Label         | Geist | 13px                 | 500     | Form labels, metadata                  |
+| Section label | Geist | 13px, 1.2px tracking | 600     | Design kit section headers (uppercase) |
+| Timestamp     | Inter | 12px                 | 400-500 | "1h ago", "Tue, Apr 22"                |
+| Overline      | Geist | 11px, 1px tracking   | 700     | "UPCOMING" labels                      |
 
 ## Navigation — Floating Glass Dock
 
@@ -136,12 +138,12 @@ Shadow: 0 48px spread:4 rgba(0,0,0,0.3)
 
 ## Buttons
 
-| Variant | Fill | Text | Border | Radius |
-|---------|------|------|--------|--------|
-| Primary | `#EAEDF3` (inverted) | `#0A0D14` | none | 12px |
-| Secondary | glass fill | `#EAEDF3` | glass border strong | 12px |
-| Ghost | transparent | `#8B8FA5` | `rgba(255,255,255,0.04)` | 12px |
-| Danger | `rgba(232,93,93,0.1)` | `#E85D5D` | `rgba(248,113,113,0.15)` | 12px |
+| Variant   | Fill                  | Text      | Border                   | Radius |
+| --------- | --------------------- | --------- | ------------------------ | ------ |
+| Primary   | `#EAEDF3` (inverted)  | `#0A0D14` | none                     | 12px   |
+| Secondary | glass fill            | `#EAEDF3` | glass border strong      | 12px   |
+| Ghost     | transparent           | `#8B8FA5` | `rgba(255,255,255,0.04)` | 12px   |
+| Danger    | `rgba(232,93,93,0.1)` | `#E85D5D` | `rgba(248,113,113,0.15)` | 12px   |
 
 All buttons: 40px height default. Primary gets subtle blue shadow `0 2px 12px rgba(59,130,246,0.08)`.
 
@@ -179,15 +181,15 @@ src/tokens/
 ## CSS Custom Properties (Dark Mode)
 
 ```css
---background:        222 31% 6%;     /* #0A0D14 */
---foreground:        225 22% 93%;    /* #EAEDF3 */
---primary:           217 91% 60%;    /* #3B82F6 */
---glass-fill:        0 0% 100% / 0.024;
---glass-border:      0 0% 100% / 0.063;
+--background: 222 31% 6%; /* #0A0D14 */
+--foreground: 225 22% 93%; /* #EAEDF3 */
+--primary: 217 91% 60%; /* #3B82F6 */
+--glass-fill: 0 0% 100% / 0.024;
+--glass-border: 0 0% 100% / 0.063;
 --glass-accent-border: 217 91% 60% / 0.094;
---blur:              56px;
---radius-card:       1.25rem;        /* 20px */
---radius-button:     0.75rem;        /* 12px */
+--blur: 56px;
+--radius-card: 1.25rem; /* 20px */
+--radius-button: 0.75rem; /* 12px */
 ```
 
 ## Design Kit (.pen)
