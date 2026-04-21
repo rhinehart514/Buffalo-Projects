@@ -276,9 +276,7 @@ export function LogWorkScreen() {
           transition={{ delay: 0.1 }}
           className="mb-8"
         >
-          <div
-            className="flex items-center gap-3 rounded-2xl px-5 py-3 border bg-glass-fill border-glass-border backdrop-blur-xl"
-          >
+          <div className="flex items-center gap-3 rounded-2xl px-5 py-3 border bg-glass-fill border-glass-border backdrop-blur-xl">
             <input
               type="text"
               value={newTitle}
@@ -348,7 +346,9 @@ export function LogWorkScreen() {
             animate={{ opacity: 1, y: 0 }}
             className="text-center py-16"
           >
-            <p className="text-sm text-foreground-secondary">No activity yet.</p>
+            <p className="text-sm text-foreground-secondary">
+              No activity yet.
+            </p>
             <p className="mt-1 text-xs text-muted-foreground">
               Log what you shipped or connect GitHub to auto-sync.
             </p>
@@ -418,7 +418,10 @@ export function LogWorkScreen() {
                         {entry.visibility === "public" ? (
                           <IconWorld size={12} className="text-success" />
                         ) : (
-                          <IconLock size={12} className="text-muted-foreground" />
+                          <IconLock
+                            size={12}
+                            className="text-muted-foreground"
+                          />
                         )}
                         <span className="text-[10px] font-mono text-muted-foreground">
                           {SOURCE_LABELS[entry.source] ?? entry.source}
@@ -440,9 +443,7 @@ export function LogWorkScreen() {
             transition={{ delay: 0.3 }}
             className="mt-12 text-center"
           >
-            <div
-              className="inline-flex items-center gap-3 rounded-2xl px-5 py-3 border bg-glass-fill/50 border-glass-border"
-            >
+            <div className="inline-flex items-center gap-3 rounded-2xl px-5 py-3 border bg-glass-fill/50 border-glass-border">
               <IconBrandGithub size={18} className="text-muted-foreground" />
               <span className="text-sm text-foreground-secondary">
                 Connect GitHub to auto-sync commits

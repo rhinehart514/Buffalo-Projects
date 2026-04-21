@@ -116,7 +116,10 @@ function PrivacyOption({
           : "border-glass-border bg-glass-fill hover:border-glass-border-hover"
       }`}
     >
-      <Icon size={18} className={active ? option.color : "text-muted-foreground"} />
+      <Icon
+        size={18}
+        className={active ? option.color : "text-muted-foreground"}
+      />
       <div>
         <p className="text-sm font-medium text-foreground">{option.label}</p>
         <p className="text-[11px] text-muted-foreground leading-tight">
@@ -654,7 +657,10 @@ export function ProjectDetailScreen() {
                       placeholder="https://github.com/you/repo"
                       type="url"
                       icon={
-                        <IconBrandGithub size={12} className="text-muted-foreground" />
+                        <IconBrandGithub
+                          size={12}
+                          className="text-muted-foreground"
+                        />
                       }
                       saved={savedFields.has("githubRepoUrl")}
                     />
@@ -664,7 +670,12 @@ export function ProjectDetailScreen() {
                       onChange={(v) => updateField("coverImageUrl", v)}
                       placeholder="https://example.com/image.png"
                       type="url"
-                      icon={<IconPhoto size={12} className="text-muted-foreground" />}
+                      icon={
+                        <IconPhoto
+                          size={12}
+                          className="text-muted-foreground"
+                        />
+                      }
                       saved={savedFields.has("coverImageUrl")}
                     />
                   </div>
@@ -740,7 +751,9 @@ export function ProjectDetailScreen() {
                   size={32}
                   className="mx-auto text-muted-foreground mb-3"
                 />
-                <p className="text-sm text-foreground-secondary">Insights coming soon</p>
+                <p className="text-sm text-foreground-secondary">
+                  Insights coming soon
+                </p>
                 <p className="text-xs text-muted-foreground mt-1">
                   Track views, clicks, and engagement
                 </p>
@@ -769,7 +782,9 @@ export function ProjectDetailScreen() {
                   </button>
                 ) : (
                   <div className="flex items-center gap-3">
-                    <p className="text-sm text-foreground-secondary">Are you sure?</p>
+                    <p className="text-sm text-foreground-secondary">
+                      Are you sure?
+                    </p>
                     <button
                       onClick={() => void handleDelete()}
                       disabled={deleting}

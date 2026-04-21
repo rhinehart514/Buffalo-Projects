@@ -248,7 +248,9 @@ function CompactOpportunityCard({ opp }: { opp: Opportunity }) {
         <p className="text-sm font-medium text-foreground leading-snug line-clamp-2 group-hover:text-primary transition-colors">
           {opp.title}
         </p>
-        <p className="text-[11px] text-foreground-secondary">{opp.organization}</p>
+        <p className="text-[11px] text-foreground-secondary">
+          {opp.organization}
+        </p>
       </GlassCard>
     </Link>
   );
@@ -956,7 +958,9 @@ export function SoloDashboard({
                   <IconBrandGithub
                     size={14}
                     stroke={1.5}
-                    className={hasGithub ? "text-foreground" : "text-muted-foreground"}
+                    className={
+                      hasGithub ? "text-foreground" : "text-muted-foreground"
+                    }
                   />
                   <span className="text-xs text-foreground">GitHub</span>
                   <StatusDot
@@ -972,7 +976,9 @@ export function SoloDashboard({
                     stroke={1.5}
                     className="text-muted-foreground"
                   />
-                  <span className="text-xs text-foreground-secondary">More</span>
+                  <span className="text-xs text-foreground-secondary">
+                    More
+                  </span>
                 </GlassCard>
               </Link>
             </div>

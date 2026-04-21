@@ -119,9 +119,7 @@ function SectionGroup({
           WebkitBackdropFilter: "blur(56px)",
         }}
       >
-        <div className="divide-y divide-divider px-4">
-          {children}
-        </div>
+        <div className="divide-y divide-divider px-4">{children}</div>
       </div>
     </m.div>
   );

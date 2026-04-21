@@ -209,7 +209,9 @@ function OpportunityCard({
             )}
             {opp.title}
           </h3>
-          <p className="text-xs text-foreground-secondary">{opp.organization}</p>
+          <p className="text-xs text-foreground-secondary">
+            {opp.organization}
+          </p>
         </div>
 
         {/* Description */}
@@ -465,7 +467,9 @@ export function OpportunitiesScreen() {
           <p className="text-sm font-medium text-foreground">
             Failed to load opportunities.
           </p>
-          <p className="text-xs text-muted-foreground">Try refreshing the page.</p>
+          <p className="text-xs text-muted-foreground">
+            Try refreshing the page.
+          </p>
         </GlassCard>
       )}
 

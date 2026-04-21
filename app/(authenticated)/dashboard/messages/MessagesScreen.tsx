@@ -28,12 +28,20 @@ function formatTime(iso: string): string {
   const now = new Date();
   const diffMs = now.getTime() - date.getTime();
   const diffMin = Math.floor(diffMs / 60_000);
-  if (diffMin < 1) {return "now";}
-  if (diffMin < 60) {return `${diffMin}m`;}
+  if (diffMin < 1) {
+    return "now";
+  }
+  if (diffMin < 60) {
+    return `${diffMin}m`;
+  }
   const diffH = Math.floor(diffMin / 60);
-  if (diffH < 24) {return `${diffH}h`;}
+  if (diffH < 24) {
+    return `${diffH}h`;
+  }
   const diffD = Math.floor(diffH / 24);
-  if (diffD < 7) {return `${diffD}d`;}
+  if (diffD < 7) {
+    return `${diffD}d`;
+  }
   return `${Math.floor(diffD / 7)}w`;
 }
 
@@ -55,8 +63,7 @@ function ConversationItem({
   currentUserId: string;
   onClick: () => void;
 }) {
-  const otherName =
-    conversation.lastMessage?.senderName ?? "New conversation";
+  const otherName = conversation.lastMessage?.senderName ?? "New conversation";
   const unread = conversation.unreadCounts[currentUserId] ?? 0;
   const initial = otherName.charAt(0).toUpperCase();
 
@@ -64,9 +71,7 @@ function ConversationItem({
     <button
       onClick={onClick}
       className={`flex w-full items-start gap-3 px-5 py-3.5 text-left transition-colors cursor-pointer ${
-        isActive
-          ? "bg-primary/[0.08]"
-          : "hover:bg-foreground/[0.04]"
+        isActive ? "bg-primary/[0.08]" : "hover:bg-foreground/[0.04]"
       }`}
     >
       <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-medium text-primary">
@@ -76,7 +81,9 @@ function ConversationItem({
         <div className="flex items-center justify-between">
           <span
             className={`text-sm truncate ${
-              unread > 0 ? "font-semibold text-foreground" : "font-medium text-foreground"
+              unread > 0
+                ? "font-semibold text-foreground"
+                : "font-medium text-foreground"
             }`}
           >
             {otherName}
@@ -154,7 +161,9 @@ export function MessagesScreen() {
   const handleSend = useCallback(
     async (e: FormEvent) => {
       e.preventDefault();
-      if (!messageInput.trim() || !activeConvo) {return;}
+      if (!messageInput.trim() || !activeConvo) {
+        return;
+      }
       const text = messageInput;
       setMessageInput("");
       await sendMessage(text, activeConvo.participantIds);
