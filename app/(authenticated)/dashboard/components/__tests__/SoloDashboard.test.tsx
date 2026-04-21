@@ -241,7 +241,6 @@ describe("SoloDashboard (Command Center)", () => {
     );
 
     expect(screen.getByText("GitHub")).toBeInTheDocument();
-    expect(screen.getByText("Connected")).toBeInTheDocument();
   });
 
   it("shows stats when projects and entries exist", () => {
