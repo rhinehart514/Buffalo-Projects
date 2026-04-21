@@ -38,7 +38,6 @@ import {
   buildEmployerInvitePrompt,
   buildToneCheckPrompt,
 } from "./operator/prompts";
-
 import type {
   CohortContext,
   PodProposalOutput,

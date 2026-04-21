@@ -4,96 +4,97 @@
  * Raw color values - DO NOT use directly in components.
  * These are the foundation for semantic tokens.
  *
- * Brand Identity: Vercel-inspired dark theme with Buffalo blue accents
+ * Brand Identity: Dark glassmorphism with blue accent (#3B82F6)
+ * Aligned with .pen design system — futuristic, translucent surfaces
  *
  * @see semantic/colors.ts for component-specific color mappings
  */
 
 export const COLOR_PRIMITIVES = {
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // NEUTRAL SCALE (Vercel-inspired)
+  // NEUTRAL SCALE (aligned with .pen design system — dark glassmorphism)
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   neutral: {
-    0: "#000000", // Pure black - canvas
-    50: "#0a0a0a", // Near black - elevated surfaces
-    100: "#111111", // Dark gray - cards
-    150: "#1a1a1a", // Hover states
-    200: "#262626", // Borders
-    300: "#404040", // Secondary borders
-    400: "#525252", // Interactive elements
-    500: "#737373", // Tertiary text
-    600: "#a3a3a3", // Secondary text
+    0: "#000000", // Pure black
+    50: "#0A0D14", // Background (from .pen $bg)
+    100: "#0E1119", // Surface primary (from .pen $surface-primary)
+    150: "#14182440", // Surface elevated — translucent (from .pen)
+    200: "#1E2130", // Borders / elevated opaque
+    300: "#252838", // Surface hover
+    400: "#5C6078", // Tertiary text (from .pen $text-tertiary)
+    500: "#5C6078", // Tertiary text
+    600: "#8B8FA5", // Secondary text (from .pen $text-secondary)
     700: "#d4d4d4", // Light text
     800: "#e5e5e5", // Lighter text
-    900: "#f5f5f5", // Near white
+    900: "#EAEDF3", // Primary text (from .pen $text-primary)
     950: "#fafafa", // Almost white
-    1000: "#ffffff", // Pure white - primary text
+    1000: "#ffffff", // Pure white
   },
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // BLUE SCALE (Primary Brand - Vercel Blue)
+  // INDIGO SCALE (Primary Brand - from .pen)
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  indigo: {
+    50: "#eef2ff",
+    100: "#e0e7ff",
+    200: "#c7d2fe",
+    300: "#a5b4fc",
+    400: "#818cf8",
+    500: "#6366F1", // Primary accent (from .pen accent-primary)
+    600: "#4f46e5", // Hover state
+    700: "#4338ca", // Active state
+    800: "#3730a3",
+    900: "#312e81",
+    950: "#1e1b4b",
+  },
+
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // BLUE SCALE (Secondary)
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   blue: {
-    50: "#eff6ff", // Lightest blue
-    100: "#dbeafe", // Very light blue
-    200: "#bfdbfe", // Light blue
-    300: "#93c5fd", // Medium light blue
-    400: "#60a5fa", // Medium blue
-    500: "#3b82f6", // Base blue
-    600: "#2563eb", // Primary blue (Vercel)
-    700: "#1d4ed8", // Dark blue
-    800: "#1e40af", // Darker blue
-    900: "#1e3a8a", // Very dark blue
-    950: "#172554", // Darkest blue
+    50: "#eff6ff",
+    100: "#dbeafe",
+    200: "#bfdbfe",
+    300: "#93c5fd",
+    400: "#60a5fa",
+    500: "#3b82f6",
+    600: "#2563eb",
+    700: "#1d4ed8",
+    800: "#1e40af",
+    900: "#1e3a8a",
+    950: "#172554",
   },
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // BUFFALO BLUE (Primary Brand Color)
+  // EMERALD SCALE (Success - from .pen)
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  buffalo: {
-    50: "#e6f4ff",
-    100: "#bae0ff",
-    200: "#91caff",
-    300: "#69b1ff",
-    400: "#4096ff",
-    500: "#0070f3", // Buffalo Projects primary blue
-    600: "#0061d5", // Buffalo blue hover state
-    700: "#004fb7", // Buffalo blue active state
-    800: "#003d99", // Deep Buffalo blue
-    900: "#002b7a", // Darkest Buffalo blue
+  emerald: {
+    50: "#ecfdf5",
+    100: "#d1fae5",
+    200: "#a7f3d0",
+    300: "#6ee7b7",
+    400: "#34D399", // Success (from .pen)
+    500: "#10b981",
+    600: "#059669",
+    700: "#047857",
+    800: "#065f46",
+    900: "#064e3b",
+    950: "#022c22",
   },
 
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // VERCEL BLUE (Inspiration - alias for compatibility)
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  vercel: {
-    50: "#e6f4ff",
-    100: "#bae0ff",
-    200: "#91caff",
-    300: "#69b1ff",
-    400: "#4096ff",
-    500: "#0070f3", // Vercel primary (same as Buffalo)
-    600: "#0061d5", // Vercel hover
-    700: "#004fb7", // Vercel active
-    800: "#003d99",
-    900: "#002b7a",
-  },
-
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // GREEN SCALE (Success)
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // Alias for backwards compatibility
   green: {
-    50: "#f0fdf4",
-    100: "#dcfce7",
-    200: "#bbf7d0",
-    300: "#86efac",
-    400: "#4ade80",
-    500: "#22c55e",
-    600: "#16a34a",
-    700: "#15803d",
-    800: "#166534",
-    900: "#14532d",
-    950: "#052e16",
+    50: "#ecfdf5",
+    100: "#d1fae5",
+    200: "#a7f3d0",
+    300: "#6ee7b7",
+    400: "#34D399",
+    500: "#10b981",
+    600: "#059669",
+    700: "#047857",
+    800: "#065f46",
+    900: "#064e3b",
+    950: "#022c22",
   },
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -179,6 +180,21 @@ export const COLOR_PRIMITIVES = {
     800: "#6b21a8",
     900: "#581c87",
     950: "#3b0764",
+  },
+
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // GLASS TOKENS (from .pen — platform-wide glassmorphism)
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  glass: {
+    fill: "rgba(255, 255, 255, 0.024)", // #FFFFFF06 — default card surface
+    fillElevated: "rgba(255, 255, 255, 0.04)", // #FFFFFF0A — elevated cards
+    fillStrong: "rgba(255, 255, 255, 0.05)", // #FFFFFF0C — stat cards
+    border: "rgba(255, 255, 255, 0.063)", // #FFFFFF10 — default glass border
+    borderHover: "rgba(255, 255, 255, 0.075)", // #FFFFFF14 — hover state
+    borderStrong: "rgba(255, 255, 255, 0.094)", // #FFFFFF18 — emphasized
+    accentBorder: "rgba(59, 130, 246, 0.094)", // #3B82F618 — accent glass border
+    accentGlow: "rgba(59, 130, 246, 0.094)", // #3B82F618 — subtle blue glow
+    backdrop: "56px", // blur radius for glass surfaces
   },
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

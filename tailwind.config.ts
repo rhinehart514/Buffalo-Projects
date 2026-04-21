@@ -27,7 +27,17 @@ const config = {
         "foreground-secondary": "hsl(var(--foreground-secondary))",
         surface: {
           DEFAULT: "hsl(var(--surface))",
+          elevated: "hsl(var(--surface-elevated))",
           hover: "hsl(var(--surface-hover))",
+        },
+        glass: {
+          fill: "hsl(var(--glass-fill))",
+          "fill-elevated": "hsl(var(--glass-fill-elevated))",
+          "fill-strong": "hsl(var(--glass-fill-strong))",
+          border: "hsl(var(--glass-border))",
+          "border-hover": "hsl(var(--glass-border-hover))",
+          "border-strong": "hsl(var(--glass-border-strong))",
+          "accent-border": "hsl(var(--glass-accent-border))",
         },
         primary: {
           DEFAULT: "hsl(var(--primary))",

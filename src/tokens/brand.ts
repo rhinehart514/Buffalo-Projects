@@ -1,78 +1,92 @@
 /**
  * Buffalo Projects Brand Tokens
  *
- * Official Buffalo Projects brand colors and identity tokens.
- * Use these for brand-consistent marketing materials, presentations, and documentation.
+ * Official Buffalo Projects brand colors aligned with .pen design system.
+ * Primary accent: Blue (#3B82F6) — subtle, ambient, never loud
+ * Aesthetic: Dark glassmorphism, futuristic, translucent surfaces
  *
  * @example
  * import { BUFFALO_BRAND } from '@/tokens/brand';
  *
- * // Use Buffalo blue for primary brand elements
- * <button style={{ backgroundColor: BUFFALO_BRAND.blue.primary }}>
+ * <button style={{ backgroundColor: BUFFALO_BRAND.accent.primary }}>
  *   Buffalo Projects CTA
  * </button>
  */
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// BUFFALO PROJECTS BRAND COLORS
+// BUFFALO PROJECTS BRAND COLORS (aligned with .pen)
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const BUFFALO_BRAND = {
   /**
-   * Buffalo Blue - Primary Brand Color
-   * Use this for all primary brand touchpoints, CTAs, and interactive elements
+   * Primary Accent - Blue (#3B82F6)
+   * From .pen: accent-primary — used subtly, ambient glow, not saturated fills
    */
-  blue: {
-    primary: "#0070f3", // Main Buffalo blue
-    hover: "#0061d5", // Hover state
-    active: "#004fb7", // Active/pressed state
-    light: "#4096ff", // Light variant for accents
-    dark: "#003d99", // Dark variant for depth
-    subtle: "rgba(0, 112, 243, 0.1)", // Subtle background tint
+  accent: {
+    primary: "#3B82F6",
+    hover: "#2563EB",
+    active: "#1D4ED8",
+    light: "#60A5FA",
+    dark: "#1E40AF",
+    subtle: "rgba(59, 130, 246, 0.06)", // $accent-muted from .pen
+    glow: "rgba(59, 130, 246, 0.094)", // $accent-glow from .pen
   },
 
   /**
-   * Buffalo Dark - Background System
-   * Professional dark theme for all Buffalo Projects interfaces
+   * Surface System - Dark Glassmorphism
+   * From .pen: glass-fill based, not opaque surfaces
    */
-  dark: {
-    canvas: "#000000", // Pure black - page background
-    surface: "#0a0a0a", // Elevated surfaces, cards
-    elevated: "#111111", // Raised elements
-    hover: "#1a1a1a", // Interactive hover states
+  surface: {
+    primary: "#0A0D14", // $bg from .pen
+    secondary: "#0E1119", // $surface-primary from .pen
+    elevated: "rgba(20, 24, 36, 0.25)", // translucent elevated
+    hover: "#252838", // $surface-hover from .pen
   },
 
   /**
-   * Buffalo Text - Typography Colors
-   * Hierarchy for all text content
+   * Text Colors
+   * From .pen: foreground-primary, foreground-secondary, text-tertiary
    */
   text: {
-    primary: "#ffffff", // Main headlines and content
-    secondary: "#a3a3a3", // Supporting text
-    tertiary: "#737373", // De-emphasized content
-    inverse: "#000000", // Text on light backgrounds
+    primary: "#EAEDF3", // from .pen $foreground-primary
+    secondary: "#8B8FA5", // from .pen $foreground-secondary
+    tertiary: "#5C6078", // from .pen $text-tertiary
+    inverse: "#0A0D14", // from .pen $foreground-inverse
   },
 
   /**
-   * Buffalo Borders - Separation & Structure
-   * Subtle borders for professional aesthetic
+   * Glass Borders
+   * From .pen: glass tokens — the core of the glassmorphism system
    */
   border: {
-    default: "rgba(255, 255, 255, 0.08)", // Subtle separation
-    hover: "rgba(255, 255, 255, 0.12)", // Interactive hover
-    strong: "rgba(255, 255, 255, 0.2)", // Emphasized borders
-    blue: "#0070f3", // Buffalo blue accent borders
+    default: "rgba(255, 255, 255, 0.063)", // #FFFFFF10
+    hover: "rgba(255, 255, 255, 0.075)", // #FFFFFF14
+    strong: "rgba(255, 255, 255, 0.094)", // #FFFFFF18
+    accent: "rgba(59, 130, 246, 0.094)", // #3B82F618 — subtle blue
   },
 
   /**
-   * Buffalo Status - Semantic Colors
-   * Consistent messaging across the platform
+   * Glass Surfaces — platform-wide, not just public profile
+   * From .pen: glass-fill, glass-border, backdrop blur 56px
+   */
+  glass: {
+    fill: "rgba(255, 255, 255, 0.024)", // #FFFFFF06
+    fillElevated: "rgba(255, 255, 255, 0.04)", // #FFFFFF0A
+    fillStrong: "rgba(255, 255, 255, 0.05)", // #FFFFFF0C
+    border: "rgba(255, 255, 255, 0.063)", // #FFFFFF10
+    borderHover: "rgba(255, 255, 255, 0.075)", // #FFFFFF14
+    backdrop: "blur(56px)",
+  },
+
+  /**
+   * Semantic Colors
+   * From .pen: success (#5CB85C), warning (#F59E0B), danger (#E85D5D)
    */
   status: {
-    success: "#22c55e", // Success states
-    warning: "#f59e0b", // Warning states
-    error: "#ef4444", // Error states
-    info: "#3b82f6", // Info states
+    success: "#5CB85C",
+    warning: "#F59E0B",
+    error: "#E85D5D",
+    info: "#3B82F6",
   },
 } as const;
 
@@ -81,37 +95,34 @@ export const BUFFALO_BRAND = {
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 /**
- * Buffalo Projects Brand Guidelines
+ * Buffalo Projects Brand Guidelines — Dark Glassmorphism
  *
- * PRIMARY BRAND COLOR:
- * - Buffalo Blue (#0070f3) is our signature color
- * - Use for all primary CTAs, links, and interactive elements
- * - Maintain sufficient contrast (minimum 4.5:1 ratio)
+ * GLASS SURFACES (platform-wide):
+ * - Card fill: rgba(255,255,255,0.024) with backdrop-filter: blur(56px)
+ * - Card border: rgba(255,255,255,0.063) inside, 1px
+ * - Inner top-edge highlight: rgba(255,255,255,0.03) for glass depth
+ * - Corner radius: 20px for cards, 14px for rows, 12px for buttons
  *
- * DARK THEME:
- * - Always use pure black (#000000) as the canvas
- * - Layer elevated surfaces (#0a0a0a, #111111) for depth
- * - Keep borders subtle (8% white opacity)
+ * BLUE ACCENT — SUBTLE, NOT LOUD:
+ * - Blue (#3B82F6) is ambient — used at low opacity for backgrounds
+ * - Active states: rgba(59,130,246,0.06) background, rgba(59,130,246,0.094) border
+ * - Text accents: #3B82F6 at reduced opacity where possible
+ * - Never use full saturated blue as a large surface fill
  *
  * TEXT HIERARCHY:
- * - Primary text: #ffffff (100% white)
- * - Secondary text: #a3a3a3 (64% opacity)
- * - Tertiary text: #737373 (45% opacity)
+ * - Primary: #EAEDF3 (near white)
+ * - Secondary: #8B8FA5 (muted)
+ * - Tertiary: #5C6078 (de-emphasized)
  *
  * ACCESSIBILITY:
  * - All text meets WCAG AA standards (4.5:1 contrast)
- * - Focus states always use Buffalo blue (#0070f3)
+ * - Focus states use blue (#3B82F6) ring
  * - Interactive elements minimum 44px touch target
- *
- * DO NOT:
- * - Mix Buffalo blue with other brand blues
- * - Use light backgrounds (maintain dark theme consistency)
- * - Override focus states with non-brand colors
  */
 export const BRAND_GUIDELINES = {
   name: "Buffalo Projects",
-  primaryColor: BUFFALO_BRAND.blue.primary,
-  theme: "dark",
+  primaryColor: BUFFALO_BRAND.accent.primary,
+  theme: "dark-glassmorphism",
   typography: "Geist Sans",
   contrast: "WCAG AA minimum (4.5:1)",
   accessibility: "WCAG 2.1 Level AA compliant",
@@ -121,32 +132,19 @@ export const BRAND_GUIDELINES = {
 // CONVENIENCE EXPORTS
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-/**
- * Quick access to Buffalo blue
- * @example
- * <button style={{ backgroundColor: BUFFALO_BLUE }}>Click</button>
- */
-export const BUFFALO_BLUE = BUFFALO_BRAND.blue.primary;
-
-/**
- * Quick access to Buffalo dark canvas
- * @example
- * <div style={{ backgroundColor: BUFFALO_DARK }}>Content</div>
- */
-export const BUFFALO_DARK = BUFFALO_BRAND.dark.canvas;
-
-/**
- * Quick access to Buffalo text colors
- */
+export const BUFFALO_ACCENT = BUFFALO_BRAND.accent.primary;
+export const BUFFALO_SURFACE = BUFFALO_BRAND.surface.primary;
 export const BUFFALO_TEXT = BUFFALO_BRAND.text;
+export const BUFFALO_BLUE = BUFFALO_BRAND.accent.primary;
+export const BUFFALO_DARK = BUFFALO_BRAND.surface.primary;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // TYPE EXPORTS
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export type BuffaloBrand = typeof BUFFALO_BRAND;
-export type BuffaloBlue = keyof typeof BUFFALO_BRAND.blue;
-export type BuffaloDark = keyof typeof BUFFALO_BRAND.dark;
+export type BuffaloAccent = keyof typeof BUFFALO_BRAND.accent;
+export type BuffaloSurface = keyof typeof BUFFALO_BRAND.surface;
 export type BuffaloText = keyof typeof BUFFALO_BRAND.text;
 export type BuffaloBorder = keyof typeof BUFFALO_BRAND.border;
 export type BuffaloStatus = keyof typeof BUFFALO_BRAND.status;

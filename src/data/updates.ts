@@ -78,7 +78,7 @@ export const PLATFORM_UPDATES: PlatformUpdate[] = [
     type: "announcement",
     title: "Buffalo Launch",
     description:
-      "Welcome to Buffalo — a free, open accelerator for students who build. Join a cohort, ship real projects, and get connected to WNY opportunities.",
+      "Welcome to Buffalo — an open-source accelerator for student entrepreneurs and differentiators. Ship real projects, stand out, and get connected to opportunities. Open to any student.",
     date: "2025-11-15T00:00:00Z",
   },
 ];

@@ -1251,6 +1251,33 @@ export interface DemoDayConfig {
   updatedAt: Date;
 }
 
+// ── Messaging ─────────────────────────────────────────────────────────
+
+export interface Conversation {
+  id: string;
+  participantIds: string[];
+  lastMessage?: {
+    text: string;
+    senderId: string;
+    senderName: string;
+    createdAt: string;
+  };
+  unreadCounts: Record<string, number>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Message {
+  id: string;
+  conversationId: string;
+  senderId: string;
+  senderName: string;
+  senderAvatarUrl?: string;
+  text: string;
+  createdAt: string;
+  readBy: string[];
+}
+
 // ── VouchToken (top-level: vouchTokens/{token}) ──────────────────────
 
 export interface VouchToken {

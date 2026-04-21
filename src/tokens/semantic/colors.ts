@@ -4,7 +4,8 @@
  * Maps primitive colors to specific use cases and contexts.
  * USE THESE in components, not the primitives.
  *
- * Brand Identity: Professional dark theme with Buffalo blue (#0070f3) as primary accent
+ * Brand Identity: Dark glassmorphism with blue accent (#3B82F6)
+ * Aligned with .pen design system — futuristic, translucent surfaces
  *
  * @see primitives/colors.ts for raw color values
  */
@@ -19,32 +20,44 @@ export const BACKGROUND = {
   // Canvas - app background
   canvas: COLOR_PRIMITIVES.neutral[0],
 
-  // Surface layers (elevation hierarchy)
+  // Surface layers (elevation hierarchy — dark glassmorphism from .pen)
   surface: {
-    base: COLOR_PRIMITIVES.neutral[50],
-    elevated: COLOR_PRIMITIVES.neutral[100],
-    raised: COLOR_PRIMITIVES.neutral[150],
+    base: COLOR_PRIMITIVES.neutral[50], // #0A0D14
+    secondary: COLOR_PRIMITIVES.neutral[100], // #0E1119
+    elevated: COLOR_PRIMITIVES.neutral[150], // translucent elevated
   },
 
   // Interactive backgrounds
   interactive: {
-    default: "rgba(255, 255, 255, 0.03)",
-    hover: "rgba(255, 255, 255, 0.05)",
-    active: "rgba(255, 255, 255, 0.08)",
+    default: "rgba(255, 255, 255, 0.024)", // glass-fill level
+    hover: "rgba(255, 255, 255, 0.04)",
+    active: "rgba(255, 255, 255, 0.05)",
   },
 
-  // Semantic backgrounds (Buffalo branded)
+  // Glass surfaces (platform-wide — from .pen)
+  glass: {
+    fill: COLOR_PRIMITIVES.glass.fill,
+    fillElevated: COLOR_PRIMITIVES.glass.fillElevated,
+    fillStrong: COLOR_PRIMITIVES.glass.fillStrong,
+    border: COLOR_PRIMITIVES.glass.border,
+    borderHover: COLOR_PRIMITIVES.glass.borderHover,
+    borderStrong: COLOR_PRIMITIVES.glass.borderStrong,
+    accentBorder: COLOR_PRIMITIVES.glass.accentBorder,
+    accentGlow: COLOR_PRIMITIVES.glass.accentGlow,
+  },
+
+  // Semantic backgrounds (blue primary — from .pen)
   primary: {
-    default: COLOR_PRIMITIVES.buffalo[500], // Buffalo Projects blue
-    hover: COLOR_PRIMITIVES.buffalo[600], // Buffalo blue hover
-    active: COLOR_PRIMITIVES.buffalo[700], // Buffalo blue active
-    subtle: "rgba(0, 112, 243, 0.1)", // Subtle Buffalo blue
+    default: COLOR_PRIMITIVES.blue[500], // #3B82F6
+    hover: COLOR_PRIMITIVES.blue[600], // #2563EB
+    active: COLOR_PRIMITIVES.blue[700], // #1D4ED8
+    subtle: "rgba(59, 130, 246, 0.06)", // subtle blue background
   },
 
   success: {
-    default: COLOR_PRIMITIVES.green[600],
-    hover: COLOR_PRIMITIVES.green[700],
-    subtle: "rgba(34, 197, 94, 0.1)",
+    default: COLOR_PRIMITIVES.emerald[400], // #34D399 (from .pen)
+    hover: COLOR_PRIMITIVES.emerald[500],
+    subtle: "rgba(52, 211, 153, 0.1)",
   },
 
   warning: {
@@ -71,9 +84,9 @@ export const BACKGROUND = {
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const TEXT = {
-  // Default text hierarchy
-  primary: COLOR_PRIMITIVES.neutral[1000],
-  secondary: COLOR_PRIMITIVES.neutral[600],
+  // Default text hierarchy (from .pen)
+  primary: COLOR_PRIMITIVES.neutral[900], // #F5F5F7
+  secondary: COLOR_PRIMITIVES.neutral[600], // #9CA0A8
   tertiary: COLOR_PRIMITIVES.neutral[500],
   quaternary: COLOR_PRIMITIVES.neutral[400],
   disabled: COLOR_PRIMITIVES.neutral[400],
@@ -82,17 +95,17 @@ export const TEXT = {
   inverse: COLOR_PRIMITIVES.neutral[0],
 
   // Semantic text colors
-  success: COLOR_PRIMITIVES.green[400],
+  success: COLOR_PRIMITIVES.emerald[400], // #34D399
   warning: COLOR_PRIMITIVES.amber[400],
   error: COLOR_PRIMITIVES.red[400],
   info: COLOR_PRIMITIVES.blue[400],
 
-  // Interactive text (Buffalo branded)
+  // Interactive text (blue primary)
   link: {
-    default: COLOR_PRIMITIVES.buffalo[500], // Buffalo blue links
-    hover: COLOR_PRIMITIVES.buffalo[600], // Buffalo blue hover
-    active: COLOR_PRIMITIVES.buffalo[700], // Buffalo blue active
-    visited: COLOR_PRIMITIVES.purple[600], // Visited links
+    default: COLOR_PRIMITIVES.blue[500], // #3B82F6
+    hover: COLOR_PRIMITIVES.blue[400],
+    active: COLOR_PRIMITIVES.blue[600],
+    visited: COLOR_PRIMITIVES.purple[600],
   },
 
   // On colored backgrounds
@@ -112,17 +125,23 @@ export const BORDER = {
   subtle: "rgba(255, 255, 255, 0.08)",
   strong: COLOR_PRIMITIVES.neutral[300],
 
-  // Interactive borders
-  interactive: {
-    default: COLOR_PRIMITIVES.neutral[200],
-    hover: COLOR_PRIMITIVES.neutral[300],
-    focus: COLOR_PRIMITIVES.buffalo[500], // Buffalo blue focus
-    active: COLOR_PRIMITIVES.buffalo[600], // Buffalo blue active
+  // Glass borders (from .pen)
+  glass: {
+    default: COLOR_PRIMITIVES.glass.border,
+    hover: COLOR_PRIMITIVES.glass.borderHover,
   },
 
-  // Semantic borders (Buffalo branded)
-  primary: COLOR_PRIMITIVES.buffalo[500], // Buffalo blue borders
-  success: COLOR_PRIMITIVES.green[600],
+  // Interactive borders
+  interactive: {
+    default: "rgba(255, 255, 255, 0.063)", // glass border
+    hover: "rgba(255, 255, 255, 0.075)", // glass border hover
+    focus: COLOR_PRIMITIVES.blue[500], // Blue focus
+    active: COLOR_PRIMITIVES.blue[600],
+  },
+
+  // Semantic borders (blue primary)
+  primary: COLOR_PRIMITIVES.blue[500], // #3B82F6
+  success: COLOR_PRIMITIVES.emerald[400], // #34D399
   warning: COLOR_PRIMITIVES.amber[500],
   error: COLOR_PRIMITIVES.red[600],
   info: COLOR_PRIMITIVES.blue[600],

@@ -15,7 +15,7 @@ const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 
 const DESCRIPTION =
-  "WNY's first open accelerator for students who build. Your projects, your vouches, your opportunities — one page that stays current.";
+  "An open-source accelerator for student entrepreneurs and differentiators. Your projects, your vouches, your opportunities — one page that stays current. Open to any student.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -42,10 +42,10 @@ const jsonLd = {
 };
 
 export const metadata: Metadata = {
-  title: "Buffalo Projects — Where students who build get found",
+  title: "Buffalo Projects — The open-source accelerator for student entrepreneurs",
   description: DESCRIPTION,
   openGraph: {
-    title: "Buffalo Projects — Where students who build get found",
+    title: "Buffalo Projects — The open-source accelerator for student entrepreneurs",
     description: DESCRIPTION,
     url: SITE_URL,
     siteName: SITE_NAME,
@@ -62,7 +62,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buffalo Projects — Where students who build get found",
+    title: "Buffalo Projects — The open-source accelerator for student entrepreneurs",
     description: DESCRIPTION,
     images: [`${SITE_URL}/og.png`],
   },

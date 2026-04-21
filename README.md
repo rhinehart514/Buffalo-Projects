@@ -2,7 +2,7 @@
 
 **Your work is the resume. Everything else is theater.**
 
-Buffalo is recognition infrastructure for builders. A project page that builds itself from your actual output, verified by people who witnessed it.
+Buffalo is an open-source accelerator for student entrepreneurs and differentiators. A project page that builds itself from your actual output, verified by people who witnessed it. Open to any student.
 
 ## How It Works
 

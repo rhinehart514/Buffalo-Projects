@@ -1,413 +1,237 @@
-# Buffalo Projects — DESIGN.md
+# Buffalo Projects — Design System
 
-> The Studio. Warm dark-mode native. Daily-use tool for builders.
-> Lovable's warmth inverted. Linear's density. Strava's identity. A sketchbook's ritual.
+Dark glassmorphism. Futuristic. Blue is subtle.
 
-## Philosophy
+## Aesthetic
 
-The Studio is a room you walk into to build. Not a dashboard you check. Not a portfolio you maintain. A workbench where your projects live, your work accumulates, and your page builds itself.
+Every surface is a frosted glass panel floating over a dark void. Translucent fills, backdrop blur, and faint white top-edge highlights create depth without opacity. Blue is ambient — it glows behind things, tints borders on featured content, and appears in active states at low opacity. It never fills a large surface at full saturation.
 
-**Six design mandates:**
+## Colors
 
-1. Open to action, not status — first thing visible is doable in 60 seconds
-2. Every session leaves a residue — something persists that wasn't there before
-3. Loss and absence are recoverable — streaks resume, never restart
-4. One dominant focus point — not a grid of equal cards
-5. Filtered social, not global — peer visibility motivates, global ranking demoralizes
-6. Extrinsic bootstraps, intrinsic sustains — streaks get you started, your own data keeps you
+| Token | Value | Usage |
+|-------|-------|-------|
+| `--background` | `#0A0D14` | App background, deepest layer |
+| `--surface` | `#0E1119` | Base surface |
+| `--foreground` | `#EAEDF3` | Headlines, primary text |
+| `--foreground-secondary` | `#8B8FA5` | Supporting text, labels |
+| `--muted-foreground` | `#5C6078` | De-emphasized, timestamps, metadata |
+| `--primary` | `#3B82F6` | Blue accent — links, active states, icons |
+| `--success` | `#5CB85C` | Success states |
+| `--warning` | `#F59E0B` | Warning states |
+| `--destructive` | `#E85D5D` | Error/destructive states |
 
-## Color System
+### Text Hierarchy
 
-Opacity-driven depth from a warm charcoal base (`#1c1c1c`). All surface colors derive from warm off-white at varying opacity on dark backgrounds — never arbitrary hex values. One accent color.
+- **Primary** `#EAEDF3` — headings, stat values, names
+- **Secondary** `#8B8FA5` — descriptions, body text, labels
+- **Tertiary** `#5C6078` — timestamps, metadata, inactive nav icons
+- **Blue accent** `#3B82F6` at reduced opacity — links, active labels, "View all"
 
-Inspired by Lovable's opacity model inverted: where Lovable derives grays from `#1c1c1c` opacity on cream, Buffalo derives surfaces from `#f0ede6` opacity on warm near-black.
+## Glass Surfaces
 
-### Dark Mode (primary)
+Every card, panel, and container uses glass treatment. No opaque card backgrounds.
 
-| Token                    | Value                    | Use                                                    |
-| ------------------------ | ------------------------ | ------------------------------------------------------ |
-| `--background`           | `#0d0c0b`                | Page background — warm near-black, not pure black      |
-| `--surface`              | `#151413`                | Cards, sidebar — one step up                           |
-| `--surface-elevated`     | `#1e1d1b`                | Hover, active states, inputs                           |
-| `--surface-overlay`      | `#262523`                | Modals, dropdowns, quick capture                       |
-| `--foreground`           | `#f0ede6`                | Primary text — warm off-white (Lovable cream inverted) |
-| `--foreground-secondary` | `#a8a49c`                | Secondary text — warm gray                             |
-| `--muted-foreground`     | `#6b6862`                | Tertiary text, metadata                                |
-| `--ghost`                | `#4a4844`                | AI-generated content, placeholders                     |
-| `--border`               | `rgba(240,237,230,0.08)` | Card borders, dividers                                 |
-| `--border-hover`         | `rgba(240,237,230,0.14)` | Hover borders                                          |
-| `--border-active`        | `rgba(240,237,230,0.22)` | Active/selected borders                                |
-| `--primary`              | `#6366f1`                | Accent — indigo (one color only)                       |
-| `--primary-muted`        | `rgba(99,102,241,0.10)`  | Primary tint backgrounds                               |
-| `--primary-hover`        | `rgba(99,102,241,0.15)`  | Primary hover                                          |
-
-### Semantic Colors
-
-| Token           | Value     | Use                        |
-| --------------- | --------- | -------------------------- |
-| `--success`     | `#22c55e` | Completed, live, connected |
-| `--warning`     | `#eab308` | Expiring, urgent           |
-| `--destructive` | `#ef4444` | Error, disconnected        |
-
-### Streak Scale (emerald, quartile-based)
-
-| Level | Value                  | Meaning        |
-| ----- | ---------------------- | -------------- |
-| Empty | `var(--surface)`       | No activity    |
-| L1    | `rgba(34,197,94,0.20)` | Light activity |
-| L2    | `rgba(34,197,94,0.40)` | Moderate       |
-| L3    | `rgba(34,197,94,0.60)` | Active         |
-| L4    | `rgba(34,197,94,0.85)` | Peak           |
-
-Quartile-scaled to the builder's own max — even low-activity builders see a range.
-
-## Typography
-
-System font stack. No custom fonts. Fast load, native feel.
+### Default Glass Card
 
 ```css
---font-sans:
-  ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-  Roboto, sans-serif;
---font-mono:
-  ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+background: rgba(255, 255, 255, 0.024);       /* .glass */
+border: 1px solid rgba(255, 255, 255, 0.063);
+backdrop-filter: blur(56px);
+box-shadow: 0 8px 40px rgba(0,0,0,0.1),
+            inset 0 1px 0 rgba(255,255,255,0.03);
+border-radius: 20px;
 ```
 
-### Hierarchy
+### Elevated Glass (stat cards, modals)
 
-| Role       | Size | Weight | Line Height | Letter Spacing | Use                        |
-| ---------- | ---- | ------ | ----------- | -------------- | -------------------------- |
-| Display    | 32px | 600    | 1.10        | -0.03em        | Page titles                |
-| Heading    | 20px | 600    | 1.25        | -0.02em        | Section headers            |
-| Subheading | 16px | 500    | 1.4         | -0.01em        | Card titles, project names |
-| Body       | 14px | 400    | 1.5         | normal         | Content, descriptions      |
-| Small      | 12px | 400    | 1.5         | normal         | Metadata, timestamps       |
-| Tiny       | 11px | 500    | 1.4         | 0.03em         | Badges, labels, uppercase  |
-| Mono       | 12px | 400    | 1.5         | normal         | Stats, counts, streaks     |
+```css
+background: rgba(255, 255, 255, 0.05);        /* .glass-strong */
+border: 1px solid rgba(255, 255, 255, 0.094);
+```
 
-**Two weights for content:** 400 (body) and 600 (headings).
-**One UI weight:** 500 for interactive elements (buttons, nav items).
-No weight 700 anywhere.
+### Accent Glass (featured content, session cards)
 
-**Negative letter-spacing at display sizes** — the signature of editorial typography. Gets tighter as size increases.
+```css
+background: rgba(255, 255, 255, 0.04);        /* .glass-accent */
+border: 1px solid rgba(59, 130, 246, 0.094);
+box-shadow: 0 8px 40px rgba(59,130,246,0.05),
+            inset 0 1px 0 rgba(59,130,246,0.06);
+```
+
+### Glass Row Items (list items, opportunity rows)
+
+```css
+background: rgba(255, 255, 255, 0.02);
+border: 1px solid rgba(255, 255, 255, 0.032);
+border-radius: 14px;
+```
+
+### CSS Utility Classes
+
+| Class | Fill | Border | Usage |
+|-------|------|--------|-------|
+| `.glass` | `0.024` | `0.063` | Default cards, panels |
+| `.glass-elevated` | `0.04` | `0.075` | Prominent elements |
+| `.glass-strong` | `0.05` | `0.094` | Stat cards, modals |
+| `.glass-accent` | `0.04` | blue `0.094` | Featured/highlighted content |
+
+## Corner Radii
+
+| Radius | CSS Variable | Usage |
+|--------|-------------|-------|
+| `8px` | `--radius-sm` | Small inputs, tags |
+| `12px` | `--radius-button` / `--radius-input` | Buttons, form inputs |
+| `14px` | — | Row items, list items |
+| `20px` | `--radius-card` | Cards, panels, modals |
+| `28px` | — | Dock, large containers |
+| `9999px` | `--radius-full` | Badges, pills, progress bars, avatars |
 
 ## Spacing
 
-8px base. Editorial generosity at section boundaries, tight inside cards.
+8px grid. Base unit 4px.
 
-| Token        | Value | Use                       |
-| ------------ | ----- | ------------------------- |
-| `--space-1`  | 4px   | Inline gaps, icon padding |
-| `--space-2`  | 8px   | Tight element spacing     |
-| `--space-3`  | 12px  | Card internal gaps        |
-| `--space-4`  | 16px  | Standard card padding     |
-| `--space-5`  | 20px  | Comfortable padding       |
-| `--space-6`  | 24px  | Component gaps            |
-| `--space-8`  | 32px  | Section spacing           |
-| `--space-10` | 40px  | Major section gaps        |
-| `--space-12` | 48px  | Page-level breathing      |
-| `--space-16` | 64px  | Hero spacing              |
+Common values: `4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 60`
 
-**The Lovable rhythm:** tight inside (12-16px card padding), lavish outside (32-64px between sections). This contrast creates editorial breathing room without wasting screen real estate inside components.
+| Context | Value |
+|---------|-------|
+| Card padding | `24px` |
+| Section gap | `24px` |
+| Row gap within cards | `8-12px` |
+| Content padding from edges | `32px` |
+| Dock clearance (left padding) | `96px` |
 
-## Border Radius
+## Typography
 
-| Token           | Value  | Use                         |
-| --------------- | ------ | --------------------------- |
-| `--radius-sm`   | 4px    | Badges, inline elements     |
-| `--radius-md`   | 6px    | Buttons, inputs             |
-| `--radius-lg`   | 8px    | Small cards, tags           |
-| `--radius-xl`   | 12px   | Project cards, panels       |
-| `--radius-2xl`  | 16px   | Modals, featured containers |
-| `--radius-full` | 9999px | Pills, avatars, toggles     |
+Two font families. Geist for UI, Inter for body.
 
-## Elevation
+| Style | Font | Size | Weight | Usage |
+|-------|------|------|--------|-------|
+| Page title | Geist | 28px | 700 | "Welcome back, Laney" |
+| Card heading | Geist | 16-18px | 600 | Section headers |
+| Stat value | Geist | 36px | 700 | "2,847", "14 days" |
+| Body text | Inter | 13-14px | 400 | Descriptions, list content |
+| Label | Geist | 13px | 500 | Form labels, metadata |
+| Section label | Geist | 13px, 1.2px tracking | 600 | Design kit section headers (uppercase) |
+| Timestamp | Inter | 12px | 400-500 | "1h ago", "Tue, Apr 22" |
+| Overline | Geist | 11px, 1px tracking | 700 | "UPCOMING" labels |
 
-Warm luminance stepping. Four levels. No box shadows on cards — borders define boundaries (Lovable pattern).
+## Navigation — Floating Glass Dock
 
-| Level        | Background | Border                   | Use                   |
-| ------------ | ---------- | ------------------------ | --------------------- |
-| 0 — Base     | `#0d0c0b`  | none                     | Page background       |
-| 1 — Surface  | `#151413`  | `rgba(240,237,230,0.08)` | Cards, sidebar        |
-| 2 — Elevated | `#1e1d1b`  | `rgba(240,237,230,0.12)` | Hover, active, inputs |
-| 3 — Overlay  | `#262523`  | `rgba(240,237,230,0.14)` | Modals, dropdowns     |
+macOS-style vertical glass dock, floating over content.
 
-No drop shadows on cards. Depth comes from warm luminance difference + subtle warm-tinted borders.
+```
+Position: absolute, left 16px, vertically centered
+Width: 56px pill, corner-radius 28px
+Background: rgba(255,255,255,0.078) + rgba(14,20,36,0.82)
+Border: 1px solid rgba(255,255,255,0.125)
+Backdrop blur: 64px
+Shadow: 0 48px spread:4 rgba(0,0,0,0.3)
+```
 
-Exception: overlays (modals, quick capture) get one atmospheric shadow:
+- Icon-only navigation (20px Lucide icons, 1.5px stroke)
+- Active state: subtle blue bg `rgba(59,130,246,0.094)` + blue border + blue icon
+- Inactive icons: `#8B8FA5` at ~75% opacity
+- Layout: logo top → nav icons center → avatar bottom, with 1px glass dividers
+- Content area uses `96px` left padding to clear the dock
+
+## Buttons
+
+| Variant | Fill | Text | Border | Radius |
+|---------|------|------|--------|--------|
+| Primary | `#EAEDF3` (inverted) | `#0A0D14` | none | 12px |
+| Secondary | glass fill | `#EAEDF3` | glass border strong | 12px |
+| Ghost | transparent | `#8B8FA5` | `rgba(255,255,255,0.04)` | 12px |
+| Danger | `rgba(232,93,93,0.1)` | `#E85D5D` | `rgba(248,113,113,0.15)` | 12px |
+
+All buttons: 40px height default. Primary gets subtle blue shadow `0 2px 12px rgba(59,130,246,0.08)`.
+
+## Ambient Background Glows
+
+Background depth comes from radial gradient ellipses behind content:
+
+```
+Blue glow:   rgba(59,130,246,0.09)  radial, 500-600px wide, opacity 0.35-0.5
+Indigo glow: rgba(99,102,241,0.06)  radial, 600-700px wide, opacity 0.3-0.4
+```
+
+Positioned absolutely within clipped parent. Barely perceptible — adding depth without calling attention.
+
+## Token Architecture
+
+```
+src/tokens/
+├── primitives/
+│   ├── colors.ts      ← raw scales, glass RGBA values
+│   ├── effects.ts     ← radius, shadow, blur, z-index
+│   ├── spacing.ts     ← 8px grid, rem scale
+│   ├── typography.ts  ← Geist + Inter, sizes, weights
+│   └── motion.ts      ← duration, easing, keyframes
+├── semantic/
+│   ├── colors.ts      ← BACKGROUND, TEXT, BORDER, ICON, OVERLAY
+│   ├── components.ts  ← BUTTON, CARD, INPUT, BADGE, DIALOG, WORKSPACE
+│   └── motion.ts      ← component animation patterns
+├── brand.ts           ← BUFFALO_BRAND quick-access + guidelines
+└── index.ts           ← barrel export
+```
+
+**Rule: never use primitives directly.** Always go through semantic tokens or `BUFFALO_BRAND`.
+
+## CSS Custom Properties (Dark Mode)
 
 ```css
-box-shadow:
-  0 16px 48px rgba(0, 0, 0, 0.5),
-  0 4px 12px rgba(0, 0, 0, 0.3);
+--background:        222 31% 6%;     /* #0A0D14 */
+--foreground:        225 22% 93%;    /* #EAEDF3 */
+--primary:           217 91% 60%;    /* #3B82F6 */
+--glass-fill:        0 0% 100% / 0.024;
+--glass-border:      0 0% 100% / 0.063;
+--glass-accent-border: 217 91% 60% / 0.094;
+--blur:              56px;
+--radius-card:       1.25rem;        /* 20px */
+--radius-button:     0.75rem;        /* 12px */
 ```
 
-## Components
+## Design Kit (.pen)
 
-### Buttons
+The design kit lives at `Desktop/untitled.pen`:
 
-**Primary Dark (Lovable inset shadow technique, inverted):**
+1. **Foundations** — color swatches, glass card specs, spacing scale, corner radii reference
+2. **Components** — 186 reusable components across 21 categories
+3. **Screens** — Dashboard, Public Profile, Edit Profile, Landing Page, Messages
 
-```css
-background: var(--foreground); /* #f0ede6 — warm off-white */
-color: var(--background); /* #0d0c0b */
-padding: 8px 16px;
-border-radius: 6px;
-font-weight: 500;
-font-size: 14px;
-box-shadow:
-  rgba(255, 255, 255, 0.2) 0px 0.5px 0px 0px inset,
-  rgba(0, 0, 0, 0.3) 0px 0px 0px 0.5px inset;
-```
+When building new screens, reference the Dashboard (`kZHQ1`) as the canonical glassmorphism example.
 
-Active: `opacity: 0.85`
+## Rules
 
-**Ghost Button:**
-
-```css
-background: transparent;
-border: 1px solid var(--border-hover);
-color: var(--foreground);
-border-radius: 6px;
-```
-
-**Accent Button (for primary actions like "Log it"):**
-
-```css
-background: var(--primary);
-color: #ffffff;
-border-radius: 6px;
-box-shadow:
-  rgba(255, 255, 255, 0.15) 0px 0.5px 0px 0px inset,
-  rgba(0, 0, 0, 0.3) 0px 0px 0px 0.5px inset;
-```
-
-### Project Card
-
-```
-┌────────────────────────────────┐
-│  Project Name            ● 3d  │
-│  ░░▓▓▓░▓▓  8 entries          │
-│  tag · tag · tag               │
-└────────────────────────────────┘
-```
-
-- Background: `var(--surface)`
-- Border: `1px solid var(--border)` — warm-tinted, barely visible
-- Border on hover: `var(--border-hover)` — gentle reveal
-- Radius: `var(--radius-xl)` (12px)
-- Padding: 16px
-- Mini streak: 7 cells, 8×8px, 2px gap, emerald quartile
-- Transition: border-color 150ms ease
-- No transform on hover. No shadow. Just border warmth increasing.
-
-### Check-in Field
-
-```
-┌────────────────────────────────────────────┐
-│  What did you ship today?                  │
-│                                            │
-│  + Link  📎 Attach            [Log it]     │
-└────────────────────────────────────────────┘
-```
-
-- Background: `var(--surface-elevated)`
-- Border: `1px solid var(--border)`
-- Border on focus: `1px solid var(--primary)`
-- Radius: 8px
-- Min height: 48px
-- Placeholder: `var(--ghost)`
-- Submit: optimistic — entry appears immediately
-
-### AI Suggestion Strip
-
-```
-┌────────────────────────────────────────────┐
-│ ● 43North posted a fellowship matching     │
-│   your tags.          [View]  [Dismiss]    │
-└────────────────────────────────────────────┘
-```
-
-- Background: `var(--primary-muted)` (indigo 10%)
-- Left border: 3px solid `var(--primary)`
-- Radius: 8px
-- Text: `var(--foreground-secondary)`
-- Actions: `var(--primary)` color
-- Max 2-3 suggestions. Dismissable. Never auto-opens.
-- Appears at top of main area, gently pushes content.
-
-### Build Streak
-
-```
-  ░░▓▓▓░▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░
-  🔥 12-day streak
-```
-
-- Cell: 11×11px, 2px gap, `border-radius: 2px`
-- 12 weeks desktop, 4 weeks mobile
-- Emerald quartile scale
-- Counter: mono font, `var(--foreground)`
-- "Start your streak" at 0 (never show 0)
-- "Resume your streak" after gap (never "Streak broken")
-
-### Sidebar
-
-- Width expanded: 240px
-- Width collapsed: 56px
-- Background: `#111010` — slightly darker than surface, sidebar recedes
-- Active item: 3px left border `var(--primary)` + `var(--primary-muted)` fill
-- Item height: 36px
-- Section labels: 11px, uppercase, `var(--ghost)`, 0.03em tracking
-- Transition: width 200ms ease-in-out
-- Bottom: settings icon + avatar
-
-### Quick Capture Modal (Cmd+K)
-
-- Width: 480px, centered
-- Background: `var(--surface-overlay)`
-- Border: `1px solid var(--border-hover)`
-- Radius: 16px
-- Backdrop: `rgba(0,0,0,0.6)` + `backdrop-filter: blur(8px)`
-- Shadow: `0 16px 48px rgba(0,0,0,0.5)`
-- Input auto-focused, placeholder in `var(--ghost)`
-- Enter submits + closes. Escape dismisses.
-- Animation: 200ms spring `cubic-bezier(0.34, 1.56, 0.64, 1)`
-
-### Work Entry Row
-
-```
-  Today
-  ● Shipped auth redesign → Buffalo App
-    🔗 figma.com/file/abc...                    2:34 PM
-```
-
-- Row height: 40px (dense, scannable)
-- Dot indicator: `var(--success)` for today, `var(--muted-foreground)` for past
-- Title: `var(--foreground)`, weight 400
-- Project tag: `var(--primary)`, weight 500
-- Link: `var(--foreground-secondary)`, underline on hover
-- Timestamp: `var(--muted-foreground)`, mono font, right-aligned
-- Source icon (GitHub, manual, etc): 14px, `var(--muted-foreground)`
-
-## Motion
-
-Three speeds. Purposeful, warm, never decorative.
-
-| Speed  | Duration | Easing                            | Use                                     |
-| ------ | -------- | --------------------------------- | --------------------------------------- |
-| Fast   | 100ms    | ease-out                          | Hover states, button press              |
-| Normal | 150ms    | ease-in-out                       | Page transitions, sidebar, list reorder |
-| Spring | 200ms    | cubic-bezier(0.34, 1.56, 0.64, 1) | Modal open, milestone completion        |
-
-### Milestone / Entry Completion
-
-Spring physics with slight overshoot — the Amie pattern. The completion moment is the primary emotional beat.
-
-```css
-@keyframes complete {
-  0% {
-    transform: scale(0.85);
-    opacity: 0;
-  }
-  60% {
-    transform: scale(1.08);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-```
-
-Duration: 200ms. Slight overshoot communicates "it landed."
-
-### Optimistic UI
-
-All write actions (log entry, save, vouch) appear immediately. 3-second undo toast for destructive actions. No loading spinners — pulse animation on surface-colored placeholders.
-
-## Layout
-
-### Desktop (>1024px)
-
-```
-┌──────┬────────────────────────────────────────┐
-│      │                                         │
-│ Side │  Main content                           │
-│ bar  │                                         │
-│      │  Max content width: 720px               │
-│ 240px│  Centered in remaining space            │
-│      │                                         │
-│      │  Editorial column — readable, focused   │
-└──────┴────────────────────────────────────────┘
-```
-
-Main content column is 720px (Craft's readable width). Not stretched to fill. The empty space on either side is intentional — dark mode breathing room.
-
-### Tablet (768-1024px)
-
-Sidebar collapses to 56px icons. Content fills width with 24px padding.
-
-### Mobile (<768px)
-
-Sidebar → bottom tab bar (56px). 4 tabs: Projects, Log, Opportunities, Profile. Full-width content with 16px padding.
-
-## Responsive Behavior
-
-| Element           | Desktop        | Tablet     | Mobile           |
-| ----------------- | -------------- | ---------- | ---------------- |
-| Sidebar           | 240px expanded | 56px icons | Bottom tabs 56px |
-| Content max-width | 720px          | Fluid      | Fluid            |
-| Project cards     | 2-column grid  | 2-column   | Single column    |
-| Build streak      | 12 weeks       | 8 weeks    | 4 weeks          |
-| Section spacing   | 32-48px        | 24-32px    | 16-24px          |
-| Card padding      | 16px           | 16px       | 12px             |
-
-## Do
-
-- Use warm tones throughout — `#0d0c0b` not `#000000`, `#f0ede6` not `#ffffff`
-- Derive all surfaces from warm base colors at opacity, never arbitrary hex
-- Use the Lovable inset shadow technique on primary/accent buttons
-- Keep AI content visually subordinate (`--ghost` color)
-- Show streaks resuming, never broken
-- Design the completion moment as a spring animation
-- Make check-in take <60 seconds
-- Use editorial spacing rhythm (tight inside, lavish outside)
-- Use 720px content column for readability
-- Use optimistic UI for all write actions
-
-## Don't
-
-- Don't use pure black (`#000`) or pure white (`#fff`) — always warm
-- Don't add box shadows to cards — borders define boundaries
-- Don't show global leaderboards
-- Don't punish absence in the UI
-- Don't show more than 3 AI suggestions
-- Don't use font weight 700
-- Don't use more than one accent color
-- Don't use heavy shadows (>0.1 opacity) on non-overlay elements
-- Don't animate sidebar content during collapse
-- Don't show streak counter of 0
+1. No opaque card backgrounds. Everything is glass.
+2. Blue is ambient. If you can see a big blue rectangle, it's wrong.
+3. Backdrop blur is 56px minimum. Never lower than 32px.
+4. Inner top-edge highlight on every glass card: `inset 0 1px 0 rgba(255,255,255,0.03)`.
+5. Text always has hierarchy — primary/secondary/tertiary, never one level.
+6. Icons use Lucide, 1.5px stroke weight.
+7. Geist for UI text, Inter for body copy.
+8. Minimum touch target 44px.
+9. WCAG AA contrast minimum on all text.
+10. Primary button is inverted (light fill, dark text) — not blue.
 
 ## Agent Quick Reference
 
 ```
-Page background:     #0d0c0b (warm near-black)
-Card background:     #151413
-Hover background:    #1e1d1b
-Overlay background:  #262523
-Primary text:        #f0ede6 (warm off-white)
-Secondary text:      #a8a49c
-Muted text:          #6b6862
-Ghost/AI text:       #4a4844
-Border default:      rgba(240,237,230,0.08)
-Border hover:        rgba(240,237,230,0.14)
-Accent:              #6366f1 (indigo)
-Success:             #22c55e
-Card radius:         12px
-Button radius:       6px
-Content max-width:   720px
-Sidebar width:       240px / 56px collapsed
-Button shadow:       rgba(255,255,255,0.2) 0px 0.5px 0px 0px inset,
-                     rgba(0,0,0,0.3) 0px 0px 0px 0.5px inset
+Background:          #0A0D14
+Card fill:           rgba(255,255,255,0.024)
+Card border:         rgba(255,255,255,0.063)
+Accent border:       rgba(59,130,246,0.094)
+Backdrop blur:       56px
+Primary text:        #EAEDF3
+Secondary text:      #8B8FA5
+Tertiary text:       #5C6078
+Accent:              #3B82F6 (blue, used subtly)
+Success:             #5CB85C
+Warning:             #F59E0B
+Danger:              #E85D5D
+Card radius:         20px
+Button radius:       12px
+Row radius:          14px
+Dock width:          56px pill
+Content left pad:    96px (dock clearance)
+Glass inner shadow:  inset 0 1px 0 rgba(255,255,255,0.03)
 ```

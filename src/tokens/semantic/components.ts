@@ -4,7 +4,7 @@
  * Maps primitives to specific component patterns (buttons, cards, inputs, etc.)
  * USE THESE for consistent component styling.
  *
- * Brand Identity: Consistent Buffalo blue (#0070f3) across all interactive elements
+ * Brand Identity: Blue accent (#3B82F6) — dark glassmorphism from .pen design system
  */
 
 import { COLOR_PRIMITIVES } from "../primitives/colors";
@@ -16,38 +16,38 @@ import { SPACING_PRIMITIVES } from "../primitives/spacing";
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const BUTTON = {
-  // Primary button (main CTAs - Buffalo branded)
+  // Primary button (main CTAs — inverted: light fill, dark text)
   primary: {
     background: {
-      default: COLOR_PRIMITIVES.buffalo[500], // Buffalo blue button
-      hover: COLOR_PRIMITIVES.buffalo[600], // Buffalo blue hover
-      active: COLOR_PRIMITIVES.buffalo[700], // Buffalo blue active
-      disabled: COLOR_PRIMITIVES.neutral[200], // Disabled state
+      default: COLOR_PRIMITIVES.neutral[900], // #EAEDF3 — from .pen
+      hover: COLOR_PRIMITIVES.neutral[800],
+      active: COLOR_PRIMITIVES.neutral[700],
+      disabled: COLOR_PRIMITIVES.neutral[200],
     },
     text: {
-      default: COLOR_PRIMITIVES.neutral[1000],
+      default: COLOR_PRIMITIVES.neutral[50], // dark text on light bg
       disabled: COLOR_PRIMITIVES.neutral[500],
     },
     border: "transparent",
-    shadow: BOX_SHADOW.sm,
-    radius: BORDER_RADIUS.md,
+    shadow: `0 2px 12px rgba(59, 130, 246, 0.08)`,
+    radius: BORDER_RADIUS.lg,
   },
 
-  // Secondary button (alternative actions)
+  // Secondary button (glass surface — from .pen)
   secondary: {
     background: {
-      default: COLOR_PRIMITIVES.neutral[150],
-      hover: COLOR_PRIMITIVES.neutral[200],
-      active: COLOR_PRIMITIVES.neutral[300],
+      default: COLOR_PRIMITIVES.glass.fill,
+      hover: COLOR_PRIMITIVES.glass.fillElevated,
+      active: COLOR_PRIMITIVES.glass.fillStrong,
       disabled: COLOR_PRIMITIVES.neutral[100],
     },
     text: {
-      default: COLOR_PRIMITIVES.neutral[1000],
+      default: COLOR_PRIMITIVES.neutral[900],
       disabled: COLOR_PRIMITIVES.neutral[500],
     },
-    border: COLOR_PRIMITIVES.neutral[200],
+    border: COLOR_PRIMITIVES.glass.borderStrong,
     shadow: BOX_SHADOW.none,
-    radius: BORDER_RADIUS.md,
+    radius: BORDER_RADIUS.lg,
   },
 
   // Ghost button (subtle actions)
@@ -175,14 +175,26 @@ export const CARD = {
     padding: SPACING_PRIMITIVES.rem[6],
   },
 
-  // Glass card (backdrop blur effect)
+  // Glass card — the default card treatment in glassmorphism
   glass: {
-    background: "rgba(0, 0, 0, 0.4)",
-    border: "rgba(255, 255, 255, 0.1)",
-    shadow: BOX_SHADOW.lg,
-    radius: BORDER_RADIUS.xl,
+    background: COLOR_PRIMITIVES.glass.fill,
+    border: COLOR_PRIMITIVES.glass.border,
+    shadow: `0 8px 40px rgba(0, 0, 0, 0.1)`,
+    innerHighlight: "inset 0 1px 0 rgba(255, 255, 255, 0.03)",
+    radius: BORDER_RADIUS["2xl"],
     padding: SPACING_PRIMITIVES.rem[6],
-    backdropBlur: "blur(16px)",
+    backdropBlur: COLOR_PRIMITIVES.glass.backdrop,
+  },
+
+  // Accent glass card — blue-tinted for featured content
+  glassAccent: {
+    background: COLOR_PRIMITIVES.glass.fillElevated,
+    border: COLOR_PRIMITIVES.glass.accentBorder,
+    shadow: `0 8px 40px rgba(59, 130, 246, 0.05)`,
+    innerHighlight: "inset 0 1px 0 rgba(59, 130, 246, 0.06)",
+    radius: BORDER_RADIUS["2xl"],
+    padding: SPACING_PRIMITIVES.rem[6],
+    backdropBlur: COLOR_PRIMITIVES.glass.backdrop,
   },
 } as const;
 
@@ -199,20 +211,20 @@ export const INPUT = {
       disabled: COLOR_PRIMITIVES.neutral[50],
     },
     border: {
-      default: COLOR_PRIMITIVES.neutral[200],
-      hover: COLOR_PRIMITIVES.neutral[300],
-      focus: COLOR_PRIMITIVES.buffalo[500], // Buffalo blue focus ring
+      default: COLOR_PRIMITIVES.glass.borderStrong,
+      hover: "rgba(255, 255, 255, 0.12)",
+      focus: COLOR_PRIMITIVES.blue[500], // Blue focus ring
       error: COLOR_PRIMITIVES.red[600],
       disabled: COLOR_PRIMITIVES.neutral[200],
     },
     text: {
-      default: COLOR_PRIMITIVES.neutral[1000],
+      default: COLOR_PRIMITIVES.neutral[900],
       placeholder: COLOR_PRIMITIVES.neutral[500],
       disabled: COLOR_PRIMITIVES.neutral[400],
     },
     shadow: {
       default: BOX_SHADOW.none,
-      focus: `0 0 0 3px rgba(0, 112, 243, 0.1)`,
+      focus: `0 0 0 3px rgba(59, 130, 246, 0.15)`,
       error: `0 0 0 3px rgba(239, 68, 68, 0.1)`,
     },
     radius: BORDER_RADIUS.lg,
@@ -252,14 +264,14 @@ export const BADGE = {
     radius: BORDER_RADIUS.md,
   },
   primary: {
-    background: "rgba(0, 112, 243, 0.1)", // Buffalo blue tint
-    text: COLOR_PRIMITIVES.buffalo[500], // Buffalo blue text
+    background: "rgba(59, 130, 246, 0.1)", // Indigo tint
+    text: COLOR_PRIMITIVES.blue[500],
     border: "transparent",
     radius: BORDER_RADIUS.md,
   },
   success: {
-    background: "rgba(34, 197, 94, 0.1)",
-    text: COLOR_PRIMITIVES.green[400],
+    background: "rgba(52, 211, 153, 0.1)", // Emerald
+    text: COLOR_PRIMITIVES.emerald[400],
     border: "transparent",
     radius: BORDER_RADIUS.md,
   },
@@ -323,22 +335,22 @@ export const CANVAS_BLOCK = {
     },
     border: {
       default: "rgba(255, 255, 255, 0.1)",
-      hover: "rgba(0, 112, 243, 0.4)", // Buffalo blue hover
-      complete: "rgba(0, 112, 243, 0.3)", // Buffalo blue when complete
+      hover: "rgba(59, 130, 246, 0.4)", // Indigo hover
+      complete: "rgba(59, 130, 246, 0.3)", // Indigo when complete
     },
     radius: BORDER_RADIUS.lg,
-    padding: SPACING_PRIMITIVES.rem[2], // Reduced from 3 to 2 (12px)
-    minHeight: "auto", // Auto-height based on content
+    padding: SPACING_PRIMITIVES.rem[2],
+    minHeight: "auto",
   },
 
   // Core block (Value Propositions)
   core: {
     background: {
-      default: "rgba(0, 112, 243, 0.12)",
-      hover: "rgba(0, 112, 243, 0.15)",
+      default: "rgba(59, 130, 246, 0.12)", // Indigo
+      hover: "rgba(59, 130, 246, 0.15)",
     },
     border: {
-      default: "rgba(0, 112, 243, 0.4)",
+      default: "rgba(59, 130, 246, 0.4)",
     },
     radius: BORDER_RADIUS["2xl"],
     padding: SPACING_PRIMITIVES.rem[3],
@@ -351,10 +363,10 @@ export const CANVAS_BLOCK = {
  */
 export const PIVOT = {
   minor: {
-    background: "rgba(0, 112, 243, 0.15)", // Buffalo blue
-    border: "rgba(0, 112, 243, 0.4)",
-    node: "rgba(0, 112, 243, 0.2)",
-    text: COLOR_PRIMITIVES.buffalo[400],
+    background: "rgba(59, 130, 246, 0.15)", // Indigo
+    border: "rgba(59, 130, 246, 0.4)",
+    node: "rgba(59, 130, 246, 0.2)",
+    text: COLOR_PRIMITIVES.blue[400],
   },
   major: {
     background: "rgba(59, 130, 246, 0.2)", // Blue-500
@@ -395,8 +407,8 @@ export const WORKSPACE_SURFACE = {
 
   // Primary accent surface (highlights, active states)
   primaryAccent: {
-    background: "rgba(0, 112, 243, 0.1)",
-    border: "rgba(0, 112, 243, 0.3)",
+    background: "rgba(59, 130, 246, 0.1)", // Indigo
+    border: "rgba(59, 130, 246, 0.3)",
   },
 } as const;
 
@@ -407,9 +419,9 @@ export const WORKSPACE_SURFACE = {
  */
 export const STAGE_COLORS = {
   idea: {
-    background: "rgba(0, 112, 243, 0.15)", // Buffalo blue for ideas
-    text: COLOR_PRIMITIVES.buffalo[400],
-    border: "rgba(0, 112, 243, 0.3)",
+    background: "rgba(59, 130, 246, 0.15)", // Indigo for ideas
+    text: COLOR_PRIMITIVES.blue[400],
+    border: "rgba(59, 130, 246, 0.3)",
     className: "bg-blue-500/15 text-blue-400 border-blue-500/30",
   },
   research: {
@@ -477,13 +489,13 @@ export type ProjectStage = keyof typeof STAGE_COLORS;
  * These differentiate Buffalo Projects from generic canvas tools.
  */
 export const WEDGE = {
-  /** Reflection prompts - uses Buffalo blue */
+  /** Reflection prompts - uses blue */
   reflection: {
-    background: "rgba(0, 112, 243, 0.08)",
-    border: "rgba(0, 112, 243, 0.2)",
-    borderHigh: "rgba(0, 112, 243, 0.4)",
-    accent: COLOR_PRIMITIVES.buffalo[500],
-    iconBg: "rgba(0, 112, 243, 0.2)",
+    background: "rgba(59, 130, 246, 0.08)",
+    border: "rgba(59, 130, 246, 0.2)",
+    borderHigh: "rgba(59, 130, 246, 0.4)",
+    accent: COLOR_PRIMITIVES.blue[500],
+    iconBg: "rgba(59, 130, 246, 0.2)",
   },
 
   /** Evidence gap indicators - amber warning colors */
@@ -499,14 +511,14 @@ export const WEDGE = {
       text: COLOR_PRIMITIVES.amber[400],
     },
     partial: {
-      background: "rgba(0, 112, 243, 0.1)",
-      border: "rgba(0, 112, 243, 0.3)",
-      text: COLOR_PRIMITIVES.buffalo[400],
+      background: "rgba(59, 130, 246, 0.1)",
+      border: "rgba(59, 130, 246, 0.3)",
+      text: COLOR_PRIMITIVES.blue[400],
     },
     supported: {
-      background: "rgba(34, 197, 94, 0.1)",
-      border: "rgba(34, 197, 94, 0.3)",
-      text: COLOR_PRIMITIVES.green[400],
+      background: "rgba(52, 211, 153, 0.1)", // Emerald
+      border: "rgba(52, 211, 153, 0.3)",
+      text: COLOR_PRIMITIVES.emerald[400],
     },
   },
 

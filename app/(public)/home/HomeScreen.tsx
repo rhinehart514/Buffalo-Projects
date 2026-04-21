@@ -255,8 +255,8 @@ export function HomeScreen({ showcase }: { showcase?: BuilderShowcaseData }) {
           data-hero-sub
           className="mt-5 max-w-lg text-[15px] leading-relaxed text-[#a8a49c]"
         >
-          Your work becomes a live page. Your peers vouch for it. Opportunities
-          find you. No portfolio maintenance.
+          The open-source accelerator for student entrepreneurs and differentiators.
+          Your work becomes a live page. Your peers vouch for it. Opportunities find you.
         </p>
 
         <div data-hero-ctas className="mt-8 flex items-center gap-3">
@@ -314,7 +314,7 @@ export function HomeScreen({ showcase }: { showcase?: BuilderShowcaseData }) {
       <section className="mx-auto w-full max-w-5xl px-6 pb-12 sm:px-8 lg:px-10">
         <div className="text-center">
           <p className="text-sm text-[#6b6862]">
-            Free · No CS degree required · Buffalo, NY
+            Free · Open source · Open to any student
           </p>
         </div>
       </section>

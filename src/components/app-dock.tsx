@@ -7,6 +7,9 @@ import {
   IconLogout,
   IconPlugConnected,
   IconExternalLink,
+  IconFolder,
+  IconStar,
+  IconMessageCircle,
 } from "@tabler/icons-react";
 import { m, AnimatePresence } from "framer-motion";
 import Image from "next/image";
@@ -137,13 +140,31 @@ export function AppDock() {
       exactMatch: true,
     },
     {
+      title: "Projects",
+      href: "/dashboard/projects",
+      icon: IconFolder,
+      match: "/dashboard/projects",
+    },
+    {
+      title: "Vouches",
+      href: "/dashboard/vouches",
+      icon: IconStar,
+      match: "/dashboard/vouches",
+    },
+    {
       title: "Opportunities",
       href: "/dashboard/opportunities",
       icon: IconBriefcase,
       match: "/dashboard/opportunities",
     },
     {
-      title: "Accounts",
+      title: "Messages",
+      href: "/dashboard/messages",
+      icon: IconMessageCircle,
+      match: "/dashboard/messages",
+    },
+    {
+      title: "Integrations",
       href: "/dashboard/integrations",
       icon: IconPlugConnected,
       match: "/dashboard/integrations",
