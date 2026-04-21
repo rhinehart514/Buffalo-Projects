@@ -1,9 +1,10 @@
 /**
- * UI Next - Unified Design System
- * YC/SF minimalism + OpenAI buttery smooth animations
- * The perfect balance of fast, clear, and delightful
+ * UI Next - Buffalo Design System
+ * Dark glassmorphism from .pen design kit
+ * Translucent surfaces, backdrop blur, subtle blue accents
  */
 
+// Core components
 export { Button } from "./Button";
 
 export {
@@ -20,6 +21,31 @@ export { Input, Textarea } from "./Input";
 export { Badge, Dot } from "./Badge";
 
 export { Section } from "./Section";
-export { StatCard } from "./StatCard";
 export { EmptyState } from "./EmptyState";
 export { Drawer } from "./Drawer";
+
+// Glass card variants (from .pen)
+export {
+  GlassCard,
+  StatCard,
+  SessionCard,
+  VouchCard,
+  ProjectCard,
+} from "./GlassCard";
+
+// Chips (from .pen)
+export { Chip, SkillChip, TagChip, AvatarChip } from "./Chip";
+
+// Filters (from .pen)
+export { Filter, FilterGroup } from "./Filter";
+
+// Row components (from .pen)
+export {
+  OpportunityRow,
+  ActivityRow,
+  ActionItemRow,
+  MilestoneRow,
+} from "./Row";
+
+// Status indicators (from .pen)
+export { StatusDot, InlineBadge, StatusPill, StatBadge } from "./StatusBadge";

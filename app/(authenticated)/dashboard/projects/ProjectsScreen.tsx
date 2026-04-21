@@ -21,6 +21,13 @@ import { GitHubImportPicker } from "../components/GitHubImportPicker";
 import { useDashboardData } from "../hooks/useDashboardData";
 
 import { PageShell } from "@/components/page-shell";
+import {
+  GlassCard,
+  StatCard,
+  InlineBadge,
+  EmptyState,
+  Button,
+} from "@/components/ui-next";
 import { staggerContainer, staggerItem, liftHover } from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
 import type { Project, WorkEntry } from "@/types/accelerator";
@@ -109,14 +116,14 @@ export function ProjectsScreen() {
     return (
       <PageShell title="Projects" maxWidth="4xl">
         <div className="animate-pulse space-y-4">
-          <div className="h-4 bg-zinc-800 rounded w-1/3" />
+          <div className="h-4 bg-[rgba(255,255,255,0.06)] rounded w-1/3" />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="rounded-xl bg-zinc-800 p-5 space-y-3">
-                <div className="h-5 bg-zinc-700 rounded w-2/3" />
-                <div className="h-3 bg-zinc-700 rounded w-full" />
-                <div className="h-3 bg-zinc-700 rounded w-1/2" />
-              </div>
+              <GlassCard key={i} className="p-5 space-y-3">
+                <div className="h-5 bg-[rgba(255,255,255,0.06)] rounded w-2/3" />
+                <div className="h-3 bg-[rgba(255,255,255,0.06)] rounded w-full" />
+                <div className="h-3 bg-[rgba(255,255,255,0.06)] rounded w-1/2" />
+              </GlassCard>
             ))}
           </div>
         </div>
@@ -234,8 +241,8 @@ export function ProjectsScreen() {
       <div className="space-y-6">
         {/* ── Add Project Form ──────────────────────────────────── */}
         {showForm && (
-          <div className="rounded-xl border border-border bg-card p-5 space-y-4">
-            <h3 className="text-sm font-medium text-foreground">New Project</h3>
+          <GlassCard className="p-5 space-y-4">
+            <h3 className="text-sm font-medium text-[#EAEDF3]">New Project</h3>
             <div className="space-y-3">
               <div>
                 <label
@@ -320,21 +327,22 @@ export function ProjectsScreen() {
               </div>
             </div>
             <div className="flex gap-2 pt-1">
-              <button
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => setShowForm(false)}
-                className="rounded-full border border-border bg-card px-4 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
+                size="sm"
                 onClick={() => void handleCreateProject()}
                 disabled={!formData.title.trim() || submitting}
-                className="rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground hover:brightness-110 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
               >
                 {submitting ? "Creating..." : "Create Project"}
-              </button>
+              </Button>
             </div>
-          </div>
+          </GlassCard>
         )}
 
         {/* ── GitHub Import Picker ────────────────────────────── */}
@@ -349,89 +357,40 @@ export function ProjectsScreen() {
 
         {/* ── Stats Bar ── */}
         {projects.length > 0 && (
-          <div className="flex items-center gap-6 rounded-xl border border-border bg-card px-5 py-3 mb-6">
-            <div>
-              <p className="text-lg font-bold text-foreground tabular-nums">
-                {projects.length}
-              </p>
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
-                Projects
-              </p>
-            </div>
-            <div className="h-8 w-px bg-border" />
-            <div>
-              <p className="text-lg font-bold text-foreground tabular-nums">
-                {projects.filter((p) => p.privacy === "public").length}
-              </p>
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
-                Public
-              </p>
-            </div>
-            <div className="h-8 w-px bg-border" />
-            <div>
-              <p className="text-lg font-bold text-foreground tabular-nums">
-                {workEntries.length}
-              </p>
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
-                Work Entries
-              </p>
-            </div>
+          <div className="grid grid-cols-3 gap-3 mb-6">
+            <StatCard label="Projects" value={projects.length} />
+            <StatCard
+              label="Public"
+              value={projects.filter((p) => p.privacy === "public").length}
+            />
+            <StatCard label="Work Entries" value={workEntries.length} />
           </div>
         )}
 
         {/* ── Empty State ──────────────────────────────────────── */}
         {projects.length === 0 && !showForm && !showImport && (
-          <m.div
-            variants={staggerContainer}
-            initial="initial"
-            animate="animate"
-            className="rounded-xl border border-dashed border-border bg-card/50 p-16 text-center"
-          >
-            <m.div
-              variants={staggerItem}
-              className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-secondary mb-4"
-            >
-              <IconFolders
-                size={24}
-                className="text-muted-foreground"
-                stroke={1.5}
-              />
-            </m.div>
-            <m.p
-              variants={staggerItem}
-              className="text-sm font-medium text-foreground"
-            >
-              No projects yet
-            </m.p>
-            <m.p
-              variants={staggerItem}
-              className="mt-1 text-xs text-muted-foreground max-w-xs mx-auto"
-            >
-              Projects show up on your project page. Add what you&apos;re
-              working on — side projects, class work, anything you&apos;re
-              building.
-            </m.p>
-            <m.div
-              variants={staggerItem}
-              className="mt-5 flex items-center justify-center gap-3"
-            >
-              {builder.githubUsername && (
-                <button
-                  onClick={() => setShowImport(true)}
-                  className="flex items-center gap-1.5 rounded-full border border-border bg-card px-5 py-2 text-xs font-medium text-foreground hover:bg-secondary transition-all"
-                >
-                  <IconDownload size={14} />
-                  Import from GitHub
-                </button>
-              )}
-              <button
-                onClick={() => setShowForm(true)}
-                className="rounded-full bg-primary px-5 py-2 text-xs font-medium text-primary-foreground hover:brightness-110 transition-all"
-              >
-                Add manually
-              </button>
-            </m.div>
-          </m.div>
+          <EmptyState
+            icon={<IconFolders size={24} stroke={1.5} />}
+            title="No projects yet"
+            description="Projects show up on your project page. Add what you're working on — side projects, class work, anything you're building."
+            action={
+              <div className="flex items-center justify-center gap-3">
+                {builder.githubUsername && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setShowImport(true)}
+                  >
+                    <IconDownload size={14} className="mr-1.5" />
+                    Import from GitHub
+                  </Button>
+                )}
+                <Button size="sm" onClick={() => setShowForm(true)}>
+                  Add manually
+                </Button>
+              </div>
+            }
+          />
         )}
 
         {/* ── Project Grid ─────────────────────────────────────── */}
@@ -465,38 +424,37 @@ function ProjectCard({
   project: Project;
   workEntries?: WorkEntry[];
 }) {
-  const privacyConfig = {
-    public: {
-      icon: IconWorld,
-      label: "Public",
-      className: "text-emerald-400 border-emerald-400/20 bg-emerald-400/5",
-    },
-    private: {
-      icon: IconLock,
-      label: "Private",
-      className: "text-muted-foreground border-border bg-secondary",
-    },
-    link: {
-      icon: IconShare,
-      label: "Shared",
-      className: "text-blue-400 border-blue-400/20 bg-blue-400/5",
-    },
-    encrypted: {
-      icon: IconShieldLock,
-      label: "Encrypted",
-      className: "text-amber-400 border-amber-400/20 bg-amber-400/5",
-    },
-  } as const;
+  const privacyVariant =
+    project.privacy === "public"
+      ? "success"
+      : project.privacy === "link"
+        ? "info"
+        : project.privacy === "encrypted"
+          ? "warning"
+          : "default";
 
-  const privacy = privacyConfig[project.privacy];
-  const PrivacyIcon = privacy.icon;
+  const PrivacyIcon =
+    project.privacy === "public"
+      ? IconWorld
+      : project.privacy === "link"
+        ? IconShare
+        : project.privacy === "encrypted"
+          ? IconShieldLock
+          : IconLock;
 
-  // Count work entries linked to this project
+  const privacyLabel =
+    project.privacy === "public"
+      ? "Public"
+      : project.privacy === "link"
+        ? "Shared"
+        : project.privacy === "encrypted"
+          ? "Encrypted"
+          : "Private";
+
   const entryCount = workEntries.filter(
     (e) => e.projectId === project.id,
   ).length;
 
-  // Format last active
   const lastActive = project.lastActiveAt
     ? new Date(project.lastActiveAt).toLocaleDateString("en-US", {
         month: "short",
@@ -508,73 +466,76 @@ function ProjectCard({
     <m.div variants={staggerItem} {...liftHover}>
       <Link
         href={`/dashboard/projects/${project.id}`}
-        className="block rounded-xl border border-border bg-card p-5 space-y-3 hover:border-foreground/10 transition-all no-underline cursor-pointer"
+        className="block no-underline cursor-pointer"
       >
-        {/* Title + Privacy */}
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="font-semibold text-foreground tracking-tight">
-            {project.title}
-          </h3>
-          <span
-            className={`inline-flex items-center gap-1 shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium ${privacy.className}`}
-          >
-            <PrivacyIcon size={10} />
-            {privacy.label}
-          </span>
-        </div>
+        <GlassCard className="p-5 space-y-3 hover:border-[rgba(255,255,255,0.1)]">
+          {/* Title + Privacy */}
+          <div className="flex items-start justify-between gap-3">
+            <h3 className="font-semibold text-[#EAEDF3] tracking-tight">
+              {project.title}
+            </h3>
+            <InlineBadge
+              variant={privacyVariant}
+              className="h-6 px-2 text-[10px]"
+            >
+              <PrivacyIcon size={10} className="mr-1" />
+              {privacyLabel}
+            </InlineBadge>
+          </div>
 
-        {/* Description */}
-        {project.description && (
-          <p className="text-sm text-muted-foreground line-clamp-3 leading-relaxed">
-            {project.description}
-          </p>
-        )}
-
-        {/* Meta row */}
-        <div className="flex items-center gap-3 text-[10px] text-muted-foreground/60">
-          {lastActive && (
-            <span className="flex items-center gap-1">
-              <IconClock size={10} />
-              {lastActive}
-            </span>
+          {/* Description */}
+          {project.description && (
+            <p className="text-sm text-[#8B8FA5] line-clamp-3 leading-relaxed">
+              {project.description}
+            </p>
           )}
-          {entryCount > 0 && (
-            <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] text-muted-foreground">
-              {entryCount} entr{entryCount !== 1 ? "ies" : "y"}
-            </span>
-          )}
-        </div>
 
-        {/* Links */}
-        {(project.projectUrl || project.githubRepoUrl) && (
-          <div
-            className="flex items-center gap-3 pt-1"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {project.projectUrl && (
-              <a
-                href={project.projectUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 rounded-full bg-primary/5 border border-primary/15 px-3 py-1 text-xs text-primary/80 hover:text-primary hover:border-primary/30 transition-all"
-              >
-                <IconExternalLink size={12} />
-                <span>Site</span>
-              </a>
+          {/* Meta row */}
+          <div className="flex items-center gap-3 text-[10px] text-[#5C6078]">
+            {lastActive && (
+              <span className="flex items-center gap-1">
+                <IconClock size={10} />
+                {lastActive}
+              </span>
             )}
-            {project.githubRepoUrl && (
-              <a
-                href={project.githubRepoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 rounded-full bg-secondary border border-border px-3 py-1 text-xs text-muted-foreground hover:text-foreground hover:border-foreground/20 transition-all"
-              >
-                <IconBrandGithub size={12} />
-                <span>GitHub</span>
-              </a>
+            {entryCount > 0 && (
+              <InlineBadge variant="default" className="h-5 px-2 text-[10px]">
+                {entryCount} entr{entryCount !== 1 ? "ies" : "y"}
+              </InlineBadge>
             )}
           </div>
-        )}
+
+          {/* Links */}
+          {(project.projectUrl || project.githubRepoUrl) && (
+            <div
+              className="flex items-center gap-3 pt-1"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {project.projectUrl && (
+                <a
+                  href={project.projectUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 rounded-full bg-[rgba(59,130,246,0.06)] border border-[rgba(59,130,246,0.125)] px-3 py-1 text-xs text-[#3B82F6]/80 hover:text-[#3B82F6] transition-all"
+                >
+                  <IconExternalLink size={12} />
+                  <span>Site</span>
+                </a>
+              )}
+              {project.githubRepoUrl && (
+                <a
+                  href={project.githubRepoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 rounded-full bg-[rgba(255,255,255,0.024)] border border-[rgba(255,255,255,0.063)] px-3 py-1 text-xs text-[#8B8FA5] hover:text-[#EAEDF3] transition-all"
+                >
+                  <IconBrandGithub size={12} />
+                  <span>GitHub</span>
+                </a>
+              )}
+            </div>
+          )}
+        </GlassCard>
       </Link>
     </m.div>
   );

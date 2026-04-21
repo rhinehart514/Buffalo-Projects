@@ -4,10 +4,12 @@ import { type ReactNode } from "react";
 interface EmptyStateProps {
   title: string;
   description?: string;
-  action?: {
-    label: string;
-    href: string;
-  };
+  action?:
+    | {
+        label: string;
+        href: string;
+      }
+    | ReactNode;
   icon?: ReactNode;
   className?: string;
 }
@@ -19,26 +21,38 @@ export function EmptyState({
   icon,
   className = "",
 }: EmptyStateProps) {
+  const isLinkAction =
+    action &&
+    typeof action === "object" &&
+    "href" in action &&
+    "label" in action;
+
   return (
     <div
-      className={`rounded-xl border border-dashed border-border bg-card p-8 text-center ${className}`}
+      className={`rounded-2xl border border-dashed border-[rgba(255,255,255,0.063)] bg-[rgba(255,255,255,0.012)] backdrop-blur-[32px] p-8 text-center ${className}`}
     >
       {icon && (
-        <div className="mb-3 flex justify-center text-muted-foreground/40">
-          {icon}
-        </div>
+        <div className="mb-3 flex justify-center text-[#5C6078]">{icon}</div>
       )}
-      <p className="text-sm font-medium text-foreground">{title}</p>
+      <p className="text-sm font-medium text-[#EAEDF3]">{title}</p>
       {description && (
-        <p className="mt-1 text-xs text-muted-foreground">{description}</p>
+        <p className="mt-1 text-xs text-[#8B8FA5] max-w-sm mx-auto">
+          {description}
+        </p>
       )}
       {action && (
-        <Link
-          href={action.href}
-          className="mt-4 inline-flex items-center rounded-full bg-primary px-5 py-2 text-xs font-medium text-primary-foreground hover:bg-primary-hover transition-colors no-underline"
-        >
-          {action.label}
-        </Link>
+        <div className="mt-4">
+          {isLinkAction ? (
+            <Link
+              href={(action as { href: string }).href}
+              className="inline-flex items-center rounded-full bg-[#3B82F6] px-5 py-2 text-xs font-medium text-white hover:bg-[#3B82F6]/90 transition-colors no-underline"
+            >
+              {(action as { label: string }).label}
+            </Link>
+          ) : (
+            action
+          )}
+        </div>
       )}
     </div>
   );

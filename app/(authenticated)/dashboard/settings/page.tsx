@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { PageShell } from "@/components/page-shell";
+import { GlassCard, Filter, TagChip } from "@/components/ui-next";
 import { dashboardStagger, staggerItem } from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
 import type { Builder } from "@/types/accelerator";
@@ -33,16 +34,16 @@ async function getIdToken(): Promise<string | null> {
   return currentUser.getIdToken();
 }
 
-// ── Section wrapper ──────────────────────────────────────────────────
+// ── Section wrapper (using GlassCard) ────────────────────────────────
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-6 space-y-5 hover:border-foreground/10 transition-colors">
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+    <GlassCard className="p-6 space-y-5 hover:border-[rgba(255,255,255,0.1)]">
+      <p className="text-[10px] font-semibold uppercase tracking-widest text-[#8B8FA5]">
         {title}
       </p>
       {children}
-    </div>
+    </GlassCard>
   );
 }
 
@@ -676,25 +677,16 @@ export default function SettingsPage() {
                 return currentTags.length > 0 ? (
                   <div className="flex flex-wrap gap-2">
                     {currentTags.map((tag) => (
-                      <span
+                      <TagChip
                         key={tag}
-                        className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs text-primary"
-                      >
-                        {tag}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const updated = currentTags
-                              .filter((t) => t !== tag)
-                              .join(", ");
-                            setTagsInput(updated);
-                          }}
-                          className="ml-0.5 text-primary/60 hover:text-primary transition-colors"
-                          aria-label={`Remove tag ${tag}`}
-                        >
-                          &times;
-                        </button>
-                      </span>
+                        tag={tag}
+                        onRemove={() => {
+                          const updated = currentTags
+                            .filter((t) => t !== tag)
+                            .join(", ");
+                          setTagsInput(updated);
+                        }}
+                      />
                     ))}
                   </div>
                 ) : null;
@@ -770,14 +762,14 @@ export default function SettingsPage() {
               </p>
             </div>
             <div className="space-y-1.5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#8B8FA5]">
                 What are you looking for?
               </p>
               <div className="flex flex-wrap gap-2">
                 {SEEKING_OPTIONS.map((type) => (
-                  <button
+                  <Filter
                     key={type}
-                    type="button"
+                    active={seekingTypes.includes(type)}
                     onClick={() =>
                       setSeekingTypes((prev) =>
                         prev.includes(type)
@@ -787,17 +779,13 @@ export default function SettingsPage() {
                             : prev,
                       )
                     }
-                    className={`rounded-full border px-3 py-1.5 text-xs capitalize transition-all ${
-                      seekingTypes.includes(type)
-                        ? "border-primary/40 bg-primary/15 text-primary"
-                        : "border-border bg-card text-muted-foreground hover:border-border-hover"
-                    }`}
+                    className="capitalize"
                   >
                     {type}
-                  </button>
+                  </Filter>
                 ))}
               </div>
-              <p className="text-xs text-foreground/30">
+              <p className="text-xs text-[#5C6078]">
                 Select up to 7. These help match you with opportunities.
               </p>
             </div>

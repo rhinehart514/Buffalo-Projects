@@ -18,6 +18,13 @@ import { type ComponentType, useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { PageShell } from "@/components/page-shell";
+import {
+  Filter,
+  GlassCard,
+  SkillChip,
+  InlineBadge,
+  EmptyState,
+} from "@/components/ui-next";
 import { dashboardStagger, staggerItem } from "@/lib/animations";
 
 /* ── Types ── */
@@ -143,33 +150,35 @@ function OpportunityCard({
   onToggleSave: (id: string) => void;
 }) {
   const urgent = isUrgent(opp.deadline);
+  const config = TYPE_CONFIG[opp.type];
+  const Icon = config?.icon ?? IconWorld;
+
+  const variant =
+    opp.type === "grant"
+      ? "success"
+      : opp.type === "job" || opp.type === "internship"
+        ? "info"
+        : opp.type === "event"
+          ? "warning"
+          : "default";
 
   return (
     <m.div variants={staggerItem} className="group relative">
-      <div
-        className={`rounded-xl border bg-card p-5 space-y-3 transition-colors hover:border-primary/20 ${
-          opp.featured ? "border-primary/30" : "border-border"
-        }`}
+      <GlassCard
+        variant={opp.featured ? "accent" : "default"}
+        className="p-5 space-y-3"
       >
         {/* Top row: type badge + deadline + save */}
         <div className="flex items-center justify-between gap-2">
-          <span
-            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider ${
-              TYPE_CONFIG[opp.type]?.color ??
-              "border-border bg-input text-muted-foreground"
-            }`}
-          >
-            {(() => {
-              const Icon = TYPE_CONFIG[opp.type]?.icon ?? IconWorld;
-              return <Icon size={10} stroke={1.5} />;
-            })()}
-            {TYPE_CONFIG[opp.type]?.label ?? opp.type}
-          </span>
+          <InlineBadge variant={variant} className="h-6 px-2 text-[10px]">
+            <Icon size={10} stroke={1.5} className="mr-1" />
+            {config?.label ?? opp.type}
+          </InlineBadge>
           <div className="flex items-center gap-2">
             {opp.deadline && (
               <span
                 className={`inline-flex items-center gap-1 text-[10px] font-medium ${
-                  urgent ? "text-amber-400" : "text-muted-foreground/60"
+                  urgent ? "text-[#F59E0B]" : "text-[#5C6078]"
                 }`}
               >
                 {urgent && <IconFlame size={10} stroke={1.5} />}
@@ -178,11 +187,11 @@ function OpportunityCard({
             )}
             <button
               onClick={() => onToggleSave(opp.id)}
-              className="text-muted-foreground/40 hover:text-primary transition-colors"
+              className="text-[#5C6078] hover:text-[#3B82F6] transition-colors"
               aria-label={saved ? "Unsave opportunity" : "Save opportunity"}
             >
               {saved ? (
-                <IconBookmarkFilled size={14} className="text-primary" />
+                <IconBookmarkFilled size={14} className="text-[#3B82F6]" />
               ) : (
                 <IconBookmark size={14} stroke={1.5} />
               )}
@@ -192,19 +201,19 @@ function OpportunityCard({
 
         {/* Title */}
         <div className="space-y-1">
-          <h3 className="text-sm font-semibold text-foreground leading-snug line-clamp-2">
+          <h3 className="text-sm font-semibold text-[#EAEDF3] leading-snug line-clamp-2">
             {opp.featured && (
-              <span className="text-primary mr-1" aria-label="Featured">
+              <span className="text-[#3B82F6] mr-1" aria-label="Featured">
                 *
               </span>
             )}
             {opp.title}
           </h3>
-          <p className="text-xs text-muted-foreground">{opp.organization}</p>
+          <p className="text-xs text-[#8B8FA5]">{opp.organization}</p>
         </div>
 
         {/* Description */}
-        <p className="text-xs text-muted-foreground/80 leading-relaxed line-clamp-2">
+        <p className="text-xs text-[#5C6078] leading-relaxed line-clamp-2">
           {opp.description}
         </p>
 
@@ -212,16 +221,16 @@ function OpportunityCard({
         {opp.tags.length > 0 && (
           <div className="flex flex-wrap gap-1.5 pt-1">
             {opp.tags.slice(0, 4).map((tag) => (
-              <button
+              <SkillChip
                 key={tag}
+                skill={tag}
+                size="sm"
+                className="cursor-pointer"
                 onClick={() => onTagClick(tag)}
-                className="rounded-full border border-border bg-input/50 px-2 py-0.5 text-[10px] text-muted-foreground hover:border-primary/20 hover:text-foreground transition-colors"
-              >
-                {tag}
-              </button>
+              />
             ))}
             {opp.tags.length > 4 && (
-              <span className="px-1 py-0.5 text-[10px] text-muted-foreground/40">
+              <span className="px-1 py-0.5 text-[10px] text-[#5C6078]">
                 +{opp.tags.length - 4}
               </span>
             )}
@@ -234,13 +243,13 @@ function OpportunityCard({
             href={opp.link}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:text-primary/80 transition-colors pt-1"
+            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#3B82F6] hover:text-[#3B82F6]/80 transition-colors pt-1"
           >
             Learn more
             <IconExternalLink size={11} stroke={1.5} />
           </a>
         )}
-      </div>
+      </GlassCard>
     </m.div>
   );
 }
@@ -391,32 +400,27 @@ export function OpportunitiesScreen() {
             <div className="flex flex-wrap gap-2">
               {allTypes.map((type) => {
                 const config = TYPE_CONFIG[type];
-                const isActive = activeType === type;
                 return (
-                  <button
+                  <Filter
                     key={type}
+                    active={activeType === type}
                     onClick={() => handleTypeClick(type)}
-                    className={`rounded-full border px-3 py-1 text-[11px] font-medium transition-colors ${
-                      isActive
-                        ? (config?.color ??
-                          "border-primary/40 bg-primary/15 text-primary")
-                        : "border-border bg-card text-muted-foreground hover:border-primary/20 hover:text-foreground"
-                    }`}
                   >
                     {config?.label ?? type}
-                  </button>
+                  </Filter>
                 );
               })}
               {hasFilter && (
-                <button
+                <Filter
+                  active={false}
                   onClick={() => {
                     setActiveTag(null);
                     setActiveType(null);
                   }}
-                  className="rounded-full border border-border px-3 py-1 text-[11px] text-muted-foreground/50 hover:text-foreground transition-colors"
+                  className="opacity-60 hover:opacity-100"
                 >
                   Clear
-                </button>
+                </Filter>
               )}
             </div>
           )}
@@ -424,17 +428,17 @@ export function OpportunitiesScreen() {
           {allTags.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {allTags.slice(0, 15).map((tag) => (
-                <button
+                <SkillChip
                   key={tag}
-                  onClick={() => handleTagClick(tag)}
-                  className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                  skill={tag}
+                  size="sm"
+                  className={`cursor-pointer transition-all ${
                     activeTag === tag
-                      ? "border-primary/40 bg-primary/15 text-primary"
-                      : "border-border bg-card text-muted-foreground hover:border-primary/20 hover:text-foreground"
+                      ? "ring-1 ring-[#3B82F6] ring-offset-1 ring-offset-transparent"
+                      : ""
                   }`}
-                >
-                  {tag}
-                </button>
+                  onClick={() => handleTagClick(tag)}
+                />
               ))}
             </div>
           )}
@@ -445,29 +449,24 @@ export function OpportunitiesScreen() {
       {status === "loading" && (
         <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div
-              key={i}
-              className="rounded-xl border border-border bg-card p-5 space-y-3 animate-pulse"
-            >
-              <div className="h-4 w-16 rounded-full bg-muted" />
-              <div className="h-4 w-3/4 rounded bg-muted" />
-              <div className="h-3 w-1/2 rounded bg-muted" />
-              <div className="h-3 w-full rounded bg-muted" />
-            </div>
+            <GlassCard key={i} className="p-5 space-y-3 animate-pulse">
+              <div className="h-4 w-16 rounded-full bg-[rgba(255,255,255,0.06)]" />
+              <div className="h-4 w-3/4 rounded bg-[rgba(255,255,255,0.06)]" />
+              <div className="h-3 w-1/2 rounded bg-[rgba(255,255,255,0.06)]" />
+              <div className="h-3 w-full rounded bg-[rgba(255,255,255,0.06)]" />
+            </GlassCard>
           ))}
         </div>
       )}
 
       {/* Error */}
       {status === "error" && (
-        <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-8 text-center space-y-2">
-          <p className="text-sm font-medium text-foreground">
+        <GlassCard className="p-8 text-center space-y-2 border-[rgba(232,93,93,0.2)]">
+          <p className="text-sm font-medium text-[#EAEDF3]">
             Failed to load opportunities.
           </p>
-          <p className="text-xs text-muted-foreground">
-            Try refreshing the page.
-          </p>
-        </div>
+          <p className="text-xs text-[#5C6078]">Try refreshing the page.</p>
+        </GlassCard>
       )}
 
       {/* Cards grid */}
@@ -492,51 +491,35 @@ export function OpportunitiesScreen() {
 
       {/* Empty */}
       {status === "loaded" && filtered.length === 0 && (
-        <div className="rounded-xl border border-dashed border-border bg-card/50 py-16 text-center space-y-3">
-          {hasFilter ? (
-            <>
-              <IconSearch
-                size={24}
-                stroke={1.5}
-                className="mx-auto text-muted-foreground/40"
-              />
-              <p className="text-sm font-medium text-foreground">
-                No matches for that filter.
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Try a different tag or clear your filters.
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="text-sm font-medium text-foreground">
-                No opportunities yet.
-              </p>
-              <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-                We&apos;re curating grants, internships, and mentorships for
-                Buffalo builders. Check back soon.
-              </p>
-            </>
-          )}
-        </div>
+        <EmptyState
+          icon={<IconSearch size={24} stroke={1.5} />}
+          title={
+            hasFilter ? "No matches for that filter" : "No opportunities yet"
+          }
+          description={
+            hasFilter
+              ? "Try a different tag or clear your filters."
+              : "We're curating grants, internships, and mentorships for Buffalo builders. Check back soon."
+          }
+        />
       )}
 
       {/* Submit CTA */}
-      <div className="mt-10 rounded-xl border border-dashed border-border bg-card/50 p-8 text-center space-y-2">
-        <p className="text-sm font-medium text-foreground">
+      <GlassCard className="mt-10 p-8 text-center space-y-2 border-dashed">
+        <p className="text-sm font-medium text-[#EAEDF3]">
           Know an opportunity we should list?
         </p>
-        <p className="text-xs text-muted-foreground max-w-md mx-auto">
+        <p className="text-xs text-[#5C6078] max-w-md mx-auto">
           We&apos;re curating grants, programs, and resources for Buffalo
           builders. Reach out to add yours.
         </p>
         <a
           href="mailto:laney@buffaloprojects.com?subject=Opportunity Submission"
-          className="inline-block mt-2 text-xs font-medium text-primary hover:text-primary/80 transition-colors"
+          className="inline-block mt-2 text-xs font-medium text-[#3B82F6] hover:text-[#3B82F6]/80 transition-colors"
         >
           Submit an opportunity &rarr;
         </a>
-      </div>
+      </GlassCard>
     </PageShell>
   );
 }
