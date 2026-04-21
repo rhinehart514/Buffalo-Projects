@@ -2,7 +2,7 @@
  * Buffalo Projects Design Tokens
  *
  * Official design token system for Buffalo Projects brand identity.
- * Features Buffalo blue (#0070f3) as the primary brand color.
+ * Primary accent: Blue (#3B82F6) — aligned with .pen design system.
  *
  * A comprehensive design token system following industry best practices.
  *

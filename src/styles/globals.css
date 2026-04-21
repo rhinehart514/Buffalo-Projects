@@ -117,6 +117,8 @@
 
     /* Text hierarchy (from .pen: $foreground-primary, $foreground-secondary) */
     --foreground-secondary: 228 8% 59%;
+    --foreground-muted: 230 12% 41% / 0.33;
+    --text-tertiary: 230 12% 41%;
 
     /* Surface variants (deeper for glassmorphism contrast) */
     --surface: 222 31% 6%;
@@ -138,13 +140,35 @@
     --glass-border-strong: 0 0% 100% / 0.094;
     --glass-accent-border: 217 91% 60% / 0.094;
 
-    /* Semantic colors (from .pen) */
+    /* Semantic colors (from .pen: success #5CB85C, warning #F59E0B, danger #E85D5D) */
     --success: 120 39% 54%;
     --success-foreground: 0 0% 100%;
+    --success-muted: 120 39% 54% / 0.1;
+    --success-glow: 120 39% 54% / 0.4;
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 0%;
+    --warning-muted: 38 92% 50% / 0.1;
+    --warning-glow: 38 92% 50% / 0.4;
     --destructive: 0 64% 64%;
     --destructive-foreground: 0 0% 100%;
+    --destructive-muted: 0 64% 64% / 0.1;
+    --info: 217 91% 60%;
+    --info-foreground: 0 0% 100%;
+    --info-muted: 217 91% 60% / 0.1;
+
+    /* Dividers (from .pen) */
+    --divider: 0 0% 100% / 0.04;
+    --divider-strong: 0 0% 100% / 0.08;
+    --border-light: 0 0% 100% / 0.05;
+
+    /* Navigation (from .pen) */
+    --nav-active: 217 91% 60%;
+    --nav-active-text: 0 0% 100%;
+
+    /* Glow effects (from .pen) */
+    --glow-cyan: 213 94% 68% / 0.13;
+    --glow-purple: 217 91% 60% / 0.19;
+    --glow-accent: 217 91% 60% / 0.094;
 
     --blur: 56px;
 

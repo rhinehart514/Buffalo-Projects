@@ -55,27 +55,38 @@ export const BACKGROUND = {
   },
 
   success: {
-    default: COLOR_PRIMITIVES.emerald[400], // #34D399 (from .pen)
-    hover: COLOR_PRIMITIVES.emerald[500],
-    subtle: "rgba(52, 211, 153, 0.1)",
+    default: COLOR_PRIMITIVES.green[500], // #5CB85C (from .pen)
+    hover: COLOR_PRIMITIVES.green[600],
+    subtle: COLOR_PRIMITIVES.semantic.successMuted,
+    glow: COLOR_PRIMITIVES.semantic.successGlow,
   },
 
   warning: {
-    default: COLOR_PRIMITIVES.amber[500],
+    default: COLOR_PRIMITIVES.amber[500], // #F59E0B (from .pen)
     hover: COLOR_PRIMITIVES.amber[600],
-    subtle: "rgba(245, 158, 11, 0.1)",
+    subtle: COLOR_PRIMITIVES.semantic.warningMuted,
+    glow: COLOR_PRIMITIVES.semantic.warningGlow,
   },
 
   error: {
-    default: COLOR_PRIMITIVES.red[600],
-    hover: COLOR_PRIMITIVES.red[700],
-    subtle: "rgba(239, 68, 68, 0.1)",
+    default: COLOR_PRIMITIVES.red[500], // #E85D5D (from .pen)
+    hover: COLOR_PRIMITIVES.red[600],
+    subtle: COLOR_PRIMITIVES.semantic.dangerMuted,
+    glow: COLOR_PRIMITIVES.semantic.dangerGlow,
   },
 
   info: {
-    default: COLOR_PRIMITIVES.blue[600],
-    hover: COLOR_PRIMITIVES.blue[700],
-    subtle: "rgba(37, 99, 235, 0.1)",
+    default: COLOR_PRIMITIVES.blue[500], // #3B82F6 (from .pen)
+    hover: COLOR_PRIMITIVES.blue[600],
+    subtle: COLOR_PRIMITIVES.semantic.infoMuted,
+    glow: COLOR_PRIMITIVES.semantic.infoGlow,
+  },
+
+  // Dividers (from .pen)
+  divider: {
+    default: COLOR_PRIMITIVES.divider.default,
+    strong: COLOR_PRIMITIVES.divider.strong,
+    light: COLOR_PRIMITIVES.divider.light,
   },
 } as const;
 
@@ -94,11 +105,11 @@ export const TEXT = {
   // Inverse text (on dark backgrounds when in light mode, vice versa)
   inverse: COLOR_PRIMITIVES.neutral[0],
 
-  // Semantic text colors
-  success: COLOR_PRIMITIVES.emerald[400], // #34D399
-  warning: COLOR_PRIMITIVES.amber[400],
-  error: COLOR_PRIMITIVES.red[400],
-  info: COLOR_PRIMITIVES.blue[400],
+  // Semantic text colors (from .pen)
+  success: COLOR_PRIMITIVES.green[500], // #5CB85C
+  warning: COLOR_PRIMITIVES.amber[500], // #F59E0B
+  error: COLOR_PRIMITIVES.red[500], // #E85D5D
+  info: COLOR_PRIMITIVES.blue[500], // #3B82F6
 
   // Interactive text (blue primary)
   link: {
@@ -158,11 +169,11 @@ export const ICON = {
   disabled: COLOR_PRIMITIVES.neutral[400],
   inverse: COLOR_PRIMITIVES.neutral[0],
 
-  // Semantic icons
-  success: COLOR_PRIMITIVES.green[500],
-  warning: COLOR_PRIMITIVES.amber[500],
-  error: COLOR_PRIMITIVES.red[500],
-  info: COLOR_PRIMITIVES.blue[500],
+  // Semantic icons (from .pen)
+  success: COLOR_PRIMITIVES.green[500], // #5CB85C
+  warning: COLOR_PRIMITIVES.amber[500], // #F59E0B
+  error: COLOR_PRIMITIVES.red[500], // #E85D5D
+  info: COLOR_PRIMITIVES.blue[500], // #3B82F6
 } as const;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

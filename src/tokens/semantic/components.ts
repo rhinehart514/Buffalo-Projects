@@ -270,20 +270,20 @@ export const BADGE = {
     radius: BORDER_RADIUS.md,
   },
   success: {
-    background: "rgba(52, 211, 153, 0.1)", // Emerald
-    text: COLOR_PRIMITIVES.emerald[400],
+    background: COLOR_PRIMITIVES.semantic.successMuted, // #5CB85C1A
+    text: COLOR_PRIMITIVES.green[500], // #5CB85C
     border: "transparent",
     radius: BORDER_RADIUS.md,
   },
   warning: {
-    background: "rgba(245, 158, 11, 0.1)",
-    text: COLOR_PRIMITIVES.amber[400],
+    background: COLOR_PRIMITIVES.semantic.warningMuted, // #F59E0B1A
+    text: COLOR_PRIMITIVES.amber[500], // #F59E0B
     border: "transparent",
     radius: BORDER_RADIUS.md,
   },
   error: {
-    background: "rgba(239, 68, 68, 0.1)",
-    text: COLOR_PRIMITIVES.red[400],
+    background: COLOR_PRIMITIVES.semantic.dangerMuted, // #E85D5D1A
+    text: COLOR_PRIMITIVES.red[500], // #E85D5D
     border: "transparent",
     radius: BORDER_RADIUS.md,
   },
@@ -516,9 +516,9 @@ export const WEDGE = {
       text: COLOR_PRIMITIVES.blue[400],
     },
     supported: {
-      background: "rgba(52, 211, 153, 0.1)", // Emerald
-      border: "rgba(52, 211, 153, 0.3)",
-      text: COLOR_PRIMITIVES.emerald[400],
+      background: COLOR_PRIMITIVES.semantic.successMuted, // #5CB85C1A
+      border: "rgba(92, 184, 92, 0.3)", // #5CB85C4D
+      text: COLOR_PRIMITIVES.green[500], // #5CB85C
     },
   },
 

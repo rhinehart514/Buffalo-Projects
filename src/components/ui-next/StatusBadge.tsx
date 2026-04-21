@@ -31,10 +31,10 @@ interface StatusDotProps extends ComponentPropsWithoutRef<"span"> {
 }
 
 const DOT_COLORS = {
-  online: "bg-[#5CB85C]",
-  offline: "bg-[#5C6078]",
-  away: "bg-[#F59E0B]",
-  busy: "bg-[#E85D5D]",
+  online: "bg-success", // #5CB85C from .pen
+  offline: "bg-[#5C6078]", // text-tertiary from .pen
+  away: "bg-warning", // #F59E0B from .pen
+  busy: "bg-destructive", // #E85D5D from .pen
 };
 
 const DOT_SIZES = {
@@ -92,34 +92,34 @@ interface InlineBadgeProps
 
 const INLINE_BADGE_STYLES: Record<StatusVariant, string> = {
   default: `
-    bg-[rgba(255,255,255,0.024)]
-    border-[rgba(255,255,255,0.063)]
-    text-[#8B8FA5]
+    bg-glass-fill
+    border-glass-border
+    text-foreground-secondary
   `,
   success: `
-    bg-[rgba(92,184,92,0.1)]
-    border-[rgba(52,211,153,0.2)]
-    text-[#5CB85C]
+    bg-success-muted
+    border-success/20
+    text-success
   `,
   warning: `
-    bg-[rgba(245,158,11,0.1)]
-    border-[rgba(251,191,36,0.2)]
-    text-[#F59E0B]
+    bg-warning-muted
+    border-warning/20
+    text-warning
   `,
   danger: `
-    bg-[rgba(232,93,93,0.1)]
-    border-[rgba(248,113,113,0.2)]
-    text-[#E85D5D]
+    bg-destructive-muted
+    border-destructive/20
+    text-destructive
   `,
   info: `
-    bg-[rgba(59,130,246,0.1)]
-    border-[rgba(59,130,246,0.2)]
-    text-[#3B82F6]
+    bg-info-muted
+    border-info/20
+    text-info
   `,
   accent: `
-    bg-[rgba(59,130,246,0.06)]
-    border-[rgba(59,130,246,0.125)]
-    text-[#3B82F6]
+    bg-primary/[0.06]
+    border-primary/[0.125]
+    text-primary
   `,
 };
 
@@ -254,7 +254,7 @@ export function StatBadge({
     <Component
       className={cn(
         "inline-flex items-center gap-1 text-xs font-medium",
-        positive ? "text-[#5CB85C]" : "text-[#E85D5D]",
+        positive ? "text-success" : "text-destructive",
         className,
       )}
       {...animationProps}
