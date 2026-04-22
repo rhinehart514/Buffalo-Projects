@@ -2,50 +2,57 @@
 
 import {
   IconArrowLeft,
-  IconBrandGithub,
-  IconCheck,
-  IconChartBar,
-  IconDeviceFloppy,
+  IconBell,
+  IconBolt,
+  IconBraces,
+  IconBrandReact,
+  IconChevronDown,
+  IconCircleCheck,
+  IconCircleDot,
+  IconClock,
+  IconDatabase,
+  IconDotsVertical,
   IconExternalLink,
-  IconHistory,
-  IconLock,
+  IconEye,
+  IconFlag,
   IconPhoto,
-  IconRocket,
-  IconSettings,
-  IconShare,
-  IconShieldLock,
-  IconTrash,
-  IconWorld,
+  IconPlus,
+  IconSearch,
+  IconSparkles,
+  IconTriangleFilled,
+  IconWind,
 } from "@tabler/icons-react";
-import { m, AnimatePresence } from "framer-motion";
+import { m } from "framer-motion";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { type ReactNode, useCallback, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { ANIMATIONS } from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";
-import type { Project, ProjectPrivacy, WorkEntry } from "@/types/accelerator";
+import type { Project } from "@/types/accelerator";
 
-type Tab = "overview" | "activity" | "insights" | "settings";
-type FieldKey =
-  | "title"
-  | "description"
-  | "projectUrl"
-  | "githubRepoUrl"
-  | "metricLabel"
-  | "metricValue"
-  | "coverImageUrl";
+// ── Types & constants ──────────────────────────────────────────────
 
-const TABS: { key: Tab; label: string; icon: typeof IconSettings }[] = [
-  { key: "overview", label: "Overview", icon: IconRocket },
-  { key: "activity", label: "Activity", icon: IconHistory },
-  { key: "insights", label: "Insights", icon: IconChartBar },
-  { key: "settings", label: "Settings", icon: IconSettings },
+const GRADIENT_BG =
+  "linear-gradient(160deg, #0D1120 0%, #080C16 50%, #0B0F1C 100%)";
+
+type TechIcon = typeof IconBrandReact;
+
+type TechItem = { label: string; icon: TechIcon };
+
+const DEFAULT_TECH: TechItem[] = [
+  { label: "React", icon: IconBrandReact },
+  { label: "Next.js", icon: IconTriangleFilled },
+  { label: "TypeScript", icon: IconBraces },
+  { label: "Supabase", icon: IconDatabase },
+  { label: "Tailwind", icon: IconWind },
+  { label: "Framer Motion", icon: IconBolt },
 ];
 
-// ── Glass Card ──────────────────────────────────────────────────────
+// ── Glass Panel ────────────────────────────────────────────────────
 
-function GlassCard({
+function GlassPanel({
   children,
   className = "",
 }: {
@@ -54,140 +61,210 @@ function GlassCard({
 }) {
   return (
     <div
-      className={`rounded-2xl border bg-glass-fill border-glass-border backdrop-blur-[56px] p-5 ${className}`}
+      className={`rounded-2xl border border-[#FFFFFF14] bg-[#FFFFFF06] p-6 backdrop-blur-[48px] shadow-[0_4px_32px_rgba(0,0,0,0.25)] ${className}`}
     >
       {children}
     </div>
   );
 }
 
-// ── Tab Button ──────────────────────────────────────────────────────
+// ── Tech Chip ──────────────────────────────────────────────────────
 
-function TabButton({
-  active,
+function TechChip({ icon: Icon, label }: TechItem) {
+  return (
+    <span className="inline-flex h-9 items-center gap-2 rounded-full border border-[#FFFFFF12] bg-[#FFFFFF06] px-3.5 text-[13px] font-medium text-[#EAEDF3] backdrop-blur-[32px]">
+      <Icon size={14} className="text-[#8B8FA5]" />
+      {label}
+    </span>
+  );
+}
+
+// ── Stat Row (inside stats panel) ──────────────────────────────────
+
+function StatRow({
   icon: Icon,
   label,
-  onClick,
-}: {
-  active: boolean;
-  icon: typeof IconSettings;
-  label: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-        active
-          ? "bg-primary text-white shadow-[0_0_20px_rgba(59,130,246,0.25)]"
-          : "text-foreground-secondary hover:text-foreground hover:bg-glass-fill-elevated"
-      }`}
-    >
-      <Icon size={16} />
-      {label}
-    </button>
-  );
-}
-
-// ── Privacy Option ──────────────────────────────────────────────────
-
-function PrivacyOption({
-  option,
-  active,
-  onClick,
-}: {
-  option: {
-    key: ProjectPrivacy;
-    icon: typeof IconLock;
-    label: string;
-    desc: string;
-    color: string;
-  };
-  active: boolean;
-  onClick: () => void;
-}) {
-  const Icon = option.icon;
-  return (
-    <button
-      onClick={onClick}
-      className={`flex items-center gap-3 p-4 rounded-xl border text-left transition-all ${
-        active
-          ? "border-primary/40 bg-primary/[0.08]"
-          : "border-glass-border bg-glass-fill hover:border-glass-border-hover"
-      }`}
-    >
-      <Icon
-        size={18}
-        className={active ? option.color : "text-muted-foreground"}
-      />
-      <div>
-        <p className="text-sm font-medium text-foreground">{option.label}</p>
-        <p className="text-[11px] text-muted-foreground leading-tight">
-          {option.desc}
-        </p>
-      </div>
-    </button>
-  );
-}
-
-// ── Editable Field ──────────────────────────────────────────────────
-
-function EditableField({
-  label,
   value,
-  onChange,
-  placeholder,
-  type = "text",
-  multiline = false,
-  required = false,
-  icon,
-  saved = false,
+  change,
+  changeColor = "#3B82F6",
 }: {
+  icon: typeof IconClock;
   label: string;
   value: string;
-  onChange: (value: string) => void;
-  placeholder?: string;
-  type?: string;
-  multiline?: boolean;
-  required?: boolean;
-  icon?: ReactNode;
-  saved?: boolean;
+  change?: string;
+  changeColor?: string;
 }) {
   return (
-    <div>
-      <label className="flex items-center gap-2 text-xs font-medium text-foreground-secondary mb-2">
-        {icon}
-        {label}
-        {required && <span className="text-destructive">*</span>}
-        {saved && (
-          <span className="flex items-center gap-0.5 text-success text-[10px]">
-            <IconCheck size={10} />
-            saved
+    <div className="flex items-center justify-between py-3">
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#3B82F61A]">
+          <Icon size={16} className="text-[#3B82F6]" />
+        </div>
+        <span className="text-[13px] text-[#8B8FA5]">{label}</span>
+      </div>
+      <div className="flex items-baseline gap-2">
+        <span className="text-[20px] font-bold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
+          {value}
+        </span>
+        {change && (
+          <span
+            className="text-[11px] font-semibold font-[family-name:var(--font-geist-mono)]"
+            style={{ color: changeColor }}
+          >
+            {change}
           </span>
         )}
-      </label>
-      {multiline ? (
-        <textarea
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          rows={4}
-          className="w-full rounded-xl border bg-glass-fill border-glass-border px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none resize-none transition-colors focus:border-primary/40"
-        />
-      ) : (
-        <input
-          type={type}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          className="w-full h-11 rounded-xl border bg-glass-fill border-glass-border px-4 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-primary/40"
-        />
-      )}
+      </div>
     </div>
   );
 }
 
-// ── Main Screen ─────────────────────────────────────────────────────
+// ── Milestone Row ──────────────────────────────────────────────────
+
+type MilestoneStatus = "verified" | "pending" | "upcoming";
+
+function MilestoneRow({
+  status,
+  title,
+  description,
+  date,
+}: {
+  status: MilestoneStatus;
+  title: string;
+  description: string;
+  date: string;
+}) {
+  const iconNode = (() => {
+    if (status === "verified") {
+      return <IconCircleCheck size={18} className="text-[#5CB85C]" />;
+    }
+    if (status === "pending") {
+      return <IconCircleDot size={18} className="text-[#F59E0B]" />;
+    }
+    return <IconFlag size={18} className="text-[#5C6078]" />;
+  })();
+
+  const badge = (() => {
+    if (status === "verified") {
+      return { label: "Verified", color: "#5CB85C", bg: "#5CB85C14" };
+    }
+    if (status === "pending") {
+      return { label: "Pending", color: "#F59E0B", bg: "#F59E0B14" };
+    }
+    return { label: "Upcoming", color: "#5C6078", bg: "#FFFFFF08" };
+  })();
+
+  return (
+    <div className="flex items-start gap-3 py-4">
+      <div className="shrink-0 mt-0.5">{iconNode}</div>
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2 mb-1">
+          <p className="text-sm font-medium text-[#EAEDF3]">{title}</p>
+          <span
+            className="inline-flex h-5 items-center rounded-md px-2 text-[10px] font-medium"
+            style={{ color: badge.color, background: badge.bg }}
+          >
+            {badge.label}
+          </span>
+        </div>
+        <p className="text-xs text-[#8B8FA5]">{description}</p>
+      </div>
+      <span className="text-xs text-[#5C6078] shrink-0 font-[family-name:var(--font-geist-mono)] tracking-[0.05em]">
+        {date}
+      </span>
+    </div>
+  );
+}
+
+// ── Activity Row ───────────────────────────────────────────────────
+
+function ActivityRow({
+  text,
+  time,
+  dotColor = "#8B8FA5",
+}: {
+  text: string;
+  time: string;
+  dotColor?: string;
+}) {
+  return (
+    <div className="flex items-center gap-3 py-3">
+      <div
+        className="w-1.5 h-1.5 rounded-full shrink-0"
+        style={{ background: dotColor }}
+      />
+      <p className="flex-1 text-sm text-[#EAEDF3] min-w-0 truncate">{text}</p>
+      <span className="text-xs text-[#5C6078] shrink-0 font-[family-name:var(--font-geist-mono)]">
+        {time}
+      </span>
+    </div>
+  );
+}
+
+// ── Vouch Row ──────────────────────────────────────────────────────
+
+function VouchRow({
+  quote,
+  author,
+  role,
+}: {
+  quote: string;
+  author: string;
+  role: string;
+}) {
+  return (
+    <div className="rounded-2xl border border-[#FFFFFF0E] bg-[#FFFFFF06] px-4 py-4">
+      <p className="text-[13px] leading-[1.55] text-[#EAEDF3] italic mb-3">
+        &ldquo;{quote}&rdquo;
+      </p>
+      <div className="flex items-center gap-2">
+        <span className="text-xs font-semibold text-[#EAEDF3]">{author}</span>
+        <span className="text-xs text-[#5C6078]">·</span>
+        <span className="text-xs text-[#8B8FA5]">{role}</span>
+      </div>
+    </div>
+  );
+}
+
+// ── Opportunity Row ────────────────────────────────────────────────
+
+function OppRow({
+  title,
+  meta,
+  tags,
+}: {
+  title: string;
+  meta: string;
+  tags: string[];
+}) {
+  return (
+    <div className="rounded-2xl bg-[#FFFFFF06] border border-[#FFFFFF0E] p-4">
+      <div className="mb-2 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-[#EAEDF3] truncate">
+            {title}
+          </p>
+          <p className="text-xs text-[#8B8FA5] mt-0.5">{meta}</p>
+        </div>
+        <button className="inline-flex h-7 items-center rounded-full bg-[#3B82F6] px-3 text-[11px] font-semibold text-white shadow-[0_0_12px_rgba(59,130,246,0.3)]">
+          Apply
+        </button>
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        {tags.map((t) => (
+          <span
+            key={t}
+            className="inline-flex h-6 items-center rounded-full border border-[#3B82F630] bg-[#3B82F61A] px-2 text-[10px] font-medium text-[#60A5FA]"
+          >
+            {t}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── Main Screen ────────────────────────────────────────────────────
 
 export function ProjectDetailScreen() {
   const { projectId } = useParams<{ projectId: string }>();
@@ -195,23 +272,7 @@ export function ProjectDetailScreen() {
 
   const [project, setProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const [savedFields, setSavedFields] = useState<Set<string>>(new Set());
-  const [activeTab, setActiveTab] = useState<Tab>("overview");
-
-  const [form, setForm] = useState({
-    title: "",
-    description: "",
-    projectUrl: "",
-    githubRepoUrl: "",
-    metricLabel: "",
-    metricValue: "",
-    coverImageUrl: "",
-  });
-
-  const [dirty, setDirty] = useState<Set<string>>(new Set());
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     void (async () => {
@@ -233,15 +294,6 @@ export function ProjectDetailScreen() {
 
         const data = (await res.json()) as { project: Project };
         setProject(data.project);
-        setForm({
-          title: data.project.title ?? "",
-          description: data.project.description ?? "",
-          projectUrl: data.project.projectUrl ?? "",
-          githubRepoUrl: data.project.githubRepoUrl ?? "",
-          metricLabel: data.project.metricLabel ?? "",
-          metricValue: data.project.metricValue ?? "",
-          coverImageUrl: data.project.coverImageUrl ?? "",
-        });
       } catch (err) {
         console.error("Failed to load:", err);
         toast.error("Failed to load project");
@@ -251,155 +303,18 @@ export function ProjectDetailScreen() {
     })();
   }, [projectId, router]);
 
-  const updateField = useCallback((field: FieldKey, value: string) => {
-    setForm((prev) => ({ ...prev, [field]: value }));
-    setDirty((prev) => new Set(prev).add(field));
-    setSavedFields((prev) => {
-      const next = new Set(prev);
-      next.delete(field);
-      return next;
-    });
-  }, []);
-
-  const handleSave = useCallback(async () => {
-    if (dirty.size === 0) {
-      return;
-    }
-
-    setSaving(true);
-    try {
-      const idToken = await getIdToken();
-      if (!idToken) {
-        return;
-      }
-
-      const updates: Record<string, string> = {};
-      for (const field of dirty) {
-        updates[field] = form[field as FieldKey];
-      }
-
-      const res = await fetch(`/api/builder/projects/${projectId}`, {
-        method: "PUT",
-        headers: {
-          Authorization: `Bearer ${idToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(updates),
-      });
-
-      if (!res.ok) {
-        const err = (await res.json().catch(() => null)) as {
-          error?: string;
-        } | null;
-        toast.error(err?.error ?? "Failed to save");
-        return;
-      }
-
-      const data = (await res.json()) as { project: Project };
-      setProject(data.project);
-      setSavedFields(new Set(dirty));
-      setDirty(new Set());
-      toast.success("Saved");
-    } catch (err) {
-      console.error("Failed to save:", err);
-      toast.error("Failed to save");
-    } finally {
-      setSaving(false);
-    }
-  }, [dirty, form, projectId]);
-
-  const handleDelete = useCallback(async () => {
-    setDeleting(true);
-    try {
-      const idToken = await getIdToken();
-      if (!idToken) {
-        return;
-      }
-
-      const res = await fetch(`/api/builder/projects/${projectId}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${idToken}` },
-      });
-
-      if (!res.ok) {
-        toast.error("Failed to delete project");
-        return;
-      }
-
-      toast.success("Project deleted");
-      router.push("/dashboard/projects");
-    } catch (err) {
-      console.error("Failed to delete:", err);
-      toast.error("Failed to delete project");
-    } finally {
-      setDeleting(false);
-    }
-  }, [projectId, router]);
-
-  const handlePrivacyChange = useCallback(
-    async (privacy: ProjectPrivacy) => {
-      if (!project || privacy === project.privacy) {
-        return;
-      }
-
-      try {
-        const idToken = await getIdToken();
-        if (!idToken) {
-          return;
-        }
-
-        const res = await fetch(`/api/builder/projects/${projectId}`, {
-          method: "PUT",
-          headers: {
-            Authorization: `Bearer ${idToken}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ privacy }),
-        });
-
-        if (!res.ok) {
-          toast.error("Failed to update visibility");
-          return;
-        }
-
-        const data = (await res.json()) as { project: Project };
-        setProject(data.project);
-        toast.success(
-          privacy === "encrypted"
-            ? "Project encrypted"
-            : `Visibility set to ${privacy}`,
-        );
-      } catch (err) {
-        console.error("Failed to update:", err);
-        toast.error("Failed to update visibility");
-      }
-    },
-    [project, projectId],
-  );
-
   if (loading) {
     return (
-      <div className="min-h-screen relative overflow-hidden">
+      <div className="relative min-h-screen overflow-hidden">
         <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "linear-gradient(160deg, #0D1120 0%, #080C16 50%, #0B0F1C 100%)",
-          }}
+          className="pointer-events-none absolute inset-0"
+          style={{ background: GRADIENT_BG }}
         />
-        <div className="relative z-10 max-w-4xl mx-auto px-6 py-12">
-          <div
-            className="h-48 rounded-2xl animate-pulse mb-6"
-            style={{ background: "rgba(255,255,255,0.03)" }}
-          />
-          <div
-            className="h-12 w-96 rounded-xl animate-pulse mb-4"
-            style={{ background: "rgba(255,255,255,0.03)" }}
-          />
-          <div
-            className="h-64 rounded-2xl animate-pulse"
-            style={{ background: "rgba(255,255,255,0.03)" }}
-          />
+        <div className="relative z-10 px-12 py-10 pl-24">
+          <div className="mb-6 h-8 w-40 rounded-xl animate-pulse bg-[#FFFFFF06]" />
+          <div className="mb-4 h-14 w-[480px] rounded-xl animate-pulse bg-[#FFFFFF06]" />
+          <div className="mb-6 h-6 w-[680px] rounded-lg animate-pulse bg-[#FFFFFF06]" />
+          <div className="h-[280px] rounded-2xl animate-pulse bg-[#FFFFFF06]" />
         </div>
       </div>
     );
@@ -407,14 +322,17 @@ export function ProjectDetailScreen() {
 
   if (!project) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center px-6">
+      <div
+        className="min-h-screen flex items-center justify-center px-6"
+        style={{ background: GRADIENT_BG }}
+      >
         <div className="text-center">
-          <h1 className="text-xl font-bold text-foreground">
+          <h1 className="text-xl font-bold text-[#EAEDF3]">
             Project not found
           </h1>
           <Link
             href="/dashboard/projects"
-            className="mt-4 inline-block text-sm text-primary"
+            className="mt-4 inline-block text-sm text-[#3B82F6]"
           >
             Back to Projects
           </Link>
@@ -423,633 +341,400 @@ export function ProjectDetailScreen() {
     );
   }
 
-  const privacyOptions: {
-    key: ProjectPrivacy;
-    icon: typeof IconLock;
-    label: string;
-    desc: string;
-    color: string;
-  }[] = [
-    {
-      key: "private",
-      icon: IconLock,
-      label: "Private",
-      desc: "Only you",
-      color: "text-foreground-secondary",
-    },
-    {
-      key: "link",
-      icon: IconShare,
-      label: "Shared",
-      desc: "Anyone with link",
-      color: "text-blue-400",
-    },
-    {
-      key: "public",
-      icon: IconWorld,
-      label: "Public",
-      desc: "On your page",
-      color: "text-emerald-400",
-    },
-    {
-      key: "encrypted",
-      icon: IconShieldLock,
-      label: "Encrypted",
-      desc: "E2E encrypted",
-      color: "text-amber-400",
-    },
-  ];
+  const techRaw = (project as unknown as Record<string, unknown>)["techStack"];
+  const techStack: TechItem[] =
+    Array.isArray(techRaw) && techRaw.length > 0
+      ? (techRaw as string[]).map((label) => ({ label, icon: IconBraces }))
+      : DEFAULT_TECH;
 
   return (
-    <div className="min-h-screen relative overflow-hidden">
+    <div className="relative min-h-screen overflow-hidden">
       {/* Background */}
       <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            "linear-gradient(160deg, #0D1120 0%, #080C16 50%, #0B0F1C 100%)",
-        }}
+        className="pointer-events-none absolute inset-0"
+        style={{ background: GRADIENT_BG }}
       />
-
-      {/* Radial glows */}
+      {/* Glows */}
       <div
-        className="absolute w-[700px] h-[400px] rounded-full opacity-50 pointer-events-none"
+        className="pointer-events-none absolute h-[500px] w-[600px] rounded-full opacity-50"
         style={{
           left: 100,
-          top: -50,
+          top: 40,
           background:
-            "radial-gradient(ellipse at center, rgba(59,130,246,0.1) 0%, transparent 70%)",
+            "radial-gradient(ellipse at center, rgba(59,130,246,0.09) 0%, transparent 70%)",
         }}
       />
       <div
-        className="absolute w-[500px] h-[350px] rounded-full opacity-30 pointer-events-none"
+        className="pointer-events-none absolute h-[500px] w-[700px] rounded-full opacity-40"
         style={{
-          right: -100,
-          top: 400,
+          left: 500,
+          top: 20,
           background:
-            "radial-gradient(ellipse at center, rgba(99,102,241,0.07) 0%, transparent 70%)",
+            "radial-gradient(ellipse at center, rgba(99,102,241,0.06) 0%, transparent 70%)",
+        }}
+      />
+      <div
+        className="pointer-events-none absolute h-[500px] w-[600px] rounded-full opacity-35"
+        style={{
+          left: 700,
+          top: 500,
+          background:
+            "radial-gradient(ellipse at center, rgba(59,130,246,0.07) 0%, transparent 70%)",
         }}
       />
 
-      <div className="relative z-10 max-w-4xl mx-auto px-6 py-8 md:px-8 md:py-12">
+      <div className="relative z-10 px-12 py-10 pl-24">
+        {/* Header: search + actions */}
+        <m.div
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={ANIMATIONS.transition.butter}
+          className="mb-6 flex items-center justify-between gap-4"
+        >
+          <div className="flex h-11 w-[480px] items-center gap-2.5 rounded-xl border border-[#FFFFFF14] bg-[#FFFFFF06] px-4 backdrop-blur-[24px]">
+            <IconSearch size={18} className="text-[#5C6078]" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search milestones, activity, opportunities..."
+              className="flex-1 bg-transparent text-[15px] text-[#EAEDF3] placeholder:text-[#5C6078] outline-none font-[family-name:var(--font-geist)]"
+            />
+            <span className="inline-flex h-6 items-center justify-center rounded-md border border-[#FFFFFF14] bg-[#FFFFFF0A] px-2 text-[11px] font-medium text-[#5C6078] font-[family-name:var(--font-geist)]">
+              ⌘K
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#3B82F6] px-5 text-sm font-medium text-white shadow-[0_0_24px_rgba(59,130,246,0.4)] transition-colors hover:bg-[#60A5FA]">
+              <IconPlus size={16} />
+              Log work
+            </button>
+            <button
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#FFFFFF14] bg-[#FFFFFF06]"
+              aria-label="Notifications"
+            >
+              <IconBell size={18} className="text-[#8B8FA5]" />
+              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#3B82F6]" />
+            </button>
+            <div className="flex items-center gap-2">
+              <div className="h-8 w-8 rounded-full bg-[#FFFFFF14]" />
+              <IconChevronDown size={14} className="text-[#8B8FA5]" />
+            </div>
+          </div>
+        </m.div>
+
         {/* Back link */}
         <m.div
-          initial={{ opacity: 0, x: -10 }}
+          initial={{ opacity: 0, x: -8 }}
           animate={{ opacity: 1, x: 0 }}
-          className="mb-6"
+          transition={{ ...ANIMATIONS.transition.butter, delay: 0.02 }}
+          className="mb-5"
         >
           <Link
             href="/dashboard/projects"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#8B8FA5] transition-colors hover:text-[#EAEDF3]"
           >
-            <IconArrowLeft size={16} />
-            Projects
+            <IconArrowLeft size={18} />
+            Back to Projects
           </Link>
         </m.div>
 
-        {/* Hero Section */}
+        {/* Hero row */}
         <m.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
+          transition={{ ...ANIMATIONS.transition.butter, delay: 0.04 }}
+          className="mb-3 flex items-start justify-between gap-6"
         >
-          {form.coverImageUrl ? (
-            <div
-              className="h-48 md:h-56 rounded-2xl bg-cover bg-center mb-6"
-              style={{
-                backgroundImage: `url(${form.coverImageUrl})`,
-              }}
-            />
-          ) : (
-            <div
-              className="h-32 rounded-2xl mb-6 flex items-center justify-center border border-dashed border-glass-border"
-              style={{
-                background:
-                  "linear-gradient(135deg, rgba(59,130,246,0.1) 0%, rgba(99,102,241,0.05) 100%)",
-              }}
-            >
-              <IconPhoto size={32} className="text-muted-foreground" />
-            </div>
-          )}
-
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h1 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight">
+          <div className="flex flex-col gap-3 min-w-0">
+            <div className="flex items-center gap-3 flex-wrap">
+              <h1 className="text-[48px] font-bold leading-[1.05] tracking-[-0.03em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
                 {project.title}
               </h1>
-              {project.description && (
-                <p className="mt-2 text-sm text-foreground-secondary max-w-xl">
-                  {project.description}
-                </p>
-              )}
-
-              {/* Quick links */}
-              {(form.projectUrl || form.githubRepoUrl) && (
-                <div className="flex items-center gap-3 mt-4">
-                  {form.projectUrl && (
-                    <a
-                      href={form.projectUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs text-primary hover:text-primary/80 transition-colors"
-                    >
-                      <IconExternalLink size={14} />
-                      Visit site
-                    </a>
-                  )}
-                  {form.githubRepoUrl && (
-                    <a
-                      href={form.githubRepoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs text-foreground-secondary hover:text-foreground transition-colors"
-                    >
-                      <IconBrandGithub size={14} />
-                      View code
-                    </a>
-                  )}
-                </div>
-              )}
+              <span className="inline-flex h-9 items-center gap-2 rounded-full bg-[#5CB85C1A] px-3.5 text-[12px] font-semibold text-[#5CB85C]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#5CB85C]" />
+                Active
+              </span>
+              <span className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#FFFFFF12] bg-[#FFFFFF06] px-3 text-[12px] font-medium text-[#8B8FA5] backdrop-blur-[32px]">
+                <IconSparkles size={12} className="text-[#3B82F6]" />
+                Solo
+              </span>
             </div>
-
-            {/* Save button */}
+            {project.description && (
+              <p className="text-base leading-[1.5] text-[#8B8FA5] max-w-[720px]">
+                {project.description}
+              </p>
+            )}
+          </div>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button className="inline-flex h-10 items-center gap-2 rounded-full bg-[#3B82F6] px-5 text-sm font-semibold text-white shadow-[0_0_24px_rgba(59,130,246,0.4)] transition-colors hover:bg-[#60A5FA]">
+              Log work
+            </button>
+            <button className="inline-flex h-10 items-center rounded-full border border-[#FFFFFF14] bg-[#FFFFFF06] px-5 text-sm font-semibold text-[#EAEDF3] transition-colors hover:bg-[#FFFFFF0A]">
+              Share
+            </button>
             <button
-              onClick={() => void handleSave()}
-              disabled={dirty.size === 0 || saving}
-              className="shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-sm font-medium text-white disabled:opacity-30 transition-opacity"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#FFFFFF14] bg-[#FFFFFF06] transition-colors hover:bg-[#FFFFFF0A]"
+              aria-label="More"
             >
-              <IconDeviceFloppy size={16} />
-              {saving ? "Saving..." : "Save"}
+              <IconDotsVertical size={16} className="text-[#8B8FA5]" />
             </button>
           </div>
         </m.div>
 
-        {/* Tab Strip */}
+        {/* Tech stack */}
         <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 0.1 }}
-          className="flex items-center gap-2 mb-8 overflow-x-auto pb-2"
+          transition={{ ...ANIMATIONS.transition.butter, delay: 0.08 }}
+          className="mb-7 flex flex-wrap gap-2"
         >
-          {TABS.map((tab) => (
-            <TabButton
-              key={tab.key}
-              active={activeTab === tab.key}
-              icon={tab.icon}
-              label={tab.label}
-              onClick={() => setActiveTab(tab.key)}
-            />
+          {techStack.map((t) => (
+            <TechChip key={t.label} icon={t.icon} label={t.label} />
           ))}
         </m.div>
 
-        {/* Tab Content */}
-        <AnimatePresence mode="wait">
-          {activeTab === "overview" && (
+        {/* Divider */}
+        <div
+          className="mb-7 h-px"
+          style={{
+            background:
+              "linear-gradient(90deg, transparent, #FFFFFF0A 30%, #FFFFFF0A 70%, transparent)",
+          }}
+        />
+
+        {/* Body - two columns */}
+        <div className="flex gap-7">
+          {/* LEFT COLUMN */}
+          <div className="flex-1 min-w-0 space-y-6">
+            {/* Preview */}
             <m.div
-              key="overview"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              className="grid md:grid-cols-2 gap-6"
+              transition={{ ...ANIMATIONS.transition.butter, delay: 0.1 }}
             >
-              {/* Left Column */}
-              <div className="space-y-6">
-                <GlassCard>
-                  <h3 className="text-sm font-semibold text-foreground mb-4">
-                    Details
-                  </h3>
-                  <div className="space-y-4">
-                    <EditableField
-                      label="Title"
-                      value={form.title}
-                      onChange={(v) => updateField("title", v)}
-                      required
-                      saved={savedFields.has("title")}
-                    />
-                    <EditableField
-                      label="Description"
-                      value={form.description}
-                      onChange={(v) => updateField("description", v)}
-                      multiline
-                      placeholder="What does this project do?"
-                      saved={savedFields.has("description")}
-                    />
+              {project.coverImageUrl ? (
+                <div
+                  className="relative h-[280px] rounded-2xl border border-[#FFFFFF14] bg-cover bg-center overflow-hidden"
+                  style={{ backgroundImage: `url(${project.coverImageUrl})` }}
+                >
+                  <div className="absolute bottom-5 left-5 inline-flex items-center gap-1.5 rounded-full bg-[#0A0D14CC] px-3.5 py-1.5 text-xs text-[#EAEDF3] backdrop-blur-[12px]">
+                    <IconExternalLink size={14} />
+                    {project.projectUrl?.replace(/^https?:\/\//, "") ||
+                      "predictionengine.app"}
                   </div>
-                </GlassCard>
-
-                <GlassCard>
-                  <h3 className="text-sm font-semibold text-foreground mb-4">
-                    Links
-                  </h3>
-                  <div className="space-y-4">
-                    <EditableField
-                      label="Project URL"
-                      value={form.projectUrl}
-                      onChange={(v) => updateField("projectUrl", v)}
-                      placeholder="https://myproject.com"
-                      type="url"
-                      saved={savedFields.has("projectUrl")}
-                    />
-                    <EditableField
-                      label="GitHub URL"
-                      value={form.githubRepoUrl}
-                      onChange={(v) => updateField("githubRepoUrl", v)}
-                      placeholder="https://github.com/you/repo"
-                      type="url"
-                      icon={
-                        <IconBrandGithub
-                          size={12}
-                          className="text-muted-foreground"
-                        />
-                      }
-                      saved={savedFields.has("githubRepoUrl")}
-                    />
-                    <EditableField
-                      label="Cover Image URL"
-                      value={form.coverImageUrl}
-                      onChange={(v) => updateField("coverImageUrl", v)}
-                      placeholder="https://example.com/image.png"
-                      type="url"
-                      icon={
-                        <IconPhoto
-                          size={12}
-                          className="text-muted-foreground"
-                        />
-                      }
-                      saved={savedFields.has("coverImageUrl")}
-                    />
-                  </div>
-                </GlassCard>
-              </div>
-
-              {/* Right Column */}
-              <div className="space-y-6">
-                <GlassCard>
-                  <h3 className="text-sm font-semibold text-foreground mb-3">
-                    Impact Metric
-                  </h3>
-                  <p className="text-xs text-muted-foreground mb-4">
-                    Show a key number on your project page.
-                  </p>
-                  <div className="grid grid-cols-2 gap-3">
-                    <EditableField
-                      label="Value"
-                      value={form.metricValue}
-                      onChange={(v) => updateField("metricValue", v)}
-                      placeholder="2,847"
-                      saved={savedFields.has("metricValue")}
-                    />
-                    <EditableField
-                      label="Label"
-                      value={form.metricLabel}
-                      onChange={(v) => updateField("metricLabel", v)}
-                      placeholder="active users"
-                      saved={savedFields.has("metricLabel")}
-                    />
-                  </div>
-                </GlassCard>
-
-                <GlassCard>
-                  <h3 className="text-sm font-semibold text-foreground mb-4">
-                    Visibility
-                  </h3>
-                  <div className="grid grid-cols-2 gap-2">
-                    {privacyOptions.map((option) => (
-                      <PrivacyOption
-                        key={option.key}
-                        option={option}
-                        active={project.privacy === option.key}
-                        onClick={() => void handlePrivacyChange(option.key)}
-                      />
-                    ))}
-                  </div>
-                </GlassCard>
-              </div>
+                </div>
+              ) : (
+                <div className="relative h-[280px] rounded-2xl border border-dashed border-[#FFFFFF14] bg-[#FFFFFF06] flex items-center justify-center overflow-hidden">
+                  <div
+                    className="absolute inset-0 opacity-60"
+                    style={{
+                      background:
+                        "radial-gradient(ellipse at 30% 30%, rgba(59,130,246,0.25) 0%, transparent 60%)",
+                    }}
+                  />
+                  <IconPhoto size={32} className="text-[#5C6078] relative" />
+                </div>
+              )}
             </m.div>
-          )}
 
-          {activeTab === "activity" && (
+            {/* Milestones */}
             <m.div
-              key="activity"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
+              transition={{ ...ANIMATIONS.transition.butter, delay: 0.12 }}
             >
-              <ProjectWorkLog projectId={projectId} />
+              <GlassPanel>
+                <div className="mb-4 flex items-center justify-between">
+                  <span className="text-[11px] font-semibold tracking-[0.2em] text-[#5C6078] font-[family-name:var(--font-geist-mono)]">
+                    MILESTONES
+                  </span>
+                  <span className="text-[11px] font-semibold tracking-[0.15em] text-[#5C6078] font-[family-name:var(--font-geist-mono)]">
+                    3 OF 5 COMPLETE
+                  </span>
+                </div>
+                <div className="divide-y divide-[#FFFFFF0A]">
+                  <MilestoneRow
+                    status="verified"
+                    title="Research & Validation"
+                    description="Interviewed 12 founders, validated core hypothesis"
+                    date="Mar 15"
+                  />
+                  <MilestoneRow
+                    status="verified"
+                    title="MVP Launch"
+                    description="Deployed prediction API with 3 model types"
+                    date="Apr 2"
+                  />
+                  <MilestoneRow
+                    status="verified"
+                    title="Beta Testing"
+                    description="Onboarded 47 beta users, 89% retention"
+                    date="Apr 18"
+                  />
+                  <MilestoneRow
+                    status="pending"
+                    title="Pitch Deck & Demo Day"
+                    description="Prepare pitch and present at Cohort 4 Demo Day"
+                    date="May 6"
+                  />
+                  <MilestoneRow
+                    status="upcoming"
+                    title="Public Launch"
+                    description="Post on Product Hunt, invite cohort builders onto the platform"
+                    date="May 22"
+                  />
+                </div>
+              </GlassPanel>
             </m.div>
-          )}
 
-          {activeTab === "insights" && (
+            {/* Recent Activity */}
             <m.div
-              key="insights"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
+              transition={{ ...ANIMATIONS.transition.butter, delay: 0.14 }}
             >
-              <GlassCard className="text-center py-12">
-                <IconChartBar
-                  size={32}
-                  className="mx-auto text-muted-foreground mb-3"
-                />
-                <p className="text-sm text-foreground-secondary">
-                  Insights coming soon
-                </p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Track views, clicks, and engagement
-                </p>
-              </GlassCard>
+              <GlassPanel>
+                <div className="mb-3">
+                  <span className="text-[11px] font-semibold tracking-[0.2em] text-[#5C6078] font-[family-name:var(--font-geist-mono)]">
+                    RECENT ACTIVITY
+                  </span>
+                </div>
+                <div className="divide-y divide-[#FFFFFF0A]">
+                  <ActivityRow
+                    text="Logged 3.5 hours on messaging service refactor"
+                    time="2h ago"
+                  />
+                  <ActivityRow
+                    text="Received a vouch from Sarah Kim"
+                    time="5h ago"
+                    dotColor="#3B82F6"
+                  />
+                  <ActivityRow
+                    text="Shipped milestone: Beta Testing complete"
+                    time="1d ago"
+                    dotColor="#5CB85C"
+                  />
+                  <ActivityRow
+                    text="Matched with AI Builder Residency opportunity"
+                    time="2d ago"
+                    dotColor="#3B82F6"
+                  />
+                  <ActivityRow
+                    text="Published project page to discovery"
+                    time="3d ago"
+                  />
+                </div>
+              </GlassPanel>
             </m.div>
-          )}
+          </div>
 
-          {activeTab === "settings" && (
+          {/* RIGHT COLUMN */}
+          <div className="w-[360px] shrink-0 space-y-6">
+            {/* Stats panel */}
             <m.div
-              key="settings"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
+              transition={{ ...ANIMATIONS.transition.butter, delay: 0.1 }}
             >
-              <GlassCard className="border-destructive/20">
-                <h3 className="text-sm font-semibold text-destructive mb-3">
-                  Danger Zone
-                </h3>
-                {!confirmDelete ? (
-                  <button
-                    onClick={() => setConfirmDelete(true)}
-                    className="flex items-center gap-2 px-4 py-2 rounded-xl border border-destructive/20 text-sm text-destructive hover:bg-destructive/10 transition-colors"
-                  >
-                    <IconTrash size={16} />
-                    Delete this project
-                  </button>
-                ) : (
-                  <div className="flex items-center gap-3">
-                    <p className="text-sm text-foreground-secondary">
-                      Are you sure?
-                    </p>
-                    <button
-                      onClick={() => void handleDelete()}
-                      disabled={deleting}
-                      className="px-4 py-2 rounded-xl bg-destructive text-sm font-medium text-white disabled:opacity-50"
-                    >
-                      {deleting ? "Deleting..." : "Yes, delete"}
-                    </button>
-                    <button
-                      onClick={() => setConfirmDelete(false)}
-                      className="px-4 py-2 rounded-xl border border-glass-border text-sm text-foreground-secondary"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                )}
-              </GlassCard>
+              <GlassPanel>
+                <div className="mb-2">
+                  <span className="text-[11px] font-semibold tracking-[0.2em] text-[#5C6078] font-[family-name:var(--font-geist-mono)]">
+                    STATS
+                  </span>
+                </div>
+                <div className="divide-y divide-[#FFFFFF0A]">
+                  <StatRow
+                    icon={IconClock}
+                    label="Hours logged"
+                    value="184"
+                    change="+12"
+                  />
+                  <StatRow
+                    icon={IconSparkles}
+                    label="Vouches"
+                    value="9"
+                    change="+2"
+                  />
+                  <StatRow
+                    icon={IconEye}
+                    label="Views this week"
+                    value="1,284"
+                    change="+127"
+                    changeColor="#5CB85C"
+                  />
+                </div>
+              </GlassPanel>
             </m.div>
-          )}
-        </AnimatePresence>
+
+            {/* Vouches */}
+            <m.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ ...ANIMATIONS.transition.butter, delay: 0.12 }}
+            >
+              <GlassPanel>
+                <div className="mb-3 flex items-center justify-between">
+                  <span className="text-[11px] font-semibold tracking-[0.2em] text-[#5C6078] font-[family-name:var(--font-geist-mono)]">
+                    VOUCHES
+                  </span>
+                  <span className="text-[11px] font-semibold tracking-[0.15em] text-[#5C6078] font-[family-name:var(--font-geist-mono)]">
+                    9 TOTAL
+                  </span>
+                </div>
+                <div className="space-y-3">
+                  <VouchRow
+                    quote="Laney shipped v1 in under a month. Craft is visible in every detail."
+                    author="Alex Rivera"
+                    role="Cohort 3 mentor"
+                  />
+                  <VouchRow
+                    quote="The vouch flow is the cleanest I've seen — makes trust feel native."
+                    author="Sarah Kim"
+                    role="Founder, Plumline"
+                  />
+                  <VouchRow
+                    quote="Real builder energy. Ships every week, responds faster than Slack."
+                    author="James Chen"
+                    role="Engineer, Linear"
+                  />
+                </div>
+              </GlassPanel>
+            </m.div>
+
+            {/* Opportunities matched */}
+            <m.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ ...ANIMATIONS.transition.butter, delay: 0.14 }}
+            >
+              <GlassPanel>
+                <div className="mb-3 flex items-center justify-between">
+                  <span className="text-[11px] font-semibold tracking-[0.2em] text-[#5C6078] font-[family-name:var(--font-geist-mono)]">
+                    OPPORTUNITIES MATCHED
+                  </span>
+                  <span className="text-[11px] font-semibold tracking-[0.15em] text-[#3B82F6] font-[family-name:var(--font-geist-mono)]">
+                    2 NEW
+                  </span>
+                </div>
+                <div className="space-y-3">
+                  <OppRow
+                    title="Founder Fellowship – Spring"
+                    meta="Stripe Atlas · Remote · $25k grant"
+                    tags={["React", "TypeScript"]}
+                  />
+                  <OppRow
+                    title="AI Builder Residency"
+                    meta="South Park Commons · SF · 12-week"
+                    tags={["React", "TypeScript"]}
+                  />
+                </div>
+              </GlassPanel>
+            </m.div>
+          </div>
+        </div>
       </div>
     </div>
-  );
-}
-
-// ── Project Work Log ────────────────────────────────────────────────
-
-function ProjectWorkLog({ projectId }: { projectId: string }) {
-  const [entries, setEntries] = useState<WorkEntry[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [input, setInput] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    void (async () => {
-      try {
-        const token = await getIdToken();
-        if (!token) {
-          return;
-        }
-
-        const res = await fetch(
-          `/api/builder/work-entries?projectId=${projectId}`,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-            signal: controller.signal,
-          },
-        );
-
-        if (res.ok) {
-          const data = (await res.json()) as { entries: WorkEntry[] };
-          setEntries(data.entries ?? []);
-        }
-      } catch (err) {
-        if ((err as Error).name !== "AbortError") {
-          console.error("Failed to fetch work entries:", err);
-        }
-      } finally {
-        setLoading(false);
-      }
-    })();
-
-    return () => controller.abort();
-  }, [projectId]);
-
-  const handleSubmit = useCallback(async () => {
-    const title = input.trim();
-    if (!title) {
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      const token = await getIdToken();
-      if (!token) {
-        toast.error("Sign in required");
-        return;
-      }
-
-      const res = await fetch("/api/builder/work-entries", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ title, projectId }),
-      });
-
-      if (!res.ok) {
-        const err = (await res.json().catch(() => null)) as {
-          error?: string;
-        } | null;
-        toast.error(err?.error ?? "Could not log entry");
-        return;
-      }
-
-      const data = (await res.json()) as { entry: WorkEntry };
-      setEntries((prev) => [data.entry, ...prev]);
-      setInput("");
-      toast.success("Logged");
-    } catch {
-      toast.error("Something went wrong");
-    } finally {
-      setSubmitting(false);
-    }
-  }, [input, projectId]);
-
-  const handleToggleVisibility = useCallback(
-    async (entryId: string, currentVisibility: string) => {
-      const newVisibility =
-        currentVisibility === "public" ? "private" : "public";
-
-      setEntries((prev) =>
-        prev.map((e) =>
-          e.id === entryId ? { ...e, visibility: newVisibility } : e,
-        ),
-      );
-
-      try {
-        const token = await getIdToken();
-        if (!token) {
-          return;
-        }
-
-        const res = await fetch(`/api/builder/work-entries/${entryId}`, {
-          method: "PUT",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ visibility: newVisibility }),
-        });
-
-        if (!res.ok) {
-          setEntries((prev) =>
-            prev.map((e) =>
-              e.id === entryId
-                ? {
-                    ...e,
-                    visibility: currentVisibility as "public" | "private",
-                  }
-                : e,
-            ),
-          );
-          toast.error("Could not update visibility");
-        }
-      } catch {
-        setEntries((prev) =>
-          prev.map((e) =>
-            e.id === entryId
-              ? { ...e, visibility: currentVisibility as "public" | "private" }
-              : e,
-          ),
-        );
-      }
-    },
-    [],
-  );
-
-  const formatTime = (date: Date | string) => {
-    const d = new Date(date);
-    const now = new Date();
-    const diff = now.getTime() - d.getTime();
-    const mins = Math.floor(diff / 60000);
-    if (mins < 1) {
-      return "just now";
-    }
-    if (mins < 60) {
-      return `${mins}m ago`;
-    }
-    const hours = Math.floor(mins / 60);
-    if (hours < 24) {
-      return `${hours}h ago`;
-    }
-    const days = Math.floor(hours / 24);
-    if (days < 7) {
-      return `${days}d ago`;
-    }
-    return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  };
-
-  return (
-    <GlassCard>
-      <h3 className="text-sm font-semibold text-foreground mb-4">Work Log</h3>
-
-      {/* Check-in input */}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void handleSubmit();
-        }}
-        className="flex gap-2 mb-6"
-      >
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="What did you ship today?"
-          disabled={submitting}
-          className="flex-1 h-11 rounded-xl border bg-glass-fill border-glass-border px-4 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-primary/40 disabled:opacity-50"
-        />
-        <button
-          type="submit"
-          disabled={!input.trim() || submitting}
-          className="shrink-0 h-11 px-5 rounded-xl bg-primary text-sm font-medium text-white disabled:opacity-30"
-        >
-          {submitting ? "..." : "Log it"}
-        </button>
-      </form>
-
-      {/* Entries */}
-      {loading ? (
-        <div className="space-y-2">
-          {[1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="h-12 rounded-xl animate-pulse"
-              style={{ background: "rgba(255,255,255,0.03)" }}
-            />
-          ))}
-        </div>
-      ) : entries.length === 0 ? (
-        <p className="text-sm text-muted-foreground text-center py-8">
-          No entries yet. Log your first shipment above.
-        </p>
-      ) : (
-        <div className="space-y-1">
-          {entries.slice(0, 20).map((entry) => (
-            <div
-              key={entry.id}
-              className="flex items-center gap-3 py-3 px-2 rounded-xl hover:bg-glass-fill transition-colors group"
-            >
-              <button
-                onClick={() =>
-                  void handleToggleVisibility(entry.id, entry.visibility)
-                }
-                className="shrink-0 text-muted-foreground hover:text-foreground transition-colors"
-              >
-                {entry.visibility === "public" ? (
-                  <IconWorld size={14} />
-                ) : (
-                  <IconLock size={14} />
-                )}
-              </button>
-
-              <p className="flex-1 text-sm text-foreground truncate">
-                {entry.title}
-              </p>
-
-              <span className="shrink-0 text-[11px] font-mono text-muted-foreground">
-                {formatTime(entry.createdAt)}
-              </span>
-            </div>
-          ))}
-          {entries.length > 20 && (
-            <Link
-              href="/dashboard/log"
-              className="block text-center text-xs text-primary pt-3"
-            >
-              View all {entries.length} entries &rarr;
-            </Link>
-          )}
-        </div>
-      )}
-    </GlassCard>
   );
 }

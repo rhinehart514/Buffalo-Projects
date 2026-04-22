@@ -4,7 +4,7 @@ import { AnimatePresence, m } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
-import { AppDock } from "@/components/app-dock";
+import { SidebarDock } from "@/components/sidebar-dock";
 import { AdaptiveNav } from "@/components/unified/AdaptiveNav";
 import { slideUp, smoothTransition } from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
@@ -114,11 +114,11 @@ export default function AuthenticatedLayout({
     );
   }
 
-  // Standard authenticated mode: dock + content
+  // Standard authenticated mode: floating dock + content
   return (
     <>
-      <AppDock />
-      <main id="main-content" className="ml-[52px] min-h-dvh">
+      <SidebarDock />
+      <main id="main-content" className="min-h-dvh">
         <PageTransition pathname={pathname}>{children}</PageTransition>
       </main>
     </>

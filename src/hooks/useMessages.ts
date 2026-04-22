@@ -69,7 +69,9 @@ export function useThread(conversationId: string | null) {
 
   const sendMessage = useCallback(
     async (text: string, participantIds: string[]) => {
-      if (!conversationId || !user?.uid) {return;}
+      if (!conversationId || !user?.uid) {
+        return;
+      }
       const name = user.displayName || user.email?.split("@")[0] || "Unknown";
       await messagingService.sendMessage(
         conversationId,

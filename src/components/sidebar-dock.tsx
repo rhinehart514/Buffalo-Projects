@@ -1,0 +1,267 @@
+"use client";
+
+import {
+  IconCompass,
+  IconFolderFilled,
+  IconLayoutDashboard,
+  IconLogout,
+  IconMessageCircle,
+  IconPuzzle,
+  IconSettings,
+  IconWorld,
+  type IconProps,
+} from "@tabler/icons-react";
+import { AnimatePresence, m } from "framer-motion";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { type ComponentType, useState } from "react";
+import { toast } from "sonner";
+
+import { ANIMATIONS } from "@/lib/animations";
+import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/stores/authStore";
+
+interface DockItem {
+  href: string;
+  label: string;
+  icon: ComponentType<IconProps>;
+  exact?: boolean;
+  external?: boolean;
+}
+
+const NAV_ITEMS: DockItem[] = [
+  {
+    href: "/dashboard",
+    label: "Dashboard",
+    icon: IconLayoutDashboard,
+    exact: true,
+  },
+  { href: "/dashboard/projects", label: "Projects", icon: IconFolderFilled },
+  {
+    href: "/dashboard/opportunities",
+    label: "Opportunities",
+    icon: IconCompass,
+  },
+  {
+    href: "/dashboard/messages",
+    label: "Messages",
+    icon: IconMessageCircle,
+  },
+  { href: "/dashboard/settings", label: "Settings", icon: IconSettings },
+  {
+    href: "/dashboard/integrations",
+    label: "Integrations",
+    icon: IconPuzzle,
+  },
+];
+
+function isActive(pathname: string, item: DockItem): boolean {
+  if (item.external) {
+    return false;
+  }
+  if (item.exact) {
+    return pathname === item.href;
+  }
+  return pathname === item.href || pathname.startsWith(item.href + "/");
+}
+
+function DockButton({ item, active }: { item: DockItem; active: boolean }) {
+  const Icon = item.icon;
+  const [hovered, setHovered] = useState(false);
+
+  const content = (
+    <m.span
+      onHoverStart={() => setHovered(true)}
+      onHoverEnd={() => setHovered(false)}
+      whileTap={{ scale: 0.92 }}
+      className={cn(
+        "relative flex h-12 w-12 items-center justify-center rounded-[14px] transition-colors",
+        active
+          ? "bg-primary/10 text-primary ring-1 ring-primary/20"
+          : "text-foreground-secondary hover:bg-white/[0.04] hover:text-foreground",
+      )}
+      aria-current={active ? "page" : undefined}
+    >
+      <Icon size={20} stroke={1.75} />
+      <AnimatePresence>
+        {hovered && (
+          <m.span
+            initial={{ opacity: 0, x: -4 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -4 }}
+            transition={ANIMATIONS.transition.quick}
+            className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-md bg-[#141A2CE8] px-2.5 py-1.5 text-xs font-medium text-foreground shadow-[0_4px_24px_rgba(0,0,0,0.3)] ring-1 ring-white/[0.08] backdrop-blur-xl"
+          >
+            {item.label}
+          </m.span>
+        )}
+      </AnimatePresence>
+    </m.span>
+  );
+
+  if (item.external) {
+    return (
+      <a
+        href={item.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={item.label}
+      >
+        {content}
+      </a>
+    );
+  }
+
+  return (
+    <Link href={item.href} aria-label={item.label}>
+      {content}
+    </Link>
+  );
+}
+
+function ProfileButton() {
+  const { user, signOut, builderHandle } = useAuthStore();
+  const [open, setOpen] = useState(false);
+  const initial = (user?.displayName || user?.email || "U")
+    .charAt(0)
+    .toUpperCase();
+
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+    } catch {
+      toast.error("Couldn't sign out. Try again.");
+    }
+  };
+
+  return (
+    <div className="relative">
+      <m.button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        whileTap={{ scale: 0.92 }}
+        aria-label="Account menu"
+        aria-expanded={open}
+        className={cn(
+          "flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-white/[0.08] text-xs font-semibold text-foreground ring-1 ring-inset ring-white/[0.1] transition-colors",
+          "hover:bg-white/[0.12]",
+        )}
+      >
+        {user?.photoURL ? (
+          <Image
+            src={user.photoURL}
+            alt=""
+            width={32}
+            height={32}
+            className="h-full w-full object-cover"
+            unoptimized
+          />
+        ) : (
+          initial
+        )}
+      </m.button>
+
+      <AnimatePresence>
+        {open && (
+          <>
+            <button
+              type="button"
+              aria-label="Close menu"
+              onClick={() => setOpen(false)}
+              className="fixed inset-0 z-40 cursor-default"
+            />
+            <m.div
+              initial={{ opacity: 0, x: -8, scale: 0.98 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              exit={{ opacity: 0, x: -8, scale: 0.98 }}
+              transition={ANIMATIONS.transition.quick}
+              className="absolute bottom-0 left-full z-50 ml-3 w-64 rounded-xl bg-[#141A2CF0] p-3 shadow-[0_12px_48px_rgba(0,0,0,0.45)] ring-1 ring-white/[0.08] backdrop-blur-xl"
+            >
+              <div className="border-b border-white/[0.06] pb-3">
+                <p className="truncate text-sm font-medium text-foreground">
+                  {user?.displayName || user?.email?.split("@")[0] || "Builder"}
+                </p>
+                {user?.email && (
+                  <p className="truncate text-xs text-foreground-secondary">
+                    {user.email}
+                  </p>
+                )}
+              </div>
+              <div className="pt-2">
+                {builderHandle && (
+                  <a
+                    href={`/b/${builderHandle}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setOpen(false)}
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-foreground-secondary transition-colors hover:bg-white/[0.04] hover:text-foreground"
+                  >
+                    <IconWorld size={16} stroke={1.75} />
+                    Your public page
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    void handleSignOut();
+                  }}
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-foreground-secondary transition-colors hover:bg-white/[0.04] hover:text-foreground"
+                >
+                  <IconLogout size={16} stroke={1.75} />
+                  Sign out
+                </button>
+              </div>
+            </m.div>
+          </>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+export function SidebarDock() {
+  const pathname = usePathname();
+
+  return (
+    <m.aside
+      initial={{ opacity: 0, x: -12 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={ANIMATIONS.transition.butter}
+      aria-label="Primary navigation"
+      className={cn(
+        "fixed left-5 top-1/2 z-40 flex w-14 -translate-y-1/2 flex-col items-center rounded-[28px]",
+        "bg-[#141A2CE8] py-4 backdrop-blur-[64px]",
+        "ring-1 ring-inset ring-white/[0.08]",
+        "shadow-[0_4px_48px_4px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.06)]",
+      )}
+    >
+      <Link
+        href="/dashboard"
+        aria-label="Buffalo Projects"
+        className="flex h-14 w-14 items-center justify-center"
+      >
+        <span className="h-7 w-7 rounded-lg bg-gradient-to-br from-primary to-[#60A5FA] shadow-[0_2px_8px_rgba(59,130,246,0.45)]" />
+      </Link>
+
+      <span className="my-0 h-px w-8 bg-white/[0.04]" aria-hidden />
+
+      <nav className="flex flex-col items-center gap-0.5 py-1">
+        {NAV_ITEMS.map((item) => (
+          <DockButton
+            key={item.href}
+            item={item}
+            active={isActive(pathname, item)}
+          />
+        ))}
+      </nav>
+
+      <span className="my-0 h-px w-8 bg-white/[0.04]" aria-hidden />
+
+      <div className="flex h-14 w-14 items-center justify-center">
+        <ProfileButton />
+      </div>
+    </m.aside>
+  );
+}

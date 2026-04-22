@@ -28,12 +28,17 @@ const MAX_MESSAGES = 50;
 const toIso = (
   value: Timestamp | FieldValue | null | undefined,
 ): string | undefined => {
-  if (!value) {return undefined;}
+  if (!value) {
+    return undefined;
+  }
   try {
-    if (value instanceof Timestamp) {return value.toDate().toISOString();}
+    if (value instanceof Timestamp) {
+      return value.toDate().toISOString();
+    }
     const maybe = value as { toDate?: () => Date };
-    if (typeof maybe.toDate === "function")
-      {return maybe.toDate().toISOString();}
+    if (typeof maybe.toDate === "function") {
+      return maybe.toDate().toISOString();
+    }
   } catch {
     // ignore
   }
@@ -100,7 +105,9 @@ function mapMessage(id: string, data: FirestoreMessage): Message {
 
 class MessagingService {
   private get firestore() {
-    if (!db) {throw new Error("Firebase Firestore is not initialized");}
+    if (!db) {
+      throw new Error("Firebase Firestore is not initialized");
+    }
     return db;
   }
 
@@ -157,7 +164,9 @@ class MessagingService {
     participantIds: string[],
   ): Promise<void> {
     const trimmed = text.trim();
-    if (!trimmed) {return;}
+    if (!trimmed) {
+      return;
+    }
 
     try {
       await addDoc(
@@ -279,10 +288,10 @@ class MessagingService {
 
       await Promise.all(
         messagesSnapshot.docs
-          .filter((d) => !(d.data() as FirestoreMessage).readBy?.includes(userId))
-          .map((d) =>
-            updateDoc(d.ref, { readBy: arrayUnion(userId) }),
-          ),
+          .filter(
+            (d) => !(d.data() as FirestoreMessage).readBy?.includes(userId),
+          )
+          .map((d) => updateDoc(d.ref, { readBy: arrayUnion(userId) })),
       );
     } catch (error) {
       logger.error("Failed to mark conversation as read", error);

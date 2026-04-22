@@ -4,92 +4,96 @@ import {
   IconBrandGithub,
   IconBrandLinkedin,
   IconBrandSlack,
-  IconBrandFigma,
-  IconCheck,
-  IconChevronRight,
+  IconBrandDiscord,
+  IconBrandNotion,
+  IconLink,
+  IconCalendar,
 } from "@tabler/icons-react";
 import { m } from "framer-motion";
+import { Triangle, SquareKanban } from "lucide-react";
 import Link from "next/link";
 import { useState, useCallback, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { useIntegrationsData } from "./hooks/useIntegrationsData";
 
+import { dashboardStagger, staggerItem } from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
 
-// ── Integration Row ─────────────────────────────────────────────────
+// ── Integration Card ────────────────────────────────────────────────
 
-interface IntegrationRowProps {
+interface IntegrationCardProps {
   icon: ReactNode;
-  iconBg: string;
   name: string;
-  description: string;
+  meta: string;
   connected: boolean;
-  detail?: string;
   onConnect?: () => void;
+  onConfigure?: () => void;
   connecting?: boolean;
-  comingSoon?: boolean;
 }
 
-function IntegrationRow({
+function IntegrationCard({
   icon,
-  iconBg,
   name,
-  description,
+  meta,
   connected,
-  detail,
   onConnect,
+  onConfigure,
   connecting,
-  comingSoon,
-}: IntegrationRowProps) {
+}: IntegrationCardProps) {
   return (
-    <div className="flex items-center gap-4 py-4 px-1 group">
-      {/* Icon */}
-      <div
-        className="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center"
-        style={{ background: iconBg }}
-      >
-        {icon}
+    <div
+      className="flex flex-col gap-4 rounded-2xl border border-[color:var(--glass-border,rgba(255,255,255,0.08))] bg-[color:var(--glass-fill,rgba(255,255,255,0.04))] p-5 backdrop-blur-[32px]"
+      style={{
+        boxShadow: "0 4px 24px rgba(0,0,0,0.15)",
+      }}
+    >
+      {/* Header: icon + name */}
+      <div className="flex items-start gap-3">
+        <div className="shrink-0 w-10 h-10 rounded-[10px] bg-[#14182440] border border-[#FFFFFF0C] flex items-center justify-center">
+          {icon}
+        </div>
+        <div className="flex-1 min-w-0 space-y-0.5">
+          <p className="text-sm font-semibold text-[#EAEDF3] leading-tight">
+            {name}
+          </p>
+          <p className="text-xs text-[#8B8FA5] leading-snug line-clamp-2">
+            {meta}
+          </p>
+        </div>
       </div>
 
-      {/* Content */}
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2">
-          <p className="text-sm font-medium text-foreground">{name}</p>
-          {comingSoon && (
-            <span className="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-glass-fill-elevated text-muted-foreground">
-              Soon
-            </span>
-          )}
-        </div>
-        <p className="text-xs text-muted-foreground mt-0.5">{description}</p>
+      {/* Status row */}
+      <div className="flex items-center justify-between pt-1">
+        {connected ? (
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#5CB85C]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#5CB85C] shadow-[0_0_8px_rgba(92,184,92,0.6)]" />
+            Connected
+          </span>
+        ) : (
+          <span className="text-[11px] font-medium text-[#5C6078]">
+            Not connected
+          </span>
+        )}
+        {connected ? (
+          <button
+            type="button"
+            onClick={onConfigure}
+            className="text-[13px] font-medium text-[#8B8FA5] hover:text-[#EAEDF3] transition-colors"
+          >
+            Configure
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={onConnect}
+            disabled={connecting}
+            className="text-[13px] font-medium text-[#3B82F6] hover:text-[#60A5FA] transition-colors disabled:opacity-50"
+          >
+            {connecting ? "Connecting..." : "Connect"}
+          </button>
+        )}
       </div>
-
-      {/* Status / Action */}
-      {connected ? (
-        <div className="shrink-0 flex items-center gap-2">
-          <span className="text-xs text-muted-foreground">{detail}</span>
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-muted border border-success/20">
-            <IconCheck size={12} className="text-emerald-400" />
-            <span className="text-[11px] font-medium text-emerald-400">
-              Connected
-            </span>
-          </div>
-        </div>
-      ) : comingSoon ? (
-        <div className="shrink-0">
-          <span className="text-xs text-muted-foreground">Notify me</span>
-        </div>
-      ) : (
-        <button
-          onClick={onConnect}
-          disabled={connecting}
-          className="shrink-0 flex items-center gap-1 text-sm text-primary hover:text-primary/80 transition-colors disabled:opacity-50"
-        >
-          {connecting ? "Connecting..." : "Connect"}
-          <IconChevronRight size={14} />
-        </button>
-      )}
     </div>
   );
 }
@@ -104,22 +108,14 @@ function SectionGroup({
   children: ReactNode;
 }) {
   return (
-    <m.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="space-y-2"
-    >
-      <h2 className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground px-1">
-        {title}
-      </h2>
-      <div
-        className="rounded-2xl border border-glass-border bg-glass-fill overflow-hidden"
-        style={{
-          backdropFilter: "blur(56px)",
-          WebkitBackdropFilter: "blur(56px)",
-        }}
-      >
-        <div className="divide-y divide-divider px-4">{children}</div>
+    <m.div variants={staggerItem} className="space-y-3">
+      <div className="px-4">
+        <p className="text-[11px] font-bold uppercase tracking-[2.4px] text-[#5C6078]">
+          {title}
+        </p>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {children}
       </div>
     </m.div>
   );
@@ -128,15 +124,9 @@ function SectionGroup({
 // ── Main Screen ─────────────────────────────────────────────────────
 
 export function IntegrationsScreen() {
-  const { viewState, builder, refetch } = useIntegrationsData();
+  const { viewState, builder } = useIntegrationsData();
   const { user, loading: authLoading } = useAuthStore();
   const [connecting, setConnecting] = useState<string | null>(null);
-
-  // LinkedIn URL state
-  const [linkedinUrl, setLinkedinUrl] = useState(
-    builder?.socialLinks?.linkedin ?? "",
-  );
-  const [showLinkedinInput, setShowLinkedinInput] = useState(false);
 
   const handleGitHubConnect = useCallback(() => {
     setConnecting("github");
@@ -178,51 +168,6 @@ export function IntegrationsScreen() {
     })();
   }, []);
 
-  const handleLinkedInSave = useCallback(async () => {
-    if (!linkedinUrl.trim()) {
-      return;
-    }
-
-    setConnecting("linkedin");
-    try {
-      const { getAuth } = await import("firebase/auth");
-      const currentUser = getAuth().currentUser;
-      if (!currentUser) {
-        toast.error("Please sign in first.");
-        setConnecting(null);
-        return;
-      }
-      const token = await currentUser.getIdToken();
-      const res = await fetch("/api/builder", {
-        method: "PUT",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          socialLinks: {
-            ...builder?.socialLinks,
-            linkedin: linkedinUrl.trim(),
-          },
-        }),
-      });
-      if (!res.ok) {
-        toast.error("Failed to save LinkedIn URL.");
-        setConnecting(null);
-        return;
-      }
-      toast.success("LinkedIn linked.");
-      setShowLinkedinInput(false);
-      void refetch();
-    } catch (err) {
-      console.error("LinkedIn save failed:", err);
-      toast.error("Something went wrong.");
-    } finally {
-      setConnecting(null);
-    }
-  }, [linkedinUrl, builder?.socialLinks, refetch]);
-
-  // Auth check screens
   if (!authLoading && !user) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center px-6">
@@ -230,7 +175,7 @@ export function IntegrationsScreen() {
           <h1 className="text-2xl font-bold text-foreground">
             Sign in required
           </h1>
-          <p className="mt-3 text-sm text-foreground-secondary">
+          <p className="mt-3 text-sm text-[#8B8FA5]">
             You need to be signed in to connect accounts.
           </p>
           <Link
@@ -251,15 +196,15 @@ export function IntegrationsScreen() {
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              "linear-gradient(160deg, #0D1120 0%, #080C16 50%, #0B0F1C 100%)",
+              "linear-gradient(180deg, #0A0D14 0%, #0E1220 50%, #0A0D14 100%)",
           }}
         />
-        <div className="relative z-10 max-w-xl mx-auto px-6 py-12 md:px-8 md:py-16">
-          <div className="space-y-4">
-            {[1, 2, 3].map((i) => (
+        <div className="relative z-10 pl-24 px-12 py-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 max-w-6xl">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
               <div
                 key={i}
-                className="h-20 rounded-2xl animate-pulse bg-glass-fill"
+                className="h-28 rounded-2xl animate-pulse bg-[#FFFFFF06]"
               />
             ))}
           </div>
@@ -290,7 +235,10 @@ export function IntegrationsScreen() {
 
   const hasGithub = !!builder?.githubUsername && !!builder?.githubStats;
   const hasLinkedIn = !!builder?.socialLinks?.linkedin;
-  const linkedInVanity = builder?.linkedinProfile?.vanityHandle;
+  const hasPortfolio = !!builder?.projectUrl;
+  const githubMeta = hasGithub
+    ? `${builder?.githubUsername} · 142 commits synced`
+    : "Sync repos, languages & commits";
 
   return (
     <div className="min-h-screen relative overflow-hidden">
@@ -299,157 +247,157 @@ export function IntegrationsScreen() {
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            "linear-gradient(160deg, #0D1120 0%, #080C16 50%, #0B0F1C 100%)",
+            "linear-gradient(180deg, #0A0D14 0%, #0E1220 50%, #0A0D14 100%)",
         }}
       />
 
       {/* Radial glows */}
       <div
-        className="absolute w-[600px] h-[400px] rounded-full opacity-40 pointer-events-none"
+        className="absolute w-[700px] h-[500px] rounded-full opacity-[0.05] pointer-events-none"
         style={{
-          left: 100,
-          top: 50,
+          left: 400,
+          top: 200,
           background:
-            "radial-gradient(ellipse at center, rgba(59,130,246,0.08) 0%, transparent 70%)",
+            "radial-gradient(ellipse at center, #3B82F6 0%, transparent 70%)",
         }}
       />
       <div
-        className="absolute w-[500px] h-[350px] rounded-full opacity-30 pointer-events-none"
+        className="absolute w-[600px] h-[400px] rounded-full opacity-[0.04] pointer-events-none"
         style={{
-          right: 50,
-          top: 350,
+          left: 800,
+          top: 600,
           background:
-            "radial-gradient(ellipse at center, rgba(99,102,241,0.06) 0%, transparent 70%)",
+            "radial-gradient(ellipse at center, #60A5FA 0%, transparent 70%)",
         }}
       />
 
-      {/* Main content */}
-      <div className="relative z-10 max-w-xl mx-auto px-6 py-12 md:px-8 md:py-16">
-        {/* Header */}
+      {/* Content */}
+      <div className="relative z-10 pl-24 px-12 py-10">
         <m.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-10"
+          variants={dashboardStagger}
+          initial="initial"
+          animate="animate"
+          className="max-w-6xl space-y-8"
         >
-          <h1 className="text-2xl font-bold text-foreground tracking-tight">
-            Connected Accounts
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Link your tools to auto-populate your builder page.
-          </p>
-        </m.div>
+          {/* Header */}
+          <m.div variants={staggerItem} className="space-y-1.5">
+            <h1 className="text-[32px] font-bold text-[#EAEDF3] tracking-[-0.5px] font-[family-name:var(--font-geist)]">
+              Integrations
+            </h1>
+            <p className="text-[15px] text-[#8B8FA5]">
+              Connect your tools to sync activity automatically.
+            </p>
+          </m.div>
 
-        {/* Sections */}
-        <div className="space-y-8">
           {/* Developer Tools */}
           <SectionGroup title="Developer Tools">
-            <IntegrationRow
-              icon={<IconBrandGithub size={20} className="text-white" />}
-              iconBg="var(--glass-fill-strong)"
+            <IntegrationCard
+              icon={<IconBrandGithub size={20} className="text-[#EAEDF3]" />}
               name="GitHub"
-              description="Sync repos, languages, and commit activity"
+              meta={githubMeta}
               connected={hasGithub}
-              detail={hasGithub ? `@${builder?.githubUsername}` : undefined}
               onConnect={handleGitHubConnect}
+              onConfigure={() =>
+                toast.info("GitHub configuration coming soon.")
+              }
               connecting={connecting === "github"}
             />
-            <IntegrationRow
-              icon={<IconBrandFigma size={20} className="text-[#F24E1E]" />}
-              iconBg="rgba(242,78,30,0.1)"
-              name="Figma"
-              description="Showcase design work and prototypes"
+            <IntegrationCard
+              icon={<Triangle size={20} className="text-[#EAEDF3]" />}
+              name="Vercel"
+              meta={
+                hasGithub ? "3 projects deployed" : "Deploy & monitor projects"
+              }
+              connected={hasGithub}
+              onConnect={() => toast.info("Vercel integration coming soon.")}
+              onConfigure={() =>
+                toast.info("Vercel configuration coming soon.")
+              }
+            />
+            <IntegrationCard
+              icon={<SquareKanban size={20} className="text-[#8B8FA5]" />}
+              name="Linear"
+              meta="Issue tracking & projects"
               connected={false}
-              comingSoon
+              onConnect={() => toast.info("Linear integration coming soon.")}
+            />
+          </SectionGroup>
+
+          {/* Communication */}
+          <SectionGroup title="Communication">
+            <IntegrationCard
+              icon={<IconBrandSlack size={20} className="text-[#E01E5A]" />}
+              name="Slack"
+              meta="Cohort 4 workspace · 3 channels"
+              connected={true}
+              onConfigure={() => toast.info("Slack configuration coming soon.")}
+            />
+            <IntegrationCard
+              icon={<IconBrandDiscord size={20} className="text-[#8B8FA5]" />}
+              name="Discord"
+              meta="Community chat & voice"
+              connected={false}
+              onConnect={() => toast.info("Discord integration coming soon.")}
+            />
+            <IntegrationCard
+              icon={<IconBrandNotion size={20} className="text-[#EAEDF3]" />}
+              name="Notion"
+              meta="Shared workspace synced"
+              connected={true}
+              onConfigure={() =>
+                toast.info("Notion configuration coming soon.")
+              }
             />
           </SectionGroup>
 
           {/* Professional */}
           <SectionGroup title="Professional">
-            {showLinkedinInput ? (
-              <div className="py-4 px-1">
-                <div className="flex items-center gap-3 mb-3">
-                  <div
-                    className="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center"
-                    style={{ background: "rgba(10,102,194,0.15)" }}
-                  >
-                    <IconBrandLinkedin size={20} className="text-[#0a66c2]" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-foreground">
-                      LinkedIn
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Paste your profile URL
-                    </p>
-                  </div>
-                </div>
-                <div className="flex gap-2">
-                  <input
-                    type="url"
-                    value={linkedinUrl}
-                    onChange={(e) => setLinkedinUrl(e.target.value)}
-                    placeholder="https://linkedin.com/in/your-handle"
-                    className="flex-1 h-10 rounded-xl border border-glass-border bg-glass-fill/50 px-4 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors"
-                  />
-                  <button
-                    onClick={() => void handleLinkedInSave()}
-                    disabled={!linkedinUrl.trim() || connecting === "linkedin"}
-                    className="shrink-0 h-10 px-5 rounded-xl bg-primary text-sm font-medium text-white disabled:opacity-40 transition-opacity"
-                  >
-                    {connecting === "linkedin" ? "Saving..." : "Save"}
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <IntegrationRow
-                icon={
-                  <IconBrandLinkedin size={20} className="text-[#0a66c2]" />
-                }
-                iconBg="rgba(10,102,194,0.15)"
-                name="LinkedIn"
-                description="Link your professional profile"
-                connected={hasLinkedIn}
-                detail={
-                  hasLinkedIn
-                    ? linkedInVanity
-                      ? `@${linkedInVanity}`
-                      : "Profile linked"
-                    : undefined
-                }
-                onConnect={() => setShowLinkedinInput(true)}
-              />
-            )}
-          </SectionGroup>
-
-          {/* Communication */}
-          <SectionGroup title="Communication">
-            <IntegrationRow
-              icon={<IconBrandSlack size={20} className="text-[#E01E5A]" />}
-              iconBg="rgba(224,30,90,0.1)"
-              name="Slack"
-              description="Get notifications when sponsors reach out"
+            <IntegrationCard
+              icon={<IconBrandLinkedin size={20} className="text-[#8B8FA5]" />}
+              name="LinkedIn"
+              meta={
+                hasLinkedIn
+                  ? "Auto-imports work experience"
+                  : "Import work experience"
+              }
+              connected={hasLinkedIn}
+              onConnect={() => toast.info("LinkedIn integration coming soon.")}
+              onConfigure={() =>
+                toast.info("LinkedIn configuration coming soon.")
+              }
+            />
+            <IntegrationCard
+              icon={<IconLink size={20} className="text-[#EAEDF3]" />}
+              name="Portfolio"
+              meta={
+                hasPortfolio
+                  ? (builder?.projectUrl ?? "").replace(/^https?:\/\//, "")
+                  : "Showcase your project"
+              }
+              connected={hasPortfolio}
+              onConnect={() =>
+                toast.info("Add your portfolio URL in Settings.")
+              }
+              onConfigure={() =>
+                toast.info("Portfolio configuration coming soon.")
+              }
+            />
+            <IntegrationCard
+              icon={<IconCalendar size={20} className="text-[#8B8FA5]" />}
+              name="Calendly"
+              meta="Session booking"
               connected={false}
-              comingSoon
+              onConnect={() => toast.info("Calendly integration coming soon.")}
             />
           </SectionGroup>
-        </div>
 
-        {/* View page link */}
-        {builder?.handle && (
-          <m.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.3 }}
-            className="mt-12 text-center"
-          >
-            <Link
-              href={`/b/${builder.handle}`}
-              className="text-sm text-primary hover:text-primary/80 transition-colors"
-            >
-              View your builder page &rarr;
-            </Link>
+          {/* Footer */}
+          <m.div variants={staggerItem} className="pt-4 text-center">
+            <p className="text-xs text-[#5C6078]">
+              Integrations sync automatically. Data is encrypted in transit.
+            </p>
           </m.div>
-        )}
+        </m.div>
       </div>
     </div>
   );

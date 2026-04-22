@@ -1,27 +1,25 @@
 "use client";
 
 import { m } from "framer-motion";
+import {
+  User,
+  IdCard,
+  Bell,
+  Lock,
+  Plug,
+  CreditCard,
+  Settings2,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import type { ReactNode } from "react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import type React from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { PageShell } from "@/components/page-shell";
-import { GlassCard, Filter, TagChip } from "@/components/ui-next";
 import { dashboardStagger, staggerItem } from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
 import type { Builder } from "@/types/accelerator";
-
-const SEEKING_OPTIONS = [
-  "internship",
-  "job",
-  "grant",
-  "mentorship",
-  "collaboration",
-  "event",
-  "resource",
-] as const;
 
 // ── Helpers ──────────────────────────────────────────────────────────
 
@@ -34,138 +32,154 @@ async function getIdToken(): Promise<string | null> {
   return currentUser.getIdToken();
 }
 
-// ── Section wrapper (using GlassCard) ────────────────────────────────
+// ── Settings nav tabs ───────────────────────────────────────────────
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+type SettingsTab =
+  | "account"
+  | "profile"
+  | "notifications"
+  | "privacy"
+  | "integrations"
+  | "billing"
+  | "advanced";
+
+const NAV_ITEMS: { key: SettingsTab; label: string; icon: LucideIcon }[] = [
+  { key: "account", label: "Account", icon: User },
+  { key: "profile", label: "Profile", icon: IdCard },
+  { key: "notifications", label: "Notifications", icon: Bell },
+  { key: "privacy", label: "Privacy", icon: Lock },
+  { key: "integrations", label: "Integrations", icon: Plug },
+  { key: "billing", label: "Billing", icon: CreditCard },
+  { key: "advanced", label: "Advanced", icon: Settings2 },
+];
+
+// ── Toggle Setting ──────────────────────────────────────────────────
+
+function ToggleSetting({
+  label,
+  description,
+  checked,
+  onChange,
+}: {
+  label: string;
+  description: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+}) {
   return (
-    <GlassCard className="p-6 space-y-5 hover:border-[rgba(255,255,255,0.1)]">
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-[#8B8FA5]">
-        {title}
-      </p>
+    <div className="flex items-center justify-between py-3.5">
+      <div className="space-y-0.5 pr-6 min-w-0 flex-1">
+        <p className="text-sm font-medium text-[#EAEDF3]">{label}</p>
+        <p className="text-xs text-[#8B8FA5]">{description}</p>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        onClick={() => onChange(!checked)}
+        className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full transition-colors ${
+          checked
+            ? "bg-[#3B82F6] shadow-[0_0_12px_rgba(59,130,246,0.35)]"
+            : "bg-[#FFFFFF14]"
+        }`}
+      >
+        <span
+          className={`pointer-events-none inline-block h-[22px] w-[22px] rounded-full bg-white shadow-sm transition-transform ${
+            checked
+              ? "translate-x-[23px] translate-y-[3px]"
+              : "translate-x-[3px] translate-y-[3px]"
+          }`}
+        />
+      </button>
+    </div>
+  );
+}
+
+// ── Glass Section Card ──────────────────────────────────────────────
+
+function SectionCard({
+  title,
+  description,
+  danger,
+  children,
+}: {
+  title: string;
+  description: string;
+  danger?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className={`rounded-2xl p-5 space-y-4 backdrop-blur-[32px] ${
+        danger
+          ? "border border-[#E85D5D]/40 bg-[#E85D5D]/[0.04]"
+          : "border border-[#FFFFFF12] bg-[#FFFFFF08]"
+      }`}
+      style={{
+        boxShadow: "0 4px 24px rgba(0,0,0,0.15)",
+      }}
+    >
+      <div className="space-y-1">
+        <h3
+          className={`text-base font-semibold ${
+            danger ? "text-[#E85D5D]" : "text-[#EAEDF3]"
+          }`}
+        >
+          {title}
+        </h3>
+        <p className="text-[13px] text-[#8B8FA5]">{description}</p>
+      </div>
       {children}
-    </GlassCard>
+    </div>
   );
 }
 
-// ── Field components ─────────────────────────────────────────────────
+// ── Labeled Input ───────────────────────────────────────────────────
 
-function Field({
+function LabeledInput({
   label,
   id,
   value,
   onChange,
   placeholder,
-  maxLength,
-  helpText,
-  error,
-  onBlur,
-  preview,
   type = "text",
+  disabled,
 }: {
   label: string;
   id: string;
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
-  maxLength?: number;
-  helpText?: string;
-  error?: string;
-  onBlur?: () => void;
-  preview?: ReactNode;
   type?: string;
+  disabled?: boolean;
 }) {
   return (
-    <div className="space-y-1.5">
-      <label
-        htmlFor={id}
-        className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-      >
+    <div className="flex-1 space-y-1.5 min-w-0">
+      <label htmlFor={id} className="text-[12px] font-medium text-[#8B8FA5]">
         {label}
       </label>
-      <input
-        id={id}
-        type={type}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        onBlur={onBlur}
-        placeholder={placeholder}
-        maxLength={maxLength}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={
-          error ? `${id}-error` : helpText ? `${id}-help` : undefined
-        }
-        className="h-11 w-full rounded-lg border border-border bg-input px-4 text-sm text-foreground placeholder:text-foreground/30 focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20"
-      />
-      {error && (
-        <p id={`${id}-error`} className="text-xs text-destructive">
-          {error}
-        </p>
-      )}
-      {!error && helpText && (
-        <p id={`${id}-help`} className="text-xs text-foreground/30">
-          {helpText}
-        </p>
-      )}
-      {!error && preview}
-      {maxLength && (
-        <p className="text-[10px] text-foreground/20 text-right">
-          {value.length}/{maxLength}
-        </p>
-      )}
+      <div className="flex items-center h-11 rounded-xl border border-[#FFFFFF14] bg-[#FFFFFF06] px-4">
+        <input
+          id={id}
+          type={type}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          disabled={disabled}
+          className="flex-1 bg-transparent text-sm text-[#EAEDF3] placeholder:text-[#5C6078] outline-none disabled:opacity-60"
+        />
+      </div>
     </div>
   );
 }
 
-function TextareaField({
-  label,
-  id,
-  value,
-  onChange,
-  placeholder,
-  maxLength,
-  rows = 3,
-}: {
-  label: string;
-  id: string;
-  value: string;
-  onChange: (v: string) => void;
-  placeholder?: string;
-  maxLength?: number;
-  rows?: number;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <label
-        htmlFor={id}
-        className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-      >
-        {label}
-      </label>
-      <textarea
-        id={id}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        maxLength={maxLength}
-        rows={rows}
-        className="w-full rounded-lg border border-border bg-input px-4 py-3 text-sm text-foreground placeholder:text-foreground/30 focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20 resize-none"
-      />
-      {maxLength && (
-        <p className="text-[10px] text-foreground/20 text-right">
-          {value.length}/{maxLength}
-        </p>
-      )}
-    </div>
-  );
-}
-
-// ── Main page ────────────────────────────────────────────────────────
+// ── Main Page ────────────────────────────────────────────────────────
 
 export default function SettingsPage() {
   const { user } = useAuthStore();
   const searchParams = useSearchParams();
+  const [activeTab, setActiveTab] = useState<SettingsTab>("account");
 
-  // Show GitHub OAuth callback feedback
   useEffect(() => {
     const github = searchParams.get("github");
     if (github === "connected") {
@@ -176,74 +190,35 @@ export default function SettingsPage() {
     }
   }, [searchParams]);
 
-  // Loading / saving state
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [originalBuilder, setOriginalBuilder] = useState<Builder | null>(null);
 
-  // Vouch state
-  const [vouchUrl, setVouchUrl] = useState("");
-  const [vouchGenerating, setVouchGenerating] = useState(false);
-  const [vouches, setVouches] = useState<
-    { authorName: string; authorRole: string; text: string }[]
-  >([]);
-  const [apiKey, setApiKey] = useState<string | null>(null);
-  const [generatingApiKey, setGeneratingApiKey] = useState(false);
-
-  // Form fields — profile
+  // Profile fields
   const [handle, setHandle] = useState("");
   const [displayName, setDisplayName] = useState("");
-  const [oneLiner, setOneLiner] = useState("");
-  const [bio, setBio] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
 
-  // Form fields — project
-  const [projectUrl, setProjectUrl] = useState("");
-  const [githubRepoUrl, setGithubRepoUrl] = useState("");
+  // Preferences
+  const [darkMode, setDarkMode] = useState(true);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [soundEffects, setSoundEffects] = useState(true);
+  const [compactDensity, setCompactDensity] = useState(false);
 
-  // Form fields — tags
-  const [tagsInput, setTagsInput] = useState("");
-  const [seekingTypes, setSeekingTypes] = useState<string[]>([]);
+  // Security
+  const [twoFactor, setTwoFactor] = useState(true);
 
-  // Form fields — metrics
-  const [metricLabel, setMetricLabel] = useState("");
-  const [metricValue, setMetricValue] = useState("");
-
-  // Form fields — social links
-  const [twitterUrl, setTwitterUrl] = useState("");
-  const [linkedinUrl, setLinkedinUrl] = useState("");
-  const [githubUrl, setGithubUrl] = useState("");
-  const [websiteUrl, setWebsiteUrl] = useState("");
-
-  // Form fields — visibility
+  // Privacy / notifications (persisted)
   const [profilePublic, setProfilePublic] = useState(true);
-
-  // Handle validation
-  const [handleError, setHandleError] = useState("");
-  const handleCheckRef = useRef<AbortController | null>(null);
-
-  // ── Populate form from builder ───────────────────────────────────
+  const [opportunityAlerts, setOpportunityAlerts] = useState(true);
+  const [sessionReminders, setSessionReminders] = useState(true);
 
   const populateForm = useCallback((b: Builder) => {
     setHandle(b.handle ?? "");
     setDisplayName(b.name ?? "");
-    setOneLiner(b.oneLiner ?? "");
-    setBio(b.bio ?? "");
     setAvatarUrl(b.avatarUrl ?? "");
-    setProjectUrl(b.projectUrl ?? "");
-    setGithubRepoUrl(b.githubRepoUrl ?? "");
-    setTagsInput((b.tags ?? []).join(", "));
-    setSeekingTypes(b.seekingTypes ?? []);
-    setMetricLabel(b.metricLabel ?? "");
-    setMetricValue(b.metricValue ?? "");
-    setTwitterUrl(b.socialLinks?.twitter ?? "");
-    setLinkedinUrl(b.socialLinks?.linkedin ?? "");
-    setGithubUrl(b.socialLinks?.github ?? "");
-    setWebsiteUrl(b.socialLinks?.website ?? "");
     setProfilePublic(b.profilePublic ?? true);
   }, []);
-
-  // ── Fetch builder on mount ──────────────────────────────────────
 
   useEffect(() => {
     if (!user) {
@@ -274,18 +249,6 @@ export default function SettingsPage() {
           setOriginalBuilder(data.builder);
           populateForm(data.builder);
         }
-
-        // Fetch vouches in parallel
-        const vouchRes = await fetch("/api/builder/testimonials", {
-          headers: { Authorization: `Bearer ${token}` },
-          signal: controller.signal,
-        });
-        if (vouchRes.ok) {
-          const vouchData = (await vouchRes.json()) as {
-            vouches: { authorName: string; authorRole: string; text: string }[];
-          };
-          setVouches(vouchData.vouches ?? []);
-        }
       } catch (err) {
         if ((err as Error).name !== "AbortError") {
           toast.error("Failed to load your profile.");
@@ -298,101 +261,7 @@ export default function SettingsPage() {
     return () => controller.abort();
   }, [user, populateForm]);
 
-  // ── Generate vouch link ────────────────────────────────────────────
-
-  const generateVouchLink = async () => {
-    setVouchGenerating(true);
-    try {
-      const token = await getIdToken();
-      if (!token) {
-        toast.error("Not authenticated.");
-        setVouchGenerating(false);
-        return;
-      }
-
-      const res = await fetch("/api/builder/testimonial", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      if (!res.ok) {
-        toast.error("Failed to generate vouch link.");
-        setVouchGenerating(false);
-        return;
-      }
-
-      const data = (await res.json()) as { url: string };
-      const fullUrl = `${window.location.origin}${data.url}`;
-      setVouchUrl(fullUrl);
-      toast.success("Vouch link generated.");
-    } catch (err) {
-      console.error("Failed to builder/testimonial:", err);
-      toast.error("Something went wrong.");
-    } finally {
-      setVouchGenerating(false);
-    }
-  };
-
-  // ── Handle uniqueness check on blur ──────────────────────────────
-
-  const checkHandle = useCallback(async () => {
-    if (!handle.trim() || handle === originalBuilder?.handle) {
-      setHandleError("");
-      return;
-    }
-
-    // Cancel any in-flight check
-    handleCheckRef.current?.abort();
-    const controller = new AbortController();
-    handleCheckRef.current = controller;
-
-    try {
-      const token = await getIdToken();
-      if (!token) {
-        return;
-      }
-
-      // Try a lightweight PUT with just the handle — if 409, it's taken
-      const res = await fetch("/api/builder", {
-        method: "PUT",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ handle: handle.trim() }),
-        signal: controller.signal,
-      });
-
-      if (res.status === 409) {
-        setHandleError("This handle is taken");
-      } else if (res.status === 400) {
-        const data = (await res.json()) as { error?: string };
-        setHandleError(data.error ?? "Invalid handle");
-      } else {
-        setHandleError("");
-        // Refresh builder data since the PUT succeeded
-        if (res.ok) {
-          const data = (await res.json()) as { builder: Builder };
-          if (data.builder) {
-            setOriginalBuilder(data.builder);
-          }
-        }
-      }
-    } catch (err) {
-      if ((err as Error).name !== "AbortError") {
-        setHandleError("");
-      }
-    }
-  }, [handle, originalBuilder?.handle]);
-
-  // ── Save ──────────────────────────────────────────────────────────
-
   const handleSave = async () => {
-    if (handleError) {
-      toast.error("Fix the handle error before saving.");
-      return;
-    }
-
     setSaving(true);
 
     try {
@@ -403,30 +272,10 @@ export default function SettingsPage() {
         return;
       }
 
-      const tags = tagsInput
-        .split(",")
-        .map((t) => t.trim())
-        .filter(Boolean)
-        .slice(0, 10);
-
       const payload: Record<string, unknown> = {
         handle: handle.trim(),
         name: displayName.trim(),
-        oneLiner: oneLiner.trim(),
-        bio: bio.trim(),
         avatarUrl: avatarUrl.trim(),
-        projectUrl: projectUrl.trim(),
-        githubRepoUrl: githubRepoUrl.trim(),
-        tags,
-        seekingTypes,
-        metricLabel: metricLabel.trim(),
-        metricValue: metricValue.trim(),
-        socialLinks: {
-          twitter: twitterUrl.trim(),
-          linkedin: linkedinUrl.trim(),
-          github: githubUrl.trim(),
-          website: websiteUrl.trim(),
-        },
         profilePublic,
       };
 
@@ -440,7 +289,6 @@ export default function SettingsPage() {
       });
 
       if (res.status === 409) {
-        setHandleError("This handle is taken");
         toast.error("That handle is already taken. Choose another.");
         setSaving(false);
         return;
@@ -462,7 +310,7 @@ export default function SettingsPage() {
       }
       toast.success("Settings saved.");
     } catch (err) {
-      console.error("Failed to res:", err);
+      console.error("Failed to save:", err);
       toast.error("Something went wrong. Try again.");
     } finally {
       setSaving(false);
@@ -485,590 +333,410 @@ export default function SettingsPage() {
 
   if (!originalBuilder) {
     return (
-      <PageShell title="Settings" maxWidth="2xl">
-        <p className="text-sm text-muted-foreground">
-          No builder profile found.{" "}
-          <Link
-            href="/dashboard"
-            className="text-primary hover:text-primary transition-colors"
-          >
-            Go to dashboard
-          </Link>{" "}
-          to create one.
-        </p>
-      </PageShell>
+      <div className="flex items-center justify-center py-32">
+        <div className="text-center">
+          <p className="text-sm text-[#8B8FA5]">
+            No builder profile found.{" "}
+            <Link
+              href="/dashboard"
+              className="text-[#3B82F6] hover:text-[#60A5FA] transition-colors"
+            >
+              Go to dashboard
+            </Link>{" "}
+            to create one.
+          </p>
+        </div>
+      </div>
     );
   }
 
   // ── Render ────────────────────────────────────────────────────────
 
   return (
-    <PageShell
-      title="Settings"
-      subtitle="Manage your project page and builder profile."
-      action={
-        originalBuilder.handle ? (
-          <Link
-            href={`/b/${originalBuilder.handle}`}
-            className="text-sm text-primary hover:text-primary transition-colors no-underline"
-          >
-            View project page →
-          </Link>
-        ) : undefined
-      }
-      maxWidth="2xl"
-    >
-      <m.div
-        variants={dashboardStagger}
-        initial="initial"
-        animate="animate"
-        className="space-y-8"
-      >
-        {/* ── Profile ──────────────────────────────────────────────── */}
-        <m.div variants={staggerItem}>
-          <Section title="Profile">
-            <Field
-              label="Handle"
-              id="settings-handle"
-              value={handle}
-              onChange={(v) => {
-                setHandle(v);
-                if (handleError) {
-                  setHandleError("");
-                }
-              }}
-              onBlur={() => void checkHandle()}
-              placeholder="yourhandle"
-              error={handleError}
-              preview={
-                handle.trim() ? (
-                  <p className="text-xs text-foreground/30">
-                    buffaloprojects.com/b/{handle.trim().toLowerCase()}
-                  </p>
-                ) : null
-              }
-            />
-            <Field
-              label="Display name"
-              id="settings-name"
-              value={displayName}
-              onChange={setDisplayName}
-              placeholder="Jane Doe"
-            />
-            <Field
-              label="One-liner"
-              id="settings-oneliner"
-              value={oneLiner}
-              onChange={setOneLiner}
-              placeholder="Building..."
-              maxLength={100}
-              helpText="Shown on your project page hero."
-            />
-            <TextareaField
-              label="Bio"
-              id="settings-bio"
-              value={bio}
-              onChange={setBio}
-              placeholder="Tell people what you're about..."
-              maxLength={500}
-              rows={4}
-            />
-            <Field
-              label="Photo URL"
-              id="settings-avatar"
-              value={avatarUrl}
-              onChange={setAvatarUrl}
-              placeholder="https://..."
-              helpText="Paste a URL to your photo."
-              type="url"
-            />
-          </Section>
-        </m.div>
+    <div className="min-h-screen relative overflow-hidden">
+      {/* Background */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            "linear-gradient(160deg, #0D1120 0%, #080C16 50%, #0B0F1C 100%)",
+        }}
+      />
 
-        <m.div variants={staggerItem}>
-          <div className="border-t border-border" />
+      {/* Radial glows */}
+      <div
+        className="absolute w-[600px] h-[500px] rounded-full opacity-50 pointer-events-none"
+        style={{
+          left: 20,
+          top: 60,
+          background:
+            "radial-gradient(ellipse at center, rgba(59,130,246,0.09) 0%, transparent 70%)",
+        }}
+      />
+      <div
+        className="absolute w-[700px] h-[500px] rounded-full opacity-40 pointer-events-none"
+        style={{
+          left: 500,
+          top: 20,
+          background:
+            "radial-gradient(ellipse at center, rgba(99,102,241,0.06) 0%, transparent 70%)",
+        }}
+      />
+      <div
+        className="absolute w-[600px] h-[500px] rounded-full opacity-[0.35] pointer-events-none"
+        style={{
+          left: 600,
+          top: 450,
+          background:
+            "radial-gradient(ellipse at center, rgba(59,130,246,0.07) 0%, transparent 70%)",
+        }}
+      />
 
-          {/* ── Project ──────────────────────────────────────────────── */}
-          {/* Title + description live on projects/{id} now. Edit via /b/[handle]/edit. */}
-          <Section title="Project">
-            <Field
-              label="Project URL"
-              id="settings-project-url"
-              value={projectUrl}
-              onChange={setProjectUrl}
-              placeholder="https://myproject.com"
-              helpText="For live site monitoring."
-              type="url"
-            />
-            <Field
-              label="GitHub repo URL"
-              id="settings-github-repo"
-              value={githubRepoUrl}
-              onChange={setGithubRepoUrl}
-              placeholder="https://github.com/you/repo"
-              type="url"
-            />
-            {originalBuilder?.githubUsername ? (
-              <p className="text-xs text-success mt-1">
-                Connected as {originalBuilder.githubUsername} — tags and
-                activity auto-sync from GitHub
-              </p>
-            ) : (
-              <div className="mt-3 rounded-lg border border-border bg-card p-4">
-                <p className="text-xs text-muted-foreground mb-3">
-                  Connect GitHub to auto-detect your tech stack, sync activity,
-                  and keep your project page fresh.
-                </p>
-                <a
-                  href="/api/github/connect"
-                  className="inline-flex items-center gap-2 rounded-full bg-secondary border border-border px-4 py-2 text-xs font-medium text-foreground hover:bg-secondary transition-colors"
-                >
-                  <svg
-                    viewBox="0 0 16 16"
-                    width="14"
-                    height="14"
-                    fill="currentColor"
-                  >
-                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
-                  </svg>
-                  Connect GitHub
-                </a>
-              </div>
-            )}
-            <Field
-              label="Metric label"
-              id="settings-metric-label"
-              value={metricLabel}
-              onChange={setMetricLabel}
-              placeholder="Hours saved"
-            />
-            <Field
-              label="Metric value"
-              id="settings-metric-value"
-              value={metricValue}
-              onChange={setMetricValue}
-              placeholder="47/month"
-            />
-            <p className="text-xs text-foreground/30">
-              One number that shows your impact. Updates your project page
-              instantly.
+      {/* Content */}
+      <div className="relative z-10 pl-24 px-12 py-10">
+        <m.div
+          variants={dashboardStagger}
+          initial="initial"
+          animate="animate"
+          className="space-y-8"
+        >
+          {/* Header */}
+          <m.div variants={staggerItem} className="space-y-1.5">
+            <h1 className="text-[40px] font-bold text-[#EAEDF3] tracking-tight leading-tight font-[family-name:var(--font-geist)]">
+              Settings
+            </h1>
+            <p className="text-[15px] text-[#8B8FA5]">
+              Manage your profile, notifications, and integrations
             </p>
-          </Section>
-        </m.div>
+          </m.div>
 
-        <m.div variants={staggerItem}>
-          <div className="border-t border-border" />
+          {/* Divider */}
+          <div
+            className="h-px w-full"
+            style={{
+              background:
+                "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.04) 30%, rgba(255,255,255,0.04) 70%, transparent 100%)",
+            }}
+          />
 
-          {/* ── Tags & Skills ────────────────────────────────────────── */}
-          <Section title="Tags & Skills">
-            <div className="space-y-1.5">
-              <label
-                htmlFor="settings-tag-input"
-                className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-              >
-                Tags
-              </label>
-              {/* Current tags as removable chips */}
-              {(() => {
-                const currentTags = tagsInput
-                  .split(",")
-                  .map((t) => t.trim())
-                  .filter(Boolean);
-                return currentTags.length > 0 ? (
-                  <div className="flex flex-wrap gap-2">
-                    {currentTags.map((tag) => (
-                      <TagChip
-                        key={tag}
-                        tag={tag}
-                        onRemove={() => {
-                          const updated = currentTags
-                            .filter((t) => t !== tag)
-                            .join(", ");
-                          setTagsInput(updated);
-                        }}
-                      />
-                    ))}
-                  </div>
-                ) : null;
-              })()}
-              {/* Add tag input */}
-              <div className="flex gap-2">
-                <input
-                  id="settings-tag-input"
-                  type="text"
-                  placeholder="Type a tag and press Add"
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      const input = e.currentTarget;
-                      const newTag = input.value.trim().toLowerCase();
-                      if (!newTag) {
-                        return;
-                      }
-                      const currentTags = tagsInput
-                        .split(",")
-                        .map((t) => t.trim())
-                        .filter(Boolean);
-                      if (currentTags.length >= 10) {
-                        toast.error("Maximum 10 tags allowed.");
-                        return;
-                      }
-                      if (currentTags.includes(newTag)) {
-                        toast.error("Tag already added.");
-                        return;
-                      }
-                      setTagsInput([...currentTags, newTag].join(", "));
-                      input.value = "";
-                    }
-                  }}
-                  className="h-11 flex-1 rounded-lg border border-border bg-input px-4 text-sm text-foreground placeholder:text-foreground/30 focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    const input = document.getElementById(
-                      "settings-tag-input",
-                    ) as HTMLInputElement | null;
-                    if (!input) {
-                      return;
-                    }
-                    const newTag = input.value.trim().toLowerCase();
-                    if (!newTag) {
-                      return;
-                    }
-                    const currentTags = tagsInput
-                      .split(",")
-                      .map((t) => t.trim())
-                      .filter(Boolean);
-                    if (currentTags.length >= 10) {
-                      toast.error("Maximum 10 tags allowed.");
-                      return;
-                    }
-                    if (currentTags.includes(newTag)) {
-                      toast.error("Tag already added.");
-                      return;
-                    }
-                    setTagsInput([...currentTags, newTag].join(", "));
-                    input.value = "";
-                    input.focus();
-                  }}
-                  className="h-11 rounded-lg border border-border bg-input px-4 text-xs font-medium text-muted-foreground hover:text-foreground/80 transition-colors"
-                >
-                  Add
-                </button>
-              </div>
-              <p className="text-xs text-foreground/30">
-                Max 10. Used for opportunity matching.
-              </p>
-            </div>
-            <div className="space-y-1.5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#8B8FA5]">
-                What are you looking for?
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {SEEKING_OPTIONS.map((type) => (
-                  <Filter
-                    key={type}
-                    active={seekingTypes.includes(type)}
-                    onClick={() =>
-                      setSeekingTypes((prev) =>
-                        prev.includes(type)
-                          ? prev.filter((t) => t !== type)
-                          : prev.length < 7
-                            ? [...prev, type]
-                            : prev,
-                      )
-                    }
-                    className="capitalize"
+          {/* Body: 2-column */}
+          <m.div variants={staggerItem} className="flex gap-8">
+            {/* Left Nav (240 wide) */}
+            <nav className="w-[240px] shrink-0 rounded-2xl border border-[#FFFFFF12] bg-[#FFFFFF08] p-3 space-y-1 backdrop-blur-[32px] self-start">
+              {NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeTab === item.key;
+                return (
+                  <button
+                    key={item.key}
+                    onClick={() => setActiveTab(item.key)}
+                    className={`flex items-center gap-2.5 w-full h-9 rounded-lg px-3 text-[13px] font-medium transition-colors ${
+                      isActive
+                        ? "bg-[#3B82F612] text-[#3B82F6]"
+                        : "text-[#8B8FA5] hover:text-[#EAEDF3] hover:bg-[#FFFFFF06]"
+                    }`}
                   >
-                    {type}
-                  </Filter>
-                ))}
-              </div>
-              <p className="text-xs text-[#5C6078]">
-                Select up to 7. These help match you with opportunities.
-              </p>
-            </div>
-          </Section>
-        </m.div>
+                    <Icon
+                      size={16}
+                      className={isActive ? "text-[#3B82F6]" : "text-[#8B8FA5]"}
+                    />
+                    {item.label}
+                  </button>
+                );
+              })}
+            </nav>
 
-        <m.div variants={staggerItem}>
-          <div className="border-t border-border" />
+            {/* Right Panel */}
+            <div className="flex-1 space-y-4 min-w-0">
+              {activeTab === "account" && (
+                <>
+                  {/* Profile Info */}
+                  <SectionCard
+                    title="Profile Info"
+                    description="Your public-facing identity across the platform."
+                  >
+                    {/* Avatar row */}
+                    <div className="flex items-center gap-4">
+                      <div className="w-16 h-16 rounded-full bg-[#141824] border border-[#FFFFFF1A] overflow-hidden shrink-0 flex items-center justify-center">
+                        {avatarUrl ? (
+                          <img
+                            src={avatarUrl}
+                            alt=""
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <User size={24} className="text-[#5C6078]" />
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-[#EAEDF3]">
+                          Profile photo
+                        </p>
+                        <p className="text-xs text-[#8B8FA5]">
+                          PNG or JPG, up to 4MB.
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          className="h-9 rounded-lg border border-[#FFFFFF14] bg-[#FFFFFF06] px-4 text-xs font-medium text-[#EAEDF3] hover:bg-[#FFFFFF0A] transition-colors"
+                        >
+                          Upload
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setAvatarUrl("")}
+                          className="h-9 rounded-lg px-4 text-xs font-medium text-[#8B8FA5] hover:text-[#EAEDF3] transition-colors"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </div>
 
-          {/* ── Social Links ─────────────────────────────────────────── */}
-          <Section title="Social Links">
-            <Field
-              label="Twitter"
-              id="settings-twitter"
-              value={twitterUrl}
-              onChange={setTwitterUrl}
-              placeholder="https://twitter.com/you"
-              type="url"
-            />
-            <Field
-              label="LinkedIn"
-              id="settings-linkedin"
-              value={linkedinUrl}
-              onChange={setLinkedinUrl}
-              placeholder="https://linkedin.com/in/you"
-              type="url"
-            />
-            <Field
-              label="GitHub"
-              id="settings-github"
-              value={githubUrl}
-              onChange={setGithubUrl}
-              placeholder="https://github.com/you"
-              type="url"
-            />
-            <Field
-              label="Website"
-              id="settings-website"
-              value={websiteUrl}
-              onChange={setWebsiteUrl}
-              placeholder="https://yoursite.com"
-              type="url"
-            />
-          </Section>
-        </m.div>
+                    {/* Name + Handle */}
+                    <div className="flex gap-4">
+                      <LabeledInput
+                        label="Display name"
+                        id="settings-name"
+                        value={displayName}
+                        onChange={setDisplayName}
+                        placeholder="Laney Fraass"
+                      />
+                      <LabeledInput
+                        label="Handle"
+                        id="settings-handle"
+                        value={handle}
+                        onChange={setHandle}
+                        placeholder="@laney"
+                      />
+                    </div>
 
-        <m.div variants={staggerItem}>
-          <div className="border-t border-border" />
+                    {/* Email */}
+                    <LabeledInput
+                      label="Email address"
+                      id="settings-email"
+                      value={user?.email ?? ""}
+                      onChange={() => {}}
+                      disabled
+                    />
+                  </SectionCard>
 
-          {/* ── Privacy ──────────────────────────────────────────────── */}
-          <Section title="Privacy">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-foreground">Profile public</p>
-                <p className="text-xs text-foreground/30">
-                  When off, your project page is hidden from the public
-                  directory.
-                </p>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={profilePublic}
-                onClick={() => setProfilePublic(!profilePublic)}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${
-                  profilePublic ? "bg-primary" : "bg-secondary"
-                }`}
-              >
-                <span
-                  className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${
-                    profilePublic ? "translate-x-5" : "translate-x-0"
-                  }`}
-                />
-              </button>
-            </div>
-          </Section>
-        </m.div>
+                  {/* Preferences */}
+                  <SectionCard
+                    title="Preferences"
+                    description="Tune the look, feel, and motion of your workspace."
+                  >
+                    <div className="divide-y divide-[#FFFFFF0A] -my-3.5">
+                      <ToggleSetting
+                        label="Dark mode"
+                        description="Use the dark glass theme across the app."
+                        checked={darkMode}
+                        onChange={setDarkMode}
+                      />
+                      <ToggleSetting
+                        label="Reduced motion"
+                        description="Minimize transitions and animations."
+                        checked={reducedMotion}
+                        onChange={setReducedMotion}
+                      />
+                      <ToggleSetting
+                        label="Sound effects"
+                        description="Play subtle audio cues for key actions."
+                        checked={soundEffects}
+                        onChange={setSoundEffects}
+                      />
+                      <ToggleSetting
+                        label="Compact density"
+                        description="Tighten spacing for power-user views."
+                        checked={compactDensity}
+                        onChange={setCompactDensity}
+                      />
+                    </div>
+                  </SectionCard>
 
-        <m.div variants={staggerItem}>
-          <div className="border-t border-border" />
-
-          {/* ── Integrations ─────────────────────────────────────────── */}
-          <Section title="Integrations">
-            <Link
-              href="/dashboard/integrations"
-              className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3 text-sm text-foreground hover:border-foreground/10 transition-colors no-underline"
-            >
-              <span>Manage integrations</span>
-              <span className="text-muted-foreground">&rarr;</span>
-            </Link>
-
-            <div className="border-t border-border pt-5">
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-4">
-                API Key
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Use your API key to connect external tools.
-              </p>
-
-              {apiKey ? (
-                <div className="space-y-3 mt-4">
-                  <div className="rounded-lg border border-primary/20 bg-primary/[0.03] p-4">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-primary/70 mb-2">
-                      Your API Key (shown once)
-                    </p>
-                    <div className="flex items-center gap-2">
-                      <code className="flex-1 font-mono text-sm text-foreground break-all select-all bg-card rounded px-2 py-1.5 border border-border">
-                        {apiKey}
-                      </code>
+                  {/* Security */}
+                  <SectionCard
+                    title="Security"
+                    description="Protect your account with strong credentials and 2FA."
+                  >
+                    <div className="flex items-center justify-between py-3.5 border-b border-[#FFFFFF0A]">
+                      <div className="space-y-0.5 min-w-0 flex-1 pr-6">
+                        <p className="text-sm font-medium text-[#EAEDF3]">
+                          Change password
+                        </p>
+                        <p className="text-xs text-[#8B8FA5]">
+                          Rotate your password regularly for best security.
+                        </p>
+                      </div>
                       <button
                         type="button"
-                        onClick={() => {
-                          void navigator.clipboard.writeText(apiKey);
-                          toast.success("API key copied");
-                        }}
-                        className="shrink-0 rounded-lg bg-primary/10 border border-primary/20 px-3 py-1.5 text-xs text-primary hover:bg-primary/20 transition-colors"
+                        className="h-9 rounded-lg border border-[#FFFFFF14] bg-[#FFFFFF06] px-4 text-xs font-medium text-[#EAEDF3] hover:bg-[#FFFFFF0A] transition-colors"
                       >
-                        Copy
+                        Update
                       </button>
                     </div>
-                    <p className="text-[10px] text-muted-foreground mt-2">
-                      Save this key now — it won&apos;t be shown again. If you
-                      lose it, you can generate a new one.
-                    </p>
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-3 mt-4">
-                  {originalBuilder.hasApiKey && (
-                    <div className="flex items-center gap-2">
-                      <div className="h-2 w-2 rounded-full bg-emerald-400" />
-                      <p className="text-sm text-foreground">
-                        API key configured
-                      </p>
+                    <div className="-mt-4">
+                      <ToggleSetting
+                        label="Two-factor authentication"
+                        description="Require a code from your authenticator app on sign-in."
+                        checked={twoFactor}
+                        onChange={setTwoFactor}
+                      />
                     </div>
-                  )}
-                  <div className="flex items-center gap-3">
+                  </SectionCard>
+
+                  {/* Save bar */}
+                  <div className="flex items-center justify-end gap-3 pt-2">
                     <button
                       type="button"
                       onClick={() => {
-                        void (async () => {
-                          setGeneratingApiKey(true);
-                          try {
-                            const token = await getIdToken();
-                            if (!token) {
-                              toast.error("Sign in required");
-                              return;
-                            }
-                            const res = await fetch("/api/builder/api-key", {
-                              method: "POST",
-                              headers: { Authorization: `Bearer ${token}` },
-                            });
-                            if (!res.ok) {
-                              const err = (await res
-                                .json()
-                                .catch(() => null)) as {
-                                error?: string;
-                              } | null;
-                              toast.error(
-                                err?.error ?? "Failed to generate API key",
-                              );
-                              return;
-                            }
-                            const data = (await res.json()) as {
-                              apiKey: string;
-                            };
-                            setApiKey(data.apiKey);
-                            toast.success("API key generated");
-                          } catch {
-                            toast.error("Failed to generate API key");
-                          } finally {
-                            setGeneratingApiKey(false);
-                          }
-                        })();
+                        if (originalBuilder) {
+                          populateForm(originalBuilder);
+                        }
                       }}
-                      disabled={generatingApiKey}
-                      className="rounded-lg bg-primary/10 border border-primary/20 px-4 py-2 text-xs font-medium text-primary hover:bg-primary/20 transition-colors disabled:opacity-50"
+                      className="h-10 rounded-xl border border-[#FFFFFF0A] px-6 text-sm font-medium text-[#8B8FA5] hover:text-[#EAEDF3] transition-colors"
                     >
-                      {generatingApiKey
-                        ? "Generating..."
-                        : originalBuilder.hasApiKey
-                          ? "Regenerate key"
-                          : "Generate API key"}
+                      Cancel
                     </button>
-                    {originalBuilder.hasApiKey && (
-                      <p className="text-[10px] text-muted-foreground">
-                        Regenerating will invalidate the current key.
-                      </p>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => void handleSave()}
+                      disabled={saving}
+                      className="h-10 rounded-xl bg-[#EAEDF3] px-6 text-sm font-medium text-[#0A0D14] hover:bg-white transition-colors disabled:opacity-50 shadow-[0_2px_12px_rgba(59,130,246,0.08)]"
+                    >
+                      {saving ? "Saving..." : "Save changes"}
+                    </button>
                   </div>
-                </div>
+
+                  {/* Danger Zone */}
+                  <SectionCard
+                    title="Danger zone"
+                    description="These actions are permanent and cannot be undone."
+                    danger
+                  >
+                    <div className="flex items-center justify-between pt-2">
+                      <div className="space-y-0.5 min-w-0 flex-1 pr-6">
+                        <p className="text-sm font-medium text-[#EAEDF3]">
+                          Delete account
+                        </p>
+                        <p className="text-xs text-[#8B8FA5]">
+                          Permanently remove your account, projects, and
+                          history.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        className="h-9 rounded-lg border border-[#E85D5D]/30 bg-[#E85D5D]/[0.08] px-4 text-xs font-medium text-[#E85D5D] hover:bg-[#E85D5D]/15 transition-colors"
+                      >
+                        Delete account
+                      </button>
+                    </div>
+                  </SectionCard>
+                </>
+              )}
+
+              {activeTab === "profile" && (
+                <SectionCard
+                  title="Profile"
+                  description="Edit your public builder profile."
+                >
+                  <p className="text-sm text-[#8B8FA5]">
+                    Manage your bio, skills, and project details on your profile
+                    page.
+                  </p>
+                  <Link
+                    href={
+                      originalBuilder.handle
+                        ? `/b/${originalBuilder.handle}/edit`
+                        : "/dashboard"
+                    }
+                    className="inline-flex items-center gap-2 h-9 rounded-lg border border-[#FFFFFF14] bg-[#FFFFFF06] px-4 text-xs font-medium text-[#EAEDF3] hover:bg-[#FFFFFF0A] transition-colors"
+                  >
+                    Edit profile →
+                  </Link>
+                </SectionCard>
+              )}
+
+              {activeTab === "notifications" && (
+                <SectionCard
+                  title="Notifications"
+                  description="Choose what to hear about and how."
+                >
+                  <div className="divide-y divide-[#FFFFFF0A] -my-3.5">
+                    <ToggleSetting
+                      label="Opportunity alerts"
+                      description="Get notified when new roles match your skills."
+                      checked={opportunityAlerts}
+                      onChange={setOpportunityAlerts}
+                    />
+                    <ToggleSetting
+                      label="Session reminders"
+                      description="Receive reminders for upcoming cohort sessions."
+                      checked={sessionReminders}
+                      onChange={setSessionReminders}
+                    />
+                  </div>
+                </SectionCard>
+              )}
+
+              {activeTab === "privacy" && (
+                <SectionCard
+                  title="Privacy"
+                  description="Control what others can see."
+                >
+                  <div className="-my-3.5">
+                    <ToggleSetting
+                      label="Public profile"
+                      description="When off, your project page is hidden from the public directory."
+                      checked={profilePublic}
+                      onChange={setProfilePublic}
+                    />
+                  </div>
+                </SectionCard>
+              )}
+
+              {activeTab === "integrations" && (
+                <SectionCard
+                  title="Integrations"
+                  description="Connect your tools to sync activity automatically."
+                >
+                  <p className="text-sm text-[#8B8FA5]">
+                    Manage your connected accounts on the Integrations page.
+                  </p>
+                  <Link
+                    href="/dashboard/integrations"
+                    className="inline-flex items-center gap-2 h-9 rounded-lg border border-[#FFFFFF14] bg-[#FFFFFF06] px-4 text-xs font-medium text-[#EAEDF3] hover:bg-[#FFFFFF0A] transition-colors"
+                  >
+                    Go to Integrations →
+                  </Link>
+                </SectionCard>
+              )}
+
+              {activeTab === "billing" && (
+                <SectionCard
+                  title="Billing"
+                  description="Manage your subscription and payment method."
+                >
+                  <p className="text-sm text-[#8B8FA5]">
+                    Billing is handled automatically for Cohort 4 members.
+                  </p>
+                </SectionCard>
+              )}
+
+              {activeTab === "advanced" && (
+                <SectionCard
+                  title="Advanced"
+                  description="Developer settings and API access."
+                >
+                  <p className="text-sm text-[#8B8FA5]">
+                    Generate and manage API keys for external tools.
+                  </p>
+                </SectionCard>
               )}
             </div>
-          </Section>
+          </m.div>
         </m.div>
-
-        <m.div variants={staggerItem}>
-          <div className="border-t border-border" />
-
-          {/* ── Vouches ────────────────────────────────────────────── */}
-          <Section title="Vouches">
-            <p className="text-sm text-muted-foreground">
-              Share a link with someone who can vouch for your work. Their vouch
-              will appear on your project page.
-            </p>
-
-            {/* Generate / display vouch link */}
-            <div className="space-y-3">
-              {vouchUrl ? (
-                <div className="flex items-center gap-2">
-                  <div className="flex-1 rounded-lg border border-border bg-card px-4 py-2.5">
-                    <code className="block font-mono text-xs text-foreground/70 break-all select-all">
-                      {vouchUrl}
-                    </code>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void navigator.clipboard.writeText(vouchUrl);
-                      toast.success("Vouch link copied.");
-                    }}
-                    className="shrink-0 rounded-lg border border-border bg-input px-4 py-2.5 text-xs font-medium text-muted-foreground hover:text-foreground/80 transition-colors"
-                  >
-                    Copy
-                  </button>
-                </div>
-              ) : null}
-
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => void generateVouchLink()}
-                  disabled={vouchGenerating}
-                  className="rounded-lg border border-border bg-input px-4 py-2.5 text-xs font-medium text-muted-foreground hover:text-foreground/80 transition-colors disabled:opacity-50"
-                >
-                  {vouchGenerating
-                    ? "Generating..."
-                    : vouchUrl
-                      ? "Generate new link"
-                      : "Generate vouch link"}
-                </button>
-              </div>
-            </div>
-
-            {/* Existing vouches */}
-            {vouches.length > 0 && (
-              <div className="space-y-2 pt-2">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Your vouches ({vouches.length})
-                </p>
-                {vouches.map((v, i) => (
-                  <div
-                    key={i}
-                    className="rounded-lg border border-border bg-card px-4 py-3"
-                  >
-                    <p className="text-sm italic text-muted-foreground">
-                      &ldquo;{v.text}&rdquo;
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      &mdash; {v.authorName}, {v.authorRole}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </Section>
-        </m.div>
-
-        {/* ── Save button — sticky on mobile ───────────────────────── */}
-        <m.div variants={staggerItem}>
-          <div className="sticky bottom-0 z-10 -mx-4 bg-background/95 backdrop-blur-sm border-t border-border px-4 py-4 sm:relative sm:mx-0 sm:border-0 sm:bg-transparent sm:backdrop-blur-none sm:px-0 sm:pb-16 sm:pt-0">
-            <m.button
-              onClick={() => void handleSave()}
-              disabled={saving || !!handleError}
-              whileTap={{ scale: 0.97 }}
-              transition={{ duration: 0.1 }}
-              className="h-12 w-full sm:w-auto rounded-lg bg-primary px-8 text-sm font-semibold text-foreground hover:bg-primary-hover transition-all disabled:opacity-50"
-            >
-              {saving ? "Saving..." : "Save changes"}
-            </m.button>
-          </div>
-        </m.div>
-      </m.div>
-    </PageShell>
+      </div>
+    </div>
   );
 }

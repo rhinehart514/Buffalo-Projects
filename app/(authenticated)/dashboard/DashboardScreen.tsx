@@ -7,7 +7,6 @@ import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 
 import { SoloDashboard } from "./components/SoloDashboard";
-import { SoloOnboarding } from "./components/SoloOnboarding";
 import { useDashboardData } from "./hooks/useDashboardData";
 
 import { butterTransition } from "@/lib/animations";
@@ -125,7 +124,25 @@ export function DashboardScreen() {
   }
 
   if (viewState === "not-builder") {
-    return <SoloOnboarding onComplete={() => void fetchData()} />;
+    return (
+      <div className="flex items-center justify-center px-6 py-32">
+        <div className="max-w-md text-center">
+          <h1 className="text-2xl font-bold text-foreground">
+            Finish setting up your builder profile
+          </h1>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Head to settings to complete your profile and start using your
+            dashboard.
+          </p>
+          <Link
+            href="/dashboard/settings"
+            className="mt-6 inline-block rounded-full bg-primary px-6 py-3 text-sm font-medium text-foreground hover:brightness-110 transition-all"
+          >
+            Go to settings
+          </Link>
+        </div>
+      </div>
+    );
   }
 
   if (!builder) {
