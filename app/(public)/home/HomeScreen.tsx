@@ -42,7 +42,7 @@ function BuilderShowcase({ data }: { data: BuilderShowcaseData }) {
           {/* URL bar — no fake browser chrome dots */}
           <div className="border-b border-[rgba(240,237,230,0.06)] px-4 py-2.5 sm:px-5">
             <span className="font-mono text-[11px] text-[#6b6862]">
-              buffalo.dev/b/
+              buffaloprojects.com/b/
               <span className="text-[#a8a49c]">{data.handle}</span>
             </span>
           </div>
@@ -147,18 +147,6 @@ function BuilderShowcase({ data }: { data: BuilderShowcaseData }) {
                 </div>
               )}
 
-              <div className="rounded-lg border border-[rgba(99,102,241,0.15)] bg-[rgba(99,102,241,0.06)] px-3.5 py-3">
-                <div className="text-[10px] font-medium uppercase tracking-[0.04em] text-[#a5b4fc]">
-                  Matched opportunity
-                </div>
-                <div className="mt-1.5 text-sm font-medium text-[#f0ede6]">
-                  Based on what you build
-                </div>
-                <p className="mt-1 text-xs leading-relaxed text-[#a8a49c]">
-                  Internships, grants, and collabs surface when your work
-                  matches what someone needs.
-                </p>
-              </div>
             </div>
           </div>
         </div>

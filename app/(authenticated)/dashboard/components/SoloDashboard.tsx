@@ -4,13 +4,11 @@ import {
   IconAlertCircle,
   IconBadge,
   IconBell,
-  IconCalendar,
   IconChevronDown,
   IconChevronRight,
   IconCircleCheck,
   IconFolderCode,
   IconGitPullRequest,
-  IconMessageCircle,
   IconPlus,
   IconSearch,
   IconSettings,
@@ -26,7 +24,7 @@ import { toast } from "sonner";
 
 import { GitHubImportPicker } from "./GitHubImportPicker";
 
-import { Button, GlassCard, VouchCard } from "@/components/ui-next";
+import { GlassCard, VouchCard } from "@/components/ui-next";
 import { ANIMATIONS } from "@/lib/animations";
 import type {
   Builder,
@@ -315,7 +313,7 @@ export function SoloDashboard({
       items.push({
         id: `desc-${untitledProject.id}`,
         title: `Add description to ${untitledProject.title}`,
-        subtitle: "Projects without context don't get discovered",
+        subtitle: "Missing description",
         Icon: IconFolderCode,
       });
     }
@@ -353,34 +351,10 @@ export function SoloDashboard({
     if (shouldShowNudge) {
       items.push({
         id: "log-work",
-        title: "Log what you shipped today",
-        subtitle: "Keep your streak alive",
+        title: "Log what you shipped",
+        subtitle: "Last entry was 2+ days ago",
         Icon: IconUpload,
       });
-    }
-
-    // Pad with defaults if empty
-    if (items.length === 0) {
-      items.push(
-        {
-          id: "pf-1",
-          title: "Review pull request — auth refactor",
-          subtitle: "Awaiting your review",
-          Icon: IconGitPullRequest,
-        },
-        {
-          id: "pf-2",
-          title: "Reply to Sarah about the API contract",
-          subtitle: "Last message 2d ago",
-          Icon: IconMessageCircle,
-        },
-        {
-          id: "pf-3",
-          title: "Confirm Thursday's portfolio review",
-          subtitle: "Sarah K. invited you",
-          Icon: IconCalendar,
-        },
-      );
     }
 
     return items.slice(0, 4);
@@ -501,8 +475,7 @@ export function SoloDashboard({
               <div className="flex items-center gap-3">
                 <IconAlertCircle size={18} className="text-[#F59E0B]" />
                 <p className="text-[13px] text-[#EAEDF3]">
-                  You haven&apos;t logged work in 2 days — keep your streak
-                  alive
+                  No work logged in the last 2 days
                 </p>
               </div>
               <button
@@ -623,18 +596,9 @@ export function SoloDashboard({
                       />
                     ))
                   ) : (
-                    <>
-                      <MomentumRow
-                        accent="default"
-                        title="Welcome to your dashboard"
-                        time="just now"
-                      />
-                      <MomentumRow
-                        accent="primary"
-                        title="Log your first piece of work to kick things off"
-                        time="pending"
-                      />
-                    </>
+                    <p className="py-6 text-center text-[13px] text-[#5C6078]">
+                      No activity yet
+                    </p>
                   )}
                 </div>
               </GlassCard>
@@ -680,40 +644,6 @@ export function SoloDashboard({
 
           {/* Right column */}
           <div className="flex flex-col gap-6">
-            {/* Session / upcoming */}
-            <m.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...ANIMATIONS.transition.butter, delay: 0.08 }}
-            >
-              <GlassCard variant="session" size="lg" animated={false}>
-                <div className="mb-2 flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#3B82F6]">
-                    Upcoming
-                  </span>
-                  <span className="text-[11px] text-[#5C6078]">
-                    Tue, Apr 22 · 4:00 PM
-                  </span>
-                </div>
-                <h3 className="mb-2 text-[17px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-                  Portfolio Review Workshop
-                </h3>
-                <p className="mb-4 text-[13px] leading-[1.5] text-[#8B8FA5]">
-                  Get feedback on your portfolio from industry mentors and
-                  fellow cohort members.
-                </p>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="h-7 w-7 rounded-full bg-[#FFFFFF14]" />
-                    <span className="text-xs text-[#8B8FA5]">Sarah K.</span>
-                  </div>
-                  <Button variant="primary" size="sm">
-                    Join
-                  </Button>
-                </div>
-              </GlassCard>
-            </m.div>
-
             {/* Opportunities for you */}
             <m.div
               initial={{ opacity: 0, y: 10 }}
@@ -744,23 +674,12 @@ export function SoloDashboard({
                         />
                       ))
                   ) : (
-                    <>
-                      <OpportunityMiniRow
-                        title="Senior Frontend Engineer"
-                        subtitle="Acme Corp · Remote · $150–190k"
-                        href="/dashboard/opportunities"
-                      />
-                      <OpportunityMiniRow
-                        title="Founding Engineer"
-                        subtitle="Northwind · NYC · Equity"
-                        href="/dashboard/opportunities"
-                      />
-                      <OpportunityMiniRow
-                        title="Design Engineer"
-                        subtitle="Linear · Remote · $180–220k"
-                        href="/dashboard/opportunities"
-                      />
-                    </>
+                    <Link
+                      href="/dashboard/opportunities"
+                      className="py-6 text-center text-[13px] text-[#5C6078] hover:text-[#8B8FA5]"
+                    >
+                      Browse opportunities →
+                    </Link>
                   )}
                 </div>
               </GlassCard>
@@ -796,22 +715,9 @@ export function SoloDashboard({
                         />
                       ))
                   ) : (
-                    <>
-                      <VouchCard
-                        quote="Marcus shipped the MVP in 3 weeks flat. Real deal builder."
-                        author="Sarah Kim"
-                        role="Cohort 11"
-                        animated={false}
-                        size="md"
-                      />
-                      <VouchCard
-                        quote="Best PR reviewer I've worked with — sharp, fast, kind."
-                        author="David Lee"
-                        role="OpenEdu Platform"
-                        animated={false}
-                        size="md"
-                      />
-                    </>
+                    <p className="py-6 text-center text-[13px] text-[#5C6078]">
+                      No vouches yet
+                    </p>
                   )}
                 </div>
               </GlassCard>

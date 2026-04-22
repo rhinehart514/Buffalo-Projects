@@ -7,14 +7,11 @@ import {
   IconBraces,
   IconBrandReact,
   IconChevronDown,
-  IconCircleCheck,
-  IconCircleDot,
   IconClock,
   IconDatabase,
   IconDotsVertical,
   IconExternalLink,
   IconEye,
-  IconFlag,
   IconPhoto,
   IconPlus,
   IconSearch,
@@ -114,151 +111,6 @@ function StatRow({
             {change}
           </span>
         )}
-      </div>
-    </div>
-  );
-}
-
-// ── Milestone Row ──────────────────────────────────────────────────
-
-type MilestoneStatus = "verified" | "pending" | "upcoming";
-
-function MilestoneRow({
-  status,
-  title,
-  description,
-  date,
-}: {
-  status: MilestoneStatus;
-  title: string;
-  description: string;
-  date: string;
-}) {
-  const iconNode = (() => {
-    if (status === "verified") {
-      return <IconCircleCheck size={18} className="text-[#5CB85C]" />;
-    }
-    if (status === "pending") {
-      return <IconCircleDot size={18} className="text-[#F59E0B]" />;
-    }
-    return <IconFlag size={18} className="text-[#5C6078]" />;
-  })();
-
-  const badge = (() => {
-    if (status === "verified") {
-      return { label: "Verified", color: "#5CB85C", bg: "#5CB85C14" };
-    }
-    if (status === "pending") {
-      return { label: "Pending", color: "#F59E0B", bg: "#F59E0B14" };
-    }
-    return { label: "Upcoming", color: "#5C6078", bg: "#FFFFFF08" };
-  })();
-
-  return (
-    <div className="flex items-start gap-3 py-4">
-      <div className="shrink-0 mt-0.5">{iconNode}</div>
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 mb-1">
-          <p className="text-sm font-medium text-[#EAEDF3]">{title}</p>
-          <span
-            className="inline-flex h-5 items-center rounded-md px-2 text-[10px] font-medium"
-            style={{ color: badge.color, background: badge.bg }}
-          >
-            {badge.label}
-          </span>
-        </div>
-        <p className="text-xs text-[#8B8FA5]">{description}</p>
-      </div>
-      <span className="text-xs text-[#5C6078] shrink-0 font-[family-name:var(--font-geist-mono)] tracking-[0.05em]">
-        {date}
-      </span>
-    </div>
-  );
-}
-
-// ── Activity Row ───────────────────────────────────────────────────
-
-function ActivityRow({
-  text,
-  time,
-  dotColor = "#8B8FA5",
-}: {
-  text: string;
-  time: string;
-  dotColor?: string;
-}) {
-  return (
-    <div className="flex items-center gap-3 py-3">
-      <div
-        className="w-1.5 h-1.5 rounded-full shrink-0"
-        style={{ background: dotColor }}
-      />
-      <p className="flex-1 text-sm text-[#EAEDF3] min-w-0 truncate">{text}</p>
-      <span className="text-xs text-[#5C6078] shrink-0 font-[family-name:var(--font-geist-mono)]">
-        {time}
-      </span>
-    </div>
-  );
-}
-
-// ── Vouch Row ──────────────────────────────────────────────────────
-
-function VouchRow({
-  quote,
-  author,
-  role,
-}: {
-  quote: string;
-  author: string;
-  role: string;
-}) {
-  return (
-    <div className="rounded-2xl border border-[#FFFFFF0E] bg-[#FFFFFF06] px-4 py-4">
-      <p className="text-[13px] leading-[1.55] text-[#EAEDF3] italic mb-3">
-        &ldquo;{quote}&rdquo;
-      </p>
-      <div className="flex items-center gap-2">
-        <span className="text-xs font-semibold text-[#EAEDF3]">{author}</span>
-        <span className="text-xs text-[#5C6078]">·</span>
-        <span className="text-xs text-[#8B8FA5]">{role}</span>
-      </div>
-    </div>
-  );
-}
-
-// ── Opportunity Row ────────────────────────────────────────────────
-
-function OppRow({
-  title,
-  meta,
-  tags,
-}: {
-  title: string;
-  meta: string;
-  tags: string[];
-}) {
-  return (
-    <div className="rounded-2xl bg-[#FFFFFF06] border border-[#FFFFFF0E] p-4">
-      <div className="mb-2 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-sm font-semibold text-[#EAEDF3] truncate">
-            {title}
-          </p>
-          <p className="text-xs text-[#8B8FA5] mt-0.5">{meta}</p>
-        </div>
-        <button className="inline-flex h-7 items-center rounded-full bg-[#3B82F6] px-3 text-[11px] font-semibold text-white shadow-[0_0_12px_rgba(59,130,246,0.3)]">
-          Apply
-        </button>
-      </div>
-      <div className="flex flex-wrap gap-1.5">
-        {tags.map((t) => (
-          <span
-            key={t}
-            className="inline-flex h-6 items-center rounded-full border border-[#3B82F630] bg-[#3B82F61A] px-2 text-[10px] font-medium text-[#60A5FA]"
-          >
-            {t}
-          </span>
-        ))}
       </div>
     </div>
   );
@@ -550,42 +402,10 @@ export function ProjectDetailScreen() {
                   <span className="text-[11px] font-semibold tracking-[0.2em] text-[#5C6078] font-[family-name:var(--font-geist-mono)]">
                     MILESTONES
                   </span>
-                  <span className="text-[11px] font-semibold tracking-[0.15em] text-[#5C6078] font-[family-name:var(--font-geist-mono)]">
-                    3 OF 5 COMPLETE
-                  </span>
                 </div>
-                <div className="divide-y divide-[#FFFFFF0A]">
-                  <MilestoneRow
-                    status="verified"
-                    title="Research & Validation"
-                    description="Interviewed 12 founders, validated core hypothesis"
-                    date="Mar 15"
-                  />
-                  <MilestoneRow
-                    status="verified"
-                    title="MVP Launch"
-                    description="Deployed prediction API with 3 model types"
-                    date="Apr 2"
-                  />
-                  <MilestoneRow
-                    status="verified"
-                    title="Beta Testing"
-                    description="Onboarded 47 beta users, 89% retention"
-                    date="Apr 18"
-                  />
-                  <MilestoneRow
-                    status="pending"
-                    title="Pitch Deck & Demo Day"
-                    description="Prepare pitch and present at Cohort 4 Demo Day"
-                    date="May 6"
-                  />
-                  <MilestoneRow
-                    status="upcoming"
-                    title="Public Launch"
-                    description="Post on Product Hunt, invite cohort builders onto the platform"
-                    date="May 22"
-                  />
-                </div>
+                <p className="py-8 text-center text-[13px] text-[#5C6078]">
+                  No milestones yet
+                </p>
               </GlassPanel>
             </m.div>
 
@@ -601,31 +421,9 @@ export function ProjectDetailScreen() {
                     RECENT ACTIVITY
                   </span>
                 </div>
-                <div className="divide-y divide-[#FFFFFF0A]">
-                  <ActivityRow
-                    text="Logged 3.5 hours on messaging service refactor"
-                    time="2h ago"
-                  />
-                  <ActivityRow
-                    text="Received a vouch from Sarah Kim"
-                    time="5h ago"
-                    dotColor="#3B82F6"
-                  />
-                  <ActivityRow
-                    text="Shipped milestone: Beta Testing complete"
-                    time="1d ago"
-                    dotColor="#5CB85C"
-                  />
-                  <ActivityRow
-                    text="Matched with AI Builder Residency opportunity"
-                    time="2d ago"
-                    dotColor="#3B82F6"
-                  />
-                  <ActivityRow
-                    text="Published project page to discovery"
-                    time="3d ago"
-                  />
-                </div>
+                <p className="py-8 text-center text-[13px] text-[#5C6078]">
+                  No activity yet
+                </p>
               </GlassPanel>
             </m.div>
           </div>
@@ -648,21 +446,17 @@ export function ProjectDetailScreen() {
                   <StatRow
                     icon={IconClock}
                     label="Hours logged"
-                    value="184"
-                    change="+12"
+                    value="0"
                   />
                   <StatRow
                     icon={IconSparkles}
                     label="Vouches"
-                    value="9"
-                    change="+2"
+                    value="0"
                   />
                   <StatRow
                     icon={IconEye}
                     label="Views this week"
-                    value="1,284"
-                    change="+127"
-                    changeColor="#5CB85C"
+                    value="0"
                   />
                 </div>
               </GlassPanel>
@@ -675,31 +469,14 @@ export function ProjectDetailScreen() {
               transition={{ ...ANIMATIONS.transition.butter, delay: 0.12 }}
             >
               <GlassPanel>
-                <div className="mb-3 flex items-center justify-between">
+                <div className="mb-3">
                   <span className="text-[11px] font-semibold tracking-[0.2em] text-[#5C6078] font-[family-name:var(--font-geist-mono)]">
                     VOUCHES
                   </span>
-                  <span className="text-[11px] font-semibold tracking-[0.15em] text-[#5C6078] font-[family-name:var(--font-geist-mono)]">
-                    9 TOTAL
-                  </span>
                 </div>
-                <div className="space-y-3">
-                  <VouchRow
-                    quote="Laney shipped v1 in under a month. Craft is visible in every detail."
-                    author="Alex Rivera"
-                    role="Cohort 3 mentor"
-                  />
-                  <VouchRow
-                    quote="The vouch flow is the cleanest I've seen — makes trust feel native."
-                    author="Sarah Kim"
-                    role="Founder, Plumline"
-                  />
-                  <VouchRow
-                    quote="Real builder energy. Ships every week, responds faster than Slack."
-                    author="James Chen"
-                    role="Engineer, Linear"
-                  />
-                </div>
+                <p className="py-6 text-center text-[13px] text-[#5C6078]">
+                  No vouches yet
+                </p>
               </GlassPanel>
             </m.div>
 
@@ -710,26 +487,14 @@ export function ProjectDetailScreen() {
               transition={{ ...ANIMATIONS.transition.butter, delay: 0.14 }}
             >
               <GlassPanel>
-                <div className="mb-3 flex items-center justify-between">
+                <div className="mb-3">
                   <span className="text-[11px] font-semibold tracking-[0.2em] text-[#5C6078] font-[family-name:var(--font-geist-mono)]">
-                    OPPORTUNITIES MATCHED
-                  </span>
-                  <span className="text-[11px] font-semibold tracking-[0.15em] text-[#3B82F6] font-[family-name:var(--font-geist-mono)]">
-                    2 NEW
+                    OPPORTUNITIES
                   </span>
                 </div>
-                <div className="space-y-3">
-                  <OppRow
-                    title="Founder Fellowship – Spring"
-                    meta="Stripe Atlas · Remote · $25k grant"
-                    tags={["React", "TypeScript"]}
-                  />
-                  <OppRow
-                    title="AI Builder Residency"
-                    meta="South Park Commons · SF · 12-week"
-                    tags={["React", "TypeScript"]}
-                  />
-                </div>
+                <p className="py-6 text-center text-[13px] text-[#5C6078]">
+                  No matches yet
+                </p>
               </GlassPanel>
             </m.div>
           </div>
