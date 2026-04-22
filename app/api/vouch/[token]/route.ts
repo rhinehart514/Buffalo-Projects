@@ -42,10 +42,7 @@ export async function POST(request: Request, { params }: Params) {
   try {
     const vouch = await getVouchByToken(token);
     if (!vouch) {
-      return NextResponse.json(
-        { error: "Vouch not found" },
-        { status: 404 },
-      );
+      return NextResponse.json({ error: "Vouch not found" }, { status: 404 });
     }
     if (vouch.completedAt) {
       return NextResponse.json(

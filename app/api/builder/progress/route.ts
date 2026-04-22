@@ -32,7 +32,10 @@ export async function GET(request: Request) {
     const currentWeek: Week = builder.currentWeek ?? 1;
     const track = builder.track === "operator" ? "operator" : "builder";
 
-    const curriculum: Record<number, (typeof WEEK_CURRICULUM)[Week][typeof track]> = {};
+    const curriculum: Record<
+      number,
+      (typeof WEEK_CURRICULUM)[Week][typeof track]
+    > = {};
     for (let w = 1; w <= 5; w++) {
       curriculum[w] = WEEK_CURRICULUM[w as Week][track];
     }

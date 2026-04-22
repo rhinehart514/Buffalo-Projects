@@ -444,21 +444,9 @@ export function ProjectDetailScreen() {
                   </span>
                 </div>
                 <div className="divide-y divide-[#FFFFFF0A]">
-                  <StatRow
-                    icon={IconClock}
-                    label="Hours logged"
-                    value="0"
-                  />
-                  <StatRow
-                    icon={IconSparkles}
-                    label="Vouches"
-                    value="0"
-                  />
-                  <StatRow
-                    icon={IconEye}
-                    label="Views this week"
-                    value="0"
-                  />
+                  <StatRow icon={IconClock} label="Hours logged" value="0" />
+                  <StatRow icon={IconSparkles} label="Vouches" value="0" />
+                  <StatRow icon={IconEye} label="Views this week" value="0" />
                 </div>
               </GlassPanel>
             </m.div>

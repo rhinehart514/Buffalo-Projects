@@ -22,8 +22,10 @@ export function isAuthorizedCron(request: Request): boolean {
     try {
       const sigBuffer = Buffer.from(vercelSignature, "hex");
       const expectedBuffer = Buffer.from(expectedSignature, "hex");
-      if (sigBuffer.length === expectedBuffer.length &&
-          timingSafeEqual(sigBuffer, expectedBuffer)) {
+      if (
+        sigBuffer.length === expectedBuffer.length &&
+        timingSafeEqual(sigBuffer, expectedBuffer)
+      ) {
         return true;
       }
     } catch {

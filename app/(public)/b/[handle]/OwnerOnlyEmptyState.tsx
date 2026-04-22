@@ -51,22 +51,22 @@ export function OwnerOnlyEmptyState({
       </div>
       <div className="flex flex-col items-center justify-center py-8 text-center rounded-lg border border-dashed border-border">
         <p className="text-sm text-muted-foreground mb-3">{message}</p>
-      {actionLabel && actionHref && (
-        <a
-          href={actionHref}
-          className="text-xs font-medium text-primary hover:text-primary/80 transition-colors"
-        >
-          {actionLabel} &rarr;
-        </a>
-      )}
-      {actionLabel && onAction && !actionHref && (
-        <button
-          onClick={onAction}
-          className="text-xs font-medium text-primary hover:text-primary/80 transition-colors"
-        >
-          {actionLabel}
-        </button>
-      )}
+        {actionLabel && actionHref && (
+          <a
+            href={actionHref}
+            className="text-xs font-medium text-primary hover:text-primary/80 transition-colors"
+          >
+            {actionLabel} &rarr;
+          </a>
+        )}
+        {actionLabel && onAction && !actionHref && (
+          <button
+            onClick={onAction}
+            className="text-xs font-medium text-primary hover:text-primary/80 transition-colors"
+          >
+            {actionLabel}
+          </button>
+        )}
       </div>
     </div>
   );

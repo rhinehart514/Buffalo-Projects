@@ -101,10 +101,7 @@ export async function GET(request: NextRequest) {
     );
 
     if (!userInfoResponse.ok) {
-      logger.error(
-        "LinkedIn userinfo failed:",
-        await userInfoResponse.text(),
-      );
+      logger.error("LinkedIn userinfo failed:", await userInfoResponse.text());
       return NextResponse.redirect(
         `${siteUrl}/signin?error=${encodeURIComponent("Failed to get LinkedIn profile")}`,
       );
